@@ -133,6 +133,7 @@ class UserPreferencesRepository @Inject constructor(
             homeBackgroundMode = display.homeBackgroundMode,
             homeLayout = display.homeLayout,
             presentationStyle = display.presentationStyle,
+            videoOverlayStyle = display.videoOverlayStyle,
             presentationBackgroundBlur = display.presentationBackgroundBlur,
             useAccentColorFooter = display.useAccentColorFooter,
             compactFooter = display.compactFooter,
@@ -379,6 +380,8 @@ class UserPreferencesRepository @Inject constructor(
         displayPrefs.setHomeLayout(settings)
     suspend fun setPresentationStyle(style: com.nendo.argosy.domain.model.PresentationStyle) =
         displayPrefs.setPresentationStyle(style)
+    suspend fun setVideoOverlayStyle(style: com.nendo.argosy.domain.model.VideoOverlayStyle) =
+        displayPrefs.setVideoOverlayStyle(style)
     suspend fun setPresentationBackgroundBlur(blur: Int) = displayPrefs.setPresentationBackgroundBlur(blur)
     suspend fun setUseAccentColorFooter(use: Boolean) = displayPrefs.setUseAccentColorFooter(use)
     suspend fun setCompactFooter(enabled: Boolean) = displayPrefs.setCompactFooter(enabled)
@@ -1016,6 +1019,7 @@ data class UserPreferences(
         com.nendo.argosy.domain.model.HomeLayoutSettings(),
     val presentationStyle: com.nendo.argosy.domain.model.PresentationStyle =
         com.nendo.argosy.domain.model.PresentationStyle(),
+    val videoOverlayStyle: com.nendo.argosy.domain.model.VideoOverlayStyle = com.nendo.argosy.domain.model.VideoOverlayStyle(),
     val presentationBackgroundBlur: Int = 0,
     val useAccentColorFooter: Boolean = false,
     val compactFooter: Boolean = false,

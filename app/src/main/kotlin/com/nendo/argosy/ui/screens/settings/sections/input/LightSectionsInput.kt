@@ -34,6 +34,9 @@ import com.nendo.argosy.ui.screens.settings.sections.PresentationItem
 import com.nendo.argosy.ui.screens.settings.sections.adjustPresentationItem
 import com.nendo.argosy.ui.screens.settings.sections.presentationItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.presentationSections
+import com.nendo.argosy.ui.screens.settings.sections.toggleVideoOverlayItem
+import com.nendo.argosy.ui.screens.settings.sections.videoOverlayItemAtFocusIndex
+import com.nendo.argosy.ui.screens.settings.sections.videoOverlaySections
 import com.nendo.argosy.ui.screens.settings.sections.BiosItem
 import com.nendo.argosy.ui.screens.settings.sections.BuiltinEmulatorItem
 import com.nendo.argosy.ui.screens.settings.sections.NavigationItem
@@ -149,6 +152,7 @@ internal class LightSectionsInput(
             SettingsSection.CONTROLLER_GRIP -> handleControllerGripLeftRight(direction)
             SettingsSection.HOME_SCREEN -> handleHomeScreenLeftRight(direction)
             SettingsSection.PRESENTATION -> handlePresentationLeftRight(direction)
+            SettingsSection.VIDEO_OVERLAY -> handleVideoOverlayLeftRight(direction)
             SettingsSection.LIBRARY_VIEW -> handleLibraryViewLeftRight(direction)
             SettingsSection.NAVIGATION -> handleNavigationLeftRight(direction)
             SettingsSection.SYNC_SETTINGS -> handleSyncSettingsLeftRight(direction)
@@ -274,6 +278,16 @@ internal class LightSectionsInput(
             return InputResult.handled(if (item is PresentationItem.Stat) SoundType.SILENT else SoundType.BOUNDARY)
         }
         viewModel.setPresentationStyle(adjusted)
+        return InputResult.HANDLED
+    }
+
+    private fun handleVideoOverlayLeftRight(direction: Int): InputResult {
+        val style = viewModel.uiState.value.display.videoOverlayStyle
+        val item = videoOverlayItemAtFocusIndex(viewModel.uiState.value.focusedIndex, style)
+            ?: return InputResult.UNHANDLED
+        val adjusted = toggleVideoOverlayItem(style, item, shown = direction > 0) ?: return InputResult.UNHANDLED
+        if (adjusted == style) return InputResult.handled(SoundType.SILENT)
+        viewModel.setVideoOverlayStyle(adjusted)
         return InputResult.HANDLED
     }
 
@@ -542,6 +556,7 @@ internal class LightSectionsInput(
             SettingsSection.CONTROLLER_GRIP -> controllerGripSections(state.display)
             SettingsSection.HOME_SCREEN -> homeScreenSections(state.display)
             SettingsSection.PRESENTATION -> presentationSections(state.display.presentationStyle)
+            SettingsSection.VIDEO_OVERLAY -> videoOverlaySections(state.display.videoOverlayStyle)
             SettingsSection.LIBRARY_VIEW -> librarySections(LibraryLayoutState.from(state))
             SettingsSection.BIOS -> biosSections(state.bios.platformGroups, state.bios.expandedPlatformIndex)
             SettingsSection.ROMM -> rommSections(RomMLayoutState.from(state))

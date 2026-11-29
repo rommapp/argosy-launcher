@@ -474,6 +474,16 @@
     <string name="settings_home_screen_video_style_behind_menu">За меню</string>
     <string name="settings_home_screen_video_dim_title">Затемнение видео</string>
     <string name="settings_home_screen_video_dim_subtitle">Приглушать видео, чтобы меню оставалось читаемым</string>
+    <string name="settings_home_screen_video_overlay_title">Информация о видео</string>
+    <string name="settings_home_screen_video_overlay_subtitle">Выберите, что показывать поверх полноэкранного ролика</string>
+    <string name="settings_video_overlay_section_caption">Подпись</string>
+    <string name="settings_video_overlay_part_cover">Обложка</string>
+    <string name="settings_video_overlay_part_row_name">Название ряда</string>
+    <string name="settings_video_overlay_part_name">Название игры</string>
+    <string name="settings_video_overlay_part_logo">Логотип игры</string>
+    <string name="settings_video_overlay_part_logo_subtitle">Показывает название, если у игры нет логотипа</string>
+    <string name="settings_video_overlay_part_platform">Платформа</string>
+    <string name="settings_video_overlay_part_description">Описание</string>
     <string name="settings_home_screen_video_dim_light">Слабое</string>
     <string name="settings_home_screen_video_dim_medium">Среднее</string>
     <string name="settings_home_screen_video_dim_strong">Сильное</string>
@@ -3084,6 +3094,7 @@
     <string name="settings_search_label_about_changelog">Список изменений</string>
     <string name="settings_search_crumb_home_screen">Главный экран</string>
     <string name="settings_search_crumb_presentation">Презентация</string>
+    <string name="settings_search_crumb_video_overlay">Информация о видео</string>
     <string name="settings_search_crumb_library_view">Библиотека</string>
     <string name="settings_search_crumb_navigation">Навигация</string>
     <string name="settings_search_crumb_builtin_video">A/V и производительность</string>

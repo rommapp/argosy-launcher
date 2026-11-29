@@ -940,6 +940,16 @@
     <string name="settings_home_screen_video_dim_title">Video Dimming</string>
     <!-- Second line of that row. -->
     <string name="settings_home_screen_video_dim_subtitle">Fade the video so the menu stays readable</string>
+    <string name="settings_home_screen_video_overlay_title">Video Info</string>
+    <string name="settings_home_screen_video_overlay_subtitle">Choose what shows over a full-screen clip</string>
+    <string name="settings_video_overlay_section_caption">Caption</string>
+    <string name="settings_video_overlay_part_cover">Box Art</string>
+    <string name="settings_video_overlay_part_row_name">Row Name</string>
+    <string name="settings_video_overlay_part_name">Game Name</string>
+    <string name="settings_video_overlay_part_logo">Game Logo</string>
+    <string name="settings_video_overlay_part_logo_subtitle">Shows the name when a game has no logo</string>
+    <string name="settings_video_overlay_part_platform">Platform</string>
+    <string name="settings_video_overlay_part_description">Description</string>
     <!-- Value of that row: a little fading. Adjective, not the light theme. -->
     <string name="settings_home_screen_video_dim_light">Light</string>
     <!-- Value of that row: a moderate amount of fading. Adjective. -->
@@ -5688,6 +5698,7 @@
     <string name="settings_search_crumb_home_screen">Home Screen</string>
     <!-- Path step above a search result, naming the second-screen game presentation settings screen. Noun. -->
     <string name="settings_search_crumb_presentation">Presentation</string>
+    <string name="settings_search_crumb_video_overlay">Video Info</string>
     <!-- Path step above a search result, naming the game library view settings screen. Noun. -->
     <string name="settings_search_crumb_library_view">Library</string>
     <!-- Path step above a search result, naming the controller and menu navigation settings screen. Noun. -->

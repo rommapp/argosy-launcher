@@ -200,6 +200,10 @@ internal fun routeNavigateToPresentation(vm: SettingsViewModel) {
     routePushSection(vm, SettingsSection.PRESENTATION)
 }
 
+internal fun routeNavigateToVideoOverlay(vm: SettingsViewModel) {
+    routePushSection(vm, SettingsSection.VIDEO_OVERLAY)
+}
+
 internal fun routeNavigateToLibraryView(vm: SettingsViewModel) {
     routePushSection(vm, SettingsSection.LIBRARY_VIEW)
 }

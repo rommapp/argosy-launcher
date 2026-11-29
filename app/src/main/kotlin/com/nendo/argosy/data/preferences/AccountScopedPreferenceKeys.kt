@@ -113,6 +113,7 @@ object AccountScopedPreferenceKeys {
         "home_background_mode",
         "home_layout_config",
         "presentation_style",
+        "video_overlay_style",
         "presentation_background_blur",
         "use_accent_color_footer",
         "icon_pack",

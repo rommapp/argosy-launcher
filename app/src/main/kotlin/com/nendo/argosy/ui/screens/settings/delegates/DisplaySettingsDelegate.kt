@@ -558,6 +558,11 @@ class DisplaySettingsDelegate @Inject constructor(
         scope.launch { preferencesRepository.setPresentationStyle(style) }
     }
 
+    fun setVideoOverlayStyle(scope: CoroutineScope, style: com.nendo.argosy.domain.model.VideoOverlayStyle) {
+        _state.update { it.copy(videoOverlayStyle = style) }
+        scope.launch { preferencesRepository.setVideoOverlayStyle(style) }
+    }
+
     fun adjustPresentationBackgroundBlur(scope: CoroutineScope, delta: Int) {
         val current = _state.value.presentationBackgroundBlur
         val newValue = (current + delta).coerceIn(0, 100)

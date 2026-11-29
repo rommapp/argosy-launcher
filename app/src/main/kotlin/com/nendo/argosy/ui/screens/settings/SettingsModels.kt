@@ -127,6 +127,7 @@ enum class SettingsSection {
     CONTROLLER_GRIP,
     HOME_SCREEN,
     PRESENTATION,
+    VIDEO_OVERLAY,
     LIBRARY_VIEW,
     DISPLAYS,
     SCREENS,
@@ -285,6 +286,7 @@ data class DisplayState(
         com.nendo.argosy.domain.model.HomeLayoutSettings(),
     val presentationStyle: com.nendo.argosy.domain.model.PresentationStyle =
         com.nendo.argosy.domain.model.PresentationStyle(),
+    val videoOverlayStyle: com.nendo.argosy.domain.model.VideoOverlayStyle = com.nendo.argosy.domain.model.VideoOverlayStyle(),
     val presentationBackgroundBlur: Int = 0,
     val box3dCapableGames: Int = 0,
     val libraryBoxArt3d: Boolean = false,

@@ -3,7 +3,6 @@ package com.nendo.argosy.ui.screens.home
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.Crossfade
@@ -601,6 +600,12 @@ fun HomeScreen(
         label = "railOffsetX"
     )
 
+    val carouselVideoChromeAlpha by animateFloatAsState(
+        targetValue = if (!isColumns && uiState.isVideoFullScreen) 0f else 1f,
+        animationSpec = motionSpec(tween(Motion.durationMedium)),
+        label = "carouselVideoChrome"
+    )
+
     val columnsTakeoverProgress by animateFloatAsState(
         targetValue = if (isColumns && uiState.videoPreviewPhase.isExpanded) 1f else 0f,
         animationSpec = motionSpec(tween(Motion.durationMedium, easing = Motion.argosyEase)),
@@ -935,7 +940,9 @@ fun HomeScreen(
                         if (isColumns || uiState.videoBehindMenu) {
                             Modifier
                         } else {
-                            Modifier.offset(x = videoModeRailOffsetX, y = videoModeFooterOffset)
+                            Modifier
+                                .offset(x = videoModeRailOffsetX, y = videoModeFooterOffset)
+                                .graphicsLayer { alpha = carouselVideoChromeAlpha }
                         }
                     )
             ) {
@@ -1448,39 +1455,11 @@ fun HomeScreen(
             }
 
             if (showTitle) {
-            val videoTitleBackgroundOffset by animateDpAsState(
-                targetValue = if (uiState.isVideoFullScreen) 0.dp else (-72).dp,
-                animationSpec = motionSpec(tween(Motion.durationMedium)),
-                label = "videoTitleBackgroundOffset"
-            )
-            val videoTextColor by animateColorAsState(
-                targetValue = if (uiState.isVideoFullScreen) Color.White else Color.Unspecified,
-                animationSpec = motionSpec(tween(Motion.durationMedium)),
-                label = "videoTextColor"
-            )
-
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .align(Alignment.TopCenter)
-                    .offset(y = videoTitleBackgroundOffset)
-                    .background(
-                        Brush.verticalGradient(
-                            colors = listOf(
-                                Color.Black.copy(alpha = 0.85f),
-                                Color.Black.copy(alpha = 0.5f),
-                                Color.Transparent
-                            )
-                        )
-                    )
-                    .height(Dimens.headerHeight)
-            )
-
             (uiState.focusedGame?.title ?: uiState.focusedMedia?.title)?.let { title ->
                 val game = uiState.focusedGame
                 val titleWidth = geometry.titleMaxWidth.dp
                 Layout(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize().graphicsLayer { alpha = carouselVideoChromeAlpha },
                     content = {
                         HomeTitleSection(
                             game = game,
@@ -1489,8 +1468,7 @@ fun HomeScreen(
                             friends = uiState.friendsFor(game),
                             maxWidth = titleWidth,
                             centered = geometry.titleAbove,
-                            showMetadata = !uiState.isVideoFullScreen,
-                            textColorOverride = videoTextColor.takeIf { it != Color.Unspecified }
+                            showMetadata = !uiState.isVideoFullScreen
                         )
                     }
                 ) { measurables, constraints ->
@@ -1507,6 +1485,35 @@ fun HomeScreen(
                     }
                 }
             }
+            }
+
+            if (!isColumns && !previewBlocked && !uiState.videoBehindMenu) {
+                val captionShown by animateFloatAsState(
+                    targetValue = if (uiState.isVideoFullScreen) 1f else 0f,
+                    animationSpec = motionSpec(
+                        tween(
+                            durationMillis = Motion.durationMedium,
+                            delayMillis = if (uiState.isVideoFullScreen) ComponentDefaults.HomeVideoCaption.enterDelayMs else 0
+                        )
+                    ),
+                    label = "videoCaption"
+                )
+                val captionItem = uiState.focusedItem
+                val captionGame = (captionItem as? HomeRowItem.Game)?.game
+                if (captionItem != null && captionGame != null && captionShown > 0f) {
+                    HomeVideoCaption(
+                        item = captionItem,
+                        game = captionGame,
+                        rowName = uiState.currentRow.shortLabelRes?.let { stringResource(it) }
+                            ?: uiState.shortLabelFor(uiState.currentRow),
+                        rowFact = null,
+                        friends = uiState.friendsFor(captionGame),
+                        style = uiState.videoOverlayStyle,
+                        shown = { captionShown },
+                        onCoverLoadFailed = viewModel::repairCoverImage,
+                        onCoverLoaded = viewModel::extractGradientForGame
+                    )
+                }
             }
             }
             }

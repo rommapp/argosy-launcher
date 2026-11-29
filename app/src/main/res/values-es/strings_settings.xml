@@ -478,6 +478,16 @@
     <string name="settings_home_screen_video_style_behind_menu">Detrás del menú</string>
     <string name="settings_home_screen_video_dim_title">Atenuación del video</string>
     <string name="settings_home_screen_video_dim_subtitle">Atenúa el video para que el menú siga legible</string>
+    <string name="settings_home_screen_video_overlay_title">Información del video</string>
+    <string name="settings_home_screen_video_overlay_subtitle">Elige qué se muestra sobre un clip a pantalla completa</string>
+    <string name="settings_video_overlay_section_caption">Rótulo</string>
+    <string name="settings_video_overlay_part_cover">Portada</string>
+    <string name="settings_video_overlay_part_row_name">Nombre de la fila</string>
+    <string name="settings_video_overlay_part_name">Nombre del juego</string>
+    <string name="settings_video_overlay_part_logo">Logo del juego</string>
+    <string name="settings_video_overlay_part_logo_subtitle">Muestra el nombre si el juego no tiene logo</string>
+    <string name="settings_video_overlay_part_platform">Plataforma</string>
+    <string name="settings_video_overlay_part_description">Descripción</string>
     <string name="settings_home_screen_video_dim_light">Leve</string>
     <string name="settings_home_screen_video_dim_medium">Media</string>
     <string name="settings_home_screen_video_dim_strong">Fuerte</string>
@@ -3021,6 +3031,7 @@
     <string name="settings_search_label_about_changelog">Registro de cambios</string>
     <string name="settings_search_crumb_home_screen">Pantalla de inicio</string>
     <string name="settings_search_crumb_presentation">Presentación</string>
+    <string name="settings_search_crumb_video_overlay">Información del video</string>
     <string name="settings_search_crumb_library_view">Biblioteca</string>
     <string name="settings_search_crumb_navigation">Navegación</string>
     <string name="settings_search_crumb_builtin_video">A/V y rendimiento</string>

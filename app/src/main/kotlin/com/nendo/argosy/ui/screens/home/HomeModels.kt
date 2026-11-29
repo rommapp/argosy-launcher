@@ -388,7 +388,8 @@ data class HomeUiState(
     val videoWallpaperStyle: com.nendo.argosy.data.preferences.VideoWallpaperStyle =
         com.nendo.argosy.data.preferences.VideoWallpaperStyle.FULL_SCREEN,
     val videoWallpaperDim: com.nendo.argosy.data.preferences.VideoWallpaperDim =
-        com.nendo.argosy.data.preferences.VideoWallpaperDim.MEDIUM
+        com.nendo.argosy.data.preferences.VideoWallpaperDim.MEDIUM,
+    val videoOverlayStyle: com.nendo.argosy.domain.model.VideoOverlayStyle = com.nendo.argosy.domain.model.VideoOverlayStyle()
 ) {
     val isVideoPreviewActive: Boolean get() = videoPreviewPhase.isActive
 

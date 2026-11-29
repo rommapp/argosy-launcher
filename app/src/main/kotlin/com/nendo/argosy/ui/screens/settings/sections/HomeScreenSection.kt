@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import com.nendo.argosy.ui.screens.settings.components.SectionPaneLayout
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.PhotoLibrary
+import androidx.compose.material.icons.outlined.Subtitles
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,6 +35,7 @@ import com.nendo.argosy.ui.components.HomeLayoutPreview
 import com.nendo.argosy.ui.components.HomeLayoutSelectorRow
 import com.nendo.argosy.ui.components.HomeLayoutSettingField
 import com.nendo.argosy.ui.components.HomeLayoutSettingRow
+import com.nendo.argosy.ui.components.NavigationPreference
 import com.nendo.argosy.ui.components.homeLayoutFieldsFor
 import com.nendo.argosy.ui.components.isHomeLayoutFieldShown
 import com.nendo.argosy.ui.components.homeRailFields
@@ -125,6 +127,15 @@ internal sealed class HomeScreenItem(
         visibleWhen = {
             it.videoWallpaperEnabled && playsHomeScreenVideo(it) &&
                 it.videoWallpaperStyle == VideoWallpaperStyle.BEHIND_MENU
+        }
+    )
+    data object VideoOverlay : Row(
+        key = "videoOverlay",
+        section = "video",
+        labelRes = R.string.settings_home_screen_video_overlay_title,
+        visibleWhen = {
+            it.videoWallpaperEnabled && playsHomeScreenVideo(it) &&
+                it.videoWallpaperStyle == VideoWallpaperStyle.FULL_SCREEN
         }
     )
 
@@ -242,7 +253,7 @@ internal sealed class HomeScreenItem(
                 BackgroundHeader,
                 Background, GameArtwork, CustomImage, Blur, Saturation, Opacity,
                 VideoHeader,
-                VideoWallpaper, VideoDelay, VideoMuted, VideoStyle, VideoDim
+                VideoWallpaper, VideoDelay, VideoMuted, VideoStyle, VideoDim, VideoOverlay
             )
     }
 }
@@ -459,6 +470,17 @@ fun HomeScreenSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                     selectedIndex = VideoWallpaperDim.entries.indexOf(display.videoWallpaperDim),
                     isFocused = isFocused(item),
                     onSelect = { index -> viewModel.setVideoWallpaperDim(VideoWallpaperDim.entries[index]) }
+                )
+
+                is HomeScreenItem.VideoOverlay -> NavigationPreference(
+                    icon = Icons.Outlined.Subtitles,
+                    title = stringResource(item.labelRes),
+                    subtitle = stringResource(R.string.settings_home_screen_video_overlay_subtitle),
+                    isFocused = isFocused(item),
+                    onClick = {
+                        viewModel.setFocusIndex(homeScreenLayout.focusIndexOf(item, display))
+                        viewModel.navigateToVideoOverlay()
+                    }
                 )
 
                 is HomeScreenItem.LayoutPreview -> if (presentsPreview) Unit else Box(

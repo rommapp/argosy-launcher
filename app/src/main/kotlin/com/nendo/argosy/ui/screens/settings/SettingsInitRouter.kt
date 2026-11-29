@@ -617,6 +617,7 @@ internal fun routeLoadSettings(vm: SettingsViewModel) {
             homeBackgroundMode = prefs.homeBackgroundMode,
             homeLayout = prefs.homeLayout,
             presentationStyle = prefs.presentationStyle,
+            videoOverlayStyle = prefs.videoOverlayStyle,
             presentationBackgroundBlur = prefs.presentationBackgroundBlur,
             box3dCapableGames = box3dCapableGames,
             libraryBoxArt3d = prefs.libraryBoxArt3d,

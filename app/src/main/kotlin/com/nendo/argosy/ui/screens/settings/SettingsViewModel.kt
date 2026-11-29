@@ -1262,6 +1262,8 @@ class SettingsViewModel @Inject constructor(
         routeAdjustHomeLayoutField(this, field, direction)
     fun setPresentationStyle(style: com.nendo.argosy.domain.model.PresentationStyle) =
         displayDelegate.setPresentationStyle(viewModelScope, style)
+    fun setVideoOverlayStyle(style: com.nendo.argosy.domain.model.VideoOverlayStyle) =
+        displayDelegate.setVideoOverlayStyle(viewModelScope, style)
     fun adjustPresentationBackgroundBlur(delta: Int) = routeAdjustPresentationBackgroundBlur(this, delta)
     fun setUseAccentColorFooter(use: Boolean) = displayDelegate.setUseAccentColorFooter(viewModelScope, use)
     fun setCompactFooter(enabled: Boolean) = displayDelegate.setCompactFooter(viewModelScope, enabled)
@@ -1326,6 +1328,7 @@ class SettingsViewModel @Inject constructor(
     fun navigateToAmbientLed() = routeNavigateToAmbientLed(this)
     fun navigateToScreens() = routeNavigateToScreens(this)
     fun navigateToPresentation() = routeNavigateToPresentation(this)
+    fun navigateToVideoOverlay() = routeNavigateToVideoOverlay(this)
     fun focusScreen(index: Int) = routeFocusScreen(this, index)
     fun openScreenRoleModal() = routeOpenScreenRoleModal(this)
     fun closeScreenRoleModal() = routeCloseScreenRoleModal(this)

@@ -15,6 +15,10 @@ import com.nendo.argosy.ui.screens.settings.sections.AboutItem
 import com.nendo.argosy.ui.screens.settings.sections.PresentationItem
 import com.nendo.argosy.ui.screens.settings.sections.presentationItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.presentationMaxFocusIndex
+import com.nendo.argosy.ui.screens.settings.sections.shows
+import com.nendo.argosy.ui.screens.settings.sections.toggleVideoOverlayItem
+import com.nendo.argosy.ui.screens.settings.sections.videoOverlayItemAtFocusIndex
+import com.nendo.argosy.ui.screens.settings.sections.videoOverlayMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.AmbientLedItem
 import com.nendo.argosy.ui.screens.settings.sections.ambientLedItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.ambientLedMaxFocusIndex
@@ -302,6 +306,7 @@ internal fun routeConfirm(vm: SettingsViewModel): InputResult {
         SettingsSection.CONTROLLER_GRIP -> routeControllerGripConfirm(vm, state)
         SettingsSection.HOME_SCREEN -> routeHomeScreenConfirm(vm, state)
         SettingsSection.PRESENTATION -> routePresentationConfirm(vm, state)
+        SettingsSection.VIDEO_OVERLAY -> routeVideoOverlayConfirm(vm, state)
         SettingsSection.LIBRARY_VIEW -> routeLibraryViewConfirm(vm, state)
         SettingsSection.BOX_ART -> routeBoxArtConfirm(vm, state)
         SettingsSection.DISPLAYS -> routeDisplaysConfirm(vm, state)
@@ -881,6 +886,14 @@ private fun routePresentationConfirm(vm: SettingsViewModel, state: SettingsUiSta
     }
 }
 
+private fun routeVideoOverlayConfirm(vm: SettingsViewModel, state: SettingsUiState): InputResult {
+    val style = state.display.videoOverlayStyle
+    val item = videoOverlayItemAtFocusIndex(state.focusedIndex, style) ?: return InputResult.HANDLED
+    val toggled = toggleVideoOverlayItem(style, item, !style.shows(item)) ?: return InputResult.HANDLED
+    vm.setVideoOverlayStyle(toggled)
+    return InputResult.handled(SoundType.TOGGLE)
+}
+
 private fun routeAudioConfirm(vm: SettingsViewModel, state: SettingsUiState): InputResult {
     when (audioItemAtFocusIndex(state.focusedIndex)) {
         AudioItem.Sounds -> vm.navigateToThemeSounds()
@@ -1040,6 +1053,7 @@ private fun routeHomeScreenConfirm(vm: SettingsViewModel, state: SettingsUiState
             vm.setVideoWallpaperMuted(!state.display.videoWallpaperMuted)
             return InputResult.handled(SoundType.TOGGLE)
         }
+        HomeScreenItem.VideoOverlay -> vm.navigateToVideoOverlay()
         HomeScreenItem.InstalledOnly -> {
             vm.setInstalledOnlyHome(!state.display.installedOnlyHome)
             return InputResult.handled(SoundType.TOGGLE)
@@ -1553,6 +1567,7 @@ private fun computeMaxFocusIndex(
     SettingsSection.CONTROLLER_GRIP -> controllerGripMaxFocusIndex(state.display)
     SettingsSection.HOME_SCREEN -> homeScreenMaxFocusIndex(state.display)
     SettingsSection.PRESENTATION -> presentationMaxFocusIndex(state.display.presentationStyle)
+    SettingsSection.VIDEO_OVERLAY -> videoOverlayMaxFocusIndex(state.display.videoOverlayStyle)
     SettingsSection.LIBRARY_VIEW -> libraryMaxFocusIndex(LibraryLayoutState.from(state))
     SettingsSection.BOX_ART -> boxArtMaxFocusIndex(state.display)
     SettingsSection.DISPLAYS -> displaysMaxFocusIndex(DisplaysLayoutState.from(state))

@@ -437,6 +437,16 @@
     <string name="settings_home_screen_video_style_behind_menu">選單後方</string>
     <string name="settings_home_screen_video_dim_title">影片調暗</string>
     <string name="settings_home_screen_video_dim_subtitle">淡化影片，讓選單保持清晰</string>
+    <string name="settings_home_screen_video_overlay_title">影片資訊</string>
+    <string name="settings_home_screen_video_overlay_subtitle">選擇全螢幕影片上顯示的內容</string>
+    <string name="settings_video_overlay_section_caption">資訊欄</string>
+    <string name="settings_video_overlay_part_cover">封面</string>
+    <string name="settings_video_overlay_part_row_name">列名稱</string>
+    <string name="settings_video_overlay_part_name">遊戲名稱</string>
+    <string name="settings_video_overlay_part_logo">遊戲標誌</string>
+    <string name="settings_video_overlay_part_logo_subtitle">遊戲沒有標誌時顯示名稱</string>
+    <string name="settings_video_overlay_part_platform">平台</string>
+    <string name="settings_video_overlay_part_description">簡介</string>
     <string name="settings_home_screen_video_dim_light">輕度</string>
     <string name="settings_home_screen_video_dim_medium">中度</string>
     <string name="settings_home_screen_video_dim_strong">重度</string>
@@ -2694,6 +2704,7 @@
     <string name="settings_search_label_about_changelog">更新日誌</string>
     <string name="settings_search_crumb_home_screen">主畫面</string>
     <string name="settings_search_crumb_presentation">展示</string>
+    <string name="settings_search_crumb_video_overlay">影片資訊</string>
     <string name="settings_search_crumb_library_view">收藏庫</string>
     <string name="settings_search_crumb_navigation">導覽</string>
     <string name="settings_search_crumb_builtin_video">影音與效能</string>

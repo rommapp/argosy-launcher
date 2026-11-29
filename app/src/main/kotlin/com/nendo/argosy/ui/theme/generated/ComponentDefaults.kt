@@ -441,6 +441,8 @@ object ComponentDefaults {
         const val scrimMidAlpha = 0.65f
         const val textWidthRatio = 0.55f
         const val descriptionMaxLines = 2
+        const val kickerShadowAlpha = 0.85f
+        const val kickerShadowBlurDp = 6
     }
 
     object LetterJumpOverlay {

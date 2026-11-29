@@ -28,14 +28,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import coil.compose.AsyncImage
 import com.nendo.argosy.R
@@ -177,10 +181,18 @@ internal fun BoxScope.HomeVideoCaption(
                 verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
             ) {
                 kicker?.let {
+                    val shadowBlur = with(LocalDensity.current) {
+                        ComponentDefaults.HomeVideoCaption.kickerShadowBlurDp.dp.toPx()
+                    }
                     Text(
                         text = it.uppercase(),
                         style = MaterialTheme.typography.labelSmall.copy(
-                            letterSpacing = ComponentDefaults.HomeColumns.kickerTrackingRatio.em
+                            letterSpacing = ComponentDefaults.HomeColumns.kickerTrackingRatio.em,
+                            shadow = Shadow(
+                                color = Color.Black.copy(alpha = ComponentDefaults.HomeVideoCaption.kickerShadowAlpha),
+                                offset = Offset.Zero,
+                                blurRadius = shadowBlur
+                            )
                         ),
                         color = LocalArgosyTheme.current.focusAccent,
                         maxLines = 1,

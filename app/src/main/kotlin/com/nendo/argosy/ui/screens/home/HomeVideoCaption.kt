@@ -1,6 +1,7 @@
 package com.nendo.argosy.ui.screens.home
 
 import android.graphics.Bitmap
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,12 +17,15 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -37,6 +41,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -55,9 +61,13 @@ import com.nendo.argosy.ui.components.friends.FriendsActivityBadge
 import com.nendo.argosy.ui.components.gameStatBadges
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
+import com.nendo.argosy.ui.theme.reducedMotion
+import com.nendo.argosy.ui.util.verticalEdgeFade
 import com.nendo.argosy.util.formatPlayTime
 import com.nendo.argosy.util.formatTimeToBeat
+import kotlinx.coroutines.delay
 
 internal fun videoCaptionDetails(
     style: VideoOverlayStyle,
@@ -220,18 +230,52 @@ internal fun BoxScope.HomeVideoCaption(
                         FriendsActivityBadge(friends = shownFriends, textColor = Color.White)
                     }
                 }
-                description?.let {
-                    Text(
-                        text = it,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = secondary,
-                        maxLines = ComponentDefaults.HomeVideoCaption.descriptionMaxLines,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
+                description?.let { CaptionDescription(it, secondary) }
             }
         }
     }
+}
+
+internal fun nextDescriptionOffset(value: Int, max: Int, page: Int): Int =
+    if (value >= max) 0 else (value + page).coerceAtMost(max)
+
+@Composable
+private fun CaptionDescription(text: String, color: Color) {
+    val style = MaterialTheme.typography.bodySmall.copy(
+        lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Proportional, LineHeightStyle.Trim.None)
+    )
+    val lines = ComponentDefaults.HomeVideoCaption.descriptionMaxLines
+    if (reducedMotion()) {
+        Text(text = text, style = style, color = color, maxLines = lines, overflow = TextOverflow.Ellipsis)
+        return
+    }
+    val measurer = rememberTextMeasurer()
+    val pagePx = remember(style, lines, measurer) {
+        measurer.measure(List(lines) { "A" }.joinToString("\n"), style).size.height
+    }
+    val scroll = rememberScrollState()
+    LaunchedEffect(text, pagePx) {
+        scroll.scrollTo(0)
+        val slide = tween<Float>(ComponentDefaults.HomeVideoCaption.descriptionSlideMs, easing = Motion.argosyEase)
+        while (true) {
+            delay(ComponentDefaults.HomeVideoCaption.descriptionHoldMs.toLong())
+            scroll.animateScrollTo(nextDescriptionOffset(scroll.value, scroll.maxValue, pagePx), slide)
+        }
+    }
+    Text(
+        text = text,
+        style = style,
+        color = color,
+        modifier = Modifier
+            .heightIn(max = with(LocalDensity.current) { pagePx.toDp() })
+            .verticalEdgeFade(
+                scroll,
+                ComponentDefaults.HomeVideoCaption.descriptionFadeDp.dp,
+                top = scroll.isScrollInProgress,
+                bottom = scroll.isScrollInProgress
+            )
+            .verticalScroll(scroll, enabled = false)
+    )
 }
 
 @Composable

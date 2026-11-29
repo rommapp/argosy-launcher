@@ -443,6 +443,9 @@ object ComponentDefaults {
         const val descriptionMaxLines = 2
         const val kickerShadowAlpha = 0.85f
         const val kickerShadowBlurDp = 6
+        const val descriptionHoldMs = 5000
+        const val descriptionSlideMs = 700
+        const val descriptionFadeDp = 6
     }
 
     object LetterJumpOverlay {

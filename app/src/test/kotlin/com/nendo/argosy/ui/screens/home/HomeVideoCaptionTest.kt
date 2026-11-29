@@ -87,6 +87,19 @@ class HomeVideoCaptionTest {
         assertTrue(badges.none { it.endsWith("played") })
     }
 
+    @Test
+    fun `a long description pages down, stops at the end, then returns to the top`() {
+        assertEquals(40, nextDescriptionOffset(value = 0, max = 100, page = 40))
+        assertEquals(80, nextDescriptionOffset(value = 40, max = 100, page = 40))
+        assertEquals(100, nextDescriptionOffset(value = 80, max = 100, page = 40))
+        assertEquals(0, nextDescriptionOffset(value = 100, max = 100, page = 40))
+    }
+
+    @Test
+    fun `a description that fits stays put`() {
+        assertEquals(0, nextDescriptionOffset(value = 0, max = 0, page = 40))
+    }
+
     private fun badgesFor(style: VideoOverlayStyle): List<String> =
         videoCaptionBadges(style, game(), "9h", "2h played", Color.White, Color.White).map { it.label }
 

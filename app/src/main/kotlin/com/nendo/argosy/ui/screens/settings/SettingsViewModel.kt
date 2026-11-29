@@ -26,6 +26,7 @@ import com.nendo.argosy.data.preferences.GridDensity
 import com.nendo.argosy.data.preferences.HomeBackgroundMode
 import com.nendo.argosy.data.preferences.NewBadgePlacement
 import com.nendo.argosy.data.preferences.VideoWallpaperDim
+import com.nendo.argosy.data.preferences.VideoWallpaperFrame
 import com.nendo.argosy.data.preferences.VideoWallpaperStyle
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.remote.github.UpdateRepository
@@ -1576,6 +1577,8 @@ class SettingsViewModel @Inject constructor(
     fun setVideoWallpaperMuted(muted: Boolean) = displayDelegate.setVideoWallpaperMuted(viewModelScope, muted)
     fun setVideoWallpaperStyle(style: VideoWallpaperStyle) = displayDelegate.setVideoWallpaperStyle(viewModelScope, style)
     fun setVideoWallpaperDim(dim: VideoWallpaperDim) = displayDelegate.setVideoWallpaperDim(viewModelScope, dim)
+    fun setVideoWallpaperFrame(frame: VideoWallpaperFrame) =
+        displayDelegate.setVideoWallpaperFrame(viewModelScope, frame)
     fun setAmbientLedEnabled(enabled: Boolean) = displayDelegate.setAmbientLedEnabled(viewModelScope, enabled)
     fun setAmbientLedBrightness(brightness: Int) = displayDelegate.setAmbientLedBrightness(viewModelScope, brightness)
     fun stepAmbientLedBrightness(direction: Int) = displayDelegate.stepAmbientLedBrightness(viewModelScope, direction)

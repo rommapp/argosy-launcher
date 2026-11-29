@@ -875,13 +875,18 @@
     <!-- Second line of that row. -->
     <string name="settings_home_screen_video_muted_subtitle">Silenciar áudio do vídeo</string>
     <string name="settings_home_screen_video_style_title">Estilo do Vídeo</string>
-    <string name="settings_home_screen_video_style_subtitle">Em tela cheia ou atrás do menu visível</string>
+    <string name="settings_home_screen_video_style_subtitle">Onde o vídeo é exibido na tela inicial</string>
     <string name="settings_home_screen_video_style_full_screen">Tela Cheia</string>
     <string name="settings_home_screen_video_style_behind_menu">Atrás do Menu</string>
+    <string name="settings_home_screen_video_style_framed">Emoldurado</string>
     <string name="settings_home_screen_video_dim_title">Escurecimento do Vídeo</string>
     <string name="settings_home_screen_video_dim_subtitle">Suavizar o vídeo para o menu continuar legível</string>
+    <string name="settings_home_screen_video_frame_title">Moldura do Vídeo</string>
+    <string name="settings_home_screen_video_frame_subtitle">Aparência da moldura ao redor do vídeo</string>
+    <string name="settings_home_screen_video_frame_clean">Simples</string>
+    <string name="settings_home_screen_video_frame_tilted">Inclinado</string>
     <string name="settings_home_screen_video_overlay_title">Informações do Vídeo</string>
-    <string name="settings_home_screen_video_overlay_subtitle">Escolha o que aparece sobre um clipe em tela cheia</string>
+    <string name="settings_home_screen_video_overlay_subtitle">Escolha o que aparece enquanto um clipe é reproduzido</string>
     <string name="settings_video_overlay_section_caption">Legenda</string>
     <string name="settings_video_overlay_section_stats">Estatísticas</string>
     <string name="settings_video_overlay_part_cover">Capa</string>

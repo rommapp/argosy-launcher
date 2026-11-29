@@ -30,9 +30,18 @@ internal fun homeVideoPreviewBlocked(
     overlayOpen: Boolean,
     menuOpen: Boolean,
     style: VideoWallpaperStyle
-): Boolean = overlayOpen || (menuOpen && style == VideoWallpaperStyle.FULL_SCREEN)
+): Boolean = overlayOpen || (menuOpen && style != VideoWallpaperStyle.BEHIND_MENU)
 
 internal fun playsHomeVideo(kind: HomeLayoutKind): Boolean = when (kind) {
     HomeLayoutKind.CAROUSEL, HomeLayoutKind.COLUMNS -> true
     HomeLayoutKind.AUTO_GRID, HomeLayoutKind.CUSTOM_GRID -> false
 }
+
+internal fun videoStylesFor(kind: HomeLayoutKind): List<VideoWallpaperStyle> = when (kind) {
+    HomeLayoutKind.CAROUSEL -> VideoWallpaperStyle.entries
+    HomeLayoutKind.COLUMNS, HomeLayoutKind.AUTO_GRID, HomeLayoutKind.CUSTOM_GRID ->
+        VideoWallpaperStyle.entries - VideoWallpaperStyle.FRAMED
+}
+
+internal fun framesVideo(style: VideoWallpaperStyle, kind: HomeLayoutKind): Boolean =
+    style == VideoWallpaperStyle.FRAMED && style in videoStylesFor(kind)

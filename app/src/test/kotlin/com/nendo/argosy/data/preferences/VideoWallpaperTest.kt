@@ -19,9 +19,16 @@ class VideoWallpaperTest {
     }
 
     @Test
-    fun `every style and dimming level reads back from its stored name`() {
+    fun `an unset or unknown frame reads as clean`() {
+        assertEquals(VideoWallpaperFrame.CLEAN, VideoWallpaperFrame.fromString(null))
+        assertEquals(VideoWallpaperFrame.CLEAN, VideoWallpaperFrame.fromString("GILDED"))
+    }
+
+    @Test
+    fun `every style, dimming level and frame reads back from its stored name`() {
         VideoWallpaperStyle.entries.forEach { assertEquals(it, VideoWallpaperStyle.fromString(it.name)) }
         VideoWallpaperDim.entries.forEach { assertEquals(it, VideoWallpaperDim.fromString(it.name)) }
+        VideoWallpaperFrame.entries.forEach { assertEquals(it, VideoWallpaperFrame.fromString(it.name)) }
     }
 
     @Test

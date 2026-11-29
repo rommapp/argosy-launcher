@@ -578,7 +578,7 @@ fun HomeScreen(
     }
 
     val backgroundAlpha by animateFloatAsState(
-        targetValue = if (uiState.isVideoPreviewActive) 0f else 1f,
+        targetValue = if (uiState.videoHidesHomeArt) 0f else 1f,
         animationSpec = motionSpec(tween(Motion.durationMedium)),
         label = "backgroundAlpha"
     )
@@ -823,24 +823,36 @@ fun HomeScreen(
                     label = "videoAlpha"
                 )
                 uiState.videoPreviewClip?.let { clip ->
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .graphicsLayer { alpha = videoAlpha }
-                            .let { if (uiState.videoBehindMenu && modalBlur > 0.dp) it.blur(modalBlur) else it }
-                    ) {
+                    val player = @Composable {
                         GameVideoPlayer(
                             clip = clip,
                             muted = uiState.muteVideoPreview,
                             onReady = { onHomeVideoReady(clip.key) },
                             onError = { onHomeVideoError(clip.key) }
                         )
-                        if (uiState.videoBehindMenu) {
-                            Box(
-                                Modifier
-                                    .matchParentSize()
-                                    .background(overlayBaseColor.copy(alpha = uiState.videoWallpaperDim.alpha))
-                            )
+                    }
+                    if (uiState.videoFramed) {
+                        HomeFramedVideo(
+                            game = uiState.focusedGame,
+                            frame = uiState.videoWallpaperFrame,
+                            modifier = Modifier.fillMaxSize().graphicsLayer { alpha = videoAlpha },
+                            video = player
+                        )
+                    } else {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .graphicsLayer { alpha = videoAlpha }
+                                .let { if (uiState.videoBehindMenu && modalBlur > 0.dp) it.blur(modalBlur) else it }
+                        ) {
+                            player()
+                            if (uiState.videoBehindMenu) {
+                                Box(
+                                    Modifier
+                                        .matchParentSize()
+                                        .background(overlayBaseColor.copy(alpha = uiState.videoWallpaperDim.alpha))
+                                )
+                            }
                         }
                     }
                 }

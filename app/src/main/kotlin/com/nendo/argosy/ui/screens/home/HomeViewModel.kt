@@ -520,6 +520,7 @@ class HomeViewModel @Inject constructor(
         newBadgePlacement = prefs.newBadgePlacement,
         videoWallpaperStyle = prefs.videoWallpaperStyle,
         videoWallpaperDim = prefs.videoWallpaperDim,
+        videoWallpaperFrame = prefs.videoWallpaperFrame,
         videoOverlayStyle = prefs.videoOverlayStyle,
         customGridConfig = prefs.homeLayout.customGrid,
         columnsConfig = prefs.homeLayout.columns,

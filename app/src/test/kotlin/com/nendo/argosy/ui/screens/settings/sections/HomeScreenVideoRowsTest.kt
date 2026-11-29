@@ -48,12 +48,24 @@ class HomeScreenVideoRowsTest {
     }
 
     @Test
+    fun `the frame row shows only for the framed style on the carousel`() {
+        assertTrue(rows(HomeLayoutKind.CAROUSEL, style = VideoWallpaperStyle.FRAMED).contains(HomeScreenItem.VideoFrame))
+        assertFalse(rows(HomeLayoutKind.CAROUSEL).contains(HomeScreenItem.VideoFrame))
+        assertFalse(rows(HomeLayoutKind.COLUMNS, style = VideoWallpaperStyle.FRAMED).contains(HomeScreenItem.VideoFrame))
+        assertFalse(
+            rows(HomeLayoutKind.CAROUSEL, enabled = false, style = VideoWallpaperStyle.FRAMED)
+                .contains(HomeScreenItem.VideoFrame)
+        )
+    }
+
+    @Test
     fun `the video info row shows wherever the caption does`() {
         homeVideoLayouts.forEach { layout ->
             assertTrue(rows(layout).contains(HomeScreenItem.VideoOverlay))
             assertFalse(rows(layout, enabled = false).contains(HomeScreenItem.VideoOverlay))
             assertFalse(rows(layout, style = VideoWallpaperStyle.BEHIND_MENU).contains(HomeScreenItem.VideoOverlay))
         }
+        assertTrue(rows(HomeLayoutKind.CAROUSEL, style = VideoWallpaperStyle.FRAMED).contains(HomeScreenItem.VideoOverlay))
         assertFalse(rows(HomeLayoutKind.AUTO_GRID, dualScreen = true).contains(HomeScreenItem.VideoOverlay))
         assertFalse(rows(HomeLayoutKind.CUSTOM_GRID, dualScreen = true).contains(HomeScreenItem.VideoOverlay))
     }

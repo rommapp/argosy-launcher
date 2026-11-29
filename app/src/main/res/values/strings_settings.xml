@@ -931,11 +931,13 @@
     <!-- Row title. Noun phrase: how the video shares the screen with the home screen's menus. -->
     <string name="settings_home_screen_video_style_title">Video Style</string>
     <!-- Second line of that row. -->
-    <string name="settings_home_screen_video_style_subtitle">Full screen, or behind a visible menu</string>
+    <string name="settings_home_screen_video_style_subtitle">Where the video plays on the home screen</string>
     <!-- Value of that row: the video fills the screen and the menus move out of its way. Noun phrase. -->
     <string name="settings_home_screen_video_style_full_screen">Full Screen</string>
     <!-- Value of that row: the video plays behind the menus, which stay on screen. Prepositional phrase. -->
     <string name="settings_home_screen_video_style_behind_menu">Behind Menu</string>
+    <!-- Value of that row: the home screen fades away and the video plays in a frame over the game's blurred art. Adjective or short phrase. -->
+    <string name="settings_home_screen_video_style_framed">Framed</string>
     <!-- Row title. Noun phrase: how much the video is faded behind the menus. -->
     <string name="settings_home_screen_video_dim_title">Video Dimming</string>
     <!-- Second line of that row. -->
@@ -946,10 +948,20 @@
     <string name="settings_home_screen_video_dim_medium">Medium</string>
     <!-- Value of that row: a lot of fading. Adjective. -->
     <string name="settings_home_screen_video_dim_strong">Strong</string>
+    <!-- Row title. Noun phrase: the frame drawn around the video in the Framed style. -->
+    <string name="settings_home_screen_video_frame_title">Video Frame</string>
+    <!-- Second line of that row. -->
+    <string name="settings_home_screen_video_frame_subtitle">The look of the frame around the video</string>
+    <!-- Value of that row: a plain rounded frame facing the viewer. Adjective. -->
+    <string name="settings_home_screen_video_frame_clean">Clean</string>
+    <!-- Value of that row: the frame is turned at an angle toward the caption, like a card in 3D. Adjective. -->
+    <string name="settings_home_screen_video_frame_tilted">Tilted</string>
     <!-- Row title. Opens the page that picks what the caption over a home-screen video shows.
          Noun phrase: information about the video's game. -->
     <string name="settings_home_screen_video_overlay_title">Video Info</string>
-    <string name="settings_home_screen_video_overlay_subtitle">Choose what shows over a full-screen clip</string>
+    <!-- Second line of the Video Info row. The clip is a game video on the home screen,
+         whether it fills the screen or plays in a frame. -->
+    <string name="settings_home_screen_video_overlay_subtitle">Choose what shows while a clip plays</string>
     <!-- Section header on the Video Info page, above the rows for the text block shown over the
          video. Noun. -->
     <string name="settings_video_overlay_section_caption">Caption</string>

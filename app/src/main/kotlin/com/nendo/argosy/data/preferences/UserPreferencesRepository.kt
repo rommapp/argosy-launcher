@@ -233,6 +233,7 @@ class UserPreferencesRepository @Inject constructor(
             videoWallpaperMuted = display.videoWallpaperMuted,
             videoWallpaperStyle = display.videoWallpaperStyle,
             videoWallpaperDim = display.videoWallpaperDim,
+            videoWallpaperFrame = display.videoWallpaperFrame,
             uiScale = display.uiScale,
             reduceAnimations = display.reduceAnimations,
             gripReserveMode = display.gripReserveMode,
@@ -417,6 +418,7 @@ class UserPreferencesRepository @Inject constructor(
     suspend fun setVideoWallpaperMuted(muted: Boolean) = displayPrefs.setVideoWallpaperMuted(muted)
     suspend fun setVideoWallpaperStyle(style: VideoWallpaperStyle) = displayPrefs.setVideoWallpaperStyle(style)
     suspend fun setVideoWallpaperDim(dim: VideoWallpaperDim) = displayPrefs.setVideoWallpaperDim(dim)
+    suspend fun setVideoWallpaperFrame(frame: VideoWallpaperFrame) = displayPrefs.setVideoWallpaperFrame(frame)
     suspend fun setAmbientLedEnabled(enabled: Boolean) = displayPrefs.setAmbientLedEnabled(enabled)
     suspend fun setAmbientLedBrightness(brightness: Int) = displayPrefs.setAmbientLedBrightness(brightness)
     suspend fun setAmbientLedAudioBrightness(enabled: Boolean) = displayPrefs.setAmbientLedAudioBrightness(enabled)
@@ -1075,6 +1077,7 @@ data class UserPreferences(
     val videoWallpaperMuted: Boolean = com.nendo.argosy.ui.theme.generated.ComponentDefaults.Background.videoWallpaperMuted,
     val videoWallpaperStyle: VideoWallpaperStyle = VideoWallpaperStyle.FULL_SCREEN,
     val videoWallpaperDim: VideoWallpaperDim = VideoWallpaperDim.MEDIUM,
+    val videoWallpaperFrame: VideoWallpaperFrame = VideoWallpaperFrame.CLEAN,
     val uiScale: Int = 100,
     val reduceAnimations: Boolean = false,
     val gripReserveMode: GripReserveMode = GripReserveMode.OFF,

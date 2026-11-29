@@ -405,6 +405,8 @@ data class HomeUiState(
         com.nendo.argosy.data.preferences.VideoWallpaperStyle.FULL_SCREEN,
     val videoWallpaperDim: com.nendo.argosy.data.preferences.VideoWallpaperDim =
         com.nendo.argosy.data.preferences.VideoWallpaperDim.MEDIUM,
+    val videoWallpaperFrame: com.nendo.argosy.data.preferences.VideoWallpaperFrame =
+        com.nendo.argosy.data.preferences.VideoWallpaperFrame.CLEAN,
     val videoOverlayStyle: com.nendo.argosy.domain.model.VideoOverlayStyle = com.nendo.argosy.domain.model.VideoOverlayStyle()
 ) {
     val isVideoPreviewActive: Boolean get() = videoPreviewPhase.isActive
@@ -413,6 +415,13 @@ data class HomeUiState(
         get() = videoWallpaperStyle == com.nendo.argosy.data.preferences.VideoWallpaperStyle.BEHIND_MENU
 
     val isVideoFullScreen: Boolean get() = isVideoPreviewActive && !videoBehindMenu
+
+    val videoFramed: Boolean get() = framesVideo(videoWallpaperStyle, layoutKind)
+
+    /**
+     * Whether the home art layer fades out while a clip plays. It stays drawn under a Framed clip.
+     */
+    val videoHidesHomeArt: Boolean get() = isVideoPreviewActive && !videoFramed
 
     val isVideoPreviewLoading: Boolean
         get() = videoPreviewPhase == com.nendo.argosy.ui.screens.home.delegates.VideoPreviewPhase.LOADING

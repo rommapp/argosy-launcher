@@ -24,6 +24,7 @@ import com.nendo.argosy.data.preferences.BoxArtGlowStrength
 import com.nendo.argosy.data.preferences.BoxArtShape
 import com.nendo.argosy.data.preferences.NewBadgePlacement
 import com.nendo.argosy.data.preferences.VideoWallpaperDim
+import com.nendo.argosy.data.preferences.VideoWallpaperFrame
 import com.nendo.argosy.data.preferences.VideoWallpaperStyle
 import com.nendo.argosy.data.preferences.BoxArtInnerEffect
 import com.nendo.argosy.data.preferences.GlassBorderTint
@@ -1009,6 +1010,13 @@ class DisplaySettingsDelegate @Inject constructor(
         scope.launch {
             preferencesRepository.setVideoWallpaperDim(dim)
             _state.update { it.copy(videoWallpaperDim = dim) }
+        }
+    }
+
+    fun setVideoWallpaperFrame(scope: CoroutineScope, frame: VideoWallpaperFrame) {
+        scope.launch {
+            preferencesRepository.setVideoWallpaperFrame(frame)
+            _state.update { it.copy(videoWallpaperFrame = frame) }
         }
     }
 

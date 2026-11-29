@@ -22,8 +22,9 @@ class HomeVideoStyleTest {
     }
 
     @Test
-    fun `a menu stops the full screen clip but not the behind the menu one`() {
+    fun `a menu stops the full screen and framed clips but not the behind the menu one`() {
         assertTrue(homeVideoPreviewBlocked(overlayOpen = false, menuOpen = true, style = VideoWallpaperStyle.FULL_SCREEN))
+        assertTrue(homeVideoPreviewBlocked(overlayOpen = false, menuOpen = true, style = VideoWallpaperStyle.FRAMED))
         assertFalse(homeVideoPreviewBlocked(overlayOpen = false, menuOpen = true, style = VideoWallpaperStyle.BEHIND_MENU))
     }
 
@@ -60,6 +61,39 @@ class HomeVideoStyleTest {
     }
 
     @Test
+    fun `the framed carousel clip hides the header and footer like full screen`() {
+        val framed = playing(HomeLayoutKind.CAROUSEL, VideoWallpaperStyle.FRAMED)
+
+        assertTrue(framed.videoFramed)
+        assertTrue(framed.isVideoFullScreen)
+        assertTrue(framed.videoChromeHidden)
+    }
+
+    @Test
+    fun `only the carousel draws the frame`() {
+        assertFalse(playing(HomeLayoutKind.COLUMNS, VideoWallpaperStyle.FRAMED).videoFramed)
+        assertFalse(playing(HomeLayoutKind.CAROUSEL, VideoWallpaperStyle.FULL_SCREEN).videoFramed)
+    }
+
+    @Test
+    fun `only a layout that offers framed frames the clip`() {
+        HomeLayoutKind.entries.forEach { kind ->
+            assertEquals(
+                VideoWallpaperStyle.FRAMED in videoStylesFor(kind),
+                framesVideo(VideoWallpaperStyle.FRAMED, kind)
+            )
+            assertFalse(framesVideo(VideoWallpaperStyle.FULL_SCREEN, kind))
+            assertFalse(framesVideo(VideoWallpaperStyle.BEHIND_MENU, kind))
+        }
+    }
+
+    @Test
+    fun `columns offers every style but framed`() {
+        assertEquals(VideoWallpaperStyle.entries, videoStylesFor(HomeLayoutKind.CAROUSEL))
+        assertFalse(videoStylesFor(HomeLayoutKind.COLUMNS).contains(VideoWallpaperStyle.FRAMED))
+    }
+
+    @Test
     fun `nothing is full screen before the clip plays`() {
         VideoWallpaperStyle.entries.forEach { style ->
             val loading = HomeUiState(
@@ -69,5 +103,14 @@ class HomeVideoStyleTest {
             )
             assertFalse(loading.isVideoFullScreen)
         }
+    }
+
+    @Test
+    fun `the home art stays behind a framed clip and fades for the others`() {
+        assertFalse(playing(HomeLayoutKind.CAROUSEL, VideoWallpaperStyle.FRAMED).videoHidesHomeArt)
+        assertTrue(playing(HomeLayoutKind.CAROUSEL, VideoWallpaperStyle.FULL_SCREEN).videoHidesHomeArt)
+        assertTrue(playing(HomeLayoutKind.CAROUSEL, VideoWallpaperStyle.BEHIND_MENU).videoHidesHomeArt)
+        assertTrue(playing(HomeLayoutKind.COLUMNS, VideoWallpaperStyle.FRAMED).videoHidesHomeArt)
+        assertFalse(HomeUiState(layoutKind = HomeLayoutKind.CAROUSEL).videoHidesHomeArt)
     }
 }

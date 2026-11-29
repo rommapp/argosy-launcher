@@ -448,6 +448,21 @@ object ComponentDefaults {
         const val descriptionFadeDp = 6
     }
 
+    object HomeVideoFrame {
+        const val widthRatio = 0.46f
+        const val heightRatio = 0.46f
+        const val aspectRatio = 1.7778f
+        const val cornerDp = 12
+        const val shadowDp = 16
+        const val outlineDp = 1
+        const val outlineAlpha = 0.3f
+        const val tiltDegrees = 16
+        const val tiltCameraDistance = 10
+        const val artScale = 1.1f
+        const val artBlurDp = 10
+        const val artDimAlpha = 0.35f
+    }
+
     object LetterJumpOverlay {
         const val letterFontSizeSp = 120
         const val letterAlpha = 0.7f

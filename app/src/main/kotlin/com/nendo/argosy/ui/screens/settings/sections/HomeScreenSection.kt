@@ -26,6 +26,7 @@ import com.nendo.argosy.R
 import com.nendo.argosy.data.preferences.HomeBackgroundMode
 import com.nendo.argosy.data.preferences.NewBadgePlacement
 import com.nendo.argosy.data.preferences.VideoWallpaperDim
+import com.nendo.argosy.data.preferences.VideoWallpaperFrame
 import com.nendo.argosy.data.preferences.VideoWallpaperStyle
 import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.domain.model.HomeLayoutKind
@@ -129,13 +130,22 @@ internal sealed class HomeScreenItem(
                 it.videoWallpaperStyle == VideoWallpaperStyle.BEHIND_MENU
         }
     )
+    data object VideoFrame : Row(
+        key = "videoFrame",
+        section = "video",
+        labelRes = R.string.settings_home_screen_video_frame_title,
+        visibleWhen = {
+            it.videoWallpaperEnabled &&
+                com.nendo.argosy.ui.screens.home.framesVideo(it.videoWallpaperStyle, it.homeLayout.selected)
+        }
+    )
     data object VideoOverlay : Row(
         key = "videoOverlay",
         section = "video",
         labelRes = R.string.settings_home_screen_video_overlay_title,
         visibleWhen = {
             it.videoWallpaperEnabled && playsHomeScreenVideo(it) &&
-                it.videoWallpaperStyle == VideoWallpaperStyle.FULL_SCREEN
+                it.videoWallpaperStyle != VideoWallpaperStyle.BEHIND_MENU
         }
     )
 
@@ -253,7 +263,7 @@ internal sealed class HomeScreenItem(
                 BackgroundHeader,
                 Background, GameArtwork, CustomImage, Blur, Saturation, Opacity,
                 VideoHeader,
-                VideoWallpaper, VideoDelay, VideoMuted, VideoStyle, VideoDim, VideoOverlay
+                VideoWallpaper, VideoDelay, VideoMuted, VideoStyle, VideoDim, VideoFrame, VideoOverlay
             )
     }
 }
@@ -454,14 +464,17 @@ fun HomeScreenSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                     )
                 }
 
-                is HomeScreenItem.VideoStyle -> SegmentedPreference(
-                    title = stringResource(item.labelRes),
-                    subtitle = stringResource(R.string.settings_home_screen_video_style_subtitle),
-                    options = VideoWallpaperStyle.entries.map { stringResource(it.labelRes) },
-                    selectedIndex = VideoWallpaperStyle.entries.indexOf(display.videoWallpaperStyle),
-                    isFocused = isFocused(item),
-                    onSelect = { index -> viewModel.setVideoWallpaperStyle(VideoWallpaperStyle.entries[index]) }
-                )
+                is HomeScreenItem.VideoStyle -> {
+                    val styles = com.nendo.argosy.ui.screens.home.videoStylesFor(display.homeLayout.selected)
+                    SegmentedPreference(
+                        title = stringResource(item.labelRes),
+                        subtitle = stringResource(R.string.settings_home_screen_video_style_subtitle),
+                        options = styles.map { stringResource(it.labelRes) },
+                        selectedIndex = styles.indexOf(display.videoWallpaperStyle).coerceAtLeast(0),
+                        isFocused = isFocused(item),
+                        onSelect = { index -> viewModel.setVideoWallpaperStyle(styles[index]) }
+                    )
+                }
 
                 is HomeScreenItem.VideoDim -> SegmentedPreference(
                     title = stringResource(item.labelRes),
@@ -470,6 +483,15 @@ fun HomeScreenSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                     selectedIndex = VideoWallpaperDim.entries.indexOf(display.videoWallpaperDim),
                     isFocused = isFocused(item),
                     onSelect = { index -> viewModel.setVideoWallpaperDim(VideoWallpaperDim.entries[index]) }
+                )
+
+                is HomeScreenItem.VideoFrame -> SegmentedPreference(
+                    title = stringResource(item.labelRes),
+                    subtitle = stringResource(R.string.settings_home_screen_video_frame_subtitle),
+                    options = VideoWallpaperFrame.entries.map { stringResource(it.labelRes) },
+                    selectedIndex = VideoWallpaperFrame.entries.indexOf(display.videoWallpaperFrame),
+                    isFocused = isFocused(item),
+                    onSelect = { index -> viewModel.setVideoWallpaperFrame(VideoWallpaperFrame.entries[index]) }
                 )
 
                 is HomeScreenItem.VideoOverlay -> NavigationPreference(

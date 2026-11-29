@@ -78,7 +78,8 @@ object SettingsBackupKeys {
         SettingsBackupKey("video_wallpaper_muted", SettingsBackupType.BOOLEAN),
         SettingsBackupKey("video_wallpaper_delay_seconds", SettingsBackupType.INT),
         SettingsBackupKey("video_wallpaper_style", SettingsBackupType.STRING),
-        SettingsBackupKey("video_wallpaper_dim", SettingsBackupType.STRING)
+        SettingsBackupKey("video_wallpaper_dim", SettingsBackupType.STRING),
+        SettingsBackupKey("video_wallpaper_frame", SettingsBackupType.STRING)
     )
 
     private val HOME_AND_LIBRARY = listOf(

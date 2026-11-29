@@ -125,6 +125,7 @@ object AccountScopedPreferenceKeys {
         "video_wallpaper_delay_seconds",
         "video_wallpaper_style",
         "video_wallpaper_dim",
+        "video_wallpaper_frame",
         "box_art_shape",
         "box_art_corner_radius",
         "box_art_border_thickness",

@@ -670,6 +670,7 @@ internal fun routeLoadSettings(vm: SettingsViewModel) {
             videoWallpaperMuted = prefs.videoWallpaperMuted,
             videoWallpaperStyle = prefs.videoWallpaperStyle,
             videoWallpaperDim = prefs.videoWallpaperDim,
+            videoWallpaperFrame = prefs.videoWallpaperFrame,
             uiScale = prefs.uiScale,
             reduceAnimations = prefs.reduceAnimations,
             gripReserveMode = prefs.gripReserveMode,

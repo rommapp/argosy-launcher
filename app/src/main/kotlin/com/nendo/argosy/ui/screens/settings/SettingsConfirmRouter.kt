@@ -1063,7 +1063,7 @@ private fun routeHomeScreenConfirm(vm: SettingsViewModel, state: SettingsUiState
             return InputResult.handled(SoundType.OPEN_MODAL)
         }
         HomeScreenItem.NewBadge, HomeScreenItem.LayoutSelector, HomeScreenItem.BoxArt,
-        HomeScreenItem.VideoStyle, HomeScreenItem.VideoDim ->
+        HomeScreenItem.VideoStyle, HomeScreenItem.VideoDim, HomeScreenItem.VideoFrame ->
             return InputResult.handled(SoundType.SILENT)
         is HomeScreenItem.LayoutField -> {
             val updated = toggleHomeLayoutField(state.display.homeLayout, focused.field)

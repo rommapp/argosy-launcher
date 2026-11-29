@@ -928,6 +928,24 @@
     <string name="settings_home_screen_video_muted_title">Muted Playback</string>
     <!-- Second line of that row. -->
     <string name="settings_home_screen_video_muted_subtitle">Mute video audio</string>
+    <!-- Row title. Noun phrase: how the video shares the screen with the home screen's menus. -->
+    <string name="settings_home_screen_video_style_title">Video Style</string>
+    <!-- Second line of that row. -->
+    <string name="settings_home_screen_video_style_subtitle">Full screen, or behind a visible menu</string>
+    <!-- Value of that row: the video fills the screen and the menus move out of its way. Noun phrase. -->
+    <string name="settings_home_screen_video_style_full_screen">Full Screen</string>
+    <!-- Value of that row: the video plays behind the menus, which stay on screen. Prepositional phrase. -->
+    <string name="settings_home_screen_video_style_behind_menu">Behind Menu</string>
+    <!-- Row title. Noun phrase: how much the video is faded behind the menus. -->
+    <string name="settings_home_screen_video_dim_title">Video Dimming</string>
+    <!-- Second line of that row. -->
+    <string name="settings_home_screen_video_dim_subtitle">Fade the video so the menu stays readable</string>
+    <!-- Value of that row: a little fading. Adjective, not the light theme. -->
+    <string name="settings_home_screen_video_dim_light">Light</string>
+    <!-- Value of that row: a moderate amount of fading. Adjective. -->
+    <string name="settings_home_screen_video_dim_medium">Medium</string>
+    <!-- Value of that row: a lot of fading. Adjective. -->
+    <string name="settings_home_screen_video_dim_strong">Strong</string>
 
     <!-- Row title. Adjective phrase describing which games are listed: only the ones on this
          device. -->

@@ -51,6 +51,7 @@ fun NavGraph(
     argosyViewModel: ArgosyViewModel,
     modifier: Modifier = Modifier,
     videoPreviewBlocked: Boolean = false,
+    videoPreviewMenuOpen: Boolean = false,
     onPlayMedia: (itemId: String, startOver: Boolean) -> Unit = { _, _ -> }
 ) {
     val navigateToDefault = remember {
@@ -86,6 +87,7 @@ fun NavGraph(
             HomeScreen(
                 isDefaultView = true,
                 videoPreviewBlocked = videoPreviewBlocked,
+                videoPreviewMenuOpen = videoPreviewMenuOpen,
                 onNavigateToCollections = { collectionId ->
                     navController.navigate(
                         if (collectionId > 0) {

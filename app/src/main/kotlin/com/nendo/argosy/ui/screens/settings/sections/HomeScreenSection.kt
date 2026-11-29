@@ -24,6 +24,9 @@ import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.data.preferences.HomeBackgroundMode
 import com.nendo.argosy.data.preferences.NewBadgePlacement
+import com.nendo.argosy.data.preferences.VideoWallpaperDim
+import com.nendo.argosy.data.preferences.VideoWallpaperStyle
+import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.domain.model.HomeLayoutKind
 import com.nendo.argosy.ui.components.ActionPreference
 import com.nendo.argosy.ui.components.CyclePreference
@@ -109,6 +112,21 @@ internal sealed class HomeScreenItem(
         labelRes = R.string.settings_home_screen_video_muted_title,
         visibleWhen = { it.videoWallpaperEnabled && playsVideo(it) }
     )
+    data object VideoStyle : Row(
+        key = "videoStyle",
+        section = "video",
+        labelRes = R.string.settings_home_screen_video_style_title,
+        visibleWhen = { it.videoWallpaperEnabled && playsHomeScreenVideo(it) }
+    )
+    data object VideoDim : Row(
+        key = "videoDim",
+        section = "video",
+        labelRes = R.string.settings_home_screen_video_dim_title,
+        visibleWhen = {
+            it.videoWallpaperEnabled && playsHomeScreenVideo(it) &&
+                it.videoWallpaperStyle == VideoWallpaperStyle.BEHIND_MENU
+        }
+    )
 
     data object LayoutPreview : HomeScreenItem("layoutPreview", "layout")
 
@@ -191,8 +209,11 @@ internal sealed class HomeScreenItem(
             HomeLayoutKind.COLUMNS -> field != HomeLayoutSettingField.RAIL_MEDIA_LIBRARIES
         }
 
+        private fun playsHomeScreenVideo(state: DisplayState): Boolean =
+            com.nendo.argosy.ui.screens.home.playsHomeVideo(state.homeLayout.selected)
+
         private fun playsVideo(state: DisplayState): Boolean =
-            com.nendo.argosy.ui.screens.home.playsHomeVideo(state.homeLayout.selected) ||
+            playsHomeScreenVideo(state) ||
                 (state.dualScreenEnabled && state.hasSecondaryDisplay && !state.secondaryDisplayUnsupported)
 
         private val BackgroundHeader =
@@ -221,7 +242,7 @@ internal sealed class HomeScreenItem(
                 BackgroundHeader,
                 Background, GameArtwork, CustomImage, Blur, Saturation, Opacity,
                 VideoHeader,
-                VideoWallpaper, VideoDelay, VideoMuted
+                VideoWallpaper, VideoDelay, VideoMuted, VideoStyle, VideoDim
             )
     }
 }
@@ -279,6 +300,7 @@ fun HomeScreenSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
     val visibleItems = remember(
         display.useGameBackground,
         display.videoWallpaperEnabled,
+        display.videoWallpaperStyle,
         display.surfaceBackdrop.enabled,
         display.homeBackgroundMode,
         display.homeLayout.selected,
@@ -291,6 +313,7 @@ fun HomeScreenSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
     val sections = remember(
         display.useGameBackground,
         display.videoWallpaperEnabled,
+        display.videoWallpaperStyle,
         display.surfaceBackdrop.enabled,
         display.homeBackgroundMode,
         display.homeLayout.selected,
@@ -419,6 +442,24 @@ fun HomeScreenSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                         onToggle = { viewModel.setVideoWallpaperMuted(it) }
                     )
                 }
+
+                is HomeScreenItem.VideoStyle -> SegmentedPreference(
+                    title = stringResource(item.labelRes),
+                    subtitle = stringResource(R.string.settings_home_screen_video_style_subtitle),
+                    options = VideoWallpaperStyle.entries.map { stringResource(it.labelRes) },
+                    selectedIndex = VideoWallpaperStyle.entries.indexOf(display.videoWallpaperStyle),
+                    isFocused = isFocused(item),
+                    onSelect = { index -> viewModel.setVideoWallpaperStyle(VideoWallpaperStyle.entries[index]) }
+                )
+
+                is HomeScreenItem.VideoDim -> SegmentedPreference(
+                    title = stringResource(item.labelRes),
+                    subtitle = stringResource(R.string.settings_home_screen_video_dim_subtitle),
+                    options = VideoWallpaperDim.entries.map { stringResource(it.labelRes) },
+                    selectedIndex = VideoWallpaperDim.entries.indexOf(display.videoWallpaperDim),
+                    isFocused = isFocused(item),
+                    onSelect = { index -> viewModel.setVideoWallpaperDim(VideoWallpaperDim.entries[index]) }
+                )
 
                 is HomeScreenItem.LayoutPreview -> if (presentsPreview) Unit else Box(
                     modifier = Modifier.fillMaxWidth(),

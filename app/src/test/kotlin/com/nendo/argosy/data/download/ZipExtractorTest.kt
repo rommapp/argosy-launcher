@@ -1,6 +1,9 @@
 package com.nendo.argosy.data.download
 
+import org.apache.commons.compress.archivers.sevenz.SevenZArchiveEntry
+import org.apache.commons.compress.archivers.sevenz.SevenZOutputFile
 import org.junit.After
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -8,7 +11,11 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.io.ByteArrayOutputStream
 import java.io.File
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.util.zip.CRC32
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 import kotlin.io.path.createTempDirectory
@@ -827,6 +834,128 @@ class ZipExtractorTest {
         assertTrue(File(gameFolder, "LOOM.000").isFile)
         assertTrue(File(gameFolder, "extra/notes.txt").isFile)
     }
+
+    @Test
+    fun `a solid 7z disc set extracts every track byte for byte with ordered progress`() {
+        val platformDir = File(tempDir, "saturn").apply { mkdirs() }
+        val archive = File(tempDir, "solid.7z")
+        val entries = discTracks(count = 46, baseSize = 60_000)
+        createSolidCopy7z(archive, entries)
+        val progress = mutableListOf<Pair<Long, Long>>()
+
+        val result = ZipExtractor.extractFolderRom(archive, "Solid Disc", platformDir, "saturn") { written, total ->
+            progress.add(written to total)
+        }
+
+        entries.forEach { (name, bytes) ->
+            assertArrayEquals(name, bytes, File(result.gameFolder, name).readBytes())
+        }
+        val totalBytes = entries.sumOf { it.second.size.toLong() }
+        assertTrue("fixture must cross the progress threshold", progress.isNotEmpty())
+        assertTrue(progress.all { it.second == totalBytes })
+        assertTrue(progress.zipWithNext().all { (a, b) -> a.first < b.first })
+        assertTrue(progress.last().first <= totalBytes)
+    }
+
+    @Test
+    fun `a multi-entry 7z written by commons compress extracts every file byte for byte`() {
+        val platformDir = File(tempDir, "saturn").apply { mkdirs() }
+        val archive = File(tempDir, "lzma2.7z")
+        val entries = discTracks(count = 12, baseSize = 20_000)
+        SevenZOutputFile(archive).use { out ->
+            entries.forEach { (name, bytes) ->
+                out.putArchiveEntry(SevenZArchiveEntry().apply { this.name = name })
+                out.write(bytes)
+                out.closeArchiveEntry()
+            }
+        }
+
+        val result = ZipExtractor.extractFolderRom(archive, "Lzma Disc", platformDir, "saturn")
+
+        entries.forEach { (name, bytes) ->
+            assertArrayEquals(name, bytes, File(result.gameFolder, name).readBytes())
+        }
+    }
+
+    private fun discTracks(count: Int, baseSize: Int): List<Pair<String, ByteArray>> {
+        val tracks = (1..count).map { track ->
+            "Game (Track %02d).bin".format(track) to
+                ByteArray(baseSize + track * 1000) { ((it * 31 + track) and 0xFF).toByte() }
+        }
+        val cue = tracks.joinToString("\n") { "FILE \"${it.first}\" BINARY" }.toByteArray()
+        return tracks + ("Game.cue" to cue)
+    }
+
+    private fun createSolidCopy7z(archive: File, entries: List<Pair<String, ByteArray>>) {
+        val packed = ByteArrayOutputStream().apply { entries.forEach { write(it.second) } }.toByteArray()
+        val names = ByteArrayOutputStream().apply {
+            entries.forEach { write((it.first + "\u0000").toByteArray(Charsets.UTF_16LE)) }
+        }.toByteArray()
+        val header = ByteArrayOutputStream().apply {
+            write(0x01)
+            write(0x04)
+            write(0x06)
+            writeNumber(0)
+            writeNumber(1)
+            write(0x09)
+            writeNumber(packed.size.toLong())
+            write(0x00)
+            write(0x07)
+            write(0x0B)
+            writeNumber(1)
+            write(0x00)
+            writeNumber(1)
+            write(0x01)
+            write(0x00)
+            write(0x0C)
+            writeNumber(packed.size.toLong())
+            write(0x00)
+            write(0x08)
+            write(0x0D)
+            writeNumber(entries.size.toLong())
+            write(0x09)
+            entries.dropLast(1).forEach { writeNumber(it.second.size.toLong()) }
+            write(0x0A)
+            write(0x01)
+            entries.forEach { write(littleEndianInt(crc(it.second))) }
+            write(0x00)
+            write(0x00)
+            write(0x05)
+            writeNumber(entries.size.toLong())
+            write(0x11)
+            writeNumber(names.size + 1L)
+            write(0x00)
+            write(names)
+            write(0x00)
+            write(0x00)
+        }.toByteArray()
+        val startHeader = ByteBuffer.allocate(20).order(ByteOrder.LITTLE_ENDIAN)
+            .putLong(packed.size.toLong())
+            .putLong(header.size.toLong())
+            .putInt(crc(header))
+            .array()
+        archive.outputStream().use { out ->
+            out.write(byteArrayOf(0x37, 0x7A, 0xBC.toByte(), 0xAF.toByte(), 0x27, 0x1C, 0x00, 0x04))
+            out.write(littleEndianInt(crc(startHeader)))
+            out.write(startHeader)
+            out.write(packed)
+            out.write(header)
+        }
+    }
+
+    private fun ByteArrayOutputStream.writeNumber(value: Long) {
+        if (value < 0x80) {
+            write(value.toInt())
+        } else {
+            write(0xFF)
+            write(ByteBuffer.allocate(8).order(ByteOrder.LITTLE_ENDIAN).putLong(value).array())
+        }
+    }
+
+    private fun littleEndianInt(value: Int): ByteArray =
+        ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN).putInt(value).array()
+
+    private fun crc(bytes: ByteArray): Int = CRC32().apply { update(bytes) }.value.toInt()
 
     private fun createTestZip(zipFile: File, entries: Map<String, String>) {
         ZipOutputStream(zipFile.outputStream()).use { zos ->

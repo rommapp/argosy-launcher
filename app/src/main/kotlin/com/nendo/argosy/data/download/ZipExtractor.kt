@@ -822,8 +822,7 @@ object ZipExtractor {
 
                     targetFile.outputStream().buffered().use { output ->
                         val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-                        val inputStream = sevenZ.getInputStream(entry)
-                        var bytes = inputStream.read(buffer)
+                        var bytes = sevenZ.read(buffer)
                         while (bytes >= 0) {
                             output.write(buffer, 0, bytes)
                             bytesWritten += bytes
@@ -831,7 +830,7 @@ object ZipExtractor {
                                 onProgress?.invoke(bytesWritten, totalBytes)
                                 lastReportedBytes = bytesWritten
                             }
-                            bytes = inputStream.read(buffer)
+                            bytes = sevenZ.read(buffer)
                         }
                     }
 

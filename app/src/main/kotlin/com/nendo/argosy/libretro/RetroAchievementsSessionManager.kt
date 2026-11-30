@@ -253,7 +253,7 @@ class RetroAchievementsSessionManager(
 
         if (announceConnection) {
             raConnectionInfo = RAConnectionInfo(
-                isHardcore = isHardcore,
+                isHardcore = submitsHardcore,
                 earnedCount = earnedAchievements,
                 totalCount = totalAchievements
             )
@@ -323,9 +323,8 @@ class RetroAchievementsSessionManager(
         Log.i(TAG, "  ID: $achievementId")
         Log.i(TAG, "  Title: ${info?.title}")
         Log.i(TAG, "  Points: ${info?.points}")
-        val hardcoreSession = isHardcore
         val submittedHardcore = submitsHardcore
-        Log.i(TAG, "  Hardcore: $hardcoreSession, submitted hardcore: $submittedHardcore")
+        Log.i(TAG, "  Hardcore: $isHardcore, submitted hardcore: $submittedHardcore")
 
         earnedAchievements++
 
@@ -444,11 +443,11 @@ class RetroAchievementsSessionManager(
             description = info?.description,
             points = info?.points ?: 0,
             badgeUrl = badgeUrl,
-            isHardcore = hardcoreSession
+            isHardcore = submittedHardcore
         )
 
         achievementUnlockQueue.add(unlock)
-        ambientLedManager.flashAchievement(hardcoreSession)
+        ambientLedManager.flashAchievement(submittedHardcore)
         if (currentAchievementUnlock == null) {
             showNextUnlock()
         }

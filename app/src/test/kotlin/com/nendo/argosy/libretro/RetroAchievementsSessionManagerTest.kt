@@ -53,6 +53,7 @@ class RetroAchievementsSessionManagerTest {
         val runtime: AchievementRuntime,
         val updateBus: AchievementUpdateBus,
         val socialRepository: SocialRepository,
+        val ambientLedManager: AmbientLedManager,
         private val armed: CapturingSlot<Array<AchievementDef>>
     ) {
         val armedIds: Set<Long>?
@@ -131,6 +132,7 @@ class RetroAchievementsSessionManagerTest {
         coEvery { raRepository.activeOwnerUserId() } returns 7L
         coEvery { raRepository.awardAchievement(any(), any(), any()) } returns RAAwardResult.Error("offline")
         val socialRepository = mockk<SocialRepository>(relaxed = true)
+        val ambientLedManager = mockk<AmbientLedManager>(relaxed = true)
         val manager = RetroAchievementsSessionManager(
             gameId = 1L,
             romPath = "/roms/test.gba",
@@ -141,14 +143,14 @@ class RetroAchievementsSessionManagerTest {
             raRepository = raRepository,
             verifyRAGameIdUseCase = verifyRAGameIdUseCase,
             achievementUpdateBus = updateBus,
-            ambientLedManager = mockk<AmbientLedManager>(relaxed = true),
+            ambientLedManager = ambientLedManager,
             socialRepository = socialRepository,
             scope = scope,
             context = mockk<Context>(relaxed = true),
             achievementRuntime = runtime,
             raAcceptsHardcore = raAcceptsHardcore
         )
-        return Harness(manager, raRepository, achievementDao, runtime, updateBus, socialRepository, armed)
+        return Harness(manager, raRepository, achievementDao, runtime, updateBus, socialRepository, ambientLedManager, armed)
     }
 
     @Test
@@ -517,6 +519,9 @@ class RetroAchievementsSessionManagerTest {
                 isHardcore = false, earnedCount = any(), totalCount = any(), unlockedAt = any()
             )
         }
+        assertEquals(false, harness.manager.currentAchievementUnlock?.isHardcore)
+        verify(exactly = 1) { harness.ambientLedManager.flashAchievement(false) }
+        assertEquals(false, harness.manager.raConnectionInfo?.isHardcore)
         scope.cancel()
     }
 
@@ -550,6 +555,9 @@ class RetroAchievementsSessionManagerTest {
                 isHardcore = true, earnedCount = any(), totalCount = any(), unlockedAt = any()
             )
         }
+        assertEquals(true, harness.manager.currentAchievementUnlock?.isHardcore)
+        verify(exactly = 1) { harness.ambientLedManager.flashAchievement(true) }
+        assertEquals(true, harness.manager.raConnectionInfo?.isHardcore)
         scope.cancel()
     }
 

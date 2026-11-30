@@ -101,6 +101,22 @@ class HeroFocusAnalyzerTest {
     }
 
     @Test
+    fun `a face outranks a larger figure elsewhere in the art`() {
+        val figure = 0xFFC08040.toInt()
+        val pixels = withFace(lightArt(128, 72), width = 128, centreX = 40, centreY = 30, eyeRadius = 3)
+        for (y in 15 until 60) for (x in 70 until 110) pixels[y * 128 + x] = figure
+
+        val focus = HeroFocusAnalyzer.analyze(pixels, 128, 72, spec)
+
+        val body = HeroFocusAnalyzer.largestBody(pixels, 128, 72)
+        assertTrue("figure found at $body", body != null && abs(body - 90f) < 3f)
+        val narrowCentre = windowCentre(focus.narrowX, 128, 72, spec.narrowAspect, 1f)
+        val wideCentre = windowCentre(focus.wideX, 128, 72, spec.wideAspect, 1f)
+        assertTrue("narrow window centred at $narrowCentre", abs(narrowCentre - 40f) < 3f)
+        assertTrue("wide window centred at $wideCentre", abs(wideCentre - 40f) < 3f)
+    }
+
+    @Test
     fun `a single dark spot is not a face and falls back to the detail scan`() {
         val pixels = withEye(lightArt(128, 72), width = 128, centreX = 30, centreY = 30, radius = 3)
 

@@ -8,6 +8,7 @@ import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.remote.romm.RomMApi
 import com.nendo.argosy.data.remote.romm.RomMFirmware
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.CompletableDeferred
@@ -34,12 +35,13 @@ class BiosFirmwareSyncTest {
     private var afterSyncRead: suspend () -> Unit = {}
     private var duringTransfer: () -> Unit = {}
     private lateinit var repository: BiosRepository
+    private lateinit var dao: FirmwareDao
 
     @Before
     fun setUp() {
         rows.clear()
         filesDir.deleteRecursively()
-        val dao = mockk<FirmwareDao>(relaxed = true)
+        dao = mockk(relaxed = true)
         coEvery { dao.getByRommId(any()) } coAnswers {
             val read = rows.firstOrNull { it.rommId == firstArg() }
             val hook = afterSyncRead
@@ -122,6 +124,33 @@ class BiosFirmwareSyncTest {
         downloadedAt = localPath?.let { Instant.EPOCH },
         lastVerifiedAt = null
     )
+
+    private fun storedAsListed(rommId: Long, name: String, localPath: String? = null) =
+        row(rommId, 3, name, localPath).copy(filePath = "bios/3ds/$name")
+
+    @Test
+    fun `a sync of firmware identical to the stored rows writes nothing`() = runBlocking {
+        rows += storedAsListed(10, "firmware.bin", localPath = "/bios/3ds/firmware.bin")
+        rows += storedAsListed(11, "aes_keys.txt")
+
+        repository.syncPlatformFirmware(3, "3ds", listOf(remote(10, "firmware.bin"), remote(11, "aes_keys.txt")))
+
+        coVerify(exactly = 0) { dao.upsertAll(any()) }
+        assertEquals(listOf(10L, 11L), rows.map { it.rommId }.sorted())
+    }
+
+    @Test
+    fun `a sync upserts only the row the server changed`() = runBlocking {
+        rows += storedAsListed(10, "firmware.bin", localPath = "/bios/3ds/firmware.bin")
+        rows += storedAsListed(11, "aes_keys.txt").copy(fileSizeBytes = 512)
+
+        repository.syncPlatformFirmware(3, "3ds", listOf(remote(10, "firmware.bin"), remote(11, "aes_keys.txt")))
+
+        coVerify(exactly = 1) { dao.upsertAll(match { written -> written.map { it.rommId } == listOf(11L) }) }
+        coVerify(exactly = 1) { dao.upsertAll(any()) }
+        assertEquals(1024L, rows.single { it.rommId == 11L }.fileSizeBytes)
+        assertEquals("/bios/3ds/firmware.bin", rows.single { it.rommId == 10L }.localPath)
+    }
 
     @Test
     fun `an empty server list clears only that platform's rows`() = runBlocking {

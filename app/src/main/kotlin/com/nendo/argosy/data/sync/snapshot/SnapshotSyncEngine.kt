@@ -385,7 +385,8 @@ class SnapshotSyncEngine @Inject constructor(
         val cached = when (local) {
             is LocalSave.Sigil -> CachedUnit(
                 SnapshotUnit(
-                    local.unit.data, local.unit.artifact, local.unit.contentHash, local.unit.identityHash,
+                    local.unit.data, SigilSaveHandler.pushName(ctx.game.platformSlug, local.unit),
+                    local.unit.contentHash, local.unit.identityHash,
                     local.unit.shape, SaveCacheEntity.FORMAT_NEUTRAL
                 ),
                 cacheId = null

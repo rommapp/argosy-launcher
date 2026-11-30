@@ -538,6 +538,25 @@ class SnapshotSyncEngineTest {
     }
 
     @Test
+    fun `a single-file game boy unit is pushed under the neutral name`() = runBlocking {
+        coEvery { gameDao.getById(GAME_ID) } returns game.copy(platformSlug = "gb")
+        coEvery { sigil.collect(GAME_ID, EMULATOR, any()) } returns
+            SigilCollect.Found(byteArrayOf(1, 2, 3), "Pokemon Red.srm", "content-a", "identity-a", SigilCollect.SHAPE_SINGLE)
+        coEvery { channelDao.get(3L, GAME_ID, "default") } returns null
+        coEvery { api.listChannels(listOf(FILE_ID)) } returns Response.success(emptyList())
+        val parts = slot<List<MultipartBody.Part>>()
+        coEvery { api.pushSnapshot(DEVICE, capture(parts)) } returns
+            Response.success(201, snapshotJson.toJson(snapshot(41, "content-a")).toResponseBody())
+
+        engine.sync(GAME_ID, EMULATOR, null)
+
+        val save = manifestOf(parts.captured).getJSONObject("save")
+        assertEquals("neutral", save.getString("format"))
+        assertEquals("SINGLE", save.getString("shape"))
+        assertEquals("save.sram", parts.captured[1].headers?.get("Content-Disposition")?.substringAfter("filename=\"")?.substringBefore('"'))
+    }
+
+    @Test
     fun `a native save with nothing to cache pushes nothing and is not a failure`() = runBlocking {
         stubNativeSave(ByteArray(64))
         coEvery {

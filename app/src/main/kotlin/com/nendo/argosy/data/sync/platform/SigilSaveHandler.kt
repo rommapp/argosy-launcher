@@ -125,6 +125,8 @@ class SigilSaveHandler @Inject constructor(
 
     companion object {
         private const val TAG = "SigilSaveHandler"
+        private const val NEUTRAL_SRAM_NAME = "save.sram"
+        private val SRAM_NAMED_SINGLE_PLATFORMS = setOf("gb", "gbc", "gba")
 
         private val LAYOUTS: Map<String, Map<String, String>> = mapOf(
             "gc" to mapOf("dolphin" to "dolphin_standalone", "dolphin_mmjr" to "dolphin_standalone"),
@@ -265,6 +267,20 @@ class SigilSaveHandler @Inject constructor(
                 else -> SigilCollect.SHAPE_FOLDER
             }
         }
+
+        /**
+         * The file name a unit is pushed under. Sigil names a single-file Game Boy family unit after
+         * the content. RomM's neutral name for that file is `save.sram`, and RomM up to 5.5.0-beta.1
+         * refuses any other name for it.
+         */
+        fun pushName(platformSlug: String, unit: SigilCollect.Found): String =
+            if (unit.shape == SigilCollect.SHAPE_SINGLE &&
+                PlatformDefinitions.getCanonicalSlug(platformSlug) in SRAM_NAMED_SINGLE_PLATFORMS
+            ) {
+                NEUTRAL_SRAM_NAME
+            } else {
+                unit.artifact
+            }
 
         fun layoutFor(emulatorId: String, platformSlug: String): String? {
             val canonical = PlatformDefinitions.getCanonicalSlug(platformSlug)

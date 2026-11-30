@@ -93,20 +93,6 @@ class PermissionHelper @Inject constructor() {
         return result
     }
 
-    /**
-     * Whether [packageName] still has an activity on a screen, focused or not, or null when the
-     * question cannot be answered and the caller must not read the silence as "gone".
-     *
-     * A second display keeps its app resumed while the launcher holds focus on the other one, so
-     * recency of use reports a perfectly live emulator as backgrounded the moment it stops being
-     * the focused app. The lifecycle stream does not: ACTIVITY_STOPPED is the only event that means
-     * no longer visible, and a paused-but-visible activity never reaches it. Each activity is
-     * tracked separately because a package hands off between its own activities, and the one being
-     * torn down can report STOPPED after its successor has already resumed.
-     */
-    fun isPackageOnScreen(context: Context, packageName: String): Boolean? =
-        scanLifecycle(context, packageName)?.onScreen
-
     private class LifecycleScan(
         val onScreen: Boolean?,
         val screenEvents: List<Pair<Long, Boolean>>
@@ -163,11 +149,9 @@ class PermissionHelper @Inject constructor() {
     }
 
     /**
-     * Whether [packageName] still holds a screen, falling back to how recently it was used when the
-     * window-level answer is unavailable. Anything asking "is that game still up" wants both halves:
-     * [isPackageOnScreen] is the accurate answer and frequently has none, while recency alone reports
-     * a perfectly live app on a second display as gone. Null when [usageStatsAvailability] is not
-     * [UsageStatsAvailability.AVAILABLE]; a null answer never means "gone".
+     * Whether [packageName] still has an activity on a screen, focused or not, from its lifecycle
+     * events, falling back to how recently it was used when those events don't answer. Null when
+     * [usageStatsAvailability] is not [UsageStatsAvailability.AVAILABLE]; null never means "gone".
      */
     fun isPackageOnScreenOrRecent(
         context: Context,

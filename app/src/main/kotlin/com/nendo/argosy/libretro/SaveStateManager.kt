@@ -675,8 +675,15 @@ class SaveStateManager(
      * carries, and it holds what it says: the most recent quick-save.
      */
     fun quickSave(retroView: GLRetroView, screenshot: Bitmap?): Boolean {
-        val stateData = try { retroView.serializeState() } catch (_: Exception) { null } ?: return false
+        val stateData = serializeStateOf(retroView) ?: return false
         return performQuickSave(stateData, screenshot, saveMemoryOf(retroView))
+    }
+
+    fun serializeStateOf(retroView: GLRetroView): ByteArray? = try {
+        retroView.serializeState()
+    } catch (e: Exception) {
+        Log.w(TAG, "[STATE] the core could not serialize its state", e)
+        null
     }
 
     fun performQuickSave(stateData: ByteArray, screenshot: Bitmap? = null, saveMemory: ByteArray? = null): Boolean {

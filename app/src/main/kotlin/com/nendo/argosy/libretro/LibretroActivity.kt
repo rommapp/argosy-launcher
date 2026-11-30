@@ -3152,11 +3152,7 @@ open class LibretroActivity : ComponentActivity() {
         val screenshot = pendingScreenshotCopy()
         lifecycleScope.launch(Dispatchers.IO) {
             val saved = try {
-                val stateData = if (canSerialize) {
-                    try { retroView.serializeState() } catch (_: Exception) { null }
-                } else {
-                    null
-                }
+                val stateData = if (canSerialize) saveStateManager.serializeStateOf(retroView) else null
                 stateData?.let {
                     saveStateManager.performSlotSave(
                         slotNumber,

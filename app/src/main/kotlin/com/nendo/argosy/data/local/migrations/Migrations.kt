@@ -4558,6 +4558,20 @@ object Migration_234_235 : Migration(234, 235) {
     }
 }
 
+/**
+ * Clears the cached cart features of every Game Boy and Game Boy Color game so the next scan
+ * records the Pokemon scratch-RAM bits Sigil now reads, which take that RAM out of the save
+ * identity. A game keeping its old features would hash the same save two ways.
+ */
+object Migration_235_236 : Migration(235, 236) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "UPDATE `games` SET `saveFeatures` = NULL WHERE `platformSlug` IN " +
+                "('gb', 'gbc', 'gameboy', 'game_boy', 'game-boy', 'gameboycolor', 'game_boy_color', 'game-boy-color')"
+        )
+    }
+}
+
 object Migration_203_204 : Migration(203, 204) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL(

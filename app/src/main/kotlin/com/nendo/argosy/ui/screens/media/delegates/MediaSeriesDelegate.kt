@@ -64,8 +64,7 @@ class MediaSeriesDelegate @Inject constructor(
             }
 
     /**
-     * Pulls a series' seasons from the server. Returns whether they arrived; the reason for a
-     * failure goes to the log, never to the screen.
+     * Pulls a series' seasons from the server and returns whether they arrived.
      */
     suspend fun refreshSeasons(seriesId: String): Boolean =
         when (val result = mediaRepository.refreshSeasons(seriesId)) {

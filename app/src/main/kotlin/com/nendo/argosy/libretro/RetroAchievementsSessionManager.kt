@@ -33,9 +33,9 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 /**
- * What the session may claim about itself. HARDCORE only after RetroAchievements accepted a
- * hardcore start with a verified hash and live definitions; PENDING until that answer; CASUAL
- * for every other outcome, including a refused or unreachable server.
+ * Which rules the session plays under. HARDCORE needs a hardcore launch, a verified hash, a session
+ * RetroAchievements started and live definitions; PENDING waits for those; CASUAL is every other
+ * outcome. HARDCORE does not mean unlocks reach RetroAchievements as hardcore.
  */
 enum class RASessionMode { PENDING, HARDCORE, CASUAL }
 

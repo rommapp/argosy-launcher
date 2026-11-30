@@ -38,6 +38,6 @@ data class HeroFocusSpec(
 
     private companion object {
         const val KEY_PRECISION = 100f
-        const val ANALYZER_REVISION = 2
+        const val ANALYZER_REVISION = 5
     }
 }

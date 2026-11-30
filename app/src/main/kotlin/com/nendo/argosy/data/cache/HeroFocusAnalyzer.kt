@@ -44,8 +44,32 @@ object HeroFocusAnalyzer {
     private const val SKIN_SATURATION_MIN = 0.18f
     private const val SKIN_SATURATION_MAX = 0.68f
     private const val SKIN_VALUE_MIN = 0.35f
+    private const val EYE_DARK_MAX = 0.3f
+    private const val EYE_CONTRAST = 0.55f
+    private const val EYE_SURROUND_SIGMA_RATIO = 4f / 128f
+    private const val EYE_MIN_SIZE_RATIO = 0.06f
+    private const val EYE_MAX_SIZE_RATIO = 0.22f
+    private const val EYE_MAX_ELONGATION = 2.2f
+    private const val EYE_MIN_FILL = 0.45f
+    private const val EYE_SIZE_RATIO = 1.8f
+    private const val EYE_LEVEL_TOLERANCE = 1.2f
+    private const val EYE_GAP_MIN = 1.5f
+    private const val EYE_GAP_MAX = 7f
+    private const val EYE_MAX_CANDIDATES = 8
+    private const val BODY_BORDER_RATIO = 0.06f
+    private const val BODY_BUCKET = 24
+    private const val BODY_FILL_SIGMA_RATIO = 1.5f / 128f
+    private const val BODY_FILL_THRESHOLD = 0.5f
+    private const val BODY_MIN_AREA = 0.04f
+    private const val BODY_MAX_AREA = 0.6f
 
-    fun analyze(pixels: IntArray, width: Int, height: Int, spec: HeroFocusSpec): HeroFocus {
+    fun analyze(
+        pixels: IntArray,
+        width: Int,
+        height: Int,
+        spec: HeroFocusSpec,
+        humanFaces: List<HeroFaceHint> = emptyList()
+    ): HeroFocus {
         if (width <= 0 || height <= 0 || pixels.size < width * height) return HeroFocus.CENTERED
         if (width.toFloat() / height <= spec.wideAspect) return HeroFocus.CENTERED
         val gray = FloatArray(width * height)
@@ -75,6 +99,23 @@ object HeroFocusAnalyzer {
         if (grayMax - grayMin < MIN_CONTRAST && saturationMax - saturationMin < MIN_CONTRAST) {
             return HeroFocus.CENTERED
         }
+        val drawnFace = largestFace(gray, width, height)?.let { HeroFaceHint(it.x, it.span) }
+        (humanFaces + listOfNotNull(drawnFace)).maxByOrNull { it.span }?.let { face ->
+            return HeroFocus(
+                narrowX = centeredOn(face.x, width, height, spec.narrowAspect),
+                wideX = centeredOn(face.x, width, height, spec.wideAspect),
+                y = 0f,
+                zoom = 1f
+            )
+        }
+        largestBody(pixels, width, height)?.let { bodyX ->
+            return HeroFocus(
+                narrowX = centeredOn(bodyX, width, height, spec.narrowAspect),
+                wideX = centeredOn(bodyX, width, height, spec.wideAspect),
+                y = 0f,
+                zoom = 1f
+            )
+        }
         val importance = importance(gray, saturation, skin, width, height)
         val integral = integralOf(importance, width, height)
         return HeroFocus(
@@ -86,6 +127,165 @@ object HeroFocusAnalyzer {
     }
 
     private class Window(val x: Float, val score: Double, val centerScore: Double)
+
+    internal class Blob(val x: Float, val y: Float, val size: Float)
+
+    internal class Face(val x: Float, val y: Float, val span: Float)
+
+    private fun centeredOn(x: Float, width: Int, height: Int, aspect: Float): Float {
+        val windowWidth = (height * aspect).coerceIn(1f, width.toFloat())
+        val slack = width - windowWidth
+        if (slack <= 0f) return 0f
+        val left = (x - windowWidth / 2f).coerceIn(0f, slack)
+        return 2f * left / slack - 1f
+    }
+
+    internal fun largestFace(gray: FloatArray, width: Int, height: Int): Face? {
+        val eyes = darkBlobs(gray, width, height)
+        if (eyes.size > EYE_MAX_CANDIDATES) return null
+        var best: Face? = null
+        for (i in eyes.indices) {
+            for (j in i + 1 until eyes.size) {
+                val a = eyes[i]
+                val b = eyes[j]
+                val size = (a.size + b.size) / 2f
+                if (max(a.size, b.size) > min(a.size, b.size) * EYE_SIZE_RATIO) continue
+                val dx = abs(a.x - b.x)
+                if (abs(a.y - b.y) > size * EYE_LEVEL_TOLERANCE) continue
+                if (dx < size * EYE_GAP_MIN || dx > size * EYE_GAP_MAX) continue
+                if (best == null || dx > best.span) {
+                    best = Face((a.x + b.x) / 2f, (a.y + b.y) / 2f, dx)
+                }
+            }
+        }
+        return best
+    }
+
+    internal fun largestBody(pixels: IntArray, width: Int, height: Int): Float? {
+        val ring = max(1, (min(width, height) * BODY_BORDER_RATIO).toInt())
+        val backdrop = HashSet<Int>()
+        for (y in 0 until height) {
+            for (x in 0 until width) {
+                if (x < ring || y < ring || x >= width - ring || y >= height - ring) {
+                    backdrop += colourBucket(pixels[y * width + x])
+                }
+            }
+        }
+        val foreground = FloatArray(width * height) { i ->
+            if (isBackdrop(pixels[i], backdrop)) 0f else 1f
+        }
+        val filled = gaussianBlur(foreground, width, height, max(width, height) * BODY_FILL_SIGMA_RATIO)
+        val mask = BooleanArray(width * height) { filled[it] >= BODY_FILL_THRESHOLD }
+        val seen = BooleanArray(width * height)
+        val stack = IntArray(width * height)
+        var bestCount = 0
+        var bestX = 0f
+        for (start in mask.indices) {
+            if (!mask[start] || seen[start]) continue
+            var top = 0
+            stack[top++] = start
+            seen[start] = true
+            var count = 0
+            var minX = width
+            var maxX = -1
+            var touchesSides = 0
+            while (top > 0) {
+                val i = stack[--top]
+                val x = i % width
+                val y = i / width
+                count++
+                minX = min(minX, x)
+                maxX = max(maxX, x)
+                if (x == 0 || x == width - 1) touchesSides++
+                for ((nx, ny) in arrayOf(x - 1 to y, x + 1 to y, x to y - 1, x to y + 1)) {
+                    if (nx !in 0 until width || ny !in 0 until height) continue
+                    val n = ny * width + nx
+                    if (mask[n] && !seen[n]) {
+                        seen[n] = true
+                        stack[top++] = n
+                    }
+                }
+            }
+            if (touchesSides > height) continue
+            if (count > bestCount) {
+                bestCount = count
+                bestX = (minX + maxX + 1) / 2f
+            }
+        }
+        val area = (width * height).toFloat()
+        if (bestCount < area * BODY_MIN_AREA || bestCount > area * BODY_MAX_AREA) return null
+        return bestX
+    }
+
+    private fun colourBucket(pixel: Int): Int {
+        val r = ((pixel shr 16) and 0xFF) / BODY_BUCKET
+        val g = ((pixel shr 8) and 0xFF) / BODY_BUCKET
+        val b = (pixel and 0xFF) / BODY_BUCKET
+        return (r shl 16) or (g shl 8) or b
+    }
+
+    private fun isBackdrop(pixel: Int, backdrop: Set<Int>): Boolean {
+        val bucket = colourBucket(pixel)
+        val r = bucket shr 16
+        val g = (bucket shr 8) and 0xFF
+        val b = bucket and 0xFF
+        for (dr in -1..1) for (dg in -1..1) for (db in -1..1) {
+            if (((r + dr) shl 16 or ((g + dg) shl 8) or (b + db)) in backdrop) return true
+        }
+        return false
+    }
+
+    internal fun darkBlobs(gray: FloatArray, width: Int, height: Int): List<Blob> {
+        val sigma = max(width, height) * EYE_SURROUND_SIGMA_RATIO
+        val surround = gaussianBlur(gray, width, height, sigma)
+        val dark = BooleanArray(width * height) { gray[it] < EYE_DARK_MAX && gray[it] < surround[it] * EYE_CONTRAST }
+        val seen = BooleanArray(width * height)
+        val minSide = height * EYE_MIN_SIZE_RATIO
+        val maxSide = height * EYE_MAX_SIZE_RATIO
+        val blobs = mutableListOf<Blob>()
+        val stack = IntArray(width * height)
+        for (start in dark.indices) {
+            if (!dark[start] || seen[start]) continue
+            var top = 0
+            stack[top++] = start
+            seen[start] = true
+            var count = 0
+            var sumX = 0f
+            var sumY = 0f
+            var minX = width
+            var maxX = -1
+            var minY = height
+            var maxY = -1
+            while (top > 0) {
+                val i = stack[--top]
+                val x = i % width
+                val y = i / width
+                count++
+                sumX += x
+                sumY += y
+                minX = min(minX, x)
+                maxX = max(maxX, x)
+                minY = min(minY, y)
+                maxY = max(maxY, y)
+                for ((nx, ny) in arrayOf(x - 1 to y, x + 1 to y, x to y - 1, x to y + 1)) {
+                    if (nx !in 0 until width || ny !in 0 until height) continue
+                    val n = ny * width + nx
+                    if (dark[n] && !seen[n]) {
+                        seen[n] = true
+                        stack[top++] = n
+                    }
+                }
+            }
+            val boxW = (maxX - minX + 1).toFloat()
+            val boxH = (maxY - minY + 1).toFloat()
+            val side = max(boxW, boxH)
+            if (side < minSide || side > maxSide) continue
+            if (max(boxW, boxH) > min(boxW, boxH) * EYE_MAX_ELONGATION) continue
+            if (count < boxW * boxH * EYE_MIN_FILL) continue
+            blobs += Blob(sumX / count + 0.5f, sumY / count + 0.5f, side)
+        }
+        return blobs
+    }
 
     private fun hue(r: Float, g: Float, b: Float, high: Float, low: Float): Float {
         val span = high - low

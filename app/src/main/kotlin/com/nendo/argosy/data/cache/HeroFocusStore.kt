@@ -12,7 +12,14 @@ import java.util.concurrent.ConcurrentHashMap
 
 private const val TAG = "HeroFocusStore"
 
-class HeroPixels(val pixels: IntArray, val width: Int, val height: Int)
+class HeroFaceHint(val x: Float, val span: Float)
+
+class HeroPixels(
+    val pixels: IntArray,
+    val width: Int,
+    val height: Int,
+    val humanFaces: List<HeroFaceHint> = emptyList()
+)
 
 interface HeroPixelSource {
     fun aspect(file: File): Float?
@@ -106,7 +113,7 @@ class HeroFocusStore(
                 HeroFocus.CENTERED
             } else {
                 val image = pixels(spec.analysisSize) ?: return HeroFocus.CENTERED
-                HeroFocusAnalyzer.analyze(image.pixels, image.width, image.height, spec)
+                HeroFocusAnalyzer.analyze(image.pixels, image.width, image.height, spec, image.humanFaces)
             }
         } catch (e: Exception) {
             Logger.warn(TAG, "Hero focus failed for $path: ${e.javaClass.simpleName}: ${e.message}")

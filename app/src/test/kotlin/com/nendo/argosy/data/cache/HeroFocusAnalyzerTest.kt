@@ -34,6 +34,82 @@ class HeroFocusAnalyzerTest {
         return pixels
     }
 
+    private val light = 0xFFF0D060.toInt()
+    private val eye = 0xFF101010.toInt()
+
+    private fun lightArt(width: Int, height: Int) = IntArray(width * height) { light }
+
+    private fun withEye(pixels: IntArray, width: Int, centreX: Int, centreY: Int, radius: Int): IntArray {
+        for (y in centreY - radius..centreY + radius) {
+            for (x in centreX - radius..centreX + radius) {
+                val dx = x - centreX
+                val dy = y - centreY
+                if (dx * dx + dy * dy <= radius * radius) pixels[y * width + x] = eye
+            }
+        }
+        return pixels
+    }
+
+    private fun withFace(pixels: IntArray, width: Int, centreX: Int, centreY: Int, eyeRadius: Int): IntArray {
+        val gap = eyeRadius * 4
+        return withEye(withEye(pixels, width, centreX - gap / 2, centreY, eyeRadius), width, centreX + gap / 2, centreY, eyeRadius)
+    }
+
+    @Test
+    fun `a face near the left edge centres both columns on it`() {
+        val pixels = withFace(lightArt(128, 72), width = 128, centreX = 34, centreY = 30, eyeRadius = 3)
+
+        val focus = HeroFocusAnalyzer.analyze(pixels, 128, 72, spec)
+
+        val narrowCentre = windowCentre(focus.narrowX, 128, 72, spec.narrowAspect, 1f)
+        val wideCentre = windowCentre(focus.wideX, 128, 72, spec.wideAspect, 1f)
+        assertTrue("narrow window centred at $narrowCentre", abs(narrowCentre - 34f) < 3f)
+        assertTrue("wide window centred at $wideCentre", abs(wideCentre - 34f) < 3f)
+    }
+
+    @Test
+    fun `with two faces the larger one wins`() {
+        val pixels = withFace(lightArt(128, 72), width = 128, centreX = 30, centreY = 30, eyeRadius = 2)
+            .let { withFace(it, width = 128, centreX = 96, centreY = 36, eyeRadius = 4) }
+
+        val focus = HeroFocusAnalyzer.analyze(pixels, 128, 72, spec)
+
+        val wideCentre = windowCentre(focus.wideX, 128, 72, spec.wideAspect, 1f)
+        assertTrue("wide window centred at $wideCentre", abs(wideCentre - 96f) < 3f)
+    }
+
+    @Test
+    fun `a detected human face outranks a smaller drawn face`() {
+        val pixels = withFace(lightArt(128, 72), width = 128, centreX = 30, centreY = 30, eyeRadius = 3)
+
+        val focus = HeroFocusAnalyzer.analyze(pixels, 128, 72, spec, listOf(HeroFaceHint(x = 95f, span = 20f)))
+
+        val wideCentre = windowCentre(focus.wideX, 128, 72, spec.wideAspect, 1f)
+        assertTrue("wide window centred at $wideCentre", abs(wideCentre - 95f) < 3f)
+    }
+
+    @Test
+    fun `a figure with no face is centred on its whole outline`() {
+        val figure = 0xFFC08040.toInt()
+        val pixels = lightArt(128, 72)
+        for (y in 15 until 60) for (x in 70 until 110) pixels[y * 128 + x] = figure
+
+        val focus = HeroFocusAnalyzer.analyze(pixels, 128, 72, spec)
+
+        val wideCentre = windowCentre(focus.wideX, 128, 72, spec.wideAspect, 1f)
+        assertTrue("wide window centred at $wideCentre", abs(wideCentre - 90f) < 3f)
+    }
+
+    @Test
+    fun `a single dark spot is not a face and falls back to the detail scan`() {
+        val pixels = withEye(lightArt(128, 72), width = 128, centreX = 30, centreY = 30, radius = 3)
+
+        assertEquals(null, HeroFocusAnalyzer.largestFace(FloatArray(128 * 72) { i ->
+            val p = pixels[i]
+            (0.299f * ((p shr 16) and 0xFF) + 0.587f * ((p shr 8) and 0xFF) + 0.114f * (p and 0xFF)) / 255f
+        }, 128, 72))
+    }
+
     private fun windowCentre(bias: Float, imageWidth: Int, imageHeight: Int, aspect: Float, zoom: Float): Float {
         val windowHeight = (imageHeight / zoom).roundToInt()
         val windowWidth = (windowHeight * aspect).roundToInt()

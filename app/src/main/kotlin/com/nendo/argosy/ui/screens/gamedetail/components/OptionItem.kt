@@ -3,6 +3,8 @@ package com.nendo.argosy.ui.screens.gamedetail.components
 import androidx.compose.foundation.background
 import com.nendo.argosy.ui.util.clickableNoFocus
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -20,7 +22,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.theme.Dimens
@@ -76,25 +82,47 @@ fun OptionItem(
                 modifier = Modifier.width(Dimens.iconSm)
             )
         }
-        androidx.compose.foundation.layout.Column(modifier = Modifier.weight(1f)) {
-            series?.let {
+        val labelBlock: @Composable () -> Unit = {
+            Column {
+                series?.let {
+                    Text(
+                        text = it,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
                 Text(
-                    text = it,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    text = label,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = contentColor
                 )
+                subtext?.let {
+                    Text(
+                        text = it,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = LocalArgosyTheme.current.focusAccent
+                    )
+                }
             }
-            Text(
-                text = label,
-                style = MaterialTheme.typography.bodyMedium,
-                color = contentColor
+        }
+        if (value != null && !isSelected && trailingIcon == null) {
+            LabelWithValue(
+                modifier = Modifier.weight(1f),
+                gap = Dimens.radiusLg,
+                label = labelBlock,
+                value = {
+                    Text(
+                        text = stringResource(R.string.gamedetail_option_item_value, value),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             )
-            subtext?.let {
-                Text(
-                    text = it,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = LocalArgosyTheme.current.focusAccent
-                )
+        } else {
+            Box(modifier = Modifier.weight(1f)) {
+                labelBlock()
             }
         }
         if (isSelected) {
@@ -112,12 +140,54 @@ fun OptionItem(
                 tint = trailingTint ?: contentColor,
                 modifier = Modifier.width(Dimens.iconSm)
             )
-        } else if (value != null) {
-            Text(
-                text = stringResource(R.string.gamedetail_option_item_value, value),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+        }
+    }
+}
+
+@Composable
+private fun LabelWithValue(
+    modifier: Modifier,
+    gap: Dp,
+    label: @Composable () -> Unit,
+    value: @Composable () -> Unit
+) {
+    Layout(
+        content = {
+            label()
+            value()
+        },
+        modifier = modifier
+    ) { measurables, constraints ->
+        val labelMeasurable = measurables[0]
+        val valueMeasurable = measurables[1]
+        val gapPx = gap.roundToPx()
+        val labelNatural = labelMeasurable.maxIntrinsicWidth(Constraints.Infinity)
+        val valueNatural = valueMeasurable.maxIntrinsicWidth(Constraints.Infinity)
+        val width = if (constraints.hasBoundedWidth) {
+            constraints.maxWidth
+        } else {
+            labelNatural + gapPx + valueNatural
+        }
+        val sideBySide = labelNatural + gapPx + valueNatural <= width ||
+            valueNatural <= (width - gapPx) / 2
+        val loose = Constraints(maxWidth = width)
+        if (sideBySide) {
+            val valuePlaceable = valueMeasurable.measure(Constraints(maxWidth = valueNatural.coerceAtMost(width)))
+            val labelPlaceable = labelMeasurable.measure(
+                Constraints(maxWidth = (width - gapPx - valuePlaceable.width).coerceAtLeast(0))
             )
+            val height = maxOf(labelPlaceable.height, valuePlaceable.height)
+            layout(width, height) {
+                labelPlaceable.placeRelative(0, (height - labelPlaceable.height) / 2)
+                valuePlaceable.placeRelative(width - valuePlaceable.width, (height - valuePlaceable.height) / 2)
+            }
+        } else {
+            val labelPlaceable = labelMeasurable.measure(loose)
+            val valuePlaceable = valueMeasurable.measure(loose)
+            layout(width, labelPlaceable.height + valuePlaceable.height) {
+                labelPlaceable.placeRelative(0, 0)
+                valuePlaceable.placeRelative(0, labelPlaceable.height)
+            }
         }
     }
 }

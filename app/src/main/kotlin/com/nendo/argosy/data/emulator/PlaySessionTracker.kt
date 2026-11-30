@@ -1158,7 +1158,11 @@ class PlaySessionTracker @Inject constructor(
         Logger.debug(TAG, "[SaveSync] SESSION | Force stopped service (no active session)")
     }
 
-    fun canResumeSession(gameId: Long, variantFileId: Long? = null): Boolean {
+    suspend fun canResumeSession(gameId: Long, variantFileId: Long? = null): Boolean = withContext(Dispatchers.IO) {
+        resumableOnScreen(gameId, variantFileId)
+    }
+
+    private fun resumableOnScreen(gameId: Long, variantFileId: Long?): Boolean {
         val session = _activeSession.value
         if (session == null) {
             Logger.debug(TAG, "canResumeSession($gameId): no active session")

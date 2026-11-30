@@ -3,6 +3,7 @@ package com.nendo.argosy.util
 import android.app.usage.UsageEvents
 import com.nendo.argosy.util.PermissionHelper.Companion.activityHoldsScreen
 import com.nendo.argosy.util.PermissionHelper.Companion.awakeMsBetween
+import com.nendo.argosy.util.PermissionHelper.Companion.awakeMsSince
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -49,5 +50,24 @@ class SleepAwarePresenceTest {
     @Test
     fun `a span with no screen events counts in full`() {
         assertEquals(12_000L, awakeMsBetween(0L, 12_000L, emptyList()))
+    }
+
+    @Test
+    fun `screen events from the shared scan before the last use are ignored`() {
+        val events = listOf(5_000L to false, 8_000L to true, 20_000L to false, 3_620_000L to true)
+        assertEquals(15_000L, awakeMsSince(10_000L, 3_625_000L, screenEvents = events))
+    }
+
+    @Test
+    fun `a sleep that began before the scanned window still does not count`() {
+        val twentyHours = 20 * 60 * 60 * 1000L
+        val wokeAt = twentyHours
+        val scanOnlySawTheWake = listOf(wokeAt to true)
+        assertEquals(5_000L, awakeMsSince(0L, wokeAt + 5_000L, screenEvents = scanOnlySawTheWake))
+    }
+
+    @Test
+    fun `an awake device with no screen events counts the whole span`() {
+        assertEquals(30_000L, awakeMsSince(10_000L, 40_000L, screenEvents = emptyList()))
     }
 }

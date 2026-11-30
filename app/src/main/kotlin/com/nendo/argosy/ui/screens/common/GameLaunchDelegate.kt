@@ -343,7 +343,8 @@ class GameLaunchDelegate @Inject constructor(
 
                 val resolvedVariantId = variantResolver.resolveVariant(game)?.id
 
-                val canResume = !sessionRequiresKill && playSessionTracker.canResumeSession(gameId, resolvedVariantId)
+                val canResume = !sessionRequiresKill &&
+                    playSessionTracker.canResumeSession(gameId, resolvedVariantId)
                 val emulatorPackage = emulatorResolver.getEmulatorPackageForGame(gameId, game.platformId, game.platformSlug)
                 val evictsOwnSessionAlive = !canResume && !sessionRequiresKill && activeSession != null &&
                     activeSession.gameId == gameId && activeSession.emulatorPackage == emulatorPackage &&

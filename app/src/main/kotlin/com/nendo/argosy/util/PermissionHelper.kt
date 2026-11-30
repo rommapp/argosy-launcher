@@ -40,20 +40,22 @@ class PermissionHelper @Inject constructor() {
         context.startActivity(intent)
     }
 
-    fun isPackageInForeground(context: Context, packageName: String, withinMs: Long = 5000): Boolean {
+    private fun isPackageInForeground(
+        context: Context,
+        packageName: String,
+        withinMs: Long,
+        scan: LifecycleScan?
+    ): Boolean {
         val last = lastForegroundTimestamp(context, packageName) ?: run {
             android.util.Log.d("PermissionHelper", "isPackageInForeground($packageName): no usage data, assuming backgrounded")
             return false
         }
         val now = System.currentTimeMillis()
-        val screenEvents = presenceEvents(context, last, now).mapNotNull {
-            when (it.kind) {
-                PresenceEventKind.SCREEN_INTERACTIVE -> it.timestamp to true
-                PresenceEventKind.SCREEN_NON_INTERACTIVE -> it.timestamp to false
-                else -> null
-            }
+        val age = if (scan == null) {
+            awakeMsBetween(last, now, emptyList())
+        } else {
+            awakeMsSince(last, now, scan.screenEvents)
         }
-        val age = awakeMsBetween(last, now, screenEvents)
         val fresh = age <= withinMs
         android.util.Log.d(
             "PermissionHelper",
@@ -106,24 +108,44 @@ class PermissionHelper @Inject constructor() {
      * tracked separately because a package hands off between its own activities, and the one being
      * torn down can report STOPPED after its successor has already resumed.
      */
-    fun isPackageOnScreen(context: Context, packageName: String): Boolean? {
+    fun isPackageOnScreen(context: Context, packageName: String): Boolean? =
+        scanLifecycle(context, packageName)?.onScreen
+
+    private class LifecycleScan(
+        val onScreen: Boolean?,
+        val screenEvents: List<Pair<Long, Boolean>>
+    )
+
+    private fun scanLifecycle(context: Context, packageName: String): LifecycleScan? {
         if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.Q) return null
         if (!hasUsageStatsPermission(context)) return null
         val usm = context.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
-        return ON_SCREEN_LOOKBACKS_MS.firstNotNullOfOrNull { lookbackMs ->
-            lastLifecycleOnScreen(usm, packageName, lookbackMs)
+        var latest: LifecycleScan? = null
+        for (lookbackMs in ON_SCREEN_LOOKBACKS_MS) {
+            val scan = scanLifecycleWindow(usm, packageName, lookbackMs)
+            if (scan.onScreen != null) return scan
+            latest = scan
         }
+        return latest
     }
 
-    private fun lastLifecycleOnScreen(usm: UsageStatsManager, packageName: String, lookbackMs: Long): Boolean? {
+    private fun scanLifecycleWindow(usm: UsageStatsManager, packageName: String, lookbackMs: Long): LifecycleScan {
         val now = System.currentTimeMillis()
-        val events = usm.queryEvents(now - lookbackMs, now)
+        val fromMs = now - lookbackMs
+        val events = usm.queryEvents(fromMs, now)
         val event = UsageEvents.Event()
         val lastByActivity = HashMap<String, Pair<Long, Int>>()
+        val screenEvents = ArrayList<Pair<Long, Boolean>>()
         var screenOffAt: Long? = null
         while (events.hasNextEvent()) {
             events.getNextEvent(event)
-            if (event.eventType == SCREEN_NON_INTERACTIVE) screenOffAt = event.timeStamp
+            when (event.eventType) {
+                SCREEN_INTERACTIVE -> screenEvents += event.timeStamp to true
+                SCREEN_NON_INTERACTIVE -> {
+                    screenOffAt = event.timeStamp
+                    screenEvents += event.timeStamp to false
+                }
+            }
             if (event.packageName != packageName) continue
             val type = event.eventType
             if (type != UsageEvents.Event.ACTIVITY_RESUMED &&
@@ -136,8 +158,12 @@ class PermissionHelper @Inject constructor() {
                 lastByActivity[key] = event.timeStamp to type
             }
         }
-        if (lastByActivity.isEmpty()) return null
-        return lastByActivity.values.any { (at, type) -> activityHoldsScreen(type, at, screenOffAt) }
+        val onScreen = if (lastByActivity.isEmpty()) {
+            null
+        } else {
+            lastByActivity.values.any { (at, type) -> activityHoldsScreen(type, at, screenOffAt) }
+        }
+        return LifecycleScan(onScreen, screenEvents)
     }
 
     /**
@@ -153,8 +179,9 @@ class PermissionHelper @Inject constructor() {
         recencyMs: Long = RECENT_USE_WINDOW_MS
     ): Boolean? {
         if (usageStatsAvailability(context) != UsageStatsAvailability.AVAILABLE) return null
-        isPackageOnScreen(context, packageName)?.let { return it }
-        return isPackageInForeground(context, packageName, recencyMs)
+        val scan = scanLifecycle(context, packageName)
+        scan?.onScreen?.let { return it }
+        return isPackageInForeground(context, packageName, recencyMs, scan)
     }
 
     /**
@@ -324,6 +351,9 @@ class PermissionHelper @Inject constructor() {
             if (on) awake += (toMs - cursor).coerceAtLeast(0)
             return awake
         }
+
+        internal fun awakeMsSince(lastUsedMs: Long, nowMs: Long, screenEvents: List<Pair<Long, Boolean>>): Long =
+            awakeMsBetween(lastUsedMs, nowMs, screenEvents.filter { it.first >= lastUsedMs })
 
         private const val SLEEP_STOP_SLACK_MS = 3_000L
         const val RECENT_USE_WINDOW_MS = 15_000L

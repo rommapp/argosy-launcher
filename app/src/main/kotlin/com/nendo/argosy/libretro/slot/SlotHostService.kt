@@ -101,8 +101,10 @@ class SlotHostService : Service() {
                     data.getLong(SlotProtocol.KEY_GAME_ID),
                     data.getBoolean(SlotProtocol.KEY_SKIP_SAVE_SYNC)
                 )
-                registry.slots.value[slotIndex]?.let { forgetFrame(it.taskId) }
+                val ended = registry.slots.value[slotIndex]
+                ended?.let { forgetFrame(it.taskId) }
                 registry.remove(slotIndex)
+                ended?.let { retireProcess(it) }
             }
             SlotProtocol.SHOW_RESUME -> showResume(slotIndex, data.getInt(SlotProtocol.KEY_DISPLAY_ID))
             else -> return false
@@ -151,6 +153,12 @@ class SlotHostService : Service() {
             send(slotIndex, SlotProtocol.RESUME_CLOSED, bundleOf(SlotProtocol.KEY_SHOWN to true))
         }
         if (!shown) send(slotIndex, SlotProtocol.RESUME_CLOSED, bundleOf(SlotProtocol.KEY_SHOWN to false))
+    }
+
+    private fun retireProcess(slot: LiveSlot) {
+        if (slot.pid <= 0 || slot.pid == android.os.Process.myPid()) return
+        Logger.debug(TAG, "slot ${slot.slotIndex} closed game ${slot.gameId}, ending its process ${slot.pid}")
+        android.os.Process.killProcess(slot.pid)
     }
 
     private fun resumedOwner(slotIndex: Int): String = "slot:$slotIndex"

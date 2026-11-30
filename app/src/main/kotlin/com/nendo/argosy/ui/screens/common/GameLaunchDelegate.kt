@@ -689,7 +689,7 @@ class GameLaunchDelegate @Inject constructor(
                 ?.let { pad ->
                     intent.putExtra(LibretroActivity.EXTRA_LAUNCH_CONTROLLER_ID, controllerIdOf(pad))
                 }
-            if (launchMode?.isHardcore != true) placeInSlot(intent)
+            placeInSlot(intent)
         }
         return intent
     }

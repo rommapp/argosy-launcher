@@ -15,6 +15,7 @@ import android.provider.Settings
 import android.util.Log
 import android.view.Display
 import android.view.KeyEvent
+import android.view.ViewConfiguration
 import android.view.accessibility.AccessibilityEvent
 import com.nendo.argosy.ArgosyActivity
 import com.nendo.argosy.ArgosyHomeIntent
@@ -68,6 +69,7 @@ class FocusAccessibilityService : AccessibilityService() {
         homeHoldFired = true
         openRunningScreen()
     }
+    private val homeDoubleTap = HomeDoubleTapGate(windowMs = ViewConfiguration.getDoubleTapTimeout().toLong())
     private var homeTakenFromArgosy = false
     private var argosyHomeHoldFired = false
     private val argosyHomeHold = Runnable {
@@ -164,6 +166,7 @@ class FocusAccessibilityService : AccessibilityService() {
         instance = null
         handler.removeCallbacks(homeHold)
         handler.removeCallbacks(argosyHomeHold)
+        homeDoubleTap.reset()
         keyFilter.reset()
         scope.cancel()
         Logger.info(TAG, "Accessibility service destroyed in $packageName")
@@ -175,6 +178,7 @@ class FocusAccessibilityService : AccessibilityService() {
         return when {
             systemHome && closesResumeOverlay(event) -> true
             systemHome && routesHomeToGame(event) -> true
+            systemHome && passesHomeDoubleTap(event) -> false
             systemHome && takesHomeFromExternalGame(event) -> true
             systemHome && takesHomeFromArgosy(event) -> true
             else -> keyFilter.onKey(event.keyCode, event.action, event.repeatCount, event.deviceId)
@@ -195,10 +199,17 @@ class FocusAccessibilityService : AccessibilityService() {
             homeTakenFromGame
         }
         KeyEvent.ACTION_UP -> (homeTakenFromGame && homeHoldFired).also {
+            if (homeTakenFromGame) homeDoubleTap.onTakenRelease(event.eventTime, held = homeHoldFired)
             homeTakenFromGame = false
             handler.removeCallbacks(homeHold)
             homeHoldFired = false
         }
+        else -> false
+    }
+
+    private fun passesHomeDoubleTap(event: KeyEvent): Boolean = when (event.action) {
+        KeyEvent.ACTION_DOWN -> homeDoubleTap.onDown(isRepeat = event.repeatCount > 0, atMs = event.eventTime)
+        KeyEvent.ACTION_UP -> homeDoubleTap.onUp()
         else -> false
     }
 

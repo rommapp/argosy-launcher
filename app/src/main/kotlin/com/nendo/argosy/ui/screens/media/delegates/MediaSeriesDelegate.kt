@@ -7,12 +7,15 @@ import com.nendo.argosy.ui.screens.media.MediaItemUi
 import com.nendo.argosy.ui.screens.media.MediaSeasonUi
 import com.nendo.argosy.ui.screens.media.toMediaItemUi
 import com.nendo.argosy.ui.screens.media.toMediaSeasonUi
+import com.nendo.argosy.util.Logger
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
+
+private const val TAG = "MediaSeries"
 
 /**
  * The season and episode half of a series detail view.
@@ -61,13 +64,16 @@ class MediaSeriesDelegate @Inject constructor(
             }
 
     /**
-     * Pulls a series' seasons from the server. Returns the failure message, or null when the seasons
-     * arrived.
+     * Pulls a series' seasons from the server. Returns whether they arrived; the reason for a
+     * failure goes to the log, never to the screen.
      */
-    suspend fun refreshSeasons(seriesId: String): String? =
+    suspend fun refreshSeasons(seriesId: String): Boolean =
         when (val result = mediaRepository.refreshSeasons(seriesId)) {
-            is JellyfinResult.Success -> null
-            is JellyfinResult.Error -> result.message
+            is JellyfinResult.Success -> true
+            is JellyfinResult.Error -> {
+                Logger.warn(TAG, "seasons refresh failed for $seriesId | ${result.message}")
+                false
+            }
         }
 
     /**

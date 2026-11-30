@@ -373,7 +373,7 @@ private fun MediaSeriesPane(
                     modifier = Modifier.fillMaxWidth().padding(Dimens.spacingLg)
                 )
 
-                episodesError != null -> MediaMessageState(
+                episodesError != null || uiState.seasonsUnavailable -> MediaMessageState(
                     icon = Icons.Outlined.Inbox,
                     title = stringResource(R.string.media_detail_episodes_error_title),
                     message = episodesError

@@ -526,9 +526,9 @@ class MediaDetailViewModel @Inject constructor(
     private fun observeSeasons(seriesId: String) {
         seasonsJob = viewModelScope.launch {
             launch {
-                val failure = seriesDelegate.refreshSeasons(seriesId) ?: return@launch
+                if (seriesDelegate.refreshSeasons(seriesId)) return@launch
                 if (seriesId != loadedItemId) return@launch
-                _uiState.update { if (it.seasons.isEmpty()) it.copy(episodesErrorMessage = failure) else it }
+                _uiState.update { if (it.seasons.isEmpty()) it.copy(seasonsUnavailable = true) else it }
             }
             seriesDelegate.seasonsFlow(seriesId).collect { seasons ->
                 if (seriesId != loadedItemId) return@collect
@@ -537,7 +537,8 @@ class MediaDetailViewModel @Inject constructor(
                 _uiState.update {
                     it.copy(
                         seasons = seasons,
-                        seasonIndex = index.coerceAtMost((seasons.size - 1).coerceAtLeast(0))
+                        seasonIndex = index.coerceAtMost((seasons.size - 1).coerceAtLeast(0)),
+                        seasonsUnavailable = it.seasonsUnavailable && seasons.isEmpty()
                     ).withRail()
                 }
                 seasons.getOrNull(index)?.let { openSeason(seriesId, it.itemId) }

@@ -336,6 +336,7 @@ data class MediaDetailUiState(
     val isLoadingEpisodes: Boolean = false,
     val errorMessage: String? = null,
     val episodesErrorMessage: String? = null,
+    val seasonsUnavailable: Boolean = false,
     val resumePrompt: MediaResumePrompt? = null,
     val downloadSummary: MediaDownloadSummary = MediaDownloadSummary(),
     val downloadPrompt: MediaDownloadPrompt? = null,

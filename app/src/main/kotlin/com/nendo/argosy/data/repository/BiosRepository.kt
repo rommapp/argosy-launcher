@@ -181,7 +181,7 @@ class BiosRepository @Inject constructor(
         var copied = 0
         for (file in sourceFiles) {
             try {
-                file.copyTo(File(targetDir, file.name), overwrite = true)
+                placeFirmwareCopy(file, File(targetDir, file.name))
                 copied++
             } catch (e: Exception) {
                 Logger.error(TAG, "Failed to copy BIOS file ${file.name} to $targetPath", e)
@@ -224,7 +224,7 @@ class BiosRepository @Inject constructor(
 
         Logger.info(TAG, "Syncing ${available.size} firmware files for $platformSlug")
 
-        val entities = available.map { fw ->
+        val entities = available.mapNotNull { fw ->
             val existing = firmwareDao.getByRommId(fw.id)
             FirmwareEntity(
                 id = existing?.id ?: 0,
@@ -239,7 +239,7 @@ class BiosRepository @Inject constructor(
                 localPath = existing?.localPath,
                 downloadedAt = existing?.downloadedAt,
                 lastVerifiedAt = existing?.lastVerifiedAt
-            )
+            ).takeIf { it != existing }
         }
 
         if (entities.isNotEmpty()) firmwareDao.upsertAll(entities)
@@ -680,8 +680,9 @@ class BiosRepository @Inject constructor(
                 val targetFile = File(targetDir, relativeTarget)
                 try {
                     targetFile.parentFile?.mkdirs()
-                    sourceFile.copyTo(targetFile, overwrite = true)
-                    Logger.debug(TAG, "Copied ${firmware.fileName} -> $targetFileName to $targetPath")
+                    if (placeFirmwareCopy(sourceFile, targetFile)) {
+                        Logger.debug(TAG, "Copied ${firmware.fileName} -> $targetFileName to $targetPath")
+                    }
                     copiedCount++
                 } catch (e: Exception) {
                     Logger.error(TAG, "Failed to copy ${firmware.fileName}: ${e.message}")
@@ -1141,6 +1142,16 @@ class BiosRepository @Inject constructor(
         }
         return md.digest().joinToString("") { "%02x".format(it) }
     }
+}
+
+internal fun placeFirmwareCopy(source: File, target: File): Boolean {
+    val current = target.isFile &&
+        target.length() == source.length() &&
+        target.lastModified() == source.lastModified()
+    if (current) return false
+    source.copyTo(target, overwrite = true)
+    target.setLastModified(source.lastModified())
+    return true
 }
 
 private object EdenProfileLayout {

@@ -190,11 +190,8 @@ data class EpisodePickerState(
 
 /**
  * Groups episodes into a season-by-season chooser: numbered seasons in broadcast order, then
- * seasons the server named without a number, then specials.
- *
- * [lockDownloaded] decides whether an episode already on the device can be ticked. A chooser that
- * fetches files locks it and lists it anyway, so a season reads as what it is rather than as what is
- * left of it; a chooser that only arranges episodes leaves it pickable.
+ * seasons the server named without a number, then specials. [lockDownloaded] lists episodes
+ * already on the device but stops them being ticked.
  */
 fun buildEpisodePickerRows(
     context: Context,

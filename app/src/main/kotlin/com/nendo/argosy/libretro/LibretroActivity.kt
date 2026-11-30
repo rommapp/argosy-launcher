@@ -1340,9 +1340,9 @@ open class LibretroActivity : ComponentActivity() {
             cheatsRepository = cheatsRepository,
             canSerialize = { canSerialize },
             isHardcore = { hardcoreMode },
-            scope = lifecycleScope
+            scope = lifecycleScope,
+            withLiveCore = { block -> withLiveCore(block) != null }
         )
-        cheatManager.setRetroView(retroView)
         netplay.attachCheatSessionManager(cheatManager)
     }
 
@@ -3023,6 +3023,12 @@ open class LibretroActivity : ComponentActivity() {
         coreGate.destroy { if (::retroView.isInitialized) retroView.destroyNative() }
     }
 
+    private fun endNetplayBeforeCoreDestroy() {
+        if (!::netplay.isInitialized) return
+        netplay.gracefullyEndIfActive()
+        netplay.shutdown()
+    }
+
     private fun runReservedOffMain(work: () -> Unit) {
         val reservation = coreGate.reserve()
         lifecycleScope.launch(Dispatchers.IO + kotlinx.coroutines.NonCancellable) {
@@ -3082,13 +3088,7 @@ open class LibretroActivity : ComponentActivity() {
             if (stateClaimed) autoSaveStateCaptured.set(false)
             return
         }
-        saveStateManager.performSlotSave(
-            SaveStateManager.AUTO_SLOT,
-            stateData,
-            screenshot,
-            { captured.second },
-            SaveStateManager.RECORD_INLINE
-        )
+        saveStateManager.performSlotSave(SaveStateManager.AUTO_SLOT, stateData, screenshot) { captured.second }
         Log.d(TAG, "Auto-saved state on close")
     }
 
@@ -3122,6 +3122,7 @@ open class LibretroActivity : ComponentActivity() {
                     } finally {
                         screenshot?.recycle()
                     }
+                    endNetplayBeforeCoreDestroy()
                     destroyCore()
                     sessionLink.cacheForQuit()
                 }
@@ -3209,13 +3210,9 @@ open class LibretroActivity : ComponentActivity() {
             val saved = try {
                 val stateData = withSerializableCore { view -> saveStateManager.serializeStateOf(view) }
                 stateData?.let {
-                    saveStateManager.performSlotSave(
-                        slotNumber,
-                        it,
-                        screenshot,
-                        { withLiveCore { view -> saveStateManager.saveMemoryOf(view) } },
-                        SaveStateManager.RECORD_INLINE
-                    )
+                    saveStateManager.performSlotSave(slotNumber, it, screenshot) {
+                        withLiveCore { view -> saveStateManager.saveMemoryOf(view) }
+                    }
                 }
             } finally {
                 screenshot?.recycle()
@@ -4250,7 +4247,10 @@ open class LibretroActivity : ComponentActivity() {
             if (pauseFrame != null) {
                 persistPauseFrame(pauseFrame, touchBackdrop = true)
             }
-            if (isFinishing) destroyCore()
+            if (isFinishing) {
+                endNetplayBeforeCoreDestroy()
+                destroyCore()
+            }
             retroView.onPause()
         }
         super.onPause()
@@ -4563,6 +4563,7 @@ open class LibretroActivity : ComponentActivity() {
         if (liveGame === ownLiveGame) liveGame = null
         quickPanelOverlay.hideNow()
         hideSecondScreen()
+        endNetplayBeforeCoreDestroy()
         destroyCore()
         if (isFinishing) speedrunTimer.disarm()
         portResolver.removePortClaimedListener(seatClaimedListener)
@@ -4578,7 +4579,6 @@ open class LibretroActivity : ComponentActivity() {
             dsm.sessionRefocus = null
             dsm.unregisterLiveMoveHost(liveMoveHost)
         }
-        if (::netplay.isInitialized) netplay.shutdown()
         if (::achievementBridge.isInitialized) achievementBridge.destroy()
         if (isFinishing) {
             sessionLink.endSessionIfOwned(gameId, skipSaveSync = isGuestJoinedSession)

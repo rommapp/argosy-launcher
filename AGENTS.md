@@ -70,9 +70,11 @@ exception is legitimate, and the boundary where it becomes a violation again.
   one on main, and the new one's LibretroDroid.create unloads whatever core is
   loaded; the old core has to be gone first, and only a blocking destroy
   orders the two. The screen is already off when this runs. Every serialize,
-  unserialize and destroyNative call in LibretroActivity goes through one core
-  lock (CoreGate), so this destroy may wait on that lock for an in-flight save
-  to finish; no other path makes main wait on it. Any other blocking native
+  unserialize and destroyNative call in LibretroActivity and CheatSessionManager
+  goes through one core lock (CoreGate), so this destroy may wait on that lock
+  for an in-flight save to finish; no other path makes main wait on it. Netplay
+  is ended before every destroy; its per-frame calls run on the GL thread and
+  never take the lock, which destroy holds while it waits on that thread. Any other blocking native
   call on main is still a violation.
 
 ## Feature completeness (what "done" means)

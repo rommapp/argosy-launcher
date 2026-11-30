@@ -16,6 +16,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertFalse
@@ -38,12 +39,20 @@ class CheatSessionManagerNetplayTest {
         )
     }
 
-    private fun buildManager(
-        scope: CoroutineScope,
+    private class Built(
+        val manager: CheatSessionManager,
+        val cheatDao: CheatDao,
+        val core: CoreGate
+    )
+
+    private fun TestScope.buildManager(
+        view: GLRetroView,
         initialCheats: List<CheatEntity>,
         canSerialize: Boolean = true,
         hardcore: Boolean = false
-    ): Triple<CheatSessionManager, CheatDao, CheatsRepository> {
+    ): Built {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val scope = CoroutineScope(dispatcher + Job())
         val cheatDao = mockk<CheatDao>(relaxed = true)
         val gameDao = mockk<GameDao>(relaxed = true)
         val repository = mockk<CheatsRepository>(relaxed = true)
@@ -52,6 +61,7 @@ class CheatSessionManagerNetplayTest {
         coEvery { repository.resolveSelectedVariant(any()) } returns null
         coEvery { repository.isConfigured() } returns false
         coEvery { gameDao.getById(any()) } returns null
+        val core = CoreGate()
         val manager = CheatSessionManager(
             gameId = 1L,
             cheatDao = cheatDao,
@@ -59,32 +69,31 @@ class CheatSessionManagerNetplayTest {
             cheatsRepository = repository,
             canSerialize = { canSerialize },
             isHardcore = { hardcore },
-            scope = scope
+            scope = scope,
+            withLiveCore = { block -> core.withLiveCore { block(view) } != null },
+            coreDispatcher = dispatcher
         )
         manager.loadCheats(hardcoreMode = hardcore)
-        return Triple(manager, cheatDao, repository)
+        return Built(manager, cheatDao, core)
     }
 
     @Test
     fun hardcoreSessionsRefuseToEnableOrCreateCheats() = runTest {
-        val scope = CoroutineScope(StandardTestDispatcher(testScheduler) + Job())
         val view = mockk<GLRetroView>(relaxed = true)
-        val (manager, cheatDao, _) = buildManager(scope, listOf(cheatEntity(1L, enabled = false)), hardcore = true)
-        manager.setRetroView(view)
+        val built = buildManager(view, listOf(cheatEntity(1L, enabled = false)), hardcore = true)
         advanceUntilIdle()
 
-        manager.handleToggleCheat(1L, enabled = true)
-        manager.handleCreateCheat(address = 0x10, value = 1, description = "x")
+        built.manager.handleToggleCheat(1L, enabled = true)
+        built.manager.handleCreateCheat(address = 0x10, value = 1, description = "x")
         advanceUntilIdle()
 
-        coVerify(exactly = 0) { cheatDao.setEnabled(any(), true, any()) }
-        coVerify(exactly = 0) { cheatDao.insert(any()) }
+        coVerify(exactly = 0) { built.cheatDao.setEnabled(any(), true, any()) }
+        coVerify(exactly = 0) { built.cheatDao.insert(any()) }
         verify(exactly = 0) { view.setCheat(any(), true, any()) }
     }
 
     @Test
     fun disableAllAndCycleDisablesEnabledCheatsAndCyclesState() = runTest {
-        val scope = CoroutineScope(StandardTestDispatcher(testScheduler) + Job())
         val view = mockk<GLRetroView>(relaxed = true)
         every { view.serializeState() } returns byteArrayOf(1, 2, 3)
         every { view.resetCheat() } just Runs
@@ -92,53 +101,61 @@ class CheatSessionManagerNetplayTest {
 
         val enabled = cheatEntity(1L, enabled = true)
         val disabled = cheatEntity(2L, enabled = false)
-        val (manager, cheatDao, _) = buildManager(scope, listOf(enabled, disabled))
-        manager.setRetroView(view)
+        val built = buildManager(view, listOf(enabled, disabled))
         advanceUntilIdle()
-        assertTrue(manager.hasAnyEnabledCheats)
+        assertTrue(built.manager.hasAnyEnabledCheats)
 
-        manager.disableAllAndCycleForNetplay()
+        built.manager.disableAllAndCycleForNetplay()
 
-        coVerify(exactly = 1) { cheatDao.setEnabled(1L, false, any()) }
-        coVerify(exactly = 0) { cheatDao.setEnabled(2L, any(), any()) }
+        coVerify(exactly = 1) { built.cheatDao.setEnabled(1L, false, any()) }
+        coVerify(exactly = 0) { built.cheatDao.setEnabled(2L, any(), any()) }
         verify(exactly = 1) { view.serializeState() }
         verify(exactly = 1) { view.resetCheat() }
         verify(exactly = 1) { view.unserializeState(any()) }
-        assertFalse(manager.hasAnyEnabledCheats)
+        assertFalse(built.manager.hasAnyEnabledCheats)
+    }
+
+    @Test
+    fun disableAllAndCycleNeverTouchesADestroyedCore() = runTest {
+        val view = mockk<GLRetroView>(relaxed = true)
+        val built = buildManager(view, listOf(cheatEntity(1L, enabled = true)))
+        advanceUntilIdle()
+        built.core.destroy {}
+
+        built.manager.disableAllAndCycleForNetplay()
+
+        verify(exactly = 0) { view.serializeState() }
+        verify(exactly = 0) { view.resetCheat() }
+        verify(exactly = 0) { view.unserializeState(any()) }
     }
 
     @Test
     fun disableAllAndCycleSkipsTheStateRoundTripWhenTheCoreCannotSerialize() = runTest {
-        val scope = CoroutineScope(StandardTestDispatcher(testScheduler) + Job())
         val view = mockk<GLRetroView>(relaxed = true)
         every { view.resetCheat() } just Runs
 
-        val enabled = cheatEntity(1L, enabled = true)
-        val (manager, _, _) = buildManager(scope, listOf(enabled), canSerialize = false)
-        manager.setRetroView(view)
+        val built = buildManager(view, listOf(cheatEntity(1L, enabled = true)), canSerialize = false)
         advanceUntilIdle()
 
-        manager.disableAllAndCycleForNetplay()
+        built.manager.disableAllAndCycleForNetplay()
 
         verify(exactly = 0) { view.serializeState() }
         verify(exactly = 0) { view.unserializeState(any()) }
         verify(exactly = 1) { view.resetCheat() }
-        assertFalse(manager.hasAnyEnabledCheats)
+        assertFalse(built.manager.hasAnyEnabledCheats)
     }
 
     @Test
     fun disableAllAndCycleIsNoOpWhenNothingEnabled() = runTest {
-        val scope = CoroutineScope(StandardTestDispatcher(testScheduler) + Job())
         val view = mockk<GLRetroView>(relaxed = true)
 
-        val (manager, cheatDao, _) = buildManager(scope, listOf(cheatEntity(1L, enabled = false)))
-        manager.setRetroView(view)
+        val built = buildManager(view, listOf(cheatEntity(1L, enabled = false)))
         advanceUntilIdle()
-        assertFalse(manager.hasAnyEnabledCheats)
+        assertFalse(built.manager.hasAnyEnabledCheats)
 
-        manager.disableAllAndCycleForNetplay()
+        built.manager.disableAllAndCycleForNetplay()
 
-        coVerify(exactly = 0) { cheatDao.setEnabled(any(), any(), any()) }
+        coVerify(exactly = 0) { built.cheatDao.setEnabled(any(), any(), any()) }
         verify(exactly = 0) { view.serializeState() }
         verify(exactly = 0) { view.resetCheat() }
     }

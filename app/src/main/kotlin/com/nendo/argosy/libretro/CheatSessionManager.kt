@@ -11,8 +11,11 @@ import com.nendo.argosy.data.local.entity.CheatEntity
 import com.nendo.argosy.data.local.entity.CheatVariantTuple
 import com.nendo.argosy.libretro.scanner.MemoryScanner
 import com.swordfish.libretrodroid.GLRetroView
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class CheatSessionManager(
     private val gameId: Long,
@@ -21,7 +24,9 @@ class CheatSessionManager(
     private val cheatsRepository: CheatsRepository,
     private val canSerialize: () -> Boolean,
     private val isHardcore: () -> Boolean,
-    private val scope: CoroutineScope
+    private val scope: CoroutineScope,
+    private val withLiveCore: ((GLRetroView) -> Unit) -> Boolean,
+    private val coreDispatcher: CoroutineDispatcher = Dispatchers.IO
 ) {
     val memoryScanner = MemoryScanner()
 
@@ -35,11 +40,9 @@ class CheatSessionManager(
         private set
 
     private var cheatsNeedReset = false
-    private var retroView: GLRetroView? = null
 
-    fun setRetroView(view: GLRetroView) {
-        retroView = view
-    }
+    private suspend fun onCore(block: (GLRetroView) -> Unit): Boolean =
+        withContext(coreDispatcher) { withLiveCore(block) }
 
     fun loadCheats(hardcoreMode: Boolean) {
         scope.launch {
@@ -61,7 +64,7 @@ class CheatSessionManager(
             cheats = cheatsRepository.getCheatsForGame(gameId)
             Log.d(TAG, "Loaded ${cheats.size} cheats for game $gameId, ${variants.size} variants, selected=$selectedVariant")
             if (cheats.any { it.enabled }) {
-                applyAllEnabledCheats(hardcoreMode)
+                applyEnabledCheats(hardcoreMode)
             }
         }
     }
@@ -73,11 +76,7 @@ class CheatSessionManager(
             cheats = cheatsRepository.getCheatsForGame(gameId)
             Log.d(TAG, "Selected variant: region=$region, version=$version, cheats=${cheats.size}")
 
-            val view = retroView
-            if (view != null) {
-                view.resetCheat()
-                applyAllEnabledCheats(hardcoreMode)
-            }
+            if (onCore { it.resetCheat() }) applyEnabledCheats(hardcoreMode)
         }
     }
 
@@ -124,7 +123,7 @@ class CheatSessionManager(
             if (cheat?.enabled == true && !isHardcore()) {
                 val updatedCheat = cheats.find { it.id == cheatId }
                 if (updatedCheat != null) {
-                    retroView?.setCheat(updatedCheat.cheatIndex, true, updatedCheat.code)
+                    onCore { it.setCheat(updatedCheat.cheatIndex, true, updatedCheat.code) }
                 }
             }
             Log.d(TAG, "Updated cheat $cheatId: $description -> $code")
@@ -135,7 +134,7 @@ class CheatSessionManager(
         scope.launch {
             val cheat = cheats.find { it.id == cheatId }
             if (cheat?.enabled == true) {
-                retroView?.setCheat(cheat.cheatIndex, false, cheat.code)
+                onCore { it.setCheat(cheat.cheatIndex, false, cheat.code) }
             }
             cheatDao.deleteById(cheatId)
             cheats = cheatsRepository.getCheatsForGame(gameId)
@@ -145,10 +144,17 @@ class CheatSessionManager(
 
     fun applyAllEnabledCheats(hardcoreMode: Boolean) {
         if (hardcoreMode) return
-        val view = retroView ?: return
-        cheats.filter { it.enabled }.forEach { cheat ->
-            view.setCheat(cheat.cheatIndex, true, cheat.code)
-            Log.d(TAG, "Applied enabled cheat ${cheat.cheatIndex}: ${cheat.description}")
+        scope.launch { applyEnabledCheats(hardcoreMode) }
+    }
+
+    private suspend fun applyEnabledCheats(hardcoreMode: Boolean) {
+        if (hardcoreMode) return
+        val enabled = cheats.filter { it.enabled }
+        onCore { view ->
+            enabled.forEach { cheat ->
+                view.setCheat(cheat.cheatIndex, true, cheat.code)
+                Log.d(TAG, "Applied enabled cheat ${cheat.cheatIndex}: ${cheat.description}")
+            }
         }
     }
 
@@ -166,22 +172,21 @@ class CheatSessionManager(
             cheatDao.setEnabled(cheat.id, false, now)
         }
         cheats = cheatsRepository.getCheatsForGame(gameId)
-        val view = retroView
-        if (view != null) {
-            cycleCheatsThroughState(view)
+        if (onCore(::cycleCheatsThroughState)) {
             Log.d(TAG, "Netplay cheats: disabled all enabled cheats and cycled state")
         } else {
-            Log.w(TAG, "Netplay cheats: retroView null during disable-and-cycle")
+            Log.w(TAG, "Netplay cheats: no live core during disable-and-cycle")
         }
     }
 
     fun flushCheatReset() {
         if (!cheatsNeedReset) return
-        val view = retroView ?: return
         cheatsNeedReset = false
-        cycleCheatsThroughState(view)
-        applyAllEnabledCheats(isHardcore())
-        Log.d(TAG, "Flushed cheat reset cycle")
+        scope.launch {
+            if (!onCore(::cycleCheatsThroughState)) return@launch
+            applyEnabledCheats(isHardcore())
+            Log.d(TAG, "Flushed cheat reset cycle")
+        }
     }
 
     /**
@@ -201,16 +206,11 @@ class CheatSessionManager(
         view.unserializeState(stateData)
     }
 
-    private fun applyCheat(cheatId: Long, enabled: Boolean) {
-        val view = retroView ?: return
+    private suspend fun applyCheat(cheatId: Long, enabled: Boolean) {
         val cheat = cheats.find { it.id == cheatId } ?: return
-        if (enabled) {
-            if (isHardcore()) return
-            view.setCheat(cheat.cheatIndex, true, cheat.code)
-        } else {
-            view.setCheat(cheat.cheatIndex, false, cheat.code)
-            cheatsNeedReset = true
-        }
+        if (enabled && isHardcore()) return
+        if (!onCore { it.setCheat(cheat.cheatIndex, enabled, cheat.code) }) return
+        if (!enabled) cheatsNeedReset = true
         Log.d(TAG, "Applied cheat ${cheat.cheatIndex}: $enabled - ${cheat.description}")
     }
 

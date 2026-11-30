@@ -25,10 +25,9 @@ class HotkeyDispatcher(
     private val onFastForwardChanged: (Boolean) -> Unit,
     private val onRewindChanged: (Boolean) -> Unit,
     private val onResetGame: () -> Unit,
-    private val onAutoSaveState: () -> Unit,
+    private val onQuickSuspend: () -> Unit,
     private val onCycleCoreOption: (String, Int, List<String>) -> Unit,
     private val onSendCoreInput: (Int, CoreInputMode) -> Unit,
-    private val onQuit: () -> Unit,
     private val onSpeedrunSplit: () -> Unit,
     private val onSpeedrunUndoSplit: () -> Unit,
     private val onSpeedrunSkipSplit: () -> Unit,
@@ -128,9 +127,7 @@ class HotkeyDispatcher(
                 return true
             }
             HotkeyAction.QUICK_SUSPEND -> {
-                onAutoSaveState()
-                saveStateManager.saveSram(getRetroView())
-                onQuit()
+                onQuickSuspend()
                 return true
             }
             HotkeyAction.RESET_GAME -> {

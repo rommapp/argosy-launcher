@@ -26,7 +26,8 @@ class HotkeyDispatcherTest {
         retroView: GLRetroView = mockk(relaxed = true),
         sunSteps: MutableList<Int> = mutableListOf(),
         recenters: MutableList<Unit> = mutableListOf(),
-        runOffMain: (() -> Unit) -> Unit = { it() }
+        runOffMain: (() -> Unit) -> Unit = { it() },
+        quickSuspends: MutableList<Unit> = mutableListOf()
     ): HotkeyDispatcher {
         every { saveStateManager.performQuickSave(any(), any(), any()) } returns true
         every { saveStateManager.performQuickLoad(any()) } returns quickLoadSucceeds
@@ -46,7 +47,7 @@ class HotkeyDispatcherTest {
             onFastForwardChanged = {},
             onRewindChanged = {},
             onResetGame = {},
-            onAutoSaveState = {},
+            onQuickSuspend = { quickSuspends.add(Unit) },
             onCycleCoreOption = { _, _, _ -> },
             onSendCoreInput = { _, _ -> },
             onSpeedrunSplit = {},
@@ -56,7 +57,6 @@ class HotkeyDispatcherTest {
             onSpeedrunResetTimer = {},
             onStepSunLevel = { sunSteps.add(it) },
             onRecenterGyroAim = { recenters.add(Unit) },
-            onQuit = {},
             runOffMain = runOffMain
         )
     }
@@ -136,6 +136,29 @@ class HotkeyDispatcherTest {
             listOf(notice(NotificationSeverity.SUCCESS, R.string.ingame_hotkey_quicksave_success_title)),
             notices
         )
+    }
+
+    @Test
+    fun quickSuspend_hands_the_whole_suspend_to_the_activity_without_touching_the_core() {
+        val saveStateManager: SaveStateManager = mockk(relaxed = true)
+        val retroView: GLRetroView = mockk(relaxed = true)
+        val suspends = mutableListOf<Unit>()
+        val dispatcher = build(
+            false,
+            null,
+            saveStateManager = saveStateManager,
+            retroView = retroView,
+            quickSuspends = suspends
+        )
+
+        dispatcher.dispatch(config(HotkeyAction.QUICK_SUSPEND))
+
+        assertEquals(1, suspends.size)
+        verify(exactly = 0) { saveStateManager.saveSram(any()) }
+        verify(exactly = 0) { saveStateManager.saveSramCapturingMemory(any()) }
+        verify(exactly = 0) { saveStateManager.saveMemoryOf(any()) }
+        verify(exactly = 0) { retroView.serializeSRAM() }
+        verify(exactly = 0) { retroView.serializeState() }
     }
 
     @Test

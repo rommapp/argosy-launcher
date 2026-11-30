@@ -1356,10 +1356,9 @@ open class LibretroActivity : ComponentActivity() {
             isNetplayInSession = { netplay.inSession },
             getNetplayRole = { netplay.role },
             onShowMenu = ::showMenu,
-            onAutoSaveState = ::performAutoSaveState,
+            onQuickSuspend = { quitWithAutoSave {} },
             onCycleCoreOption = { key, direction, values -> cycleCoreOption(key, direction, values) },
             onSendCoreInput = ::sendCoreInput,
-            onQuit = ::finish,
             onGameReset = { speedrunTimer.onGameReset(speedrunStartOnReset) },
             onSpeedrunSplit = { speedrunTimer.split() },
             onSpeedrunUndoSplit = { speedrunTimer.undoSplit() },
@@ -2992,23 +2991,9 @@ open class LibretroActivity : ComponentActivity() {
                 }
                 hideMenu()
             }
-            InGameMenuAction.Quit -> {
-                isClosing = true
-                deferredMenuPause?.cancel()
-                lifecycleScope.launch {
-                    try {
-                        withContext(kotlinx.coroutines.Dispatchers.IO + kotlinx.coroutines.NonCancellable) {
-                            awaitSaveFlushWindow()
-                            withContext(kotlinx.coroutines.Dispatchers.Main) { menuVisible = false }
-                            performAutoSaveStateAndSram()
-                            coreDestroyed = true
-                            retroView.destroyNative()
-                            sessionLink.cacheForQuit()
-                        }
-                    } finally {
-                        finish()
-                    }
-                }
+            InGameMenuAction.Quit -> quitWithAutoSave {
+                awaitSaveFlushWindow()
+                withContext(Dispatchers.Main) { menuVisible = false }
             }
             InGameMenuAction.Netplay -> if (!hardcoreMode) {
                 openMenuSection(com.nendo.argosy.libretro.ui.InGameMenuSection.NETPLAY)
@@ -3035,19 +3020,48 @@ open class LibretroActivity : ComponentActivity() {
     private val canSerialize: Boolean
         get() = statesSupported && !hardcoreMode && coreLoadedSuccessfully && !coreDestroyed
 
-    private fun performAutoSaveState() {
-        val stateData = captureAutoState() ?: return
-        writeAutoState(stateData, null, saveStateManager.saveMemoryOf(retroView))
+    private fun performAutoSaveStateAndSram(fallbackScreenshot: Bitmap?, recordOn: (() -> Unit) -> Unit) {
+        val stateData = captureAutoState()
+        val sram = if (!isGuestJoinedSession && !coreDestroyed) {
+            saveStateManager.saveSramCapturingMemory(retroView)
+        } else {
+            SaveStateManager.SramCapture.NotAsked
+        }
+        stateData ?: return
+        val saveMemory: () -> ByteArray? = when (sram) {
+            is SaveStateManager.SramCapture.Captured -> { { sram.bytes } }
+            SaveStateManager.SramCapture.Empty -> { { null } }
+            SaveStateManager.SramCapture.NotAsked -> {
+                { if (coreDestroyed || isFinishing) null else saveStateManager.saveMemoryOf(retroView) }
+            }
+        }
+        saveStateManager.performSlotSave(
+            SaveStateManager.AUTO_SLOT,
+            stateData,
+            pendingSaveScreenshot ?: fallbackScreenshot,
+            saveMemory,
+            recordOn
+        )
+        Log.d(TAG, "Auto-saved state on close")
     }
 
-    private fun performAutoSaveStateAndSram(
-        fallbackScreenshot: Bitmap? = null,
-        recordOn: (() -> Unit) -> Unit = { it() }
-    ) {
-        val stateData = captureAutoState()
-        val sram = if (!isGuestJoinedSession && !coreDestroyed) saveStateManager.saveSramCapturingMemory(retroView) else null
-        stateData ?: return
-        writeAutoState(stateData, fallbackScreenshot, sram ?: saveStateManager.saveMemoryOf(retroView), recordOn)
+    private fun quitWithAutoSave(beforeSave: suspend () -> Unit) {
+        if (isClosing) return
+        isClosing = true
+        deferredMenuPause?.cancel()
+        lifecycleScope.launch {
+            try {
+                withContext(Dispatchers.IO + kotlinx.coroutines.NonCancellable) {
+                    beforeSave()
+                    performAutoSaveStateAndSram(null, SaveStateManager.RECORD_INLINE)
+                    coreDestroyed = true
+                    retroView.destroyNative()
+                    sessionLink.cacheForQuit()
+                }
+            } finally {
+                finish()
+            }
+        }
     }
 
     private fun captureAutoState(): ByteArray? {
@@ -3060,22 +3074,6 @@ open class LibretroActivity : ComponentActivity() {
             Log.w(TAG, "Auto-save state failed", e)
             null
         }
-    }
-
-    private fun writeAutoState(
-        stateData: ByteArray,
-        fallbackScreenshot: Bitmap?,
-        saveMemory: ByteArray?,
-        recordOn: (() -> Unit) -> Unit = { it() }
-    ) {
-        saveStateManager.performSlotSave(
-            SaveStateManager.AUTO_SLOT,
-            stateData,
-            pendingSaveScreenshot ?: fallbackScreenshot,
-            saveMemory,
-            recordOn
-        )
-        Log.d(TAG, "Auto-saved state on close")
     }
 
     /**
@@ -3160,7 +3158,13 @@ open class LibretroActivity : ComponentActivity() {
                     null
                 }
                 stateData?.let {
-                    saveStateManager.performSlotSave(slotNumber, it, screenshot, saveStateManager.saveMemoryOf(retroView))
+                    saveStateManager.performSlotSave(
+                        slotNumber,
+                        it,
+                        screenshot,
+                        { saveStateManager.saveMemoryOf(retroView) },
+                        SaveStateManager.RECORD_INLINE
+                    )
                 }
             } finally {
                 screenshot?.recycle()

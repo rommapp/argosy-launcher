@@ -799,7 +799,9 @@ class SaveStateManagerTest {
     private fun recordedAutoManager(saveOnDisk: ByteArray, capturedWith: ByteArray): SaveStateManager {
         val mgr = manager(mockk(relaxed = true), mockk(relaxed = true))
         mgr.initializeFromExistingSave(saveOnDisk)
-        assertTrue(mgr.performSlotSave(SaveStateManager.AUTO_SLOT, byteArrayOf(5, 5), null, capturedWith))
+        assertTrue(
+            mgr.performSlotSave(SaveStateManager.AUTO_SLOT, byteArrayOf(5, 5), null, { capturedWith }, SaveStateManager.RECORD_INLINE)
+        )
         return mgr
     }
 
@@ -853,7 +855,7 @@ class SaveStateManagerTest {
     fun `an auto state written without save memory drops the old record`() {
         val real = byteArrayOf(1, 2, 3)
         val mgr = recordedAutoManager(saveOnDisk = real, capturedWith = byteArrayOf(0, 0, 0))
-        mgr.performSlotSave(SaveStateManager.AUTO_SLOT, byteArrayOf(5, 5))
+        mgr.performSlotSave(SaveStateManager.AUTO_SLOT, byteArrayOf(5, 5), recordOn = SaveStateManager.RECORD_INLINE)
         val view = retroView(sramAfterLoad = real)
 
         assertEquals(SaveStateManager.AutoLoadOutcome.LOADED, mgr.loadAutoSlotMatchingSave(view))
@@ -936,11 +938,16 @@ class SaveStateManagerTest {
         mgr.initializeFromExistingSave(real)
         val deferred = mutableListOf<() -> Unit>()
 
-        assertTrue(mgr.performSlotSave(SaveStateManager.AUTO_SLOT, byteArrayOf(5, 5), null, real) { deferred.add(it) })
+        var saveMemoryReads = 0
+        val saveMemory = { saveMemoryReads++; real }
+
+        assertTrue(mgr.performSlotSave(SaveStateManager.AUTO_SLOT, byteArrayOf(5, 5), null, saveMemory) { deferred.add(it) })
         assertFalse(autoRecordFile(mgr).exists())
+        assertEquals(0, saveMemoryReads)
 
         deferred.single().invoke()
 
+        assertEquals(1, saveMemoryReads)
         assertTrue(autoRecordFile(mgr).exists())
         val view = retroView(sramAfterLoad = byteArrayOf(9))
         assertEquals(SaveStateManager.AutoLoadOutcome.LOADED, mgr.loadAutoSlotMatchingSave(view))
@@ -966,20 +973,67 @@ class SaveStateManagerTest {
     }
 
     @Test
-    fun `saving SRAM hands back the save memory it serialized even when the file is unchanged`() {
+    fun `a numbered slot never reads save memory`() {
+        val mgr = manager(mockk(relaxed = true), mockk(relaxed = true))
+        var saveMemoryReads = 0
+
+        assertTrue(
+            mgr.performSlotSave(3, byteArrayOf(5, 5), null, { saveMemoryReads++; byteArrayOf(1) }, SaveStateManager.RECORD_INLINE)
+        )
+
+        assertEquals(0, saveMemoryReads)
+    }
+
+    @Test
+    fun `saving SRAM reports the save memory it serialized even when the file is unchanged`() {
         val sram = byteArrayOf(1, 2, 3)
         val mgr = manager(mockk(relaxed = true), mockk(relaxed = true))
         mgr.initializeFromExistingSave(sram)
 
-        assertArrayEquals(sram, mgr.saveSramCapturingMemory(coreSram(sram)))
+        val capture = mgr.saveSramCapturingMemory(coreSram(sram))
+
+        assertTrue(capture is SaveStateManager.SramCapture.Captured)
+        assertArrayEquals(sram, (capture as SaveStateManager.SramCapture.Captured).bytes)
     }
 
     @Test
-    fun `saving SRAM while writes are held hands back nothing`() {
+    fun `saving SRAM reports a written save's memory`() {
+        val sram = byteArrayOf(7, 7, 7)
+        val mgr = manager(mockk(relaxed = true), mockk(relaxed = true))
+        mgr.initializeFromExistingSave(byteArrayOf(1, 2, 3))
+
+        val capture = mgr.saveSramCapturingMemory(coreSram(sram))
+
+        assertArrayEquals(sram, (capture as SaveStateManager.SramCapture.Captured).bytes)
+        assertArrayEquals(sram, mgr.getSramFile().readBytes())
+    }
+
+    @Test
+    fun `saving SRAM while writes are held never asks the core`() {
         val mgr = refusedSaveManager(mockk(relaxed = true), byteArrayOf(4, 4, 4))
         mgr.holdWritesForRefusedSave()
+        val view = coreSram(byteArrayOf(0, 0, 0))
 
-        assertNull(mgr.saveSramCapturingMemory(coreSram(byteArrayOf(0, 0, 0))))
+        assertEquals(SaveStateManager.SramCapture.NotAsked, mgr.saveSramCapturingMemory(view))
+        verify(exactly = 0) { view.serializeSRAM() }
+    }
+
+    @Test
+    fun `saving SRAM from a core with no save memory reports it was asked and got nothing`() {
+        val mgr = manager(mockk(relaxed = true), mockk(relaxed = true))
+
+        assertEquals(SaveStateManager.SramCapture.Empty, mgr.saveSramCapturingMemory(coreSram(ByteArray(0))))
+    }
+
+    @Test
+    fun `saving SRAM from a core that throws reports it was asked and got nothing`() {
+        val mgr = manager(mockk(relaxed = true), mockk(relaxed = true))
+        val view = mockk<GLRetroView>(relaxed = true) {
+            every { serializeSRAM() } throws IllegalStateException("core gone")
+        }
+
+        assertEquals(SaveStateManager.SramCapture.Empty, mgr.saveSramCapturingMemory(view))
+        assertFalse(mgr.getSramFile().exists())
     }
 
     private fun refusedSaveManager(cache: SaveCacheManager, refused: ByteArray): SaveStateManager {

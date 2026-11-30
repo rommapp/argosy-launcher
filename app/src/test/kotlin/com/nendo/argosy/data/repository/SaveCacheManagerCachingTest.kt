@@ -11,6 +11,7 @@ import com.nendo.argosy.data.sync.SaveArchiver
 import com.nendo.argosy.data.sync.fixtures.realFsFal
 import com.nendo.argosy.data.sync.platform.GciSaveHandler
 import com.nendo.argosy.data.sync.platform.PlatformSaveHandlerRegistry
+import com.nendo.argosy.data.sync.platform.SigilCollect
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -21,6 +22,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -42,6 +44,7 @@ class SaveCacheManagerCachingTest {
     private val savePathResolver = mockk<com.nendo.argosy.data.sync.SavePathResolver>(relaxed = true)
     private val saveHandlerRegistry = mockk<PlatformSaveHandlerRegistry>(relaxed = true)
     private val fal = realFsFal()
+    private val sigil = com.nendo.argosy.data.sync.fixtures.notRoutedSigil()
 
     @Before
     fun setUp() {
@@ -72,7 +75,39 @@ class SaveCacheManagerCachingTest {
             saveOwnershipDao = mockk(relaxed = true),
             saveUnitResolver = mockk(relaxed = true),
             gciSaveHandler = GciSaveHandler(context, fal, archiver),
-            sigilSaveHandler = com.nendo.argosy.data.sync.fixtures.notRoutedSigil(),
+            sigilSaveHandler = sigil,
+        )
+    }
+
+    @Test
+    fun `a shared card with no save for the game has nothing to cache`() = runTest {
+        val card = ps2Card(gameFolders = emptyList())
+        coEvery { sigil.collect(any(), any(), any()) } returns SigilCollect.Absent
+
+        assertNull(manager.cacheCurrentSaveIfPresent(9L, "armsx2", card.path, claimNewSaves = true))
+        assertEquals(SaveCacheManager.CacheResult.Failed, manager.cacheCurrentSave(9L, "armsx2", card.path))
+        coVerify(exactly = 0) { saveCacheDao.insert(any()) }
+    }
+
+    @Test
+    fun `a shared card Sigil cannot read is a failed cache, not an absent save`() = runTest {
+        val card = ps2Card(gameFolders = listOf("BASLUS-21050"))
+        coEvery { sigil.collect(any(), any(), any()) } returns SigilCollect.Unreadable("bad superblock")
+
+        assertEquals(
+            SaveCacheManager.CacheResult.Failed,
+            manager.cacheCurrentSaveIfPresent(9L, "armsx2", card.path, claimNewSaves = true)
+        )
+        coVerify(exactly = 0) { saveCacheDao.insert(any()) }
+    }
+
+    @Test
+    fun `a missing unrouted save file is a failed cache, not an absent save`() = runTest {
+        val missing = File(tempDir, "saves/gone.srm")
+
+        assertEquals(
+            SaveCacheManager.CacheResult.Failed,
+            manager.cacheCurrentSaveIfPresent(1L, "builtin", missing.absolutePath)
         )
     }
 

@@ -110,6 +110,18 @@ class PlaySessionTrackerNoticesTest {
     }
 
     @Test
+    fun `a live session end with no save for the game posts no notice and keeps no record`() = runTest {
+        coEvery { sessionSaveFinalizer.finalize(any()) } returns SessionSaveOutcome.NothingToSave
+        val tracker = trackerWithLiveSession()
+
+        tracker.endSession(stopService = false)
+
+        coVerify(exactly = 0) { notices.sessionSaveNotKept(any()) }
+        coVerify(exactly = 0) { notices.sessionSaveSynced(any(), any()) }
+        coVerify(exactly = 0) { preferencesRepository.keepSessionForRetry(any(), any()) }
+    }
+
+    @Test
     fun `a cancel while the not-kept notice posts counts the failed capture once`() = runTest {
         coEvery { sessionSaveFinalizer.finalize(any()) } returns SessionSaveOutcome.CacheFailed
         coEvery { notices.sessionSaveNotKept(gameId) } throws CancellationException("left")

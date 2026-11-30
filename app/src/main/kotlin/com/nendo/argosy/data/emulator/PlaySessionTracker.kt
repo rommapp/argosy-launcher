@@ -1116,7 +1116,7 @@ class PlaySessionTracker @Inject constructor(
         ) ?: return null
         val activeChannel = snapshotRouter.get().sessionChannel(session.gameId, session.isHardcore, session.channelName)
         return try {
-            saveCacheManager.get().cacheCurrentSave(
+            saveCacheManager.get().cacheCurrentSaveIfPresent(
                 gameId = session.gameId,
                 emulatorId = emulatorId,
                 savePath = savePath,
@@ -1128,7 +1128,7 @@ class PlaySessionTracker @Inject constructor(
                 coreName = session.coreName,
                 claimNewSaves = true
             ).also { result ->
-                Logger.debug(TAG, "[SaveSync] QUIT gameId=${session.gameId} | Pre-quit cache result=${result::class.simpleName}")
+                Logger.debug(TAG, "[SaveSync] QUIT gameId=${session.gameId} | Pre-quit cache result=${result?.let { it::class.simpleName } ?: "NothingToCache"}")
             }
         } catch (e: CancellationException) {
             throw e

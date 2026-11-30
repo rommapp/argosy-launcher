@@ -29,7 +29,8 @@ data class StoragePreferences(
     val customBiosPath: String? = null,
     val weeklyIntegrityCheckEnabled: Boolean = true,
     val lastIntegrityCheckTime: Long? = null,
-    val gameNativeSyncDirs: Map<GameNativeSyncFolder, String> = emptyMap()
+    val gameNativeSyncDirs: Map<GameNativeSyncFolder, String> = emptyMap(),
+    val peanutsBuildPath: String? = null
 )
 
 @Singleton
@@ -49,6 +50,7 @@ class StoragePreferencesRepository @Inject constructor(
         val FOLDER_NAME_FROM_ROM = booleanPreferencesKey("folder_name_from_rom")
         val PLATFORM_FOLDERS_FROM_SERVER = booleanPreferencesKey("platform_folders_from_server")
         val CUSTOM_BIOS_PATH = stringPreferencesKey("custom_bios_path")
+        val PEANUTS_BUILD_PATH = stringPreferencesKey("peanuts_build_path")
         val WEEKLY_INTEGRITY_CHECK = booleanPreferencesKey("weekly_integrity_check_enabled")
         val LAST_INTEGRITY_CHECK = longPreferencesKey("last_integrity_check_time")
         val GAMENATIVE_SYNC_DIR = stringPreferencesKey("gamenative_sync_dir")
@@ -75,7 +77,8 @@ class StoragePreferencesRepository @Inject constructor(
             lastIntegrityCheckTime = prefs[Keys.LAST_INTEGRITY_CHECK],
             gameNativeSyncDirs = Keys.GAMENATIVE_SYNC_DIR_BY_FOLDER.mapNotNull { (folder, key) ->
                 prefs[key]?.takeIf { it.isNotBlank() }?.let { folder to it }
-            }.toMap()
+            }.toMap(),
+            peanutsBuildPath = prefs[Keys.PEANUTS_BUILD_PATH]?.takeIf { it.isNotBlank() }
         )
     }
 
@@ -145,6 +148,13 @@ class StoragePreferencesRepository @Inject constructor(
         dataStore.edit { prefs ->
             if (path != null) prefs[Keys.CUSTOM_BIOS_PATH] = path
             else prefs.remove(Keys.CUSTOM_BIOS_PATH)
+        }
+    }
+
+    suspend fun setPeanutsBuildPath(path: String?) {
+        dataStore.edit { prefs ->
+            if (path != null) prefs[Keys.PEANUTS_BUILD_PATH] = path
+            else prefs.remove(Keys.PEANUTS_BUILD_PATH)
         }
     }
 

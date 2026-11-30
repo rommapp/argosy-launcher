@@ -869,7 +869,8 @@ internal fun routeLoadSettings(vm: SettingsViewModel) {
             screenDimmerEnabled = prefs.screenDimmerEnabled,
             screenDimmerTimeoutMinutes = prefs.screenDimmerTimeoutMinutes,
             screenDimmerLevel = prefs.screenDimmerLevel,
-            weeklyIntegrityCheckEnabled = prefs.weeklyIntegrityCheckEnabled
+            weeklyIntegrityCheckEnabled = prefs.weeklyIntegrityCheckEnabled,
+            peanutsBuildPath = prefs.peanutsBuildPath
         ))
         vm.storageDelegate.checkAllFilesAccess()
         val platformEmulatorInfoMap = mutableMapOf<Long, StorageSettingsDelegate.PlatformEmulatorInfo>()

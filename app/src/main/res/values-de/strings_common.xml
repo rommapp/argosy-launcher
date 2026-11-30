@@ -1225,6 +1225,7 @@
     <string name="common_game_confirm_hide_title">%1$s ausblenden?</string>
     <string name="common_game_confirm_hide_message">Ausgeblendete Spiele lassen sich in der Bibliothek wieder anzeigen, indem du Quelle auf Ausgeblendet filterst.</string>
     <string name="common_game_confirm_hide_confirm">Ausblenden</string>
+    <string name="common_game_confirm_delete_peanuts_keeps_playing">Peanuts Native spielt es weiterhin aus seinem Build.</string>
     <string name="ui_launch_overlay_running_busy_title">%1$s läuft</string>
     <string name="ui_launch_overlay_running_busy_message_game">%1$s führt %2$s noch im Hintergrund aus.</string>
     <string name="ui_launch_overlay_running_busy_message">%1$s ist noch im Hintergrund geöffnet.</string>

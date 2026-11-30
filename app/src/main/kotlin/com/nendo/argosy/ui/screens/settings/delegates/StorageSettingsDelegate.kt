@@ -11,6 +11,7 @@ import com.nendo.argosy.core.notification.showError
 import com.nendo.argosy.core.notification.showSuccess
 import com.nendo.argosy.ui.common.notificationType
 import com.nendo.argosy.ui.common.toNotificationText
+import com.nendo.argosy.data.emulator.PeanutsBuilds
 import com.nendo.argosy.data.platform.PlatformFolderResolver
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.repository.DatabaseAdminRepository
@@ -68,7 +69,8 @@ class StorageSettingsDelegate @Inject constructor(
     private val notificationManager: NotificationManager,
     private val platformFolderResolver: PlatformFolderResolver,
     private val switchPlatformFolderNames: SwitchPlatformFolderNamesUseCase,
-    private val downloadManager: DownloadManager
+    private val downloadManager: DownloadManager,
+    private val peanutsBuilds: PeanutsBuilds
 ) {
     private val _state = MutableStateFlow(StorageState())
     val state: StateFlow<StorageState> = _state.asStateFlow()
@@ -404,6 +406,9 @@ class StorageSettingsDelegate @Inject constructor(
     private val _launchPlatformFolderPicker = MutableSharedFlow<Long>()
     val launchPlatformFolderPicker: SharedFlow<Long> = _launchPlatformFolderPicker.asSharedFlow()
 
+    private val _launchPeanutsBuildFolderPicker = MutableSharedFlow<Unit>()
+    val launchPeanutsBuildFolderPicker: SharedFlow<Unit> = _launchPeanutsBuildFolderPicker.asSharedFlow()
+
     private var pendingPlatformId: Long? = null
 
     private var pendingEmulatorInfo: Map<Long, PlatformEmulatorInfo>? = null
@@ -531,6 +536,19 @@ class StorageSettingsDelegate @Inject constructor(
         pendingPlatformId = platformId
         scope.launch {
             _launchPlatformFolderPicker.emit(platformId)
+        }
+    }
+
+    fun openPeanutsBuildFolderPicker(scope: CoroutineScope) {
+        scope.launch { _launchPeanutsBuildFolderPicker.emit(Unit) }
+    }
+
+    fun setPeanutsBuildPath(scope: CoroutineScope, path: String?) {
+        if (path != null && rejectIfPrivateAppPath(path)) return
+        scope.launch {
+            preferencesRepository.setPeanutsBuildPath(path)
+            _state.update { it.copy(peanutsBuildPath = path) }
+            peanutsBuilds.refresh()
         }
     }
 

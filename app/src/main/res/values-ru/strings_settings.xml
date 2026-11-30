@@ -1905,6 +1905,8 @@
     <string name="settings_platform_core_options_subtitle">Настройки ядра для этой платформы</string>
     <string name="settings_platform_emulator_options_title">Настройки эмулятора</string>
     <string name="settings_platform_emulator_options_subtitle">Файлы конфигурации и их значения</string>
+    <string name="settings_platform_peanuts_build_folder_title">Папка сборок Peanuts</string>
+    <string name="settings_platform_peanuts_build_folder_unset">Не задана. Сборки ищутся в папке игр Switch.</string>
 
     <!-- ===== Emulator options submenu ===== -->
     <string name="settings_emulator_options_header">НАСТРОЙКИ ЭМУЛЯТОРА</string>

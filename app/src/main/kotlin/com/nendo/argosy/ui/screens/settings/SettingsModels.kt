@@ -1131,7 +1131,8 @@ data class StorageState(
     val isHardResetting: Boolean = false,
     val weeklyIntegrityCheckEnabled: Boolean = true,
     val busyPlatformIds: Set<Long> = emptySet(),
-    val isLibrarySyncing: Boolean = false
+    val isLibrarySyncing: Boolean = false,
+    val peanutsBuildPath: String? = null
 )
 
 enum class StorageGamesSortMode { PLATFORM, SIZE }

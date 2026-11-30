@@ -267,6 +267,7 @@ class SettingsViewModel @Inject constructor(
         jellyfinDelegate.passwordSignInRequestEvent
     val openMusicBrowserSfxEvent: SharedFlow<SoundType> = soundsDelegate.openMusicBrowserSfxEvent
     val launchPlatformFolderPicker: SharedFlow<Long> = storageDelegate.launchPlatformFolderPicker
+    val launchPeanutsBuildFolderPicker: SharedFlow<Unit> = storageDelegate.launchPeanutsBuildFolderPicker
     val launchSavePathPicker: SharedFlow<Unit> = emulatorDelegate.launchSavePathPicker
     val builtinNavigationEvent = emulatorDelegate.builtinNavigationEvent
 
@@ -2146,6 +2147,9 @@ class SettingsViewModel @Inject constructor(
         }
     }
     fun openPlatformFolderPicker(platformId: Long) = storageDelegate.openPlatformFolderPicker(viewModelScope, platformId)
+    fun openPeanutsBuildFolderPicker() = storageDelegate.openPeanutsBuildFolderPicker(viewModelScope)
+    fun setPeanutsBuildPath(path: String) = storageDelegate.setPeanutsBuildPath(viewModelScope, path)
+    fun clearPeanutsBuildPath() = storageDelegate.setPeanutsBuildPath(viewModelScope, null)
     fun setPlatformPath(platformId: Long, path: String) =
         storageDelegate.setPlatformPath(viewModelScope, platformId, path)
     fun resetPlatformToGlobal(platformId: Long) = storageDelegate.resetPlatformToGlobal(viewModelScope, platformId)

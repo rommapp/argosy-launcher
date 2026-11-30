@@ -1763,6 +1763,8 @@
     <string name="settings_platform_core_options_subtitle">此平台的各核心设置</string>
     <string name="settings_platform_emulator_options_title">模拟器选项</string>
     <string name="settings_platform_emulator_options_subtitle">配置文件及其中的值</string>
+    <string name="settings_platform_peanuts_build_folder_title">Peanuts 构建文件夹</string>
+    <string name="settings_platform_peanuts_build_folder_unset">未设置。将在 Switch 游戏文件夹中查找构建版本。</string>
 
     <!-- ===== Emulator options submenu ===== -->
     <string name="settings_emulator_options_header">模拟器选项</string>

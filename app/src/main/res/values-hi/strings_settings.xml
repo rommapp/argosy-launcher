@@ -1808,6 +1808,8 @@
     <string name="settings_platform_core_options_subtitle">इस प्लेटफ़ॉर्म के लिए प्रति-कोर सेटिंग्स</string>
     <string name="settings_platform_emulator_options_title">एमुलेटर विकल्प</string>
     <string name="settings_platform_emulator_options_subtitle">कॉन्फ़िग फ़ाइलें और उनके मान</string>
+    <string name="settings_platform_peanuts_build_folder_title">Peanuts बिल्ड फ़ोल्डर</string>
+    <string name="settings_platform_peanuts_build_folder_unset">सेट नहीं है। बिल्ड Switch गेम फ़ोल्डर में खोजे जाते हैं।</string>
 
     <!-- ===== Emulator options submenu ===== -->
     <string name="settings_emulator_options_header">एमुलेटर विकल्प</string>

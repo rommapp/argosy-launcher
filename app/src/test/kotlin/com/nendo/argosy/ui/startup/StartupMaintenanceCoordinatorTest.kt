@@ -51,7 +51,8 @@ class StartupMaintenanceCoordinatorTest {
         romMRepository,
         libretroMigrationUseCase,
         notificationManager,
-        libraryPointerRepair
+        libraryPointerRepair,
+        mockk(relaxed = true)
     )
 
     @Test

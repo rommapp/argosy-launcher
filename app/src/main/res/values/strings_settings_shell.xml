@@ -214,6 +214,9 @@
     <string name="settings_shell_filebrowser_platform_rom_path_title">%1$s ROM Path</string>
     <!-- Title of the folder picker for a GameNative sync folder. %1$s is the folder's label. -->
     <string name="settings_shell_filebrowser_gamenative_sync_folder_title">%1$s Sync Folder</string>
+    <!-- Title of the folder picker for the Peanuts Native build folder. "Peanuts" is an
+         emulator's name and is not translated. "Build" is a noun. -->
+    <string name="settings_shell_filebrowser_peanuts_build_folder_title">Peanuts Build Folder</string>
     <string name="settings_shell_filebrowser_save_path_title">Save Path</string>
     <string name="settings_shell_filebrowser_platform_save_path_title">%1$s Save Path</string>
     <string name="settings_shell_filebrowser_platform_state_path_title">%1$s State Path</string>

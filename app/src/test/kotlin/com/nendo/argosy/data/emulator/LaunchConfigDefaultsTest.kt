@@ -189,6 +189,7 @@ class LaunchConfigDefaultsTest {
             LaunchConfig.Custom(),
             LaunchConfig.CustomScheme(scheme = "x", authority = "y"),
             LaunchConfig.Vita3K(),
+            LaunchConfig.Peanuts(),
             LaunchConfig.BuiltIn,
             LaunchConfig.ScummVM
         )

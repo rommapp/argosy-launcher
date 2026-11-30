@@ -1858,6 +1858,8 @@
     <string name="settings_platform_core_options_subtitle">Paramètres par core pour cette plateforme</string>
     <string name="settings_platform_emulator_options_title">Options de l\'émulateur</string>
     <string name="settings_platform_emulator_options_subtitle">Fichiers de configuration et leurs valeurs</string>
+    <string name="settings_platform_peanuts_build_folder_title">Dossier des compilations Peanuts</string>
+    <string name="settings_platform_peanuts_build_folder_unset">Non défini. Les compilations sont cherchées dans le dossier de jeux Switch.</string>
 
     <!-- ===== Emulator options submenu ===== -->
     <string name="settings_emulator_options_header">OPTIONS DE L\'ÉMULATEUR</string>

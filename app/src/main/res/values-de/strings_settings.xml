@@ -1818,6 +1818,8 @@
     <string name="settings_platform_core_options_subtitle">Core-Einstellungen für diese Plattform</string>
     <string name="settings_platform_emulator_options_title">Emulator-Optionen</string>
     <string name="settings_platform_emulator_options_subtitle">Konfigurationsdateien und ihre Werte</string>
+    <string name="settings_platform_peanuts_build_folder_title">Peanuts-Build-Ordner</string>
+    <string name="settings_platform_peanuts_build_folder_unset">Nicht festgelegt. Builds werden im Switch-Spieleordner gesucht.</string>
 
     <!-- ===== Emulator options submenu ===== -->
     <string name="settings_emulator_options_header">EMULATOR-OPTIONEN</string>

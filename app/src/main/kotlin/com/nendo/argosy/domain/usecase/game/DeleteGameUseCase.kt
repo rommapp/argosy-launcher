@@ -23,6 +23,7 @@ import com.nendo.argosy.data.sync.SyncPayloadCodec
 import com.nendo.argosy.util.DiscSheets
 import com.nendo.argosy.util.FileNames
 import com.nendo.argosy.util.Logger
+import com.nendo.argosy.util.deleteRomTree
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -89,7 +90,7 @@ class DeleteGameUseCase @Inject constructor(
 
                 val deleted = if (file.isDirectory) {
                     if (!FileNames.isWithin(platformFolder, file)) {
-                        file.deleteRecursively()
+                        file.deleteRomTree()
                     } else {
                         Logger.warn(TAG, "Refusing to delete folder $path: it holds the platform folder ${platformFolder.path}")
                         false
@@ -97,10 +98,10 @@ class DeleteGameUseCase @Inject constructor(
                 } else {
                     val parent = file.parentFile
                     if (parent != null && FileNames.isInside(parent, platformFolder)) {
-                        parent.deleteRecursively()
+                        parent.deleteRomTree()
                     } else {
                         deleteDiscCompanions(file, game.platformSlug)
-                        file.delete()
+                        file.deleteRomTree()
                     }
                 }
 
@@ -126,7 +127,7 @@ class DeleteGameUseCase @Inject constructor(
             val file = File(path)
             val parent = file.parentFile ?: continue
             if (!runCatching { FileNames.isWithin(parent, platformFolder) }.getOrDefault(false)) continue
-            if (file.isFile && !file.delete()) {
+            if (file.isFile && !file.deleteRomTree()) {
                 Logger.warn(TAG, "Failed to delete ${file.name}")
             }
         }

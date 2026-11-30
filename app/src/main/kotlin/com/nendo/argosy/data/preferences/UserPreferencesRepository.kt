@@ -225,6 +225,7 @@ class UserPreferencesRepository @Inject constructor(
             screenDimmerTimeoutMinutes = display.screenDimmerTimeoutMinutes,
             screenDimmerLevel = display.screenDimmerLevel,
             customBiosPath = storage.customBiosPath,
+            peanutsBuildPath = storage.peanutsBuildPath,
             weeklyIntegrityCheckEnabled = storage.weeklyIntegrityCheckEnabled,
             lastIntegrityCheckTime = storage.lastIntegrityCheckTime,
             videoWallpaperEnabled = display.videoWallpaperEnabled,
@@ -577,6 +578,8 @@ class UserPreferencesRepository @Inject constructor(
     suspend fun setFolderNameFromRom(enabled: Boolean) = storagePrefs.setFolderNameFromRom(enabled)
     suspend fun setPlatformFoldersFromServer(enabled: Boolean) = storagePrefs.setPlatformFoldersFromServer(enabled)
     suspend fun setCustomBiosPath(path: String?) = storagePrefs.setCustomBiosPath(path)
+
+    suspend fun setPeanutsBuildPath(path: String?) = storagePrefs.setPeanutsBuildPath(path)
     suspend fun setWeeklyIntegrityCheckEnabled(enabled: Boolean) = storagePrefs.setWeeklyIntegrityCheckEnabled(enabled)
     suspend fun setLastIntegrityCheckTime(timeMs: Long) = storagePrefs.setLastIntegrityCheckTime(timeMs)
     suspend fun setMediaStoragePath(path: String?) = storagePrefs.setMediaStoragePath(path)
@@ -1062,6 +1065,7 @@ data class UserPreferences(
     val screenDimmerTimeoutMinutes: Int = 2,
     val screenDimmerLevel: Int = 50,
     val customBiosPath: String? = null,
+    val peanutsBuildPath: String? = null,
     val videoWallpaperEnabled: Boolean = false,
     val videoWallpaperDelaySeconds: Int = 3,
     val videoWallpaperMuted: Boolean = com.nendo.argosy.ui.theme.generated.ComponentDefaults.Background.videoWallpaperMuted,

@@ -6,6 +6,7 @@ import com.nendo.argosy.core.notification.NotificationDuration
 import com.nendo.argosy.core.notification.NotificationManager
 import com.nendo.argosy.core.notification.NotificationText
 import com.nendo.argosy.core.notification.NotificationType
+import com.nendo.argosy.data.emulator.PeanutsBuilds
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.remote.romm.RomMRepository
 import com.nendo.argosy.data.repository.GameRepository
@@ -43,7 +44,8 @@ class StartupMaintenanceCoordinator @Inject constructor(
     private val romMRepository: RomMRepository,
     private val libretroMigrationUseCase: LibretroMigrationUseCase,
     private val notificationManager: NotificationManager,
-    private val libraryPointerRepair: LibraryPointerRepair
+    private val libraryPointerRepair: LibraryPointerRepair,
+    private val peanutsBuilds: PeanutsBuilds
 ) {
     private class Step(
         val key: String,
@@ -95,6 +97,12 @@ class StartupMaintenanceCoordinator @Inject constructor(
     )
 
     private fun backgroundSteps(): List<Step> = listOf(
+        Step(
+            key = "peanuts_builds",
+            label = R.string.ui_startup_status_scanning_roms
+        ) {
+            peanutsBuilds.start()
+        },
         Step(
             key = "integrity",
             label = R.string.ui_startup_status_scanning_roms,

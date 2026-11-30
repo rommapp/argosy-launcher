@@ -18,7 +18,7 @@ internal suspend fun GameEntity.resolveDownloaded(
 ): Boolean = when {
     source == GameSource.ANDROID_APP -> true
     steamAppId != null -> downloadStatus.isSteamInstalled(isExternallyManaged, localPath)
-    else -> localPath != null
+    else -> localPath != null || downloadStatus.isPlayableInPeanuts(id)
 }
 
 private suspend fun GameListItem.resolveDownloaded(
@@ -26,7 +26,7 @@ private suspend fun GameListItem.resolveDownloaded(
 ): Boolean = when {
     source == GameSource.ANDROID_APP -> true
     steamAppId != null -> downloadStatus.isSteamInstalled(isExternallyManaged, localPath)
-    else -> localPath != null
+    else -> localPath != null || downloadStatus.isPlayableInPeanuts(id)
 }
 
 suspend fun GameEntity.toHomeGameUi(

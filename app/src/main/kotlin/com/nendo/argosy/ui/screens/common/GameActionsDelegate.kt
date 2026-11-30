@@ -2,6 +2,7 @@ package com.nendo.argosy.ui.screens.common
 
 import com.nendo.argosy.data.cache.ArtSourceRecorder
 import com.nendo.argosy.data.cache.ImageCacheManager
+import com.nendo.argosy.data.emulator.PeanutsBuilds
 import com.nendo.argosy.data.model.ArtSlot
 import com.nendo.argosy.data.remote.playstore.PlayStoreService
 import com.nendo.argosy.data.repository.GameRepository
@@ -36,7 +37,8 @@ class GameActionsDelegate @Inject constructor(
     private val imageCacheManager: ImageCacheManager,
     private val artSourceRecorder: ArtSourceRecorder,
     private val storageBreakdown: GameStorageBreakdownUseCase,
-    private val filePickerFlowUseCase: FilePickerFlowUseCase
+    private val filePickerFlowUseCase: FilePickerFlowUseCase,
+    private val peanutsBuilds: PeanutsBuilds
 ) {
     suspend fun toggleFavorite(gameId: Long): Boolean? {
         val game = gameRepository.getById(gameId) ?: return null
@@ -68,8 +70,16 @@ class GameActionsDelegate @Inject constructor(
 
     suspend fun deleteDownloadConfirm(gameId: Long): GameConfirm.DeleteDownload? =
         storageBreakdown.deleteSummary(gameId)?.let {
-            GameConfirm.DeleteDownload(gameId, it.title, it.hasSoundtrack, it.unsyncedSaves)
+            GameConfirm.DeleteDownload(
+                gameId,
+                it.title,
+                it.hasSoundtrack,
+                it.unsyncedSaves,
+                playsInPeanutsAfterDelete = playsInPeanutsAfterDelete(gameId)
+            )
         }
+
+    fun playsInPeanutsAfterDelete(gameId: Long): Boolean = peanutsBuilds.isPlayable(gameId)
 
     suspend fun hideConfirm(gameId: Long): GameConfirm.Hide? =
         gameRepository.getById(gameId)?.let { GameConfirm.Hide(gameId, it.title) }

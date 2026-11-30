@@ -1268,6 +1268,7 @@
     <string name="common_game_confirm_hide_title">¿Ocultar %1$s?</string>
     <string name="common_game_confirm_hide_message">Los juegos ocultos se pueden volver a mostrar en la Biblioteca filtrando Origen por Ocultos.</string>
     <string name="common_game_confirm_hide_confirm">Ocultar</string>
+    <string name="common_game_confirm_delete_peanuts_keeps_playing">Peanuts Native lo sigue ejecutando desde su compilación.</string>
     <string name="ui_launch_overlay_running_busy_title">%1$s está en ejecución</string>
     <string name="ui_launch_overlay_running_busy_message_game">%1$s sigue ejecutando %2$s en segundo plano.</string>
     <string name="ui_launch_overlay_running_busy_message">%1$s sigue abierto en segundo plano.</string>

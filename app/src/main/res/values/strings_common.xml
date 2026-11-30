@@ -2548,6 +2548,10 @@
     <string name="common_game_confirm_hide_message">Hidden games can be shown again in the Library by filtering Source to Hidden.</string>
     <!-- Confirm button of the hide dialog. Verb. -->
     <string name="common_game_confirm_hide_confirm">Hide</string>
+    <!-- Sentence added to the delete-game confirmation when the Switch game has a Peanuts Native
+         build. "Peanuts Native" is an emulator's name and is not translated. "build" is a noun:
+         the converted copy of the game Peanuts plays from. -->
+    <string name="common_game_confirm_delete_peanuts_keeps_playing">Peanuts Native keeps playing it from its build.</string>
     <!-- Dialog title. Noun: the password protecting a .p12/.pfx certificate file. -->
     <string name="ui_client_cert_password_title">Certificate Password</string>
     <!-- Text field label. Noun. -->

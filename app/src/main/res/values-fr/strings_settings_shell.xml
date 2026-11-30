@@ -152,6 +152,7 @@
     <string name="settings_shell_platform_fallback">Plateforme</string>
     <string name="settings_shell_filebrowser_platform_rom_path_title">Chemin des ROM de %1$s</string>
     <string name="settings_shell_filebrowser_gamenative_sync_folder_title">Dossier de synchro de %1$s</string>
+    <string name="settings_shell_filebrowser_peanuts_build_folder_title">Dossier des compilations Peanuts</string>
     <string name="settings_shell_filebrowser_save_path_title">Chemin de sauvegarde</string>
     <string name="settings_shell_filebrowser_platform_save_path_title">Chemin de sauvegarde de %1$s</string>
     <string name="settings_shell_filebrowser_platform_state_path_title">Chemin des états de %1$s</string>

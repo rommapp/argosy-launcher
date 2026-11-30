@@ -108,7 +108,7 @@ class BuildHomeColumnsUseCase @Inject constructor() {
     }
 
     private fun platformColumn(platform: HomePlatformGames, leads: Set<Long>, limit: (String) -> Int): HomeColumn? {
-        val ranked = platform.games.distinctBy { it.id }.sortedWith(LEAD_ORDER)
+        val ranked = platform.games.distinctBy { it.id }.sortedWith(leadOrder(platform.playableWithoutFile))
         if (ranked.isEmpty()) return null
         val id = platformColumnId(platform.platformId)
         val lead = ranked.firstOrNull { it.id !in leads } ?: ranked.first()
@@ -169,8 +169,8 @@ class BuildHomeColumnsUseCase @Inject constructor() {
         fun platformIdOf(columnId: String): Long? =
             columnId.removePrefix(ID_PLATFORM).takeIf { it != columnId }?.toLongOrNull()
 
-        private val LEAD_ORDER: Comparator<GameEntity> =
-            compareBy<GameEntity> { ownershipTier(it.isDownloaded, it.isFavorite) }
+        private fun leadOrder(playableWithoutFile: Set<Long>): Comparator<GameEntity> =
+            compareBy<GameEntity> { ownershipTier(it.isDownloaded || it.id in playableWithoutFile, it.isFavorite) }
                 .thenBy { it.lastPlayed == null }
                 .thenByDescending { it.lastPlayed }
                 .thenBy { it.rating == null }

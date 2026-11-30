@@ -311,11 +311,16 @@ class HomeColumnsDelegate @Inject constructor(
             emptyList()
         } else {
             platforms.map { platform ->
+                val games = reader.platform(platform.id, PLATFORM_CANDIDATE_LIMIT)
                 HomePlatformGames(
                     platformId = platform.id,
                     name = platform.getDisplayName(),
-                    games = reader.platform(platform.id, PLATFORM_CANDIDATE_LIMIT),
-                    shortName = platform.shortName
+                    games = games,
+                    shortName = platform.shortName,
+                    playableWithoutFile = games
+                        .filter { downloadFileStatusRepository.isPlayableInPeanuts(it.id) }
+                        .map { it.id }
+                        .toSet()
                 )
             }
         }

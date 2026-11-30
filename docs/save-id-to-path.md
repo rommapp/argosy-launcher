@@ -324,6 +324,24 @@ out of a restore zip. `isValidCachedSavePath` rejects a cached path whose last
 segment is a patch or add-on content id, and discovery rewrites a stored row
 still holding one.
 
+Peanuts Native (`dev.nxnative.android.peanuts`, Sigil layout `peanuts`) keeps
+no profile tree. Its root is `Android/data/<package>/files`, anchored on `saves`,
+and Sigil maps two areas into the same unit paths as Eden, so a unit restores
+into either emulator without conversion:
+
+```
+saves/<titleId>/           ->  <titleId>/            account save, first user
+saves/<titleId>_device/    ->  device/<titleId>/     device save
+```
+
+Other users' folders (`saves/<titleId>_user_<uid>/`) and the `.work` / `.new`
+siblings Peanuts writes during a save transaction are never collected. A save
+folder picked per game inside Peanuts is outside the root and is not synced. A
+running game commits its `.work` copy over a restore, so the layout restores
+only while Peanuts is closed (`CLOSED_EMULATOR_LAYOUTS`). The `saves` anchor
+marks a path as a protected save root only inside the Peanuts package folder;
+RetroArch and other emulators use a `saves` folder of their own.
+
 ### PS3 (`Ps3FolderHandler`)
 
 `save_id` is the 9-character title id (`BCUS99086`) read from `PARAM.SFO`,

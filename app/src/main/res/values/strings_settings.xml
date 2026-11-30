@@ -3474,6 +3474,11 @@
     <string name="settings_platform_emulator_options_title">Emulator Options</string>
     <!-- Second line of that row. "Config files" are the emulator's settings files. -->
     <string name="settings_platform_emulator_options_subtitle">Config files and the values in them</string>
+    <!-- Row choosing the folder Peanuts Native writes its game builds to. "Peanuts" is an
+         emulator's name and is not translated. "Build" is a noun: a converted copy of a game. -->
+    <string name="settings_platform_peanuts_build_folder_title">Peanuts Build Folder</string>
+    <!-- Second line of that row while no folder is chosen. -->
+    <string name="settings_platform_peanuts_build_folder_unset">Not set. Builds are found in the Switch game folder.</string>
 
     <!-- ===== Emulator options submenu (Settings > Platforms > platform > Emulator Options) ===== -->
     <!-- Screen heading. Rendered in caps in English. -->

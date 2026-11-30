@@ -3296,6 +3296,8 @@
     <string name="settings_platform_core_options_subtitle">Configurações por core para esta plataforma</string>
     <string name="settings_platform_emulator_options_title">Opções do emulador</string>
     <string name="settings_platform_emulator_options_subtitle">Arquivos de configuração e seus valores</string>
+    <string name="settings_platform_peanuts_build_folder_title">Pasta de compilações do Peanuts</string>
+    <string name="settings_platform_peanuts_build_folder_unset">Não definida. As compilações são procuradas na pasta de jogos do Switch.</string>
 
     <!-- ===== Emulator options submenu ===== -->
     <string name="settings_emulator_options_header">OPÇÕES DO EMULADOR</string>

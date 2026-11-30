@@ -234,6 +234,8 @@ class GameLauncher @Inject constructor(
             return launchAndroidApp(game)
         }
 
+        peanutsEmulatorFor(game)?.let { return launchPeanuts(game, it, forResume) }
+
         if (variantFileId == null && !skipVariantPrompt && allowVariantPrompt) {
             val options = variantResolver.getVariantOptions(game)
             if (options != null) {
@@ -969,6 +971,36 @@ class GameLauncher @Inject constructor(
 
         val built = buildEffectiveCommand(emulator, romFile, game, forResume) ?: return null
         val command = built.pinnedPastPathPattern(romFile.extension) { path -> resolveViewActivity(built, path) }
+        return dispatch(command)
+    }
+
+    private suspend fun peanutsEmulatorFor(game: GameEntity): EmulatorDef? {
+        if (PlatformDefinitions.getCanonicalSlug(game.platformSlug) != PeanutsNative.PLATFORM_SLUG) return null
+        return resolveEmulator(game)?.takeIf { it.launchConfig is LaunchConfig.Peanuts }
+    }
+
+    private suspend fun launchPeanuts(game: GameEntity, emulator: EmulatorDef, forResume: Boolean): LaunchResult {
+        val command = peanutsLaunchCommand(emulator, game.titleId)
+            ?: return LaunchResult.Error("Failed to launch ${emulator.displayName}").also {
+                Logger.warn(TAG, "launch() failed: no title id for gameId=${game.id} on ${emulator.displayName}")
+            }
+        val flagged = if (forResume) {
+            command
+        } else {
+            command.copy(intentFlags = keepAlivePolicy.launchFlags(emulator.packageName, command.intentFlags))
+        }
+        val intent = dispatch(flagged)
+            ?: return LaunchResult.Error("Failed to launch ${emulator.displayName}").also {
+                Logger.error(TAG, "launch() failed: could not dispatch ${emulator.displayName} for gameId=${game.id}")
+            }
+        if (!forResume) {
+            overlayWriter.recordPlayStart(game.id, Instant.now())
+        }
+        Logger.info(TAG, "[Launch] title ${game.titleId} via ${emulator.displayName} | gameId=${game.id} | platform=${game.platformSlug}")
+        return LaunchResult.Success(intent, alreadyLaunched = intent.getBooleanExtra(EXTRA_ALREADY_LAUNCHED, false))
+    }
+
+    private suspend fun dispatch(command: EffectiveLaunchCommand): Intent? {
         if (emulatorEditLocks.isEditing(command.packageName)) {
             launchProgressTracker.report(LaunchStep.FinishingEmulatorSettings)
         }
@@ -1060,6 +1092,7 @@ class GameLauncher @Inject constructor(
             is LaunchConfig.RetroArch -> commandForRetroArch(emulator, romFile, game, config, forResume)
             is LaunchConfig.CustomScheme -> commandForCustomScheme(emulator, romFile, config, forResume)
             is LaunchConfig.Vita3K -> commandForVita3K(emulator, romFile, config)
+            is LaunchConfig.Peanuts -> peanutsLaunchCommand(emulator, game.titleId)
             is LaunchConfig.ScummVM -> commandForScummVM(emulator, romFile, forResume)
             is LaunchConfig.BuiltIn -> null
         } ?: return null

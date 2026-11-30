@@ -143,6 +143,7 @@
     <string name="settings_shell_platform_fallback">प्लेटफ़ॉर्म</string>
     <string name="settings_shell_filebrowser_platform_rom_path_title">%1$s ROM पाथ</string>
     <string name="settings_shell_filebrowser_gamenative_sync_folder_title">%1$s सिंक फ़ोल्डर</string>
+    <string name="settings_shell_filebrowser_peanuts_build_folder_title">Peanuts बिल्ड फ़ोल्डर</string>
     <string name="settings_shell_filebrowser_save_path_title">सेव पाथ</string>
     <string name="settings_shell_filebrowser_platform_save_path_title">%1$s सेव पाथ</string>
     <string name="settings_shell_filebrowser_platform_state_path_title">%1$s स्टेट पाथ</string>

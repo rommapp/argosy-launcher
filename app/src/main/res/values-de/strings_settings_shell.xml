@@ -150,6 +150,7 @@
     <string name="settings_shell_platform_fallback">Plattform</string>
     <string name="settings_shell_filebrowser_platform_rom_path_title">%1$s-ROM-Pfad</string>
     <string name="settings_shell_filebrowser_gamenative_sync_folder_title">%1$s-Sync-Ordner</string>
+    <string name="settings_shell_filebrowser_peanuts_build_folder_title">Peanuts-Build-Ordner</string>
     <string name="settings_shell_filebrowser_save_path_title">Spielstand-Pfad</string>
     <string name="settings_shell_filebrowser_platform_save_path_title">%1$s-Spielstand-Pfad</string>
     <string name="settings_shell_filebrowser_platform_state_path_title">%1$s-Savestate-Pfad</string>

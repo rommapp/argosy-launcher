@@ -684,6 +684,7 @@ class GameDetailViewModel @Inject constructor(
             val isAndroidApp = game.isAndroidApp
             val steamCandidates = steamLauncherCandidates(game)
             val fileExists = gameRepository.validateAndDiscoverGame(gameId)
+            val playableInPeanuts = downloadFileStatusRepository.isPlayableInPeanuts(gameId)
 
             val steamPathExists = isSteamGame && downloadFileStatusRepository.pathExists(game.localPath)
             val steamInstalled = isSteamGame &&
@@ -697,6 +698,7 @@ class GameDetailViewModel @Inject constructor(
                     val downloadedCount = gameDiscDao.getDownloadedDiscCount(gameId)
                     downloadedCount > 0 && emulatorDetector.hasAnyEmulator(game.platformSlug)
                 }
+                playableInPeanuts -> true
                 else -> fileExists && emulatorDetector.hasAnyEmulator(game.platformSlug)
             }
 
@@ -704,7 +706,7 @@ class GameDetailViewModel @Inject constructor(
                 game.source == GameSource.ANDROID_APP -> GameDownloadStatus.DOWNLOADED
                 isAndroidApp && fileExists && game.packageName == null -> GameDownloadStatus.NEEDS_INSTALL
                 isSteamGame -> if (steamInstalled) GameDownloadStatus.DOWNLOADED else GameDownloadStatus.NOT_DOWNLOADED
-                fileExists -> GameDownloadStatus.DOWNLOADED
+                fileExists || playableInPeanuts -> GameDownloadStatus.DOWNLOADED
                 game.isMultiDisc -> {
                     val downloadedCount = gameDiscDao.getDownloadedDiscCount(gameId)
                     if (downloadedCount > 0) GameDownloadStatus.DOWNLOADED else GameDownloadStatus.NOT_DOWNLOADED

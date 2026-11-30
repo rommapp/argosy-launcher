@@ -34,6 +34,12 @@ internal class PlatformDetailSectionInput(
                     InputResult.HANDLED
                 } else InputResult.UNHANDLED
             }
+            PlatformDetailItem.PeanutsBuildFolder -> {
+                if (state.storage.peanutsBuildPath != null) {
+                    viewModel.clearPeanutsBuildPath()
+                    InputResult.HANDLED
+                } else InputResult.UNHANDLED
+            }
             PlatformDetailItem.SavePath -> {
                 if (storageConfig?.canResetSavePath == true) {
                     viewModel.resetPlatformSavePath(config.platform.id)

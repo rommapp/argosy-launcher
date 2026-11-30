@@ -84,7 +84,8 @@ class StorageSettingsDelegateTest {
             notificationManager = mockk(relaxed = true),
             platformFolderResolver = platformFolderResolver,
             switchPlatformFolderNames = mockk(relaxed = true),
-            downloadManager = mockk(relaxed = true)
+            downloadManager = mockk(relaxed = true),
+            peanutsBuilds = mockk(relaxed = true)
         )
 
     private val appContext: Context = mockk(relaxed = true) {

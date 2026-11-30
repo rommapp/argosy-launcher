@@ -1158,6 +1158,7 @@
     <string name="common_game_confirm_hide_title">隐藏%1$s？</string>
     <string name="common_game_confirm_hide_message">在游戏库中将来源筛选为已隐藏，即可再次显示隐藏的游戏。</string>
     <string name="common_game_confirm_hide_confirm">隐藏</string>
+    <string name="common_game_confirm_delete_peanuts_keeps_playing">Peanuts Native 会继续从其构建版本运行此游戏。</string>
     <string name="ui_launch_overlay_running_busy_title">%1$s正在运行</string>
     <string name="ui_launch_overlay_running_busy_message_game">%1$s仍在后台运行%2$s。</string>
     <string name="ui_launch_overlay_running_busy_message">%1$s仍在后台打开。</string>

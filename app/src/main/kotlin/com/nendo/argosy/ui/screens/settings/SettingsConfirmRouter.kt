@@ -1626,6 +1626,7 @@ private fun routePlatformDetailConfirm(vm: SettingsViewModel, state: SettingsUiS
         PlatformDetailItem.ScanFiles -> vm.scanFilesForPlatform(config.platform.id)
         PlatformDetailItem.ScanApps -> vm.scanInstalledAndroidGames()
         PlatformDetailItem.RomPath -> vm.openPlatformFolderPicker(config.platform.id)
+        PlatformDetailItem.PeanutsBuildFolder -> vm.openPeanutsBuildFolderPicker()
         PlatformDetailItem.SavePath -> vm.launchSavePathPicker(config.platform.id)
         PlatformDetailItem.MemoryCard -> vm.openMemcardPicker(config)
         PlatformDetailItem.StatePath -> vm.launchStatePathPicker(config.platform.id)

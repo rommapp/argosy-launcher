@@ -152,6 +152,7 @@
     <string name="settings_shell_platform_fallback">Plataforma</string>
     <string name="settings_shell_filebrowser_platform_rom_path_title">Ruta de ROM de %1$s</string>
     <string name="settings_shell_filebrowser_gamenative_sync_folder_title">Carpeta de sincronización de %1$s</string>
+    <string name="settings_shell_filebrowser_peanuts_build_folder_title">Carpeta de compilaciones de Peanuts</string>
     <string name="settings_shell_filebrowser_save_path_title">Ruta de guardado</string>
     <string name="settings_shell_filebrowser_platform_save_path_title">Ruta de guardado de %1$s</string>
     <string name="settings_shell_filebrowser_platform_state_path_title">Ruta de estado de %1$s</string>

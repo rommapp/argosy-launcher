@@ -1227,6 +1227,7 @@
     <string name="common_game_confirm_hide_title">Ocultar %1$s?</string>
     <string name="common_game_confirm_hide_message">Jogos ocultos podem ser mostrados novamente na Biblioteca filtrando Origem para Ocultos.</string>
     <string name="common_game_confirm_hide_confirm">Ocultar</string>
+    <string name="common_game_confirm_delete_peanuts_keeps_playing">O Peanuts Native continua rodando o jogo a partir da compilação dele.</string>
     <string name="ui_quick_settings_stats_fan">Ventilador</string>
     <string name="ui_quick_settings_stats_battery">Bateria</string>
     <string name="ui_launch_overlay_makeroom_title">Abra espaço para %1$s</string>

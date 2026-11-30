@@ -161,4 +161,7 @@ interface EmulatorConfigDao {
 
     @Query("SELECT DISTINCT packageName FROM emulator_configs WHERE isDefault = 1 AND gameId IS NULL AND packageName IS NOT NULL")
     fun observeAssignedPackageNames(): Flow<List<String>>
+
+    @Query("SELECT * FROM emulator_configs WHERE packageName IS NOT NULL")
+    fun observeEmulatorChoices(): Flow<List<EmulatorConfigEntity>>
 }

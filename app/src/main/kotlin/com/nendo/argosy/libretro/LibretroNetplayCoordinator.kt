@@ -16,6 +16,7 @@ import com.nendo.argosy.data.netplay.NetplayHandshake
 import com.nendo.argosy.data.netplay.NetplaySessionManager
 import com.nendo.argosy.data.netplay.NetplaySessionRules
 import com.nendo.argosy.data.netplay.RomHashComputer
+import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.social.ArgosSocialService
 import com.nendo.argosy.data.social.FriendshipStatus
@@ -179,18 +180,19 @@ class LibretroNetplayCoordinator(
             sessionRules = rules
         )
         sessionManager = manager
-        runBlocking {
-            preferencesRepository.userPreferences.first()
-        }.let { prefs ->
-            hudHostUsername = prefs.socialDisplayName ?: prefs.socialUsername ?: ""
-            hudHostAvatarColor = prefs.socialAvatarColor
-        }
+        preferencesRepository.latest?.let(::applyHudHost)
+        scope.launch { applyHudHost(preferencesRepository.userPreferences.first()) }
         observeSessionState(manager)
         observeRttQuality(manager)
         observeGuestLeftEvents(manager)
         observeJoinRequestQueue(manager)
         observeQualityWarnings(manager)
         observeProgressHints(manager)
+    }
+
+    private fun applyHudHost(prefs: UserPreferences) {
+        hudHostUsername = prefs.socialDisplayName ?: prefs.socialUsername ?: ""
+        hudHostAvatarColor = prefs.socialAvatarColor
     }
 
     private fun observeSessionState(manager: NetplaySessionManager) {

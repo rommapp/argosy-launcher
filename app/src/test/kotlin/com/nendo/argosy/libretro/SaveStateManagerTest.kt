@@ -800,7 +800,7 @@ class SaveStateManagerTest {
         val mgr = manager(mockk(relaxed = true), mockk(relaxed = true))
         mgr.initializeFromExistingSave(saveOnDisk)
         assertTrue(
-            mgr.performSlotSave(SaveStateManager.AUTO_SLOT, byteArrayOf(5, 5), null, { capturedWith }, SaveStateManager.RECORD_INLINE)
+            mgr.performSlotSave(SaveStateManager.AUTO_SLOT, byteArrayOf(5, 5), null) { capturedWith }
         )
         return mgr
     }
@@ -855,7 +855,7 @@ class SaveStateManagerTest {
     fun `an auto state written without save memory drops the old record`() {
         val real = byteArrayOf(1, 2, 3)
         val mgr = recordedAutoManager(saveOnDisk = real, capturedWith = byteArrayOf(0, 0, 0))
-        mgr.performSlotSave(SaveStateManager.AUTO_SLOT, byteArrayOf(5, 5), recordOn = SaveStateManager.RECORD_INLINE)
+        mgr.performSlotSave(SaveStateManager.AUTO_SLOT, byteArrayOf(5, 5))
         val view = retroView(sramAfterLoad = real)
 
         assertEquals(SaveStateManager.AutoLoadOutcome.LOADED, mgr.loadAutoSlotMatchingSave(view))
@@ -932,20 +932,14 @@ class SaveStateManagerTest {
     }
 
     @Test
-    fun `the auto state record is written by the runner it is handed to`() {
+    fun `the auto state record is written with the state and reads save memory once`() {
         val real = byteArrayOf(1, 2, 3)
         val mgr = manager(mockk(relaxed = true), mockk(relaxed = true))
         mgr.initializeFromExistingSave(real)
-        val deferred = mutableListOf<() -> Unit>()
 
         var saveMemoryReads = 0
-        val saveMemory = { saveMemoryReads++; real }
 
-        assertTrue(mgr.performSlotSave(SaveStateManager.AUTO_SLOT, byteArrayOf(5, 5), null, saveMemory) { deferred.add(it) })
-        assertFalse(autoRecordFile(mgr).exists())
-        assertEquals(0, saveMemoryReads)
-
-        deferred.single().invoke()
+        assertTrue(mgr.performSlotSave(SaveStateManager.AUTO_SLOT, byteArrayOf(5, 5), null) { saveMemoryReads++; real })
 
         assertEquals(1, saveMemoryReads)
         assertTrue(autoRecordFile(mgr).exists())
@@ -978,7 +972,7 @@ class SaveStateManagerTest {
         var saveMemoryReads = 0
 
         assertTrue(
-            mgr.performSlotSave(3, byteArrayOf(5, 5), null, { saveMemoryReads++; byteArrayOf(1) }, SaveStateManager.RECORD_INLINE)
+            mgr.performSlotSave(3, byteArrayOf(5, 5), null) { saveMemoryReads++; byteArrayOf(1) }
         )
 
         assertEquals(0, saveMemoryReads)

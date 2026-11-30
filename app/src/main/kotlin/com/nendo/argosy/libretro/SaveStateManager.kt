@@ -681,9 +681,9 @@ class SaveStateManager(
         val targetIndex = emptyIndex
             ?: (0 until QUICK_RING_SIZE).minByOrNull { getSlotFile(QUICK_SLOT_BASE + it).lastModified() }
             ?: 0
-        val written = performSlotSave(QUICK_SLOT_BASE + targetIndex, stateData, screenshot, recordOn = RECORD_INLINE)
+        val written = performSlotSave(QUICK_SLOT_BASE + targetIndex, stateData, screenshot)
         if (written) {
-            performSlotSave(AUTO_SLOT, stateData, screenshot, { saveMemory }, RECORD_INLINE)
+            performSlotSave(AUTO_SLOT, stateData, screenshot) { saveMemory }
         }
         return written
     }
@@ -711,16 +711,14 @@ class SaveStateManager(
     }
 
     /**
-     * Writes [stateData] to [slotNumber]. For the auto slot only, [recordOn] runs the fingerprint
-     * write and [saveMemory] is invoked inside it; null records nothing for that state. The state
-     * file's length and modification time are read before [recordOn] is handed the write.
+     * Writes [stateData] to [slotNumber]. For the auto slot only, the state is recorded against the
+     * file's length and modification time and against [saveMemory]; null records nothing for it.
      */
     fun performSlotSave(
         slotNumber: Int,
         stateData: ByteArray,
         screenshot: Bitmap? = null,
-        saveMemory: () -> ByteArray? = { null },
-        recordOn: (() -> Unit) -> Unit
+        saveMemory: () -> ByteArray? = { null }
     ): Boolean {
         if (stateData.isEmpty()) {
             Log.e(TAG, "Refusing to save an empty state to slot $slotNumber; the core produced nothing")
@@ -733,7 +731,7 @@ class SaveStateManager(
             if (slotNumber == AUTO_SLOT) {
                 val length = stateFile.length()
                 val modified = stateFile.lastModified()
-                recordOn { recordSaveMemory(length, modified, saveMemory()) }
+                recordSaveMemory(length, modified, saveMemory())
             }
 
             writeScreenshot(slotNumber, screenshot)
@@ -957,8 +955,6 @@ class SaveStateManager(
         private const val RECORD_STATE_LENGTH_KEY = "stateLength"
         private const val RECORD_STATE_MODIFIED_KEY = "stateModified"
         private const val RECORD_SAVE_KEY = "save"
-
-        val RECORD_INLINE: (() -> Unit) -> Unit = { it() }
 
         /**
          * Whether the auto state may load over the save on disk. [saveHash] is the save the session

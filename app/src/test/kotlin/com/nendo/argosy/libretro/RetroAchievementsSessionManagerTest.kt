@@ -51,6 +51,7 @@ class RetroAchievementsSessionManagerTest {
         val achievementDao: AchievementDao,
         val runtime: AchievementRuntime,
         val updateBus: AchievementUpdateBus,
+        val socialRepository: SocialRepository,
         private val armed: CapturingSlot<Array<AchievementDef>>
     ) {
         val armedIds: Set<Long>?
@@ -128,6 +129,7 @@ class RetroAchievementsSessionManagerTest {
         coEvery { raRepository.getCachedAchievements(1L) } returns storedRows
         coEvery { raRepository.activeOwnerUserId() } returns 7L
         coEvery { raRepository.awardAchievement(any(), any(), any()) } returns RAAwardResult.Error("offline")
+        val socialRepository = mockk<SocialRepository>(relaxed = true)
         val manager = RetroAchievementsSessionManager(
             gameId = 1L,
             romPath = "/roms/test.gba",
@@ -139,13 +141,13 @@ class RetroAchievementsSessionManagerTest {
             verifyRAGameIdUseCase = verifyRAGameIdUseCase,
             achievementUpdateBus = updateBus,
             ambientLedManager = mockk<AmbientLedManager>(relaxed = true),
-            socialRepository = mockk<SocialRepository>(relaxed = true),
+            socialRepository = socialRepository,
             scope = scope,
             context = mockk<Context>(relaxed = true),
             achievementRuntime = runtime,
             raAcceptsHardcore = raAcceptsHardcore
         )
-        return Harness(manager, raRepository, achievementDao, runtime, updateBus, armed)
+        return Harness(manager, raRepository, achievementDao, runtime, updateBus, socialRepository, armed)
     }
 
     @Test
@@ -507,6 +509,13 @@ class RetroAchievementsSessionManagerTest {
         coVerify(exactly = 0) { harness.raRepository.awardAchievement(any(), any(), true) }
         coVerify(exactly = 1) { harness.achievementDao.markUnlocked(1L, 1L, 7L, any()) }
         coVerify(exactly = 0) { harness.achievementDao.markUnlockedHardcore(any(), any(), any(), any()) }
+        coVerify(exactly = 1) {
+            harness.socialRepository.emitAchievementUnlocked(
+                igdbId = any(), raGameId = any(), gameTitle = any(), achievementRaId = 1L,
+                achievementName = any(), achievementDescription = any(), points = any(), badgeName = any(),
+                isHardcore = false, earnedCount = any(), totalCount = any(), unlockedAt = any()
+            )
+        }
         scope.cancel()
     }
 
@@ -533,6 +542,13 @@ class RetroAchievementsSessionManagerTest {
         coVerify(exactly = 1) { harness.raRepository.awardAchievement(1L, 1L, true) }
         coVerify(exactly = 0) { harness.raRepository.awardAchievement(any(), any(), false) }
         coVerify(exactly = 1) { harness.achievementDao.markUnlockedHardcore(1L, 1L, 7L, any()) }
+        coVerify(exactly = 1) {
+            harness.socialRepository.emitAchievementUnlocked(
+                igdbId = any(), raGameId = any(), gameTitle = any(), achievementRaId = 1L,
+                achievementName = any(), achievementDescription = any(), points = any(), badgeName = any(),
+                isHardcore = true, earnedCount = any(), totalCount = any(), unlockedAt = any()
+            )
+        }
         scope.cancel()
     }
 }

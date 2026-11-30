@@ -412,7 +412,7 @@ class RetroAchievementsSessionManager(
                     achievementDescription = info?.description,
                     points = info?.points ?: 0,
                     badgeName = info?.badgeName,
-                    isHardcore = hardcoreSession,
+                    isHardcore = earnedHardcore,
                     earnedCount = earnedCount,
                     totalCount = totalCount,
                     unlockedAt = now
@@ -429,7 +429,7 @@ class RetroAchievementsSessionManager(
                     socialRepository.emitPerfectGame(
                         igdbId = gameIgdbId,
                         gameTitle = gameTitle,
-                        isHardcore = hardcoreSession,
+                        isHardcore = earnedHardcore,
                         earnedCount = earnedCount,
                         totalCount = totalCount
                     )

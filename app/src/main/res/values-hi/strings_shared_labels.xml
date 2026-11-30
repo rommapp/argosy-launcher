@@ -95,6 +95,8 @@
     <string name="custom_tile_menu_action_recurate">प्लेलिस्ट</string>
     <string name="custom_tile_menu_action_fit_cover">कवर को सेल में फ़िट करें</string>
     <string name="custom_tile_menu_action_crop_cover">सेल भरने के लिए कवर क्रॉप करें</string>
+    <string name="custom_tile_menu_action_show_name">नाम दिखाएँ</string>
+    <string name="custom_tile_menu_action_hide_name">नाम छिपाएँ</string>
     <string name="custom_tile_menu_action_edit_filters">फ़िल्टर</string>
     <string name="custom_tile_menu_action_edit_tile">खाता या गेम</string>
     <string name="custom_tile_menu_action_browse_achievements">उपलब्धियाँ ब्राउज़ करें</string>

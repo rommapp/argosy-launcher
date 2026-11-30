@@ -101,6 +101,8 @@
     <string name="custom_tile_menu_action_recurate">播放清單</string>
     <string name="custom_tile_menu_action_fit_cover">封面完整顯示於格內</string>
     <string name="custom_tile_menu_action_crop_cover">裁剪封面以填滿格子</string>
+    <string name="custom_tile_menu_action_show_name">顯示名稱</string>
+    <string name="custom_tile_menu_action_hide_name">隱藏名稱</string>
     <string name="custom_tile_menu_action_edit_filters">篩選</string>
     <string name="custom_tile_menu_action_edit_tile">帳號或遊戲</string>
     <string name="custom_tile_menu_action_browse_achievements">瀏覽成就</string>

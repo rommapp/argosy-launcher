@@ -786,6 +786,7 @@ data class HomeUiState(
             is com.nendo.argosy.domain.model.HomeTileTargetRef.Collection -> {
                 val collection = tileCollections[target.collectionId]
                 val focus = target.focusGameId?.let { tileGames[it] }
+                val picture = target.coverSource?.let(::pictureFor)
                 com.nendo.argosy.ui.components.CustomGridTileContent(
                     game = focus,
                     label = focus?.title ?: collection?.name
@@ -794,7 +795,8 @@ data class HomeUiState(
                     coverPath = if (focus == null) collection?.coverPath else null,
                     subtitle = collection?.name?.takeIf { focus != null }
                         ?: context.getString(R.string.home_grid_tile_collection_subtitle),
-                    customCoverPath = target.coverSource?.let(::pictureFor),
+                    customCoverPath = picture,
+                    showName = target.showName || picture == null,
                     isCollectionQueue = focus != null,
                     stats = collection?.let {
                         listOf(

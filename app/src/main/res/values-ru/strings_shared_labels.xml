@@ -95,6 +95,8 @@
     <string name="custom_tile_menu_action_recurate">Плейлист</string>
     <string name="custom_tile_menu_action_fit_cover">Вписать обложку в ячейку</string>
     <string name="custom_tile_menu_action_crop_cover">Обрезать обложку, чтобы заполнить ячейку</string>
+    <string name="custom_tile_menu_action_show_name">Показывать название</string>
+    <string name="custom_tile_menu_action_hide_name">Скрыть название</string>
     <string name="custom_tile_menu_action_edit_filters">Фильтры</string>
     <string name="custom_tile_menu_action_edit_tile">Аккаунт или игра</string>
     <string name="custom_tile_menu_action_browse_achievements">Просмотреть достижения</string>

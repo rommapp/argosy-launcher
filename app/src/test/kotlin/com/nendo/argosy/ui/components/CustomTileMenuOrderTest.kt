@@ -193,6 +193,35 @@ class CustomTileMenuOrderTest {
     }
 
     @Test
+    fun `a collection with a cover picture offers the opposite of its current name setting`() {
+        val picture = TileImageSource.File("/p.png")
+        val shown = stateWith(HomeTileTargetRef.Collection(3L, coverSource = picture)).menuActions
+        val hidden = stateWith(HomeTileTargetRef.Collection(3L, coverSource = picture, showName = false)).menuActions
+
+        assertTrue(CustomTileMenuAction.HIDE_NAME in shown)
+        assertTrue(CustomTileMenuAction.SHOW_NAME !in shown)
+        assertTrue(CustomTileMenuAction.SHOW_NAME in hidden)
+        assertTrue(CustomTileMenuAction.HIDE_NAME !in hidden)
+    }
+
+    @Test
+    fun `the name row is offered only where a collection draws its name over a picture`() {
+        val picture = TileImageSource.File("/p.png")
+        val silent = listOf(
+            HomeTileTargetRef.Collection(3L),
+            HomeTileTargetRef.Collection(3L, focusGameId = 11L, coverSource = picture),
+            HomeTileTargetRef.Feature(FeatureTileKind.LIBRARY_LINK, coverSource = picture),
+            game
+        )
+
+        silent.forEach { target ->
+            val actions = stateWith(target).menuActions
+            assertTrue(CustomTileMenuAction.SHOW_NAME !in actions)
+            assertTrue(CustomTileMenuAction.HIDE_NAME !in actions)
+        }
+    }
+
+    @Test
     fun `no other tile offers a cover picture`() {
         val others = listOf(
             game,

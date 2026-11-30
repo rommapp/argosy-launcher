@@ -436,6 +436,8 @@ class CustomGridCoordinator(
             CustomTileMenuAction.RECURATE -> recurateFocusedTile()
             CustomTileMenuAction.FIT_COVER -> setFocusedCoverScale(TileCoverScale.FIT)
             CustomTileMenuAction.CROP_COVER -> setFocusedCoverScale(TileCoverScale.CROP)
+            CustomTileMenuAction.SHOW_NAME -> setFocusedCollectionShowsName(true)
+            CustomTileMenuAction.HIDE_NAME -> setFocusedCollectionShowsName(false)
             CustomTileMenuAction.COVER_PICTURE -> current.focusedTile?.let { choosePicture(PicturePurpose.TileCover(it.id)) }
             CustomTileMenuAction.DEFAULT_COVER -> current.focusedTile?.let { setTileCover(it.id, null) }
             CustomTileMenuAction.EDIT_FILTERS -> editFocusedFeature()
@@ -1236,6 +1238,16 @@ class CustomGridCoordinator(
             is PicturePurpose.FolderBackdrop -> appearanceController.setBackdropSource(purpose.folderId, source)
             is PicturePurpose.TileCover -> setTileCover(purpose.tileId, source)
         }
+    }
+
+    private fun setFocusedCollectionShowsName(shows: Boolean) {
+        val tile = read().focusedTile ?: return
+        val collection = tile.target as? HomeTileTargetRef.Collection ?: return
+        val retargeted = collection.copy(showName = shows)
+        write { state ->
+            state.copy(tiles = state.tiles.map { if (it.id == tile.id) it.copy(target = retargeted) else it })
+        }
+        retargetTile(tile.id, retargeted, tile.playlist)
     }
 
     private fun setTileCover(tileId: Long, source: TileImageSource?) {

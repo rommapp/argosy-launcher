@@ -187,6 +187,7 @@ data class CustomGridTileContent(
      * A picture the owner chose for this tile, drawn in place of [game]'s cover and [coverPath].
      */
     val customCoverPath: String? = null,
+    val showName: Boolean = true,
     val posterUrl: String? = null,
     val subtitle: String? = null,
     val stats: List<TileStat> = emptyList(),
@@ -731,16 +732,20 @@ private fun CustomGridCellBox(
         val boxArtStyle = com.nendo.argosy.ui.theme.LocalBoxArtStyle.current
         val tileRatio = width / height
         val keepsWholeCover = boxArtStyle.nativeAspectRatio || coverScale == TileCoverScale.FIT
-        val drawsBoxArt = useBoxArt && customCover == null
-        val artRatio = if (keepsWholeCover) {
-            com.nendo.argosy.ui.common.rememberGameArtAspectRatio(
-                game = game,
-                useBoxArt = drawsBoxArt,
-                coverPath = customCover ?: game.coverPath,
+        val art = gameTileArt(customCoverPath = customCover, useBoxArt = useBoxArt)
+        val shapePicture = art.shapePicturePath
+        val artRatio = when {
+            !keepsWholeCover -> tileRatio
+            shapePicture != null -> com.nendo.argosy.ui.common.rememberCoverAspectRatio(
+                path = shapePicture,
                 fallback = boxArtStyle.aspectRatio
             )
-        } else {
-            tileRatio
+            else -> com.nendo.argosy.ui.common.rememberGameArtAspectRatio(
+                game = game,
+                useBoxArt = art.drawsBoxArt,
+                coverPath = game.coverPath,
+                fallback = boxArtStyle.aspectRatio
+            )
         }
         val fitByHeight = artRatio <= tileRatio
         val reroll = rememberRerollAnimation(enabled = content.isRandom, pickKey = game.id)
@@ -765,12 +770,13 @@ private fun CustomGridCellBox(
                     isFocused = isFocused,
                     focusScale = focusScaleForSpan(rect),
                     downloadIndicator = indicator,
+                    showPlatformBadge = art.showsPlatformBadge,
                     saturationOverride = if (isOverlapped) OVERLAPPED_SATURATION else null,
                     alphaOverride = if (isOverlapped) OVERLAPPED_ALPHA else null,
                     coverPathOverride = customCover,
                     onCoverLoadFailed = onCoverLoadFailed.takeIf { customCover == null },
                     onCoverLoaded = onCoverLoaded.takeIf { customCover == null },
-                    useBoxArt = drawsBoxArt,
+                    useBoxArt = art.drawsBoxArt,
                     modifier = Modifier
                         .fillMaxSize()
                         .then(
@@ -1140,24 +1146,38 @@ private fun CustomCoverTileBox(
                     modifier = Modifier.align(Alignment.TopStart)
                 )
             }
-            Text(
-                text = content.label,
-                style = MaterialTheme.typography.labelMedium,
-                color = theme.textPrimary,
-                maxLines = 1,
-                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                modifier = Modifier
-                    .align(Alignment.BottomStart)
-                    .fillMaxWidth()
-                    .background(theme.surfaceBase.copy(alpha = ComponentDefaults.FrostedSurface.fillAlpha))
-                    .padding(Dimens.spacingXs)
-            )
+            if (content.showName) {
+                Text(
+                    text = content.label,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = theme.textPrimary,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .fillMaxWidth()
+                        .background(theme.surfaceBase.copy(alpha = ComponentDefaults.FrostedSurface.fillAlpha))
+                        .padding(Dimens.spacingXs)
+                )
+            }
         }
         if (editModeLabel != null && isFocused) {
             TileModeTab(label = editModeLabel, modifier = Modifier.align(Alignment.TopEnd))
         }
     }
 }
+
+internal data class GameTileArt(
+    val drawsBoxArt: Boolean,
+    val showsPlatformBadge: Boolean,
+    val shapePicturePath: String?
+)
+
+internal fun gameTileArt(customCoverPath: String?, useBoxArt: Boolean): GameTileArt = GameTileArt(
+    drawsBoxArt = useBoxArt && customCoverPath == null,
+    showsPlatformBadge = customCoverPath == null,
+    shapePicturePath = customCoverPath
+)
 
 private data class RerollAnimation(val rotation: Float, val scale: Float)
 
@@ -1384,13 +1404,15 @@ private fun WideTileBox(
                     .padding(Dimens.spacingSm),
                 verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
             ) {
-                Text(
-                    text = content.label,
-                    style = MaterialTheme.typography.titleSmall,
-                    color = theme.textPrimary,
-                    maxLines = 2,
-                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                )
+                if (content.showName) {
+                    Text(
+                        text = content.label,
+                        style = MaterialTheme.typography.titleSmall,
+                        color = theme.textPrimary,
+                        maxLines = 2,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                    )
+                }
                 val subtitle = content.subtitle
                 if (subtitle != null) {
                     Text(

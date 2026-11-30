@@ -308,7 +308,7 @@ class HomeTileRepository @Inject constructor(
             is HomeTileTargetRef.Collection -> base.copy(
                 collectionId = target.collectionId,
                 gameId = target.focusGameId,
-                featureConfig = target.coverSource?.let(::encodeCoverConfig)
+                featureConfig = encodeCollectionConfig(target)
             )
             is HomeTileTargetRef.VirtualCollection ->
                 base.copy(virtualType = target.type, virtualName = target.name)
@@ -516,11 +516,23 @@ private fun decodeSticker(config: String?): HomeTileTargetRef.Sticker? {
 private fun encodeCoverSource(source: TileImageSource): JSONObject =
     JSONObject().also { encodeImageSource(source, it) }
 
-private fun encodeCoverConfig(source: TileImageSource): String =
-    JSONObject().apply { put(KEY_COVER_SOURCE, encodeCoverSource(source)) }.toString()
+private fun encodeCollectionConfig(target: HomeTileTargetRef.Collection): String? {
+    if (target.coverSource == null && target.showName) return null
+    return JSONObject().apply {
+        target.coverSource?.let { put(KEY_COVER_SOURCE, encodeCoverSource(it)) }
+        if (!target.showName) put(KEY_SHOW_NAME, false)
+    }.toString()
+}
 
-private fun decodeCoverConfig(config: String?): TileImageSource? =
-    config?.let { runCatching { JSONObject(it) }.getOrNull() }?.let(::decodeCoverSource)
+private fun decodeCollection(collectionId: Long, focusGameId: Long?, config: String?): HomeTileTargetRef.Collection {
+    val json = config?.let { runCatching { JSONObject(it) }.getOrNull() }
+    return HomeTileTargetRef.Collection(
+        collectionId = collectionId,
+        focusGameId = focusGameId,
+        coverSource = json?.let(::decodeCoverSource),
+        showName = json?.optBoolean(KEY_SHOW_NAME, true) ?: true
+    )
+}
 
 private fun decodeCoverSource(json: JSONObject): TileImageSource? =
     json.optJSONObject(KEY_COVER_SOURCE)?.let(::decodeImageSource)
@@ -664,9 +676,7 @@ private fun HomeTileEntity.toDomain(playlist: List<String>): HomeTile = HomeTile
 private fun HomeTileEntity.resolveTarget(): HomeTileTargetRef =
     when (runCatching { HomeTileTarget.valueOf(targetType) }.getOrNull()) {
         HomeTileTarget.GAME -> gameId?.let { HomeTileTargetRef.Game(it) }
-        HomeTileTarget.COLLECTION -> collectionId?.let {
-            HomeTileTargetRef.Collection(it, focusGameId = gameId, coverSource = decodeCoverConfig(featureConfig))
-        }
+        HomeTileTarget.COLLECTION -> collectionId?.let { decodeCollection(it, gameId, featureConfig) }
         HomeTileTarget.VIRTUAL_COLLECTION -> virtualType?.let { type ->
             HomeTileTargetRef.VirtualCollection(type, virtualName.orEmpty())
         }

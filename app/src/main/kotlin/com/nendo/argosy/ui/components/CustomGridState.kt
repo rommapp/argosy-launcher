@@ -48,6 +48,8 @@ enum class CustomTileMenuAction {
     RECURATE,
     FIT_COVER,
     CROP_COVER,
+    SHOW_NAME,
+    HIDE_NAME,
     COVER_PICTURE,
     DEFAULT_COVER,
     EDIT_FILTERS,
@@ -78,6 +80,8 @@ enum class CustomTileMenuAction {
             RECURATE -> R.string.custom_tile_menu_action_recurate
             FIT_COVER -> R.string.custom_tile_menu_action_fit_cover
             CROP_COVER -> R.string.custom_tile_menu_action_crop_cover
+            SHOW_NAME -> R.string.custom_tile_menu_action_show_name
+            HIDE_NAME -> R.string.custom_tile_menu_action_hide_name
             COVER_PICTURE -> R.string.custom_tile_menu_action_cover_picture
             DEFAULT_COVER -> R.string.custom_tile_menu_action_default_cover
             EDIT_FILTERS -> R.string.custom_tile_menu_action_edit_filters
@@ -838,6 +842,9 @@ data class CustomGridState(
                             CustomTileMenuAction.FIT_COVER
                         }
                     )
+                }
+                focusedCollection?.takeIf { it.coverSource != null && it.focusGameId == null }?.let {
+                    add(if (it.showName) CustomTileMenuAction.HIDE_NAME else CustomTileMenuAction.SHOW_NAME)
                 }
                 val folder = focused.target as? HomeTileTargetRef.Folder
                 if (folder != null) {

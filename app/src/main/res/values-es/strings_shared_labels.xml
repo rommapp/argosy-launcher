@@ -95,6 +95,8 @@
     <string name="custom_tile_menu_action_recurate">Playlist</string>
     <string name="custom_tile_menu_action_fit_cover">Ajustar la carátula a la celda</string>
     <string name="custom_tile_menu_action_crop_cover">Recortar la carátula para rellenar la celda</string>
+    <string name="custom_tile_menu_action_show_name">Mostrar nombre</string>
+    <string name="custom_tile_menu_action_hide_name">Ocultar nombre</string>
     <string name="custom_tile_menu_action_edit_filters">Filtros</string>
     <string name="custom_tile_menu_action_edit_tile">Cuenta o juego</string>
     <string name="custom_tile_menu_action_browse_achievements">Explorar logros</string>

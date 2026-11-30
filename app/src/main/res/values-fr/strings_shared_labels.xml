@@ -95,6 +95,8 @@
     <string name="custom_tile_menu_action_recurate">Playlist</string>
     <string name="custom_tile_menu_action_fit_cover">Ajuster la jaquette à la case</string>
     <string name="custom_tile_menu_action_crop_cover">Rogner la jaquette pour remplir la case</string>
+    <string name="custom_tile_menu_action_show_name">Afficher le nom</string>
+    <string name="custom_tile_menu_action_hide_name">Masquer le nom</string>
     <string name="custom_tile_menu_action_edit_filters">Filtres</string>
     <string name="custom_tile_menu_action_edit_tile">Compte ou jeu</string>
     <string name="custom_tile_menu_action_browse_achievements">Parcourir les succès</string>

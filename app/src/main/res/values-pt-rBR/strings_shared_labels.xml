@@ -80,6 +80,8 @@
     <string name="custom_tile_menu_action_recurate">Playlist</string>
     <string name="custom_tile_menu_action_fit_cover">Encaixar a capa na célula</string>
     <string name="custom_tile_menu_action_crop_cover">Cortar a capa para preencher a célula</string>
+    <string name="custom_tile_menu_action_show_name">Mostrar nome</string>
+    <string name="custom_tile_menu_action_hide_name">Ocultar nome</string>
     <string name="custom_tile_menu_action_edit_filters">Filtros</string>
     <string name="custom_tile_menu_action_edit_tile">Conta ou jogo</string>
     <string name="custom_tile_menu_action_browse_achievements">Ver conquistas</string>

@@ -59,12 +59,14 @@ sealed interface HomeTileTargetRef {
     /**
      * [focusGameId] turns the tile into a queue: the game being played now, launched directly, with
      * the collection behind it as the list to advance through. Null is a plain collection tile.
-     * [coverSource] is a chosen picture drawn in place of the tile's own art.
+     * [coverSource] is a chosen picture drawn in place of the tile's own art. [showName] false draws
+     * that picture without the collection's name; a tile with no picture always shows its name.
      */
     data class Collection(
         val collectionId: Long,
         val focusGameId: Long? = null,
-        val coverSource: TileImageSource? = null
+        val coverSource: TileImageSource? = null,
+        val showName: Boolean = true
     ) : HomeTileTargetRef
     data class VirtualCollection(val type: String, val name: String) : HomeTileTargetRef
     data class App(val packageName: String) : HomeTileTargetRef

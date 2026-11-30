@@ -30,6 +30,7 @@ private const val OWNER = 1L
 private const val TILE_ID = 7L
 private const val KEY_PICKED_GAME_ID = "pickedGameId"
 private const val KEY_COVER_SOURCE = "coverSource"
+private const val KEY_SHOW_NAME = "showName"
 private const val KEY_PLATFORM_IDS = "platformIds"
 private const val PAGED = "PAGED"
 private const val SCROLL = "SCROLL"
@@ -131,6 +132,58 @@ class HomeTileRepositoryTest {
 
         assertNull(row.featureConfig)
         assertEquals(target, read)
+    }
+
+    @Test
+    fun `a collection keeps a hidden name beside its cover picture across a write and a read`() = runTest {
+        val target = HomeTileTargetRef.Collection(
+            collectionId = 4L,
+            coverSource = TileImageSource.File("/p.png"),
+            showName = false
+        )
+
+        val (row, read) = roundTrip(target)
+
+        val config = JSONObject(row.featureConfig.orEmpty())
+        assertTrue(config.has(KEY_COVER_SOURCE))
+        assertFalse(config.getBoolean(KEY_SHOW_NAME))
+        assertEquals(target, read)
+    }
+
+    @Test
+    fun `a collection showing its name stores no name key`() = runTest {
+        val target = HomeTileTargetRef.Collection(collectionId = 4L, coverSource = TileImageSource.File("/p.png"))
+
+        val (row, read) = roundTrip(target)
+
+        assertFalse(JSONObject(row.featureConfig.orEmpty()).has(KEY_SHOW_NAME))
+        assertTrue((read as HomeTileTargetRef.Collection).showName)
+    }
+
+    @Test
+    fun `a collection row written before the name setting reads back showing its name`() = runTest {
+        every { dao.observeAllEpisodes() } returns flowOf(emptyList())
+        every { dao.observeTiles(OWNER, PAGED) } returns flowOf(
+            listOf(
+                HomeTileEntity(
+                    id = TILE_ID,
+                    ownerUserId = OWNER,
+                    pageIndex = 0,
+                    columnIndex = 0,
+                    rowIndex = 0,
+                    targetType = "COLLECTION",
+                    collectionId = 4L,
+                    featureConfig = "{\"coverSource\":{\"imageSource\":\"FILE\",\"path\":\"/p.png\"}}"
+                )
+            )
+        )
+
+        val read = repository.observeTiles(OWNER, HomeGridKind.PAGED).first().single().target
+
+        assertEquals(
+            HomeTileTargetRef.Collection(4L, coverSource = TileImageSource.File("/p.png"), showName = true),
+            read
+        )
     }
 
     @Test

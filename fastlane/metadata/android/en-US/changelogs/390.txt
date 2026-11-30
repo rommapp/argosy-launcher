@@ -1,0 +1,10 @@
+- GBA saves sync for PokeDaisy and the mGBA, VBA-M, gpSP and VBA Next cores
+- FBNeo for MAME games
+- Columns Home marks running games
+- Custom tile covers replace the box art
+- Quick saves and loads no longer stall the game
+- Fix very slow library sync for arcade platforms
+- Fix Game Boy and GBA saves failing to upload to RomM 5.5 servers
+- Fix sleep ending an active game session
+- Fix ARMSX2 crashing on its second launch
+- Fix slow extraction of solid 7z archives

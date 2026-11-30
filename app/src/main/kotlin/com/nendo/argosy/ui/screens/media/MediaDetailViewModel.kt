@@ -525,6 +525,11 @@ class MediaDetailViewModel @Inject constructor(
 
     private fun observeSeasons(seriesId: String) {
         seasonsJob = viewModelScope.launch {
+            launch {
+                val failure = seriesDelegate.refreshSeasons(seriesId) ?: return@launch
+                if (seriesId != loadedItemId) return@launch
+                _uiState.update { if (it.seasons.isEmpty()) it.copy(episodesErrorMessage = failure) else it }
+            }
             seriesDelegate.seasonsFlow(seriesId).collect { seasons ->
                 if (seriesId != loadedItemId) return@collect
                 val previousSeasonId = _uiState.value.selectedSeason?.itemId

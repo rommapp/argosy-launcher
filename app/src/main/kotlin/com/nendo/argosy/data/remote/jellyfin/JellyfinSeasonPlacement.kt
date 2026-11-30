@@ -25,12 +25,13 @@ class JellyfinSeasonPlacement private constructor(
     private val unnumbered: String?
 ) {
     /**
-     * [seasonNumber] is the episode's `ParentIndexNumber` and [reportedParent] the `SeasonId` it
-     * claims, used only when the number resolves to nothing.
+     * [seasonNumber] is the episode's `ParentIndexNumber` and [reportedParent] the `SeasonId` or
+     * `ParentId` it claims, used only when the number resolves to nothing. A [reportedParent] equal
+     * to [seriesId] is never returned: the season is then null.
      */
-    fun parentFor(seasonNumber: Int?, reportedParent: String?): String? =
-        if (seasonNumber == null) unnumbered ?: reportedParent
-        else byNumber[seasonNumber] ?: reportedParent
+    fun parentFor(seasonNumber: Int?, reportedParent: String?, seriesId: String?): String? =
+        (if (seasonNumber == null) unnumbered else byNumber[seasonNumber])
+            ?: reportedParent?.takeIf { it != seriesId }
 
     companion object {
         /**

@@ -61,6 +61,16 @@ class MediaSeriesDelegate @Inject constructor(
             }
 
     /**
+     * Pulls a series' seasons from the server. Returns the failure message, or null when the seasons
+     * arrived.
+     */
+    suspend fun refreshSeasons(seriesId: String): String? =
+        when (val result = mediaRepository.refreshSeasons(seriesId)) {
+            is JellyfinResult.Success -> null
+            is JellyfinResult.Error -> result.message
+        }
+
+    /**
      * Pulls a season's episodes from the server. Returns the failure message, or null when the
      * season arrived; a failure is not fatal because the stored copy is still on screen.
      */

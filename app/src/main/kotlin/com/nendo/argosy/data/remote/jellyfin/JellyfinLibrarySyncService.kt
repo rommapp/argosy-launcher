@@ -313,7 +313,7 @@ class JellyfinLibrarySyncService @Inject constructor(
     ) {
         val stored = mediaItemDao.getBySeries(owner, seriesId, MediaItemType.EPISODE.wireValue)
         val refiled = stored.mapNotNull { episode ->
-            val parent = placement.parentFor(episode.parentIndexNumber, episode.parentId)
+            val parent = placement.parentFor(episode.parentIndexNumber, episode.parentId, seriesId)
             episode.takeIf { parent != it.parentId }?.copy(parentId = parent)
         }
         if (refiled.isEmpty()) return
@@ -321,8 +321,23 @@ class JellyfinLibrarySyncService @Inject constructor(
         Logger.info(TAG, "refiled ${refiled.size} episodes of $seriesId under the season they number")
     }
 
+    /**
+     * Stores one series' seasons from the request a library pass makes per series. Adds and updates
+     * only; pruning stays with the library pass.
+     */
+    suspend fun syncSeriesSeasons(seriesId: String): JellyfinResult<Int> = withContext(Dispatchers.IO) {
+        val owner = connectionManager.getUserId()
+            ?: return@withContext JellyfinResult.Error("Not signed in")
+        val libraryId = mediaItemDao.getByItemId(owner, seriesId)?.libraryId
+            ?: return@withContext JellyfinResult.Error("Series is not in a synced library")
+        when (val result = syncSeasons(owner, libraryId, seriesId)) {
+            is JellyfinResult.Success -> JellyfinResult.Success(result.data.size)
+            is JellyfinResult.Error -> JellyfinResult.Error(result.message, result.code)
+        }
+    }
+
     private suspend fun placementFor(owner: String, seriesId: String): JellyfinSeasonPlacement =
-        JellyfinSeasonPlacement.of(mediaItemDao.getByParent(owner, seriesId))
+        JellyfinSeasonPlacement.of(mediaItemDao.getChildren(owner, seriesId, MediaItemType.SEASON.wireValue))
 
     /**
      * Fetches one season's episodes, which is the lazy half of the strategy: a season is pulled the
@@ -722,7 +737,7 @@ class JellyfinLibrarySyncService @Inject constructor(
         }
         val resolvedParent = when (resolvedType) {
             MediaItemType.SEASON -> seriesId ?: parentId
-            MediaItemType.EPISODE -> placement.parentFor(parentIndexNumber, seasonId ?: parentId)
+            MediaItemType.EPISODE -> placement.parentFor(parentIndexNumber, seasonId ?: parentId, seriesId)
             MediaItemType.MOVIE, MediaItemType.SERIES -> null
         }
         val resolvedSortName = if (resolvedName == itemName) {

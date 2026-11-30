@@ -124,10 +124,14 @@ class MediaRepository @Inject constructor(
         scoped(null) { owner -> mediaItemDao.observeByItemId(owner, itemId) }
 
     fun observeSeasons(seriesId: String): Flow<List<MediaItemEntity>> =
-        scoped(emptyList()) { owner -> mediaItemDao.observeByParent(owner, seriesId) }
+        scoped(emptyList()) { owner ->
+            mediaItemDao.observeChildren(owner, seriesId, MediaItemType.SEASON.wireValue)
+        }
 
     fun observeEpisodes(seasonId: String): Flow<List<MediaItemEntity>> =
-        scoped(emptyList()) { owner -> mediaItemDao.observeByParent(owner, seasonId) }
+        scoped(emptyList()) { owner ->
+            mediaItemDao.observeChildren(owner, seasonId, MediaItemType.EPISODE.wireValue)
+        }
 
     /**
      * The rail that surfaces the episode after the one that was finished, never the finished episode
@@ -271,12 +275,12 @@ class MediaRepository @Inject constructor(
 
     suspend fun getSeasons(seriesId: String): List<MediaItemEntity> {
         val owner = currentOwner() ?: return emptyList()
-        return mediaItemDao.getByParent(owner, seriesId)
+        return mediaItemDao.getChildren(owner, seriesId, MediaItemType.SEASON.wireValue)
     }
 
     suspend fun getEpisodes(seasonId: String): List<MediaItemEntity> {
         val owner = currentOwner() ?: return emptyList()
-        return mediaItemDao.getByParent(owner, seasonId)
+        return mediaItemDao.getChildren(owner, seasonId, MediaItemType.EPISODE.wireValue)
     }
 
     /**
@@ -461,6 +465,9 @@ class MediaRepository @Inject constructor(
         pushPendingWatchState()
         return librarySyncService.syncLibraries()
     }
+
+    suspend fun refreshSeasons(seriesId: String): JellyfinResult<Int> =
+        librarySyncService.syncSeriesSeasons(seriesId)
 
     suspend fun refreshEpisodes(seriesId: String, seasonId: String): JellyfinResult<Int> =
         librarySyncService.syncSeasonEpisodes(seriesId, seasonId)

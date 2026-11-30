@@ -38,6 +38,11 @@ object LibretroCoreRegistry {
         val requiresBios: List<String> = emptyList(),
         val isDefault: Boolean = false,
         /**
+         * Platforms in [platforms] where the core is offered as a choice but never picked by
+         * default, even when [isDefault] is set.
+         */
+        val nonDefaultPlatforms: Set<String> = emptySet(),
+        /**
          * The core a default launch uses instead when none of [requiresBios] is in the libretro
          * system folder. An explicit core choice is never swapped.
          */
@@ -466,9 +471,10 @@ object LibretroCoreRegistry {
             coreId = "fbneo",
             fileName = "fbneo_libretro_android.so",
             displayName = "FBNeo",
-            platforms = setOf("arcade", "fbneo", "neogeo", "neogeocd", "cps1", "cps2", "cps3"),
+            platforms = setOf("arcade", "fbneo", "mame", "neogeo", "neogeocd", "cps1", "cps2", "cps3"),
             estimatedSizeBytes = 15_000_000L,
             isDefault = true,
+            nonDefaultPlatforms = setOf("mame"),
             netplaySupport = NetplaySupportLevel.SUPPORTED
         ),
         CoreInfo(
@@ -676,9 +682,11 @@ object LibretroCoreRegistry {
         return cores.filter { canonical in it.platforms }
     }
 
-    fun getDefaultCoreForPlatform(platformSlug: String): CoreInfo? =
-        getCoresForPlatform(platformSlug).find { it.isDefault }
-            ?: getCoresForPlatform(platformSlug).firstOrNull()
+    fun getDefaultCoreForPlatform(platformSlug: String): CoreInfo? {
+        val canonical = PlatformDefinitions.getCanonicalSlug(platformSlug)
+        val candidates = getCoresForPlatform(platformSlug).filterNot { canonical in it.nonDefaultPlatforms }
+        return candidates.find { it.isDefault } ?: candidates.firstOrNull()
+    }
 
     fun getCoresForPlatforms(platformSlugs: Set<String>): List<CoreInfo> =
         cores.filter { core -> core.platforms.any { it in platformSlugs } }

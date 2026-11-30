@@ -1473,7 +1473,7 @@ object EmulatorRegistry {
         "supergrafx" to listOf("mednafen_supergrafx"),
         "arcade" to listOf("fbneo", "mame", "fbalpha"),
         "fbneo" to listOf("fbneo", "fbalpha"),
-        "mame" to listOf("mame", "mamearcade", "mame2003_plus", "mame2010"),
+        "mame" to listOf("mame", "mamearcade", "mame2003_plus", "mame2010", "fbneo"),
         "cps1" to listOf("fbneo", "fbalpha2012_cps1"),
         "cps2" to listOf("fbneo", "fbalpha2012_cps2"),
         "cps3" to listOf("fbneo", "fbalpha2012_cps3"),
@@ -1715,7 +1715,8 @@ object EmulatorRegistry {
         "mame" to listOf(
             RetroArchCore("mame2003_plus", "MAME 2003-Plus"),
             RetroArchCore("mamearcade", "MAME (Git)"),
-            RetroArchCore("mame2010", "MAME 2010 (0.139)")
+            RetroArchCore("mame2010", "MAME 2010 (0.139)"),
+            RetroArchCore("fbneo", "FinalBurn Neo")
         ),
         "model2" to listOf(
             RetroArchCore("mamearcade", "MAME (Git)")

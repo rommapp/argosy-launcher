@@ -144,6 +144,9 @@ fun OptionItem(
     }
 }
 
+internal fun valueFitsBesideLabel(labelWidth: Int, valueWidth: Int, rowWidth: Int, gap: Int): Boolean =
+    labelWidth + gap + valueWidth <= rowWidth || valueWidth <= (rowWidth - gap) / 2
+
 @Composable
 private fun LabelWithValue(
     modifier: Modifier,
@@ -168,8 +171,7 @@ private fun LabelWithValue(
         } else {
             labelNatural + gapPx + valueNatural
         }
-        val sideBySide = labelNatural + gapPx + valueNatural <= width ||
-            valueNatural <= (width - gapPx) / 2
+        val sideBySide = valueFitsBesideLabel(labelNatural, valueNatural, width, gapPx)
         val loose = Constraints(maxWidth = width)
         if (sideBySide) {
             val valuePlaceable = valueMeasurable.measure(Constraints(maxWidth = valueNatural.coerceAtMost(width)))

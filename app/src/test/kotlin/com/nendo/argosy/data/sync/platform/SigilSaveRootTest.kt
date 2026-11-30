@@ -81,6 +81,8 @@ class SigilSaveRootTest {
         assertEquals("pcsx2_standalone", SigilSaveHandler.layoutFor("armsx2", "ps2"))
         assertEquals("azahar", SigilSaveHandler.layoutFor("azahar", "n3ds"))
         assertEquals("flycast_standalone", SigilSaveHandler.layoutFor("flycast", "dc"))
+        assertEquals("mgba_standalone", SigilSaveHandler.layoutFor("pokedaisy", "gba"))
+        assertNull(SigilSaveHandler.layoutFor("pokedaisy", "gb"))
         assertEquals("citra", SigilSaveHandler.layoutFor("citra_mmj", "3ds"))
         assertEquals("citra", SigilSaveHandler.layoutFor("borked3ds", "3ds"))
         assertNull(SigilSaveHandler.layoutFor("retroarch_64", "ps2"))

@@ -142,7 +142,8 @@ class SigilSaveHandler @Inject constructor(
                 "citra" to "citra", "citra_mmj" to "citra", "borked3ds" to "citra",
                 "azahar" to "azahar", "lime3ds" to "lime3ds"
             ),
-            "dreamcast" to mapOf("flycast" to FLYCAST_STANDALONE_LAYOUT)
+            "dreamcast" to mapOf("flycast" to FLYCAST_STANDALONE_LAYOUT),
+            "gba" to mapOf("pokedaisy" to MGBA_STANDALONE_LAYOUT)
         )
 
         private val ROOT_ANCHORS: Map<String, List<String>> = mapOf(
@@ -176,6 +177,7 @@ class SigilSaveHandler @Inject constructor(
             "dreamcast" to setOf("flycast"),
             "gb" to GB_CORES,
             "gbc" to GB_CORES,
+            "gba" to setOf("mgba", "vbam", "gpsp", "vba_next"),
             "n64" to setOf("mupen64plus_next", "parallel_n64"),
             "wii" to setOf("dolphin"),
             "psp" to setOf("ppsspp"),
@@ -211,6 +213,9 @@ class SigilSaveHandler @Inject constructor(
         private val FLYCAST_PER_GAME_VALUES = setOf("VMU A1", "All VMUs")
         private const val FLYCAST_SHARED_DIR = "dc"
         const val FLYCAST_STANDALONE_LAYOUT = "flycast_standalone"
+        const val MGBA_STANDALONE_LAYOUT = "mgba_standalone"
+
+        val CONFIGURED_FOLDER_ROOT_LAYOUTS = setOf(FLYCAST_STANDALONE_LAYOUT, MGBA_STANDALONE_LAYOUT)
 
         private const val PCSX2_SLOT1_OPTION = "Slot1_Filename"
 
@@ -597,7 +602,14 @@ class SigilSaveHandler @Inject constructor(
     }
 
     private suspend fun collect(route: SigilRoute, game: GameEntity, claimNewSaves: Boolean): SigilCollect {
-        if (!fal.isDirectory(route.root)) return SigilCollect.Absent
+        if (!fal.isDirectory(route.root)) {
+            val parent = java.io.File(route.root).parent
+            return if (parent != null && fal.isDirectory(parent)) {
+                SigilCollect.Absent
+            } else {
+                SigilCollect.Unreadable("the save root ${route.root} can't be read")
+            }
+        }
         fal.prepareSaveAccess(*accessPaths(route))
         val ids = titleIdCandidates(game)
         val stateKey = stateKey(route, game)

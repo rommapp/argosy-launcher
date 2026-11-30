@@ -464,6 +464,29 @@ when it is set, else Flycast's `data` folder. `emu.cfg` sits beside `data`. With
 `FlycastStandaloneConfig` reads both settings. `DreamcastSaveHandler.standalone`
 names the file when Sigil doesn't route the save.
 
+### GBA (Sigil `mgba_standalone` and the libretro rows)
+
+Named for the ROM, like the file-based default, but Sigil carries the save:
+PokeDaisy routes as `mgba_standalone`, and the libretro cores `mgba`, `vbam`,
+`gpsp` and `vba_next` route under their own rows.
+
+```
+PokeDaisy               Android/data/com.pokedaisy.app/files/saves/<rom name>.sav
+built-in mGBA core      <save dir>/<rom name>.srm
+```
+
+PokeDaisy writes standalone mGBA's `.sav`. On a clock cart that is the chip's
+bytes, then a 16-byte clock footer, even past a 128 KiB flash chip, where mGBA's
+libretro core has no room for one. That footer is not standard RTC handling: the
+libretro side keeps the clock inside its save RAM or not at all, and never in a
+`.rtc`. Uploaded raw, a PokeDaisy save is 16 bytes longer than the built-in
+core's save RAM, and libretrodroid refuses it as a size mismatch (#663). Sigil
+splits the footer into the unit's `clock.rtc` on collect and writes it back on a
+restore to PokeDaisy, so the server holds the chip at its own size. The clock and
+chip feature bits that tell Sigil a cart has a clock come from the ROM scan in
+`CartFeatureScanner`, which covers GBA for this. Details per emulator are in
+Sigil's `docs/platforms/gba.md`.
+
 ### RetroArch and the file-based default
 
 Not id-derived at all. The save is named for the ROM, not the title:

@@ -41,7 +41,7 @@ class EmulatorSaveRoots(
             ?: emulatorSaveConfigRepository.resolveEvaluatedSavePath(config.emulatorId, emulatorPackage)
         val candidates = listOfNotNull(chosen) + registered
         val roots = candidates.mapNotNull {
-            if (layout == SigilSaveHandler.FLYCAST_STANDALONE_LAYOUT) {
+            if (layout in SigilSaveHandler.CONFIGURED_FOLDER_ROOT_LAYOUTS) {
                 it.trimEnd('/')
             } else {
                 SigilSaveHandler.rootFor(it, layout) ?: SigilSaveHandler.rootAbove(it, layout, fal::isDirectory)

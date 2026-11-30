@@ -18,7 +18,7 @@ class CartFeatureScanner @Inject constructor(
 ) {
     companion object {
         private const val TAG = "CartFeatureScanner"
-        val CART_FEATURE_PLATFORMS = setOf("gb", "gbc", "snes")
+        val CART_FEATURE_PLATFORMS = setOf("gb", "gbc", "gba", "snes")
     }
 
     fun appliesTo(platformSlug: String): Boolean =

@@ -165,7 +165,8 @@ class SigilBuiltinRouteTest {
     @Test
     fun `a core with no layout of its own falls back to the generic libretro layout`() {
         assertEquals("libretro", SigilSaveHandler.genericLibretroLayoutFor("snes", "snes9x"))
-        assertEquals("libretro", SigilSaveHandler.genericLibretroLayoutFor("gba", "mgba"))
+        assertEquals("libretro", SigilSaveHandler.genericLibretroLayoutFor("gba", "mednafen_gba"))
+        assertNull(SigilSaveHandler.genericLibretroLayoutFor("gba", "mgba"))
         assertNull(SigilSaveHandler.genericLibretroLayoutFor("psp", "ppsspp"))
         assertNull(SigilSaveHandler.genericLibretroLayoutFor("gc", "dolphin"))
         assertNull(SigilSaveHandler.genericLibretroLayoutFor("n64", "mupen64plus_next_gles3"))

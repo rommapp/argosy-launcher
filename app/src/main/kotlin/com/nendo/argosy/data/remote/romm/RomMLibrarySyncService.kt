@@ -220,20 +220,18 @@ class RomMLibrarySyncService @Inject constructor(
                 val page = response.body()
                 if (page == null || page.items.isEmpty()) break
                 fetched += page.items.size
-                database.withTransaction {
-                    for (rom in page.items) {
-                        val platform = enabledRemoteIds[rom.platformId] ?: continue
-                        _syncProgress.update {
-                            it.copy(
-                                currentPlatform = platform.name,
-                                currentPlatformSlug = platform.slug,
-                                gamesDone = batch.added + batch.updated,
-                                gamesTotal = page.total ?: fetched
-                            )
-                        }
-                        touchedStorageIds += storagePlatformId(platform)
-                        syncRomInBatch(rom, filters, scope, batch)
+                syncRomPage(page.items, batch) { _, rom, inPageTransaction ->
+                    val platform = enabledRemoteIds[rom.platformId] ?: return@syncRomPage
+                    _syncProgress.update {
+                        it.copy(
+                            currentPlatform = platform.name,
+                            currentPlatformSlug = platform.slug,
+                            gamesDone = batch.added + batch.updated,
+                            gamesTotal = page.total ?: fetched
+                        )
                     }
+                    touchedStorageIds += storagePlatformId(platform)
+                    syncRomInBatch(rom, filters, scope, batch, inPageTransaction)
                 }
                 if (page.items.size < SYNC_PAGE_SIZE) break
                 val total = page.total
@@ -1383,6 +1381,40 @@ class RomMLibrarySyncService @Inject constructor(
         val processedDiscIds = mutableSetOf<Long>()
         val skipIndividualDiscIds = mutableSetOf<Long>()
         val decidedRomIds = mutableSetOf<Long>()
+
+        fun snapshot(): RomBatch = RomBatch().also { it.restore(this) }
+
+        fun restore(from: RomBatch) {
+            added = from.added
+            updated = from.updated
+            multiDiscGroups.clear()
+            multiDiscGroups.addAll(from.multiDiscGroups)
+            processedDiscIds.clear()
+            processedDiscIds.addAll(from.processedDiscIds)
+            skipIndividualDiscIds.clear()
+            skipIndividualDiscIds.addAll(from.skipIndividualDiscIds)
+            decidedRomIds.clear()
+            decidedRomIds.addAll(from.decidedRomIds)
+        }
+    }
+
+    private class RomFailedInPage(cause: Exception) : Exception(cause)
+
+    private suspend fun syncRomPage(
+        roms: List<RomMRom>,
+        batch: RomBatch,
+        each: suspend (index: Int, rom: RomMRom, inPageTransaction: Boolean) -> Unit
+    ) {
+        val before = batch.snapshot()
+        val committed = try {
+            database.withTransaction { roms.forEachIndexed { index, rom -> each(index, rom, true) } }
+            true
+        } catch (e: RomFailedInPage) {
+            Logger.warn(TAG, "a ROM failed inside its page's transaction, syncing the page one ROM at a time | ${e.cause?.message}")
+            batch.restore(before)
+            false
+        }
+        if (!committed) roms.forEachIndexed { index, rom -> each(index, rom, false) }
     }
 
     private fun trackSiblingMultiDisc(rom: RomMRom, batch: RomBatch) {
@@ -1405,7 +1437,8 @@ class RomMLibrarySyncService @Inject constructor(
         rom: RomMRom,
         filters: SyncFilterPreferences,
         scope: SyncScope,
-        batch: RomBatch
+        batch: RomBatch,
+        inPageTransaction: Boolean
     ) {
         batch.decidedRomIds.add(rom.id)
 
@@ -1448,7 +1481,10 @@ class RomMLibrarySyncService @Inject constructor(
             val (isNew, _) = syncRom(rom, scope)
             if (isNew) batch.added++ else batch.updated++
             trackSiblingMultiDisc(rom, batch)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
+            if (inPageTransaction) throw RomFailedInPage(e)
             batch.decidedRomIds.remove(rom.id)
             romFailuresThisPass++
             Logger.warn(TAG, "syncRomInBatch: failed to sync ROM ${rom.id} (${rom.name}): ${e.message}")
@@ -1495,13 +1531,12 @@ class RomMLibrarySyncService @Inject constructor(
             romsPage.total?.let { platformTotal = it }
             publishGameProgress(storageId, processedRoms, platformTotal ?: totalFetched)
 
-            database.withTransaction {
-                for (rom in romsPage.items) {
-                    processedRoms++
-                    publishGameProgress(storageId, processedRoms, platformTotal ?: totalFetched)
-                    syncRomInBatch(rom, filters, platformScope, batch)
-                }
+            val pageStart = processedRoms
+            syncRomPage(romsPage.items, batch) { index, rom, inPageTransaction ->
+                publishGameProgress(storageId, pageStart + index + 1, platformTotal ?: totalFetched)
+                syncRomInBatch(rom, filters, platformScope, batch, inPageTransaction)
             }
+            processedRoms = pageStart + pageCount
 
             if (pageCount < SYNC_PAGE_SIZE) break
             val knownTotal = platformTotal

@@ -770,6 +770,90 @@ class SaveStateManagerTest {
         verify(exactly = 0) { view.unserializeState(any()) }
     }
 
+    @Test
+    fun `verdict loads a state taken with the save on disk`() {
+        assertEquals(SaveStateManager.AutoStateVerdict.LOAD, SaveStateManager.autoStateVerdict("abc", "abc"))
+    }
+
+    @Test
+    fun `verdict skips a state taken with different save memory`() {
+        assertEquals(SaveStateManager.AutoStateVerdict.SKIP, SaveStateManager.autoStateVerdict("real", "fresh"))
+    }
+
+    @Test
+    fun `verdict compares after load for a state with no record`() {
+        assertEquals(SaveStateManager.AutoStateVerdict.COMPARE_AFTER_LOAD, SaveStateManager.autoStateVerdict("real", null))
+    }
+
+    @Test
+    fun `verdict loads when there is no save to protect`() {
+        assertEquals(SaveStateManager.AutoStateVerdict.LOAD, SaveStateManager.autoStateVerdict(null, "fresh"))
+        assertEquals(SaveStateManager.AutoStateVerdict.LOAD, SaveStateManager.autoStateVerdict(null, null))
+    }
+
+    private fun recordedAutoManager(saveOnDisk: ByteArray, capturedWith: ByteArray): SaveStateManager {
+        val mgr = manager(mockk(relaxed = true), mockk(relaxed = true))
+        mgr.initializeFromExistingSave(saveOnDisk)
+        assertTrue(mgr.performSlotSave(SaveStateManager.AUTO_SLOT, byteArrayOf(5, 5), null, capturedWith))
+        return mgr
+    }
+
+    @Test
+    fun `an auto state taken with other save memory is never loaded and its file is kept`() {
+        val real = byteArrayOf(1, 2, 3)
+        val mgr = recordedAutoManager(saveOnDisk = real, capturedWith = byteArrayOf(0, 0, 0))
+        val view = retroView(sramAfterLoad = real)
+
+        val outcome = mgr.loadAutoSlotMatchingSave(view)
+
+        assertEquals(SaveStateManager.AutoLoadOutcome.KEPT_SAVE, outcome)
+        verify(exactly = 0) { view.unserializePersistedState(any()) }
+        verify(exactly = 0) { view.reset() }
+        assertArrayEquals(byteArrayOf(5, 5), mgr.getSlotFile(SaveStateManager.AUTO_SLOT).readBytes())
+    }
+
+    @Test
+    fun `an auto state taken with the save on disk loads`() {
+        val real = byteArrayOf(1, 2, 3)
+        val mgr = recordedAutoManager(saveOnDisk = real, capturedWith = real)
+        val view = retroView(sramAfterLoad = byteArrayOf(9))
+
+        assertEquals(SaveStateManager.AutoLoadOutcome.LOADED, mgr.loadAutoSlotMatchingSave(view))
+        verify(exactly = 0) { view.serializeState() }
+    }
+
+    @Test
+    fun `a record left behind by a replaced state is ignored`() {
+        val real = byteArrayOf(1, 2, 3)
+        val mgr = recordedAutoManager(saveOnDisk = real, capturedWith = byteArrayOf(0, 0, 0))
+        mgr.getSlotFile(SaveStateManager.AUTO_SLOT).writeBytes(byteArrayOf(6, 6, 6))
+        val view = retroView(sramAfterLoad = real)
+
+        assertEquals(SaveStateManager.AutoLoadOutcome.LOADED, mgr.loadAutoSlotMatchingSave(view))
+    }
+
+    @Test
+    fun `the quick save copy in the auto slot carries its save memory`() {
+        val real = byteArrayOf(1, 2, 3)
+        val mgr = manager(mockk(relaxed = true), mockk(relaxed = true))
+        mgr.initializeFromExistingSave(real)
+        mgr.performQuickSave(byteArrayOf(4, 4), saveMemory = byteArrayOf(0, 0, 0))
+        val view = retroView(sramAfterLoad = real)
+
+        assertEquals(SaveStateManager.AutoLoadOutcome.KEPT_SAVE, mgr.loadAutoSlotMatchingSave(view))
+        verify(exactly = 0) { view.unserializePersistedState(any()) }
+    }
+
+    @Test
+    fun `an auto state written without save memory drops the old record`() {
+        val real = byteArrayOf(1, 2, 3)
+        val mgr = recordedAutoManager(saveOnDisk = real, capturedWith = byteArrayOf(0, 0, 0))
+        mgr.performSlotSave(SaveStateManager.AUTO_SLOT, byteArrayOf(5, 5))
+        val view = retroView(sramAfterLoad = real)
+
+        assertEquals(SaveStateManager.AutoLoadOutcome.LOADED, mgr.loadAutoSlotMatchingSave(view))
+    }
+
     private fun refusedSaveManager(cache: SaveCacheManager, refused: ByteArray): SaveStateManager {
         val mgr = manager(mockk(relaxed = true), cache)
         mgr.getSramFile().apply { parentFile?.mkdirs() }.writeBytes(refused)

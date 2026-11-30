@@ -27,7 +27,7 @@ class HotkeyDispatcherTest {
         sunSteps: MutableList<Int> = mutableListOf(),
         recenters: MutableList<Unit> = mutableListOf()
     ): HotkeyDispatcher {
-        every { saveStateManager.performQuickSave(any(), any()) } returns true
+        every { saveStateManager.performQuickSave(any(), any(), any()) } returns true
         every { saveStateManager.performQuickLoad(any()) } returns quickLoadSucceeds
         every { retroView.serializeState() } returns ByteArray(8)
         every { retroView.captureRawFrame() } returns null
@@ -94,10 +94,10 @@ class HotkeyDispatcherTest {
     fun quickSave_offline_performs_save() {
         val notices = mutableListOf<InGameNotice>()
         val saveStateManager: SaveStateManager = mockk(relaxed = true)
-        every { saveStateManager.performQuickSave(any(), any()) } returns true
+        every { saveStateManager.performQuickSave(any(), any(), any()) } returns true
         val dispatcher = build(false, null, noticeSink = notices, saveStateManager = saveStateManager)
         dispatcher.dispatch(config(HotkeyAction.QUICK_SAVE))
-        verify(exactly = 1) { saveStateManager.performQuickSave(any(), any()) }
+        verify(exactly = 1) { saveStateManager.performQuickSave(any(), any(), any()) }
         assertEquals(
             listOf(notice(NotificationSeverity.SUCCESS, R.string.ingame_hotkey_quicksave_success_title)),
             notices
@@ -108,10 +108,10 @@ class HotkeyDispatcherTest {
     fun quickSave_host_in_session_performs_save() {
         val notices = mutableListOf<InGameNotice>()
         val saveStateManager: SaveStateManager = mockk(relaxed = true)
-        every { saveStateManager.performQuickSave(any(), any()) } returns true
+        every { saveStateManager.performQuickSave(any(), any(), any()) } returns true
         val dispatcher = build(true, NetplayMenuRole.Host, noticeSink = notices, saveStateManager = saveStateManager)
         dispatcher.dispatch(config(HotkeyAction.QUICK_SAVE))
-        verify(exactly = 1) { saveStateManager.performQuickSave(any(), any()) }
+        verify(exactly = 1) { saveStateManager.performQuickSave(any(), any(), any()) }
         assertEquals(
             listOf(notice(NotificationSeverity.SUCCESS, R.string.ingame_hotkey_quicksave_success_title)),
             notices
@@ -124,7 +124,7 @@ class HotkeyDispatcherTest {
         val saveStateManager: SaveStateManager = mockk(relaxed = true)
         val dispatcher = build(true, NetplayMenuRole.Guest, noticeSink = notices, saveStateManager = saveStateManager)
         dispatcher.dispatch(config(HotkeyAction.QUICK_SAVE))
-        verify(exactly = 0) { saveStateManager.performQuickSave(any(), any()) }
+        verify(exactly = 0) { saveStateManager.performQuickSave(any(), any(), any()) }
         assertEquals(
             listOf(
                 notice(
@@ -199,7 +199,7 @@ class HotkeyDispatcherTest {
         val saveStateManager: SaveStateManager = mockk(relaxed = true)
         val dispatcher = build(true, NetplayMenuRole.Host, hardcore = true, noticeSink = notices, saveStateManager = saveStateManager)
         dispatcher.dispatch(config(HotkeyAction.QUICK_SAVE))
-        verify(exactly = 0) { saveStateManager.performQuickSave(any(), any()) }
+        verify(exactly = 0) { saveStateManager.performQuickSave(any(), any(), any()) }
         assertEquals(
             listOf(
                 notice(

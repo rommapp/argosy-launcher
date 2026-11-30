@@ -66,7 +66,8 @@ class HotkeyDispatcher(
                     val rv = getRetroView()
                     val stateData = try { rv.serializeState() } catch (_: Exception) { null }
                     val bitmap = try { rv.captureRawFrame() } catch (_: Exception) { null }
-                    if (stateData != null && saveStateManager.performQuickSave(stateData, bitmap)) {
+                    val saveMemory = saveStateManager.saveMemoryOf(rv)
+                    if (stateData != null && saveStateManager.performQuickSave(stateData, bitmap, saveMemory)) {
                         notify(NotificationSeverity.SUCCESS, R.string.ingame_hotkey_quicksave_success_title)
                     } else {
                         notify(NotificationSeverity.ERROR, R.string.ingame_hotkey_quicksave_failure_title)

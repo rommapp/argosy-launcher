@@ -180,6 +180,7 @@ fun MoreOptionsModal(
     game: GameDetailUi,
     focusIndex: Int,
     isDownloaded: Boolean,
+    playableWithoutFile: Boolean = false,
     hasVariants: Boolean = false,
     hasSiblingGroup: Boolean = false,
     updateCount: Int = 0,
@@ -194,6 +195,7 @@ fun MoreOptionsModal(
     val actions = buildMoreOptions(
         MoreOptionsContext(
             isDownloaded = isDownloaded,
+            playableWithoutFile = playableWithoutFile,
             isRommGame = game.isRommGame,
             isAndroidApp = game.isAndroidApp,
             isSteamGame = game.isSteamGame,

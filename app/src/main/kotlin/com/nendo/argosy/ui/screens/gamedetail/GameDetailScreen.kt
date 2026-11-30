@@ -994,6 +994,7 @@ private fun GameDetailModals(
             game = game,
             focusIndex = uiState.moreOptionsFocusIndex,
             isDownloaded = uiState.downloadStatus == GameDownloadStatus.DOWNLOADED,
+            playableWithoutFile = uiState.playableWithoutFile,
             hasVariants = uiState.hasVariants,
             hasSiblingGroup = uiState.hasSiblingGroup,
             updateCount = uiState.updateFiles.size + uiState.dlcFiles.size,

@@ -88,7 +88,7 @@ class StoragePlatformGamesDelegate @Inject constructor(
                     title = game.title,
                     hasSoundtrack = game.hasSoundtrack,
                     unsyncedSaves = game.unsyncedSaves,
-                    playsInPeanutsAfterDelete = gameActions.playsInPeanutsAfterDelete(gameId)
+                    playsInPeanutsAfterDelete = game.playableInPeanuts
                 )
             )
         }

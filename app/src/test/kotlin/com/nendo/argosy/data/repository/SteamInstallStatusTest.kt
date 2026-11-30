@@ -17,7 +17,7 @@ class SteamInstallStatusTest {
     private val fileAccessLayer = mockk<FileAccessLayer> {
         every { exists(any()) } answers { firstArg<String>() in presentPaths }
     }
-    private val repository = DownloadFileStatusRepository(fileAccessLayer, mockk(relaxed = true))
+    private val repository = DownloadFileStatusRepository(fileAccessLayer)
 
     private fun game(launcher: String? = GameEntity.LAUNCHER_UNSPECIFIED) = GameEntity(
         id = 7L,

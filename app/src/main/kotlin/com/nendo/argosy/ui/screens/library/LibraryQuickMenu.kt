@@ -42,7 +42,7 @@ fun libraryQuickMenuRows(
     if (hasSiblingGroup) add(LibraryQuickMenuRow.ACTIVE_VARIANT)
     if (game.isRommGame || game.isAndroidApp) add(LibraryQuickMenuRow.REFRESH)
     add(LibraryQuickMenuRow.RESYNC_PLATFORM)
-    if (game.isDownloaded || game.needsInstall) add(LibraryQuickMenuRow.DELETE)
+    if (game.hasLocalFile || game.needsInstall) add(LibraryQuickMenuRow.DELETE)
     if (game.canRemoveFromLibrary) add(LibraryQuickMenuRow.REMOVE_FROM_LIBRARY)
     add(LibraryQuickMenuRow.HIDE)
     if (isRunning) add(LibraryQuickMenuRow.CLOSE_GAME)

@@ -38,17 +38,16 @@ class PeanutsInstalledTest {
     }
 
     @Test
-    fun `content is available for a Peanuts-playable game with no local file`() = runTest {
-        val peanutsBuilds = mockk<PeanutsBuilds> { every { isPlayable(any()) } answers { firstArg<Long>() == 7L } }
+    fun `content is available for a row flagged playable in Peanuts with no local file`() = runTest {
         val fileAccessLayer = mockk<FileAccessLayer> { every { exists(any()) } returns false }
-        val repository = DownloadFileStatusRepository(fileAccessLayer, peanutsBuilds)
+        val repository = DownloadFileStatusRepository(fileAccessLayer)
 
-        assertTrue(repository.isContentAvailable(switchGame(id = 7L)))
-        assertFalse(repository.isContentAvailable(switchGame(id = 8L)))
+        assertTrue(repository.isContentAvailable(switchGame(playableInPeanuts = true)))
+        assertFalse(repository.isContentAvailable(switchGame(playableInPeanuts = false)))
     }
 
-    private fun switchGame(id: Long) = GameEntity(
-        id = id,
+    private fun switchGame(playableInPeanuts: Boolean) = GameEntity(
+        id = 7L,
         platformId = 1L,
         platformSlug = "switch",
         title = "Game",
@@ -57,6 +56,7 @@ class PeanutsInstalledTest {
         rommId = 40L,
         igdbId = null,
         source = GameSource.ROMM_REMOTE,
-        titleId = "0100F2C0115B6000"
+        titleId = "0100F2C0115B6000",
+        playableInPeanuts = playableInPeanuts
     )
 }

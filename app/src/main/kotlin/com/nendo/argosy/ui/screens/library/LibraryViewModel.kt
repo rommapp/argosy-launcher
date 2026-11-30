@@ -245,6 +245,7 @@ data class LibraryGameUi(
     val source: GameSource,
     val isFavorite: Boolean,
     val isDownloaded: Boolean,
+    val playableWithoutFile: Boolean = false,
     val isRommGame: Boolean,
     val canRemoveFromLibrary: Boolean = false,
     val isAndroidApp: Boolean,
@@ -253,6 +254,8 @@ data class LibraryGameUi(
     val isHidden: Boolean = false,
     val listDetails: com.nendo.argosy.ui.common.GameListDetails
 ) {
+    val hasLocalFile: Boolean get() = isDownloaded && !playableWithoutFile
+
     val sourceIcon: ImageVector?
         get() = when (source) {
             GameSource.LOCAL_ONLY -> Icons.Default.Folder

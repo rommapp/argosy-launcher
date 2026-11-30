@@ -106,11 +106,11 @@ class HomeGameMenuDelegate @Inject constructor(
     ) {
         _state.update {
             val isDownloaded = focusedGame?.isDownloaded == true
-            val needsInstall = focusedGame?.needsInstall == true
+            val offersDelete = focusedGame?.hasLocalFile == true || focusedGame?.needsInstall == true
             val isRommGame = focusedGame?.isRommGame == true
             val isAndroidApp = focusedGame?.isAndroidApp == true
             val isSyncable = isPlatformRow && focusedGame != null && focusedGame.platformId > 0
-            var maxIndex = if (isDownloaded || needsInstall) MENU_INDEX_MAX_DOWNLOADED else MENU_INDEX_MAX_REMOTE
+            var maxIndex = if (offersDelete) MENU_INDEX_MAX_DOWNLOADED else MENU_INDEX_MAX_REMOTE
             if (runningRows.playDisplays.size > 1 && isDownloaded) maxIndex += runningRows.playDisplays.size
             maxIndex += runningRows.moveTargets.size
             if (runningRows.closesGame) maxIndex++
@@ -166,7 +166,7 @@ class HomeGameMenuDelegate @Inject constructor(
         val activeVariantIdx = if (hasSiblingGroup) currentIdx++ else -1
         val refreshIdx = if (game.isRommGame || game.isAndroidApp) currentIdx++ else -1
         val resyncIdx = if (isPlatformRow && game.platformId > 0) currentIdx++ else -1
-        val deleteIdx = if (game.isDownloaded || game.needsInstall) currentIdx++ else -1
+        val deleteIdx = if (game.hasLocalFile || game.needsInstall) currentIdx++ else -1
         val removeFromHomeIdx = if (game.isAndroidApp) currentIdx++ else -1
         val removeFromLibraryIdx = if (game.canRemoveFromLibrary) currentIdx++ else -1
         val hideIdx = currentIdx++

@@ -2373,7 +2373,7 @@ private fun GameSelectOverlay(
         }
     }
     val dangerousOptions = buildList {
-        if (game.isDownloaded || game.needsInstall) {
+        if (game.hasLocalFile || game.needsInstall) {
             add(
                 MenuEntry(
                     Icons.Default.DeleteOutline,

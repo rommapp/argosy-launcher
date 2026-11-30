@@ -62,16 +62,11 @@ data class HomePinnedCollection(
     val games: List<GameEntity>
 )
 
-/**
- * [playableWithoutFile] names the [games] that count as installed with no local file, such as a
- * Switch title Peanuts has built and launches.
- */
 data class HomePlatformGames(
     val platformId: Long,
     val name: String,
     val games: List<GameEntity>,
-    val shortName: String,
-    val playableWithoutFile: Set<Long> = emptySet()
+    val shortName: String
 )
 
 data class HomeFriendsPlayingGame(

@@ -206,6 +206,7 @@ data class GameDocument(
 
 data class MoreOptionsContext(
     val isDownloaded: Boolean = false,
+    val playableWithoutFile: Boolean = false,
     val isRommGame: Boolean = false,
     val isAndroidApp: Boolean = false,
     val isSteamGame: Boolean = false,
@@ -221,7 +222,9 @@ data class MoreOptionsContext(
     val launchDisplayCount: Int = 0,
     val offersDownload: Boolean = false,
     val hasMusic: Boolean = false
-)
+) {
+    val hasLocalFile: Boolean get() = isDownloaded && !playableWithoutFile
+}
 
 /**
  * The focusable option rows, in render order. Single source of truth: the modal renders
@@ -247,7 +250,7 @@ fun buildMoreOptions(ctx: MoreOptionsContext): List<MoreOptionAction> = buildLis
     if (canTrackProgress) add(MoreOptionAction.RefreshData)
     add(MoreOptionAction.AddToCollection)
     add(MoreOptionAction.Artwork)
-    if (ctx.isDownloaded || ctx.isAndroidApp) add(MoreOptionAction.Delete)
+    if (ctx.hasLocalFile || ctx.isAndroidApp) add(MoreOptionAction.Delete)
     if (ctx.isSteamGame || ctx.canRemoveFromLibrary) add(MoreOptionAction.RemoveFromLibrary)
     add(MoreOptionAction.ToggleHide)
 }
@@ -307,6 +310,7 @@ data class GameDetailUiState(
     val isLoading: Boolean = true,
     val isRefreshingGameData: Boolean = false,
     val downloadStatus: GameDownloadStatus = GameDownloadStatus.NOT_DOWNLOADED,
+    val playableWithoutFile: Boolean = false,
     val hasManageableFiles: Boolean = false,
     val downloadWaitStatus: DownloadWaitStatus? = null,
     val downloadSizeBytes: Long? = null,

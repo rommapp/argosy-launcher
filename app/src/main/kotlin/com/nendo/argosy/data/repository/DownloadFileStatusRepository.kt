@@ -1,6 +1,5 @@
 package com.nendo.argosy.data.repository
 
-import com.nendo.argosy.data.emulator.PeanutsBuilds
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.storage.FileAccessLayer
@@ -19,15 +18,8 @@ private const val DOWNLOAD_COMPLETE_MARKER = ".download_complete"
  */
 @Singleton
 class DownloadFileStatusRepository @Inject constructor(
-    private val fileAccessLayer: FileAccessLayer,
-    private val peanutsBuilds: PeanutsBuilds
+    private val fileAccessLayer: FileAccessLayer
 ) {
-
-    /**
-     * Whether the game plays with no dump on disk: Peanuts built it and is the emulator it
-     * launches with.
-     */
-    fun isPlayableInPeanuts(gameId: Long): Boolean = peanutsBuilds.isPlayable(gameId)
 
     suspend fun pathExists(localPath: String?): Boolean {
         if (localPath.isNullOrBlank()) return false
@@ -55,7 +47,7 @@ class DownloadFileStatusRepository @Inject constructor(
         game.source == GameSource.ANDROID_APP -> true
         game.steamAppId != null -> isSteamInstalled(game.isExternallyManaged, game.localPath)
         game.isExternallyManaged -> true
-        isPlayableInPeanuts(game.id) -> true
+        game.playableInPeanuts -> true
         game.localPath != null -> pathExists(game.localPath)
         else -> false
     }

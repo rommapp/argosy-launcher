@@ -112,6 +112,7 @@ data class HomeGameUi(
     val genre: String?,
     val isFavorite: Boolean,
     val isDownloaded: Boolean,
+    val playableWithoutFile: Boolean = false,
     val isRommGame: Boolean = false,
     val canRemoveFromLibrary: Boolean = false,
     val isSteamGame: Boolean = false,
@@ -143,7 +144,9 @@ data class HomeGameUi(
     val timeToBeatExtraSec: Int? = null,
     val timeToBeatCompletionistSec: Int? = null,
     val players: String? = null
-)
+) {
+    val hasLocalFile: Boolean get() = isDownloaded && !playableWithoutFile
+}
 
 object HomeGameUiSortProps : SortableProps<HomeGameUi> {
     override fun isInstalled(item: HomeGameUi) = item.isDownloaded

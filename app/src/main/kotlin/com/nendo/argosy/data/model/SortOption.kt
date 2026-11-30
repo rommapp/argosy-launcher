@@ -162,7 +162,8 @@ interface SortableProps<T> {
 }
 
 object GameEntityProps : SortableProps<com.nendo.argosy.data.local.entity.GameEntity> {
-    override fun isInstalled(item: com.nendo.argosy.data.local.entity.GameEntity) = item.localPath != null
+    override fun isInstalled(item: com.nendo.argosy.data.local.entity.GameEntity) =
+        item.localPath != null || item.playableInPeanuts
     override fun isFavorite(item: com.nendo.argosy.data.local.entity.GameEntity) = item.isFavorite
     override fun sortTitle(item: com.nendo.argosy.data.local.entity.GameEntity) = item.sortTitle
     override fun rating(item: com.nendo.argosy.data.local.entity.GameEntity) = item.rating
@@ -178,7 +179,7 @@ object GameEntityProps : SortableProps<com.nendo.argosy.data.local.entity.GameEn
 }
 
 object GameListItemProps : SortableProps<GameListItem> {
-    override fun isInstalled(item: GameListItem) = item.localPath != null
+    override fun isInstalled(item: GameListItem) = item.localPath != null || item.playableInPeanuts
     override fun isFavorite(item: GameListItem) = item.isFavorite
     override fun sortTitle(item: GameListItem) = item.sortTitle
     override fun rating(item: GameListItem) = item.rating

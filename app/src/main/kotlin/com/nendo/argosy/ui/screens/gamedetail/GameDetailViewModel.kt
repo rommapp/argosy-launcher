@@ -684,7 +684,7 @@ class GameDetailViewModel @Inject constructor(
             val isAndroidApp = game.isAndroidApp
             val steamCandidates = steamLauncherCandidates(game)
             val fileExists = gameRepository.validateAndDiscoverGame(gameId)
-            val playableInPeanuts = downloadFileStatusRepository.isPlayableInPeanuts(gameId)
+            val playableInPeanuts = game.playableInPeanuts
 
             val steamPathExists = isSteamGame && downloadFileStatusRepository.pathExists(game.localPath)
             val steamInstalled = isSteamGame &&
@@ -702,11 +702,11 @@ class GameDetailViewModel @Inject constructor(
                 else -> fileExists && emulatorDetector.hasAnyEmulator(game.platformSlug)
             }
 
-            val downloadStatus = when {
+            val localStatus = when {
                 game.source == GameSource.ANDROID_APP -> GameDownloadStatus.DOWNLOADED
                 isAndroidApp && fileExists && game.packageName == null -> GameDownloadStatus.NEEDS_INSTALL
                 isSteamGame -> if (steamInstalled) GameDownloadStatus.DOWNLOADED else GameDownloadStatus.NOT_DOWNLOADED
-                fileExists || playableInPeanuts -> GameDownloadStatus.DOWNLOADED
+                fileExists -> GameDownloadStatus.DOWNLOADED
                 game.isMultiDisc -> {
                     val downloadedCount = gameDiscDao.getDownloadedDiscCount(gameId)
                     if (downloadedCount > 0) GameDownloadStatus.DOWNLOADED else GameDownloadStatus.NOT_DOWNLOADED
@@ -714,6 +714,8 @@ class GameDetailViewModel @Inject constructor(
                 !game.hasFileOnDisk -> GameDownloadStatus.NO_FILE
                 else -> GameDownloadStatus.NOT_DOWNLOADED
             }
+            val playableWithoutFile = playableInPeanuts && localStatus != GameDownloadStatus.DOWNLOADED
+            val downloadStatus = if (playableWithoutFile) GameDownloadStatus.DOWNLOADED else localStatus
 
             var siblingIds = gameNavigationContext.getGameIds()
             if (siblingIds.isEmpty() || !siblingIds.contains(gameId)) {
@@ -809,6 +811,7 @@ class GameDetailViewModel @Inject constructor(
                     updateFiles = updateFilesUi,
                     dlcFiles = dlcFilesUi,
                     hasManageableFiles = manageableFileCount > 0,
+                    playableWithoutFile = playableWithoutFile,
                     hasVariants = hasVariants,
                     hasSiblingGroup = hasSiblingGroup,
                     siblingGameIds = siblingIds,
@@ -1418,6 +1421,7 @@ class GameDetailViewModel @Inject constructor(
         val state = _uiState.value
         return MoreOptionsContext(
             isDownloaded = state.downloadStatus == GameDownloadStatus.DOWNLOADED,
+            playableWithoutFile = state.playableWithoutFile,
             isRommGame = state.game?.isRommGame == true,
             isAndroidApp = state.game?.isAndroidApp == true,
             isSteamGame = state.game?.isSteamGame == true,

@@ -10,8 +10,6 @@ import com.nendo.argosy.util.Logger
 import com.nendo.argosy.util.SafeCoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -28,11 +26,6 @@ import javax.inject.Singleton
 
 private const val TAG = "PeanutsBuilds"
 
-/**
- * The Switch games Peanuts can play without their dump: built into a `.nup` under the Switch rom
- * folders or the Peanuts build folder, and launched with Peanuts. Held in memory and rebuilt from
- * disk by [refresh]; [start] keeps it current across Peanuts sessions and emulator choices.
- */
 @Singleton
 class PeanutsBuilds @Inject constructor(
     private val titleIdExtractor: TitleIdExtractor,
@@ -51,12 +44,7 @@ class PeanutsBuilds @Inject constructor(
     private val titleIdByNupStamp = ConcurrentHashMap<String, String>()
     private val scanner = PeanutsBuildScanner(::readTitleId)
 
-    private val builtTitleIds = MutableStateFlow<Set<String>>(emptySet())
-
-    private val _playableGameIds = MutableStateFlow<Set<Long>>(emptySet())
-    val playableGameIds: StateFlow<Set<Long>> = _playableGameIds.asStateFlow()
-
-    fun isPlayable(gameId: Long): Boolean = gameId in _playableGameIds.value
+    private val builtTitleIds = MutableStateFlow<Set<String>?>(null)
 
     fun start() {
         if (!started.compareAndSet(false, true)) return
@@ -82,7 +70,9 @@ class PeanutsBuilds @Inject constructor(
     }
 
     private suspend fun refreshChoices() = withContext(Dispatchers.IO) {
-        refreshLock.withLock { publish(resolvePlayable()) }
+        refreshLock.withLock {
+            if (builtTitleIds.value != null) publish(resolvePlayable())
+        }
     }
 
     private suspend fun refreshWhenPeanutsSessionEnds() {
@@ -111,7 +101,7 @@ class PeanutsBuilds @Inject constructor(
     }
 
     private suspend fun resolvePlayable(): Set<Long> {
-        val built = builtTitleIds.value
+        val built = builtTitleIds.value.orEmpty()
         if (built.isEmpty()) return emptySet()
         return gameDao.getWithTitleIdOnPlatforms(switchPlatforms().map { it.id })
             .filter { isBuilt(built, it.titleId) }
@@ -124,12 +114,13 @@ class PeanutsBuilds @Inject constructor(
     }
 
     private suspend fun publish(playable: Set<Long>) {
-        val previous = _playableGameIds.value
-        if (playable == previous) return
-        _playableGameIds.value = playable
-        val changed = (playable - previous) + (previous - playable)
-        changed.chunked(RESTAMP_CHUNK).forEach { gameDao.restamp(it) }
-        Logger.info(TAG, "playable in Peanuts: ${playable.size} games, ${changed.size} changed")
+        val flagged = gameDao.getPlayableInPeanutsIds().toSet()
+        val dropped = flagged - playable
+        val added = playable - flagged
+        if (dropped.isEmpty() && added.isEmpty()) return
+        dropped.chunked(FLAG_CHUNK).forEach { gameDao.setPlayableInPeanuts(it, false) }
+        added.chunked(FLAG_CHUNK).forEach { gameDao.setPlayableInPeanuts(it, true) }
+        Logger.info(TAG, "playable in Peanuts: ${playable.size} games, ${added.size} added, ${dropped.size} dropped")
     }
 
     private fun readTitleId(nup: File): String? {
@@ -145,7 +136,7 @@ class PeanutsBuilds @Inject constructor(
     }
 
     companion object {
-        private const val RESTAMP_CHUNK = 500
+        private const val FLAG_CHUNK = 500
 
         fun isBuilt(builtTitleIds: Set<String>, titleId: String?): Boolean =
             titleId?.let(PeanutsBuildScanner::switchOneApplicationId)?.let { it in builtTitleIds } == true

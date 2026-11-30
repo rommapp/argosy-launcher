@@ -1304,7 +1304,8 @@ class RomMLibrarySyncService @Inject constructor(
             addedAt = localDataSource?.addedAt ?: java.time.Instant.now(),
             achievementCount = localDataSource?.achievementCount ?: 0,
             earnedAchievementCount = localDataSource?.earnedAchievementCount ?: 0,
-            isGroupVisible = existing?.isGroupVisible ?: true
+            isGroupVisible = existing?.isGroupVisible ?: true,
+            playableInPeanuts = existing?.playableInPeanuts ?: false
         ).withRomMetadata(rom)
 
         val isNew = existing == null

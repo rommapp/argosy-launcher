@@ -884,8 +884,7 @@ class GameRepository @Inject constructor(
             downloadedOnly = filters.downloadedOnly,
             neverPlayed = filters.neverPlayed,
             platformCount = filters.platformIds.size,
-            platformIds = filters.platformIds.toList(),
-            playableIds = playableInPeanutsIds()
+            platformIds = filters.platformIds.toList()
         ).filter { candidate ->
             filters.genres.isEmpty() ||
                 candidate.genres.orEmpty().split(',').any { it.trim() in filters.genres }
@@ -1052,7 +1051,7 @@ class GameRepository @Inject constructor(
         threshold: Instant,
         installedOnly: Boolean,
         limit: Int = 20
-    ): List<GameEntity> = gameDao.getNewlyAdded(threshold, hiddenOwnerId(), installedOnly, limit, playableInPeanutsIds())
+    ): List<GameEntity> = gameDao.getNewlyAdded(threshold, hiddenOwnerId(), installedOnly, limit)
 
     suspend fun countByPlatform(platformId: Long): Int =
         gameDao.countByPlatform(platformId, hiddenOwnerId())
@@ -1106,12 +1105,10 @@ class GameRepository @Inject constructor(
     suspend fun getByPlatformSorted(
         platformId: Long,
         limit: Int = 20
-    ): List<GameEntity> = gameDao.getByPlatformSorted(platformId, hiddenOwnerId(), limit, playableInPeanutsIds())
+    ): List<GameEntity> = gameDao.getByPlatformSorted(platformId, hiddenOwnerId(), limit)
 
     suspend fun getPlatformLeadOrdered(platformId: Long, limit: Int): List<GameEntity> =
-        gameDao.getPlatformLeadOrdered(platformId, hiddenOwnerId(), limit, playableInPeanutsIds())
-
-    private fun playableInPeanutsIds(): List<Long> = peanutsBuilds.get().playableGameIds.value.toList()
+        gameDao.getPlatformLeadOrdered(platformId, hiddenOwnerId(), limit)
 
     suspend fun getGatheringDust(cutoff: Instant, limit: Int): List<GameEntity> =
         gameDao.getGatheringDust(cutoff, hiddenOwnerId(), limit)
@@ -1132,7 +1129,7 @@ class GameRepository @Inject constructor(
         limit: Int,
         offset: Int = 0
     ): List<GameEntity> =
-        gameDao.getByPlatformTitleOrdered(platformId, hiddenOwnerId(), limit, offset, playableInPeanutsIds())
+        gameDao.getByPlatformTitleOrdered(platformId, hiddenOwnerId(), limit, offset)
 
     suspend fun getAllSortedByTitle(): List<GameEntity> =
         hydrateByIds(gameDao.getAllSortedByTitleIds(hiddenOwnerId()))

@@ -525,7 +525,7 @@ class GameSessionService : Service() {
 
                     val first = cache()
                     val result = if (
-                        first is SaveCacheManager.CacheResult.Failed && isBuiltin &&
+                        !first.success && isBuiltin &&
                         pspSavePrefixLearner.adopt(gameId, writtenFolders) != null
                     ) cache() else first
 
@@ -542,7 +542,10 @@ class GameSessionService : Service() {
                             Logger.debug(TAG, "Live cache matches cache id=${result.cacheId} for gameId=$gameId, pointing active save at it")
                             activeSaveRepository.activateCache(gameId, result.cacheId)
                         }
-                        is SaveCacheManager.CacheResult.Failed -> {
+                        SaveCacheManager.CacheResult.Absent -> {
+                            Logger.debug(TAG, "Live cache found no save for gameId=$gameId, nothing to cache")
+                        }
+                        SaveCacheManager.CacheResult.Failed -> {
                             Logger.warn(TAG, "Live cache failed for gameId=$gameId")
                         }
                     }

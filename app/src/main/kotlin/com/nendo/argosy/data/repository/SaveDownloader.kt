@@ -791,6 +791,10 @@ class SaveDownloader @Inject constructor(
                 val placedCacheId = when (cacheResult) {
                     is SaveCacheManager.CacheResult.Created -> cacheResult.cacheId
                     is SaveCacheManager.CacheResult.Duplicate -> cacheResult.cacheId
+                    SaveCacheManager.CacheResult.Absent -> {
+                        Logger.warn(TAG, "[SaveSync] DOWNLOAD gameId=$gameId | Placed save not found for the game afterwards, nothing cached | target=$targetPath")
+                        0L
+                    }
                     SaveCacheManager.CacheResult.Failed -> 0L
                 }
                 if (placedCacheId > 0L) saveCacheDao.updateRommSaveId(placedCacheId, serverSave.id)
@@ -1036,7 +1040,7 @@ class SaveDownloader @Inject constructor(
             when (result) {
                 is SaveCacheManager.CacheResult.Created -> result.cacheId
                 is SaveCacheManager.CacheResult.Duplicate -> result.cacheId
-                SaveCacheManager.CacheResult.Failed -> null
+                SaveCacheManager.CacheResult.Absent, SaveCacheManager.CacheResult.Failed -> null
             }
         } finally {
             tempFile.delete()

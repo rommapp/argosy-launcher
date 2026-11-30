@@ -88,7 +88,13 @@ class SaveCacheManager @Inject constructor(
         data class Duplicate(val cacheId: Long, val contentHash: String) : CacheResult()
         data object Failed : CacheResult()
 
-        val success: Boolean get() = this != Failed
+        /**
+         * No save for the game exists at the save root.
+         * [Failed] covers a save that exists, or may exist, and was not cached.
+         */
+        data object Absent : CacheResult()
+
+        val success: Boolean get() = this is Created || this is Duplicate
     }
 
     sealed interface LocalSaveProbe {
@@ -117,43 +123,7 @@ class SaveCacheManager @Inject constructor(
         precomputedContentHash: String? = null,
         coreName: String? = null,
         claimNewSaves: Boolean = false
-    ): CacheResult = cacheCurrentSaveIfPresent(
-        gameId = gameId,
-        emulatorId = emulatorId,
-        savePath = savePath,
-        channelName = channelName,
-        isLocked = isLocked,
-        cheatsUsed = cheatsUsed,
-        isHardcore = isHardcore,
-        slotName = slotName,
-        skipDuplicateCheck = skipDuplicateCheck,
-        needsRemoteSync = needsRemoteSync,
-        precomputedContentHash = precomputedContentHash,
-        coreName = coreName,
-        claimNewSaves = claimNewSaves
-    ) ?: CacheResult.Failed
-
-    /**
-     * [cacheCurrentSave] that tells a game with no save apart from a save that could not be cached.
-     * Null when Sigil read the save root and found no save for the game, so there is nothing to
-     * keep. [CacheResult.Failed] stays reserved for a save that exists, or may exist, and was not
-     * cached.
-     */
-    suspend fun cacheCurrentSaveIfPresent(
-        gameId: Long,
-        emulatorId: String,
-        savePath: String,
-        channelName: String? = null,
-        isLocked: Boolean = false,
-        cheatsUsed: Boolean = false,
-        isHardcore: Boolean = false,
-        slotName: String? = null,
-        skipDuplicateCheck: Boolean = false,
-        needsRemoteSync: Boolean = false,
-        precomputedContentHash: String? = null,
-        coreName: String? = null,
-        claimNewSaves: Boolean = false
-    ): CacheResult? = withContext(Dispatchers.IO) {
+    ): CacheResult = withContext(Dispatchers.IO) {
         @Suppress("NAME_SHADOWING")
         val channelName = resolveDefaultChannel(channelName, isHardcore)
         val secureSaves = syncPreferencesRepository.isSecureSaves()
@@ -163,7 +133,7 @@ class SaveCacheManager @Inject constructor(
             is SigilCollect.Found -> collected
             SigilCollect.Absent -> {
                 Logger.debug(TAG, "No save to cache for game $gameId under $emulatorId")
-                return@withContext null
+                return@withContext CacheResult.Absent
             }
             is SigilCollect.Unreadable -> {
                 Logger.warn(TAG, "Save for game $gameId under $emulatorId is unreadable: ${collected.reason}")

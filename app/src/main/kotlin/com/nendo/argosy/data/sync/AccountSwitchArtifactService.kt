@@ -92,10 +92,23 @@ class AccountSwitchArtifactService @Inject constructor(
             )
         )
 
-        val archiveId = archive(current, gameId, fromUserId)
-        if (archiveId == null) {
-            restoreStable(current, fromUserId)
-            return@withContext TeardownResult.ABORTED
+        val archiveId = when (val archived = archive(current, gameId, fromUserId)) {
+            is ArchiveResult.Kept -> archived.cacheId
+            ArchiveResult.NothingToArchive -> {
+                Logger.debug(TAG, "No save for game $gameId at its save location; the slot is already free | path=${current.savePath}")
+                persist(
+                    current.copy(
+                        transitionState = SaveOwnershipEntity.STATE_CLEARED,
+                        ownerUserId = null,
+                        contentHash = null
+                    )
+                )
+                return@withContext TeardownResult.NOTHING_TO_DO
+            }
+            ArchiveResult.Failed -> {
+                restoreStable(current, fromUserId)
+                return@withContext TeardownResult.ABORTED
+            }
         }
 
         if (!saveCacheManager.verifyCachedArchive(archiveId)) {
@@ -254,7 +267,13 @@ class AccountSwitchArtifactService @Inject constructor(
         )
     }
 
-    private suspend fun archive(row: SaveOwnershipEntity, gameId: Long, fromUserId: Long): Long? {
+    private sealed interface ArchiveResult {
+        data class Kept(val cacheId: Long) : ArchiveResult
+        data object NothingToArchive : ArchiveResult
+        data object Failed : ArchiveResult
+    }
+
+    private suspend fun archive(row: SaveOwnershipEntity, gameId: Long, fromUserId: Long): ArchiveResult {
         val result = saveCacheManager.cacheCurrentSave(
             gameId = gameId,
             emulatorId = row.emulatorId,
@@ -265,14 +284,15 @@ class AccountSwitchArtifactService @Inject constructor(
         val cacheId = when (result) {
             is SaveCacheManager.CacheResult.Created -> result.cacheId
             is SaveCacheManager.CacheResult.Duplicate -> result.cacheId
+            SaveCacheManager.CacheResult.Absent -> return ArchiveResult.NothingToArchive
             SaveCacheManager.CacheResult.Failed -> null
         }
         if (cacheId == null || cacheId == 0L) {
             Logger.error(TAG, "Could not archive game $gameId before removal | path=${row.savePath}")
-            return null
+            return ArchiveResult.Failed
         }
         saveCacheManager.reassignCacheOwner(cacheId, fromUserId)
-        return cacheId
+        return ArchiveResult.Kept(cacheId)
     }
 
     /**

@@ -390,8 +390,14 @@ class SnapshotSyncEngine @Inject constructor(
                 ),
                 cacheId = null
             )
-            is LocalSave.Native -> nativeUnit(ctx.game.id, emulatorId, channelName, local.savePath, isHardcore)
-                ?: return SnapshotSyncResult.Failed("could not pack the save at ${local.savePath}")
+            is LocalSave.Native -> when (val packed = nativeUnit(ctx.game.id, emulatorId, channelName, local.savePath, isHardcore)) {
+                is NativePack.Packed -> packed.cached
+                NativePack.NothingToPush -> {
+                    Logger.info(TAG, "[SaveSync] SNAPSHOT gameId=${ctx.game.id} | no save for the game at ${local.savePath}, nothing pushed")
+                    return SnapshotSyncResult.UpToDate
+                }
+                NativePack.Failed -> return SnapshotSyncResult.Failed("could not pack the save at ${local.savePath}")
+            }
             is LocalSave.Unreadable -> return SnapshotSyncResult.Failed(local.reason)
             LocalSave.None -> return SnapshotSyncResult.Failed("no local save to push")
         }
@@ -401,22 +407,29 @@ class SnapshotSyncEngine @Inject constructor(
 
     private class CachedUnit(val unit: SnapshotUnit, val cacheId: Long?)
 
+    private sealed interface NativePack {
+        class Packed(val cached: CachedUnit) : NativePack
+        data object NothingToPush : NativePack
+        data object Failed : NativePack
+    }
+
     private suspend fun nativeUnit(
         gameId: Long,
         emulatorId: String,
         channelName: String?,
         savePath: String,
         isHardcore: Boolean
-    ): CachedUnit? {
+    ): NativePack {
         val cache = saveCacheManager.get()
         val cacheId = when (val cached = cache.cacheCurrentSave(gameId, emulatorId, savePath, channelName, isHardcore = isHardcore)) {
             is SaveCacheManager.CacheResult.Created -> cached.cacheId
             is SaveCacheManager.CacheResult.Duplicate -> cached.cacheId
-            SaveCacheManager.CacheResult.Failed -> return null
+            SaveCacheManager.CacheResult.Absent -> return NativePack.NothingToPush
+            SaveCacheManager.CacheResult.Failed -> return NativePack.Failed
         }
-        val entity = cache.getCacheById(cacheId) ?: return null
-        val unit = unitFromCache(cache.getCacheFile(entity), SaveCacheEntity.FORMAT_NATIVE) ?: return null
-        return CachedUnit(unit, cacheId)
+        val entity = cache.getCacheById(cacheId) ?: return NativePack.Failed
+        val unit = unitFromCache(cache.getCacheFile(entity), SaveCacheEntity.FORMAT_NATIVE) ?: return NativePack.Failed
+        return NativePack.Packed(CachedUnit(unit, cacheId))
     }
 
     private fun unitFromCache(file: File, format: String): SnapshotUnit? {

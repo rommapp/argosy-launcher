@@ -22,7 +22,6 @@ import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -84,8 +83,11 @@ class SaveCacheManagerCachingTest {
         val card = ps2Card(gameFolders = emptyList())
         coEvery { sigil.collect(any(), any(), any()) } returns SigilCollect.Absent
 
-        assertNull(manager.cacheCurrentSaveIfPresent(9L, "armsx2", card.path, claimNewSaves = true))
-        assertEquals(SaveCacheManager.CacheResult.Failed, manager.cacheCurrentSave(9L, "armsx2", card.path))
+        assertEquals(
+            SaveCacheManager.CacheResult.Absent,
+            manager.cacheCurrentSave(9L, "armsx2", card.path, claimNewSaves = true)
+        )
+        assertFalse(SaveCacheManager.CacheResult.Absent.success)
         coVerify(exactly = 0) { saveCacheDao.insert(any()) }
     }
 
@@ -96,7 +98,7 @@ class SaveCacheManagerCachingTest {
 
         assertEquals(
             SaveCacheManager.CacheResult.Failed,
-            manager.cacheCurrentSaveIfPresent(9L, "armsx2", card.path, claimNewSaves = true)
+            manager.cacheCurrentSave(9L, "armsx2", card.path, claimNewSaves = true)
         )
         coVerify(exactly = 0) { saveCacheDao.insert(any()) }
     }
@@ -107,7 +109,7 @@ class SaveCacheManagerCachingTest {
 
         assertEquals(
             SaveCacheManager.CacheResult.Failed,
-            manager.cacheCurrentSaveIfPresent(1L, "builtin", missing.absolutePath)
+            manager.cacheCurrentSave(1L, "builtin", missing.absolutePath)
         )
     }
 

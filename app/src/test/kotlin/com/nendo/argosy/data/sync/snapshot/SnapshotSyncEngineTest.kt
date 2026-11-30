@@ -538,6 +538,20 @@ class SnapshotSyncEngineTest {
     }
 
     @Test
+    fun `a native save with nothing to cache pushes nothing and is not a failure`() = runBlocking {
+        stubNativeSave(ByteArray(64))
+        coEvery {
+            cacheManager.cacheCurrentSave(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
+        } returns com.nendo.argosy.data.repository.SaveCacheManager.CacheResult.Absent
+        coEvery { channelDao.get(3L, GAME_ID, "default") } returns null
+        coEvery { api.listChannels(listOf(FILE_ID)) } returns Response.success(emptyList())
+
+        assertEquals(SnapshotSyncResult.UpToDate, engine.keepLocal(GAME_ID, EMULATOR, null))
+        coVerify(exactly = 0) { api.pushSnapshot(any(), any()) }
+        coVerify(exactly = 0) { activeSaves.activateCache(any(), any()) }
+    }
+
+    @Test
     fun `a native save matching current by content is adopted, whatever the server's identity hash`() = runBlocking {
         stubNativeSave(ByteArray(8))
         coEvery { channelDao.get(3L, GAME_ID, "default") } returns null

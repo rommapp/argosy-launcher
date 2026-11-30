@@ -123,7 +123,7 @@ class SaveSyncOrchestrator @Inject constructor(
         return when (result) {
             is SaveCacheManager.CacheResult.Created -> result.cacheId.takeIf { it > 0L }
             is SaveCacheManager.CacheResult.Duplicate -> result.cacheId
-            SaveCacheManager.CacheResult.Failed -> null
+            SaveCacheManager.CacheResult.Absent, SaveCacheManager.CacheResult.Failed -> null
         }
     }
 
@@ -449,7 +449,7 @@ class SaveSyncOrchestrator @Inject constructor(
             val rollbackId = when (val rollback = cacheManager.cacheAsRollback(game.id, emulatorId, savePath)) {
                 is SaveCacheManager.CacheResult.Created -> rollback.cacheId
                 is SaveCacheManager.CacheResult.Duplicate -> rollback.cacheId
-                SaveCacheManager.CacheResult.Failed -> return@withContext DiskCheck.Failed
+                SaveCacheManager.CacheResult.Absent, SaveCacheManager.CacheResult.Failed -> return@withContext DiskCheck.Failed
             }
             val roots = cacheManager.archiveRootNames(active.id)
             val placed = client.clearSavesBeforeRestore(savePath, game.platformSlug, game.saveId ?: game.titleId, roots) &&

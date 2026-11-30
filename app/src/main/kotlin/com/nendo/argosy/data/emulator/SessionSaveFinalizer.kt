@@ -89,7 +89,7 @@ class SessionSaveFinalizer @Inject constructor(
         }
 
         val activeChannel = snapshotRouter.get().sessionChannel(input.gameId, input.isHardcore, input.channelName)
-        val cache = saveCacheManager.get().cacheCurrentSaveIfPresent(
+        val cache = saveCacheManager.get().cacheCurrentSave(
             gameId = input.gameId,
             emulatorId = emulatorId,
             savePath = savePath,
@@ -99,13 +99,14 @@ class SessionSaveFinalizer @Inject constructor(
             skipDuplicateCheck = false,
             coreName = input.coreName,
             claimNewSaves = true
-        ) ?: run {
-            Logger.debug(TAG, "[SaveSync] SESSION gameId=${input.gameId} | No save for this game, nothing to back up | path=$savePath")
-            return SessionSaveOutcome.NothingToSave
-        }
+        )
         val cacheId = when (cache) {
             is SaveCacheManager.CacheResult.Created -> cache.cacheId
             is SaveCacheManager.CacheResult.Duplicate -> cache.cacheId
+            SaveCacheManager.CacheResult.Absent -> {
+                Logger.debug(TAG, "[SaveSync] SESSION gameId=${input.gameId} | No save for this game, nothing to back up | path=$savePath")
+                return SessionSaveOutcome.NothingToSave
+            }
             SaveCacheManager.CacheResult.Failed -> {
                 Logger.warn(TAG, "[SaveSync] SESSION gameId=${input.gameId} | Failed to cache save, keeping the session for recovery | path=$savePath")
                 return SessionSaveOutcome.CacheFailed

@@ -92,6 +92,7 @@ import com.nendo.argosy.ui.common.color
 import com.nendo.argosy.ui.common.icon
 import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.ui.common.playerCountGlyph
+import com.nendo.argosy.ui.common.rememberBox3dImageModel
 import com.nendo.argosy.ui.common.rememberFileImageModel
 import com.nendo.argosy.data.model.ArtSlot
 import com.nendo.argosy.ui.components.Box3dCover
@@ -920,7 +921,7 @@ private fun ShowcaseFlatCover(
     val boxArtStyle = LocalBoxArtStyle.current
     when (route) {
         BoxArtRoute.BOX_3D_IMAGE -> ShowcaseImage(
-            model = rememberFileImageModel(detail.box3dUrl),
+            model = rememberBox3dImageModel(detail.box3dUrl),
             width = width,
             height = height,
             onError = { onImageFailed(BoxArtRoute.BOX_3D_IMAGE, ArtSlot.BOX_3D) }

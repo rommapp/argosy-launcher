@@ -305,6 +305,8 @@ internal class LightSectionsInput(
                 }
             HomeScreenItem.BoxArt ->
                 return stepOption(listOf(false, true), display.homeLayout.boxArt3d, direction, viewModel::setHomeBoxArt3d)
+            HomeScreenItem.Box3dAngle ->
+                return stepOption(listOf(false, true), display.box3dUpright, direction, viewModel::setBox3dUpright)
             HomeScreenItem.LayoutSelector -> return stepOption(
                 HomeLayoutKind.entries,
                 display.homeLayout.selected,
@@ -482,6 +484,8 @@ internal class LightSectionsInput(
                 return stepOption(GridDensity.entries, display.gridDensity, direction, viewModel::setGridDensity)
             LibraryItem.BoxArtItem ->
                 return stepOption(listOf(false, true), display.libraryBoxArt3d, direction, viewModel::setLibraryBoxArt3d)
+            LibraryItem.Box3dAngleItem ->
+                return stepOption(listOf(false, true), display.box3dUpright, direction, viewModel::setBox3dUpright)
             LibraryItem.DefaultSort -> viewModel.cycleLibraryDefaultSort(direction)
             LibraryItem.DefaultPlatform ->
                 viewModel.cycleLibraryDefaultPlatform(direction, libraryPlatformTokens(layoutState))

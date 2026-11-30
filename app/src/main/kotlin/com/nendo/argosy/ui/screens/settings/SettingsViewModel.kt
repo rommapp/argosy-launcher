@@ -1232,6 +1232,8 @@ class SettingsViewModel @Inject constructor(
 
     fun setLibraryBoxArt3d(enabled: Boolean) = displayDelegate.setLibraryBoxArt3d(viewModelScope, enabled)
 
+    fun setBox3dUpright(enabled: Boolean) = displayDelegate.setBox3dUpright(viewModelScope, enabled)
+
     fun setHomeBoxArt3d(enabled: Boolean) =
         setHomeLayout(uiState.value.display.homeLayout.copy(boxArt3d = enabled))
 

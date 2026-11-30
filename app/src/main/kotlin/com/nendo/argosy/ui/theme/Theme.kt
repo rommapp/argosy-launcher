@@ -238,7 +238,8 @@ data class BoxArtStyleConfig(
     val systemIconPosition: SystemIconPosition = SystemIconPosition.TOP_LEFT,
     val systemIconPaddingDp: Dp = 8.dp,
     val platformIndicatorStyle: PlatformIndicatorStyle = PlatformIndicatorStyle.TAB,
-    val platformIndicatorContent: PlatformIndicatorContent = PlatformIndicatorContent.NAME
+    val platformIndicatorContent: PlatformIndicatorContent = PlatformIndicatorContent.NAME,
+    val box3dUpright: Boolean = ComponentDefaults.BoxArt.box3dUpright
 )
 
 val LocalBoxArtStyle = staticCompositionLocalOf { BoxArtStyleConfig() }
@@ -394,7 +395,8 @@ fun ProvideArgosyThemeLocals(
         systemIconPosition = themeState.systemIconPosition,
         systemIconPaddingDp = themeState.systemIconPadding.dp.dp,
         platformIndicatorStyle = themeState.platformIndicatorStyle,
-        platformIndicatorContent = themeState.platformIndicatorContent
+        platformIndicatorContent = themeState.platformIndicatorContent,
+        box3dUpright = themeState.box3dUpright
     )
 
     val footerStyle = FooterStyleConfig(

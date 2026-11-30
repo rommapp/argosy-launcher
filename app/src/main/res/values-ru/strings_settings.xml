@@ -474,6 +474,10 @@
     <string name="settings_home_screen_box_art_subtitle">Показывает 3D-коробку для игр, у которых она есть</string>
     <string name="settings_home_screen_box_art_option_2d">2D-обложка</string>
     <string name="settings_home_screen_box_art_option_3d">3D-коробка</string>
+    <string name="settings_home_screen_box_3d_angle_title">Угол 3D-коробки</string>
+    <string name="settings_home_screen_box_3d_angle_subtitle">Угол коробок, показанных снизу, как у N64 и SNES</string>
+    <string name="settings_home_screen_box_3d_angle_original">Исходный</string>
+    <string name="settings_home_screen_box_3d_angle_upright">Вертикально</string>
     <string name="settings_home_screen_installed_only_subtitle">Показывать на главном экране только скачанные игры</string>
     <string name="settings_home_screen_recent_new_games_title">Новые игры в «Недавних»</string>
     <string name="settings_home_screen_recent_new_games_subtitle">Ещё не запущенные игры, добавленные за последние сутки</string>
@@ -2116,6 +2120,10 @@
     <string name="settings_library_box_art_subtitle">Показывает 3D-коробку для игр, у которых она есть</string>
     <string name="settings_library_box_art_option_2d">2D-обложка</string>
     <string name="settings_library_box_art_option_3d">3D-коробка</string>
+    <string name="settings_library_box_3d_angle_title">Угол 3D-коробки</string>
+    <string name="settings_library_box_3d_angle_subtitle">Угол коробок, показанных снизу, как у N64 и SNES</string>
+    <string name="settings_library_box_3d_angle_original">Исходный</string>
+    <string name="settings_library_box_3d_angle_upright">Вертикально</string>
     <string name="settings_library_grid_density_title">Плотность сетки</string>
     <string name="settings_library_grid_density_compact">Компактная</string>
     <string name="settings_library_grid_density_normal">Обычная</string>

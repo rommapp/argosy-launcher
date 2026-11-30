@@ -32,6 +32,7 @@ import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
 import androidx.compose.foundation.layout.aspectRatio
+import com.nendo.argosy.ui.common.rememberBox3dAspectRatio
 import com.nendo.argosy.ui.common.rememberCoverAspectRatio
 import com.nendo.argosy.ui.screens.library.components.LibraryGameCard
 import com.nendo.argosy.ui.screens.library.components.LibraryGameGrid
@@ -1163,7 +1164,7 @@ private fun LibraryMasonryGrid(
                     val coverPath = uiState.repairedCoverPaths[gridItem.game.id]
                         ?: com.nendo.argosy.ui.common.rememberResolvedCoverPath(gridItem.game.id, gridItem.game.coverPath)
                     val ratio = gridItem.game.box3dPath?.takeIf { uiState.boxArt3d }
-                        ?.let { rememberCoverAspectRatio(it, fallbackAspectRatio) }
+                        ?.let { rememberBox3dAspectRatio(it, fallbackAspectRatio) }
                         ?: rememberCoverAspectRatio(coverPath, fallbackAspectRatio)
                     LibraryGameCard(
                         game = gridItem.game,

@@ -122,6 +122,13 @@ internal sealed class HomeScreenItem(
         visibleWhen = { it.box3dCapableGames > 0 || it.homeLayout.boxArt3d }
     )
 
+    data object Box3dAngle : Row(
+        key = "homeBox3dAngle",
+        section = "layout",
+        labelRes = R.string.settings_home_screen_box_3d_angle_title,
+        visibleWhen = { it.homeLayout.boxArt3d }
+    )
+
     /**
      * One home setting field on this pane, with its section and visibility taken from the field. A
      * rail field shows when the selected layout shows that rail; every other field follows the
@@ -208,6 +215,7 @@ internal sealed class HomeScreenItem(
                 LayoutPreview,
                 LayoutSelector,
                 BoxArt,
+                Box3dAngle,
                 *HomeLayoutKind.entries
                     .flatMap { homeLayoutFieldsFor(it) }
                     .distinct()
@@ -466,6 +474,18 @@ fun HomeScreenSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                     selectedIndex = if (display.homeLayout.boxArt3d) 1 else 0,
                     isFocused = isFocused(item),
                     onSelect = { viewModel.setHomeBoxArt3d(it == 1) }
+                )
+
+                is HomeScreenItem.Box3dAngle -> SegmentedPreference(
+                    title = stringResource(item.labelRes),
+                    subtitle = stringResource(R.string.settings_home_screen_box_3d_angle_subtitle),
+                    options = listOf(
+                        stringResource(R.string.settings_home_screen_box_3d_angle_original),
+                        stringResource(R.string.settings_home_screen_box_3d_angle_upright)
+                    ),
+                    selectedIndex = if (display.box3dUpright) 1 else 0,
+                    isFocused = isFocused(item),
+                    onSelect = { viewModel.setBox3dUpright(it == 1) }
                 )
 
                 is HomeScreenItem.InstalledOnly -> SwitchPreference(

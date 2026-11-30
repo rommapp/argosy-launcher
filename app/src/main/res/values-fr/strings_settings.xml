@@ -468,6 +468,10 @@
     <string name="settings_home_screen_box_art_subtitle">Affiche un boîtier 3D pour les jeux qui en ont un</string>
     <string name="settings_home_screen_box_art_option_2d">Jaquette 2D</string>
     <string name="settings_home_screen_box_art_option_3d">Boîtier 3D</string>
+    <string name="settings_home_screen_box_3d_angle_title">Angle du boîtier 3D</string>
+    <string name="settings_home_screen_box_3d_angle_subtitle">L\'angle des boîtiers vus d\'en bas, comme ceux de la N64 et de la SNES</string>
+    <string name="settings_home_screen_box_3d_angle_original">Original</string>
+    <string name="settings_home_screen_box_3d_angle_upright">Debout</string>
     <string name="settings_home_screen_installed_only_subtitle">N\'afficher que les jeux téléchargés sur l\'écran d\'accueil</string>
     <string name="settings_home_screen_recent_new_games_title">Nouveaux jeux dans Récents</string>
     <string name="settings_home_screen_recent_new_games_subtitle">Jeux jamais lancés ajoutés depuis moins d\'un jour</string>
@@ -2063,6 +2067,10 @@
     <string name="settings_library_box_art_subtitle">Affiche un boîtier 3D pour les jeux qui en ont un</string>
     <string name="settings_library_box_art_option_2d">Jaquette 2D</string>
     <string name="settings_library_box_art_option_3d">Boîtier 3D</string>
+    <string name="settings_library_box_3d_angle_title">Angle du boîtier 3D</string>
+    <string name="settings_library_box_3d_angle_subtitle">L\'angle des boîtiers vus d\'en bas, comme ceux de la N64 et de la SNES</string>
+    <string name="settings_library_box_3d_angle_original">Original</string>
+    <string name="settings_library_box_3d_angle_upright">Debout</string>
     <string name="settings_library_grid_density_title">Densité de la grille</string>
     <string name="settings_library_grid_density_compact">Compacte</string>
     <string name="settings_library_grid_density_normal">Normale</string>

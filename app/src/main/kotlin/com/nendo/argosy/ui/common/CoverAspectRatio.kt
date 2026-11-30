@@ -9,6 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
+import com.nendo.argosy.ui.theme.LocalBoxArtStyle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -31,7 +32,7 @@ fun rememberGameArtAspectRatio(
 ): Float {
     val box3d = game.box3dPath?.takeIf { useBoxArt }
     return if (box3d != null) {
-        rememberCoverAspectRatio(box3d, fallback)
+        rememberBox3dAspectRatio(box3d, fallback)
     } else {
         game.coverAspectRatio ?: rememberCoverAspectRatio(coverPath, fallback)
     }
@@ -47,20 +48,35 @@ fun rememberGameArtAspectRatio(
  * (not yet cached to disk) keep using [fallback] until they resolve to a file.
  */
 @Composable
-fun rememberCoverAspectRatio(path: String?, fallback: Float): Float {
-    val cached = path?.let { aspectRatioCache[it] }
-    var ratio by remember(path) { mutableStateOf(cached ?: fallback) }
+fun rememberCoverAspectRatio(path: String?, fallback: Float): Float =
+    rememberAspectRatio(path, path, fallback, ::decodeAspectRatio)
 
-    LaunchedEffect(path) {
-        if (path == null) return@LaunchedEffect
-        aspectRatioCache[path]?.let {
+/**
+ * [rememberCoverAspectRatio] for a 3D box image, in the shape [rememberBox3dImageModel] draws it.
+ */
+@Composable
+fun rememberBox3dAspectRatio(path: String?, fallback: Float): Float =
+    if (LocalBoxArtStyle.current.box3dUpright) {
+        rememberAspectRatio(path, path?.let { "box3d:$it" }, fallback, ::box3dAspectRatio)
+    } else {
+        rememberCoverAspectRatio(path, fallback)
+    }
+
+@Composable
+private fun rememberAspectRatio(path: String?, key: String?, fallback: Float, decode: (String) -> Float?): Float {
+    val cached = key?.let { aspectRatioCache[it] }
+    var ratio by remember(key) { mutableStateOf(cached ?: fallback) }
+
+    LaunchedEffect(key) {
+        if (path == null || key == null) return@LaunchedEffect
+        aspectRatioCache[key]?.let {
             ratio = it
             return@LaunchedEffect
         }
         if (!path.startsWith("/")) return@LaunchedEffect
-        val resolved = withContext(Dispatchers.IO) { decodeAspectRatio(path) }
+        val resolved = withContext(Dispatchers.IO) { decode(path) }
         if (resolved != null) {
-            aspectRatioCache[path] = resolved
+            aspectRatioCache[key] = resolved
             ratio = resolved
         }
     }

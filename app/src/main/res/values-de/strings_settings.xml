@@ -471,6 +471,10 @@
     <string name="settings_home_screen_box_art_subtitle">Zeigt eine 3D-Box für Spiele, die eine haben</string>
     <string name="settings_home_screen_box_art_option_2d">2D-Cover</string>
     <string name="settings_home_screen_box_art_option_3d">3D-Box</string>
+    <string name="settings_home_screen_box_3d_angle_title">3D-Box-Winkel</string>
+    <string name="settings_home_screen_box_3d_angle_subtitle">Der Winkel von Boxen, die von unten gezeigt werden, wie bei N64 und SNES</string>
+    <string name="settings_home_screen_box_3d_angle_original">Original</string>
+    <string name="settings_home_screen_box_3d_angle_upright">Aufrecht</string>
     <string name="settings_home_screen_installed_only_subtitle">Nur heruntergeladene Spiele auf dem Startbildschirm anzeigen</string>
     <string name="settings_home_screen_recent_new_games_title">Neue Spiele in Zuletzt</string>
     <string name="settings_home_screen_recent_new_games_subtitle">Ungespielte Spiele, die am letzten Tag hinzugefügt wurden</string>
@@ -2017,6 +2021,10 @@
     <string name="settings_library_box_art_subtitle">Zeigt eine 3D-Box für Spiele, die eine haben</string>
     <string name="settings_library_box_art_option_2d">2D-Cover</string>
     <string name="settings_library_box_art_option_3d">3D-Box</string>
+    <string name="settings_library_box_3d_angle_title">3D-Box-Winkel</string>
+    <string name="settings_library_box_3d_angle_subtitle">Der Winkel von Boxen, die von unten gezeigt werden, wie bei N64 und SNES</string>
+    <string name="settings_library_box_3d_angle_original">Original</string>
+    <string name="settings_library_box_3d_angle_upright">Aufrecht</string>
     <string name="settings_library_grid_density_title">Rasterdichte</string>
     <string name="settings_library_grid_density_compact">Kompakt</string>
     <string name="settings_library_grid_density_normal">Normal</string>

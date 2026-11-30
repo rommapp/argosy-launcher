@@ -36,7 +36,8 @@ internal data class LibraryPlatformOption(val id: Long, val name: String)
 internal data class LibraryLayoutState(
     val platforms: List<LibraryPlatformOption>,
     val libraryLayout: LibraryLayout = LibraryLayout.GRID,
-    val offersBoxArt3d: Boolean = false
+    val offersBoxArt3d: Boolean = false,
+    val boxArt3d: Boolean = false
 ) {
     companion object {
         fun from(state: SettingsUiState) = LibraryLayoutState(
@@ -45,7 +46,8 @@ internal data class LibraryLayoutState(
                 .map { LibraryPlatformOption(it.platform.id, it.platform.getDisplayName()) }
                 .sortedBy { it.name },
             libraryLayout = state.display.libraryLayout,
-            offersBoxArt3d = state.display.box3dCapableGames > 0 || state.display.libraryBoxArt3d
+            offersBoxArt3d = state.display.box3dCapableGames > 0 || state.display.libraryBoxArt3d,
+            boxArt3d = state.display.libraryBoxArt3d
         )
     }
 }
@@ -85,6 +87,12 @@ internal sealed class LibraryItem(
         labelRes = R.string.settings_library_box_art_title,
         visibleWhen = { it.libraryLayout == LibraryLayout.GRID && it.offersBoxArt3d }
     )
+    data object Box3dAngleItem : Row(
+        key = "libraryBox3dAngle",
+        section = "layout",
+        labelRes = R.string.settings_library_box_3d_angle_title,
+        visibleWhen = { it.libraryLayout == LibraryLayout.GRID && it.boxArt3d }
+    )
     data object DefaultSort :
         Row("libraryDefaultSort", "defaults", R.string.settings_library_default_sort_title)
     data object InstalledFirst :
@@ -108,6 +116,7 @@ internal sealed class LibraryItem(
                 ListStyleItem,
                 GridDensityItem,
                 BoxArtItem,
+                Box3dAngleItem,
                 Header("libraryDefaultsHeader", "defaults", R.string.settings_library_section_defaults),
                 DefaultSort, InstalledFirst, FavoritesFirst, DefaultPlatform, DefaultSource,
                 DefaultRegion, DefaultPlayers
@@ -283,6 +292,18 @@ fun LibrarySection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                 selectedIndex = if (display.libraryBoxArt3d) 1 else 0,
                 isFocused = isFocused(item),
                 onSelect = { viewModel.setLibraryBoxArt3d(it == 1) }
+            )
+
+            is LibraryItem.Box3dAngleItem -> SegmentedPreference(
+                title = stringResource(item.labelRes),
+                subtitle = stringResource(R.string.settings_library_box_3d_angle_subtitle),
+                options = listOf(
+                    stringResource(R.string.settings_library_box_3d_angle_original),
+                    stringResource(R.string.settings_library_box_3d_angle_upright)
+                ),
+                selectedIndex = if (display.box3dUpright) 1 else 0,
+                isFocused = isFocused(item),
+                onSelect = { viewModel.setBox3dUpright(it == 1) }
             )
 
             is LibraryItem.DefaultSort -> CyclePreference(

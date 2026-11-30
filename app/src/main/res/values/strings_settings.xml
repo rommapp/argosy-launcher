@@ -2489,7 +2489,7 @@
     <string name="settings_steam_reset_library_subtitle">Remove all synced Steam games</string>
 
     <!-- Heading of the panel shown before the helper app is installed. -->
-    <string name="settings_steam_gn_required_title">GameNative or DroidDeck Required</string>
+    <string name="settings_steam_gn_required_title">GameNative or DroidDeck required</string>
     <!-- Body of that panel. "Argosy" is this app's name. -->
     <string name="settings_steam_gn_required_message">Steam games install and launch through GameNative or DroidDeck. Install either one before continuing.</string>
     <!-- Button on that panel. Verb phrase. -->

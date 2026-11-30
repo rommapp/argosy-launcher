@@ -156,9 +156,9 @@ class SlotHostService : Service() {
     }
 
     private fun retireProcess(slot: LiveSlot) {
-        if (slot.pid <= 0 || slot.pid == android.os.Process.myPid()) return
-        Logger.debug(TAG, "slot ${slot.slotIndex} closed game ${slot.gameId}, ending its process ${slot.pid}")
-        android.os.Process.killProcess(slot.pid)
+        val pid = processToRetire(slot, android.os.Process.myPid()) ?: return
+        Logger.debug(TAG, "slot ${slot.slotIndex} closed game ${slot.gameId}, ending its process $pid")
+        android.os.Process.killProcess(pid)
     }
 
     private fun resumedOwner(slotIndex: Int): String = "slot:$slotIndex"
@@ -221,3 +221,6 @@ class SlotHostService : Service() {
         const val TAG = "SlotHostService"
     }
 }
+
+internal fun processToRetire(slot: LiveSlot, myPid: Int): Int? =
+    slot.pid.takeIf { it > 0 && it != myPid }

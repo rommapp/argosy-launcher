@@ -69,6 +69,9 @@ class GameLaunchDelegateTest {
     private val permissionWatch: com.nendo.argosy.data.permissions.PermissionWatch = mockk {
         coEvery { clearForLaunch() } returns true
     }
+    private val connectedControllerTracker: com.nendo.argosy.core.input.ConnectedControllerTracker = mockk(relaxed = true) {
+        every { activeDevice() } returns null
+    }
 
     @Before
     fun setUp() {
@@ -138,7 +141,7 @@ class GameLaunchDelegateTest {
         launchProgressTracker = tracker,
         launchHandoff = LaunchHandoff(tracker, mockk(relaxed = true), router, playSessionTracker, holdMs),
         resolveSnapshotConflict = mockk(relaxed = true),
-        connectedControllerTracker = mockk(relaxed = true),
+        connectedControllerTracker = connectedControllerTracker,
         preLaunchRecapStep = preLaunchRecapStep,
         backgroundGameLaunch = background,
         permissionWatch = permissionWatch
@@ -217,6 +220,30 @@ class GameLaunchDelegateTest {
 
         coVerify(exactly = 0) { background.resume(any(), any(), any(), any()) }
         coVerify { background.closeSlotHolding(gameId, any()) }
+    }
+
+    @Test
+    fun `a hardcore built-in launch goes to a free game slot`() = runTest {
+        every { intent.component } returns mockk<android.content.ComponentName> {
+            every { className } returns com.nendo.argosy.libretro.LibretroActivity::class.java.name
+        }
+        every { intent.getStringExtra(com.nendo.argosy.libretro.LibretroActivity.EXTRA_PLATFORM_SLUG) } returns "snes"
+        useCaseReturns(LaunchResult.Success(intent))
+        coEvery { emulatorResolver.getEmulatorPackageForGame(any(), any(), any()) } returns
+            com.nendo.argosy.data.emulator.EmulatorRegistry.BUILTIN_PACKAGE
+
+        delegate(tracker(), router()).launchSimple(
+            this,
+            gameId,
+            launchMode = com.nendo.argosy.libretro.LaunchMode.NEW_HARDCORE,
+            callbacks = callbacks()
+        )
+        runCurrent()
+
+        verify { intent.putExtra(com.nendo.argosy.libretro.LaunchMode.EXTRA_LAUNCH_MODE, "NEW_HARDCORE") }
+        verify(exactly = 1) {
+            intent.setClass(any(), com.nendo.argosy.libretro.slot.GameSlots.activities.first())
+        }
     }
 
     private fun callbacks(onFailure: (Throwable) -> Unit = {}, onLaunchFailed: () -> Unit = {}) =

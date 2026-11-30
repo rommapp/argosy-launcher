@@ -533,8 +533,16 @@ class SaveStateManager(
     private fun isBuiltinSave(entity: SaveCacheEntity): Boolean =
         entity.emulatorId == EmulatorRegistry.BUILTIN_ID || entity.emulatorId == EmulatorRegistry.LEGACY_BUILTIN_ID
 
-    @Synchronized
     fun saveSram(retroView: GLRetroView) {
+        saveSramCapturingMemory(retroView)
+    }
+
+    /**
+     * [saveSram], returning the save memory the core produced so a caller recording an auto state
+     * does not serialize it a second time. Null when the core was not asked or returned nothing.
+     */
+    @Synchronized
+    fun saveSramCapturingMemory(retroView: GLRetroView): ByteArray? {
         val target = getSramFile()
         val beforeSize = if (target.exists()) target.length() else -1L
         Log.i(
@@ -545,14 +553,14 @@ class SaveStateManager(
         )
         if (usesExternalMemcard) {
             Log.w(TAG, "[SRAM] saveSram SKIP | external memcard platform, nothing written")
-            return
+            return null
         }
         if (sramWritesHeld) {
             Log.w(TAG, "[SRAM] saveSram SKIP | the refused save has no copy yet, file left alone")
-            return
+            return null
         }
         saveRtc(retroView)
-        try {
+        return try {
             val sramData = retroView.serializeSRAM()
             Log.i(TAG, "[SRAM] serializeSRAM returned ${sramData.size} bytes")
             if (sramData.isEmpty()) {
@@ -561,7 +569,7 @@ class SaveStateManager(
                     "[SRAM] saveSram SKIP | core returned 0 bytes of save RAM. If this core owns " +
                         "its own memcard file the frontend copy will never be written"
                 )
-                return
+                return null
             }
 
             val nonZero = sramData.count { it != 0.toByte() }
@@ -569,7 +577,7 @@ class SaveStateManager(
             Log.i(TAG, "[SRAM] content | hash=$currentHash nonZeroBytes=$nonZero/${sramData.size}")
             if (currentHash == lastSramHash) {
                 Log.w(TAG, "[SRAM] saveSram SKIP | hash unchanged since last write, file left alone")
-                return
+                return sramData
             }
 
             target.parentFile?.let { dir ->
@@ -584,8 +592,10 @@ class SaveStateManager(
                 "[SRAM] saveSram WROTE | ${sramData.size} bytes -> ${target.absolutePath} " +
                     "sizeAfter=${target.length()} hash=$currentHash"
             )
+            sramData
         } catch (e: Exception) {
             Log.e(TAG, "[SRAM] saveSram FAILED | ${target.absolutePath}", e)
+            null
         }
     }
 
@@ -665,8 +675,15 @@ class SaveStateManager(
         return written
     }
 
-    fun saveMemoryOf(retroView: GLRetroView): ByteArray? =
-        runCatching { retroView.serializeSRAM() }.getOrNull()?.takeIf { it.isNotEmpty() }
+    fun saveMemoryOf(retroView: GLRetroView): ByteArray? {
+        val bytes = try {
+            retroView.serializeSRAM()
+        } catch (e: Exception) {
+            Log.w(TAG, "[SRAM] could not read the core's save memory, the state is recorded without it", e)
+            return null
+        }
+        return bytes.takeIf { it.isNotEmpty() }
+    }
 
     fun performQuickLoad(retroView: GLRetroView): Boolean {
         val newest = quickRingEntries().maxByOrNull { it.second.lastModified() }?.first ?: return false
@@ -676,13 +693,15 @@ class SaveStateManager(
     /**
      * Writes [stateData] to [slotNumber]. For the auto slot, [saveMemory] is the core's save memory
      * at capture, fingerprinted beside the state for [loadAutoSlotMatchingSave]. Null records
-     * nothing for that state.
+     * nothing for that state. [recordOn] runs the fingerprint write; the state file's length and
+     * modification time are read before it is handed over.
      */
     fun performSlotSave(
         slotNumber: Int,
         stateData: ByteArray,
         screenshot: Bitmap? = null,
-        saveMemory: ByteArray? = null
+        saveMemory: ByteArray? = null,
+        recordOn: (() -> Unit) -> Unit = { it() }
     ): Boolean {
         if (stateData.isEmpty()) {
             Log.e(TAG, "Refusing to save an empty state to slot $slotNumber; the core produced nothing")
@@ -692,7 +711,11 @@ class SaveStateManager(
             statesDir.mkdirs()
             val stateFile = getSlotFile(slotNumber)
             writeAtomically(stateFile, stateData)
-            if (slotNumber == AUTO_SLOT) recordSaveMemory(stateData, saveMemory)
+            if (slotNumber == AUTO_SLOT) {
+                val length = stateFile.length()
+                val modified = stateFile.lastModified()
+                recordOn { recordSaveMemory(length, modified, saveMemory) }
+            }
 
             writeScreenshot(slotNumber, screenshot)
 
@@ -779,18 +802,24 @@ class SaveStateManager(
     private fun saveMemoryRecordFile(slotNumber: Int): File =
         File(statesDir, "${buildSlotFileName(slotNumber)}$SAVE_MEMORY_RECORD_SUFFIX")
 
-    private fun recordSaveMemory(stateData: ByteArray, saveMemory: ByteArray?) {
+    private val saveMemoryRecordLock = Any()
+
+    private fun recordSaveMemory(stateLength: Long, stateModified: Long, saveMemory: ByteArray?) {
         val record = saveMemoryRecordFile(AUTO_SLOT)
-        if (saveMemory == null) {
-            record.delete()
-            return
-        }
-        try {
-            val text = "$RECORD_STATE_KEY=${hashBytes(stateData)}\n$RECORD_SAVE_KEY=${hashBytes(saveMemory)}\n"
-            writeAtomically(record, text.toByteArray())
-        } catch (e: Exception) {
-            record.delete()
-            Log.w(TAG, "[SRAM] could not record the auto state's save memory | ${record.absolutePath}", e)
+        synchronized(saveMemoryRecordLock) {
+            if (saveMemory == null) {
+                record.delete()
+                return
+            }
+            try {
+                val text = "$RECORD_STATE_LENGTH_KEY=$stateLength\n" +
+                    "$RECORD_STATE_MODIFIED_KEY=$stateModified\n" +
+                    "$RECORD_SAVE_KEY=${hashBytes(saveMemory)}\n"
+                writeAtomically(record, text.toByteArray())
+            } catch (e: Exception) {
+                record.delete()
+                Log.w(TAG, "[SRAM] could not record the auto state's save memory | ${record.absolutePath}", e)
+            }
         }
     }
 
@@ -802,7 +831,10 @@ class SaveStateManager(
             val fields = record.readLines().mapNotNull { line ->
                 line.split('=', limit = 2).takeIf { it.size == 2 }?.let { it[0] to it[1] }
             }.toMap()
-            fields[RECORD_SAVE_KEY]?.takeIf { fields[RECORD_STATE_KEY] == hashBytes(stateFile.readBytes()) }
+            fields[RECORD_SAVE_KEY]?.takeIf {
+                fields[RECORD_STATE_LENGTH_KEY] == stateFile.length().toString() &&
+                    fields[RECORD_STATE_MODIFIED_KEY] == stateFile.lastModified().toString()
+            }
         }
     } catch (e: Exception) {
         Log.w(TAG, "[SRAM] auto state save memory record unreadable, treating the state as unrecorded", e)
@@ -906,7 +938,8 @@ class SaveStateManager(
     companion object {
         private const val TAG = "SaveStateManager"
         private const val SAVE_MEMORY_RECORD_SUFFIX = ".sram"
-        private const val RECORD_STATE_KEY = "state"
+        private const val RECORD_STATE_LENGTH_KEY = "stateLength"
+        private const val RECORD_STATE_MODIFIED_KEY = "stateModified"
         private const val RECORD_SAVE_KEY = "save"
 
         /**

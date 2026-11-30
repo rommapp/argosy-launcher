@@ -1,5 +1,6 @@
 package com.nendo.argosy.libretro
 
+import android.graphics.Bitmap
 import androidx.annotation.StringRes
 import com.nendo.argosy.R
 import com.nendo.argosy.core.notification.NotificationText
@@ -34,7 +35,8 @@ class HotkeyDispatcher(
     private val onSpeedrunToggleTimer: () -> Unit,
     private val onSpeedrunResetTimer: () -> Unit,
     private val onStepSunLevel: (Int) -> Unit,
-    private val onRecenterGyroAim: () -> Unit
+    private val onRecenterGyroAim: () -> Unit,
+    private val runOffMain: (() -> Unit) -> Unit
 ) {
     fun dispatch(config: HotkeyManager.HotkeyConfig): Boolean {
         when (config.action) {
@@ -64,13 +66,13 @@ class HotkeyDispatcher(
                     )
                 } else {
                     val rv = getRetroView()
-                    val stateData = try { rv.serializeState() } catch (_: Exception) { null }
                     val bitmap = try { rv.captureRawFrame() } catch (_: Exception) { null }
-                    val saveMemory = saveStateManager.saveMemoryOf(rv)
-                    if (stateData != null && saveStateManager.performQuickSave(stateData, bitmap, saveMemory)) {
-                        notify(NotificationSeverity.SUCCESS, R.string.ingame_hotkey_quicksave_success_title)
-                    } else {
-                        notify(NotificationSeverity.ERROR, R.string.ingame_hotkey_quicksave_failure_title)
+                    runOffMain {
+                        if (canSerialize() && quickSave(rv, bitmap)) {
+                            notify(NotificationSeverity.SUCCESS, R.string.ingame_hotkey_quicksave_success_title)
+                        } else {
+                            notify(NotificationSeverity.ERROR, R.string.ingame_hotkey_quicksave_failure_title)
+                        }
                     }
                 }
                 hotkeyManager.clearState()
@@ -197,6 +199,11 @@ class HotkeyDispatcher(
                 return true
             }
         }
+    }
+
+    private fun quickSave(rv: GLRetroView, bitmap: Bitmap?): Boolean {
+        val stateData = try { rv.serializeState() } catch (_: Exception) { null } ?: return false
+        return saveStateManager.performQuickSave(stateData, bitmap, saveStateManager.saveMemoryOf(rv))
     }
 
     private fun notify(severity: NotificationSeverity, @StringRes title: Int, @StringRes body: Int? = null) {

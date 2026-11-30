@@ -25,7 +25,8 @@ class HotkeyDispatcherTest {
         saveStateManager: SaveStateManager = mockk(relaxed = true),
         retroView: GLRetroView = mockk(relaxed = true),
         sunSteps: MutableList<Int> = mutableListOf(),
-        recenters: MutableList<Unit> = mutableListOf()
+        recenters: MutableList<Unit> = mutableListOf(),
+        runOffMain: (() -> Unit) -> Unit = { it() }
     ): HotkeyDispatcher {
         every { saveStateManager.performQuickSave(any(), any(), any()) } returns true
         every { saveStateManager.performQuickLoad(any()) } returns quickLoadSucceeds
@@ -55,7 +56,8 @@ class HotkeyDispatcherTest {
             onSpeedrunResetTimer = {},
             onStepSunLevel = { sunSteps.add(it) },
             onRecenterGyroAim = { recenters.add(Unit) },
-            onQuit = {}
+            onQuit = {},
+            runOffMain = runOffMain
         )
     }
 
@@ -97,6 +99,38 @@ class HotkeyDispatcherTest {
         every { saveStateManager.performQuickSave(any(), any(), any()) } returns true
         val dispatcher = build(false, null, noticeSink = notices, saveStateManager = saveStateManager)
         dispatcher.dispatch(config(HotkeyAction.QUICK_SAVE))
+        verify(exactly = 1) { saveStateManager.performQuickSave(any(), any(), any()) }
+        assertEquals(
+            listOf(notice(NotificationSeverity.SUCCESS, R.string.ingame_hotkey_quicksave_success_title)),
+            notices
+        )
+    }
+
+    @Test
+    fun quickSave_serializes_only_inside_the_off_main_runner() {
+        val notices = mutableListOf<InGameNotice>()
+        val saveStateManager: SaveStateManager = mockk(relaxed = true)
+        val retroView: GLRetroView = mockk(relaxed = true)
+        val deferred = mutableListOf<() -> Unit>()
+        val dispatcher = build(
+            false,
+            null,
+            noticeSink = notices,
+            saveStateManager = saveStateManager,
+            retroView = retroView,
+            runOffMain = { deferred.add(it) }
+        )
+
+        dispatcher.dispatch(config(HotkeyAction.QUICK_SAVE))
+
+        verify(exactly = 0) { retroView.serializeState() }
+        verify(exactly = 0) { saveStateManager.saveMemoryOf(any()) }
+        verify(exactly = 0) { saveStateManager.performQuickSave(any(), any(), any()) }
+        assertEquals(emptyList<InGameNotice>(), notices)
+
+        deferred.single().invoke()
+
+        verify(exactly = 1) { retroView.serializeState() }
         verify(exactly = 1) { saveStateManager.performQuickSave(any(), any(), any()) }
         assertEquals(
             listOf(notice(NotificationSeverity.SUCCESS, R.string.ingame_hotkey_quicksave_success_title)),

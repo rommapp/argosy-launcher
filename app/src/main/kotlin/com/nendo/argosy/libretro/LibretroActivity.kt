@@ -1350,7 +1350,7 @@ open class LibretroActivity : ComponentActivity() {
             saveStateManager = saveStateManager,
             videoSettings = videoSettings,
             getRetroView = { retroView },
-            showNotice = { notice -> inGameNotices.show(notice) },
+            showNotice = { notice -> runOnUiThread { inGameNotices.show(notice) } },
             isHardcoreMode = { hardcoreMode },
             canSerialize = { canSerialize },
             isNetplayInSession = { netplay.inSession },
@@ -1368,6 +1368,7 @@ open class LibretroActivity : ComponentActivity() {
             onSpeedrunResetTimer = { speedrunTimer.resetRun() },
             onStepSunLevel = ::stepSunLevel,
             onRecenterGyroAim = { gyroAim.recenter() },
+            runOffMain = { work -> lifecycleScope.launch(Dispatchers.IO) { work() } },
             onHotkeyFired = { deferredCoreKeys.clear() }
         )
     }
@@ -2932,12 +2933,20 @@ open class LibretroActivity : ComponentActivity() {
                 if (!canSerialize) {
                     showNotice(NotificationSeverity.WARNING, R.string.ingame_libretro_menu_quicksave_unsupported_core)
                 } else {
-                    val stateData = try { retroView.serializeState() } catch (_: Exception) { null }
-                    val saveMemory = saveStateManager.saveMemoryOf(retroView)
-                    if (stateData != null && saveStateManager.performQuickSave(stateData, pendingSaveScreenshot, saveMemory)) {
-                        showNotice(NotificationSeverity.SUCCESS, R.string.ingame_libretro_menu_quicksave_success)
-                    } else {
-                        showNotice(NotificationSeverity.ERROR, R.string.ingame_libretro_menu_quicksave_failure)
+                    val screenshot = pendingScreenshotCopy()
+                    lifecycleScope.launch(Dispatchers.IO) {
+                        val saved = try {
+                            canSerialize && captureQuickSave(screenshot)
+                        } finally {
+                            screenshot?.recycle()
+                        }
+                        withContext(Dispatchers.Main) {
+                            if (saved) {
+                                showNotice(NotificationSeverity.SUCCESS, R.string.ingame_libretro_menu_quicksave_success)
+                            } else {
+                                showNotice(NotificationSeverity.ERROR, R.string.ingame_libretro_menu_quicksave_failure)
+                            }
+                        }
                     }
                 }
                 hideMenu()
@@ -2991,10 +3000,7 @@ open class LibretroActivity : ComponentActivity() {
                         withContext(kotlinx.coroutines.Dispatchers.IO + kotlinx.coroutines.NonCancellable) {
                             awaitSaveFlushWindow()
                             withContext(kotlinx.coroutines.Dispatchers.Main) { menuVisible = false }
-                            performAutoSaveState()
-                            if (!isGuestJoinedSession) {
-                                saveStateManager.saveSram(retroView)
-                            }
+                            performAutoSaveStateAndSram()
                             coreDestroyed = true
                             retroView.destroyNative()
                             sessionLink.cacheForQuit()
@@ -3029,23 +3035,47 @@ open class LibretroActivity : ComponentActivity() {
     private val canSerialize: Boolean
         get() = statesSupported && !hardcoreMode && coreLoadedSuccessfully && !coreDestroyed
 
-    private fun performAutoSaveState(fallbackScreenshot: Bitmap? = null) {
-        if (isGuestJoinedSession) return
-        if (!canSerialize || !autoSaveEnabled) return
-        if (autoSaveStateCaptured) return
-        try {
-            val stateData = retroView.serializeState()
-            autoSaveStateCaptured = true
-            saveStateManager.performSlotSave(
-                SaveStateManager.AUTO_SLOT,
-                stateData,
-                pendingSaveScreenshot ?: fallbackScreenshot,
-                saveStateManager.saveMemoryOf(retroView)
-            )
-            Log.d(TAG, "Auto-saved state on close")
+    private fun performAutoSaveState() {
+        val stateData = captureAutoState() ?: return
+        writeAutoState(stateData, null, saveStateManager.saveMemoryOf(retroView))
+    }
+
+    private fun performAutoSaveStateAndSram(
+        fallbackScreenshot: Bitmap? = null,
+        recordOn: (() -> Unit) -> Unit = { it() }
+    ) {
+        val stateData = captureAutoState()
+        val sram = if (!isGuestJoinedSession && !coreDestroyed) saveStateManager.saveSramCapturingMemory(retroView) else null
+        stateData ?: return
+        writeAutoState(stateData, fallbackScreenshot, sram ?: saveStateManager.saveMemoryOf(retroView), recordOn)
+    }
+
+    private fun captureAutoState(): ByteArray? {
+        if (isGuestJoinedSession) return null
+        if (!canSerialize || !autoSaveEnabled) return null
+        if (autoSaveStateCaptured) return null
+        return try {
+            retroView.serializeState().also { autoSaveStateCaptured = true }
         } catch (e: Exception) {
             Log.w(TAG, "Auto-save state failed", e)
+            null
         }
+    }
+
+    private fun writeAutoState(
+        stateData: ByteArray,
+        fallbackScreenshot: Bitmap?,
+        saveMemory: ByteArray?,
+        recordOn: (() -> Unit) -> Unit = { it() }
+    ) {
+        saveStateManager.performSlotSave(
+            SaveStateManager.AUTO_SLOT,
+            stateData,
+            pendingSaveScreenshot ?: fallbackScreenshot,
+            saveMemory,
+            recordOn
+        )
+        Log.d(TAG, "Auto-saved state on close")
     }
 
     /**
@@ -3121,25 +3151,42 @@ open class LibretroActivity : ComponentActivity() {
             showNotice(NotificationSeverity.WARNING, R.string.ingame_libretro_state_save_unsupported_core)
             return
         }
-        val stateData = try { retroView.serializeState() } catch (_: Exception) { null }
-        if (stateData != null) {
-            val saved = saveStateManager.performSlotSave(
-                slotNumber,
-                stateData,
-                pendingSaveScreenshot,
-                saveStateManager.saveMemoryOf(retroView)
-            )
-            if (!saved) {
-                showNotice(NotificationSeverity.ERROR, R.string.ingame_libretro_state_save_failure)
-            } else if (slotNumber == SaveStateManager.AUTO_SLOT) {
-                showNotice(NotificationSeverity.SUCCESS, R.string.ingame_libretro_state_saved_to_auto)
-            } else {
-                showNotice(NotificationSeverity.SUCCESS, R.string.ingame_libretro_state_saved_to_slot, slotNumber)
+        val screenshot = pendingScreenshotCopy()
+        lifecycleScope.launch(Dispatchers.IO) {
+            val saved = try {
+                val stateData = if (canSerialize) {
+                    try { retroView.serializeState() } catch (_: Exception) { null }
+                } else {
+                    null
+                }
+                stateData?.let {
+                    saveStateManager.performSlotSave(slotNumber, it, screenshot, saveStateManager.saveMemoryOf(retroView))
+                }
+            } finally {
+                screenshot?.recycle()
             }
-        } else {
-            showNotice(NotificationSeverity.ERROR, R.string.ingame_libretro_state_save_serialize_failed)
+            val slots = saveStateManager.getSlotInfoList()
+            withContext(Dispatchers.Main) {
+                when {
+                    saved == null ->
+                        showNotice(NotificationSeverity.ERROR, R.string.ingame_libretro_state_save_serialize_failed)
+                    !saved -> showNotice(NotificationSeverity.ERROR, R.string.ingame_libretro_state_save_failure)
+                    slotNumber == SaveStateManager.AUTO_SLOT ->
+                        showNotice(NotificationSeverity.SUCCESS, R.string.ingame_libretro_state_saved_to_auto)
+                    else ->
+                        showNotice(NotificationSeverity.SUCCESS, R.string.ingame_libretro_state_saved_to_slot, slotNumber)
+                }
+                stateManagerSlots = slots
+            }
         }
-        stateManagerSlots = saveStateManager.getSlotInfoList()
+    }
+
+    private fun pendingScreenshotCopy(): Bitmap? =
+        pendingSaveScreenshot?.let { it.copy(it.config ?: Bitmap.Config.ARGB_8888, false) }
+
+    private fun captureQuickSave(screenshot: Bitmap?): Boolean {
+        val stateData = try { retroView.serializeState() } catch (_: Exception) { null } ?: return false
+        return saveStateManager.performQuickSave(stateData, screenshot, saveStateManager.saveMemoryOf(retroView))
     }
 
     private fun handleStateManagerLoad(slotNumber: Int) {
@@ -4133,9 +4180,8 @@ open class LibretroActivity : ComponentActivity() {
                 return
             }
             val pauseFrame = if (coreDestroyed) null else captureFrameOrNull()
-            performAutoSaveState(pauseFrame)
-            if (!isGuestJoinedSession && !coreDestroyed) {
-                saveStateManager.saveSram(retroView)
+            performAutoSaveStateAndSram(pauseFrame) { record ->
+                lifecycleScope.launch(Dispatchers.IO + kotlinx.coroutines.NonCancellable) { record() }
             }
             if (pauseFrame != null) {
                 persistPauseFrame(pauseFrame, touchBackdrop = true)
@@ -4318,9 +4364,7 @@ open class LibretroActivity : ComponentActivity() {
                 }
                 val frame = try { retroView.captureRawFrame() } catch (_: Exception) { null }
                 lifecycleScope.launch(Dispatchers.IO) {
-                    val stateData = try { retroView.serializeState() } catch (_: Exception) { null }
-                    val saveMemory = saveStateManager.saveMemoryOf(retroView)
-                    val ok = stateData != null && saveStateManager.performQuickSave(stateData, frame, saveMemory)
+                    val ok = captureQuickSave(frame)
                     notifyQuickAction(
                         ok,
                         getString(R.string.ingame_libretro_quickaction_save_success),

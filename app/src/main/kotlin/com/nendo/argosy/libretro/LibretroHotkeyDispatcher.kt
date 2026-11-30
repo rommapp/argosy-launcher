@@ -44,6 +44,7 @@ class LibretroHotkeyDispatcher(
     private val onSpeedrunResetTimer: () -> Unit,
     private val onStepSunLevel: (Int) -> Unit,
     private val onRecenterGyroAim: () -> Unit,
+    private val runOffMain: (() -> Unit) -> Unit,
     private val onHotkeyFired: () -> Unit = {}
 ) {
     var isFastForwarding: Boolean by androidx.compose.runtime.mutableStateOf(false)
@@ -75,7 +76,8 @@ class LibretroHotkeyDispatcher(
         onSpeedrunToggleTimer = onSpeedrunToggleTimer,
         onSpeedrunResetTimer = onSpeedrunResetTimer,
         onStepSunLevel = onStepSunLevel,
-        onRecenterGyroAim = onRecenterGyroAim
+        onRecenterGyroAim = onRecenterGyroAim,
+        runOffMain = runOffMain
     )
 
     init {

@@ -75,7 +75,10 @@ private val CHEAP_CATEGORIES = setOf(
 )
 
 /** PC game stores whose app data (game installs included) attributes to STEAM instead of GAMES. */
-private val PC_STORE_PACKAGES = setOf("app.gamenative")
+private val PC_STORE_PACKAGES = setOf(
+    com.nendo.argosy.data.launcher.GameNativeLauncher.packageName,
+    com.nendo.argosy.data.launcher.DroidDeckLauncher.packageName
+)
 
 private val NIO_CATEGORIES = setOf(
     StorageCategory.MUSIC,

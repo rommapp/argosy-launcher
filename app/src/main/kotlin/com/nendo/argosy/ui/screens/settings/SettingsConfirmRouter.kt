@@ -79,6 +79,7 @@ import com.nendo.argosy.ui.screens.settings.sections.interfaceItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.mainSettingsItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.aboutMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.SteamItem
+import com.nendo.argosy.ui.screens.settings.sections.hasSteamLauncher
 import com.nendo.argosy.ui.screens.settings.sections.steamItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.steamMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.boxArtMaxFocusIndex
@@ -606,7 +607,7 @@ private fun routeSteamConfirm(vm: SettingsViewModel, state: SettingsUiState): In
 private fun routeSteamPreLoginConfirm(vm: SettingsViewModel, state: SettingsUiState) {
     val steam = state.steam
     when {
-        !steam.gnInstalled -> if (steam.downloadingLauncherId == null) {
+        !hasSteamLauncher(steam) -> if (steam.downloadingLauncherId == null) {
             vm.installSteamLauncher(GameNativeLauncher.registryId)
         }
         steam.qrUrl != null -> vm.cancelSteamQrAuth()

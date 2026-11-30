@@ -1381,8 +1381,8 @@
     <string name="settings_steam_reset_library_title">Сбросить библиотеку Steam</string>
     <string name="settings_steam_reset_library_subtitle">Удалить все синхронизированные игры Steam</string>
 
-    <string name="settings_steam_gn_required_title">Требуется GameNative</string>
-    <string name="settings_steam_gn_required_message">Игры Steam устанавливаются и запускаются через GameNative, DroidDeck или GameHub. Установите одно из этих приложений, прежде чем продолжить.</string>
+    <string name="settings_steam_gn_required_title">Требуется GameNative или DroidDeck</string>
+    <string name="settings_steam_gn_required_message">Игры Steam устанавливаются и запускаются через GameNative или DroidDeck. Установите одно из этих приложений, прежде чем продолжить.</string>
     <string name="settings_steam_gn_required_action">Установить GameNative</string>
 
     <string name="settings_steam_login_title">Войти в Steam</string>

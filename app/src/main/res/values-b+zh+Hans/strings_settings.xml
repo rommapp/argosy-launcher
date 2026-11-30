@@ -1256,8 +1256,8 @@
     <string name="settings_steam_reset_library_title">重置Steam库</string>
     <string name="settings_steam_reset_library_subtitle">移除所有已同步的Steam游戏</string>
 
-    <string name="settings_steam_gn_required_title">需要GameNative</string>
-    <string name="settings_steam_gn_required_message">Steam游戏通过GameNative、DroidDeck或GameHub安装和启动。请先安装其中一个应用，然后再继续。</string>
+    <string name="settings_steam_gn_required_title">需要GameNative或DroidDeck</string>
+    <string name="settings_steam_gn_required_message">Steam游戏通过GameNative或DroidDeck安装和启动。请先安装其中一个应用，然后再继续。</string>
     <string name="settings_steam_gn_required_action">安装GameNative</string>
 
     <string name="settings_steam_login_title">登录Steam</string>

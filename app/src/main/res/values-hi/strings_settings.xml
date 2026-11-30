@@ -1296,8 +1296,8 @@
     <string name="settings_steam_reset_library_title">Steam लाइब्रेरी रीसेट करें</string>
     <string name="settings_steam_reset_library_subtitle">सभी सिंक किए गए Steam गेम हटाएँ</string>
 
-    <string name="settings_steam_gn_required_title">GameNative आवश्यक है</string>
-    <string name="settings_steam_gn_required_message">Steam गेम GameNative, DroidDeck या GameHub के ज़रिए इंस्टॉल और लॉन्च होते हैं। आगे बढ़ने से पहले इनमें से कोई एक ऐप इंस्टॉल करें।</string>
+    <string name="settings_steam_gn_required_title">GameNative या DroidDeck आवश्यक है</string>
+    <string name="settings_steam_gn_required_message">Steam गेम GameNative या DroidDeck के ज़रिए इंस्टॉल और लॉन्च होते हैं। आगे बढ़ने से पहले इनमें से कोई एक ऐप इंस्टॉल करें।</string>
     <string name="settings_steam_gn_required_action">GameNative इंस्टॉल करें</string>
 
     <string name="settings_steam_login_title">Steam में लॉग इन करें</string>

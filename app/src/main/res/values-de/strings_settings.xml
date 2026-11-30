@@ -1306,8 +1306,8 @@
     <string name="settings_steam_reset_library_title">Steam-Bibliothek zurücksetzen</string>
     <string name="settings_steam_reset_library_subtitle">Alle synchronisierten Steam-Spiele entfernen</string>
 
-    <string name="settings_steam_gn_required_title">GameNative erforderlich</string>
-    <string name="settings_steam_gn_required_message">Steam-Spiele werden über GameNative, DroidDeck oder GameHub installiert und gestartet. Installieren Sie eine dieser Apps, bevor Sie fortfahren.</string>
+    <string name="settings_steam_gn_required_title">GameNative oder DroidDeck erforderlich</string>
+    <string name="settings_steam_gn_required_message">Steam-Spiele werden über GameNative oder DroidDeck installiert und gestartet. Installieren Sie eine dieser Apps, bevor Sie fortfahren.</string>
     <string name="settings_steam_gn_required_action">GameNative installieren</string>
 
     <string name="settings_steam_login_title">Bei Steam anmelden</string>

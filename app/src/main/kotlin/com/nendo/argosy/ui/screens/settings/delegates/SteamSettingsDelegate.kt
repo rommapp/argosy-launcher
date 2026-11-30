@@ -4,10 +4,11 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
-import android.content.pm.PackageManager
 import android.os.IBinder
 import com.nendo.argosy.data.emulator.EmulatorDownloadManager
 import com.nendo.argosy.data.emulator.EmulatorRegistry
+import com.nendo.argosy.data.launcher.DroidDeckLauncher
+import com.nendo.argosy.data.launcher.GameNativeLauncher
 import com.nendo.argosy.data.launcher.GameNativeStoreSync
 import com.nendo.argosy.data.launcher.GameNativeSyncFolder
 import com.nendo.argosy.data.launcher.SteamLaunchers
@@ -51,7 +52,6 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import javax.inject.Inject
 
-private const val GN_PACKAGE = "app.gamenative"
 private const val QR_CONNECT_TIMEOUT_MS = 75_000L
 internal const val REFRESH_SYNC_KEY = "refresh"
 
@@ -268,7 +268,6 @@ class SteamSettingsDelegate @Inject constructor(
     }
 
     suspend fun refreshLauncherAvailability(context: Context) = withContext(Dispatchers.IO) {
-        val gnInstalled = isGnInstalled(context)
         val installed = SteamLaunchers.getInstalled(context)
         val installedRegistryIds = installed.mapNotNull { it.registryId }.toSet()
         val installedLaunchers = installed.map { launcher ->
@@ -291,7 +290,8 @@ class SteamSettingsDelegate @Inject constructor(
             }
         _state.update {
             it.copy(
-                gnInstalled = gnInstalled,
+                gnInstalled = GameNativeLauncher in installed,
+                droidDeckInstalled = DroidDeckLauncher in installed,
                 installedLaunchers = installedLaunchers,
                 notInstalledLaunchers = notInstalledLaunchers
             )
@@ -778,15 +778,6 @@ class SteamSettingsDelegate @Inject constructor(
                     notificationManager.showError(text)
                 }
             }
-        }
-    }
-
-    private fun isGnInstalled(context: Context): Boolean {
-        return try {
-            context.packageManager.getPackageInfo(GN_PACKAGE, 0)
-            true
-        } catch (e: PackageManager.NameNotFoundException) {
-            false
         }
     }
 

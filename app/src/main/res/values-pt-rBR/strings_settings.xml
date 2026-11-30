@@ -2396,9 +2396,9 @@
     <string name="settings_steam_reset_library_subtitle">Remover todos os jogos sincronizados da Steam</string>
 
     <!-- Heading of the panel shown before the helper app is installed. -->
-    <string name="settings_steam_gn_required_title">GameNative Necessário</string>
+    <string name="settings_steam_gn_required_title">GameNative ou DroidDeck Necessário</string>
     <!-- Body of that panel. "Argosy" is this app's name. -->
-    <string name="settings_steam_gn_required_message">Os jogos da Steam são instalados e iniciados através do GameNative, DroidDeck ou GameHub. Instale um deles antes de continuar.</string>
+    <string name="settings_steam_gn_required_message">Os jogos da Steam são instalados e iniciados através do GameNative ou DroidDeck. Instale um deles antes de continuar.</string>
     <!-- Button on that panel. Verb phrase. -->
     <string name="settings_steam_gn_required_action">Instalar GameNative</string>
 

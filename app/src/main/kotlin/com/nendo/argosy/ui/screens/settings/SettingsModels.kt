@@ -1611,6 +1611,7 @@ data class NotInstalledSteamLauncher(
 
 data class SteamSettingsState(
     val gnInstalled: Boolean = false,
+    val droidDeckInstalled: Boolean = false,
     val gnStoragePath: String? = null,
 
     val gameNativeSyncDirs: Map<com.nendo.argosy.data.launcher.GameNativeSyncFolder, String> = emptyMap(),

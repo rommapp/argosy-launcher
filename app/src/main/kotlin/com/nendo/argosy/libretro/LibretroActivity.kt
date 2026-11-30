@@ -2935,7 +2935,7 @@ open class LibretroActivity : ComponentActivity() {
                     val screenshot = pendingScreenshotCopy()
                     lifecycleScope.launch(Dispatchers.IO) {
                         val saved = try {
-                            canSerialize && captureQuickSave(screenshot)
+                            canSerialize && saveStateManager.quickSave(retroView, screenshot)
                         } finally {
                             screenshot?.recycle()
                         }
@@ -3187,11 +3187,6 @@ open class LibretroActivity : ComponentActivity() {
 
     private fun pendingScreenshotCopy(): Bitmap? =
         pendingSaveScreenshot?.let { it.copy(it.config ?: Bitmap.Config.ARGB_8888, false) }
-
-    private fun captureQuickSave(screenshot: Bitmap?): Boolean {
-        val stateData = try { retroView.serializeState() } catch (_: Exception) { null } ?: return false
-        return saveStateManager.performQuickSave(stateData, screenshot, saveStateManager.saveMemoryOf(retroView))
-    }
 
     private fun handleStateManagerLoad(slotNumber: Int) {
         if (!canSerialize) {
@@ -4368,7 +4363,7 @@ open class LibretroActivity : ComponentActivity() {
                 }
                 val frame = try { retroView.captureRawFrame() } catch (_: Exception) { null }
                 lifecycleScope.launch(Dispatchers.IO) {
-                    val ok = captureQuickSave(frame)
+                    val ok = saveStateManager.quickSave(retroView, frame)
                     notifyQuickAction(
                         ok,
                         getString(R.string.ingame_libretro_quickaction_save_success),

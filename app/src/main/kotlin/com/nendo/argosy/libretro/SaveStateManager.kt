@@ -674,6 +674,11 @@ class SaveStateManager(
      * ever quick-saves would have nothing on the server at all. The auto slot is the one slot sync
      * carries, and it holds what it says: the most recent quick-save.
      */
+    fun quickSave(retroView: GLRetroView, screenshot: Bitmap?): Boolean {
+        val stateData = try { retroView.serializeState() } catch (_: Exception) { null } ?: return false
+        return performQuickSave(stateData, screenshot, saveMemoryOf(retroView))
+    }
+
     fun performQuickSave(stateData: ByteArray, screenshot: Bitmap? = null, saveMemory: ByteArray? = null): Boolean {
         val emptyIndex = (0 until QUICK_RING_SIZE).firstOrNull {
             !getSlotFile(QUICK_SLOT_BASE + it).exists()

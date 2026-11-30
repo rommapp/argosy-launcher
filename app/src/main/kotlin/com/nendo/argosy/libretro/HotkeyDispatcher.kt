@@ -1,6 +1,5 @@
 package com.nendo.argosy.libretro
 
-import android.graphics.Bitmap
 import androidx.annotation.StringRes
 import com.nendo.argosy.R
 import com.nendo.argosy.core.notification.NotificationText
@@ -67,7 +66,7 @@ class HotkeyDispatcher(
                     val rv = getRetroView()
                     val bitmap = try { rv.captureRawFrame() } catch (_: Exception) { null }
                     runOffMain {
-                        if (canSerialize() && quickSave(rv, bitmap)) {
+                        if (canSerialize() && saveStateManager.quickSave(rv, bitmap)) {
                             notify(NotificationSeverity.SUCCESS, R.string.ingame_hotkey_quicksave_success_title)
                         } else {
                             notify(NotificationSeverity.ERROR, R.string.ingame_hotkey_quicksave_failure_title)
@@ -196,11 +195,6 @@ class HotkeyDispatcher(
                 return true
             }
         }
-    }
-
-    private fun quickSave(rv: GLRetroView, bitmap: Bitmap?): Boolean {
-        val stateData = try { rv.serializeState() } catch (_: Exception) { null } ?: return false
-        return saveStateManager.performQuickSave(stateData, bitmap, saveStateManager.saveMemoryOf(rv))
     }
 
     private fun notify(severity: NotificationSeverity, @StringRes title: Int, @StringRes body: Int? = null) {

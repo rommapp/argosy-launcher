@@ -17,6 +17,7 @@ import com.nendo.argosy.data.platform.PlatformDefinitions
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.storage.FileAccessLayer
+import com.nendo.argosy.data.storage.isProvenAbsent
 import com.nendo.argosy.data.sync.ArchiveRoot
 import com.nendo.argosy.data.sync.ResolvedSaveUnit
 import com.nendo.argosy.data.sync.SaveArchiver
@@ -578,7 +579,7 @@ class SaveCacheManager @Inject constructor(
     suspend fun protectBeforeOverwrite(gameId: Long, emulatorId: String, savePath: String): Boolean = withContext(Dispatchers.IO) {
         if (!fal.prepareSaveAccess(savePath)) return@withContext false
         when (sigilSaveHandler.collect(gameId, emulatorId)) {
-            SigilCollect.NotRouted -> isProvenAbsent(savePath) || when (holdsSaveForGame(gameId, savePath)) {
+            SigilCollect.NotRouted -> fal.isProvenAbsent(savePath) || when (holdsSaveForGame(gameId, savePath)) {
                 false -> true
                 null -> false
                 true -> cacheAsRollback(gameId, emulatorId, savePath) !is CacheResult.Failed
@@ -586,18 +587,6 @@ class SaveCacheManager @Inject constructor(
             SigilCollect.Absent -> true
             is SigilCollect.Unreadable -> false
             is SigilCollect.Found -> cacheAsRollback(gameId, emulatorId, savePath) !is CacheResult.Failed
-        }
-    }
-
-    private fun isProvenAbsent(savePath: String): Boolean {
-        if (fal.exists(savePath)) return false
-        var child = File(savePath)
-        while (true) {
-            val parent = child.parentFile ?: return false
-            if (fal.isListable(parent.path)) {
-                return fal.listFilesUnion(parent.path).none { it.name.equals(child.name, ignoreCase = true) }
-            }
-            child = parent
         }
     }
 

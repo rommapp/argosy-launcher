@@ -123,3 +123,20 @@ interface FileAccessLayer {
      */
     fun commitSaveAccess(vararg paths: String?): Boolean
 }
+
+/**
+ * True only when the nearest listable folder above [path] holds no entry named like the next
+ * component toward [path]. False when [path] exists, when no folder above it is listable, and
+ * when that listing names the next component.
+ */
+fun FileAccessLayer.isProvenAbsent(path: String): Boolean {
+    if (exists(path)) return false
+    var child = File(path)
+    while (true) {
+        val parent = child.parentFile ?: return false
+        if (isListable(parent.path)) {
+            return listFilesUnion(parent.path).none { it.name.equals(child.name, ignoreCase = true) }
+        }
+        child = parent
+    }
+}

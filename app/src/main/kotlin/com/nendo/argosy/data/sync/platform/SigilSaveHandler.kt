@@ -21,6 +21,7 @@ import com.nendo.argosy.data.platform.PlatformDefinitions
 import com.nendo.argosy.data.remote.romm.RomMConnectionManager
 import com.nendo.argosy.data.repository.EmulatorSaveConfigRepository
 import com.nendo.argosy.data.storage.FileAccessLayer
+import com.nendo.argosy.data.storage.isProvenAbsent
 import com.nendo.argosy.data.sync.FalSigilFileAccess
 import com.nendo.argosy.data.titledb.TitleDbRepository
 import com.nendo.argosy.util.Logger
@@ -396,6 +397,12 @@ class SigilSaveHandler @Inject constructor(
             }
         }
 
+        internal fun missingRoot(fal: FileAccessLayer, root: String): SigilCollect? = when {
+            fal.isDirectory(root) -> null
+            fal.isProvenAbsent(root) -> SigilCollect.Absent
+            else -> SigilCollect.Unreadable("the save root $root can't be read")
+        }
+
         private fun anchorIndex(path: String, anchor: String): Int? {
             val marker = "/$anchor"
             return path.indexOf("$marker/").takeIf { it >= 0 }
@@ -602,14 +609,7 @@ class SigilSaveHandler @Inject constructor(
     }
 
     private suspend fun collect(route: SigilRoute, game: GameEntity, claimNewSaves: Boolean): SigilCollect {
-        if (!fal.isDirectory(route.root)) {
-            val parent = java.io.File(route.root).parent
-            return if (parent != null && fal.isDirectory(parent)) {
-                SigilCollect.Absent
-            } else {
-                SigilCollect.Unreadable("the save root ${route.root} can't be read")
-            }
-        }
+        missingRoot(fal, route.root)?.let { return it }
         fal.prepareSaveAccess(*accessPaths(route))
         val ids = titleIdCandidates(game)
         val stateKey = stateKey(route, game)
@@ -686,7 +686,11 @@ class SigilSaveHandler @Inject constructor(
 
     suspend fun probe(route: SigilRoute, gameId: Long): SigilProbe = withContext(Dispatchers.IO) {
         val game = gameDao.getById(gameId) ?: return@withContext SigilProbe.Absent
-        if (!fal.isDirectory(route.root)) return@withContext SigilProbe.Absent
+        when (val missing = missingRoot(fal, route.root)) {
+            SigilCollect.Absent -> return@withContext SigilProbe.Absent
+            is SigilCollect.Unreadable -> return@withContext SigilProbe.Unreadable(missing.reason)
+            else -> Unit
+        }
         fal.prepareSaveAccess(*accessPaths(route))
         val ids = titleIdCandidates(game)
         val anchor = committedState(loadState(stateKey(route, game)))

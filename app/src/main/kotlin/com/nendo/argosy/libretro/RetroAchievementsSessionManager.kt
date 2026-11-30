@@ -33,12 +33,9 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 /**
- * What the session may claim about itself. HARDCORE is reached only after RetroAchievements
- * accepted a start-session request for a hardcore launch with a verified hash and live
- * definitions; PENDING covers the window between a hardcore launch and that answer, and CASUAL
- * is every other outcome, including a refused or unreachable server. The launch-time
- * restrictions are not derived from this value. Whether the request and the unlocks carry h=1
- * follows [com.nendo.argosy.data.remote.ra.RAHardcorePolicy], not this value alone.
+ * What the session may claim about itself. HARDCORE only after RetroAchievements accepted a
+ * hardcore start with a verified hash and live definitions; PENDING until that answer; CASUAL
+ * for every other outcome, including a refused or unreachable server.
  */
 enum class RASessionMode { PENDING, HARDCORE, CASUAL }
 

@@ -508,12 +508,6 @@ fun SteamSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
     }
 }
 
-/**
- * State priority: GameNative or DroidDeck check, then a visible QR, then auth in progress, then connecting,
- * then an idle error, then the connect button. Errors surface only while the user is idle so a
- * transient connect failure never flashes, and CONNECTED/LOGGING_IN with no auth flow means the
- * user cancelled QR auth on a live socket, which shows connect rather than a stuck spinner.
- */
 @Composable
 private fun SteamPreLoginPane(
     steam: SteamSettingsState,

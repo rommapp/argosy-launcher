@@ -51,11 +51,7 @@ class PermissionHelper @Inject constructor() {
             return false
         }
         val now = System.currentTimeMillis()
-        val age = if (scan == null) {
-            awakeMsBetween(last, now, emptyList())
-        } else {
-            awakeMsSince(last, now, scan.screenEvents)
-        }
+        val age = awakeMsSince(last, now, scan?.screenEvents.orEmpty())
         val fresh = age <= withinMs
         android.util.Log.d(
             "PermissionHelper",

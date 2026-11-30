@@ -13,7 +13,6 @@ import org.junit.Test
 
 class SettingsSteamFocusTest {
     private val installed = SteamSettingsState(
-        gnInstalled = true,
         installedLaunchers = listOf(InstalledSteamLauncher(
             packageName = GameNativeLauncher.packageName,
             displayName = GameNativeLauncher.displayName
@@ -24,7 +23,6 @@ class SettingsSteamFocusTest {
         )
     )
     private val removed = installed.copy(
-        gnInstalled = false,
         installedLaunchers = emptyList(),
         notInstalledLaunchers = installed.notInstalledLaunchers +
             NotInstalledSteamLauncher("gamenative", GameNativeLauncher.displayName, true)

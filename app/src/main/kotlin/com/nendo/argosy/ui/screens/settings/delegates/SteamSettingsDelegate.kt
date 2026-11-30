@@ -7,8 +7,6 @@ import android.content.ServiceConnection
 import android.os.IBinder
 import com.nendo.argosy.data.emulator.EmulatorDownloadManager
 import com.nendo.argosy.data.emulator.EmulatorRegistry
-import com.nendo.argosy.data.launcher.DroidDeckLauncher
-import com.nendo.argosy.data.launcher.GameNativeLauncher
 import com.nendo.argosy.data.launcher.GameNativeStoreSync
 import com.nendo.argosy.data.launcher.GameNativeSyncFolder
 import com.nendo.argosy.data.launcher.SteamLaunchers
@@ -290,8 +288,6 @@ class SteamSettingsDelegate @Inject constructor(
             }
         _state.update {
             it.copy(
-                gnInstalled = GameNativeLauncher in installed,
-                droidDeckInstalled = DroidDeckLauncher in installed,
                 installedLaunchers = installedLaunchers,
                 notInstalledLaunchers = notInstalledLaunchers
             )

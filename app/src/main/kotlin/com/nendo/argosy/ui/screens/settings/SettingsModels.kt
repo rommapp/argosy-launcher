@@ -2,6 +2,8 @@ package com.nendo.argosy.ui.screens.settings
 
 import androidx.annotation.StringRes
 import com.nendo.argosy.R
+import com.nendo.argosy.data.launcher.DroidDeckLauncher
+import com.nendo.argosy.data.launcher.GameNativeLauncher
 import com.nendo.argosy.data.model.PrivilegedReach
 import com.nendo.argosy.data.model.PrivilegedRoute
 import com.nendo.argosy.ui.common.BuiltinCoreSummary
@@ -1610,8 +1612,6 @@ data class NotInstalledSteamLauncher(
 )
 
 data class SteamSettingsState(
-    val gnInstalled: Boolean = false,
-    val droidDeckInstalled: Boolean = false,
     val gnStoragePath: String? = null,
 
     val gameNativeSyncDirs: Map<com.nendo.argosy.data.launcher.GameNativeSyncFolder, String> = emptyMap(),
@@ -1653,7 +1653,10 @@ data class SteamSettingsState(
     val selectedLauncherPackage: String? = null,
     val variantPickerInfo: VariantPickerInfo? = null,
     val variantPickerFocusIndex: Int = 0
-)
+) {
+    val gnInstalled: Boolean get() = installedLaunchers.any { it.packageName == GameNativeLauncher.packageName }
+    val droidDeckInstalled: Boolean get() = installedLaunchers.any { it.packageName == DroidDeckLauncher.packageName }
+}
 
 /**
  * Everything the Jellyfin section renders. [quickConnectRequested] is set once the connection

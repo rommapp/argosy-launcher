@@ -69,8 +69,6 @@ class SteamLauncherAvailabilityTest {
         assertEquals(listOf(DroidDeckLauncher.packageName), after.installedLaunchers.map { it.packageName })
         assertTrue(after.notInstalledLaunchers.any { it.emulatorId == "gamenative" })
         assertEquals(before.copy(
-            gnInstalled = false,
-            droidDeckInstalled = true,
             installedLaunchers = after.installedLaunchers,
             notInstalledLaunchers = after.notInstalledLaunchers
         ), after)

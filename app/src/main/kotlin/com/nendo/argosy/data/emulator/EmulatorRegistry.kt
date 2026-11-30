@@ -1471,7 +1471,7 @@ object EmulatorRegistry {
         "neogeo" to listOf("fbneo", "fbalpha"),
         "neogeocd" to listOf("neocd", "fbneo"),
         "supergrafx" to listOf("mednafen_supergrafx"),
-        "arcade" to listOf("fbneo", "mame", "fbalpha"),
+        "arcade" to listOf("fbneo", "mame", "mamearcade", "mame2003_plus", "mame2010", "fbalpha", "fbalpha2012"),
         "fbneo" to listOf("fbneo", "fbalpha"),
         "mame" to listOf("mame", "mamearcade", "mame2003_plus", "mame2010", "fbneo"),
         "cps1" to listOf("fbneo", "fbalpha2012_cps1"),

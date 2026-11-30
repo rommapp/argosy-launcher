@@ -561,6 +561,7 @@
     <string name="settings_ra_play_mode_subtitle_ask">啟動時提示選擇一般模式或硬核模式</string>
     <string name="settings_ra_play_mode_subtitle_casual">允許使用即時存檔、金手指與倒轉功能，可獲得軟核成就。</string>
     <string name="settings_ra_play_mode_subtitle_hardcore">停用即時存檔、金手指與倒轉功能，可獲得硬核成就。</string>
+    <string name="settings_ra_play_mode_subtitle_hardcore_softcore_unlocks">停用即時存檔、金手指與倒轉功能。在 RetroAchievements 核准 Argosy 的硬核模式之前，解鎖會記為軟核成就。</string>
     <string name="settings_ra_play_mode_subtitle_default">啟動遊戲時偏好使用的模式</string>
 
     <string name="settings_ra_section_retroarch">RETROARCH</string>

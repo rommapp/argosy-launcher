@@ -618,6 +618,7 @@
     <string name="settings_ra_play_mode_subtitle_ask">Pregunta al iniciar para elegir entre Casual y Hardcore</string>
     <string name="settings_ra_play_mode_subtitle_casual">Permite estados guardados, trucos y rebobinado. Obtén logros softcore.</string>
     <string name="settings_ra_play_mode_subtitle_hardcore">Desactiva estados guardados, trucos y rebobinado. Obtén logros hardcore.</string>
+    <string name="settings_ra_play_mode_subtitle_hardcore_softcore_unlocks">Desactiva estados guardados, trucos y rebobinado. RetroAchievements registra los desbloqueos como softcore hasta que apruebe Argosy para hardcore.</string>
     <string name="settings_ra_play_mode_subtitle_default">Modo preferido al iniciar un juego</string>
 
     <string name="settings_ra_section_retroarch">RETROARCH</string>

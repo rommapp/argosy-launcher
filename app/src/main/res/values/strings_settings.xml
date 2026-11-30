@@ -1200,6 +1200,10 @@
     <string name="settings_ra_play_mode_subtitle_casual">Allows save states, cheats, and rewind. Earn softcore achievements.</string>
     <!-- Second line of that row in the strict mode. -->
     <string name="settings_ra_play_mode_subtitle_hardcore">Disables save states, cheats, and rewind. Earn hardcore achievements.</string>
+    <!-- Second line of that row in the strict mode while RetroAchievements does not accept
+         strict-mode unlocks from Argosy. "Softcore" is the service's name for achievements earned
+         in the relaxed mode. "RetroAchievements" and "Argosy" are proper names, never translated. -->
+    <string name="settings_ra_play_mode_subtitle_hardcore_softcore_unlocks">Disables save states, cheats, and rewind. RetroAchievements records the unlocks as softcore until it approves Argosy for hardcore.</string>
     <!-- Second line of that row for any other stored value. -->
     <string name="settings_ra_play_mode_subtitle_default">Preferred mode when launching a game</string>
 

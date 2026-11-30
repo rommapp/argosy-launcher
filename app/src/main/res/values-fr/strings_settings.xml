@@ -608,6 +608,7 @@
     <string name="settings_ra_play_mode_subtitle_ask">Demande au lancement de choisir entre Casual et Hardcore</string>
     <string name="settings_ra_play_mode_subtitle_casual">Autorise les états de sauvegarde, les triches et le rembobinage. Gagne des succès softcore.</string>
     <string name="settings_ra_play_mode_subtitle_hardcore">Désactive les états de sauvegarde, les triches et le rembobinage. Gagne des succès hardcore.</string>
+    <string name="settings_ra_play_mode_subtitle_hardcore_softcore_unlocks">Désactive les états de sauvegarde, les triches et le rembobinage. RetroAchievements enregistre les déblocages en softcore tant qu\'il n\'a pas approuvé Argosy pour le hardcore.</string>
     <string name="settings_ra_play_mode_subtitle_default">Mode préféré au lancement d\'un jeu</string>
 
     <string name="settings_ra_section_retroarch">RETROARCH</string>

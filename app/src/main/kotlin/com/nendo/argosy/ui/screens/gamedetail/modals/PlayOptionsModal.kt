@@ -29,6 +29,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
+import com.nendo.argosy.data.remote.ra.RAHardcorePolicy
 import com.nendo.argosy.ui.components.Modal
 import com.nendo.argosy.ui.theme.ALauncherColors
 import com.nendo.argosy.ui.theme.Dimens
@@ -154,6 +155,21 @@ fun buildPlayOptions(
     }
 }
 
+/**
+ * The notice shown under the play options while RetroAchievements does not accept hardcore
+ * unlocks from Argosy, or null when no hardcore row is offered or hardcore is accepted.
+ */
+@StringRes
+fun playOptionsHardcoreNoticeRes(
+    items: List<PlayOptionItem>,
+    hardcoreAccepted: Boolean = RAHardcorePolicy.ACCEPTS_ARGOSY_HARDCORE
+): Int? {
+    val offersHardcore = items.any {
+        it.action == PlayOptionAction.NewHardcore || it.action == PlayOptionAction.ResumeHardcore
+    }
+    return R.string.gamedetail_play_options_hardcore_softcore_notice.takeIf { offersHardcore && !hardcoreAccepted }
+}
+
 @Composable
 fun PlayOptionsModal(
     focusIndex: Int,
@@ -176,6 +192,7 @@ fun PlayOptionsModal(
         canSkipSync = canSkipSync,
         statesAvailable = statesAvailable
     )
+    val hardcoreNoticeRes = playOptionsHardcoreNoticeRes(items)
 
     Modal(
         title = stringResource(R.string.gamedetail_play_options_title),
@@ -197,6 +214,15 @@ fun PlayOptionsModal(
                 isFocused = focusIndex == index,
                 isEnabled = item.isEnabled,
                 onClick = { onAction(item.action) }
+            )
+        }
+        if (hardcoreNoticeRes != null) {
+            Spacer(Modifier.height(Dimens.spacingMd))
+            Text(
+                text = stringResource(hardcoreNoticeRes),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = Dimens.spacingXs)
             )
         }
     }

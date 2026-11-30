@@ -1139,6 +1139,7 @@
     <string name="settings_ra_play_mode_subtitle_casual">Permite save states, cheats e rewind. Ganhe conquistas softcore.</string>
     <!-- Second line of that row in the strict mode. -->
     <string name="settings_ra_play_mode_subtitle_hardcore">Desativa save states, cheats e rewind. Ganhe conquistas hardcore.</string>
+    <string name="settings_ra_play_mode_subtitle_hardcore_softcore_unlocks">Desativa save states, cheats e rewind. O RetroAchievements registra os desbloqueios como softcore até aprovar o Argosy para hardcore.</string>
     <!-- Second line of that row for any other stored value. -->
     <string name="settings_ra_play_mode_subtitle_default">Modo preferido ao iniciar um jogo</string>
 

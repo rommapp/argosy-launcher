@@ -606,6 +606,7 @@
     <string name="settings_ra_play_mode_subtitle_ask">Beim Start zwischen Casual und Hardcore wählen lassen</string>
     <string name="settings_ra_play_mode_subtitle_casual">Erlaubt Savestates, Cheats und Rewind. Verdient Softcore-Erfolge.</string>
     <string name="settings_ra_play_mode_subtitle_hardcore">Deaktiviert Savestates, Cheats und Rewind. Verdient Hardcore-Erfolge.</string>
+    <string name="settings_ra_play_mode_subtitle_hardcore_softcore_unlocks">Deaktiviert Savestates, Cheats und Rewind. RetroAchievements verbucht die Freischaltungen als Softcore, bis es Argosy für Hardcore zulässt.</string>
     <string name="settings_ra_play_mode_subtitle_default">Bevorzugter Modus beim Starten eines Spiels</string>
 
     <string name="settings_ra_section_retroarch">RETROARCH</string>

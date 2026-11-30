@@ -270,6 +270,7 @@
     <string name="gamedetail_play_options_new_hardcore">Хардкор</string>
     <string name="gamedetail_play_options_new_hardcore_subtext_online">Только онлайн, без состояний и читов</string>
     <string name="gamedetail_play_options_new_hardcore_subtext_offline">Требуется подключение к интернету</string>
+    <string name="gamedetail_play_options_hardcore_softcore_notice">Действуют правила хардкора, но RetroAchievements засчитывает эти достижения как софткор, пока не одобрит Argosy для хардкора.</string>
 
     <string name="gamedetail_permission_storage_title">Требуется разрешение</string>
     <string name="gamedetail_permission_storage_message">Синхронизация сохранений включена, но разрешение на доступ к файлам не предоставлено. Предоставьте разрешение для синхронизации сохранений или отключите синхронизацию, чтобы продолжить.</string>

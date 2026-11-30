@@ -392,7 +392,17 @@ grep -n "SyncType.ACHIEVEMENT" app/src/main/kotlin/com/nendo/argosy/data/sync/Sy
   go together only when the hash is known (the hash is passed only when the
   session's game id came from hash verification), and `l` carries the rcheevos
   version (`RAApi.RCHEEVOS_VERSION`). Awards send `forHardcoreMode`; the periodic
-  `sendHeartbeat` carries no mode. Unlocks are stored split
+  `sendHeartbeat` carries no mode.
+- **Hardcore acceptance gate**: `RAHardcorePolicy.ACCEPTS_ARGOSY_HARDCORE`
+  (`data/remote/ra/RAHardcorePolicy.kt`) is false while RetroAchievements has not
+  approved Argosy's hardcore. `RetroAchievementsSessionManager` (its
+  `raAcceptsHardcore` parameter and `submitsHardcore`) then sends `h=0` on
+  startsession and every award, arms against the softcore unlock set, and records
+  unlocks locally as softcore. `sessionMode` still reaches HARDCORE, so every
+  on-device rule, the save `isHardcore` tag and the HARDCORE badge are unchanged.
+  The play options modal (`playOptionsHardcoreNoticeRes`) and the RA settings Play
+  Mode row (`raPlayModeSubtitleRes`) show a notice off the same constant. Approval
+  is the one-line flip to true, which also removes both notices. Unlocks are stored split
   (`markUnlockedHardcore` vs `markUnlocked`) and social/LED surfaces receive
   `isHardcore`.
 - **Unlock validation hash (upstream-exact, do not "simplify")**:

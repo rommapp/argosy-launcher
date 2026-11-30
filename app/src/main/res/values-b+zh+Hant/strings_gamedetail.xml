@@ -260,6 +260,7 @@
     <string name="gamedetail_play_options_new_hardcore">硬核</string>
     <string name="gamedetail_play_options_new_hardcore_subtext_online">僅限連線，無法使用即時存檔或作弊碼</string>
     <string name="gamedetail_play_options_new_hardcore_subtext_offline">需要網際網路連線</string>
+    <string name="gamedetail_play_options_hardcore_softcore_notice">硬核規則照常生效，但在 RetroAchievements 核准 Argosy 的硬核模式之前，這些解鎖會記為軟核成就。</string>
 
     <string name="gamedetail_permission_storage_title">需要權限</string>
     <string name="gamedetail_permission_storage_message">存檔同步已啟用，但尚未授予檔案存取權限。請授予權限以同步存檔，或停用存檔同步以繼續。</string>

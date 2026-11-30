@@ -596,6 +596,7 @@
     <string name="settings_ra_play_mode_subtitle_ask">लॉन्च पर कैज़ुअल और हार्डकोर में से चुनने को कहें</string>
     <string name="settings_ra_play_mode_subtitle_casual">सेव स्टेट, चीट और रिवाइंड की अनुमति देता है। सॉफ्टकोर उपलब्धियाँ अर्जित करें।</string>
     <string name="settings_ra_play_mode_subtitle_hardcore">सेव स्टेट, चीट और रिवाइंड बंद करता है। हार्डकोर उपलब्धियाँ अर्जित करें।</string>
+    <string name="settings_ra_play_mode_subtitle_hardcore_softcore_unlocks">सेव स्टेट, चीट और रिवाइंड बंद करता है। जब तक RetroAchievements Argosy को हार्डकोर के लिए मंज़ूरी नहीं देता, वह अनलॉक को सॉफ्टकोर के रूप में दर्ज करता है।</string>
     <string name="settings_ra_play_mode_subtitle_default">गेम लॉन्च करते समय पसंदीदा मोड</string>
 
     <string name="settings_ra_section_retroarch">RETROARCH</string>

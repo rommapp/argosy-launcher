@@ -299,6 +299,7 @@
     <string name="gamedetail_play_options_new_hardcore">Hardcore</string>
     <string name="gamedetail_play_options_new_hardcore_subtext_online">Solo en línea, sin estados guardados ni trucos</string>
     <string name="gamedetail_play_options_new_hardcore_subtext_offline">Requiere conexión a internet</string>
+    <string name="gamedetail_play_options_hardcore_softcore_notice">Se aplican las reglas hardcore, pero RetroAchievements registra estos desbloqueos como softcore hasta que apruebe Argosy para hardcore.</string>
 
     <!-- ============================== Permission modal ================================= -->
 

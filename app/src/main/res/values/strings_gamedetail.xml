@@ -790,6 +790,10 @@
     <!-- Second line under that row when the device is offline, so strict mode cannot start. Verb
          phrase describing what is missing. -->
     <string name="gamedetail_play_options_new_hardcore_subtext_offline">Requires internet connection</string>
+    <!-- Line under the play options whenever a strict-mode row is offered. "Hardcore" and
+         "softcore" are RetroAchievements' names for its strict and relaxed modes; "unlocks" are
+         earned achievements. "RetroAchievements" and "Argosy" are proper names, never translated. -->
+    <string name="gamedetail_play_options_hardcore_softcore_notice">Hardcore rules apply, but RetroAchievements records these unlocks as softcore until it approves Argosy for hardcore.</string>
 
     <!-- ============================== Permission modal ================================= -->
 

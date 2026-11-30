@@ -296,6 +296,7 @@
     <string name="gamedetail_play_options_new_hardcore">Hardcore</string>
     <string name="gamedetail_play_options_new_hardcore_subtext_online">Nur online, keine Savestates oder Cheats</string>
     <string name="gamedetail_play_options_new_hardcore_subtext_offline">Erfordert eine Internetverbindung</string>
+    <string name="gamedetail_play_options_hardcore_softcore_notice">Es gelten die Hardcore-Regeln, aber RetroAchievements verbucht diese Freischaltungen als Softcore, bis es Argosy für Hardcore zulässt.</string>
 
     <!-- ============================== Permission modal ================================= -->
 

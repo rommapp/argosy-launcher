@@ -738,6 +738,7 @@
     <!-- Second line under that row when the device is offline, so strict mode cannot start. Verb
          phrase describing what is missing. -->
     <string name="gamedetail_play_options_new_hardcore_subtext_offline">Requer conexão com a internet</string>
+    <string name="gamedetail_play_options_hardcore_softcore_notice">As regras hardcore valem, mas o RetroAchievements registra esses desbloqueios como softcore até aprovar o Argosy para hardcore.</string>
 
     <!-- ================================= Rating picker ================================= -->
 

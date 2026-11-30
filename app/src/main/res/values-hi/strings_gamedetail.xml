@@ -295,6 +295,7 @@
     <string name="gamedetail_play_options_new_hardcore">हार्डकोर</string>
     <string name="gamedetail_play_options_new_hardcore_subtext_online">केवल ऑनलाइन, कोई सेव स्टेट या चीट नहीं</string>
     <string name="gamedetail_play_options_new_hardcore_subtext_offline">इंटरनेट कनेक्शन जरूरी</string>
+    <string name="gamedetail_play_options_hardcore_softcore_notice">हार्डकोर नियम लागू होते हैं, लेकिन जब तक RetroAchievements Argosy को हार्डकोर के लिए मंज़ूरी नहीं देता, वह इन अनलॉक को सॉफ्टकोर के रूप में दर्ज करता है।</string>
 
     <!-- ============================== Permission modal ================================= -->
 

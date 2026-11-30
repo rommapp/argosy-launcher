@@ -46,6 +46,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
+import com.nendo.argosy.data.remote.ra.RAHardcorePolicy
 import com.nendo.argosy.ui.components.ActionPreference
 import com.nendo.argosy.ui.components.CyclePreference
 import com.nendo.argosy.ui.components.FocusedScroll
@@ -68,6 +69,21 @@ import com.nendo.argosy.ui.theme.LocalLauncherTheme
 
 private const val RA_LOGIN_USERNAME_FIELD = 0
 private const val RA_LOGIN_PASSWORD_FIELD = 1
+
+@StringRes
+internal fun raPlayModeSubtitleRes(
+    modeToken: String,
+    hardcoreAccepted: Boolean = RAHardcorePolicy.ACCEPTS_ARGOSY_HARDCORE
+): Int = when (modeToken) {
+    "ask" -> R.string.settings_ra_play_mode_subtitle_ask
+    "casual" -> R.string.settings_ra_play_mode_subtitle_casual
+    "hardcore" -> if (hardcoreAccepted) {
+        R.string.settings_ra_play_mode_subtitle_hardcore
+    } else {
+        R.string.settings_ra_play_mode_subtitle_hardcore_softcore_unlocks
+    }
+    else -> R.string.settings_ra_play_mode_subtitle_default
+}
 
 internal data class RALayoutState(
     val isLoggedIn: Boolean,
@@ -313,12 +329,7 @@ private fun RALoggedInContent(
                         val nextToken = tokenOptions.getOrNull(index) ?: "ask"
                         viewModel.setBuiltinDefaultToHardcore(nextToken)
                     },
-                    subtitle = when (raState.defaultToHardcore) {
-                        "ask" -> stringResource(R.string.settings_ra_play_mode_subtitle_ask)
-                        "casual" -> stringResource(R.string.settings_ra_play_mode_subtitle_casual)
-                        "hardcore" -> stringResource(R.string.settings_ra_play_mode_subtitle_hardcore)
-                        else -> stringResource(R.string.settings_ra_play_mode_subtitle_default)
-                    }
+                    subtitle = stringResource(raPlayModeSubtitleRes(raState.defaultToHardcore))
                 )
             }
         }

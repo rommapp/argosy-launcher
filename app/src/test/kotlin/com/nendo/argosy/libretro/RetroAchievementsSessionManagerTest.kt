@@ -103,7 +103,8 @@ class RetroAchievementsSessionManagerTest {
         liveFetch: RAPatchFetchResult = RAPatchFetchResult.Unavailable,
         cachedPatch: RAPatchData? = null,
         storedRows: List<AchievementEntity> = emptyList(),
-        matchedHash: String? = "0123456789abcdef0123456789abcdef"
+        matchedHash: String? = "0123456789abcdef0123456789abcdef",
+        raAcceptsHardcore: Boolean = true
     ): Harness {
         val gameDao = mockk<GameDao>(relaxed = true)
         val raRepository = mockk<RetroAchievementsRepository>(relaxed = true)
@@ -141,7 +142,8 @@ class RetroAchievementsSessionManagerTest {
             socialRepository = mockk<SocialRepository>(relaxed = true),
             scope = scope,
             context = mockk<Context>(relaxed = true),
-            achievementRuntime = runtime
+            achievementRuntime = runtime,
+            raAcceptsHardcore = raAcceptsHardcore
         )
         return Harness(manager, raRepository, achievementDao, runtime, updateBus, armed)
     }
@@ -435,6 +437,102 @@ class RetroAchievementsSessionManagerTest {
         assertEquals(RASessionMode.HARDCORE, harness.manager.sessionMode.value)
         assertTrue(harness.manager.raConnectionInfo!!.isHardcore)
         assertEquals(setOf(1L), harness.armedIds)
+        scope.cancel()
+    }
+
+    private fun captureUnlockListener(): Pair<GLRetroView, MutableList<((Long) -> Unit)?>> {
+        val view = mockk<GLRetroView>(relaxed = true)
+        val listeners = mutableListOf<((Long) -> Unit)?>()
+        every { view.achievementUnlockListener = captureNullable(listeners) } just Runs
+        return view to listeners
+    }
+
+    @Test
+    fun unacceptedHardcoreStartsTheSessionAsSoftcoreAndKeepsTheHardcoreRules() = runTest {
+        val scope = CoroutineScope(StandardTestDispatcher(testScheduler) + Job())
+        val harness = build(scope, requestedHardcore = true, startSucceeds = true, raAcceptsHardcore = false)
+
+        harness.manager.initialize(mockk<GLRetroView>(relaxed = true))
+        runCurrent()
+
+        coVerify(exactly = 1) { harness.raRepository.startSession(4242L, false, "0123456789abcdef0123456789abcdef") }
+        coVerify(exactly = 0) { harness.raRepository.startSession(any(), true, any()) }
+        assertEquals(RASessionMode.HARDCORE, harness.manager.sessionMode.value)
+        scope.cancel()
+    }
+
+    @Test
+    fun unacceptedHardcoreArmsOnlyAchievementsWithoutAnySoftcoreUnlock() = runTest {
+        val scope = CoroutineScope(StandardTestDispatcher(testScheduler) + Job())
+        val harness = build(
+            scope,
+            requestedHardcore = true,
+            startSucceeds = true,
+            hardcoreUnlocks = setOf(1L),
+            casualUnlocks = setOf(2L),
+            liveFetch = RAPatchFetchResult.Fetched(patch(achievement(1L), achievement(2L), achievement(3L))),
+            raAcceptsHardcore = false
+        )
+
+        harness.manager.initialize(mockk<GLRetroView>(relaxed = true))
+        runCurrent()
+
+        assertEquals(setOf(3L), harness.armedIds)
+        assertEquals(2, harness.manager.earnedAchievements)
+        coVerify(exactly = 0) { harness.achievementDao.markUnlockedHardcore(any(), any(), any(), any()) }
+        scope.cancel()
+    }
+
+    @Test
+    fun unacceptedHardcoreSubmitsUnlocksAsSoftcoreAndRecordsThemAsSoftcore() = runTest {
+        val scope = CoroutineScope(StandardTestDispatcher(testScheduler) + Job())
+        val harness = build(
+            scope,
+            requestedHardcore = true,
+            startSucceeds = true,
+            liveFetch = RAPatchFetchResult.Fetched(patch(achievement(1L))),
+            raAcceptsHardcore = false
+        )
+        coEvery { harness.raRepository.awardAchievement(any(), any(), any()) } returns RAAwardResult.Success
+        val (view, listeners) = captureUnlockListener()
+
+        harness.manager.initialize(view)
+        runCurrent()
+        assertEquals(RASessionMode.HARDCORE, harness.manager.sessionMode.value)
+
+        listeners.filterNotNull().single().invoke(1L)
+        runCurrent()
+
+        coVerify(exactly = 1) { harness.raRepository.awardAchievement(1L, 1L, false) }
+        coVerify(exactly = 0) { harness.raRepository.awardAchievement(any(), any(), true) }
+        coVerify(exactly = 1) { harness.achievementDao.markUnlocked(1L, 1L, 7L, any()) }
+        coVerify(exactly = 0) { harness.achievementDao.markUnlockedHardcore(any(), any(), any(), any()) }
+        scope.cancel()
+    }
+
+    @Test
+    fun acceptedHardcoreSubmitsUnlocksAsHardcoreAndRecordsThemAsHardcore() = runTest {
+        val scope = CoroutineScope(StandardTestDispatcher(testScheduler) + Job())
+        val harness = build(
+            scope,
+            requestedHardcore = true,
+            startSucceeds = true,
+            liveFetch = RAPatchFetchResult.Fetched(patch(achievement(1L))),
+            raAcceptsHardcore = true
+        )
+        coEvery { harness.raRepository.awardAchievement(any(), any(), any()) } returns RAAwardResult.Success
+        val (view, listeners) = captureUnlockListener()
+
+        harness.manager.initialize(view)
+        runCurrent()
+
+        listeners.filterNotNull().single().invoke(1L)
+        runCurrent()
+
+        coVerify(exactly = 1) { harness.raRepository.startSession(4242L, true, "0123456789abcdef0123456789abcdef") }
+        coVerify(exactly = 1) { harness.raRepository.awardAchievement(1L, 1L, true) }
+        coVerify(exactly = 0) { harness.raRepository.awardAchievement(any(), any(), false) }
+        coVerify(exactly = 1) { harness.achievementDao.markUnlockedHardcore(1L, 1L, 7L, any()) }
         scope.cancel()
     }
 }

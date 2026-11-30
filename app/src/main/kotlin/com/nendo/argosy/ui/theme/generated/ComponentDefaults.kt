@@ -551,6 +551,7 @@ object ComponentDefaults {
         const val loadedAlpha = 0.7f
         const val externalAlpha = 0.45f
         const val closingStripeDp = 2
+        const val glyphTroughAlpha = 0.45f
     }
 
     object StatusPill {

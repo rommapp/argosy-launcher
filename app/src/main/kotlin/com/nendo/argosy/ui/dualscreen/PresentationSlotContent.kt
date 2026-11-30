@@ -109,9 +109,28 @@ fun PresentationSlotContent(
             lastActivityAtMs = lastActivity,
             onWake = { manager?.notifyUserActivity("presentationDimmerTap") }
         ) {
-            PresentationSlotBody(slot, showControlHints, showsNotifications)
+            PresentationRunningGames(slot) {
+                PresentationSlotBody(slot, showControlHints, showsNotifications)
+            }
         }
     }
+}
+
+@Composable
+private fun PresentationRunningGames(slot: PresentationSlot, content: @Composable () -> Unit) {
+    val runningSnapshot = com.nendo.argosy.DualScreenManagerHolder.instance
+        ?.runningGames?.state?.collectAsState()?.value
+    val running = remember(runningSnapshot) {
+        runningSnapshot?.toRunningGamesUi() ?: com.nendo.argosy.ui.common.RunningGamesUi()
+    }
+    val highlighted = (slot as? PresentationSlot.Detail)?.detail?.gameId?.takeIf { running.isRunning(it) }
+    androidx.compose.runtime.CompositionLocalProvider(
+        com.nendo.argosy.ui.common.LocalRunningGames provides running,
+        com.nendo.argosy.ui.common.LocalRunningBreath provides
+            com.nendo.argosy.ui.common.rememberRunningBreath(running.isAnyRunning),
+        com.nendo.argosy.ui.common.LocalHighlightedRunningGame provides highlighted,
+        content = content
+    )
 }
 
 @Composable
@@ -238,23 +257,14 @@ private fun PresentationSlotScene(
                     ?: com.nendo.argosy.domain.model.PresentationStyle()
                 val backgroundBlur = com.nendo.argosy.DualScreenManagerHolder.instance
                     ?.presentationBackgroundBlur?.collectAsState()?.value ?: 0
-                val runningSnapshot = com.nendo.argosy.DualScreenManagerHolder.instance
-                    ?.runningGames?.state?.collectAsState()?.value
-                val running = remember(runningSnapshot) {
-                    runningSnapshot?.toRunningGamesUi() ?: com.nendo.argosy.ui.common.RunningGamesUi()
-                }
-                androidx.compose.runtime.CompositionLocalProvider(
-                    com.nendo.argosy.ui.common.LocalRunningGames provides running
-                ) {
-                    CompanionDetailScreen(
-                        detail = slot.detail,
-                        style = style,
-                        backgroundBlur = backgroundBlur,
-                        bottomInset = hintsHeight,
-                        onVideoPlayingChange = onVideoPlayingChange,
-                        modifier = Modifier.fillMaxSize()
-                    )
-                }
+                CompanionDetailScreen(
+                    detail = slot.detail,
+                    style = style,
+                    backgroundBlur = backgroundBlur,
+                    bottomInset = hintsHeight,
+                    onVideoPlayingChange = onVideoPlayingChange,
+                    modifier = Modifier.fillMaxSize()
+                )
             }
             is PresentationSlot.PlatformShowcase -> PlatformShowcaseContent(slot)
             is PresentationSlot.SaveGame -> SaveGameSlot(slot, bottomInset = hintsHeight)

@@ -32,6 +32,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import com.nendo.argosy.R
+import androidx.compose.foundation.border
+import com.nendo.argosy.ui.common.LocalHighlightedRunningGame
 import com.nendo.argosy.ui.common.LocalOpenRunningGames
 import com.nendo.argosy.ui.common.LocalRunningGames
 import com.nendo.argosy.ui.common.RunningGamesUi
@@ -365,6 +367,8 @@ private fun RunningSlotStrip(running: RunningGamesUi, onOpen: () -> Unit) {
     val loaded = theme.focusAccent.copy(alpha = strip.loadedAlpha)
     val external = theme.textPrimary.copy(alpha = strip.externalAlpha)
     val description = stringResource(R.string.ui_status_bar_running_desc)
+    val highlighted = LocalHighlightedRunningGame.current
+    val ring = theme.textPrimary.takeIf { highlighted != null }
     Row(
         modifier = Modifier
             .clip(RoundedCornerShape(Dimens.radiusSm))
@@ -375,11 +379,13 @@ private fun RunningSlotStrip(running: RunningGamesUi, onOpen: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(unitGap)
     ) {
         running.slotUnits.forEach { unit ->
+            val picked = unit.gameId != null && unit.gameId == highlighted
             StripUnit(
                 width = strip.unitWidthDp.dp * unit.weight + unitGap * (unit.weight - 1),
-                color = loaded,
+                color = if (picked) theme.focusAccent else loaded,
                 shape = unitShape,
-                closingBase = theme.surfaceElevated.takeIf { unit.isClosing }
+                closingBase = theme.surfaceElevated.takeIf { unit.isClosing },
+                ring = ring.takeIf { picked }
             )
         }
         repeat(running.freeUnits) {
@@ -389,11 +395,13 @@ private fun RunningSlotStrip(running: RunningGamesUi, onOpen: () -> Unit) {
             if (index == 0 && (running.slotUnits.isNotEmpty() || running.freeUnits > 0)) {
                 Spacer(modifier = Modifier.width(strip.externalGapDp.dp - unitGap))
             }
+            val picked = unit.gameId != null && unit.gameId == highlighted
             StripUnit(
                 width = strip.unitWidthDp.dp,
-                color = external,
+                color = if (picked) theme.textPrimary else external,
                 shape = unitShape,
-                closingBase = theme.surfaceElevated.takeIf { unit.isClosing }
+                closingBase = theme.surfaceElevated.takeIf { unit.isClosing },
+                ring = ring.takeIf { picked }
             )
         }
     }
@@ -412,11 +420,19 @@ private fun ActivityUnseenDot() {
 }
 
 @Composable
-private fun StripUnit(width: Dp, color: Color, shape: RoundedCornerShape, closingBase: Color? = null) {
+internal fun StripUnit(
+    width: Dp,
+    color: Color,
+    shape: RoundedCornerShape,
+    modifier: Modifier = Modifier,
+    closingBase: Color? = null,
+    ring: Color? = null
+) {
     Box(
-        modifier = Modifier
+        modifier = modifier
             .width(width)
             .height(ComponentDefaults.RunningStrip.unitHeightDp.dp)
+            .then(if (ring != null) Modifier.border(Dimens.borderThin, ring, shape) else Modifier)
             .clip(shape)
             .then(
                 if (closingBase == null) {

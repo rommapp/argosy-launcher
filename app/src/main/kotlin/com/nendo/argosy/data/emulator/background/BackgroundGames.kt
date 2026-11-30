@@ -125,7 +125,7 @@ class BackgroundGames @Inject constructor(
     private suspend fun externalApps(): List<RunningApp> {
         if (!isSupported) return emptyList()
         val snapshot = read() ?: return emptyList()
-        val games = liveRecords(snapshot)
+        val games = liveRecords(snapshot) + liveSessionGame(snapshot)
         val now = System.currentTimeMillis()
         return snapshot.tasks
             .filter { !appsRepository.isArgosy(it.packageName) && isLaunchable(it.packageName) }
@@ -390,6 +390,21 @@ class BackgroundGames @Inject constructor(
             }
         }
         return live
+    }
+
+    private fun liveSessionGame(snapshot: Snapshot): Map<String, BackgroundGame> {
+        val session = playSessionTracker.activeSession.value ?: return emptyMap()
+        if (session.emulatorPackage == EmulatorRegistry.BUILTIN_PACKAGE || session.isStream) return emptyMap()
+        val pid = snapshot.processes[session.emulatorPackage]?.pid ?: return emptyMap()
+        return mapOf(
+            session.emulatorPackage to BackgroundGame(
+                emulatorPackage = session.emulatorPackage,
+                gameId = session.gameId,
+                variantFileId = session.variantFileId,
+                pid = pid,
+                endedAtMillis = 0L
+            )
+        )
     }
 
     private data class Snapshot(val tasks: List<RunningTask>, val processes: Map<String, ProcessStat>)

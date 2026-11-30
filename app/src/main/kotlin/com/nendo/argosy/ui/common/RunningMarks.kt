@@ -44,7 +44,7 @@ data class RunningGameUi(
     val isBuiltIn: Boolean get() = emulatorPackage == EmulatorRegistry.BUILTIN_PACKAGE
 }
 
-data class RunningStripUnit(val weight: Int, val isClosing: Boolean)
+data class RunningStripUnit(val weight: Int, val isClosing: Boolean, val gameId: Long? = null)
 
 /**
  * Every running game by game id, plus what the status strip draws: one unit per loaded game slot
@@ -89,10 +89,12 @@ fun RunningGamesSnapshot.toRunningGamesUi(): RunningGamesUi {
     return RunningGamesUi(
         games = games,
         appCount = apps.size,
-        slotUnits = loaded.map { RunningStripUnit(GameSlots.weightOf(it.platformSlug), it.taskId in closingTaskIds) },
+        slotUnits = loaded.map {
+            RunningStripUnit(GameSlots.weightOf(it.platformSlug), it.taskId in closingTaskIds, it.game?.gameId)
+        },
         outsidePoolUnits = apps
             .filter { it.game != null && (it.slotIndex ?: 0) == 0 && it.packageName != StreamSessionManager.STREAM_PACKAGE }
-            .map { RunningStripUnit(1, it.taskId in closingTaskIds) },
+            .map { RunningStripUnit(1, it.taskId in closingTaskIds, it.game?.gameId) },
         freeUnits = (GameSlots.CAPACITY_UNITS - usedUnits).coerceAtLeast(0)
     )
 }
@@ -100,6 +102,12 @@ fun RunningGamesSnapshot.toRunningGamesUi(): RunningGamesUi {
 data class CloseRunningPrompt(val taskId: Int, val title: String)
 
 val LocalRunningGames = compositionLocalOf { RunningGamesUi() }
+
+/**
+ * The running game under the cursor on the surface that draws the status strip, whose slot the
+ * strip picks out. Null when the cursor is on nothing running.
+ */
+val LocalHighlightedRunningGame = compositionLocalOf<Long?> { null }
 
 /**
  * Opens the Resume screen, for a surface that offers it outside the drawer.

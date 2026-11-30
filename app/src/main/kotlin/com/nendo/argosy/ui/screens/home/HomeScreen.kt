@@ -1527,6 +1527,11 @@ fun HomeScreen(
                     if (measured != headerBlockHeight) headerBlockHeight = measured
                 }
         ) {
+            val runningUnderCursor = uiState.focusedGame?.id
+                ?.takeIf { com.nendo.argosy.ui.common.LocalRunningGames.current.isRunning(it) }
+            androidx.compose.runtime.CompositionLocalProvider(
+                com.nendo.argosy.ui.common.LocalHighlightedRunningGame provides runningUnderCursor
+            ) {
             HomeHeader(
                 uiState = uiState,
                 onPreviousRow = viewModel::previousRow,
@@ -1541,6 +1546,7 @@ fun HomeScreen(
                 headerOffset = if (isColumns) 0.dp else videoModeHeaderOffset,
                 showSections = !isCustomGrid && !isColumns
             )
+            }
         }
 
         val focusPickerIndex by (

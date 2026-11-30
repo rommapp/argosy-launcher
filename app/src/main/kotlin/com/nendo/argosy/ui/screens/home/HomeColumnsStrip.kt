@@ -394,11 +394,12 @@ private fun HomeColumnCard(
                 widthSlack = settledWidth - width,
                 modifier = Modifier.weight(1f)
             )
-            (item as? HomeRowItem.Game)?.game?.takeIf { !compactSide }?.let { game ->
+            val running = LocalRunningGames.current
+            (item as? HomeRowItem.Game)?.game?.takeIf { !compactSide || running.isRunning(it.id) }?.let { game ->
                 GameStatusBadges(
                     game = game,
                     downloadIndicator = download,
-                    isRunning = LocalRunningGames.current.isRunning(game.id),
+                    isRunning = running.isRunning(game.id),
                     horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
                 )
             }

@@ -4,6 +4,11 @@ import android.content.res.Resources
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.dp
+import com.nendo.argosy.ui.common.LocalRunningBreath
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -71,11 +76,22 @@ fun RunningSubLine(
     val text = remember(running, labels, resources, configuration) { runningLineText(resources, running, labels) }
     val lead = text.lead
     val trailingTime = text.trailingTime
+    val breath = LocalRunningBreath.current
+    val strip = ComponentDefaults.RunningStrip
     Row(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
     ) {
+        StripUnit(
+            width = strip.unitWidthDp.dp,
+            color = success,
+            shape = RoundedCornerShape(strip.unitRadiusDp.dp),
+            modifier = Modifier.graphicsLayer {
+                alpha = if (running.isClosing) 1f else strip.glyphTroughAlpha + (1f - strip.glyphTroughAlpha) * breath.value
+            },
+            closingBase = MaterialTheme.colorScheme.surfaceVariant.takeIf { running.isClosing }
+        )
         Text(
             text = lead,
             style = style,

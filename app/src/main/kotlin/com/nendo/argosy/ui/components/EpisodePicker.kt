@@ -240,16 +240,18 @@ fun buildEpisodePickerRows(
 }
 
 internal data class EpisodePickerSeason(val number: Int?, val name: String?) {
-    val key: String = when {
-        number != null -> number.toString()
-        name != null -> "$NAMED_KEY_PREFIX$name"
-        else -> SPECIALS_KEY
-    }
-    val rank: Int = when {
-        number != null -> 0
-        name != null -> 1
-        else -> 2
-    }
+    val key: String
+        get() = when {
+            number != null -> number.toString()
+            name != null -> "$NAMED_KEY_PREFIX$name"
+            else -> SPECIALS_KEY
+        }
+    val rank: Int
+        get() = when {
+            number != null -> 0
+            name != null -> 1
+            else -> 2
+        }
 }
 
 internal val episodePickerSeasonOrder: Comparator<EpisodePickerSeason> =

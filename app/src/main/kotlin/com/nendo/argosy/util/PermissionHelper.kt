@@ -45,7 +45,15 @@ class PermissionHelper @Inject constructor() {
             android.util.Log.d("PermissionHelper", "isPackageInForeground($packageName): no usage data, assuming backgrounded")
             return false
         }
-        val age = System.currentTimeMillis() - last
+        val now = System.currentTimeMillis()
+        val screenEvents = presenceEvents(context, last, now).mapNotNull {
+            when (it.kind) {
+                PresenceEventKind.SCREEN_INTERACTIVE -> it.timestamp to true
+                PresenceEventKind.SCREEN_NON_INTERACTIVE -> it.timestamp to false
+                else -> null
+            }
+        }
+        val age = awakeMsBetween(last, now, screenEvents)
         val fresh = age <= withinMs
         android.util.Log.d(
             "PermissionHelper",
@@ -112,8 +120,10 @@ class PermissionHelper @Inject constructor() {
         val events = usm.queryEvents(now - lookbackMs, now)
         val event = UsageEvents.Event()
         val lastByActivity = HashMap<String, Pair<Long, Int>>()
+        var screenOffAt: Long? = null
         while (events.hasNextEvent()) {
             events.getNextEvent(event)
+            if (event.eventType == SCREEN_NON_INTERACTIVE) screenOffAt = event.timeStamp
             if (event.packageName != packageName) continue
             val type = event.eventType
             if (type != UsageEvents.Event.ACTIVITY_RESUMED &&
@@ -127,7 +137,7 @@ class PermissionHelper @Inject constructor() {
             }
         }
         if (lastByActivity.isEmpty()) return null
-        return lastByActivity.values.any { it.second != UsageEvents.Event.ACTIVITY_STOPPED }
+        return lastByActivity.values.any { (at, type) -> activityHoldsScreen(type, at, screenOffAt) }
     }
 
     /**
@@ -296,6 +306,26 @@ class PermissionHelper @Inject constructor() {
     }
 
     companion object {
+        internal fun activityHoldsScreen(type: Int, at: Long, screenOffAt: Long?): Boolean {
+            if (type != UsageEvents.Event.ACTIVITY_STOPPED) return true
+            return screenOffAt != null && kotlin.math.abs(at - screenOffAt) <= SLEEP_STOP_SLACK_MS
+        }
+
+        internal fun awakeMsBetween(fromMs: Long, toMs: Long, screenEvents: List<Pair<Long, Boolean>>): Long {
+            if (screenEvents.isEmpty()) return toMs - fromMs
+            var awake = 0L
+            var on = !screenEvents.first().second
+            var cursor = fromMs
+            screenEvents.forEach { (at, isOn) ->
+                if (on) awake += (at - cursor).coerceAtLeast(0)
+                on = isOn
+                cursor = at
+            }
+            if (on) awake += (toMs - cursor).coerceAtLeast(0)
+            return awake
+        }
+
+        private const val SLEEP_STOP_SLACK_MS = 3_000L
         const val RECENT_USE_WINDOW_MS = 15_000L
         private const val SCREEN_INTERACTIVE = 15
         private const val SCREEN_NON_INTERACTIVE = 16

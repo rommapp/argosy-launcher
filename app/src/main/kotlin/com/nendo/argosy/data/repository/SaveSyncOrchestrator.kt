@@ -571,8 +571,12 @@ class SaveSyncOrchestrator @Inject constructor(
         for ((syncEntity, _) in actionable) {
             syncQueueManager.updateOperation(syncEntity.gameId) { it.copy(status = SyncStatus.IN_PROGRESS) }
 
-            when (val result = client.downloadSave(syncEntity.gameId, syncEntity.emulatorId, syncEntity.channelName, knownServerSaveId = syncEntity.rommSaveId)) {
-                is SaveSyncResult.Success -> {
+            val result = client.downloadSave(syncEntity.gameId, syncEntity.emulatorId, syncEntity.channelName, knownServerSaveId = syncEntity.rommSaveId)
+            Logger.info(TAG, "[SaveSync] DOWNLOAD gameId=${syncEntity.gameId} channel=${syncEntity.channelName} status=${syncEntity.syncStatus} | pending download result=$result")
+            when (result) {
+                is SaveSyncResult.Success -> if (result.noOp) {
+                    syncQueueManager.removeOperation(syncEntity.gameId)
+                } else {
                     syncQueueManager.completeOperation(syncEntity.gameId)
                     downloaded++
                 }

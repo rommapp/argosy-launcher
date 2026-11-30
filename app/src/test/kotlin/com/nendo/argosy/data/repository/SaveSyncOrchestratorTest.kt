@@ -226,6 +226,18 @@ class SaveSyncOrchestratorTest {
     }
 
     @Test
+    fun `a pending download that changes nothing is neither counted nor announced as synced`() = runTest {
+        val entity = makeSyncEntity(id = 1L, gameId = 1L)
+        coEvery { saveSyncDao.getPendingDownloads(any()) } returns listOf(entity)
+        coEvery { mockApiClient.downloadSave(any(), any(), any(), any(), any(), any()) } returns SaveSyncResult.Success(noOp = true)
+
+        val result = orchestrator.downloadPendingServerSaves()
+
+        assertEquals(0, result)
+        assertEquals(emptyList<Any>(), syncQueueManager.state.value.operations)
+    }
+
+    @Test
     fun `a disk holding the local form of the last transfer is not a local change`() = runTest {
         val entity = makeSyncEntity(id = 1L, gameId = 1L).copy(
             localSavePath = "/saves/game.srm",

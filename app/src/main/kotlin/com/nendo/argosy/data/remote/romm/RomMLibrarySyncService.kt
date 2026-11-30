@@ -220,18 +220,20 @@ class RomMLibrarySyncService @Inject constructor(
                 val page = response.body()
                 if (page == null || page.items.isEmpty()) break
                 fetched += page.items.size
-                for (rom in page.items) {
-                    val platform = enabledRemoteIds[rom.platformId] ?: continue
-                    _syncProgress.update {
-                        it.copy(
-                            currentPlatform = platform.name,
-                            currentPlatformSlug = platform.slug,
-                            gamesDone = batch.added + batch.updated,
-                            gamesTotal = page.total ?: fetched
-                        )
+                database.withTransaction {
+                    for (rom in page.items) {
+                        val platform = enabledRemoteIds[rom.platformId] ?: continue
+                        _syncProgress.update {
+                            it.copy(
+                                currentPlatform = platform.name,
+                                currentPlatformSlug = platform.slug,
+                                gamesDone = batch.added + batch.updated,
+                                gamesTotal = page.total ?: fetched
+                            )
+                        }
+                        touchedStorageIds += storagePlatformId(platform)
+                        syncRomInBatch(rom, filters, scope, batch)
                     }
-                    touchedStorageIds += storagePlatformId(platform)
-                    syncRomInBatch(rom, filters, scope, batch)
                 }
                 if (page.items.size < SYNC_PAGE_SIZE) break
                 val total = page.total
@@ -1103,7 +1105,7 @@ class RomMLibrarySyncService @Inject constructor(
 
         if (existing == null) {
             platformDao.insert(entity)
-        } else {
+        } else if (existing != entity) {
             platformDao.update(entity)
         }
 
@@ -1493,10 +1495,12 @@ class RomMLibrarySyncService @Inject constructor(
             romsPage.total?.let { platformTotal = it }
             publishGameProgress(storageId, processedRoms, platformTotal ?: totalFetched)
 
-            for (rom in romsPage.items) {
-                processedRoms++
-                publishGameProgress(storageId, processedRoms, platformTotal ?: totalFetched)
-                syncRomInBatch(rom, filters, platformScope, batch)
+            database.withTransaction {
+                for (rom in romsPage.items) {
+                    processedRoms++
+                    publishGameProgress(storageId, processedRoms, platformTotal ?: totalFetched)
+                    syncRomInBatch(rom, filters, platformScope, batch)
+                }
             }
 
             if (pageCount < SYNC_PAGE_SIZE) break

@@ -136,7 +136,7 @@ class RomMLibrarySyncUnsentUserPropsTest {
             apiClient = apiClient,
             connectionManager = connectionManager,
             userPreferencesRepository = preferencesRepository,
-            database = mockk(relaxed = true),
+            database = inlineTransactionDatabase(),
             gameDao = gameDao,
             homeTileDao = mockk(relaxed = true),
             gameDiscDao = mockk(relaxed = true),

@@ -634,7 +634,7 @@ class SyncSettingsDelegate @Inject constructor(
             _state.update {
                 it.copy(
                     showPlatformFiltersModal = true,
-                    isLoadingPlatforms = true,
+                    isLoadingPlatforms = it.platformFiltersAllPlatforms.isEmpty(),
                     platformFiltersHeaderFocused = false,
                     platformFiltersHeaderIndex = 0,
                     platformFiltersSearchActive = false,

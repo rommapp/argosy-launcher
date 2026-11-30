@@ -7,6 +7,8 @@ import com.nendo.argosy.ui.components.EpisodePickerState
 
 enum class MediaDetailMode { MOVIE, SERIES }
 
+enum class SeasonsRefresh { RUNNING, DONE, FAILED }
+
 /**
  * Where detail-screen focus currently lives.
  *
@@ -336,7 +338,7 @@ data class MediaDetailUiState(
     val isLoadingEpisodes: Boolean = false,
     val errorMessage: String? = null,
     val episodesErrorMessage: String? = null,
-    val seasonsUnavailable: Boolean = false,
+    val seasonsRefresh: SeasonsRefresh = SeasonsRefresh.DONE,
     val resumePrompt: MediaResumePrompt? = null,
     val downloadSummary: MediaDownloadSummary = MediaDownloadSummary(),
     val downloadPrompt: MediaDownloadPrompt? = null,
@@ -397,13 +399,18 @@ data class MediaDetailUiState(
 
     fun rowIndexOf(row: MediaDetailRow): Int? = rows.indexOf(row).takeIf { it >= 0 }
 
-    fun afterSeasonsRefreshFailed(): MediaDetailUiState =
-        if (seasons.isEmpty()) copy(seasonsUnavailable = true) else this
+    val seasonsLoading: Boolean get() = seasonsRefresh == SeasonsRefresh.RUNNING && seasons.isEmpty()
+
+    val seasonsUnavailable: Boolean get() = seasonsRefresh == SeasonsRefresh.FAILED && seasons.isEmpty()
+
+    fun seasonsRefreshStarted(): MediaDetailUiState = copy(seasonsRefresh = SeasonsRefresh.RUNNING)
+
+    fun seasonsRefreshEnded(arrived: Boolean): MediaDetailUiState =
+        copy(seasonsRefresh = if (arrived) SeasonsRefresh.DONE else SeasonsRefresh.FAILED)
 
     fun withSeasons(seasons: List<MediaSeasonUi>, seasonIndex: Int): MediaDetailUiState = copy(
         seasons = seasons,
-        seasonIndex = seasonIndex.coerceAtMost((seasons.size - 1).coerceAtLeast(0)),
-        seasonsUnavailable = seasonsUnavailable && seasons.isEmpty()
+        seasonIndex = seasonIndex.coerceAtMost((seasons.size - 1).coerceAtLeast(0))
     )
 
     /**

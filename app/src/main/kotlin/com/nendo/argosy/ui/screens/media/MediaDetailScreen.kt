@@ -366,7 +366,7 @@ private fun MediaSeriesPane(
                     onPlay = onPlay
                 )
 
-                uiState.isLoadingEpisodes -> Text(
+                uiState.isLoadingEpisodes || uiState.seasonsLoading -> Text(
                     text = stringResource(R.string.media_detail_episodes_loading),
                     style = MaterialTheme.typography.bodyMedium,
                     color = theme.textMute,

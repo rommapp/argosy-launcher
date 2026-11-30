@@ -940,9 +940,24 @@
     <string name="settings_home_screen_video_dim_title">Video Dimming</string>
     <!-- Second line of that row. -->
     <string name="settings_home_screen_video_dim_subtitle">Fade the video so the menu stays readable</string>
+    <!-- Value of that row: a little fading. Adjective, not the light theme. -->
+    <string name="settings_home_screen_video_dim_light">Light</string>
+    <!-- Value of that row: a moderate amount of fading. Adjective. -->
+    <string name="settings_home_screen_video_dim_medium">Medium</string>
+    <!-- Value of that row: a lot of fading. Adjective. -->
+    <string name="settings_home_screen_video_dim_strong">Strong</string>
+    <!-- Row title. Opens the page that picks what the caption over a home-screen video shows.
+         Noun phrase: information about the video's game. -->
     <string name="settings_home_screen_video_overlay_title">Video Info</string>
     <string name="settings_home_screen_video_overlay_subtitle">Choose what shows over a full-screen clip</string>
+    <!-- Section header on the Video Info page, above the rows for the text block shown over the
+         video. Noun. -->
     <string name="settings_video_overlay_section_caption">Caption</string>
+    <!-- Section header on the Video Info page, above the rows for the numbers shown over the
+         video (rating, play time and so on). Noun, plural. -->
+    <string name="settings_video_overlay_section_stats">Stats</string>
+    <!-- Rows on the Video Info page. Each names one part of the caption that can be switched on
+         or off. Nouns. -->
     <string name="settings_video_overlay_part_cover">Box Art</string>
     <string name="settings_video_overlay_part_row_name">Row Name</string>
     <string name="settings_video_overlay_part_name">Game Name</string>
@@ -950,12 +965,6 @@
     <string name="settings_video_overlay_part_logo_subtitle">Shows the name when a game has no logo</string>
     <string name="settings_video_overlay_part_platform">Platform</string>
     <string name="settings_video_overlay_part_description">Description</string>
-    <!-- Value of that row: a little fading. Adjective, not the light theme. -->
-    <string name="settings_home_screen_video_dim_light">Light</string>
-    <!-- Value of that row: a moderate amount of fading. Adjective. -->
-    <string name="settings_home_screen_video_dim_medium">Medium</string>
-    <!-- Value of that row: a lot of fading. Adjective. -->
-    <string name="settings_home_screen_video_dim_strong">Strong</string>
 
     <!-- Row title. Adjective phrase describing which games are listed: only the ones on this
          device. -->

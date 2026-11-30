@@ -259,21 +259,37 @@ fun PlatformEntity.toHomePlatformUi(emulatorDetector: EmulatorDetector) = HomePl
  */
 sealed class HomeRow(
     val kind: HomeSectionKind,
-    @StringRes val shortLabelRes: Int? = null
+    @StringRes val shortLabelRes: Int? = null,
+    @StringRes val captionLabelRes: Int? = null
 ) {
-    data object Favorites :
-        HomeRow(HomeSectionKind.FAVORITES, R.string.home_breadcrumb_favorites)
+    data object Favorites : HomeRow(
+        HomeSectionKind.FAVORITES,
+        R.string.home_breadcrumb_favorites,
+        R.string.home_video_caption_row_favorites
+    )
     data class Platform(val index: Int) : HomeRow(HomeSectionKind.PLATFORM)
-    data object Continue :
-        HomeRow(HomeSectionKind.CONTINUE, R.string.home_breadcrumb_continue)
-    data object Recommendations :
-        HomeRow(HomeSectionKind.RECOMMENDATIONS, R.string.home_breadcrumb_recommendations)
+    data object Continue : HomeRow(
+        HomeSectionKind.CONTINUE,
+        R.string.home_breadcrumb_continue,
+        R.string.home_video_caption_row_continue
+    )
+    data object Recommendations : HomeRow(
+        HomeSectionKind.RECOMMENDATIONS,
+        R.string.home_breadcrumb_recommendations,
+        R.string.home_video_caption_row_recommendations
+    )
     data object Android : HomeRow(HomeSectionKind.ANDROID)
     data object Steam : HomeRow(HomeSectionKind.STEAM)
-    data object ContinueWatching :
-        HomeRow(HomeSectionKind.CONTINUE_WATCHING, R.string.home_breadcrumb_continue_watching)
-    data object NextUp :
-        HomeRow(HomeSectionKind.NEXT_UP, R.string.home_breadcrumb_next_up)
+    data object ContinueWatching : HomeRow(
+        HomeSectionKind.CONTINUE_WATCHING,
+        R.string.home_breadcrumb_continue_watching,
+        R.string.home_video_caption_row_continue_watching
+    )
+    data object NextUp : HomeRow(
+        HomeSectionKind.NEXT_UP,
+        R.string.home_breadcrumb_next_up,
+        R.string.home_video_caption_row_next_up
+    )
     data class MediaLibrary(val index: Int) : HomeRow(HomeSectionKind.MEDIA_LIBRARY)
     data class PinnedRegular(val pinId: Long, val collectionId: Long, val name: String) :
         HomeRow(HomeSectionKind.PINNED_REGULAR)
@@ -715,6 +731,23 @@ data class HomeUiState(
         is HomeRow.MediaLibrary -> mediaLibraries.getOrNull(row.index)?.name?.take(6) ?: "?"
         is HomeRow.PinnedRegular -> row.name.take(6)
         is HomeRow.PinnedVirtual -> row.name.take(6)
+        HomeRow.Continue,
+        HomeRow.Recommendations,
+        HomeRow.Favorites,
+        HomeRow.ContinueWatching,
+        HomeRow.NextUp -> ""
+    }
+
+    /**
+     * The caption's full name for a row named after something in the library; empty for rows that
+     * carry [HomeRow.captionLabelRes].
+     */
+    fun captionLabelFor(row: HomeRow): String = when (row) {
+        HomeRow.Android, HomeRow.Steam -> shortLabelFor(row)
+        is HomeRow.Platform -> platforms.getOrNull(row.index)?.name.orEmpty()
+        is HomeRow.MediaLibrary -> mediaLibraries.getOrNull(row.index)?.name.orEmpty()
+        is HomeRow.PinnedRegular -> row.name
+        is HomeRow.PinnedVirtual -> row.name
         HomeRow.Continue,
         HomeRow.Recommendations,
         HomeRow.Favorites,

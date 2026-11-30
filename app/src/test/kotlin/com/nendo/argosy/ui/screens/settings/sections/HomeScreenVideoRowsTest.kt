@@ -48,6 +48,17 @@ class HomeScreenVideoRowsTest {
     }
 
     @Test
+    fun `the video info row shows wherever the caption does`() {
+        homeVideoLayouts.forEach { layout ->
+            assertTrue(rows(layout).contains(HomeScreenItem.VideoOverlay))
+            assertFalse(rows(layout, enabled = false).contains(HomeScreenItem.VideoOverlay))
+            assertFalse(rows(layout, style = VideoWallpaperStyle.BEHIND_MENU).contains(HomeScreenItem.VideoOverlay))
+        }
+        assertFalse(rows(HomeLayoutKind.AUTO_GRID, dualScreen = true).contains(HomeScreenItem.VideoOverlay))
+        assertFalse(rows(HomeLayoutKind.CUSTOM_GRID, dualScreen = true).contains(HomeScreenItem.VideoOverlay))
+    }
+
+    @Test
     fun `a grid that plays video only on the second screen shows neither row`() {
         val items = rows(HomeLayoutKind.AUTO_GRID, style = VideoWallpaperStyle.BEHIND_MENU, dualScreen = true)
 

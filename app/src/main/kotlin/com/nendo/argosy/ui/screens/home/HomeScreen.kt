@@ -74,6 +74,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableFloatStateOf
@@ -1488,7 +1489,7 @@ fun HomeScreen(
             }
 
             if (!isColumns && !previewBlocked && !uiState.videoBehindMenu) {
-                val captionShown by animateFloatAsState(
+                val captionAlpha = animateFloatAsState(
                     targetValue = if (uiState.isVideoFullScreen) 1f else 0f,
                     animationSpec = motionSpec(
                         tween(
@@ -1498,18 +1499,19 @@ fun HomeScreen(
                     ),
                     label = "videoCaption"
                 )
+                val captionVisible by remember { derivedStateOf { captionAlpha.value > 0f } }
                 val captionItem = uiState.focusedItem
                 val captionGame = (captionItem as? HomeRowItem.Game)?.game
-                if (captionItem != null && captionGame != null && captionShown > 0f) {
+                if (captionItem != null && captionGame != null && captionVisible) {
                     HomeVideoCaption(
                         item = captionItem,
                         game = captionGame,
-                        rowName = uiState.currentRow.shortLabelRes?.let { stringResource(it) }
-                            ?: uiState.shortLabelFor(uiState.currentRow),
+                        rowName = uiState.currentRow.captionLabelRes?.let { stringResource(it) }
+                            ?: uiState.captionLabelFor(uiState.currentRow),
                         rowFact = null,
                         friends = uiState.friendsFor(captionGame),
                         style = uiState.videoOverlayStyle,
-                        shown = { captionShown },
+                        shown = { captionAlpha.value },
                         onCoverLoadFailed = viewModel::repairCoverImage,
                         onCoverLoaded = viewModel::extractGradientForGame
                     )

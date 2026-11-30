@@ -128,19 +128,26 @@ internal fun BoxScope.HomeVideoCaption(
 ) {
     val context = LocalContext.current
     val secondary = Color.White.copy(alpha = ComponentDefaults.HomeColumns.secondaryTextAlpha)
-    val playedTemplate = stringResource(R.string.dual_showcase_played)
     val kicker = rowName?.takeIf { it.isNotBlank() && style.shows(VideoOverlayPart.ROW_NAME) }
-    val details = videoCaptionDetails(
-        style, rowName, game.platformDisplayName, rowFact, game.releaseYear, game.genre, game.developer
-    )
-    val badges = videoCaptionBadges(
-        style = style,
-        game = game,
-        timeToBeat = formatTimeToBeat(context, game.timeToBeatMainSec),
-        playTime = playedTemplate.format(formatPlayTime(context, game.playTimeMinutes)),
-        textColor = Color.White,
-        ratingColor = MaterialTheme.colorScheme.primary
-    )
+    val details = remember(style, rowName, game.platformDisplayName, rowFact, game.releaseYear, game.genre, game.developer) {
+        videoCaptionDetails(
+            style, rowName, game.platformDisplayName, rowFact, game.releaseYear, game.genre, game.developer
+        )
+    }
+    val timeToBeat = remember(context, game.timeToBeatMainSec) { formatTimeToBeat(context, game.timeToBeatMainSec) }
+    val playDuration = remember(context, game.playTimeMinutes) { formatPlayTime(context, game.playTimeMinutes) }
+    val playTime = stringResource(R.string.home_video_caption_played, playDuration)
+    val ratingColor = MaterialTheme.colorScheme.primary
+    val badges = remember(style, game, timeToBeat, playTime, ratingColor) {
+        videoCaptionBadges(
+            style = style,
+            game = game,
+            timeToBeat = timeToBeat,
+            playTime = playTime,
+            textColor = Color.White,
+            ratingColor = ratingColor
+        )
+    }
     val shownFriends = friends.takeIf { style.shows(PresentationStat.FRIENDS) }.orEmpty()
     val description = game.description?.trim()?.takeIf { it.isNotEmpty() && style.shows(VideoOverlayPart.DESCRIPTION) }
     val showCover = style.shows(VideoOverlayPart.COVER)

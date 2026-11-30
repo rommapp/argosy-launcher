@@ -477,6 +477,7 @@
     <string name="settings_home_screen_video_overlay_title">Информация о видео</string>
     <string name="settings_home_screen_video_overlay_subtitle">Выберите, что показывать поверх полноэкранного ролика</string>
     <string name="settings_video_overlay_section_caption">Подпись</string>
+    <string name="settings_video_overlay_section_stats">Сведения</string>
     <string name="settings_video_overlay_part_cover">Обложка</string>
     <string name="settings_video_overlay_part_row_name">Название ряда</string>
     <string name="settings_video_overlay_part_name">Название игры</string>

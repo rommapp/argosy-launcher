@@ -71,7 +71,7 @@ internal sealed class VideoOverlayItem(
             get() = listOf(
                 Header("captionHeader", SECTION_CAPTION, R.string.settings_video_overlay_section_caption)
             ) + VideoOverlayPart.entries.map { Part(it) } + listOf(
-                Header("statsHeader", SECTION_STATS, R.string.settings_presentation_section_stats)
+                Header("statsHeader", SECTION_STATS, R.string.settings_video_overlay_section_stats)
             ) + PRESENTATION_MENU_STATS.map { Stat(it) }
     }
 }

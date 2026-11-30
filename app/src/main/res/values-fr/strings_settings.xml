@@ -471,6 +471,7 @@
     <string name="settings_home_screen_video_overlay_title">Infos vidéo</string>
     <string name="settings_home_screen_video_overlay_subtitle">Choisir ce qui s\'affiche sur un clip en plein écran</string>
     <string name="settings_video_overlay_section_caption">Légende</string>
+    <string name="settings_video_overlay_section_stats">Infos</string>
     <string name="settings_video_overlay_part_cover">Jaquette</string>
     <string name="settings_video_overlay_part_row_name">Nom de la rangée</string>
     <string name="settings_video_overlay_part_name">Nom du jeu</string>

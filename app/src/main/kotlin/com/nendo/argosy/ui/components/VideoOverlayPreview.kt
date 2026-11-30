@@ -1,6 +1,7 @@
 package com.nendo.argosy.ui.components
 
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -31,6 +32,7 @@ import androidx.compose.material.icons.filled.Whatshot
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -47,7 +49,9 @@ import com.nendo.argosy.ui.theme.ALauncherColors
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalBoxArtStyle
+import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
+import com.nendo.argosy.ui.theme.motionSpec
 
 private val PREVIEW_DETAIL_STATS = listOf(
     PresentationStat.RELEASE_YEAR,
@@ -132,7 +136,7 @@ fun VideoOverlayPreview(
             modifier = Modifier
                 .align(Alignment.BottomStart)
                 .padding(w * tokens.insetRatio)
-                .animateContentSize(),
+                .animateContentSize(motionSpec(tween(Motion.durationMicro, easing = Motion.argosyEase))),
             verticalAlignment = Alignment.Bottom,
             horizontalArrangement = Arrangement.spacedBy(w * tokens.gapRatio)
         ) {
@@ -212,9 +216,11 @@ private fun PreviewDetails(
     barHeight: Dp,
     pill: Shape
 ) {
-    val states = listOfNotNull(
-        overlayBlockState(style.shows(VideoOverlayPart.PLATFORM), focusedPart == VideoOverlayPart.PLATFORM)
-    ) + PREVIEW_DETAIL_STATS.mapNotNull { overlayBlockState(style.shows(it), focusedStat == it) }
+    val states = remember(style, focusedPart, focusedStat) {
+        listOfNotNull(
+            overlayBlockState(style.shows(VideoOverlayPart.PLATFORM), focusedPart == VideoOverlayPart.PLATFORM)
+        ) + PREVIEW_DETAIL_STATS.mapNotNull { overlayBlockState(style.shows(it), focusedStat == it) }
+    }
     if (states.isEmpty()) return
     Row(horizontalArrangement = Arrangement.spacedBy(segmentWidth / 2)) {
         states.forEach { PreviewBar(it, palette, segmentWidth, barHeight, pill) }

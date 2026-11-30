@@ -1,5 +1,6 @@
 package com.nendo.argosy.domain.model
 
+import com.nendo.argosy.util.Logger
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -35,12 +36,15 @@ data class VideoOverlayStyle(
         val DEFAULT_HIDDEN_PARTS: Set<VideoOverlayPart> = setOf(VideoOverlayPart.DESCRIPTION)
         val DEFAULT_HIDDEN_STATS: Set<PresentationStat> = emptySet()
 
+        private const val TAG = "VideoOverlayStyle"
         private const val KEY_HIDDEN_PARTS = "hiddenParts"
         private const val KEY_HIDDEN_STATS = "hiddenStats"
 
         fun fromJson(raw: String?): VideoOverlayStyle {
             if (raw.isNullOrBlank()) return VideoOverlayStyle()
-            val root = runCatching { JSONObject(raw) }.getOrNull() ?: return VideoOverlayStyle()
+            val root = runCatching { JSONObject(raw) }
+                .onFailure { Logger.warn(TAG, "Unreadable video caption setting, using defaults", it) }
+                .getOrNull() ?: return VideoOverlayStyle()
             return VideoOverlayStyle(
                 hiddenParts = root.namesIn<VideoOverlayPart>(KEY_HIDDEN_PARTS) ?: DEFAULT_HIDDEN_PARTS,
                 hiddenStats = root.namesIn<PresentationStat>(KEY_HIDDEN_STATS) ?: DEFAULT_HIDDEN_STATS

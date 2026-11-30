@@ -457,6 +457,7 @@
     <string name="settings_home_screen_video_overlay_title">视频信息</string>
     <string name="settings_home_screen_video_overlay_subtitle">选择全屏视频上显示的内容</string>
     <string name="settings_video_overlay_section_caption">信息栏</string>
+    <string name="settings_video_overlay_section_stats">信息</string>
     <string name="settings_video_overlay_part_cover">封面</string>
     <string name="settings_video_overlay_part_row_name">行名称</string>
     <string name="settings_video_overlay_part_name">游戏名称</string>

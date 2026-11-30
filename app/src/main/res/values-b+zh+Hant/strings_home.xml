@@ -5,6 +5,12 @@
     <string name="home_breadcrumb_favorites">最愛</string>
     <string name="home_breadcrumb_continue_watching">觀看</string>
     <string name="home_breadcrumb_next_up">接下來</string>
+    <string name="home_video_caption_row_continue">最近遊玩</string>
+    <string name="home_video_caption_row_recommendations">為你推薦</string>
+    <string name="home_video_caption_row_favorites">我的最愛</string>
+    <string name="home_video_caption_row_continue_watching">繼續觀看</string>
+    <string name="home_video_caption_row_next_up">接下來</string>
+    <string name="home_video_caption_played">已遊玩 %1$s</string>
 
     <string name="home_footer_grid_engaged_play">播放</string>
     <string name="home_footer_grid_engaged_pause">暫停</string>

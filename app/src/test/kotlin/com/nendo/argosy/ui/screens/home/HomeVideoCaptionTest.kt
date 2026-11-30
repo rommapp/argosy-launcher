@@ -5,6 +5,8 @@ import com.nendo.argosy.domain.model.PresentationStat
 import com.nendo.argosy.domain.model.VideoOverlayPart
 import com.nendo.argosy.domain.model.VideoOverlayStyle
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -125,4 +127,35 @@ class HomeVideoCaptionTest {
         playTimeMinutes = 120,
         players = "1-4"
     )
+
+    @Test
+    fun `the caption names a row in full where the breadcrumb shortens it`() {
+        val nes = HomePlatformUi(
+            id = 1,
+            slug = "nes",
+            name = "Nintendo Entertainment System",
+            shortName = "NES",
+            displayName = "NES",
+            logoPath = null
+        )
+        val state = HomeUiState(platforms = listOf(nes))
+        val pinned = HomeRow.PinnedRegular(pinId = 1, collectionId = 2, name = "Couch Co-op Night")
+
+        assertEquals("Nintendo Entertainment System", state.captionLabelFor(HomeRow.Platform(0)))
+        assertEquals("Couch Co-op Night", state.captionLabelFor(pinned))
+        assertEquals("Steam", state.captionLabelFor(HomeRow.Steam))
+    }
+
+    @Test
+    fun `rows worded the same every time carry their own full caption name`() {
+        val fixedRows = listOf(
+            HomeRow.Continue, HomeRow.Recommendations, HomeRow.Favorites, HomeRow.ContinueWatching, HomeRow.NextUp
+        )
+
+        fixedRows.forEach { row ->
+            assertNotNull(row.captionLabelRes)
+            assertNotEquals(row.shortLabelRes, row.captionLabelRes)
+            assertEquals("", HomeUiState().captionLabelFor(row))
+        }
+    }
 }

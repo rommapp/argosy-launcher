@@ -34,6 +34,8 @@ import com.nendo.argosy.ui.screens.settings.sections.PresentationItem
 import com.nendo.argosy.ui.screens.settings.sections.adjustPresentationItem
 import com.nendo.argosy.ui.screens.settings.sections.presentationItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.presentationSections
+import com.nendo.argosy.ui.screens.settings.sections.VideoOverlayItem
+import com.nendo.argosy.ui.screens.settings.sections.shows
 import com.nendo.argosy.ui.screens.settings.sections.toggleVideoOverlayItem
 import com.nendo.argosy.ui.screens.settings.sections.videoOverlayItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.videoOverlaySections
@@ -285,10 +287,10 @@ internal class LightSectionsInput(
         val style = viewModel.uiState.value.display.videoOverlayStyle
         val item = videoOverlayItemAtFocusIndex(viewModel.uiState.value.focusedIndex, style)
             ?: return InputResult.UNHANDLED
-        val adjusted = toggleVideoOverlayItem(style, item, shown = direction > 0) ?: return InputResult.UNHANDLED
-        if (adjusted == style) return InputResult.handled(SoundType.SILENT)
-        viewModel.setVideoOverlayStyle(adjusted)
-        return InputResult.HANDLED
+        if (item is VideoOverlayItem.Header) return InputResult.UNHANDLED
+        return toggleLeftRight(direction, style.shows(item)) { shown ->
+            toggleVideoOverlayItem(style, item, shown)?.let(viewModel::setVideoOverlayStyle)
+        }
     }
 
     private fun handleHomeScreenLeftRight(direction: Int): InputResult {

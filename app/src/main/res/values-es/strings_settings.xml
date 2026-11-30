@@ -481,6 +481,7 @@
     <string name="settings_home_screen_video_overlay_title">Información del video</string>
     <string name="settings_home_screen_video_overlay_subtitle">Elige qué se muestra sobre un clip a pantalla completa</string>
     <string name="settings_video_overlay_section_caption">Rótulo</string>
+    <string name="settings_video_overlay_section_stats">Datos</string>
     <string name="settings_video_overlay_part_cover">Portada</string>
     <string name="settings_video_overlay_part_row_name">Nombre de la fila</string>
     <string name="settings_video_overlay_part_name">Nombre del juego</string>

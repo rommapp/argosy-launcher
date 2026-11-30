@@ -528,19 +528,13 @@ class MediaDetailViewModel @Inject constructor(
             launch {
                 if (seriesDelegate.refreshSeasons(seriesId)) return@launch
                 if (seriesId != loadedItemId) return@launch
-                _uiState.update { if (it.seasons.isEmpty()) it.copy(seasonsUnavailable = true) else it }
+                _uiState.update { it.afterSeasonsRefreshFailed() }
             }
             seriesDelegate.seasonsFlow(seriesId).collect { seasons ->
                 if (seriesId != loadedItemId) return@collect
                 val previousSeasonId = _uiState.value.selectedSeason?.itemId
                 val index = seasons.indexOfFirst { it.itemId == previousSeasonId }.takeIf { it >= 0 } ?: 0
-                _uiState.update {
-                    it.copy(
-                        seasons = seasons,
-                        seasonIndex = index.coerceAtMost((seasons.size - 1).coerceAtLeast(0)),
-                        seasonsUnavailable = it.seasonsUnavailable && seasons.isEmpty()
-                    ).withRail()
-                }
+                _uiState.update { it.withSeasons(seasons, index).withRail() }
                 seasons.getOrNull(index)?.let { openSeason(seriesId, it.itemId) }
             }
         }

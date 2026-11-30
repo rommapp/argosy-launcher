@@ -397,6 +397,15 @@ data class MediaDetailUiState(
 
     fun rowIndexOf(row: MediaDetailRow): Int? = rows.indexOf(row).takeIf { it >= 0 }
 
+    fun afterSeasonsRefreshFailed(): MediaDetailUiState =
+        if (seasons.isEmpty()) copy(seasonsUnavailable = true) else this
+
+    fun withSeasons(seasons: List<MediaSeasonUi>, seasonIndex: Int): MediaDetailUiState = copy(
+        seasons = seasons,
+        seasonIndex = seasonIndex.coerceAtMost((seasons.size - 1).coerceAtLeast(0)),
+        seasonsUnavailable = seasonsUnavailable && seasons.isEmpty()
+    )
+
     /**
      * Whether the expanded header has stood aside. The season and episode region is pinned, so the
      * header is what yields to it: it is full height while the rail holds focus and collapses to its

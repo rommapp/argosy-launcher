@@ -1,5 +1,6 @@
 package com.nendo.argosy.libretro
 
+import android.graphics.Bitmap
 import com.nendo.argosy.R
 import com.nendo.argosy.core.notification.NotificationText
 import com.nendo.argosy.data.local.entity.CoreInputMode
@@ -23,7 +24,6 @@ import com.swordfish.libretrodroid.GLRetroView
  */
 class LibretroHotkeyDispatcher(
     private val hotkeyManager: HotkeyManager,
-    private val saveStateManager: SaveStateManager,
     private val videoSettings: VideoSettingsManager,
     private val getRetroView: () -> GLRetroView,
     private val showNotice: (InGameNotice) -> Unit,
@@ -43,7 +43,8 @@ class LibretroHotkeyDispatcher(
     private val onSpeedrunResetTimer: () -> Unit,
     private val onStepSunLevel: (Int) -> Unit,
     private val onRecenterGyroAim: () -> Unit,
-    private val runOffMain: (() -> Unit) -> Unit,
+    private val quickSave: (screenshot: Bitmap?, onResult: (Boolean) -> Unit) -> Unit,
+    private val quickLoad: (onResult: (Boolean) -> Unit) -> Unit,
     private val onHotkeyFired: () -> Unit = {}
 ) {
     var isFastForwarding: Boolean by androidx.compose.runtime.mutableStateOf(false)
@@ -52,7 +53,6 @@ class LibretroHotkeyDispatcher(
         private set
 
     private val inner = HotkeyDispatcher(
-        saveStateManager = saveStateManager,
         videoSettings = videoSettings,
         hotkeyManager = hotkeyManager,
         getRetroView = getRetroView,
@@ -75,7 +75,8 @@ class LibretroHotkeyDispatcher(
         onSpeedrunResetTimer = onSpeedrunResetTimer,
         onStepSunLevel = onStepSunLevel,
         onRecenterGyroAim = onRecenterGyroAim,
-        runOffMain = runOffMain
+        quickSave = quickSave,
+        quickLoad = quickLoad
     )
 
     init {

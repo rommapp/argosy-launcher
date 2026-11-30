@@ -1,5 +1,6 @@
 package com.nendo.argosy.libretro
 
+import android.graphics.Bitmap
 import androidx.annotation.StringRes
 import com.nendo.argosy.R
 import com.nendo.argosy.core.notification.NotificationText
@@ -11,7 +12,6 @@ import com.nendo.argosy.ui.notification.NotificationSeverity
 import com.swordfish.libretrodroid.GLRetroView
 
 class HotkeyDispatcher(
-    private val saveStateManager: SaveStateManager,
     private val videoSettings: VideoSettingsManager,
     private val hotkeyManager: HotkeyManager,
     private val getRetroView: () -> GLRetroView,
@@ -34,7 +34,8 @@ class HotkeyDispatcher(
     private val onSpeedrunResetTimer: () -> Unit,
     private val onStepSunLevel: (Int) -> Unit,
     private val onRecenterGyroAim: () -> Unit,
-    private val runOffMain: (() -> Unit) -> Unit
+    private val quickSave: (screenshot: Bitmap?, onResult: (Boolean) -> Unit) -> Unit,
+    private val quickLoad: (onResult: (Boolean) -> Unit) -> Unit
 ) {
     fun dispatch(config: HotkeyManager.HotkeyConfig): Boolean {
         when (config.action) {
@@ -63,10 +64,9 @@ class HotkeyDispatcher(
                         R.string.ingame_hotkey_quicksave_unsupported_body
                     )
                 } else {
-                    val rv = getRetroView()
-                    val bitmap = try { rv.captureRawFrame() } catch (_: Exception) { null }
-                    runOffMain {
-                        if (canSerialize() && saveStateManager.quickSave(rv, bitmap)) {
+                    val bitmap = try { getRetroView().captureRawFrame() } catch (_: Exception) { null }
+                    quickSave(bitmap) { saved ->
+                        if (saved) {
                             notify(NotificationSeverity.SUCCESS, R.string.ingame_hotkey_quicksave_success_title)
                         } else {
                             notify(NotificationSeverity.ERROR, R.string.ingame_hotkey_quicksave_failure_title)
@@ -96,10 +96,12 @@ class HotkeyDispatcher(
                         R.string.ingame_hotkey_quickload_unsupported_body
                     )
                 } else {
-                    if (saveStateManager.performQuickLoad(getRetroView())) {
-                        notify(NotificationSeverity.SUCCESS, R.string.ingame_hotkey_quickload_success_title)
-                    } else {
-                        notify(NotificationSeverity.ERROR, R.string.ingame_hotkey_quickload_failure_title)
+                    quickLoad { loaded ->
+                        if (loaded) {
+                            notify(NotificationSeverity.SUCCESS, R.string.ingame_hotkey_quickload_success_title)
+                        } else {
+                            notify(NotificationSeverity.ERROR, R.string.ingame_hotkey_quickload_failure_title)
+                        }
                     }
                 }
                 hotkeyManager.clearState()

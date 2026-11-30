@@ -389,7 +389,7 @@ class SaveStateManager(
                     Log.i(TAG, "[SRAM] disk differs from cache=${entity.id}, kept as rollback, restoring (Secure Saves on)")
                     Placement(writeCachedSave(entity), targetInPlay = true)
                 }
-                SaveCacheManager.CacheResult.Failed -> {
+                SaveCacheManager.CacheResult.Failed, SaveCacheManager.CacheResult.Absent -> {
                     Log.e(TAG, "[SRAM] rollback of the disk save failed, writing nothing over it | cache=${entity.id}")
                     keepDisk()
                 }
@@ -444,7 +444,7 @@ class SaveStateManager(
         val kept = !sramFile.exists() ||
             when (saveCacheManager.cacheAsRollback(gameId, EmulatorRegistry.BUILTIN_ID, sramFile.absolutePath)) {
                 is SaveCacheManager.CacheResult.Created, is SaveCacheManager.CacheResult.Duplicate -> true
-                is SaveCacheManager.CacheResult.Failed -> false
+                is SaveCacheManager.CacheResult.Failed, SaveCacheManager.CacheResult.Absent -> false
             }
         if (kept) sramWritesHeld = false
         else Log.e(TAG, "[SRAM] refused save could not be copied; save memory writes stay held this session")
@@ -465,7 +465,7 @@ class SaveStateManager(
                     Log.d(TAG, "Created rollback backup before fresh start")
                 is SaveCacheManager.CacheResult.Duplicate ->
                     Log.d(TAG, "Rollback skipped - identical save already cached")
-                is SaveCacheManager.CacheResult.Failed ->
+                is SaveCacheManager.CacheResult.Failed, SaveCacheManager.CacheResult.Absent ->
                     Log.w(TAG, "Failed to create rollback backup")
             }
             sramFile.delete()
@@ -674,18 +674,6 @@ class SaveStateManager(
      * ever quick-saves would have nothing on the server at all. The auto slot is the one slot sync
      * carries, and it holds what it says: the most recent quick-save.
      */
-    fun quickSave(retroView: GLRetroView, screenshot: Bitmap?): Boolean {
-        val stateData = serializeStateOf(retroView) ?: return false
-        return performQuickSave(stateData, screenshot, saveMemoryOf(retroView))
-    }
-
-    fun serializeStateOf(retroView: GLRetroView): ByteArray? = try {
-        retroView.serializeState()
-    } catch (e: Exception) {
-        Log.w(TAG, "[STATE] the core could not serialize its state", e)
-        null
-    }
-
     fun performQuickSave(stateData: ByteArray, screenshot: Bitmap? = null, saveMemory: ByteArray? = null): Boolean {
         val emptyIndex = (0 until QUICK_RING_SIZE).firstOrNull {
             !getSlotFile(QUICK_SLOT_BASE + it).exists()
@@ -698,6 +686,13 @@ class SaveStateManager(
             performSlotSave(AUTO_SLOT, stateData, screenshot, { saveMemory }, RECORD_INLINE)
         }
         return written
+    }
+
+    fun serializeStateOf(retroView: GLRetroView): ByteArray? = try {
+        retroView.serializeState()
+    } catch (e: Exception) {
+        Log.w(TAG, "[STATE] the core could not serialize its state", e)
+        null
     }
 
     fun saveMemoryOf(retroView: GLRetroView): ByteArray? {

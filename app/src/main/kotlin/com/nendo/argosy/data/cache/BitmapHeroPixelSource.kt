@@ -4,10 +4,12 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.PointF
 import android.media.FaceDetector
+import com.nendo.argosy.util.Logger
 import java.io.File
 import kotlin.math.max
 import kotlin.math.roundToInt
 
+private const val TAG = "HeroPixels"
 private const val FACE_LONG_SIDE = 640
 private const val MAX_FACES = 5
 private const val MIN_FACE_CONFIDENCE = 0.4f
@@ -85,6 +87,7 @@ private fun humanFaces(bitmap: Bitmap, toAnalysis: Float): List<HeroFaceHint> {
                 HeroFaceHint(x = midpoint.x * back, span = face.eyesDistance() * back)
             }
     } catch (e: RuntimeException) {
+        Logger.warn(TAG, "face detection failed, framing without faces | ${e.javaClass.simpleName}: ${e.message}")
         emptyList()
     } finally {
         detectable.recycle()

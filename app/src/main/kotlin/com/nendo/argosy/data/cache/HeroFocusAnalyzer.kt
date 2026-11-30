@@ -99,7 +99,7 @@ object HeroFocusAnalyzer {
         if (grayMax - grayMin < MIN_CONTRAST && saturationMax - saturationMin < MIN_CONTRAST) {
             return HeroFocus.CENTERED
         }
-        val drawnFace = largestFace(gray, width, height)?.let { HeroFaceHint(it.x, it.span) }
+        val drawnFace = largestFace(gray, width, height)
         (humanFaces + listOfNotNull(drawnFace)).maxByOrNull { it.span }?.let { face ->
             return HeroFocus(
                 narrowX = centeredOn(face.x, width, height, spec.narrowAspect),
@@ -130,8 +130,6 @@ object HeroFocusAnalyzer {
 
     internal class Blob(val x: Float, val y: Float, val size: Float)
 
-    internal class Face(val x: Float, val y: Float, val span: Float)
-
     private fun centeredOn(x: Float, width: Int, height: Int, aspect: Float): Float {
         val windowWidth = (height * aspect).coerceIn(1f, width.toFloat())
         val slack = width - windowWidth
@@ -140,10 +138,10 @@ object HeroFocusAnalyzer {
         return 2f * left / slack - 1f
     }
 
-    internal fun largestFace(gray: FloatArray, width: Int, height: Int): Face? {
+    internal fun largestFace(gray: FloatArray, width: Int, height: Int): HeroFaceHint? {
         val eyes = darkBlobs(gray, width, height)
         if (eyes.size > EYE_MAX_CANDIDATES) return null
-        var best: Face? = null
+        var best: HeroFaceHint? = null
         for (i in eyes.indices) {
             for (j in i + 1 until eyes.size) {
                 val a = eyes[i]
@@ -154,7 +152,7 @@ object HeroFocusAnalyzer {
                 if (abs(a.y - b.y) > size * EYE_LEVEL_TOLERANCE) continue
                 if (dx < size * EYE_GAP_MIN || dx > size * EYE_GAP_MAX) continue
                 if (best == null || dx > best.span) {
-                    best = Face((a.x + b.x) / 2f, (a.y + b.y) / 2f, dx)
+                    best = HeroFaceHint(x = (a.x + b.x) / 2f, span = dx)
                 }
             }
         }

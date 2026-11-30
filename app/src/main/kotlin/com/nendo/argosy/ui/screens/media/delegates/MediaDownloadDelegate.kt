@@ -423,12 +423,14 @@ class MediaDownloadDelegate @Inject constructor(
     private suspend fun episodePickerRows(seriesId: String): List<EpisodePickerRow> {
         val episodes = mediaRepository.getSeriesEpisodes(seriesId)
         if (episodes.isEmpty()) return emptyList()
+        val seasonNames = mediaRepository.getSeasons(seriesId).associate { it.itemId to it.name }
         return buildEpisodePickerRows(
             context = context,
             entries = episodes.map { episode ->
                 EpisodePickerEntry(
                     itemId = episode.itemId,
                     seasonNumber = episode.parentIndexNumber,
+                    seasonName = seasonNames[episode.parentId],
                     label = episode.indexNumber?.let {
                         context.getString(
                             R.string.media_download_episode_row_label,

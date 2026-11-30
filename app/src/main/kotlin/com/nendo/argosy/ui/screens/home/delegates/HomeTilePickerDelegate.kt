@@ -107,10 +107,12 @@ class HomeTilePickerDelegate @Inject constructor(
         } else {
             mediaRepository.getEpisodes(seasonId)
         }
+        val seasonNames = mediaRepository.getSeasons(seriesId).associate { it.itemId to it.name }
         return rows.map { episode ->
             EpisodePickerEntry(
                 itemId = episode.itemId,
                 seasonNumber = episode.parentIndexNumber,
+                seasonName = seasonNames[episode.parentId],
                 label = episodeLabel(episode),
                 isDownloaded = mediaAvailabilityOf(
                     episode.localPath,

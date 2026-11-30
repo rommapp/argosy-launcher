@@ -5,6 +5,7 @@ import com.nendo.argosy.R
 
 private const val SPECIALS_SEASON = 0
 private const val SPECIALS_KEY = "specials"
+private const val NAMED_KEY_PREFIX = "named:"
 private const val ACTION_COUNT = 2
 
 /**
@@ -25,10 +26,14 @@ data class EpisodePickerRow(
 
 /**
  * One episode as its source knows it, before the chooser groups it under a season.
+ *
+ * [seasonName] is the server's name for the season the episode sits in. It titles a season that
+ * has no number, the way the series page does.
  */
 data class EpisodePickerEntry(
     val itemId: String,
     val seasonNumber: Int?,
+    val seasonName: String?,
     val label: String,
     val supporting: String? = null,
     val isDownloaded: Boolean = false
@@ -184,7 +189,8 @@ data class EpisodePickerState(
 }
 
 /**
- * Groups episodes into a season-by-season chooser, seasons in broadcast order and specials last.
+ * Groups episodes into a season-by-season chooser: numbered seasons in broadcast order, then
+ * seasons the server named without a number, then specials.
  *
  * [lockDownloaded] decides whether an episode already on the device can be ticked. A chooser that
  * fetches files locks it and lists it anyway, so a season reads as what it is rather than as what is
@@ -196,20 +202,22 @@ fun buildEpisodePickerRows(
     lockDownloaded: Boolean = false
 ): List<EpisodePickerRow> {
     if (entries.isEmpty()) return emptyList()
-    val grouped = entries.groupBy { entry ->
-        entry.seasonNumber?.takeIf { it != SPECIALS_SEASON }
-    }
+    val grouped = entries.groupBy(::episodePickerSeasonOf)
     return buildList {
         grouped.entries
-            .sortedBy { it.key ?: Int.MAX_VALUE }
+            .sortedWith(compareBy(episodePickerSeasonOrder) { it.key })
             .forEach { (season, episodes) ->
-                val seasonKey = season?.toString() ?: SPECIALS_KEY
+                val seasonKey = season.key
                 add(
                     EpisodePickerRow(
                         isHeader = true,
                         seasonKey = seasonKey,
-                        label = season?.let { context.getString(R.string.episode_picker_season_label, it) }
-                            ?: context.getString(R.string.episode_picker_specials_label),
+                        label = when {
+                            season.number != null ->
+                                context.getString(R.string.episode_picker_season_label, season.number)
+                            season.name != null -> season.name
+                            else -> context.getString(R.string.episode_picker_specials_label)
+                        },
                         supporting = seasonSupporting(
                             context = context,
                             onDevice = episodes.count { it.isDownloaded },
@@ -232,6 +240,28 @@ fun buildEpisodePickerRows(
                 }
             }
     }
+}
+
+internal data class EpisodePickerSeason(val number: Int?, val name: String?) {
+    val key: String = when {
+        number != null -> number.toString()
+        name != null -> "$NAMED_KEY_PREFIX$name"
+        else -> SPECIALS_KEY
+    }
+    val rank: Int = when {
+        number != null -> 0
+        name != null -> 1
+        else -> 2
+    }
+}
+
+internal val episodePickerSeasonOrder: Comparator<EpisodePickerSeason> =
+    compareBy({ it.rank }, { it.number }, { it.name })
+
+internal fun episodePickerSeasonOf(entry: EpisodePickerEntry): EpisodePickerSeason = when (entry.seasonNumber) {
+    SPECIALS_SEASON -> EpisodePickerSeason(number = null, name = null)
+    null -> EpisodePickerSeason(number = null, name = entry.seasonName?.takeIf { it.isNotBlank() })
+    else -> EpisodePickerSeason(number = entry.seasonNumber, name = null)
 }
 
 private fun seasonSupporting(context: Context, onDevice: Int, total: Int): String? = when {

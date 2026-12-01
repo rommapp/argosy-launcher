@@ -1,6 +1,9 @@
 package com.nendo.argosy.ui.screens.settings.search
 
 import com.nendo.argosy.data.local.entity.PlatformEntity
+import com.nendo.argosy.data.preferences.VideoWallpaperStyle
+import com.nendo.argosy.domain.model.HomeLayoutKind
+import com.nendo.argosy.domain.model.HomeLayoutSettings
 import com.nendo.argosy.ui.common.DisplayText
 import com.nendo.argosy.ui.screens.settings.DisplayState
 import com.nendo.argosy.ui.screens.settings.EmulatorState
@@ -10,6 +13,7 @@ import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.matchSettingsSearch
 import com.nendo.argosy.ui.screens.settings.ConnectionStatus
 import com.nendo.argosy.ui.screens.settings.ServerState
+import com.nendo.argosy.ui.screens.settings.sections.HomeScreenItem
 import com.nendo.argosy.ui.screens.settings.sections.RAItem
 import com.nendo.argosy.ui.screens.settings.sections.RALayoutState
 import com.nendo.argosy.ui.screens.settings.sections.raLayout
@@ -81,6 +85,27 @@ class SettingsSearchRegistryTest {
         assertFalse(hidden.any { (it.target as? SettingsSearchTarget.Row)?.section == SettingsSection.AMBIENT_LED })
         assertTrue(shown.any { it.target == ledRow })
         assertTrue(shown.any { (it.target as? SettingsSearchTarget.Row)?.section == SettingsSection.AMBIENT_LED })
+    }
+
+    @Test
+    fun `video info rows are indexed only while the home screen shows the video info row`() {
+        val shown = DisplayState(
+            homeLayout = HomeLayoutSettings(selected = HomeLayoutKind.CAROUSEL),
+            videoWallpaperEnabled = true,
+            videoWallpaperStyle = VideoWallpaperStyle.FULL_SCREEN
+        )
+        val videoInfoRow = SettingsSearchTarget.Row(SettingsSection.HOME_SCREEN, HomeScreenItem.VideoOverlay.key)
+        fun indexed(display: DisplayState): Pair<Boolean, Boolean> {
+            val index = buildSettingsSearchIndex(SettingsUiState(display = display))
+            return index.any { it.target == videoInfoRow } to
+                index.any { (it.target as? SettingsSearchTarget.Row)?.section == SettingsSection.VIDEO_OVERLAY }
+        }
+
+        assertEquals(true to true, indexed(shown))
+        assertEquals(true to true, indexed(shown.copy(homeLayout = HomeLayoutSettings(selected = HomeLayoutKind.COLUMNS))))
+        assertEquals(false to false, indexed(shown.copy(videoWallpaperEnabled = false)))
+        assertEquals(false to false, indexed(shown.copy(videoWallpaperStyle = VideoWallpaperStyle.BEHIND_MENU)))
+        assertEquals(false to false, indexed(shown.copy(homeLayout = HomeLayoutSettings(selected = HomeLayoutKind.AUTO_GRID))))
     }
 
     @Test

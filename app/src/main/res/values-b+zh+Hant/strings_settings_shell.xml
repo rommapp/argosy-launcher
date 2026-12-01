@@ -116,6 +116,7 @@
     <string name="settings_shell_header_controller_grip">控制器握持方式</string>
     <string name="settings_shell_header_home_screen">主畫面</string>
     <string name="settings_shell_header_presentation">展示</string>
+    <string name="settings_shell_header_video_overlay">影片資訊</string>
     <string name="settings_shell_header_library_view">收藏庫</string>
     <string name="settings_shell_header_displays">顯示器</string>
     <string name="settings_shell_header_screens">螢幕配置</string>

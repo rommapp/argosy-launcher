@@ -133,6 +133,7 @@ class UserPreferencesRepository @Inject constructor(
             homeBackgroundMode = display.homeBackgroundMode,
             homeLayout = display.homeLayout,
             presentationStyle = display.presentationStyle,
+            videoOverlayStyle = display.videoOverlayStyle,
             presentationBackgroundBlur = display.presentationBackgroundBlur,
             useAccentColorFooter = display.useAccentColorFooter,
             compactFooter = display.compactFooter,
@@ -230,6 +231,8 @@ class UserPreferencesRepository @Inject constructor(
             videoWallpaperEnabled = display.videoWallpaperEnabled,
             videoWallpaperDelaySeconds = display.videoWallpaperDelaySeconds,
             videoWallpaperMuted = display.videoWallpaperMuted,
+            videoWallpaperStyle = display.videoWallpaperStyle,
+            videoWallpaperDim = display.videoWallpaperDim,
             uiScale = display.uiScale,
             reduceAnimations = display.reduceAnimations,
             gripReserveMode = display.gripReserveMode,
@@ -377,6 +380,8 @@ class UserPreferencesRepository @Inject constructor(
         displayPrefs.setHomeLayout(settings)
     suspend fun setPresentationStyle(style: com.nendo.argosy.domain.model.PresentationStyle) =
         displayPrefs.setPresentationStyle(style)
+    suspend fun setVideoOverlayStyle(style: com.nendo.argosy.domain.model.VideoOverlayStyle) =
+        displayPrefs.setVideoOverlayStyle(style)
     suspend fun setPresentationBackgroundBlur(blur: Int) = displayPrefs.setPresentationBackgroundBlur(blur)
     suspend fun setUseAccentColorFooter(use: Boolean) = displayPrefs.setUseAccentColorFooter(use)
     suspend fun setCompactFooter(enabled: Boolean) = displayPrefs.setCompactFooter(enabled)
@@ -410,6 +415,8 @@ class UserPreferencesRepository @Inject constructor(
     suspend fun setVideoWallpaperEnabled(enabled: Boolean) = displayPrefs.setVideoWallpaperEnabled(enabled)
     suspend fun setVideoWallpaperDelaySeconds(seconds: Int) = displayPrefs.setVideoWallpaperDelaySeconds(seconds)
     suspend fun setVideoWallpaperMuted(muted: Boolean) = displayPrefs.setVideoWallpaperMuted(muted)
+    suspend fun setVideoWallpaperStyle(style: VideoWallpaperStyle) = displayPrefs.setVideoWallpaperStyle(style)
+    suspend fun setVideoWallpaperDim(dim: VideoWallpaperDim) = displayPrefs.setVideoWallpaperDim(dim)
     suspend fun setAmbientLedEnabled(enabled: Boolean) = displayPrefs.setAmbientLedEnabled(enabled)
     suspend fun setAmbientLedBrightness(brightness: Int) = displayPrefs.setAmbientLedBrightness(brightness)
     suspend fun setAmbientLedAudioBrightness(enabled: Boolean) = displayPrefs.setAmbientLedAudioBrightness(enabled)
@@ -1012,6 +1019,7 @@ data class UserPreferences(
         com.nendo.argosy.domain.model.HomeLayoutSettings(),
     val presentationStyle: com.nendo.argosy.domain.model.PresentationStyle =
         com.nendo.argosy.domain.model.PresentationStyle(),
+    val videoOverlayStyle: com.nendo.argosy.domain.model.VideoOverlayStyle = com.nendo.argosy.domain.model.VideoOverlayStyle(),
     val presentationBackgroundBlur: Int = 0,
     val useAccentColorFooter: Boolean = false,
     val compactFooter: Boolean = false,
@@ -1065,6 +1073,8 @@ data class UserPreferences(
     val videoWallpaperEnabled: Boolean = false,
     val videoWallpaperDelaySeconds: Int = 3,
     val videoWallpaperMuted: Boolean = com.nendo.argosy.ui.theme.generated.ComponentDefaults.Background.videoWallpaperMuted,
+    val videoWallpaperStyle: VideoWallpaperStyle = VideoWallpaperStyle.FULL_SCREEN,
+    val videoWallpaperDim: VideoWallpaperDim = VideoWallpaperDim.MEDIUM,
     val uiScale: Int = 100,
     val reduceAnimations: Boolean = false,
     val gripReserveMode: GripReserveMode = GripReserveMode.OFF,

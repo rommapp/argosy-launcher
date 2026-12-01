@@ -1356,8 +1356,8 @@ fun ArgosyApp(
                             startDestination = startDestination,
                             onDrawerToggle = { if (isDrawerOpen) closeDrawer() else openDrawer() },
                             argosyViewModel = viewModel,
-                            videoPreviewBlocked = presentationShowsHints || isDrawerOpen || isQuickSettingsOpen ||
-                                quickMenuState.isVisible || appPromptShowing || monthlyRecapShowing,
+                            videoPreviewBlocked = presentationShowsHints || appPromptShowing || monthlyRecapShowing,
+                            videoPreviewMenuOpen = isDrawerOpen || isQuickSettingsOpen || quickMenuState.isVisible,
                             onPlayMedia = { itemId, startOver ->
                                 dsm?.playMediaItem(itemId, startOver)
                                     ?: PlayerActivity.start(

@@ -465,6 +465,26 @@
     </plurals>
     <string name="settings_home_screen_video_muted_title">Stumme Wiedergabe</string>
     <string name="settings_home_screen_video_muted_subtitle">Videoton stummschalten</string>
+    <string name="settings_home_screen_video_style_title">Videostil</string>
+    <string name="settings_home_screen_video_style_subtitle">Im Vollbild oder hinter dem sichtbaren Menü</string>
+    <string name="settings_home_screen_video_style_full_screen">Vollbild</string>
+    <string name="settings_home_screen_video_style_behind_menu">Hinter dem Menü</string>
+    <string name="settings_home_screen_video_dim_title">Video-Abdunklung</string>
+    <string name="settings_home_screen_video_dim_subtitle">Video abschwächen, damit das Menü lesbar bleibt</string>
+    <string name="settings_home_screen_video_overlay_title">Video-Infos</string>
+    <string name="settings_home_screen_video_overlay_subtitle">Wähle, was über einem Vollbild-Clip angezeigt wird</string>
+    <string name="settings_video_overlay_section_caption">Einblendung</string>
+    <string name="settings_video_overlay_section_stats">Werte</string>
+    <string name="settings_video_overlay_part_cover">Cover</string>
+    <string name="settings_video_overlay_part_row_name">Reihenname</string>
+    <string name="settings_video_overlay_part_name">Spielname</string>
+    <string name="settings_video_overlay_part_logo">Spiel-Logo</string>
+    <string name="settings_video_overlay_part_logo_subtitle">Zeigt den Namen, wenn ein Spiel kein Logo hat</string>
+    <string name="settings_video_overlay_part_platform">Plattform</string>
+    <string name="settings_video_overlay_part_description">Beschreibung</string>
+    <string name="settings_home_screen_video_dim_light">Leicht</string>
+    <string name="settings_home_screen_video_dim_medium">Mittel</string>
+    <string name="settings_home_screen_video_dim_strong">Stark</string>
 
     <string name="settings_home_screen_installed_only_title">Nur installierte Spiele</string>
     <string name="settings_home_screen_box_art_title">Box-Art</string>
@@ -2936,6 +2956,7 @@
     <string name="settings_search_label_about_changelog">Änderungsprotokoll</string>
     <string name="settings_search_crumb_home_screen">Startbildschirm</string>
     <string name="settings_search_crumb_presentation">Präsentation</string>
+    <string name="settings_search_crumb_video_overlay">Video-Infos</string>
     <string name="settings_search_crumb_library_view">Bibliothek</string>
     <string name="settings_search_crumb_navigation">Navigation</string>
     <string name="settings_search_crumb_builtin_video">A/V &amp; Leistung</string>

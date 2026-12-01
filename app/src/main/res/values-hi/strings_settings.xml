@@ -455,6 +455,26 @@
     </plurals>
     <string name="settings_home_screen_video_muted_title">म्यूट प्लेबैक</string>
     <string name="settings_home_screen_video_muted_subtitle">वीडियो का ऑडियो म्यूट करें</string>
+    <string name="settings_home_screen_video_style_title">वीडियो शैली</string>
+    <string name="settings_home_screen_video_style_subtitle">फ़ुल स्क्रीन में, या दिखते हुए मेनू के पीछे</string>
+    <string name="settings_home_screen_video_style_full_screen">फ़ुल स्क्रीन</string>
+    <string name="settings_home_screen_video_style_behind_menu">मेनू के पीछे</string>
+    <string name="settings_home_screen_video_dim_title">वीडियो मंद करना</string>
+    <string name="settings_home_screen_video_dim_subtitle">वीडियो को हल्का करें ताकि मेनू पढ़ने में आसान रहे</string>
+    <string name="settings_home_screen_video_overlay_title">वीडियो जानकारी</string>
+    <string name="settings_home_screen_video_overlay_subtitle">चुनें कि फ़ुल-स्क्रीन क्लिप पर क्या दिखे</string>
+    <string name="settings_video_overlay_section_caption">कैप्शन</string>
+    <string name="settings_video_overlay_section_stats">आँकड़े</string>
+    <string name="settings_video_overlay_part_cover">बॉक्स आर्ट</string>
+    <string name="settings_video_overlay_part_row_name">पंक्ति का नाम</string>
+    <string name="settings_video_overlay_part_name">गेम का नाम</string>
+    <string name="settings_video_overlay_part_logo">गेम लोगो</string>
+    <string name="settings_video_overlay_part_logo_subtitle">गेम का लोगो न होने पर नाम दिखाता है</string>
+    <string name="settings_video_overlay_part_platform">प्लेटफ़ॉर्म</string>
+    <string name="settings_video_overlay_part_description">विवरण</string>
+    <string name="settings_home_screen_video_dim_light">हल्का</string>
+    <string name="settings_home_screen_video_dim_medium">मध्यम</string>
+    <string name="settings_home_screen_video_dim_strong">गहरा</string>
 
     <string name="settings_home_screen_installed_only_title">केवल इंस्टॉल किए गए गेम</string>
     <string name="settings_home_screen_box_art_title">बॉक्स आर्ट</string>
@@ -2927,6 +2947,7 @@
     <string name="settings_search_label_about_changelog">चेंजलॉग</string>
     <string name="settings_search_crumb_home_screen">होम स्क्रीन</string>
     <string name="settings_search_crumb_presentation">प्रस्तुति</string>
+    <string name="settings_search_crumb_video_overlay">वीडियो जानकारी</string>
     <string name="settings_search_crumb_library_view">लाइब्रेरी</string>
     <string name="settings_search_crumb_navigation">नेविगेशन</string>
     <string name="settings_search_crumb_builtin_video">A/V और परफ़ॉर्मेंस</string>

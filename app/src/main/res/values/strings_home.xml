@@ -24,6 +24,21 @@
          phrase, "the next thing". Keep it short. -->
     <string name="home_breadcrumb_next_up">Next Up</string>
 
+    <!-- Over a full-screen home video, the small heading naming the row the game is in: the row
+         of recently played games. Unlike the breadcrumb chip this has room for the whole name. -->
+    <string name="home_video_caption_row_continue">Recently Played</string>
+    <!-- Same heading for the row of games the launcher suggests. -->
+    <string name="home_video_caption_row_recommendations">Recommended for You</string>
+    <!-- Same heading for the row of games the user marked as favourites. Noun, plural. -->
+    <string name="home_video_caption_row_favorites">Favorites</string>
+    <!-- Same heading for the row of films and episodes the user stopped part way through. -->
+    <string name="home_video_caption_row_continue_watching">Continue Watching</string>
+    <!-- Same heading for the row of episodes that follow ones the user finished. -->
+    <string name="home_video_caption_row_next_up">Next Up</string>
+    <!-- Over a full-screen home video, how long the player has played the game. %1$s is a
+         duration such as "27h". -->
+    <string name="home_video_caption_played">%1$s played</string>
+
     <!-- Footer hint on the curated grid while a video tile is playing. Verb: pressing the button
          resumes playback of that tile. Not "a game to play". -->
     <string name="home_footer_grid_engaged_play">Play</string>

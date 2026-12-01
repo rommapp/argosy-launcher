@@ -448,6 +448,26 @@
     </plurals>
     <string name="settings_home_screen_video_muted_title">静音播放</string>
     <string name="settings_home_screen_video_muted_subtitle">静音视频声音</string>
+    <string name="settings_home_screen_video_style_title">视频样式</string>
+    <string name="settings_home_screen_video_style_subtitle">全屏播放，或在可见的菜单后方播放</string>
+    <string name="settings_home_screen_video_style_full_screen">全屏</string>
+    <string name="settings_home_screen_video_style_behind_menu">菜单后方</string>
+    <string name="settings_home_screen_video_dim_title">视频调暗</string>
+    <string name="settings_home_screen_video_dim_subtitle">淡化视频，让菜单保持清晰</string>
+    <string name="settings_home_screen_video_overlay_title">视频信息</string>
+    <string name="settings_home_screen_video_overlay_subtitle">选择全屏视频上显示的内容</string>
+    <string name="settings_video_overlay_section_caption">信息栏</string>
+    <string name="settings_video_overlay_section_stats">信息</string>
+    <string name="settings_video_overlay_part_cover">封面</string>
+    <string name="settings_video_overlay_part_row_name">行名称</string>
+    <string name="settings_video_overlay_part_name">游戏名称</string>
+    <string name="settings_video_overlay_part_logo">游戏标志</string>
+    <string name="settings_video_overlay_part_logo_subtitle">游戏没有标志时显示名称</string>
+    <string name="settings_video_overlay_part_platform">平台</string>
+    <string name="settings_video_overlay_part_description">简介</string>
+    <string name="settings_home_screen_video_dim_light">轻度</string>
+    <string name="settings_home_screen_video_dim_medium">中度</string>
+    <string name="settings_home_screen_video_dim_strong">重度</string>
 
     <string name="settings_home_screen_installed_only_title">仅显示已安装游戏</string>
     <string name="settings_home_screen_box_art_title">封面图</string>
@@ -2853,6 +2873,7 @@
     <string name="settings_search_label_about_changelog">更新日志</string>
     <string name="settings_search_crumb_home_screen">主屏幕</string>
     <string name="settings_search_crumb_presentation">展示</string>
+    <string name="settings_search_crumb_video_overlay">视频信息</string>
     <string name="settings_search_crumb_library_view">库</string>
     <string name="settings_search_crumb_navigation">导航</string>
     <string name="settings_search_crumb_builtin_video">音视频与性能</string>

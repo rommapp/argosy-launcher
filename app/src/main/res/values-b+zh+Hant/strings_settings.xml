@@ -621,6 +621,8 @@
     <string name="settings_bios_distribute_failure_keys_mismatch">金鑰與此韌體不相符</string>
     <string name="settings_bios_distribute_failure_emulator_missing">模擬器未安裝</string>
     <string name="settings_bios_distribute_failure_install_failed">無法安裝</string>
+    <string name="settings_bios_distribute_pick_firmware_in_emulator">金鑰已安裝。請在模擬器設定中從 BIOS 資料夾選擇韌體 zip</string>
+    <string name="settings_bios_distribute_pick_keys_and_firmware_in_emulator">請在模擬器設定中從 BIOS 資料夾選擇 prod.keys 和韌體 zip</string>
 
     <string name="settings_bios_download_failed_title">部分檔案未下載</string>
     <plurals name="settings_bios_download_failed_message">

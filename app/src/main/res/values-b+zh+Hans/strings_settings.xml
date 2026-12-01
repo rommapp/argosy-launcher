@@ -646,6 +646,8 @@
     <string name="settings_bios_distribute_failure_keys_mismatch">密钥与此固件不匹配</string>
     <string name="settings_bios_distribute_failure_emulator_missing">模拟器未安装</string>
     <string name="settings_bios_distribute_failure_install_failed">无法安装</string>
+    <string name="settings_bios_distribute_pick_firmware_in_emulator">密钥已安装。请在模拟器设置中从 BIOS 文件夹选择固件 zip</string>
+    <string name="settings_bios_distribute_pick_keys_and_firmware_in_emulator">请在模拟器设置中从 BIOS 文件夹选择 prod.keys 和固件 zip</string>
 
     <string name="settings_bios_download_failed_title">部分文件未下载</string>
     <plurals name="settings_bios_download_failed_message">

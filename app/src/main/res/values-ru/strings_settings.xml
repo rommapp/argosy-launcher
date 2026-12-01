@@ -684,6 +684,8 @@
     <string name="settings_bios_distribute_failure_keys_mismatch">Ключи не подходят к этой прошивке</string>
     <string name="settings_bios_distribute_failure_emulator_missing">Эмулятор не установлен</string>
     <string name="settings_bios_distribute_failure_install_failed">Не удалось установить</string>
+    <string name="settings_bios_distribute_pick_firmware_in_emulator">Ключи установлены. Выберите zip прошивки из папки BIOS в настройках эмулятора</string>
+    <string name="settings_bios_distribute_pick_keys_and_firmware_in_emulator">Выберите prod.keys и zip прошивки из папки BIOS в настройках эмулятора</string>
 
     <string name="settings_bios_download_failed_title">Некоторые файлы не загрузились</string>
     <plurals name="settings_bios_download_failed_message">

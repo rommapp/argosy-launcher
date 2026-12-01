@@ -8,6 +8,7 @@ import com.nendo.argosy.data.repository.PlatformRepository
 import com.nendo.argosy.data.repository.BiosDownloadResult
 import com.nendo.argosy.data.repository.BiosRepository
 import com.nendo.argosy.data.repository.FirmwareBulkProgress
+import com.nendo.argosy.ui.common.isNextStep
 import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.ui.screens.settings.BiosDownloadFailureItem
 import com.nendo.argosy.ui.screens.settings.BiosFirmwareItem
@@ -276,7 +277,8 @@ class BiosSettingsDelegate @Inject constructor(
                         platformSlug = slug,
                         platformName = platformName(slug),
                         filesCopied = 0,
-                        failureRes = failure.labelRes
+                        failureRes = failure.labelRes,
+                        isNextStep = failure.isNextStep
                     )
                 }
                 val platformResults = (copied + failed).sortedBy { it.platformName }

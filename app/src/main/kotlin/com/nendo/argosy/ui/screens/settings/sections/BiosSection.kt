@@ -429,31 +429,40 @@ internal fun DistributeResultModal(
                         )
 
                         emulator.platformResults.forEach { platform ->
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(start = Dimens.spacingMd, top = Dimens.spacingXs),
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Text(
-                                    text = platform.platformName,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = theme.textDim
-                                )
-                                val failureRes = platform.failureRes
-                                Text(
-                                    text = if (failureRes != null) {
-                                        stringResource(failureRes)
-                                    } else {
-                                        pluralStringResource(
+                            val failureRes = platform.failureRes
+                            val rowModifier = Modifier
+                                .fillMaxWidth()
+                                .padding(start = Dimens.spacingMd, top = Dimens.spacingXs)
+                            if (failureRes != null) {
+                                Column(modifier = rowModifier) {
+                                    Text(
+                                        text = platform.platformName,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = theme.textDim
+                                    )
+                                    Text(
+                                        text = stringResource(failureRes),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = if (platform.isNextStep) theme.textMute else MaterialTheme.colorScheme.error
+                                    )
+                                }
+                            } else {
+                                Row(modifier = rowModifier, horizontalArrangement = Arrangement.SpaceBetween) {
+                                    Text(
+                                        text = platform.platformName,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = theme.textDim
+                                    )
+                                    Text(
+                                        text = pluralStringResource(
                                             R.plurals.settings_bios_distribute_result_files,
                                             platform.filesCopied,
                                             platform.filesCopied
-                                        )
-                                    },
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = if (failureRes != null) MaterialTheme.colorScheme.error else theme.textMute
-                                )
+                                        ),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = theme.textMute
+                                    )
+                                }
                             }
                         }
                     }

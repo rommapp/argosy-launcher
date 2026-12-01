@@ -1254,6 +1254,8 @@
     <string name="settings_bios_distribute_failure_keys_mismatch">As chaves não correspondem a este firmware</string>
     <string name="settings_bios_distribute_failure_emulator_missing">Emulador não instalado</string>
     <string name="settings_bios_distribute_failure_install_failed">Não foi possível instalar</string>
+    <string name="settings_bios_distribute_pick_firmware_in_emulator">Chaves instaladas. Escolha o zip do firmware da pasta BIOS nas configurações do emulador</string>
+    <string name="settings_bios_distribute_pick_keys_and_firmware_in_emulator">Escolha prod.keys e o zip do firmware da pasta BIOS nas configurações do emulador</string>
 
     <!-- Heading shown when a BIOS download run finished with some files missing. -->
     <string name="settings_bios_download_failed_title">Alguns Arquivos Não Foram Baixados</string>

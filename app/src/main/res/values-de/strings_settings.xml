@@ -669,6 +669,8 @@
     <string name="settings_bios_distribute_failure_keys_mismatch">Keys passen nicht zu dieser Firmware</string>
     <string name="settings_bios_distribute_failure_emulator_missing">Emulator nicht installiert</string>
     <string name="settings_bios_distribute_failure_install_failed">Installation fehlgeschlagen</string>
+    <string name="settings_bios_distribute_pick_firmware_in_emulator">Schlüssel installiert. Wähle das Firmware-Zip aus dem BIOS-Ordner in den Einstellungen des Emulators</string>
+    <string name="settings_bios_distribute_pick_keys_and_firmware_in_emulator">Wähle prod.keys und das Firmware-Zip aus dem BIOS-Ordner in den Einstellungen des Emulators</string>
 
     <string name="settings_bios_download_failed_title">Einige Dateien wurden nicht heruntergeladen</string>
     <plurals name="settings_bios_download_failed_message">

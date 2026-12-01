@@ -51,7 +51,8 @@ class BiosReconcileScopeTest {
             userPreferencesRepository = prefs,
             switchKeyManager = mockk(relaxed = true),
             attributionRepository = mockk(relaxed = true),
-            fal = mockk(relaxed = true)
+            fal = mockk(relaxed = true),
+            peanutsBios = mockk(relaxed = true)
         )
     }
 

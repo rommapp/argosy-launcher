@@ -659,6 +659,8 @@
     <string name="settings_bios_distribute_failure_keys_mismatch">कीज़ इस फ़र्मवेयर से मेल नहीं खातीं</string>
     <string name="settings_bios_distribute_failure_emulator_missing">एमुलेटर इंस्टॉल नहीं है</string>
     <string name="settings_bios_distribute_failure_install_failed">इंस्टॉल नहीं हो सका</string>
+    <string name="settings_bios_distribute_pick_firmware_in_emulator">कुंजियाँ इंस्टॉल हो गईं। एमुलेटर की सेटिंग्स में BIOS फ़ोल्डर से फ़र्मवेयर zip चुनें</string>
+    <string name="settings_bios_distribute_pick_keys_and_firmware_in_emulator">एमुलेटर की सेटिंग्स में BIOS फ़ोल्डर से prod.keys और फ़र्मवेयर zip चुनें</string>
 
     <string name="settings_bios_download_failed_title">कुछ फ़ाइलें डाउनलोड नहीं हुईं</string>
     <plurals name="settings_bios_download_failed_message">

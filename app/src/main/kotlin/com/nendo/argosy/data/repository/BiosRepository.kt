@@ -4,6 +4,9 @@ import android.content.Context
 import com.nendo.argosy.data.emulator.BiosPathConfig
 import com.nendo.argosy.data.emulator.BiosPathRegistry
 import com.nendo.argosy.data.emulator.EmulatorRegistry
+import com.nendo.argosy.data.emulator.PeanutsBiosInstaller
+import com.nendo.argosy.data.emulator.PeanutsBiosResult
+import com.nendo.argosy.data.emulator.PeanutsNative
 import com.nendo.argosy.data.emulator.SwitchKeyManager
 import com.nendo.argosy.data.local.dao.FirmwareDao
 import com.nendo.argosy.data.local.dao.getDownloadedForPlatformFamily
@@ -53,6 +56,7 @@ private const val HTTP_PARTIAL_CONTENT = 206
 private const val EDEN_EMULATOR_ID = "eden"
 private const val SWITCH_SLUG = "switch"
 private const val SWITCH_INSTALLED_FILES = 2
+private const val PEANUTS_INSTALLED_FILES = 1
 
 data class BiosPlatformStatus(
     val platformSlug: String,
@@ -117,7 +121,8 @@ class BiosRepository @Inject constructor(
     private val userPreferencesRepository: UserPreferencesRepository,
     private val switchKeyManager: SwitchKeyManager,
     private val attributionRepository: StorageAttributionRepository,
-    private val fal: FileAccessLayer
+    private val fal: FileAccessLayer,
+    private val peanutsBios: PeanutsBiosInstaller
 ) {
     private var api: RomMApi? = null
     private val firmwareRowsLock = Mutex()
@@ -712,7 +717,10 @@ class BiosRepository @Inject constructor(
         results
     }
 
-    enum class DistributeFailure { FILES_MISSING, KEYS_MISMATCH, EMULATOR_MISSING, INSTALL_FAILED }
+    enum class DistributeFailure {
+        FILES_MISSING, KEYS_MISMATCH, EMULATOR_MISSING, INSTALL_FAILED,
+        PICK_FIRMWARE_IN_EMULATOR, PICK_KEYS_AND_FIRMWARE_IN_EMULATOR
+    }
 
     data class DetailedDistributeResult(
         val emulatorId: String,
@@ -725,8 +733,12 @@ class BiosRepository @Inject constructor(
             val results = mutableMapOf<String, MutableMap<String, Int>>()
             val platformSlugs = firmwareDao.getPlatformSlugsWithDownloadedFirmware()
 
-            val switchJob = if (isSwitchFirmwareReady() && isEdenInstalled()) {
+            val switchReady = isSwitchFirmwareReady()
+            val switchJob = if (switchReady && isEdenInstalled()) {
                 async { installSwitchFirmware() }
+            } else null
+            val peanutsJob = if (switchReady) {
+                switchProdKeysPath()?.let { keys -> async { peanutsBios.install(keys) } }
             } else null
 
             val regularSlugs = platformSlugs.filter { it != "switch" }
@@ -751,6 +763,12 @@ class BiosRepository @Inject constructor(
                     failures[EDEN_EMULATOR_ID] = mapOf(SWITCH_SLUG to failure)
                 }
             }
+            when (val peanuts = peanutsJob?.await()) {
+                null, PeanutsBiosResult.NOT_INSTALLED -> Unit
+                PeanutsBiosResult.READY ->
+                    results.getOrPut(PeanutsNative.EMULATOR_ID) { mutableMapOf() }[SWITCH_SLUG] = PEANUTS_INSTALLED_FILES
+                else -> failures[PeanutsNative.EMULATOR_ID] = mapOf(SWITCH_SLUG to peanutsFailure(peanuts))
+            }
 
             (results.keys + failures.keys).map { emulatorId ->
                 DetailedDistributeResult(
@@ -761,6 +779,16 @@ class BiosRepository @Inject constructor(
             }
         }
     }
+
+    private fun peanutsFailure(result: PeanutsBiosResult): DistributeFailure = when (result) {
+        PeanutsBiosResult.PICK_FIRMWARE -> DistributeFailure.PICK_FIRMWARE_IN_EMULATOR
+        PeanutsBiosResult.PICK_KEYS_AND_FIRMWARE -> DistributeFailure.PICK_KEYS_AND_FIRMWARE_IN_EMULATOR
+        else -> DistributeFailure.INSTALL_FAILED
+    }
+
+    private suspend fun switchProdKeysPath(): String? = firmwareDao.getByPlatformSlug(SWITCH_SLUG)
+        .firstOrNull { it.fileName.matches(Regex("prod.*\\.keys", RegexOption.IGNORE_CASE)) }
+        ?.localPath
 
     private fun switchDistributeFailure(result: SwitchInstallResult): DistributeFailure? = when (result) {
         SwitchInstallResult.Success -> null

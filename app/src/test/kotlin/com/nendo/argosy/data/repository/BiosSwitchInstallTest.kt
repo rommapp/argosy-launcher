@@ -31,6 +31,7 @@ class BiosSwitchInstallTest {
     private lateinit var firmwareDao: FirmwareDao
     private lateinit var firmwareZip: File
     private val written = mutableMapOf<String, ByteArrayOutputStream>()
+    private val peanutsBios = mockk<com.nendo.argosy.data.emulator.PeanutsBiosInstaller>()
 
     @Before
     fun setUp() {
@@ -54,6 +55,7 @@ class BiosSwitchInstallTest {
             firmware(1, "prod.keys", prodKeys),
             firmware(2, "Firmware.zip", firmwareZip)
         )
+        every { peanutsBios.install(any()) } returns com.nendo.argosy.data.emulator.PeanutsBiosResult.NOT_INSTALLED
         val keys = mockk<SwitchKeyManager>(relaxed = true)
         every { keys.validateKeysForFirmware(any(), any()) } returns true
 
@@ -74,7 +76,8 @@ class BiosSwitchInstallTest {
             userPreferencesRepository = mockk(relaxed = true),
             switchKeyManager = keys,
             attributionRepository = mockk(relaxed = true),
-            fal = fal
+            fal = fal,
+            peanutsBios = peanutsBios
         )
     }
 
@@ -97,6 +100,51 @@ class BiosSwitchInstallTest {
         downloadedAt = Instant.now(),
         lastVerifiedAt = null
     )
+
+    private fun peanutsLine(result: com.nendo.argosy.data.emulator.PeanutsBiosResult) = runBlocking {
+        every { peanutsBios.install(any()) } returns result
+        coEvery { firmwareDao.getPlatformSlugsWithDownloadedFirmware() } returns listOf("switch")
+        repository.distributeAllBiosToEmulatorsDetailed().find { it.emulatorId == "peanuts" }
+    }
+
+    @Test
+    fun `distribute hands Peanuts the downloaded prod keys`() {
+        peanutsLine(com.nendo.argosy.data.emulator.PeanutsBiosResult.PICK_FIRMWARE)
+
+        verify { peanutsBios.install(match { it.endsWith("prod.keys") }) }
+    }
+
+    @Test
+    fun `Peanuts with keys and fonts in place counts as distributed`() {
+        val line = peanutsLine(com.nendo.argosy.data.emulator.PeanutsBiosResult.READY)
+
+        assertEquals(1, line?.platformResults?.get("switch"))
+    }
+
+    @Test
+    fun `Peanuts still missing its firmware says to pick it in the emulator`() {
+        val line = peanutsLine(com.nendo.argosy.data.emulator.PeanutsBiosResult.PICK_FIRMWARE)
+
+        assertEquals(
+            BiosRepository.DistributeFailure.PICK_FIRMWARE_IN_EMULATOR,
+            line?.failedPlatforms?.get("switch")
+        )
+    }
+
+    @Test
+    fun `Peanuts without a root route says to pick both files in the emulator`() {
+        val line = peanutsLine(com.nendo.argosy.data.emulator.PeanutsBiosResult.PICK_KEYS_AND_FIRMWARE)
+
+        assertEquals(
+            BiosRepository.DistributeFailure.PICK_KEYS_AND_FIRMWARE_IN_EMULATOR,
+            line?.failedPlatforms?.get("switch")
+        )
+    }
+
+    @Test
+    fun `Peanuts not installed adds no line`() {
+        assertEquals(null, peanutsLine(com.nendo.argosy.data.emulator.PeanutsBiosResult.NOT_INSTALLED))
+    }
 
     @Test
     fun `keys and every firmware file reach Eden through the file access layer`() = runBlocking {

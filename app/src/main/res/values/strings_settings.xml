@@ -1323,6 +1323,10 @@
     <string name="settings_bios_distribute_failure_emulator_missing">Emulator not installed</string>
     <!-- Same place. Copying the files into the emulator's folder failed. -->
     <string name="settings_bios_distribute_failure_install_failed">Couldn\'t install</string>
+    <!-- BIOS distribute result for an emulator that only takes firmware it picks itself: the keys are in place, the firmware zip in the BIOS folder still has to be chosen inside the emulator. -->
+    <string name="settings_bios_distribute_pick_firmware_in_emulator">Keys installed. Pick the firmware zip from the BIOS folder in the emulator\'s settings</string>
+    <!-- BIOS distribute result for an emulator Argosy can't copy files into: both files in the BIOS folder have to be chosen inside the emulator. -->
+    <string name="settings_bios_distribute_pick_keys_and_firmware_in_emulator">Pick prod.keys and the firmware zip from the BIOS folder in the emulator\'s settings</string>
 
     <!-- Heading shown when a BIOS download run finished with some files missing. -->
     <string name="settings_bios_download_failed_title">Some Files Did Not Download</string>

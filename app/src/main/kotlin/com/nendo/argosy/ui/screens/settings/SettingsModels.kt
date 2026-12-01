@@ -1867,7 +1867,8 @@ data class PlatformDistributeResult(
     val platformSlug: String,
     val platformName: String,
     val filesCopied: Int,
-    @StringRes val failureRes: Int? = null
+    @StringRes val failureRes: Int? = null,
+    val isNextStep: Boolean = false
 )
 
 data class BiosDownloadFailureItem(

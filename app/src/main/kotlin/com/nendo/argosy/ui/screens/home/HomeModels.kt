@@ -259,21 +259,37 @@ fun PlatformEntity.toHomePlatformUi(emulatorDetector: EmulatorDetector) = HomePl
  */
 sealed class HomeRow(
     val kind: HomeSectionKind,
-    @StringRes val shortLabelRes: Int? = null
+    @StringRes val shortLabelRes: Int? = null,
+    @StringRes val captionLabelRes: Int? = null
 ) {
-    data object Favorites :
-        HomeRow(HomeSectionKind.FAVORITES, R.string.home_breadcrumb_favorites)
+    data object Favorites : HomeRow(
+        HomeSectionKind.FAVORITES,
+        R.string.home_breadcrumb_favorites,
+        R.string.home_video_caption_row_favorites
+    )
     data class Platform(val index: Int) : HomeRow(HomeSectionKind.PLATFORM)
-    data object Continue :
-        HomeRow(HomeSectionKind.CONTINUE, R.string.home_breadcrumb_continue)
-    data object Recommendations :
-        HomeRow(HomeSectionKind.RECOMMENDATIONS, R.string.home_breadcrumb_recommendations)
+    data object Continue : HomeRow(
+        HomeSectionKind.CONTINUE,
+        R.string.home_breadcrumb_continue,
+        R.string.home_video_caption_row_continue
+    )
+    data object Recommendations : HomeRow(
+        HomeSectionKind.RECOMMENDATIONS,
+        R.string.home_breadcrumb_recommendations,
+        R.string.home_video_caption_row_recommendations
+    )
     data object Android : HomeRow(HomeSectionKind.ANDROID)
     data object Steam : HomeRow(HomeSectionKind.STEAM)
-    data object ContinueWatching :
-        HomeRow(HomeSectionKind.CONTINUE_WATCHING, R.string.home_breadcrumb_continue_watching)
-    data object NextUp :
-        HomeRow(HomeSectionKind.NEXT_UP, R.string.home_breadcrumb_next_up)
+    data object ContinueWatching : HomeRow(
+        HomeSectionKind.CONTINUE_WATCHING,
+        R.string.home_breadcrumb_continue_watching,
+        R.string.home_video_caption_row_continue_watching
+    )
+    data object NextUp : HomeRow(
+        HomeSectionKind.NEXT_UP,
+        R.string.home_breadcrumb_next_up,
+        R.string.home_video_caption_row_next_up
+    )
     data class MediaLibrary(val index: Int) : HomeRow(HomeSectionKind.MEDIA_LIBRARY)
     data class PinnedRegular(val pinId: Long, val collectionId: Long, val name: String) :
         HomeRow(HomeSectionKind.PINNED_REGULAR)
@@ -384,9 +400,28 @@ data class HomeUiState(
     val videoPreviewClip: com.nendo.argosy.ui.components.GameVideoClip? = null,
     val muteVideoPreview: Boolean = com.nendo.argosy.ui.theme.generated.ComponentDefaults.Background.videoWallpaperMuted,
     val videoWallpaperEnabled: Boolean = false,
-    val videoWallpaperDelayMs: Long = 3000L
+    val videoWallpaperDelayMs: Long = 3000L,
+    val videoWallpaperStyle: com.nendo.argosy.data.preferences.VideoWallpaperStyle =
+        com.nendo.argosy.data.preferences.VideoWallpaperStyle.FULL_SCREEN,
+    val videoWallpaperDim: com.nendo.argosy.data.preferences.VideoWallpaperDim =
+        com.nendo.argosy.data.preferences.VideoWallpaperDim.MEDIUM,
+    val videoWallpaperFrame: com.nendo.argosy.data.preferences.VideoWallpaperFrame =
+        com.nendo.argosy.data.preferences.VideoWallpaperFrame.CLEAN,
+    val videoOverlayStyle: com.nendo.argosy.domain.model.VideoOverlayStyle = com.nendo.argosy.domain.model.VideoOverlayStyle()
 ) {
     val isVideoPreviewActive: Boolean get() = videoPreviewPhase.isActive
+
+    val videoBehindMenu: Boolean
+        get() = videoWallpaperStyle == com.nendo.argosy.data.preferences.VideoWallpaperStyle.BEHIND_MENU
+
+    val isVideoFullScreen: Boolean get() = isVideoPreviewActive && !videoBehindMenu
+
+    val videoFramed: Boolean get() = framesVideo(videoWallpaperStyle, layoutKind)
+
+    /**
+     * Whether the home art layer fades out while a clip plays. It stays drawn under a Framed clip.
+     */
+    val videoHidesHomeArt: Boolean get() = isVideoPreviewActive && !videoFramed
 
     val isVideoPreviewLoading: Boolean
         get() = videoPreviewPhase == com.nendo.argosy.ui.screens.home.delegates.VideoPreviewPhase.LOADING
@@ -395,14 +430,14 @@ data class HomeUiState(
 
     /**
      * Whether the preview hides the header and footer. Columns hides them once expanded, the other
-     * layouts while the clip plays.
+     * layouts while the clip plays full screen.
      */
     val videoChromeHidden: Boolean
         get() = when (layoutKind) {
             com.nendo.argosy.domain.model.HomeLayoutKind.COLUMNS -> videoPreviewPhase.isExpanded
             com.nendo.argosy.domain.model.HomeLayoutKind.CAROUSEL,
             com.nendo.argosy.domain.model.HomeLayoutKind.AUTO_GRID,
-            com.nendo.argosy.domain.model.HomeLayoutKind.CUSTOM_GRID -> isVideoPreviewActive
+            com.nendo.argosy.domain.model.HomeLayoutKind.CUSTOM_GRID -> isVideoFullScreen
         }
 
     val isVideoTakeoverEngaged: Boolean
@@ -705,6 +740,23 @@ data class HomeUiState(
         is HomeRow.MediaLibrary -> mediaLibraries.getOrNull(row.index)?.name?.take(6) ?: "?"
         is HomeRow.PinnedRegular -> row.name.take(6)
         is HomeRow.PinnedVirtual -> row.name.take(6)
+        HomeRow.Continue,
+        HomeRow.Recommendations,
+        HomeRow.Favorites,
+        HomeRow.ContinueWatching,
+        HomeRow.NextUp -> ""
+    }
+
+    /**
+     * The caption's full name for a row named after something in the library; empty for rows that
+     * carry [HomeRow.captionLabelRes].
+     */
+    fun captionLabelFor(row: HomeRow): String = when (row) {
+        HomeRow.Android, HomeRow.Steam -> shortLabelFor(row)
+        is HomeRow.Platform -> platforms.getOrNull(row.index)?.name.orEmpty()
+        is HomeRow.MediaLibrary -> mediaLibraries.getOrNull(row.index)?.name.orEmpty()
+        is HomeRow.PinnedRegular -> row.name
+        is HomeRow.PinnedVirtual -> row.name
         HomeRow.Continue,
         HomeRow.Recommendations,
         HomeRow.Favorites,

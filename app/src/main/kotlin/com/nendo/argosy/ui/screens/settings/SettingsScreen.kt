@@ -90,6 +90,7 @@ import com.nendo.argosy.ui.screens.settings.components.SoundPickerPopup
 import com.nendo.argosy.ui.screens.settings.delegates.BuiltinNavigationTarget
 import com.nendo.argosy.ui.screens.settings.sections.AboutSection
 import com.nendo.argosy.ui.screens.settings.sections.PresentationSection
+import com.nendo.argosy.ui.screens.settings.sections.VideoOverlaySection
 import com.nendo.argosy.ui.screens.settings.sections.AccountsSection
 import com.nendo.argosy.ui.screens.settings.sections.BiosSection
 import com.nendo.argosy.ui.screens.settings.sections.BiosDownloadFailureModal
@@ -701,6 +702,7 @@ fun SettingsScreen(
                         SettingsSection.CONTROLLER_GRIP -> ControllerGripSection(uiState, viewModel)
                         SettingsSection.HOME_SCREEN -> HomeScreenSection(uiState, viewModel)
                         SettingsSection.PRESENTATION -> PresentationSection(uiState, viewModel)
+                        SettingsSection.VIDEO_OVERLAY -> VideoOverlaySection(uiState, viewModel)
                         SettingsSection.LIBRARY_VIEW -> LibrarySection(uiState, viewModel)
                         SettingsSection.DISPLAYS -> DisplaysSection(uiState, viewModel)
                         SettingsSection.SCREENS -> ScreensSection(uiState, viewModel)
@@ -1634,6 +1636,7 @@ private fun settingsSectionTitle(uiState: SettingsUiState): String = when (uiSta
     SettingsSection.CONTROLLER_GRIP -> stringResource(R.string.settings_shell_header_controller_grip)
     SettingsSection.HOME_SCREEN -> stringResource(R.string.settings_shell_header_home_screen)
     SettingsSection.PRESENTATION -> stringResource(R.string.settings_shell_header_presentation)
+    SettingsSection.VIDEO_OVERLAY -> stringResource(R.string.settings_shell_header_video_overlay)
     SettingsSection.LIBRARY_VIEW -> stringResource(R.string.settings_shell_header_library_view)
     SettingsSection.DISPLAYS -> stringResource(R.string.settings_shell_header_displays)
     SettingsSection.SCREENS -> stringResource(R.string.settings_shell_header_screens)

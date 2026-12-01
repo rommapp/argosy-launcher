@@ -874,6 +874,31 @@
     <string name="settings_home_screen_video_muted_title">Reprodução Mudo</string>
     <!-- Second line of that row. -->
     <string name="settings_home_screen_video_muted_subtitle">Silenciar áudio do vídeo</string>
+    <string name="settings_home_screen_video_style_title">Estilo do Vídeo</string>
+    <string name="settings_home_screen_video_style_subtitle">Onde o vídeo é exibido na tela inicial</string>
+    <string name="settings_home_screen_video_style_full_screen">Tela Cheia</string>
+    <string name="settings_home_screen_video_style_behind_menu">Atrás do Menu</string>
+    <string name="settings_home_screen_video_style_framed">Emoldurado</string>
+    <string name="settings_home_screen_video_dim_title">Escurecimento do Vídeo</string>
+    <string name="settings_home_screen_video_dim_subtitle">Suavizar o vídeo para o menu continuar legível</string>
+    <string name="settings_home_screen_video_frame_title">Moldura do Vídeo</string>
+    <string name="settings_home_screen_video_frame_subtitle">Aparência da moldura ao redor do vídeo</string>
+    <string name="settings_home_screen_video_frame_clean">Simples</string>
+    <string name="settings_home_screen_video_frame_tilted">Inclinado</string>
+    <string name="settings_home_screen_video_overlay_title">Informações do Vídeo</string>
+    <string name="settings_home_screen_video_overlay_subtitle">Escolha o que aparece enquanto um clipe é reproduzido</string>
+    <string name="settings_video_overlay_section_caption">Legenda</string>
+    <string name="settings_video_overlay_section_stats">Estatísticas</string>
+    <string name="settings_video_overlay_part_cover">Capa</string>
+    <string name="settings_video_overlay_part_row_name">Nome da Fileira</string>
+    <string name="settings_video_overlay_part_name">Nome do Jogo</string>
+    <string name="settings_video_overlay_part_logo">Logo do Jogo</string>
+    <string name="settings_video_overlay_part_logo_subtitle">Mostra o nome quando o jogo não tem logo</string>
+    <string name="settings_video_overlay_part_platform">Plataforma</string>
+    <string name="settings_video_overlay_part_description">Descrição</string>
+    <string name="settings_home_screen_video_dim_light">Leve</string>
+    <string name="settings_home_screen_video_dim_medium">Médio</string>
+    <string name="settings_home_screen_video_dim_strong">Forte</string>
 
     <!-- Row title. Adjective phrase describing which games are listed: only the ones on this
          device. -->
@@ -4303,6 +4328,7 @@
     <string name="settings_search_label_about_changelog">Alterações</string>
     <string name="settings_search_crumb_home_screen">Tela Inicial</string>
     <string name="settings_search_crumb_presentation">Apresentação</string>
+    <string name="settings_search_crumb_video_overlay">Informações do Vídeo</string>
     <string name="settings_search_crumb_library_view">Biblioteca</string>
     <string name="settings_search_crumb_navigation">Navegação</string>
     <string name="settings_search_crumb_builtin_video">A/V &amp; Desempenho</string>

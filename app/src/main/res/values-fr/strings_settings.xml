@@ -462,6 +462,31 @@
     </plurals>
     <string name="settings_home_screen_video_muted_title">Lecture sans son</string>
     <string name="settings_home_screen_video_muted_subtitle">Couper le son de la vidéo</string>
+    <string name="settings_home_screen_video_style_title">Style de la vidéo</string>
+    <string name="settings_home_screen_video_style_subtitle">Où la vidéo est lue sur l\'écran d\'accueil</string>
+    <string name="settings_home_screen_video_style_full_screen">Plein écran</string>
+    <string name="settings_home_screen_video_style_behind_menu">Derrière le menu</string>
+    <string name="settings_home_screen_video_style_framed">Encadrée</string>
+    <string name="settings_home_screen_video_dim_title">Assombrissement de la vidéo</string>
+    <string name="settings_home_screen_video_dim_subtitle">Atténuer la vidéo pour garder le menu lisible</string>
+    <string name="settings_home_screen_video_frame_title">Cadre de la vidéo</string>
+    <string name="settings_home_screen_video_frame_subtitle">Apparence du cadre autour de la vidéo</string>
+    <string name="settings_home_screen_video_frame_clean">Épuré</string>
+    <string name="settings_home_screen_video_frame_tilted">Incliné</string>
+    <string name="settings_home_screen_video_overlay_title">Infos vidéo</string>
+    <string name="settings_home_screen_video_overlay_subtitle">Choisir ce qui s\'affiche pendant la lecture d\'un clip</string>
+    <string name="settings_video_overlay_section_caption">Légende</string>
+    <string name="settings_video_overlay_section_stats">Infos</string>
+    <string name="settings_video_overlay_part_cover">Jaquette</string>
+    <string name="settings_video_overlay_part_row_name">Nom de la rangée</string>
+    <string name="settings_video_overlay_part_name">Nom du jeu</string>
+    <string name="settings_video_overlay_part_logo">Logo du jeu</string>
+    <string name="settings_video_overlay_part_logo_subtitle">Affiche le nom quand un jeu n\'a pas de logo</string>
+    <string name="settings_video_overlay_part_platform">Plateforme</string>
+    <string name="settings_video_overlay_part_description">Description</string>
+    <string name="settings_home_screen_video_dim_light">Léger</string>
+    <string name="settings_home_screen_video_dim_medium">Moyen</string>
+    <string name="settings_home_screen_video_dim_strong">Fort</string>
 
     <string name="settings_home_screen_installed_only_title">Jeux installés uniquement</string>
     <string name="settings_home_screen_box_art_title">Jaquette</string>
@@ -3001,6 +3026,7 @@
     <string name="settings_search_label_about_changelog">Journal des modifications</string>
     <string name="settings_search_crumb_home_screen">Écran d\'accueil</string>
     <string name="settings_search_crumb_presentation">Présentation</string>
+    <string name="settings_search_crumb_video_overlay">Infos vidéo</string>
     <string name="settings_search_crumb_library_view">Bibliothèque</string>
     <string name="settings_search_crumb_navigation">Navigation</string>
     <string name="settings_search_crumb_builtin_video">A/V &amp; Performances</string>

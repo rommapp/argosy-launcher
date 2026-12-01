@@ -49,6 +49,9 @@ import com.nendo.argosy.data.preferences.MediaAudioLanguage
 import com.nendo.argosy.data.preferences.MediaSubtitleLanguage
 import com.nendo.argosy.data.preferences.MediaSubtitleMode
 import com.nendo.argosy.data.preferences.NewBadgePlacement
+import com.nendo.argosy.data.preferences.VideoWallpaperDim
+import com.nendo.argosy.data.preferences.VideoWallpaperFrame
+import com.nendo.argosy.data.preferences.VideoWallpaperStyle
 import com.nendo.argosy.data.preferences.HomeBackgroundMode
 import com.nendo.argosy.data.preferences.SyncFilterPreferences
 import com.nendo.argosy.data.preferences.PlatformIndicatorContent
@@ -127,6 +130,7 @@ enum class SettingsSection {
     CONTROLLER_GRIP,
     HOME_SCREEN,
     PRESENTATION,
+    VIDEO_OVERLAY,
     LIBRARY_VIEW,
     DISPLAYS,
     SCREENS,
@@ -285,6 +289,7 @@ data class DisplayState(
         com.nendo.argosy.domain.model.HomeLayoutSettings(),
     val presentationStyle: com.nendo.argosy.domain.model.PresentationStyle =
         com.nendo.argosy.domain.model.PresentationStyle(),
+    val videoOverlayStyle: com.nendo.argosy.domain.model.VideoOverlayStyle = com.nendo.argosy.domain.model.VideoOverlayStyle(),
     val presentationBackgroundBlur: Int = 0,
     val box3dCapableGames: Int = 0,
     val libraryBoxArt3d: Boolean = false,
@@ -337,6 +342,9 @@ data class DisplayState(
     val videoWallpaperEnabled: Boolean = false,
     val videoWallpaperDelaySeconds: Int = 3,
     val videoWallpaperMuted: Boolean = com.nendo.argosy.ui.theme.generated.ComponentDefaults.Background.videoWallpaperMuted,
+    val videoWallpaperStyle: VideoWallpaperStyle = VideoWallpaperStyle.FULL_SCREEN,
+    val videoWallpaperDim: VideoWallpaperDim = VideoWallpaperDim.MEDIUM,
+    val videoWallpaperFrame: VideoWallpaperFrame = VideoWallpaperFrame.CLEAN,
     val uiScale: Int = 100,
     val reduceAnimations: Boolean = false,
     val gripReserveMode: GripReserveMode = GripReserveMode.OFF,

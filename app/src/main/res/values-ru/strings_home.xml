@@ -5,6 +5,12 @@
     <string name="home_breadcrumb_favorites">Избр.</string>
     <string name="home_breadcrumb_continue_watching">Смотреть</string>
     <string name="home_breadcrumb_next_up">Далее</string>
+    <string name="home_video_caption_row_continue">Недавно сыгранные</string>
+    <string name="home_video_caption_row_recommendations">Рекомендуем вам</string>
+    <string name="home_video_caption_row_favorites">Избранное</string>
+    <string name="home_video_caption_row_continue_watching">Продолжить просмотр</string>
+    <string name="home_video_caption_row_next_up">Далее</string>
+    <string name="home_video_caption_played">Сыграно %1$s</string>
 
     <string name="home_footer_grid_engaged_play">Воспроизвести</string>
     <string name="home_footer_grid_engaged_pause">Пауза</string>

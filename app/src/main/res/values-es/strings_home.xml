@@ -5,6 +5,12 @@
     <string name="home_breadcrumb_favorites">Favoritos</string>
     <string name="home_breadcrumb_continue_watching">Ver</string>
     <string name="home_breadcrumb_next_up">A continuación</string>
+    <string name="home_video_caption_row_continue">Jugados recientemente</string>
+    <string name="home_video_caption_row_recommendations">Recomendados para ti</string>
+    <string name="home_video_caption_row_favorites">Favoritos</string>
+    <string name="home_video_caption_row_continue_watching">Seguir viendo</string>
+    <string name="home_video_caption_row_next_up">A continuación</string>
+    <string name="home_video_caption_played">%1$s jugadas</string>
 
     <string name="home_footer_grid_engaged_play">Reproducir</string>
     <string name="home_footer_grid_engaged_pause">Pausar</string>

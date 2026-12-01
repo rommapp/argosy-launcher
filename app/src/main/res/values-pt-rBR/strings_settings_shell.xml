@@ -163,6 +163,7 @@
     <string name="settings_shell_router_font_import_failed_title">Falha na importação da fonte</string>
     <string name="settings_shell_header_home_screen">Tela inicial</string>
     <string name="settings_shell_header_presentation">Apresentação</string>
+    <string name="settings_shell_header_video_overlay">Informações do Vídeo</string>
     <string name="settings_shell_header_library_view">Biblioteca</string>
     <string name="settings_shell_header_displays">Monitores</string>
     <string name="settings_shell_header_screens">Layout da tela</string>

@@ -351,6 +351,35 @@ object ComponentDefaults {
         const val pageDwellMs = 1800
     }
 
+    object VideoOverlayPreview {
+        const val maxHeightDp = 240
+        const val paneWidthRatio = 0.46f
+        const val insetRatio = 0.05f
+        const val gapRatio = 0.025f
+        const val lineGapRatio = 0.022f
+        const val coverWidthRatio = 0.12f
+        const val logoWidthRatio = 0.24f
+        const val logoHeightRatio = 0.11f
+        const val titleBarWidthRatio = 0.3f
+        const val titleBarHeightRatio = 0.05f
+        const val kickerBarWidthRatio = 0.11f
+        const val barHeightRatio = 0.03f
+        const val segmentWidthRatio = 0.055f
+        const val statBarWidthRatio = 0.035f
+        const val statIconRatio = 0.05f
+        const val avatarStepRatio = 0.6f
+        const val avatarCount = 3
+        const val descriptionBarWidthRatio = 0.4f
+        const val descriptionTailRatio = 0.65f
+        const val scrimHeightRatio = 0.62f
+        const val scrimAlpha = 0.85f
+        const val restingBlockAlpha = 0.55f
+        const val ghostAlpha = 0.7f
+        const val videoTintAlpha = 0.35f
+        const val playIconRatio = 0.16f
+        const val playIconAlpha = 0.25f
+    }
+
     object HomeColumns {
         const val slotsUltraWide = 7
         const val slotsWide = 5
@@ -390,9 +419,6 @@ object ComponentDefaults {
         const val progressLoadDebounceMs = 300
         const val takeoverBeatMs = 600
         const val takeoverInfoDelayMs = 400
-        const val takeoverLogoWidthRatio = 0.28f
-        const val takeoverCoverWidthRatio = 0.12f
-        const val takeoverScrimHeightRatio = 0.5f
         const val waterAmplitudeRatio = 0.025f
         const val compactWidthDp = 600
         const val stripWeightRatioCompact = 0.7f
@@ -403,6 +429,38 @@ object ComponentDefaults {
         const val bandTitleWeightRatioCompact = 0.55f
         const val bandTitleMaxLinesCompact = 2
         const val progressLabelMinPanelWidthDp = 240
+    }
+
+    object HomeVideoCaption {
+        const val enterDelayMs = 400
+        const val logoWidthRatio = 0.28f
+        const val logoMaxHeightRatio = 0.2f
+        const val coverWidthRatio = 0.12f
+        const val scrimHeightRatio = 0.6f
+        const val scrimMidStopRatio = 0.4f
+        const val scrimMidAlpha = 0.65f
+        const val textWidthRatio = 0.55f
+        const val descriptionMaxLines = 2
+        const val kickerShadowAlpha = 0.85f
+        const val kickerShadowBlurDp = 6
+        const val descriptionHoldMs = 5000
+        const val descriptionSlideMs = 700
+        const val descriptionFadeDp = 6
+    }
+
+    object HomeVideoFrame {
+        const val widthRatio = 0.46f
+        const val heightRatio = 0.46f
+        const val aspectRatio = 1.7778f
+        const val cornerDp = 12
+        const val shadowDp = 16
+        const val outlineDp = 1
+        const val outlineAlpha = 0.3f
+        const val tiltDegrees = 16
+        const val tiltCameraDistance = 10
+        const val artScale = 1.1f
+        const val artBlurDp = 10
+        const val artDimAlpha = 0.35f
     }
 
     object LetterJumpOverlay {

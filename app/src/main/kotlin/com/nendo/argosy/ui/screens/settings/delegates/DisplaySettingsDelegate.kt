@@ -23,6 +23,9 @@ import com.nendo.argosy.data.preferences.BoxArtCornerRadius
 import com.nendo.argosy.data.preferences.BoxArtGlowStrength
 import com.nendo.argosy.data.preferences.BoxArtShape
 import com.nendo.argosy.data.preferences.NewBadgePlacement
+import com.nendo.argosy.data.preferences.VideoWallpaperDim
+import com.nendo.argosy.data.preferences.VideoWallpaperFrame
+import com.nendo.argosy.data.preferences.VideoWallpaperStyle
 import com.nendo.argosy.data.preferences.BoxArtInnerEffect
 import com.nendo.argosy.data.preferences.GlassBorderTint
 import com.nendo.argosy.data.preferences.BoxArtInnerEffectThickness
@@ -556,6 +559,11 @@ class DisplaySettingsDelegate @Inject constructor(
         scope.launch { preferencesRepository.setPresentationStyle(style) }
     }
 
+    fun setVideoOverlayStyle(scope: CoroutineScope, style: com.nendo.argosy.domain.model.VideoOverlayStyle) {
+        _state.update { it.copy(videoOverlayStyle = style) }
+        scope.launch { preferencesRepository.setVideoOverlayStyle(style) }
+    }
+
     fun adjustPresentationBackgroundBlur(scope: CoroutineScope, delta: Int) {
         val current = _state.value.presentationBackgroundBlur
         val newValue = (current + delta).coerceIn(0, 100)
@@ -988,6 +996,27 @@ class DisplaySettingsDelegate @Inject constructor(
         scope.launch {
             preferencesRepository.setVideoWallpaperMuted(muted)
             _state.update { it.copy(videoWallpaperMuted = muted) }
+        }
+    }
+
+    fun setVideoWallpaperStyle(scope: CoroutineScope, style: VideoWallpaperStyle) {
+        scope.launch {
+            preferencesRepository.setVideoWallpaperStyle(style)
+            _state.update { it.copy(videoWallpaperStyle = style) }
+        }
+    }
+
+    fun setVideoWallpaperDim(scope: CoroutineScope, dim: VideoWallpaperDim) {
+        scope.launch {
+            preferencesRepository.setVideoWallpaperDim(dim)
+            _state.update { it.copy(videoWallpaperDim = dim) }
+        }
+    }
+
+    fun setVideoWallpaperFrame(scope: CoroutineScope, frame: VideoWallpaperFrame) {
+        scope.launch {
+            preferencesRepository.setVideoWallpaperFrame(frame)
+            _state.update { it.copy(videoWallpaperFrame = frame) }
         }
     }
 

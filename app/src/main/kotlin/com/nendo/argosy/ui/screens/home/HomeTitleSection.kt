@@ -214,7 +214,6 @@ internal fun HomeTitleSection(
     centered: Boolean,
     showMetadata: Boolean,
     modifier: Modifier = Modifier,
-    textColorOverride: Color? = null,
     titleStyle: TextStyle = MaterialTheme.typography.headlineMedium
 ) {
     val metadataAlpha by animateFloatAsState(
@@ -222,8 +221,8 @@ internal fun HomeTitleSection(
         animationSpec = tween(Motion.durationMedium),
         label = "metadataAlpha"
     )
-    val titleColor = textColorOverride ?: MaterialTheme.colorScheme.onSurface
-    val subtitleColor = textColorOverride?.copy(alpha = 0.8f) ?: MaterialTheme.colorScheme.onSurfaceVariant
+    val titleColor = MaterialTheme.colorScheme.onSurface
+    val subtitleColor = MaterialTheme.colorScheme.onSurfaceVariant
     val badges = gameStatBadges(
         rating = game?.rating,
         userRating = game?.userRating ?: 0,
@@ -275,7 +274,7 @@ internal fun HomeTitleSection(
                     }
                     FriendsActivityBadge(friends = friends, textColor = subtitleColor)
                     badges.forEach { badge ->
-                        StatBadgeItem(badge, textColorOverride ?: badge.tint, subtitleColor)
+                        StatBadgeItem(badge, badge.tint, subtitleColor)
                     }
                 }
             }

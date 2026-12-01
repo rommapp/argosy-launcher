@@ -6,6 +6,8 @@ import com.nendo.argosy.data.preferences.GridDensity
 import com.nendo.argosy.data.preferences.GripReserveMode
 import com.nendo.argosy.data.preferences.HomeBackgroundMode
 import com.nendo.argosy.data.preferences.NewBadgePlacement
+import com.nendo.argosy.data.preferences.VideoWallpaperDim
+import com.nendo.argosy.data.preferences.VideoWallpaperFrame
 import com.nendo.argosy.data.preferences.MediaStreamingQuality
 import com.nendo.argosy.data.preferences.MenuWrapMode
 import com.nendo.argosy.data.preferences.NotOnDeviceAction
@@ -32,6 +34,11 @@ import com.nendo.argosy.ui.screens.settings.sections.PresentationItem
 import com.nendo.argosy.ui.screens.settings.sections.adjustPresentationItem
 import com.nendo.argosy.ui.screens.settings.sections.presentationItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.presentationSections
+import com.nendo.argosy.ui.screens.settings.sections.VideoOverlayItem
+import com.nendo.argosy.ui.screens.settings.sections.shows
+import com.nendo.argosy.ui.screens.settings.sections.toggleVideoOverlayItem
+import com.nendo.argosy.ui.screens.settings.sections.videoOverlayItemAtFocusIndex
+import com.nendo.argosy.ui.screens.settings.sections.videoOverlaySections
 import com.nendo.argosy.ui.screens.settings.sections.BiosItem
 import com.nendo.argosy.ui.screens.settings.sections.BuiltinEmulatorItem
 import com.nendo.argosy.ui.screens.settings.sections.NavigationItem
@@ -147,6 +154,7 @@ internal class LightSectionsInput(
             SettingsSection.CONTROLLER_GRIP -> handleControllerGripLeftRight(direction)
             SettingsSection.HOME_SCREEN -> handleHomeScreenLeftRight(direction)
             SettingsSection.PRESENTATION -> handlePresentationLeftRight(direction)
+            SettingsSection.VIDEO_OVERLAY -> handleVideoOverlayLeftRight(direction)
             SettingsSection.LIBRARY_VIEW -> handleLibraryViewLeftRight(direction)
             SettingsSection.NAVIGATION -> handleNavigationLeftRight(direction)
             SettingsSection.SYNC_SETTINGS -> handleSyncSettingsLeftRight(direction)
@@ -275,6 +283,16 @@ internal class LightSectionsInput(
         return InputResult.HANDLED
     }
 
+    private fun handleVideoOverlayLeftRight(direction: Int): InputResult {
+        val style = viewModel.uiState.value.display.videoOverlayStyle
+        val item = videoOverlayItemAtFocusIndex(viewModel.uiState.value.focusedIndex, style)
+            ?: return InputResult.UNHANDLED
+        if (item is VideoOverlayItem.Header) return InputResult.UNHANDLED
+        return toggleLeftRight(direction, style.shows(item)) { shown ->
+            toggleVideoOverlayItem(style, item, shown)?.let(viewModel::setVideoOverlayStyle)
+        }
+    }
+
     private fun handleHomeScreenLeftRight(direction: Int): InputResult {
         val state = viewModel.uiState.value
         val display = state.display
@@ -296,6 +314,20 @@ internal class LightSectionsInput(
             HomeScreenItem.VideoDelay -> { viewModel.cycleVideoWallpaperDelay(direction); return InputResult.HANDLED }
             HomeScreenItem.VideoMuted ->
                 return toggleLeftRight(direction, display.videoWallpaperMuted) { viewModel.setVideoWallpaperMuted(it) }
+            HomeScreenItem.VideoStyle ->
+                return stepOption(
+                    com.nendo.argosy.ui.screens.home.videoStylesFor(display.homeLayout.selected),
+                    display.videoWallpaperStyle,
+                    direction
+                ) { viewModel.setVideoWallpaperStyle(it) }
+            HomeScreenItem.VideoDim ->
+                return stepOption(VideoWallpaperDim.entries, display.videoWallpaperDim, direction) {
+                    viewModel.setVideoWallpaperDim(it)
+                }
+            HomeScreenItem.VideoFrame ->
+                return stepOption(VideoWallpaperFrame.entries, display.videoWallpaperFrame, direction) {
+                    viewModel.setVideoWallpaperFrame(it)
+                }
             HomeScreenItem.InstalledOnly ->
                 return toggleLeftRight(direction, display.installedOnlyHome) { viewModel.setInstalledOnlyHome(it) }
             HomeScreenItem.RecentNewGames -> { viewModel.cycleRecentNewGamesLimit(direction); return InputResult.HANDLED }
@@ -532,6 +564,7 @@ internal class LightSectionsInput(
             SettingsSection.CONTROLLER_GRIP -> controllerGripSections(state.display)
             SettingsSection.HOME_SCREEN -> homeScreenSections(state.display)
             SettingsSection.PRESENTATION -> presentationSections(state.display.presentationStyle)
+            SettingsSection.VIDEO_OVERLAY -> videoOverlaySections(state.display.videoOverlayStyle)
             SettingsSection.LIBRARY_VIEW -> librarySections(LibraryLayoutState.from(state))
             SettingsSection.BIOS -> biosSections(state.bios.platformGroups, state.bios.expandedPlatformIndex)
             SettingsSection.ROMM -> rommSections(RomMLayoutState.from(state))

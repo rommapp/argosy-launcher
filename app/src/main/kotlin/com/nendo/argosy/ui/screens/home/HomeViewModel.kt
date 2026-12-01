@@ -518,6 +518,10 @@ class HomeViewModel @Inject constructor(
         boxArt3d = prefs.homeLayout.boxArt3d,
         installedOnlyHome = prefs.installedOnlyHome,
         newBadgePlacement = prefs.newBadgePlacement,
+        videoWallpaperStyle = prefs.videoWallpaperStyle,
+        videoWallpaperDim = prefs.videoWallpaperDim,
+        videoWallpaperFrame = prefs.videoWallpaperFrame,
+        videoOverlayStyle = prefs.videoOverlayStyle,
         customGridConfig = prefs.homeLayout.customGrid,
         columnsConfig = prefs.homeLayout.columns,
         layoutKind = prefs.homeLayout.selected

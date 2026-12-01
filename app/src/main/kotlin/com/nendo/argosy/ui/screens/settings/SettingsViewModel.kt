@@ -25,6 +25,9 @@ import com.nendo.argosy.data.preferences.FontSlot
 import com.nendo.argosy.data.preferences.GridDensity
 import com.nendo.argosy.data.preferences.HomeBackgroundMode
 import com.nendo.argosy.data.preferences.NewBadgePlacement
+import com.nendo.argosy.data.preferences.VideoWallpaperDim
+import com.nendo.argosy.data.preferences.VideoWallpaperFrame
+import com.nendo.argosy.data.preferences.VideoWallpaperStyle
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.remote.github.UpdateRepository
 import com.nendo.argosy.data.remote.jellyfin.JellyfinConnectionManager
@@ -1260,6 +1263,8 @@ class SettingsViewModel @Inject constructor(
         routeAdjustHomeLayoutField(this, field, direction)
     fun setPresentationStyle(style: com.nendo.argosy.domain.model.PresentationStyle) =
         displayDelegate.setPresentationStyle(viewModelScope, style)
+    fun setVideoOverlayStyle(style: com.nendo.argosy.domain.model.VideoOverlayStyle) =
+        displayDelegate.setVideoOverlayStyle(viewModelScope, style)
     fun adjustPresentationBackgroundBlur(delta: Int) = routeAdjustPresentationBackgroundBlur(this, delta)
     fun setUseAccentColorFooter(use: Boolean) = displayDelegate.setUseAccentColorFooter(viewModelScope, use)
     fun setCompactFooter(enabled: Boolean) = displayDelegate.setCompactFooter(viewModelScope, enabled)
@@ -1324,6 +1329,7 @@ class SettingsViewModel @Inject constructor(
     fun navigateToAmbientLed() = routeNavigateToAmbientLed(this)
     fun navigateToScreens() = routeNavigateToScreens(this)
     fun navigateToPresentation() = routeNavigateToPresentation(this)
+    fun navigateToVideoOverlay() = routeNavigateToVideoOverlay(this)
     fun focusScreen(index: Int) = routeFocusScreen(this, index)
     fun openScreenRoleModal() = routeOpenScreenRoleModal(this)
     fun closeScreenRoleModal() = routeCloseScreenRoleModal(this)
@@ -1569,6 +1575,10 @@ class SettingsViewModel @Inject constructor(
     fun setVideoWallpaperEnabled(enabled: Boolean) = displayDelegate.setVideoWallpaperEnabled(viewModelScope, enabled)
     fun cycleVideoWallpaperDelay(direction: Int = 1) = displayDelegate.cycleVideoWallpaperDelay(viewModelScope, direction)
     fun setVideoWallpaperMuted(muted: Boolean) = displayDelegate.setVideoWallpaperMuted(viewModelScope, muted)
+    fun setVideoWallpaperStyle(style: VideoWallpaperStyle) = displayDelegate.setVideoWallpaperStyle(viewModelScope, style)
+    fun setVideoWallpaperDim(dim: VideoWallpaperDim) = displayDelegate.setVideoWallpaperDim(viewModelScope, dim)
+    fun setVideoWallpaperFrame(frame: VideoWallpaperFrame) =
+        displayDelegate.setVideoWallpaperFrame(viewModelScope, frame)
     fun setAmbientLedEnabled(enabled: Boolean) = displayDelegate.setAmbientLedEnabled(viewModelScope, enabled)
     fun setAmbientLedBrightness(brightness: Int) = displayDelegate.setAmbientLedBrightness(viewModelScope, brightness)
     fun stepAmbientLedBrightness(direction: Int) = displayDelegate.stepAmbientLedBrightness(viewModelScope, direction)

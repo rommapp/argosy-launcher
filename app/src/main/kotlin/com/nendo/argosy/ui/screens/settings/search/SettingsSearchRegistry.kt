@@ -22,6 +22,9 @@ import com.nendo.argosy.ui.screens.settings.sections.libraryLayout
 import com.nendo.argosy.ui.screens.settings.sections.navigationLayout
 import com.nendo.argosy.ui.screens.settings.sections.platformDetailVisibilityOf
 import com.nendo.argosy.ui.screens.settings.sections.presentationLayout
+import com.nendo.argosy.ui.screens.settings.sections.HomeScreenItem
+import com.nendo.argosy.ui.screens.settings.sections.homeScreenFocusIndexOf
+import com.nendo.argosy.ui.screens.settings.sections.videoOverlayLayout
 import com.nendo.argosy.ui.screens.settings.sections.DisplaysItem
 import com.nendo.argosy.ui.screens.settings.sections.DisplaysLayoutState
 import com.nendo.argosy.ui.screens.settings.sections.AboutLayoutState
@@ -346,6 +349,27 @@ internal fun settingsSearchSource(section: SettingsSection): SettingsSearchSourc
                 interfaceFocusIndexOf(InterfaceItem.Presentation, InterfaceLayoutState.from(vm.uiState.value))
             )
             vm.navigateToPresentation()
+        }
+    )
+    SettingsSection.VIDEO_OVERLAY -> SettingsSearchSource.Rows(
+        section = SettingsSection.VIDEO_OVERLAY,
+        path = listOf(
+            R.string.settings_search_crumb_interface,
+            R.string.settings_search_crumb_home_screen,
+            R.string.settings_search_crumb_video_overlay
+        ),
+        layout = videoOverlayLayout,
+        stateOf = { it.display.videoOverlayStyle },
+        keyOf = { it.key },
+        reachable = { homeScreenFocusIndexOf(HomeScreenItem.VideoOverlay, it.display) >= 0 },
+        open = { vm ->
+            vm.navigateToSection(SettingsSection.INTERFACE)
+            vm.setFocusIndex(
+                interfaceFocusIndexOf(InterfaceItem.HomeScreen, InterfaceLayoutState.from(vm.uiState.value))
+            )
+            vm.navigateToHomeScreen()
+            vm.setFocusIndex(homeScreenFocusIndexOf(HomeScreenItem.VideoOverlay, vm.uiState.value.display))
+            vm.navigateToVideoOverlay()
         }
     )
     SettingsSection.LIBRARY_VIEW -> SettingsSearchSource.Rows(

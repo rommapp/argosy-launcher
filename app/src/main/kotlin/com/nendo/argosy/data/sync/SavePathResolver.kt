@@ -65,7 +65,8 @@ class SavePathResolver @Inject constructor(
     private val libretroSavePathResolver: com.nendo.argosy.data.emulator.LibretroSavePathResolver,
     private val saveUnitResolver: SaveUnitResolver,
     private val builtinSaveBase: com.nendo.argosy.data.emulator.BuiltinSaveBase,
-    private val duckStationCardFinder: DuckStationCardFinder
+    private val duckStationCardFinder: DuckStationCardFinder,
+    private val melonDsSaveFolder: com.nendo.argosy.data.emulator.savepath.MelonDsSaveFolder
 ) {
     private val pcsx2Cards = Pcsx2LegacyCards(
         fal,
@@ -208,6 +209,7 @@ class SavePathResolver @Inject constructor(
 
     private suspend fun besideRomDir(config: SavePathConfig, romPath: String?, platformSlug: String?): String? =
         emulatorSaveConfigRepository.besideRomDir(config, platformSlug, romPath)
+            ?: melonDsSaveFolder.saveDirFor(config, romPath)
 
     private fun isUnreadableDir(path: String): Boolean =
         fal.exists(path) && fal.isDirectory(path) && fal.listFiles(path) == null

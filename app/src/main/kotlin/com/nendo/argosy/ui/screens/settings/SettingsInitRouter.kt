@@ -82,6 +82,7 @@ internal fun routeObserveDelegateStates(vm: SettingsViewModel) {
         if (progress != null) {
             vm.emulatorDelegate.updatePickerDownloadState(progress.emulatorId, progress.state)
             vm.emulatorDelegate.updateUpdateModalProgress(progress.emulatorId, progress.state)
+            if (progress.state is EmulatorDownloadState.Installed) vm.refreshEmulators()
         } else {
             vm.emulatorDelegate.updatePickerDownloadState(null, EmulatorDownloadState.Idle)
         }
@@ -790,6 +791,7 @@ internal fun routeLoadSettings(vm: SettingsViewModel) {
             emulatorUpdateVersions = currentEmulatorState.emulatorUpdateVersions,
             coreUpdatesAvailable = currentEmulatorState.coreUpdatesAvailable
         ))
+        vm.emulatorDelegate.reopenPickerAfterReload(currentEmulatorState, filteredPlatformConfigs)
         vm.emulatorDelegate.updateCoreCounts()
         anchoredPlatformId?.let { anchorId ->
             val reanchored = filteredPlatformConfigs.indexOfFirst { it.platform.id == anchorId }

@@ -52,7 +52,8 @@ class PlayOptionsDelegate @Inject constructor(
     private val soundManager: SoundFeedbackManager,
     private val userPreferencesRepository: UserPreferencesRepository,
     private val emulatorResolver: com.nendo.argosy.data.emulator.EmulatorResolver,
-    private val stateSupportResolver: com.nendo.argosy.data.emulator.StateSupportResolver
+    private val stateSupportResolver: com.nendo.argosy.data.emulator.StateSupportResolver,
+    private val stateCacheManager: com.nendo.argosy.data.repository.StateCacheManager
 ) {
     private val _state = MutableStateFlow(PlayOptionsState())
     val state: StateFlow<PlayOptionsState> = _state.asStateFlow()
@@ -142,16 +143,19 @@ class PlayOptionsDelegate @Inject constructor(
         return action
     }
 
-    suspend fun shouldShowModeSelection(
-        gameId: Long,
-        isBuiltInEmulator: Boolean,
-        hasAchievements: Boolean
-    ): Boolean {
-        if (!isBuiltInEmulator || !hasAchievements) return false
+    /**
+     * A built-in game is fresh only when it has neither a save nor a state. Either answer of the
+     * mode prompt starts a new game, which deletes every state slot, so a game played on states
+     * alone (no battery save) must never be offered it.
+     */
+    suspend fun shouldShowModeSelection(gameId: Long): Boolean {
+        val game = gameRepository.getById(gameId) ?: return false
+        if (game.achievementCount <= 0) return false
         if (!raRepository.isLoggedIn()) return false
         if (!userPreferencesRepository.preferences.first().secureSaves) return false
         val pref = userPreferencesRepository.getBuiltinEmulatorSettings().first().defaultToHardcore
         if (pref != "ask") return false
+        if (stateCacheManager.hasStatesForGame(gameId)) return false
         val isOnline = com.nendo.argosy.util.NetworkUtils.isOnline(context)
         return getUnifiedSavesUseCase(gameId, expandHistory = false, includeServer = isOnline).isEmpty()
     }

@@ -1282,7 +1282,7 @@ class GameDetailViewModel @Inject constructor(
             val currentGame = _uiState.value.game ?: return@launch
 
             if (currentGame.isBuiltInEmulator) {
-                if (playOptionsDelegate.shouldShowModeSelection(currentGameId, true, true)) {
+                if (playOptionsDelegate.shouldShowModeSelection(currentGameId)) {
                     playOptionsDelegate.showFreshGameModeSelection(viewModelScope, currentGameId)
                     return@launch
                 }

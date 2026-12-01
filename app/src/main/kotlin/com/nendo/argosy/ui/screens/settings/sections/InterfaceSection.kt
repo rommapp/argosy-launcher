@@ -20,6 +20,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.R
 import com.nendo.argosy.data.preferences.AppLanguage
+import com.nendo.argosy.data.preferences.NoticeCorner
 import com.nendo.argosy.data.preferences.ScreenOrientationMode
 import com.nendo.argosy.ui.components.CyclePreference
 import com.nendo.argosy.ui.components.InfoPreference
@@ -112,6 +113,8 @@ internal sealed class InterfaceItem(
         Row("monthlyRecap", SECTION_RECAPS, R.string.settings_interface_monthly_recap_title)
     data object Notifications :
         Row("notifications", SECTION_NOTIFICATIONS, R.string.settings_interface_notifications_title)
+    data object NoticeCorner :
+        Row("noticeCorner", SECTION_NOTIFICATIONS, R.string.settings_interface_notice_corner_title)
     data object NotifyDownloadsFinished : Row(
         key = "notifyDownloadsFinished",
         section = SECTION_NOTIFICATIONS,
@@ -153,7 +156,7 @@ internal sealed class InterfaceItem(
                 Header("recapsHeader", SECTION_RECAPS, R.string.settings_interface_section_recaps),
                 PreLaunchRecaps, MonthlyRecap,
                 Header("notificationsHeader", SECTION_NOTIFICATIONS, R.string.settings_interface_section_notifications),
-                Notifications, NotifyDownloadsFinished, NotifyBattery, NotifyCharging, NotifyControllers
+                Notifications, NoticeCorner, NotifyDownloadsFinished, NotifyBattery, NotifyCharging, NotifyControllers
             )
     }
 }
@@ -192,7 +195,14 @@ internal fun screenOrientationLabelRes(mode: ScreenOrientationMode): Int = when 
     ScreenOrientationMode.PORTRAIT -> R.string.settings_interface_screen_orientation_portrait
 }
 
-internal val interfaceLayout = SettingsLayout<InterfaceItem, InterfaceLayoutState>(
+internal fun noticeCornerLabelRes(corner: NoticeCorner): Int = when (corner) {
+    NoticeCorner.TOP_START -> R.string.settings_interface_notice_corner_top_start
+    NoticeCorner.TOP_END -> R.string.settings_interface_notice_corner_top_end
+    NoticeCorner.BOTTOM_START -> R.string.settings_interface_notice_corner_bottom_start
+    NoticeCorner.BOTTOM_END -> R.string.settings_interface_notice_corner_bottom_end
+}
+
+internal val interfaceLayout =SettingsLayout<InterfaceItem, InterfaceLayoutState>(
     allItems = InterfaceItem.ALL,
     isFocusable = { it.isFocusable },
     visibleWhen = { item, state -> item.visibleWhen(state) },
@@ -398,6 +408,20 @@ fun InterfaceSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                     isEnabled = display.notificationsEnabled,
                     isFocused = isFocused(item),
                     onToggle = { viewModel.setNotificationsEnabled(it) }
+                )
+
+                is InterfaceItem.NoticeCorner -> CyclePreference(
+                    title = stringResource(item.labelRes),
+                    value = stringResource(noticeCornerLabelRes(display.noticeCorner)),
+                    subtitle = stringResource(R.string.settings_interface_notice_corner_subtitle),
+                    isFocused = isFocused(item),
+                    onClick = { viewModel.cycleNoticeCorner() },
+                    onPrev = { viewModel.cycleNoticeCorner(-1) },
+                    options = remember(context) {
+                        NoticeCorner.entries.map { context.getString(noticeCornerLabelRes(it)) }
+                    },
+                    onSelect = { index -> viewModel.setNoticeCorner(NoticeCorner.entries[index]) },
+                    pickerRequestToken = pickerToken(item)
                 )
 
                 is InterfaceItem.NotifyDownloadsFinished -> SwitchPreference(

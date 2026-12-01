@@ -14,6 +14,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -35,13 +36,18 @@ private const val CHECK_DELAY_MS = 700L
 private const val VISIBLE_MS = 1700L
 private const val FADE_OUT_MS = 300
 
+/**
+ * Plays the save mark for a save written at [writtenAt] and calls [onHidden] once it has faded
+ * out.
+ */
 @Composable
-fun SaveWrittenIndicator(writtenAt: Long, modifier: Modifier = Modifier) {
+fun SaveWrittenIndicator(writtenAt: Long, modifier: Modifier = Modifier, onHidden: () -> Unit = {}) {
     val visibility = remember { Animatable(0f) }
     val helmRotation = remember { Animatable(0f) }
     val helmAlpha = remember { Animatable(1f) }
     val checkScale = remember { Animatable(0f) }
     val reduced = reducedMotion()
+    val hidden = rememberUpdatedState(onHidden)
 
     LaunchedEffect(writtenAt) {
         if (writtenAt == 0L) return@LaunchedEffect
@@ -51,6 +57,7 @@ fun SaveWrittenIndicator(writtenAt: Long, modifier: Modifier = Modifier) {
             visibility.snapTo(1f)
             delay(VISIBLE_MS)
             visibility.snapTo(0f)
+            hidden.value()
             return@LaunchedEffect
         }
         helmRotation.snapTo(0f)
@@ -70,6 +77,7 @@ fun SaveWrittenIndicator(writtenAt: Long, modifier: Modifier = Modifier) {
         }
         delay(VISIBLE_MS - CHECK_DELAY_MS)
         visibility.animateTo(0f, tween(FADE_OUT_MS))
+        hidden.value()
     }
 
     if (visibility.value == 0f) return

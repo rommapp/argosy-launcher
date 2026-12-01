@@ -766,23 +766,20 @@
     <string name="ui_launch_overlay_cancel">Annuler</string>
     <string name="ui_launch_overlay_cancel_option">Annuler le lancement</string>
     <string name="ui_launch_overlay_cancel_option_subtitle">Revenir sans lancer le jeu</string>
-    <string name="ui_launch_overlay_wait_previous">Fin du lancement précédent en cours</string>
-    <string name="ui_launch_overlay_wait_recap">Chargement de votre dernière session en cours</string>
-    <string name="ui_launch_overlay_wait_save">Synchronisation de votre sauvegarde en cours</string>
-    <string name="ui_launch_overlay_wait_core">Téléchargement du cœur de l\'émulateur en cours</string>
-    <string name="ui_launch_overlay_wait_core_sized">Téléchargement du cœur de l\'émulateur en cours &#183; %1$s</string>
-    <string name="ui_launch_overlay_wait_prepare">Préparation de l\'émulateur en cours</string>
-    <string name="ui_launch_overlay_wait_emulator_settings">Finalisation des réglages de l\'émulateur</string>
     <string name="ui_launch_overlay_failed_connect">RomM n\'a pas répondu. Démarrage avec la sauvegarde de cet appareil.</string>
     <string name="ui_launch_overlay_failed_timeout">RomM a mis trop de temps à répondre. Démarrage avec la sauvegarde de cet appareil.</string>
     <string name="ui_launch_overlay_failed_download">Votre sauvegarde n\'a pas pu être téléchargée. Démarrage avec la sauvegarde de cet appareil.</string>
     <string name="ui_launch_overlay_failed_write">Votre sauvegarde n\'a pas pu être écrite. Démarrage avec la sauvegarde de cet appareil.</string>
-    <string name="ui_launch_overlay_percent">%1$d %%</string>
-    <plurals name="ui_launch_overlay_percent_eta">
-        <item quantity="one">%1$d %% &#183; encore environ %2$d seconde</item>
-        <item quantity="many">%1$d %% &#183; encore environ %2$d secondes</item>
-        <item quantity="other">%1$d %% &#183; encore environ %2$d secondes</item>
-    </plurals>
+    <string name="ui_launch_status_finishing_previous">Fin du lancement précédent</string>
+    <string name="ui_launch_status_loading_recap">Chargement de votre dernière session</string>
+    <string name="ui_launch_status_checking_saves">Vérification des sauvegardes</string>
+    <string name="ui_launch_status_downloading_save">Téléchargement de la sauvegarde</string>
+    <string name="ui_launch_status_restoring_save">Restauration de la sauvegarde</string>
+    <string name="ui_launch_status_downloading_core">Téléchargement du cœur d\'émulation</string>
+    <string name="ui_launch_status_preparing">Préparation de l\'émulateur</string>
+    <string name="ui_launch_status_emulator_settings">Application des réglages de l\'émulateur</string>
+    <string name="ui_launch_status_starting">Démarrage</string>
+    <string name="ui_launch_status_restoring_state">Restauration de l\'état</string>
     <string name="ui_launch_overlay_hint_cancel">Annuler</string>
     <string name="ui_launch_overlay_launcher_choice_title">Choisir un lanceur</string>
     <string name="ui_launch_overlay_launcher_choice_message">%1$s est installé dans plusieurs lanceurs. Épinglez-en un avec \"Changer de lanceur\" sur la page du jeu pour ne plus voir cette question.</string>
@@ -1045,7 +1042,8 @@
         <item quantity="many">%d sauvegardes synchronisées</item>
         <item quantity="other">%d sauvegardes synchronisées</item>
     </plurals>
-    <string name="ui_sync_notice_batch_subtitle">%1$s, +%2$d de plus</string>
+    <string name="ui_sync_notice_batch_names_two">%1$s, %2$s</string>
+    <string name="ui_sync_notice_batch_names_more">%1$s, %2$s +%3$d</string>
     <string name="ui_sync_notice_upload_failed_title">Échec de l\'envoi</string>
     <string name="ui_sync_notice_download_failed_title">Échec du téléchargement</string>
     <string name="ui_sync_notice_failed_game_with_slot">%1$s (%2$s)</string>

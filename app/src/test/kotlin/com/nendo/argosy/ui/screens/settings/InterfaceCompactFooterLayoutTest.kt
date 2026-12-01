@@ -107,6 +107,19 @@ class InterfaceCompactFooterLayoutTest {
     }
 
     @Test
+    fun `the notice position row follows the notifications toggle and stays while notices are off`() {
+        val off = InterfaceLayoutState(display = DisplayState(notificationsEnabled = false))
+
+        assertEquals(
+            interfaceFocusIndexOf(InterfaceItem.Notifications, layoutState) + 1,
+            interfaceFocusIndexOf(InterfaceItem.NoticeCorner, layoutState)
+        )
+        assertTrue(InterfaceItem.NoticeCorner.visibleWhen(off))
+        val index = interfaceFocusIndexOf(InterfaceItem.NoticeCorner, off)
+        assertEquals(InterfaceItem.NoticeCorner, interfaceItemAtFocusIndex(index, off))
+    }
+
+    @Test
     fun `the system bar rows follow compact footer in the general group`() {
         val order = listOf(
             InterfaceItem.CompactFooter,

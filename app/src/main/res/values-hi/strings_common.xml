@@ -738,22 +738,20 @@
     <string name="ui_launch_overlay_cancel">रद्द करें</string>
     <string name="ui_launch_overlay_cancel_option">लॉन्च रद्द करें</string>
     <string name="ui_launch_overlay_cancel_option_subtitle">गेम शुरू किए बिना वापस जाएँ</string>
-    <string name="ui_launch_overlay_wait_previous">पिछला लॉन्च अभी भी पूरा हो रहा है</string>
-    <string name="ui_launch_overlay_wait_recap">आपका पिछला सत्र अभी भी लोड हो रहा है</string>
-    <string name="ui_launch_overlay_wait_save">आपकी सेव अभी भी सिंक हो रही है</string>
-    <string name="ui_launch_overlay_wait_core">एमुलेटर कोर अभी भी डाउनलोड हो रहा है</string>
-    <string name="ui_launch_overlay_wait_core_sized">एमुलेटर कोर अभी भी डाउनलोड हो रहा है &#183; %1$s</string>
-    <string name="ui_launch_overlay_wait_prepare">एमुलेटर अभी भी तैयार हो रहा है</string>
-    <string name="ui_launch_overlay_wait_emulator_settings">एमुलेटर की सेटिंग्स पूरी हो रही हैं</string>
     <string name="ui_launch_overlay_failed_connect">RomM ने जवाब नहीं दिया। इस डिवाइस की सेव के साथ शुरू हो रहा है।</string>
     <string name="ui_launch_overlay_failed_timeout">RomM ने जवाब देने में बहुत देर लगाई। इस डिवाइस की सेव के साथ शुरू हो रहा है।</string>
     <string name="ui_launch_overlay_failed_download">आपकी सेव डाउनलोड नहीं हो सकी। इस डिवाइस की सेव के साथ शुरू हो रहा है।</string>
     <string name="ui_launch_overlay_failed_write">आपकी सेव लिखी नहीं जा सकी। इस डिवाइस की सेव के साथ शुरू हो रहा है।</string>
-    <string name="ui_launch_overlay_percent">%1$d%%</string>
-    <plurals name="ui_launch_overlay_percent_eta">
-        <item quantity="one">%1$d%% &#183; लगभग %2$d सेकंड बाकी</item>
-        <item quantity="other">%1$d%% &#183; लगभग %2$d सेकंड बाकी</item>
-    </plurals>
+    <string name="ui_launch_status_finishing_previous">पिछला लॉन्च पूरा हो रहा है</string>
+    <string name="ui_launch_status_loading_recap">पिछला सेशन लोड हो रहा है</string>
+    <string name="ui_launch_status_checking_saves">सेव जाँची जा रही हैं</string>
+    <string name="ui_launch_status_downloading_save">सेव डाउनलोड हो रही है</string>
+    <string name="ui_launch_status_restoring_save">सेव रीस्टोर हो रही है</string>
+    <string name="ui_launch_status_downloading_core">एम्युलेटर कोर डाउनलोड हो रहा है</string>
+    <string name="ui_launch_status_preparing">एम्युलेटर तैयार हो रहा है</string>
+    <string name="ui_launch_status_emulator_settings">एम्युलेटर सेटिंग्स लागू हो रही हैं</string>
+    <string name="ui_launch_status_starting">शुरू हो रहा है</string>
+    <string name="ui_launch_status_restoring_state">स्टेट रीस्टोर हो रहा है</string>
     <string name="ui_launch_overlay_hint_cancel">रद्द करें</string>
     <string name="ui_launch_overlay_launcher_choice_title">लॉन्चर चुनें</string>
     <string name="ui_launch_overlay_launcher_choice_message">%1$s एक से अधिक लॉन्चर में इंस्टॉल है। यह सवाल बंद करने के लिए गेम के पेज पर \"लॉन्चर बदलें\" से एक लॉन्चर पिन करें।</string>
@@ -1006,7 +1004,8 @@
         <item quantity="one">%d सेव सिंक हुआ</item>
         <item quantity="other">%d सेव सिंक हुए</item>
     </plurals>
-    <string name="ui_sync_notice_batch_subtitle">%1$s, +%2$d और</string>
+    <string name="ui_sync_notice_batch_names_two">%1$s, %2$s</string>
+    <string name="ui_sync_notice_batch_names_more">%1$s, %2$s +%3$d</string>
     <string name="ui_sync_notice_upload_failed_title">अपलोड विफल</string>
     <string name="ui_sync_notice_download_failed_title">डाउनलोड विफल</string>
     <string name="ui_sync_notice_failed_game_with_slot">%1$s (%2$s)</string>

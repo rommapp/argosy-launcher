@@ -3,20 +3,6 @@ package com.nendo.argosy.ui.common
 import androidx.annotation.StringRes
 import com.nendo.argosy.R
 import com.nendo.argosy.domain.model.LaunchFailure
-import com.nendo.argosy.domain.model.LaunchPhase
-
-@get:StringRes
-val LaunchPhase.waitLabelRes: Int?
-    get() = when (this) {
-        LaunchPhase.PREVIOUS -> R.string.ui_launch_overlay_wait_previous
-        LaunchPhase.RECAP_LOADING -> R.string.ui_launch_overlay_wait_recap
-        LaunchPhase.SAVE -> R.string.ui_launch_overlay_wait_save
-        LaunchPhase.CORE -> R.string.ui_launch_overlay_wait_core
-        LaunchPhase.PREPARE -> R.string.ui_launch_overlay_wait_prepare
-        LaunchPhase.EMULATOR_SETTINGS -> R.string.ui_launch_overlay_wait_emulator_settings
-        LaunchPhase.LAUNCHING -> null
-        LaunchPhase.QUESTION -> null
-    }
 
 @get:StringRes
 val LaunchFailure.labelRes: Int

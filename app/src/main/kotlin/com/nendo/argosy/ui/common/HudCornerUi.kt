@@ -2,6 +2,7 @@ package com.nendo.argosy.ui.common
 
 import androidx.annotation.StringRes
 import com.nendo.argosy.R
+import com.nendo.argosy.data.preferences.NoticeCorner
 import com.nendo.argosy.ui.components.HudCorner
 
 /**
@@ -29,6 +30,18 @@ val HudCorner.labelRes: Int
         HudCorner.TOP_RIGHT -> R.string.settings_hudcorner_top_right
         HudCorner.BOTTOM_LEFT -> R.string.settings_hudcorner_bottom_left
         HudCorner.BOTTOM_RIGHT -> R.string.settings_hudcorner_bottom_right
+    }
+
+/**
+ * The corner the HUD asks the overlay allocator for. Left and right follow the layout direction,
+ * as the HUD always has.
+ */
+val HudCorner.overlayCorner: NoticeCorner
+    get() = when (this) {
+        HudCorner.TOP_LEFT -> NoticeCorner.TOP_START
+        HudCorner.TOP_RIGHT -> NoticeCorner.TOP_END
+        HudCorner.BOTTOM_LEFT -> NoticeCorner.BOTTOM_START
+        HudCorner.BOTTOM_RIGHT -> NoticeCorner.BOTTOM_END
     }
 
 fun hudCornerFromStored(value: String?): HudCorner {

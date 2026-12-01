@@ -51,12 +51,14 @@ import com.nendo.argosy.ui.components.launch.LaunchHostSignal
 import com.nendo.argosy.ui.components.launch.heroOriginFor
 import com.nendo.argosy.ui.components.launch.LaunchQuestionCard
 import com.nendo.argosy.ui.components.launch.LaunchQuestionChoice
+import com.nendo.argosy.ui.components.launch.LaunchStatusPhase
 import com.nendo.argosy.ui.components.launch.LaunchVeil
 import com.nendo.argosy.ui.components.launch.MakeRoomContent
 import com.nendo.argosy.ui.components.launch.darkensForLaunch
 import com.nendo.argosy.ui.components.launch.mirrorsToPresentation
 import com.nendo.argosy.ui.components.launch.opensOnSurface
 import com.nendo.argosy.ui.components.launch.showsCancelHint
+import com.nendo.argosy.ui.components.launch.statusPhase
 import com.nendo.argosy.ui.components.launch.veilsDisplay
 import com.nendo.argosy.ui.components.recap.LaunchRecapCard
 import com.nendo.argosy.ui.components.recap.LaunchRecapCompactCard
@@ -199,6 +201,18 @@ fun LaunchVeilMirror(
         modifier = modifier,
         veiledSinceMs = progress?.stepStartedAtMs
     )
+}
+
+/**
+ * The status line's phase for the launch in progress; null while none runs or it is asking the
+ * player something.
+ */
+@Composable
+fun launchStatusPhase(): LaunchStatusPhase? {
+    val context = LocalContext.current
+    val tracker = remember { launchProgressEntryPoint(context).launchProgressTracker() }
+    val progress by tracker.progress.collectAsState()
+    return progress?.step?.statusPhase
 }
 
 /**

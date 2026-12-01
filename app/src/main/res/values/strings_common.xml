@@ -1719,19 +1719,6 @@
     <string name="ui_launch_overlay_cancel">Cancel</string>
     <string name="ui_launch_overlay_cancel_option">Cancel launch</string>
     <string name="ui_launch_overlay_cancel_option_subtitle">Go back without starting the game</string>
-    <!-- Line under the game title when the launch is still waiting for the previous launch to end. -->
-    <string name="ui_launch_overlay_wait_previous">Still finishing the previous launch</string>
-    <!-- Line under the game title when the summary of the player's last session is slow to load. -->
-    <string name="ui_launch_overlay_wait_recap">Still loading your last session</string>
-    <!-- Line under the game title when the save sync with the server runs long. "Save" is the noun: the game's save file. -->
-    <string name="ui_launch_overlay_wait_save">Still syncing your save</string>
-    <!-- Line under the game title when the emulator core download runs long. "Core" is the emulator core that runs the game. -->
-    <string name="ui_launch_overlay_wait_core">Still downloading the emulator core</string>
-    <!-- Same line with the download size. %1$s is a size such as "12.3 MB". -->
-    <string name="ui_launch_overlay_wait_core_sized">Still downloading the emulator core &#183; %1$s</string>
-    <!-- Line under the game title when the emulator setup runs long. -->
-    <string name="ui_launch_overlay_wait_prepare">Still preparing the emulator</string>
-    <string name="ui_launch_overlay_wait_emulator_settings">Finishing emulator settings</string>
     <!-- Shown when the RomM server did not answer; the game still starts. "RomM" is a product name; leave it untranslated. -->
     <string name="ui_launch_overlay_failed_connect">RomM didn\'t answer. Starting with the save on this device.</string>
     <!-- Shown when the RomM server is reachable but did not answer within the pre-launch budget; the game still starts. "RomM" is a product name; leave it untranslated. -->
@@ -1740,13 +1727,26 @@
     <string name="ui_launch_overlay_failed_download">Your save couldn\'t be downloaded. Starting with the save on this device.</string>
     <!-- Shown when the downloaded save could not be written to the device; the game still starts with the local save. -->
     <string name="ui_launch_overlay_failed_write">Your save couldn\'t be written. Starting with the save on this device.</string>
-    <!-- Download progress. %1$d is a whole percent from 0 to 100. -->
-    <string name="ui_launch_overlay_percent">%1$d%%</string>
-    <!-- Download progress with the time left. %1$d is a whole percent, %2$d the seconds left. -->
-    <plurals name="ui_launch_overlay_percent_eta">
-        <item quantity="one">%1$d%% &#183; about %2$d second left</item>
-        <item quantity="other">%1$d%% &#183; about %2$d seconds left</item>
-    </plurals>
+    <!-- One-line status in a small pill in a screen corner while a game launches. Rewritten in place as the launch moves on; keep each short. This one: waiting for an earlier, cancelled launch to end. -->
+    <string name="ui_launch_status_finishing_previous">Finishing the last launch</string>
+    <!-- Launch status pill: loading the summary of the player's last session with this game. -->
+    <string name="ui_launch_status_loading_recap">Loading your last session</string>
+    <!-- Launch status pill: asking the server whether a newer save exists. "Saves" is the noun: the game's save files. -->
+    <string name="ui_launch_status_checking_saves">Checking saves</string>
+    <!-- Launch status pill: downloading the game's save file from the server. "Save" is the noun. -->
+    <string name="ui_launch_status_downloading_save">Downloading save</string>
+    <!-- Launch status pill: writing the downloaded save file into place for the emulator. "Save" is the noun. -->
+    <string name="ui_launch_status_restoring_save">Restoring save</string>
+    <!-- Launch status pill: downloading the emulator core that runs the game. -->
+    <string name="ui_launch_status_downloading_core">Downloading emulator core</string>
+    <!-- Launch status pill: setting up the emulator before it opens. -->
+    <string name="ui_launch_status_preparing">Preparing emulator</string>
+    <!-- Launch status pill: writing the player's settings into the emulator's configuration. -->
+    <string name="ui_launch_status_emulator_settings">Applying emulator settings</string>
+    <!-- Launch status pill: the emulator is opening the game. Verb, progressive. -->
+    <string name="ui_launch_status_starting">Starting</string>
+    <!-- Launch status pill: loading the save state the game was left in. "State" means a save state (a snapshot of the running game), not a status. -->
+    <string name="ui_launch_status_restoring_state">Restoring state</string>
     <!-- Footer hint beside the cancel button glyph while a game launches. -->
     <string name="ui_launch_overlay_hint_cancel">Cancel</string>
     <!-- Title of the question shown when two installed Steam launchers both have this game installed. -->
@@ -2286,9 +2286,11 @@
         <item quantity="one">%d save synced</item>
         <item quantity="other">%d saves synced</item>
     </plurals>
-    <!-- Second line of that message when more games synced than fit. %1$s is the titles that
-         fit, %2$d how many are left over. -->
-    <string name="ui_sync_notice_batch_subtitle">%1$s, +%2$d more</string>
+    <!-- Second line of that message when two games synced. %1$s and %2$s are game titles. -->
+    <string name="ui_sync_notice_batch_names_two">%1$s, %2$s</string>
+    <!-- Second line of that message when more than two games synced. %1$s and %2$s are the first
+         two game titles, %3$d how many more are not listed. Keep it short. -->
+    <string name="ui_sync_notice_batch_names_more">%1$s, %2$s +%3$d</string>
     <!-- Heading of the brief message shown when a save could not be sent to the server. -->
     <string name="ui_sync_notice_upload_failed_title">Upload Failed</string>
     <!-- Heading of the brief message shown when a save could not be fetched from the server. -->

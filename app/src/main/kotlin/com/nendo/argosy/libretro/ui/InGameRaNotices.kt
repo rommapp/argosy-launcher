@@ -3,10 +3,11 @@ package com.nendo.argosy.libretro.ui
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.EmojiEvents
 import com.nendo.argosy.R
+import com.nendo.argosy.core.notification.NoticeImage
 import com.nendo.argosy.core.notification.NotificationDuration
 import com.nendo.argosy.core.notification.NotificationText
 import com.nendo.argosy.ui.notification.InGameNotice
-import com.nendo.argosy.ui.notification.InGameNoticeIcon
+import com.nendo.argosy.ui.notification.NoticeBandArt
 import com.nendo.argosy.ui.notification.NotificationSeverity
 import com.nendo.argosy.ui.theme.generated.ColorTokens
 
@@ -32,7 +33,8 @@ fun AchievementUnlock.toInGameNotice(): InGameNotice = InGameNotice(
     ),
     body = NotificationText.Raw(title),
     durationMs = NotificationDuration.MEDIUM.ms,
-    icon = badgeUrl?.let { InGameNoticeIcon.Image(it) } ?: InGameNoticeIcon.Glyph(Icons.Filled.EmojiEvents),
+    icon = badgeUrl?.let { NoticeBandArt.Images(listOf(NoticeImage.Cover(it))) }
+        ?: NoticeBandArt.Glyph(Icons.Filled.EmojiEvents),
     accent = if (isHardcore) {
         ColorTokens.Domain.AchievementTier.hardcore
     } else {

@@ -10,41 +10,38 @@ import android.view.Display
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.ComposeView
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.lifecycle.setViewTreeViewModelStoreOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
-import coil.compose.AsyncImage
 import com.nendo.argosy.DualScreenManagerHolder
 import com.nendo.argosy.core.input.ConnectedControllerTracker
 import com.nendo.argosy.core.notification.NotificationManager
 import com.nendo.argosy.core.notification.ResolvedNotice
 import com.nendo.argosy.core.notification.severity
+import com.nendo.argosy.data.preferences.NoticeCorner
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.hardware.AmbientLedManager
 import com.nendo.argosy.hardware.ComposeWindowOwner
-import com.nendo.argosy.ui.quickpanel.QuickPanelOverlay
-import com.nendo.argosy.ui.screens.running.ResumeOverlay
+import com.nendo.argosy.ui.common.OverlayKind
+import com.nendo.argosy.ui.common.OverlayPanelState
+import com.nendo.argosy.ui.common.OverlayPlacement
+import com.nendo.argosy.ui.common.OverlayRequest
+import com.nendo.argosy.ui.common.placeOverlays
 import com.nendo.argosy.ui.theme.ArgosyDarkTheme
-import com.nendo.argosy.ui.theme.Dimens
-import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.ThemeViewModel
-import com.nendo.argosy.ui.theme.generated.DimensionTokens
-import com.nendo.argosy.ui.theme.generated.MotionTokens
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -52,37 +49,32 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
  * Draws [NotificationManager.overAppNotices] one at a time in a window above whatever app is on
- * the game's display, never focusable or touchable. The window exists only while a card shows,
- * waits while the quick panel or the Resume overlay is open, and needs the draw-over-apps
- * permission.
+ * the game's display, in the corner the notice settings name, never focusable or touchable. A
+ * notice with the key of the one on screen replaces it in place. The window exists only while a
+ * notice is held, and needs the draw-over-apps permission. While [OverlayPanelState] has a panel
+ * open on that display the band hides and its hold pauses, and later notices wait behind it.
  */
 @Singleton
 class OverAppNoticeWindow @Inject constructor(
     @ApplicationContext private val context: Context,
     private val notificationManager: NotificationManager,
-    quickPanelOverlay: QuickPanelOverlay,
-    resumeOverlay: ResumeOverlay,
     private val preferencesRepository: UserPreferencesRepository,
     private val ambientLedManager: AmbientLedManager,
     private val controllerTracker: ConnectedControllerTracker
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private val overlayOpen: StateFlow<Boolean> =
-        combine(quickPanelOverlay.isOpen, resumeOverlay.isOpen) { panel, resume -> panel || resume }
-            .stateIn(scope, SharingStarted.Eagerly, quickPanelOverlay.isOpen.value || resumeOverlay.isOpen.value)
     private val pending = ArrayDeque<ResolvedNotice>()
+    private val showing = MutableStateFlow<ResolvedNotice?>(null)
     private var collector: Job? = null
     private var drain: Job? = null
 
@@ -94,6 +86,11 @@ class OverAppNoticeWindow @Inject constructor(
     }
 
     private fun enqueue(notice: ResolvedNotice) {
+        val shown = showing.value
+        if (notice.key != null && shown?.key == notice.key) {
+            showing.value = notice
+            return
+        }
         val queuedIndex = notice.key?.let { key -> pending.indexOfFirst { it.key == key } } ?: -1
         if (queuedIndex >= 0) pending[queuedIndex] = notice else pending.addLast(notice)
         if (drain?.isActive != true) drain = scope.launch { drainQueue() }
@@ -101,21 +98,27 @@ class OverAppNoticeWindow @Inject constructor(
 
     private suspend fun drainQueue() {
         while (pending.isNotEmpty()) {
-            overlayOpen.first { open -> !open }
+            val displayId = gameDisplayId()
+            OverlayPanelState.isOpenOn(displayId).first { open -> !open }
             if (!Settings.canDrawOverlays(context)) {
                 pending.clear()
                 return
             }
-            present(pending.removeFirst())
+            present(pending.removeFirst(), displayId)
         }
     }
 
-    private suspend fun present(notice: ResolvedNotice) {
-        val windowContext = windowContextFor(gameDisplayId()) ?: return
+    private suspend fun present(notice: ResolvedNotice, displayId: Int) {
+        val windowContext = windowContextFor(displayId) ?: return
         val windowManager = windowContext.getSystemService(WindowManager::class.java) ?: return
+        val placement = placeOverlays(
+            listOf(OverlayRequest(OverlayKind.NOTICES, notificationManager.preferences.value.corner))
+        ).getValue(OverlayKind.NOTICES)
         val owner = ComposeWindowOwner()
         val theme = ViewModelProvider(owner.viewModelStore, ThemeFactory())[ThemeViewModel::class.java]
         val finished = CompletableDeferred<Unit>()
+        val gated = OverlayPanelState.isOpenOn(displayId)
+        showing.value = notice
         owner.start()
         val view = ComposeView(windowContext).apply {
             setViewTreeLifecycleOwner(owner)
@@ -123,18 +126,23 @@ class OverAppNoticeWindow @Inject constructor(
             setViewTreeViewModelStoreOwner(owner)
             setContent {
                 ArgosyDarkTheme(viewModel = theme) {
-                    OverAppNoticeCard(
-                        notice = notice,
-                        panelOpen = overlayOpen,
-                        onFinished = { finished.complete(Unit) }
+                    OverAppNoticeBand(
+                        notice = showing,
+                        placement = placement,
+                        gated = gated,
+                        onFinished = {
+                            showing.value = null
+                            finished.complete(Unit)
+                        }
                     )
                 }
             }
         }
-        val added = runCatching { windowManager.addView(view, layoutParams(windowContext)) }
+        val added = runCatching { windowManager.addView(view, layoutParams(placement.corner)) }
             .onFailure { Log.w(TAG, "addView failed", it) }
             .isSuccess
         if (added) finished.await()
+        showing.value = null
         removeView(windowManager, view)
         owner.stop()
     }
@@ -144,8 +152,7 @@ class OverAppNoticeWindow @Inject constructor(
             .onFailure { Log.w(TAG, "removeView failed", it) }
     }
 
-    private fun layoutParams(windowContext: Context): WindowManager.LayoutParams {
-        val density = windowContext.resources.displayMetrics.density
+    private fun layoutParams(corner: NoticeCorner): WindowManager.LayoutParams {
         return WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.WRAP_CONTENT,
@@ -155,9 +162,8 @@ class OverAppNoticeWindow @Inject constructor(
                 WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
             PixelFormat.TRANSLUCENT
         ).apply {
-            gravity = Gravity.BOTTOM or Gravity.END
-            x = (DimensionTokens.Layout.noticeOverAppEndInset * density).toInt()
-            y = (DimensionTokens.Layout.noticeOverAppBottomInset * density).toInt()
+            gravity = (if (corner.isTop) Gravity.TOP else Gravity.BOTTOM) or
+                (if (corner.isStart) Gravity.START else Gravity.END)
         }
     }
 
@@ -195,40 +201,28 @@ class OverAppNoticeWindow @Inject constructor(
 }
 
 @Composable
-private fun OverAppNoticeCard(
-    notice: ResolvedNotice,
-    panelOpen: StateFlow<Boolean>,
+private fun OverAppNoticeBand(
+    notice: StateFlow<ResolvedNotice?>,
+    placement: OverlayPlacement,
+    gated: Flow<Boolean>,
     onFinished: () -> Unit
 ) {
-    var visible by remember { mutableStateOf(false) }
-    LaunchedEffect(notice) {
-        visible = true
-        withTimeoutOrNull(notice.duration.ms) { panelOpen.first { open -> open } }
-        visible = false
-        delay(maxOf(MotionTokens.Tween.noticeRevealMs, Motion.durationContent).toLong())
+    val shown = notice.collectAsState().value ?: return
+    var frame by remember { mutableStateOf(NoticeHoldFrame.Hidden) }
+    LaunchedEffect(shown) {
+        runNoticeHold(shown.duration.ms, gated, onFrame = { frame = it })
+        frame = frame.copy(visible = false)
+        delay(NOTICE_BAND_EXIT_MS)
         onFinished()
     }
-    val imagePath = notice.imagePath
-    val icon: (@Composable (Color) -> Unit)? = if (imagePath == null) {
-        null
-    } else {
-        { _ ->
-            AsyncImage(
-                model = imagePath,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .size(Dimens.avatarMd)
-                    .clip(RoundedCornerShape(Dimens.radiusSm))
-            )
-        }
-    }
-    NotificationCard(
-        visible = visible,
-        severity = notice.type.severity(),
-        title = notice.title,
-        body = notice.body,
-        accentOverride = notice.accentColor?.let { Color(it) },
-        icon = icon
+    NoticeBand(
+        visible = frame.visible,
+        corner = placement.corner,
+        text = NoticeBandText(title = shown.title, subtitle = shown.body),
+        art = shown.images.takeIf { it.isNotEmpty() }?.let { NoticeBandArt.Images(it, shown.imageTotal) }
+            ?: NoticeBandArt.Mark,
+        accent = shown.accentColor?.let { Color(it) } ?: shown.type.severity().accentColor(),
+        bar = frame.holdBar(durationMs = shown.duration.ms, restartKey = shown),
+        modifier = Modifier.padding(placement.bandEdgeInsets())
     )
 }

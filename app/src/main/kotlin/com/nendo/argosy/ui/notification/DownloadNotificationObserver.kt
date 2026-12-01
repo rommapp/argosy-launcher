@@ -107,7 +107,7 @@ class DownloadNotificationObserver @Inject constructor(
             title = title,
             subtitle = subtitle,
             type = type,
-            imagePath = progress.coverPath,
+            images = NoticeImage.coverOf(progress.coverPath),
             duration = if (immediate) NotificationDuration.MEDIUM else NotificationDuration.SHORT,
             key = "download-${progress.gameId}",
             immediate = immediate,

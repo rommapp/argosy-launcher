@@ -637,6 +637,7 @@ internal fun routeLoadSettings(vm: SettingsViewModel) {
             notifyBattery = prefs.notifyBattery,
             notifyCharging = prefs.notifyCharging,
             notifyControllers = prefs.notifyControllers,
+            noticeCorner = prefs.noticeCorner,
             iconPack = prefs.iconPack,
             iconPacks = iconPacks,
             boxArtShape = prefs.boxArtShape,

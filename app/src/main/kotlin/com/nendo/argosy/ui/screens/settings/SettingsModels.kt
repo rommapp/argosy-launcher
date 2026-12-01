@@ -306,6 +306,8 @@ data class DisplayState(
     val notifyBattery: Boolean = true,
     val notifyCharging: Boolean = true,
     val notifyControllers: Boolean = true,
+    val noticeCorner: com.nendo.argosy.data.preferences.NoticeCorner =
+        com.nendo.argosy.data.preferences.NoticeCorner.DEFAULT,
     val iconPack: String? = null,
     val iconPacks: List<com.nendo.argosy.data.model.IconPack> = emptyList(),
     val boxArtShape: BoxArtShape = BoxArtShape.STANDARD,

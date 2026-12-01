@@ -1121,6 +1121,7 @@ fun ArgosyApp(
 
     val frostedBackdrop = rememberFrostedBackdrop()
     val screenFrostedBackdrop = rememberFrostedBackdrop()
+    val launcherChrome = remember { com.nendo.argosy.ui.common.LauncherChrome() }
     val hasCapturingOverlay = inputDispatcher.hasCapturingOverlay()
     LaunchedEffect(hasCapturingOverlay) {
         if (hasCapturingOverlay) viewModel.hideNavBar()
@@ -1135,6 +1136,7 @@ fun ArgosyApp(
         LocalFooterHost provides footerHostController,
         LocalFooterHostVisible provides (!presentationShowsHints && !navRingState.footerYieldsToBar),
         LocalFrostedBackdrop provides frostedBackdrop,
+        com.nendo.argosy.ui.common.LocalLauncherChrome provides launcherChrome,
         com.nendo.argosy.ui.common.LocalImageCacheManager provides viewModel.imageCacheManager,
         com.nendo.argosy.ui.components.LocalArtworkScraping provides isScrapingArtwork,
         com.nendo.argosy.ui.components.LocalActivityUnseen provides activityUnseen,
@@ -1424,23 +1426,47 @@ fun ArgosyApp(
             val keyboardHeightPx by com.nendo.argosy.ui.components.keyboard.ControllerKeyboard.dockedHeightPx
                 .collectAsState()
             val keyboardHeight = with(LocalDensity.current) { keyboardHeightPx.toDp() }
-            if (!notificationsOnPresentation) {
-                NotificationHost(
-                    manager = viewModel.notificationManager,
-                    modifier = Modifier
-                        .align(Alignment.BottomEnd)
-                        .padding(bottom = keyboardHeight),
-                    mutedKeys = mutedNotificationKeys,
-                    criticalOnly = isOnWizard
+            val noticePreferences by viewModel.notificationManager.preferences.collectAsState()
+            val launchStatus = com.nendo.argosy.ui.components.launchStatusPhase()
+            val overlayRequests = listOfNotNull(
+                com.nendo.argosy.ui.common.OverlayRequest(
+                    com.nendo.argosy.ui.common.OverlayKind.SCREEN_SET_PROMPT,
+                    com.nendo.argosy.data.preferences.NoticeCorner.BOTTOM_END
+                ).takeIf { screenSetPromptVisible },
+                com.nendo.argosy.ui.common.OverlayRequest(
+                    com.nendo.argosy.ui.common.OverlayKind.NOTICES,
+                    noticePreferences.corner
+                ).takeIf { !notificationsOnPresentation },
+                com.nendo.argosy.ui.common.OverlayRequest(
+                    com.nendo.argosy.ui.common.OverlayKind.LAUNCH_STATUS,
+                    com.nendo.argosy.data.preferences.NoticeCorner.BOTTOM_START
+                ).takeIf { launchStatus != null }
+            )
+            com.nendo.argosy.ui.common.OverlayCornerLayer(
+                requests = overlayRequests,
+                bottomReserve = Dimens.footerHeight,
+                modifier = Modifier.padding(bottom = keyboardHeight)
+            ) { placements ->
+                placements[com.nendo.argosy.ui.common.OverlayKind.NOTICES]?.let { placement ->
+                    NotificationHost(
+                        manager = viewModel.notificationManager,
+                        placement = placement,
+                        mutedKeys = mutedNotificationKeys,
+                        criticalOnly = isOnWizard
+                    )
+                }
+                com.nendo.argosy.ui.components.launch.LaunchStatusLine(
+                    phase = launchStatus,
+                    placement = placements[com.nendo.argosy.ui.common.OverlayKind.LAUNCH_STATUS]
+                )
+                com.nendo.argosy.core.notification.ScreenSetPrompt(
+                    visible = screenSetPromptVisible,
+                    placement = placements[com.nendo.argosy.ui.common.OverlayKind.SCREEN_SET_PROMPT]
                 )
             }
 
-            com.nendo.argosy.core.notification.ScreenSetPrompt(
-                visible = screenSetPromptVisible,
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(end = Dimens.spacingMd, bottom = Dimens.headerHeight)
-            )
+            com.nendo.argosy.ui.common.OverlayPanelEffect(open = quickMenuState.isVisible)
+            com.nendo.argosy.ui.common.OverlayPanelEffect(open = isQuickSettingsOpen)
 
             QuickMenuOverlay(
                 viewModel = quickMenuViewModel,

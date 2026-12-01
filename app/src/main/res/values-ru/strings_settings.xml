@@ -440,6 +440,12 @@
     <string name="settings_interface_notify_charging_subtitle">Показывать уведомление, когда зарядку подключают или отключают во время игры</string>
     <string name="settings_interface_notify_controllers_title">Контроллеры</string>
     <string name="settings_interface_notify_controllers_subtitle">Показывать уведомление, когда контроллер подключается, отключается или разряжается</string>
+    <string name="settings_interface_notice_corner_title">Положение уведомлений</string>
+    <string name="settings_interface_notice_corner_subtitle">Угол экрана, в котором появляются уведомления</string>
+    <string name="settings_interface_notice_corner_top_start">Вверху слева</string>
+    <string name="settings_interface_notice_corner_top_end">Вверху справа</string>
+    <string name="settings_interface_notice_corner_bottom_start">Внизу слева</string>
+    <string name="settings_interface_notice_corner_bottom_end">Внизу справа</string>
 
     <string name="settings_home_screen_background_title">Фон</string>
     <string name="settings_home_screen_background_subtitle">Арт игры или фоновый узор</string>

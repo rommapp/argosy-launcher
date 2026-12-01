@@ -43,7 +43,7 @@ data class Notification(
     val type: NotificationType = NotificationType.INFO,
     val title: NotificationText,
     val subtitle: NotificationText? = null,
-    val imagePath: String? = null,
+    val images: List<NoticeImage> = emptyList(),
     /**
      * Draws this platform's own icon in place of the launcher's mark. Carried as a slug rather
      * than a path because the asset it resolves to is a UI concern the notification does not have.

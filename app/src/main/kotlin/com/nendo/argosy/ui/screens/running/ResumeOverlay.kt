@@ -40,6 +40,7 @@ import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.hardware.AmbientLedManager
 import com.nendo.argosy.hardware.ComposeWindowOwner
 import com.nendo.argosy.ui.common.LocalImageCacheManager
+import com.nendo.argosy.ui.common.OverlayPanelState
 import com.nendo.argosy.ui.components.FooterHost
 import com.nendo.argosy.ui.components.FooterHostController
 import com.nendo.argosy.ui.components.LocalFooterHost
@@ -137,6 +138,7 @@ class ResumeOverlay @Inject constructor(
         next.closeListeners += onClosed
         session = next
         _isOpen.value = true
+        OverlayPanelState.open(next, displayId)
         soundManager.play(SoundType.OPEN_MODAL)
         return true
     }
@@ -149,6 +151,7 @@ class ResumeOverlay @Inject constructor(
         if (session !== target) return
         session = null
         _isOpen.value = false
+        OverlayPanelState.close(target)
         soundManager.play(SoundType.CLOSE_MODAL)
         target.leave(instant = target.isSwitching()) {
             target.detach()

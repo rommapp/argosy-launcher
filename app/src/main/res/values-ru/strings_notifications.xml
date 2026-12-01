@@ -33,8 +33,31 @@
     <string name="notif_storage_hardreset_failed">Не удалось выполнить полный сброс - %1$s</string>
     <string name="notif_storage_hardreset_failed_default_detail">попробуйте снова</string>
 
-    <string name="notif_social_presence_playing_title">Играет</string>
-    <string name="notif_social_presence_online_title">В сети</string>
+    <string name="notif_social_presence_playing">%1$s играет</string>
+    <plurals name="notif_social_presence_playing_same_game">
+        <item quantity="one">%1$s и ещё %2$d играют</item>
+        <item quantity="few">%1$s и ещё %2$d играют</item>
+        <item quantity="many">%1$s и ещё %2$d играют</item>
+        <item quantity="other">%1$s и ещё %2$d играют</item>
+    </plurals>
+    <plurals name="notif_social_presence_playing_friends">
+        <item quantity="one">%1$d друг играет</item>
+        <item quantity="few">%1$d друга играют</item>
+        <item quantity="many">%1$d друзей играют</item>
+        <item quantity="other">%1$d друга играют</item>
+    </plurals>
+    <string name="notif_social_presence_game_with_platform">%1$s [%2$s]</string>
+    <string name="notif_social_presence_games_two">%1$s, %2$s</string>
+    <string name="notif_social_presence_games_more">%1$s, %2$s +%3$d</string>
+    <string name="notif_social_presence_is_online">%1$s в сети</string>
+    <plurals name="notif_social_presence_friends_online">
+        <item quantity="one">%1$d друг в сети</item>
+        <item quantity="few">%1$d друга в сети</item>
+        <item quantity="many">%1$d друзей в сети</item>
+        <item quantity="other">%1$d друга в сети</item>
+    </plurals>
+    <string name="notif_social_presence_friends_two">%1$s, %2$s</string>
+    <string name="notif_social_presence_friends_more">%1$s, %2$s +%3$d</string>
 
     <string name="notif_settings_cache_validate_title">Проверка кэша изображений</string>
     <string name="notif_settings_cache_validate_starting">Запуск…</string>

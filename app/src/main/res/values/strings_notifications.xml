@@ -110,12 +110,42 @@
 
     <!-- Friend presence notifications (SocialRepository). -->
 
-    <!-- Title when a friend starts playing a game. The friend's name is the body and the
-         game's cover is the icon. Present participle, one word if possible. -->
-    <string name="notif_social_presence_playing_title">Playing</string>
-    <!-- Title when a friend comes online. The friend's name is the body. Status adjective,
-         one word if possible. -->
-    <string name="notif_social_presence_online_title">Online</string>
+    <!-- One-line title when one friend starts a game. %1$s is the friend's display name; the
+         game is on the line below. Status phrase, as short as possible. -->
+    <string name="notif_social_presence_playing">%1$s is playing</string>
+    <!-- One-line title when several friends start the same game. %1$s is the latest friend's
+         display name, %2$d how many others are playing it too; the game is on the line below. -->
+    <plurals name="notif_social_presence_playing_same_game">
+        <item quantity="one">%1$s and %2$d other playing</item>
+        <item quantity="other">%1$s and %2$d others playing</item>
+    </plurals>
+    <!-- One-line title when several friends start different games. %1$d is how many friends;
+         their games are listed on the line below. -->
+    <plurals name="notif_social_presence_playing_friends">
+        <item quantity="one">%1$d friend playing</item>
+        <item quantity="other">%1$d friends playing</item>
+    </plurals>
+    <!-- Line under a started-playing title. %1$s is the game's title as the server sends it,
+         %2$s the short platform name from the library, both untranslated. -->
+    <string name="notif_social_presence_game_with_platform">%1$s [%2$s]</string>
+    <!-- Line listing two games friends started. %1$s and %2$s are game titles. -->
+    <string name="notif_social_presence_games_two">%1$s, %2$s</string>
+    <!-- Line listing the first two games friends started. %1$s and %2$s are game titles,
+         %3$d how many more games are not listed. Keep it short. -->
+    <string name="notif_social_presence_games_more">%1$s, %2$s +%3$d</string>
+    <!-- One-line title when one friend comes online. %1$s is the friend's display name. -->
+    <string name="notif_social_presence_is_online">%1$s is online</string>
+    <!-- One-line title when several friends come online together. %1$d is how many; their
+         names are listed on the line below. -->
+    <plurals name="notif_social_presence_friends_online">
+        <item quantity="one">%1$d friend online</item>
+        <item quantity="other">%1$d friends online</item>
+    </plurals>
+    <!-- Line listing two friends who came online. %1$s and %2$s are display names. -->
+    <string name="notif_social_presence_friends_two">%1$s, %2$s</string>
+    <!-- Line listing the first two friends who came online. %1$s and %2$s are display names,
+         %3$d how many more friends are not listed. Keep it short. -->
+    <string name="notif_social_presence_friends_more">%1$s, %2$s +%3$d</string>
 
     <!-- Settings: image cache and download validation (SettingsGeneralRouter). -->
 
@@ -482,4 +512,6 @@
     </plurals>
     <!-- A wireless controller's own battery is low. "Pad" is short for game controller. -->
     <string name="notif_controller_battery_low_title">Pad battery low</string>
+    <string name="notif_band_stack_more" translatable="false">+%1$d</string>
+    <string name="notif_band_progress_also_running" translatable="false">+%1$d</string>
 </resources>

@@ -1297,6 +1297,10 @@ class SettingsViewModel @Inject constructor(
         displayDelegate.setNotifyCharging(viewModelScope, enabled)
     fun setNotifyControllers(enabled: Boolean) =
         displayDelegate.setNotifyControllers(viewModelScope, enabled)
+    fun setNoticeCorner(corner: com.nendo.argosy.data.preferences.NoticeCorner) =
+        displayDelegate.setNoticeCorner(viewModelScope, corner)
+    fun cycleNoticeCorner(direction: Int = 1) =
+        displayDelegate.cycleNoticeCorner(viewModelScope, direction)
     fun setHomeAppAvailable(available: Boolean) =
         displayDelegate.setHomeAppAvailable(viewModelScope, available)
     fun refreshDefaultHome() = displayDelegate.refreshDefaultHome(viewModelScope)

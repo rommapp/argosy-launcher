@@ -801,6 +801,10 @@ private fun routeInterfaceConfirm(vm: SettingsViewModel, state: SettingsUiState)
             vm.requestEnumPicker(InterfaceItem.ScreenOrientation.key)
             return InputResult.handled(SoundType.OPEN_MODAL)
         }
+        InterfaceItem.NoticeCorner -> {
+            vm.requestEnumPicker(InterfaceItem.NoticeCorner.key)
+            return InputResult.handled(SoundType.OPEN_MODAL)
+        }
         InterfaceItem.ReducedMotion -> vm.setReduceAnimations(!state.display.reduceAnimations)
         InterfaceItem.CompactFooter -> vm.setCompactFooter(!state.display.compactFooter)
         InterfaceItem.HideSystemNavigationBar ->

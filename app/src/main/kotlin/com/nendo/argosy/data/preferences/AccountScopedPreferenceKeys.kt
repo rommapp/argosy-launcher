@@ -168,7 +168,8 @@ object AccountScopedPreferenceKeys {
         "notify_downloads_finished",
         "notify_battery",
         "notify_charging",
-        "notify_controllers"
+        "notify_controllers",
+        "notice_corner"
     )
 
     val PER_ACCOUNT: Set<String> =

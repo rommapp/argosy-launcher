@@ -75,7 +75,7 @@ class NotificationManager @Inject constructor(
         title: NotificationText,
         subtitle: NotificationText? = null,
         type: NotificationType = NotificationType.INFO,
-        imagePath: String? = null,
+        images: List<NoticeImage> = emptyList(),
         platformSlug: String? = null,
         duration: NotificationDuration = NotificationDuration.SHORT,
         key: String? = null,
@@ -88,7 +88,7 @@ class NotificationManager @Inject constructor(
             type = type,
             title = title,
             subtitle = subtitle,
-            imagePath = imagePath,
+            images = images,
             platformSlug = platformSlug,
             duration = duration,
             immediate = immediate,
@@ -137,19 +137,8 @@ class NotificationManager @Inject constructor(
         }
     }
 
-    private fun resolve(notification: Notification): ResolvedNotice {
-        val localized = LocaleHelper.wrap(context, SessionStateStore(context).getAppLanguage())
-        return ResolvedNotice(
-            title = notification.title.resolve(localized),
-            body = notification.subtitle?.resolve(localized),
-            type = notification.type,
-            category = notification.category,
-            duration = notification.duration,
-            key = notification.key,
-            imagePath = notification.imagePath,
-            accentColor = notification.accentColor
-        )
-    }
+    private fun resolve(notification: Notification): ResolvedNotice =
+        notification.toResolvedNotice(LocaleHelper.wrap(context, SessionStateStore(context).getAppLanguage()))
 
     private fun removeByKey(key: String) {
         _notifications.update { current ->
@@ -246,3 +235,14 @@ class NotificationManager @Inject constructor(
         }
     }
 }
+
+internal fun Notification.toResolvedNotice(localized: Context): ResolvedNotice = ResolvedNotice(
+    title = title.resolve(localized),
+    body = subtitle?.resolve(localized),
+    type = type,
+    category = category,
+    duration = duration,
+    key = key,
+    images = images,
+    accentColor = accentColor
+)

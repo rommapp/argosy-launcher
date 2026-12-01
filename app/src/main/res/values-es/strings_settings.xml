@@ -445,6 +445,12 @@
     <string name="settings_interface_notify_charging_subtitle">Muestra un aviso al conectar o desconectar el cargador durante el juego</string>
     <string name="settings_interface_notify_controllers_title">Mandos</string>
     <string name="settings_interface_notify_controllers_subtitle">Muestra un aviso cuando un mando se conecta, se desconecta o tiene poca batería</string>
+    <string name="settings_interface_notice_corner_title">Posición de los avisos</string>
+    <string name="settings_interface_notice_corner_subtitle">La esquina de la pantalla donde aparecen los avisos</string>
+    <string name="settings_interface_notice_corner_top_start">Arriba a la izquierda</string>
+    <string name="settings_interface_notice_corner_top_end">Arriba a la derecha</string>
+    <string name="settings_interface_notice_corner_bottom_start">Abajo a la izquierda</string>
+    <string name="settings_interface_notice_corner_bottom_end">Abajo a la derecha</string>
 
     <string name="settings_home_screen_background_title">Fondo</string>
     <string name="settings_home_screen_background_subtitle">Carátula del juego o patrón de fondo</string>

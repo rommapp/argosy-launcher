@@ -795,23 +795,20 @@
     <string name="ui_launch_overlay_cancel">Cancelar</string>
     <string name="ui_launch_overlay_cancel_option">Cancelar o início</string>
     <string name="ui_launch_overlay_cancel_option_subtitle">Voltar sem iniciar o jogo</string>
-    <string name="ui_launch_overlay_wait_previous">Ainda finalizando o lançamento anterior</string>
-    <string name="ui_launch_overlay_wait_recap">Ainda carregando sua última sessão</string>
-    <string name="ui_launch_overlay_wait_save">Ainda sincronizando seu save</string>
-    <string name="ui_launch_overlay_wait_core">Ainda baixando o core do emulador</string>
-    <string name="ui_launch_overlay_wait_core_sized">Ainda baixando o core do emulador &#183; %1$s</string>
-    <string name="ui_launch_overlay_wait_prepare">Ainda preparando o emulador</string>
-    <string name="ui_launch_overlay_wait_emulator_settings">Finalizando as configurações do emulador</string>
     <string name="ui_launch_overlay_failed_connect">O RomM não respondeu. Iniciando com o save neste dispositivo.</string>
     <string name="ui_launch_overlay_failed_timeout">O RomM demorou demais para responder. Iniciando com o save neste dispositivo.</string>
     <string name="ui_launch_overlay_failed_download">O download do seu save falhou. Iniciando com o save neste dispositivo.</string>
     <string name="ui_launch_overlay_failed_write">Não foi possível gravar seu save. Iniciando com o save neste dispositivo.</string>
-    <string name="ui_launch_overlay_percent">%1$d%%</string>
-    <plurals name="ui_launch_overlay_percent_eta">
-        <item quantity="one">%1$d%% &#183; cerca de %2$d segundo restante</item>
-        <item quantity="many">%1$d%% &#183; cerca de %2$d segundos restantes</item>
-        <item quantity="other">%1$d%% &#183; cerca de %2$d segundos restantes</item>
-    </plurals>
+    <string name="ui_launch_status_finishing_previous">Encerrando a última inicialização</string>
+    <string name="ui_launch_status_loading_recap">Carregando sua última sessão</string>
+    <string name="ui_launch_status_checking_saves">Verificando saves</string>
+    <string name="ui_launch_status_downloading_save">Baixando save</string>
+    <string name="ui_launch_status_restoring_save">Restaurando save</string>
+    <string name="ui_launch_status_downloading_core">Baixando core do emulador</string>
+    <string name="ui_launch_status_preparing">Preparando emulador</string>
+    <string name="ui_launch_status_emulator_settings">Aplicando configurações do emulador</string>
+    <string name="ui_launch_status_starting">Iniciando</string>
+    <string name="ui_launch_status_restoring_state">Restaurando state</string>
     <string name="ui_launch_overlay_hint_cancel">Cancelar</string>
     <string name="ui_launch_overlay_launcher_choice_title">Escolher um launcher</string>
     <string name="ui_launch_overlay_launcher_choice_message">%1$s está instalado em mais de um launcher. Fixe um com Trocar launcher na página do jogo para não ver mais essa pergunta.</string>
@@ -1071,7 +1068,8 @@
         <item quantity="many">%d saves sincronizados</item>
         <item quantity="other">%d saves sincronizados</item>
     </plurals>
-    <string name="ui_sync_notice_batch_subtitle">%1$s, +%2$d a mais</string>
+    <string name="ui_sync_notice_batch_names_two">%1$s, %2$s</string>
+    <string name="ui_sync_notice_batch_names_more">%1$s, %2$s +%3$d</string>
     <string name="ui_sync_notice_upload_failed_title">Falha no envio</string>
     <string name="ui_sync_notice_download_failed_title">Falha no download</string>
     <string name="ui_sync_notice_failed_game_with_slot">%1$s (%2$s)</string>

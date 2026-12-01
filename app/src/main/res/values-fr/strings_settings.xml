@@ -435,6 +435,12 @@
     <string name="settings_interface_notify_charging_subtitle">Afficher une notification quand le chargeur est branché ou débranché en jeu</string>
     <string name="settings_interface_notify_controllers_title">Manettes</string>
     <string name="settings_interface_notify_controllers_subtitle">Afficher une notification quand une manette se connecte, se déconnecte ou est presque déchargée</string>
+    <string name="settings_interface_notice_corner_title">Position des notifications</string>
+    <string name="settings_interface_notice_corner_subtitle">Le coin de l\'écran où les notifications apparaissent</string>
+    <string name="settings_interface_notice_corner_top_start">En haut à gauche</string>
+    <string name="settings_interface_notice_corner_top_end">En haut à droite</string>
+    <string name="settings_interface_notice_corner_bottom_start">En bas à gauche</string>
+    <string name="settings_interface_notice_corner_bottom_end">En bas à droite</string>
 
     <string name="settings_home_screen_background_title">Arrière-plan</string>
     <string name="settings_home_screen_background_subtitle">Jaquette du jeu ou motif de fond</string>

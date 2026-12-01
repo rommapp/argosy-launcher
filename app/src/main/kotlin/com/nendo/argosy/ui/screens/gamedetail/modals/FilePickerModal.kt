@@ -356,7 +356,7 @@ private fun FilePickerFileRow(
         Column(modifier = Modifier.weight(1f)) {
             val isGameVariant = !row.isUncategorised && VariantCategory.fromKey(row.groupKey).isLaunchTarget
             val parts = remember(row.label, isGameVariant) {
-                if (isGameVariant) parseRomFileName(row.label) else RomFileNameParts(row.label, emptyList())
+                if (isGameVariant) parseRomFileName(row.label) else RomFileNameParts(row.label, emptyList(), null)
             }
             val parsedTitle = remember(parts.title, isGameVariant) {
                 if (isGameVariant) parseGameTitle(parts.title) else ParsedTitle(null, parts.title)
@@ -380,9 +380,9 @@ private fun FilePickerFileRow(
                     modifier = Modifier.weight(1f, fill = false)
                 )
             }
-            if (parts.tags.isNotEmpty()) {
+            if (parts.formatAndTags.isNotEmpty()) {
                 Text(
-                    text = parts.tags.joinToString(TAG_SEPARATOR),
+                    text = parts.formatAndTags.joinToString(TAG_SEPARATOR),
                     style = MaterialTheme.typography.bodySmall,
                     color = theme.focusAccent,
                     maxLines = 2,

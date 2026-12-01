@@ -38,8 +38,25 @@
 
     <!-- Friend presence notifications (SocialRepository). -->
 
-    <string name="notif_social_presence_playing_title">खेल रहे हैं</string>
-    <string name="notif_social_presence_online_title">ऑनलाइन</string>
+    <string name="notif_social_presence_playing">%1$s खेल रहे हैं</string>
+    <plurals name="notif_social_presence_playing_same_game">
+        <item quantity="one">%1$s और %2$d अन्य खेल रहे हैं</item>
+        <item quantity="other">%1$s और %2$d अन्य खेल रहे हैं</item>
+    </plurals>
+    <plurals name="notif_social_presence_playing_friends">
+        <item quantity="one">%1$d दोस्त खेल रहा है</item>
+        <item quantity="other">%1$d दोस्त खेल रहे हैं</item>
+    </plurals>
+    <string name="notif_social_presence_game_with_platform">%1$s [%2$s]</string>
+    <string name="notif_social_presence_games_two">%1$s, %2$s</string>
+    <string name="notif_social_presence_games_more">%1$s, %2$s +%3$d</string>
+    <string name="notif_social_presence_is_online">%1$s ऑनलाइन हैं</string>
+    <plurals name="notif_social_presence_friends_online">
+        <item quantity="one">%1$d दोस्त ऑनलाइन</item>
+        <item quantity="other">%1$d दोस्त ऑनलाइन</item>
+    </plurals>
+    <string name="notif_social_presence_friends_two">%1$s, %2$s</string>
+    <string name="notif_social_presence_friends_more">%1$s, %2$s +%3$d</string>
 
     <!-- Settings: image cache and download validation (SettingsGeneralRouter). -->
 

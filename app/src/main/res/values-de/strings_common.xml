@@ -738,22 +738,20 @@
     <string name="ui_launch_overlay_cancel">Abbrechen</string>
     <string name="ui_launch_overlay_cancel_option">Start abbrechen</string>
     <string name="ui_launch_overlay_cancel_option_subtitle">Zurück, ohne das Spiel zu starten</string>
-    <string name="ui_launch_overlay_wait_previous">Der vorherige Start wird noch abgeschlossen</string>
-    <string name="ui_launch_overlay_wait_recap">Deine letzte Sitzung wird noch geladen</string>
-    <string name="ui_launch_overlay_wait_save">Dein Spielstand wird noch synchronisiert</string>
-    <string name="ui_launch_overlay_wait_core">Der Emulator-Core wird noch heruntergeladen</string>
-    <string name="ui_launch_overlay_wait_core_sized">Der Emulator-Core wird noch heruntergeladen &#183; %1$s</string>
-    <string name="ui_launch_overlay_wait_prepare">Der Emulator wird noch vorbereitet</string>
-    <string name="ui_launch_overlay_wait_emulator_settings">Emulator-Einstellungen werden abgeschlossen</string>
     <string name="ui_launch_overlay_failed_connect">RomM hat nicht geantwortet. Gestartet wird mit dem Spielstand auf diesem Gerät.</string>
     <string name="ui_launch_overlay_failed_timeout">RomM hat zu lange für eine Antwort gebraucht. Gestartet wird mit dem Spielstand auf diesem Gerät.</string>
     <string name="ui_launch_overlay_failed_download">Dein Spielstand konnte nicht heruntergeladen werden. Gestartet wird mit dem Spielstand auf diesem Gerät.</string>
     <string name="ui_launch_overlay_failed_write">Dein Spielstand konnte nicht geschrieben werden. Gestartet wird mit dem Spielstand auf diesem Gerät.</string>
-    <string name="ui_launch_overlay_percent">%1$d %%</string>
-    <plurals name="ui_launch_overlay_percent_eta">
-        <item quantity="one">%1$d %% &#183; noch etwa %2$d Sekunde</item>
-        <item quantity="other">%1$d %% &#183; noch etwa %2$d Sekunden</item>
-    </plurals>
+    <string name="ui_launch_status_finishing_previous">Letzter Start wird beendet</string>
+    <string name="ui_launch_status_loading_recap">Letzte Sitzung wird geladen</string>
+    <string name="ui_launch_status_checking_saves">Spielstände werden geprüft</string>
+    <string name="ui_launch_status_downloading_save">Spielstand wird geladen</string>
+    <string name="ui_launch_status_restoring_save">Spielstand wird wiederhergestellt</string>
+    <string name="ui_launch_status_downloading_core">Emulator-Core wird geladen</string>
+    <string name="ui_launch_status_preparing">Emulator wird vorbereitet</string>
+    <string name="ui_launch_status_emulator_settings">Emulator-Einstellungen werden angewendet</string>
+    <string name="ui_launch_status_starting">Wird gestartet</string>
+    <string name="ui_launch_status_restoring_state">Savestate wird wiederhergestellt</string>
     <string name="ui_launch_overlay_hint_cancel">Abbrechen</string>
     <string name="ui_launch_overlay_launcher_choice_title">Launcher wählen</string>
     <string name="ui_launch_overlay_launcher_choice_message">%1$s ist in mehr als einem Launcher installiert. Lege mit \"Launcher ändern\" auf der Spielseite einen fest, damit diese Frage nicht mehr erscheint.</string>
@@ -1006,7 +1004,8 @@
         <item quantity="one">%d Spielstand synchronisiert</item>
         <item quantity="other">%d Spielstände synchronisiert</item>
     </plurals>
-    <string name="ui_sync_notice_batch_subtitle">%1$s, +%2$d weitere</string>
+    <string name="ui_sync_notice_batch_names_two">%1$s, %2$s</string>
+    <string name="ui_sync_notice_batch_names_more">%1$s, %2$s +%3$d</string>
     <string name="ui_sync_notice_upload_failed_title">Upload fehlgeschlagen</string>
     <string name="ui_sync_notice_download_failed_title">Download fehlgeschlagen</string>
     <string name="ui_sync_notice_failed_game_with_slot">%1$s (%2$s)</string>

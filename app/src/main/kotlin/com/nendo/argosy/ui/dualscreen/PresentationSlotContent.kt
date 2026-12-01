@@ -51,6 +51,12 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.nendo.argosy.ui.ScreenDimmerPreferences
 import com.nendo.argosy.ui.toScreenDimmerPreferences
+import com.nendo.argosy.data.preferences.NoticeCorner
+import com.nendo.argosy.ui.common.LauncherChrome
+import com.nendo.argosy.ui.common.LocalLauncherChrome
+import com.nendo.argosy.ui.common.OverlayCornerLayer
+import com.nendo.argosy.ui.common.OverlayKind
+import com.nendo.argosy.ui.common.OverlayRequest
 import com.nendo.argosy.ui.common.rememberFileImageModel
 import com.nendo.argosy.ui.common.toRunningGamesUi
 import com.nendo.argosy.ui.components.FooterBarWithState
@@ -93,8 +99,10 @@ fun PresentationSlotContent(
     val artSource = com.nendo.argosy.ui.common.LocalImageCacheManager.current
         ?: manager?.imageCacheManager
     val frostedBackdrop = rememberFrostedBackdrop()
+    val launcherChrome = remember { LauncherChrome() }
     androidx.compose.runtime.CompositionLocalProvider(
         LocalFrostedBackdrop provides frostedBackdrop,
+        LocalLauncherChrome provides launcherChrome,
         com.nendo.argosy.ui.common.LocalImageCacheManager provides artSource,
         com.nendo.argosy.ui.components.LocalOpenNowPlaying provides
             com.nendo.argosy.ui.components.nowplaying.rememberPresentationNowPlayingOpener(
@@ -179,7 +187,8 @@ private fun PresentationSlotBody(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .padding(Dimens.spacingLg)
-                    .graphicsLayer { alpha = chromeAlpha }
+                    .graphicsLayer { alpha = chromeAlpha },
+                reservesCorners = setOf(NoticeCorner.TOP_END)
             )
             if (drawsHints) {
                 Box(
@@ -210,13 +219,20 @@ private fun PresentationSlotBody(
         }
         if (showsNotifications && manager != null) {
             val mutedKeys by manager.mutedNotificationKeys.collectAsState()
-            com.nendo.argosy.core.notification.NotificationHost(
-                manager = manager.notificationManager,
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(bottom = hintsHeight),
-                mutedKeys = mutedKeys
-            )
+            val noticePreferences by manager.notificationManager.preferences.collectAsState()
+            OverlayCornerLayer(
+                requests = listOf(OverlayRequest(OverlayKind.NOTICES, noticePreferences.corner)),
+                bottomReserve = Dimens.footerHeight,
+                modifier = Modifier.padding(bottom = hintsHeight)
+            ) { placements ->
+                placements[OverlayKind.NOTICES]?.let { placement ->
+                    com.nendo.argosy.core.notification.NotificationHost(
+                        manager = manager.notificationManager,
+                        placement = placement,
+                        mutedKeys = mutedKeys
+                    )
+                }
+            }
         }
     }
 }

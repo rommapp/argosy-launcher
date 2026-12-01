@@ -66,6 +66,7 @@ import androidx.compose.material3.Text
 import com.nendo.argosy.ui.common.alwaysCrossfade
 import com.nendo.argosy.ui.common.backgroundBlurDp
 import com.nendo.argosy.ui.common.rememberFileImageModel
+import com.nendo.argosy.ui.common.reservesOverlayChrome
 import com.nendo.argosy.ui.common.stackedScreenshotBackdrop
 import com.nendo.argosy.ui.common.color
 import com.nendo.argosy.ui.components.columns
@@ -95,6 +96,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.lerp
 import com.nendo.argosy.data.preferences.HomeBackgroundMode
+import com.nendo.argosy.data.preferences.NoticeCorner
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.backdrop.BackdropRole
 import com.nendo.argosy.ui.theme.backdrop.LocalSurfaceBackdrop
@@ -2042,6 +2044,7 @@ private fun HomeHeader(
         LocalArtworkScraping.current
     )
     if (!showSections && !statusVisible) return
+    val statusCorners = if (isStacked) TOP_CORNERS else END_TOP_CORNER
     if (!showSections) {
         Row(
             modifier = Modifier
@@ -2051,7 +2054,7 @@ private fun HomeHeader(
             horizontalArrangement = if (isStacked) Arrangement.Center else Arrangement.End,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            if (statusVisible) SystemStatusBar()
+            if (statusVisible) SystemStatusBar(reservesCorners = statusCorners)
         }
         return
     }
@@ -2069,7 +2072,7 @@ private fun HomeHeader(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.Center
                 ) {
-                    SystemStatusBar()
+                    SystemStatusBar(reservesCorners = statusCorners)
                 }
             }
             PlatformBreadcrumb(
@@ -2079,7 +2082,7 @@ private fun HomeHeader(
                 onSelectRow = onSelectRow,
                 fillAvailableWidth = true,
                 onPillWidthChanged = onNavigationWidthChanged,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().reservesOverlayChrome(TOP_CORNERS)
             )
         }
         return
@@ -2100,12 +2103,16 @@ private fun HomeHeader(
             onSelectRow = onSelectRow,
             fillAvailableWidth = !statusVisible,
             onPillWidthChanged = onNavigationWidthChanged,
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.weight(1f).reservesOverlayChrome(START_TOP_CORNER)
         )
 
-        if (statusVisible) SystemStatusBar()
+        if (statusVisible) SystemStatusBar(reservesCorners = statusCorners)
     }
 }
+
+private val TOP_CORNERS = setOf(NoticeCorner.TOP_START, NoticeCorner.TOP_END)
+private val END_TOP_CORNER = setOf(NoticeCorner.TOP_END)
+private val START_TOP_CORNER = setOf(NoticeCorner.TOP_START)
 
 @Composable
 private fun PlatformBreadcrumb(

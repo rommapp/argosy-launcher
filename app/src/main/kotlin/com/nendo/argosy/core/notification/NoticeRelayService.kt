@@ -25,7 +25,7 @@ class NoticeRelayService : Service() {
                 title = NotificationText.Raw(notice.title),
                 subtitle = notice.body?.let { NotificationText.Raw(it) },
                 type = notice.type,
-                imagePath = notice.imagePath,
+                images = notice.images,
                 duration = notice.duration,
                 key = notice.key,
                 accentColor = notice.accentColor,

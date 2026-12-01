@@ -1,7 +1,5 @@
 package com.nendo.argosy.domain.model
 
-import com.nendo.argosy.R
-import com.nendo.argosy.ui.common.waitLabelRes
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -124,12 +122,8 @@ class LaunchPhaseTest {
     }
 
     @Test
-    fun `waiting on an emulator settings edit has its own phase and wait message`() {
+    fun `waiting on an emulator settings edit has its own phase`() {
         assertEquals(LaunchPhase.EMULATOR_SETTINGS, LaunchStep.FinishingEmulatorSettings.phase)
-        assertEquals(
-            R.string.ui_launch_overlay_wait_emulator_settings,
-            LaunchPhase.EMULATOR_SETTINGS.waitLabelRes
-        )
     }
 
     @Test

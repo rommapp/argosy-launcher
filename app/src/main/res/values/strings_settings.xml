@@ -405,6 +405,16 @@
     <string name="settings_interface_notify_controllers_title">Controllers</string>
     <!-- Second line of that row. -->
     <string name="settings_interface_notify_controllers_subtitle">Show a notice when a controller connects, disconnects or runs low</string>
+    <!-- Picker for the screen corner Argosy notices appear in, in the launcher and over games.
+         "Notice" is a noun, one of the short messages Argosy shows. -->
+    <string name="settings_interface_notice_corner_title">Notice position</string>
+    <!-- Second line of that row. -->
+    <string name="settings_interface_notice_corner_subtitle">The corner of the screen notices appear in</string>
+    <!-- Options of that picker, each a corner of the screen. -->
+    <string name="settings_interface_notice_corner_top_start">Top left</string>
+    <string name="settings_interface_notice_corner_top_end">Top right</string>
+    <string name="settings_interface_notice_corner_bottom_start">Bottom left</string>
+    <string name="settings_interface_notice_corner_bottom_end">Bottom right</string>
     <!-- Row opening the settings for handhelds with a clip-on grip. Noun phrase. -->
     <string name="settings_interface_controller_grip_title">Controller Grip</string>
     <!-- Second line of that row. -->

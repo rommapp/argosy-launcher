@@ -14,6 +14,22 @@ class RomFileNameTest {
     }
 
     @Test
+    fun `two dumps that differ only by format are told apart by it`() {
+        val nsz = parseRomFileName("Luigis Mansion 3.nsz")
+        val xci = parseRomFileName("Luigis Mansion 3.xci")
+
+        assertEquals(nsz.title, xci.title)
+        assertEquals(listOf("NSZ"), nsz.formatAndTags)
+        assertEquals(listOf("XCI"), xci.formatAndTags)
+        assertEquals(listOf("SFC", "USA"), parseRomFileName("Mario (USA).sfc").formatAndTags)
+    }
+
+    @Test
+    fun `a name with no extension has no format`() {
+        assertEquals(null, parseRomFileName("Airwolf (USA) (Acclaim)").format)
+    }
+
+    @Test
     fun `two variants of one game differ only in their tags`() {
         val europe = parseRomFileName("Donkey Kong Country 2 - Diddy's Kong Quest (Europe).sfc")
         val usa = parseRomFileName("Donkey Kong Country 2 - Diddy's Kong Quest (USA) (Rev 1).sfc")

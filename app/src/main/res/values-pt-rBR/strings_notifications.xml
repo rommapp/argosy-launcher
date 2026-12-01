@@ -110,12 +110,28 @@
 
     <!-- Friend presence notifications (SocialRepository). -->
 
-    <!-- Title when a friend starts playing a game. The friend's name is the body and the
-         game's cover is the icon. Present participle, one word if possible. -->
-    <string name="notif_social_presence_playing_title">Jogando</string>
-    <!-- Title when a friend comes online. The friend's name is the body. Status adjective,
-         one word if possible. -->
-    <string name="notif_social_presence_online_title">Online</string>
+    <string name="notif_social_presence_playing">%1$s está jogando</string>
+    <plurals name="notif_social_presence_playing_same_game">
+        <item quantity="one">%1$s e mais %2$d jogando</item>
+        <item quantity="many">%1$s e mais %2$d jogando</item>
+        <item quantity="other">%1$s e mais %2$d jogando</item>
+    </plurals>
+    <plurals name="notif_social_presence_playing_friends">
+        <item quantity="one">%1$d amigo jogando</item>
+        <item quantity="many">%1$d amigos jogando</item>
+        <item quantity="other">%1$d amigos jogando</item>
+    </plurals>
+    <string name="notif_social_presence_game_with_platform">%1$s [%2$s]</string>
+    <string name="notif_social_presence_games_two">%1$s, %2$s</string>
+    <string name="notif_social_presence_games_more">%1$s, %2$s +%3$d</string>
+    <string name="notif_social_presence_is_online">%1$s está online</string>
+    <plurals name="notif_social_presence_friends_online">
+        <item quantity="one">%1$d amigo online</item>
+        <item quantity="many">%1$d amigos online</item>
+        <item quantity="other">%1$d amigos online</item>
+    </plurals>
+    <string name="notif_social_presence_friends_two">%1$s, %2$s</string>
+    <string name="notif_social_presence_friends_more">%1$s, %2$s +%3$d</string>
 
     <!-- Settings: image cache and download validation (SettingsGeneralRouter). -->
 

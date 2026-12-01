@@ -33,8 +33,25 @@
     <string name="notif_storage_hardreset_failed">Zurücksetzen fehlgeschlagen - %1$s</string>
     <string name="notif_storage_hardreset_failed_default_detail">erneut versuchen</string>
 
-    <string name="notif_social_presence_playing_title">Spielt</string>
-    <string name="notif_social_presence_online_title">Online</string>
+    <string name="notif_social_presence_playing">%1$s spielt</string>
+    <plurals name="notif_social_presence_playing_same_game">
+        <item quantity="one">%1$s und %2$d weiterer spielen</item>
+        <item quantity="other">%1$s und %2$d weitere spielen</item>
+    </plurals>
+    <plurals name="notif_social_presence_playing_friends">
+        <item quantity="one">%1$d Freund spielt</item>
+        <item quantity="other">%1$d Freunde spielen</item>
+    </plurals>
+    <string name="notif_social_presence_game_with_platform">%1$s [%2$s]</string>
+    <string name="notif_social_presence_games_two">%1$s, %2$s</string>
+    <string name="notif_social_presence_games_more">%1$s, %2$s +%3$d</string>
+    <string name="notif_social_presence_is_online">%1$s ist online</string>
+    <plurals name="notif_social_presence_friends_online">
+        <item quantity="one">%1$d Freund online</item>
+        <item quantity="other">%1$d Freunde online</item>
+    </plurals>
+    <string name="notif_social_presence_friends_two">%1$s, %2$s</string>
+    <string name="notif_social_presence_friends_more">%1$s, %2$s +%3$d</string>
 
     <string name="notif_settings_cache_validate_title">Bild-Cache wird überprüft</string>
     <string name="notif_settings_cache_validate_starting">Wird gestartet…</string>

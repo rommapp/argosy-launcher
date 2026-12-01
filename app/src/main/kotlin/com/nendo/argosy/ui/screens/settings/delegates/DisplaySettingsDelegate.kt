@@ -36,6 +36,7 @@ import com.nendo.argosy.data.preferences.PlatformIndicatorContent
 import com.nendo.argosy.data.preferences.PlatformIndicatorStyle
 import com.nendo.argosy.data.preferences.SystemIconPadding
 import com.nendo.argosy.data.preferences.SystemIconPosition
+import com.nendo.argosy.data.preferences.NoticeCorner
 import com.nendo.argosy.data.preferences.ScreenOrientationMode
 import com.nendo.argosy.data.preferences.ThemeMode
 import com.nendo.argosy.data.preferences.AmbientLedColorMode
@@ -683,6 +684,17 @@ class DisplaySettingsDelegate @Inject constructor(
             preferencesRepository.setNotifyControllers(enabled)
             _state.update { it.copy(notifyControllers = enabled) }
         }
+    }
+
+    fun setNoticeCorner(scope: CoroutineScope, corner: NoticeCorner) {
+        _state.update { it.copy(noticeCorner = corner) }
+        scope.launch { preferencesRepository.setNoticeCorner(corner) }
+    }
+
+    fun cycleNoticeCorner(scope: CoroutineScope, direction: Int) {
+        val corners = NoticeCorner.entries
+        val next = corners[(corners.indexOf(_state.value.noticeCorner) + direction).mod(corners.size)]
+        setNoticeCorner(scope, next)
     }
 
     fun setHomeAppAvailable(scope: CoroutineScope, available: Boolean) {

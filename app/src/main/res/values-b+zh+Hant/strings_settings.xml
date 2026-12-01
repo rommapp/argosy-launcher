@@ -406,6 +406,12 @@
     <string name="settings_interface_notify_charging_subtitle">遊戲中插上或拔下充電器時顯示通知</string>
     <string name="settings_interface_notify_controllers_title">控制器</string>
     <string name="settings_interface_notify_controllers_subtitle">控制器連接、中斷或電量不足時顯示通知</string>
+    <string name="settings_interface_notice_corner_title">通知位置</string>
+    <string name="settings_interface_notice_corner_subtitle">通知出現在螢幕的哪個角落</string>
+    <string name="settings_interface_notice_corner_top_start">左上</string>
+    <string name="settings_interface_notice_corner_top_end">右上</string>
+    <string name="settings_interface_notice_corner_bottom_start">左下</string>
+    <string name="settings_interface_notice_corner_bottom_end">右下</string>
 
     <string name="settings_home_screen_background_title">背景</string>
     <string name="settings_home_screen_background_subtitle">遊戲美術圖或背景圖案</string>

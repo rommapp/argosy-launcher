@@ -179,6 +179,7 @@ class UserPreferencesRepository @Inject constructor(
             notifyBattery = app.notifyBattery,
             notifyCharging = app.notifyCharging,
             notifyControllers = app.notifyControllers,
+            noticeCorner = app.noticeCorner,
             saveSyncEnabled = sync.saveSyncEnabled,
             notOnDeviceAction = sync.notOnDeviceAction,
             secureSaves = sync.secureSaves,
@@ -634,6 +635,7 @@ class UserPreferencesRepository @Inject constructor(
     suspend fun setNotifyBattery(enabled: Boolean) = appPrefs.setNotifyBattery(enabled)
     suspend fun setNotifyCharging(enabled: Boolean) = appPrefs.setNotifyCharging(enabled)
     suspend fun setNotifyControllers(enabled: Boolean) = appPrefs.setNotifyControllers(enabled)
+    suspend fun setNoticeCorner(corner: NoticeCorner) = appPrefs.setNoticeCorner(corner)
 
     suspend fun setPreLaunchRecapBaseline(at: java.time.Instant) = appPrefs.setPreLaunchRecapBaseline(at)
 
@@ -1000,6 +1002,7 @@ data class UserPreferences(
     val notifyBattery: Boolean = true,
     val notifyCharging: Boolean = true,
     val notifyControllers: Boolean = true,
+    val noticeCorner: NoticeCorner = NoticeCorner.DEFAULT,
     val saveSyncEnabled: Boolean = false,
     val notOnDeviceAction: NotOnDeviceAction = NotOnDeviceAction.DOWNLOAD,
     val secureSaves: Boolean = true,

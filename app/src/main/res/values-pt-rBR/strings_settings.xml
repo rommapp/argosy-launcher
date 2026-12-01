@@ -375,6 +375,12 @@
     <string name="settings_interface_notify_charging_subtitle">Mostrar um aviso ao conectar ou desconectar o carregador durante o jogo</string>
     <string name="settings_interface_notify_controllers_title">Controles</string>
     <string name="settings_interface_notify_controllers_subtitle">Mostrar um aviso quando um controle se conecta, se desconecta ou fica com pouca bateria</string>
+    <string name="settings_interface_notice_corner_title">Posição dos avisos</string>
+    <string name="settings_interface_notice_corner_subtitle">O canto da tela onde os avisos aparecem</string>
+    <string name="settings_interface_notice_corner_top_start">Superior esquerdo</string>
+    <string name="settings_interface_notice_corner_top_end">Superior direito</string>
+    <string name="settings_interface_notice_corner_bottom_start">Inferior esquerdo</string>
+    <string name="settings_interface_notice_corner_bottom_end">Inferior direito</string>
     <!-- Row opening the settings for handhelds with a clip-on grip. Noun phrase. -->
     <string name="settings_interface_controller_grip_title">Empunhadura do controle</string>
     <!-- Second line of that row. -->

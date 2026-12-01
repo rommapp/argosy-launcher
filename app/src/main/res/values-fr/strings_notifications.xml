@@ -33,8 +33,28 @@
     <string name="notif_storage_hardreset_failed">Échec de la réinitialisation complète - %1$s</string>
     <string name="notif_storage_hardreset_failed_default_detail">réessayez</string>
 
-    <string name="notif_social_presence_playing_title">En jeu</string>
-    <string name="notif_social_presence_online_title">En ligne</string>
+    <string name="notif_social_presence_playing">%1$s joue</string>
+    <plurals name="notif_social_presence_playing_same_game">
+        <item quantity="one">%1$s et %2$d autre jouent</item>
+        <item quantity="many">%1$s et %2$d autres jouent</item>
+        <item quantity="other">%1$s et %2$d autres jouent</item>
+    </plurals>
+    <plurals name="notif_social_presence_playing_friends">
+        <item quantity="one">%1$d ami joue</item>
+        <item quantity="many">%1$d amis jouent</item>
+        <item quantity="other">%1$d amis jouent</item>
+    </plurals>
+    <string name="notif_social_presence_game_with_platform">%1$s [%2$s]</string>
+    <string name="notif_social_presence_games_two">%1$s, %2$s</string>
+    <string name="notif_social_presence_games_more">%1$s, %2$s +%3$d</string>
+    <string name="notif_social_presence_is_online">%1$s est en ligne</string>
+    <plurals name="notif_social_presence_friends_online">
+        <item quantity="one">%1$d ami en ligne</item>
+        <item quantity="many">%1$d amis en ligne</item>
+        <item quantity="other">%1$d amis en ligne</item>
+    </plurals>
+    <string name="notif_social_presence_friends_two">%1$s, %2$s</string>
+    <string name="notif_social_presence_friends_more">%1$s, %2$s +%3$d</string>
 
     <string name="notif_settings_cache_validate_title">Validation du cache d\'images</string>
     <string name="notif_settings_cache_validate_starting">Démarrage…</string>

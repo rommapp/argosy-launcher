@@ -429,6 +429,12 @@
     <string name="settings_interface_notify_charging_subtitle">खेलते समय चार्जर लगाने या निकालने पर सूचना दिखाएँ</string>
     <string name="settings_interface_notify_controllers_title">कंट्रोलर</string>
     <string name="settings_interface_notify_controllers_subtitle">कंट्रोलर जुड़ने, अलग होने या बैटरी कम होने पर सूचना दिखाएँ</string>
+    <string name="settings_interface_notice_corner_title">सूचना की जगह</string>
+    <string name="settings_interface_notice_corner_subtitle">स्क्रीन का वह कोना जहाँ सूचनाएँ दिखती हैं</string>
+    <string name="settings_interface_notice_corner_top_start">ऊपर बाएँ</string>
+    <string name="settings_interface_notice_corner_top_end">ऊपर दाएँ</string>
+    <string name="settings_interface_notice_corner_bottom_start">नीचे बाएँ</string>
+    <string name="settings_interface_notice_corner_bottom_end">नीचे दाएँ</string>
 
     <string name="settings_home_screen_background_title">बैकग्राउंड</string>
     <string name="settings_home_screen_background_subtitle">गेम आर्ट या बैकड्रॉप पैटर्न</string>

@@ -27,11 +27,8 @@ import com.nendo.argosy.data.storage.StorageCategory
 import com.nendo.argosy.data.sync.SocialSyncCoordinator
 import com.nendo.argosy.core.event.AchievementUpdateBus
 import com.nendo.argosy.R
-import com.nendo.argosy.core.notification.NotificationCategory
-import com.nendo.argosy.core.notification.NotificationDuration
 import com.nendo.argosy.core.notification.NotificationManager
 import com.nendo.argosy.core.notification.NotificationText
-import com.nendo.argosy.core.notification.NotificationType
 import com.nendo.argosy.core.notification.showError
 import com.nendo.argosy.core.notification.showSuccess
 import dagger.Lazy
@@ -86,7 +83,8 @@ class SocialRepository @Inject constructor(
     private val playSessionBackfill: PlaySessionBackfill,
     private val attributionRepository: StorageAttributionRepository,
     private val quayPassService: Lazy<com.nendo.argosy.data.quaypass.QuayPassService>,
-    private val gameArtDao: com.nendo.argosy.data.local.dao.GameArtDao
+    private val gameArtDao: com.nendo.argosy.data.local.dao.GameArtDao,
+    private val presenceNotices: Lazy<FriendPresenceNotices>
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var hasCompletedInitialSync = false
@@ -1588,65 +1586,20 @@ class SocialRepository @Inject constructor(
                 newGame != null &&
                 (oldPresence != PresenceStatus.IN_GAME || oldGame?.title != newGame.title)
 
-            val avatarColorInt = parseAvatarColorInt(friend.avatarColor)
-
             when {
-                startedPlayingNewGame && prefs.socialNotifyFriendPlaying -> {
-                    val coverPath = newGame?.coverThumb?.let { saveTempCover(it, friend.id) }
-                    notificationManager.show(
-                        title = NotificationText.Res(R.string.notif_social_presence_playing_title),
-                        subtitle = NotificationText.Raw(friend.displayName),
-                        imagePath = coverPath,
-                        type = NotificationType.INFO,
-                        duration = NotificationDuration.SHORT,
-                        key = "presence_${friend.id}",
-                        accentColor = avatarColorInt,
-                        category = NotificationCategory.SOCIAL
-                    )
-                }
+                startedPlayingNewGame && prefs.socialNotifyFriendPlaying ->
+                    newGame?.let { presenceNotices.get().friendStartedPlaying(friend, it) }
                 wasOfflineOrAway && isNowOnline && !startedPlayingNewGame && !suppressOnlineNotice &&
-                    prefs.socialNotifyFriendOnline -> {
-                    notificationManager.show(
-                        title = NotificationText.Res(R.string.notif_social_presence_online_title),
-                        subtitle = NotificationText.Raw(friend.displayName),
-                        type = NotificationType.INFO,
-                        duration = NotificationDuration.SHORT,
-                        key = "presence_${friend.id}",
-                        accentColor = avatarColorInt,
-                        category = NotificationCategory.SOCIAL
-                    )
-                }
+                    prefs.socialNotifyFriendOnline ->
+                    presenceNotices.get().friendCameOnline(friend)
             }
         }
     }
 
-    /** Deletes cached friend-presence cover thumbnails; they re-download with the next presence event. */
     suspend fun clearPresenceCovers() = withContext(Dispatchers.IO) {
         val cacheDir = File(context.cacheDir, "presence_covers")
         if (cacheDir.exists()) cacheDir.deleteRecursively()
         attributionRepository.markDirty(StorageCategory.MISC_DOWNLOADS)
-    }
-
-    private fun saveTempCover(base64: String, friendId: String): String? {
-        return try {
-            val bytes = Base64.decode(base64, Base64.DEFAULT)
-            val cacheDir = File(context.cacheDir, "presence_covers")
-            if (!cacheDir.exists()) cacheDir.mkdirs()
-            val file = File(cacheDir, "cover_$friendId.jpg")
-            file.writeBytes(bytes)
-            file.absolutePath
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to save temp cover", e)
-            null
-        }
-    }
-
-    private fun parseAvatarColorInt(hexColor: String): Int? {
-        return try {
-            android.graphics.Color.parseColor(hexColor)
-        } catch (_: Exception) {
-            null
-        }
     }
 
     private val friendComparator = compareByDescending<Friend> { it.isFavorite }

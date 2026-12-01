@@ -472,6 +472,15 @@
     </plurals>
     <string name="settings_home_screen_video_muted_title">Reproducción sin sonido</string>
     <string name="settings_home_screen_video_muted_subtitle">Silenciar el audio del video</string>
+    <string name="settings_home_screen_video_style_title">Estilo del video</string>
+    <string name="settings_home_screen_video_style_subtitle">A pantalla completa o detrás del menú visible</string>
+    <string name="settings_home_screen_video_style_full_screen">Pantalla completa</string>
+    <string name="settings_home_screen_video_style_behind_menu">Detrás del menú</string>
+    <string name="settings_home_screen_video_dim_title">Atenuación del video</string>
+    <string name="settings_home_screen_video_dim_subtitle">Atenúa el video para que el menú siga legible</string>
+    <string name="settings_home_screen_video_dim_light">Leve</string>
+    <string name="settings_home_screen_video_dim_medium">Media</string>
+    <string name="settings_home_screen_video_dim_strong">Fuerte</string>
 
     <string name="settings_home_screen_installed_only_title">Solo juegos instalados</string>
     <string name="settings_home_screen_box_art_title">Carátula</string>

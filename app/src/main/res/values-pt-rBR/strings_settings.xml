@@ -874,6 +874,15 @@
     <string name="settings_home_screen_video_muted_title">Reprodução Mudo</string>
     <!-- Second line of that row. -->
     <string name="settings_home_screen_video_muted_subtitle">Silenciar áudio do vídeo</string>
+    <string name="settings_home_screen_video_style_title">Estilo do Vídeo</string>
+    <string name="settings_home_screen_video_style_subtitle">Em tela cheia ou atrás do menu visível</string>
+    <string name="settings_home_screen_video_style_full_screen">Tela Cheia</string>
+    <string name="settings_home_screen_video_style_behind_menu">Atrás do Menu</string>
+    <string name="settings_home_screen_video_dim_title">Escurecimento do Vídeo</string>
+    <string name="settings_home_screen_video_dim_subtitle">Suavizar o vídeo para o menu continuar legível</string>
+    <string name="settings_home_screen_video_dim_light">Leve</string>
+    <string name="settings_home_screen_video_dim_medium">Médio</string>
+    <string name="settings_home_screen_video_dim_strong">Forte</string>
 
     <!-- Row title. Adjective phrase describing which games are listed: only the ones on this
          device. -->

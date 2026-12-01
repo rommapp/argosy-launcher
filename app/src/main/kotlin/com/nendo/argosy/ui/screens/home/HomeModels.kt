@@ -384,9 +384,18 @@ data class HomeUiState(
     val videoPreviewClip: com.nendo.argosy.ui.components.GameVideoClip? = null,
     val muteVideoPreview: Boolean = com.nendo.argosy.ui.theme.generated.ComponentDefaults.Background.videoWallpaperMuted,
     val videoWallpaperEnabled: Boolean = false,
-    val videoWallpaperDelayMs: Long = 3000L
+    val videoWallpaperDelayMs: Long = 3000L,
+    val videoWallpaperStyle: com.nendo.argosy.data.preferences.VideoWallpaperStyle =
+        com.nendo.argosy.data.preferences.VideoWallpaperStyle.FULL_SCREEN,
+    val videoWallpaperDim: com.nendo.argosy.data.preferences.VideoWallpaperDim =
+        com.nendo.argosy.data.preferences.VideoWallpaperDim.MEDIUM
 ) {
     val isVideoPreviewActive: Boolean get() = videoPreviewPhase.isActive
+
+    val videoBehindMenu: Boolean
+        get() = videoWallpaperStyle == com.nendo.argosy.data.preferences.VideoWallpaperStyle.BEHIND_MENU
+
+    val isVideoFullScreen: Boolean get() = isVideoPreviewActive && !videoBehindMenu
 
     val isVideoPreviewLoading: Boolean
         get() = videoPreviewPhase == com.nendo.argosy.ui.screens.home.delegates.VideoPreviewPhase.LOADING
@@ -395,14 +404,14 @@ data class HomeUiState(
 
     /**
      * Whether the preview hides the header and footer. Columns hides them once expanded, the other
-     * layouts while the clip plays.
+     * layouts while the clip plays full screen.
      */
     val videoChromeHidden: Boolean
         get() = when (layoutKind) {
             com.nendo.argosy.domain.model.HomeLayoutKind.COLUMNS -> videoPreviewPhase.isExpanded
             com.nendo.argosy.domain.model.HomeLayoutKind.CAROUSEL,
             com.nendo.argosy.domain.model.HomeLayoutKind.AUTO_GRID,
-            com.nendo.argosy.domain.model.HomeLayoutKind.CUSTOM_GRID -> isVideoPreviewActive
+            com.nendo.argosy.domain.model.HomeLayoutKind.CUSTOM_GRID -> isVideoFullScreen
         }
 
     val isVideoTakeoverEngaged: Boolean

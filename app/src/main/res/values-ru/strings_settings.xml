@@ -468,6 +468,15 @@
     </plurals>
     <string name="settings_home_screen_video_muted_title">Без звука</string>
     <string name="settings_home_screen_video_muted_subtitle">Отключить звук видео</string>
+    <string name="settings_home_screen_video_style_title">Стиль видео</string>
+    <string name="settings_home_screen_video_style_subtitle">Во весь экран или за видимым меню</string>
+    <string name="settings_home_screen_video_style_full_screen">Во весь экран</string>
+    <string name="settings_home_screen_video_style_behind_menu">За меню</string>
+    <string name="settings_home_screen_video_dim_title">Затемнение видео</string>
+    <string name="settings_home_screen_video_dim_subtitle">Приглушать видео, чтобы меню оставалось читаемым</string>
+    <string name="settings_home_screen_video_dim_light">Слабое</string>
+    <string name="settings_home_screen_video_dim_medium">Среднее</string>
+    <string name="settings_home_screen_video_dim_strong">Сильное</string>
 
     <string name="settings_home_screen_installed_only_title">Только установленные игры</string>
     <string name="settings_home_screen_box_art_title">Обложки</string>

@@ -455,6 +455,15 @@
     </plurals>
     <string name="settings_home_screen_video_muted_title">म्यूट प्लेबैक</string>
     <string name="settings_home_screen_video_muted_subtitle">वीडियो का ऑडियो म्यूट करें</string>
+    <string name="settings_home_screen_video_style_title">वीडियो शैली</string>
+    <string name="settings_home_screen_video_style_subtitle">फ़ुल स्क्रीन में, या दिखते हुए मेनू के पीछे</string>
+    <string name="settings_home_screen_video_style_full_screen">फ़ुल स्क्रीन</string>
+    <string name="settings_home_screen_video_style_behind_menu">मेनू के पीछे</string>
+    <string name="settings_home_screen_video_dim_title">वीडियो मंद करना</string>
+    <string name="settings_home_screen_video_dim_subtitle">वीडियो को हल्का करें ताकि मेनू पढ़ने में आसान रहे</string>
+    <string name="settings_home_screen_video_dim_light">हल्का</string>
+    <string name="settings_home_screen_video_dim_medium">मध्यम</string>
+    <string name="settings_home_screen_video_dim_strong">गहरा</string>
 
     <string name="settings_home_screen_installed_only_title">केवल इंस्टॉल किए गए गेम</string>
     <string name="settings_home_screen_box_art_title">बॉक्स आर्ट</string>

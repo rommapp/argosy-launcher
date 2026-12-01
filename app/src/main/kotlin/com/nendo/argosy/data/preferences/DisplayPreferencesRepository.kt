@@ -107,6 +107,8 @@ data class DisplayPreferences(
     val videoWallpaperEnabled: Boolean = false,
     val videoWallpaperDelaySeconds: Int = 3,
     val videoWallpaperMuted: Boolean = ComponentDefaults.Background.videoWallpaperMuted,
+    val videoWallpaperStyle: VideoWallpaperStyle = VideoWallpaperStyle.FULL_SCREEN,
+    val videoWallpaperDim: VideoWallpaperDim = VideoWallpaperDim.MEDIUM,
     val ambientLedEnabled: Boolean = false,
     val ambientLedBrightness: Int = 100,
     val ambientLedAudioBrightness: Boolean = true,
@@ -237,6 +239,8 @@ class DisplayPreferencesRepository @Inject constructor(
         val VIDEO_WALLPAPER_ENABLED = booleanPreferencesKey("video_wallpaper_enabled")
         val VIDEO_WALLPAPER_DELAY_SECONDS = intPreferencesKey("video_wallpaper_delay_seconds")
         val VIDEO_WALLPAPER_MUTED = booleanPreferencesKey("video_wallpaper_muted")
+        val VIDEO_WALLPAPER_STYLE = stringPreferencesKey("video_wallpaper_style")
+        val VIDEO_WALLPAPER_DIM = stringPreferencesKey("video_wallpaper_dim")
         val AMBIENT_LED_ENABLED = booleanPreferencesKey("ambient_led_enabled")
         val AMBIENT_LED_BRIGHTNESS = intPreferencesKey("ambient_led_brightness")
         val AMBIENT_LED_AUDIO_BRIGHTNESS = booleanPreferencesKey("ambient_led_audio_brightness")
@@ -357,6 +361,8 @@ class DisplayPreferencesRepository @Inject constructor(
             videoWallpaperEnabled = prefs[Keys.VIDEO_WALLPAPER_ENABLED] ?: false,
             videoWallpaperDelaySeconds = prefs[Keys.VIDEO_WALLPAPER_DELAY_SECONDS] ?: 3,
             videoWallpaperMuted = prefs[Keys.VIDEO_WALLPAPER_MUTED] ?: ComponentDefaults.Background.videoWallpaperMuted,
+            videoWallpaperStyle = VideoWallpaperStyle.fromString(prefs[Keys.VIDEO_WALLPAPER_STYLE]),
+            videoWallpaperDim = VideoWallpaperDim.fromString(prefs[Keys.VIDEO_WALLPAPER_DIM]),
             ambientLedEnabled = prefs[Keys.AMBIENT_LED_ENABLED] ?: false,
             ambientLedBrightness = prefs[Keys.AMBIENT_LED_BRIGHTNESS] ?: 100,
             ambientLedAudioBrightness = prefs[Keys.AMBIENT_LED_AUDIO_BRIGHTNESS] ?: true,
@@ -793,6 +799,14 @@ class DisplayPreferencesRepository @Inject constructor(
 
     suspend fun setVideoWallpaperMuted(muted: Boolean) {
         dataStore.edit { it[Keys.VIDEO_WALLPAPER_MUTED] = muted }
+    }
+
+    suspend fun setVideoWallpaperStyle(style: VideoWallpaperStyle) {
+        dataStore.edit { it[Keys.VIDEO_WALLPAPER_STYLE] = style.name }
+    }
+
+    suspend fun setVideoWallpaperDim(dim: VideoWallpaperDim) {
+        dataStore.edit { it[Keys.VIDEO_WALLPAPER_DIM] = dim.name }
     }
 
     suspend fun setAmbientLedEnabled(enabled: Boolean) {

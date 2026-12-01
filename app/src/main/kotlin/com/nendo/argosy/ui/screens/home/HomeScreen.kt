@@ -207,6 +207,7 @@ fun HomeScreen(
     onPlayMedia: (itemId: String, startOver: Boolean) -> Unit = { _, _ -> },
     onMediaSelect: (String) -> Unit = {},
     videoPreviewBlocked: Boolean = false,
+    videoPreviewMenuOpen: Boolean = false,
     viewModel: HomeViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -496,13 +497,33 @@ fun HomeScreen(
         dsmForFocus?.focusPickerOpen
             ?: remember { kotlinx.coroutines.flow.MutableStateFlow(false) }
         ).collectAsState()
-    val previewBlocked = videoPreviewBlocked || focusPickerOpen || uiState.showGameMenu ||
-        uiState.appBarMenu != null ||
-        uiState.showAddToCollectionModal || uiState.showCreateCollectionDialog ||
-        uiState.discPickerState != null || uiState.memcardPickerState != null ||
-        uiState.syncOverlayState != null || uiState.changelogEntry != null || siblingChoiceOpen ||
-        dockReorder != null
+    val previewBlocked = homeVideoPreviewBlocked(
+        overlayOpen = videoPreviewBlocked || focusPickerOpen ||
+            uiState.discPickerState != null || uiState.memcardPickerState != null ||
+            uiState.syncOverlayState != null || uiState.changelogEntry != null || siblingChoiceOpen,
+        menuOpen = videoPreviewMenuOpen || uiState.showGameMenu || uiState.appBarMenu != null ||
+            uiState.showAddToCollectionModal || uiState.showCreateCollectionDialog || dockReorder != null,
+        style = uiState.videoWallpaperStyle
+    )
     val currentPreviewBlocked by rememberUpdatedState(previewBlocked)
+    val onHomeVideoReady: (String) -> Unit = { videoId ->
+        viewModel.activateVideoPreview(
+            videoId,
+            currentPreviewBlocked,
+            lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+        )
+    }
+    val onHomeVideoError: (String) -> Unit = { videoId ->
+        if (viewModel.uiState.value.videoPreviewId == videoId) viewModel.cancelVideoPreviewLoading()
+    }
+    val onColumnsVideoTap: () -> Unit = {
+        viewModel.releaseAppBar()
+        if (!viewModel.restoreVideoTakeover()) inputHandler.onConfirm()
+    }
+    val onColumnsVideoLongPress: () -> Unit = {
+        viewModel.releaseAppBar()
+        if (!viewModel.restoreVideoTakeover()) inputHandler.onLongConfirm()
+    }
     val videoReduced = reducedMotion()
 
     LaunchedEffect(
@@ -796,28 +817,25 @@ fun HomeScreen(
                     label = "videoAlpha"
                 )
                 uiState.videoPreviewClip?.let { clip ->
-                    val videoId = clip.key
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
                             .graphicsLayer { alpha = videoAlpha }
+                            .let { if (uiState.videoBehindMenu && modalBlur > 0.dp) it.blur(modalBlur) else it }
                     ) {
                         GameVideoPlayer(
                             clip = clip,
                             muted = uiState.muteVideoPreview,
-                            onReady = {
-                                viewModel.activateVideoPreview(
-                                    videoId,
-                                    currentPreviewBlocked,
-                                    lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
-                                )
-                            },
-                            onError = {
-                                if (viewModel.uiState.value.videoPreviewId == videoId) {
-                                    viewModel.cancelVideoPreviewLoading()
-                                }
-                            }
+                            onReady = { onHomeVideoReady(clip.key) },
+                            onError = { onHomeVideoError(clip.key) }
                         )
+                        if (uiState.videoBehindMenu) {
+                            Box(
+                                Modifier
+                                    .matchParentSize()
+                                    .background(overlayBaseColor.copy(alpha = uiState.videoWallpaperDim.alpha))
+                            )
+                        }
                     }
                 }
             }
@@ -914,7 +932,11 @@ fun HomeScreen(
                     .fillMaxWidth()
                     .offset(y = railTop)
                     .then(
-                        if (isColumns) Modifier else Modifier.offset(x = videoModeRailOffsetX, y = videoModeFooterOffset)
+                        if (isColumns || uiState.videoBehindMenu) {
+                            Modifier
+                        } else {
+                            Modifier.offset(x = videoModeRailOffsetX, y = videoModeFooterOffset)
+                        }
                     )
             ) {
                 Box(
@@ -1032,6 +1054,15 @@ fun HomeScreen(
                             takeoverProgress = { columnsTakeoverProgress },
                             focusedBackground = { item, frame ->
                                 HomeColumnHero(item, frame)
+                                if (uiState.videoBehindMenu && !previewBlocked) {
+                                    HomeColumnCardVideo(
+                                        uiState = uiState,
+                                        onReady = onHomeVideoReady,
+                                        onError = onHomeVideoError,
+                                        onTap = onColumnsVideoTap,
+                                        onLongPress = onColumnsVideoLongPress
+                                    )
+                                }
                                 Box(
                                     Modifier
                                         .matchParentSize()
@@ -1126,9 +1157,9 @@ fun HomeScreen(
                                     config = uiState.carouselConfig
                                 ),
                                 overrides = CarouselOverrides(
-                                    focusedScale = if (uiState.isVideoPreviewActive) 1f else null,
-                                    unfocusedAlpha = if (uiState.isVideoPreviewActive) 0f else null,
-                                    viewAllAlpha = if (uiState.isVideoPreviewActive) 0f else 1f
+                                    focusedScale = if (uiState.isVideoFullScreen) 1f else null,
+                                    unfocusedAlpha = if (uiState.isVideoFullScreen) 0f else null,
+                                    viewAllAlpha = if (uiState.isVideoFullScreen) 0f else 1f
                                 ),
                                 showPlatformBadge = uiState.carouselConfig.showPlatformBadge &&
                                     uiState.currentRow !is HomeRow.Platform &&
@@ -1418,12 +1449,12 @@ fun HomeScreen(
 
             if (showTitle) {
             val videoTitleBackgroundOffset by animateDpAsState(
-                targetValue = if (uiState.isVideoPreviewActive) 0.dp else (-72).dp,
+                targetValue = if (uiState.isVideoFullScreen) 0.dp else (-72).dp,
                 animationSpec = motionSpec(tween(Motion.durationMedium)),
                 label = "videoTitleBackgroundOffset"
             )
             val videoTextColor by animateColorAsState(
-                targetValue = if (uiState.isVideoPreviewActive) Color.White else Color.Unspecified,
+                targetValue = if (uiState.isVideoFullScreen) Color.White else Color.Unspecified,
                 animationSpec = motionSpec(tween(Motion.durationMedium)),
                 label = "videoTextColor"
             )
@@ -1458,7 +1489,7 @@ fun HomeScreen(
                             friends = uiState.friendsFor(game),
                             maxWidth = titleWidth,
                             centered = geometry.titleAbove,
-                            showMetadata = !uiState.isVideoPreviewActive,
+                            showMetadata = !uiState.isVideoFullScreen,
                             textColorOverride = videoTextColor.takeIf { it != Color.Unspecified }
                         )
                     }
@@ -1482,32 +1513,18 @@ fun HomeScreen(
         }
         }
 
-        if (isColumns && !previewBlocked) {
+        if (isColumns && !previewBlocked && !uiState.videoBehindMenu) {
             HomeColumnsTakeover(
                 uiState = uiState,
                 columnBounds = { focusedColumnBounds },
                 progress = { columnsTakeoverProgress },
-                onReady = { videoId ->
-                    viewModel.activateVideoPreview(
-                        videoId,
-                        currentPreviewBlocked,
-                        lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
-                    )
-                },
-                onError = { videoId ->
-                    if (viewModel.uiState.value.videoPreviewId == videoId) viewModel.cancelVideoPreviewLoading()
-                },
+                onReady = onHomeVideoReady,
+                onError = onHomeVideoError,
                 onBeginTakeover = viewModel::beginVideoTakeover,
                 onShowInfo = viewModel::showVideoTakeoverInfo,
                 onFinishRestore = viewModel::finishVideoTakeoverRestore,
-                onTap = {
-                    viewModel.releaseAppBar()
-                    if (!viewModel.restoreVideoTakeover()) inputHandler.onConfirm()
-                },
-                onLongPress = {
-                    viewModel.releaseAppBar()
-                    if (!viewModel.restoreVideoTakeover()) inputHandler.onLongConfirm()
-                },
+                onTap = onColumnsVideoTap,
+                onLongPress = onColumnsVideoLongPress,
                 onCoverLoadFailed = viewModel::repairCoverImage,
                 onCoverLoaded = viewModel::extractGradientForGame
             )
@@ -1543,7 +1560,7 @@ fun HomeScreen(
                 onNavigationWidthChanged = { navigationPillWidth = it },
                 edgePadding = ComponentDefaults.Carousel.headerEdgePaddingDp.dp,
                 bottomPadding = chromeVerticalPadding,
-                headerOffset = if (isColumns) 0.dp else videoModeHeaderOffset,
+                headerOffset = if (isColumns || uiState.videoBehindMenu) 0.dp else videoModeHeaderOffset,
                 showSections = !isCustomGrid && !isColumns
             )
             }

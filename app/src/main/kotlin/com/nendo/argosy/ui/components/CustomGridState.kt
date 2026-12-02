@@ -324,12 +324,12 @@ data class CustomGridState(
      */
     val engagedIndex: Int = 0,
     /**
-     * How many games each library link tile's stack holds, keyed by tile id. A tile absent here or
-     * at zero has no stack and draws its summary.
+     * How many games each stack tile holds, library link or collection, keyed by tile id. A tile
+     * absent here or at zero has no stack and draws its summary.
      */
     val libraryStackSizes: Map<Long, Int> = emptyMap(),
     /**
-     * The card each library link stack was last left on, keyed by tile id. Held for as long as this
+     * The card each stack tile was last left on, keyed by tile id. Held for as long as this
      * screen is, and never stored.
      */
     val libraryStackPositions: Map<Long, Int> = emptyMap(),
@@ -867,10 +867,10 @@ data class CustomGridState(
             is HomeTileTargetRef.Media -> R.string.ui_custom_grid_confirm_play
             is HomeTileTargetRef.LocalMedia -> R.string.ui_custom_grid_confirm_play
             is HomeTileTargetRef.App -> R.string.ui_custom_grid_confirm_open
-            is HomeTileTargetRef.Collection -> if (target.focusGameId != null) {
-                R.string.ui_custom_grid_confirm_play
-            } else {
-                R.string.ui_custom_grid_confirm_open
+            is HomeTileTargetRef.Collection -> when {
+                target.focusGameId != null -> R.string.ui_custom_grid_confirm_play
+                focusedTile?.let { libraryStackCardsOf(it.id) > 0 } == true -> R.string.ui_custom_grid_confirm_browse
+                else -> R.string.ui_custom_grid_confirm_open
             }
             is HomeTileTargetRef.VirtualCollection -> R.string.ui_custom_grid_confirm_open
             is HomeTileTargetRef.Feature -> when {

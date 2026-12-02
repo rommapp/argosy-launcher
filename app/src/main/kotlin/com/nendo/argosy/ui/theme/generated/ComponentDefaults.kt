@@ -350,17 +350,18 @@ object ComponentDefaults {
     }
 
     object LibraryStack {
-        const val cardFillRatio = 0.86f
-        const val earlierStepRatio = 0.55f
-        const val laterStepRatio = 0.14f
-        const val earlierScaleStep = 0.14f
-        const val laterScaleStep = 0.07f
-        const val earlierAlphaStep = 0.4f
-        const val laterAlphaStep = 0.15f
-        const val maxEarlier = 2
-        const val maxLater = 5
+        const val insetDp = 6
+        const val gapRatio = 0.1f
+        const val sliverMinRatio = 0.05f
+        const val sliverMaxRatio = 0.3f
+        const val sideScaleStep = 0.04f
+        const val sideMinScale = 0.75f
+        const val sideAlphaStep = 0.1f
+        const val sideMinAlpha = 0.35f
+        const val maxSide = 12
         const val preloadMargin = 6
         const val swipeStepDp = 40
+        const val paletteSettleMs = 250
     }
 
     object CollectionShowcase {

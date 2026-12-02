@@ -15,22 +15,28 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CollectionsBookmark
 import androidx.compose.material.icons.filled.FilterAlt
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
@@ -42,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.nendo.argosy.R
 import com.nendo.argosy.domain.model.TileRect
+import com.nendo.argosy.ui.common.rememberCoverAspectRatio
 import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.screens.home.GameDownloadIndicator
@@ -53,15 +60,11 @@ import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.motionSpec
 import com.nendo.argosy.ui.util.clickableNoFocus
+import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
 private const val ALL_GAMES_CARD_KEY = -1L
 
-/**
- * A library link tile drawn as a stack of its games' covers, the card on top centred over the ones
- * still to come. While the tile is engaged, [onCardTap] gets a tapped card's position and a
- * horizontal drag steps the stack through [onStep]. A tile not engaged takes every tap as [onClick].
- */
 @Composable
 internal fun LibraryStackTileBox(
     placement: Modifier,
@@ -85,6 +88,7 @@ internal fun LibraryStackTileBox(
     val shape = RoundedCornerShape(boxArtStyle.cornerRadiusDp)
     val density = LocalDensity.current
     val stepPx = with(density) { ComponentDefaults.LibraryStack.swipeStepDp.dp.toPx() }
+    val insetPx = with(density) { ComponentDefaults.LibraryStack.insetDp.dp.toPx() }
     val currentStep by rememberUpdatedState(onStep)
     val swipe = if (isEngaged && onStep != null) {
         Modifier.pointerInput(stepPx) {
@@ -105,6 +109,13 @@ internal fun LibraryStackTileBox(
     } else {
         Modifier
     }
+    val frontGame = libraryStackFrontGameId(stack.gameIds, stack.position)?.let { stack.games[it] }
+    val aspect = if (boxArtStyle.nativeAspectRatio) {
+        rememberCoverAspectRatio(frontGame?.coverPath, boxArtStyle.aspectRatio)
+    } else {
+        boxArtStyle.aspectRatio
+    }
+    val ringTint = rememberSettledTint(stack.paletteGame?.gradientColors?.first)
 
     Box(modifier = placement) {
         BoxWithConstraints(
@@ -112,10 +123,11 @@ internal fun LibraryStackTileBox(
                 .fillMaxSize()
                 .then(if (isOverlapped) Modifier.alpha(OVERLAPPED_ALPHA) else Modifier)
                 .clip(shape)
-                .background(theme.surfaceRaised)
+                .background(tileFrameFill(theme.surfaceRaised))
                 .argosyFocusIndicators(
-                    focused = isFocused && !isEngaged,
+                    focused = isFocused,
                     indicators = FocusIndicators.Ring,
+                    tint = ringTint,
                     shape = shape
                 )
                 .then(
@@ -129,31 +141,28 @@ internal fun LibraryStackTileBox(
         ) {
             val tileWidthPx = constraints.maxWidth.toFloat()
             val tileHeightPx = constraints.maxHeight.toFloat()
-            val fill = ComponentDefaults.LibraryStack.cardFillRatio
-            val aspect = boxArtStyle.aspectRatio
-            val cardHeightPx = minOf(tileHeightPx * fill, tileWidthPx * fill / aspect)
-            val cardWidthPx = cardHeightPx * aspect
-            val cardTopPx = (tileHeightPx - cardHeightPx) / 2f
-            val cardWidth = with(density) { cardWidthPx.toDp() }
-            val cardHeight = with(density) { cardHeightPx.toDp() }
-            val placements = remember(stack.position, stack.cardCount, tileWidthPx, cardWidthPx) {
-                libraryStackPlacements(stack.position, stack.cardCount, tileWidthPx, cardWidthPx)
+            val card = libraryStackCardSize(tileWidthPx, tileHeightPx, aspect, insetPx)
+            val cardTopPx = (tileHeightPx - card.height) / 2f
+            val cardWidth = with(density) { card.width.toDp() }
+            val cardHeight = with(density) { card.height.toDp() }
+            val placements = remember(stack.position, stack.cardCount, tileWidthPx, card.width, insetPx) {
+                libraryStackPlacements(stack.position, stack.cardCount, tileWidthPx, card.width, insetPx)
             }
-            placements.forEach { card ->
-                val gameId = stack.gameIds.getOrNull(card.index)
+            placements.forEach { cardPlacement ->
+                val gameId = stack.gameIds.getOrNull(cardPlacement.index)
                 key(gameId ?: ALL_GAMES_CARD_KEY) {
                     LibraryStackCard(
-                        card = card,
+                        card = cardPlacement,
                         cardWidth = cardWidth,
                         cardHeight = cardHeight,
-                        cardWidthPx = cardWidthPx,
+                        cardWidthPx = card.width,
                         cardTopPx = cardTopPx,
-                        onTap = onCardTap?.takeIf { isEngaged }?.let { tap -> { tap(card.index) } },
+                        onTap = onCardTap?.takeIf { isEngaged }?.let { tap -> { tap(cardPlacement.index) } },
                         onLongClick = onLongClick
                     ) {
-                        val isTop = isEngaged && card.depth == 0
+                        val isTop = isEngaged && cardPlacement.depth == 0
                         if (gameId == null) {
-                            AllGamesCard(count = stack.gameIds.size, isFocused = isTop, shape = shape)
+                            AllGamesCard(kind = stack.kind, count = stack.gameIds.size, isFocused = isTop, shape = shape)
                         } else {
                             StackCover(
                                 game = stack.games[gameId],
@@ -170,11 +179,27 @@ internal fun LibraryStackTileBox(
                 }
             }
         }
-        TileKindBadge(icon = Icons.Filled.FilterAlt, modifier = Modifier.align(Alignment.TopStart))
+        TileKindBadge(icon = stack.kind.badgeIcon, modifier = Modifier.align(Alignment.TopStart))
         if (editModeLabel != null && isFocused) {
             TileModeTab(label = editModeLabel, modifier = Modifier.align(Alignment.TopEnd))
         }
     }
+}
+
+private val LibraryStackKind.badgeIcon: ImageVector
+    get() = when (this) {
+        LibraryStackKind.LIBRARY_LINK -> Icons.Filled.FilterAlt
+        LibraryStackKind.COLLECTION -> Icons.Filled.CollectionsBookmark
+    }
+
+@Composable
+private fun rememberSettledTint(target: Color?): Color? {
+    var settled by remember { mutableStateOf(target) }
+    LaunchedEffect(target) {
+        delay(ComponentDefaults.LibraryStack.paletteSettleMs.toLong())
+        settled = target
+    }
+    return settled
 }
 
 @Composable
@@ -231,7 +256,7 @@ private fun StackCover(
             modifier = Modifier
                 .fillMaxSize()
                 .clip(shape)
-                .background(LocalArgosyTheme.current.surfaceBase)
+                .background(tileFrameFill(LocalArgosyTheme.current.surfaceBase))
         )
         return
     }
@@ -252,26 +277,30 @@ private fun StackCover(
 }
 
 @Composable
-private fun AllGamesCard(count: Int, isFocused: Boolean, shape: Shape) {
+private fun AllGamesCard(kind: LibraryStackKind, count: Int, isFocused: Boolean, shape: Shape) {
     val theme = LocalArgosyTheme.current
+    val label = when (kind) {
+        LibraryStackKind.LIBRARY_LINK -> R.plurals.home_grid_tile_library_stack_all
+        LibraryStackKind.COLLECTION -> R.plurals.home_grid_tile_collection_stack_all
+    }
     Column(
         modifier = Modifier
             .fillMaxSize()
             .clip(shape)
-            .background(theme.surfaceBase)
+            .background(tileFrameFill(theme.surfaceBase))
             .argosyFocusIndicators(focused = isFocused, indicators = FocusIndicators.Ring, shape = shape)
             .padding(Dimens.spacingSm),
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Icon(
-            imageVector = Icons.Filled.FilterAlt,
+            imageVector = kind.badgeIcon,
             contentDescription = null,
             tint = if (isFocused) theme.focusAccent else theme.textDim,
             modifier = Modifier.size(Dimens.iconMd)
         )
         Text(
-            text = pluralStringResource(R.plurals.home_grid_tile_library_stack_all, count, count),
+            text = pluralStringResource(label, count, count),
             style = MaterialTheme.typography.labelMedium,
             color = theme.textDim,
             textAlign = TextAlign.Center,

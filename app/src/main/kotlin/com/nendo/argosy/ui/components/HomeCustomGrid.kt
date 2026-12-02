@@ -262,7 +262,8 @@ data class TileStat(val label: String, val value: String)
 data class TileCollectionUi(
     val name: String,
     val coverPaths: List<String> = emptyList(),
-    val gameCount: Int = 0
+    val gameCount: Int = 0,
+    val coverGameId: Long? = null
 ) {
     val coverPath: String? get() = coverPaths.firstOrNull()
 }
@@ -910,7 +911,7 @@ private fun CustomGridCellBox(
                         Modifier
                     }
                 } else {
-                    Modifier.surfaceMaterial(SurfaceRole.PANEL, shape, theme.surfaceRaised)
+                    Modifier.background(tileFrameFill(theme.surfaceRaised), shape)
                 }
             )
             .argosyFocusIndicators(
@@ -1184,6 +1185,16 @@ internal fun tileLabelScrim(): Color =
     materialPaint(SurfaceRole.CHROME, LocalArgosyTheme.current.surfaceBase).unsampledFill
 
 @Composable
+internal fun tileFrameFill(solid: Color): Color =
+    if (com.nendo.argosy.ui.theme.LocalSurfaceMaterials.current.material ==
+        com.nendo.argosy.ui.theme.ResolvedSurfaceMaterial.SOLID
+    ) {
+        solid
+    } else {
+        materialPaint(SurfaceRole.ROW).unsampledFill
+    }
+
+@Composable
 private fun CustomCoverTileBox(
     placement: Modifier,
     content: CustomGridTileContent,
@@ -1205,7 +1216,7 @@ private fun CustomCoverTileBox(
                     isFocused = isFocused,
                     focusScale = focusScale,
                     alphaOverride = if (isOverlapped) OVERLAPPED_ALPHA else null,
-                    background = SolidColor(theme.surfaceRaised)
+                    background = SolidColor(tileFrameFill(theme.surfaceRaised))
                 )
                 .then(
                     if (onLongClick == null) {
@@ -1389,7 +1400,7 @@ private fun WideTileBox(
                     focusScale = focusScale,
                     alphaOverride = if (isOverlapped) OVERLAPPED_ALPHA else null,
                     artworkGradient = gradientColors,
-                    background = SolidColor(theme.surfaceRaised)
+                    background = SolidColor(tileFrameFill(theme.surfaceRaised))
                 )
                 .then(
                     if (borderBrush != null) {
@@ -1417,7 +1428,7 @@ private fun WideTileBox(
                 modifier = Modifier
                     .fillMaxHeight()
                     .aspectRatio(WIDE_TILE_COVER_ASPECT)
-                    .surfaceMaterial(SurfaceRole.PANEL, base = theme.surfaceBase)
+                    .background(tileFrameFill(theme.surfaceBase))
             ) {
                 when {
                     appIcon != null -> coil.compose.AsyncImage(

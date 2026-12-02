@@ -220,7 +220,7 @@ private fun FolderMemberCell(
                 .fillMaxWidth()
                 .aspectRatio(1f)
                 .clip(RoundedCornerShape(Dimens.radiusSm))
-                .background(theme.surfaceRaised),
+                .background(tileFrameFill(theme.surfaceRaised)),
             contentAlignment = Alignment.Center
         ) {
             val game = content?.game

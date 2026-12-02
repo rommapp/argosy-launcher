@@ -62,6 +62,18 @@ class CollectionRepository @Inject constructor(
     suspend fun getCollectionCoverPaths(collectionId: Long): List<String> =
         collectionDao.getCollectionCoverPaths(collectionId)
 
+    /**
+     * The game whose cover a collection tile draws: the first entry of [getCollectionCoverPaths].
+     */
+    suspend fun getCollectionCoverGameId(collectionId: Long): Long? =
+        collectionDao.getCollectionCoverGameId(collectionId)
+
+    /**
+     * The collection's games in its own order, newest addition first, as its screen lists them.
+     */
+    suspend fun getOrderedGameIdsInCollection(collectionId: Long): List<Long> =
+        collectionDao.getOrderedGameIdsInCollection(collectionId)
+
     suspend fun getGameCountInCollection(collectionId: Long): Int =
         collectionDao.getGameCountInCollection(collectionId)
 

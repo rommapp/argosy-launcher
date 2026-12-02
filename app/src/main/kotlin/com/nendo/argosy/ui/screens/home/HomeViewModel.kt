@@ -40,6 +40,7 @@ import com.nendo.argosy.domain.model.FeatureTileKind
 import com.nendo.argosy.domain.model.HomeLayoutKind
 import com.nendo.argosy.domain.model.HomeTileTargetRef
 import com.nendo.argosy.domain.model.customCover
+import com.nendo.argosy.domain.model.stackSource
 import com.nendo.argosy.domain.model.MediaTilePlayback
 import com.nendo.argosy.ui.components.AutoGridMove
 import com.nendo.argosy.ui.components.autoGridMove
@@ -528,7 +529,7 @@ class HomeViewModel @Inject constructor(
             customGrid = seeded.customGrid.copy(
                 tiles = tiles.tiles,
                 raTile = tiles.raTile,
-                libraryStackSizes = tiles.tileLibraryLinks.stackGameCounts(),
+                libraryStackSizes = tiles.tileStacks.stackGameCounts(),
                 page = carriedFocus?.gridPage ?: seeded.customGrid.page,
                 cell = carriedFocus?.gridCell ?: seeded.customGrid.cell
             ),
@@ -536,6 +537,7 @@ class HomeViewModel @Inject constructor(
             tileCollections = tiles.tileCollections,
             tileApps = tiles.tileApps,
             tileLibraryLinks = tiles.tileLibraryLinks,
+            tileStacks = tiles.tileStacks,
             tileFolders = tiles.tileFolders,
             tileShowcases = tiles.tileShowcases,
             continueGameId = tiles.continueGameId,
@@ -1286,27 +1288,26 @@ class HomeViewModel @Inject constructor(
         val shown = shownTiles(tiles)
         val feature = featureTileContent(shown)
         val libraryLinks = resolveLibraryLinks(shown)
+        val stacks = resolveTileStacks(shown)
         val folders = resolveFolders(shown)
+        val collections = libraryDelegate.resolveTileCollections(
+            shown.mapNotNull { (it.target as? HomeTileTargetRef.Collection)?.collectionId }.distinct()
+        )
         val stackPositions = _uiState.value.customGrid.libraryStackPositions
         val games = libraryDelegate.resolveTileGames(
             (
                 shown.mapNotNull { tileGameId(it.target) } +
                     listOfNotNull(feature.continueGameId, feature.raSummary?.groundGameId) +
                     libraryLinks.values.mapNotNull { it.coverGameId } +
-                    libraryLinks.flatMap { (tileId, link) ->
-                        com.nendo.argosy.ui.components.libraryStackWindow(
-                            link.stackGameIds,
-                            stackPositions[tileId] ?: 0
-                        )
+                    collections.values.mapNotNull { it.coverGameId } +
+                    stacks.flatMap { (tileId, ids) ->
+                        com.nendo.argosy.ui.components.libraryStackWindow(ids, stackPositions[tileId] ?: 0)
                     } +
                     shown.flatMap { pictureGameIds(it.target) } +
                     folders.values.flatMap {
                         it.gameIds.take(com.nendo.argosy.ui.theme.generated.ComponentDefaults.CustomGrid.folderMosaicCount)
                     }
             ).distinct()
-        )
-        val collections = libraryDelegate.resolveTileCollections(
-            shown.mapNotNull { (it.target as? HomeTileTargetRef.Collection)?.collectionId }.distinct()
         )
         val apps = libraryDelegate.resolveTileApps(
             shown.mapNotNull { (it.target as? HomeTileTargetRef.App)?.packageName }.distinct()
@@ -1317,7 +1318,7 @@ class HomeViewModel @Inject constructor(
         )
         customGrid.setTiles(shown)
         customGrid.setRaTile(feature.raSummary.toGridStatus())
-        customGrid.setLibraryStacks(libraryLinks.stackGameCounts())
+        customGrid.setLibraryStacks(stacks.stackGameCounts())
         val gradients = gradientExtractionDelegate.gradients.value
         _uiState.update {
             it.copy(
@@ -1325,6 +1326,7 @@ class HomeViewModel @Inject constructor(
                 tileCollections = collections,
                 tileApps = apps,
                 tileLibraryLinks = libraryLinks,
+                tileStacks = stacks,
                 tileFolders = folders,
                 tileShowcases = showcases,
                 continueGameId = feature.continueGameId,
@@ -1346,6 +1348,7 @@ class HomeViewModel @Inject constructor(
             tileCollections = state.tileCollections,
             tileApps = state.tileApps,
             tileLibraryLinks = state.tileLibraryLinks,
+            tileStacks = state.tileStacks,
             tileFolders = state.tileFolders,
             tileShowcases = state.tileShowcases,
             continueGameId = state.continueGameId,
@@ -1437,7 +1440,6 @@ class HomeViewModel @Inject constructor(
                 gameCount = summary.gameCount,
                 coverGameId = summary.coverGameId,
                 gameIds = summary.gameIds,
-                stackGameIds = gameRepository.libraryLinkStack(filters, seriesGameIds),
                 platformNames = filters.platformIds.mapNotNull { platformNames[it] }.sorted(),
                 genres = filters.genres.sorted(),
                 series = filters.series.sorted(),
@@ -1446,6 +1448,19 @@ class HomeViewModel @Inject constructor(
             )
         }
     }
+
+    private suspend fun resolveTileStacks(
+        tiles: List<com.nendo.argosy.domain.model.HomeTile>
+    ): Map<Long, List<Long>> = tiles.filterNot { it.isInFolder }.mapNotNull { tile ->
+        val ids = when (val source = tile.target.stackSource) {
+            is com.nendo.argosy.domain.model.TileStackSource.LibraryLink ->
+                gameRepository.libraryLinkStack(source.filters, seriesGameIdsFor(source.filters))
+            is com.nendo.argosy.domain.model.TileStackSource.Collection ->
+                collectionRepository.getOrderedGameIdsInCollection(source.collectionId)
+            null -> return@mapNotNull null
+        }
+        tile.id to ids
+    }.toMap()
 
     private suspend fun seriesGameIdsFor(filters: com.nendo.argosy.domain.model.LibraryLinkFilters): Set<Long>? =
         filters.series.takeIf { it.isNotEmpty() }?.let { names ->
@@ -1481,7 +1496,7 @@ class HomeViewModel @Inject constructor(
     private fun preloadEngagedStackCovers() {
         val state = _uiState.value
         val tileId = state.customGrid.engagedTileId ?: return
-        val ids = state.tileLibraryLinks[tileId]?.stackGameIds ?: return
+        val ids = state.tileStacks[tileId] ?: return
         val window = com.nendo.argosy.ui.components.libraryStackWindow(
             ids,
             state.customGrid.libraryStackPosition(tileId)

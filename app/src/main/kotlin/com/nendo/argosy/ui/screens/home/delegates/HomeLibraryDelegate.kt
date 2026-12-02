@@ -806,7 +806,8 @@ class HomeLibraryDelegate @Inject constructor(
                 collection.id to com.nendo.argosy.ui.components.TileCollectionUi(
                     name = collection.name,
                     coverPaths = collectionRepository.getCollectionCoverPaths(collection.id),
-                    gameCount = collectionRepository.getGameCountInCollection(collection.id)
+                    gameCount = collectionRepository.getGameCountInCollection(collection.id),
+                    coverGameId = collectionRepository.getCollectionCoverGameId(collection.id)
                 )
             }
     }

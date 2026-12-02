@@ -245,6 +245,13 @@ class FeatureTileContentBuilderTest {
 
     @Test
     fun `a library link with games draws them as a stack resting on the remembered card`() {
+        val built = com.nendo.argosy.ui.components.libraryStackContent(
+            kind = com.nendo.argosy.ui.components.LibraryStackKind.LIBRARY_LINK,
+            gameIds = listOf(TRACKED_GAME_ID, LATEST_GAME_ID),
+            games = tileGames,
+            position = 1,
+            paletteGame = null
+        )
         val content = com.nendo.argosy.ui.common.featureTileContentFor(
             target = HomeTileTargetRef.Feature(FeatureTileKind.LIBRARY_LINK),
             tileGames = tileGames,
@@ -252,11 +259,8 @@ class FeatureTileContentBuilderTest {
             raSummary = null,
             context = context,
             strings = strings,
-            libraryLink = com.nendo.argosy.ui.screens.home.LibraryLinkTileUi(
-                gameCount = 2,
-                stackGameIds = listOf(TRACKED_GAME_ID, LATEST_GAME_ID)
-            ),
-            stackPosition = 1,
+            libraryLink = com.nendo.argosy.ui.screens.home.LibraryLinkTileUi(gameCount = 2),
+            libraryStack = built,
             now = NOW
         )
 

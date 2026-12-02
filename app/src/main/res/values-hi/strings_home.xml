@@ -13,6 +13,9 @@
     <string name="home_footer_grid_engaged_browse">देखें</string>
     <string name="home_footer_grid_engaged_details">विवरण</string>
     <string name="home_footer_grid_engaged_back">ग्रिड पर वापस</string>
+    <string name="home_footer_grid_stack_play">खेलें</string>
+    <string name="home_footer_grid_stack_view_all">सभी देखें</string>
+    <string name="home_footer_grid_stack_leave">बाहर निकलें</string>
 
     <string name="home_footer_media_notice_choose">चुनें</string>
 
@@ -66,6 +69,8 @@
     <string name="home_editor_value_fill_row">पंक्ति भरें</string>
     <string name="home_editor_value_crop">क्रॉप</string>
     <string name="home_editor_value_fit">फ़िट</string>
+    <string name="home_editor_value_look_cover">कवर</string>
+    <string name="home_editor_value_look_stack">स्टैक</string>
     <string name="home_editor_value_outline_off">कोई आउटलाइन नहीं</string>
     <string name="home_editor_value_outline_white">सफ़ेद आउटलाइन</string>
     <string name="home_editor_value_outline_black">काली आउटलाइन</string>
@@ -298,6 +303,10 @@
         <item quantity="other">%d आइटम</item>
     </plurals>
     <plurals name="home_grid_tile_library_stack_all">
+        <item quantity="one">सभी %d गेम</item>
+        <item quantity="other">सभी %d गेम</item>
+    </plurals>
+    <plurals name="home_grid_tile_collection_stack_all">
         <item quantity="one">सभी %d गेम</item>
         <item quantity="other">सभी %d गेम</item>
     </plurals>

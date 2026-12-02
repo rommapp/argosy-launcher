@@ -9,6 +9,7 @@ import com.nendo.argosy.data.model.SortOption
 import com.nendo.argosy.data.model.SourceFilter
 import com.nendo.argosy.ui.common.folderOutlineLabelRes
 import com.nendo.argosy.ui.common.labelRes
+import com.nendo.argosy.domain.model.CollectionTileLook
 import com.nendo.argosy.domain.model.CustomGridConfig
 import com.nendo.argosy.domain.model.CustomGridShape
 import com.nendo.argosy.domain.model.FeatureTileKind
@@ -717,10 +718,49 @@ private fun heightCard(state: CustomGridState, tile: HomeTile): EditorCard.Stepp
 }
 
 /**
- * The tile's look: how a cover or an image tile's picture sits in its cell, or a sticker's outline.
- * Null for a tile with neither.
+ * One option of a collection tile's Look card. [coverScale] is the crop or fit a chosen cover picture
+ * takes, null where the option sets no scale.
+ */
+data class CollectionLookChoice(val look: CollectionTileLook, val coverScale: TileCoverScale? = null)
+
+/**
+ * The Look options of a grid collection tile that is not a queue: its cover, or with a chosen
+ * picture that picture cropped or fitted, then the stack.
+ */
+fun collectionLookChoices(collection: HomeTileTargetRef.Collection): List<CollectionLookChoice> {
+    val covers = if (collection.coverSource == null) {
+        listOf(CollectionLookChoice(CollectionTileLook.COVER))
+    } else {
+        LOOK_COVER_SCALES.map { CollectionLookChoice(CollectionTileLook.COVER, it) }
+    }
+    return covers + CollectionLookChoice(CollectionTileLook.STACK)
+}
+
+/**
+ * The collection [tile] whose Look card offers the stack, or null for any other tile.
+ */
+fun stackableCollection(tile: HomeTile): HomeTileTargetRef.Collection? =
+    (tile.target as? HomeTileTargetRef.Collection)?.takeIf { it.focusGameId == null && !tile.isInFolder }
+
+/**
+ * The tile's look: how a cover or an image tile's picture sits in its cell, a sticker's outline, or
+ * whether a collection draws its cover or its stack. Null for a tile with none of these.
  */
 fun lookCard(tile: HomeTile): EditorCard.Choice? {
+    val collection = stackableCollection(tile)
+    if (collection != null) {
+        val choices = collectionLookChoices(collection)
+        val current = choices.indexOfFirst { choice ->
+            choice.look == collection.look &&
+                (choice.coverScale == null || choice.coverScale == tile.coverScale)
+        }
+        return EditorCard.Choice(
+            id = EditorCardId.LOOK,
+            labelRes = R.string.home_editor_card_look,
+            options = choices.map { it.editorLabelRes },
+            selected = current.coerceAtLeast(0)
+        )
+    }
     val sticker = tile.target as? HomeTileTargetRef.Sticker
     if (sticker != null) {
         val outline = sticker.outline
@@ -810,6 +850,14 @@ private val TileCoverScale.editorLabelRes: Int
     get() = when (this) {
         TileCoverScale.CROP -> R.string.home_editor_value_crop
         TileCoverScale.FIT -> R.string.home_editor_value_fit
+    }
+
+@get:StringRes
+private val CollectionLookChoice.editorLabelRes: Int
+    get() = when {
+        look == CollectionTileLook.STACK -> R.string.home_editor_value_look_stack
+        coverScale != null -> coverScale.editorLabelRes
+        else -> R.string.home_editor_value_look_cover
     }
 
 @get:StringRes

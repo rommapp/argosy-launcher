@@ -3,6 +3,7 @@ package com.nendo.argosy.ui.components
 import com.nendo.argosy.R
 import com.nendo.argosy.data.local.entity.PageAudioKind
 import com.nendo.argosy.data.local.entity.PageBackgroundKind
+import com.nendo.argosy.domain.model.CollectionTileLook
 import com.nendo.argosy.domain.model.CustomGridConfig
 import com.nendo.argosy.domain.model.FeatureTileKind
 import com.nendo.argosy.domain.model.FolderAccent
@@ -109,6 +110,57 @@ class GridEditorCardsTest {
     @Test
     fun `an app tile has no look card`() {
         assertNull(lookCard(tile(HomeTileTargetRef.App("com.example"))))
+    }
+
+    @Test
+    fun `a collection's look offers its cover then the stack, selecting the stored look`() {
+        val cover = lookCard(tile(HomeTileTargetRef.Collection(collectionId = 3L)))!!
+        val stacked = lookCard(
+            tile(HomeTileTargetRef.Collection(collectionId = 3L, look = CollectionTileLook.STACK))
+        )!!
+
+        assertEquals(
+            listOf(R.string.home_editor_value_look_cover, R.string.home_editor_value_look_stack),
+            cover.options
+        )
+        assertEquals(0, cover.selected)
+        assertEquals(1, stacked.selected)
+    }
+
+    @Test
+    fun `a collection with a chosen picture offers crop and fit before the stack`() {
+        val choices = collectionLookChoices(HomeTileTargetRef.Collection(collectionId = 3L, coverSource = picture))
+        val fit = lookCard(
+            tile(HomeTileTargetRef.Collection(collectionId = 3L, coverSource = picture), coverScale = TileCoverScale.FIT)
+        )!!
+        val stacked = lookCard(
+            tile(
+                HomeTileTargetRef.Collection(collectionId = 3L, coverSource = picture, look = CollectionTileLook.STACK),
+                coverScale = TileCoverScale.FIT
+            )
+        )!!
+
+        assertEquals(
+            listOf(
+                CollectionLookChoice(CollectionTileLook.COVER, TileCoverScale.CROP),
+                CollectionLookChoice(CollectionTileLook.COVER, TileCoverScale.FIT),
+                CollectionLookChoice(CollectionTileLook.STACK)
+            ),
+            choices
+        )
+        assertEquals(1, fit.selected)
+        assertEquals(2, stacked.selected)
+    }
+
+    @Test
+    fun `a queue collection or one inside a folder is not offered the stack`() {
+        val queue = tile(HomeTileTargetRef.Collection(collectionId = 3L, focusGameId = 11L))
+        val member = tile(HomeTileTargetRef.Collection(collectionId = 3L)).copy(parentTileId = 2L)
+
+        assertNull(stackableCollection(queue))
+        assertNull(stackableCollection(member))
+        assertNull(lookCard(queue))
+        assertNull(lookCard(member))
     }
 
     @Test

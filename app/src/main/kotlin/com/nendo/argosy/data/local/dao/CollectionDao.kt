@@ -119,6 +119,18 @@ interface CollectionDao {
     @Query("SELECT gameId FROM collection_games WHERE collectionId = :collectionId ORDER BY addedAt DESC")
     fun observeGameIdsInCollection(collectionId: Long): Flow<List<Long>>
 
+    @Query("SELECT gameId FROM collection_games WHERE collectionId = :collectionId ORDER BY addedAt DESC")
+    suspend fun getOrderedGameIdsInCollection(collectionId: Long): List<Long>
+
+    @Query("""
+        SELECT cg.gameId FROM collection_games cg
+        INNER JOIN game_art art ON art.gameId = cg.gameId AND art.slot = 'COVER'
+        WHERE cg.collectionId = :collectionId AND $RESOLVED_ART_SQL IS NOT NULL
+        ORDER BY cg.addedAt DESC
+        LIMIT 1
+    """)
+    suspend fun getCollectionCoverGameId(collectionId: Long): Long?
+
     @Query("DELETE FROM collection_games WHERE collectionId = :collectionId")
     suspend fun clearCollectionGames(collectionId: Long)
 

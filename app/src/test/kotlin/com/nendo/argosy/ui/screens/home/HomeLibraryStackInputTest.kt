@@ -1,6 +1,7 @@
 package com.nendo.argosy.ui.screens.home
 
 import com.nendo.argosy.core.input.SoundType
+import com.nendo.argosy.domain.model.CollectionTileLook
 import com.nendo.argosy.domain.model.FeatureTileKind
 import com.nendo.argosy.domain.model.HomeLayoutKind
 import com.nendo.argosy.domain.model.HomeTile
@@ -22,6 +23,7 @@ import org.junit.Test
 private const val TILE_ID = 1L
 private const val FIRST_GAME = 5L
 private const val SECOND_GAME = 6L
+private const val COLLECTION_ID = 9L
 
 class HomeLibraryStackInputTest {
 
@@ -46,26 +48,24 @@ class HomeLibraryStackInputTest {
         needsInstall = false
     )
 
-    private fun state(engagedIndex: Int?) = HomeUiState(
+    private val libraryLink = HomeTileTargetRef.Feature(kind = FeatureTileKind.LIBRARY_LINK, libraryLink = filters)
+
+    private val collectionStack = HomeTileTargetRef.Collection(
+        collectionId = COLLECTION_ID,
+        look = CollectionTileLook.STACK
+    )
+
+    private fun state(engagedIndex: Int?, target: HomeTileTargetRef = libraryLink) = HomeUiState(
         layoutKind = HomeLayoutKind.CUSTOM_GRID,
         customGrid = CustomGridState(
-            tiles = listOf(
-                HomeTile(
-                    TILE_ID,
-                    0,
-                    TileRect(0, 0),
-                    HomeTileTargetRef.Feature(kind = FeatureTileKind.LIBRARY_LINK, libraryLink = filters)
-                )
-            ),
+            tiles = listOf(HomeTile(TILE_ID, 0, TileRect(0, 0), target)),
             columns = 4,
             rows = 2,
             libraryStackSizes = mapOf(TILE_ID to 2),
             engagedTileId = engagedIndex?.let { TILE_ID },
             engagedIndex = engagedIndex ?: 0
         ),
-        tileLibraryLinks = mapOf(
-            TILE_ID to LibraryLinkTileUi(gameCount = 2, stackGameIds = listOf(FIRST_GAME, SECOND_GAME))
-        ),
+        tileStacks = mapOf(TILE_ID to listOf(FIRST_GAME, SECOND_GAME)),
         tileGames = mapOf(FIRST_GAME to game)
     )
 
@@ -128,6 +128,27 @@ class HomeLibraryStackInputTest {
         verify(exactly = 1) { actions.disengageTile() }
         verify(exactly = 1) { actions.openTileLibraryLink(filters) }
         verify(exactly = 0) { actions.activateExactGame(any()) }
+    }
+
+    @Test
+    fun `confirm on a collection stack's all games card lets go and opens that collection`() {
+        val (handler, actions) = handler(state(engagedIndex = 2, target = collectionStack))
+
+        handler.onConfirm()
+
+        verify(exactly = 1) { actions.disengageTile() }
+        verify(exactly = 1) { actions.openTileCollection(COLLECTION_ID) }
+        verify(exactly = 0) { actions.openTileLibraryLink(any()) }
+    }
+
+    @Test
+    fun `confirm on a collection stack's cover activates that exact game`() {
+        val (handler, actions) = handler(state(engagedIndex = 0, target = collectionStack))
+
+        handler.onConfirm()
+
+        verify(exactly = 1) { actions.activateExactGame(game) }
+        verify(exactly = 0) { actions.openTileCollection(any()) }
     }
 
     @Test

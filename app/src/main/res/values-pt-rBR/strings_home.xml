@@ -13,6 +13,9 @@
     <string name="home_footer_grid_engaged_browse">Explorar</string>
     <string name="home_footer_grid_engaged_details">Detalhes</string>
     <string name="home_footer_grid_engaged_back">Voltar à grade</string>
+    <string name="home_footer_grid_stack_play">Jogar</string>
+    <string name="home_footer_grid_stack_view_all">Ver tudo</string>
+    <string name="home_footer_grid_stack_leave">Sair</string>
 
     <string name="home_footer_media_notice_choose">Escolher</string>
 
@@ -66,6 +69,8 @@
     <string name="home_editor_value_fill_row">Preencher linha</string>
     <string name="home_editor_value_crop">Recortar</string>
     <string name="home_editor_value_fit">Ajustar</string>
+    <string name="home_editor_value_look_cover">Capa</string>
+    <string name="home_editor_value_look_stack">Pilha</string>
     <string name="home_editor_value_outline_off">Sem contorno</string>
     <string name="home_editor_value_outline_white">Contorno branco</string>
     <string name="home_editor_value_outline_black">Contorno preto</string>
@@ -303,6 +308,11 @@
         <item quantity="other">%d itens</item>
     </plurals>
     <plurals name="home_grid_tile_library_stack_all">
+        <item quantity="one">%d jogo no total</item>
+        <item quantity="many">Todos os %d jogos</item>
+        <item quantity="other">Todos os %d jogos</item>
+    </plurals>
+    <plurals name="home_grid_tile_collection_stack_all">
         <item quantity="one">%d jogo no total</item>
         <item quantity="many">Todos os %d jogos</item>
         <item quantity="other">Todos os %d jogos</item>

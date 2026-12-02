@@ -13,6 +13,9 @@
     <string name="home_footer_grid_engaged_browse">瀏覽</string>
     <string name="home_footer_grid_engaged_details">詳細資料</string>
     <string name="home_footer_grid_engaged_back">返回網格</string>
+    <string name="home_footer_grid_stack_play">遊玩</string>
+    <string name="home_footer_grid_stack_view_all">查看全部</string>
+    <string name="home_footer_grid_stack_leave">離開</string>
 
     <string name="home_footer_media_notice_choose">選擇</string>
 
@@ -66,6 +69,8 @@
     <string name="home_editor_value_fill_row">填滿整列</string>
     <string name="home_editor_value_crop">裁切</string>
     <string name="home_editor_value_fit">符合</string>
+    <string name="home_editor_value_look_cover">封面</string>
+    <string name="home_editor_value_look_stack">卡堆</string>
     <string name="home_editor_value_outline_off">無外框</string>
     <string name="home_editor_value_outline_white">白色外框</string>
     <string name="home_editor_value_outline_black">黑色外框</string>
@@ -293,6 +298,9 @@
         <item quantity="other">%d 項</item>
     </plurals>
     <plurals name="home_grid_tile_library_stack_all">
+        <item quantity="other">全部 %d 款遊戲</item>
+    </plurals>
+    <plurals name="home_grid_tile_collection_stack_all">
         <item quantity="other">全部 %d 款遊戲</item>
     </plurals>
     <string name="home_tile_file_browser_decor_title">選擇圖片</string>

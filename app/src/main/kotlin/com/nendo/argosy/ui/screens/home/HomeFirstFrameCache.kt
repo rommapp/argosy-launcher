@@ -19,6 +19,7 @@ data class HomeTilesSnapshot(
     val tileCollections: Map<Long, TileCollectionUi>,
     val tileApps: Map<String, String>,
     val tileLibraryLinks: Map<Long, LibraryLinkTileUi>,
+    val tileStacks: Map<Long, List<Long>>,
     val tileFolders: Map<Long, FolderTileUi>,
     val tileShowcases: Map<Long, PresentationSlot.PlatformShowcase>,
     val continueGameId: Long?,

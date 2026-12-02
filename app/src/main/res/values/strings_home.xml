@@ -45,6 +45,12 @@
     <!-- Footer hint on the curated grid while a tile is playing. Verb phrase: leaves playback and
          returns to the grid of tiles. -->
     <string name="home_footer_grid_engaged_back">Back to grid</string>
+    <!-- Footer hint on a browsed card stack: start the game in front (verb) -->
+    <string name="home_footer_grid_stack_play">Play</string>
+    <!-- Footer hint on a browsed card stack when its last card is in front: open the full list -->
+    <string name="home_footer_grid_stack_view_all">View all</string>
+    <!-- Footer hint on a browsed card stack: stop browsing it and return to the grid -->
+    <string name="home_footer_grid_stack_leave">Leave</string>
 
     <!-- Footer hint while the curated grid asks whether a media tile should play from this device
          or be downloaded. Verb: the left and right directions move between the two answers. -->
@@ -212,6 +218,10 @@
     <string name="home_editor_value_crop">Crop</string>
     <!-- Look card value: the whole cover shows inside the cell. -->
     <string name="home_editor_value_fit">Fit</string>
+    <!-- Look option for a collection tile: draw its cover art -->
+    <string name="home_editor_value_look_cover">Cover</string>
+    <!-- Look option for a collection tile: draw its games as a stack of cards -->
+    <string name="home_editor_value_look_stack">Stack</string>
     <!-- Look card value for a sticker: drawn without an outline. -->
     <string name="home_editor_value_outline_off">No outline</string>
     <!-- Look card value for a sticker: drawn with a white outline. -->
@@ -670,6 +680,10 @@
     <!-- Last card of a library link tile's stack of covers; selecting it opens the library on the
          tile's filters. %d is how many games the filters match. -->
     <plurals name="home_grid_tile_library_stack_all">
+        <item quantity="one">All %d game</item>
+        <item quantity="other">All %d games</item>
+    </plurals>
+    <plurals name="home_grid_tile_collection_stack_all">
         <item quantity="one">All %d game</item>
         <item quantity="other">All %d games</item>
     </plurals>

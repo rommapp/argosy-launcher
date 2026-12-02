@@ -109,7 +109,7 @@ fun MediaCard(
             scaleOverride = scaleOverride,
             alphaOverride = alphaOverride,
             artworkGradient = media.gradientColors,
-            background = SolidColor(theme.surfaceRaised)
+            background = SolidColor(tileFrameFill(theme.surfaceRaised))
         ).then(interactionModifier)
     ) {
         val showLabel = maxWidth >= Dimens.mediaPosterWidth * MEDIA_LABEL_MIN_WIDTH_FRACTION
@@ -188,7 +188,7 @@ private fun MediaPosterStub(title: String, showTitle: Boolean) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(theme.surfaceRaised)
+            .background(tileFrameFill(theme.surfaceRaised))
             .padding(Dimens.spacingSm),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center

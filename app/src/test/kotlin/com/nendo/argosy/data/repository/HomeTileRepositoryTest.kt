@@ -2,6 +2,7 @@ package com.nendo.argosy.data.repository
 
 import com.nendo.argosy.data.local.dao.HomeTileDao
 import com.nendo.argosy.data.local.entity.HomeTileEntity
+import com.nendo.argosy.domain.model.CollectionTileLook
 import com.nendo.argosy.domain.model.CustomGridLayout
 import com.nendo.argosy.domain.model.CustomGridShape
 import com.nendo.argosy.domain.model.FeatureTileKind
@@ -31,6 +32,7 @@ private const val TILE_ID = 7L
 private const val KEY_PICKED_GAME_ID = "pickedGameId"
 private const val KEY_COVER_SOURCE = "coverSource"
 private const val KEY_SHOW_NAME = "showName"
+private const val KEY_LOOK = "look"
 private const val KEY_PLATFORM_IDS = "platformIds"
 private const val PAGED = "PAGED"
 private const val SCROLL = "SCROLL"
@@ -158,6 +160,63 @@ class HomeTileRepositoryTest {
 
         assertFalse(JSONObject(row.featureConfig.orEmpty()).has(KEY_SHOW_NAME))
         assertTrue((read as HomeTileTargetRef.Collection).showName)
+    }
+
+    @Test
+    fun `a stacked collection keeps its look across a write and a read`() = runTest {
+        val target = HomeTileTargetRef.Collection(collectionId = 4L, look = CollectionTileLook.STACK)
+
+        val (row, read) = roundTrip(target)
+
+        assertEquals(CollectionTileLook.STACK.name, JSONObject(row.featureConfig.orEmpty()).getString(KEY_LOOK))
+        assertEquals(target, read)
+    }
+
+    @Test
+    fun `a stacked collection keeps its look beside a hidden name and a cover picture`() = runTest {
+        val target = HomeTileTargetRef.Collection(
+            collectionId = 4L,
+            coverSource = TileImageSource.File("/p.png"),
+            showName = false,
+            look = CollectionTileLook.STACK
+        )
+
+        val (_, read) = roundTrip(target)
+
+        assertEquals(target, read)
+    }
+
+    @Test
+    fun `a collection in its cover look stores no look key`() = runTest {
+        val target = HomeTileTargetRef.Collection(collectionId = 4L, coverSource = TileImageSource.File("/p.png"))
+
+        val (row, read) = roundTrip(target)
+
+        assertFalse(JSONObject(row.featureConfig.orEmpty()).has(KEY_LOOK))
+        assertEquals(CollectionTileLook.COVER, (read as HomeTileTargetRef.Collection).look)
+    }
+
+    @Test
+    fun `a collection row with an unknown look reads back as its cover`() = runTest {
+        every { dao.observeAllEpisodes() } returns flowOf(emptyList())
+        every { dao.observeTiles(OWNER, PAGED) } returns flowOf(
+            listOf(
+                HomeTileEntity(
+                    id = TILE_ID,
+                    ownerUserId = OWNER,
+                    pageIndex = 0,
+                    columnIndex = 0,
+                    rowIndex = 0,
+                    targetType = "COLLECTION",
+                    collectionId = 4L,
+                    featureConfig = "{\"look\":\"SPIRAL\"}"
+                )
+            )
+        )
+
+        val read = repository.observeTiles(OWNER, HomeGridKind.PAGED).first().single().target
+
+        assertEquals(HomeTileTargetRef.Collection(4L), read)
     }
 
     @Test

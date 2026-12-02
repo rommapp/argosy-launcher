@@ -8,6 +8,7 @@ import com.nendo.argosy.data.local.entity.MediaTilePlayMode
 import com.nendo.argosy.data.model.ActiveSort
 import com.nendo.argosy.data.model.SortOption
 import com.nendo.argosy.data.model.SourceFilter
+import com.nendo.argosy.domain.model.CollectionTileLook
 import com.nendo.argosy.domain.model.CustomGridLayout
 import com.nendo.argosy.domain.model.CustomGridShape
 import com.nendo.argosy.domain.model.FOLDER_MEMBER_PAGE_INDEX
@@ -424,6 +425,7 @@ private const val KEY_BACKDROP = "backdrop"
 private const val KEY_BACKDROP_SOURCE = "backdropSource"
 private const val KEY_ACCENT = "accent"
 private const val KEY_MEMBER_SIZE = "memberSize"
+private const val KEY_LOOK = "look"
 
 private fun encodeFolder(target: HomeTileTargetRef.Folder): String =
     JSONObject().apply {
@@ -535,10 +537,12 @@ private fun encodeCoverSource(source: TileImageSource): JSONObject =
     JSONObject().also { encodeImageSource(source, it) }
 
 private fun encodeCollectionConfig(target: HomeTileTargetRef.Collection): String? {
-    if (target.coverSource == null && target.showName) return null
+    val defaultLook = target.look == CollectionTileLook.COVER
+    if (target.coverSource == null && target.showName && defaultLook) return null
     return JSONObject().apply {
         target.coverSource?.let { put(KEY_COVER_SOURCE, encodeCoverSource(it)) }
         if (!target.showName) put(KEY_SHOW_NAME, false)
+        if (!defaultLook) put(KEY_LOOK, target.look.name)
     }.toString()
 }
 
@@ -548,7 +552,8 @@ private fun decodeCollection(collectionId: Long, focusGameId: Long?, config: Str
         collectionId = collectionId,
         focusGameId = focusGameId,
         coverSource = json?.let(::decodeCoverSource),
-        showName = json?.optBoolean(KEY_SHOW_NAME, true) ?: true
+        showName = json?.optBoolean(KEY_SHOW_NAME, true) ?: true,
+        look = CollectionTileLook.fromStored(json?.optString(KEY_LOOK))
     )
 }
 

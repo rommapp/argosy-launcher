@@ -34,7 +34,9 @@ import com.nendo.argosy.ui.components.RA_MODE_TRACK
 import com.nendo.argosy.ui.components.filterRow
 import com.nendo.argosy.ui.components.gridConfigAdjusted
 import com.nendo.argosy.ui.components.isAdjustable
+import com.nendo.argosy.ui.components.collectionLookChoices
 import com.nendo.argosy.ui.components.lookCard
+import com.nendo.argosy.ui.components.stackableCollection
 import com.nendo.argosy.ui.components.lowest
 import com.nendo.argosy.ui.components.pageThumbs
 import com.nendo.argosy.ui.components.position
@@ -648,11 +650,19 @@ class GridEditorController(
         }
         when (id) {
             EditorCardId.RA_MODE -> if (index == RA_MODE_TRACK) grid.chooseRaGame() else grid.showRaAccount()
-            EditorCardId.LOOK -> if (tile.target is HomeTileTargetRef.Sticker) {
-                val color = LOOK_STICKER_OUTLINES[index]
-                grid.tileLook.updateSticker(tile.id) { it.copy(enabled = color != null, color = color ?: it.color) }
-            } else {
-                grid.setTileCoverScale(tile.id, LOOK_COVER_SCALES[index])
+            EditorCardId.LOOK -> {
+                val collection = stackableCollection(tile)
+                when {
+                    collection != null -> {
+                        val choice = collectionLookChoices(collection)[index]
+                        grid.setCollectionLook(tile.id, choice.look, choice.coverScale)
+                    }
+                    tile.target is HomeTileTargetRef.Sticker -> {
+                        val color = LOOK_STICKER_OUTLINES[index]
+                        grid.tileLook.updateSticker(tile.id) { it.copy(enabled = color != null, color = color ?: it.color) }
+                    }
+                    else -> grid.setTileCoverScale(tile.id, LOOK_COVER_SCALES[index])
+                }
             }
             EditorCardId.OUTLINE_WIDTH -> grid.tileLook.updateSticker(tile.id) {
                 it.copy(width = StickerOutlineWidth.entries[index])

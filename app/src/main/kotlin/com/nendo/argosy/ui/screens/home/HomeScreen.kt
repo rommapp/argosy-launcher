@@ -726,9 +726,10 @@ fun HomeScreen(
                 else Modifier
             )
         ) {
+            val coverGame = uiState.focusedCoverGame
             com.nendo.argosy.ui.common.ReportCoverGlowFocus(
-                gameId = uiState.focusedGame?.id,
-                coverPath = uiState.focusedGame?.coverPath
+                gameId = coverGame?.id,
+                coverPath = coverGame?.coverPath
             )
             if (backdropEnabled) {
                 Box(modifier = Modifier.fillMaxSize().surfaceBackdrop(BackdropRole.CONTENT))
@@ -1266,12 +1267,18 @@ fun HomeScreen(
                     val overlayHints = (gridPickerUi?.footerHints() ?: grid.editorFooterHints())
                         ?.map { it.button to stringResource(it.labelRes) }
                     val editorCardEngaged = gridPickerUi == null && grid.editor?.solo != null
+                    val stackOnGame = grid.engagedLibraryStackGameIndex != null
                     FooterHints(
-                        forced = editorCardEngaged,
+                        forced = editorCardEngaged || grid.engagedLibraryStack,
                         hints = when {
                             grid.engagedLibraryStack -> listOfNotNull(
-                                (InputButton.X to gridDetailsLabel)
-                                    .takeIf { grid.engagedLibraryStackGameIndex != null }
+                                InputButton.A to if (stackOnGame) {
+                                    stringResource(R.string.home_footer_grid_stack_play)
+                                } else {
+                                    stringResource(R.string.home_footer_grid_stack_view_all)
+                                },
+                                (InputButton.X to gridDetailsLabel).takeIf { stackOnGame },
+                                InputButton.B to stringResource(R.string.home_footer_grid_stack_leave)
                             )
                             grid.engagedRaTile -> listOf(
                                 InputButton.DPAD_HORIZONTAL to
@@ -1359,7 +1366,11 @@ fun HomeScreen(
                             } else {
                                 when (button) {
                                     InputButton.A -> inputHandler.onConfirm()
-                                    InputButton.B -> if (editorCardEngaged) inputHandler.onBack() else Unit
+                                    InputButton.B -> if (editorCardEngaged || grid.engagedTileId != null) {
+                                        inputHandler.onBack()
+                                    } else {
+                                        Unit
+                                    }
                                     InputButton.Y -> inputHandler.onSecondaryAction()
                                     InputButton.X -> inputHandler.onContextMenu()
                                     InputButton.LB_RB -> inputHandler.onNextSection()

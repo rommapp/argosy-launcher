@@ -13,6 +13,9 @@
     <string name="home_footer_grid_engaged_browse">Explorar</string>
     <string name="home_footer_grid_engaged_details">Detalles</string>
     <string name="home_footer_grid_engaged_back">Volver a la cuadrícula</string>
+    <string name="home_footer_grid_stack_play">Jugar</string>
+    <string name="home_footer_grid_stack_view_all">Ver todo</string>
+    <string name="home_footer_grid_stack_leave">Salir</string>
 
     <string name="home_footer_media_notice_choose">Elegir</string>
 
@@ -66,6 +69,8 @@
     <string name="home_editor_value_fill_row">Llenar fila</string>
     <string name="home_editor_value_crop">Recortar</string>
     <string name="home_editor_value_fit">Ajustar</string>
+    <string name="home_editor_value_look_cover">Portada</string>
+    <string name="home_editor_value_look_stack">Pila</string>
     <string name="home_editor_value_outline_off">Sin contorno</string>
     <string name="home_editor_value_outline_white">Contorno blanco</string>
     <string name="home_editor_value_outline_black">Contorno negro</string>
@@ -303,6 +308,11 @@
         <item quantity="other">%d elementos</item>
     </plurals>
     <plurals name="home_grid_tile_library_stack_all">
+        <item quantity="one">%d juego en total</item>
+        <item quantity="many">Los %d juegos</item>
+        <item quantity="other">Los %d juegos</item>
+    </plurals>
+    <plurals name="home_grid_tile_collection_stack_all">
         <item quantity="one">%d juego en total</item>
         <item quantity="many">Los %d juegos</item>
         <item quantity="other">Los %d juegos</item>

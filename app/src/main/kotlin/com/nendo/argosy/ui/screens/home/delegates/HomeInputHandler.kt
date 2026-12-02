@@ -5,6 +5,7 @@ import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.domain.model.GridDirection2D
 import com.nendo.argosy.domain.model.HomeLayoutKind
+import com.nendo.argosy.domain.model.stackSource
 import com.nendo.argosy.ui.common.GridDirection
 import com.nendo.argosy.ui.common.browseGameId
 import com.nendo.argosy.ui.components.AutoGridMove
@@ -599,10 +600,6 @@ class HomeInputHandler(
         return true
     }
 
-    /**
-     * A press while a library link stack is engaged: the cover on top plays the way any game tile
-     * does, and the trailing card lets go of the stack and opens the library on the tile's filters.
-     */
     private fun confirmEngagedLibraryStack(state: HomeUiState): Boolean {
         val grid = state.customGrid
         if (!grid.engagedLibraryStack) return false
@@ -611,9 +608,13 @@ class HomeInputHandler(
             activateTileGame(gameId, state)
             return true
         }
-        val feature = grid.engagedTile?.target as? com.nendo.argosy.domain.model.HomeTileTargetRef.Feature
+        val source = grid.engagedTile?.target?.stackSource
         actions.disengageTile()
-        actions.openTileLibraryLink(feature?.libraryLink ?: com.nendo.argosy.domain.model.LibraryLinkFilters())
+        when (source) {
+            is com.nendo.argosy.domain.model.TileStackSource.Collection -> actions.openTileCollection(source.collectionId)
+            is com.nendo.argosy.domain.model.TileStackSource.LibraryLink -> actions.openTileLibraryLink(source.filters)
+            null -> Unit
+        }
         return true
     }
 
@@ -621,7 +622,7 @@ class HomeInputHandler(
         val grid = state.customGrid
         val index = grid.engagedLibraryStackGameIndex ?: return null
         val tileId = grid.engagedTileId ?: return null
-        return state.tileLibraryLinks[tileId]?.stackGameIds?.getOrNull(index)
+        return state.tileStacks[tileId]?.getOrNull(index)
     }
 
     private fun customPageTurn(delta: Int): InputResult {

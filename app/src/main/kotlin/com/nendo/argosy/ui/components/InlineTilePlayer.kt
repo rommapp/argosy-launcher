@@ -359,7 +359,7 @@ private fun VideoTilePlayer(
 private fun TilePlaceholder(icon: ImageVector, modifier: Modifier = Modifier) {
     val theme = LocalArgosyTheme.current
     Box(
-        modifier = modifier.background(theme.surfaceRaised),
+        modifier = modifier.background(tileFrameFill(theme.surfaceRaised)),
         contentAlignment = Alignment.Center
     ) {
         Icon(

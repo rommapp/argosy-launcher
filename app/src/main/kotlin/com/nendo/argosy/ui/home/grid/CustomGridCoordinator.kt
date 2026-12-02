@@ -1337,6 +1337,31 @@ class CustomGridCoordinator(
         retargetTile(tile.id, retargeted, tile.playlist)
     }
 
+    internal fun setCollectionLook(
+        tileId: Long,
+        look: com.nendo.argosy.domain.model.CollectionTileLook,
+        coverScale: TileCoverScale?
+    ) {
+        val tile = read().tiles.firstOrNull { it.id == tileId } ?: return
+        val collection = tile.target as? HomeTileTargetRef.Collection ?: return
+        val lookChanged = collection.look != look
+        val scale = coverScale?.takeIf { it != tile.coverScale }
+        if (!lookChanged && scale == null) return
+        val retargeted = collection.copy(look = look)
+        write { state ->
+            state.copy(
+                tiles = state.tiles.map {
+                    if (it.id == tileId) it.copy(target = retargeted, coverScale = scale ?: it.coverScale) else it
+                }
+            )
+        }
+        val tiles = repository ?: return
+        scope.launch {
+            if (lookChanged) tiles.retarget(tileId, retargeted, tile.playlist)
+            if (scale != null) tiles.setCoverScale(tileId, scale)
+        }
+    }
+
     internal fun setTileCover(tileId: Long, source: TileImageSource?) {
         val tile = read().tiles.firstOrNull { it.id == tileId } ?: return
         val retargeted = tile.target.withCustomCover(source) ?: return

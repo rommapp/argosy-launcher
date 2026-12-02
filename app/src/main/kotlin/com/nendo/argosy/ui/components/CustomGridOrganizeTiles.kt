@@ -129,7 +129,7 @@ internal fun FolderTileBox(
                         isFocused = isFocused,
                         focusScale = focusScale,
                         alphaOverride = if (isOverlapped) OVERLAPPED_ALPHA else null,
-                        background = SolidColor(theme.surfaceRaised)
+                        background = SolidColor(tileFrameFill(theme.surfaceRaised))
                     )
                     .then(touch)
             ) {
@@ -189,7 +189,7 @@ private fun FolderMosaicFace(
                 isFocused = isFocused,
                 focusScale = focusScale,
                 alphaOverride = if (isOverlapped) OVERLAPPED_ALPHA else null,
-                background = SolidColor(theme.surfaceRaised)
+                background = SolidColor(tileFrameFill(theme.surfaceRaised))
             )
             .then(touch)
             .padding(Dimens.spacingXs),
@@ -269,7 +269,7 @@ private fun AutoFolderBadge(modifier: Modifier) {
         tint = theme.textPrimary,
         modifier = modifier
             .clip(RoundedCornerShape(Dimens.radiusSm))
-            .background(theme.surfaceBase)
+            .background(materialDim(theme.surfaceBase))
             .padding(Dimens.spacingXs)
             .size(Dimens.iconSm)
     )
@@ -296,7 +296,7 @@ private fun FolderMosaic(coverPaths: List<String>, coverScale: TileCoverScale) {
                             .weight(1f)
                             .fillMaxSize()
                             .clip(cellShape)
-                            .background(LocalArgosyTheme.current.surfaceBase)
+                            .background(tileFrameFill(LocalArgosyTheme.current.surfaceBase))
                     ) {
                         if (path != null) {
                             coil.compose.AsyncImage(

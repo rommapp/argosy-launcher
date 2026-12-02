@@ -57,16 +57,15 @@ data class TileRect(
 sealed interface HomeTileTargetRef {
     data class Game(val gameId: Long) : HomeTileTargetRef
     /**
-     * [focusGameId] turns the tile into a queue: the game being played now, launched directly, with
-     * the collection behind it as the list to advance through. Null is a plain collection tile.
-     * [coverSource] is a chosen picture drawn in place of the tile's own art. [showName] false draws
-     * that picture without the collection's name; a tile with no picture always shows its name.
+     * A non-null [focusGameId] makes the tile a queue that ignores [look]. [showName] false hides the
+     * name only over a chosen [coverSource].
      */
     data class Collection(
         val collectionId: Long,
         val focusGameId: Long? = null,
         val coverSource: TileImageSource? = null,
-        val showName: Boolean = true
+        val showName: Boolean = true,
+        val look: CollectionTileLook = CollectionTileLook.COVER
     ) : HomeTileTargetRef
     data class VirtualCollection(val type: String, val name: String) : HomeTileTargetRef
     data class App(val packageName: String) : HomeTileTargetRef
@@ -274,6 +273,41 @@ fun HomeTileTargetRef.withCustomCover(source: TileImageSource?): HomeTileTargetR
     this is HomeTileTargetRef.Feature && kind == FeatureTileKind.LIBRARY_LINK -> copy(coverSource = source)
     else -> null
 }
+
+enum class CollectionTileLook {
+    COVER,
+    STACK;
+
+    companion object {
+        fun fromStored(value: String?): CollectionTileLook = entries.find { it.name == value } ?: COVER
+    }
+}
+
+/**
+ * Where a stack tile reads its games: a library link's filters, or a collection's members in the
+ * collection's own order. Null for a target that draws no stack.
+ */
+sealed interface TileStackSource {
+    data class LibraryLink(val filters: LibraryLinkFilters) : TileStackSource
+    data class Collection(val collectionId: Long) : TileStackSource
+}
+
+val HomeTileTargetRef.stackSource: TileStackSource?
+    get() = when (this) {
+        is HomeTileTargetRef.Feature ->
+            if (kind == FeatureTileKind.LIBRARY_LINK) {
+                TileStackSource.LibraryLink(libraryLink ?: LibraryLinkFilters())
+            } else {
+                null
+            }
+        is HomeTileTargetRef.Collection ->
+            if (look == CollectionTileLook.STACK && focusGameId == null) {
+                TileStackSource.Collection(collectionId)
+            } else {
+                null
+            }
+        else -> null
+    }
 
 enum class FeatureTileKind {
     RANDOM_GAME,

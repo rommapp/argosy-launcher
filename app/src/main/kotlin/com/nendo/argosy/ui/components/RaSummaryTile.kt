@@ -117,7 +117,7 @@ internal fun RaTileBox(
                     focusScale = focusScaleForSpan(rect),
                     alphaOverride = if (isOverlapped) OVERLAPPED_ALPHA else null,
                     artworkGradient = gradientColors,
-                    background = SolidColor(theme.surfaceRaised)
+                    background = SolidColor(tileFrameFill(theme.surfaceRaised))
                 )
                 .then(
                     if (borderBrush != null) {

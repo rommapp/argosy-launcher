@@ -10,8 +10,12 @@ internal object VerifiedDownloadFiles {
             file.isFile && file.length() == verified
     }
 
-    fun promote(part: File, target: File, checkpoint: TransferCheckpoint) {
+    fun requireComplete(part: File, checkpoint: TransferCheckpoint) {
         check(matches(part, checkpoint)) { "Download has no completion marker" }
+    }
+
+    fun promote(part: File, target: File, checkpoint: TransferCheckpoint) {
+        requireComplete(part, checkpoint)
         check(part.parentFile == target.parentFile)
         check(part.renameTo(target)) { "Verified download promotion failed" }
     }

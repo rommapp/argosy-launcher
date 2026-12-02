@@ -80,9 +80,9 @@ class DownloadManagerFailureReasonTest {
         part = File(destination, "fixture.bin.tmp")
         val context = mockk<Context>()
         every { context.filesDir } returns storage.newFolder("private")
-        staging = spyk(RomStagingManager(context))
+        staging = spyk(RomStagingManager(context, jvmMover()))
         every { staging.availableBytes(any()) } returns 100_000_000_000L
-        every { staging.internalAvailableBytes() } returns 100_000_000_000L
+        every { staging.stagingAvailableBytes(any()) } returns 100_000_000_000L
         every { repository.isConnected() } returns true
         every { repository.connectionState } returns MutableStateFlow(ConnectionState.Disconnected)
         every { repository.newDownloadCall(any(), any(), any(), any(), any(), any()) } answers {

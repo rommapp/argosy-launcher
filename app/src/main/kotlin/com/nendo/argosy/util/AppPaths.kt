@@ -71,10 +71,10 @@ object AppPaths {
 
     fun romCacheDir(filesDir: File): File = File(filesDir, ROM_CACHE_DIR)
 
-    fun romStagingRoot(filesDir: File): File = File(filesDir, ROM_STAGING_DIR)
+    fun romStagingRoot(appDir: File): File = File(appDir, ROM_STAGING_DIR)
 
-    fun romStagingDir(filesDir: File, downloadId: Long): File =
-        File(filesDir, "$ROM_STAGING_DIR/$downloadId")
+    fun romStagingDir(appDir: File, downloadId: Long): File =
+        File(romStagingRoot(appDir), downloadId.toString())
 
     fun mediaDir(filesDir: File): File = File(filesDir, MEDIA_DIR)
 

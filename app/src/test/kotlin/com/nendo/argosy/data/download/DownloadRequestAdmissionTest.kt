@@ -82,7 +82,7 @@ class DownloadRequestAdmissionTest {
         coEvery { games.getById(any()) } returns null
         val platforms = mockk<PlatformDao>(relaxed = true)
         val staging = mockk<RomStagingManager>(relaxed = true)
-        every { staging.stagingRoot } returns File(storage.root, "staging")
+        every { staging.stagingRoots() } returns listOf(File(storage.root, "staging"))
         every { staging.list() } returns emptyList()
         val syncPreferences = mockk<SyncPreferencesRepository>(relaxed = true)
         coEvery { syncPreferences.getRommUserId() } returns ownerUserId
@@ -199,11 +199,13 @@ class DownloadRequestAdmissionTest {
         enqueue(firstOwner)
         firstOwner.state.first { it.queue.size == 1 }
         val allocated = rows.values.single()
-        val part = File(allocated.tempFilePath!!)
+        assertNull(allocated.tempFilePath)
+        val part = File(storage.root, "staging/${allocated.id}/archive/${allocated.fileName}.tmp")
         part.parentFile!!.mkdirs()
         val originalBytes = ByteArray(2048) { 17 }
         part.writeBytes(originalBytes)
         val retained = allocated.copy(
+            tempFilePath = part.absolutePath,
             state = DownloadState.FAILED.name, bytesDownloaded = part.length(), totalBytes = 8192,
             resumeValidator = "etag", validatedBytes = part.length(), requestKey = "original/${allocated.fileName}"
         )

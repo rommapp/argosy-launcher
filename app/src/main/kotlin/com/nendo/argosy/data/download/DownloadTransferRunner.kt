@@ -1,6 +1,7 @@
 package com.nendo.argosy.data.download
 
 import com.nendo.argosy.data.download.transfer.DownloadRetryPolicy
+import com.nendo.argosy.data.download.transfer.PartFiles
 import com.nendo.argosy.data.download.transfer.ResumableTransfer
 import com.nendo.argosy.data.download.transfer.TransferCheckpoint
 import com.nendo.argosy.data.download.transfer.TransferResult
@@ -146,10 +147,7 @@ internal class DownloadTransferRunner(
                     restarted = true
                     checkpoint = TransferCheckpoint()
                     persist(checkpoint)
-                    java.io.RandomAccessFile(partFile, "rw").use {
-                        it.setLength(0)
-                        it.fd.sync()
-                    }
+                    PartFiles.startOver(partFile)
                     progressBaseline = 0
                     retryAt = null
                 }

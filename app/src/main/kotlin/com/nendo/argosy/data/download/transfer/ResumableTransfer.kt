@@ -147,7 +147,10 @@ class ResumableTransfer {
         val metadata = TransferCheckpoint(
             headers.validator, headers.total, representationChecksum = checksums.representationChecksum
         )
-        if (!append) disk { persist(TransferCheckpoint()) }
+        if (!append) disk {
+            persist(TransferCheckpoint())
+            PartFiles.startOver(file)
+        }
         val output = disk { RandomAccessFile(file, "rw") }
         var received = 0L
         val initial = if (append) offset else 0L
@@ -155,9 +158,6 @@ class ResumableTransfer {
         val guardedSegment = checksums.hasUnprotectedSegmentChecksums
         var segmentVerified = false
         try {
-            if (!append) {
-                disk { output.setLength(0); output.fd.sync() }
-            }
             if (append && checksums.needsPrefix) {
                 val prefix = ByteArray(64 * 1024)
                 var remaining = initial

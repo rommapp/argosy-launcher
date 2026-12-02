@@ -54,12 +54,11 @@ import java.io.File
 import java.io.IOException
 import java.nio.file.Files
 import java.time.Instant
-import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 
 private const val STORAGE_BUFFER_BYTES = 50 * 1024 * 1024L
-private const val INTERNAL_STAGING_RESERVE_BYTES = 1024 * 1024 * 1024L
+private const val STAGING_RESERVE_BYTES = 1024 * 1024 * 1024L
 private const val UI_UPDATE_INTERVAL_MS = 500L
 private const val DB_UPDATE_INTERVAL_MS = 5000L
 
@@ -346,12 +345,24 @@ class DownloadManager internal constructor(
         data class Insufficient(val requiredBytes: Long, val availableBytes: Long) : StoragePlan()
     }
 
+    private fun stagingAreaFor(downloadId: Long): StagingArea? =
+        romStagingManager.list().firstOrNull { it.manifest.downloadId == downloadId }
+
+    private data class RetainedFiles(val part: File?, val target: File?)
+
+    private fun retainedFiles(row: DownloadQueueEntity, area: StagingArea? = stagingAreaFor(row.id)): RetainedFiles {
+        val part = area?.let { File(it.archiveDir, "${row.fileName}.tmp") } ?: row.tempFilePath?.let(::File)
+        val targetDir = when {
+            area == null -> part?.parentFile
+            area.manifest.unpacksInStaging -> area.archiveDir
+            else -> area.destinationDir
+        }
+        return RetainedFiles(part, targetDir?.let { File(it, row.fileName) })
+    }
+
     private suspend fun reconcileRetained(row: DownloadQueueEntity): DownloadQueueEntity =
         withContext(Dispatchers.IO) {
-            val area = romStagingManager.list().firstOrNull { it.manifest.downloadId == row.id }
-            val part = area?.let { File(it.archiveDir, "${row.fileName}.tmp") }
-                ?: row.tempFilePath?.let(::File)
-            val target = part?.parentFile?.let { File(it, row.fileName) }
+            val (part, target) = retainedFiles(row)
             val bytes = when {
                 part?.isFile == true -> part.length()
                 target != null && VerifiedDownloadFiles.matches(target, row.transferCheckpoint()) -> target.length()
@@ -385,28 +396,18 @@ class DownloadManager internal constructor(
         return released
     }
 
-    /**
-     * Where this download will write, and whether the volumes it writes to can hold it.
-     *
-     * An archive costs its own bytes and its unpacked bytes at the same time, because the unpack
-     * writes beside the archive and the archive is only removed once the unpack has finished.
-     * Reserving for the transfer alone is what lets a download pass the gate and then run the card
-     * dry halfway through extracting, so both halves are charged to whichever volume actually
-     * receives them:
-     *
-     * - staged: internal pays archive + unpacked, the rom folder pays the finished output only
-     * - direct: the rom folder pays archive + unpacked together
-     *
-     * A volume Argosy cannot stat does not veto the download; a volume it can stat does.
-     */
     private suspend fun planStorage(progress: DownloadProgress, claimStaging: Boolean): StoragePlan =
         withContext(Dispatchers.IO) {
             val row = downloadQueueDao.getById(progress.id)?.let { reconcileRetained(it) }
-            val area = romStagingManager.list().firstOrNull { it.manifest.downloadId == progress.id }
+            val carried = stagingAreaFor(progress.id)
+            val area = carried?.takeIf { it.manifest.unpacksInStaging }
             val part = row?.tempFilePath?.let(::File)
             val retainedDirect = area == null && (part?.isFile == true || (row?.bytesDownloaded ?: 0) > 0)
-            val destinationDir = area?.destinationDir ?: if (retainedDirect) part!!.parentFile!! else
+            val destinationDir = area?.destinationDir ?: if (retainedDirect) {
+                carried?.destinationDir ?: part!!.parentFile!!
+            } else {
                 requireDownloadDir(progress.gameId, progress.platformSlug)
+            }
             val destinationFree = romStagingManager.availableBytes(destinationDir)
             val total = row?.responseTotalBytes ?: progress.totalBytes
             val remainingArchive = (total - (row?.bytesDownloaded ?: 0)).coerceAtLeast(0L)
@@ -429,12 +430,12 @@ class DownloadManager internal constructor(
                 if (area.manifest.phase == StagingPhase.MOVING || remainingArchive == 0L) {
                     return@withContext StoragePlan.Staged(destinationDir)
                 }
-                val internalRequired = remainingArchive + unpackedBytes + INTERNAL_STAGING_RESERVE_BYTES
-                val internalFree = romStagingManager.availableBytes(area.archiveDir)
+                val stagingRequired = remainingArchive + unpackedBytes + STAGING_RESERVE_BYTES
+                val stagingFree = romStagingManager.availableBytes(area.archiveDir)
                 val destinationRequired = unpackedBytes + STORAGE_BUFFER_BYTES
                 return@withContext when {
-                    internalFree != null && internalFree < internalRequired ->
-                        StoragePlan.Insufficient(internalRequired, internalFree)
+                    stagingFree != null && stagingFree < stagingRequired ->
+                        StoragePlan.Insufficient(stagingRequired, stagingFree)
                     destinationFree != null && destinationFree < destinationRequired ->
                         StoragePlan.Insufficient(destinationRequired, destinationFree)
                     else -> StoragePlan.Staged(destinationDir)
@@ -450,10 +451,14 @@ class DownloadManager internal constructor(
             }
 
             val directRequirement = remainingArchive + unpackedBytes + STORAGE_BUFFER_BYTES
-            if (destinationFree != null && destinationFree < directRequirement) {
-                StoragePlan.Insufficient(directRequirement, destinationFree)
-            } else {
-                StoragePlan.Direct
+            val transferRequirement = remainingArchive + STORAGE_BUFFER_BYTES
+            val transferFree = romStagingManager.stagingAvailableBytes(destinationDir)
+            when {
+                destinationFree != null && destinationFree < directRequirement ->
+                    StoragePlan.Insufficient(directRequirement, destinationFree)
+                transferFree != null && transferFree < transferRequirement ->
+                    StoragePlan.Insufficient(transferRequirement, transferFree)
+                else -> StoragePlan.Direct
             }
         }
 
@@ -466,16 +471,16 @@ class DownloadManager internal constructor(
         claimStaging: Boolean
     ): StoragePlan? {
         if (claimStaging && !acquireStaging(progress.id)) return null
-        val internalFree = romStagingManager.internalAvailableBytes()
-        val internalRequirement = remainingArchive + unpackedBytes + INTERNAL_STAGING_RESERVE_BYTES
+        val stagingFree = romStagingManager.stagingAvailableBytes(destinationDir)
+        val stagingRequirement = remainingArchive + unpackedBytes + STAGING_RESERVE_BYTES
         val destinationRequirement = unpackedBytes + STORAGE_BUFFER_BYTES
-        val fits = internalFree != null && internalFree >= internalRequirement &&
+        val fits = stagingFree != null && stagingFree >= stagingRequirement &&
             (destinationFree == null || destinationFree >= destinationRequirement)
         if (fits) return StoragePlan.Staged(destinationDir)
         Logger.info(
             TAG,
             "Staging unavailable, downloading direct | game=${progress.gameTitle} " +
-                "internalFree=$internalFree need=$internalRequirement destFree=$destinationFree"
+                "stagingFree=$stagingFree need=$stagingRequirement destFree=$destinationFree"
         )
         if (claimStaging) {
             releaseStaging(progress.id)
@@ -683,12 +688,11 @@ class DownloadManager internal constructor(
         enqueueMutex.withLock {
             if (hasDuplicateDownload(gameId)) return@withLock
             val initialState = initialQueueState(startNow)
-            val platformDir = platformFolderResolver.downloadDirForGame(gameId, platformSlug) ?: run {
+            if (platformFolderResolver.downloadDirForGame(gameId, platformSlug) == null) {
                 Logger.warn(TAG, "Enqueue refused, no game folder is set | game=$gameTitle")
                 return@withLock
             }
             val diskFileName = FileNames.sanitize(fileName)
-            val tempFilePath = newTempFile(platformDir).absolutePath
 
             val entity = DownloadQueueEntity(
                 gameId = gameId,
@@ -701,7 +705,7 @@ class DownloadManager internal constructor(
                 totalBytes = expectedSizeBytes,
                 state = initialState.name,
                 errorReason = null,
-                tempFilePath = tempFilePath,
+                tempFilePath = null,
                 createdAt = Instant.now(),
                 isMultiFileRom = effectiveMultiFile,
                 selectedFileIds = selectedFileIds?.joinToString(","),
@@ -776,9 +780,6 @@ class DownloadManager internal constructor(
         }
     }
 
-    private fun newTempFile(directory: File): File =
-        File(directory, "${UUID.randomUUID()}.tmp")
-
     private suspend fun initialQueueState(startNow: Boolean): DownloadState =
         if (startNow || preferencesRepository.userPreferences.first().autoStartDownloads) {
             DownloadState.QUEUED
@@ -823,12 +824,11 @@ class DownloadManager internal constructor(
             if (hasDuplicateDownload(gameId, discId = discId)) return@withLock
             val initialState = initialQueueState(startNow)
 
-            val platformDir = platformFolderResolver.downloadDirForGame(gameId, platformSlug) ?: run {
+            if (platformFolderResolver.downloadDirForGame(gameId, platformSlug) == null) {
                 Logger.warn(TAG, "Enqueue refused, no game folder is set | game=$gameTitle disc=$discNumber")
                 return@withLock
             }
             val diskFileName = FileNames.sanitize(fileName)
-            val tempFilePath = newTempFile(platformDir).absolutePath
 
             val entity = DownloadQueueEntity(
                 gameId = gameId,
@@ -844,7 +844,7 @@ class DownloadManager internal constructor(
                 totalBytes = expectedSizeBytes,
                 state = initialState.name,
                 errorReason = null,
-                tempFilePath = tempFilePath,
+                tempFilePath = null,
                 createdAt = Instant.now(),
                 ownerUserId = syncPreferencesRepository.getRommUserId()
             )
@@ -900,7 +900,6 @@ class DownloadManager internal constructor(
                 folder to resolveGameFileDir(gameId, gameFileId, platformSlug, category, folder)
             }
             val diskFileName = FileNames.sanitize(fileName)
-            val tempFilePath = newTempFile(categoryFolder).absolutePath
             Logger.info(
                 TAG,
                 "Enqueue $category | game=$gameTitle gameId=$gameId rommFileId=$rommFileId " +
@@ -921,7 +920,7 @@ class DownloadManager internal constructor(
                 totalBytes = expectedSizeBytes,
                 state = initialState.name,
                 errorReason = null,
-                tempFilePath = tempFilePath,
+                tempFilePath = null,
                 createdAt = Instant.now(),
                 ownerUserId = syncPreferencesRepository.getRommUserId()
             )
@@ -1019,13 +1018,6 @@ class DownloadManager internal constructor(
         return own
     }
 
-    /** Server dir of this file relative to the rom root, or null for root files. */
-    /**
-     * Destination for one file of a multi-file rom: `extcontent/` when the game's emulator
-     * auto-discovers add-ons there, the game folder itself for the base rom, otherwise the
-     * server's own layout. Shared by enqueue and download so a queued temp file and its final
-     * target can never disagree.
-     */
     private suspend fun resolveGameFileDir(
         gameId: Long,
         gameFileId: Long?,
@@ -1194,19 +1186,20 @@ class DownloadManager internal constructor(
                 val platformDir = getDownloadDir(progress.gameId, progress.platformSlug)
                     ?: return@withContext DownloadResult.Failure(DownloadFailureReason.NoRomFolder)
 
-                val carriedOver = romStagingManager.list()
-                    .firstOrNull { it.manifest.downloadId == progress.id }
-                if (carriedOver != null && progress.id !in stagingClaims) {
+                val carriedOver = stagingAreaFor(progress.id)
+                val carriedUnpack = carriedOver?.takeIf { it.manifest.unpacksInStaging }
+                val carriedTransfer = carriedOver?.takeIf { !it.manifest.unpacksInStaging }
+                if (carriedUnpack != null && progress.id !in stagingClaims) {
                     return@withContext DownloadResult.Failure(DownloadFailureReason.Unexpected(null))
                 }
-                if (carriedOver?.manifest?.phase == StagingPhase.MOVING) {
-                    return@withContext resumeStagedDeploy(carriedOver, progress)
+                if (carriedUnpack?.manifest?.phase == StagingPhase.MOVING) {
+                    return@withContext resumeStagedDeploy(carriedUnpack, progress)
                 }
                 val row = downloadQueueDao.getById(progress.id)
                     ?: return@withContext DownloadResult.Cancelled
                 val persistedPart = row.tempFilePath?.let(::File)
-                val stagingArea = carriedOver ?: (plan as? StoragePlan.Staged)
-                    ?.takeIf { persistedPart?.exists() != true }?.let { staged ->
+                val stagingArea = carriedUnpack ?: (plan as? StoragePlan.Staged)
+                    ?.takeIf { carriedTransfer == null && persistedPart?.exists() != true }?.let { staged ->
                     romStagingManager.open(
                         StagingManifest(
                             downloadId = progress.id,
@@ -1235,13 +1228,13 @@ class DownloadManager internal constructor(
                 }
 
                 val fileDir = separateFromOtherOwner(downloadDir, platformDir, stagingArea == null, progress)
-                val tempFile = stagingArea?.let { File(it.archiveDir, "${progress.fileName}.tmp") }
-                    ?: persistedPart?.let {
-                        if (row.requestKey != null || fileDir == downloadDir) it else File(fileDir, it.name)
-                    }
-                    ?: newTempFile(fileDir)
-                val targetFile = File(tempFile.parentFile, progress.fileName)
-                tempFile.parentFile?.mkdirs()
+                val legacyPart = persistedPart?.takeIf {
+                    stagingArea == null && carriedTransfer == null && !romStagingManager.isStagingPath(it)
+                }
+                val destinationDir = carriedTransfer?.destinationDir?.takeIf { row.requestKey != null }
+                    ?: legacyPart?.takeIf { row.requestKey != null || fileDir == downloadDir }?.parentFile
+                    ?: fileDir
+                val targetFile = File(stagingArea?.archiveDir ?: destinationDir, progress.fileName)
                 val requestKey = DownloadTransferRunner(connectivity).resolveRequestKey(
                     row.retryAttempt, row.nextRetryAt,
                     resolve = {
@@ -1258,14 +1251,33 @@ class DownloadManager internal constructor(
                 if (row.requestKey != null && DownloadRequestKey.normalize(row.requestKey) != requestKey) {
                     return@withContext DownloadResult.Failure(DownloadFailureReason.Unexpected(null))
                 }
+                val workArea = stagingArea
+                    ?: carriedTransfer?.takeIf { it.destinationDir == destinationDir }
+                    ?: romStagingManager.open(
+                        StagingManifest(
+                            downloadId = progress.id,
+                            gameId = progress.gameId,
+                            gameTitle = progress.gameTitle,
+                            fileName = progress.fileName,
+                            destinationDir = destinationDir.absolutePath,
+                            phase = StagingPhase.DOWNLOADING,
+                            unpacksInStaging = false
+                        )
+                    )
+                val transferArea = workArea.takeIf { stagingArea == null }
+                val tempFile = File(workArea.archiveDir, "${progress.fileName}.tmp")
+                tempFile.parentFile?.mkdirs()
+                if (legacyPart != null && legacyPart.parentFile == destinationDir) {
+                    adoptLegacyPart(legacyPart, tempFile)
+                }
                 downloadQueueDao.updateTransferPath(progress.id, tempFile.absolutePath, requestKey)
                 if (VerifiedDownloadFiles.matches(targetFile, checkpoint) && !tempFile.exists()) {
                     coroutineContext.ensureActive()
                     if (targetFile.length() < MIN_ROM_SIZE_BYTES && !isSmallCompanionFile(progress.fileName)) {
                         return@withContext DownloadResult.Failure(DownloadFailureReason.FileTooSmall)
                     }
-                    return@withContext finalizeCompletedFile(
-                        targetFile, platformDir, progress.copy(totalBytes = targetFile.length()), stagingArea
+                    return@withContext finishVerifiedFile(
+                        targetFile, platformDir, progress.copy(totalBytes = targetFile.length()), stagingArea, transferArea
                     )
                 }
                 val result = if (VerifiedDownloadFiles.matches(tempFile, checkpoint)) {
@@ -1286,8 +1298,15 @@ class DownloadManager internal constructor(
                 val verifiedRow = downloadQueueDao.getById(progress.id)
                     ?: return@withContext DownloadResult.Cancelled
                 coroutineContext.ensureActive()
-                VerifiedDownloadFiles.promote(tempFile, targetFile, verifiedRow.transferCheckpoint())
-                finalizeCompletedFile(targetFile, platformDir, progress.copy(totalBytes = result.bytes), stagingArea)
+                if (transferArea == null) {
+                    VerifiedDownloadFiles.promote(tempFile, targetFile, verifiedRow.transferCheckpoint())
+                } else {
+                    VerifiedDownloadFiles.requireComplete(tempFile, verifiedRow.transferCheckpoint())
+                    if (!romStagingManager.carry(tempFile, targetFile)) {
+                        return@withContext DownloadResult.Failure(DownloadFailureReason.MoveToStorageFailed)
+                    }
+                }
+                finishVerifiedFile(targetFile, platformDir, progress.copy(totalBytes = result.bytes), stagingArea, transferArea)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -1299,6 +1318,31 @@ class DownloadManager internal constructor(
                 DownloadResult.Failure(DownloadFailureReason.Unexpected(e.message))
             }
         }
+
+    private suspend fun finishVerifiedFile(
+        targetFile: File,
+        platformDir: File,
+        progress: DownloadProgress,
+        stagingArea: StagingArea?,
+        transferArea: StagingArea?
+    ): DownloadResult {
+        val result = finalizeCompletedFile(targetFile, platformDir, progress, stagingArea)
+        if (transferArea != null && result is DownloadResult.Success) {
+            romStagingManager.discard(transferArea)
+            attributionRepository.markDirty(StorageCategory.ROM_STAGING)
+        }
+        return result
+    }
+
+    private fun adoptLegacyPart(legacyPart: File, stagedPart: File) {
+        if (!legacyPart.isFile) return
+        if (!stagedPart.exists() && legacyPart.renameTo(stagedPart)) {
+            Logger.info(TAG, "Legacy partial moved into staging | file=${legacyPart.name} bytes=${stagedPart.length()}")
+            return
+        }
+        legacyPart.delete()
+        Logger.info(TAG, "Legacy partial discarded, restarting in staging | file=${legacyPart.name}")
+    }
 
     private suspend fun updateTransferState(progress: DownloadProgress, state: DownloadState) {
         downloadQueueDao.updateState(progress.id, state.name)
@@ -1380,7 +1424,7 @@ class DownloadManager internal constructor(
         stagingArea: StagingArea? = null
     ): DownloadResult {
         val unpackDir = stagingArea?.outputDir ?: platformDir
-        checkUnpackRoom(targetFile, unpackDir, progress, staged = stagingArea != null)
+        checkUnpackRoom(targetFile, unpackDir, progress, stagingArea)
             ?.let { return it }
 
         val unpackedPath = if (progress.isGameFileDownload) {
@@ -1510,19 +1554,19 @@ class DownloadManager internal constructor(
         archive: File,
         unpackDir: File,
         progress: DownloadProgress,
-        staged: Boolean
+        stagingArea: StagingArea?
     ): DownloadResult? = withContext(Dispatchers.IO) {
         if (progress.isGameFileDownload) return@withContext null
         if (!ArchiveExpansion.expandsOnDisk(progress.fileName, progress.platformSlug, progress.isMultiFileRom)) {
             return@withContext null
         }
         val expandedBytes = ArchiveExpansion.measure(archive) ?: return@withContext null
-        val reserve = if (staged) INTERNAL_STAGING_RESERVE_BYTES else STORAGE_BUFFER_BYTES
+        val reserve = if (stagingArea != null) STAGING_RESERVE_BYTES else STORAGE_BUFFER_BYTES
         val required = expandedBytes + reserve
         val free = romStagingManager.availableBytes(unpackDir) ?: return@withContext null
         if (free >= required) return@withContext null
 
-        val location = if (staged) {
+        val location = if (stagingArea != null && romStagingManager.isInternal(stagingArea)) {
             DownloadFailureReason.StorageLocation.INTERNAL
         } else {
             DownloadFailureReason.StorageLocation.ROM
@@ -2071,12 +2115,12 @@ class DownloadManager internal constructor(
                             try {
                                 withContext(Dispatchers.IO) {
                                     retained.tempFilePath?.let { Files.deleteIfExists(File(it).toPath()) }
-                                    val area = romStagingManager.list()
-                                        .firstOrNull { it.manifest.downloadId == id }
-                                    val stagingRoot = area?.root ?: File(romStagingManager.stagingRoot, id.toString())
+                                    val area = stagingAreaFor(id)
+                                    val stagingDirs = area?.let { listOf(it.root) }
+                                        ?: romStagingManager.stagingRoots().map { File(it, id.toString()) }
                                     discardStagingFor(id)
-                                    if (area == null) stagingRoot.deleteRecursively()
-                                    if (!Files.notExists(stagingRoot.toPath())) {
+                                    if (area == null) stagingDirs.forEach { it.deleteRecursively() }
+                                    if (stagingDirs.any { !Files.notExists(it.toPath()) }) {
                                         throw IOException("Staging cleanup incomplete for download $id")
                                     }
                                 }
@@ -2177,12 +2221,13 @@ class DownloadManager internal constructor(
         val queueEntry = failedBaseRecoveryEntry(gameId)
             ?: return@withContext ExtractionResult.Failure(DownloadFailureReason.NoDownloadEntryFound)
 
-        val isStaged = romStagingManager.list().any { it.manifest.downloadId == queueEntry.id } ||
-            queueEntry.tempFilePath?.let { File(it).toPath().startsWith(romStagingManager.stagingRoot.toPath()) } == true
+        val area = stagingAreaFor(queueEntry.id)
+        val isStaged = area?.manifest?.unpacksInStaging == true || (area == null &&
+            queueEntry.tempFilePath?.let { romStagingManager.isStagingPath(File(it)) } == true)
         if (!isStaged) downloadJobs[queueEntry.id]?.cancelAndJoin()
         val platformDir = getDownloadDir(queueEntry.gameId, queueEntry.platformSlug)
             ?: return@withContext ExtractionResult.Failure(DownloadFailureReason.NoRomFolder)
-        val targetFile = File(queueEntry.tempFilePath?.let(::File)?.parentFile ?: platformDir, queueEntry.fileName)
+        val targetFile = retainedFiles(queueEntry, area).target ?: File(platformDir, queueEntry.fileName)
 
         val verified = withContext(Dispatchers.IO) {
             VerifiedDownloadFiles.matches(targetFile, queueEntry.transferCheckpoint())
@@ -2274,6 +2319,7 @@ class DownloadManager internal constructor(
                     currentRow.state in setOf(DownloadState.FAILED.name, DownloadState.EXTRACTING.name))
                 ) {
                     if (currentRow != null) downloadQueueDao.deleteById(queueEntry.id)
+                    discardStagingFor(queueEntry.id)
                     removeProgress(queueEntry.id)
                 }
             }
@@ -2321,15 +2367,14 @@ class DownloadManager internal constructor(
                     removeProgress(queueEntry.id)
                     return@cleanup
                 }
-                val tempFile = retained.tempFilePath?.let(::File)
+                val files = withContext(Dispatchers.IO) { retainedFiles(retained) }
+                val tempFile = files.part
                     ?: getDownloadDir(retained.gameId, retained.platformSlug)
                         ?.let { File(it, "${retained.fileName}.tmp") }
-                if (tempFile != null) {
-                    val targetFile = File(tempFile.parentFile, retained.fileName)
-                    withContext(Dispatchers.IO) {
-                        if (targetFile.exists()) targetFile.delete()
-                        if (tempFile.exists()) tempFile.delete()
-                    }
+                val targetFile = files.target ?: tempFile?.parentFile?.let { File(it, retained.fileName) }
+                withContext(Dispatchers.IO) {
+                    targetFile?.takeIf { it.exists() }?.delete()
+                    tempFile?.takeIf { it.exists() }?.delete()
                 }
 
                 discardStagingFor(queueEntry.id)

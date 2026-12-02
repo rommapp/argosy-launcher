@@ -1,16 +1,15 @@
 package com.nendo.argosy.data.download
 
 import android.content.Context
+import android.os.Build
 import android.os.StatFs
+import android.os.storage.StorageManager
+import com.nendo.argosy.data.storage.StoragePathUtils
 import com.nendo.argosy.util.AppPaths
 import com.nendo.argosy.util.Logger
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
-import java.io.RandomAccessFile
 import java.util.Properties
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.ensureActive
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -19,11 +18,15 @@ private const val MANIFEST_NAME = "staging.manifest"
 private const val ARCHIVE_SUBDIR = "archive"
 private const val OUTPUT_SUBDIR = "out"
 private const val PARTIAL_SUFFIX = ".partial"
-private const val COPY_BUFFER_SIZE = 256 * 1024
 private const val PROGRESS_REPORT_INTERVAL_BYTES = 4L * 1024 * 1024
 
 enum class StagingPhase { DOWNLOADING, EXTRACTING, MOVING }
 
+/**
+ * Self-description of one staging directory. [unpacksInStaging] is true when the download unpacks
+ * into [StagingArea.outputDir] and is deployed from there, and false when the staging directory
+ * only holds the transfer and the verified file is carried straight into [destinationDir].
+ */
 data class StagingManifest(
     val downloadId: Long,
     val gameId: Long,
@@ -31,7 +34,8 @@ data class StagingManifest(
     val fileName: String,
     val destinationDir: String,
     val phase: StagingPhase,
-    val launchRelPath: String? = null
+    val launchRelPath: String? = null,
+    val unpacksInStaging: Boolean = true
 )
 
 class StagingArea(val root: File, val manifest: StagingManifest) {
@@ -41,25 +45,19 @@ class StagingArea(val root: File, val manifest: StagingManifest) {
 }
 
 /**
- * App-private workspace for one rom download: the archive lands here, unpacks here, and only the
- * finished tree is carried across to the configured rom folder.
- *
- * Everything the recovery path needs is written beside the files as a manifest rather than held in
- * the queue row, so a staging directory left behind by a process death describes itself: which
- * download owns it, where its output belongs, and how far it got. A directory whose owner is no
- * longer queued is abandoned by definition and can be swept.
- *
- * One download stages at a time. A second archive would double the internal footprint and put two
- * unpack jobs on the same flash at once, which is the contention this whole path exists to avoid.
+ * App-owned workspace per rom download, in the app folder on the destination's volume (internal
+ * storage when that volume has none), described by a manifest beside its files. One download
+ * unpacks in staging at a time, guarded by [claim]; transfer-only areas take no claim.
  */
 @Singleton
-class RomStagingManager @Inject constructor(
-    @ApplicationContext private val context: Context
+class RomStagingManager internal constructor(
+    private val context: Context,
+    private val mover: StagedFileMover
 ) {
+    @Inject constructor(@ApplicationContext context: Context) : this(context, StagedFileMover())
+
     private val lock = Any()
     private var holderId: Long? = null
-
-    val stagingRoot: File get() = AppPaths.romStagingRoot(context.filesDir)
 
     fun claim(downloadId: Long): Boolean = synchronized(lock) {
         val current = holderId
@@ -72,7 +70,20 @@ class RomStagingManager @Inject constructor(
         if (holderId == downloadId) holderId = null
     }
 
-    fun internalAvailableBytes(): Long? = availableBytes(context.filesDir)
+    fun stagingRoots(): List<File> =
+        (listOf(context.filesDir) + appDirsByVolumeRoot().values)
+            .map(AppPaths::romStagingRoot)
+            .distinctBy { it.absolutePath }
+
+    fun stagingRootFor(destination: File): File = AppPaths.romStagingRoot(appDirFor(destination))
+
+    fun isStagingPath(file: File): Boolean =
+        stagingRoots().any { file.toPath().startsWith(it.toPath()) }
+
+    fun isInternal(area: StagingArea): Boolean =
+        area.root.toPath().startsWith(AppPaths.romStagingRoot(context.filesDir).toPath())
+
+    fun stagingAvailableBytes(destination: File): Long? = availableBytes(stagingRootFor(destination))
 
     /**
      * Free bytes on the volume holding [dir], or null when no ancestor of it can be stat'ed.
@@ -93,7 +104,8 @@ class RomStagingManager @Inject constructor(
     }
 
     fun open(manifest: StagingManifest): StagingArea {
-        val root = AppPaths.romStagingDir(context.filesDir, manifest.downloadId)
+        val root = list().firstOrNull { it.manifest.downloadId == manifest.downloadId }?.root
+            ?: AppPaths.romStagingDir(appDirFor(File(manifest.destinationDir)), manifest.downloadId)
         val area = StagingArea(root, manifest)
         area.archiveDir.mkdirs()
         area.outputDir.mkdirs()
@@ -122,140 +134,172 @@ class RomStagingManager @Inject constructor(
         release(area.manifest.downloadId)
     }
 
-    fun list(): List<StagingArea> {
-        val roots = stagingRoot.listFiles()?.filter { it.isDirectory } ?: return emptyList()
-        return roots.mapNotNull { root -> readManifest(root)?.let { StagingArea(root, it) } }
-    }
+    fun list(): List<StagingArea> =
+        stagingDirectories().mapNotNull { root -> readManifest(root)?.let { StagingArea(root, it) } }
 
     /**
-     * Removes every staging directory whose download is no longer queued, plus any directory with
-     * no readable manifest at all. Returns the bytes reclaimed.
+     * Removes every staging directory, on every volume, whose download id is outside
+     * [liveDownloadIds] or that has no readable manifest. Returns the bytes reclaimed.
      */
     fun cleanAbandoned(liveDownloadIds: Set<Long>): Long {
-        val roots = stagingRoot.listFiles()?.filter { it.isDirectory } ?: return 0L
         var freed = 0L
-        for (root in roots) {
+        for (root in stagingDirectories()) {
             val manifest = readManifest(root)
             if (manifest != null && manifest.downloadId in liveDownloadIds) continue
             val bytes = directoryBytes(root)
             manifest?.let { removeOwnPartials(StagingArea(root, it)) }
             if (root.deleteRecursively()) {
                 freed += bytes
-                Logger.info(TAG, "Cleared abandoned staging | dir=${root.name} bytes=$bytes")
+                Logger.info(TAG, "Cleared abandoned staging | dir=${root.absolutePath} bytes=$bytes")
             } else {
-                Logger.warn(TAG, "Could not clear abandoned staging | dir=${root.name}")
+                Logger.warn(TAG, "Could not clear abandoned staging | dir=${root.absolutePath}")
             }
         }
         return freed
     }
 
-    fun stagedBytes(): Long = directoryBytes(stagingRoot)
+    fun stagedBytes(): Long = stagingRoots().sumOf { directoryBytes(it) }
 
     fun outputBytes(area: StagingArea): Long = directoryBytes(area.outputDir)
 
     /**
-     * Carries the finished tree from [StagingArea.outputDir] into [StagingArea.destinationDir].
-     *
-     * Every file is written to a sibling `.partial` first and nothing is promoted until the last
-     * byte of the last file has landed, so an interrupted transfer leaves a destination that is
-     * either entirely the previous content or entirely the new content, and never a folder of
-     * half-written roms that the library would read as an installed game. A `.partial` shorter
-     * than its source is resumed from its own length, which is what lets a transfer that died
-     * mid-copy continue without downloading or unpacking anything again.
+     * Moves the tree in [StagingArea.outputDir] into [StagingArea.destinationDir], launch file last:
+     * rename per file, or an append-only copy to a sibling `.partial` promoted after every copy
+     * lands. True when the launch file is in place.
      */
     suspend fun deploy(
         area: StagingArea,
         onProgress: (copiedBytes: Long, totalBytes: Long) -> Unit
     ): Boolean {
-        val sources = area.outputDir.walkTopDown().filter { it.isFile }.toList()
+        val prefixLength = area.outputDir.absolutePath.length + 1
+        val launchRelPath = area.manifest.launchRelPath
+        val sources = area.outputDir.walkTopDown().filter { it.isFile }
+            .sortedBy { it.absolutePath.substring(prefixLength) == launchRelPath }
+            .toList()
+        val destination = area.destinationDir
         if (sources.isEmpty()) {
+            if (launchRelPath != null && File(destination, launchRelPath).exists()) return true
             Logger.warn(TAG, "Deploy skipped | game=${area.manifest.gameTitle} staging output empty")
             return false
         }
-        val destination = area.destinationDir
         if (!destination.isDirectory && !destination.mkdirs()) {
             Logger.warn(TAG, "Deploy failed | cannot create ${destination.absolutePath}")
             return false
         }
 
+        val startedAt = System.nanoTime()
         val totalBytes = sources.sumOf { it.length() }
-        val prefixLength = area.outputDir.absolutePath.length + 1
         val partials = mutableListOf<Pair<File, File>>()
-        var copied = 0L
+        var moved = 0L
         var lastReported = 0L
+        var renamedFiles = 0
 
         for (source in sources) {
-            val relative = source.absolutePath.substring(prefixLength)
-            val target = File(destination, relative)
-            val partial = File(target.parentFile, target.name + PARTIAL_SUFFIX)
+            val target = File(destination, source.absolutePath.substring(prefixLength))
             target.parentFile?.mkdirs()
-            val fileBytes = resumeCopy(source, partial) { bytesInFile ->
-                val done = copied + bytesInFile
+            val sourceBytes = source.length()
+            if (mover.rename(source, target)) {
+                partialOf(target).takeIf { it.isFile }?.delete()
+                renamedFiles += 1
+                moved += sourceBytes
+                if (moved - lastReported >= PROGRESS_REPORT_INTERVAL_BYTES) {
+                    lastReported = moved
+                    onProgress(moved, totalBytes)
+                }
+                continue
+            }
+            val partial = partialOf(target)
+            val fileBytes = mover.copyToPartial(source, partial) { bytesInFile ->
+                val done = moved + bytesInFile
                 if (done - lastReported >= PROGRESS_REPORT_INTERVAL_BYTES) {
                     lastReported = done
                     onProgress(done, totalBytes)
                 }
-            }
-            if (fileBytes == null) return false
-            copied += fileBytes
+            } ?: return false
+            moved += fileBytes
             partials += partial to target
         }
 
         for ((partial, target) in partials) {
-            if (!promote(partial, target)) {
+            if (!mover.promote(partial, target)) {
                 Logger.warn(TAG, "Deploy failed | could not promote ${target.name}")
                 return false
             }
         }
+        logDeploy(deployMode(renamedFiles, partials.size), totalBytes, startedAt)
         onProgress(totalBytes, totalBytes)
         return true
     }
 
-    private suspend fun resumeCopy(source: File, partial: File, onBytes: (Long) -> Unit): Long? {
-        val expected = source.length()
-        val existing = if (partial.isFile) partial.length() else 0L
-        if (existing == expected && expected > 0L) {
-            onBytes(expected)
-            return expected
+    /**
+     * Moves [source] to [target] by rename, or by an append-only copy through a sibling `.partial`
+     * when the rename fails. [source] is gone once this returns true.
+     */
+    suspend fun carry(source: File, target: File): Boolean {
+        val startedAt = System.nanoTime()
+        val bytes = source.length()
+        target.parentFile?.mkdirs()
+        val partial = partialOf(target)
+        if (mover.rename(source, target)) {
+            partial.takeIf { it.isFile }?.delete()
+            logDeploy(deployMode(1, 0), bytes, startedAt)
+            return true
         }
-        val startAt = if (existing in 1 until expected) existing else 0L
-        return runCatching {
-            RandomAccessFile(partial, "rw").use { output ->
-                output.setLength(startAt)
-                output.seek(startAt)
-                RandomAccessFile(source, "r").use { input ->
-                    input.seek(startAt)
-                    val buffer = ByteArray(COPY_BUFFER_SIZE)
-                    var written = startAt
-                    var read = input.read(buffer)
-                    while (read > 0) {
-                        currentCoroutineContext().ensureActive()
-                        output.write(buffer, 0, read)
-                        written += read
-                        onBytes(written)
-                        read = input.read(buffer)
-                    }
-                    output.fd.sync()
-                    written
-                }
-            }
-        }.onFailure {
-            if (it is CancellationException) throw it
-            Logger.warn(TAG, "Copy failed | file=${source.name}", it)
-        }.getOrNull()
+        if (mover.copyToPartial(source, partial) {} == null) return false
+        if (!mover.promote(partial, target)) {
+            Logger.warn(TAG, "Carry failed | could not promote ${target.name}")
+            return false
+        }
+        source.delete()
+        logDeploy(deployMode(0, 1), bytes, startedAt)
+        return true
     }
 
-    private fun promote(partial: File, target: File): Boolean {
-        if (target.isDirectory) target.deleteRecursively()
-        if (partial.renameTo(target)) return true
-        return runCatching {
-            partial.copyTo(target, overwrite = true)
-            partial.delete()
-            true
-        }.getOrDefault(false)
+    private fun deployMode(renamedFiles: Int, copiedFiles: Int): String = when {
+        copiedFiles == 0 -> "rename"
+        renamedFiles == 0 -> "copy"
+        else -> "mixed"
     }
+
+    private fun logDeploy(mode: String, bytes: Long, startedAt: Long) {
+        val elapsedMs = (System.nanoTime() - startedAt) / 1_000_000
+        Logger.info(TAG, "Deploy | mode=$mode bytes=$bytes ms=$elapsedMs")
+    }
+
+    private fun partialOf(target: File): File = File(target.parentFile, target.name + PARTIAL_SUFFIX)
+
+    private fun appDirFor(destination: File): File {
+        val destinationPath = StoragePathUtils.canonicalize(destination.absolutePath)
+        return StagingVolumes.appDirFor(destinationPath, appDirsByVolumeRoot()) ?: context.filesDir
+    }
+
+    private fun appDirsByVolumeRoot(): Map<String, File> {
+        val appDirs = runCatching { context.getExternalFilesDirs(null).filterNotNull() }.getOrDefault(emptyList())
+        return appDirs.mapNotNull { appDir ->
+            volumeRootOf(appDir)?.let { StoragePathUtils.canonicalize(it).trimEnd('/') to appDir }
+        }.toMap()
+    }
+
+    private fun volumeRootOf(appDir: File): String? {
+        val reported = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            runCatching {
+                context.getSystemService(StorageManager::class.java)
+                    ?.getStorageVolume(appDir)?.directory?.absolutePath
+            }.getOrNull()
+        } else {
+            null
+        }
+        return reported ?: StagingVolumes.volumeRootOf(appDir.absolutePath)
+    }
+
+    private fun stagingDirectories(): List<File> =
+        stagingRoots().flatMap { root -> root.listFiles()?.filter { it.isDirectory }.orEmpty() }
 
     private fun removeOwnPartials(area: StagingArea) {
+        if (!area.manifest.unpacksInStaging) {
+            partialOf(File(area.destinationDir, area.manifest.fileName)).takeIf { it.isFile }?.delete()
+            return
+        }
         val outputDir = area.outputDir
         if (!outputDir.isDirectory) return
         val destination = area.destinationDir
@@ -280,6 +324,7 @@ class RomStagingManager @Inject constructor(
             setProperty("fileName", area.manifest.fileName)
             setProperty("destinationDir", area.manifest.destinationDir)
             setProperty("phase", area.manifest.phase.name)
+            setProperty("unpacksInStaging", area.manifest.unpacksInStaging.toString())
             area.manifest.launchRelPath?.let { setProperty("launchRelPath", it) }
         }
         runCatching {
@@ -302,7 +347,8 @@ class RomStagingManager @Inject constructor(
                 fileName = properties.getProperty("fileName").orEmpty(),
                 destinationDir = properties.getProperty("destinationDir") ?: return null,
                 phase = StagingPhase.valueOf(properties.getProperty("phase")),
-                launchRelPath = properties.getProperty("launchRelPath")
+                launchRelPath = properties.getProperty("launchRelPath"),
+                unpacksInStaging = properties.getProperty("unpacksInStaging")?.toBooleanStrictOrNull() ?: true
             )
         }.getOrNull()
     }

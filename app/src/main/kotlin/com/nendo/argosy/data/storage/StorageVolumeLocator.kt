@@ -57,10 +57,16 @@ class StorageVolumeLocator @Inject constructor(
  * null when it is on none of [volumes].
  */
 fun matchVolumeKey(canonicalPath: String, volumes: List<StorageVolumeInfo>): String? =
-    volumes
-        .filter { canonicalPath == it.key || canonicalPath.startsWith("${it.key}/") }
-        .maxByOrNull { it.key.length }
-        ?.key
+    matchMountKey(canonicalPath, volumes.map { it.key })
+
+/**
+ * The entry of [mountPaths] that [canonicalPath] sits under, the most specific one when mounts
+ * nest, or null when it is under none of them.
+ */
+fun matchMountKey(canonicalPath: String, mountPaths: Collection<String>): String? =
+    mountPaths
+        .filter { canonicalPath == it || canonicalPath.startsWith("$it/") }
+        .maxByOrNull { it.length }
 
 /**
  * The volume key a game file counts toward: its volume, internal storage for app-private data,

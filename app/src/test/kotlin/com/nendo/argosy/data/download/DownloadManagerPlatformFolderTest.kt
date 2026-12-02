@@ -109,21 +109,24 @@ class DownloadManagerPlatformFolderTest {
     fun `a game on the overridden platform downloads into the override`() = runTest {
         enqueue(PACKAGE_GAME)
 
-        assertEquals(packagesFolder, File(inserted.captured.tempFilePath!!).parentFile)
+        assertEquals(PACKAGE_GAME, inserted.captured.gameId)
+        assertEquals(packagesFolder, manager.getDownloadPath(PACKAGE_GAME, "ps3", "game.pkg")?.parentFile)
     }
 
     @Test
     fun `a game on the same-slug platform without an override downloads into the slug folder`() = runTest {
         enqueue(DISC_GAME)
 
-        assertEquals(File(storageRoot, "ps3"), File(inserted.captured.tempFilePath!!).parentFile)
+        assertEquals(DISC_GAME, inserted.captured.gameId)
+        assertEquals(File(storageRoot, "ps3"), manager.getDownloadPath(DISC_GAME, "ps3", "game.pkg")?.parentFile)
     }
 
     @Test
     fun `a game with no platform row downloads into the slug folder`() = runTest {
         enqueue(ORPHAN_GAME)
 
-        assertEquals(File(storageRoot, "ps3"), File(inserted.captured.tempFilePath!!).parentFile)
+        assertEquals(ORPHAN_GAME, inserted.captured.gameId)
+        assertEquals(File(storageRoot, "ps3"), manager.getDownloadPath(ORPHAN_GAME, "ps3", "game.pkg")?.parentFile)
     }
 
     private suspend fun enqueue(gameId: Long) = manager.enqueueDownload(

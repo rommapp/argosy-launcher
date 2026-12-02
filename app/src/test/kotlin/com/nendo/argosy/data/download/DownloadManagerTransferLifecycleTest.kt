@@ -103,9 +103,9 @@ class DownloadManagerTransferLifecycleTest {
         part = File(destination, "fixture.bin.tmp")
         val context = mockk<Context>()
         every { context.filesDir } returns storage.newFolder("private")
-        staging = spyk(RomStagingManager(context))
+        staging = spyk(RomStagingManager(context, jvmMover()))
         every { staging.availableBytes(any()) } returns 100_000_000_000L
-        every { staging.internalAvailableBytes() } returns 100_000_000_000L
+        every { staging.stagingAvailableBytes(any()) } returns 100_000_000_000L
         every { repository.isConnected() } returns true
         every { repository.connectionState } returns MutableStateFlow(ConnectionState.Disconnected)
         every { repository.newDownloadCall(any(), any(), any(), any(), any(), any()) } answers {
@@ -216,6 +216,9 @@ class DownloadManagerTransferLifecycleTest {
             (snapshot.activeDownloads + snapshot.queue + snapshot.completed).any { it.id == 1L && it.state == state }
         }
     }
+    private fun stagedPart(id: Long, fileName: String = "fixture.bin"): File =
+        File(staging.stagingRoots().single(), "$id/archive/$fileName.tmp")
+
     private fun retained(offset: Int, state: DownloadState = DownloadState.DOWNLOADING) {
         part.writeBytes(bytes.copyOf(offset))
         rows[1] = rows.getValue(1).copy(state = state.name, bytesDownloaded = 17,
@@ -244,7 +247,8 @@ class DownloadManagerTransferLifecycleTest {
         assertArrayEquals(bytes, installed.readBytes())
         assertArrayEquals(originalBytes, sharedTarget.readBytes())
         assertArrayEquals(orphanBytes, part.readBytes())
-        assertEquals(File(installed.parentFile, allocatedPart.name).absolutePath, rows.getValue(1).tempFilePath)
+        assertEquals(stagedPart(1).absolutePath, rows.getValue(1).tempFilePath)
+        assertTrue(staging.list().isEmpty())
         assertEquals("/fixture", rows.getValue(1).requestKey)
         coVerify(exactly = 1) { gameDao.updateLocalPath(10, installed.absolutePath, any(), any(), any()) }
         assertEquals(1, server.requestCount)
@@ -293,6 +297,21 @@ class DownloadManagerTransferLifecycleTest {
         assertEquals("bytes=8192-", server.takeRequest().getHeader("Range"))
         assertArrayEquals(bytes, File(destination, "fixture.bin").readBytes())
         assertEquals(2, server.requestCount)
+    }
+
+    @Test fun `legacy partial in the rom folder resumes from staging and leaves no temp behind`() = runBlocking {
+        retained(8192)
+        server.enqueue(partial(8192))
+
+        manager().awaitState(DownloadState.COMPLETED)
+
+        assertEquals("bytes=8192-", server.takeRequest().getHeader("Range"))
+        assertFalse(part.exists())
+        assertEquals(stagedPart(1).absolutePath, rows.getValue(1).tempFilePath)
+        assertFalse(stagedPart(1).exists())
+        assertTrue(staging.list().isEmpty())
+        assertArrayEquals(bytes, File(destination, "fixture.bin").readBytes())
+        assertEquals(listOf("fixture.bin"), destination.list()!!.filter { it.endsWith(".bin") || it.endsWith(".tmp") })
     }
 
     @Test fun `retry waits for server again without losing received progress`() = runBlocking {
@@ -477,10 +496,14 @@ class DownloadManagerTransferLifecycleTest {
         server.enqueue(MockResponse().setResponseCode(503).setHeader("Retry-After", "30"))
         val manager = manager()
         manager.awaitState(DownloadState.RETRYING)
+        val transferPart = File(rows.getValue(1).tempFilePath!!)
+        assertEquals(stagedPart(1), transferPart)
+        assertEquals(8192L, transferPart.length())
 
         manager.discardForOwner(42)
 
         assertFalse(part.exists())
+        assertFalse(transferPart.exists())
         assertFalse(rows.containsKey(1))
         withTimeout(5000) { manager.state.first { it.queue.isEmpty() && it.activeDownloads.isEmpty() } }
         assertEquals(1, server.requestCount)
@@ -519,12 +542,14 @@ class DownloadManagerTransferLifecycleTest {
         server.enqueue(MockResponse().setResponseCode(503).setHeader("Retry-After", "30"))
         val manager = manager()
         manager.awaitState(DownloadState.RETRYING)
+        val transferPart = File(rows.getValue(1).tempFilePath!!)
         manager.pauseDownload(100)
         manager.awaitState(DownloadState.PAUSED)
-        assertEquals(8192L, part.length())
+        assertEquals(8192L, transferPart.length())
         assertEquals(1, server.requestCount)
         manager.cancelDownload(100)
         withTimeout(5000) { manager.state.first { it.queue.isEmpty() && it.activeDownloads.isEmpty() } }
+        assertFalse(transferPart.exists())
         assertFalse(part.exists())
         assertFalse(rows.containsKey(1))
         assertEquals(1, server.requestCount)
@@ -540,7 +565,7 @@ class DownloadManagerTransferLifecycleTest {
             api = api(other, "/moved/")
             manager.awaitState(DownloadState.FAILED)
             assertEquals(0, other.requestCount)
-            assertArrayEquals(bytes.copyOf(8192), part.readBytes())
+            assertArrayEquals(bytes.copyOf(8192), stagedPart(1).readBytes())
             assertEquals("/fixture", rows.getValue(1).requestKey)
         } finally { other.shutdown() }
     }
@@ -578,10 +603,12 @@ class DownloadManagerTransferLifecycleTest {
         server.enqueue(MockResponse().setResponseCode(503).setHeader("Retry-After", "30"))
         val manager = manager()
         manager.awaitState(DownloadState.RETRYING)
+        val transferPart = File(rows.getValue(1).tempFilePath!!)
+        assertTrue(transferPart.isFile)
         repeat(8) { manager.onExternalSlotFreed() }
         manager.cancelDownload(100)
         withTimeout(5000) { manager.state.first { it.queue.isEmpty() && it.activeDownloads.isEmpty() } }
-        assertFalse(part.exists())
+        assertFalse(transferPart.exists())
         assertFalse(rows.containsKey(1))
         assertEquals(1, server.requestCount)
     }
@@ -664,12 +691,13 @@ class DownloadManagerTransferLifecycleTest {
             else withTimeout(5000) { streaming.await() }
             assertEquals(1, manager.totalActiveDownloads())
             assertEquals(1, server.requestCount)
+            val transferPart = stagedPart(1)
 
             manager.cancelDownload(100)
             if (gateCheckpoint) {
                 withTimeout(5000) { checkpointEntered.await() }
                 assertFalse(cleanupEntered.isCompleted)
-                assertEquals(prefix.toLong(), part.length())
+                assertEquals(prefix.toLong(), transferPart.length())
             } else {
                 withTimeout(5000) { cleanupEntered.await() }
             }
@@ -690,7 +718,7 @@ class DownloadManagerTransferLifecycleTest {
                 assertNull(withTimeoutOrNull(250) { replacement.await() })
             }
             if (!retrying) assertTrue(withTimeout(5000) { firstCall.await() }.isCanceled)
-            assertFalse(part.exists())
+            assertFalse(transferPart.exists())
             assertEquals(1, server.requestCount)
             allowDeletion.complete(Unit)
 
@@ -711,7 +739,7 @@ class DownloadManagerTransferLifecycleTest {
             }
             assertEquals(DownloadState.COMPLETED.name, rows.getValue(replacementId).state)
             assertArrayEquals(bytes, File(destination, "fixture.bin").readBytes())
-            assertFalse(part.exists())
+            assertFalse(transferPart.exists())
             assertFalse(rows.containsKey(1L))
             assertEquals(2, server.requestCount)
             coVerify(exactly = 1) { dao.deleteById(1L) }
@@ -764,10 +792,15 @@ class DownloadManagerTransferLifecycleTest {
                 if (!claimed) retainedBlocked.complete(Unit)
             }
         }
-        every { staging.internalAvailableBytes() } answers {
-            checkingSpace.complete(Unit)
-            runBlocking { withTimeout(10000) { finishSpaceCheck.await() } }
-            0L
+        val stagingChecks = java.util.concurrent.atomic.AtomicInteger()
+        every { staging.stagingAvailableBytes(any()) } answers {
+            if (stagingChecks.getAndIncrement() == 0) {
+                checkingSpace.complete(Unit)
+                runBlocking { withTimeout(10000) { finishSpaceCheck.await() } }
+                0L
+            } else {
+                100_000_000_000L
+            }
         }
         coEvery { dao.getById(2) } coAnswers {
             withTimeout(10000) { checkingSpace.await() }
@@ -883,7 +916,7 @@ class DownloadManagerTransferLifecycleTest {
         assertTrue(result is DownloadManager.ExtractionResult.Success)
         val path = (result as DownloadManager.ExtractionResult.Success).localPath
         assertEquals(linkedPath, path)
-        assertFalse(path.startsWith(staging.stagingRoot.absolutePath + File.separator))
+        assertFalse(staging.isStagingPath(File(path)))
         manager.cleanAbandonedStaging()
         assertArrayEquals(archive, File(path).readBytes())
         assertEquals(0, server.requestCount)

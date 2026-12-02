@@ -419,7 +419,8 @@ class ResumableTransferTest {
 
     @Test fun diskFailuresArePermanent() = runBlocking {
         server.enqueue(response())
-        assertEquals(DownloadFailureReason.StorageAccessFailed, (attempt(temporary.newFolder()) as TransferResult.Permanent).reason)
+        val occupied = temporary.newFolder().also { java.io.File(it, "held").writeText("x") }
+        assertEquals(DownloadFailureReason.StorageAccessFailed, (attempt(occupied) as TransferResult.Permanent).reason)
     }
 
     @Test fun callCreationConnectionFailureIsRetryable() = runBlocking {

@@ -821,7 +821,9 @@ data class HomeUiState(
     ): com.nendo.argosy.ui.components.CustomGridTileContent? =
         targetContentFor(tile, context)
             ?.let { content ->
-                if (content.isMissing && tile.id in pendingTileIds) {
+                val unresolvedFeature = tile.target is com.nendo.argosy.domain.model.HomeTileTargetRef.Feature &&
+                    content.game == null && content.libraryStack == null
+                if ((content.isMissing || unresolvedFeature) && tile.id in pendingTileIds) {
                     content.copy(isMissing = false, label = "", subtitle = null, stats = emptyList())
                 } else {
                     content

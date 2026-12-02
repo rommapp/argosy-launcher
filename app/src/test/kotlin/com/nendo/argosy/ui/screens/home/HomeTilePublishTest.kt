@@ -185,6 +185,20 @@ class HomeTilePublishTest {
     }
 
     @Test
+    fun `a pending feature tile with nothing resolved draws blank, not its empty wording`() {
+        val context = mockk<Context>(relaxed = true).also {
+            every { it.getString(any()) } returns "Nothing played yet"
+        }
+        val continueTile = tile(5L, HomeTileTargetRef.Feature(FeatureTileKind.CONTINUE))
+
+        val pending = gridState(pendingTileIds = setOf(5L)).tileContentFor(continueTile, context)!!
+        val settled = gridState(pendingTileIds = emptySet()).tileContentFor(continueTile, context)!!
+
+        assertEquals("", pending.label)
+        assertEquals("Nothing played yet", settled.label)
+    }
+
+    @Test
     fun `a pending tile whose target is already known draws it`() {
         val context = mockk<Context>(relaxed = true)
         val state = gridState(pendingTileIds = setOf(3L)).copy(tileApps = mapOf("com.example.app" to "Example"))

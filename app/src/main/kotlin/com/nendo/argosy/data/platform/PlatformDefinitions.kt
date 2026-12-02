@@ -9,6 +9,13 @@ object LocalPlatformIds {
     const val GOG = -4L
     const val EPIC = -5L
     const val AMAZON = -6L
+    const val XBOX_PC = -7L
+    const val UBISOFT = -8L
+    const val EA = -9L
+    const val ROCKSTAR = -10L
+    const val BATTLENET = -11L
+    const val ITCH = -12L
+    const val GAMEJOLT = -13L
 }
 
 /**
@@ -407,7 +414,17 @@ object PlatformDefinitions {
     private val localPlatformIdMap = mapOf(
         "android" to LocalPlatformIds.ANDROID,
         "steam" to LocalPlatformIds.STEAM,
-        "ios" to LocalPlatformIds.IOS
+        "ios" to LocalPlatformIds.IOS,
+        "gog" to LocalPlatformIds.GOG,
+        "epic" to LocalPlatformIds.EPIC,
+        "amazon" to LocalPlatformIds.AMAZON,
+        "xbox-pc" to LocalPlatformIds.XBOX_PC,
+        "ubisoft" to LocalPlatformIds.UBISOFT,
+        "ea" to LocalPlatformIds.EA,
+        "rockstar" to LocalPlatformIds.ROCKSTAR,
+        "battlenet" to LocalPlatformIds.BATTLENET,
+        "itch" to LocalPlatformIds.ITCH,
+        "gamejolt" to LocalPlatformIds.GAMEJOLT
     )
 
     fun getLocalPlatformId(slug: String): Long? = localPlatformIdMap[slug.lowercase()]
@@ -612,11 +629,21 @@ object PlatformDefinitions {
         PlatformDef("lowresnx", "LowRes NX", "LowRes NX", setOf("nx", "zip", "7z"), 894),
 
         // =====================================================================
-        // STREAMING / LAUNCHER (1-9) - Before console platforms
+        // STREAMING / LAUNCHER (1-13) - Before console platforms
         // =====================================================================
         PlatformDef("android", "Android", "Android", setOf("apk", "xapk"), 1),
         PlatformDef("steam", "Steam", "Steam", emptySet(), 2),
-        PlatformDef("ios", "iOS", "iOS", emptySet(), 3)
+        PlatformDef("ios", "iOS", "iOS", emptySet(), 3),
+        PlatformDef("gog", "GOG", "GOG", emptySet(), 4),
+        PlatformDef("epic", "Epic Games", "Epic Games", emptySet(), 5),
+        PlatformDef("amazon", "Amazon Games", "Amazon Games", emptySet(), 6),
+        PlatformDef("xbox-pc", "Xbox (PC)", "Xbox (PC)", emptySet(), 7),
+        PlatformDef("ubisoft", "Ubisoft Connect", "Ubisoft", emptySet(), 8),
+        PlatformDef("ea", "EA app", "EA", emptySet(), 9),
+        PlatformDef("rockstar", "Rockstar Games Launcher", "Rockstar", emptySet(), 10),
+        PlatformDef("battlenet", "Battle.net", "Battle.net", emptySet(), 11),
+        PlatformDef("itch", "itch.io", "itch.io", emptySet(), 12),
+        PlatformDef("gamejolt", "Game Jolt", "Game Jolt", emptySet(), 13)
     )
 
     private val platformMap: Map<String, PlatformDef>

@@ -19,6 +19,9 @@ import com.nendo.argosy.data.storage.StorageVolumeHealth
 import com.nendo.argosy.data.launcher.GameNativeLauncher
 import com.nendo.argosy.data.launcher.SteamInstallReports
 import com.nendo.argosy.data.launcher.SteamLaunchers
+import com.nendo.argosy.data.launcher.StoreInstallReport
+import com.nendo.argosy.data.launcher.StoreLauncher
+import com.nendo.argosy.data.launcher.StorePlatform
 import com.nendo.argosy.data.local.dao.EmulatorConfigDao
 import com.nendo.argosy.data.local.dao.EmulatorLaunchArgsDao
 import com.nendo.argosy.data.local.entity.EmulatorLaunchArgsEntity
@@ -226,8 +229,8 @@ class GameLauncher @Inject constructor(
             return launchSteamGame(game)
         }
 
-        if (game.source == GameSource.GAMENATIVE) {
-            return launchGameNativeStoreGame(game)
+        StoreLauncher.forSource(game.source)?.let { owner ->
+            return launchStoreGame(game, owner)
         }
 
         if (game.source == GameSource.ANDROID_APP || game.platformSlug == "android") {
@@ -838,19 +841,28 @@ class GameLauncher @Inject constructor(
             File(basePath)
         }
 
-    private suspend fun launchGameNativeStoreGame(game: GameEntity): LaunchResult {
-        val appId = game.steamAppId?.toInt()
-            ?: return LaunchResult.Error("Missing GameNative id for ${game.title}")
-        val store = com.nendo.argosy.data.launcher.GameNativeStore.forSlug(game.platformSlug)
+    private suspend fun launchStoreGame(game: GameEntity, owner: StoreLauncher): LaunchResult {
+        val ownerId = game.steamAppId
+            ?: return LaunchResult.Error("Missing ${owner.app.displayName} id for ${game.title}")
+        val store = StorePlatform.forSlug(game.platformSlug)
             ?: return LaunchResult.Error("Unknown store platform ${game.platformSlug}")
-        if (!com.nendo.argosy.data.launcher.GameNativeLauncher.isInstalled(context)) {
-            return LaunchResult.NoSteamLauncher(com.nendo.argosy.data.launcher.GameNativeLauncher.packageName)
-        }
-        Logger.info(TAG, "launchGameNativeStoreGame: gameId=${game.id}, store=${store.slug}, appId=$appId")
-        overlayWriter.recordPlayStart(game.id, Instant.now())
-        return LaunchResult.Success(
-            com.nendo.argosy.data.launcher.GameNativeLauncher.createSourcedLaunchIntent(appId, store.launchSource)
+        val reports = steamInstallReports.storeReports(owner, ownerId, game.title, store)
+            .ifEmpty { listOf(StoreInstallReport(owner, ownerId)) }
+        val installed = reports.filter { runCatching { it.launcher.app.isInstalled(context) }.getOrDefault(false) }
+        if (installed.isEmpty()) return LaunchResult.NoSteamLauncher(owner.app.packageName)
+        val chosen = if (installed.size > 1) {
+            val ticket = launchProgressTracker.current ?: return LaunchResult.Cancelled
+            val answer = ticket.chooseLauncher(installed.mapNotNull { SteamLaunchers.promptOptionFor(it.launcher.app.packageName) })
+                ?: return LaunchResult.Cancelled
+            val chosenPackage = SteamLaunchers.forPromptOption(answer)?.packageName
+            installed.find { it.launcher.app.packageName == chosenPackage } ?: return LaunchResult.Cancelled
+        } else installed.single()
+        Logger.info(
+            TAG,
+            "launchStoreGame: gameId=${game.id}, store=${store.slug}, launcher=${chosen.launcher.name}, appId=${chosen.storeId.toULong()}"
         )
+        overlayWriter.recordPlayStart(game.id, Instant.now())
+        return LaunchResult.Success(chosen.launcher.launchIntent(chosen.storeId, store))
     }
 
     /** Windows/PC titles launch through GameNative's custom-game intent using the appId GameNative wrote to the folder's .gamenative file. */

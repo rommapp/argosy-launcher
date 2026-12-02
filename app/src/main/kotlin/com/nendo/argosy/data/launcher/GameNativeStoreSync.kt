@@ -8,51 +8,39 @@ import com.nendo.argosy.data.local.dao.GameScreenshotDao
 import com.nendo.argosy.data.local.dao.forGames
 import com.nendo.argosy.data.local.dao.PlatformDao
 import com.nendo.argosy.data.local.entity.GameEntity
-import com.nendo.argosy.data.local.entity.PlatformEntity
 import com.nendo.argosy.data.model.ArtSlot
 import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.platform.LocalPlatformIds
+import com.nendo.argosy.data.platform.PlatformDefinitions
 import com.nendo.argosy.data.preferences.StoragePreferencesRepository
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.repository.AppsRepository
-import com.nendo.argosy.data.remote.steam.SteamStoreApi
-import com.nendo.argosy.data.remote.steam.SteamStoreSearchApi
 import com.nendo.argosy.util.Logger
-import com.squareup.moshi.Moshi
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
-import okhttp3.OkHttpClient
-import okhttp3.Request
-import org.json.JSONObject
-import retrofit2.Retrofit
-import retrofit2.converter.moshi.MoshiConverterFactory
 import java.io.File
 import java.time.Instant
-import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * The storefronts whose markers create and delete library rows, and whose slugs drive launch
- * routing through `forSlug`. Steam is deliberately absent: its markers only flip install state on
- * rows that already exist, so adding it here would change how games launch.
+ * GameNative's storefronts whose markers create and delete library rows. Steam is deliberately
+ * absent: its markers only flip install state on rows that already exist, so adding it here would
+ * change how games launch.
  */
 enum class GameNativeStore(
-    val platformId: Long,
-    val folder: GameNativeSyncFolder,
-    val launchSource: String
+    val platform: StorePlatform,
+    val folder: GameNativeSyncFolder
 ) {
-    GOG(LocalPlatformIds.GOG, GameNativeSyncFolder.GOG, "GOG"),
-    EPIC(LocalPlatformIds.EPIC, GameNativeSyncFolder.EPIC, "EPIC"),
-    AMAZON(LocalPlatformIds.AMAZON, GameNativeSyncFolder.AMAZON, "AMAZON");
+    GOG(StorePlatform.GOG, GameNativeSyncFolder.GOG),
+    EPIC(StorePlatform.EPIC, GameNativeSyncFolder.EPIC),
+    AMAZON(StorePlatform.AMAZON, GameNativeSyncFolder.AMAZON);
 
-    val slug: String get() = folder.slug
-    val displayName: String get() = folder.displayName
+    val slug: String get() = platform.slug
 
     companion object {
-        fun forSlug(slug: String): GameNativeStore? = entries.find { it.slug == slug }
         fun forFolder(folder: GameNativeSyncFolder): GameNativeStore? = entries.find { it.folder == folder }
     }
 }
@@ -82,9 +70,14 @@ sealed interface StoreScanResult {
 }
 
 /**
- * Reads the Frontend Sync folders of GameNative and DroidDeck. GOG, Epic and Amazon markers own
- * their library rows; Steam markers only set install state for their launcher on existing Steam
- * rows, leaving hand-pinned rows and rows another launcher already claimed untouched.
+ * Reads the Frontend Sync folders of GameNative and DroidDeck. Store markers own one library row
+ * per game per store platform: a row stores the id of the launcher that owns it, and another
+ * launcher's marker with the same title key joins that row instead of adding a second one (see
+ * [StoreInstallMatching]). A launcher whose folder was not read this pass keeps its rows; when the
+ * owner drops a game another launcher still reports, the row passes to that launcher, and it is
+ * deleted only when no read launcher reports it. Steam markers only set install state for their
+ * launcher on existing Steam rows, leaving hand-pinned rows and rows another launcher already
+ * claimed untouched.
  */
 @Singleton
 class GameNativeStoreSync @Inject constructor(
@@ -98,26 +91,9 @@ class GameNativeStoreSync @Inject constructor(
     private val syncPreferencesRepository: com.nendo.argosy.data.preferences.SyncPreferencesRepository,
     private val steamLibraryRepair: com.nendo.argosy.data.steam.SteamLibraryRepair,
     private val gameArtDao: com.nendo.argosy.data.local.dao.GameArtDao,
-    private val gameScreenshotDao: GameScreenshotDao
+    private val gameScreenshotDao: GameScreenshotDao,
+    private val storeMetadataSource: StoreMetadataSource
 ) {
-    private val httpClient by lazy {
-        OkHttpClient.Builder()
-            .connectTimeout(20, TimeUnit.SECONDS)
-            .readTimeout(20, TimeUnit.SECONDS)
-            .build()
-    }
-
-    private val steamRetrofit by lazy {
-        Retrofit.Builder()
-            .baseUrl("https://store.steampowered.com/")
-            .client(httpClient)
-            .addConverterFactory(MoshiConverterFactory.create(Moshi.Builder().build()))
-            .build()
-    }
-
-    private val steamSearchApi: SteamStoreSearchApi by lazy { steamRetrofit.create(SteamStoreSearchApi::class.java) }
-    private val steamStoreApi: SteamStoreApi by lazy { steamRetrofit.create(SteamStoreApi::class.java) }
-
     suspend fun scan(): ScanSummary = withContext(Dispatchers.IO) {
         storagePrefs.migrateLegacyGameNativeSyncDir()
         steamLibraryRepair.restoreSources()
@@ -125,32 +101,71 @@ class GameNativeStoreSync @Inject constructor(
         val cacheScreenshots = preferencesRepository.userPreferences.first().syncScreenshotsEnabled
         val ownerUserId = syncPreferencesRepository.getRommUserId()
         val results = linkedMapOf<GameNativeSyncFolder, StoreScanResult>()
+        val droidDeckStores = linkedMapOf<StorePlatform, StoreScanResult>()
         val steamReports = linkedMapOf<GameNativeSyncFolder, List<Pair<Int, String>>>()
+        val storeMarkers = StorePlatform.entries.associateWith { linkedMapOf<StoreLauncher, List<Pair<Long, String>>>() }
+        val emptyFolders = StorePlatform.entries.associateWith { mutableSetOf<StoreLauncher>() }
+        val unread = StorePlatform.entries.associateWith { mutableSetOf<StoreLauncher>() }
 
         for (folder in GameNativeSyncFolder.entries) {
             val path = dirs[folder] ?: continue
             val dir = File(path)
-            if (!dir.exists() || !dir.isDirectory) {
-                Logger.warn(TAG, "scan: sync dir missing | store=${folder.slug}, path=$path")
-                results[folder] = StoreScanResult.FolderMissing(path)
-                continue
-            }
-            val markers = FrontendSyncMarkers.read(dir, folder)
+            val markers = if (dir.exists() && dir.isDirectory) FrontendSyncMarkers.read(dir, folder) else null
             if (markers == null) {
-                Logger.warn(TAG, "scan: sync dir unreadable | store=${folder.slug}, path=$path")
+                Logger.warn(TAG, "scan: sync dir missing or unreadable | store=${folder.slug}, path=$path")
                 results[folder] = StoreScanResult.FolderMissing(path)
+                when (folder) {
+                    GameNativeSyncFolder.DROIDDECK -> unread.values.forEach { it += StoreLauncher.DROIDDECK }
+                    else -> GameNativeStore.forFolder(folder)?.let { unread.getValue(it.platform) += StoreLauncher.GAMENATIVE }
+                }
                 continue
             }
             val store = GameNativeStore.forFolder(folder)
             if (store == null) {
                 steamReports[folder] = markers
             } else {
-                results[folder] = reconcileStore(store, markers, cacheScreenshots, ownerUserId)
+                storeMarkers.getValue(store.platform)[StoreLauncher.GAMENATIVE] =
+                    markers.map { (id, name) -> id.toLong() to name }
+                if (markers.isEmpty()) emptyFolders.getValue(store.platform) += StoreLauncher.GAMENATIVE
             }
+            if (folder == GameNativeSyncFolder.DROIDDECK) {
+                val reads = StorePlatform.entries.associateWith { StoreLauncher.DROIDDECK.readMarkers(dir, it) }
+                reads.forEach { (store, read) ->
+                    if (read == null) {
+                        Logger.warn(TAG, "scan: droiddeck ${store.slug} markers unreadable | path=$path")
+                        droidDeckStores[store] = StoreScanResult.FolderMissing(path)
+                        unread.getValue(store) += StoreLauncher.DROIDDECK
+                    } else {
+                        storeMarkers.getValue(store)[StoreLauncher.DROIDDECK] = read
+                    }
+                }
+                if (markers.isEmpty() && reads.values.all { it.isNullOrEmpty() }) {
+                    emptyFolders.values.forEach { it += StoreLauncher.DROIDDECK }
+                }
+            }
+        }
+        for (store in StorePlatform.entries) {
+            val known = storeMarkers.getValue(store)
+            if (known.isEmpty()) continue
+            val libraries = reconcileStore(
+                store = store,
+                known = known,
+                emptyFolders = emptyFolders.getValue(store),
+                unread = unread.getValue(store),
+                cacheScreenshots = cacheScreenshots,
+                ownerUserId = ownerUserId
+            )
+            libraries[StoreLauncher.GAMENATIVE]?.let { library ->
+                StoreLauncher.GAMENATIVE.folderFor(store)?.let { results[it] = library }
+            }
+            libraries[StoreLauncher.DROIDDECK]
+                ?.takeIf { it.markers > 0 || it.added > 0 || it.removed > 0 }
+                ?.let { droidDeckStores[store] = it }
         }
         results.putAll(reconcileSteamInstallState(steamReports, ownerUserId))
         results.forEach { (folder, result) -> Logger.info(TAG, "scan: ${folder.slug} | $result") }
-        ScanSummary(results)
+        droidDeckStores.forEach { (store, result) -> Logger.info(TAG, "scan: droiddeck ${store.slug} | $result") }
+        ScanSummary(results, droidDeckStores)
     }
 
     suspend fun refreshSteamInstallations() = withContext(Dispatchers.IO) {
@@ -219,66 +234,121 @@ class GameNativeStoreSync @Inject constructor(
     }
 
     private suspend fun reconcileStore(
-        store: GameNativeStore,
-        markers: List<Pair<Int, String>>,
+        store: StorePlatform,
+        known: Map<StoreLauncher, List<Pair<Long, String>>>,
+        emptyFolders: Set<StoreLauncher>,
+        unread: Set<StoreLauncher>,
         cacheScreenshots: Boolean,
         ownerUserId: Long?
-    ): StoreScanResult.Library {
-        val existing = gameDao.getBySource(GameSource.GAMENATIVE)
+    ): Map<StoreLauncher, StoreScanResult.Library> {
+        val existing = StoreLauncher.entries
+            .flatMap { gameDao.getBySource(it.source) }
             .filter { it.platformId == store.platformId }
-        val markerIds = markers.map { it.first.toLong() }.toSet()
+        val claimed = StoreLauncher.entries.associateWith { mutableSetOf<Long>() }
+        val added = StoreLauncher.entries.associateWith { 0 }.toMutableMap()
+        val removed = StoreLauncher.entries.associateWith { 0 }.toMutableMap()
 
-        var removed = 0
-        val stale = if (markerIds.isEmpty() && existing.isNotEmpty()) {
-            Logger.warn(TAG, "reconcile: ${store.slug} folder lists no markers; keeping ${existing.size} games")
-            emptyList()
-        } else {
-            existing.filter { it.steamAppId !in markerIds }
-        }
-        stale.forEach { game ->
-            Logger.debug(TAG, "reconcile: removing uninstalled | store=${store.slug}, title=${game.title}")
-            gameDao.delete(game.id)
-            removed++
+        for (row in existing) {
+            val owner = StoreLauncher.forSource(row.source) ?: continue
+            val id = row.steamAppId ?: continue
+            if (known[owner]?.any { it.first == id } == true) claimed.getValue(owner) += id
         }
 
-        val known = existing.mapNotNull { it.steamAppId }.toSet()
-        val fresh = markers.filter { it.first.toLong() !in known }
-        if (fresh.isNotEmpty()) ensurePlatformExists(store)
+        val kept = mutableListOf<GameEntity>()
+        for (row in existing) {
+            val owner = StoreLauncher.forSource(row.source) ?: continue
+            val id = row.steamAppId ?: continue
+            val available = known.mapValues { (launcher, markers) ->
+                if (launcher == owner) markers else markers.filter { it.first !in claimed.getValue(launcher) }
+            }
+            val reports = StoreInstallMatching.reports(owner, id, row.title, available)
+            reports.filter { it.launcher != owner }.forEach { claimed.getValue(it.launcher) += it.storeId }
+            val heir = reports.firstOrNull()
+            when {
+                heir?.launcher == owner -> kept += row
+                owner in emptyFolders -> {
+                    Logger.warn(TAG, "reconcile: ${owner.name} ${store.slug} folder lists no markers; keeping ${row.title}")
+                    kept += row
+                }
+                heir != null -> {
+                    val moved = row.copy(
+                        source = heir.launcher.source,
+                        steamAppId = heir.storeId,
+                        steamLauncher = heir.launcher.launcherTag
+                    )
+                    gameDao.update(moved)
+                    kept += moved
+                    Logger.debug(TAG, "reconcile: ${owner.name} dropped ${row.title}; ${heir.launcher.name} still reports it")
+                }
+                unread.any { it != owner } -> {
+                    Logger.warn(TAG, "reconcile: ${owner.name} dropped ${row.title}; keeping it until ${unread.joinToString { it.name }} can be read")
+                    kept += row
+                }
+                else -> {
+                    Logger.debug(TAG, "reconcile: removing uninstalled | owner=${owner.name}, store=${store.slug}, title=${row.title}")
+                    gameDao.delete(row.id)
+                    removed[owner] = removed.getValue(owner) + 1
+                }
+            }
+        }
 
-        var added = 0
-        for ((id, name) in fresh) {
-            val meta = fetchMetadata(store, id, name)
-            val game = GameEntity(
-                platformId = store.platformId,
-                platformSlug = store.slug,
-                title = meta.title,
-                sortTitle = createSortTitle(meta.title),
-                localPath = null,
-                rommId = null,
-                igdbId = null,
-                steamAppId = id.toLong(),
-                steamLauncher = GAMENATIVE_LAUNCHER,
-                source = GameSource.GAMENATIVE,
-                developer = meta.developer,
-                releaseYear = meta.releaseYear,
-                genre = meta.genre,
-                description = meta.description,
-                addedAt = Instant.now()
+        val createdKeys = mutableListOf<Pair<StoreLauncher, String>>()
+        for ((launcher, markers) in known) {
+            for ((id, name) in markers) {
+                if (id in claimed.getValue(launcher)) continue
+                val key = StoreInstallMatching.titleKey(name)
+                if (key.isNotEmpty() && createdKeys.any { it.first != launcher && it.second == key }) continue
+                ensurePlatformExists(store)
+                val meta = storeMetadataSource.fetch(store, gogProductId(launcher, store, id), name)
+                val game = GameEntity(
+                    platformId = store.platformId,
+                    platformSlug = store.slug,
+                    title = meta.title,
+                    sortTitle = createSortTitle(meta.title),
+                    localPath = null,
+                    rommId = null,
+                    igdbId = null,
+                    steamAppId = id,
+                    steamLauncher = launcher.launcherTag,
+                    source = launcher.source,
+                    developer = meta.developer,
+                    releaseYear = meta.releaseYear,
+                    genre = meta.genre,
+                    description = meta.description,
+                    addedAt = Instant.now()
+                )
+                val insertedId = gameDao.insert(game)
+                writeArtSource(insertedId, ArtSlot.COVER, meta.coverUrl, meta.title)
+                writeArtSource(insertedId, ArtSlot.BACKGROUND, meta.backgroundUrl, meta.title)
+                recordScreenshots(insertedId, meta.screenshotUrls, cacheScreenshots)
+                Logger.debug(TAG, "reconcile: added | owner=${launcher.name}, store=${store.slug}, title=${meta.title}, id=${id.toULong()}")
+                createdKeys += launcher to key
+                added[launcher] = added.getValue(launcher) + 1
+            }
+        }
+
+        backfillDetails(store, kept, cacheScreenshots)
+
+        if (platformDao.getById(store.platformId) != null) {
+            platformDao.updateGameCount(
+                store.platformId,
+                gameDao.countByPlatform(store.platformId, ownerUserId)
             )
-            val insertedId = gameDao.insert(game)
-            writeArtSource(insertedId, ArtSlot.COVER, meta.coverUrl, meta.title)
-            writeArtSource(insertedId, ArtSlot.BACKGROUND, meta.backgroundUrl, meta.title)
-            recordScreenshots(insertedId, meta.screenshotUrls, cacheScreenshots)
-            Logger.debug(TAG, "reconcile: added | store=${store.slug}, title=${meta.title}, id=$id")
-            added++
         }
-        val detailless = existing.filter { it.steamAppId in markerIds && it.description == null }
+        return known.mapValues { (launcher, markers) ->
+            StoreScanResult.Library(markers = markers.size, added = added.getValue(launcher), removed = removed.getValue(launcher))
+        }
+    }
+
+    private suspend fun backfillDetails(store: StorePlatform, rows: List<GameEntity>, cacheScreenshots: Boolean) {
+        val detailless = rows.filter { it.description == null }
         val withScreenshots = gameScreenshotDao.forGames(detailless.map { it.id }).keys
         detailless
             .filter { it.id !in withScreenshots }
             .forEach { game ->
-                val id = game.steamAppId?.toInt() ?: return@forEach
-                val meta = fetchMetadata(store, id, game.title)
+                val id = game.steamAppId ?: return@forEach
+                val owner = StoreLauncher.forSource(game.source) ?: return@forEach
+                val meta = storeMetadataSource.fetch(store, gogProductId(owner, store, id), game.title)
                 if (meta.description == null && meta.screenshotUrls.isEmpty()) return@forEach
                 gameDao.update(
                     game.copy(
@@ -287,17 +357,12 @@ class GameNativeStoreSync @Inject constructor(
                     )
                 )
                 recordScreenshots(game.id, meta.screenshotUrls, cacheScreenshots)
-                Logger.debug(TAG, "reconcile: backfilled details | store=${store.slug}, title=${game.title}")
+                Logger.debug(TAG, "reconcile: backfilled details | owner=${owner.name}, store=${store.slug}, title=${game.title}")
             }
-
-        if (platformDao.getById(store.platformId) != null) {
-            platformDao.updateGameCount(
-                store.platformId,
-                gameDao.countByPlatform(store.platformId, ownerUserId)
-            )
-        }
-        return StoreScanResult.Library(markers = markers.size, added = added, removed = removed)
     }
+
+    private fun gogProductId(owner: StoreLauncher, store: StorePlatform, id: Long): Long? =
+        id.takeIf { owner.markersHoldGogProductIds && store == StorePlatform.GOG }
 
     private suspend fun writeArtSource(gameId: Long, slot: ArtSlot, url: String?, title: String) {
         url ?: return
@@ -309,110 +374,15 @@ class GameNativeStoreSync @Inject constructor(
         if (cache && rows.isNotEmpty()) imageCacheManager.queueScreenshotCacheByGameId(gameId)
     }
 
-    private suspend fun fetchMetadata(store: GameNativeStore, id: Int, markerName: String): StoreGameMetadata {
-        val fallback = StoreGameMetadata(title = markerName)
-        return try {
-            when (store) {
-                GameNativeStore.GOG -> fetchGogMetadata(id) ?: fallback
-                GameNativeStore.EPIC, GameNativeStore.AMAZON -> fetchSteamSearchMetadata(markerName) ?: fallback
-            }
-        } catch (e: Exception) {
-            Logger.warn(TAG, "fetchMetadata: failed | store=${store.slug}, name=$markerName, ${e.message}")
-            fallback
-        }
-    }
-
-    private fun fetchGogMetadata(productId: Int): StoreGameMetadata? {
-        val request = Request.Builder()
-            .url("https://api.gog.com/v2/games/$productId")
-            .build()
-        httpClient.newCall(request).execute().use { response ->
-            if (!response.isSuccessful) return null
-            val body = response.body?.string() ?: return null
-            val json = JSONObject(body)
-            val product = json.optJSONObject("_embedded")?.optJSONObject("product")
-            val title = product?.optString("title")?.takeIf { it.isNotBlank() } ?: return null
-            val links = json.optJSONObject("_links")
-            val cover = links?.optJSONObject("boxArtImage")?.optString("href")?.takeIf { it.isNotBlank() }
-            val background = links?.optJSONObject("backgroundImage")?.optString("href")?.takeIf { it.isNotBlank() }
-            val developer = json.optJSONObject("_embedded")
-                ?.optJSONArray("developers")?.optJSONObject(0)?.optString("name")?.takeIf { it.isNotBlank() }
-            val releaseYear = product.optString("globalReleaseDate").takeIf { it.length >= 4 }
-                ?.take(4)?.toIntOrNull()
-            val details = fetchGogDetails(productId)
-            return StoreGameMetadata(
-                title = title,
-                coverUrl = cover,
-                backgroundUrl = background,
-                developer = developer,
-                releaseYear = releaseYear,
-                description = details?.first,
-                screenshotUrls = details?.second ?: emptyList()
-            )
-        }
-    }
-
-    private fun fetchGogDetails(productId: Int): Pair<String?, List<String>>? {
-        val request = Request.Builder()
-            .url("https://api.gog.com/products/$productId?expand=description,screenshots")
-            .build()
-        httpClient.newCall(request).execute().use { response ->
-            if (!response.isSuccessful) return null
-            val body = response.body?.string() ?: return null
-            val json = JSONObject(body)
-            val lead = json.optJSONObject("description")?.optString("lead")
-                ?.replace(Regex("<[^>]*>"), " ")
-                ?.replace(Regex("\\s+"), " ")
-                ?.trim()
-                ?.takeIf { it.isNotBlank() }
-            val screenshots = json.optJSONArray("screenshots")?.let { arr ->
-                (0 until minOf(arr.length(), MAX_SCREENSHOTS)).mapNotNull { i ->
-                    arr.optJSONObject(i)?.optString("formatter_template_url")
-                        ?.takeIf { it.isNotBlank() }
-                        ?.replace("{formatter}", "1600")
-                }
-            } ?: emptyList()
-            return lead to screenshots
-        }
-    }
-
-    private suspend fun fetchSteamSearchMetadata(name: String): StoreGameMetadata? {
-        val response = steamSearchApi.search(name)
-        if (!response.isSuccessful) return null
-        val items = response.body()?.items ?: return null
-        val match = items.firstOrNull { it.name.equals(name, ignoreCase = true) } ?: items.firstOrNull() ?: return null
-        val details = runCatching {
-            steamStoreApi.getAppDetails(match.id).body()?.get(match.id.toString())?.data
-        }.getOrNull()
-        val screenshots = details?.screenshots
-            ?.mapNotNull { it.pathFull }
-            ?.take(MAX_SCREENSHOTS)
-            ?: emptyList()
-        return StoreGameMetadata(
-            title = name,
-            coverUrl = "https://steamcdn-a.akamaihd.net/steam/apps/${match.id}/library_600x900.jpg",
-            backgroundUrl = "https://steamcdn-a.akamaihd.net/steam/apps/${match.id}/library_hero.jpg",
-            description = details?.plainShortDescription,
-            genre = details?.genres?.mapNotNull { it.description }?.joinToString(", ")?.takeIf { it.isNotBlank() },
-            screenshotUrls = screenshots
-        )
-    }
-
-    private suspend fun ensurePlatformExists(store: GameNativeStore) {
+    private suspend fun ensurePlatformExists(store: StorePlatform) {
         if (platformDao.getById(store.platformId) != null) return
-        Logger.debug(TAG, "ensurePlatformExists: creating ${store.displayName} platform")
-        platformDao.insert(
-            PlatformEntity(
-                id = store.platformId,
-                slug = store.slug,
-                name = store.displayName,
-                shortName = store.displayName,
-                sortOrder = 3,
-                isVisible = true,
-                romExtensions = "",
-                gameCount = 0
-            )
-        )
+        val platform = PlatformDefinitions.getBySlug(store.slug)?.let(PlatformDefinitions::toLocalPlatformEntity)
+        if (platform == null) {
+            Logger.warn(TAG, "ensurePlatformExists: no local platform definition for ${store.slug}")
+            return
+        }
+        Logger.debug(TAG, "ensurePlatformExists: creating ${platform.name} platform")
+        platformDao.insert(platform)
     }
 
     private fun createSortTitle(title: String): String {
@@ -425,24 +395,19 @@ class GameNativeStoreSync @Inject constructor(
         }.lowercase()
     }
 
-    data class StoreGameMetadata(
-        val title: String,
-        val coverUrl: String? = null,
-        val backgroundUrl: String? = null,
-        val developer: String? = null,
-        val releaseYear: Int? = null,
-        val genre: String? = null,
-        val description: String? = null,
-        val screenshotUrls: List<String> = emptyList()
-    )
-
-    data class ScanSummary(val results: Map<GameNativeSyncFolder, StoreScanResult>) {
+    /**
+     * [results] holds one entry per configured folder. [droidDeckStores] holds DroidDeck's store
+     * libraries read from its one folder, for stores that listed markers, changed rows or could not
+     * be read this pass.
+     */
+    data class ScanSummary(
+        val results: Map<GameNativeSyncFolder, StoreScanResult>,
+        val droidDeckStores: Map<StorePlatform, StoreScanResult> = emptyMap()
+    ) {
         val configured: Boolean get() = results.isNotEmpty()
     }
 
     private companion object {
         private const val TAG = "GameNativeStoreSync"
-        private const val MAX_SCREENSHOTS = 10
-        private const val GAMENATIVE_LAUNCHER = "gamenative"
     }
 }

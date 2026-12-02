@@ -257,6 +257,7 @@ class GameLauncherTest {
         val store = com.nendo.argosy.data.launcher.GameNativeStore.entries.first()
         val game = createGame(platformSlug = store.slug, source = GameSource.GAMENATIVE).copy(steamAppId = 42L)
         coEvery { gameDao.getById(game.id) } returns game
+        coEvery { steamInstallReports.storeReports(any(), any(), any(), any()) } returns emptyList()
         io.mockk.mockkObject(com.nendo.argosy.data.launcher.GameNativeLauncher)
         try {
             every { com.nendo.argosy.data.launcher.GameNativeLauncher.isInstalled(any()) } returns true
@@ -271,6 +272,140 @@ class GameLauncherTest {
         } finally {
             io.mockk.unmockkObject(com.nendo.argosy.data.launcher.GameNativeLauncher)
         }
+    }
+
+    private val storeGog = com.nendo.argosy.data.launcher.StorePlatform.GOG
+
+    private fun storeReport(launcher: com.nendo.argosy.data.launcher.StoreLauncher, id: Long) =
+        com.nendo.argosy.data.launcher.StoreInstallReport(launcher, id)
+
+    private fun withStoreLaunchers(
+        installed: Set<com.nendo.argosy.data.launcher.StoreLauncher>,
+        block: suspend () -> Unit
+    ) = runTest {
+        io.mockk.mockkObject(com.nendo.argosy.data.launcher.DroidDeckLauncher, com.nendo.argosy.data.launcher.GameNativeLauncher)
+        try {
+            every { com.nendo.argosy.data.launcher.GameNativeLauncher.isInstalled(any()) } returns
+                (com.nendo.argosy.data.launcher.StoreLauncher.GAMENATIVE in installed)
+            every { com.nendo.argosy.data.launcher.DroidDeckLauncher.isInstalled(any()) } returns
+                (com.nendo.argosy.data.launcher.StoreLauncher.DROIDDECK in installed)
+            every {
+                com.nendo.argosy.data.launcher.GameNativeLauncher.createSourcedLaunchIntent(any(), any())
+            } returns mockk(relaxed = true)
+            every {
+                com.nendo.argosy.data.launcher.DroidDeckLauncher.createStoreLaunchIntent(any(), any())
+            } returns mockk(relaxed = true)
+            block()
+        } finally {
+            io.mockk.unmockkObject(com.nendo.argosy.data.launcher.DroidDeckLauncher, com.nendo.argosy.data.launcher.GameNativeLauncher)
+        }
+    }
+
+    @Test
+    fun `a droiddeck xbox row launches through droiddeck with its unsigned id and xbox source`() = withStoreLaunchers(
+        setOf(com.nendo.argosy.data.launcher.StoreLauncher.DROIDDECK)
+    ) {
+        val store = com.nendo.argosy.data.launcher.StorePlatform.XBOX
+        val game = createGame(platformId = store.platformId, platformSlug = store.slug, source = GameSource.DROIDDECK)
+            .copy(steamAppId = -1L, steamLauncher = com.nendo.argosy.data.launcher.DroidDeckLauncher.packageName)
+        coEvery { gameDao.getById(game.id) } returns game
+        coEvery {
+            steamInstallReports.storeReports(com.nendo.argosy.data.launcher.StoreLauncher.DROIDDECK, -1L, game.title, store)
+        } returns listOf(storeReport(com.nendo.argosy.data.launcher.StoreLauncher.DROIDDECK, -1L))
+        val intent = mockk<android.content.Intent>(relaxed = true)
+        every { com.nendo.argosy.data.launcher.DroidDeckLauncher.createStoreLaunchIntent(-1L, store) } returns intent
+
+        val result = launcher.launch(game.id)
+
+        assertEquals(intent, (result as LaunchResult.Success).intent)
+        verify(exactly = 0) {
+            com.nendo.argosy.data.launcher.GameNativeLauncher.createSourcedLaunchIntent(any(), any())
+        }
+        coVerify { overlayWriter.recordPlayStart(game.id, any()) }
+    }
+
+    @Test
+    fun `a store row one launcher reports launches it directly without asking`() = withStoreLaunchers(
+        setOf(com.nendo.argosy.data.launcher.StoreLauncher.GAMENATIVE, com.nendo.argosy.data.launcher.StoreLauncher.DROIDDECK)
+    ) {
+        val game = createGame(platformSlug = storeGog.slug, source = GameSource.GAMENATIVE).copy(steamAppId = 42L)
+        coEvery { gameDao.getById(game.id) } returns game
+        coEvery { steamInstallReports.storeReports(any(), any(), any(), any()) } returns
+            listOf(storeReport(com.nendo.argosy.data.launcher.StoreLauncher.GAMENATIVE, 42L))
+        val ticket = mockk<LaunchProgressTracker.Ticket>(relaxed = true)
+        every { launchProgressTracker.current } returns ticket
+
+        assertTrue(launcher.launch(game.id) is LaunchResult.Success)
+
+        coVerify(exactly = 0) { ticket.chooseLauncher(any()) }
+        verify { com.nendo.argosy.data.launcher.GameNativeLauncher.createSourcedLaunchIntent(42, "GOG") }
+        verify(exactly = 0) { com.nendo.argosy.data.launcher.DroidDeckLauncher.createStoreLaunchIntent(any(), any()) }
+    }
+
+    @Test
+    fun `a store row both launchers report asks which one and launches by that launcher's own id`() = withStoreLaunchers(
+        setOf(com.nendo.argosy.data.launcher.StoreLauncher.GAMENATIVE, com.nendo.argosy.data.launcher.StoreLauncher.DROIDDECK)
+    ) {
+        val game = createGame(platformSlug = storeGog.slug, source = GameSource.GAMENATIVE).copy(steamAppId = 42L)
+        coEvery { gameDao.getById(game.id) } returns game
+        coEvery { steamInstallReports.storeReports(any(), any(), any(), any()) } returns listOf(
+            storeReport(com.nendo.argosy.data.launcher.StoreLauncher.GAMENATIVE, 42L),
+            storeReport(com.nendo.argosy.data.launcher.StoreLauncher.DROIDDECK, -1L)
+        )
+        val ticket = mockk<LaunchProgressTracker.Ticket>()
+        every { launchProgressTracker.current } returns ticket
+        coEvery { ticket.chooseLauncher(any()) } returns
+            com.nendo.argosy.domain.model.LaunchPromptOption.LAUNCH_WITH_DROIDDECK
+
+        assertTrue(launcher.launch(game.id) is LaunchResult.Success)
+
+        coVerify {
+            ticket.chooseLauncher(
+                listOf(
+                    com.nendo.argosy.domain.model.LaunchPromptOption.LAUNCH_WITH_GAMENATIVE,
+                    com.nendo.argosy.domain.model.LaunchPromptOption.LAUNCH_WITH_DROIDDECK
+                )
+            )
+        }
+        verify { com.nendo.argosy.data.launcher.DroidDeckLauncher.createStoreLaunchIntent(-1L, storeGog) }
+        verify(exactly = 0) { com.nendo.argosy.data.launcher.GameNativeLauncher.createSourcedLaunchIntent(any(), any()) }
+    }
+
+    @Test
+    fun `a store row reported by a launcher that is not installed launches the other directly`() = withStoreLaunchers(
+        setOf(com.nendo.argosy.data.launcher.StoreLauncher.GAMENATIVE)
+    ) {
+        val game = createGame(platformSlug = storeGog.slug, source = GameSource.DROIDDECK).copy(steamAppId = -1L)
+        coEvery { gameDao.getById(game.id) } returns game
+        coEvery { steamInstallReports.storeReports(any(), any(), any(), any()) } returns listOf(
+            storeReport(com.nendo.argosy.data.launcher.StoreLauncher.DROIDDECK, -1L),
+            storeReport(com.nendo.argosy.data.launcher.StoreLauncher.GAMENATIVE, 42L)
+        )
+        val ticket = mockk<LaunchProgressTracker.Ticket>(relaxed = true)
+        every { launchProgressTracker.current } returns ticket
+
+        assertTrue(launcher.launch(game.id) is LaunchResult.Success)
+
+        coVerify(exactly = 0) { ticket.chooseLauncher(any()) }
+        verify { com.nendo.argosy.data.launcher.GameNativeLauncher.createSourcedLaunchIntent(42, "GOG") }
+    }
+
+    @Test
+    fun `cancelling the store launcher question cancels the launch`() = withStoreLaunchers(
+        setOf(com.nendo.argosy.data.launcher.StoreLauncher.GAMENATIVE, com.nendo.argosy.data.launcher.StoreLauncher.DROIDDECK)
+    ) {
+        val game = createGame(platformSlug = storeGog.slug, source = GameSource.GAMENATIVE).copy(steamAppId = 42L)
+        coEvery { gameDao.getById(game.id) } returns game
+        coEvery { steamInstallReports.storeReports(any(), any(), any(), any()) } returns listOf(
+            storeReport(com.nendo.argosy.data.launcher.StoreLauncher.GAMENATIVE, 42L),
+            storeReport(com.nendo.argosy.data.launcher.StoreLauncher.DROIDDECK, -1L)
+        )
+        val ticket = mockk<LaunchProgressTracker.Ticket>()
+        every { launchProgressTracker.current } returns ticket
+        coEvery { ticket.chooseLauncher(any()) } returns null
+
+        assertEquals(LaunchResult.Cancelled, launcher.launch(game.id))
+        coVerify(exactly = 0) { overlayWriter.recordPlayStart(game.id, any()) }
     }
 
     private val gameNativePackage = com.nendo.argosy.data.launcher.GameNativeLauncher.packageName

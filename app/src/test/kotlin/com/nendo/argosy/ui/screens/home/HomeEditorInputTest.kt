@@ -35,6 +35,7 @@ class HomeEditorInputTest {
         every { actions.rowsFollowTriggers() } returns followTriggers
         every { actions.editorMove(any()) } returns EditorPress.DONE
         every { actions.editorConfirm() } returns EditorPress.SELECT
+        every { actions.editorLongConfirm() } returns EditorPress.SECTION
         every { actions.editorBack() } returns EditorPress.BACK
         every { actions.editorToggleStrip() } returns EditorPress.SECTION
         every { actions.editorStepLevel(any()) } returns EditorPress.SECTION
@@ -100,6 +101,30 @@ class HomeEditorInputTest {
         verify(exactly = 1) { actions.editorCycleLook() }
         verify(exactly = 0) { actions.advanceFocusGame() }
         verify(exactly = 0) { actions.rerollRandomTile() }
+    }
+
+    @Test
+    fun `holding confirm goes to the editor, resting or lifted, and never opens the tile menu`() {
+        listOf(editing, lifted).forEach { grid ->
+            val (handler, actions) = handler(grid)
+
+            assertTrue(handler.onLongConfirm().handled)
+
+            verify(exactly = 1) { actions.editorLongConfirm() }
+            verify(exactly = 0) { actions.editorConfirm() }
+            verify(exactly = 0) { actions.holdGridCell() }
+        }
+    }
+
+    @Test
+    fun `holding confirm under an open chooser stays with the chooser`() {
+        val (handler, actions) = handler(
+            editing.copy(pageChooser = PageChooserState(kind = PageChooserKind.MUSIC, page = 0))
+        )
+
+        assertTrue(handler.onLongConfirm().handled)
+
+        verify(exactly = 0) { actions.editorLongConfirm() }
     }
 
     @Test

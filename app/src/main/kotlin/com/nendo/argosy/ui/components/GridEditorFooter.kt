@@ -24,6 +24,11 @@ fun CustomGridState.editorFooterHints(): List<EditorFooterHint>? {
     }
     return buildList {
         add(EditorFooterHint(InputButton.LT_RT, R.string.home_footer_editor_level))
+        val onTile = editor.level == EditorLevel.TILE && editor.area == EditorArea.GRID && focusedTile != null
+        if (onTile) {
+            add(EditorFooterHint(InputButton.A, R.string.home_footer_editor_lift))
+            if (editorStrip.isNotEmpty()) add(EditorFooterHint(InputButton.A, R.string.home_footer_editor_hold_settings))
+        }
         if (editor.area == EditorArea.STRIP) {
             add(EditorFooterHint(InputButton.X, R.string.home_footer_editor_grid))
         } else if (editorStrip.isNotEmpty()) {

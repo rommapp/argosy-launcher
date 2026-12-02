@@ -144,7 +144,7 @@ fun BoxScope.HomeGridEditorHost(
         RemoteEditorHold(target = grid.editorHoldTarget, tracker = tracker, viewModel = viewModel)
         return
     }
-    if (grid.isEditing || grid.activePicker != null) return
+    if ((grid.isEditing && editor.solo == null) || grid.activePicker != null) return
     EditorLevelPill(
         level = editor.level,
         focused = editor.area == EditorArea.PILL,

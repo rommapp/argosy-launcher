@@ -1691,6 +1691,8 @@ class HomeViewModel @Inject constructor(
 
     override fun editorConfirm() = customGrid.editor.confirm()
 
+    override fun editorLongConfirm() = customGrid.editor.longConfirm()
+
     override fun editorBack() = customGrid.editor.back()
 
     override fun editorToggleStrip() = customGrid.editor.toggleStrip()

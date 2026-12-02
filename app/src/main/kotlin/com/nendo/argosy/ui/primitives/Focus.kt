@@ -1,5 +1,6 @@
 package com.nendo.argosy.ui.primitives
 
+import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.border
@@ -58,13 +59,14 @@ fun Modifier.argosyFocusIndicators(
     stripeWidth: Dp = 4.dp,
     fillAlpha: Float = 0.18f,
     shape: Shape = RectangleShape,
+    alphaSpec: AnimationSpec<Float>? = null,
 ): Modifier = composed {
     val theme = LocalArgosyTheme.current
     val palette = LocalActiveGamePalette.current
     val effectiveTint = tint ?: palette.firstOrNull() ?: theme.focusAccent
     val effectiveStripeColor = stripeColor ?: effectiveTint
     val effectiveRingColor = ringColor ?: effectiveTint
-    val tierSpringFloat = Motion.focusSpring
+    val tierSpringFloat = alphaSpec ?: Motion.focusSpring
     val tierSpringDp = Motion.focusSpringDp
 
     val translationY by animateDpAsState(

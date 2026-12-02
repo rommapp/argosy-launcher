@@ -102,6 +102,13 @@
     <string name="home_editor_value_music_launcher">Launcher</string>
     <string name="home_editor_value_music_tile">Tuile vidéo</string>
     <string name="home_footer_editor_hold_delete_section">Maintenir pour supprimer</string>
+    <string name="home_footer_editor_lift">Soulever</string>
+    <string name="home_footer_editor_hold_settings">Maintenir pour les réglages</string>
+    <string name="home_editor_value_blur_images_only">Images uniquement</string>
+    <string name="home_editor_value_dim_default">Par défaut</string>
+    <string name="home_editor_value_dim_no_backdrop">Aucun arrière-plan</string>
+    <string name="home_editor_value_backdrop_theme">Thème</string>
+    <string name="home_editor_value_music_silent">Silence</string>
 
     <string name="home_footer_grid_page">Page</string>
     <string name="home_footer_grid_finished">Terminé</string>

@@ -1,5 +1,6 @@
 package com.nendo.argosy.ui.components
 
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -31,10 +32,10 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.domain.model.HomeScrollAxis
-import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.SurfaceRole
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.reducedMotion
@@ -99,9 +100,14 @@ private fun EditorPageThumbView(
         modifier = Modifier
             .size(size)
             .clip(shape)
-            .surfaceMaterial(SurfaceRole.PANEL, shape, theme.surfaceElevated)
+            .surfaceMaterial(SurfaceRole.ROW, shape)
             .border(Dimens.borderThin, if (current) theme.focusAccent else Color.Transparent, shape)
-            .argosyFocusIndicators(focused = focused, indicators = FocusIndicators.Button, shape = shape)
+            .argosyFocusIndicators(
+                focused = focused,
+                indicators = EditorFocusIndicators,
+                shape = shape,
+                alphaSpec = tween(Motion.durationContent)
+            )
             .clickableNoFocus(onClick = onTap)
             .padding(Dimens.spacingXs)
     ) {
@@ -109,7 +115,7 @@ private fun EditorPageThumbView(
             Icon(
                 imageVector = Icons.Filled.Add,
                 contentDescription = stringResource(R.string.home_editor_thumb_new_page),
-                tint = if (focused) theme.focusAccent else theme.textDim,
+                tint = theme.textDim,
                 modifier = Modifier.size(Dimens.iconMd)
             )
         } else {

@@ -162,7 +162,8 @@ class CustomGridCoordinator(
                 applyConfig(config)
                 store(config)
             }
-        }
+        },
+        scope = scope
     )
 
     private fun applyEditorSlider(id: EditorCardId, value: Int?) {
@@ -1541,6 +1542,11 @@ class CustomGridCoordinator(
 
             PageChooserAction.UseLauncherMusic -> {
                 applyAudio(chooser,PageAudioKind.GLOBAL, null)
+                closePageChooser()
+            }
+
+            PageChooserAction.UseSilence -> {
+                applyAudio(chooser, PageAudioKind.SILENT, null)
                 closePageChooser()
             }
         }

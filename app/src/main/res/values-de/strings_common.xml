@@ -416,6 +416,7 @@
     <string name="ui_page_chooser_art_cover">Cover</string>
     <string name="ui_page_chooser_art_screenshot">Screenshot %1$d</string>
     <string name="ui_page_chooser_music_launcher">Launcher-Musik</string>
+    <string name="ui_page_chooser_music_silent">Keine Musik</string>
     <string name="ui_page_chooser_music_tile_audio">Video dieser Seite</string>
     <string name="ui_page_chooser_music_soundtracks_header">Ihre Soundtracks</string>
 

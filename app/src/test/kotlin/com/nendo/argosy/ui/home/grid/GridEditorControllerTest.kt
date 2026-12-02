@@ -18,11 +18,18 @@ import com.nendo.argosy.ui.components.EditorArea
 import com.nendo.argosy.ui.components.EditorCardId
 import com.nendo.argosy.ui.components.EditorLevel
 import com.nendo.argosy.ui.components.GridPageSettings
+import com.nendo.argosy.data.local.entity.PageBackgroundKind
 import com.nendo.argosy.ui.components.pageThumbs
+import com.nendo.argosy.ui.components.shownGridConfig
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -30,6 +37,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class GridEditorControllerTest {
 
     private val repository = mockk<HomeTileRepository>(relaxed = true)
@@ -122,18 +130,115 @@ class GridEditorControllerTest {
         assertEquals(EditorArea.GRID, state.editor?.area)
     }
 
+    private fun stickerOutline() = (state.tiles.first { it.id == 2L }.target as HomeTileTargetRef.Sticker).outline
+
     @Test
-    fun `up and down on the look card change a sticker's outline in place`() {
+    fun `on the strip up leaves for the grid and down does nothing, whatever the card`() {
         state = state.copy(cell = GridCell(1, 0))
         editor.enter(EditorLevel.TILE)
         editor.focusCard(cardIndex(EditorCardId.LOOK))
 
+        assertEquals(EditorPress.BOUNDARY, editor.move(GridDirection2D.DOWN))
+        assertEquals(EditorArea.STRIP, state.editor?.area)
+        assertFalse(stickerOutline().enabled)
+        assertEquals(EditorPress.SECTION, editor.move(GridDirection2D.UP))
+        assertEquals(EditorArea.GRID, state.editor?.area)
+        assertFalse(stickerOutline().enabled)
+    }
+
+    @Test
+    fun `confirm engages the look card, the d-pad changes it, confirm keeps it`() {
+        state = state.copy(cell = GridCell(1, 0))
+        editor.enter(EditorLevel.TILE)
+        editor.focusCard(cardIndex(EditorCardId.LOOK))
+
+        assertEquals(EditorPress.SELECT, editor.confirm())
+        assertEquals(EditorCardId.LOOK, state.editor?.solo?.cardId)
+        editor.move(GridDirection2D.UP)
+        assertEquals(StickerOutlineColor.WHITE, stickerOutline().color)
+        assertTrue(stickerOutline().enabled)
+        editor.move(GridDirection2D.RIGHT)
+        editor.move(GridDirection2D.LEFT)
+        assertEquals(StickerOutlineColor.WHITE, stickerOutline().color)
+
+        assertEquals(EditorPress.SELECT, editor.confirm())
+        assertNull(state.editor?.solo)
+        assertTrue(stickerOutline().enabled)
+        assertEquals(EditorArea.STRIP, state.editor?.area)
+    }
+
+    @Test
+    fun `back on an engaged look card restores the look it was engaged on`() {
+        state = state.copy(cell = GridCell(1, 0))
+        editor.enter(EditorLevel.TILE)
+        editor.focusCard(cardIndex(EditorCardId.LOOK))
+        editor.confirm()
+        editor.move(GridDirection2D.UP)
         editor.move(GridDirection2D.UP)
 
-        val outline = (state.tiles.first { it.id == 2L }.target as HomeTileTargetRef.Sticker).outline
-        assertTrue(outline.enabled)
-        assertEquals(StickerOutlineColor.WHITE, outline.color)
+        assertEquals(EditorPress.BACK, editor.back())
+
+        assertFalse(stickerOutline().enabled)
+        assertNull(state.editor?.solo)
         assertEquals(EditorArea.STRIP, state.editor?.area)
+    }
+
+    @Test
+    fun `an engaged width card lifts the tile, back puts it down unchanged`() {
+        editor.enter(EditorLevel.TILE)
+        editor.focusCard(cardIndex(EditorCardId.WIDTH))
+        editor.confirm()
+        assertTrue(state.isEditing)
+        editor.move(GridDirection2D.UP)
+        editor.move(GridDirection2D.RIGHT)
+        assertEquals(3, state.editingRect?.columnSpan)
+        assertEquals(EditorArea.STRIP, state.editor?.area)
+
+        assertEquals(EditorPress.BACK, editor.back())
+
+        assertFalse(state.isEditing)
+        assertNull(state.editor?.solo)
+        coVerify(exactly = 0) { repository.move(any(), any(), any()) }
+    }
+
+    @Test
+    fun `confirm on an engaged width card drops the tile at its new width`() {
+        editor.enter(EditorLevel.TILE)
+        editor.focusCard(cardIndex(EditorCardId.WIDTH))
+        editor.confirm()
+        editor.move(GridDirection2D.UP)
+
+        assertEquals(EditorPress.SELECT, editor.confirm())
+
+        assertFalse(state.isEditing)
+        coVerify(exactly = 1) { repository.move(any(), TileRect(0, 0, 2, 1), 0) }
+    }
+
+    @Test
+    fun `holding confirm on a tile takes the d-pad to its cards, on an empty cell it does nothing`() {
+        editor.enter(EditorLevel.TILE)
+
+        assertEquals(EditorPress.SECTION, editor.longConfirm())
+        assertEquals(EditorArea.STRIP, state.editor?.area)
+        assertEquals(EditorCardId.WIDTH, state.focusedEditorCard?.id)
+
+        editor.back()
+        coordinator.setCell(GridCell(3, 0))
+        assertEquals(EditorPress.SILENT, editor.longConfirm())
+        assertEquals(EditorArea.GRID, state.editor?.area)
+    }
+
+    @Test
+    fun `holding confirm on a lifted tile drops it and away from the tile level does nothing`() {
+        editor.enter(EditorLevel.TILE)
+        editor.confirm()
+
+        assertEquals(EditorPress.SELECT, editor.longConfirm())
+        assertFalse(state.isEditing)
+
+        editor.setLevel(EditorLevel.PAGE)
+        assertEquals(EditorPress.SILENT, editor.longConfirm())
+        assertEquals(EditorArea.GRID, state.editor?.area)
     }
 
     @Test
@@ -160,8 +265,38 @@ class GridEditorControllerTest {
         assertEquals(0, state.editor?.cardIndex)
     }
 
+    private val imageBackdrop = GridPageSettings(backgroundKind = PageBackgroundKind.FILE, backgroundPath = "/b.png")
+
+    @Test
+    fun `blur and dim cannot be engaged on a page without a backdrop of its own`() {
+        editor.enter(EditorLevel.PAGE)
+        editor.focusCard(cardIndex(EditorCardId.BLUR))
+
+        assertEquals(EditorPress.BOUNDARY, editor.confirm())
+        assertNull(state.editor?.solo)
+        editor.focusCard(cardIndex(EditorCardId.DIM))
+        assertEquals(EditorPress.BOUNDARY, editor.confirm())
+        assertNull(state.pageSettings[0])
+    }
+
+    @Test
+    fun `an engaged slider changes on up and down as well as left and right`() {
+        state = state.copy(pageSettings = mapOf(0 to imageBackdrop.copy(dimPercent = 50)))
+        editor.enter(EditorLevel.PAGE)
+        editor.focusCard(cardIndex(EditorCardId.DIM))
+        editor.confirm()
+
+        editor.move(GridDirection2D.UP)
+        assertEquals(55, state.pageSettings[0]?.dimPercent)
+        editor.move(GridDirection2D.DOWN)
+        editor.move(GridDirection2D.LEFT)
+        assertEquals(45, state.pageSettings[0]?.dimPercent)
+        assertEquals(EditorArea.STRIP, state.editor?.area)
+    }
+
     @Test
     fun `a blur slider steps up from default and back restores default`() {
+        state = state.copy(pageSettings = mapOf(0 to imageBackdrop))
         editor.enter(EditorLevel.PAGE)
         editor.focusCard(cardIndex(EditorCardId.BLUR))
         editor.confirm()
@@ -179,7 +314,7 @@ class GridEditorControllerTest {
 
     @Test
     fun `a slider stepped down below zero returns to default`() {
-        state = state.copy(pageSettings = mapOf(0 to GridPageSettings(blurPercent = 0)))
+        state = state.copy(pageSettings = mapOf(0 to imageBackdrop.copy(blurPercent = 0)))
         editor.enter(EditorLevel.PAGE)
         editor.focusCard(cardIndex(EditorCardId.BLUR))
         editor.confirm()
@@ -193,13 +328,14 @@ class GridEditorControllerTest {
 
     @Test
     fun `back on an untouched slider writes nothing`() {
+        state = state.copy(pageSettings = mapOf(0 to imageBackdrop))
         editor.enter(EditorLevel.PAGE)
         editor.focusCard(cardIndex(EditorCardId.DIM))
         editor.confirm()
 
         editor.back()
 
-        assertNull(state.pageSettings[0])
+        assertEquals(imageBackdrop, state.pageSettings[0])
     }
 
     @Test
@@ -237,35 +373,154 @@ class GridEditorControllerTest {
         assertEquals(4, pageThumbs(state).size)
     }
 
-    @Test
-    fun `an all pages card writes the stepped grid config through the store`() {
-        val written = mutableListOf<CustomGridConfig>()
-        val storing = CustomGridCoordinator(
+    private val settleMs = ComponentDefaults.GridEditor.configSettleMs.toLong()
+
+    private val fourByOne = CustomGridConfig(columns = GridAxis.Fixed(4), rows = GridAxis.Fixed(1))
+
+    private fun storingEditor(scope: CoroutineScope, written: MutableList<CustomGridConfig>): GridEditorController {
+        state = state.copy(gridConfig = fourByOne)
+        return CustomGridCoordinator(
             context = mockk<Context>(relaxed = true),
-            scope = CoroutineScope(Dispatchers.Unconfined),
+            scope = scope,
             repository = repository,
             ownerUserId = { null },
             pickerEntries = { _, _, _ -> emptyList() },
             onGridConfig = { written += it },
             read = { state },
             write = { transform -> state = transform(state) }
-        )
-        state = state.copy(gridConfig = CustomGridConfig(columns = GridAxis.Fixed(4), rows = GridAxis.Fixed(1)))
-        storing.editor.enter(EditorLevel.ALL)
-        storing.editor.focusCard(cardIndex(EditorCardId.COLUMNS))
+        ).editor
+    }
 
-        assertEquals(EditorPress.DONE, storing.editor.move(GridDirection2D.UP))
+    @Test
+    fun `an engaged all pages card shows each step at once and lays the grid out once, on confirm`() = runTest {
+        val written = mutableListOf<CustomGridConfig>()
+        val storing = storingEditor(this, written)
+        storing.enter(EditorLevel.ALL)
+        storing.focusCard(cardIndex(EditorCardId.COLUMNS))
 
-        assertEquals(GridAxis.Fixed(5), written.single().columns)
+        assertEquals(EditorPress.SELECT, storing.confirm())
+        assertEquals(EditorPress.DONE, storing.move(GridDirection2D.UP))
+        assertEquals(EditorPress.DONE, storing.move(GridDirection2D.RIGHT))
+
+        assertEquals(GridAxis.Fixed(6), state.shownGridConfig.columns)
+        assertEquals(GridAxis.Fixed(4), state.gridConfig.columns)
+        assertTrue(written.isEmpty())
+
+        assertEquals(EditorPress.SELECT, storing.confirm())
+
+        assertEquals(listOf(GridAxis.Fixed(6)), written.map { it.columns })
+        assertEquals(GridAxis.Fixed(6), state.gridConfig.columns)
+        assertNull(state.editor?.draftConfig)
+        advanceTimeBy(settleMs * 2)
+        runCurrent()
+        assertEquals(1, written.size)
+    }
+
+    @Test
+    fun `an all pages change made without engaging is stored once it settles`() = runTest {
+        val written = mutableListOf<CustomGridConfig>()
+        val storing = storingEditor(this, written)
+        storing.enter(EditorLevel.ALL)
+
+        storing.stepCard(cardIndex(EditorCardId.COLUMNS), 1)
+        advanceTimeBy(settleMs - 1)
+        runCurrent()
+        storing.stepCard(cardIndex(EditorCardId.COLUMNS), 1)
+        advanceTimeBy(settleMs - 1)
+        runCurrent()
+        assertTrue(written.isEmpty())
+        assertEquals(GridAxis.Fixed(6), state.shownGridConfig.columns)
+
+        advanceTimeBy(2)
+        runCurrent()
+
+        assertEquals(listOf(GridAxis.Fixed(6)), written.map { it.columns })
+        assertNull(state.editor?.draftConfig)
+    }
+
+    @Test
+    fun `back on an engaged all pages card drops the draft before it settles`() = runTest {
+        val written = mutableListOf<CustomGridConfig>()
+        val storing = storingEditor(this, written)
+        storing.enter(EditorLevel.ALL)
+        storing.focusCard(cardIndex(EditorCardId.COLUMNS))
+        storing.confirm()
+        storing.move(GridDirection2D.UP)
+
+        assertEquals(EditorPress.BACK, storing.back())
+        advanceTimeBy(settleMs * 2)
+        runCurrent()
+
+        assertTrue(written.isEmpty())
+        assertEquals(fourByOne, state.shownGridConfig)
+        assertNull(state.editor?.solo)
+    }
+
+    @Test
+    fun `back on an engaged all pages card restores a change that already settled`() = runTest {
+        val written = mutableListOf<CustomGridConfig>()
+        val storing = storingEditor(this, written)
+        storing.enter(EditorLevel.ALL)
+        storing.focusCard(cardIndex(EditorCardId.COLUMNS))
+        storing.confirm()
+        storing.move(GridDirection2D.UP)
+        advanceTimeBy(settleMs + 1)
+        runCurrent()
         assertEquals(GridAxis.Fixed(5), state.gridConfig.columns)
+
+        storing.back()
+
+        assertEquals(listOf(GridAxis.Fixed(5), GridAxis.Fixed(4)), written.map { it.columns })
+        assertEquals(fourByOne, state.gridConfig)
+    }
+
+    @Test
+    fun `an all pages toggle flips on confirm and waits to settle before the grid is laid out`() = runTest {
+        val written = mutableListOf<CustomGridConfig>()
+        val storing = storingEditor(this, written)
+        storing.enter(EditorLevel.ALL)
+        storing.focusCard(cardIndex(EditorCardId.EMPTY_SLOTS))
+        val before = state.gridConfig.showEmptySlots
+
+        assertEquals(EditorPress.TOGGLE, storing.confirm())
+        assertEquals(!before, state.shownGridConfig.showEmptySlots)
+        assertEquals(before, state.gridConfig.showEmptySlots)
+
+        advanceTimeBy(settleMs + 1)
+        runCurrent()
+        assertEquals(!before, state.gridConfig.showEmptySlots)
+    }
+
+    @Test
+    fun `leaving edit mode stores a pending all pages change at once`() = runTest {
+        val written = mutableListOf<CustomGridConfig>()
+        val storing = storingEditor(this, written)
+        storing.enter(EditorLevel.ALL)
+        storing.stepCard(cardIndex(EditorCardId.COLUMNS), 1)
+
+        storing.exit()
+
+        assertEquals(listOf(GridAxis.Fixed(5)), written.map { it.columns })
     }
 
     @Test
     fun `an all pages card does nothing on a surface with no store`() {
         editor.enter(EditorLevel.ALL)
         editor.focusCard(cardIndex(EditorCardId.COLUMNS))
+        editor.confirm()
 
         assertEquals(EditorPress.BOUNDARY, editor.move(GridDirection2D.UP))
+    }
+
+    @Test
+    fun `on the all pages strip up returns to the page thumbnails and down does nothing`() {
+        editor.enter(EditorLevel.ALL)
+        editor.focusCard(cardIndex(EditorCardId.COLUMNS))
+
+        assertEquals(EditorPress.BOUNDARY, editor.move(GridDirection2D.DOWN))
+        assertEquals(EditorPress.SECTION, editor.move(GridDirection2D.UP))
+        assertEquals(EditorArea.GRID, state.editor?.area)
+        assertNull(state.editor?.draftConfig)
     }
 
     @Test

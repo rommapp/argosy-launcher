@@ -211,6 +211,12 @@ class PageChooserEntrySource @Inject constructor(
         )
         add(
             PageChooserEntry(
+                label = context.getString(R.string.ui_page_chooser_music_silent),
+                action = PageChooserAction.UseSilence
+            )
+        )
+        add(
+            PageChooserEntry(
                 label = context.getString(R.string.ui_page_chooser_music_tile_audio),
                 action = PageChooserAction.UseTileAudio
             )

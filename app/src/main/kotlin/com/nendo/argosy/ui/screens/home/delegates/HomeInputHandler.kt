@@ -67,6 +67,7 @@ interface HomeInputActions {
     fun holdGridCell()
     fun editorMove(direction: com.nendo.argosy.domain.model.GridDirection2D): EditorPress
     fun editorConfirm(): EditorPress
+    fun editorLongConfirm(): EditorPress
     fun editorBack(): EditorPress
     fun editorToggleStrip(): EditorPress
     fun editorStepLevel(delta: Int): EditorPress
@@ -916,8 +917,8 @@ class HomeInputHandler(
             if (state.customGrid.mediaSetup != null || state.showTilePicker) return InputResult.HANDLED
             if (state.customGrid.showMenu) return InputResult.UNHANDLED
             if (state.customGrid.isEditMode) {
-                if (gridOverlayOpen(state) || !state.customGrid.isEditing) return InputResult.handled(SoundType.SILENT)
-                return actions.editorConfirm().result()
+                if (gridOverlayOpen(state)) return InputResult.handled(SoundType.SILENT)
+                return actions.editorLongConfirm().result()
             }
             actions.holdGridCell()
             return InputResult.handled(SoundType.OPEN_MODAL)

@@ -7,13 +7,24 @@ import com.nendo.argosy.domain.model.GridDirection2D
 import com.nendo.argosy.domain.model.HomeTileTargetRef
 import com.nendo.argosy.domain.model.StickerOutlineWidth
 import com.nendo.argosy.domain.model.measuresFillRows
+import com.nendo.argosy.ui.components.COVER_CUSTOM
 import com.nendo.argosy.ui.components.CustomGridState
 import com.nendo.argosy.ui.components.EditorArea
 import com.nendo.argosy.ui.components.EditorCard
 import com.nendo.argosy.ui.components.EditorCardId
 import com.nendo.argosy.ui.components.EditorLevel
+import com.nendo.argosy.ui.components.DRAFT_CHOICE_CARDS
 import com.nendo.argosy.ui.components.EditorSolo
+import com.nendo.argosy.ui.components.GRID_CONFIG_CARDS
 import com.nendo.argosy.ui.components.GridEditorState
+import com.nendo.argosy.ui.components.engages
+import com.nendo.argosy.ui.components.shownGridConfig
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlin.math.abs
 import com.nendo.argosy.ui.components.LOOK_COVER_SCALES
 import com.nendo.argosy.ui.components.LOOK_STICKER_OUTLINES
 import com.nendo.argosy.ui.components.PageChooserKind
@@ -28,29 +39,31 @@ import com.nendo.argosy.ui.components.pageThumbs
 import com.nendo.argosy.ui.components.position
 import com.nendo.argosy.ui.components.valueAt
 
+private val SPAN_CARDS = setOf(EditorCardId.WIDTH, EditorCardId.HEIGHT)
+
 /**
  * What a press did inside the editor, for the input handler to voice.
  */
 enum class EditorPress { DONE, BOUNDARY, SECTION, SELECT, TOGGLE, BACK, SILENT }
 
 /**
- * The custom grid's edit mode: the level pill, the card strip and the lifted tile. Owns no state of
- * its own; [GridEditorState] lives on [CustomGridState.editor], and every change to the grid itself
- * goes through [grid]'s existing draft and commit paths.
- *
- * [applySlider] sets a slider card's value, null meaning unset. [writeGridConfig] stores a changed
- * All pages setting; the All pages cards do nothing on a surface without one.
+ * The custom grid's edit mode over [CustomGridState.editor]. An All pages change reaches
+ * [writeGridConfig] after settling for [settleMs] on [scope], or at once when kept or with no [scope].
  */
 class GridEditorController(
     private val grid: CustomGridCoordinator,
     private val read: () -> CustomGridState,
     private val write: ((CustomGridState) -> CustomGridState) -> Unit,
     private val applySlider: ((EditorCardId, Int?) -> Unit)? = null,
-    private val writeGridConfig: ((CustomGridConfig) -> Unit)? = null
+    private val writeGridConfig: ((CustomGridConfig) -> Unit)? = null,
+    private val scope: CoroutineScope? = null,
+    private val settleMs: Long = ComponentDefaults.GridEditor.configSettleMs.toLong()
 ) {
 
     private val folders: FolderController
         get() = grid.folderController
+
+    private var settleJob: Job? = null
 
     fun enter(level: EditorLevel) = write { state ->
         val thumbIndex = currentThumbIndex(state)
@@ -80,6 +93,7 @@ class GridEditorController(
     fun exit() {
         val current = read()
         if (current.editor == null) return
+        settleDraftConfig()
         if (current.isEditing) grid.commitEdit()
         if (current.isHoldingMember) folders.dropHeldMember()
         write { it.copy(editor = null, folderOverlay = null) }
@@ -89,15 +103,13 @@ class GridEditorController(
     fun move(direction: GridDirection2D): EditorPress {
         val current = read()
         val editor = current.editor ?: return EditorPress.BOUNDARY
+        val solo = editor.solo
+        if (solo != null) {
+            val delta = if (direction == GridDirection2D.LEFT || direction == GridDirection2D.DOWN) -1 else 1
+            return adjustEngaged(solo, delta)
+        }
         if (current.isEditing) return pressed(grid.moveFocusedTile(direction))
         if (current.isHoldingMember) return pressed(folders.moveHeldMember(direction))
-        if (editor.solo != null) {
-            return when (direction) {
-                GridDirection2D.LEFT -> adjustSolo(-1)
-                GridDirection2D.RIGHT -> adjustSolo(1)
-                else -> EditorPress.SILENT
-            }
-        }
         return when (editor.area) {
             EditorArea.GRID -> moveOnGrid(direction)
             EditorArea.PILL -> moveOnPill(direction)
@@ -183,7 +195,7 @@ class GridEditorController(
     private fun moveOnStrip(direction: GridDirection2D): EditorPress {
         val current = read()
         val strip = current.editorStrip
-        val card = current.focusedEditorCard ?: return focusArea(EditorArea.GRID)
+        if (current.focusedEditorCard == null) return focusArea(EditorArea.GRID)
         return when (direction) {
             GridDirection2D.LEFT, GridDirection2D.RIGHT -> {
                 val step = if (direction == GridDirection2D.LEFT) -1 else 1
@@ -191,30 +203,22 @@ class GridEditorController(
                 write { it.copy(editor = it.editor?.copy(cardIndex = (index + step).mod(strip.size))) }
                 EditorPress.DONE
             }
-            GridDirection2D.UP, GridDirection2D.DOWN -> {
-                val delta = if (direction == GridDirection2D.UP) 1 else -1
-                when {
-                    card.isAdjustable -> adjust(card, delta)
-                    direction == GridDirection2D.UP -> focusArea(EditorArea.GRID)
-                    else -> EditorPress.BOUNDARY
-                }
-            }
+            GridDirection2D.UP -> focusArea(EditorArea.GRID)
+            GridDirection2D.DOWN -> EditorPress.BOUNDARY
         }
     }
 
     fun confirm(): EditorPress {
         val current = read()
         val editor = current.editor ?: return EditorPress.BOUNDARY
+        val solo = editor.solo
+        if (solo != null) return keepEngaged(solo)
         if (current.isEditing) {
             grid.commitEdit()
             return EditorPress.SELECT
         }
         if (current.isHoldingMember) {
             folders.dropHeldMember()
-            return EditorPress.SELECT
-        }
-        if (editor.solo != null) {
-            write { it.copy(editor = it.editor?.copy(solo = null)) }
             return EditorPress.SELECT
         }
         return when (editor.area) {
@@ -242,27 +246,17 @@ class GridEditorController(
     }
 
     private fun confirmCard(): EditorPress {
-        val card = read().focusedEditorCard ?: return EditorPress.BOUNDARY
+        val current = read()
+        val card = current.focusedEditorCard ?: return EditorPress.BOUNDARY
+        if (card is EditorCard.Slider && !card.engages) return EditorPress.BOUNDARY
+        if (card.engages) {
+            engage(current, card)
+            return EditorPress.SELECT
+        }
         return when (card) {
-            is EditorCard.Choice -> when {
-                card.id == EditorCardId.COVER -> {
-                    chooseCover()
-                    EditorPress.SELECT
-                }
-                card.id == EditorCardId.RA_MODE && card.selected == RA_MODE_TRACK -> {
-                    grid.chooseRaGame()
-                    EditorPress.SELECT
-                }
-                else -> EditorPress.SILENT
-            }
             is EditorCard.Toggle -> {
                 applyToggle(card.id, !card.on)
                 EditorPress.TOGGLE
-            }
-            is EditorCard.Stepper -> EditorPress.SILENT
-            is EditorCard.Slider -> {
-                write { it.copy(editor = it.editor?.copy(solo = EditorSolo(card.id, card.value))) }
-                EditorPress.SELECT
             }
             is EditorCard.Picker -> if (card.id == EditorCardId.OPEN) {
                 if (zoomIntoFolder()) EditorPress.SECTION else EditorPress.BOUNDARY
@@ -270,26 +264,106 @@ class GridEditorController(
                 runPicker(card.id)
                 EditorPress.SELECT
             }
-            is EditorCard.Destructive -> EditorPress.SILENT
+            is EditorCard.Destructive,
+            is EditorCard.Choice,
+            is EditorCard.Stepper,
+            is EditorCard.Slider -> EditorPress.SILENT
+        }
+    }
+
+    private fun engage(current: CustomGridState, card: EditorCard) {
+        val solo = when (card) {
+            is EditorCard.Slider -> EditorSolo(card.id, card.value)
+            is EditorCard.Stepper -> EditorSolo(card.id, card.value, entryConfig = configEntry(current, card.id))
+            is EditorCard.Choice -> EditorSolo(
+                cardId = card.id,
+                entryValue = card.selected,
+                entryConfig = configEntry(current, card.id),
+                draft = card.selected.takeIf { card.id in DRAFT_CHOICE_CARDS }
+            )
+            else -> return
+        }
+        if (card.id in SPAN_CARDS) grid.enterMoveMode()
+        write { it.copy(editor = it.editor?.copy(solo = solo)) }
+    }
+
+    private fun configEntry(current: CustomGridState, id: EditorCardId): CustomGridConfig? =
+        current.gridConfig.takeIf { id in GRID_CONFIG_CARDS }
+
+    private fun adjustEngaged(solo: EditorSolo, delta: Int): EditorPress {
+        val card = read().editorStrip.firstOrNull { it.id == solo.cardId } ?: return EditorPress.BOUNDARY
+        val draft = solo.draft
+        return when {
+            card is EditorCard.Slider -> adjustSolo(delta)
+            draft != null && card is EditorCard.Choice -> {
+                val next = (draft + delta).mod(card.options.size)
+                write { it.copy(editor = it.editor?.copy(solo = solo.copy(draft = next))) }
+                EditorPress.DONE
+            }
+            else -> adjust(card, delta)
+        }
+    }
+
+    private fun keepEngaged(solo: EditorSolo): EditorPress {
+        write { it.copy(editor = it.editor?.copy(solo = null)) }
+        if (solo.cardId in SPAN_CARDS && read().isEditing) grid.commitEdit()
+        if (solo.entryConfig != null) settleDraftConfig()
+        val draft = solo.draft ?: return EditorPress.SELECT
+        when {
+            draft != solo.entryValue -> applyChoice(solo.cardId, draft)
+            solo.cardId == EditorCardId.COVER && draft == COVER_CUSTOM -> chooseCover()
+            solo.cardId == EditorCardId.RA_MODE && draft == RA_MODE_TRACK -> grid.chooseRaGame()
+        }
+        return EditorPress.SELECT
+    }
+
+    private fun releaseEngaged(solo: EditorSolo) {
+        write { it.copy(editor = it.editor?.copy(solo = null)) }
+        if (solo.cardId in SPAN_CARDS && read().isEditing) grid.commitEdit()
+    }
+
+    private fun revertEngaged(solo: EditorSolo) {
+        write { it.copy(editor = it.editor?.copy(solo = null)) }
+        val entryConfig = solo.entryConfig
+        if (entryConfig != null) {
+            settleJob?.cancel()
+            settleJob = null
+            write { it.copy(editor = it.editor?.copy(draftConfig = null)) }
+            if (read().gridConfig != entryConfig) writeGridConfig?.invoke(entryConfig)
+            return
+        }
+        if (solo.cardId in SPAN_CARDS) {
+            if (read().isEditing) grid.cancelEdit()
+            return
+        }
+        if (solo.draft != null) return
+        when (val card = read().editorStrip.firstOrNull { it.id == solo.cardId }) {
+            is EditorCard.Slider -> if (card.value != solo.entryValue) applySlider?.invoke(solo.cardId, solo.entryValue)
+            is EditorCard.Choice -> solo.entryValue?.let { entry ->
+                if (card.selected != entry) applyChoice(card.id, entry)
+            }
+            is EditorCard.Stepper -> solo.entryValue?.let { entry ->
+                val sign = if (card.value > entry) -1 else 1
+                repeat(abs(card.value - entry)) { adjust(card, sign) }
+            }
+            else -> Unit
         }
     }
 
     fun back(): EditorPress {
         val current = read()
         val editor = current.editor ?: return EditorPress.BOUNDARY
+        val solo = editor.solo
+        if (solo != null) {
+            revertEngaged(solo)
+            return EditorPress.BACK
+        }
         if (current.isEditing) {
             grid.cancelEdit()
             return EditorPress.BACK
         }
         if (current.isHoldingMember) {
             folders.putBackHeldMember()
-            return EditorPress.BACK
-        }
-        val solo = editor.solo
-        if (solo != null) {
-            val card = current.editorStrip.firstOrNull { it.id == solo.cardId } as? EditorCard.Slider
-            if (card != null && card.value != solo.entryValue) applySlider?.invoke(solo.cardId, solo.entryValue)
-            write { it.copy(editor = it.editor?.copy(solo = null)) }
             return EditorPress.BACK
         }
         return when {
@@ -322,6 +396,20 @@ class GridEditorController(
     }
 
     /**
+     * A held confirm: drops a lifted tile, and at the tile level takes the d-pad from the focused tile
+     * to its cards in the strip.
+     */
+    fun longConfirm(): EditorPress {
+        val current = read()
+        val editor = current.editor ?: return EditorPress.BOUNDARY
+        if (current.isEditing) return confirm()
+        if (current.isHoldingMember || editor.solo != null) return EditorPress.SILENT
+        if (editor.level != EditorLevel.TILE || editor.area != EditorArea.GRID) return EditorPress.SILENT
+        if (current.focusedTile == null || current.editorStrip.isEmpty()) return EditorPress.SILENT
+        return focusArea(EditorArea.STRIP)
+    }
+
+    /**
      * Steps one zoom level, inward for a negative [delta]. Inward from the tile level opens the focused
      * hand folder; outward from inside a folder closes it with the folder still focused.
      */
@@ -336,6 +424,7 @@ class GridEditorController(
     }
 
     fun setLevel(level: EditorLevel) {
+        read().editor?.solo?.let { releaseEngaged(it) }
         val editor = read().editor ?: return
         if (level == EditorLevel.FOLDER) {
             if (editor.level != EditorLevel.FOLDER) zoomIntoFolder()
@@ -392,23 +481,30 @@ class GridEditorController(
      */
     fun cycleLook(): EditorPress {
         val current = read()
-        if (current.editor == null || !current.isEditing) return EditorPress.SILENT
+        if (current.editor?.solo != null || !current.isEditing) return EditorPress.SILENT
         val tile = current.editingTile ?: return EditorPress.BOUNDARY
         val look = lookCard(tile) ?: return EditorPress.BOUNDARY
         applyChoice(EditorCardId.LOOK, (look.selected + 1).mod(look.options.size))
         return EditorPress.TOGGLE
     }
 
-    fun focusCard(index: Int) = write { state ->
-        val editor = state.editor ?: return@write state
-        if (index !in state.editorStrip.indices) return@write state
-        state.copy(editor = editor.copy(area = EditorArea.STRIP, cardIndex = index, solo = editor.solo?.takeIf { editor.cardIndex == index }))
+    fun focusCard(index: Int) {
+        val editor = read().editor ?: return
+        if (editor.cardIndex != index) editor.solo?.let { releaseEngaged(it) }
+        write { state ->
+            val current = state.editor ?: return@write state
+            if (index !in state.editorStrip.indices) return@write state
+            state.copy(editor = current.copy(area = EditorArea.STRIP, cardIndex = index))
+        }
     }
 
     fun stepCard(index: Int, delta: Int): EditorPress {
         focusCard(index)
-        val card = read().focusedEditorCard ?: return EditorPress.BOUNDARY
+        val current = read()
+        val card = current.focusedEditorCard ?: return EditorPress.BOUNDARY
         if (!card.isAdjustable) return EditorPress.BOUNDARY
+        val solo = current.editor?.solo?.takeIf { it.cardId == card.id }
+        if (solo != null) return adjustEngaged(solo, delta)
         return adjust(card, delta)
     }
 
@@ -485,12 +581,31 @@ class GridEditorController(
     }
 
     private fun stepGridConfig(id: EditorCardId, delta: Int): Boolean {
-        val store = writeGridConfig ?: return false
+        if (writeGridConfig == null) return false
         val current = read()
         val shape = CustomGridShape(current.columns.coerceAtLeast(1), current.rows.coerceAtLeast(1))
-        val next = gridConfigAdjusted(current.gridConfig, id, delta, shape) ?: return false
-        store(next)
+        val next = gridConfigAdjusted(current.shownGridConfig, id, delta, shape) ?: return false
+        write { it.copy(editor = it.editor?.copy(draftConfig = next)) }
+        settleJob?.cancel()
+        val settling = scope
+        settleJob = if (settling == null) {
+            settleDraftConfig()
+            null
+        } else {
+            settling.launch {
+                delay(settleMs)
+                settleDraftConfig()
+            }
+        }
         return true
+    }
+
+    private fun settleDraftConfig() {
+        settleJob?.cancel()
+        settleJob = null
+        val draft = read().editor?.draftConfig ?: return
+        if (draft != read().gridConfig) writeGridConfig?.invoke(draft)
+        write { it.copy(editor = it.editor?.copy(draftConfig = null)) }
     }
 
     private fun liftedFor(step: () -> Boolean): EditorPress {
@@ -524,7 +639,7 @@ class GridEditorController(
 
     private fun applyChoice(id: EditorCardId, index: Int) {
         if (id == EditorCardId.AUTO_ADD) {
-            stepGridConfig(id, index - read().gridConfig.autoAdd.ordinal)
+            stepGridConfig(id, index - read().shownGridConfig.autoAdd.ordinal)
             return
         }
         val tile = read().editedTile ?: return
@@ -543,7 +658,7 @@ class GridEditorController(
             EditorCardId.OUTLINE_WIDTH -> grid.tileLook.updateSticker(tile.id) {
                 it.copy(width = StickerOutlineWidth.entries[index])
             }
-            EditorCardId.COVER -> if (index == 0) grid.setTileCover(tile.id, null) else chooseCover()
+            EditorCardId.COVER -> if (index == COVER_CUSTOM) chooseCover() else grid.setTileCover(tile.id, null)
             EditorCardId.FOLDER_COVER,
             EditorCardId.FOLDER_OUTLINE,
             EditorCardId.FOLDER_BACKDROP,

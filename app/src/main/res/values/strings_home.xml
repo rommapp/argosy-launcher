@@ -95,6 +95,12 @@
     <!-- Footer hint on the Delete section card. Hold the confirm button down to delete the
          section of a scrolling home grid. -->
     <string name="home_footer_editor_hold_delete_section">Hold to delete</string>
+    <!-- Footer hint on a tile in the home edit mode. Verb: picks the tile up to move or resize
+         it. -->
+    <string name="home_footer_editor_lift">Lift</string>
+    <!-- Footer hint on a tile in the home edit mode. Hold the confirm button down to jump to the
+         tile's setting cards. -->
+    <string name="home_footer_editor_hold_settings">Hold for settings</string>
 
     <!-- Home edit mode level pill: the inside of an opened folder, shown when the folder has no
          name. -->
@@ -220,6 +226,14 @@
     <string name="home_editor_value_cover_custom">Custom</string>
     <!-- Blur card value: the page follows the launcher's own background blur. -->
     <string name="home_editor_value_blur_default">Default</string>
+    <!-- Blur card value while the page has no picture behind its tiles, so there is nothing to
+         blur. -->
+    <string name="home_editor_value_blur_images_only">Images only</string>
+    <!-- Dim card value: the page draws no dim of its own. -->
+    <string name="home_editor_value_dim_default">Default</string>
+    <!-- Dim card value while the page draws nothing behind its tiles, so there is nothing to
+         darken. -->
+    <string name="home_editor_value_dim_no_backdrop">No backdrop</string>
     <!-- Columns and Rows card value: the grid takes as many cells as the screen fits. -->
     <string name="home_editor_value_axis_fill">Fit screen</string>
     <!-- Columns and Rows card value: the grid has no end along this direction and scrolls. -->
@@ -232,6 +246,9 @@
     <string name="home_editor_value_auto_add_prompt">Ask first</string>
     <!-- Backdrop card value: nothing is drawn behind the page's tiles. -->
     <string name="home_editor_value_backdrop_none">None</string>
+    <!-- Backdrop card value: the page has no backdrop of its own, so the theme's backdrop shows
+         behind the tiles. Noun: the app's visual theme. -->
+    <string name="home_editor_value_backdrop_theme">Theme</string>
     <!-- Backdrop card value: a picture file chosen from storage is drawn behind the tiles. -->
     <string name="home_editor_value_backdrop_image">Image</string>
     <!-- Backdrop card value: a game's artwork is drawn behind the tiles. -->
@@ -243,6 +260,8 @@
     <string name="home_editor_value_music_launcher">Launcher</string>
     <!-- Music card value: the page plays the sound of the video tile that is playing on it. -->
     <string name="home_editor_value_music_tile">Video tile</string>
+    <!-- Music card value: nothing plays while the page is shown. -->
+    <string name="home_editor_value_music_silent">Silent</string>
 
     <!-- Hold menu on a grid tile, after the play-on-screen rows. Verb phrase: turn on the editing
          mode for the home screen. -->

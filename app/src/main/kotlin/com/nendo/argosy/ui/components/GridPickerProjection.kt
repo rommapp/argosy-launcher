@@ -1,6 +1,8 @@
 package com.nendo.argosy.ui.components
 
 import com.nendo.argosy.R
+import com.nendo.argosy.data.local.entity.PageAudioKind
+import com.nendo.argosy.data.local.entity.PageBackgroundKind
 import com.nendo.argosy.domain.model.HomeTileTargetRef
 
 /**
@@ -9,7 +11,7 @@ import com.nendo.argosy.domain.model.HomeTileTargetRef
  */
 fun CustomGridState.pickerUi(): FullScreenPickerUi? = when (activePicker) {
     GridPickerKind.TILE -> tilePickerUi()
-    GridPickerKind.PAGE -> pageChooser?.let(::pageChooserUi)
+    GridPickerKind.PAGE -> pageChooser?.let { pageChooserUi(it) }
     GridPickerKind.FOLDER -> folderChooser?.let { folderChooserUi(it) }
     GridPickerKind.FILTER -> filterPicker?.let(::filterPickerUi)
     null -> null
@@ -50,8 +52,10 @@ private fun CustomGridState.tilePickerUi(): FullScreenPickerUi {
     )
 }
 
-private fun pageChooserUi(chooser: PageChooserState): FullScreenPickerUi {
+private fun CustomGridState.pageChooserUi(chooser: PageChooserState): FullScreenPickerUi {
     val focused = chooser.entries.getOrNull(chooser.focusIndex)?.takeIf { !chooser.searchFocused }
+    val settings = chooserSettings(chooser)
+    val focusGameId = focusedCollection?.focusGameId
     return FullScreenPickerUi(
         kind = GridPickerKind.PAGE,
         titleRes = chooser.titleRes,
@@ -63,7 +67,9 @@ private fun pageChooserUi(chooser: PageChooserState): FullScreenPickerUi {
                 title = entry.label,
                 subtitle = entry.subtitle,
                 imagePath = entry.previewPath,
-                isHeader = entry.isHeader
+                isHeader = entry.isHeader,
+                isCurrent = chooser.kind != PageChooserKind.DECOR &&
+                    entry.action?.let { isCurrentChoice(it, settings, chooser.gameId, focusGameId) } == true
             )
         },
         focusIndex = chooser.focusIndex,
@@ -81,6 +87,43 @@ private fun pageChooserUi(chooser: PageChooserState): FullScreenPickerUi {
         emptyRes = R.string.ui_page_chooser_empty,
         previewPath = focused?.previewPath?.takeIf { chooser.kind == PageChooserKind.DECOR }
     )
+}
+
+private fun CustomGridState.chooserSettings(chooser: PageChooserState): GridPageSettings {
+    val section = chooser.sectionStart
+    return if (section != null) {
+        sectionSettings[section] ?: GridPageSettings()
+    } else {
+        pageSettings[chooser.page] ?: GridPageSettings()
+    }
+}
+
+/**
+ * Whether choosing [action] would leave [settings] as they are: the backdrop, sound or focus game
+ * already in effect. [openedGameId] is the game whose artwork the chooser lists, null at its root.
+ */
+fun isCurrentChoice(
+    action: PageChooserAction,
+    settings: GridPageSettings,
+    openedGameId: Long?,
+    focusGameId: Long?
+): Boolean = when (action) {
+    PageChooserAction.UseLauncherMusic -> settings.audioKind == PageAudioKind.GLOBAL
+    PageChooserAction.UseSilence -> settings.audioKind == PageAudioKind.SILENT
+    PageChooserAction.UseTileAudio -> settings.audioKind == PageAudioKind.TILE
+    is PageChooserAction.UseTrack -> settings.audioKind == PageAudioKind.THEME && settings.audioPath == action.path
+    PageChooserAction.ClearBackdrop -> settings.backgroundKind == PageBackgroundKind.NONE
+    PageChooserAction.UseCoverGlow -> settings.backgroundKind == PageBackgroundKind.COVER_GLOW
+    PageChooserAction.OpenFileBrowser -> settings.backgroundKind == PageBackgroundKind.FILE
+    PageChooserAction.BrowseGameArt -> settings.backgroundKind == PageBackgroundKind.GAME_ART
+    is PageChooserAction.OpenGameArt ->
+        settings.backgroundKind == PageBackgroundKind.GAME_ART && settings.backgroundGameId == action.gameId
+    is PageChooserAction.UseArt ->
+        settings.backgroundKind == PageBackgroundKind.GAME_ART && settings.backgroundPath == action.path
+    PageChooserAction.UseGameBackground -> settings.backgroundKind == PageBackgroundKind.GAME_ART &&
+        settings.backgroundPath == null && openedGameId != null && settings.backgroundGameId == openedGameId
+    is PageChooserAction.UseFocusGame -> action.gameId == focusGameId
+    is PageChooserAction.UseDecorArt -> false
 }
 
 private fun CustomGridState.folderChooserUi(chooser: FolderChooserState): FullScreenPickerUi =

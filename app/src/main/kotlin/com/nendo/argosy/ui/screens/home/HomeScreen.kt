@@ -989,8 +989,7 @@ fun HomeScreen(
                                 contentFor = { tile -> uiState.tileContentFor(tile, context) },
                                 columns = uiState.customGrid.gridConfig.columns,
                                 rows = uiState.customGrid.gridConfig.rows,
-                                showCursor = !uiState.appBarFocused &&
-                                    uiState.customGrid.editor?.level != com.nendo.argosy.ui.components.EditorLevel.ALL,
+                                showCursor = !uiState.appBarFocused && uiState.customGrid.showsGridCursor,
                                 onCellTap = { cell ->
                                     val grid = uiState.customGrid
                                     val onFocused = grid.tileAt(cell)
@@ -1031,7 +1030,11 @@ fun HomeScreen(
                                     viewModel.releaseAppBar()
                                     viewModel.setCustomGridCell(cell)
                                     if (uiState.customGrid.isEditMode) {
-                                        inputHandler.onConfirm()
+                                        if (uiState.customGrid.tileAt(cell) != null) {
+                                            inputHandler.onLongConfirm()
+                                        } else {
+                                            inputHandler.onConfirm()
+                                        }
                                     } else {
                                         viewModel.holdGridCell()
                                     }

@@ -402,6 +402,7 @@
     <string name="ui_page_chooser_art_cover">封面</string>
     <string name="ui_page_chooser_art_screenshot">截圖%1$d</string>
     <string name="ui_page_chooser_music_launcher">啟動器音樂</string>
+    <string name="ui_page_chooser_music_silent">無音樂</string>
     <string name="ui_page_chooser_music_tile_audio">此頁面的影片</string>
     <string name="ui_page_chooser_music_soundtracks_header">您的原聲帶</string>
 

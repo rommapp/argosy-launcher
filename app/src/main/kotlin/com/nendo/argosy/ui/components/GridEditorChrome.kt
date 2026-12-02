@@ -57,11 +57,14 @@ import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.SurfaceRole
+import com.nendo.argosy.ui.theme.backdrop.LocalSurfaceBackdrop
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.util.clickableNoFocus
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
+
+internal val EditorFocusIndicators = FocusIndicators(fill = true, ring = true)
 
 /**
  * The editor's zoom levels as a pill. [focused] marks the pill as holding the d-pad; [scrolling] names
@@ -197,7 +200,7 @@ private fun EditorCardView(
     val reduced = reducedMotion()
     val shape = RoundedCornerShape(Dimens.radiusControl)
     val width by animateDpAsState(
-        targetValue = if (isSolo) {
+        targetValue = if (isSolo && card is EditorCard.Slider) {
             ComponentDefaults.GridEditor.soloCardWidthDp.dp
         } else {
             ComponentDefaults.GridEditor.cardWidthDp.dp
@@ -205,8 +208,13 @@ private fun EditorCardView(
         animationSpec = if (reduced) snap() else tween(Motion.durationMicro, easing = Motion.argosyEase),
         label = "editor-card-width"
     )
+    val inert = card is EditorCard.Slider && card.disabledRes != null
     val alpha by animateFloatAsState(
-        targetValue = if (faded) ComponentDefaults.GridEditor.fadedCardAlpha else 1f,
+        targetValue = when {
+            faded -> ComponentDefaults.GridEditor.fadedCardAlpha
+            inert -> ComponentDefaults.GridEditor.idleStripAlpha
+            else -> 1f
+        },
         animationSpec = if (reduced) snap() else tween(Motion.durationMicro, easing = Motion.argosyEase),
         label = "editor-card-alpha"
     )
@@ -259,7 +267,7 @@ private fun EditorCardView(
             .alpha(alpha)
             .clip(shape)
             .surfaceMaterial(SurfaceRole.PANEL, shape, theme.surfaceElevated)
-            .argosyFocusIndicators(focused = focused, indicators = FocusIndicators.Button, shape = shape)
+            .argosyFocusIndicators(focused = focused, indicators = EditorFocusIndicators, shape = shape)
             .drawWithContent {
                 drawContent()
                 if (progress <= 0f) return@drawWithContent
@@ -327,10 +335,11 @@ private fun EditorCardValue(
             numericValue = card.value
         )
         is EditorCard.Slider -> {
-            val shown = card.value?.let { EditorValue.Count(it) }
+            val shown = card.disabledRes?.let { EditorValue.Text(it) }
+                ?: card.value?.let { EditorValue.Count(it) }
                 ?: card.unsetRes?.let { EditorValue.Text(it) }
                 ?: EditorValue.Count(card.min)
-            if (isSolo) {
+            if (isSolo && card.disabledRes == null) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm),
@@ -396,4 +405,5 @@ private fun EditorValue.text(): String = when (this) {
     is EditorValue.Count -> value.toString()
     is EditorValue.Quantity -> androidx.compose.ui.res.pluralStringResource(res, count, count)
     is EditorValue.Named -> name
+    is EditorValue.ThemeOrNone -> stringResource(if (LocalSurfaceBackdrop.current.enabled) themeRes else noneRes)
 }

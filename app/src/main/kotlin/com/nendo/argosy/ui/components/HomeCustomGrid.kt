@@ -1,6 +1,8 @@
 package com.nendo.argosy.ui.components
 
 import android.content.Context
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.ui.graphics.Brush
@@ -66,6 +68,7 @@ import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.screens.media.components.MediaDownloadBadge
 import com.nendo.argosy.ui.screens.media.components.MediaProgressBar
 import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.SurfaceRole
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
@@ -885,6 +888,12 @@ private fun CustomGridCellBox(
         return
     }
 
+    val emptySlotFade = tween<Float>(Motion.durationContent)
+    val emptySlotPlusAlpha by animateFloatAsState(
+        targetValue = if (isFocused) 1f else 0f,
+        animationSpec = emptySlotFade,
+        label = "emptySlotPlus"
+    )
     Box(modifier = placement) {
         if (editModeLabel != null && isFocused) {
             TileModeTab(label = editModeLabel, modifier = Modifier.align(Alignment.TopEnd))
@@ -896,7 +905,7 @@ private fun CustomGridCellBox(
             .then(
                 if (content == null) {
                     if (outlineEmpty) {
-                        Modifier.border(boxArtStyle.borderThicknessDp, theme.surfaceRaised, shape)
+                        Modifier.surfaceMaterial(SurfaceRole.ROW, shape)
                     } else {
                         Modifier
                     }
@@ -907,7 +916,8 @@ private fun CustomGridCellBox(
             .argosyFocusIndicators(
                 focused = isFocused,
                 indicators = FocusIndicators.Ring,
-                shape = shape
+                shape = shape,
+                alphaSpec = if (content == null) emptySlotFade else null
             )
             .then(
                 if (onLongClick == null) {
@@ -919,14 +929,14 @@ private fun CustomGridCellBox(
         contentAlignment = Alignment.Center
     ) {
         when {
-            content == null -> if (isFocused) {
-                Icon(
-                    imageVector = Icons.Filled.Add,
-                    contentDescription = null,
-                    tint = theme.textDim,
-                    modifier = Modifier.size(Dimens.iconMd)
-                )
-            }
+            content == null -> Icon(
+                imageVector = Icons.Filled.Add,
+                contentDescription = null,
+                tint = theme.textDim,
+                modifier = Modifier
+                    .size(Dimens.iconMd)
+                    .graphicsLayer { alpha = emptySlotPlusAlpha }
+            )
             else -> Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs),
@@ -1014,16 +1024,23 @@ fun CustomGridAddPage(
 ) {
     val theme = LocalArgosyTheme.current
     val shape = RoundedCornerShape(Dimens.radiusControl)
+    val fade = tween<Float>(Motion.durationContent)
+    val plusAlpha by animateFloatAsState(
+        targetValue = if (isFocused) 1f else 0f,
+        animationSpec = fade,
+        label = "addPagePlus"
+    )
     Box(
         modifier = modifier
             .fillMaxSize()
             .padding(Dimens.spacingLg)
             .clip(shape)
-            .border(Dimens.borderThin, theme.surfaceRaised, shape)
+            .surfaceMaterial(SurfaceRole.ROW, shape)
             .argosyFocusIndicators(
                 focused = isFocused,
                 indicators = FocusIndicators.Ring,
-                shape = shape
+                shape = shape,
+                alphaSpec = fade
             )
             .clickableNoFocus(onClick = onClick),
         contentAlignment = Alignment.Center
@@ -1035,13 +1052,15 @@ fun CustomGridAddPage(
             Icon(
                 imageVector = Icons.Filled.Add,
                 contentDescription = null,
-                tint = if (isFocused) theme.focusAccent else theme.textDim,
-                modifier = Modifier.size(Dimens.iconXl)
+                tint = theme.textDim,
+                modifier = Modifier
+                    .size(Dimens.iconXl)
+                    .graphicsLayer { alpha = plusAlpha }
             )
             Text(
                 text = stringResource(R.string.ui_custom_grid_add_page),
                 style = MaterialTheme.typography.bodyMedium,
-                color = if (isFocused) theme.textPrimary else theme.textDim
+                color = theme.textDim
             )
         }
     }

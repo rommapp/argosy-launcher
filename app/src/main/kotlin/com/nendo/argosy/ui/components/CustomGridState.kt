@@ -127,6 +127,7 @@ sealed interface PageChooserAction {
     data class UseFocusGame(val gameId: Long) : PageChooserAction
     data object UseTileAudio : PageChooserAction
     data object UseLauncherMusic : PageChooserAction
+    data object UseSilence : PageChooserAction
     data object ClearBackdrop : PageChooserAction
     data object UseCoverGlow : PageChooserAction
     data class UseDecorArt(val slot: com.nendo.argosy.domain.model.TileArtSlot) : PageChooserAction
@@ -607,6 +608,17 @@ data class CustomGridState(
 
     val isEditMode: Boolean
         get() = editor != null
+
+    /**
+     * Whether the grid draws its cursor: false while a picker, the level pill, the card strip or the
+     * All pages thumbnails hold the d-pad.
+     */
+    val showsGridCursor: Boolean
+        get() {
+            if (activePicker != null) return false
+            val editor = editor ?: return true
+            return editor.level != EditorLevel.ALL && editor.area == EditorArea.GRID
+        }
 
     /**
      * The card strip for the editor's current level; empty outside edit mode.

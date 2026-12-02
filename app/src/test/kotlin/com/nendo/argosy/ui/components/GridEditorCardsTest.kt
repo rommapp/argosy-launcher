@@ -396,7 +396,7 @@ class GridEditorCardsTest {
             (grid.editorStrip.first { it.id == id } as EditorCard.Picker).display
 
         assertEquals(
-            EditorValue.Text(R.string.home_editor_value_backdrop_none),
+            EditorValue.ThemeOrNone(R.string.home_editor_value_backdrop_theme, R.string.home_editor_value_backdrop_none),
             picker(state(listOf(tile(game)), level = EditorLevel.PAGE), EditorCardId.BACKDROP)
         )
         assertEquals(
@@ -423,6 +423,64 @@ class GridEditorCardsTest {
             EditorValue.Named("Green Hill"),
             picker(page(GridPageSettings(audioKind = PageAudioKind.THEME, audioPath = "/music/Green Hill.ogg")), EditorCardId.MUSIC)
         )
+        assertEquals(
+            EditorValue.Text(R.string.home_editor_value_music_silent),
+            picker(page(GridPageSettings(audioKind = PageAudioKind.SILENT)), EditorCardId.MUSIC)
+        )
+    }
+
+    @Test
+    fun `blur needs a picture and dim needs any backdrop of the page's own`() {
+        fun sliders(look: GridPageSettings): Pair<EditorCard.Slider, EditorCard.Slider> {
+            val grid = state(listOf(tile(game)), level = EditorLevel.PAGE).copy(pageSettings = mapOf(0 to look))
+            return grid.editorStrip.first { it.id == EditorCardId.BLUR } as EditorCard.Slider to
+                grid.editorStrip.first { it.id == EditorCardId.DIM } as EditorCard.Slider
+        }
+
+        val (noneBlur, noneDim) = sliders(GridPageSettings())
+        assertEquals(R.string.home_editor_value_blur_images_only, noneBlur.disabledRes)
+        assertEquals(R.string.home_editor_value_dim_no_backdrop, noneDim.disabledRes)
+        assertFalse(noneBlur.engages)
+        assertFalse(noneDim.engages)
+
+        val (glowBlur, glowDim) = sliders(GridPageSettings(backgroundKind = PageBackgroundKind.COVER_GLOW))
+        assertEquals(R.string.home_editor_value_blur_images_only, glowBlur.disabledRes)
+        assertNull(glowDim.disabledRes)
+
+        listOf(PageBackgroundKind.FILE, PageBackgroundKind.GAME_ART).forEach { kind ->
+            val (blur, dim) = sliders(GridPageSettings(backgroundKind = kind, backgroundPath = "/b.png"))
+            assertNull(blur.disabledRes)
+            assertNull(dim.disabledRes)
+            assertTrue(blur.engages)
+            assertTrue(dim.engages)
+        }
+    }
+
+    @Test
+    fun `all pages cards show a pending draft over the applied config`() {
+        val applied = CustomGridConfig(columns = GridAxis.Fixed(4), rows = GridAxis.Fixed(2))
+        val draft = applied.copy(columns = GridAxis.Fixed(6))
+        val grid = state(emptyList(), level = EditorLevel.ALL).copy(gridConfig = applied)
+        val drafted = grid.copy(editor = grid.editor?.copy(draftConfig = draft))
+
+        fun columns(state: CustomGridState) =
+            (state.editorStrip.first { it.id == EditorCardId.COLUMNS } as EditorCard.Stepper).display
+
+        assertEquals(EditorValue.Count(4), columns(grid))
+        assertEquals(EditorValue.Count(6), columns(drafted))
+        assertEquals(applied, drafted.gridConfig)
+    }
+
+    @Test
+    fun `a draft choice card shows its draft while engaged`() {
+        val grid = state(listOf(tile(HomeTileTargetRef.Collection(collectionId = 3L, coverSource = picture))))
+        val cover = grid.editorStrip.first { it.id == EditorCardId.COVER } as EditorCard.Choice
+        val engaged = grid.copy(
+            editor = grid.editor?.copy(solo = EditorSolo(EditorCardId.COVER, cover.selected, draft = 0))
+        )
+
+        assertEquals(COVER_CUSTOM, cover.selected)
+        assertEquals(0, (engaged.editorStrip.first { it.id == EditorCardId.COVER } as EditorCard.Choice).selected)
     }
 
     @Test
@@ -508,18 +566,19 @@ class GridEditorCardsTest {
     }
 
     @Test
-    fun `an unset blur reads as default one step below zero and an unset dim reads as zero`() {
+    fun `unset blur and dim both read as default one step below zero`() {
         val grid = state(listOf(tile(game)), level = EditorLevel.PAGE)
         val blur = grid.editorStrip.first { it.id == EditorCardId.BLUR } as EditorCard.Slider
         val dim = grid.editorStrip.first { it.id == EditorCardId.DIM } as EditorCard.Slider
 
         assertNull(blur.value)
         assertEquals(R.string.home_editor_value_blur_default, blur.unsetRes)
+        assertEquals(R.string.home_editor_value_dim_default, dim.unsetRes)
         assertEquals(-blur.step, blur.position)
         assertNull(blur.valueAt(blur.lowest))
         assertEquals(0, blur.valueAt(0))
-        assertEquals(0, dim.position)
-        assertEquals(0, dim.valueAt(-dim.step))
+        assertEquals(-dim.step, dim.position)
+        assertNull(dim.valueAt(dim.lowest))
     }
 
     @Test

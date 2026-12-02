@@ -398,6 +398,7 @@
     <string name="ui_page_chooser_art_cover">封面</string>
     <string name="ui_page_chooser_art_screenshot">截图%1$d</string>
     <string name="ui_page_chooser_music_launcher">启动器音乐</string>
+    <string name="ui_page_chooser_music_silent">无音乐</string>
     <string name="ui_page_chooser_music_tile_audio">此页面的视频</string>
     <string name="ui_page_chooser_music_soundtracks_header">你的原声音乐</string>
 

@@ -102,6 +102,13 @@
     <string name="home_editor_value_music_launcher">Лаунчер</string>
     <string name="home_editor_value_music_tile">Видеоплитка</string>
     <string name="home_footer_editor_hold_delete_section">Удерживайте для удаления</string>
+    <string name="home_footer_editor_lift">Поднять</string>
+    <string name="home_footer_editor_hold_settings">Удерживайте для настроек</string>
+    <string name="home_editor_value_blur_images_only">Только изображения</string>
+    <string name="home_editor_value_dim_default">По умолчанию</string>
+    <string name="home_editor_value_dim_no_backdrop">Нет фона</string>
+    <string name="home_editor_value_backdrop_theme">Тема</string>
+    <string name="home_editor_value_music_silent">Без звука</string>
 
     <string name="home_footer_grid_page">Страница</string>
     <string name="home_footer_grid_finished">Пройдено</string>

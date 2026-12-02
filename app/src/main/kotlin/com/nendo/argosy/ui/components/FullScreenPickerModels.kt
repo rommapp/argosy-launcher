@@ -11,7 +11,8 @@ data class PickerTab(val key: String, @StringRes val labelRes: Int)
 
 /**
  * One row of the full-screen picker, named by [title] or, when that is blank, [titleRes].
- * [checked] is null on a single-choice row. A header row is never focused.
+ * [checked] is null on a single-choice row, where [isCurrent] marks the choice already in effect. A
+ * header row is never focused.
  */
 data class PickerRow(
     val key: String,
@@ -24,7 +25,8 @@ data class PickerRow(
     val packageName: String? = null,
     val checked: Boolean? = null,
     val isHeader: Boolean = false,
-    val needsDownload: Boolean = false
+    val needsDownload: Boolean = false,
+    val isCurrent: Boolean = false
 )
 
 data class PickerSearch(

@@ -71,7 +71,7 @@ fun FullScreenPicker(
 ) {
     val theme = LocalArgosyTheme.current
     Scrim(
-        color = materialDim(Color.Black.copy(alpha = SCRIM_ALPHA)),
+        color = Color.Black.copy(alpha = SCRIM_ALPHA),
         modifier = modifier
             .fillMaxSize()
             .clickableNoFocus(onClick = onDismiss)
@@ -150,21 +150,26 @@ fun FullScreenPicker(
 private fun PickerHeading(ui: FullScreenPickerUi) {
     val theme = LocalArgosyTheme.current
     val title = ui.title.ifBlank { ui.titleRes?.let { stringResource(it) }.orEmpty() }
-    Text(
-        text = title,
-        style = MaterialTheme.typography.headlineSmall,
-        color = theme.textPrimary,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis
-    )
-    ui.subtitleRes?.let {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs),
+        modifier = Modifier.padding(bottom = Dimens.spacingMd)
+    ) {
         Text(
-            text = stringResource(it),
-            style = MaterialTheme.typography.bodyMedium,
-            color = theme.textDim,
+            text = title,
+            style = MaterialTheme.typography.headlineSmall,
+            color = theme.textPrimary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
+        ui.subtitleRes?.let {
+            Text(
+                text = stringResource(it),
+                style = MaterialTheme.typography.bodyMedium,
+                color = theme.textDim,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
     }
 }
 
@@ -253,7 +258,12 @@ private fun PickerRowItem(row: PickerRow, isFocused: Boolean, onClick: () -> Uni
             .fillMaxWidth()
             .height(ROW_HEIGHT)
             .clip(shape)
-            .argosyFocusIndicators(focused = isFocused, indicators = FocusIndicators.ListRow, shape = shape)
+            .argosyFocusIndicators(
+                focused = isFocused,
+                indicators = FocusIndicators.ListRow,
+                selected = row.isCurrent,
+                shape = shape
+            )
             .clickableNoFocus(onClick = onClick)
             .padding(horizontal = Dimens.spacingSm),
         verticalAlignment = Alignment.CenterVertically,
@@ -285,6 +295,14 @@ private fun PickerRowItem(row: PickerRow, isFocused: Boolean, onClick: () -> Uni
                 imageVector = Icons.Outlined.Download,
                 contentDescription = null,
                 tint = theme.textDim,
+                modifier = Modifier.size(Dimens.iconSm)
+            )
+        }
+        if (row.isCurrent) {
+            Icon(
+                imageVector = Icons.Default.Check,
+                contentDescription = null,
+                tint = theme.focusAccent,
                 modifier = Modifier.size(Dimens.iconSm)
             )
         }

@@ -158,7 +158,7 @@ fun CustomGridSurface(
                 .weight(1f)
         ) { page ->
             if (page >= state.pageCount) {
-                CustomGridAddPage(isFocused = true, onClick = onAddPage)
+                CustomGridAddPage(isFocused = showCursor, onClick = onAddPage)
             } else {
                 HomeCustomGridPage(
                     tiles = state.tilesOnPage(page),
@@ -204,6 +204,7 @@ fun CustomGridSurface(
             }
         }
         CustomGridFooterBand {
+            if (state.activePicker != null) return@CustomGridFooterBand
             CustomGridPageDots(pageCount = state.pageCount, currentPage = state.page)
             val hiddenCount = state.hiddenTiles.size
             if (hiddenCount > 0 && !state.isEditing) {

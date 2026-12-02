@@ -345,6 +345,7 @@ object ComponentDefaults {
         const val pageThumbTileAlpha = 0.55f
         const val dropPreviewScale = 0.6f
         const val dropPreviewAlpha = 0.75f
+        const val configSettleMs = 450
     }
 
     object LibraryStack {
@@ -523,7 +524,7 @@ object ComponentDefaults {
         const val rowHeightDp = 64
         const val thumbWidthDp = 40
         const val previewWidthDp = 280
-        const val scrimAlpha = 0.88f
+        const val scrimAlpha = 0.96f
     }
 
     object CoverGlow {

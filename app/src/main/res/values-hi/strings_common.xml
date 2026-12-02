@@ -416,6 +416,7 @@
     <string name="ui_page_chooser_art_cover">कवर</string>
     <string name="ui_page_chooser_art_screenshot">स्क्रीनशॉट %1$d</string>
     <string name="ui_page_chooser_music_launcher">लॉन्चर म्यूज़िक</string>
+    <string name="ui_page_chooser_music_silent">कोई संगीत नहीं</string>
     <string name="ui_page_chooser_music_tile_audio">इस पेज का वीडियो</string>
     <string name="ui_page_chooser_music_soundtracks_header">आपके साउंडट्रैक</string>
 

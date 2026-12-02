@@ -415,6 +415,7 @@
     <string name="ui_page_chooser_art_cover">Capa</string>
     <string name="ui_page_chooser_art_screenshot">Captura de tela %1$d</string>
     <string name="ui_page_chooser_music_launcher">Música do launcher</string>
+    <string name="ui_page_chooser_music_silent">Sem música</string>
     <string name="ui_page_chooser_music_tile_audio">Vídeo desta página</string>
     <string name="ui_page_chooser_music_soundtracks_header">Suas trilhas sonoras</string>
 

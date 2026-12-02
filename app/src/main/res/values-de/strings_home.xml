@@ -102,6 +102,13 @@
     <string name="home_editor_value_music_launcher">Launcher</string>
     <string name="home_editor_value_music_tile">Videokachel</string>
     <string name="home_footer_editor_hold_delete_section">Zum Löschen halten</string>
+    <string name="home_footer_editor_lift">Anheben</string>
+    <string name="home_footer_editor_hold_settings">Für Einstellungen halten</string>
+    <string name="home_editor_value_blur_images_only">Nur Bilder</string>
+    <string name="home_editor_value_dim_default">Standard</string>
+    <string name="home_editor_value_dim_no_backdrop">Kein Hintergrund</string>
+    <string name="home_editor_value_backdrop_theme">Design</string>
+    <string name="home_editor_value_music_silent">Stumm</string>
 
     <string name="home_footer_grid_page">Seite</string>
     <string name="home_footer_grid_finished">Durchgespielt</string>

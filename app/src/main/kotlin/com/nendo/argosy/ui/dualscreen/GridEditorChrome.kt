@@ -85,7 +85,7 @@ fun CustomGridState.gridEditorChrome(owner: SlotOwner, hold: GridEditorHold?): G
         pillFocused = editor.area == EditorArea.PILL,
         scrolling = isScrolling,
         folderName = (openFolder?.target as? HomeTileTargetRef.Folder)?.name?.takeIf { isFolderZoomed },
-        showsControls = !isEditing,
+        showsControls = !isEditing || editor.solo != null,
         cards = editorStrip,
         cardIndex = editor.cardIndex,
         stripFocused = editor.area == EditorArea.STRIP,

@@ -315,6 +315,7 @@ class GridFolderEditingTest {
         editor.enter(EditorLevel.TILE)
         editor.focusCard(cardIndex(EditorCardId.FOLDER_COVER))
 
+        assertEquals(EditorPress.SELECT, editor.confirm())
         assertEquals(EditorPress.DONE, editor.move(GridDirection2D.UP))
 
         val stored = state.tiles.first { it.id == folder.id }.target as HomeTileTargetRef.Folder

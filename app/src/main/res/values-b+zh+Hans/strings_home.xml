@@ -102,6 +102,13 @@
     <string name="home_editor_value_music_launcher">启动器</string>
     <string name="home_editor_value_music_tile">视频磁贴</string>
     <string name="home_footer_editor_hold_delete_section">按住删除</string>
+    <string name="home_footer_editor_lift">拿起</string>
+    <string name="home_footer_editor_hold_settings">按住打开设置</string>
+    <string name="home_editor_value_blur_images_only">仅限图片</string>
+    <string name="home_editor_value_dim_default">默认</string>
+    <string name="home_editor_value_dim_no_backdrop">无背景</string>
+    <string name="home_editor_value_backdrop_theme">主题</string>
+    <string name="home_editor_value_music_silent">静音</string>
 
     <string name="home_footer_grid_page">翻页</string>
     <string name="home_footer_grid_finished">已完成</string>

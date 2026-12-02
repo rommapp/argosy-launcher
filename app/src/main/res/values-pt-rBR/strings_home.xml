@@ -102,6 +102,13 @@
     <string name="home_editor_value_music_launcher">Launcher</string>
     <string name="home_editor_value_music_tile">Bloco de vídeo</string>
     <string name="home_footer_editor_hold_delete_section">Segure para excluir</string>
+    <string name="home_footer_editor_lift">Levantar</string>
+    <string name="home_footer_editor_hold_settings">Segure para ajustes</string>
+    <string name="home_editor_value_blur_images_only">Só imagens</string>
+    <string name="home_editor_value_dim_default">Padrão</string>
+    <string name="home_editor_value_dim_no_backdrop">Sem fundo</string>
+    <string name="home_editor_value_backdrop_theme">Tema</string>
+    <string name="home_editor_value_music_silent">Silêncio</string>
 
     <string name="home_footer_grid_page">Página</string>
     <string name="home_footer_grid_finished">Concluído</string>

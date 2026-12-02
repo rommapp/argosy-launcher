@@ -56,22 +56,54 @@ fun EditorLevel.labelFor(scrolling: Boolean): Int =
 enum class EditorArea { GRID, PILL, STRIP }
 
 /**
- * A slider card taken over for live adjustment. [entryValue] is what Back restores, null when the
- * setting was unset.
+ * The strip card engaged by confirm, whose value the d-pad then changes. [entryValue] is what Back
+ * restores, null when the setting was unset; [entryConfig] is the All pages config Back restores for
+ * an All pages card. [draft] is the option a [DRAFT_CHOICE_CARDS] card is moved to, applied only when
+ * confirm keeps it.
  */
-data class EditorSolo(val cardId: EditorCardId, val entryValue: Int?)
+data class EditorSolo(
+    val cardId: EditorCardId,
+    val entryValue: Int?,
+    val entryConfig: CustomGridConfig? = null,
+    val draft: Int? = null
+)
 
 /**
  * [thumbIndex] is the page thumbnail the d-pad is on at the All pages level, where the grid area is
- * the row of thumbnails.
+ * the row of thumbnails. [draftConfig] is an All pages change the cards already show and the grid
+ * has not yet been laid out with.
  */
 data class GridEditorState(
     val level: EditorLevel = EditorLevel.TILE,
     val area: EditorArea = EditorArea.GRID,
     val cardIndex: Int = 0,
     val solo: EditorSolo? = null,
-    val thumbIndex: Int = 0
+    val thumbIndex: Int = 0,
+    val draftConfig: CustomGridConfig? = null
 )
+
+/**
+ * The All pages cards, whose changes wait for the value to settle before the grid is laid out again.
+ */
+val GRID_CONFIG_CARDS: Set<EditorCardId> = setOf(
+    EditorCardId.COLUMNS,
+    EditorCardId.ROWS,
+    EditorCardId.EMPTY_SLOTS,
+    EditorCardId.AUTO_FIT,
+    EditorCardId.AUTO_ADD,
+    EditorCardId.KEEP_PAGES
+)
+
+/**
+ * Choice cards whose options open a chooser or discard a picture, so a step only moves a draft.
+ */
+val DRAFT_CHOICE_CARDS: Set<EditorCardId> = setOf(EditorCardId.COVER, EditorCardId.RA_MODE)
+
+/**
+ * The All pages config the cards show: a pending draft, else the applied config.
+ */
+val CustomGridState.shownGridConfig: CustomGridConfig
+    get() = editor?.draftConfig ?: gridConfig
 
 enum class EditorCardId {
     WIDTH,
@@ -139,6 +171,12 @@ sealed interface EditorValue {
      * A value named by the user's own data, such as a track's file name, shown as it is.
      */
     data class Named(val name: String) : EditorValue
+
+    /**
+     * A value that reads [themeRes] while the theme draws a backdrop of its own and [noneRes] while
+     * nothing draws.
+     */
+    data class ThemeOrNone(@StringRes val themeRes: Int, @StringRes val noneRes: Int) : EditorValue
 }
 
 val TileFilterRow.cardId: EditorCardId
@@ -176,9 +214,9 @@ fun filterChoiceLabels(row: TileFilterRow): List<Int> = when (row) {
 }
 
 /**
- * One setting in the editor's card strip. Up and Down change a [Choice], [Toggle] or [Stepper] in
- * place; confirm takes a [Slider] solo, runs a [Picker], and a [Destructive] card commits only on a
- * held confirm.
+ * One setting in the editor's card strip. Confirm engages a [Choice], [Stepper] or [Slider], whose
+ * value the d-pad then changes until confirm keeps it or Back restores it; confirm flips a [Toggle],
+ * runs a [Picker], and a [Destructive] card commits only on a held confirm.
  */
 sealed interface EditorCard {
     val id: EditorCardId
@@ -210,7 +248,8 @@ sealed interface EditorCard {
 
     /**
      * A null [value] is unset. A slider naming [unsetRes] reads one step below [min] as unset, so
-     * the slider itself is the way back to it.
+     * the slider itself is the way back to it. A slider naming [disabledRes] has nothing to act on,
+     * shows that reason in place of its value and cannot be engaged.
      */
     data class Slider(
         override val id: EditorCardId,
@@ -219,7 +258,8 @@ sealed interface EditorCard {
         val min: Int,
         val max: Int,
         val step: Int,
-        @StringRes val unsetRes: Int? = null
+        @StringRes val unsetRes: Int? = null,
+        @StringRes val disabledRes: Int? = null
     ) : EditorCard
 
     data class Picker(
@@ -237,6 +277,13 @@ sealed interface EditorCard {
 
 val EditorCard.isAdjustable: Boolean
     get() = this is EditorCard.Choice || this is EditorCard.Toggle || this is EditorCard.Stepper
+
+/**
+ * Whether confirm engages the card for the d-pad to change its value.
+ */
+val EditorCard.engages: Boolean
+    get() = this is EditorCard.Choice || this is EditorCard.Stepper ||
+        (this is EditorCard.Slider && disabledRes == null)
 
 val EditorCard.Slider.lowest: Int
     get() = if (unsetRes != null) min - step else min
@@ -266,11 +313,22 @@ val LOOK_STICKER_OUTLINES: List<StickerOutlineColor?> = listOf(null) + StickerOu
 /**
  * The cards the strip shows for [state]'s current level.
  */
-fun editorCards(state: CustomGridState): List<EditorCard> = when (state.editor?.level ?: EditorLevel.TILE) {
-    EditorLevel.FOLDER -> state.focusedFolderMember?.let { memberCards(it) }.orEmpty()
-    EditorLevel.TILE -> state.focusedTile?.let { tileCards(state, it) }.orEmpty()
-    EditorLevel.PAGE -> pageCards(state)
-    EditorLevel.ALL -> allCards(state)
+fun editorCards(state: CustomGridState): List<EditorCard> {
+    val cards = when (state.editor?.level ?: EditorLevel.TILE) {
+        EditorLevel.FOLDER -> state.focusedFolderMember?.let { memberCards(it) }.orEmpty()
+        EditorLevel.TILE -> state.focusedTile?.let { tileCards(state, it) }.orEmpty()
+        EditorLevel.PAGE -> pageCards(state)
+        EditorLevel.ALL -> allCards(state)
+    }
+    val solo = state.editor?.solo ?: return cards
+    val draft = solo.draft ?: return cards
+    return cards.map { card ->
+        if (card is EditorCard.Choice && card.id == solo.cardId) {
+            card.copy(selected = draft.coerceIn(0, card.options.lastIndex))
+        } else {
+            card
+        }
+    }
 }
 
 fun tileCards(state: CustomGridState, tile: HomeTile): List<EditorCard> = buildList {
@@ -296,7 +354,7 @@ fun tileCards(state: CustomGridState, tile: HomeTile): List<EditorCard> = buildL
                 id = EditorCardId.COVER,
                 labelRes = R.string.home_editor_card_cover,
                 options = listOf(R.string.home_editor_value_cover_default, R.string.home_editor_value_cover_custom),
-                selected = if (target.customCover == null) 0 else 1
+                selected = if (target.customCover == null) 0 else COVER_CUSTOM
             )
         )
     }
@@ -431,7 +489,8 @@ fun pageCards(state: CustomGridState): List<EditorCard> = buildList {
             min = 0,
             max = PAGE_LOOK_PERCENT_MAX,
             step = lookStep,
-            unsetRes = R.string.home_editor_value_blur_default
+            unsetRes = R.string.home_editor_value_blur_default,
+            disabledRes = R.string.home_editor_value_blur_images_only.takeUnless { look.blursBackdrop }
         )
     )
     add(
@@ -441,7 +500,9 @@ fun pageCards(state: CustomGridState): List<EditorCard> = buildList {
             value = look.dimPercent,
             min = 0,
             max = PAGE_LOOK_PERCENT_MAX,
-            step = lookStep
+            step = lookStep,
+            unsetRes = R.string.home_editor_value_dim_default,
+            disabledRes = R.string.home_editor_value_dim_no_backdrop.takeUnless { look.dimsBackdrop }
         )
     )
     add(EditorCard.Picker(EditorCardId.MUSIC, R.string.home_editor_card_music, musicValue(look)))
@@ -481,20 +542,28 @@ fun pageCards(state: CustomGridState): List<EditorCard> = buildList {
 }
 
 /**
- * What the Backdrop card reads for a page or section: the kind of backdrop it draws.
+ * What the Backdrop card reads for a page or section: the kind of backdrop it draws, or with none of
+ * its own the theme's backdrop showing through.
  */
-fun backdropValue(look: GridPageSettings): EditorValue = EditorValue.Text(
-    when (look.backgroundKind) {
-        PageBackgroundKind.NONE -> R.string.home_editor_value_backdrop_none
-        PageBackgroundKind.FILE -> R.string.home_editor_value_backdrop_image
-        PageBackgroundKind.GAME_ART -> R.string.home_editor_value_backdrop_game_art
-        PageBackgroundKind.COVER_GLOW -> R.string.home_editor_value_backdrop_cover_glow
-    }
-)
+fun backdropValue(look: GridPageSettings): EditorValue = when (look.backgroundKind) {
+    PageBackgroundKind.NONE -> EditorValue.ThemeOrNone(
+        themeRes = R.string.home_editor_value_backdrop_theme,
+        noneRes = R.string.home_editor_value_backdrop_none
+    )
+    PageBackgroundKind.FILE -> EditorValue.Text(R.string.home_editor_value_backdrop_image)
+    PageBackgroundKind.GAME_ART -> EditorValue.Text(R.string.home_editor_value_backdrop_game_art)
+    PageBackgroundKind.COVER_GLOW -> EditorValue.Text(R.string.home_editor_value_backdrop_cover_glow)
+}
+
+private val GridPageSettings.blursBackdrop: Boolean
+    get() = backgroundKind == PageBackgroundKind.FILE || backgroundKind == PageBackgroundKind.GAME_ART
+
+private val GridPageSettings.dimsBackdrop: Boolean
+    get() = backgroundKind != PageBackgroundKind.NONE
 
 /**
- * What the Music card reads for a page or section: the launcher's music, the playing video tile's
- * sound, or the chosen track by its file name.
+ * What the Music card reads for a page or section: the launcher's music, silence, the playing video
+ * tile's sound, or the chosen track by its file name.
  */
 fun musicValue(look: GridPageSettings): EditorValue {
     val track = look.audioPath?.takeIf { look.audioKind == PageAudioKind.THEME }
@@ -503,6 +572,7 @@ fun musicValue(look: GridPageSettings): EditorValue {
     return when {
         track != null -> EditorValue.Named(track)
         look.audioKind == PageAudioKind.TILE -> EditorValue.Text(R.string.home_editor_value_music_tile)
+        look.audioKind == PageAudioKind.SILENT -> EditorValue.Text(R.string.home_editor_value_music_silent)
         else -> EditorValue.Text(R.string.home_editor_value_music_launcher)
     }
 }
@@ -512,7 +582,7 @@ fun musicValue(look: GridPageSettings): EditorValue {
  * happens to new games and, on a paged grid, whether blank pages are kept.
  */
 fun allCards(state: CustomGridState): List<EditorCard> = buildList {
-    val config = state.gridConfig
+    val config = state.shownGridConfig
     add(axisCard(EditorCardId.COLUMNS, R.string.home_editor_card_columns, config.columns))
     add(axisCard(EditorCardId.ROWS, R.string.home_editor_card_rows, config.rows))
     add(EditorCard.Toggle(EditorCardId.EMPTY_SLOTS, R.string.home_editor_card_empty_slots, config.showEmptySlots))
@@ -668,6 +738,11 @@ fun lookCard(tile: HomeTile): EditorCard.Choice? {
  * Index of the RetroAchievements mode that follows one game, on [raModeCard].
  */
 const val RA_MODE_TRACK = 1
+
+/**
+ * Index of the chosen-picture option on the Cover picture card.
+ */
+const val COVER_CUSTOM = 1
 
 private fun raModeCard(state: CustomGridState, target: HomeTileTargetRef): EditorCard.Choice? {
     val feature = target as? HomeTileTargetRef.Feature ?: return null

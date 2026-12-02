@@ -63,17 +63,29 @@ class GridEditorFooterTest {
     }
 
     @Test
-    fun `the grid shows level, options and done`() {
+    fun `a tile on the grid shows level, lift, hold for settings, options and done`() {
         val onGrid = grid(GridEditorState(level = EditorLevel.TILE))
 
         assertEquals(
             listOf(
                 InputButton.LT_RT to R.string.home_footer_editor_level,
+                InputButton.A to R.string.home_footer_editor_lift,
+                InputButton.A to R.string.home_footer_editor_hold_settings,
                 InputButton.X to R.string.home_footer_editor_options,
                 InputButton.START to R.string.home_footer_editor_done
             ),
             hints(onGrid)
         )
+    }
+
+    @Test
+    fun `an empty cell and the page level offer no lift or hold hint`() {
+        val emptyCell = grid(GridEditorState(level = EditorLevel.TILE)).copy(cell = GridCell(3, 1))
+        val page = grid(GridEditorState(level = EditorLevel.PAGE))
+
+        listOf(emptyCell, page).forEach { state ->
+            assertEquals(emptyList<Pair<InputButton, Int>>(), hints(state)?.filter { it.first == InputButton.A })
+        }
     }
 
     @Test

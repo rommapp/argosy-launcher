@@ -844,6 +844,9 @@
     <string name="ui_page_chooser_art_screenshot">Screenshot %1$d</string>
     <!-- Row of the music chooser leaving the launcher's own music playing. Noun phrase. -->
     <string name="ui_page_chooser_music_launcher">Launcher music</string>
+    <!-- Row of the music chooser: the page plays nothing and the launcher's music stops. Noun
+         phrase. -->
+    <string name="ui_page_chooser_music_silent">No music</string>
     <!-- Row of the music chooser taking sound from the video a tile on the page is playing. -->
     <string name="ui_page_chooser_music_tile_audio">This page\'s video</string>
     <!-- Heading over the user's own music files in the music chooser. Noun, plural. -->

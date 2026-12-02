@@ -59,12 +59,13 @@ enum class PageBackgroundKind {
 /**
  * What the page does about sound. [TILE] hands the output to whatever video tile is playing on the
  * page, and [THEME] plays the page's own file; both stand in for the launcher's music while the
- * page is shown.
+ * page is shown. [SILENT] stops the launcher's music and plays nothing in its place.
  */
 enum class PageAudioKind {
     GLOBAL,
     THEME,
-    TILE;
+    TILE,
+    SILENT;
 
     companion object {
         fun fromString(value: String?): PageAudioKind =

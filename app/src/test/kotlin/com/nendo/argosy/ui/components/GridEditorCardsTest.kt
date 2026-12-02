@@ -136,20 +136,80 @@ class GridEditorCardsTest {
     }
 
     @Test
-    fun `the retroachievements tile offers its setup only where the surface can run it`() {
+    fun `the retroachievements tile offers its mode only where the surface can list games`() {
         val ra = HomeTileTargetRef.Feature(FeatureTileKind.RA_SUMMARY)
-        val card = state(listOf(tile(ra))).editorStrip.first { it.id == EditorCardId.FILTERS }
+        val tracking = HomeTileTargetRef.Feature(FeatureTileKind.RA_SUMMARY, pickedGameId = 4L)
+        val card = state(listOf(tile(ra))).editorStrip.first { it.id == EditorCardId.RA_MODE } as EditorCard.Choice
+        val tracked = state(listOf(tile(tracking))).editorStrip.first { it.id == EditorCardId.RA_MODE } as EditorCard.Choice
 
         assertEquals(R.string.home_editor_card_tile_setup, card.labelRes)
-        assertTrue(EditorCardId.FILTERS !in ids(ra, supportsRaTileSetup = false))
+        assertEquals(0, card.selected)
+        assertEquals(RA_MODE_TRACK, tracked.selected)
+        assertTrue(EditorCardId.RA_MODE !in ids(ra, supportsRaTileSetup = false))
     }
 
     @Test
-    fun `filter tiles and auto folders offer filters`() {
-        assertTrue(EditorCardId.FILTERS in ids(HomeTileTargetRef.Feature(FeatureTileKind.RANDOM_GAME)))
-        assertTrue(EditorCardId.FILTERS in ids(HomeTileTargetRef.Feature(FeatureTileKind.LIBRARY_LINK)))
-        assertTrue(EditorCardId.FILTERS in ids(HomeTileTargetRef.Folder(name = "A", rule = LibraryLinkFilters())))
-        assertTrue(EditorCardId.FILTERS !in ids(HomeTileTargetRef.Folder(name = "A")))
+    fun `each filter tile kind offers one card per filter it stores`() {
+        assertEquals(
+            listOf(
+                EditorCardId.FILTER_DOWNLOADED_ONLY,
+                EditorCardId.FILTER_NEVER_PLAYED,
+                EditorCardId.FILTER_PLATFORMS,
+                EditorCardId.FILTER_GENRES
+            ),
+            ids(HomeTileTargetRef.Feature(FeatureTileKind.RANDOM_GAME)).filter { it.filterRow != null }
+        )
+        assertEquals(
+            listOf(
+                EditorCardId.FILTER_SOURCE,
+                EditorCardId.FILTER_PLATFORMS,
+                EditorCardId.FILTER_GENRES,
+                EditorCardId.FILTER_SERIES,
+                EditorCardId.FILTER_PLAYERS,
+                EditorCardId.FILTER_SORT,
+                EditorCardId.FILTER_SORT_ORDER
+            ),
+            ids(HomeTileTargetRef.Feature(FeatureTileKind.LIBRARY_LINK)).filter { it.filterRow != null }
+        )
+        assertEquals(
+            listOf(
+                EditorCardId.FILTER_SOURCE,
+                EditorCardId.FILTER_PLATFORMS,
+                EditorCardId.FILTER_GENRES,
+                EditorCardId.FILTER_SERIES,
+                EditorCardId.FILTER_DEVELOPERS,
+                EditorCardId.FILTER_PLAYERS,
+                EditorCardId.FILTER_RELEASE_YEAR,
+                EditorCardId.FILTER_PLAY_STATUS,
+                EditorCardId.FILTER_RECENTLY_ADDED,
+                EditorCardId.FILTER_RA_PROGRESS
+            ),
+            ids(HomeTileTargetRef.Folder(name = "A", rule = LibraryLinkFilters())).filter { it.filterRow != null }
+        )
+        assertTrue(ids(HomeTileTargetRef.Folder(name = "A")).none { it.filterRow != null })
+        assertTrue(ids(HomeTileTargetRef.Feature(FeatureTileKind.CONTINUE)).none { it.filterRow != null })
+    }
+
+    @Test
+    fun `list filters open the picker, single choices adjust in place`() {
+        val link = HomeTileTargetRef.Feature(
+            FeatureTileKind.LIBRARY_LINK,
+            libraryLink = LibraryLinkFilters(genres = setOf("RPG", "Action"))
+        )
+        val strip = state(listOf(tile(link))).editorStrip
+
+        val genres = strip.first { it.id == EditorCardId.FILTER_GENRES } as EditorCard.Picker
+        assertEquals(EditorValue.Count(2), genres.display)
+        assertTrue(strip.first { it.id == EditorCardId.FILTER_SORT } is EditorCard.Choice)
+        assertTrue(strip.first { it.id == EditorCardId.FILTER_SOURCE }.isAdjustable)
+    }
+
+    @Test
+    fun `auto folder filters need a surface that resolves rules`() {
+        val folder = HomeTileTargetRef.Folder(name = "A", rule = LibraryLinkFilters())
+        val grid = state(listOf(tile(folder)), supportsFolderRules = false)
+
+        assertTrue(grid.editorStrip.none { it.id.filterRow != null })
     }
 
     @Test

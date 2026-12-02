@@ -751,6 +751,10 @@
     <!-- Heading of the modal that adds something to the curated home grid. Rendered in caps in
          English. -->
     <string name="ui_tile_picker_title">ADD TO GRID</string>
+    <!-- Footer hint in a full-screen list: switch between the tabs of where entries come from -->
+    <string name="ui_grid_picker_hint_source">Source</string>
+    <!-- Footer hint in a full-screen list: open the search field -->
+    <string name="ui_grid_picker_hint_search">Search</string>
     <!-- Heading of the same modal while it is choosing which game the RetroAchievements tile
          tracks, instead of adding a fresh tile. Rendered in caps in English. -->
     <string name="ui_tile_picker_title_track_game">TRACK A GAME</string>

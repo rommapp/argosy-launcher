@@ -1,7 +1,11 @@
 package com.nendo.argosy.ui.components
 
+import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 import com.nendo.argosy.R
+import com.nendo.argosy.data.model.SortOption
+import com.nendo.argosy.data.model.SourceFilter
+import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.domain.model.CustomGridConfig
 import com.nendo.argosy.domain.model.CustomGridShape
 import com.nendo.argosy.domain.model.FeatureTileKind
@@ -61,7 +65,21 @@ enum class EditorCardId {
     OUTLINE_WIDTH,
     COVER,
     NAME,
-    FILTERS,
+    RA_MODE,
+    FILTER_SOURCE,
+    FILTER_PLATFORMS,
+    FILTER_GENRES,
+    FILTER_SERIES,
+    FILTER_DEVELOPERS,
+    FILTER_PLAYERS,
+    FILTER_SORT,
+    FILTER_SORT_ORDER,
+    FILTER_RELEASE_YEAR,
+    FILTER_PLAY_STATUS,
+    FILTER_RECENTLY_ADDED,
+    FILTER_RA_PROGRESS,
+    FILTER_DOWNLOADED_ONLY,
+    FILTER_NEVER_PLAYED,
     QUEUE_START,
     QUEUE_FINISHED,
     QUEUE_NEXT,
@@ -90,6 +108,41 @@ enum class EditorCardId {
 sealed interface EditorValue {
     data class Text(@StringRes val res: Int) : EditorValue
     data class Count(val value: Int) : EditorValue
+    data class Quantity(@PluralsRes val res: Int, val count: Int) : EditorValue
+}
+
+val TileFilterRow.cardId: EditorCardId
+    get() = when (this) {
+        TileFilterRow.SOURCE -> EditorCardId.FILTER_SOURCE
+        TileFilterRow.PLATFORMS -> EditorCardId.FILTER_PLATFORMS
+        TileFilterRow.GENRES -> EditorCardId.FILTER_GENRES
+        TileFilterRow.SERIES -> EditorCardId.FILTER_SERIES
+        TileFilterRow.DEVELOPERS -> EditorCardId.FILTER_DEVELOPERS
+        TileFilterRow.PLAYERS -> EditorCardId.FILTER_PLAYERS
+        TileFilterRow.SORT -> EditorCardId.FILTER_SORT
+        TileFilterRow.SORT_ORDER -> EditorCardId.FILTER_SORT_ORDER
+        TileFilterRow.RELEASE_YEAR -> EditorCardId.FILTER_RELEASE_YEAR
+        TileFilterRow.PLAY_STATUS -> EditorCardId.FILTER_PLAY_STATUS
+        TileFilterRow.RECENTLY_ADDED -> EditorCardId.FILTER_RECENTLY_ADDED
+        TileFilterRow.RA_PROGRESS -> EditorCardId.FILTER_RA_PROGRESS
+        TileFilterRow.DOWNLOADED_ONLY -> EditorCardId.FILTER_DOWNLOADED_ONLY
+        TileFilterRow.NEVER_PLAYED -> EditorCardId.FILTER_NEVER_PLAYED
+    }
+
+val EditorCardId.filterRow: TileFilterRow?
+    get() = TileFilterRow.entries.firstOrNull { it.cardId == this }
+
+/**
+ * The value labels of a single-choice filter row, in option order.
+ */
+fun filterChoiceLabels(row: TileFilterRow): List<Int> = when (row) {
+    TileFilterRow.SOURCE -> SourceFilter.entries.map { it.labelRes }
+    TileFilterRow.PLAYERS -> PLAYER_CHOICES.map { it?.labelRes ?: R.string.ui_feature_setup_any }
+    TileFilterRow.SORT -> SortOption.entries.map { it.labelRes }
+    TileFilterRow.SORT_ORDER -> listOf(R.string.ui_feature_setup_sort_ascending, R.string.ui_feature_setup_sort_descending)
+    TileFilterRow.RELEASE_YEAR -> ReleaseYearPreset.entries.map { it.labelRes }
+    TileFilterRow.RA_PROGRESS -> RA_PROGRESS_CHOICES.map { it?.labelRes ?: R.string.ui_feature_setup_any }
+    else -> emptyList()
 }
 
 /**
@@ -219,7 +272,8 @@ fun tileCards(state: CustomGridState, tile: HomeTile): List<EditorCard> = buildL
     if (collection != null && collection.coverSource != null && collection.focusGameId == null) {
         add(EditorCard.Toggle(EditorCardId.NAME, R.string.home_editor_card_name, collection.showName))
     }
-    filtersCard(state, target)?.let { add(it) }
+    raModeCard(state, target)?.let { add(it) }
+    addAll(filterCards(state, target))
     if (collection != null) {
         if (collection.focusGameId == null) {
             add(EditorCard.Picker(EditorCardId.QUEUE_START, R.string.home_editor_card_queue_start))
@@ -463,17 +517,64 @@ fun lookCard(tile: HomeTile): EditorCard.Choice? {
     )
 }
 
-private fun filtersCard(state: CustomGridState, target: HomeTileTargetRef): EditorCard.Picker? {
-    val feature = target as? HomeTileTargetRef.Feature
-    val folder = target as? HomeTileTargetRef.Folder
-    val label = when {
-        feature?.kind == FeatureTileKind.RANDOM_GAME -> R.string.home_editor_card_filters
-        feature?.kind == FeatureTileKind.LIBRARY_LINK -> R.string.home_editor_card_filters
-        feature?.kind == FeatureTileKind.RA_SUMMARY && state.supportsRaTileSetup -> R.string.home_editor_card_tile_setup
-        folder?.rule != null && state.supportsFolderRules -> R.string.home_editor_card_filters
-        else -> return null
+/**
+ * Index of the RetroAchievements mode that follows one game, on [raModeCard].
+ */
+const val RA_MODE_TRACK = 1
+
+private fun raModeCard(state: CustomGridState, target: HomeTileTargetRef): EditorCard.Choice? {
+    val feature = target as? HomeTileTargetRef.Feature ?: return null
+    if (feature.kind != FeatureTileKind.RA_SUMMARY || !state.supportsRaTileSetup) return null
+    return EditorCard.Choice(
+        id = EditorCardId.RA_MODE,
+        labelRes = R.string.home_editor_card_tile_setup,
+        options = listOf(R.string.ui_feature_setup_mode_account, R.string.ui_feature_setup_mode_track),
+        selected = if (feature.pickedGameId == null) 0 else RA_MODE_TRACK
+    )
+}
+
+/**
+ * One card per filter [target] is tuned by. An auto-folder's cards need a surface that can
+ * resolve its rule.
+ */
+fun filterCards(state: CustomGridState, target: HomeTileTargetRef): List<EditorCard> {
+    if (target is HomeTileTargetRef.Folder && !state.supportsFolderRules) return emptyList()
+    return tileFilterRows(target).map { row -> filterCard(target, row) }
+}
+
+private fun filterCard(target: HomeTileTargetRef, row: TileFilterRow): EditorCard = when {
+    row.isMultiSelect -> {
+        val chosen = selectedFilterKeys(target, row).size
+        EditorCard.Picker(
+            id = row.cardId,
+            labelRes = row.labelRes,
+            display = if (chosen == 0) EditorValue.Text(R.string.ui_feature_setup_any) else EditorValue.Count(chosen)
+        )
     }
-    return EditorCard.Picker(EditorCardId.FILTERS, label)
+    row == TileFilterRow.DOWNLOADED_ONLY || row == TileFilterRow.NEVER_PLAYED ->
+        EditorCard.Toggle(row.cardId, row.labelRes, filterToggleOn(target, row))
+    row == TileFilterRow.RECENTLY_ADDED -> {
+        val index = filterChoiceIndex(target, row)
+        val days = RECENTLY_ADDED_DAYS[index]
+        EditorCard.Stepper(
+            id = row.cardId,
+            labelRes = row.labelRes,
+            value = index,
+            min = 0,
+            max = RECENTLY_ADDED_DAYS.lastIndex,
+            display = if (days == null) {
+                EditorValue.Text(R.string.ui_feature_setup_any)
+            } else {
+                EditorValue.Quantity(R.plurals.ui_feature_setup_recently_added_days, days)
+            }
+        )
+    }
+    else -> EditorCard.Choice(
+        id = row.cardId,
+        labelRes = row.labelRes,
+        options = filterChoiceLabels(row),
+        selected = filterChoiceIndex(target, row)
+    )
 }
 
 @get:StringRes

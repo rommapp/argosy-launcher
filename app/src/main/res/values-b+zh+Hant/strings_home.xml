@@ -45,6 +45,9 @@
     <string name="home_editor_card_name">名稱</string>
     <string name="home_editor_card_filters">篩選</string>
     <string name="home_editor_card_tile_setup">帳號或遊戲</string>
+    <string name="home_editor_card_order">順序</string>
+    <string name="home_grid_picker_ra_track_title">關注一個遊戲</string>
+    <string name="home_grid_picker_ra_track_subtitle">所選遊戲的成就</string>
     <string name="home_editor_card_queue_start">依序播放</string>
     <string name="home_editor_card_queue_finished">標記為完成</string>
     <string name="home_editor_card_queue_next">選擇下一個遊戲</string>

@@ -18,6 +18,8 @@ import com.nendo.argosy.ui.components.LOOK_COVER_SCALES
 import com.nendo.argosy.ui.components.LOOK_STICKER_OUTLINES
 import com.nendo.argosy.ui.components.PageChooserKind
 import com.nendo.argosy.ui.components.PicturePurpose
+import com.nendo.argosy.ui.components.RA_MODE_TRACK
+import com.nendo.argosy.ui.components.filterRow
 import com.nendo.argosy.ui.components.gridConfigAdjusted
 import com.nendo.argosy.ui.components.isAdjustable
 import com.nendo.argosy.ui.components.lookCard
@@ -225,11 +227,16 @@ class GridEditorController(
     private fun confirmCard(): EditorPress {
         val card = read().focusedEditorCard ?: return EditorPress.BOUNDARY
         return when (card) {
-            is EditorCard.Choice -> if (card.id == EditorCardId.COVER) {
-                chooseCover()
-                EditorPress.SELECT
-            } else {
-                EditorPress.SILENT
+            is EditorCard.Choice -> when {
+                card.id == EditorCardId.COVER -> {
+                    chooseCover()
+                    EditorPress.SELECT
+                }
+                card.id == EditorCardId.RA_MODE && card.selected == RA_MODE_TRACK -> {
+                    grid.chooseRaGame()
+                    EditorPress.SELECT
+                }
+                else -> EditorPress.SILENT
             }
             is EditorCard.Toggle -> {
                 applyToggle(card.id, !card.on)
@@ -395,7 +402,8 @@ class GridEditorController(
         is EditorCard.Stepper -> when (card.id) {
             EditorCardId.WIDTH -> stepWidth(delta)
             EditorCardId.HEIGHT -> stepHeight(delta)
-            else -> pressed(stepGridConfig(card.id, delta))
+            else -> card.id.filterRow?.let { pressed(grid.filters.step(it, delta)) }
+                ?: pressed(stepGridConfig(card.id, delta))
         }
         else -> EditorPress.BOUNDARY
     }
@@ -451,7 +459,12 @@ class GridEditorController(
             return
         }
         val tile = read().focusedTile ?: return
+        id.filterRow?.let { row ->
+            grid.filters.setChoice(row, index)
+            return
+        }
         when (id) {
+            EditorCardId.RA_MODE -> if (index == RA_MODE_TRACK) grid.chooseRaGame() else grid.showRaAccount()
             EditorCardId.LOOK -> if (tile.target is HomeTileTargetRef.Sticker) {
                 val color = LOOK_STICKER_OUTLINES[index]
                 grid.updateFocusedSticker { it.copy(enabled = color != null, color = color ?: it.color) }
@@ -472,6 +485,10 @@ class GridEditorController(
     }
 
     private fun applyToggle(id: EditorCardId, on: Boolean) {
+        id.filterRow?.let { row ->
+            grid.filters.setToggle(row, on)
+            return
+        }
         when (id) {
             EditorCardId.NAME -> grid.setFocusedCollectionShowsName(on)
             EditorCardId.EMPTY_SLOTS, EditorCardId.AUTO_FIT, EditorCardId.KEEP_PAGES ->
@@ -481,8 +498,11 @@ class GridEditorController(
     }
 
     private fun runPicker(id: EditorCardId) {
+        id.filterRow?.let { row ->
+            grid.filters.openPicker(row)
+            return
+        }
         when (id) {
-            EditorCardId.FILTERS -> grid.editFocusedFeature()
             EditorCardId.QUEUE_START -> grid.startGameQueue()
             EditorCardId.QUEUE_FINISHED -> grid.advanceFocusGame()
             EditorCardId.QUEUE_NEXT -> grid.openPageChooser(PageChooserKind.FOCUS_GAME)

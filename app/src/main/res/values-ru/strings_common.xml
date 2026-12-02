@@ -391,6 +391,8 @@
     <string name="ui_media_tile_error_series_not_synced">Для этого сериала ещё не синхронизированы эпизоды</string>
 
     <string name="ui_tile_picker_title">ДОБАВИТЬ НА СЕТКУ</string>
+    <string name="ui_grid_picker_hint_source">Источник</string>
+    <string name="ui_grid_picker_hint_search">Поиск</string>
     <string name="ui_tile_picker_title_track_game">ОТСЛЕЖИВАТЬ ИГРУ</string>
     <string name="ui_tile_picker_empty_games">Нет установленных игр для добавления</string>
     <string name="ui_tile_picker_empty_collections">Пока нет коллекций</string>

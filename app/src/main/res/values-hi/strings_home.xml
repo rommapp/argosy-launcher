@@ -45,6 +45,9 @@
     <string name="home_editor_card_name">नाम</string>
     <string name="home_editor_card_filters">फ़िल्टर</string>
     <string name="home_editor_card_tile_setup">खाता या गेम</string>
+    <string name="home_editor_card_order">क्रम</string>
+    <string name="home_grid_picker_ra_track_title">एक गेम फ़ॉलो करें</string>
+    <string name="home_grid_picker_ra_track_subtitle">आपके चुने गेम की उपलब्धियाँ</string>
     <string name="home_editor_card_queue_start">कतार शुरू करें</string>
     <string name="home_editor_card_queue_finished">पूर्ण चिह्नित करें</string>
     <string name="home_editor_card_queue_next">अगला गेम चुनें</string>

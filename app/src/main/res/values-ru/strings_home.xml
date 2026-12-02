@@ -45,6 +45,9 @@
     <string name="home_editor_card_name">Название</string>
     <string name="home_editor_card_filters">Фильтры</string>
     <string name="home_editor_card_tile_setup">Аккаунт или игра</string>
+    <string name="home_editor_card_order">Порядок</string>
+    <string name="home_grid_picker_ra_track_title">Следить за игрой</string>
+    <string name="home_grid_picker_ra_track_subtitle">Достижения выбранной игры</string>
     <string name="home_editor_card_queue_start">Начать очередь</string>
     <string name="home_editor_card_queue_finished">Отметить пройденной</string>
     <string name="home_editor_card_queue_next">Выбрать следующую игру</string>

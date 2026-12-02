@@ -126,6 +126,11 @@
     <string name="home_editor_card_filters">Filters</string>
     <!-- Setting card on the RetroAchievements tile: whether it shows the account or one game. -->
     <string name="home_editor_card_tile_setup">Account or game</string>
+    <!-- Editor card: whether a library link lists its games ascending or descending -->
+    <string name="home_editor_card_order">Order</string>
+    <!-- Add-tile picker row: a RetroAchievements tile that follows one chosen game -->
+    <string name="home_grid_picker_ra_track_title">Follow a game</string>
+    <string name="home_grid_picker_ra_track_subtitle">Achievements from one game you pick</string>
     <!-- Setting card on a collection tile. Verb: start playing the collection in order. -->
     <string name="home_editor_card_queue_start">Start queue</string>
     <!-- Setting card on a collection being played in order. Verb: marks the current game done and

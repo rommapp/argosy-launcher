@@ -41,17 +41,16 @@ class HomeQuickNavigationInputTest {
     }
 
     @Test
-    fun `without quick navigation the tile picker keeps bumpers for tabs and triggers for letters`() {
+    fun `an open picker keeps the shoulders from moving rows behind it`() {
         val (handler, actions) = handler(
             quickNavigation = false,
             state = HomeUiState(customGrid = com.nendo.argosy.ui.components.CustomGridState(showPicker = true))
         )
 
-        handler.onNextSection()
-        handler.onNextTrigger()
+        assertTrue(handler.onNextSection().handled)
+        assertTrue(handler.onNextTrigger().handled)
 
-        verify(exactly = 1) { actions.cycleTilePickerCategory(1) }
-        verify(exactly = 1) { actions.jumpTilePickerLetter(true) }
         verify(exactly = 0) { actions.nextRow() }
+        verify(exactly = 0) { actions.turnCustomGridPage(any()) }
     }
 }

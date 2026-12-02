@@ -1735,8 +1735,6 @@ class HomeViewModel @Inject constructor(
 
     override fun confirmAddPage() = customGrid.confirmAddPage()
 
-    fun deleteCustomGridPage() = customGrid.deleteCurrentPage()
-
     /**
      * Remembers a page that holds nothing, when the layout is set to keep blank pages. Pages are
      * otherwise implied by the tiles on them, so an empty one has nowhere to live but the config.
@@ -1773,7 +1771,8 @@ class HomeViewModel @Inject constructor(
      */
     override fun openTilePicker() = customGrid.openPicker()
 
-    override fun closeTilePicker() = customGrid.closePicker()
+    val gridPickers: com.nendo.argosy.ui.home.grid.GridPickerController
+        get() = customGrid.pickers
 
     override fun openFolder(tile: com.nendo.argosy.domain.model.HomeTile) = customGrid.openFolder(tile)
 
@@ -1785,14 +1784,6 @@ class HomeViewModel @Inject constructor(
     override fun removeFocusedFolderMember(): Boolean = customGrid.removeFocusedFolderMember()
 
     fun focusFolderMember(index: Int) = customGrid.focusFolderMember(index)
-
-    override fun moveFolderChooserFocus(delta: Int) = customGrid.moveFolderChooserFocus(delta)
-
-    override fun confirmFolderChooser() = customGrid.confirmFolderChooser()
-
-    fun confirmFolderChooserAt(index: Int) = customGrid.confirmFolderChooser(index)
-
-    override fun closeFolderChooser() = customGrid.closeFolderChooser()
 
     override fun closeFolderAppearance(): Boolean = customGrid.closeFolderAppearance()
 
@@ -1816,28 +1807,6 @@ class HomeViewModel @Inject constructor(
 
     fun cancelFolderNaming() = customGrid.cancelFolderNaming()
 
-    override fun backOutOfPickerLibrary(): Boolean = customGrid.backOutOfPickerLibrary()
-
-    fun setTilePickerQuery(query: String) = customGrid.setPickerQuery(query)
-
-    override fun openTilePickerSearch() = customGrid.openPickerSearch()
-
-    fun closeTilePickerKeyboard() = customGrid.closePickerKeyboard()
-
-    override fun moveTilePickerFocus(delta: Int) = customGrid.movePickerFocus(delta)
-
-    override fun confirmTilePickerSelection() = customGrid.confirmPickerSelection()
-
-    fun selectTilePickerEntry(entry: com.nendo.argosy.ui.components.TilePickerEntry) =
-        customGrid.selectPickerEntry(entry)
-
-    override fun cycleTilePickerCategory(delta: Int) = customGrid.cyclePickerCategory(delta)
-
-    override fun jumpTilePickerLetter(forward: Boolean) = customGrid.jumpPickerLetter(forward)
-
-    fun setTilePickerCategory(category: com.nendo.argosy.ui.components.TilePickerCategory) =
-        customGrid.setPickerCategory(category)
-
     override fun moveMediaTileSetupFocus(delta: Int) = customGrid.moveMediaSetupFocus(delta)
 
     override fun moveMediaTileSetupSideways(towardsEnd: Boolean) =
@@ -1853,16 +1822,6 @@ class HomeViewModel @Inject constructor(
 
     override fun backFromMediaTileSetup() {
         customGrid.backFromMediaSetup()
-    }
-
-    override fun moveFeatureTileSetupFocus(delta: Int) = customGrid.moveFeatureSetupFocus(delta)
-
-    override fun confirmFeatureTileSetup() = customGrid.confirmFeatureSetup()
-
-    fun confirmFeatureTileSetupAt(index: Int) = customGrid.confirmFeatureSetup(index)
-
-    override fun backFromFeatureTileSetup() {
-        customGrid.backFromFeatureSetup()
     }
 
     override fun confirmMediaTileNotice() = customGrid.confirmMediaTileNotice()
@@ -2178,24 +2137,6 @@ class HomeViewModel @Inject constructor(
     fun toggleTileEditMode() = customGrid.toggleEditMode()
 
     override fun advanceFocusGame() = customGrid.advanceFocusGame()
-
-    override fun movePageChooserFocus(delta: Int) = customGrid.movePageChooserFocus(delta)
-
-    override fun confirmPageChooser() = customGrid.confirmPageChooser()
-
-    override fun backOutOfPageChooser() {
-        customGrid.backOutOfPageChooser()
-    }
-
-    fun setPageChooserQuery(query: String) = customGrid.setPageChooserQuery(query)
-
-    fun focusPageChooserEntry(index: Int) = customGrid.focusPageChooserEntry(index)
-
-    fun openPageChooserKeyboard() = customGrid.openPageChooserKeyboard()
-
-    fun closePageChooserKeyboard() = customGrid.closePageChooserKeyboard()
-
-    fun closePageChooser() = customGrid.closePageChooser()
 
     override fun moveGridFocus(direction: GridDirection): AutoGridMove {
         val state = _uiState.value

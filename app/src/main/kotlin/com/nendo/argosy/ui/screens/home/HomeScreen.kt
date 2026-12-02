@@ -147,7 +147,7 @@ import com.nendo.argosy.ui.components.CarouselOverrides
 import com.nendo.argosy.ui.components.CarouselRail
 import com.nendo.argosy.ui.components.HomeAutoGrid
 import com.nendo.argosy.ui.components.HomeCustomGridPage
-import com.nendo.argosy.ui.components.HomeTilePickerModal
+import com.nendo.argosy.ui.components.pickerUi
 import com.nendo.argosy.domain.model.HomeFocusPosition
 import com.nendo.argosy.domain.model.HomeLayoutKind
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
@@ -720,7 +720,7 @@ fun HomeScreen(
                 Box(modifier = Modifier.fillMaxSize().surfaceBackdrop(BackdropRole.CONTENT))
             }
             if (isCustomGrid) {
-                val pageSettings = uiState.customGrid.currentPageSettings
+                val pageSettings = uiState.customGrid.shownPageSettings
                 val glowPage = pageSettings.backgroundKind ==
                     com.nendo.argosy.data.local.entity.PageBackgroundKind.COVER_GLOW
                 Crossfade(
@@ -1846,22 +1846,6 @@ fun HomeScreen(
             )
         }
 
-        val folderChooser = uiState.customGrid.folderChooser
-        if (folderChooser != null) {
-            com.nendo.argosy.ui.input.ModalInputEffect(active = true, handler = inputHandler.folderChooserInput)
-            com.nendo.argosy.ui.components.CustomTileMenuModal(
-                header = stringResource(R.string.ui_folder_chooser_title),
-                title = null,
-                entries = listOf(stringResource(R.string.ui_folder_chooser_new)) +
-                    uiState.customGrid.folderChooserTargets.map {
-                        (it.target as? com.nendo.argosy.domain.model.HomeTileTargetRef.Folder)?.name.orEmpty()
-                    },
-                focusIndex = folderChooser.focusIndex,
-                onSelect = viewModel::confirmFolderChooserAt,
-                onDismiss = viewModel::closeFolderChooser
-            )
-        }
-
         val appearanceFolder = uiState.customGrid.appearanceFolder
         val appearanceEditor = uiState.customGrid.folderAppearance
         if (appearanceFolder != null && appearanceEditor != null && uiState.customGrid.isFolderAppearanceShown) {
@@ -1901,29 +1885,33 @@ fun HomeScreen(
             }
         }
 
+        val gridPickerUi = uiState.customGrid.pickerUi()
+        val gridPickers = viewModel.gridPickers
+        val gridPickerInput = remember(gridPickers) { com.nendo.argosy.ui.home.grid.GridPickerInput(gridPickers) }
+        com.nendo.argosy.ui.input.ModalInputEffect(active = gridPickerUi != null, handler = gridPickerInput)
         AnimatedVisibility(
-            visible = uiState.showTilePicker,
+            visible = gridPickerUi != null,
             enter = fadeIn(),
             exit = fadeOut()
         ) {
-            HomeTilePickerModal(
-                entries = uiState.tilePickerEntries,
-                query = uiState.tilePickerQuery,
-                focusIndex = uiState.tilePickerFocusIndex,
-                onSelect = { entry -> viewModel.selectTilePickerEntry(entry) },
-                onDismiss = viewModel::closeTilePicker,
-                searchFocused = uiState.customGrid.pickerSearchFocused,
-                keyboardOpen = uiState.customGrid.pickerKeyboardOpen,
-                onOpenKeyboard = viewModel::openTilePickerSearch,
-                onCloseKeyboard = viewModel::closeTilePickerKeyboard,
-                onQueryChange = viewModel::setTilePickerQuery,
-                category = uiState.customGrid.pickerCategory,
-                categories = uiState.customGrid.pickerCategories,
-                onSelectCategory = { viewModel.setTilePickerCategory(it) },
-                purpose = uiState.customGrid.pickerPurpose,
-                canDeletePage = uiState.customGrid.canDeletePage,
-                onDeletePage = viewModel::deleteCustomGridPage
-            )
+            gridPickerUi?.let { ui ->
+                com.nendo.argosy.ui.components.FullScreenPicker(
+                    ui = ui,
+                    onSelectTab = gridPickers::selectTab,
+                    onSelectRow = gridPickers::selectRow,
+                    onDismiss = gridPickers::dismiss,
+                    onQueryChange = gridPickers::setQuery,
+                    onOpenKeyboard = { gridPickers.openSearch() },
+                    onCloseKeyboard = gridPickers::closeKeyboard,
+                    onHintClick = { button ->
+                        when (button) {
+                            com.nendo.argosy.ui.components.InputButton.LB_RB -> gridPickers.cycleTab(1)
+                            com.nendo.argosy.ui.components.InputButton.Y -> gridPickers.openSearch()
+                            else -> Unit
+                        }
+                    }
+                )
+            }
         }
 
         val mediaTileSetup = uiState.mediaTileSetup
@@ -1935,15 +1923,6 @@ fun HomeScreen(
                     viewModel.confirmMediaTileSetupAt(mediaTileSetup.picker.confirmIndex)
                 },
                 onDismiss = viewModel::backFromMediaTileSetup
-            )
-        }
-
-        val featureTileSetup = uiState.featureTileSetup
-        if (featureTileSetup != null && uiState.customGrid.isFeatureSetupOpen) {
-            com.nendo.argosy.ui.components.FeatureTileSetupModal(
-                setup = featureTileSetup,
-                onSelect = viewModel::confirmFeatureTileSetupAt,
-                onDismiss = viewModel::backFromFeatureTileSetup
             )
         }
 
@@ -1986,20 +1965,6 @@ fun HomeScreen(
                 ),
                 onPathSelected = viewModel::placeLocalVideoTile,
                 onDismiss = viewModel::closeTileFileBrowser
-            )
-        }
-
-        uiState.customGrid.pageChooser?.let { chooser ->
-            com.nendo.argosy.ui.components.PageChooserModal(
-                state = chooser,
-                onSelect = { index ->
-                    viewModel.focusPageChooserEntry(index)
-                    viewModel.confirmPageChooser()
-                },
-                onQueryChange = viewModel::setPageChooserQuery,
-                onOpenKeyboard = viewModel::openPageChooserKeyboard,
-                onCloseKeyboard = viewModel::closePageChooserKeyboard,
-                onDismiss = viewModel::closePageChooser
             )
         }
 

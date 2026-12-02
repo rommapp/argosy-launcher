@@ -125,6 +125,6 @@ class HomeEditorInputTest {
 
         verify(exactly = 0) { actions.editorMove(any()) }
         verify(exactly = 0) { actions.editorStepLevel(any()) }
-        verify(exactly = 1) { actions.movePageChooserFocus(1) }
+        verify(exactly = 0) { actions.editorToggleStrip() }
     }
 }

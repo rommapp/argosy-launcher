@@ -21,7 +21,6 @@ import com.nendo.argosy.ui.components.FeatureFilterOptions
 import com.nendo.argosy.domain.model.HomeTileTargetRef
 import com.nendo.argosy.domain.model.TileRect
 import com.nendo.argosy.domain.model.claimedRect
-import com.nendo.argosy.domain.model.customCover
 import com.nendo.argosy.domain.model.customGridStep
 import com.nendo.argosy.domain.model.settleAfterEdit
 import com.nendo.argosy.domain.model.withCustomCover
@@ -104,28 +103,15 @@ class CustomGridCoordinator(
         choosePicture = { purpose -> choosePicture(purpose) }
     )
 
-    private val featureSetupController = FeatureTileSetupController(
+    val filters = TileFilterController(
         scope = scope,
-        filterOptions = {
-            featureFilterOptions?.invoke() ?: FeatureFilterOptions(emptyList(), emptyList())
-        },
+        filterOptions = featureFilterOptions,
         read = read,
         write = write,
-        onPlace = { target ->
-            placeOnFocusedCell(target)
-            closePicker()
-        },
-        onEdit = { tileId, target ->
-            val kept = read().tiles.firstOrNull { it.id == tileId }?.target?.customCover
-            retargetTile(tileId, target.withCustomCover(kept) ?: target, emptyList())
-            closePicker()
-        },
-        onTrackGame = { openRaGamePicker() },
-        onFolderRule = { folderId, rule ->
-            closePicker()
-            if (folderId == null) folderController.beginCreate(rule) else folderController.updateRule(folderId, rule)
-        }
+        retarget = { tileId, target -> applyTarget(tileId, target) }
     )
+
+    val pickers = GridPickerController(grid = this, filters = filters, read = read, write = write)
 
     init {
         write {
@@ -945,8 +931,13 @@ class CustomGridCoordinator(
         onPageRemoved?.invoke(remaining)
     }
 
+    /**
+     * Opens the add-tile picker on the empty cell under the cursor, entering edit mode first when
+     * the grid is not already in it.
+     */
     fun openPicker() {
         if (read().isCellOccupied) return
+        if (read().editor == null) editor.enter(EditorLevel.TILE)
         write {
             it.copy(
                 showPicker = true,
@@ -954,6 +945,9 @@ class CustomGridCoordinator(
                 pickerFocusIndex = 0,
                 pickerSearchFocused = false,
                 pickerKeyboardOpen = false,
+                pickerTabsFocused = false,
+                pickerTileId = null,
+                pickerPurpose = TilePickerPurpose.PLACE,
                 pickerCategory = TilePickerCategory.GAMES
             )
         }
@@ -966,60 +960,89 @@ class CustomGridCoordinator(
             pickerQuery = "",
             pickerSearchFocused = false,
             pickerKeyboardOpen = false,
+            pickerTabsFocused = false,
+            pickerTileId = null,
             pickerPurpose = TilePickerPurpose.PLACE,
             mediaSetup = null,
-            featureSetup = null,
             showFileBrowser = false
         )
     }
 
     /**
-     * What Back means in the picker. Naming a game for the RetroAchievements tile is a step inside
-     * that tile's setup, so leaving it returns to the setup's question rather than to the grid; and
-     * the picker it came from is only there to come back to when it was open in the first place,
-     * which is when a new tile is being placed rather than an existing one edited.
+     * Leaves the game list of a new RetroAchievements tile for the Features tab it was opened from;
+     * every other list closes.
      */
     fun backFromPicker() {
         val current = read()
-        if (current.pickerPurpose != TilePickerPurpose.TRACK_RA_GAME) {
+        if (current.pickerPurpose != TilePickerPurpose.TRACK_RA_GAME || current.pickerTileId != null) {
             closePicker()
             return
         }
-        val placing = current.featureSetup?.editingTileId == null
         write {
             it.copy(
-                showPicker = placing,
                 pickerPurpose = TilePickerPurpose.PLACE,
                 pickerCategory = TilePickerCategory.FEATURES,
                 pickerQuery = "",
                 pickerSearchFocused = false,
                 pickerKeyboardOpen = false,
-                pickerFocusIndex = 0,
-                pickerEntries = emptyList()
-            )
-        }
-        if (placing) refreshPicker()
-    }
-
-    /**
-     * Turns the picker into the list of games the RetroAchievements tile can follow. The setup
-     * that asked stays underneath, so the pick and Back both land on it.
-     */
-    private fun openRaGamePicker() {
-        if (raGamePickerEntries == null) return
-        write {
-            it.copy(
-                showPicker = true,
-                pickerPurpose = TilePickerPurpose.TRACK_RA_GAME,
-                pickerCategory = TilePickerCategory.GAMES,
-                pickerQuery = "",
-                pickerSearchFocused = false,
-                pickerKeyboardOpen = false,
+                pickerTabsFocused = false,
                 pickerFocusIndex = 0,
                 pickerEntries = emptyList()
             )
         }
         refreshPicker()
+    }
+
+    private fun openRaGamePicker(tileId: Long?) {
+        if (raGamePickerEntries == null) return
+        write {
+            it.copy(
+                showPicker = true,
+                pickerPurpose = TilePickerPurpose.TRACK_RA_GAME,
+                pickerTileId = tileId,
+                pickerCategory = TilePickerCategory.GAMES,
+                pickerQuery = "",
+                pickerSearchFocused = false,
+                pickerKeyboardOpen = false,
+                pickerTabsFocused = false,
+                pickerFocusIndex = 0,
+                pickerEntries = emptyList()
+            )
+        }
+        refreshPicker()
+    }
+
+    internal fun chooseRaGame() {
+        val tile = read().focusedTile ?: return
+        if ((tile.target as? HomeTileTargetRef.Feature)?.kind != FeatureTileKind.RA_SUMMARY) return
+        openRaGamePicker(tile.id)
+    }
+
+    internal fun showRaAccount() {
+        val tile = read().focusedTile ?: return
+        val feature = tile.target as? HomeTileTargetRef.Feature ?: return
+        if (feature.kind != FeatureTileKind.RA_SUMMARY || feature.pickedGameId == null) return
+        applyTarget(tile.id, feature.copy(pickedGameId = null))
+    }
+
+    private fun trackRaGame(gameId: Long) {
+        val current = read()
+        val tileId = current.pickerTileId
+        val existing = tileId?.let { id -> current.tiles.firstOrNull { it.id == id }?.target as? HomeTileTargetRef.Feature }
+        closePicker()
+        if (tileId != null && existing != null) {
+            applyTarget(tileId, existing.copy(pickedGameId = gameId))
+            return
+        }
+        placeOnFocusedCell(HomeTileTargetRef.Feature(FeatureTileKind.RA_SUMMARY, pickedGameId = gameId))
+    }
+
+    internal fun applyTarget(tileId: Long, target: HomeTileTargetRef) {
+        val tile = read().tiles.firstOrNull { it.id == tileId } ?: return
+        write { state ->
+            state.copy(tiles = state.tiles.map { if (it.id == tileId) it.copy(target = target) else it })
+        }
+        retargetTile(tileId, target, tile.playlist)
     }
 
     fun openPickerSearch() = write { it.copy(pickerSearchFocused = true, pickerKeyboardOpen = true) }
@@ -1171,7 +1194,19 @@ class CustomGridCoordinator(
         entries: List<TilePickerEntry>
     ): List<TilePickerEntry> {
         if (current.pickerCategory != TilePickerCategory.FEATURES) return entries
-        return entries + listOfNotNull(
+        val trackRow = TilePickerEntry(
+            target = HomeTileTargetRef.Feature(FeatureTileKind.RA_SUMMARY),
+            title = context.getString(R.string.home_grid_picker_ra_track_title),
+            subtitle = context.getString(R.string.home_grid_picker_ra_track_subtitle),
+            action = TilePickerAction.TRACK_RA_GAME
+        ).takeIf { raGamePickerEntries != null }
+        val raIndex = entries.indexOfFirst { (it.target as? HomeTileTargetRef.Feature)?.kind == FeatureTileKind.RA_SUMMARY }
+        val features = if (trackRow == null || raIndex < 0) {
+            entries
+        } else {
+            entries.take(raIndex + 1) + trackRow + entries.drop(raIndex + 1)
+        }
+        return features + listOfNotNull(
             TilePickerEntry(
                 target = HomeTileTargetRef.Folder(name = ""),
                 title = context.getString(R.string.home_grid_picker_folder_title),
@@ -1201,24 +1236,22 @@ class CustomGridCoordinator(
             openPickerSearch()
             return
         }
-        if (current.isPickerDeletePageFocused) {
-            deleteCurrentPage()
-            return
-        }
         val entry = current.pickerEntries.getOrNull(current.pickerFocusIndex) ?: return
         selectPickerEntry(entry)
     }
 
     /**
-     * Acts on a chosen row. Three of the kinds go straight onto the page; the two media kinds do not,
-     * because one needs a file naming and the other needs to be asked what part of a show it stands
-     * for, and the two feature kinds with a setup ask their questions first. While the picker is
-     * naming a game for the RetroAchievements tile, the row is that game and the setup underneath
-     * settles it. Both a tap and a press of confirm arrive here, so neither can behave differently.
+     * Acts on a chosen row, by tap or by confirm. Most rows place their tile on the cursor's cell
+     * with its defaults; a media file or series, a folder and a picture ask for one more thing
+     * first, and a followed RetroAchievements tile lists its games.
      */
     fun selectPickerEntry(entry: TilePickerEntry) {
         if (read().pickerPurpose == TilePickerPurpose.TRACK_RA_GAME) {
-            entry.gameId?.let { featureSetupController.trackGame(it) }
+            entry.gameId?.let(::trackRaGame)
+            return
+        }
+        if (entry.action == TilePickerAction.TRACK_RA_GAME) {
+            openRaGamePicker(tileId = null)
             return
         }
         if (entry.action == TilePickerAction.BROWSE_LOCAL_FILE) {
@@ -1232,12 +1265,8 @@ class CustomGridCoordinator(
         }
         when (val target = entry.target) {
             is HomeTileTargetRef.Folder -> {
-                if (target.rule == null) {
-                    closePicker()
-                    folderController.beginCreate()
-                } else {
-                    featureSetupController.beginFolderRule()
-                }
+                closePicker()
+                folderController.beginCreate(target.rule)
                 return
             }
             is HomeTileTargetRef.Image -> {
@@ -1258,20 +1287,8 @@ class CustomGridCoordinator(
             }
             return
         }
-        val feature = entry.target as? HomeTileTargetRef.Feature
-        val filterKind = feature?.kind?.takeIf {
-            it == FeatureTileKind.RANDOM_GAME || it == FeatureTileKind.LIBRARY_LINK
-        }
-        if (filterKind != null && featureFilterOptions != null) {
-            featureSetupController.begin(kind = filterKind)
-            return
-        }
-        if (feature?.kind == FeatureTileKind.RA_SUMMARY && raGamePickerEntries != null) {
-            featureSetupController.begin(kind = FeatureTileKind.RA_SUMMARY)
-            return
-        }
-        placeOnFocusedCell(entry.target)
         closePicker()
+        placeOnFocusedCell(entry.target)
     }
 
     /**
@@ -1795,30 +1812,6 @@ class CustomGridCoordinator(
         return true
     }
 
-    fun moveFeatureSetupFocus(delta: Int) = featureSetupController.moveFocus(delta)
-
-    fun confirmFeatureSetup(index: Int? = null) = featureSetupController.confirm(index)
-
-    fun backFromFeatureSetup(): Boolean {
-        if (read().featureSetup == null) return false
-        if (featureSetupController.back()) return true
-        featureSetupController.close()
-        return true
-    }
-
-    /**
-     * Reopens the focused feature tile's setup: filters for a random game tile, the mode question
-     * for the RetroAchievements tile.
-     */
-    fun editFocusedFeature() {
-        val tile = read().focusedTile ?: return
-        if (tile.target is HomeTileTargetRef.Folder) {
-            featureSetupController.beginFolderRule(tile)
-            return
-        }
-        featureSetupController.begin(tile)
-    }
-
     fun confirmMediaTileNotice() = mediaSetupController.confirmNotice()
 
     fun dismissMediaTileNotice() = mediaSetupController.dismissNotice()
@@ -1885,17 +1878,38 @@ class CustomGridCoordinator(
         }
     }
 
+    /**
+     * Places [target] on the cursor's cell. In edit mode the new tile arrives lifted, as if confirm
+     * had picked it up, so it can be moved and sized at once; Back leaves it where it landed.
+     */
     fun placeOnFocusedCell(target: HomeTileTargetRef, playlist: List<String> = emptyList()) {
         val current = read()
         val tiles = repository ?: return
+        val page = current.page
         scope.launch {
-            tiles.place(
+            val id = tiles.place(
                 ownerUserId = ownerUserId(),
                 kind = current.kind,
-                pageIndex = current.page,
+                pageIndex = page,
                 rect = TileRect(current.cell.columnIndex, current.cell.rowIndex),
                 target = target,
                 playlist = playlist
+            )
+            holdPlaced(id, page)
+        }
+    }
+
+    internal fun holdPlaced(tileId: Long, page: Int) = write {
+        if (it.editor == null || it.isEditing) {
+            it
+        } else {
+            it.copy(
+                editMode = TileEditMode.MOVE,
+                editingTileId = tileId,
+                editingRect = null,
+                editingFillRow = null,
+                editingPage = page,
+                engagedTileId = null
             )
         }
     }

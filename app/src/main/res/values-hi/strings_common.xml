@@ -367,6 +367,8 @@
     <string name="ui_media_tile_error_series_not_synced">इस सीरीज़ के लिए अभी तक कोई एपिसोड सिंक नहीं हुआ है</string>
 
     <string name="ui_tile_picker_title">ग्रिड में जोड़ें</string>
+    <string name="ui_grid_picker_hint_source">स्रोत</string>
+    <string name="ui_grid_picker_hint_search">खोजें</string>
     <string name="ui_tile_picker_title_track_game">एक गेम ट्रैक करें</string>
     <string name="ui_tile_picker_empty_games">जोड़ने के लिए कोई इंस्टॉल्ड गेम नहीं</string>
     <string name="ui_tile_picker_empty_collections">अभी तक कोई कलेक्शन नहीं</string>

@@ -45,6 +45,9 @@
     <string name="home_editor_card_name">Nome</string>
     <string name="home_editor_card_filters">Filtros</string>
     <string name="home_editor_card_tile_setup">Conta ou jogo</string>
+    <string name="home_editor_card_order">Ordem</string>
+    <string name="home_grid_picker_ra_track_title">Acompanhar um jogo</string>
+    <string name="home_grid_picker_ra_track_subtitle">Conquistas de um jogo à sua escolha</string>
     <string name="home_editor_card_queue_start">Iniciar fila</string>
     <string name="home_editor_card_queue_finished">Marcar como concluído</string>
     <string name="home_editor_card_queue_next">Escolher próximo jogo</string>

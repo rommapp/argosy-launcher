@@ -353,6 +353,8 @@
     <string name="ui_media_tile_error_series_not_synced">此影集尚未同步任何集數</string>
 
     <string name="ui_tile_picker_title">加入網格</string>
+    <string name="ui_grid_picker_hint_source">來源</string>
+    <string name="ui_grid_picker_hint_search">搜尋</string>
     <string name="ui_tile_picker_title_track_game">追蹤一款遊戲</string>
     <string name="ui_tile_picker_empty_games">沒有已安裝的遊戲可以加入</string>
     <string name="ui_tile_picker_empty_collections">尚無合輯</string>

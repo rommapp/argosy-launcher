@@ -345,4 +345,5 @@ private fun EditorValueText(text: String, focused: Boolean) {
 private fun EditorValue.text(): String = when (this) {
     is EditorValue.Text -> stringResource(res)
     is EditorValue.Count -> value.toString()
+    is EditorValue.Quantity -> androidx.compose.ui.res.pluralStringResource(res, count, count)
 }

@@ -739,14 +739,10 @@ data class HomeUiState(
 
     val customGridCell: com.nendo.argosy.domain.model.GridCell get() = customGrid.cell
 
-    val showTilePicker: Boolean get() = customGrid.showPicker
-
-    val tilePickerQuery: String get() = customGrid.pickerQuery
-
-    val tilePickerFocusIndex: Int get() = customGrid.pickerFocusIndex
-
-    val tilePickerEntries: List<com.nendo.argosy.ui.components.TilePickerEntry>
-        get() = customGrid.pickerEntries
+    /**
+     * Whether a full-screen picker holds the input over the custom grid.
+     */
+    val showTilePicker: Boolean get() = customGrid.activePicker != null
 
     val mediaTileSetup: com.nendo.argosy.ui.components.MediaTileSetup?
         get() = customGrid.mediaSetup
@@ -755,9 +751,6 @@ data class HomeUiState(
         get() = customGrid.mediaTileNotice
 
     val showMediaTileSetup: Boolean get() = customGrid.isMediaSetupOpen
-
-    val featureTileSetup: com.nendo.argosy.ui.components.FeatureTileSetup?
-        get() = customGrid.featureSetup
 
     val showTileFileBrowser: Boolean get() = customGrid.showFileBrowser
 

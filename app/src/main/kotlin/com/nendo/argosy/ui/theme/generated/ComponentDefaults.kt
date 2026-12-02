@@ -516,10 +516,12 @@ object ComponentDefaults {
         const val startTimeoutMs = 8000
     }
 
-    object PageChooser {
-        const val modalWidthDp = 520
+    object FullScreenPicker {
+        const val listMaxWidthDp = 720
         const val rowHeightDp = 64
-        const val previewSizeDp = 48
+        const val thumbWidthDp = 40
+        const val previewWidthDp = 280
+        const val scrimAlpha = 0.72f
     }
 
     object CoverGlow {

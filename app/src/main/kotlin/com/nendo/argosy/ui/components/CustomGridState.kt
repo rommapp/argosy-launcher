@@ -313,6 +313,12 @@ data class CustomGridState(
     val pickerFocusIndex: Int = 0,
     val pickerEntries: List<TilePickerEntry> = emptyList(),
     val pickerPurpose: TilePickerPurpose = TilePickerPurpose.PLACE,
+    val pickerTabsFocused: Boolean = false,
+    /**
+     * The tile a game named in the picker is given to, or null when the pick places a new tile.
+     */
+    val pickerTileId: Long? = null,
+    val filterPicker: FilterPickerState? = null,
     val mediaAvailable: Boolean = false,
     val supportsLocalVideo: Boolean = false,
     /**
@@ -379,7 +385,6 @@ data class CustomGridState(
     val pendingBackgroundSection: Int? = null,
     val pageChooser: PageChooserState? = null,
     val mediaSetup: MediaTileSetup? = null,
-    val featureSetup: FeatureTileSetup? = null,
     val showFileBrowser: Boolean = false,
     val pendingAdd: TilePickerEntry? = null,
     val pendingAddFocusIndex: Int = 0,
@@ -626,7 +631,7 @@ data class CustomGridState(
             if (editor.area != EditorArea.STRIP || editor.solo != null || isEditing) return null
             val covered = showMenu || showPicker || showFileBrowser || pageChooser != null ||
                 folderChooser != null || folderNaming != null || folderAppearance != null ||
-                featureSetup != null || mediaSetup != null || pendingAdd != null
+                filterPicker != null || mediaSetup != null || pendingAdd != null
             if (covered) return null
             return (focusedEditorCard as? EditorCard.Destructive)?.id
         }
@@ -907,22 +912,49 @@ data class CustomGridState(
     fun menuActionAt(index: Int): CustomTileMenuAction? =
         if (menuListsHidden) null else menuActions.getOrNull(index - menuScreens.size)
 
-    /**
-     * Whether the picker ends in the row that deletes the page. Naming a game for the
-     * RetroAchievements tile is a question about one tile, so that row stays out of it.
-     */
-    val pickerOffersDeletePage: Boolean
-        get() = canDeletePage && pickerPurpose == TilePickerPurpose.PLACE
-
-    /**
-     * Rows the picker can focus. Deleting the page sits after the entries rather than among them,
-     * so a search that empties the list still leaves it reachable.
-     */
     val pickerFocusCount: Int
-        get() = pickerEntries.size + if (pickerOffersDeletePage) 1 else 0
+        get() = pickerEntries.size
 
-    val isPickerDeletePageFocused: Boolean
-        get() = pickerOffersDeletePage && pickerFocusIndex >= pickerEntries.size
+    /**
+     * The full-screen picker input reaches, or null while none is open or something is drawn over
+     * it: the file browser, the media questions, the folder name dialog or the add prompt.
+     */
+    val activePicker: GridPickerKind?
+        get() = when {
+            showFileBrowser || mediaSetup != null || folderNaming != null || pendingAdd != null -> null
+            filterPicker != null -> GridPickerKind.FILTER
+            pageChooser != null -> GridPickerKind.PAGE
+            folderChooser != null -> GridPickerKind.FOLDER
+            showPicker -> GridPickerKind.TILE
+            else -> null
+        }
+
+    /**
+     * The page look drawn behind the grid: [currentPageSettings], with the backdrop the page
+     * chooser's cursor is on shown in its place while the chooser is open.
+     */
+    val shownPageSettings: GridPageSettings
+        get() {
+            val stored = currentPageSettings
+            val chooser = pageChooser?.takeIf { it.kind == PageChooserKind.BACKDROP } ?: return stored
+            val entry = chooser.entries.getOrNull(chooser.focusIndex)?.takeIf { !chooser.searchFocused }
+                ?: return stored
+            return when (val action = entry.action) {
+                is PageChooserAction.UseArt -> stored.copy(
+                    backgroundKind = PageBackgroundKind.GAME_ART,
+                    backgroundPath = action.path
+                )
+                PageChooserAction.UseGameBackground -> entry.previewPath?.let {
+                    stored.copy(backgroundKind = PageBackgroundKind.GAME_ART, backgroundPath = it)
+                } ?: stored
+                PageChooserAction.UseCoverGlow -> stored.copy(backgroundKind = PageBackgroundKind.COVER_GLOW)
+                PageChooserAction.ClearBackdrop -> stored.copy(
+                    backgroundKind = PageBackgroundKind.NONE,
+                    backgroundPath = null
+                )
+                else -> stored
+            }
+        }
 
     /**
      * Whether the media setup is the thing input should be reaching. The download notice is drawn as
@@ -931,14 +963,6 @@ data class CustomGridState(
      */
     val isMediaSetupOpen: Boolean
         get() = mediaSetup != null && mediaSetup.notice == null
-
-    /**
-     * Whether the feature setup is the thing input should be reaching. While the setup has handed
-     * the screen to the picker to name a game, the setup is still there to come back to but is not
-     * what a press lands on.
-     */
-    val isFeatureSetupOpen: Boolean
-        get() = featureSetup != null && pickerPurpose == TilePickerPurpose.PLACE
 
     val mediaTileNotice: MediaTileNotice?
         get() = mediaSetup?.notice

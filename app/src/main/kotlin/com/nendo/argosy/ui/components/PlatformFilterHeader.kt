@@ -32,7 +32,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -299,7 +298,7 @@ private fun HeaderIconButton(
         Icon(
             imageVector = icon,
             contentDescription = description,
-            tint = if (isFocused) lerp(focusAccent, Color.White, 0.45f)
+            tint = if (isFocused) LocalArgosyTheme.current.focusLabel
                    else MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(Dimens.iconSm)
         )

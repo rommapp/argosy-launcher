@@ -42,7 +42,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -531,7 +530,7 @@ private fun ControllerRow(
     }
     val borderColor = MaterialTheme.colorScheme.outlineVariant
     val contentColor = if (isFocused) {
-        lerp(theme.focusAccent, Color.White, 0.45f)
+        theme.focusLabel
     } else {
         MaterialTheme.colorScheme.onSurface
     }
@@ -675,7 +674,7 @@ private fun ButtonMappingRow(
     }
     val borderColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
     val contentColor = if (isFocused) {
-        lerp(theme.focusAccent, Color.White, 0.45f)
+        theme.focusLabel
     } else {
         MaterialTheme.colorScheme.onSurface
     }

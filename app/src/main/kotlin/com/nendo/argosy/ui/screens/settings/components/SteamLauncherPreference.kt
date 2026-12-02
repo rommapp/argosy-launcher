@@ -21,8 +21,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.components.materialColor
@@ -47,12 +45,12 @@ fun SteamLauncherPreference(
         materialColor(SurfaceRole.PANEL)
     }
     val contentColor = if (isFocused) {
-        lerp(theme.focusAccent, Color.White, 0.45f)
+        theme.focusLabel
     } else {
         MaterialTheme.colorScheme.onSurface
     }
     val secondaryColor = if (isFocused) {
-        lerp(theme.focusAccent, Color.White, 0.45f).copy(alpha = 0.55f)
+        theme.focusLabel.copy(alpha = 0.55f)
     } else {
         MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f)
     }

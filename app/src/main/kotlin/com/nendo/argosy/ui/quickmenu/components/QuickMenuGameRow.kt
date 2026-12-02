@@ -73,7 +73,7 @@ fun QuickMenuGameRow(
             Text(
                 text = stringResource(R.string.ui_quick_menu_most_played_rank_short, rank),
                 style = MaterialTheme.typography.labelLarge,
-                color = if (isFocused) theme.focusAccent else theme.textDim,
+                color = if (isFocused) theme.accentInk else theme.textDim,
                 textAlign = TextAlign.End,
                 maxLines = 1,
                 modifier = Modifier.width(Dimens.iconMd)
@@ -100,7 +100,7 @@ fun QuickMenuGameRow(
                 Text(
                     text = title,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = if (isFocused) theme.focusAccent else theme.textPrimary,
+                    color = if (isFocused) theme.accentInk else theme.textPrimary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f)

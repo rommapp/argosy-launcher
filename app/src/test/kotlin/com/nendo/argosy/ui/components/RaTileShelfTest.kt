@@ -1,5 +1,7 @@
 package com.nendo.argosy.ui.components
 
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.nendo.argosy.domain.model.TileRect
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import org.junit.Assert.assertEquals
@@ -67,5 +69,54 @@ class RaTileShelfTest {
     @Test
     fun `a game with no achievements draws no rail`() {
         assertFalse(raProgressUsesRail(0))
+    }
+
+    @Test
+    fun `a shelf with room for the cap draws every row at the cap`() {
+        val side = shelfSide(width = 200.dp, height = 400.dp, rows = 3)
+        assertEquals(48f, side.value, TOLERANCE)
+    }
+
+    @Test
+    fun `a short shelf shrinks every row to the size at which all rows fit`() {
+        val side = shelfSide(width = 200.dp, height = 120.dp, rows = 3)
+        val expected = (120f - 2 * ROW_GAP) / 3 - ROW_CHROME
+        assertEquals(expected, side.value, TOLERANCE)
+        val stacked = 3 * (side.value + ROW_CHROME) + 2 * ROW_GAP
+        assertTrue(stacked <= 120f + TOLERANCE)
+    }
+
+    @Test
+    fun `a narrow shelf sizes every row by the width`() {
+        val side = shelfSide(width = 60.dp, height = 400.dp, rows = 3)
+        assertEquals((60f - COLUMN_GAP) / 2, side.value, TOLERANCE)
+    }
+
+    @Test
+    fun `an unbounded height leaves the width and cap to decide`() {
+        assertEquals(48f, shelfSide(width = 200.dp, height = Dp.Infinity, rows = 3).value, TOLERANCE)
+    }
+
+    @Test
+    fun `no room draws no badge rather than a negative one`() {
+        assertEquals(0f, shelfSide(width = 200.dp, height = 10.dp, rows = 3).value, TOLERANCE)
+    }
+
+    private fun shelfSide(width: Dp, height: Dp, rows: Int): Dp = raShelfBadgeSide(
+        width = width,
+        height = height,
+        rows = rows,
+        columns = 2,
+        columnGap = COLUMN_GAP.dp,
+        rowGap = ROW_GAP.dp,
+        rowChrome = ROW_CHROME.dp,
+        cap = 48.dp
+    )
+
+    private companion object {
+        const val TOLERANCE = 0.01f
+        const val COLUMN_GAP = 8f
+        const val ROW_GAP = 8f
+        const val ROW_CHROME = 6f
     }
 }

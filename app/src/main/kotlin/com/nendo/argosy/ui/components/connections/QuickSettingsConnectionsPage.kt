@@ -262,7 +262,7 @@ private fun ConnectionsRow(
                         Icon(
                             imageVector = Icons.Default.Add,
                             contentDescription = null,
-                            tint = LocalArgosyTheme.current.focusAccent,
+                            tint = LocalArgosyTheme.current.accentInk,
                             modifier = Modifier.size(Dimens.iconMd)
                         )
                     }

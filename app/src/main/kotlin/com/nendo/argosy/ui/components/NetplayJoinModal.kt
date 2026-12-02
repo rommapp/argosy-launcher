@@ -26,8 +26,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -217,12 +215,12 @@ private fun CandidateRow(
         MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
     }
     val titleColor = if (isFocused) {
-        lerp(focusAccent, Color.White, 0.45f)
+        LocalArgosyTheme.current.focusLabel
     } else {
         MaterialTheme.colorScheme.onSurface
     }
     val metaColor = if (isFocused) {
-        lerp(focusAccent, Color.White, 0.45f).copy(alpha = 0.8f)
+        LocalArgosyTheme.current.focusLabel.copy(alpha = 0.8f)
     } else {
         MaterialTheme.colorScheme.onSurfaceVariant
     }
@@ -331,12 +329,12 @@ private fun VariantRow(variant: JoinVariant, isFocused: Boolean, isTrying: Boole
         MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
     }
     val titleColor = if (isFocused) {
-        lerp(focusAccent, Color.White, 0.45f)
+        LocalArgosyTheme.current.focusLabel
     } else {
         MaterialTheme.colorScheme.onSurface
     }
     val metaColor = if (isFocused) {
-        lerp(focusAccent, Color.White, 0.45f).copy(alpha = 0.8f)
+        LocalArgosyTheme.current.focusLabel.copy(alpha = 0.8f)
     } else {
         MaterialTheme.colorScheme.onSurfaceVariant
     }

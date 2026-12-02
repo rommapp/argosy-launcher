@@ -13,6 +13,7 @@ import com.nendo.argosy.util.StorageAccess
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -38,6 +39,12 @@ class FileBrowserViewModel @Inject constructor(
     val resultPath: SharedFlow<String> = _resultPath.asSharedFlow()
 
     private val rememberedFocus = mutableMapOf<String, String>()
+
+    private var openRequested = false
+
+    private var startFile: String? = null
+
+    private var listingJob: Job? = null
 
     init {
         recheckPermission()
@@ -72,10 +79,30 @@ class FileBrowserViewModel @Inject constructor(
                 )
             }
 
-            if (volumes.isNotEmpty()) {
-                navigate(volumes.first().path)
-            }
+            if (openRequested) openStart()
         }
+    }
+
+    /**
+     * Lists the folder holding [initialFile] with the cursor on it, else the folder this browser
+     * last showed, else the first volume's root, keeping only files [filter] matches.
+     */
+    fun open(filter: FileFilter?, initialFile: String?) {
+        _state.update { it.copy(fileFilter = filter) }
+        openRequested = true
+        startFile = initialFile
+        if (_state.value.volumes.isNotEmpty()) openStart()
+    }
+
+    private fun openStart() {
+        val state = _state.value
+        list(
+            browserStartCandidates(
+                initialFile = startFile,
+                rememberedFolder = state.currentPath,
+                volumeRoots = state.volumes.map { it.path }
+            )
+        )
     }
 
     fun selectVolume(volume: StorageVolume) {
@@ -90,20 +117,24 @@ class FileBrowserViewModel @Inject constructor(
      * Lists [path] with the cursor on [focusPath], else on the entry last focused there, else on
      * its first entry. The entry focused in the folder being left is remembered for a later return.
      */
-    fun navigate(path: String, focusPath: String? = null) {
+    fun navigate(path: String, focusPath: String? = null) = list(listOf(BrowserLocation(path, focusPath)))
+
+    private fun list(candidates: List<BrowserLocation>) {
+        if (candidates.isEmpty()) return
         rememberFocus(_state.value)
-        val target = focusPath ?: rememberedFocus[path.trimEnd('/')]
-        viewModelScope.launch {
+        listingJob?.cancel()
+        listingJob = viewModelScope.launch {
             _state.update { it.copy(isLoading = true, errorRes = null) }
 
-            val result = withContext(Dispatchers.IO) {
-                loadDirectory(path)
+            val (location, result) = withContext(Dispatchers.IO) {
+                firstListing(candidates)
             }
             when (result) {
                 is DirectoryListing.Success -> {
+                    val target = location.focusPath ?: rememberedFocus[location.folder.trimEnd('/')]
                     _state.update { state ->
                         state.copy(
-                            currentPath = path,
+                            currentPath = location.folder,
                             entries = result.entries,
                             focusedPane = FocusedPane.FILES,
                             isLoading = false
@@ -126,6 +157,12 @@ class FileBrowserViewModel @Inject constructor(
         data class Success(val entries: List<FileEntry>) : DirectoryListing
         data class Error(@StringRes val messageRes: Int) : DirectoryListing
     }
+
+    private fun firstListing(candidates: List<BrowserLocation>): Pair<BrowserLocation, DirectoryListing> =
+        candidates.asSequence()
+            .map { it to loadDirectory(it.folder) }
+            .firstOrNull { it.second is DirectoryListing.Success }
+            ?: (candidates.last() to DirectoryListing.Error(R.string.ui_file_browser_error_unreadable))
 
     private fun loadDirectory(path: String): DirectoryListing {
         val isVolumeRoot = _state.value.volumes.any { samePath(it.path, path) }
@@ -262,13 +299,6 @@ class FileBrowserViewModel @Inject constructor(
 
     fun setMode(mode: FileBrowserMode) {
         _state.update { it.copy(mode = mode) }
-    }
-
-    fun setFileFilter(filter: FileFilter?) {
-        _state.update { it.copy(fileFilter = filter) }
-        if (_state.value.currentPath.isNotEmpty()) {
-            navigate(_state.value.currentPath)
-        }
     }
 
     private fun showCreateFolderDialog() {

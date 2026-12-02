@@ -30,9 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -214,7 +212,7 @@ private fun ResumeOptionRow(
         label = "resume-option-bg"
     )
     val labelColor by animateColorAsState(
-        targetValue = if (focused) lerp(theme.focusAccent, Color.White, 0.45f) else theme.textPrimary,
+        targetValue = if (focused) theme.focusLabel else theme.textPrimary,
         animationSpec = Motion.focusColorSpec,
         label = "resume-option-label"
     )

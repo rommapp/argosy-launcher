@@ -335,7 +335,7 @@ private fun PoolRow(
         Text(
             text = label,
             style = MaterialTheme.typography.bodyMedium,
-            color = if (focused) theme.focusAccent else theme.textPrimary,
+            color = if (focused) theme.accentInk else theme.textPrimary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f)

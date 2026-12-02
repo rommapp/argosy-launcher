@@ -52,7 +52,6 @@ import com.nendo.argosy.data.social.MostPlayedGame
 import com.nendo.argosy.data.social.PresenceStatus
 import com.nendo.argosy.data.social.SocialUser
 import com.nendo.argosy.data.social.UserProfileData
-import androidx.compose.ui.graphics.lerp
 import com.nendo.argosy.ui.theme.AspectRatioClass
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalUiScale
@@ -498,7 +497,7 @@ private fun MostPlayedGameRow(
         Color.Transparent
     }
     val textColor = if (isFocused) {
-        lerp(LocalArgosyTheme.current.focusAccent, Color.White, 0.45f)
+        LocalArgosyTheme.current.focusLabel
     } else {
         MaterialTheme.colorScheme.onSurface
     }

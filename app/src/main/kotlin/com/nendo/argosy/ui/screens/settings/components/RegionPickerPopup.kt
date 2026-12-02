@@ -29,8 +29,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
@@ -259,7 +257,7 @@ internal fun RegionPickerItem(
 ) {
     val theme = LocalArgosyTheme.current
     val emphasized = isFocused || isHeld
-    val emphasisColor = lerp(theme.focusAccent, Color.White, 0.45f)
+    val emphasisColor = theme.focusLabel
     val focusFill = materialColor(SurfaceRole.FOCUS)
     val restingFill = materialColor(SurfaceRole.PANEL, MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
     Row(
@@ -297,7 +295,7 @@ internal fun RegionPickerItem(
             rank != null -> Text(
                 text = "${rank + 1}",
                 style = MaterialTheme.typography.labelLarge,
-                color = if (emphasized) emphasisColor else MaterialTheme.colorScheme.primary
+                color = if (emphasized) emphasisColor else theme.accentInk
             )
             isSelected -> Icon(
                 imageVector = Icons.Default.Check,

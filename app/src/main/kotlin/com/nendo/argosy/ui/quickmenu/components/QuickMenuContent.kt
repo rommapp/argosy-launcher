@@ -232,7 +232,7 @@ private fun TileCaption(title: String, reason: String) {
         Text(
             text = reason,
             style = MaterialTheme.typography.labelSmall,
-            color = theme.focusAccent,
+            color = theme.accentInk,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )

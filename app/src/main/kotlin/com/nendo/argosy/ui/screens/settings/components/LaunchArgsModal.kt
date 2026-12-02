@@ -24,7 +24,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -273,7 +272,7 @@ private fun LaunchArgsOptionRow(
 ) {
     val theme = LocalArgosyTheme.current
     val background = if (isFocused) theme.focusAccent.copy(alpha = 0.15f) else Color.Transparent
-    val focusedContent = lerp(theme.focusAccent, Color.White, 0.45f)
+    val focusedContent = theme.focusLabel
     val labelColor = if (isFocused) focusedContent else MaterialTheme.colorScheme.onSurface
     val valueColor = if (isFocused) {
         focusedContent.copy(alpha = 0.85f)

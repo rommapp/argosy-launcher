@@ -31,7 +31,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -225,7 +224,7 @@ private fun PlatformCoreRowItem(
             text = platform.platformName,
             style = MaterialTheme.typography.titleSmall,
             color = if (isPlatformFocused) {
-                lerp(focusAccent, Color.White, 0.45f)
+                LocalArgosyTheme.current.focusLabel
             } else {
                 MaterialTheme.colorScheme.onSurface
             },
@@ -349,7 +348,7 @@ private fun CoreChip(
 ) {
     val theme = LocalArgosyTheme.current
     val semanticColors = LocalLauncherTheme.current.semanticColors
-    val focusedContent = lerp(theme.focusAccent, Color.White, 0.45f)
+    val focusedContent = theme.focusLabel
     val statusColor = when {
         core.isActive -> semanticColors.success
         core.isInstalled -> semanticColors.info

@@ -333,7 +333,7 @@ private fun AllGamesCard(kind: LibraryStackKind, count: Int, isFocused: Boolean,
         Icon(
             imageVector = kind.badgeIcon,
             contentDescription = null,
-            tint = if (isFocused) theme.focusAccent else theme.textDim,
+            tint = if (isFocused) theme.accentInk else theme.textDim,
             modifier = Modifier.size(Dimens.iconMd)
         )
         Text(

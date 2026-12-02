@@ -65,7 +65,6 @@ import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
@@ -1567,7 +1566,7 @@ private fun CommunitySearchDialog(
                         Text(
                             text = item.title,
                             style = MaterialTheme.typography.bodyMedium,
-                            color = if (isItemFocused) lerp(LocalArgosyTheme.current.focusAccent, Color.White, 0.45f)
+                            color = if (isItemFocused) LocalArgosyTheme.current.focusLabel
                             else MaterialTheme.colorScheme.onSurface,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -1576,7 +1575,7 @@ private fun CommunitySearchDialog(
                             Text(
                                 text = item.platform,
                                 style = MaterialTheme.typography.labelSmall,
-                                color = if (isItemFocused) lerp(LocalArgosyTheme.current.focusAccent, Color.White, 0.45f).copy(alpha = 0.7f)
+                                color = if (isItemFocused) LocalArgosyTheme.current.focusLabel.copy(alpha = 0.7f)
                                 else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                             )
                         }

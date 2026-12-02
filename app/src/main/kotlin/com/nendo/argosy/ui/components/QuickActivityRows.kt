@@ -135,7 +135,7 @@ private fun ActivityLinkRow(
     val enabled = onClick != null
     QuickRowFrame(isFocused = isFocused, onClick = onClick, enabled = enabled, twoLine = true) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            RowIcon(icon = icon, tint = if (isFocused && enabled) LocalArgosyTheme.current.focusAccent else LocalArgosyTheme.current.textDim)
+            RowIcon(icon = icon, tint = if (isFocused && enabled) LocalArgosyTheme.current.accentInk else LocalArgosyTheme.current.textDim)
             Spacer(modifier = Modifier.width(Dimens.spacingSm))
             Column(modifier = Modifier.weight(1f)) { content() }
         }

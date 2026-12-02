@@ -37,9 +37,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
@@ -364,7 +362,7 @@ private fun BgmFolderSourceRow(
     onRemove: () -> Unit
 ) {
     val focusAccent = LocalArgosyTheme.current.focusAccent
-    val focusedContentColor = lerp(focusAccent, Color.White, 0.45f)
+    val focusedContentColor = LocalArgosyTheme.current.focusLabel
     val warningColor = LocalLauncherTheme.current.semanticColors.warning
 
     Row(
@@ -444,7 +442,7 @@ private fun BgmPlaylistEntryRow(
     onSetEnabled: (Boolean) -> Unit
 ) {
     val focusAccent = LocalArgosyTheme.current.focusAccent
-    val focusedContentColor = lerp(focusAccent, Color.White, 0.45f)
+    val focusedContentColor = LocalArgosyTheme.current.focusLabel
     val warningColor = LocalLauncherTheme.current.semanticColors.warning
     val disabledAlpha = 0.38f
     val contentAlpha = if (row.enabled) 1f else disabledAlpha

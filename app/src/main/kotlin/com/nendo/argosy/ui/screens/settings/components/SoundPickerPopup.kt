@@ -25,8 +25,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.common.labelRes
@@ -124,7 +122,7 @@ private fun SoundPickerItem(
     isSelected: Boolean,
     onClick: () -> Unit
 ) {
-    val focusContent = lerp(LocalArgosyTheme.current.focusAccent, Color.White, 0.45f)
+    val focusContent = LocalArgosyTheme.current.focusLabel
     Row(
         modifier = Modifier
             .fillMaxWidth()

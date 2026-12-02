@@ -44,10 +44,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLifecycleOwner
@@ -756,7 +754,7 @@ private fun PostGamePickerDialog(
                     Text(
                         text = stringResource(R.string.social_postgamepicker_no_game),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = if (isNoneFocused) lerp(LocalArgosyTheme.current.focusAccent, Color.White, 0.45f)
+                        color = if (isNoneFocused) LocalArgosyTheme.current.focusLabel
                         else MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -794,14 +792,14 @@ private fun PostGamePickerDialog(
                         Text(
                             text = item.title,
                             style = MaterialTheme.typography.bodyMedium,
-                            color = if (isItemFocused) lerp(LocalArgosyTheme.current.focusAccent, Color.White, 0.45f)
+                            color = if (isItemFocused) LocalArgosyTheme.current.focusLabel
                             else MaterialTheme.colorScheme.onSurface
                         )
                         if (item.platform != null) {
                             Text(
                                 text = item.platform,
                                 style = MaterialTheme.typography.labelSmall,
-                                color = if (isItemFocused) lerp(LocalArgosyTheme.current.focusAccent, Color.White, 0.45f).copy(alpha = 0.7f)
+                                color = if (isItemFocused) LocalArgosyTheme.current.focusLabel.copy(alpha = 0.7f)
                                 else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                             )
                         }

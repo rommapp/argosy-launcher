@@ -212,13 +212,13 @@ private fun SearchField(focused: Boolean, onTap: () -> Unit) {
         Icon(
             imageVector = Icons.Default.Search,
             contentDescription = null,
-            tint = if (focused) theme.focusAccent else theme.textDim,
+            tint = if (focused) theme.accentInk else theme.textDim,
             modifier = Modifier.size(Dimens.iconSm)
         )
         Text(
             text = stringResource(R.string.ui_quick_menu_search_field),
             style = MaterialTheme.typography.bodyMedium,
-            color = if (focused) theme.focusAccent else theme.textDim,
+            color = if (focused) theme.accentInk else theme.textDim,
             maxLines = 1
         )
     }
@@ -250,7 +250,7 @@ private fun RecentSearchRow(entry: RecentSearchUi, focused: Boolean, showCovers:
                 Text(
                     text = entry.query,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = if (focused) theme.focusAccent else theme.textPrimary,
+                    color = if (focused) theme.accentInk else theme.textPrimary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -272,7 +272,7 @@ private fun RecentSearchRow(entry: RecentSearchUi, focused: Boolean, showCovers:
             Text(
                 text = entry.query,
                 style = MaterialTheme.typography.bodyMedium,
-                color = if (focused) theme.focusAccent else theme.textPrimary,
+                color = if (focused) theme.accentInk else theme.textPrimary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f)

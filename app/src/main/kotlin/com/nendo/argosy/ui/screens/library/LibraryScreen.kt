@@ -86,7 +86,6 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -1471,7 +1470,7 @@ internal fun FilterMenuOverlay(
                         Text(
                             text = stringResource(category.labelRes),
                             style = MaterialTheme.typography.labelMedium,
-                            color = if (isCurrent) LocalArgosyTheme.current.focusAccent
+                            color = if (isCurrent) LocalArgosyTheme.current.accentInk
                                     else MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                             softWrap = false
@@ -1522,14 +1521,14 @@ internal fun FilterMenuOverlay(
                             Icon(
                                 imageVector = Icons.Default.History,
                                 contentDescription = null,
-                                tint = if (isFocused) lerp(LocalArgosyTheme.current.focusAccent, Color.White, 0.45f)
+                                tint = if (isFocused) LocalArgosyTheme.current.focusLabel
                                        else MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(Dimens.iconSm)
                             )
                             Text(
                                 text = recentQuery,
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = if (isFocused) lerp(LocalArgosyTheme.current.focusAccent, Color.White, 0.45f)
+                                color = if (isFocused) LocalArgosyTheme.current.focusLabel
                                         else MaterialTheme.colorScheme.onSurface
                             )
                         }
@@ -1609,7 +1608,7 @@ private fun FilterSearchField(
             Icon(
                 imageVector = Icons.Default.Search,
                 contentDescription = null,
-                tint = if (isFocused) lerp(focusAccent, Color.White, 0.45f)
+                tint = if (isFocused) LocalArgosyTheme.current.focusLabel
                        else MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(Dimens.iconSm)
             )
@@ -1672,7 +1671,7 @@ private fun FilterOptionItem(
             text = label,
             style = MaterialTheme.typography.bodyMedium,
             color = when {
-                isFocused -> lerp(LocalArgosyTheme.current.focusAccent, Color.White, 0.45f)
+                isFocused -> LocalArgosyTheme.current.focusLabel
                 isSelected && !isMultiSelect -> MaterialTheme.colorScheme.primary
                 else -> MaterialTheme.colorScheme.onSurface
             }
@@ -1681,7 +1680,7 @@ private fun FilterOptionItem(
             Icon(
                 imageVector = Icons.Default.Check,
                 contentDescription = null,
-                tint = if (isFocused) lerp(LocalArgosyTheme.current.focusAccent, Color.White, 0.45f)
+                tint = if (isFocused) LocalArgosyTheme.current.focusLabel
                        else MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(Dimens.iconSm)
             )

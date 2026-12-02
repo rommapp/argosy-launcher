@@ -221,7 +221,7 @@ private fun SoundCustomizationItem(
     val displayName = stringResource(labelRes)
 
     val focusAccent = LocalArgosyTheme.current.focusAccent
-    val focusedContent = lerp(focusAccent, Color.White, 0.45f)
+    val focusedContent = LocalArgosyTheme.current.focusLabel
     Row(
         modifier = Modifier
             .fillMaxWidth()

@@ -54,8 +54,8 @@ fun OptionItem(
         !isEnabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = disabledAlpha)
         isDangerous && isFocused -> lerp(LocalArgosyTheme.current.destructive, Color.White, 0.45f)
         isDangerous -> LocalArgosyTheme.current.destructive
-        isFocused -> lerp(LocalArgosyTheme.current.focusAccent, Color.White, 0.45f)
-        isSelected -> MaterialTheme.colorScheme.primary
+        isFocused -> LocalArgosyTheme.current.focusLabel
+        isSelected -> LocalArgosyTheme.current.accentInk
         else -> MaterialTheme.colorScheme.onSurface
     }
     val backgroundColor = when {
@@ -101,7 +101,7 @@ fun OptionItem(
                     Text(
                         text = it,
                         style = MaterialTheme.typography.bodySmall,
-                        color = LocalArgosyTheme.current.focusAccent
+                        color = LocalArgosyTheme.current.accentInk
                     )
                 }
             }

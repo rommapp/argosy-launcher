@@ -43,7 +43,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -460,7 +459,7 @@ private fun ScopeToggleRow(
     val theme = LocalArgosyTheme.current
     val backgroundColor = if (isFocused) theme.focusAccent.copy(alpha = 0.15f) else Color.Transparent
     val borderColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-    val contentColor = if (isFocused) lerp(theme.focusAccent, Color.White, 0.45f) else MaterialTheme.colorScheme.onSurface
+    val contentColor = if (isFocused) theme.focusLabel else MaterialTheme.colorScheme.onSurface
 
     Row(
         modifier = Modifier
@@ -550,7 +549,7 @@ private fun HotkeyRow(
     }
     val contentColor = when {
         isFocused && isConflicting -> MaterialTheme.colorScheme.onErrorContainer
-        isFocused -> lerp(theme.focusAccent, Color.White, 0.45f)
+        isFocused -> theme.focusLabel
         isConflicting -> MaterialTheme.colorScheme.error
         showWarning -> warningColor
         else -> MaterialTheme.colorScheme.onSurface

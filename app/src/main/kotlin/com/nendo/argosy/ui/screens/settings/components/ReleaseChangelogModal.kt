@@ -299,7 +299,7 @@ private fun VersionRow(
             Text(
                 text = release.tag,
                 style = MaterialTheme.typography.bodyMedium,
-                color = if (selected && !focused) theme.focusAccent else theme.textPrimary
+                color = if (selected && !focused) theme.accentInk else theme.textPrimary
             )
             if (release.prerelease) {
                 Text(

@@ -14,7 +14,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.R
 import com.nendo.argosy.data.model.SteamLauncherLinkPrompt
@@ -62,9 +61,9 @@ private fun SteamLauncherLinkRow(
     onClick: () -> Unit
 ) {
     val focusAccent = LocalArgosyTheme.current.focusAccent
-    val contentColor = if (isFocused) lerp(focusAccent, Color.White, 0.45f)
+    val contentColor = if (isFocused) LocalArgosyTheme.current.focusLabel
         else MaterialTheme.colorScheme.onSurface
-    val subtitleColor = if (isFocused) lerp(focusAccent, Color.White, 0.45f).copy(alpha = 0.8f)
+    val subtitleColor = if (isFocused) LocalArgosyTheme.current.focusLabel.copy(alpha = 0.8f)
         else MaterialTheme.colorScheme.onSurfaceVariant
     val background = if (isFocused) focusAccent.copy(alpha = 0.15f) else Color.Transparent
 

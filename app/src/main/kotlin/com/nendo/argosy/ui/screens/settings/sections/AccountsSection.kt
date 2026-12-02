@@ -213,7 +213,7 @@ private fun AccountRow(
                 Text(
                     text = account.username,
                     style = MaterialTheme.typography.titleMedium,
-                    color = if (isFocused) theme.focusAccent else MaterialTheme.colorScheme.onSurface
+                    color = if (isFocused) theme.accentInk else MaterialTheme.colorScheme.onSurface
                 )
                 Text(
                     text = account.serverLabel,
@@ -225,7 +225,7 @@ private fun AccountRow(
                 Text(
                     text = stringResource(R.string.settings_accounts_active_badge),
                     style = MaterialTheme.typography.labelSmall,
-                    color = theme.focusAccent
+                    color = theme.accentInk
                 )
             }
         }
@@ -284,7 +284,7 @@ private fun NeedsSyncCard(title: String, titles: List<String>) {
         Text(
             text = title,
             style = MaterialTheme.typography.labelSmall,
-            color = theme.focusAccent
+            color = theme.accentInk
         )
         Text(
             text = stringResource(R.string.settings_accounts_needs_sync_message),

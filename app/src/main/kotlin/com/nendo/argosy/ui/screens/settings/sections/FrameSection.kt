@@ -32,7 +32,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -223,8 +222,8 @@ private fun FrameListItem(
     val focusAccent = LocalArgosyTheme.current.focusAccent
     val backgroundColor = if (isFocused) focusAccent.copy(alpha = 0.15f) else Color.Transparent
     val contentColor = when {
-        isFocused -> lerp(focusAccent, Color.White, 0.45f)
-        isSelected -> focusAccent
+        isFocused -> LocalArgosyTheme.current.focusLabel
+        isSelected -> LocalArgosyTheme.current.accentInk
         else -> MaterialTheme.colorScheme.onSurface
     }
 

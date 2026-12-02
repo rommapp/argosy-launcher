@@ -778,6 +778,18 @@ data class CustomGridState(
             return sectionHolding(cell.lineOn(axis), sectionSettings.keys)
         }
 
+    /**
+     * The file the page or section waiting on a chosen backdrop file shows now, or null when it
+     * shows no file.
+     */
+    val pendingBackgroundFile: String?
+        get() {
+            val page = pendingBackgroundPage ?: return null
+            val section = pendingBackgroundSection
+            val settings = if (section != null) sectionSettings[section] else pageSettings[page]
+            return settings?.takeIf { it.backgroundKind == PageBackgroundKind.FILE }?.backgroundPath
+        }
+
     val currentPageSettings: GridPageSettings
         get() = if (isScrolling) {
             currentSectionStart?.let { sectionSettings[it] } ?: GridPageSettings()

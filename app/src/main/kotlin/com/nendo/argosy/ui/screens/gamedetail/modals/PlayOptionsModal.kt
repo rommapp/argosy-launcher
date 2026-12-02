@@ -24,7 +24,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -251,12 +250,12 @@ private fun PlayOptionRow(
     val disabledAlpha = 0.38f
     val contentColor = when {
         !isEnabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = disabledAlpha)
-        isFocused -> lerp(LocalArgosyTheme.current.focusAccent, Color.White, 0.45f)
+        isFocused -> LocalArgosyTheme.current.focusLabel
         else -> MaterialTheme.colorScheme.onSurface
     }
     val subtextColor = when {
         !isEnabled -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = disabledAlpha)
-        isFocused -> lerp(LocalArgosyTheme.current.focusAccent, Color.White, 0.45f).copy(alpha = 0.7f)
+        isFocused -> LocalArgosyTheme.current.focusLabel.copy(alpha = 0.7f)
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
     val backgroundColor = when {

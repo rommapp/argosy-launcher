@@ -93,7 +93,6 @@ import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.LocalInputDispatcher
 import com.nendo.argosy.ui.input.ModalInputEffect
 import com.nendo.argosy.ui.primitives.ModalActionButton
-import androidx.compose.ui.graphics.lerp
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 
@@ -102,6 +101,7 @@ fun FileBrowserScreen(
     mode: FileBrowserMode = FileBrowserMode.FOLDER_SELECTION,
     title: String? = null,
     fileFilter: FileFilter? = null,
+    initialFile: String? = null,
     onPathSelected: (String) -> Unit,
     onDismiss: () -> Unit,
     viewModel: FileBrowserViewModel = hiltViewModel()
@@ -112,9 +112,9 @@ fun FileBrowserScreen(
 
     val requestStoragePermission = rememberStorageAccessRequest(onResult = { viewModel.recheckPermission() })
 
-    LaunchedEffect(mode, fileFilter) {
+    LaunchedEffect(mode, fileFilter, initialFile) {
         viewModel.setMode(mode)
-        viewModel.setFileFilter(fileFilter)
+        viewModel.open(fileFilter, initialFile)
     }
 
     val inputHandler = remember(onDismiss, requestStoragePermission) {
@@ -398,7 +398,7 @@ private fun VolumeItem(
     val backgroundColor = if (isFocused) materialColor(SurfaceRole.FOCUS) else Color.Transparent
 
     val contentColor = if (isFocused) {
-        lerp(LocalArgosyTheme.current.focusAccent, Color.White, 0.45f)
+        LocalArgosyTheme.current.focusLabel
     } else {
         MaterialTheme.colorScheme.onSurface
     }
@@ -693,7 +693,7 @@ private fun FileBrowserRow(
     val backgroundColor = if (isFocused) materialColor(SurfaceRole.FOCUS) else Color.Transparent
 
     val contentColor = if (isFocused) {
-        lerp(LocalArgosyTheme.current.focusAccent, Color.White, 0.45f)
+        LocalArgosyTheme.current.focusLabel
     } else {
         MaterialTheme.colorScheme.onSurface
     }

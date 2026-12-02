@@ -21,8 +21,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -152,13 +150,13 @@ internal fun ConflictChoiceRow(
     val theme = LocalArgosyTheme.current
     val shape = RoundedCornerShape(Dimens.radiusControl)
     val labelColor = when {
-        isFocused -> lerp(theme.focusAccent, Color.White, 0.45f)
-        isNewer -> MaterialTheme.colorScheme.primary
+        isFocused -> theme.focusLabel
+        isNewer -> theme.accentInk
         else -> MaterialTheme.colorScheme.onSurface
     }
     val metaColor = when {
-        isFocused -> lerp(theme.focusAccent, Color.White, 0.45f).copy(alpha = 0.65f)
-        isNewer -> MaterialTheme.colorScheme.primary
+        isFocused -> theme.focusLabel.copy(alpha = 0.65f)
+        isNewer -> theme.accentInk
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
 

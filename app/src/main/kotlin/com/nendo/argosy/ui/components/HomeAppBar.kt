@@ -494,7 +494,7 @@ private fun DockControl(
     showFocusRing: Boolean = false,
     content: @Composable (Color) -> Unit
 ) {
-    val tint = if (focused) LocalArgosyTheme.current.focusAccent else MaterialTheme.colorScheme.onSurface
+    val tint = if (focused) LocalArgosyTheme.current.accentInk else MaterialTheme.colorScheme.onSurface
     Box(
         Modifier.size(slot)
             .argosyFocusIndicators(

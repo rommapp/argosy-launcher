@@ -27,7 +27,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -170,7 +169,7 @@ private fun DriverReleaseRow(
     onClick: () -> Unit
 ) {
     val displayName = release.title.ifBlank { release.tagName }
-    val focusContent = lerp(LocalArgosyTheme.current.focusAccent, Color.White, 0.45f)
+    val focusContent = LocalArgosyTheme.current.focusLabel
     Row(
         modifier = Modifier
             .fillMaxWidth()

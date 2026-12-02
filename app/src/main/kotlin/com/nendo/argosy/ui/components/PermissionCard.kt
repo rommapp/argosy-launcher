@@ -28,7 +28,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -95,7 +94,7 @@ fun PermissionRow(
 ) {
     val theme = LocalArgosyTheme.current
     val shape = RoundedCornerShape(Dimens.radiusControl)
-    val titleColor = if (isFocused) lerp(theme.focusAccent, Color.White, 0.45f) else theme.textPrimary
+    val titleColor = if (isFocused) theme.focusLabel else theme.textPrimary
     val stateSpec = permissionStateSpec()
     Row(
         modifier = modifier
@@ -175,7 +174,7 @@ private fun PermissionLeadingIcon(icon: ImageVector, state: PermissionRowState, 
     val tint = when {
         state == PermissionRowState.GRANTED -> LocalLauncherTheme.current.semanticColors.success
         state == PermissionRowState.UNAVAILABLE -> theme.textMute
-        isFocused -> lerp(theme.focusAccent, Color.White, 0.45f)
+        isFocused -> theme.focusLabel
         else -> theme.textDim
     }
     Icon(

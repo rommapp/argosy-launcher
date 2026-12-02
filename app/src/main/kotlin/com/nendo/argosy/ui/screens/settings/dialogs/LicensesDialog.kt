@@ -206,7 +206,7 @@ private fun LicenseItem(entry: LicenseEntry) {
         Text(
             text = entry.license,
             style = MaterialTheme.typography.labelSmall,
-            color = theme.focusAccent
+            color = theme.accentInk
         )
     }
 }

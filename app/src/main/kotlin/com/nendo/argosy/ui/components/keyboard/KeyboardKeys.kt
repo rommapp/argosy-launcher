@@ -190,7 +190,7 @@ private fun FunctionKeyView(
     geometry: KeyGeometry
 ) {
     val theme = LocalArgosyTheme.current
-    val iconTint = if (focused) theme.focusAccent else theme.textDim
+    val iconTint = if (focused) theme.accentInk else theme.textDim
     val shiftActive = function == FunctionKey.SHIFT && state.shift != ShiftState.OFF
     KeySurface(
         fill = theme.surfaceElevated,
@@ -202,7 +202,7 @@ private fun FunctionKeyView(
     ) {
         InputGlyph(
             button = function.binding,
-            tint = if (focused) theme.focusAccent else theme.textPrimary
+            tint = if (focused) theme.accentInk else theme.textPrimary
         )
         Spacer(modifier = Modifier.width(Dimens.spacingXs))
         when (function) {
@@ -211,7 +211,7 @@ private fun FunctionKeyView(
                     if (state.shift == ShiftState.LOCKED) R.drawable.ic_keyboard_shift_locked else R.drawable.ic_keyboard_shift
                 ),
                 contentDescription = null,
-                tint = if (shiftActive) theme.focusAccent else iconTint,
+                tint = if (shiftActive) theme.accentInk else iconTint,
                 modifier = Modifier.size(Dimens.iconSm)
             )
             FunctionKey.BACKSPACE -> Icon(

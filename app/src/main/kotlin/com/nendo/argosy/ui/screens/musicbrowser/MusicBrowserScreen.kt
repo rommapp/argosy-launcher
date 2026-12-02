@@ -58,7 +58,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
@@ -685,7 +684,7 @@ private fun MusicTrackRow(
     onPreview: () -> Unit
 ) {
     val focusAccent = LocalArgosyTheme.current.focusAccent
-    val focusedContent = lerp(focusAccent, Color.White, 0.45f)
+    val focusedContent = LocalArgosyTheme.current.focusLabel
     val successColor = LocalLauncherTheme.current.semanticColors.success
     val rowShape = RoundedCornerShape(Dimens.radiusMd)
     val borderModifier = if (isInPlaylist) {
@@ -720,8 +719,8 @@ private fun MusicTrackRow(
                     null
                 },
                 tint = when {
-                    isPreviewing -> MaterialTheme.colorScheme.primary
-                    isInPlaylist -> focusAccent
+                    isPreviewing -> LocalArgosyTheme.current.accentInk
+                    isInPlaylist -> LocalArgosyTheme.current.accentInk
                     isDownloaded -> successColor
                     isFocused -> focusedContent
                     else -> MaterialTheme.colorScheme.onSurfaceVariant
@@ -846,7 +845,7 @@ private fun FacetPickerPopup(
     val isDarkTheme = LocalLauncherTheme.current.isDarkTheme
     val overlayColor = if (isDarkTheme) Color.Black.copy(alpha = 0.7f) else Color.White.copy(alpha = 0.5f)
     val focusAccent = LocalArgosyTheme.current.focusAccent
-    val focusedContent = lerp(focusAccent, Color.White, 0.45f)
+    val focusedContent = LocalArgosyTheme.current.focusLabel
 
     FocusedScroll(listState = listState, focusedIndex = picker.focusIndex)
 

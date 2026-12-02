@@ -148,7 +148,7 @@ fun FilePickerModal(
                 Text(
                     text = summary,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = theme.focusAccent
+                    color = theme.accentInk
                 )
                 Spacer(modifier = Modifier.height(Dimens.spacingMd))
 
@@ -384,7 +384,7 @@ private fun FilePickerFileRow(
                 Text(
                     text = parts.formatAndTags.joinToString(TAG_SEPARATOR),
                     style = MaterialTheme.typography.bodySmall,
-                    color = theme.focusAccent,
+                    color = theme.accentInk,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -398,7 +398,7 @@ private fun FilePickerFileRow(
                 pendingAdd -> Text(
                     text = stringResource(R.string.gamedetail_file_picker_pending_add),
                     style = MaterialTheme.typography.labelSmall,
-                    color = theme.focusAccent
+                    color = theme.accentInk
                 )
                 row.isDownloaded -> Text(
                     text = stringResource(R.string.gamedetail_file_picker_on_device),
@@ -412,7 +412,7 @@ private fun FilePickerFileRow(
             Icon(
                 imageVector = if (pendingAdd) Icons.Default.Download else Icons.Default.Delete,
                 contentDescription = null,
-                tint = if (pendingAdd) theme.focusAccent else theme.destructive,
+                tint = if (pendingAdd) theme.accentInk else theme.destructive,
                 modifier = Modifier.width(Dimens.iconSm)
             )
             Spacer(modifier = Modifier.width(Dimens.spacingSm))

@@ -13,7 +13,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -130,20 +129,18 @@ internal fun RaGameShelf(
                 RaGameTitle(content = content, maxLines = 2)
                 RaCount(content = content, labels = ra.labels, color = ink)
             }
-            Spacer(modifier = Modifier.weight(1f))
-            remember(shelf) { shelf.chunked(TALL_SHELF_COLUMNS) }.forEachIndexed { row, entries ->
-                RaShelfRow(
-                    entries = entries,
-                    firstIndex = row * TALL_SHELF_COLUMNS,
-                    slots = TALL_SHELF_COLUMNS,
-                    badgeSize = raTokenDp(ComponentDefaults.RaTile.tallBadgeDp),
-                    ra = ra,
-                    mode = mode,
-                    selectedIndex = selectedIndex,
-                    ledge = ledge,
-                    onBadgeTap = onBadgeTap
-                )
-            }
+            RaShelfGrid(
+                shelf = shelf,
+                columns = TALL_SHELF_COLUMNS,
+                badgeCap = raTokenDp(ComponentDefaults.RaTile.tallBadgeDp),
+                rowGap = Dimens.spacingXs,
+                ra = ra,
+                mode = mode,
+                selectedIndex = selectedIndex,
+                ledge = ledge,
+                onBadgeTap = onBadgeTap,
+                modifier = Modifier.weight(1f)
+            )
             RaProgressBar(content = content)
         }
         RaTileSize.LARGE -> Column(

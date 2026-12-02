@@ -442,7 +442,8 @@ fun ProvideArgosyThemeLocals(
             backdrop = themeState.surfaceBackdrop,
             sdkInt = Build.VERSION.SDK_INT
         ),
-        strength = surfaceMaterialStrength(themeState.surfaceMaterialStrength)
+        strength = surfaceMaterialStrength(themeState.surfaceMaterialStrength),
+        isDark = palette.isDarkTheme
     )
 
     CompositionLocalProvider(

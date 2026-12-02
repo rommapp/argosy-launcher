@@ -33,7 +33,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.R
 import com.nendo.argosy.data.emulator.EmulatorDef
@@ -334,7 +333,7 @@ private fun EmulatorPickerItem(
     val isHighlighted = isFocused && !isDisabled
     val isDownloading = downloadState is EmulatorDownloadState.Downloading
     val isFailed = downloadState is EmulatorDownloadState.Failed
-    val focusContent = lerp(LocalArgosyTheme.current.focusAccent, Color.White, 0.45f)
+    val focusContent = LocalArgosyTheme.current.focusLabel
 
     val contentAlpha = if (isDisabled) 0.5f else 1f
 

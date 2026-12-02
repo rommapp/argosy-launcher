@@ -21,9 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.style.TextOverflow
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
@@ -31,7 +29,6 @@ import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.util.clickableNoFocus
 
 private const val FOCUS_TINT_ALPHA = 0.15f
-private const val FOCUS_TEXT_LIGHTEN = 0.45f
 
 /**
  * Recent search queries under [heading], newest first. [focusedIndex] is the position within
@@ -92,7 +89,7 @@ private fun RecentSearchRow(
         Modifier
     }
     val contentColor = if (isFocused) {
-        lerp(focusAccent, Color.White, FOCUS_TEXT_LIGHTEN)
+        LocalArgosyTheme.current.focusLabel
     } else {
         null
     }

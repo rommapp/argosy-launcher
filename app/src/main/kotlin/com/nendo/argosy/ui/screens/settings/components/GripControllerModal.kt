@@ -31,7 +31,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import com.nendo.argosy.R
@@ -202,7 +201,7 @@ private fun ListeningRow() {
         Text(
             text = stringResource(R.string.settings_grip_controller_listening_title),
             style = MaterialTheme.typography.titleMedium,
-            color = theme.focusAccent
+            color = theme.accentInk
         )
         Text(
             text = stringResource(R.string.settings_grip_controller_listening_subtitle),
@@ -232,7 +231,7 @@ private fun ModalListRow(
 ) {
     val theme = LocalArgosyTheme.current
     val contentColor = if (isFocused) {
-        lerp(theme.focusAccent, Color.White, 0.45f)
+        theme.focusLabel
     } else {
         MaterialTheme.colorScheme.onSurface
     }

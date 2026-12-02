@@ -1,5 +1,7 @@
 package com.nendo.argosy.ui.components
 
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.nendo.argosy.domain.model.RA_NEXT_LOCKED_CAP
 import com.nendo.argosy.domain.model.RA_RECENT_UNLOCK_CAP
 import com.nendo.argosy.domain.model.TileRect
@@ -46,3 +48,25 @@ fun raShelfCount(size: RaTileSize, followsGame: Boolean, entryCount: Int): Int =
     minOf(entryCount, size.shelfCapacity(followsGame)).coerceAtLeast(0)
 
 fun raProgressUsesRail(total: Int): Boolean = total in 1..ComponentDefaults.RaTile.railMaxSegments
+
+/**
+ * The one badge side every row of a multi-row shelf shares: the largest side, at most [cap], at
+ * which [columns] badges fit [width] and [rows] rows, each [rowChrome] taller than its badges and
+ * [rowGap] apart, fit [height].
+ */
+fun raShelfBadgeSide(
+    width: Dp,
+    height: Dp,
+    rows: Int,
+    columns: Int,
+    columnGap: Dp,
+    rowGap: Dp,
+    rowChrome: Dp,
+    cap: Dp
+): Dp {
+    val across = columns.coerceAtLeast(1)
+    val down = rows.coerceAtLeast(1)
+    val byWidth = (width - columnGap * (across - 1)) / across
+    val byHeight = if (height == Dp.Infinity) cap else (height - rowGap * (down - 1)) / down - rowChrome
+    return minOf(cap, byWidth, byHeight).coerceAtLeast(0.dp)
+}

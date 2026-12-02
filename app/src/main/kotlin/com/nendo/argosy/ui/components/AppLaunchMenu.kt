@@ -75,7 +75,7 @@ fun AppLaunchMenuRow(number: Int, isFocused: Boolean, onClick: () -> Unit) {
     val accent = LocalArgosyTheme.current.focusAccent
     val background = if (isFocused) accent.copy(alpha = 0.15f) else Color.Transparent
     val content = if (isFocused) {
-        lerp(accent, Color.White, 0.45f)
+        LocalArgosyTheme.current.focusLabel
     } else {
         MaterialTheme.colorScheme.onSurface
     }
@@ -150,13 +150,13 @@ fun AppMenuItemRow(
     }
     val contentColor = when {
         isFocused && isDangerous -> lerp(theme.destructive, Color.White, 0.45f)
-        isFocused -> lerp(theme.focusAccent, Color.White, 0.45f)
+        isFocused -> theme.focusLabel
         isDangerous -> theme.destructive
         else -> MaterialTheme.colorScheme.onSurface
     }
     val iconColor = when {
         isFocused && isDangerous -> lerp(theme.destructive, Color.White, 0.45f)
-        isFocused -> lerp(theme.focusAccent, Color.White, 0.45f)
+        isFocused -> theme.focusLabel
         isDangerous -> theme.destructive
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
@@ -250,7 +250,7 @@ private fun AppDrawerRow(
     val accent = LocalArgosyTheme.current.focusAccent
     val background = if (isFocused) accent.copy(alpha = 0.15f) else Color.Transparent
     val content = if (isFocused) {
-        lerp(accent, Color.White, 0.45f)
+        LocalArgosyTheme.current.focusLabel
     } else {
         MaterialTheme.colorScheme.onSurface
     }

@@ -95,7 +95,7 @@ private fun TopTab(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
     ) {
-        TabIcon(orb = orb, tint = if (isSelected) accent else theme.textDim, showRunningDot = showRunningDot)
+        TabIcon(orb = orb, tint = if (isSelected) theme.accentInk else theme.textDim, showRunningDot = showRunningDot)
         Text(
             text = stringResource(orb.labelRes),
             style = MaterialTheme.typography.labelSmall,
@@ -133,7 +133,7 @@ private fun BottomTab(
                 .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingXs),
             contentAlignment = Alignment.Center
         ) {
-            TabIcon(orb = orb, tint = if (isSelected) accent else theme.textDim, showRunningDot = showRunningDot)
+            TabIcon(orb = orb, tint = if (isSelected) theme.accentInk else theme.textDim, showRunningDot = showRunningDot)
         }
         if (isSelected) {
             Text(

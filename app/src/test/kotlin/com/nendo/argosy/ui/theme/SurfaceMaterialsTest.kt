@@ -2,9 +2,11 @@ package com.nendo.argosy.ui.theme
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.luminance
 import com.nendo.argosy.data.preferences.BackdropPreset
 import com.nendo.argosy.data.preferences.SurfaceMaterial
 import com.nendo.argosy.ui.theme.backdrop.BackdropConfig
+import com.nendo.argosy.ui.theme.generated.ColorTokens
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -167,6 +169,42 @@ class SurfaceMaterialsTest {
     }
 
     @Test
+    fun lightPanelsAndRowsOffSolidKeepTheLightGroundOverABlackBackdrop() {
+        val lightSurface = ColorTokens.Scheme.Light.surface
+        listOf(ResolvedSurfaceMaterial.TRANSLUCENT, ResolvedSurfaceMaterial.GLASS).forEach { material ->
+            val light = SurfaceMaterials(material, 0f, isDark = false)
+            listOf(SurfaceRole.PANEL, SurfaceRole.ROW).forEach { role ->
+                val painted = surfacePaint(role, light, lightSurface)
+                listOf(painted.fill, painted.unsampledFill).forEach { fill ->
+                    assertTrue("$material $role ${fill.alpha}", fill.alpha >= defaults.lightGroundFloorAlpha - TOLERANCE)
+                    val ground = fill.compositeOver(Color.Black).luminance()
+                    assertTrue("$material $role ground $ground", ground >= LIGHT_GROUND_MIN_LUMINANCE)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun theLightFloorLeavesDarkSolidAndOtherRolesAlone() {
+        val dark = SurfaceMaterials(ResolvedSurfaceMaterial.TRANSLUCENT, 0f, isDark = true)
+        val light = SurfaceMaterials(ResolvedSurfaceMaterial.TRANSLUCENT, 0f, isDark = false)
+        val lightSolid = SurfaceMaterials(ResolvedSurfaceMaterial.SOLID, 0f, isDark = false)
+        assertEquals(defaults.rowMinAlpha, paint(SurfaceRole.ROW, dark, surface).fill.alpha, TOLERANCE)
+        assertEquals(defaults.panelMinAlpha, paint(SurfaceRole.PANEL, dark, surface).fill.alpha, TOLERANCE)
+        assertEquals(defaults.rowSolidAlpha, paint(SurfaceRole.ROW, lightSolid, surface).fill.alpha, TOLERANCE)
+        assertEquals(defaults.headerMinAlpha, paint(SurfaceRole.HEADER, light, surface).fill.alpha, TOLERANCE)
+        assertEquals(defaults.chromeMinAlpha, paint(SurfaceRole.CHROME, light, surface).fill.alpha, TOLERANCE)
+        assertEquals(defaults.focusMinAlpha, paint(SurfaceRole.FOCUS, light, surface).fill.alpha, TOLERANCE)
+    }
+
+    @Test
+    fun theLightFloorScalesWithAFaintBase() {
+        val light = SurfaceMaterials(ResolvedSurfaceMaterial.TRANSLUCENT, 0f, isDark = false)
+        val faint = surface.copy(alpha = 0.5f)
+        assertEquals(0.5f * defaults.lightGroundFloorAlpha, paint(SurfaceRole.ROW, light, faint).fill.alpha, TOLERANCE)
+    }
+
+    @Test
     fun storedMaterialAndStrengthReachTheThemeState() {
         val state = com.nendo.argosy.data.preferences.UserPreferences(
             surfaceMaterial = SurfaceMaterial.GLASS,
@@ -191,5 +229,6 @@ class SurfaceMaterialsTest {
 
     private companion object {
         const val TOLERANCE = 0.01f
+        const val LIGHT_GROUND_MIN_LUMINANCE = 0.5f
     }
 }

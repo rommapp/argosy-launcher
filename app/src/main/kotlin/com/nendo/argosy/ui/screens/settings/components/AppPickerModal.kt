@@ -23,7 +23,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import coil.compose.SubcomposeAsyncImage
@@ -134,9 +133,9 @@ private fun AppRow(
 ) {
     val theme = LocalArgosyTheme.current
     val background = if (isFocused) theme.focusAccent.copy(alpha = 0.15f) else Color.Transparent
-    val labelColor = if (isFocused) lerp(theme.focusAccent, Color.White, 0.45f) else MaterialTheme.colorScheme.onSurface
+    val labelColor = if (isFocused) theme.focusLabel else MaterialTheme.colorScheme.onSurface
     val subtitleColor = if (isFocused) {
-        lerp(theme.focusAccent, Color.White, 0.45f).copy(alpha = 0.7f)
+        theme.focusLabel.copy(alpha = 0.7f)
     } else {
         MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
     }

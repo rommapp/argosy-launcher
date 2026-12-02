@@ -138,6 +138,20 @@ data class FileBrowserState(
     }
 }
 
+data class BrowserLocation(val folder: String, val focusPath: String? = null)
+
+internal fun browserStartCandidates(
+    initialFile: String?,
+    rememberedFolder: String?,
+    volumeRoots: List<String>
+): List<BrowserLocation> = buildList {
+    initialFile?.takeIf { it.startsWith("/") }?.let { file ->
+        parentPathOf(file)?.let { add(BrowserLocation(it, file)) }
+    }
+    rememberedFolder?.takeIf { it.isNotEmpty() }?.let { add(BrowserLocation(it)) }
+    volumeRoots.firstOrNull()?.let { add(BrowserLocation(it)) }
+}
+
 internal fun samePath(a: String, b: String): Boolean = a.trimEnd('/') == b.trimEnd('/')
 
 internal fun parentPathOf(path: String): String? {

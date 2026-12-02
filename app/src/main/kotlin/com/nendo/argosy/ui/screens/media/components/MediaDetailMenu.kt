@@ -40,7 +40,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
@@ -194,8 +193,8 @@ private fun MediaMenuRow(
 ) {
     val theme = LocalArgosyTheme.current
     val contentColor = when {
-        focused -> lerp(theme.focusAccent, Color.White, 0.45f)
-        selected -> theme.focusAccent
+        focused -> theme.focusLabel
+        selected -> theme.accentInk
         else -> theme.textDim
     }
 

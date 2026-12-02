@@ -74,10 +74,11 @@ fun QuickMenuChip(text: String, tone: ChipTone = ChipTone.NEUTRAL, modifier: Mod
         ChipTone.SUCCESS -> semantic.success
         ChipTone.RUNNING -> semantic.progress
     }
+    val ink = if (tone == ChipTone.ACCENT) theme.accentInk else tint
     Text(
         text = text,
         style = MaterialTheme.typography.labelSmall,
-        color = tint ?: theme.textPrimary,
+        color = ink ?: theme.textPrimary,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         modifier = modifier

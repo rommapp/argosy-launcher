@@ -219,7 +219,7 @@ private fun DrawerStatusBar(
             Text(
                 text = rommUsername ?: stringResource(R.string.ui_drawer_account_none),
                 style = MaterialTheme.typography.labelLarge,
-                color = if (isFocused) theme.focusAccent else MaterialTheme.colorScheme.onSurface,
+                color = if (isFocused) theme.accentInk else MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )

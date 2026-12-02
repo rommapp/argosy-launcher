@@ -22,9 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.R
@@ -278,7 +276,7 @@ private fun FontPreviewFocusedRow() {
     val shape = RoundedCornerShape(Dimens.radiusControl)
     val accent = LocalArgosyTheme.current.focusAccent
     val surface = MaterialTheme.colorScheme.surface
-    val contentColor = lerp(accent, Color.White, 0.45f)
+    val contentColor = LocalArgosyTheme.current.focusLabel
     Row(
         modifier = Modifier
             .fillMaxWidth()

@@ -207,7 +207,7 @@ private fun TakeoverInfo(
             style = MaterialTheme.typography.labelSmall.copy(
                 letterSpacing = ComponentDefaults.HomeColumns.kickerTrackingRatio.em
             ),
-            color = LocalArgosyTheme.current.focusAccent,
+            color = LocalArgosyTheme.current.accentInk,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )

@@ -897,6 +897,7 @@ object ComponentDefaults {
         const val chromeMinAlpha = 0.4f
         const val chromeMaxAlpha = 0.85f
         const val glassFillRatio = 0.65f
+        const val lightGroundFloorAlpha = 0.85f
         const val glassMinSdk = 31
         const val glassSampleDownscale = 4f
         const val glassMaxBlurHz = 30

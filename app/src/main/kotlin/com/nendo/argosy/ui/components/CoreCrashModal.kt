@@ -16,7 +16,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -139,7 +138,7 @@ private fun CoreCrashOptionRow(
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = if (focused) FontWeight.Bold else FontWeight.Normal,
             color = if (focused) {
-                lerp(LocalArgosyTheme.current.focusAccent, Color.White, 0.45f)
+                LocalArgosyTheme.current.focusLabel
             } else {
                 MaterialTheme.colorScheme.onSurface
             }

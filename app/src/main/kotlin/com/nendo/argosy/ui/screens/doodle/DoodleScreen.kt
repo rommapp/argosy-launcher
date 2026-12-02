@@ -45,7 +45,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalFocusManager
@@ -557,7 +556,7 @@ private fun SizeSelector(
                     text = "${size.pixels}",
                     style = MaterialTheme.typography.labelMedium,
                     color = when {
-                        isSizeFocused -> lerp(LocalArgosyTheme.current.focusAccent, Color.White, 0.45f)
+                        isSizeFocused -> LocalArgosyTheme.current.focusLabel
                         isSelected -> MaterialTheme.colorScheme.primary
                         else -> MaterialTheme.colorScheme.onSurface
                     }
@@ -886,7 +885,7 @@ private fun GamePickerDialog(
                     Text(
                         text = stringResource(R.string.doodle_game_picker_no_game),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = if (isNoneFocused) lerp(LocalArgosyTheme.current.focusAccent, Color.White, 0.45f)
+                        color = if (isNoneFocused) LocalArgosyTheme.current.focusLabel
                         else MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -924,14 +923,14 @@ private fun GamePickerDialog(
                         Text(
                             text = item.title,
                             style = MaterialTheme.typography.bodyMedium,
-                            color = if (isItemFocused) lerp(LocalArgosyTheme.current.focusAccent, Color.White, 0.45f)
+                            color = if (isItemFocused) LocalArgosyTheme.current.focusLabel
                             else MaterialTheme.colorScheme.onSurface
                         )
                         if (item.platform != null) {
                             Text(
                                 text = item.platform,
                                 style = MaterialTheme.typography.labelSmall,
-                                color = if (isItemFocused) lerp(LocalArgosyTheme.current.focusAccent, Color.White, 0.45f).copy(alpha = 0.7f)
+                                color = if (isItemFocused) LocalArgosyTheme.current.focusLabel.copy(alpha = 0.7f)
                                 else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                             )
                         }

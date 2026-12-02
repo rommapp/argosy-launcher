@@ -144,7 +144,7 @@ internal fun KeyboardEcho(
                 Text(
                     text = pasteLabel,
                     style = MaterialTheme.typography.labelMedium,
-                    color = if (pasteFocused) theme.focusAccent else theme.textPrimary,
+                    color = if (pasteFocused) theme.accentInk else theme.textPrimary,
                     maxLines = 1,
                     modifier = Modifier.padding(start = Dimens.spacingXs)
                 )

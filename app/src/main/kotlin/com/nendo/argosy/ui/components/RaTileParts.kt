@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -91,14 +92,15 @@ internal fun RaShelfRow(
     modifier: Modifier = Modifier,
     dividerAfterFirst: Boolean = false
 ) {
-    val gap = Dimens.spacingSm
+    val gap = raShelfGap()
     val ledgeThickness = Dimens.borderMedium
+    val chrome = raShelfRowChrome()
     val divides = dividerAfterFirst && entries.size > 1
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
         val children = slots + if (divides) 1 else 0
         val rules = if (divides) Dimens.borderThin else 0.dp
         val room = maxWidth - gap * (children - 1) - rules
-        val tall = if (constraints.hasBoundedHeight) maxHeight - Dimens.spacingXs - ledgeThickness else badgeSize
+        val tall = if (constraints.hasBoundedHeight) maxHeight - chrome else badgeSize
         val side = minOf(badgeSize, room / slots.coerceAtLeast(1), tall).coerceAtLeast(0.dp)
         Row(
             modifier = Modifier
@@ -112,7 +114,7 @@ internal fun RaShelfRow(
                         strokeWidth = stroke
                     )
                 }
-                .padding(bottom = Dimens.spacingXs + ledgeThickness),
+                .padding(bottom = chrome),
             horizontalArrangement = Arrangement.spacedBy(gap),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -128,6 +130,60 @@ internal fun RaShelfRow(
                     onBadgeTap = onBadgeTap
                 )
                 if (divides && offset == 0) RaVerticalRule(height = side)
+            }
+        }
+    }
+}
+
+@Composable
+private fun raShelfGap(): Dp = Dimens.spacingSm
+
+@Composable
+private fun raShelfRowChrome(): Dp = Dimens.spacingXs + Dimens.borderMedium
+
+@Composable
+internal fun RaShelfGrid(
+    shelf: List<RaBrowseEntry>,
+    columns: Int,
+    badgeCap: Dp,
+    rowGap: Dp,
+    ra: RaTileUi,
+    mode: RaFeaturedMode,
+    selectedIndex: Int?,
+    ledge: Color,
+    onBadgeTap: ((Int) -> Unit)?,
+    modifier: Modifier = Modifier
+) {
+    val rows = remember(shelf, columns) { shelf.chunked(columns.coerceAtLeast(1)) }
+    val gap = raShelfGap()
+    val chrome = raShelfRowChrome()
+    BoxWithConstraints(modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.BottomStart) {
+        val side = raShelfBadgeSide(
+            width = maxWidth,
+            height = if (constraints.hasBoundedHeight) maxHeight else Dp.Infinity,
+            rows = rows.size,
+            columns = columns,
+            columnGap = gap,
+            rowGap = rowGap,
+            rowChrome = chrome,
+            cap = badgeCap
+        )
+        Column(
+            modifier = Modifier.wrapContentHeight(align = Alignment.Bottom, unbounded = true),
+            verticalArrangement = Arrangement.spacedBy(rowGap)
+        ) {
+            rows.forEachIndexed { row, entries ->
+                RaShelfRow(
+                    entries = entries,
+                    firstIndex = row * columns,
+                    slots = columns,
+                    badgeSize = side,
+                    ra = ra,
+                    mode = mode,
+                    selectedIndex = selectedIndex,
+                    ledge = ledge,
+                    onBadgeTap = onBadgeTap
+                )
             }
         }
     }

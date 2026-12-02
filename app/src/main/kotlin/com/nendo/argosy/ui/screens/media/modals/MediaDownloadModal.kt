@@ -32,9 +32,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -280,7 +278,7 @@ private fun MediaDownloadOptionRow(
     val labelColor by animateColorAsState(
         targetValue = when {
             !option.enabled -> theme.textMute
-            focused -> lerp(theme.focusAccent, Color.White, 0.45f)
+            focused -> theme.focusLabel
             else -> theme.textPrimary
         },
         animationSpec = Motion.focusColorSpec,

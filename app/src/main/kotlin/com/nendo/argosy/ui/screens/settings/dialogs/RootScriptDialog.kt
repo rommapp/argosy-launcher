@@ -319,7 +319,7 @@ private fun WrittenContent(result: RootScriptResult.Written) {
         Text(
             text = result.scriptPath,
             style = MaterialTheme.typography.bodySmall,
-            color = theme.focusAccent
+            color = theme.accentInk
         )
 
         Spacer(Modifier.height(Dimens.spacingXs))

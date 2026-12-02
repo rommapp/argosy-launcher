@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,7 +16,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -243,20 +241,18 @@ private fun RaAccountShelf(
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
         ) {
             RaTally(content = content, labels = ra.labels, numberStyle = bigNumber, modifier = band)
-            Spacer(modifier = Modifier.weight(1f))
-            remember(shelf) { shelf.chunked(TALL_SHELF_COLUMNS) }.forEachIndexed { row, entries ->
-                RaShelfRow(
-                    entries = entries,
-                    firstIndex = row * TALL_SHELF_COLUMNS,
-                    slots = TALL_SHELF_COLUMNS,
-                    badgeSize = raTokenDp(ComponentDefaults.RaTile.tallBadgeDp),
-                    ra = ra,
-                    mode = mode,
-                    selectedIndex = selectedIndex,
-                    ledge = ledge,
-                    onBadgeTap = onBadgeTap
-                )
-            }
+            RaShelfGrid(
+                shelf = shelf,
+                columns = TALL_SHELF_COLUMNS,
+                badgeCap = raTokenDp(ComponentDefaults.RaTile.tallBadgeDp),
+                rowGap = Dimens.spacingSm,
+                ra = ra,
+                mode = mode,
+                selectedIndex = selectedIndex,
+                ledge = ledge,
+                onBadgeTap = onBadgeTap,
+                modifier = Modifier.weight(1f)
+            )
         }
         RaTileSize.LARGE -> Column(
             modifier = Modifier

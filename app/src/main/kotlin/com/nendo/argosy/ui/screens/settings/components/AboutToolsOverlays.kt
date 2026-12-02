@@ -124,7 +124,7 @@ private fun ControllerTestOverlay(open: Boolean, pad: ControllerTestPad?, tools:
                     Text(
                         text = stringResource(R.string.about_tools_controller_hint),
                         style = MaterialTheme.typography.bodySmall,
-                        color = theme.focusAccent
+                        color = theme.accentInk
                     )
                     Row(
                         modifier = Modifier.fillMaxWidth(),

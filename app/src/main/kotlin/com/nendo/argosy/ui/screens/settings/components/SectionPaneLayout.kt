@@ -26,6 +26,7 @@ import com.nendo.argosy.ui.components.SectionHeaderLockScroll
 import com.nendo.argosy.ui.components.surfaceMaterial
 import com.nendo.argosy.ui.theme.AspectRatioClass
 import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.SurfaceRole
 import com.nendo.argosy.ui.util.verticalEdgeFade
 import com.nendo.argosy.ui.theme.LocalUiScale
@@ -255,7 +256,7 @@ private fun NavItem(
     onClick: () -> Unit
 ) {
     val textColor = if (isActive) {
-        MaterialTheme.colorScheme.primary
+        LocalArgosyTheme.current.accentInk
     } else {
         MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
     }

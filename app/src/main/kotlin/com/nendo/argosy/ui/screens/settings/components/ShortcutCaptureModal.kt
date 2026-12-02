@@ -98,7 +98,7 @@ private fun ShortcutListeningRow(rejectedKey: Int?) {
         Text(
             text = stringResource(R.string.settings_navigation_shortcut_capture_prompt),
             style = MaterialTheme.typography.titleMedium,
-            color = theme.focusAccent
+            color = theme.accentInk
         )
         Text(
             text = if (rejectedKey != null) {

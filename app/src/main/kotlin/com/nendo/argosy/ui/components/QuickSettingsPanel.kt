@@ -301,7 +301,7 @@ private fun QuickSettingsRailItem(
         Icon(
             imageVector = page.icon,
             contentDescription = stringResource(page.titleRes),
-            tint = if (isActive) theme.focusAccent else theme.textDim,
+            tint = if (isActive) theme.accentInk else theme.textDim,
             modifier = Modifier.size(Dimens.iconMd)
         )
     }

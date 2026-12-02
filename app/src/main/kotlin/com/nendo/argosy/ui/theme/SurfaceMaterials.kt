@@ -27,7 +27,8 @@ data class SurfacePaint(
 
 data class SurfaceMaterials(
     val material: ResolvedSurfaceMaterial = ResolvedSurfaceMaterial.SOLID,
-    val strength: Float = surfaceMaterialStrength(Defaults.strengthDefault)
+    val strength: Float = surfaceMaterialStrength(Defaults.strengthDefault),
+    val isDark: Boolean = true
 )
 
 val LocalSurfaceMaterials = staticCompositionLocalOf { SurfaceMaterials() }
@@ -59,8 +60,8 @@ fun surfaceMaterialStrength(percent: Int): Float {
 
 /**
  * The paint for a [role] surface whose solid look is [base]. [under] is what a FOCUS fill sits on
- * in the solid material. CANVAS stays [base] in every material, and CHROME samples the backdrop in
- * every material. No material outlines a surface.
+ * in the solid material. CANVAS stays [base] in every material, CHROME samples the backdrop in
+ * every material, and a light PANEL or ROW off SOLID never drops below the light ground floor.
  */
 fun surfacePaint(
     role: SurfaceRole,
@@ -79,8 +80,15 @@ fun surfacePaint(
         return SurfacePaint(fill, samplesBackdrop = role == SurfaceRole.CHROME)
     }
     val glass = material == ResolvedSurfaceMaterial.GLASS && role.frostsAsGlass
-    val translucent = base.copy(alpha = (base.alpha * role.translucentAlpha(materials.strength)).coerceIn(0f, 1f))
-    val fill = if (glass) translucent.copy(alpha = translucent.alpha * Defaults.glassFillRatio) else translucent
+    val floor = if (!materials.isDark && role.floorsInLight) Defaults.lightGroundFloorAlpha else 0f
+    val translucentRatio = role.translucentAlpha(materials.strength).coerceAtLeast(floor)
+    val translucent = base.copy(alpha = (base.alpha * translucentRatio).coerceIn(0f, 1f))
+    val fill = if (glass) {
+        val glassRatio = (translucentRatio * Defaults.glassFillRatio).coerceAtLeast(floor)
+        base.copy(alpha = (base.alpha * glassRatio).coerceIn(0f, 1f))
+    } else {
+        translucent
+    }
     return SurfacePaint(
         fill = fill,
         samplesBackdrop = glass || role == SurfaceRole.CHROME,
@@ -112,6 +120,9 @@ private val SurfaceRole.solidAlpha: Float
 
 private val SurfaceRole.frostsAsGlass: Boolean
     get() = this == SurfaceRole.PANEL || this == SurfaceRole.HEADER || this == SurfaceRole.CHROME
+
+private val SurfaceRole.floorsInLight: Boolean
+    get() = this == SurfaceRole.PANEL || this == SurfaceRole.ROW
 
 private fun SurfaceRole.translucentAlpha(strength: Float): Float {
     val (low, high) = when (this) {

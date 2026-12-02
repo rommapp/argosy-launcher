@@ -38,10 +38,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -250,7 +248,7 @@ private fun PinRow(
     }
 
     val focusAccent = LocalArgosyTheme.current.focusAccent
-    val focusedContentColor = lerp(focusAccent, Color.White, 0.45f)
+    val focusedContentColor = LocalArgosyTheme.current.focusLabel
 
     Row(
         modifier = modifier

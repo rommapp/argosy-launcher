@@ -197,7 +197,7 @@ private fun AccentCountViewAllCard(
             Icon(
                 Icons.Default.GridView,
                 contentDescription = null,
-                tint = theme.focusAccent,
+                tint = theme.accentInk,
                 modifier = Modifier.size(ComponentDefaults.Carousel.viewAllIconSize.dp)
             )
             Spacer(modifier = Modifier.height(Dimens.spacingXs))
@@ -205,7 +205,7 @@ private fun AccentCountViewAllCard(
                 text = stringResource(R.string.ui_view_all_remaining_count, remainingCount),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = theme.focusAccent
+                color = theme.accentInk
             )
             Text(
                 text = stringResource(R.string.ui_view_all_accent_label),

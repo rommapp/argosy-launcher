@@ -376,22 +376,15 @@
     <string name="ui_tile_picker_empty_media">जोड़ने के लिए कोई टाइटल नहीं</string>
     <string name="ui_tile_picker_empty_features">कोई विजेट उपलब्ध नहीं</string>
     <string name="ui_tile_picker_empty_ra_games">RetroAchievements द्वारा पहचाना गया कोई गेम नहीं</string>
-    <string name="ui_feature_setup_title">यादृच्छिक गेम</string>
-    <string name="ui_feature_setup_title_library_link">लाइब्रेरी लिंक</string>
-    <string name="ui_feature_setup_step_mode">यह टाइल क्या दिखाती है</string>
     <string name="ui_feature_setup_mode_account">खाता अवलोकन</string>
     <string name="ui_feature_setup_mode_track">एक गेम ट्रैक करें</string>
-    <string name="ui_feature_setup_step_filters">यह किनमें से चुन सकता है</string>
     <string name="ui_feature_setup_step_platforms">प्लेटफ़ॉर्म</string>
     <string name="ui_feature_setup_step_genres">शैलियाँ</string>
     <string name="ui_feature_setup_downloaded_only">केवल डाउनलोड किए गए गेम</string>
     <string name="ui_feature_setup_never_played">कभी नहीं खेले गए</string>
     <string name="ui_feature_setup_platforms">प्लेटफ़ॉर्म</string>
     <string name="ui_feature_setup_genres">शैलियाँ</string>
-    <string name="ui_feature_setup_step_library_link">लाइब्रेरी किस पर खुलेगी</string>
     <string name="ui_feature_setup_step_series">शृंखला</string>
-    <string name="ui_feature_setup_step_players">खिलाड़ी</string>
-    <string name="ui_feature_setup_step_sort">क्रम</string>
     <string name="ui_feature_setup_source">दिखाएँ</string>
     <string name="ui_feature_setup_series">शृंखला</string>
     <string name="ui_feature_setup_players">खिलाड़ी</string>
@@ -400,9 +393,7 @@
     <string name="ui_feature_setup_sort_descending">अवरोही</string>
     <string name="ui_feature_setup_done">हो गया</string>
     <string name="ui_feature_setup_any">कोई भी</string>
-    <string name="ui_feature_setup_selected_count">%1$d चयनित</string>
     <string name="ui_tile_picker_empty_search">उस खोज से कुछ मेल नहीं खाता</string>
-    <string name="ui_tile_picker_delete_page">पेज हटाएं</string>
 
     <string name="ui_page_chooser_title_focus_game">अगला खेलें</string>
     <string name="ui_page_chooser_title_backdrop">बैकड्रॉप</string>
@@ -411,9 +402,6 @@
     <string name="ui_page_chooser_subtitle_game_art">आर्टवर्क और स्क्रीनशॉट</string>
     <string name="ui_page_chooser_subtitle_backdrop">यह पेज अपनी टाइलों के पीछे क्या दिखाता है</string>
     <string name="ui_page_chooser_subtitle_music">यह पेज क्या चलाता है</string>
-    <string name="ui_page_chooser_footer_navigate">नेविगेट</string>
-    <string name="ui_page_chooser_footer_choose">चुनें</string>
-    <string name="ui_page_chooser_footer_back">वापस</string>
     <string name="ui_page_chooser_search_placeholder">गेम खोजें...</string>
     <string name="ui_page_chooser_loading">लोड हो रहा है...</string>
     <string name="ui_page_chooser_empty">यहां चुनने के लिए कुछ नहीं है।</string>
@@ -1310,7 +1298,6 @@
     <string name="ui_status_bar_now_playing_desc">&#x905;&#x92D;&#x940; &#x91A;&#x932; &#x930;&#x939;&#x93E; &#x939;&#x948;</string>
     <string name="ui_folder_default_name">फ़ोल्डर</string>
     <string name="ui_folder_overlay_hint_remove">फ़ोल्डर से हटाएँ</string>
-    <string name="ui_folder_appearance_title">फ़ोल्डर का रूप</string>
     <string name="ui_folder_appearance_cover">कवर</string>
     <string name="ui_folder_appearance_cover_mosaic">मोज़ेक</string>
     <string name="ui_folder_appearance_cover_image">चित्र</string>
@@ -1345,15 +1332,11 @@
     <string name="ui_folder_overlay_empty_auto">इस फ़ोल्डर से कोई गेम मेल नहीं खाता</string>
     <string name="ui_folder_chooser_title">फ़ोल्डर में ले जाएँ</string>
     <string name="ui_folder_chooser_new">नया फ़ोल्डर</string>
-    <string name="ui_folder_name_title_new">नया फ़ोल्डर</string>
     <string name="ui_folder_name_title_rename">फ़ोल्डर का नाम बदलें</string>
     <string name="ui_folder_name_label">फ़ोल्डर का नाम</string>
     <string name="ui_folder_name_confirm">सहेजें</string>
     <string name="ui_folder_name_cancel">रद्द करें</string>
-    <string name="ui_feature_setup_title_auto_folder">ऑटो फ़ोल्डर</string>
-    <string name="ui_feature_setup_step_auto_folder">इस फ़ोल्डर में कौन से गेम हों</string>
     <string name="ui_feature_setup_step_developers">डेवलपर</string>
-    <string name="ui_feature_setup_step_release_year">रिलीज़ वर्ष</string>
     <string name="ui_feature_setup_step_play_status">खेलने की स्थिति</string>
     <string name="ui_feature_setup_developers">डेवलपर</string>
     <string name="ui_feature_setup_release_year">रिलीज़ वर्ष</string>

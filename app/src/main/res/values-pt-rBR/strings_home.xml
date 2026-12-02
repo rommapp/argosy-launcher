@@ -33,6 +33,7 @@
     <string name="home_footer_editor_done">Concluir</string>
     <string name="home_footer_editor_hold_remove">Segure para remover</string>
     <string name="home_footer_editor_hold_delete">Segure para excluir</string>
+    <string name="home_editor_level_folder">Pasta</string>
     <string name="home_editor_level_tile">Ficha</string>
     <string name="home_editor_level_page">Página</string>
     <string name="home_editor_level_all">Todas as páginas</string>
@@ -43,7 +44,6 @@
     <string name="home_editor_card_outline">Contorno</string>
     <string name="home_editor_card_cover">Imagem de capa</string>
     <string name="home_editor_card_name">Nome</string>
-    <string name="home_editor_card_filters">Filtros</string>
     <string name="home_editor_card_tile_setup">Conta ou jogo</string>
     <string name="home_editor_card_order">Ordem</string>
     <string name="home_grid_picker_ra_track_title">Acompanhar um jogo</string>
@@ -54,7 +54,10 @@
     <string name="home_editor_card_playlist">Playlist</string>
     <string name="home_editor_card_folder">Mover para pasta</string>
     <string name="home_editor_card_rename">Renomear</string>
-    <string name="home_editor_card_appearance">Aparência</string>
+    <string name="home_editor_card_open">Abrir pasta</string>
+    <string name="home_editor_card_picture">Imagem</string>
+    <string name="home_editor_card_take_out">Tirar da pasta</string>
+    <string name="home_editor_notice_auto_folder">Pastas automáticas se preenchem sozinhas pelos filtros</string>
     <string name="home_editor_card_remove">Remover ficha</string>
     <string name="home_editor_card_backdrop">Fundo</string>
     <string name="home_editor_card_music">Música</string>

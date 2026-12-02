@@ -13,7 +13,6 @@ import com.nendo.argosy.domain.model.FeatureTileKind
 import com.nendo.argosy.domain.model.HomeGridKind
 import com.nendo.argosy.domain.model.HomeTile
 import com.nendo.argosy.domain.model.LibraryLinkFilters
-import com.nendo.argosy.domain.model.StickerOutline
 import com.nendo.argosy.domain.model.TileCoverScale
 import com.nendo.argosy.domain.model.TileImageSource
 import com.nendo.argosy.ui.components.DecorKind
@@ -34,7 +33,6 @@ import com.nendo.argosy.ui.components.CustomTileMenuAction
 import com.nendo.argosy.ui.components.EditorArea
 import com.nendo.argosy.ui.components.EditorCardId
 import com.nendo.argosy.ui.components.EditorLevel
-import com.nendo.argosy.ui.components.FolderAppearanceRow
 import com.nendo.argosy.ui.components.GridPageSettings
 import com.nendo.argosy.ui.components.PicturePurpose
 import com.nendo.argosy.ui.components.PageChooserAction
@@ -79,28 +77,29 @@ class CustomGridCoordinator(
     private val onOpenOnScreen: ((HomeTileTargetRef, AppMenuRow.OpenOnScreen) -> Unit)? = null,
     private val autoFolderGames: (suspend (LibraryLinkFilters) -> List<Long>)? = null,
     private val onGridConfig: ((CustomGridConfig) -> Unit)? = null,
+    private val onNotice: ((Int) -> Unit)? = null,
     private val read: () -> CustomGridState,
     private val write: ((CustomGridState) -> CustomGridState) -> Unit
 ) {
 
     val state: CustomGridState get() = read()
 
-    private val folderController = FolderController(
+    internal val folderController = FolderController(
         scope = scope,
         repository = repository,
         ownerUserId = ownerUserId,
         autoFolderGames = autoFolderGames,
         defaultFolderName = { context.getString(R.string.ui_folder_default_name) },
+        onNotice = onNotice,
         read = read,
         write = write
     )
 
-    private val appearanceController = FolderAppearanceController(
+    internal val tileLook = TileLookController(
         scope = scope,
         repository = repository,
         read = read,
-        write = write,
-        choosePicture = { purpose -> choosePicture(purpose) }
+        write = write
     )
 
     val filters = TileFilterController(
@@ -371,8 +370,13 @@ class CustomGridCoordinator(
                 menuListsHidden = false,
                 folderOverlay = null,
                 folderChooser = null,
-                folderAppearance = null,
-                editor = it.editor?.copy(solo = null, thumbIndex = 0)
+                editor = it.editor?.let { editor ->
+                    editor.copy(
+                        level = if (editor.level == EditorLevel.FOLDER) EditorLevel.TILE else editor.level,
+                        solo = null,
+                        thumbIndex = 0
+                    )
+                }
             )
         }
     }
@@ -684,6 +688,17 @@ class CustomGridCoordinator(
      * needs tidying.
      */
     fun commitEdit() {
+        when (folderController.dropHeldTile()) {
+            FolderDrop.FILED -> {
+                clearEdit()
+                return
+            }
+            FolderDrop.REFUSED -> {
+                cancelEdit()
+                return
+            }
+            FolderDrop.NONE -> Unit
+        }
         val current = read()
         val draft = current.editingRect
         val stored = current.editingTileId?.let { id -> current.tiles.firstOrNull { it.id == id } }
@@ -809,16 +824,6 @@ class CustomGridCoordinator(
         scope.launch { tiles.remove(tile.id) }
     }
 
-    internal fun updateFocusedSticker(transform: (StickerOutline) -> StickerOutline) {
-        val tile = read().focusedTile ?: return
-        val sticker = tile.target as? HomeTileTargetRef.Sticker ?: return
-        val retargeted = sticker.copy(outline = transform(sticker.outline))
-        write { state ->
-            state.copy(tiles = state.tiles.map { if (it.id == tile.id) it.copy(target = retargeted) else it })
-        }
-        retargetTile(tile.id, retargeted, emptyList())
-    }
-
     internal fun stepOffDecor() {
         val current = read()
         if (!current.isCellOccupied || current.focusedTile != null) return
@@ -828,8 +833,6 @@ class CustomGridCoordinator(
     internal fun openFolderChooser() = folderController.openChooser()
 
     internal fun beginFolderRename() = folderController.beginRename()
-
-    internal fun openFolderAppearance() = appearanceController.open()
 
     fun openFolder(tile: HomeTile) = folderController.open(tile)
 
@@ -851,25 +854,9 @@ class CustomGridCoordinator(
 
     fun cancelFolderNaming() = folderController.cancelNaming()
 
-    fun closeFolderAppearance(): Boolean = appearanceController.close()
-
-    fun moveFolderAppearanceFocus(delta: Int) = appearanceController.moveFocus(delta)
-
-    fun focusFolderAppearanceRow(index: Int) = appearanceController.focusRow(index)
-
-    fun cycleFolderAppearance(delta: Int): Boolean = appearanceController.cycleFocused(delta)
-
-    fun cycleFolderAppearanceRow(row: FolderAppearanceRow, delta: Int): Boolean =
-        appearanceController.cycle(row, delta)
-
-    fun confirmFolderAppearance(): Boolean = appearanceController.confirmFocused()
-
-    fun activateFolderAppearanceRow(row: FolderAppearanceRow): Boolean = appearanceController.activate(row)
-
-    internal fun setFocusedCoverScale(scale: TileCoverScale) {
-        val tile = read().focusedTile ?: return
+    internal fun setTileCoverScale(tileId: Long, scale: TileCoverScale) {
         val tiles = repository ?: return
-        scope.launch { tiles.setCoverScale(tile.id, scale) }
+        scope.launch { tiles.setCoverScale(tileId, scale) }
     }
 
     /**
@@ -1266,7 +1253,7 @@ class CustomGridCoordinator(
         when (val target = entry.target) {
             is HomeTileTargetRef.Folder -> {
                 closePicker()
-                folderController.beginCreate(target.rule)
+                placeOnFocusedCell(target.copy(name = context.getString(R.string.ui_folder_default_name)))
                 return
             }
             is HomeTileTargetRef.Image -> {
@@ -1331,9 +1318,10 @@ class CustomGridCoordinator(
                     DecorKind.STICKER -> HomeTileTargetRef.Sticker(source)
                 }
             )
-            is PicturePurpose.FolderCover -> appearanceController.setCoverSource(purpose.folderId, source)
-            is PicturePurpose.FolderBackdrop -> appearanceController.setBackdropSource(purpose.folderId, source)
+            is PicturePurpose.FolderCover -> tileLook.setFolderCover(purpose.folderId, source)
+            is PicturePurpose.FolderBackdrop -> tileLook.setFolderBackdrop(purpose.folderId, source)
             is PicturePurpose.TileCover -> setTileCover(purpose.tileId, source)
+            is PicturePurpose.DecorPicture -> tileLook.setDecorSource(purpose.tileId, source)
         }
     }
 

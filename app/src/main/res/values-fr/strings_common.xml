@@ -401,22 +401,15 @@
     <string name="ui_tile_picker_empty_media">Aucun titre à ajouter</string>
     <string name="ui_tile_picker_empty_features">Aucun widget disponible</string>
     <string name="ui_tile_picker_empty_ra_games">Aucun jeu reconnu par RetroAchievements</string>
-    <string name="ui_feature_setup_title">Jeu aléatoire</string>
-    <string name="ui_feature_setup_title_library_link">Lien vers la bibliothèque</string>
-    <string name="ui_feature_setup_step_mode">Ce que cette tuile affiche</string>
     <string name="ui_feature_setup_mode_account">Aperçu du compte</string>
     <string name="ui_feature_setup_mode_track">Suivre un jeu</string>
-    <string name="ui_feature_setup_step_filters">Parmi quoi choisir</string>
     <string name="ui_feature_setup_step_platforms">Plateformes</string>
     <string name="ui_feature_setup_step_genres">Genres</string>
     <string name="ui_feature_setup_downloaded_only">Seulement les jeux téléchargés</string>
     <string name="ui_feature_setup_never_played">Jamais joués</string>
     <string name="ui_feature_setup_platforms">Plateformes</string>
     <string name="ui_feature_setup_genres">Genres</string>
-    <string name="ui_feature_setup_step_library_link">Ce sur quoi la bibliothèque s\'ouvre</string>
     <string name="ui_feature_setup_step_series">Série</string>
-    <string name="ui_feature_setup_step_players">Joueurs</string>
-    <string name="ui_feature_setup_step_sort">Tri</string>
     <string name="ui_feature_setup_source">Afficher</string>
     <string name="ui_feature_setup_series">Série</string>
     <string name="ui_feature_setup_players">Joueurs</string>
@@ -425,9 +418,7 @@
     <string name="ui_feature_setup_sort_descending">Décroissant</string>
     <string name="ui_feature_setup_done">Terminé</string>
     <string name="ui_feature_setup_any">Toutes</string>
-    <string name="ui_feature_setup_selected_count">%1$d sélectionnés</string>
     <string name="ui_tile_picker_empty_search">Rien ne correspond à cette recherche</string>
-    <string name="ui_tile_picker_delete_page">Supprimer la page</string>
 
     <string name="ui_page_chooser_title_focus_game">Jouer ensuite</string>
     <string name="ui_page_chooser_title_backdrop">Arrière-plan</string>
@@ -436,9 +427,6 @@
     <string name="ui_page_chooser_subtitle_game_art">Illustrations et captures d\'écran</string>
     <string name="ui_page_chooser_subtitle_backdrop">Ce que cette page affiche derrière ses tuiles</string>
     <string name="ui_page_chooser_subtitle_music">Ce que cette page joue</string>
-    <string name="ui_page_chooser_footer_navigate">Parcourir</string>
-    <string name="ui_page_chooser_footer_choose">Choisir</string>
-    <string name="ui_page_chooser_footer_back">Retour</string>
     <string name="ui_page_chooser_search_placeholder">Rechercher des jeux...</string>
     <string name="ui_page_chooser_loading">Chargement...</string>
     <string name="ui_page_chooser_empty">Rien à choisir ici.</string>
@@ -1368,7 +1356,6 @@
     <string name="ui_status_bar_now_playing_desc">En cours de lecture</string>
     <string name="ui_folder_default_name">Dossier</string>
     <string name="ui_folder_overlay_hint_remove">Retirer du dossier</string>
-    <string name="ui_folder_appearance_title">Apparence du dossier</string>
     <string name="ui_folder_appearance_cover">Couverture</string>
     <string name="ui_folder_appearance_cover_mosaic">Mosaïque</string>
     <string name="ui_folder_appearance_cover_image">Image</string>
@@ -1403,15 +1390,11 @@
     <string name="ui_folder_overlay_empty_auto">Aucun jeu ne correspond à ce dossier</string>
     <string name="ui_folder_chooser_title">Déplacer dans un dossier</string>
     <string name="ui_folder_chooser_new">Nouveau dossier</string>
-    <string name="ui_folder_name_title_new">Nouveau dossier</string>
     <string name="ui_folder_name_title_rename">Renommer le dossier</string>
     <string name="ui_folder_name_label">Nom du dossier</string>
     <string name="ui_folder_name_confirm">Enregistrer</string>
     <string name="ui_folder_name_cancel">Annuler</string>
-    <string name="ui_feature_setup_title_auto_folder">Dossier automatique</string>
-    <string name="ui_feature_setup_step_auto_folder">Les jeux que contient ce dossier</string>
     <string name="ui_feature_setup_step_developers">Développeurs</string>
-    <string name="ui_feature_setup_step_release_year">Année de sortie</string>
     <string name="ui_feature_setup_step_play_status">Statut de jeu</string>
     <string name="ui_feature_setup_developers">Développeurs</string>
     <string name="ui_feature_setup_release_year">Année de sortie</string>

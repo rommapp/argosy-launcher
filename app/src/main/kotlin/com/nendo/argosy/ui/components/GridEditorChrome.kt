@@ -61,21 +61,31 @@ import kotlin.math.roundToInt
 
 /**
  * The editor's zoom levels as a pill. [focused] marks the pill as holding the d-pad; [scrolling] names
- * the page level for a scrolling grid's sections.
+ * the page level for a scrolling grid's sections. [folderName] adds the opened folder as the innermost
+ * segment, and is null while no folder is open.
  */
 @Composable
 fun EditorLevelPill(
     level: EditorLevel,
     focused: Boolean,
     scrolling: Boolean,
+    folderName: String?,
     onLevel: (EditorLevel) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val labels = EditorLevel.entries.map { stringResource(it.labelFor(scrolling)) }
+    val folderFallback = stringResource(R.string.home_editor_level_folder)
+    val levels = EditorLevel.entries.filter { it != EditorLevel.FOLDER || folderName != null }
+    val labels = levels.map {
+        if (it == EditorLevel.FOLDER) {
+            folderName?.takeIf { name -> name.isNotBlank() } ?: folderFallback
+        } else {
+            stringResource(it.labelFor(scrolling))
+        }
+    }
     SegmentedControl(
         options = labels,
-        selectedIndex = level.ordinal,
-        onSelect = { onLevel(EditorLevel.entries[it]) },
+        selectedIndex = levels.indexOf(level).coerceAtLeast(0),
+        onSelect = { onLevel(levels[it]) },
         focused = focused,
         modifier = modifier.width(segmentedInlineWidth(labels))
     )

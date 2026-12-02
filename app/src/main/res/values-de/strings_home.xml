@@ -33,6 +33,7 @@
     <string name="home_footer_editor_done">Fertig</string>
     <string name="home_footer_editor_hold_remove">Halten zum Entfernen</string>
     <string name="home_footer_editor_hold_delete">Halten zum Löschen</string>
+    <string name="home_editor_level_folder">Ordner</string>
     <string name="home_editor_level_tile">Kachel</string>
     <string name="home_editor_level_page">Seite</string>
     <string name="home_editor_level_all">Alle Seiten</string>
@@ -43,7 +44,6 @@
     <string name="home_editor_card_outline">Umriss</string>
     <string name="home_editor_card_cover">Coverbild</string>
     <string name="home_editor_card_name">Name</string>
-    <string name="home_editor_card_filters">Filter</string>
     <string name="home_editor_card_tile_setup">Konto oder Spiel</string>
     <string name="home_editor_card_order">Reihenfolge</string>
     <string name="home_grid_picker_ra_track_title">Einem Spiel folgen</string>
@@ -54,7 +54,10 @@
     <string name="home_editor_card_playlist">Playlist</string>
     <string name="home_editor_card_folder">In Ordner verschieben</string>
     <string name="home_editor_card_rename">Umbenennen</string>
-    <string name="home_editor_card_appearance">Darstellung</string>
+    <string name="home_editor_card_open">Ordner öffnen</string>
+    <string name="home_editor_card_picture">Bild</string>
+    <string name="home_editor_card_take_out">Aus dem Ordner nehmen</string>
+    <string name="home_editor_notice_auto_folder">Automatische Ordner füllen sich selbst über ihre Filter</string>
     <string name="home_editor_card_remove">Kachel entfernen</string>
     <string name="home_editor_card_backdrop">Hintergrund</string>
     <string name="home_editor_card_music">Musik</string>

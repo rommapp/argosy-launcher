@@ -771,32 +771,19 @@
     <!-- Shown while choosing which game the RetroAchievements tile tracks, when RetroAchievements
          does not recognize any game in the library. -->
     <string name="ui_tile_picker_empty_ra_games">No games recognized by RetroAchievements</string>
-    <!-- Filter setup for the random game tile. -->
-    <string name="ui_feature_setup_title">Random game</string>
-    <!-- Heading of the setup panel for the RetroAchievements tile, whether placing it fresh or
-         editing one already on the grid. Proper name of an outside service, never translated. -->
-    <string name="ui_feature_setup_title_ra" translatable="false">RetroAchievements</string>
-    <!-- Heading of the setup panel for the tile that opens the library on saved filters. -->
-    <string name="ui_feature_setup_title_library_link">Library link</string>
-    <!-- Second line of the setup modal while asking whether the RetroAchievements tile follows
-         the whole account or one game. -->
-    <string name="ui_feature_setup_step_mode">What this tile shows</string>
-    <!-- Choice in that step: the tile follows the whole account. Noun phrase. -->
+    <!-- Choice on the RetroAchievements tile's setting: the tile follows the whole account. Noun
+         phrase. -->
     <string name="ui_feature_setup_mode_account">Account overview</string>
-    <!-- Choice in that step: the tile follows one game the user picks. Verb phrase. -->
+    <!-- Choice on the RetroAchievements tile's setting: the tile follows one game the user picks.
+         Verb phrase. -->
     <string name="ui_feature_setup_mode_track">Track a game</string>
-    <string name="ui_feature_setup_step_filters">What it can pick from</string>
     <string name="ui_feature_setup_step_platforms">Platforms</string>
     <string name="ui_feature_setup_step_genres">Genres</string>
     <string name="ui_feature_setup_downloaded_only">Only downloaded games</string>
     <string name="ui_feature_setup_never_played">Never played</string>
     <string name="ui_feature_setup_platforms">Platforms</string>
     <string name="ui_feature_setup_genres">Genres</string>
-    <!-- Second line of the setup panel while a library link is being filtered. -->
-    <string name="ui_feature_setup_step_library_link">What it opens the library on</string>
     <string name="ui_feature_setup_step_series">Series</string>
-    <string name="ui_feature_setup_step_players">Players</string>
-    <string name="ui_feature_setup_step_sort">Sort</string>
     <!-- Row opening the slice-of-library choice: all games, playable, favorites or hidden. -->
     <string name="ui_feature_setup_source">Show</string>
     <string name="ui_feature_setup_series">Series</string>
@@ -809,13 +796,8 @@
     <string name="ui_feature_setup_done">Done</string>
     <!-- Shown under Platforms or Genres when nothing is ticked, meaning no restriction. -->
     <string name="ui_feature_setup_any">Any</string>
-    <!-- %1$d is how many platforms or genres are ticked. -->
-    <string name="ui_feature_setup_selected_count">%1$d selected</string>
     <!-- Shown on any tab when the typed filter matches nothing. -->
     <string name="ui_tile_picker_empty_search">Nothing matches that search</string>
-    <!-- Destructive row pinned under that list. Verb phrase: removes the whole page of the
-         curated grid. -->
-    <string name="ui_tile_picker_delete_page">Delete page</string>
 
     <!-- Heading of the chooser when it is picking which game a collection tile plays next. Verb
          phrase, rendered in caps by the modal. -->
@@ -832,12 +814,6 @@
     <string name="ui_page_chooser_subtitle_backdrop">What this page shows behind its tiles</string>
     <!-- Second line under the heading while picking music. -->
     <string name="ui_page_chooser_subtitle_music">What this page plays</string>
-    <!-- Footer hint in the chooser. Verb: the directions move between the rows. -->
-    <string name="ui_page_chooser_footer_navigate">Navigate</string>
-    <!-- Footer hint in the chooser. Verb: takes the row under the cursor. -->
-    <string name="ui_page_chooser_footer_choose">Choose</string>
-    <!-- Footer hint in the chooser. Verb: returns to the previous list. -->
-    <string name="ui_page_chooser_footer_back">Back</string>
     <!-- Placeholder in the chooser's search field. -->
     <string name="ui_page_chooser_search_placeholder">Search games...</string>
     <!-- Shown in the chooser while its rows are being worked out. -->
@@ -2666,13 +2642,11 @@
     <string name="ui_folder_overlay_empty_auto">No games match this folder</string>
     <string name="ui_folder_chooser_title">Move to folder</string>
     <string name="ui_folder_chooser_new">New folder</string>
-    <string name="ui_folder_name_title_new">New folder</string>
     <string name="ui_folder_name_title_rename">Rename folder</string>
     <string name="ui_folder_name_label">Folder name</string>
     <!-- Verb: stores the folder name. -->
     <string name="ui_folder_name_confirm">Save</string>
     <string name="ui_folder_name_cancel">Cancel</string>
-    <string name="ui_folder_appearance_title">Folder appearance</string>
     <!-- Noun: the picture on the face of a folder tile. -->
     <string name="ui_folder_appearance_cover">Cover</string>
     <!-- A grid of the first members' covers drawn on the folder tile. -->
@@ -2709,10 +2683,7 @@
     <string name="ui_folder_appearance_size_small">Small</string>
     <string name="ui_folder_appearance_size_medium">Medium</string>
     <string name="ui_folder_appearance_size_large">Large</string>
-    <string name="ui_feature_setup_title_auto_folder">Auto folder</string>
-    <string name="ui_feature_setup_step_auto_folder">Which games this folder holds</string>
     <string name="ui_feature_setup_step_developers">Developers</string>
-    <string name="ui_feature_setup_step_release_year">Release year</string>
     <!-- Completion status of a game: playing, beaten, retired and so on. -->
     <string name="ui_feature_setup_step_play_status">Play status</string>
     <string name="ui_feature_setup_developers">Developers</string>

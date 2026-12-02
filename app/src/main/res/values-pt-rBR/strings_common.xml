@@ -375,22 +375,15 @@
     <string name="ui_tile_picker_empty_media">Nenhum título para adicionar</string>
     <string name="ui_tile_picker_empty_features">Nenhum widget disponível</string>
     <string name="ui_tile_picker_empty_ra_games">Nenhum jogo reconhecido pelo RetroAchievements</string>
-    <string name="ui_feature_setup_title">Jogo aleatório</string>
-    <string name="ui_feature_setup_title_library_link">Link da biblioteca</string>
-    <string name="ui_feature_setup_step_mode">O que esta ficha mostra</string>
     <string name="ui_feature_setup_mode_account">Visão geral da conta</string>
     <string name="ui_feature_setup_mode_track">Rastrear um jogo</string>
-    <string name="ui_feature_setup_step_filters">De onde pode escolher</string>
     <string name="ui_feature_setup_step_platforms">Plataformas</string>
     <string name="ui_feature_setup_step_genres">Gêneros</string>
     <string name="ui_feature_setup_downloaded_only">Somente jogos baixados</string>
     <string name="ui_feature_setup_never_played">Nunca jogado</string>
     <string name="ui_feature_setup_platforms">Plataformas</string>
     <string name="ui_feature_setup_genres">Gêneros</string>
-    <string name="ui_feature_setup_step_library_link">Em que biblioteca abre</string>
     <string name="ui_feature_setup_step_series">Séries</string>
-    <string name="ui_feature_setup_step_players">Jogadores</string>
-    <string name="ui_feature_setup_step_sort">Ordenar</string>
     <string name="ui_feature_setup_source">Mostrar</string>
     <string name="ui_feature_setup_series">Séries</string>
     <string name="ui_feature_setup_players">Jogadores</string>
@@ -399,9 +392,7 @@
     <string name="ui_feature_setup_sort_descending">Decrescente</string>
     <string name="ui_feature_setup_done">Concluído</string>
     <string name="ui_feature_setup_any">Qualquer</string>
-    <string name="ui_feature_setup_selected_count">%1$d selecionados</string>
     <string name="ui_tile_picker_empty_search">Nada corresponde a essa busca</string>
-    <string name="ui_tile_picker_delete_page">Excluir página</string>
 
     <string name="ui_page_chooser_title_focus_game">Jogar a seguir</string>
     <string name="ui_page_chooser_title_backdrop">Fundo</string>
@@ -410,9 +401,6 @@
     <string name="ui_page_chooser_subtitle_game_art">Artes e capturas de tela</string>
     <string name="ui_page_chooser_subtitle_backdrop">O que esta página mostra atrás das fichas</string>
     <string name="ui_page_chooser_subtitle_music">O que esta página toca</string>
-    <string name="ui_page_chooser_footer_navigate">Navegar</string>
-    <string name="ui_page_chooser_footer_choose">Escolher</string>
-    <string name="ui_page_chooser_footer_back">Voltar</string>
     <string name="ui_page_chooser_search_placeholder">Buscar jogos...</string>
     <string name="ui_page_chooser_loading">Carregando...</string>
     <string name="ui_page_chooser_empty">Nada aqui para escolher.</string>
@@ -1319,7 +1307,6 @@
     <string name="ui_status_bar_now_playing_desc">Tocando agora</string>
     <string name="ui_folder_default_name">Pasta</string>
     <string name="ui_folder_overlay_hint_remove">Tirar da pasta</string>
-    <string name="ui_folder_appearance_title">Aparência da pasta</string>
     <string name="ui_folder_appearance_cover">Capa</string>
     <string name="ui_folder_appearance_cover_mosaic">Mosaico</string>
     <string name="ui_folder_appearance_cover_image">Imagem</string>
@@ -1354,15 +1341,11 @@
     <string name="ui_folder_overlay_empty_auto">Nenhum jogo corresponde a esta pasta</string>
     <string name="ui_folder_chooser_title">Mover para pasta</string>
     <string name="ui_folder_chooser_new">Nova pasta</string>
-    <string name="ui_folder_name_title_new">Nova pasta</string>
     <string name="ui_folder_name_title_rename">Renomear pasta</string>
     <string name="ui_folder_name_label">Nome da pasta</string>
     <string name="ui_folder_name_confirm">Salvar</string>
     <string name="ui_folder_name_cancel">Cancelar</string>
-    <string name="ui_feature_setup_title_auto_folder">Pasta automática</string>
-    <string name="ui_feature_setup_step_auto_folder">Quais jogos esta pasta contém</string>
     <string name="ui_feature_setup_step_developers">Desenvolvedores</string>
-    <string name="ui_feature_setup_step_release_year">Ano de lançamento</string>
     <string name="ui_feature_setup_step_play_status">Status de jogo</string>
     <string name="ui_feature_setup_developers">Desenvolvedores</string>
     <string name="ui_feature_setup_release_year">Ano de lançamento</string>

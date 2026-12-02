@@ -42,6 +42,7 @@ private const val MOSAIC_SIDE = 2
 internal fun DecorTileBox(
     placement: Modifier,
     decor: DecorTileContent,
+    coverScale: TileCoverScale,
     shape: Shape,
     isFocused: Boolean,
     isOverlapped: Boolean,
@@ -81,7 +82,7 @@ internal fun DecorTileBox(
                 else -> coil.compose.AsyncImage(
                     model = rememberFileImageModel(path),
                     contentDescription = null,
-                    contentScale = ContentScale.Crop,
+                    contentScale = if (coverScale == TileCoverScale.FIT) ContentScale.Fit else ContentScale.Crop,
                     modifier = Modifier.fillMaxSize()
                 )
             }

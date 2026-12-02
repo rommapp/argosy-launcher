@@ -3,6 +3,11 @@ package com.nendo.argosy.ui.components
 import com.nendo.argosy.R
 import com.nendo.argosy.domain.model.CustomGridConfig
 import com.nendo.argosy.domain.model.FeatureTileKind
+import com.nendo.argosy.domain.model.FolderAccent
+import com.nendo.argosy.domain.model.FolderAppearance
+import com.nendo.argosy.domain.model.FolderBackdropStyle
+import com.nendo.argosy.domain.model.FolderCoverStyle
+import com.nendo.argosy.domain.model.FolderMemberSize
 import com.nendo.argosy.domain.model.GridAxis
 import com.nendo.argosy.domain.model.GridCell
 import com.nendo.argosy.domain.model.HomeGridKind
@@ -213,13 +218,115 @@ class GridEditorCardsTest {
     }
 
     @Test
-    fun `a folder offers rename and appearance instead of moving into a folder`() {
-        val folder = ids(HomeTileTargetRef.Folder(name = "RPGs"))
+    fun `a mosaic folder offers open, its look cards and rename instead of moving into a folder`() {
+        assertEquals(
+            listOf(
+                EditorCardId.WIDTH,
+                EditorCardId.HEIGHT,
+                EditorCardId.LOOK,
+                EditorCardId.OPEN,
+                EditorCardId.FOLDER_COVER,
+                EditorCardId.FOLDER_NAME,
+                EditorCardId.FOLDER_BACKDROP,
+                EditorCardId.FOLDER_ACCENT,
+                EditorCardId.FOLDER_SIZE,
+                EditorCardId.RENAME,
+                EditorCardId.REMOVE
+            ),
+            ids(HomeTileTargetRef.Folder(name = "RPGs"))
+        )
+        assertTrue(EditorCardId.OPEN !in ids(game))
+    }
 
-        assertTrue(EditorCardId.RENAME in folder)
-        assertEquals(folder.indexOf(EditorCardId.RENAME) + 1, folder.indexOf(EditorCardId.APPEARANCE))
-        assertTrue(EditorCardId.FOLDER !in folder)
-        assertTrue(EditorCardId.APPEARANCE !in ids(game))
+    @Test
+    fun `an image cover adds its picture card and a sticker cover adds the outline too`() {
+        val image = ids(HomeTileTargetRef.Folder(name = "A", appearance = FolderAppearance(cover = FolderCoverStyle.IMAGE)))
+        val sticker = ids(
+            HomeTileTargetRef.Folder(name = "A", appearance = FolderAppearance(cover = FolderCoverStyle.STICKER))
+        )
+
+        assertEquals(image.indexOf(EditorCardId.FOLDER_COVER) + 1, image.indexOf(EditorCardId.FOLDER_COVER_PICTURE))
+        assertTrue(EditorCardId.FOLDER_OUTLINE !in image)
+        assertEquals(sticker.indexOf(EditorCardId.FOLDER_COVER_PICTURE) + 1, sticker.indexOf(EditorCardId.FOLDER_OUTLINE))
+    }
+
+    @Test
+    fun `an image backdrop adds its picture card`() {
+        val plain = ids(HomeTileTargetRef.Folder(name = "A"))
+        val image = ids(
+            HomeTileTargetRef.Folder(name = "A", appearance = FolderAppearance(backdrop = FolderBackdropStyle.IMAGE))
+        )
+
+        assertTrue(EditorCardId.FOLDER_BACKDROP_PICTURE !in plain)
+        assertEquals(image.indexOf(EditorCardId.FOLDER_BACKDROP) + 1, image.indexOf(EditorCardId.FOLDER_BACKDROP_PICTURE))
+    }
+
+    @Test
+    fun `folder look cards read the stored appearance`() {
+        val appearance = FolderAppearance(
+            cover = FolderCoverStyle.STICKER,
+            coverSource = picture,
+            coverOutline = StickerOutline(enabled = true, color = StickerOutlineColor.ACCENT),
+            showName = false,
+            accent = FolderAccent.SKY,
+            memberSize = FolderMemberSize.LARGE
+        )
+        val cards = folderCards(appearance).associateBy { it.id }
+
+        assertEquals(FolderCoverStyle.STICKER.ordinal, (cards.getValue(EditorCardId.FOLDER_COVER) as EditorCard.Choice).selected)
+        assertEquals(
+            EditorValue.Text(R.string.ui_folder_appearance_picture_chosen),
+            (cards.getValue(EditorCardId.FOLDER_COVER_PICTURE) as EditorCard.Picker).display
+        )
+        assertEquals(
+            LOOK_STICKER_OUTLINES.indexOf(StickerOutlineColor.ACCENT),
+            (cards.getValue(EditorCardId.FOLDER_OUTLINE) as EditorCard.Choice).selected
+        )
+        assertFalse((cards.getValue(EditorCardId.FOLDER_NAME) as EditorCard.Toggle).on)
+        assertEquals(FolderAccent.SKY.ordinal, (cards.getValue(EditorCardId.FOLDER_ACCENT) as EditorCard.Choice).selected)
+        assertEquals(FolderMemberSize.LARGE.ordinal, (cards.getValue(EditorCardId.FOLDER_SIZE) as EditorCard.Choice).selected)
+    }
+
+    @Test
+    fun `an auto folder cannot be opened from a card`() {
+        assertTrue(EditorCardId.OPEN !in ids(HomeTileTargetRef.Folder(name = "A", rule = LibraryLinkFilters())))
+    }
+
+    @Test
+    fun `image and sticker tiles offer their picture and look but no folder`() {
+        assertEquals(
+            listOf(EditorCardId.WIDTH, EditorCardId.HEIGHT, EditorCardId.LOOK, EditorCardId.PICTURE, EditorCardId.REMOVE),
+            ids(HomeTileTargetRef.Image(picture))
+        )
+        assertEquals(
+            listOf(EditorCardId.WIDTH, EditorCardId.HEIGHT, EditorCardId.LOOK, EditorCardId.PICTURE, EditorCardId.REMOVE),
+            ids(HomeTileTargetRef.Sticker(picture))
+        )
+        assertEquals(
+            LOOK_COVER_SCALES.indexOf(TileCoverScale.FIT),
+            lookCard(tile(HomeTileTargetRef.Image(picture), coverScale = TileCoverScale.FIT))!!.selected
+        )
+    }
+
+    @Test
+    fun `a folder member offers its look, taking it out and removing it`() {
+        val member = tile(game).copy(parentTileId = 5L)
+
+        assertEquals(
+            listOf(EditorCardId.LOOK, EditorCardId.TAKE_OUT, EditorCardId.REMOVE),
+            memberCards(member).map { it.id }
+        )
+    }
+
+    @Test
+    fun `the folder level shows the focused member's cards and nothing for an empty folder`() {
+        val folderTile = HomeTile(id = 5L, pageIndex = 0, rect = TileRect(0, 0), target = HomeTileTargetRef.Folder(name = "A"))
+        val member = HomeTile(id = 6L, pageIndex = -1, rect = TileRect(0, 0), target = game, parentTileId = 5L)
+        val zoomed = state(listOf(folderTile, member), level = EditorLevel.FOLDER)
+            .copy(folderOverlay = FolderOverlayState(folderId = 5L))
+
+        assertEquals(listOf(EditorCardId.LOOK, EditorCardId.TAKE_OUT, EditorCardId.REMOVE), zoomed.editorStrip.map { it.id })
+        assertTrue(zoomed.copy(tiles = listOf(folderTile)).editorStrip.isEmpty())
     }
 
     @Test

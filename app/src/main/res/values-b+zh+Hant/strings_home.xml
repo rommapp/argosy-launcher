@@ -33,6 +33,7 @@
     <string name="home_footer_editor_done">完成</string>
     <string name="home_footer_editor_hold_remove">按住以移除</string>
     <string name="home_footer_editor_hold_delete">按住以刪除</string>
+    <string name="home_editor_level_folder">資料夾</string>
     <string name="home_editor_level_tile">圖塊</string>
     <string name="home_editor_level_page">頁面</string>
     <string name="home_editor_level_all">所有頁面</string>
@@ -43,7 +44,6 @@
     <string name="home_editor_card_outline">外框</string>
     <string name="home_editor_card_cover">封面圖片</string>
     <string name="home_editor_card_name">名稱</string>
-    <string name="home_editor_card_filters">篩選</string>
     <string name="home_editor_card_tile_setup">帳號或遊戲</string>
     <string name="home_editor_card_order">順序</string>
     <string name="home_grid_picker_ra_track_title">關注一個遊戲</string>
@@ -54,7 +54,10 @@
     <string name="home_editor_card_playlist">播放清單</string>
     <string name="home_editor_card_folder">移到資料夾</string>
     <string name="home_editor_card_rename">重新命名</string>
-    <string name="home_editor_card_appearance">樣式</string>
+    <string name="home_editor_card_open">開啟資料夾</string>
+    <string name="home_editor_card_picture">圖片</string>
+    <string name="home_editor_card_take_out">移出資料夾</string>
+    <string name="home_editor_notice_auto_folder">自動資料夾會依篩選條件自動填入</string>
     <string name="home_editor_card_remove">移除圖塊</string>
     <string name="home_editor_card_backdrop">背景</string>
     <string name="home_editor_card_music">音樂</string>

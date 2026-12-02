@@ -5,10 +5,18 @@ import androidx.annotation.StringRes
 import com.nendo.argosy.R
 import com.nendo.argosy.data.model.SortOption
 import com.nendo.argosy.data.model.SourceFilter
+import com.nendo.argosy.ui.common.folderOutlineLabelRes
 import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.domain.model.CustomGridConfig
 import com.nendo.argosy.domain.model.CustomGridShape
 import com.nendo.argosy.domain.model.FeatureTileKind
+import com.nendo.argosy.domain.model.FolderAccent
+import com.nendo.argosy.domain.model.FolderAppearance
+import com.nendo.argosy.domain.model.FolderBackdropStyle
+import com.nendo.argosy.domain.model.FolderCoverStyle
+import com.nendo.argosy.domain.model.FolderMemberSize
+import com.nendo.argosy.domain.model.TileImageSource
+import com.nendo.argosy.domain.model.isDecor
 import com.nendo.argosy.domain.model.GRID_AXIS_STEPS
 import com.nendo.argosy.domain.model.GridAxis
 import com.nendo.argosy.domain.model.HomeTile
@@ -25,7 +33,12 @@ import com.nendo.argosy.domain.model.stepIndex
 import com.nendo.argosy.domain.model.stepped
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 
+/**
+ * The editor's zoom levels, innermost first. [FOLDER] is the inside of an opened hand folder, whose
+ * pill segment carries the folder's own name.
+ */
 enum class EditorLevel(@StringRes val labelRes: Int) {
+    FOLDER(R.string.home_editor_level_folder),
     TILE(R.string.home_editor_level_tile),
     PAGE(R.string.home_editor_level_page),
     ALL(R.string.home_editor_level_all)
@@ -85,8 +98,18 @@ enum class EditorCardId {
     QUEUE_NEXT,
     PLAYLIST,
     FOLDER,
+    OPEN,
+    FOLDER_COVER,
+    FOLDER_COVER_PICTURE,
+    FOLDER_OUTLINE,
+    FOLDER_NAME,
+    FOLDER_BACKDROP,
+    FOLDER_BACKDROP_PICTURE,
+    FOLDER_ACCENT,
+    FOLDER_SIZE,
     RENAME,
-    APPEARANCE,
+    PICTURE,
+    TAKE_OUT,
     REMOVE,
     BACKDROP,
     MUSIC,
@@ -237,6 +260,7 @@ val LOOK_STICKER_OUTLINES: List<StickerOutlineColor?> = listOf(null) + StickerOu
  * The cards the strip shows for [state]'s current level.
  */
 fun editorCards(state: CustomGridState): List<EditorCard> = when (state.editor?.level ?: EditorLevel.TILE) {
+    EditorLevel.FOLDER -> state.focusedFolderMember?.let { memberCards(it) }.orEmpty()
     EditorLevel.TILE -> state.focusedTile?.let { tileCards(state, it) }.orEmpty()
     EditorLevel.PAGE -> pageCards(state)
     EditorLevel.ALL -> allCards(state)
@@ -247,6 +271,7 @@ fun tileCards(state: CustomGridState, tile: HomeTile): List<EditorCard> = buildL
     add(widthCard(state, tile))
     add(heightCard(state, tile))
     lookCard(tile)?.let { add(it) }
+    if (target.isDecor) add(EditorCard.Picker(EditorCardId.PICTURE, R.string.home_editor_card_picture))
     val sticker = target as? HomeTileTargetRef.Sticker
     if (sticker != null && sticker.outline.enabled) {
         add(
@@ -285,13 +310,101 @@ fun tileCards(state: CustomGridState, tile: HomeTile): List<EditorCard> = buildL
     if ((target as? HomeTileTargetRef.Media)?.playMode != null) {
         add(EditorCard.Picker(EditorCardId.PLAYLIST, R.string.home_editor_card_playlist))
     }
-    if (target is HomeTileTargetRef.Folder) {
-        add(EditorCard.Picker(EditorCardId.RENAME, R.string.home_editor_card_rename))
-        add(EditorCard.Picker(EditorCardId.APPEARANCE, R.string.home_editor_card_appearance))
-    } else {
-        add(EditorCard.Picker(EditorCardId.FOLDER, R.string.home_editor_card_folder))
+    when {
+        target is HomeTileTargetRef.Folder -> {
+            if (target.rule == null) add(EditorCard.Picker(EditorCardId.OPEN, R.string.home_editor_card_open))
+            addAll(folderCards(target.appearance))
+            add(EditorCard.Picker(EditorCardId.RENAME, R.string.home_editor_card_rename))
+        }
+        !target.isDecor -> add(EditorCard.Picker(EditorCardId.FOLDER, R.string.home_editor_card_folder))
     }
-    add(EditorCard.Destructive(EditorCardId.REMOVE, R.string.home_editor_card_remove, R.string.home_footer_editor_hold_remove))
+    add(removeCard())
+}
+
+private fun removeCard(): EditorCard.Destructive =
+    EditorCard.Destructive(EditorCardId.REMOVE, R.string.home_editor_card_remove, R.string.home_footer_editor_hold_remove)
+
+/**
+ * How a folder looks on the grid and once opened. A picture card appears only while its style draws
+ * a picture, and the outline only on a sticker cover.
+ */
+fun folderCards(appearance: FolderAppearance): List<EditorCard> = buildList {
+    add(
+        EditorCard.Choice(
+            id = EditorCardId.FOLDER_COVER,
+            labelRes = R.string.ui_folder_appearance_cover,
+            options = FolderCoverStyle.entries.map { it.labelRes },
+            selected = appearance.cover.ordinal
+        )
+    )
+    if (appearance.cover != FolderCoverStyle.MOSAIC) {
+        add(
+            EditorCard.Picker(
+                EditorCardId.FOLDER_COVER_PICTURE,
+                R.string.ui_folder_appearance_cover_picture,
+                pictureValue(appearance.coverSource)
+            )
+        )
+    }
+    if (appearance.cover == FolderCoverStyle.STICKER) {
+        val outline = appearance.coverOutline
+        add(
+            EditorCard.Choice(
+                id = EditorCardId.FOLDER_OUTLINE,
+                labelRes = R.string.ui_folder_appearance_outline,
+                options = LOOK_STICKER_OUTLINES.map { folderOutlineLabelRes(it) },
+                selected = if (outline.enabled) LOOK_STICKER_OUTLINES.indexOf(outline.color) else 0
+            )
+        )
+    }
+    add(EditorCard.Toggle(EditorCardId.FOLDER_NAME, R.string.ui_folder_appearance_show_name, appearance.showName))
+    add(
+        EditorCard.Choice(
+            id = EditorCardId.FOLDER_BACKDROP,
+            labelRes = R.string.ui_folder_appearance_backdrop,
+            options = FolderBackdropStyle.entries.map { it.labelRes },
+            selected = appearance.backdrop.ordinal
+        )
+    )
+    if (appearance.backdrop == FolderBackdropStyle.IMAGE) {
+        add(
+            EditorCard.Picker(
+                EditorCardId.FOLDER_BACKDROP_PICTURE,
+                R.string.ui_folder_appearance_backdrop_picture,
+                pictureValue(appearance.backdropSource)
+            )
+        )
+    }
+    add(
+        EditorCard.Choice(
+            id = EditorCardId.FOLDER_ACCENT,
+            labelRes = R.string.ui_folder_appearance_accent,
+            options = FolderAccent.entries.map { it.labelRes },
+            selected = appearance.accent.ordinal
+        )
+    )
+    add(
+        EditorCard.Choice(
+            id = EditorCardId.FOLDER_SIZE,
+            labelRes = R.string.ui_folder_appearance_member_size,
+            options = FolderMemberSize.entries.map { it.labelRes },
+            selected = appearance.memberSize.ordinal
+        )
+    )
+}
+
+private fun pictureValue(source: TileImageSource?): EditorValue = EditorValue.Text(
+    if (source == null) R.string.ui_folder_appearance_picture_none else R.string.ui_folder_appearance_picture_chosen
+)
+
+/**
+ * The cards for the member of an opened hand folder: its look, taking it back out onto the page, and
+ * removing it.
+ */
+fun memberCards(member: HomeTile): List<EditorCard> = buildList {
+    lookCard(member)?.let { add(it) }
+    add(EditorCard.Picker(EditorCardId.TAKE_OUT, R.string.home_editor_card_take_out))
+    add(removeCard())
 }
 
 /**
@@ -495,7 +608,8 @@ private fun heightCard(state: CustomGridState, tile: HomeTile): EditorCard.Stepp
 }
 
 /**
- * The tile's look: how a cover sits in its cell, or a sticker's outline. Null for a tile with neither.
+ * The tile's look: how a cover or an image tile's picture sits in its cell, or a sticker's outline.
+ * Null for a tile with neither.
  */
 fun lookCard(tile: HomeTile): EditorCard.Choice? {
     val sticker = tile.target as? HomeTileTargetRef.Sticker
@@ -508,7 +622,7 @@ fun lookCard(tile: HomeTile): EditorCard.Choice? {
             selected = if (outline.enabled) LOOK_STICKER_OUTLINES.indexOf(outline.color) else 0
         )
     }
-    if (!tile.target.showsGameCover()) return null
+    if (!tile.target.showsGameCover() && tile.target !is HomeTileTargetRef.Image) return null
     return EditorCard.Choice(
         id = EditorCardId.LOOK,
         labelRes = R.string.home_editor_card_look,

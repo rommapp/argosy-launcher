@@ -117,7 +117,8 @@ sealed interface HomeTileTargetRef {
     ) : HomeTileTargetRef
 
     /**
-     * A picture filling its cells, cropped like a cover. Never focused outside the grid's edit mode.
+     * A picture filling its cells, cropped or fitted by the tile's cover scale. Never focused outside
+     * the grid's edit mode.
      */
     data class Image(val source: TileImageSource) : HomeTileTargetRef
 

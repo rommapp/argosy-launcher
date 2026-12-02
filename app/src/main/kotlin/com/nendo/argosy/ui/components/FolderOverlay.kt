@@ -43,12 +43,15 @@ import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.util.clickableNoFocus
 
+private val LIFTED_MEMBER_INDICATORS = FocusIndicators(ring = true, fill = true)
+
 /**
  * A folder opened over the grid. It takes the input stack for as long as it is composed, so the
  * pad drives [inputHandler] and nothing behind it. A tap on a member focuses it, and a tap on the
  * focused member activates it, the way a tap works on the grid. [onRemoveFocused] is null for an
- * auto-folder, whose members come from its rule. [backdropPath] fills the screen behind the panel,
- * blurred when [blurBackdrop]; [accent] tints the title and the focus ring.
+ * auto-folder, whose members come from its rule, and in edit mode, where a card takes a member out. [backdropPath] fills the screen behind the panel,
+ * blurred when [blurBackdrop]; [accent] tints the title and the focus ring. [isFocusLifted] marks the
+ * focused member as lifted by the editor.
  */
 @Composable
 fun FolderOverlay(
@@ -63,6 +66,7 @@ fun FolderOverlay(
     backdropPath: String?,
     blurBackdrop: Boolean,
     inputHandler: InputHandler,
+    isFocusLifted: Boolean,
     onFocusMember: (Int) -> Unit,
     onActivateFocused: () -> Unit,
     onRemoveFocused: (() -> Unit)?,
@@ -96,6 +100,7 @@ fun FolderOverlay(
             accent = accent,
             gridState = gridState,
             removeLabel = removeLabel,
+            isFocusLifted = isFocusLifted,
             onFocusMember = onFocusMember,
             onActivateFocused = onActivateFocused,
             onRemoveFocused = onRemoveFocused,
@@ -116,6 +121,7 @@ private fun FolderPanel(
     accent: Color,
     gridState: LazyGridState,
     removeLabel: String,
+    isFocusLifted: Boolean,
     onFocusMember: (Int) -> Unit,
     onActivateFocused: () -> Unit,
     onRemoveFocused: (() -> Unit)?,
@@ -166,6 +172,7 @@ private fun FolderPanel(
                 FolderMemberCell(
                     content = contentFor(member),
                     isFocused = index == focusIndex,
+                    isLifted = isFocusLifted && index == focusIndex,
                     accent = accent,
                     onClick = {
                         if (index == focusIndex) onActivateFocused() else onFocusMember(index)
@@ -180,6 +187,7 @@ private fun FolderPanel(
 private fun FolderMemberCell(
     content: CustomGridTileContent?,
     isFocused: Boolean,
+    isLifted: Boolean,
     accent: Color,
     onClick: () -> Unit
 ) {
@@ -189,7 +197,12 @@ private fun FolderMemberCell(
         modifier = Modifier
             .fillMaxWidth()
             .clip(shape)
-            .argosyFocusIndicators(focused = isFocused, indicators = FocusIndicators.Ring, tint = accent, shape = shape)
+            .argosyFocusIndicators(
+                focused = isFocused,
+                indicators = if (isLifted) LIFTED_MEMBER_INDICATORS else FocusIndicators.Ring,
+                tint = accent,
+                shape = shape
+            )
             .clickableNoFocus(onClick = onClick)
             .padding(Dimens.spacingXs),
         horizontalAlignment = Alignment.CenterHorizontally,

@@ -376,22 +376,15 @@
     <string name="ui_tile_picker_empty_media">Keine Titel zum Hinzufügen</string>
     <string name="ui_tile_picker_empty_features">Keine Widgets verfügbar</string>
     <string name="ui_tile_picker_empty_ra_games">Kein von RetroAchievements erkanntes Spiel</string>
-    <string name="ui_feature_setup_title">Zufälliges Spiel</string>
-    <string name="ui_feature_setup_title_library_link">Bibliotheks-Link</string>
-    <string name="ui_feature_setup_step_mode">Was diese Kachel zeigt</string>
     <string name="ui_feature_setup_mode_account">Kontoübersicht</string>
     <string name="ui_feature_setup_mode_track">Ein Spiel verfolgen</string>
-    <string name="ui_feature_setup_step_filters">Woraus gewählt wird</string>
     <string name="ui_feature_setup_step_platforms">Plattformen</string>
     <string name="ui_feature_setup_step_genres">Genres</string>
     <string name="ui_feature_setup_downloaded_only">Nur heruntergeladene Spiele</string>
     <string name="ui_feature_setup_never_played">Noch nie gespielt</string>
     <string name="ui_feature_setup_platforms">Plattformen</string>
     <string name="ui_feature_setup_genres">Genres</string>
-    <string name="ui_feature_setup_step_library_link">Womit die Bibliothek geöffnet wird</string>
     <string name="ui_feature_setup_step_series">Reihe</string>
-    <string name="ui_feature_setup_step_players">Spieler</string>
-    <string name="ui_feature_setup_step_sort">Sortierung</string>
     <string name="ui_feature_setup_source">Anzeigen</string>
     <string name="ui_feature_setup_series">Reihe</string>
     <string name="ui_feature_setup_players">Spieler</string>
@@ -400,9 +393,7 @@
     <string name="ui_feature_setup_sort_descending">Absteigend</string>
     <string name="ui_feature_setup_done">Fertig</string>
     <string name="ui_feature_setup_any">Alle</string>
-    <string name="ui_feature_setup_selected_count">%1$d ausgewählt</string>
     <string name="ui_tile_picker_empty_search">Keine Treffer für diese Suche</string>
-    <string name="ui_tile_picker_delete_page">Seite löschen</string>
 
     <string name="ui_page_chooser_title_focus_game">Als Nächstes spielen</string>
     <string name="ui_page_chooser_title_backdrop">Hintergrund</string>
@@ -411,9 +402,6 @@
     <string name="ui_page_chooser_subtitle_game_art">Artworks und Screenshots</string>
     <string name="ui_page_chooser_subtitle_backdrop">Was diese Seite hinter ihren Kacheln zeigt</string>
     <string name="ui_page_chooser_subtitle_music">Was diese Seite abspielt</string>
-    <string name="ui_page_chooser_footer_navigate">Navigieren</string>
-    <string name="ui_page_chooser_footer_choose">Wählen</string>
-    <string name="ui_page_chooser_footer_back">Zurück</string>
     <string name="ui_page_chooser_search_placeholder">Spiele suchen...</string>
     <string name="ui_page_chooser_loading">Lädt...</string>
     <string name="ui_page_chooser_empty">Hier gibt es nichts zur Auswahl.</string>
@@ -1310,7 +1298,6 @@
     <string name="ui_status_bar_now_playing_desc">Wird abgespielt</string>
     <string name="ui_folder_default_name">Ordner</string>
     <string name="ui_folder_overlay_hint_remove">Aus Ordner entfernen</string>
-    <string name="ui_folder_appearance_title">Ordner-Darstellung</string>
     <string name="ui_folder_appearance_cover">Cover</string>
     <string name="ui_folder_appearance_cover_mosaic">Mosaik</string>
     <string name="ui_folder_appearance_cover_image">Bild</string>
@@ -1345,15 +1332,11 @@
     <string name="ui_folder_overlay_empty_auto">Keine Spiele passen zu diesem Ordner</string>
     <string name="ui_folder_chooser_title">In Ordner verschieben</string>
     <string name="ui_folder_chooser_new">Neuer Ordner</string>
-    <string name="ui_folder_name_title_new">Neuer Ordner</string>
     <string name="ui_folder_name_title_rename">Ordner umbenennen</string>
     <string name="ui_folder_name_label">Ordnername</string>
     <string name="ui_folder_name_confirm">Speichern</string>
     <string name="ui_folder_name_cancel">Abbrechen</string>
-    <string name="ui_feature_setup_title_auto_folder">Automatischer Ordner</string>
-    <string name="ui_feature_setup_step_auto_folder">Welche Spiele dieser Ordner enthält</string>
     <string name="ui_feature_setup_step_developers">Entwickler</string>
-    <string name="ui_feature_setup_step_release_year">Erscheinungsjahr</string>
     <string name="ui_feature_setup_step_play_status">Spielstatus</string>
     <string name="ui_feature_setup_developers">Entwickler</string>
     <string name="ui_feature_setup_release_year">Erscheinungsjahr</string>

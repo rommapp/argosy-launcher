@@ -96,6 +96,9 @@
          section of a scrolling home grid. -->
     <string name="home_footer_editor_hold_delete_section">Hold to delete</string>
 
+    <!-- Home edit mode level pill: the inside of an opened folder, shown when the folder has no
+         name. -->
+    <string name="home_editor_level_folder">Folder</string>
     <!-- Home edit mode level pill. Edit the tile under the cursor. -->
     <string name="home_editor_level_tile">Tile</string>
     <!-- Home edit mode level pill. Edit the page being shown. -->
@@ -122,8 +125,6 @@
     <!-- Setting card in the home edit mode: whether a collection tile prints its name over its
          picture. -->
     <string name="home_editor_card_name">Name</string>
-    <!-- Setting card in the home edit mode. Noun: the rules choosing which games the tile uses. -->
-    <string name="home_editor_card_filters">Filters</string>
     <!-- Setting card on the RetroAchievements tile: whether it shows the account or one game. -->
     <string name="home_editor_card_tile_setup">Account or game</string>
     <!-- Editor card: whether a library link lists its games ascending or descending -->
@@ -144,8 +145,16 @@
     <string name="home_editor_card_folder">Move to folder</string>
     <!-- Setting card on a folder tile. Verb: give the folder a new name. -->
     <string name="home_editor_card_rename">Rename</string>
-    <!-- Setting card on a folder tile. Noun: the folder's cover, backdrop and colours. -->
-    <string name="home_editor_card_appearance">Appearance</string>
+    <!-- Setting card on a folder tile. Verb: open the folder to arrange the tiles inside it. -->
+    <string name="home_editor_card_open">Open folder</string>
+    <!-- Setting card on an image or sticker tile. Noun: the picture the tile shows. -->
+    <string name="home_editor_card_picture">Picture</string>
+    <!-- Setting card on a tile inside an opened folder. Verb: move the tile out of the folder onto
+         the page. -->
+    <string name="home_editor_card_take_out">Take out of folder</string>
+    <!-- Home edit mode notice when a tile is dropped on an automatic folder, which picks its own
+         games from its filters. -->
+    <string name="home_editor_notice_auto_folder">Auto folders fill themselves from their filters</string>
     <!-- Setting card in the home edit mode. Verb: take the tile off the page. -->
     <string name="home_editor_card_remove">Remove tile</string>
     <!-- Setting card for the page. Noun: the picture behind the page's tiles. -->

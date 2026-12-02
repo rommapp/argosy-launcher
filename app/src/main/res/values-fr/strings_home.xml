@@ -33,6 +33,7 @@
     <string name="home_footer_editor_done">Terminé</string>
     <string name="home_footer_editor_hold_remove">Maintenir pour retirer</string>
     <string name="home_footer_editor_hold_delete">Maintenir pour supprimer</string>
+    <string name="home_editor_level_folder">Dossier</string>
     <string name="home_editor_level_tile">Tuile</string>
     <string name="home_editor_level_page">Page</string>
     <string name="home_editor_level_all">Toutes les pages</string>
@@ -43,7 +44,6 @@
     <string name="home_editor_card_outline">Contour</string>
     <string name="home_editor_card_cover">Image de jaquette</string>
     <string name="home_editor_card_name">Nom</string>
-    <string name="home_editor_card_filters">Filtres</string>
     <string name="home_editor_card_tile_setup">Compte ou jeu</string>
     <string name="home_editor_card_order">Ordre</string>
     <string name="home_grid_picker_ra_track_title">Suivre un jeu</string>
@@ -54,7 +54,10 @@
     <string name="home_editor_card_playlist">Playlist</string>
     <string name="home_editor_card_folder">Déplacer dans un dossier</string>
     <string name="home_editor_card_rename">Renommer</string>
-    <string name="home_editor_card_appearance">Style</string>
+    <string name="home_editor_card_open">Ouvrir le dossier</string>
+    <string name="home_editor_card_picture">Image</string>
+    <string name="home_editor_card_take_out">Sortir du dossier</string>
+    <string name="home_editor_notice_auto_folder">Les dossiers automatiques se remplissent seuls selon leurs filtres</string>
     <string name="home_editor_card_remove">Retirer la tuile</string>
     <string name="home_editor_card_backdrop">Arrière-plan</string>
     <string name="home_editor_card_music">Musique</string>

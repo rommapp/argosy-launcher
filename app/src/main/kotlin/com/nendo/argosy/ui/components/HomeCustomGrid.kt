@@ -292,6 +292,7 @@ fun HomeCustomGridPage(
     useBoxArt: Boolean = false,
     overlappedTileIds: Set<Long> = emptySet(),
     editingTileId: Long? = null,
+    dropTargetId: Long? = null,
     onTileDrag: ((GridCell) -> Unit)? = null,
     onTileResize: ((GridCell) -> Unit)? = null,
     onToggleEditMode: (() -> Unit)? = null,
@@ -359,6 +360,7 @@ fun HomeCustomGridPage(
             useBoxArt = useBoxArt,
             overlappedTileIds = overlappedTileIds,
             editingTileId = editingTileId,
+            dropTargetId = dropTargetId,
             dragOffset = dragOffset,
             tilePlayback = tilePlayback,
             engagedTileId = engagedTileId,
@@ -429,7 +431,8 @@ internal fun CustomGridCells(
     onReleaseAudio: () -> Unit,
     decorInteractive: Boolean = false,
     onStackCardTap: ((Int) -> Unit)? = null,
-    onStackStep: ((Int) -> Unit)? = null
+    onStackStep: ((Int) -> Unit)? = null,
+    dropTargetId: Long? = null
 ) {
     val occupied = remember(tiles) {
         tiles.flatMap { tile ->
@@ -478,7 +481,7 @@ internal fun CustomGridCells(
                 originX = originX,
                 originY = originY,
                 isFocused = if (editingTileId != null) {
-                    tile.id == editingTileId
+                    tile.id == editingTileId || tile.id == dropTargetId
                 } else {
                     interactive && showCursor && tile.rect.covers(focusedCell.columnIndex, focusedCell.rowIndex)
                 },
@@ -590,6 +593,7 @@ private fun CustomGridCellBox(
         DecorTileBox(
             placement = placement,
             decor = decor,
+            coverScale = coverScale,
             shape = shape,
             isFocused = isFocused,
             isOverlapped = isOverlapped,

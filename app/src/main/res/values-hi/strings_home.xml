@@ -33,6 +33,7 @@
     <string name="home_footer_editor_done">हो गया</string>
     <string name="home_footer_editor_hold_remove">हटाने के लिए दबाए रखें</string>
     <string name="home_footer_editor_hold_delete">मिटाने के लिए दबाए रखें</string>
+    <string name="home_editor_level_folder">फ़ोल्डर</string>
     <string name="home_editor_level_tile">टाइल</string>
     <string name="home_editor_level_page">पेज</string>
     <string name="home_editor_level_all">सभी पेज</string>
@@ -43,7 +44,6 @@
     <string name="home_editor_card_outline">आउटलाइन</string>
     <string name="home_editor_card_cover">कवर चित्र</string>
     <string name="home_editor_card_name">नाम</string>
-    <string name="home_editor_card_filters">फ़िल्टर</string>
     <string name="home_editor_card_tile_setup">खाता या गेम</string>
     <string name="home_editor_card_order">क्रम</string>
     <string name="home_grid_picker_ra_track_title">एक गेम फ़ॉलो करें</string>
@@ -54,7 +54,10 @@
     <string name="home_editor_card_playlist">प्लेलिस्ट</string>
     <string name="home_editor_card_folder">फ़ोल्डर में ले जाएँ</string>
     <string name="home_editor_card_rename">नाम बदलें</string>
-    <string name="home_editor_card_appearance">दिखावट</string>
+    <string name="home_editor_card_open">फ़ोल्डर खोलें</string>
+    <string name="home_editor_card_picture">चित्र</string>
+    <string name="home_editor_card_take_out">फ़ोल्डर से बाहर निकालें</string>
+    <string name="home_editor_notice_auto_folder">ऑटो फ़ोल्डर अपने फ़िल्टर से खुद भरते हैं</string>
     <string name="home_editor_card_remove">टाइल हटाएँ</string>
     <string name="home_editor_card_backdrop">पृष्ठभूमि</string>
     <string name="home_editor_card_music">संगीत</string>

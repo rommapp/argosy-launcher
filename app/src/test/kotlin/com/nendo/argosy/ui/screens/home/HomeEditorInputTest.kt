@@ -3,6 +3,8 @@ package com.nendo.argosy.ui.screens.home
 import com.nendo.argosy.domain.model.GridDirection2D
 import com.nendo.argosy.domain.model.HomeLayoutKind
 import com.nendo.argosy.ui.components.CustomGridState
+import com.nendo.argosy.ui.components.EditorLevel
+import com.nendo.argosy.ui.components.FolderOverlayState
 import com.nendo.argosy.ui.components.GridEditorState
 import com.nendo.argosy.ui.components.PageChooserKind
 import com.nendo.argosy.ui.components.PageChooserState
@@ -111,6 +113,50 @@ class HomeEditorInputTest {
 
         verify(exactly = 1) { actions.exitEditMode() }
         assertTrue(drawerToggles == 0)
+    }
+
+    @Test
+    fun `an open folder hands every press to the editor in edit mode`() {
+        val zoomed = editing.copy(
+            editor = GridEditorState(level = EditorLevel.FOLDER),
+            folderOverlay = FolderOverlayState(folderId = 2L)
+        )
+        val (handler, actions) = handler(zoomed)
+        val folder = handler.folderOverlayInput
+
+        assertTrue(folder.onLeft().handled)
+        assertTrue(folder.onConfirm().handled)
+        assertTrue(folder.onBack().handled)
+        assertTrue(folder.onContextMenu().handled)
+        assertTrue(folder.onNextTrigger().handled)
+        assertTrue(folder.onMenu().handled)
+
+        verify(exactly = 1) { actions.editorMove(GridDirection2D.LEFT) }
+        verify(exactly = 1) { actions.editorConfirm() }
+        verify(exactly = 1) { actions.editorBack() }
+        verify(exactly = 1) { actions.editorToggleStrip() }
+        verify(exactly = 1) { actions.editorStepLevel(1) }
+        verify(exactly = 1) { actions.exitEditMode() }
+        verify(exactly = 0) { actions.moveFolderFocus(any()) }
+        verify(exactly = 0) { actions.closeFolder() }
+        verify(exactly = 0) { actions.removeFocusedFolderMember() }
+    }
+
+    @Test
+    fun `an open folder outside edit mode keeps its own moves, back and take out`() {
+        val (handler, actions) = handler(CustomGridState(folderOverlay = FolderOverlayState(folderId = 2L)))
+        val folder = handler.folderOverlayInput
+
+        folder.onLeft()
+        folder.onContextMenu()
+        folder.onBack()
+        folder.onNextTrigger()
+
+        verify(exactly = 1) { actions.moveFolderFocus(GridDirection2D.LEFT) }
+        verify(exactly = 1) { actions.removeFocusedFolderMember() }
+        verify(exactly = 1) { actions.closeFolder() }
+        verify(exactly = 0) { actions.editorMove(any()) }
+        verify(exactly = 0) { actions.editorStepLevel(any()) }
     }
 
     @Test

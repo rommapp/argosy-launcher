@@ -49,16 +49,21 @@ class GridEditorController(
     private val writeGridConfig: ((CustomGridConfig) -> Unit)? = null
 ) {
 
+    private val folders: FolderController
+        get() = grid.folderController
+
     fun enter(level: EditorLevel) = write { state ->
         val thumbIndex = currentThumbIndex(state)
+        val entered = if (level == EditorLevel.FOLDER) EditorLevel.TILE else level
         state.copy(
             editor = state.editor?.copy(
-                level = level,
+                level = entered,
                 area = EditorArea.GRID,
                 cardIndex = 0,
                 solo = null,
                 thumbIndex = thumbIndex
-            ) ?: GridEditorState(level = level, thumbIndex = thumbIndex),
+            ) ?: GridEditorState(level = entered, thumbIndex = thumbIndex),
+            folderOverlay = null,
             engagedTileId = null,
             engagedPaused = false,
             engagedSeekTicks = 0,
@@ -70,13 +75,14 @@ class GridEditorController(
     }
 
     /**
-     * Leaves edit mode, dropping a lifted tile where it is.
+     * Leaves edit mode, dropping a lifted tile or folder member where it is and closing a zoomed folder.
      */
     fun exit() {
         val current = read()
         if (current.editor == null) return
         if (current.isEditing) grid.commitEdit()
-        write { it.copy(editor = null) }
+        if (current.isHoldingMember) folders.dropHeldMember()
+        write { it.copy(editor = null, folderOverlay = null) }
         grid.stepOffDecor()
     }
 
@@ -84,6 +90,7 @@ class GridEditorController(
         val current = read()
         val editor = current.editor ?: return EditorPress.BOUNDARY
         if (current.isEditing) return pressed(grid.moveFocusedTile(direction))
+        if (current.isHoldingMember) return pressed(folders.moveHeldMember(direction))
         if (editor.solo != null) {
             return when (direction) {
                 GridDirection2D.LEFT -> adjustSolo(-1)
@@ -99,8 +106,10 @@ class GridEditorController(
     }
 
     private fun moveOnGrid(direction: GridDirection2D): EditorPress {
-        if (read().editor?.level == EditorLevel.ALL) return moveOnThumbs(direction)
-        if (grid.moveFocus(direction)) return EditorPress.DONE
+        val level = read().editor?.level
+        if (level == EditorLevel.ALL) return moveOnThumbs(direction)
+        val moved = if (level == EditorLevel.FOLDER) folders.moveFocus(direction) else grid.moveFocus(direction)
+        if (moved) return EditorPress.DONE
         return when (direction) {
             GridDirection2D.UP -> focusArea(EditorArea.PILL)
             GridDirection2D.DOWN -> if (read().editorStrip.isEmpty()) {
@@ -200,6 +209,10 @@ class GridEditorController(
             grid.commitEdit()
             return EditorPress.SELECT
         }
+        if (current.isHoldingMember) {
+            folders.dropHeldMember()
+            return EditorPress.SELECT
+        }
         if (editor.solo != null) {
             write { it.copy(editor = it.editor?.copy(solo = null)) }
             return EditorPress.SELECT
@@ -215,7 +228,11 @@ class GridEditorController(
     }
 
     private fun confirmOnGrid(current: CustomGridState): EditorPress {
-        if (current.editor?.level == EditorLevel.ALL) return openThumb()
+        when (current.editor?.level) {
+            EditorLevel.ALL -> return openThumb()
+            EditorLevel.FOLDER -> return if (folders.liftFocusedMember()) EditorPress.SELECT else EditorPress.BOUNDARY
+            else -> Unit
+        }
         when {
             current.isOnAddPage -> grid.confirmAddPage()
             current.focusedTile != null -> grid.enterMoveMode()
@@ -247,7 +264,9 @@ class GridEditorController(
                 write { it.copy(editor = it.editor?.copy(solo = EditorSolo(card.id, card.value))) }
                 EditorPress.SELECT
             }
-            is EditorCard.Picker -> {
+            is EditorCard.Picker -> if (card.id == EditorCardId.OPEN) {
+                if (zoomIntoFolder()) EditorPress.SECTION else EditorPress.BOUNDARY
+            } else {
                 runPicker(card.id)
                 EditorPress.SELECT
             }
@@ -262,6 +281,10 @@ class GridEditorController(
             grid.cancelEdit()
             return EditorPress.BACK
         }
+        if (current.isHoldingMember) {
+            folders.putBackHeldMember()
+            return EditorPress.BACK
+        }
         val solo = editor.solo
         if (solo != null) {
             val card = current.editorStrip.firstOrNull { it.id == solo.cardId } as? EditorCard.Slider
@@ -273,6 +296,10 @@ class GridEditorController(
             editor.area != EditorArea.GRID -> {
                 focusArea(EditorArea.GRID)
                 EditorPress.BACK
+            }
+            editor.level == EditorLevel.FOLDER -> {
+                setLevel(EditorLevel.TILE)
+                EditorPress.SECTION
             }
             editor.level != EditorLevel.TILE -> stepLevel(-1)
             else -> {
@@ -288,30 +315,67 @@ class GridEditorController(
     fun toggleStrip(): EditorPress {
         val current = read()
         val editor = current.editor ?: return EditorPress.BOUNDARY
-        if (current.isEditing || editor.solo != null) return EditorPress.SILENT
+        if (current.isEditing || current.isHoldingMember || editor.solo != null) return EditorPress.SILENT
         if (editor.area == EditorArea.STRIP) return focusArea(EditorArea.GRID)
         if (current.editorStrip.isEmpty()) return EditorPress.BOUNDARY
         return focusArea(EditorArea.STRIP)
     }
 
+    /**
+     * Steps one zoom level, inward for a negative [delta]. Inward from the tile level opens the focused
+     * hand folder; outward from inside a folder closes it with the folder still focused.
+     */
     fun stepLevel(delta: Int): EditorPress {
-        val editor = read().editor ?: return EditorPress.BOUNDARY
-        if (editor.solo != null) return EditorPress.SILENT
+        val current = read()
+        val editor = current.editor ?: return EditorPress.BOUNDARY
+        if (editor.solo != null || current.isHoldingMember) return EditorPress.SILENT
         val next = EditorLevel.entries.getOrNull(editor.level.ordinal + delta) ?: return EditorPress.BOUNDARY
+        if (next == EditorLevel.FOLDER) return if (zoomIntoFolder()) EditorPress.SECTION else EditorPress.BOUNDARY
         setLevel(next)
         return EditorPress.SECTION
     }
 
-    fun setLevel(level: EditorLevel) = write { state ->
-        val editor = state.editor ?: return@write state
-        val moved = state.copy(
-            editor = editor.copy(level = level, cardIndex = 0, solo = null, thumbIndex = currentThumbIndex(state))
-        )
-        if (editor.area == EditorArea.STRIP && moved.editorStrip.isEmpty()) {
-            moved.copy(editor = moved.editor?.copy(area = EditorArea.GRID))
-        } else {
-            moved
+    fun setLevel(level: EditorLevel) {
+        val editor = read().editor ?: return
+        if (level == EditorLevel.FOLDER) {
+            if (editor.level != EditorLevel.FOLDER) zoomIntoFolder()
+            return
         }
+        if (editor.level == EditorLevel.FOLDER) {
+            if (read().isHoldingMember) folders.dropHeldMember()
+            folders.close()
+        }
+        write { state ->
+            val current = state.editor ?: return@write state
+            val moved = state.copy(
+                editor = current.copy(level = level, cardIndex = 0, solo = null, thumbIndex = currentThumbIndex(state))
+            )
+            if (current.area == EditorArea.STRIP && moved.editorStrip.isEmpty()) {
+                moved.copy(editor = moved.editor?.copy(area = EditorArea.GRID))
+            } else {
+                moved
+            }
+        }
+    }
+
+    /**
+     * Opens the focused hand folder at the folder level. Answers false away from the tile level, while
+     * a tile is lifted, or when the focused tile is not a hand folder.
+     */
+    fun zoomIntoFolder(): Boolean {
+        val current = read()
+        val editor = current.editor ?: return false
+        if (current.isEditing || editor.level != EditorLevel.TILE) return false
+        val folder = current.focusedTile ?: return false
+        val target = folder.target as? HomeTileTargetRef.Folder ?: return false
+        if (target.rule != null) return false
+        folders.open(folder)
+        write {
+            it.copy(
+                editor = it.editor?.copy(level = EditorLevel.FOLDER, area = EditorArea.GRID, cardIndex = 0, solo = null)
+            )
+        }
+        return true
     }
 
     /**
@@ -372,7 +436,11 @@ class GridEditorController(
         val card = read().focusedEditorCard
         if (card !is EditorCard.Destructive || card.id != id) return
         when (id) {
-            EditorCardId.REMOVE -> grid.removeFocusedTile()
+            EditorCardId.REMOVE -> if (read().editor?.level == EditorLevel.FOLDER) {
+                folders.deleteFocusedMember()
+            } else {
+                grid.removeFocusedTile()
+            }
             EditorCardId.DELETE_PAGE -> grid.deleteCurrentPage()
             EditorCardId.DELETE_SECTION -> grid.deleteCurrentSection()
             else -> return
@@ -427,7 +495,8 @@ class GridEditorController(
 
     private fun liftedFor(step: () -> Boolean): EditorPress {
         val current = read()
-        if (current.editor == null) return EditorPress.BOUNDARY
+        val level = current.editor?.level ?: return EditorPress.BOUNDARY
+        if (level == EditorLevel.FOLDER) return EditorPress.BOUNDARY
         if (current.isEditing) return pressed(step())
         if (current.focusedTile == null) return EditorPress.BOUNDARY
         grid.enterMoveMode()
@@ -458,7 +527,7 @@ class GridEditorController(
             stepGridConfig(id, index - read().gridConfig.autoAdd.ordinal)
             return
         }
-        val tile = read().focusedTile ?: return
+        val tile = read().editedTile ?: return
         id.filterRow?.let { row ->
             grid.filters.setChoice(row, index)
             return
@@ -467,14 +536,19 @@ class GridEditorController(
             EditorCardId.RA_MODE -> if (index == RA_MODE_TRACK) grid.chooseRaGame() else grid.showRaAccount()
             EditorCardId.LOOK -> if (tile.target is HomeTileTargetRef.Sticker) {
                 val color = LOOK_STICKER_OUTLINES[index]
-                grid.updateFocusedSticker { it.copy(enabled = color != null, color = color ?: it.color) }
+                grid.tileLook.updateSticker(tile.id) { it.copy(enabled = color != null, color = color ?: it.color) }
             } else {
-                grid.setFocusedCoverScale(LOOK_COVER_SCALES[index])
+                grid.setTileCoverScale(tile.id, LOOK_COVER_SCALES[index])
             }
-            EditorCardId.OUTLINE_WIDTH -> grid.updateFocusedSticker {
+            EditorCardId.OUTLINE_WIDTH -> grid.tileLook.updateSticker(tile.id) {
                 it.copy(width = StickerOutlineWidth.entries[index])
             }
             EditorCardId.COVER -> if (index == 0) grid.setTileCover(tile.id, null) else chooseCover()
+            EditorCardId.FOLDER_COVER,
+            EditorCardId.FOLDER_OUTLINE,
+            EditorCardId.FOLDER_BACKDROP,
+            EditorCardId.FOLDER_ACCENT,
+            EditorCardId.FOLDER_SIZE -> grid.tileLook.chooseFolder(tile.id, id, index)
             else -> Unit
         }
     }
@@ -491,6 +565,7 @@ class GridEditorController(
         }
         when (id) {
             EditorCardId.NAME -> grid.setFocusedCollectionShowsName(on)
+            EditorCardId.FOLDER_NAME -> read().editedTile?.let { grid.tileLook.setFolderShowsName(it.id, on) }
             EditorCardId.EMPTY_SLOTS, EditorCardId.AUTO_FIT, EditorCardId.KEEP_PAGES ->
                 stepGridConfig(id, if (on) 1 else -1)
             else -> Unit
@@ -502,14 +577,18 @@ class GridEditorController(
             grid.filters.openPicker(row)
             return
         }
+        val tileId = read().editedTile?.id
         when (id) {
+            EditorCardId.FOLDER_COVER_PICTURE -> tileId?.let { grid.choosePicture(PicturePurpose.FolderCover(it)) }
+            EditorCardId.FOLDER_BACKDROP_PICTURE -> tileId?.let { grid.choosePicture(PicturePurpose.FolderBackdrop(it)) }
+            EditorCardId.PICTURE -> tileId?.let { grid.choosePicture(PicturePurpose.DecorPicture(it)) }
+            EditorCardId.TAKE_OUT -> folders.removeFocusedMember()
             EditorCardId.QUEUE_START -> grid.startGameQueue()
             EditorCardId.QUEUE_FINISHED -> grid.advanceFocusGame()
             EditorCardId.QUEUE_NEXT -> grid.openPageChooser(PageChooserKind.FOCUS_GAME)
             EditorCardId.PLAYLIST -> grid.recurateFocusedTile()
             EditorCardId.FOLDER -> grid.openFolderChooser()
             EditorCardId.RENAME -> grid.beginFolderRename()
-            EditorCardId.APPEARANCE -> grid.openFolderAppearance()
             EditorCardId.BACKDROP -> grid.openPageChooser(PageChooserKind.BACKDROP)
             EditorCardId.MUSIC -> grid.openPageChooser(PageChooserKind.MUSIC)
             EditorCardId.HIDDEN_TILES -> grid.openHiddenTiles()

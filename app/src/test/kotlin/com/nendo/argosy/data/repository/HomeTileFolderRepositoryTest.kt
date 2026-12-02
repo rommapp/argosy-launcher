@@ -276,6 +276,33 @@ class HomeTileFolderRepositoryTest {
     }
 
     @Test
+    fun `reordering a folder rewrites only the members whose place changed`() = runTest {
+        val written = slot<List<HomeTileEntity>>()
+        coEvery { dao.getFolderMembers(FOLDER_ID) } returns listOf(
+            gameRow(4L, 0, 0, FOLDER_ID, FOLDER_MEMBER_PAGE_INDEX),
+            gameRow(5L, 1, 0, FOLDER_ID, FOLDER_MEMBER_PAGE_INDEX),
+            gameRow(6L, 2, 0, FOLDER_ID, FOLDER_MEMBER_PAGE_INDEX)
+        )
+        coEvery { dao.updateAll(capture(written)) } returns Unit
+
+        repository.reorderFolder(FOLDER_ID, listOf(5L, 4L, 6L, 99L))
+
+        assertEquals(listOf(5L to 0, 4L to 1), written.captured.map { it.id to it.columnIndex })
+    }
+
+    @Test
+    fun `reordering a folder into its stored order writes nothing`() = runTest {
+        coEvery { dao.getFolderMembers(FOLDER_ID) } returns listOf(
+            gameRow(4L, 0, 0, FOLDER_ID, FOLDER_MEMBER_PAGE_INDEX),
+            gameRow(5L, 1, 0, FOLDER_ID, FOLDER_MEMBER_PAGE_INDEX)
+        )
+
+        repository.reorderFolder(FOLDER_ID, listOf(4L, 5L))
+
+        coVerify(exactly = 0) { dao.updateAll(any()) }
+    }
+
+    @Test
     fun `removing a page removes the members of folders on it`() = runTest {
         repository.removePage(OWNER, 1)
 

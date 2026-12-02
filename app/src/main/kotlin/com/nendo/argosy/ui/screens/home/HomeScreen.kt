@@ -1823,6 +1823,7 @@ fun HomeScreen(
         if (openFolder != null && folderOverlay != null) {
             val folderTarget = openFolder.target as? com.nendo.argosy.domain.model.HomeTileTargetRef.Folder
             val folderLook = uiState.customGrid.openFolderAppearance
+            val editingFolder = uiState.customGrid.isEditMode
             com.nendo.argosy.ui.components.FolderOverlay(
                 title = folderTarget?.name.orEmpty(),
                 members = uiState.customGrid.openFolderMembers,
@@ -1835,45 +1836,37 @@ fun HomeScreen(
                 backdropPath = uiState.folderBackdropPath(openFolder),
                 blurBackdrop = folderLook.backdrop == com.nendo.argosy.domain.model.FolderBackdropStyle.COVER_BLURRED,
                 inputHandler = inputHandler.folderOverlayInput,
+                isFocusLifted = uiState.customGrid.isHoldingMember,
                 onFocusMember = viewModel::focusFolderMember,
-                onActivateFocused = { inputHandler.folderOverlayInput.onConfirm() },
-                onRemoveFocused = if (uiState.customGrid.isOpenFolderAuto) {
+                onActivateFocused = {
+                    viewModel.focusFolderMember(folderOverlay.focusIndex)
+                    inputHandler.folderOverlayInput.onConfirm()
+                },
+                onRemoveFocused = if (uiState.customGrid.isOpenFolderAuto || editingFolder) {
                     null
                 } else {
                     { viewModel.removeFocusedFolderMember() }
                 },
-                onDismiss = { viewModel.closeFolder() }
+                onDismiss = {
+                    if (editingFolder) {
+                        viewModel.setEditorLevel(com.nendo.argosy.ui.components.EditorLevel.TILE)
+                    } else {
+                        viewModel.closeFolder()
+                    }
+                }
             )
-        }
-
-        val appearanceFolder = uiState.customGrid.appearanceFolder
-        val appearanceEditor = uiState.customGrid.folderAppearance
-        if (appearanceFolder != null && appearanceEditor != null && uiState.customGrid.isFolderAppearanceShown) {
-            com.nendo.argosy.ui.components.FolderAppearanceModal(
-                folderName = (appearanceFolder.target as? com.nendo.argosy.domain.model.HomeTileTargetRef.Folder)
-                    ?.name.orEmpty(),
-                appearance = uiState.customGrid.appearanceOfEditedFolder,
-                rows = uiState.customGrid.appearanceRows,
-                focusIndex = appearanceEditor.focusIndex,
-                inputHandler = inputHandler.folderAppearanceInput,
-                onFocusRow = viewModel::focusFolderAppearanceRow,
-                onCycle = viewModel::cycleFolderAppearanceRow,
-                onActivate = viewModel::activateFolderAppearanceRow,
-                onDismiss = { viewModel.closeFolderAppearance() }
-            )
+            if (uiState.customGrid.isFolderZoomed) {
+                Box(modifier = Modifier.fillMaxSize()) {
+                    HomeGridEditorHost(grid = uiState.customGrid, viewModel = viewModel, overFolder = true)
+                }
+            }
         }
 
         val folderNaming = uiState.customGrid.folderNaming
         if (folderNaming != null) {
             androidx.compose.runtime.key(folderNaming) {
                 com.nendo.argosy.ui.screens.collections.dialogs.CollectionNameDialog(
-                    title = stringResource(
-                        if (folderNaming.folderId == null) {
-                            R.string.ui_folder_name_title_new
-                        } else {
-                            R.string.ui_folder_name_title_rename
-                        }
-                    ),
+                    title = stringResource(R.string.ui_folder_name_title_rename),
                     label = stringResource(R.string.ui_folder_name_label),
                     confirmLabel = stringResource(R.string.ui_folder_name_confirm),
                     cancelLabel = stringResource(R.string.ui_folder_name_cancel),

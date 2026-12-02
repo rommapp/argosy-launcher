@@ -33,6 +33,7 @@
     <string name="home_footer_editor_done">Готово</string>
     <string name="home_footer_editor_hold_remove">Удерживайте, чтобы убрать</string>
     <string name="home_footer_editor_hold_delete">Удерживайте, чтобы удалить</string>
+    <string name="home_editor_level_folder">Папка</string>
     <string name="home_editor_level_tile">Плитка</string>
     <string name="home_editor_level_page">Страница</string>
     <string name="home_editor_level_all">Все страницы</string>
@@ -43,7 +44,6 @@
     <string name="home_editor_card_outline">Контур</string>
     <string name="home_editor_card_cover">Изображение обложки</string>
     <string name="home_editor_card_name">Название</string>
-    <string name="home_editor_card_filters">Фильтры</string>
     <string name="home_editor_card_tile_setup">Аккаунт или игра</string>
     <string name="home_editor_card_order">Порядок</string>
     <string name="home_grid_picker_ra_track_title">Следить за игрой</string>
@@ -54,7 +54,10 @@
     <string name="home_editor_card_playlist">Плейлист</string>
     <string name="home_editor_card_folder">Переместить в папку</string>
     <string name="home_editor_card_rename">Переименовать</string>
-    <string name="home_editor_card_appearance">Оформление</string>
+    <string name="home_editor_card_open">Открыть папку</string>
+    <string name="home_editor_card_picture">Изображение</string>
+    <string name="home_editor_card_take_out">Убрать из папки</string>
+    <string name="home_editor_notice_auto_folder">Автопапки заполняются сами по своим фильтрам</string>
     <string name="home_editor_card_remove">Убрать плитку</string>
     <string name="home_editor_card_backdrop">Фон</string>
     <string name="home_editor_card_music">Музыка</string>

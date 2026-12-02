@@ -169,7 +169,8 @@ fun CustomGridScrollCanvas(
                     onReleaseAudio = onReleaseAudio,
                     decorInteractive = state.decorFocusable,
                     onStackCardTap = onStackCardTap,
-                    onStackStep = onStackStep
+                    onStackStep = onStackStep,
+                    dropTargetId = state.dropFolder?.id
                 )
             }
         }

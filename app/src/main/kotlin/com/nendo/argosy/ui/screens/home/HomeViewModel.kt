@@ -260,6 +260,13 @@ class HomeViewModel @Inject constructor(
         onOpenOnScreen = { target, screen -> openTileOnScreen(target, screen) },
         autoFolderGames = { rule -> resolveAutoFolderGames(rule) },
         onGridConfig = { config -> viewModelScope.launch { homeLayoutWriter.writeCustomGrid(config) } },
+        onNotice = { message ->
+            notificationManager.show(
+                title = NotificationText.Res(message),
+                type = com.nendo.argosy.core.notification.NotificationType.INFO,
+                duration = com.nendo.argosy.core.notification.NotificationDuration.SHORT
+            )
+        },
         read = { _uiState.value.customGrid },
         write = { transform -> _uiState.update { it.copy(customGrid = transform(it.customGrid)) } }
     )
@@ -1784,24 +1791,6 @@ class HomeViewModel @Inject constructor(
     override fun removeFocusedFolderMember(): Boolean = customGrid.removeFocusedFolderMember()
 
     fun focusFolderMember(index: Int) = customGrid.focusFolderMember(index)
-
-    override fun closeFolderAppearance(): Boolean = customGrid.closeFolderAppearance()
-
-    override fun moveFolderAppearanceFocus(delta: Int) = customGrid.moveFolderAppearanceFocus(delta)
-
-    override fun cycleFolderAppearance(delta: Int): Boolean = customGrid.cycleFolderAppearance(delta)
-
-    override fun confirmFolderAppearance(): Boolean = customGrid.confirmFolderAppearance()
-
-    fun focusFolderAppearanceRow(index: Int) = customGrid.focusFolderAppearanceRow(index)
-
-    fun cycleFolderAppearanceRow(row: com.nendo.argosy.ui.components.FolderAppearanceRow, delta: Int) {
-        customGrid.cycleFolderAppearanceRow(row, delta)
-    }
-
-    fun activateFolderAppearanceRow(row: com.nendo.argosy.ui.components.FolderAppearanceRow) {
-        customGrid.activateFolderAppearanceRow(row)
-    }
 
     fun submitFolderName(name: String) = customGrid.submitFolderName(name)
 

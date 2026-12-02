@@ -10,15 +10,12 @@ import com.nendo.argosy.domain.model.CustomGridLayout
 import com.nendo.argosy.domain.model.CustomGridShape
 import com.nendo.argosy.domain.model.FeatureTileKind
 import com.nendo.argosy.domain.model.FolderAppearance
-import com.nendo.argosy.domain.model.FolderBackdropStyle
-import com.nendo.argosy.domain.model.FolderCoverStyle
 import com.nendo.argosy.domain.model.FolderMemberSize
 import com.nendo.argosy.domain.model.GridCell
 import com.nendo.argosy.domain.model.HomeGridKind
 import com.nendo.argosy.domain.model.HomeScrollAxis
 import com.nendo.argosy.domain.model.HomeTile
 import com.nendo.argosy.domain.model.HomeTileTargetRef
-import com.nendo.argosy.domain.model.LibraryLinkFilters
 import com.nendo.argosy.domain.model.SCROLL_AXIS_BOUND
 import com.nendo.argosy.domain.model.TilePlacement
 import com.nendo.argosy.domain.model.TileRect
@@ -58,12 +55,17 @@ enum class CustomTileMenuAction {
 /**
  * A folder opened over the grid. [autoMembers] holds an auto-folder's matching games as tiles, and is
  * null for a hand-filled folder, whose members are read from the grid's own tiles.
+ *
+ * [heldMemberId] is the member lifted in edit mode, and [draftOrder] the member ids in the order the
+ * lift has moved them to; both are null while nothing is lifted.
  */
 data class FolderOverlayState(
     val folderId: Long,
     val focusIndex: Int = 0,
     val autoMembers: List<HomeTile>? = null,
-    val isLoading: Boolean = false
+    val isLoading: Boolean = false,
+    val heldMemberId: Long? = null,
+    val draftOrder: List<Long>? = null
 )
 
 /**
@@ -73,14 +75,11 @@ data class FolderOverlayState(
 data class FolderChooserState(val tileId: Long, val focusIndex: Int = 0)
 
 /**
- * Naming a folder. [folderId] null places a new folder holding [rule] on the cursor's cell, then
- * moves [moveTileId] into it when one is waiting.
+ * Renaming the folder [folderId], starting from [initialName].
  */
 data class FolderNamingState(
-    val folderId: Long?,
-    val initialName: String,
-    val rule: LibraryLinkFilters? = null,
-    val moveTileId: Long? = null
+    val folderId: Long,
+    val initialName: String
 )
 
 /**
@@ -90,35 +89,15 @@ enum class DecorKind { IMAGE, STICKER }
 
 /**
  * Where a picture chosen through the decoration chooser lands: a new image or sticker tile on the
- * cursor's cell, one of a folder's two pictures, or the cover of a collection or library link tile.
+ * cursor's cell, one of a folder's two pictures, the cover of a collection or library link tile, or
+ * the picture an image or sticker tile already on the grid shows.
  */
 sealed interface PicturePurpose {
     data class Decor(val kind: DecorKind) : PicturePurpose
     data class FolderCover(val folderId: Long) : PicturePurpose
     data class FolderBackdrop(val folderId: Long) : PicturePurpose
     data class TileCover(val tileId: Long) : PicturePurpose
-}
-
-enum class FolderAppearanceRow {
-    COVER,
-    COVER_PICTURE,
-    COVER_OUTLINE,
-    SHOW_NAME,
-    BACKDROP,
-    BACKDROP_PICTURE,
-    ACCENT,
-    MEMBER_SIZE
-}
-
-fun folderAppearanceRows(appearance: FolderAppearance): List<FolderAppearanceRow> = buildList {
-    add(FolderAppearanceRow.COVER)
-    if (appearance.cover != FolderCoverStyle.MOSAIC) add(FolderAppearanceRow.COVER_PICTURE)
-    if (appearance.cover == FolderCoverStyle.STICKER) add(FolderAppearanceRow.COVER_OUTLINE)
-    add(FolderAppearanceRow.SHOW_NAME)
-    add(FolderAppearanceRow.BACKDROP)
-    if (appearance.backdrop == FolderBackdropStyle.IMAGE) add(FolderAppearanceRow.BACKDROP_PICTURE)
-    add(FolderAppearanceRow.ACCENT)
-    add(FolderAppearanceRow.MEMBER_SIZE)
+    data class DecorPicture(val tileId: Long) : PicturePurpose
 }
 
 val FolderMemberSize.columns: Int
@@ -127,8 +106,6 @@ val FolderMemberSize.columns: Int
         FolderMemberSize.MEDIUM -> ComponentDefaults.CustomGrid.folderColumns
         FolderMemberSize.LARGE -> ComponentDefaults.CustomGrid.folderColumnsLarge
     }
-
-data class FolderAppearanceEditor(val folderId: Long, val focusIndex: Int = 0)
 
 /**
  * Which of a page's two decorations is being chosen. Both are picked the same way, so they share a
@@ -394,31 +371,44 @@ data class CustomGridState(
     val folderChooser: FolderChooserState? = null,
     val folderNaming: FolderNamingState? = null,
     val pendingPicture: PicturePurpose? = null,
-    val folderAppearance: FolderAppearanceEditor? = null,
     /**
      * The edit mode, or null outside it. Image and sticker tiles take the cursor only while it is on.
      */
     val editor: GridEditorState? = null
 ) {
 
-    val appearanceFolder: HomeTile?
-        get() = folderAppearance?.let { editor -> tiles.firstOrNull { it.id == editor.folderId } }
+    /**
+     * Whether edit mode has zoomed into an opened hand folder, editing its members.
+     */
+    val isFolderZoomed: Boolean
+        get() = editor?.level == EditorLevel.FOLDER && folderOverlay != null
 
-    val appearanceOfEditedFolder: FolderAppearance
-        get() = (appearanceFolder?.target as? HomeTileTargetRef.Folder)?.appearance ?: FolderAppearance()
+    val isHoldingMember: Boolean
+        get() = folderOverlay?.heldMemberId != null
 
-    val appearanceRows: List<FolderAppearanceRow>
-        get() = if (folderAppearance == null) emptyList() else folderAppearanceRows(appearanceOfEditedFolder)
-
-    val focusedAppearanceRow: FolderAppearanceRow?
-        get() = folderAppearance?.let { appearanceRows.getOrNull(it.focusIndex) }
+    val editedTile: HomeTile?
+        get() = if (editor?.level == EditorLevel.FOLDER) focusedFolderMember else focusedTile
 
     /**
-     * Whether the appearance panel is what input reaches. It stands aside while its own picture is
-     * being chosen, and comes back once the chooser or file browser closes.
+     * The folder a lifted tile would be filed into if dropped now: a folder under the cursor, once the
+     * lift has moved the tile off where it was picked up. Null for a lifted folder or decoration, which
+     * never go inside one.
      */
-    val isFolderAppearanceShown: Boolean
-        get() = appearanceFolder != null && pageChooser == null && !showFileBrowser
+    val dropFolder: HomeTile?
+        get() {
+            if (!isEditing) return null
+            val heldId = editingTileId ?: return null
+            val stored = tiles.firstOrNull { it.id == heldId } ?: return null
+            if (stored.target is HomeTileTargetRef.Folder || stored.target.isDecor) return null
+            val draft = editingRect ?: return null
+            val moved = draft.columnIndex != stored.rect.columnIndex ||
+                draft.rowIndex != stored.rect.rowIndex ||
+                (editingPage ?: stored.pageIndex) != stored.pageIndex
+            if (!moved) return null
+            return tilesOnPage(page).firstOrNull {
+                it.id != heldId && it.target is HomeTileTargetRef.Folder && it.rect.covers(cell.columnIndex, cell.rowIndex)
+            }
+        }
 
     val openFolderAppearance: FolderAppearance
         get() = (openFolder?.target as? HomeTileTargetRef.Folder)?.appearance ?: FolderAppearance()
@@ -443,7 +433,10 @@ data class CustomGridState(
     val openFolderMembers: List<HomeTile>
         get() {
             val overlay = folderOverlay ?: return emptyList()
-            return overlay.autoMembers ?: folderMembers(tiles, overlay.folderId)
+            overlay.autoMembers?.let { return it }
+            val members = folderMembers(tiles, overlay.folderId)
+            val order = overlay.draftOrder ?: return members
+            return members.sortedBy { member -> order.indexOf(member.id).let { if (it < 0) order.size else it } }
         }
 
     val focusedFolderMember: HomeTile?
@@ -628,9 +621,9 @@ data class CustomGridState(
     val editorHoldTarget: EditorCardId?
         get() {
             val editor = editor ?: return null
-            if (editor.area != EditorArea.STRIP || editor.solo != null || isEditing) return null
+            if (editor.area != EditorArea.STRIP || editor.solo != null || isEditing || isHoldingMember) return null
             val covered = showMenu || showPicker || showFileBrowser || pageChooser != null ||
-                folderChooser != null || folderNaming != null || folderAppearance != null ||
+                folderChooser != null || folderNaming != null ||
                 filterPicker != null || mediaSetup != null || pendingAdd != null
             if (covered) return null
             return (focusedEditorCard as? EditorCard.Destructive)?.id
@@ -883,8 +876,9 @@ data class CustomGridState(
         get() {
             if (!isEditing) return emptySet()
             val editing = editingTile ?: return emptySet()
+            val dropId = dropFolder?.id
             return tilesOnPage(page)
-                .filter { it.id != editing.id && it.rect.overlaps(editing.rect) }
+                .filter { it.id != editing.id && it.id != dropId && it.rect.overlaps(editing.rect) }
                 .map { it.id }
                 .toSet()
         }

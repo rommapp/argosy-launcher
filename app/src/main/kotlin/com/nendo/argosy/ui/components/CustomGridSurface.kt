@@ -192,6 +192,7 @@ fun CustomGridSurface(
                     editModeLabel = state.editLabelRes?.let { stringResource(it) },
                     overlappedTileIds = state.overlappedTileIds,
                     editingTileId = state.editingTileId,
+                    dropTargetId = state.dropFolder?.id,
                     downloadIndicatorFor = downloadIndicatorFor,
                     onCoverLoadFailed = onCoverLoadFailed,
                     onCoverLoaded = onCoverLoaded,

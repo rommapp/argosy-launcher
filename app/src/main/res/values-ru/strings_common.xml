@@ -400,22 +400,15 @@
     <string name="ui_tile_picker_empty_media">Нет доступных названий для добавления</string>
     <string name="ui_tile_picker_empty_features">Нет доступных виджетов</string>
     <string name="ui_tile_picker_empty_ra_games">Нет игр, распознанных RetroAchievements</string>
-    <string name="ui_feature_setup_title">Случайная игра</string>
-    <string name="ui_feature_setup_title_library_link">Ссылка на библиотеку</string>
-    <string name="ui_feature_setup_step_mode">Что показывает эта плитка</string>
     <string name="ui_feature_setup_mode_account">Обзор аккаунта</string>
     <string name="ui_feature_setup_mode_track">Отслеживать игру</string>
-    <string name="ui_feature_setup_step_filters">Из чего выбирать</string>
     <string name="ui_feature_setup_step_platforms">Платформы</string>
     <string name="ui_feature_setup_step_genres">Жанры</string>
     <string name="ui_feature_setup_downloaded_only">Только загруженные игры</string>
     <string name="ui_feature_setup_never_played">Ни разу не сыгранные</string>
     <string name="ui_feature_setup_platforms">Платформы</string>
     <string name="ui_feature_setup_genres">Жанры</string>
-    <string name="ui_feature_setup_step_library_link">На чём открывается библиотека</string>
     <string name="ui_feature_setup_step_series">Серия</string>
-    <string name="ui_feature_setup_step_players">Игроки</string>
-    <string name="ui_feature_setup_step_sort">Сортировка</string>
     <string name="ui_feature_setup_source">Показывать</string>
     <string name="ui_feature_setup_series">Серия</string>
     <string name="ui_feature_setup_players">Игроки</string>
@@ -424,9 +417,7 @@
     <string name="ui_feature_setup_sort_descending">По убыванию</string>
     <string name="ui_feature_setup_done">Готово</string>
     <string name="ui_feature_setup_any">Любые</string>
-    <string name="ui_feature_setup_selected_count">Выбрано: %1$d</string>
     <string name="ui_tile_picker_empty_search">По этому запросу ничего не найдено</string>
-    <string name="ui_tile_picker_delete_page">Удалить страницу</string>
 
     <string name="ui_page_chooser_title_focus_game">Играть далее</string>
     <string name="ui_page_chooser_title_backdrop">Фон</string>
@@ -435,9 +426,6 @@
     <string name="ui_page_chooser_subtitle_game_art">Артворк и скриншоты</string>
     <string name="ui_page_chooser_subtitle_backdrop">Что показывает эта страница за плитками</string>
     <string name="ui_page_chooser_subtitle_music">Что воспроизводит эта страница</string>
-    <string name="ui_page_chooser_footer_navigate">Навигация</string>
-    <string name="ui_page_chooser_footer_choose">Выбрать</string>
-    <string name="ui_page_chooser_footer_back">Назад</string>
     <string name="ui_page_chooser_search_placeholder">Поиск игр...</string>
     <string name="ui_page_chooser_loading">Загрузка...</string>
     <string name="ui_page_chooser_empty">Здесь нечего выбрать.</string>
@@ -1380,7 +1368,6 @@
     <string name="ui_status_bar_now_playing_desc">&#x421;&#x435;&#x439;&#x447;&#x430;&#x441; &#x438;&#x433;&#x440;&#x430;&#x435;&#x442;</string>
     <string name="ui_folder_default_name">Папка</string>
     <string name="ui_folder_overlay_hint_remove">Убрать из папки</string>
-    <string name="ui_folder_appearance_title">Оформление папки</string>
     <string name="ui_folder_appearance_cover">Обложка</string>
     <string name="ui_folder_appearance_cover_mosaic">Мозаика</string>
     <string name="ui_folder_appearance_cover_image">Изображение</string>
@@ -1415,15 +1402,11 @@
     <string name="ui_folder_overlay_empty_auto">Ни одна игра не подходит под эту папку</string>
     <string name="ui_folder_chooser_title">Переместить в папку</string>
     <string name="ui_folder_chooser_new">Новая папка</string>
-    <string name="ui_folder_name_title_new">Новая папка</string>
     <string name="ui_folder_name_title_rename">Переименовать папку</string>
     <string name="ui_folder_name_label">Название папки</string>
     <string name="ui_folder_name_confirm">Сохранить</string>
     <string name="ui_folder_name_cancel">Отмена</string>
-    <string name="ui_feature_setup_title_auto_folder">Автопапка</string>
-    <string name="ui_feature_setup_step_auto_folder">Какие игры попадают в эту папку</string>
     <string name="ui_feature_setup_step_developers">Разработчики</string>
-    <string name="ui_feature_setup_step_release_year">Год выпуска</string>
     <string name="ui_feature_setup_step_play_status">Статус прохождения</string>
     <string name="ui_feature_setup_developers">Разработчики</string>
     <string name="ui_feature_setup_release_year">Год выпуска</string>

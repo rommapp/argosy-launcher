@@ -33,6 +33,7 @@
     <string name="home_footer_editor_done">Listo</string>
     <string name="home_footer_editor_hold_remove">Mantén para quitar</string>
     <string name="home_footer_editor_hold_delete">Mantén para eliminar</string>
+    <string name="home_editor_level_folder">Carpeta</string>
     <string name="home_editor_level_tile">Mosaico</string>
     <string name="home_editor_level_page">Página</string>
     <string name="home_editor_level_all">Todas las páginas</string>
@@ -43,7 +44,6 @@
     <string name="home_editor_card_outline">Contorno</string>
     <string name="home_editor_card_cover">Imagen de carátula</string>
     <string name="home_editor_card_name">Nombre</string>
-    <string name="home_editor_card_filters">Filtros</string>
     <string name="home_editor_card_tile_setup">Cuenta o juego</string>
     <string name="home_editor_card_order">Orden</string>
     <string name="home_grid_picker_ra_track_title">Seguir un juego</string>
@@ -54,7 +54,10 @@
     <string name="home_editor_card_playlist">Playlist</string>
     <string name="home_editor_card_folder">Mover a carpeta</string>
     <string name="home_editor_card_rename">Cambiar nombre</string>
-    <string name="home_editor_card_appearance">Apariencia</string>
+    <string name="home_editor_card_open">Abrir carpeta</string>
+    <string name="home_editor_card_picture">Imagen</string>
+    <string name="home_editor_card_take_out">Sacar de la carpeta</string>
+    <string name="home_editor_notice_auto_folder">Las carpetas automáticas se llenan solas según sus filtros</string>
     <string name="home_editor_card_remove">Quitar mosaico</string>
     <string name="home_editor_card_backdrop">Fondo</string>
     <string name="home_editor_card_music">Música</string>

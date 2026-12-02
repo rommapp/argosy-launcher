@@ -10,6 +10,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.nendo.argosy.domain.model.HomeTileTargetRef
 import com.nendo.argosy.ui.components.CustomGridState
 import com.nendo.argosy.ui.components.EditorArea
 import com.nendo.argosy.ui.components.EditorCardStrip
@@ -22,9 +23,14 @@ import com.nendo.argosy.ui.input.GamepadEvent
 import com.nendo.argosy.ui.input.LocalGamepadInputHandler
 import com.nendo.argosy.ui.theme.Dimens
 
+/**
+ * The edit mode's pill and card strip. Drawn over the grid, or with [overFolder] over an opened folder
+ * while the editor is zoomed into it; only the one matching the zoom is drawn.
+ */
 @Composable
-fun BoxScope.HomeGridEditorHost(grid: CustomGridState, viewModel: HomeViewModel) {
+fun BoxScope.HomeGridEditorHost(grid: CustomGridState, viewModel: HomeViewModel, overFolder: Boolean = false) {
     val editor = grid.editor ?: return
+    if (grid.isFolderZoomed != overFolder) return
     val tracker = remember { GamepadHoldTracker() }
     val gamepad = LocalGamepadInputHandler.current
     val armed = grid.editorHoldTarget != null
@@ -58,6 +64,7 @@ fun BoxScope.HomeGridEditorHost(grid: CustomGridState, viewModel: HomeViewModel)
         level = editor.level,
         focused = editor.area == EditorArea.PILL,
         scrolling = grid.isScrolling,
+        folderName = (grid.openFolder?.target as? HomeTileTargetRef.Folder)?.name?.takeIf { overFolder },
         onLevel = viewModel::setEditorLevel,
         modifier = Modifier
             .align(Alignment.TopCenter)

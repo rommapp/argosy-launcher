@@ -362,22 +362,15 @@
     <string name="ui_tile_picker_empty_media">沒有可加入的作品</string>
     <string name="ui_tile_picker_empty_features">沒有可用的小工具</string>
     <string name="ui_tile_picker_empty_ra_games">RetroAchievements 未識別任何遊戲</string>
-    <string name="ui_feature_setup_title">隨機遊戲</string>
-    <string name="ui_feature_setup_title_library_link">遊戲庫連結</string>
-    <string name="ui_feature_setup_step_mode">這個圖塊顯示什麼</string>
     <string name="ui_feature_setup_mode_account">帳號總覽</string>
     <string name="ui_feature_setup_mode_track">追蹤一款遊戲</string>
-    <string name="ui_feature_setup_step_filters">可從哪些遊戲中選擇</string>
     <string name="ui_feature_setup_step_platforms">平台</string>
     <string name="ui_feature_setup_step_genres">類型</string>
     <string name="ui_feature_setup_downloaded_only">僅已下載的遊戲</string>
     <string name="ui_feature_setup_never_played">從未玩過</string>
     <string name="ui_feature_setup_platforms">平台</string>
     <string name="ui_feature_setup_genres">類型</string>
-    <string name="ui_feature_setup_step_library_link">開啟遊戲庫時的篩選</string>
     <string name="ui_feature_setup_step_series">系列</string>
-    <string name="ui_feature_setup_step_players">人數</string>
-    <string name="ui_feature_setup_step_sort">排序</string>
     <string name="ui_feature_setup_source">顯示</string>
     <string name="ui_feature_setup_series">系列</string>
     <string name="ui_feature_setup_players">人數</string>
@@ -386,9 +379,7 @@
     <string name="ui_feature_setup_sort_descending">遞減</string>
     <string name="ui_feature_setup_done">完成</string>
     <string name="ui_feature_setup_any">不限</string>
-    <string name="ui_feature_setup_selected_count">已選 %1$d 項</string>
     <string name="ui_tile_picker_empty_search">沒有符合搜尋的項目</string>
-    <string name="ui_tile_picker_delete_page">刪除頁面</string>
 
     <string name="ui_page_chooser_title_focus_game">接下來遊玩</string>
     <string name="ui_page_chooser_title_backdrop">背景</string>
@@ -397,9 +388,6 @@
     <string name="ui_page_chooser_subtitle_game_art">美術圖與截圖</string>
     <string name="ui_page_chooser_subtitle_backdrop">此頁面圖塊背後顯示的內容</string>
     <string name="ui_page_chooser_subtitle_music">此頁面播放的音樂</string>
-    <string name="ui_page_chooser_footer_navigate">移動</string>
-    <string name="ui_page_chooser_footer_choose">選擇</string>
-    <string name="ui_page_chooser_footer_back">返回</string>
     <string name="ui_page_chooser_search_placeholder">搜尋遊戲...</string>
     <string name="ui_page_chooser_loading">載入中...</string>
     <string name="ui_page_chooser_empty">沒有可供選擇的項目。</string>
@@ -1263,7 +1251,6 @@
     <string name="ui_status_bar_now_playing_desc">&#x6B63;&#x5728;&#x64AD;&#x653E;</string>
     <string name="ui_folder_default_name">資料夾</string>
     <string name="ui_folder_overlay_hint_remove">移出資料夾</string>
-    <string name="ui_folder_appearance_title">資料夾外觀</string>
     <string name="ui_folder_appearance_cover">封面</string>
     <string name="ui_folder_appearance_cover_mosaic">拼貼</string>
     <string name="ui_folder_appearance_cover_image">圖片</string>
@@ -1298,15 +1285,11 @@
     <string name="ui_folder_overlay_empty_auto">沒有符合此資料夾的遊戲</string>
     <string name="ui_folder_chooser_title">移到資料夾</string>
     <string name="ui_folder_chooser_new">新增資料夾</string>
-    <string name="ui_folder_name_title_new">新增資料夾</string>
     <string name="ui_folder_name_title_rename">重新命名資料夾</string>
     <string name="ui_folder_name_label">資料夾名稱</string>
     <string name="ui_folder_name_confirm">儲存</string>
     <string name="ui_folder_name_cancel">取消</string>
-    <string name="ui_feature_setup_title_auto_folder">自動資料夾</string>
-    <string name="ui_feature_setup_step_auto_folder">此資料夾收錄哪些遊戲</string>
     <string name="ui_feature_setup_step_developers">開發商</string>
-    <string name="ui_feature_setup_step_release_year">發行年份</string>
     <string name="ui_feature_setup_step_play_status">遊玩狀態</string>
     <string name="ui_feature_setup_developers">開發商</string>
     <string name="ui_feature_setup_release_year">發行年份</string>

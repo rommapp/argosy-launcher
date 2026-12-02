@@ -217,6 +217,18 @@ class HomeTileRepository @Inject constructor(
     }
 
     /**
+     * Rewrites the order of [folderId]'s members to follow [memberIds]. Ids that are not members of
+     * that folder are ignored.
+     */
+    suspend fun reorderFolder(folderId: Long, memberIds: List<Long>) {
+        val rows = homeTileDao.getFolderMembers(folderId).associateBy { it.id }
+        val moved = memberIds.mapIndexedNotNull { index, id ->
+            rows[id]?.takeIf { it.columnIndex != index }?.copy(columnIndex = index)
+        }
+        if (moved.isNotEmpty()) homeTileDao.updateAll(moved)
+    }
+
+    /**
      * Takes a member out of its folder and onto the first free spot of the folder's page on the grid
      * [layout] describes, falling back to the last page and then a new one.
      */

@@ -901,6 +901,10 @@
     <string name="settings_home_screen_box_art_option_2d">Capa 2D</string>
     <!-- Home box art option: the game\'s box drawn at an angle. Keep short; shown in a segmented control. -->
     <string name="settings_home_screen_box_art_option_3d">Caixa 3D</string>
+    <string name="settings_home_screen_box_3d_angle_title">Ângulo da Caixa 3D</string>
+    <string name="settings_home_screen_box_3d_angle_subtitle">O ângulo das caixas vistas de baixo, como as de N64 e SNES</string>
+    <string name="settings_home_screen_box_3d_angle_original">Original</string>
+    <string name="settings_home_screen_box_3d_angle_upright">Em Pé</string>
     <!-- Second line of that row. -->
     <string name="settings_home_screen_installed_only_subtitle">Mostrar apenas jogos baixados na tela inicial</string>
     <!-- Row title. Noun phrase: games just added to the library that appear in the home
@@ -3480,6 +3484,10 @@
     <string name="settings_library_box_art_subtitle">Exibe uma caixa 3D para jogos que possuem uma</string>
     <string name="settings_library_box_art_option_2d">Capa 2D</string>
     <string name="settings_library_box_art_option_3d">Caixa 3D</string>
+    <string name="settings_library_box_3d_angle_title">Ângulo da Caixa 3D</string>
+    <string name="settings_library_box_3d_angle_subtitle">O ângulo das caixas vistas de baixo, como as de N64 e SNES</string>
+    <string name="settings_library_box_3d_angle_original">Original</string>
+    <string name="settings_library_box_3d_angle_upright">Em Pé</string>
     <string name="settings_library_grid_density_title">Densidade da grade</string>
     <string name="settings_library_grid_density_compact">Compacta</string>
     <string name="settings_library_grid_density_normal">Normal</string>

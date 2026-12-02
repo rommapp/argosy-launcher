@@ -438,6 +438,13 @@ class DisplaySettingsDelegate @Inject constructor(
         }
     }
 
+    fun setBox3dUpright(scope: CoroutineScope, enabled: Boolean) {
+        scope.launch {
+            preferencesRepository.setBox3dUpright(enabled)
+            _state.update { it.copy(box3dUpright = enabled) }
+        }
+    }
+
     fun setUiScale(scope: CoroutineScope, scale: Int) {
         val newValue = scale.coerceIn(50, 150)
         scope.launch {

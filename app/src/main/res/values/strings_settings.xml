@@ -973,6 +973,14 @@
     <string name="settings_home_screen_box_art_option_2d">2D Cover</string>
     <!-- Home box art option: the game's box drawn at an angle. Keep short; shown in a segmented control. -->
     <string name="settings_home_screen_box_art_option_3d">3D Box</string>
+    <!-- Home screen row title, shown when home box art is set to 3D Box. Noun phrase: the angle 3D boxes are drawn at. -->
+    <string name="settings_home_screen_box_3d_angle_title">3D Box Angle</string>
+    <!-- Second line of that row. N64 and SNES are game systems; keep the names. -->
+    <string name="settings_home_screen_box_3d_angle_subtitle">The angle of boxes drawn from below, like N64 and SNES</string>
+    <!-- 3D box angle option: the box as drawn in the downloaded picture. Keep short; shown in a segmented control. -->
+    <string name="settings_home_screen_box_3d_angle_original">Original</string>
+    <!-- 3D box angle option: the box redrawn standing upright, facing forward. Keep short; shown in a segmented control. -->
+    <string name="settings_home_screen_box_3d_angle_upright">Upright</string>
     <!-- Second line of that row. -->
     <string name="settings_home_screen_installed_only_subtitle">Only show downloaded games on home screen</string>
     <!-- Row title. Noun phrase: games just added to the library that appear in the home
@@ -3901,6 +3909,14 @@
     <string name="settings_library_box_art_option_2d">2D Cover</string>
     <!-- Library box art option: the game's box drawn at an angle. Keep short; shown in a segmented control. -->
     <string name="settings_library_box_art_option_3d">3D Box</string>
+    <!-- Library row title, shown when library box art is set to 3D Box. Noun phrase: the angle 3D boxes are drawn at. -->
+    <string name="settings_library_box_3d_angle_title">3D Box Angle</string>
+    <!-- Second line of that row. N64 and SNES are game systems; keep the names. -->
+    <string name="settings_library_box_3d_angle_subtitle">The angle of boxes drawn from below, like N64 and SNES</string>
+    <!-- 3D box angle option: the box as drawn in the downloaded picture. Keep short; shown in a segmented control. -->
+    <string name="settings_library_box_3d_angle_original">Original</string>
+    <!-- 3D box angle option: the box redrawn standing upright, facing forward. Keep short; shown in a segmented control. -->
+    <string name="settings_library_box_3d_angle_upright">Upright</string>
 
     <!-- Row title. Noun phrase: how tightly the library packs its game covers. -->
     <string name="settings_library_grid_density_title">Grid Density</string>

@@ -74,6 +74,7 @@ import com.nendo.argosy.data.preferences.BoxArtInnerEffect
 import com.nendo.argosy.data.preferences.NewBadgePlacement
 import com.nendo.argosy.data.preferences.SystemIconPosition
 import com.nendo.argosy.ui.common.LocalRunningGames
+import com.nendo.argosy.ui.common.rememberBox3dImageModel
 import com.nendo.argosy.ui.common.rememberFileImageModel
 import com.nendo.argosy.ui.screens.home.GameDownloadIndicator
 import com.nendo.argosy.ui.screens.home.HomeGameUi
@@ -284,7 +285,7 @@ fun GameCard(
             when (route) {
                 BoxArtRoute.SPINE_RENDER, BoxArtRoute.BOX_3D_IMAGE -> box3dBody {
                     AsyncImage(
-                        model = rememberFileImageModel(box3dImagePath),
+                        model = rememberBox3dImageModel(box3dImagePath),
                         contentDescription = null,
                         contentScale = ContentScale.Fit,
                         colorFilter = saturationColorFilter,

@@ -65,6 +65,7 @@ object ComponentDefaults {
         val glowColorMode = GlowColorMode.AUTO
         val systemIconPosition = SystemIconPosition.TOP_LEFT
         val systemIconPadding = SystemIconPadding.MEDIUM
+        const val box3dUpright = false
     }
 
     object Launcher {

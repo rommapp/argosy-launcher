@@ -246,7 +246,8 @@ fun SystemStatusBar(
     scrim: Boolean = true,
     allowWrap: Boolean = false,
     showsRunningSlots: Boolean = true,
-    reservesCorners: Set<NoticeCorner> = emptySet()
+    reservesCorners: Set<NoticeCorner> = emptySet(),
+    showsNowPlayingLabel: Boolean = true
 ) {
     val isScrapingArtwork = LocalArtworkScraping.current
     val shown = LocalStatusBarItems.current
@@ -287,7 +288,8 @@ fun SystemStatusBar(
                     ComponentDefaults.FrostedSurface.chromeFontSizeSp.sp *
                         ComponentDefaults.FrostedSurface.statusBatteryFontSizeRatio
                 ),
-                modifier = segmentModifier
+                modifier = segmentModifier,
+                showsLabel = showsNowPlayingLabel
             )
         }
 

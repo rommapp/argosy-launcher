@@ -306,7 +306,8 @@ private fun DrawerDeviceStatus(isRommConnected: Boolean) {
         SystemStatusBar(
             contentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
             scrim = false,
-            allowWrap = true
+            allowWrap = true,
+            showsNowPlayingLabel = false
         )
     }
 }

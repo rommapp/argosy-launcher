@@ -128,7 +128,8 @@ fun NowPlayingPillSegment(
     onOpen: () -> Unit,
     textColor: Color,
     textStyle: TextStyle,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    showsLabel: Boolean = true
 ) {
     val entry = rememberPillEntryPoint()
     val playback by entry.ambientAudioManager().playback.collectAsState()
@@ -145,12 +146,14 @@ fun NowPlayingPillSegment(
         horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
     ) {
         EqualiserGlyph(playing = pill.playing)
-        MarqueeLabel(
-            text = label,
-            color = textColor,
-            style = textStyle,
-            modifier = Modifier.widthIn(max = ComponentDefaults.StatusPill.nowPlayingMaxWidthDp.dp)
-        )
+        if (showsLabel) {
+            MarqueeLabel(
+                text = label,
+                color = textColor,
+                style = textStyle,
+                modifier = Modifier.widthIn(max = ComponentDefaults.StatusPill.nowPlayingMaxWidthDp.dp)
+            )
+        }
     }
 }
 

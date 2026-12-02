@@ -867,7 +867,6 @@ object ComponentDefaults {
         const val chromeMinAlpha = 0.4f
         const val chromeMaxAlpha = 0.85f
         const val glassFillRatio = 0.65f
-        const val glassEdgeAlpha = 0.35f
         const val glassMinSdk = 31
         const val glassSampleDownscale = 4f
         const val glassMaxBlurHz = 30
@@ -906,11 +905,9 @@ object ComponentDefaults {
         const val subtitleFontWeight = 400
         const val subtitleLetterSpacingSp = 0.25f
         const val subtitleAlpha = 0.8f
-        const val scrimAlpha = 0.85f
-        const val scrimLeadingExtentDp = 40
-        const val scrimVerticalExtentDp = 9
-        const val scrimSolidRatio = 0.55f
-        const val scrimFeatherRatio = 0.35f
+        const val pillVerticalPaddingDp = 9
+        const val pillInnerPaddingDp = 12
+        const val pillEdgeMarginDp = 12
         const val textShadowBlurDp = 4
         const val ringWidthDp = 1
         const val ringGapDp = 1.5f

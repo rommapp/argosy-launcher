@@ -22,7 +22,6 @@ class SurfaceMaterialsTest {
 
     private val surface = Color(0xFF1C1E26)
     private val accent = Color(0xFF5060E0)
-    private val hairline = Color(0xFF888888)
 
     @Test
     fun autoIsTranslucentOnlyWhileCoverGlowDraws() {
@@ -84,12 +83,10 @@ class SurfaceMaterialsTest {
     }
 
     @Test
-    fun solidSamplesTheBackdropOnlyForChromeAndDrawsNoEdge() {
+    fun solidSamplesTheBackdropOnlyForChrome() {
         val solid = SurfaceMaterials(ResolvedSurfaceMaterial.SOLID, 0.5f)
         SurfaceRole.entries.forEach { role ->
-            val painted = paint(role, solid, surface)
-            assertEquals(role.name, role == SurfaceRole.CHROME, painted.samplesBackdrop)
-            assertEquals(role.name, Color.Transparent, painted.edge)
+            assertEquals(role.name, role == SurfaceRole.CHROME, paint(role, solid, surface).samplesBackdrop)
         }
     }
 
@@ -104,7 +101,6 @@ class SurfaceMaterialsTest {
                 assertTrue("$role alpha ${painted.fill.alpha}", painted.fill.alpha < 1f)
             }
             assertEquals(role.name, role == SurfaceRole.CHROME, painted.samplesBackdrop)
-            assertEquals(role.name, Color.Transparent, painted.edge)
         }
     }
 
@@ -128,20 +124,17 @@ class SurfaceMaterialsTest {
     }
 
     @Test
-    fun glassFrostsPanelsHeadersAndChromeWithAnEdge() {
+    fun glassFrostsPanelsHeadersAndChrome() {
         val glass = SurfaceMaterials(ResolvedSurfaceMaterial.GLASS, 0.5f)
         val translucent = SurfaceMaterials(ResolvedSurfaceMaterial.TRANSLUCENT, 0.5f)
         listOf(SurfaceRole.PANEL, SurfaceRole.HEADER, SurfaceRole.CHROME).forEach { role ->
             val frosted = paint(role, glass, surface)
             assertTrue(role.name, frosted.samplesBackdrop)
-            assertEquals(defaults.glassEdgeAlpha, frosted.edge.alpha, TOLERANCE)
             assertTrue(role.name, frosted.fill.alpha < paint(role, translucent, surface).fill.alpha)
             assertColorClose(paint(role, translucent, surface).fill, frosted.unsampledFill)
         }
         listOf(SurfaceRole.ROW, SurfaceRole.FOCUS, SurfaceRole.CANVAS).forEach { role ->
-            val flat = paint(role, glass, surface)
-            assertFalse(role.name, flat.samplesBackdrop)
-            assertEquals(role.name, Color.Transparent, flat.edge)
+            assertFalse(role.name, paint(role, glass, surface).samplesBackdrop)
         }
     }
 
@@ -186,7 +179,7 @@ class SurfaceMaterialsTest {
 
     private fun paint(role: SurfaceRole, materials: SurfaceMaterials, base: Color): SurfacePaint {
         val roleBase = if (role == SurfaceRole.FOCUS) accent else base
-        return surfacePaint(role, materials, roleBase, under = surface, hairline = hairline)
+        return surfacePaint(role, materials, roleBase, under = surface)
     }
 
     private fun assertColorClose(expected: Color, actual: Color) {

@@ -54,15 +54,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.compositeOver
@@ -98,6 +94,8 @@ import com.nendo.argosy.ui.common.OverlayPlacement
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.primitives.InputGlyph
 import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.theme.SurfaceRole
+import com.nendo.argosy.ui.components.surfaceMaterial
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.theme.Motion
@@ -160,7 +158,7 @@ fun OverlayPlacement.bandEdgeInsets(): PaddingValues = if (corner.isTop) {
             clearanceDp.dp
     )
 } else {
-    PaddingValues(bottom = (Band.edgeInsetDp - Band.scrimVerticalExtentDp).coerceAtLeast(0).dp + clearanceDp.dp)
+    PaddingValues(bottom = (Band.edgeInsetDp - Band.pillVerticalPaddingDp).coerceAtLeast(0).dp + clearanceDp.dp)
 }
 
 /**
@@ -209,7 +207,7 @@ fun NoticeBand(
                 cardAlignment = if (corner.isStart) Alignment.BottomStart else Alignment.BottomEnd
             )
         }
-        NoticeBandFrame(corner = corner, edgeSign = edgeSign, palette = palette) {
+        NoticeBandFrame(corner = corner) {
             val textBlock = Modifier.weight(1f, fill = false)
             if (corner.isStart) {
                 Spacer(Modifier.width(Band.trailingPaddingDp.dp))
@@ -244,14 +242,13 @@ private fun bandExit(reduced: Boolean, edgeSign: Float, density: Density): ExitT
         slideOutHorizontally(tween(Band.exitMs, easing = Motion.emphasizedAccelerate)) { offset }
 }
 
-private data class BandPalette(val scrim: Color, val solid: Color, val text: Color, val elevated: Color)
+private data class BandPalette(val solid: Color, val text: Color, val elevated: Color)
 
 @Composable
 private fun bandPalette(): BandPalette {
     val theme = LocalArgosyTheme.current
     val base = if (theme.isDark) ColorTokens.Domain.ArtScrim.dark else ColorTokens.Domain.ArtScrim.light
     return BandPalette(
-        scrim = base.copy(alpha = Band.scrimAlpha),
         solid = base.copy(alpha = 1f),
         text = MaterialTheme.colorScheme.onSurface,
         elevated = theme.surfaceElevated
@@ -281,61 +278,34 @@ private fun rememberFanSpread(
 @Composable
 private fun NoticeBandFrame(
     corner: NoticeCorner,
-    edgeSign: Float,
-    palette: BandPalette,
     content: @Composable RowScope.() -> Unit
 ) {
     val maxWidth = LocalConfiguration.current.screenWidthDp.dp * Band.maxWidthRatio
     val headroom = Band.stackHeadroomDp.dp
-    val verticalExtent = Band.scrimVerticalExtentDp.dp
-    val leadingExtent = Band.scrimLeadingExtentDp.dp
+    val verticalPadding = Band.pillVerticalPaddingDp.dp
+    val innerPadding = Band.pillInnerPaddingDp.dp
     val breakout = (Band.imageSizeDp - Band.textHeightDp).dp
+    val pillTop = (headroom + breakout - verticalPadding).coerceAtLeast(0.dp)
     Box(
-        modifier = Modifier
-            .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-            .drawWithCache {
-                val scrimTop = (headroom + breakout - verticalExtent).toPx().coerceAtLeast(0f)
-                val area = Size(size.width, size.height - scrimTop)
-                val horizontal = Brush.horizontalGradient(
-                    colorStops = if (edgeSign > 0f) {
-                        arrayOf(
-                            0f to Color.Transparent,
-                            (1f - Band.scrimSolidRatio) to palette.scrim,
-                            1f to palette.scrim
-                        )
-                    } else {
-                        arrayOf(
-                            0f to palette.scrim,
-                            Band.scrimSolidRatio to palette.scrim,
-                            1f to Color.Transparent
-                        )
-                    },
-                    startX = 0f,
-                    endX = size.width
-                )
-                val vertical = Brush.verticalGradient(
-                    colorStops = arrayOf(
-                        0f to Color.Transparent,
-                        Band.scrimFeatherRatio to Color.Black,
-                        (1f - Band.scrimFeatherRatio) to Color.Black,
-                        1f to Color.Transparent
-                    ),
-                    startY = scrimTop,
-                    endY = size.height
-                )
-                onDrawBehind {
-                    drawRect(brush = horizontal, topLeft = Offset(0f, scrimTop), size = area)
-                    drawRect(brush = vertical, topLeft = Offset(0f, scrimTop), size = area, blendMode = BlendMode.DstIn)
-                }
-            }
-            .padding(top = headroom, bottom = verticalExtent)
-            .padding(
-                start = if (corner.isStart) 0.dp else leadingExtent,
-                end = if (corner.isStart) leadingExtent else 0.dp
-            )
+        modifier = Modifier.padding(
+            start = if (corner.isStart) Band.pillEdgeMarginDp.dp else 0.dp,
+            end = if (corner.isStart) 0.dp else Band.pillEdgeMarginDp.dp
+        )
     ) {
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .padding(top = pillTop)
+                .surfaceMaterial(SurfaceRole.PANEL, RoundedCornerShape(Dimens.radiusPanel))
+        )
         Row(
-            modifier = Modifier.widthIn(max = maxWidth),
+            modifier = Modifier
+                .padding(top = headroom, bottom = verticalPadding)
+                .padding(
+                    start = if (corner.isStart) 0.dp else innerPadding,
+                    end = if (corner.isStart) innerPadding else 0.dp
+                )
+                .widthIn(max = maxWidth),
             verticalAlignment = Alignment.Bottom,
             content = content
         )

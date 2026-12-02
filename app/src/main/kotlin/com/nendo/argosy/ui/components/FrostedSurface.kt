@@ -158,8 +158,7 @@ fun materialPaint(role: SurfaceRole, base: Color = materialBase(role)): SurfaceP
         role = role,
         materials = LocalSurfaceMaterials.current,
         base = base,
-        under = MaterialTheme.colorScheme.surface,
-        hairline = LocalArgosyTheme.current.hairlineHigh
+        under = MaterialTheme.colorScheme.surface
     )
 
 @Composable
@@ -217,9 +216,8 @@ fun Modifier.frostedSurface(
 
 @Composable
 private fun Modifier.paintSurface(paint: SurfacePaint, shape: Shape, mask: Painter?, shade: Color): Modifier {
-    val edged = if (paint.edge.alpha > 0f && shape != RectangleShape) border(Dimens.borderThin, paint.edge, shape) else this
-    if (!paint.samplesBackdrop && mask == null) return edged.background(paint.fill, shape)
-    return edged.frostedFill(shape, paint, mask, shade)
+    if (!paint.samplesBackdrop && mask == null) return background(paint.fill, shape)
+    return frostedFill(shape, paint, mask, shade)
 }
 
 @Composable

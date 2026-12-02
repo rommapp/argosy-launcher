@@ -22,7 +22,6 @@ enum class ResolvedSurfaceMaterial { SOLID, TRANSLUCENT, GLASS }
 data class SurfacePaint(
     val fill: Color,
     val samplesBackdrop: Boolean,
-    val edge: Color,
     val unsampledFill: Color = fill
 )
 
@@ -60,25 +59,24 @@ fun surfaceMaterialStrength(percent: Int): Float {
 
 /**
  * The paint for a [role] surface whose solid look is [base]. [under] is what a FOCUS fill sits on
- * in the solid material; [hairline] is the edge colour glass outlines with. CANVAS stays [base] in
- * every material, and CHROME samples the backdrop in every material.
+ * in the solid material. CANVAS stays [base] in every material, and CHROME samples the backdrop in
+ * every material. No material outlines a surface.
  */
 fun surfacePaint(
     role: SurfaceRole,
     materials: SurfaceMaterials,
     base: Color,
-    under: Color = Color.Transparent,
-    hairline: Color = Color.Transparent
+    under: Color = Color.Transparent
 ): SurfacePaint {
     val material = materials.material
-    if (role == SurfaceRole.CANVAS) return SurfacePaint(base, samplesBackdrop = false, edge = Color.Transparent)
+    if (role == SurfaceRole.CANVAS) return SurfacePaint(base, samplesBackdrop = false)
     if (material == ResolvedSurfaceMaterial.SOLID) {
         val fill = if (role == SurfaceRole.FOCUS) {
             base.copy(alpha = Defaults.focusSolidAlpha).compositeOver(under)
         } else {
             base.copy(alpha = base.alpha * role.solidAlpha)
         }
-        return SurfacePaint(fill, samplesBackdrop = role == SurfaceRole.CHROME, edge = Color.Transparent)
+        return SurfacePaint(fill, samplesBackdrop = role == SurfaceRole.CHROME)
     }
     val glass = material == ResolvedSurfaceMaterial.GLASS && role.frostsAsGlass
     val translucent = base.copy(alpha = (base.alpha * role.translucentAlpha(materials.strength)).coerceIn(0f, 1f))
@@ -86,7 +84,6 @@ fun surfacePaint(
     return SurfacePaint(
         fill = fill,
         samplesBackdrop = glass || role == SurfaceRole.CHROME,
-        edge = if (glass) hairline.copy(alpha = Defaults.glassEdgeAlpha) else Color.Transparent,
         unsampledFill = translucent
     )
 }

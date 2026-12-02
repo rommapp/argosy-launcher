@@ -1,6 +1,5 @@
 package com.nendo.argosy.ui.primitives
 
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -27,8 +26,7 @@ fun GlassPanel(
                 SurfaceRole.PANEL,
                 shape,
                 theme.surfaceRaised.copy(alpha = ComponentDefaults.SurfaceMaterial.raisedPanelSolidAlpha)
-            )
-            .border(width = Dimens.borderThin, color = theme.hairlineLow, shape = shape),
+            ),
         content = content,
     )
 }

@@ -60,6 +60,7 @@ import com.nendo.argosy.ui.common.rememberTaskSnapshotRequest
 import com.nendo.argosy.ui.components.GameTitle
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.LaunchCancelButton
+import com.nendo.argosy.ui.components.Scrim
 import com.nendo.argosy.ui.components.scrollToItemCentered
 import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.primitives.FocusIndicators
@@ -118,23 +119,24 @@ fun MakeRoomContent(
                 )
             }
         }
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background.copy(alpha = deepScrim))
-        )
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.fillMaxWidth().padding(vertical = Dimens.spacingLg)
+        Scrim(
+            color = MaterialTheme.colorScheme.background.copy(alpha = deepScrim),
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
         ) {
-            MakeRoomHeader(
-                launchingTitle = step.launchingTitle,
-                modifier = Modifier.graphicsLayer { alpha = headerAlpha }
-            )
-            Spacer(modifier = Modifier.height(Dimens.spacingLg))
-            MakeRoomStrip(step = step, focusIndex = focusIndex, animate = !reduced, onTapCard = onTapCard)
-            Spacer(modifier = Modifier.height(Dimens.spacingLg))
-            MakeRoomStatus(stage = step.stage, fadeMs = contentMs, onClose = onClose, onCancel = onCancel)
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.fillMaxWidth().padding(vertical = Dimens.spacingLg)
+            ) {
+                MakeRoomHeader(
+                    launchingTitle = step.launchingTitle,
+                    modifier = Modifier.graphicsLayer { alpha = headerAlpha }
+                )
+                Spacer(modifier = Modifier.height(Dimens.spacingLg))
+                MakeRoomStrip(step = step, focusIndex = focusIndex, animate = !reduced, onTapCard = onTapCard)
+                Spacer(modifier = Modifier.height(Dimens.spacingLg))
+                MakeRoomStatus(stage = step.stage, fadeMs = contentMs, onClose = onClose, onCancel = onCancel)
+            }
         }
     }
 }

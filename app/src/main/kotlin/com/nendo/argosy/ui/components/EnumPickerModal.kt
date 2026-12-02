@@ -7,14 +7,12 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -133,13 +131,11 @@ fun EnumPickerModal(
                     scaleOut(targetScale = 0.96f, animationSpec = tween(duration, easing = Motion.argosyEase))
             ),
         ) {
-            BoxWithConstraints(
-                modifier = modifier
-                    .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.55f))
-                    .padding(bottom = gripReserveBottomInset())
-                    .clickableNoFocus { onDismiss() },
-                contentAlignment = Alignment.Center,
+            ModalBackdrop(
+                color = Color.Black.copy(alpha = 0.55f),
+                onDismiss = onDismiss,
+                modifier = modifier,
+                contentPadding = PaddingValues(bottom = gripReserveBottomInset()),
             ) {
                 val maxPanelHeight = maxHeight * 0.85f
                 Box(

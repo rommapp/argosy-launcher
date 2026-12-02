@@ -23,7 +23,11 @@ fun GlassPanel(
     Box(
         modifier = modifier
             .clip(shape)
-            .surfaceMaterial(SurfaceRole.PANEL, shape, theme.surfaceRaised.copy(alpha = ComponentDefaults.SurfaceMaterial.raisedPanelSolidAlpha))
+            .surfaceMaterial(
+                SurfaceRole.PANEL,
+                shape,
+                theme.surfaceRaised.copy(alpha = ComponentDefaults.SurfaceMaterial.raisedPanelSolidAlpha)
+            )
             .border(width = Dimens.borderThin, color = theme.hairlineLow, shape = shape),
         content = content,
     )

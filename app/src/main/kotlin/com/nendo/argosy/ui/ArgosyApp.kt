@@ -1298,14 +1298,26 @@ fun ArgosyApp(
                 gesturesEnabled = !setupActive && !menuOnPresentation,
                 scrimColor = scrimColor,
                 drawerContent = {
-                    MainDrawer(
-                        items = viewModel.drawerItems,
-                        currentRoute = currentRoute,
-                        drawerState = drawerUiState,
-                        isOpen = isDrawerOpen && !menuOnPresentation,
-                        onNavigate = navigateFromMainDrawer,
-                        modifier = Modifier.onSizeChanged { drawerWidthPx = it.width.toFloat() }
-                    )
+                    val drawerOpenFraction by remember(drawerState) {
+                        derivedStateOf {
+                            val offset = drawerState.currentOffset
+                            val width = drawerWidthPx
+                            if (offset.isNaN() || width <= 0f) 0f else (1f + offset / width).coerceIn(0f, 1f)
+                        }
+                    }
+                    val drawerShade = scrimColor.copy(alpha = scrimColor.alpha * drawerOpenFraction)
+                    CompositionLocalProvider(
+                        com.nendo.argosy.ui.components.LocalBackdropShade provides drawerShade
+                    ) {
+                        MainDrawer(
+                            items = viewModel.drawerItems,
+                            currentRoute = currentRoute,
+                            drawerState = drawerUiState,
+                            isOpen = isDrawerOpen && !menuOnPresentation,
+                            onNavigate = navigateFromMainDrawer,
+                            modifier = Modifier.onSizeChanged { drawerWidthPx = it.width.toFloat() }
+                        )
+                    }
                 }
             ) {
                 val drawerBlurProgress by remember(drawerState) {

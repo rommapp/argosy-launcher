@@ -5,11 +5,9 @@ import androidx.compose.foundation.background
 import com.nendo.argosy.ui.util.clickableNoFocus
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -46,6 +44,7 @@ import com.nendo.argosy.ui.common.builtinCoreSubtitle
 import com.nendo.argosy.ui.components.FocusedScroll
 import com.nendo.argosy.ui.components.FooterHints
 import com.nendo.argosy.ui.components.InputButton
+import com.nendo.argosy.ui.components.ModalBackdrop
 import com.nendo.argosy.core.emulator.EmulatorDownloadState
 import com.nendo.argosy.ui.screens.settings.EmulatorPickerInfo
 import com.nendo.argosy.ui.screens.settings.EmulatorUpdateInfo
@@ -145,13 +144,7 @@ fun EmulatorPickerPopup(
     ModalPresenceEffect()
     val overlayColor = materialScrim()
 
-    BoxWithConstraints(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(overlayColor)
-            .clickableNoFocus(onClick = onDismiss),
-        contentAlignment = Alignment.Center
-    ) {
+    ModalBackdrop(color = overlayColor, onDismiss = onDismiss) {
         val popupMaxHeight = maxHeight * 0.85f
         Column(
             modifier = Modifier

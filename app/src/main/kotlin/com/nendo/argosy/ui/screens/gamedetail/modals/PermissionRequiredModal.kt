@@ -1,8 +1,6 @@
 package com.nendo.argosy.ui.screens.gamedetail.modals
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -24,6 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import com.nendo.argosy.R
+import com.nendo.argosy.ui.components.Scrim
 import com.nendo.argosy.ui.input.ModalPresenceEffect
 import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.theme.Dimens
@@ -47,10 +46,9 @@ fun PermissionRequiredModal(
     val description = stringResource(R.string.gamedetail_permission_storage_message)
     val buttonText = stringResource(R.string.gamedetail_permission_storage_confirm)
 
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(overlayColor),
+    Scrim(
+        color = overlayColor,
+        modifier = modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
     ) {
         Surface(

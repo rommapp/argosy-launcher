@@ -2,11 +2,9 @@ package com.nendo.argosy.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -60,13 +58,7 @@ fun GameActionsMenu(
     val listIndex = if (focusIndex < options.size) focusIndex else focusIndex + 1
     FocusedScroll(listState = listState, focusedIndex = listIndex)
 
-    BoxWithConstraints(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(overlayColor)
-            .clickableNoFocus(onClick = onDismiss),
-        contentAlignment = Alignment.Center
-    ) {
+    ModalBackdrop(color = overlayColor, onDismiss = onDismiss) {
         Column(
             modifier = Modifier
                 .background(

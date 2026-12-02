@@ -164,6 +164,7 @@ import com.nendo.argosy.ui.components.NEW_BADGE_TOP_OVERFLOW
 import com.nendo.argosy.ui.components.FooterVariant
 import com.nendo.argosy.ui.components.DiscPickerModal
 import com.nendo.argosy.ui.components.MemcardPickerModal
+import com.nendo.argosy.ui.components.ModalBackdrop
 import com.nendo.argosy.ui.components.SystemStatusBar
 import com.nendo.argosy.ui.components.LocalArtworkScraping
 import com.nendo.argosy.ui.components.LocalStatusBarItems
@@ -2458,13 +2459,7 @@ private fun GameSelectOverlay(
     val listIndex = if (focusIndex < options.size) focusIndex else focusIndex + 1
     FocusedScroll(listState = listState, focusedIndex = listIndex)
 
-    BoxWithConstraints(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(overlayColor)
-            .clickableNoFocus(onClick = onDismiss),
-        contentAlignment = Alignment.Center
-    ) {
+    ModalBackdrop(color = overlayColor, onDismiss = onDismiss) {
         Column(
             modifier = Modifier
                 .surfaceMaterial(SurfaceRole.PANEL, RoundedCornerShape(Dimens.radiusLg))

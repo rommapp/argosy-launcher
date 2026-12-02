@@ -5,14 +5,12 @@ import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -188,13 +186,10 @@ private fun MultiSelectPickerModal(
             enter = fadeIn(animationSpec = tween(duration, easing = Motion.argosyEase)),
             exit = fadeOut(animationSpec = tween(duration, easing = Motion.argosyEase))
         ) {
-            BoxWithConstraints(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color.Black.copy(alpha = MODAL_SCRIM_ALPHA))
-                    .padding(bottom = gripReserveBottomInset())
-                    .clickableNoFocus { onDismiss() },
-                contentAlignment = Alignment.Center
+            ModalBackdrop(
+                color = Color.Black.copy(alpha = MODAL_SCRIM_ALPHA),
+                onDismiss = onDismiss,
+                contentPadding = PaddingValues(bottom = gripReserveBottomInset())
             ) {
                 Box(
                     modifier = Modifier

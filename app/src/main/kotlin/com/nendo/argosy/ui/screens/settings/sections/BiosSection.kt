@@ -37,6 +37,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import com.nendo.argosy.ui.components.ListSection
+import com.nendo.argosy.ui.components.Scrim
 import com.nendo.argosy.ui.components.SectionFocusedScroll
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -641,10 +642,10 @@ private fun GpuDriverPromptModal(
     val isDarkTheme = LocalLauncherTheme.current.isDarkTheme
     val overlayColor = if (isDarkTheme) Color.Black.copy(alpha = 0.7f) else Color.White.copy(alpha = 0.5f)
 
-    Box(
+    Scrim(
+        color = overlayColor,
         modifier = Modifier
             .fillMaxSize()
-            .background(overlayColor)
             .clickableNoFocus(enabled = !isInstalling) { onSkip() },
         contentAlignment = Alignment.Center
     ) {

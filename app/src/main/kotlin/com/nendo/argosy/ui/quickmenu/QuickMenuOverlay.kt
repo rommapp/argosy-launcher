@@ -1,6 +1,7 @@
 package com.nendo.argosy.ui.quickmenu
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -50,6 +51,7 @@ import com.nendo.argosy.ui.components.FooterHints
 import com.nendo.argosy.ui.components.GameActionEntry
 import com.nendo.argosy.ui.components.GameActionsMenu
 import com.nendo.argosy.ui.components.InputButton
+import com.nendo.argosy.ui.components.Scrim
 import com.nendo.argosy.ui.dualscreen.PresentOnCompanion
 import com.nendo.argosy.ui.dualscreen.PresentationSlot
 import com.nendo.argosy.ui.dualscreen.SlotOwner
@@ -285,7 +287,15 @@ private fun QuickMenuSheet(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val scrimBase = if (LocalLauncherTheme.current.isDarkTheme) Color.Black else Color.White
-    Box(modifier = Modifier.fillMaxSize()) {
+    val scrimFade by animateFloatAsState(
+        targetValue = if (isVisible) 1f else 0f,
+        animationSpec = tween(Motion.durationSlide),
+        label = "quickMenuScrimFade"
+    )
+    Scrim(
+        color = scrimBase.copy(alpha = QuickMenuTokens.sheetScrimAlpha * scrimFade),
+        modifier = Modifier.fillMaxSize()
+    ) {
         AnimatedVisibility(
             visible = isVisible,
             enter = fadeIn(tween(Motion.durationSlide)),
@@ -295,7 +305,6 @@ private fun QuickMenuSheet(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(scrimBase.copy(alpha = QuickMenuTokens.sheetScrimAlpha))
                     .clickableNoFocus(onClick = onDismiss)
             )
         }

@@ -2,7 +2,6 @@ package com.nendo.argosy.ui.screens.gamedetail.components
 
 import android.content.Context
 import androidx.annotation.OptIn
-import androidx.compose.foundation.background
 import com.nendo.argosy.ui.util.clickableNoFocus
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -48,6 +47,7 @@ import com.nendo.argosy.data.remote.romm.RomMVideoSource
 import com.nendo.argosy.ui.components.FooterHints
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.components.InputButton
+import com.nendo.argosy.ui.components.Scrim
 import com.nendo.argosy.ui.screens.gamedetail.ScreenshotPair
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
@@ -83,10 +83,9 @@ fun ScreenshotViewerOverlay(
         .fillMaxSize()
         .padding(bottom = Dimens.settingsItemMinHeight * 2)
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.95f))
+    Scrim(
+        color = Color.Black.copy(alpha = 0.95f),
+        modifier = Modifier.fillMaxSize()
     ) {
         when {
             screenshot.isVideo -> ViewerVideo(

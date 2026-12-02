@@ -2,6 +2,7 @@ package com.nendo.argosy.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -105,17 +106,23 @@ fun QuickSettingsPanel(
     val activePage = remember(page, state) { quickSettingsEffectivePage(page, state) }
 
     val phase = if (reduced) 0 else Motion.durationSlide
-    Box(
+    val scrim = materialDim(
+        if (theme.isDark) {
+            Color.Black.copy(alpha = ComponentDefaults.Launcher.overlayDarkAlpha)
+        } else {
+            Color.White.copy(alpha = ComponentDefaults.Launcher.overlayLightAlpha)
+        }
+    )
+    val scrimFade by animateFloatAsState(
+        targetValue = if (isVisible) 1f else 0f,
+        animationSpec = if (isVisible) tween(phase) else tween(phase, delayMillis = phase),
+        label = "quickSettingsScrimFade"
+    )
+    Scrim(
+        color = scrim.copy(alpha = scrim.alpha * scrimFade),
         modifier = modifier.fillMaxSize(),
         contentAlignment = Alignment.CenterEnd
     ) {
-        val scrim = materialDim(
-            if (theme.isDark) {
-                Color.Black.copy(alpha = ComponentDefaults.Launcher.overlayDarkAlpha)
-            } else {
-                Color.White.copy(alpha = ComponentDefaults.Launcher.overlayLightAlpha)
-            }
-        )
         AnimatedVisibility(
             visible = isVisible,
             enter = fadeIn(tween(phase)),
@@ -124,7 +131,6 @@ fun QuickSettingsPanel(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(scrim)
                     .clickableNoFocus(onClick = onDismiss)
             )
         }

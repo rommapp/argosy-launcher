@@ -29,6 +29,7 @@ import com.nendo.argosy.DualScreenManagerHolder
 import com.nendo.argosy.R
 import com.nendo.argosy.domain.model.ScreenRole
 import com.nendo.argosy.ui.components.ScreenNumberBadge
+import com.nendo.argosy.ui.components.Scrim
 import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.screens.settings.ScreenAssignment
@@ -248,10 +249,10 @@ private fun ScreenRoleModal(
 ) {
     if (screen == null) return
     com.nendo.argosy.ui.input.ModalPresenceEffect()
-    Box(
+    Scrim(
+        color = MaterialTheme.colorScheme.scrim.copy(alpha = 0.7f),
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.7f))
             .clickableNoFocus(onClick = onDismiss),
         contentAlignment = Alignment.Center
     ) {

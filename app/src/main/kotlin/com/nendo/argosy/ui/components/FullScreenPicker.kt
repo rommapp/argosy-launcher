@@ -70,10 +70,10 @@ fun FullScreenPicker(
     onCloseKeyboard: () -> Unit = {}
 ) {
     val theme = LocalArgosyTheme.current
-    Box(
+    Scrim(
+        color = materialDim(Color.Black.copy(alpha = SCRIM_ALPHA)),
         modifier = modifier
             .fillMaxSize()
-            .background(materialDim(Color.Black.copy(alpha = SCRIM_ALPHA)))
             .clickableNoFocus(onClick = onDismiss)
     ) {
         Row(

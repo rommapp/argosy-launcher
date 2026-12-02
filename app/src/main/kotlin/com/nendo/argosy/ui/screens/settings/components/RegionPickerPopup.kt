@@ -5,7 +5,6 @@ import com.nendo.argosy.ui.util.clickableNoFocus
 import com.nendo.argosy.ui.util.verticalEdgeFade
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -48,6 +47,7 @@ import com.nendo.argosy.ui.components.rememberDragReorderState
 import com.nendo.argosy.ui.input.ModalPresenceEffect
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.components.materialColor
+import com.nendo.argosy.ui.components.Scrim
 import com.nendo.argosy.ui.components.materialScrim
 import com.nendo.argosy.ui.components.surfaceMaterial
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
@@ -210,10 +210,10 @@ internal fun RegionPopupFrame(
     val overlayColor = materialScrim()
     val panelShape = RoundedCornerShape(Dimens.radiusPanel)
 
-    Box(
+    Scrim(
+        color = overlayColor,
         modifier = Modifier
             .fillMaxSize()
-            .background(overlayColor)
             .clickableNoFocus(onClick = onDismiss),
         contentAlignment = Alignment.Center
     ) {

@@ -231,7 +231,7 @@ private fun <Item> LazyListScope.paneItems(
                     modifier = Modifier
                         .fillParentMaxWidth()
                         .stickyHeaderMaskHeader(headerMask)
-                        .surfaceMaterial(SurfaceRole.HEADER)
+                        .then(if (headerMask == null) Modifier.surfaceMaterial(SurfaceRole.HEADER) else Modifier)
                 ) {
                     itemContent(item)
                 }

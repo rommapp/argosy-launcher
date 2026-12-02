@@ -58,6 +58,7 @@ import com.nendo.argosy.ui.components.FooterHintsWithState
 import com.nendo.argosy.ui.components.FooterHintItem
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.NestedModal
+import com.nendo.argosy.ui.components.Scrim
 import com.nendo.argosy.ui.components.TextEntryFocus
 import com.nendo.argosy.ui.components.TextEntryModal
 import com.nendo.argosy.ui.primitives.ArgosyProgressBar
@@ -109,10 +110,10 @@ fun SaveChannelModal(
         Color.White.copy(alpha = 0.5f)
     }
 
-    Box(
+    Scrim(
+        color = overlayColor,
         modifier = Modifier
             .fillMaxSize()
-            .background(overlayColor)
             .clickableNoFocus(onClick = onDismiss),
         contentAlignment = Alignment.Center
     ) {

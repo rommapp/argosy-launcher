@@ -3,9 +3,14 @@ package com.nendo.argosy.ui.components
 import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.ui.Alignment
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -169,7 +174,8 @@ fun materialDim(solidScrim: Color): Color = surfaceDim(LocalSurfaceMaterials.cur
 
 /**
  * Paints this element as a [role] surface of [shape] in the current material. [base] is the
- * element's solid look; [mask] cuts the painted area to the painter's opaque pixels.
+ * element's solid look; [mask] cuts the painted area to the painter's opaque pixels. A sampled
+ * backdrop is drawn under the [LocalBackdropShade] of every [Scrim] enclosing this element.
  */
 @Composable
 fun Modifier.surfaceMaterial(
@@ -177,7 +183,30 @@ fun Modifier.surfaceMaterial(
     shape: Shape = RectangleShape,
     base: Color = materialBase(role),
     mask: Painter? = null
-): Modifier = paintSurface(materialPaint(role, base), shape, mask)
+): Modifier = paintSurface(materialPaint(role, base), shape, mask, LocalBackdropShade.current)
+
+/**
+ * The combined dimming every enclosing [Scrim] lays over the screen backdrop. A glass surface
+ * draws it over its blurred sample so it matches the dimmed scene around it.
+ */
+val LocalBackdropShade = compositionLocalOf { Color.Transparent }
+
+/**
+ * The only way to dim the screen beneath an overlay: paints [color] over everything behind it
+ * and adds it to [LocalBackdropShade] for the overlay's content.
+ */
+@Composable
+fun Scrim(
+    color: Color,
+    modifier: Modifier = Modifier,
+    contentAlignment: Alignment = Alignment.TopStart,
+    content: @Composable BoxScope.() -> Unit
+) {
+    val shade = color.compositeOver(LocalBackdropShade.current)
+    Box(modifier = modifier.background(color), contentAlignment = contentAlignment) {
+        CompositionLocalProvider(LocalBackdropShade provides shade) { content() }
+    }
+}
 
 @Composable
 fun Modifier.frostedSurface(
@@ -187,17 +216,18 @@ fun Modifier.frostedSurface(
 ): Modifier = surfaceMaterial(SurfaceRole.CHROME, shape, color, mask)
 
 @Composable
-private fun Modifier.paintSurface(paint: SurfacePaint, shape: Shape, mask: Painter?): Modifier {
-    val edged = if (paint.edge.alpha > 0f) border(Dimens.borderThin, paint.edge, shape) else this
+private fun Modifier.paintSurface(paint: SurfacePaint, shape: Shape, mask: Painter?, shade: Color): Modifier {
+    val edged = if (paint.edge.alpha > 0f && shape != RectangleShape) border(Dimens.borderThin, paint.edge, shape) else this
     if (!paint.samplesBackdrop && mask == null) return edged.background(paint.fill, shape)
-    return edged.frostedFill(shape, paint, mask)
+    return edged.frostedFill(shape, paint, mask, shade)
 }
 
 @Composable
 private fun Modifier.frostedFill(
     shape: Shape,
     paint: SurfacePaint,
-    mask: Painter?
+    mask: Painter?,
+    shade: Color
 ): Modifier {
     val backdrop = if (paint.samplesBackdrop) LocalFrostedBackdrop.current else null
     val view = LocalView.current
@@ -220,6 +250,7 @@ private fun Modifier.frostedFill(
                 translate(offset.x, offset.y) {
                     scale(upscale.x, upscale.y, pivot = Offset.Zero) { drawLayer(backdrop.blurred) }
                 }
+                if (shade.alpha > 0f) drawRect(shade)
             }
             drawRect(if (sampled) paint.fill else paint.unsampledFill)
             if (mask != null) {

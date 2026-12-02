@@ -1,15 +1,15 @@
 package com.nendo.argosy.ui.components
 
-import androidx.compose.foundation.background
 import com.nendo.argosy.ui.util.clickableNoFocus
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.BoxWithConstraintsScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import com.nendo.argosy.ui.primitives.ActionButton
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -22,7 +22,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -51,17 +50,10 @@ fun Modal(
     content: @Composable ColumnScope.() -> Unit
 ) {
     ModalPresenceEffect()
-    val overlayColor = materialScrim()
     val scale = LocalUiScale.current.scale
     val panelShape = RoundedCornerShape(Dimens.radiusPanel)
 
-    BoxWithConstraints(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(overlayColor)
-            .clickableNoFocus(onClick = onDismiss ?: {}),
-        contentAlignment = Alignment.Center
-    ) {
+    ModalBackdrop(color = materialScrim(), onDismiss = onDismiss) {
         val modalWidth = modalWidth(baseWidth * scale, maxWidth)
         val modalMaxHeight = maxHeight * 0.85f
 
@@ -133,16 +125,9 @@ fun CenteredModal(
     content: @Composable ColumnScope.() -> Unit
 ) {
     ModalPresenceEffect()
-    val overlayColor = materialScrim()
     val scale = LocalUiScale.current.scale
 
-    BoxWithConstraints(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(overlayColor)
-            .clickableNoFocus(onClick = onDismiss ?: {}),
-        contentAlignment = Alignment.Center
-    ) {
+    ModalBackdrop(color = materialScrim(), onDismiss = onDismiss) {
         val modalWidth = modalWidth(baseWidth * scale, maxWidth)
 
         Column(
@@ -172,6 +157,30 @@ fun CenteredModal(
 internal fun modalWidth(scaledWidth: Dp, available: Dp): Dp {
     val ceiling = available * 0.9f
     return scaledWidth.coerceIn(minOf(DimensionTokens.Layout.modalWidthMin.dp, ceiling), ceiling)
+}
+
+/**
+ * A full-screen [Scrim] of [color] that centers [content] within the screen less
+ * [contentPadding]. A tap inside that padded area and outside the panel calls [onDismiss].
+ */
+@Composable
+fun ModalBackdrop(
+    color: Color,
+    onDismiss: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(),
+    content: @Composable BoxWithConstraintsScope.() -> Unit
+) {
+    Scrim(color = color, modifier = modifier.fillMaxSize()) {
+        BoxWithConstraints(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(contentPadding)
+                .clickableNoFocus(onClick = onDismiss ?: {}),
+            contentAlignment = Alignment.Center,
+            content = content
+        )
+    }
 }
 
 @Composable
@@ -211,16 +220,9 @@ fun NestedModal(
     content: @Composable ColumnScope.() -> Unit
 ) {
     ModalPresenceEffect()
-    val overlayColor = materialScrim(nested = true)
     val scale = LocalUiScale.current.scale
 
-    BoxWithConstraints(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(overlayColor)
-            .clickableNoFocus(onClick = onDismiss ?: {}),
-        contentAlignment = Alignment.Center
-    ) {
+    ModalBackdrop(color = materialScrim(nested = true), onDismiss = onDismiss) {
         val modalWidth = modalWidth(baseWidth * scale, maxWidth)
 
         Column(

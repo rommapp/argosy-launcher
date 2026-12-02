@@ -10,8 +10,6 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -293,10 +291,10 @@ private fun LaunchOverlayContent(
             else -> ComponentDefaults.LaunchOverlay.scrimAlphaLight
         }
         val scrimColor = MaterialTheme.colorScheme.background.copy(alpha = scrimAlpha)
-        Box(
+        Scrim(
+            color = scrimColor,
             modifier = Modifier
                 .fillMaxSize()
-                .background(scrimColor)
                 .clickableNoFocus { },
             contentAlignment = Alignment.Center
         ) {

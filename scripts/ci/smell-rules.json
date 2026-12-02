@@ -22,6 +22,16 @@
       "added_regex": "^\\s*/\\*.*\\*/\\s*$"
     },
     {
+      "id": "scrim-without-scrim",
+      "summary": "Screen scrim painted as a background instead of through Scrim",
+      "message": "Dim the screen behind an overlay with Scrim (ui/components/FrostedSurface.kt). Scrim hands its dimming to LocalBackdropShade, so a glass panel above it blurs the same dimmed scene; a scrim painted with .background leaves the panel brighter than its surroundings.",
+      "path_include": [
+        "app/src/main/**/*.kt"
+      ],
+      "path_exclude": [],
+      "added_regex": "\\.background\\(\\s*(materialScrim\\(|overlayColor\\b|scrimColor\\b)"
+    },
+    {
       "id": "plain-clickable",
       "summary": "Plain clickable or combinedClickable used instead of clickableNoFocus",
       "message": "Interactive UI must use clickableNoFocus (ui/util/Modifiers.kt; the onLongClick overloads replace combinedClickable) so touch input does not steal gamepad focus. See CONTRIBUTING.md (dual-modality).",

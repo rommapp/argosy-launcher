@@ -2,7 +2,6 @@ package com.nendo.argosy.ui.screens.gamedetail.modals
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -56,6 +55,7 @@ import com.nendo.argosy.ui.components.ArgosyCheckbox
 import com.nendo.argosy.ui.components.FocusedScroll
 import com.nendo.argosy.ui.components.FooterHints
 import com.nendo.argosy.ui.components.InputButton
+import com.nendo.argosy.ui.components.Scrim
 import com.nendo.argosy.ui.primitives.ModalActionButton
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
@@ -113,10 +113,10 @@ fun FilePickerModal(
     val hasFolders = remember(allRows) { allRows.any { it.isFolder } }
     val screenHeight = LocalConfiguration.current.screenHeightDp.dp
 
-    Box(
+    Scrim(
+        color = MaterialTheme.colorScheme.scrim.copy(alpha = 0.7f),
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.7f))
             .clickableNoFocus { onDismiss() },
         contentAlignment = Alignment.Center
     ) {

@@ -10,12 +10,12 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -180,13 +180,11 @@ fun DirectionRingModal(
                     scaleOut(targetScale = 0.96f, animationSpec = tween(duration, easing = Motion.argosyEase))
             ),
         ) {
-            Box(
-                modifier = modifier
-                    .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.55f))
-                    .padding(bottom = gripReserveBottomInset())
-                    .clickableNoFocus { onDismiss() },
-                contentAlignment = Alignment.Center,
+            ModalBackdrop(
+                color = Color.Black.copy(alpha = 0.55f),
+                onDismiss = onDismiss,
+                modifier = modifier,
+                contentPadding = PaddingValues(bottom = gripReserveBottomInset()),
             ) {
                 Box(modifier = Modifier.clickableNoFocus { }) {
                     GlassPanel {

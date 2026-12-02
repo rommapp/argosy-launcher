@@ -14,7 +14,6 @@ import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -129,11 +128,11 @@ fun SyncOverlay(
             .fillMaxSize()
             .focusProperties { canFocus = false }
     ) {
-        Box(
+        Scrim(
+            color = overlayColor,
             modifier = Modifier
                 .fillMaxSize()
-                .focusProperties { canFocus = false }
-                .background(overlayColor),
+                .focusProperties { canFocus = false },
             contentAlignment = Alignment.Center
         ) {
             when {

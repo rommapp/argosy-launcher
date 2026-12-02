@@ -3,6 +3,7 @@ package com.nendo.argosy.ui.screens.stream
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import com.nendo.argosy.ui.components.Scrim
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -114,10 +115,10 @@ private fun ControlsPanel(
     onClose: () -> Unit
 ) {
     val theme = LocalArgosyTheme.current
-    Box(
+    Scrim(
+        color = Color.Black.copy(alpha = SCRIM_ALPHA),
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black.copy(alpha = SCRIM_ALPHA))
             .clickableNoFocus(onClick = onClose),
         contentAlignment = Alignment.Center
     ) {

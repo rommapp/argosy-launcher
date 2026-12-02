@@ -1,7 +1,5 @@
 package com.nendo.argosy.ui.components
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -85,13 +83,12 @@ fun MainDrawerPresentation(
     slot: PresentationSlot.NavigationMenu,
     onTap: (Int) -> Unit
 ) {
-    Box(modifier = Modifier.fillMaxSize()) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(mainDrawerScrimColor())
-                .clickableNoFocus { onTap(MAIN_DRAWER_DISMISS_TAP) }
-        )
+    Scrim(
+        color = mainDrawerScrimColor(),
+        modifier = Modifier
+            .fillMaxSize()
+            .clickableNoFocus { onTap(MAIN_DRAWER_DISMISS_TAP) }
+    ) {
         MainDrawer(
             items = slot.items,
             currentRoute = slot.currentRoute,

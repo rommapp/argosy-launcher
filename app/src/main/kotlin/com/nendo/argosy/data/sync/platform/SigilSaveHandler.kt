@@ -4,6 +4,7 @@ import android.content.Context
 import com.nendo.argosy.data.emulator.BuiltinSaveBase
 import com.nendo.argosy.data.emulator.CartFeatureScanner
 import com.nendo.argosy.data.emulator.EmulatorResolver
+import com.nendo.argosy.data.emulator.BananaNative
 import com.nendo.argosy.data.emulator.PeanutsNative
 import com.nendo.argosy.data.emulator.RetroArchPathResolver
 import com.nendo.argosy.data.local.dao.SigilSyncStateDao
@@ -141,6 +142,7 @@ class SigilSaveHandler @Inject constructor(
             "switch" to listOf(
                 "yuzu", "eden", "citron", "sudachi", "lemon", "skyline", "strato", "ryujinx", "kenjinx"
             ).associateWith { it } + ("eden_duo" to "eden") + ("peanuts" to "peanuts"),
+            BananaNative.PLATFORM_SLUG to mapOf(BananaNative.EMULATOR_ID to "peanuts"),
             "wiiu" to mapOf("cemu" to "cemu", "cemu_dualscreen" to "cemu"),
             "3ds" to mapOf(
                 "citra" to "citra", "citra_mmj" to "citra", "borked3ds" to "citra",
@@ -174,7 +176,8 @@ class SigilSaveHandler @Inject constructor(
             "lime3ds" to listOf("sdmc")
         )
 
-        private val PACKAGE_SCOPED_ANCHORS: Map<String, String> = mapOf("peanuts" to PeanutsNative.PACKAGE)
+        private val PACKAGE_SCOPED_ANCHORS: Map<String, Set<String>> =
+            mapOf("peanuts" to setOf(PeanutsNative.PACKAGE, BananaNative.PACKAGE))
 
         private val GB_CORES = setOf("gambatte", "mgba", "vbam", "sameboy", "tgbdual", "armgba")
 
@@ -411,7 +414,9 @@ class SigilSaveHandler @Inject constructor(
         fun isProtectedSavePath(path: String): Boolean {
             val trimmed = path.trimEnd('/')
             return ROOT_ANCHORS
-                .filterKeys { layout -> PACKAGE_SCOPED_ANCHORS[layout]?.let { "/$it/" in "$trimmed/" } ?: true }
+                .filterKeys { layout ->
+                    PACKAGE_SCOPED_ANCHORS[layout]?.any { "/$it/" in "$trimmed/" } ?: true
+                }
                 .values.flatten().distinct().any { anchor ->
                 val index = anchorIndex(trimmed, anchor) ?: return@any false
                 val below = trimmed.substring(index + anchor.length + 1).trimStart('/')

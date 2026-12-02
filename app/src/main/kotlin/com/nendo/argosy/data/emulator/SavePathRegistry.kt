@@ -372,6 +372,15 @@ object SavePathRegistry {
             usesFolderBasedSaves = true,
             usesPackageTemplate = true
         ),
+        BananaNative.EMULATOR_ID to SavePathConfig(
+            emulatorId = BananaNative.EMULATOR_ID,
+            defaultPaths = listOf(
+                "{extStorage}/Android/data/{package}/files/saves"
+            ),
+            saveExtensions = listOf("*"),
+            usesFolderBasedSaves = true,
+            usesPackageTemplate = true
+        ),
         "lemon" to SavePathConfig(
             emulatorId = "lemon",
             defaultPaths = listOf(
@@ -933,6 +942,7 @@ object SavePathRegistry {
         "com.joeyos.dolphinemu" to "dolphin",
         "dev.igawa6.edenduo" to "eden_duo",
         PeanutsNative.PACKAGE to "peanuts",
+        BananaNative.PACKAGE to BananaNative.EMULATOR_ID,
         "com.retroarch" to "retroarch",
         "com.retroarch.aarch64" to "retroarch_64",
         "com.retroarch.ra32" to "retroarch_32",

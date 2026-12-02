@@ -673,6 +673,19 @@ object EmulatorRegistry {
             releaseSource = ReleaseSource.GitHub("JaviiDeveloper/eden-nx2-android")
         ),
         EmulatorDef(
+            id = BananaNative.EMULATOR_ID,
+            packageName = BananaNative.PACKAGE,
+            displayName = "Banana Native",
+            supportedPlatforms = setOf(BananaNative.PLATFORM_SLUG),
+            launchAction = Intent.ACTION_MAIN,
+            launchConfig = LaunchConfig.Custom(
+                activityClass = BananaNative.LAUNCH_ACTIVITY,
+                intentExtras = mapOf(BananaNative.EXTRA_GAME to ExtraValue.FilePath)
+            ),
+            downloadUrl = "https://git.eden-emu.dev/Wick3dPhant0m/BananaNative/releases",
+            releaseSource = ReleaseSource.Gitea("https://git.eden-emu.dev", "Wick3dPhant0m/BananaNative")
+        ),
+        EmulatorDef(
             id = "eden_duo",
             packageName = "dev.igawa6.edenduo",
             displayName = "Eden Duo",
@@ -1344,7 +1357,7 @@ object EmulatorRegistry {
         "wii" to listOf(BUILTIN_ID, "dolphin", "dolphin_handheld", "dolphin_cs", "retroarch", "retroarch_64", "retroarch_32"),
         "wiiu" to listOf("cemu", "cemu_dualscreen"),
         "switch" to listOf("eden", "eden_duo", PeanutsNative.EMULATOR_ID, "lemon", "citron", "sudachi", "ryujinx", "yuzu", "strato", "skyline"),
-        "switch2" to listOf("eden_nx2"),
+        "switch2" to listOf("eden_nx2", BananaNative.EMULATOR_ID),
         "gba" to listOf(BUILTIN_ID, "pizza_boy_gba_pro", "pizza_boy_gba", "linkboy", "retroarch", "retroarch_64", "retroarch_32", "pokedaisy"),
         "gb" to listOf(BUILTIN_ID, "pizza_boy_gb_pro", "pizza_boy_gb", "linkboy", "retroarch", "retroarch_64", "retroarch_32", "pokedaisy"),
         "gbc" to listOf(BUILTIN_ID, "pizza_boy_gb_pro", "pizza_boy_gb", "linkboy", "retroarch", "retroarch_64", "retroarch_32", "pokedaisy"),

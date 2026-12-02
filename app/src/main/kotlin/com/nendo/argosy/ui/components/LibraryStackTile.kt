@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -34,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -115,7 +117,16 @@ internal fun LibraryStackTileBox(
     } else {
         boxArtStyle.aspectRatio
     }
-    val ringTint = rememberSettledTint(stack.paletteGame?.gradientColors?.first)
+    val settledColors = rememberSettledTint(stack.paletteGame?.gradientColors)
+    val accent = boxArtStyle.accentColor ?: theme.focusAccent
+    val borderBrush = (
+        wideTileBorderBrush(
+            style = boxArtStyle.borderStyle,
+            gradientColors = settledColors,
+            accent = accent,
+            secondary = boxArtStyle.secondaryColor ?: accent
+        ) ?: SolidColor(settledColors?.first ?: accent)
+    ).takeIf { isFocused && !isEngaged && boxArtStyle.borderThicknessDp.value > 0f }
 
     Box(modifier = placement) {
         BoxWithConstraints(
@@ -124,11 +135,12 @@ internal fun LibraryStackTileBox(
                 .then(if (isOverlapped) Modifier.alpha(OVERLAPPED_ALPHA) else Modifier)
                 .clip(shape)
                 .background(tileFrameFill(theme.surfaceRaised))
-                .argosyFocusIndicators(
-                    focused = isFocused && !isEngaged,
-                    indicators = FocusIndicators.Ring,
-                    tint = ringTint,
-                    shape = shape
+                .then(
+                    if (borderBrush != null) {
+                        Modifier.border(boxArtStyle.borderThicknessDp, borderBrush, shape)
+                    } else {
+                        Modifier
+                    }
                 )
                 .then(
                     if (onLongClick == null) {
@@ -193,7 +205,7 @@ private val LibraryStackKind.badgeIcon: ImageVector
     }
 
 @Composable
-private fun rememberSettledTint(target: Color?): Color? {
+private fun rememberSettledTint(target: Pair<Color, Color>?): Pair<Color, Color>? {
     var settled by remember { mutableStateOf(target) }
     LaunchedEffect(target) {
         delay(ComponentDefaults.LibraryStack.paletteSettleMs.toLong())

@@ -224,6 +224,10 @@ fun HomeScreen(
             ?: remember { kotlinx.coroutines.flow.MutableStateFlow(false) }
         ).collectAsState()
     val dockOnControl = presentationShowsHints && !dockOnPresentation
+    val gridEditorRemote by (
+        com.nendo.argosy.DualScreenManagerHolder.instance?.gridEditorChromeOnPresentation
+            ?: remember { kotlinx.coroutines.flow.MutableStateFlow(false) }
+        ).collectAsState()
     var navigationPillWidth by remember { mutableStateOf(0.dp) }
     val downloadIndicators = viewModel.downloadIndicators.collectAsState()
     val streamFirst by viewModel.streamLauncher.streamFirst.collectAsState()
@@ -1037,7 +1041,11 @@ fun HomeScreen(
                                 useBoxArt = uiState.boxArt3d,
                                 modifier = Modifier.fillMaxSize()
                             )
-                            HomeGridEditorHost(grid = uiState.customGrid, viewModel = viewModel)
+                            HomeGridEditorHost(
+                                grid = uiState.customGrid,
+                                viewModel = viewModel,
+                                remote = gridEditorRemote
+                            )
                         }
                         isColumns && !uiState.columns.isLoaded -> LoadingState()
                         isColumns && uiState.columns.columns.isEmpty() -> EmptyState(
@@ -1857,7 +1865,12 @@ fun HomeScreen(
             )
             if (uiState.customGrid.isFolderZoomed) {
                 Box(modifier = Modifier.fillMaxSize()) {
-                    HomeGridEditorHost(grid = uiState.customGrid, viewModel = viewModel, overFolder = true)
+                    HomeGridEditorHost(
+                        grid = uiState.customGrid,
+                        viewModel = viewModel,
+                        remote = gridEditorRemote,
+                        overFolder = true
+                    )
                 }
             }
         }
@@ -1882,8 +1895,21 @@ fun HomeScreen(
         val gridPickers = viewModel.gridPickers
         val gridPickerInput = remember(gridPickers) { com.nendo.argosy.ui.home.grid.GridPickerInput(gridPickers) }
         com.nendo.argosy.ui.input.ModalInputEffect(active = gridPickerUi != null, handler = gridPickerInput)
+        val remotePickerSearch = gridPickerUi?.search?.takeIf { gridEditorRemote }
+        if (remotePickerSearch != null) {
+            com.nendo.argosy.ui.components.keyboard.ControllerKeyboardSession(
+                open = remotePickerSearch.keyboardOpen,
+                label = remotePickerSearch.placeholderRes?.let { stringResource(it) }
+                    ?: stringResource(R.string.ui_modal_search_placeholder),
+                text = remotePickerSearch.query,
+                onTextChange = gridPickers::setQuery,
+                onSubmit = gridPickers::closeKeyboard,
+                onClose = gridPickers::closeKeyboard,
+                submitLabel = stringResource(R.string.ui_modal_search_keyboard_submit)
+            )
+        }
         AnimatedVisibility(
-            visible = gridPickerUi != null,
+            visible = gridPickerUi != null && !gridEditorRemote,
             enter = fadeIn(),
             exit = fadeOut()
         ) {

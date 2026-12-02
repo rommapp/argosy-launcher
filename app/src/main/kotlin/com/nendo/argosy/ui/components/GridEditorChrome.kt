@@ -1,5 +1,7 @@
 package com.nendo.argosy.ui.components
 
+import android.os.SystemClock
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
@@ -24,6 +26,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -57,6 +60,7 @@ import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.util.clickableNoFocus
+import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
 /**
@@ -94,7 +98,9 @@ fun EditorLevelPill(
 /**
  * The editor's card strip: one card per setting at the current level. [focusedIndex] is the card the
  * d-pad is on, highlighted only while [focused]. A destructive card commits after a hold, fed by
- * [holdTracker] for the gamepad and by a press for touch.
+ * [holdTracker] for the gamepad and by a press for touch. A strip drawn away from the gamepad passes
+ * no tracker and shows the focused card's gamepad hold from [mirroredHoldStartedAtMs], the uptime it
+ * began; that hold commits where the gamepad is.
  */
 @Composable
 fun EditorCardStrip(
@@ -102,13 +108,14 @@ fun EditorCardStrip(
     focusedIndex: Int,
     focused: Boolean,
     solo: EditorSolo?,
-    holdTracker: GamepadHoldTracker,
+    holdTracker: GamepadHoldTracker?,
     onFocusCard: (Int) -> Unit,
     onStepCard: (Int, Int) -> Unit,
     onActivateCard: (Int) -> Unit,
     onSlide: (Int) -> Unit,
     onHoldConfirmed: (EditorCardId) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    mirroredHoldStartedAtMs: Long? = null
 ) {
     val reduced = reducedMotion()
     val stripAlpha by animateFloatAsState(
@@ -140,7 +147,8 @@ fun EditorCardStrip(
                 focused = isFocused,
                 isSolo = solo?.cardId == card.id,
                 faded = solo != null && solo.cardId != card.id,
-                holdTracker = holdTracker.takeIf { isFocused },
+                holdTracker = holdTracker?.takeIf { isFocused },
+                mirroredHoldStartedAtMs = mirroredHoldStartedAtMs?.takeIf { isFocused },
                 onTap = { if (isFocused) onActivateCard(position) else onFocusCard(position) },
                 onStep = { delta -> onStepCard(position, delta) },
                 onActivate = { onActivateCard(position) },
@@ -176,6 +184,7 @@ private fun EditorCardView(
     isSolo: Boolean,
     faded: Boolean,
     holdTracker: GamepadHoldTracker?,
+    mirroredHoldStartedAtMs: Long?,
     onTap: () -> Unit,
     onStep: (Int) -> Unit,
     onActivate: () -> Unit,
@@ -203,9 +212,10 @@ private fun EditorCardView(
     val destructive = card as? EditorCard.Destructive
     var touchHeld by remember { mutableStateOf(false) }
     val held = destructive != null && (touchHeld || holdTracker?.isHeld == true)
-    val progress = rememberHoldProgress(
+    val holdMs = ComponentDefaults.GridEditor.removeHoldMs.toLong()
+    val localProgress = rememberHoldProgress(
         held = held,
-        holdMs = ComponentDefaults.GridEditor.removeHoldMs.toLong(),
+        holdMs = holdMs,
         gamepadTracker = holdTracker?.takeIf { destructive != null },
         onHoldStart = {},
         onConfirmed = {
@@ -213,6 +223,11 @@ private fun EditorCardView(
             onHoldConfirmed()
         }
     )
+    val mirroredProgress = rememberMirroredHoldProgress(
+        startedAtMs = mirroredHoldStartedAtMs?.takeIf { destructive != null },
+        holdMs = holdMs
+    )
+    val progress = maxOf(localProgress, mirroredProgress)
     val ringColor = theme.destructive
     val ringStroke = ComponentDefaults.GridEditor.holdRingStrokeDp.dp
     val cornerRadius = Dimens.radiusControl
@@ -349,6 +364,29 @@ private fun EditorValueText(text: String, focused: Boolean) {
         maxLines = 1,
         overflow = TextOverflow.Ellipsis
     )
+}
+
+@Composable
+private fun rememberMirroredHoldProgress(startedAtMs: Long?, holdMs: Long): Float {
+    var progress by remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(startedAtMs, holdMs) {
+        if (startedAtMs == null) {
+            progress = 0f
+            return@LaunchedEffect
+        }
+        val tickMs = ComponentDefaults.HoldButton.tickMs.toLong()
+        while (true) {
+            progress = ((SystemClock.uptimeMillis() - startedAtMs).toFloat() / holdMs).coerceIn(0f, 1f)
+            if (progress >= 1f) return@LaunchedEffect
+            delay(tickMs)
+        }
+    }
+    val shown by animateFloatAsState(
+        targetValue = progress,
+        animationSpec = tween(durationMillis = ComponentDefaults.HoldButton.tickMs, easing = LinearEasing),
+        label = "editor-mirrored-hold"
+    )
+    return shown
 }
 
 @Composable

@@ -43,6 +43,7 @@ import com.nendo.argosy.hardware.FocusDirectorActivity
 import com.nendo.argosy.hardware.SecondaryHomeActivity
 import com.nendo.argosy.hardware.withLiveQuickActionState
 import com.nendo.argosy.ui.dualscreen.CompanionDetail
+import com.nendo.argosy.ui.dualscreen.withGridEditor
 import com.nendo.argosy.util.DisplayAffinityHelper
 import com.nendo.argosy.util.SecondaryDisplayType
 import kotlinx.coroutines.CoroutineScope
@@ -1638,6 +1639,16 @@ class DualScreenManager(
         return gameDisplay == showcase
     }
 
+    /**
+     * The grid editor's controls as the editing Home publishes them, and the touches the screen
+     * drawing them sends back. A touch other than a slider drag hands the pad back to the launcher.
+     */
+    val gridEditorChannel = com.nendo.argosy.ui.dualscreen.GridEditorChromeRelay(
+        onSent = { command ->
+            if (command !is com.nendo.argosy.ui.dualscreen.GridEditorCommand.Slide) refocusMain()
+        }
+    )
+
     val presentationSlot: StateFlow<com.nendo.argosy.ui.dualscreen.PresentationSlot> =
         kotlinx.coroutines.flow.combine(
             kotlinx.coroutines.flow.combine(
@@ -1668,11 +1679,33 @@ class DualScreenManager(
                 slot
             }
         }
+            .let { described ->
+                kotlinx.coroutines.flow.combine(
+                    described,
+                    gridEditorChannel.chrome,
+                    presentationShowsHints,
+                    _isDualScreenDevice,
+                    _swappedIsGameActive
+                ) { slot, chrome, presentationUp, dualScreen, gameActive ->
+                    slot.withGridEditor(chrome, presentationUp, dualScreen, gameActive)
+                }
+            }
             .stateIn(
                 activityIndependentScope,
                 kotlinx.coroutines.flow.SharingStarted.Eagerly,
                 com.nendo.argosy.ui.dualscreen.PresentationSlot.Fallback
             )
+
+    /**
+     * Whether the presentation screen is drawing the grid editor's controls now. The one reader of
+     * where those controls go: the edited screen leaves them off exactly while this holds, and draws
+     * them itself on a single screen, with the second screen off or down, or while a game is live.
+     */
+    val gridEditorChromeOnPresentation: StateFlow<Boolean> =
+        presentationSlot
+            .map { it is com.nendo.argosy.ui.dualscreen.PresentationSlot.GridEditor }
+            .distinctUntilChanged()
+            .stateIn(activityIndependentScope, kotlinx.coroutines.flow.SharingStarted.Eagerly, false)
 
     /**
      * Whether the navigation menu draws on the presentation screen: the attached set's stored pin

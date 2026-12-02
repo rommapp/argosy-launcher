@@ -43,6 +43,7 @@ import com.nendo.argosy.domain.model.customCover
 import com.nendo.argosy.domain.model.MediaTilePlayback
 import com.nendo.argosy.ui.components.AutoGridMove
 import com.nendo.argosy.ui.components.autoGridMove
+import com.nendo.argosy.ui.home.grid.runGridEditorCommand
 import com.nendo.argosy.ui.screens.home.delegates.GameMenuAction
 import com.nendo.argosy.ui.screens.home.delegates.GameMenuRunningRows
 import com.nendo.argosy.ui.screens.home.delegates.HomeDockDelegate
@@ -278,6 +279,16 @@ class HomeViewModel @Inject constructor(
         read = { _uiState.value.customGrid },
         setHeard = customGrid::setHeardSection,
         onHeardChanged = { applyPageAudio() }
+    )
+
+    private val gridEditorChrome = com.nendo.argosy.ui.home.grid.GridEditorChromePublisher(
+        scope = viewModelScope,
+        owner = com.nendo.argosy.ui.dualscreen.SlotOwner.of("home.gridEditor", this),
+        grid = _uiState.map { state ->
+            state.customGrid.takeIf { state.layoutKind == HomeLayoutKind.CUSTOM_GRID }
+        },
+        channels = DualScreenManagerHolder.instanceFlow.map { it?.gridEditorChannel },
+        onCommand = { command -> customGrid.runGridEditorCommand(command) }
     )
 
     private var storedTiles: List<com.nendo.argosy.domain.model.HomeTile> = emptyList()
@@ -762,11 +773,13 @@ class HomeViewModel @Inject constructor(
         isDescribing = true
         publishCompanionDetail(_uiState.value.focusedGame)
         publishTileShowcase(_uiState.value)
+        gridEditorChrome.show()
     }
 
     fun clearCompanionDetail() {
         isDescribing = false
         previousTileSlot = null
+        gridEditorChrome.hide()
         DualScreenManagerHolder.instance?.let {
             it.setCompanionDetail(companionOwner, null)
             it.releaseSlot(tileShowcaseOwner)
@@ -1705,6 +1718,11 @@ class HomeViewModel @Inject constructor(
 
     fun confirmEditorDestructive(id: com.nendo.argosy.ui.components.EditorCardId) =
         customGrid.editor.confirmDestructive(id)
+
+    fun editorHoldStarted(id: com.nendo.argosy.ui.components.EditorCardId, atMs: Long) =
+        gridEditorChrome.holdStarted(id, atMs)
+
+    fun editorHoldEnded() = gridEditorChrome.holdEnded()
 
     private fun tileLaunchScreens(): List<com.nendo.argosy.ui.components.AppMenuRow.OpenOnScreen> {
         val state = _uiState.value

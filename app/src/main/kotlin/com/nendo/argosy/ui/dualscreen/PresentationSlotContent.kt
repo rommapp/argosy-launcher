@@ -158,7 +158,8 @@ private fun PresentationSlotBody(
     val dockPinnedHere = manager?.dockOnPresentation?.collectAsState()?.value == true
     val primaryOnHome = manager?.primaryOnHome?.collectAsState()?.value == true
     val drawsDock = dockPinnedHere && primaryOnHome &&
-        slot !is PresentationSlot.InGame && slot !is PresentationSlot.NavigationMenu
+        slot !is PresentationSlot.InGame && slot !is PresentationSlot.NavigationMenu &&
+        slot !is PresentationSlot.GridEditor
     var measuredDockHeight by remember { mutableStateOf(0.dp) }
     val sceneInset = hintsHeight + (if (drawsDock) measuredDockHeight else 0.dp)
     val recapBlur = maxOf(
@@ -316,6 +317,13 @@ private fun PresentationSlotScene(
                 onTap = { index ->
                     com.nendo.argosy.DualScreenManagerHolder.instance
                         ?.tapPresentation(PresentationTap(slot.owner, index))
+                }
+            )
+            is PresentationSlot.GridEditor -> GridEditorPresentation(
+                chrome = slot.chrome,
+                bottomInset = hintsHeight,
+                onCommand = { command ->
+                    com.nendo.argosy.DualScreenManagerHolder.instance?.gridEditorChannel?.send(command)
                 }
             )
             is PresentationSlot.InGame -> {

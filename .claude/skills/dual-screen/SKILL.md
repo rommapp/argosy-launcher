@@ -120,6 +120,7 @@ LAW: inside `ArgosyApp` and anything it hosts, reach DSM through the Holder, nev
 | `NowPlayingStage` | the Now Playing screen (`NowPlayingUiState.stageSlot`) and the Resume player card; the presentation draws no control hints over it |
 | `MusicShowcase` | the Music browser (`ui/screens/music/MusicShowcase.kt`) and Music stats (`MusicStatsPresentation`) |
 | `InGame` | DSM while a session is live; hosts its own touch-only app dock |
+| `GridEditor` | DSM from `gridEditorChannel.chrome` (published by Home's `GridEditorChromePublisher` while editing the custom grid); replaces only Fallback, Detail, PlatformShowcase and MediaPlayback, and `gridEditorChromeOnPresentation` is the one reader that tells Home to leave its own pill, strip and pickers off. Touches return as `GridEditorCommand`s through `gridEditorChannel.send` |
 
 A focused game's `Detail` and a set of games' mosaic are built by `ui/common/PresentationShowcaseSource`
 (`gameDetail`, `collectionShowcase`), so they look identical from every screen. A new list screen

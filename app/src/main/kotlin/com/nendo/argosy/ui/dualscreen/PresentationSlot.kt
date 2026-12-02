@@ -85,6 +85,8 @@ sealed interface PresentationSlot {
         val drawerState: com.nendo.argosy.ui.DrawerState
     ) : PresentationSlot
 
+    data class GridEditor(val chrome: GridEditorChrome) : PresentationSlot
+
     data class NowPlayingStage(
         val state: com.nendo.argosy.ui.screens.nowplaying.NowPlayingStageState
     ) : PresentationSlot

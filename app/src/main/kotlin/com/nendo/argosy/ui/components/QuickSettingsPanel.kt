@@ -224,7 +224,12 @@ private fun QuickPanelHeader(title: String) {
             softWrap = false,
             modifier = Modifier.weight(1f)
         )
-        SystemStatusBar(contentColor = theme.textDim, scrim = false, showsRunningSlots = false)
+        SystemStatusBar(
+            contentColor = theme.textDim,
+            scrim = false,
+            showsRunningSlots = false,
+            showsNowPlayingLabel = false
+        )
     }
 }
 

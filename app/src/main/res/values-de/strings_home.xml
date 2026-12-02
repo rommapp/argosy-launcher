@@ -104,6 +104,8 @@
     <string name="home_footer_editor_hold_delete_section">Zum Löschen halten</string>
     <string name="home_footer_editor_lift">Anheben</string>
     <string name="home_footer_editor_hold_settings">Für Einstellungen halten</string>
+    <string name="home_footer_editor_keep">Übernehmen</string>
+    <string name="home_footer_editor_revert">Zurücksetzen</string>
     <string name="home_editor_value_blur_images_only">Nur Bilder</string>
     <string name="home_editor_value_dim_default">Standard</string>
     <string name="home_editor_value_dim_no_backdrop">Kein Hintergrund</string>

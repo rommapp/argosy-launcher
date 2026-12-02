@@ -312,28 +312,40 @@ private fun EditorCardValue(
     onActivate: () -> Unit,
     onSlide: (Int) -> Unit
 ) {
+    val showsAffordances = focused || isSolo
     when (card) {
-        is EditorCard.Choice -> EnumValueControl(
-            value = stringResource(card.options[card.selected.coerceIn(0, card.options.lastIndex)]),
-            focused = focused,
-            onPrev = { onStep(-1) },
-            onNext = { onStep(1) },
-            onOpen = onActivate,
-            selectedIndex = card.selected,
-            optionCount = card.options.size
-        )
+        is EditorCard.Choice -> {
+            val value = stringResource(card.options[card.selected.coerceIn(0, card.options.lastIndex)])
+            if (showsAffordances) {
+                EnumValueControl(
+                    value = value,
+                    focused = focused,
+                    onPrev = { onStep(-1) },
+                    onNext = { onStep(1) },
+                    onOpen = onActivate,
+                    selectedIndex = card.selected,
+                    optionCount = card.options.size
+                )
+            } else {
+                EditorValueText(value, focused)
+            }
+        }
         is EditorCard.Toggle -> ArgosyToggle(
             checked = card.on,
             onToggle = { on -> onStep(if (on) 1 else -1) },
             focused = focused
         )
-        is EditorCard.Stepper -> StepperControl(
-            display = card.display.text(),
-            focused = focused,
-            onDecrement = { onStep(-1) },
-            onIncrement = { onStep(1) },
-            numericValue = card.value
-        )
+        is EditorCard.Stepper -> if (showsAffordances) {
+            StepperControl(
+                display = card.display.text(),
+                focused = focused,
+                onDecrement = { onStep(-1) },
+                onIncrement = { onStep(1) },
+                numericValue = card.value
+            )
+        } else {
+            EditorValueText(card.display.text(), focused)
+        }
         is EditorCard.Slider -> {
             val shown = card.disabledRes?.let { EditorValue.Text(it) }
                 ?: card.value?.let { EditorValue.Count(it) }

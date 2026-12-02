@@ -1331,6 +1331,7 @@
     <string name="ui_folder_overlay_empty_auto">इस फ़ोल्डर से कोई गेम मेल नहीं खाता</string>
     <string name="ui_folder_chooser_title">फ़ोल्डर में ले जाएँ</string>
     <string name="ui_folder_chooser_new">नया फ़ोल्डर</string>
+    <string name="ui_folder_chooser_new_subtitle">इस टाइल को इसी पेज पर एक नए फ़ोल्डर में रखें</string>
     <string name="ui_folder_name_title_rename">फ़ोल्डर का नाम बदलें</string>
     <string name="ui_folder_name_label">फ़ोल्डर का नाम</string>
     <string name="ui_folder_name_confirm">सहेजें</string>

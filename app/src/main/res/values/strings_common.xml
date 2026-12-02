@@ -2641,6 +2641,9 @@
     <string name="ui_folder_overlay_empty_auto">No games match this folder</string>
     <string name="ui_folder_chooser_title">Move to folder</string>
     <string name="ui_folder_chooser_new">New folder</string>
+    <!-- Subtitle under the New folder row of the Move to folder list: the tile goes into a new
+         folder made in its place on the home page shown. -->
+    <string name="ui_folder_chooser_new_subtitle">Put this tile in a new folder on this page</string>
     <string name="ui_folder_name_title_rename">Rename folder</string>
     <string name="ui_folder_name_label">Folder name</string>
     <!-- Verb: stores the folder name. -->

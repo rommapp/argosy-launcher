@@ -1389,6 +1389,7 @@
     <string name="ui_folder_overlay_empty_auto">Aucun jeu ne correspond à ce dossier</string>
     <string name="ui_folder_chooser_title">Déplacer dans un dossier</string>
     <string name="ui_folder_chooser_new">Nouveau dossier</string>
+    <string name="ui_folder_chooser_new_subtitle">Placer cette tuile dans un nouveau dossier sur cette page</string>
     <string name="ui_folder_name_title_rename">Renommer le dossier</string>
     <string name="ui_folder_name_label">Nom du dossier</string>
     <string name="ui_folder_name_confirm">Enregistrer</string>

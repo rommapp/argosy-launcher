@@ -346,6 +346,7 @@ object ComponentDefaults {
         const val dropPreviewScale = 0.6f
         const val dropPreviewAlpha = 0.75f
         const val configSettleMs = 450
+        const val pillGridGapDp = 24
     }
 
     object LibraryStack {
@@ -524,7 +525,11 @@ object ComponentDefaults {
         const val rowHeightDp = 64
         const val thumbWidthDp = 40
         const val previewWidthDp = 280
-        const val scrimAlpha = 0.96f
+        const val scrimAlpha = 0.88f
+        const val drawerWidthRatio = 0.4f
+        const val drawerMinWidthDp = 320
+        const val drawerScrimAlphaDark = 0.3f
+        const val drawerScrimAlphaLight = 0.2f
     }
 
     object CoverGlow {

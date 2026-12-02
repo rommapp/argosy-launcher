@@ -1331,6 +1331,7 @@
     <string name="ui_folder_overlay_empty_auto">Keine Spiele passen zu diesem Ordner</string>
     <string name="ui_folder_chooser_title">In Ordner verschieben</string>
     <string name="ui_folder_chooser_new">Neuer Ordner</string>
+    <string name="ui_folder_chooser_new_subtitle">Diese Kachel in einen neuen Ordner auf dieser Seite legen</string>
     <string name="ui_folder_name_title_rename">Ordner umbenennen</string>
     <string name="ui_folder_name_label">Ordnername</string>
     <string name="ui_folder_name_confirm">Speichern</string>

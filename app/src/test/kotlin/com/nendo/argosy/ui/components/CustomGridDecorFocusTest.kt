@@ -1,5 +1,6 @@
 package com.nendo.argosy.ui.components
 
+import com.nendo.argosy.R
 import com.nendo.argosy.domain.model.FOLDER_MEMBER_PAGE_INDEX
 import com.nendo.argosy.domain.model.GridCell
 import com.nendo.argosy.domain.model.HomeTile
@@ -77,5 +78,13 @@ class CustomGridDecorFocusTest {
 
         assertTrue(grid.folderChooserTargets.isEmpty())
         assertEquals(listOf(2L), state().copy(folderChooser = FolderChooserState(tileId = 1L)).folderChooserTargets.map { it.id })
+    }
+
+    @Test
+    fun `the folder chooser leads with a new folder row that says where the folder goes`() {
+        val newRow = state().copy(folderChooser = FolderChooserState(tileId = 1L)).pickerUi()?.rows?.first()
+
+        assertEquals(R.string.ui_folder_chooser_new, newRow?.titleRes)
+        assertEquals(R.string.ui_folder_chooser_new_subtitle, newRow?.subtitleRes)
     }
 }

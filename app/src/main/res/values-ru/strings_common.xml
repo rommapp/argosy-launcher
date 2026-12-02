@@ -1401,6 +1401,7 @@
     <string name="ui_folder_overlay_empty_auto">Ни одна игра не подходит под эту папку</string>
     <string name="ui_folder_chooser_title">Переместить в папку</string>
     <string name="ui_folder_chooser_new">Новая папка</string>
+    <string name="ui_folder_chooser_new_subtitle">Положить эту плитку в новую папку на этой странице</string>
     <string name="ui_folder_name_title_rename">Переименовать папку</string>
     <string name="ui_folder_name_label">Название папки</string>
     <string name="ui_folder_name_confirm">Сохранить</string>

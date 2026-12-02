@@ -1260,6 +1260,7 @@
     <string name="ui_folder_overlay_empty_auto">没有符合此文件夹的游戏</string>
     <string name="ui_folder_chooser_title">移到文件夹</string>
     <string name="ui_folder_chooser_new">新建文件夹</string>
+    <string name="ui_folder_chooser_new_subtitle">将此磁贴放入本页的新文件夹</string>
     <string name="ui_folder_name_title_rename">重命名文件夹</string>
     <string name="ui_folder_name_label">文件夹名称</string>
     <string name="ui_folder_name_confirm">保存</string>

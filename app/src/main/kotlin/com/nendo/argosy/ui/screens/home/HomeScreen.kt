@@ -1265,7 +1265,9 @@ fun HomeScreen(
                         com.nendo.argosy.domain.model.HomeTileTargetRef.Media
                     val overlayHints = (gridPickerUi?.footerHints() ?: grid.editorFooterHints())
                         ?.map { it.button to stringResource(it.labelRes) }
+                    val editorCardEngaged = gridPickerUi == null && grid.editor?.solo != null
                     FooterHints(
+                        forced = editorCardEngaged,
                         hints = when {
                             grid.engagedLibraryStack -> listOfNotNull(
                                 (InputButton.X to gridDetailsLabel)
@@ -1357,6 +1359,7 @@ fun HomeScreen(
                             } else {
                                 when (button) {
                                     InputButton.A -> inputHandler.onConfirm()
+                                    InputButton.B -> if (editorCardEngaged) inputHandler.onBack() else Unit
                                     InputButton.Y -> inputHandler.onSecondaryAction()
                                     InputButton.X -> inputHandler.onContextMenu()
                                     InputButton.LB_RB -> inputHandler.onNextSection()
@@ -1897,23 +1900,15 @@ fun HomeScreen(
                 submitLabel = stringResource(R.string.ui_modal_search_keyboard_submit)
             )
         }
-        AnimatedVisibility(
-            visible = gridPickerUi != null && !gridEditorRemote,
-            enter = fadeIn(),
-            exit = fadeOut()
-        ) {
-            gridPickerUi?.let { ui ->
-                com.nendo.argosy.ui.components.FullScreenPicker(
-                    ui = ui,
-                    onSelectTab = gridPickers::selectTab,
-                    onSelectRow = gridPickers::selectRow,
-                    onDismiss = gridPickers::dismiss,
-                    onQueryChange = gridPickers::setQuery,
-                    onOpenKeyboard = { gridPickers.openSearch() },
-                    onCloseKeyboard = gridPickers::closeKeyboard
-                )
-            }
-        }
+        com.nendo.argosy.ui.components.PickerDrawer(
+            ui = gridPickerUi?.takeIf { !gridEditorRemote },
+            onSelectTab = gridPickers::selectTab,
+            onSelectRow = gridPickers::selectRow,
+            onDismiss = gridPickers::dismiss,
+            onQueryChange = gridPickers::setQuery,
+            onOpenKeyboard = { gridPickers.openSearch() },
+            onCloseKeyboard = gridPickers::closeKeyboard
+        )
 
         val mediaTileSetup = uiState.mediaTileSetup
         if (mediaTileSetup != null && uiState.showMediaTileSetup) {

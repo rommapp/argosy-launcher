@@ -104,6 +104,8 @@
     <string name="home_footer_editor_hold_delete_section">Удерживайте для удаления</string>
     <string name="home_footer_editor_lift">Поднять</string>
     <string name="home_footer_editor_hold_settings">Удерживайте для настроек</string>
+    <string name="home_footer_editor_keep">Оставить</string>
+    <string name="home_footer_editor_revert">Вернуть</string>
     <string name="home_editor_value_blur_images_only">Только изображения</string>
     <string name="home_editor_value_dim_default">По умолчанию</string>
     <string name="home_editor_value_dim_no_backdrop">Нет фона</string>

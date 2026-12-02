@@ -1,6 +1,7 @@
 package com.nendo.argosy.ui.home.grid
 
 import android.content.Context
+import com.nendo.argosy.R
 import com.nendo.argosy.data.repository.HomeTileRepository
 import com.nendo.argosy.domain.model.CustomGridConfig
 import com.nendo.argosy.domain.model.GridAxis
@@ -199,6 +200,27 @@ class GridEditorControllerTest {
         assertFalse(state.isEditing)
         assertNull(state.editor?.solo)
         coVerify(exactly = 0) { repository.move(any(), any(), any()) }
+    }
+
+    @Test
+    fun `an engaged width or height card lifts the tile without the mode tab, a plain lift wears it`() {
+        editor.enter(EditorLevel.TILE)
+        editor.focusCard(cardIndex(EditorCardId.WIDTH))
+        editor.confirm()
+        assertTrue(state.isEditing)
+        assertNull(state.editLabelRes)
+        editor.back()
+
+        editor.focusCard(cardIndex(EditorCardId.HEIGHT))
+        editor.confirm()
+        assertTrue(state.isEditing)
+        assertNull(state.editLabelRes)
+        editor.back()
+
+        editor.back()
+        editor.confirm()
+        assertTrue(state.isEditing)
+        assertEquals(R.string.ui_custom_grid_edit_move, state.editLabelRes)
     }
 
     @Test

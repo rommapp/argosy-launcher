@@ -104,6 +104,8 @@
     <string name="home_footer_editor_hold_delete_section">Maintenir pour supprimer</string>
     <string name="home_footer_editor_lift">Soulever</string>
     <string name="home_footer_editor_hold_settings">Maintenir pour les réglages</string>
+    <string name="home_footer_editor_keep">Garder</string>
+    <string name="home_footer_editor_revert">Annuler</string>
     <string name="home_editor_value_blur_images_only">Images uniquement</string>
     <string name="home_editor_value_dim_default">Par défaut</string>
     <string name="home_editor_value_dim_no_backdrop">Aucun arrière-plan</string>

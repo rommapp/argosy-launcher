@@ -156,7 +156,7 @@ fun BoxScope.HomeGridEditorHost(
             .onSizeChanged { onPillHeight(with(density) { it.height.toDp() }) }
             .padding(
                 top = if (overFolder) Dimens.spacingLg + frostedVisualChromeHeight + Dimens.spacingSm else 0.dp,
-                bottom = Dimens.spacingSm
+                bottom = ComponentDefaults.GridEditor.pillGridGapDp.dp
             )
     )
     Column(

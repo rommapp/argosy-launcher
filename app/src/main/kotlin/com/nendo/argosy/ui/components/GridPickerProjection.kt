@@ -130,7 +130,13 @@ private fun CustomGridState.folderChooserUi(chooser: FolderChooserState): FullSc
     FullScreenPickerUi(
         kind = GridPickerKind.FOLDER,
         titleRes = R.string.ui_folder_chooser_title,
-        rows = listOf(PickerRow(key = "folder:new", titleRes = R.string.ui_folder_chooser_new)) +
+        rows = listOf(
+            PickerRow(
+                key = "folder:new",
+                titleRes = R.string.ui_folder_chooser_new,
+                subtitleRes = R.string.ui_folder_chooser_new_subtitle
+            )
+        ) +
             folderChooserTargets.map { folder ->
                 PickerRow(
                     key = "folder:${folder.id}",

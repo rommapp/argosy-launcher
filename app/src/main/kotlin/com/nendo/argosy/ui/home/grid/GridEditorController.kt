@@ -17,6 +17,7 @@ import com.nendo.argosy.ui.components.DRAFT_CHOICE_CARDS
 import com.nendo.argosy.ui.components.EditorSolo
 import com.nendo.argosy.ui.components.GRID_CONFIG_CARDS
 import com.nendo.argosy.ui.components.GridEditorState
+import com.nendo.argosy.ui.components.SPAN_CARDS
 import com.nendo.argosy.ui.components.engages
 import com.nendo.argosy.ui.components.shownGridConfig
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
@@ -38,8 +39,6 @@ import com.nendo.argosy.ui.components.lowest
 import com.nendo.argosy.ui.components.pageThumbs
 import com.nendo.argosy.ui.components.position
 import com.nendo.argosy.ui.components.valueAt
-
-private val SPAN_CARDS = setOf(EditorCardId.WIDTH, EditorCardId.HEIGHT)
 
 /**
  * What a press did inside the editor, for the input handler to voice.

@@ -150,7 +150,7 @@ fun CalmLaunchContent(
 }
 
 @Composable
-private fun <T> rememberLastShown(value: T, shown: Boolean): T {
+internal fun <T> rememberLastShown(value: T, shown: Boolean): T {
     var last by remember { mutableStateOf(value) }
     SideEffect { if (shown) last = value }
     return if (shown) value else last

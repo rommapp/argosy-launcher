@@ -1284,6 +1284,7 @@
     <string name="ui_folder_overlay_empty_auto">沒有符合此資料夾的遊戲</string>
     <string name="ui_folder_chooser_title">移到資料夾</string>
     <string name="ui_folder_chooser_new">新增資料夾</string>
+    <string name="ui_folder_chooser_new_subtitle">將此圖塊放入本頁的新資料夾</string>
     <string name="ui_folder_name_title_rename">重新命名資料夾</string>
     <string name="ui_folder_name_label">資料夾名稱</string>
     <string name="ui_folder_name_confirm">儲存</string>

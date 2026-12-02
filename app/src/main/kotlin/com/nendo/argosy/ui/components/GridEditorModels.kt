@@ -95,6 +95,12 @@ val GRID_CONFIG_CARDS: Set<EditorCardId> = setOf(
 )
 
 /**
+ * The tile cards whose engagement lifts the tile, dropping it when kept and putting it back when
+ * reverted.
+ */
+val SPAN_CARDS: Set<EditorCardId> = setOf(EditorCardId.WIDTH, EditorCardId.HEIGHT)
+
+/**
  * Choice cards whose options open a chooser or discard a picture, so a step only moves a draft.
  */
 val DRAFT_CHOICE_CARDS: Set<EditorCardId> = setOf(EditorCardId.COVER, EditorCardId.RA_MODE)

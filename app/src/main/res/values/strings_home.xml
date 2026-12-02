@@ -101,6 +101,12 @@
     <!-- Footer hint on a tile in the home edit mode. Hold the confirm button down to jump to the
          tile's setting cards. -->
     <string name="home_footer_editor_hold_settings">Hold for settings</string>
+    <!-- Footer hint while a setting card is engaged in the home edit mode. Verb: keeps the value
+         the d-pad has changed it to. -->
+    <string name="home_footer_editor_keep">Keep</string>
+    <!-- Footer hint while a setting card is engaged in the home edit mode. Verb: puts the value back
+         to what it was before the card was engaged. -->
+    <string name="home_footer_editor_revert">Revert</string>
 
     <!-- Home edit mode level pill: the inside of an opened folder, shown when the folder has no
          name. -->

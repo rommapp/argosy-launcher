@@ -648,12 +648,17 @@ data class CustomGridState(
             return (focusedEditorCard as? EditorCard.Destructive)?.id
         }
 
+    /**
+     * The mode tab a lifted tile wears, or null without one. A tile lifted by an engaged Width or
+     * Height card wears none.
+     */
     @get:StringRes
     val editLabelRes: Int?
-        get() = when (editMode) {
-            TileEditMode.MOVE -> R.string.ui_custom_grid_edit_move
-            TileEditMode.RESIZE -> R.string.ui_custom_grid_edit_resize
-            TileEditMode.NONE -> null
+        get() = when {
+            editor?.solo?.cardId?.let { it in SPAN_CARDS } == true -> null
+            editMode == TileEditMode.MOVE -> R.string.ui_custom_grid_edit_move
+            editMode == TileEditMode.RESIZE -> R.string.ui_custom_grid_edit_resize
+            else -> null
         }
 
     /**

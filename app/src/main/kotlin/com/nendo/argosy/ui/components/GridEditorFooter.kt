@@ -10,7 +10,12 @@ data class EditorFooterHint(val button: InputButton, @StringRes val labelRes: In
  */
 fun CustomGridState.editorFooterHints(): List<EditorFooterHint>? {
     val editor = editor ?: return null
-    if (editor.solo != null) return emptyList()
+    if (editor.solo != null) {
+        return listOf(
+            EditorFooterHint(InputButton.A, R.string.home_footer_editor_keep),
+            EditorFooterHint(InputButton.B, R.string.home_footer_editor_revert)
+        )
+    }
     if (isEditing) {
         return buildList {
             add(EditorFooterHint(InputButton.LB_RB, R.string.home_footer_editor_width))

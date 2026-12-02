@@ -101,10 +101,21 @@ class GridEditorFooterTest {
     }
 
     @Test
-    fun `a solo slider shows no hints`() {
-        val solo = grid(GridEditorState(level = EditorLevel.PAGE, solo = EditorSolo(EditorCardId.BLUR, null)))
+    fun `an engaged card shows keep and revert`() {
+        val keepRevert = listOf(
+            InputButton.A to R.string.home_footer_editor_keep,
+            InputButton.B to R.string.home_footer_editor_revert
+        )
+        val slider = grid(
+            GridEditorState(level = EditorLevel.PAGE, area = EditorArea.STRIP, solo = EditorSolo(EditorCardId.BLUR, null))
+        )
+        val width = grid(
+            GridEditorState(level = EditorLevel.TILE, area = EditorArea.STRIP, solo = EditorSolo(EditorCardId.WIDTH, 1)),
+            TileEditMode.MOVE
+        )
 
-        assertEquals(emptyList<Pair<InputButton, Int>>(), hints(solo))
+        assertEquals(keepRevert, hints(slider))
+        assertEquals(keepRevert, hints(width))
     }
 
     @Test

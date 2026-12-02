@@ -1340,6 +1340,7 @@
     <string name="ui_folder_overlay_empty_auto">Nenhum jogo corresponde a esta pasta</string>
     <string name="ui_folder_chooser_title">Mover para pasta</string>
     <string name="ui_folder_chooser_new">Nova pasta</string>
+    <string name="ui_folder_chooser_new_subtitle">Colocar esta ficha em uma nova pasta nesta página</string>
     <string name="ui_folder_name_title_rename">Renomear pasta</string>
     <string name="ui_folder_name_label">Nome da pasta</string>
     <string name="ui_folder_name_confirm">Salvar</string>

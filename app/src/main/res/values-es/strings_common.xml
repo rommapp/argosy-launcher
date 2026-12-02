@@ -1378,6 +1378,7 @@
     <string name="ui_folder_overlay_empty_auto">Ningún juego coincide con esta carpeta</string>
     <string name="ui_folder_chooser_title">Mover a carpeta</string>
     <string name="ui_folder_chooser_new">Carpeta nueva</string>
+    <string name="ui_folder_chooser_new_subtitle">Poner este mosaico en una carpeta nueva en esta página</string>
     <string name="ui_folder_name_title_rename">Cambiar nombre de la carpeta</string>
     <string name="ui_folder_name_label">Nombre de la carpeta</string>
     <string name="ui_folder_name_confirm">Guardar</string>

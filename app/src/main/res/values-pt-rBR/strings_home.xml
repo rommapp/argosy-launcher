@@ -104,6 +104,8 @@
     <string name="home_footer_editor_hold_delete_section">Segure para excluir</string>
     <string name="home_footer_editor_lift">Levantar</string>
     <string name="home_footer_editor_hold_settings">Segure para ajustes</string>
+    <string name="home_footer_editor_keep">Manter</string>
+    <string name="home_footer_editor_revert">Reverter</string>
     <string name="home_editor_value_blur_images_only">Só imagens</string>
     <string name="home_editor_value_dim_default">Padrão</string>
     <string name="home_editor_value_dim_no_backdrop">Sem fundo</string>

@@ -1,0 +1,11 @@
+- New custom grid edit mode (experimental)
+- Translucent and Glass panel styles
+- Cover Glow backdrop
+- Peanuts Native and Banana Native (experimental)
+- PokeDaisy for 3DS games
+- Redesigned notifications
+- Redesigned RetroAchievements custom grid tiles
+- Faster custom grid loading at startup
+- Fix ROM downloads failing on some devices
+- Fix PokeDaisy GBA saves not loading in the built-in emulator
+- Fix DroidDeck store games missing from the library

@@ -19,7 +19,7 @@ class RomTreeDeletionTest {
         val update = File(game, "extcontent/Zelda Update.nsp").apply { parentFile?.mkdirs(); writeText("update") }
         val build = File(game, "Zelda/Zelda.nup").apply { parentFile?.mkdirs(); writeText("build") }
 
-        assertTrue(game.deleteRomTree())
+        assertTrue(game.deleteRomTree("switch"))
 
         assertFalse(dump.exists())
         assertFalse(update.exists())
@@ -32,7 +32,7 @@ class RomTreeDeletionTest {
         val game = temp.newFolder("switch", "Mario")
         File(game, "Mario.xci").writeText("dump")
 
-        assertTrue(game.deleteRomTree())
+        assertTrue(game.deleteRomTree("switch"))
         assertFalse(game.exists())
     }
 
@@ -41,10 +41,24 @@ class RomTreeDeletionTest {
         val dump = temp.newFile("Zelda.nsp")
         val build = temp.newFile("Zelda.nup")
 
-        assertTrue(dump.deleteRomTree())
-        assertTrue(build.deleteRomTree())
+        assertTrue(dump.deleteRomTree("switch"))
+        assertTrue(build.deleteRomTree("switch"))
 
         assertFalse(dump.exists())
         assertTrue(build.exists())
+    }
+
+    @Test
+    fun `a Switch 2 nup is the dump and is deleted`() {
+        val single = temp.newFile("Bananza.nup")
+        val game = temp.newFolder("switch2", "Mario Kart World")
+        val inFolder = File(game, "Mario Kart World.nup").apply { writeText("dump") }
+
+        assertTrue(single.deleteRomTree("switch2"))
+        assertTrue(game.deleteRomTree("switch2"))
+
+        assertFalse(single.exists())
+        assertFalse(inFolder.exists())
+        assertFalse(game.exists())
     }
 }

@@ -1,6 +1,6 @@
 package com.nendo.argosy.data.emulator
 
-import com.nendo.argosy.util.isKeptBesideRom
+import com.nendo.argosy.util.isPeanutsBuildFile
 import java.io.File
 
 /**
@@ -15,7 +15,7 @@ class PeanutsBuildScanner(private val readTitleId: (File) -> String?) {
         .flatMap { root ->
             root.walkTopDown()
                 .maxDepth(MAX_DEPTH)
-                .filter { it.isFile && isKeptBesideRom(it) }
+                .filter { it.isFile && isPeanutsBuildFile(it) }
         }
         .mapNotNull { nup -> readTitleId(nup)?.let(::switchOneApplicationId) }
         .toSet()

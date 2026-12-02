@@ -756,7 +756,7 @@ class GameRepository @Inject constructor(
                     Log.w(TAG, "Refusing to delete folder $path: it holds the platform folder ${platformDir.path}")
                     continue
                 }
-                if (file.exists()) file.deleteRomTree()
+                if (file.exists()) file.deleteRomTree(game.platformSlug)
                 gameDao.clearLocalPath(game.id)
                 deleted++
             } catch (e: Exception) {

@@ -48,14 +48,14 @@ class GameFileRelocator @Inject constructor(
         try {
             for ((from, to) in moves) {
                 to.parentFile?.mkdirs()
-                if (to.exists()) to.deleteRomTree()
+                if (to.exists()) to.deleteRomTree(game.platformSlug)
                 copied += to
                 if (!from.copyRecursively(to, overwrite = true)) {
                     throw IOException("Copy failed: ${from.absolutePath} -> ${to.absolutePath}")
                 }
             }
         } catch (e: Exception) {
-            copied.forEach { it.deleteRomTree() }
+            copied.forEach { it.deleteRomTree(game.platformSlug) }
             throw e
         }
 

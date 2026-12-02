@@ -1,22 +1,23 @@
 package com.nendo.argosy.util
 
+import com.nendo.argosy.data.emulator.PeanutsNative
+import com.nendo.argosy.data.platform.PlatformDefinitions
 import java.io.File
 
-/**
- * A file Argosy never deletes while removing a game's rom: a Peanuts Native build (`.nup`), which
- * plays the game after its dump is gone.
- */
-fun isKeptBesideRom(file: File): Boolean = file.extension.equals(PEANUTS_BUILD_EXTENSION, ignoreCase = true)
+fun isPeanutsBuildFile(file: File): Boolean = file.extension.equals(PEANUTS_BUILD_EXTENSION, ignoreCase = true)
+
+private fun isKeptBesideRom(file: File, platformSlug: String): Boolean =
+    PlatformDefinitions.getCanonicalSlug(platformSlug) == PeanutsNative.PLATFORM_SLUG && isPeanutsBuildFile(file)
 
 /**
- * Deletes this rom file or folder tree, leaving every file [isKeptBesideRom] accepts and the
- * folders that hold one. True when nothing else remains.
+ * Deletes this rom file or folder tree of a [platformSlug] game. On Switch it leaves every Peanuts
+ * Native build (`.nup`) and the folders that hold one. True when nothing else remains.
  */
-fun File.deleteRomTree(): Boolean {
-    if (isKeptBesideRom(this)) return true
+fun File.deleteRomTree(platformSlug: String): Boolean {
+    if (isKeptBesideRom(this, platformSlug)) return true
     if (!isDirectory) return delete() || !exists()
     var cleared = true
-    listFiles()?.forEach { child -> if (!child.deleteRomTree()) cleared = false } ?: return false
+    listFiles()?.forEach { child -> if (!child.deleteRomTree(platformSlug)) cleared = false } ?: return false
     if (listFiles().isNullOrEmpty()) return delete() && cleared
     return cleared
 }

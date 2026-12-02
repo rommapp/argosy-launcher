@@ -241,9 +241,10 @@ class DatabaseAdminRepository @Inject constructor(
                     }
                     val removed = if (file.isDirectory) {
                         val platformDir = gameRepository.get().getDownloadDirForPlatformId(target.game.platformId)
-                        platformDir != null && !FileNames.isWithin(platformDir, file) && file.deleteRomTree()
+                        platformDir != null && !FileNames.isWithin(platformDir, file) &&
+                            file.deleteRomTree(target.game.platformSlug)
                     } else {
-                        file.deleteRomTree()
+                        file.deleteRomTree(target.game.platformSlug)
                     }
                     if (removed) {
                         session.recordDeleted(target.game.id)

@@ -16,6 +16,7 @@ import com.nendo.argosy.domain.model.PinnedCollection
 import com.nendo.argosy.domain.model.customCover
 import com.nendo.argosy.domain.model.stackSource
 import com.nendo.argosy.domain.usecase.collection.CategoryType
+import com.nendo.argosy.ui.common.groundGameId
 import com.nendo.argosy.ui.screens.common.DiscPickerState
 import com.nendo.argosy.ui.screens.common.SyncOverlayState
 import com.nendo.argosy.ui.screens.gamedetail.CollectionItemUi
@@ -358,7 +359,7 @@ data class HomeUiState(
     val columns: ColumnsState = ColumnsState(),
     val continueGameId: Long? = null,
     val runningOrder: Map<Long, Int> = emptyMap(),
-    val raTileSummary: com.nendo.argosy.domain.model.RaTileContent? = null,
+    val raTileSummaries: Map<Long, com.nendo.argosy.domain.model.RaTileContent> = emptyMap(),
     val isLoading: Boolean = true,
     val isRommConfigured: Boolean = false,
     val showGameMenu: Boolean = false,
@@ -718,10 +719,8 @@ data class HomeUiState(
             is com.nendo.argosy.domain.model.HomeTileTargetRef.Feature -> when (target.kind) {
                 com.nendo.argosy.domain.model.FeatureTileKind.RANDOM_GAME -> target.pickedGameId
                 com.nendo.argosy.domain.model.FeatureTileKind.CONTINUE -> continueGameId
-                com.nendo.argosy.domain.model.FeatureTileKind.RA_SUMMARY -> when (val ra = raTileSummary) {
-                    is com.nendo.argosy.domain.model.RaTileContent.TrackedGame -> ra.gameId
-                    else -> ra?.latestUnlock?.gameId
-                }
+                com.nendo.argosy.domain.model.FeatureTileKind.RA_SUMMARY ->
+                    raTileSummaries[tile.id]?.groundGameId
                 com.nendo.argosy.domain.model.FeatureTileKind.LIBRARY_LINK -> tileLibraryLinks[tile.id]?.coverGameId
             }
             is com.nendo.argosy.domain.model.HomeTileTargetRef.Folder -> folderCoverGameId(tile)
@@ -910,7 +909,7 @@ data class HomeUiState(
                     target = target,
                     tileGames = tileGames,
                     continueGameId = continueGameId,
-                    raSummary = raTileSummary,
+                    raSummary = raTileSummaries[tile.id],
                     context = context,
                     strings = HOME_FEATURE_TILE_STRINGS,
                     libraryLink = tileLibraryLinks[tile.id],

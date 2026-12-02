@@ -34,7 +34,6 @@ import com.nendo.argosy.hardware.AmbientLedManager
 import com.nendo.argosy.ui.common.GridDirection
 import com.nendo.argosy.ui.common.GridFocusNavigator
 import com.nendo.argosy.ui.common.groundGameId
-import com.nendo.argosy.ui.common.toGridStatus
 import com.nendo.argosy.domain.model.FeatureTileContent
 import com.nendo.argosy.domain.model.FeatureTileKind
 import com.nendo.argosy.domain.model.HomeLayoutKind
@@ -528,7 +527,7 @@ class HomeViewModel @Inject constructor(
         return seeded.copy(
             customGrid = seeded.customGrid.copy(
                 tiles = tiles.tiles,
-                raTile = tiles.raTile,
+                raTiles = tiles.raTiles,
                 libraryStackSizes = tiles.tileStacks.stackGameCounts(),
                 page = carriedFocus?.gridPage ?: seeded.customGrid.page,
                 cell = carriedFocus?.gridCell ?: seeded.customGrid.cell
@@ -541,7 +540,7 @@ class HomeViewModel @Inject constructor(
             tileFolders = tiles.tileFolders,
             tileShowcases = tiles.tileShowcases,
             continueGameId = tiles.continueGameId,
-            raTileSummary = tiles.raTileSummary,
+            raTileSummaries = tiles.raTileSummaries,
             pendingTileIds = tiles.pendingTileIds
         )
     }
@@ -684,7 +683,7 @@ class HomeViewModel @Inject constructor(
         )
         is HomeTileTargetRef.Feature -> when (target.kind) {
             FeatureTileKind.RANDOM_GAME, FeatureTileKind.CONTINUE -> null
-            FeatureTileKind.RA_SUMMARY -> raTileDetail(state)
+            FeatureTileKind.RA_SUMMARY -> raTileDetail(state.raTileSummaries[tile.id])
             FeatureTileKind.LIBRARY_LINK -> state.tileShowcases[tile.id]
         }
         is HomeTileTargetRef.Folder -> state.tileShowcases[tile.id]
@@ -710,8 +709,10 @@ class HomeViewModel @Inject constructor(
         )
     )
 
-    private fun raTileDetail(state: HomeUiState): com.nendo.argosy.ui.dualscreen.PresentationSlot? {
-        val summary = state.raTileSummary ?: return detail(
+    private fun raTileDetail(
+        summary: com.nendo.argosy.domain.model.RaTileContent?
+    ): com.nendo.argosy.ui.dualscreen.PresentationSlot? {
+        if (summary == null) return detail(
             title = context.getString(R.string.home_grid_tile_feature_ra_label),
             subtitle = context.getString(R.string.home_grid_tile_feature_ra_signed_out)
         )
@@ -1296,7 +1297,7 @@ class HomeViewModel @Inject constructor(
             HomeBootLog.mark("phase 1 written (${shown.size} tiles, ${pending.size} pending)")
         }
         val resolved = withContext(Dispatchers.Default) { resolveTileContent(shown, boot) }
-        customGrid.setRaTile(resolved.feature.raSummary.toGridStatus())
+        customGrid.setRaTiles(raTileStatuses(resolved.feature.raSummaries))
         customGrid.setLibraryStacks(resolved.stacks.stackGameCounts())
         val gradients = gradientExtractionDelegate.gradients.value
         _uiState.update {
@@ -1309,7 +1310,7 @@ class HomeViewModel @Inject constructor(
                 tileFolders = resolved.folders,
                 tileShowcases = resolved.showcases,
                 continueGameId = resolved.feature.continueGameId,
-                raTileSummary = resolved.feature.raSummary,
+                raTileSummaries = resolved.feature.raSummaries,
                 pendingTileIds = emptySet()
             )
         }
@@ -1361,7 +1362,8 @@ class HomeViewModel @Inject constructor(
         val stackPositions = _uiState.value.customGrid.libraryStackPositions
         val features = feature.await()
         val derivedGameIds = (
-            listOfNotNull(features.continueGameId, features.raSummary?.groundGameId) +
+            listOfNotNull(features.continueGameId) +
+                features.raSummaries.values.mapNotNull { it.groundGameId } +
                 libraryLinks.await().values.mapNotNull { it.coverGameId } +
                 collections.await().values.mapNotNull { it.coverGameId } +
                 stacks.await().flatMap { (tileId, ids) ->
@@ -1403,7 +1405,7 @@ class HomeViewModel @Inject constructor(
         firstFrameCache.tiles = HomeTilesSnapshot(
             gridKind = state.customGrid.gridConfig.gridKind,
             tiles = state.customGrid.tiles,
-            raTile = state.customGrid.raTile,
+            raTiles = state.customGrid.raTiles,
             tileGames = state.tileGames,
             tileCollections = state.tileCollections,
             tileApps = state.tileApps,
@@ -1412,7 +1414,7 @@ class HomeViewModel @Inject constructor(
             tileFolders = state.tileFolders,
             tileShowcases = state.tileShowcases,
             continueGameId = state.continueGameId,
-            raTileSummary = state.raTileSummary,
+            raTileSummaries = state.raTileSummaries,
             pendingTileIds = state.pendingTileIds
         )
     }
@@ -1426,14 +1428,13 @@ class HomeViewModel @Inject constructor(
         shown: List<com.nendo.argosy.domain.model.HomeTile>
     ): FeatureTileContent {
         val features = shown.mapNotNull { it.target as? HomeTileTargetRef.Feature }
-        val raTile = features.firstOrNull { it.kind == FeatureTileKind.RA_SUMMARY }
         return FeatureTileContent(
             continueGameId = if (features.any { it.kind == FeatureTileKind.CONTINUE }) {
                 gameRepository.getRecentlyPlayed(1).firstOrNull()?.id
             } else {
                 null
             },
-            raSummary = raTile?.let { raTileContentRepository.load(it.pickedGameId) }
+            raSummaries = resolveRaTileSummaries(shown, raTileContentRepository::loadAll)
         )
     }
 
@@ -1443,17 +1444,18 @@ class HomeViewModel @Inject constructor(
             val resolved = libraryDelegate.resolveTileGames(
                 (
                     _uiState.value.tileGames.keys +
-                        listOfNotNull(feature.continueGameId, feature.raSummary?.groundGameId)
+                        listOfNotNull(feature.continueGameId) +
+                        feature.raSummaries.values.mapNotNull { it.groundGameId }
                 ).distinct()
             )
             val gradients = gradientExtractionDelegate.gradients.value
-            customGrid.setRaTile(feature.raSummary.toGridStatus())
+            customGrid.setRaTiles(raTileStatuses(feature.raSummaries))
             _uiState.update {
                 it.copy(
                     tileGames = it.tileGames +
                         resolved.mapValues { (_, game) -> game.applyGradient(gradients) },
                     continueGameId = feature.continueGameId,
-                    raTileSummary = feature.raSummary
+                    raTileSummaries = feature.raSummaries
                 )
             }
         }

@@ -463,14 +463,15 @@ class HomeInputHandler(
             actions.openFolder(tile)
             return
         }
-        if (!activateTileTarget(tile?.target, state)) actions.openTilePicker()
+        if (!activateTile(tile, state)) actions.openTilePicker()
     }
 
-    private fun activateTileTarget(
-        target: com.nendo.argosy.domain.model.HomeTileTargetRef?,
+    private fun activateTile(
+        tile: com.nendo.argosy.domain.model.HomeTile?,
         state: HomeUiState
     ): Boolean {
-        when (target) {
+        if (tile == null) return false
+        when (val target = tile.target) {
             is com.nendo.argosy.domain.model.HomeTileTargetRef.Game ->
                 activateTileGame(target.gameId, state)
             is com.nendo.argosy.domain.model.HomeTileTargetRef.App ->
@@ -483,7 +484,7 @@ class HomeInputHandler(
                 }
             is com.nendo.argosy.domain.model.HomeTileTargetRef.Media ->
                 actions.playTileMedia(target.itemId)
-            is com.nendo.argosy.domain.model.HomeTileTargetRef.Feature -> confirmFeatureTile(target, state)
+            is com.nendo.argosy.domain.model.HomeTileTargetRef.Feature -> confirmFeatureTile(tile.id, target, state)
             else -> return false
         }
         return true
@@ -505,7 +506,7 @@ class HomeInputHandler(
             if (folderEditing()) return actions.editorConfirm().result()
             val state = actions.uiState.value
             val member = state.customGrid.focusedFolderMember ?: return InputResult.handled(SoundType.BOUNDARY)
-            return if (activateTileTarget(member.target, state)) {
+            return if (activateTile(member, state)) {
                 InputResult.HANDLED
             } else {
                 InputResult.handled(SoundType.BOUNDARY)
@@ -560,6 +561,7 @@ class HomeInputHandler(
     }
 
     private fun confirmFeatureTile(
+        tileId: Long,
         target: com.nendo.argosy.domain.model.HomeTileTargetRef.Feature,
         state: HomeUiState
     ) {
@@ -571,7 +573,7 @@ class HomeInputHandler(
             com.nendo.argosy.domain.model.FeatureTileKind.CONTINUE -> {
                 state.continueGameId?.let { activateTileGame(it, state) }
             }
-            com.nendo.argosy.domain.model.FeatureTileKind.RA_SUMMARY -> confirmRaTile(state)
+            com.nendo.argosy.domain.model.FeatureTileKind.RA_SUMMARY -> confirmRaTile(tileId, state)
             com.nendo.argosy.domain.model.FeatureTileKind.LIBRARY_LINK ->
                 actions.openTileLibraryLink(
                     target.libraryLink
@@ -585,8 +587,8 @@ class HomeInputHandler(
      * way every other tile carrying a game does; the account tile has already engaged by here, so
      * what is left is the two states with nothing to browse.
      */
-    private fun confirmRaTile(state: HomeUiState) {
-        when (val content = state.raTileSummary) {
+    private fun confirmRaTile(tileId: Long, state: HomeUiState) {
+        when (val content = state.raTileSummaries[tileId]) {
             null -> actions.openRaSignIn()
             is com.nendo.argosy.domain.model.RaTileContent.TrackedGame ->
                 activateTileGame(content.gameId, state)
@@ -600,7 +602,8 @@ class HomeInputHandler(
      * earned in, or the tracked game for one of its own achievements.
      */
     private fun confirmEngagedRaTile(state: HomeUiState): Boolean {
-        val content = state.raTileSummary ?: return false
+        val tileId = state.customGrid.engagedTileId ?: return false
+        val content = state.raTileSummaries[tileId] ?: return false
         val gameId = content.browseGameId(state.customGrid.engagedIndex) ?: return false
         onGameSelect(gameId)
         return true

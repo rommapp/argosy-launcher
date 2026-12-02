@@ -182,10 +182,10 @@ class CustomGridCoordinator(
     fun setTilePlayback(playback: Map<Long, String>) = write { it.copy(tilePlayback = playback) }
 
     /**
-     * What the grid needs to know about the RetroAchievements tile's content, refreshed whenever
-     * the surface re-reads that content.
+     * What the grid needs to know about each RetroAchievements tile's content, keyed by tile id,
+     * refreshed whenever the surface re-reads that content.
      */
-    fun setRaTile(status: RaTileStatus) = write { it.copy(raTile = status) }
+    fun setRaTiles(statuses: Map<Long, RaTileStatus>) = write { it.copy(raTiles = statuses) }
 
     /**
      * Hands the d-pad to the focused tile. Answers false when it has nothing to step through, so the
@@ -203,8 +203,8 @@ class CustomGridCoordinator(
             return true
         }
         val browsesOnPress = current.isFocusedRaTile &&
-            !current.raTile.tracksGame &&
-            current.raTile.browseCount > 0
+            !current.focusedRaTileStatus.tracksGame &&
+            current.focusedRaTileStatus.browseCount > 0
         if (tile.id !in current.tilePlayback && !browsesOnPress) return false
         engage(tile.id, index = 0)
         return true
@@ -216,7 +216,7 @@ class CustomGridCoordinator(
     fun browseFocusedRaTile(): Boolean {
         val current = read()
         val tile = current.focusedTile ?: return false
-        if (!current.isFocusedRaTile || current.raTile.browseCount == 0) return false
+        if (!current.isFocusedRaTile || current.focusedRaTileStatus.browseCount == 0) return false
         engage(tile.id, index = 0)
         return true
     }
@@ -228,7 +228,7 @@ class CustomGridCoordinator(
         val current = read()
         if (current.isEditMode) return false
         val tile = current.focusedTile ?: return false
-        val count = current.raTile.browseCount
+        val count = current.focusedRaTileStatus.browseCount
         if (!current.isFocusedRaTile || count == 0) return false
         engage(tile.id, index = index.coerceIn(0, count - 1))
         return true
@@ -264,7 +264,7 @@ class CustomGridCoordinator(
     fun stepEngaged(delta: Int): Boolean {
         val current = read()
         if (!current.engagedRaTile) return false
-        val count = current.raTile.browseCount
+        val count = current.raTileStatusOf(current.engagedTileId).browseCount
         if (count == 0) return false
         write { it.copy(engagedIndex = (it.engagedIndex + delta).mod(count)) }
         return true

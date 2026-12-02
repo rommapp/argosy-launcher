@@ -25,7 +25,6 @@ import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -138,11 +137,40 @@ class RaTileContentRepositoryTest {
 
     private fun awardDate(day: Int): String = "2025-01-%02dT00:00:00Z".format(day)
 
+    private suspend fun load(trackedGameId: Long?): RaTileContent? =
+        repository.loadAll(setOf(trackedGameId))[trackedGameId]
+
     @Test
     fun `signed out yields nothing`() = runTest {
         coEvery { raRepository.getCredentials() } returns null
 
-        assertNull(repository.load(trackedGameId = null))
+        assertTrue(repository.loadAll(setOf(null, TRACKED_GAME_ID)).isEmpty())
+    }
+
+    @Test
+    fun `no requested tiles reads nothing`() = runTest {
+        assertTrue(repository.loadAll(emptySet()).isEmpty())
+
+        coVerify(exactly = 0) { raRepository.getCredentials() }
+        coVerify(exactly = 0) { service.refreshRAProgressionIfNeeded(any()) }
+    }
+
+    @Test
+    fun `several picks share one progression refresh and each gets its own content`() = runTest {
+        val otherGameId = 6L
+        coEvery { service.refreshRAProgressionIfNeeded(any()) } returns RomMResult.Success(Unit)
+        coEvery { gameDao.getById(TRACKED_GAME_ID) } returns game(TRACKED_GAME_ID, TRACKED_RA_ID)
+        coEvery { gameDao.getById(otherGameId) } returns game(otherGameId, raId = 600L)
+
+        val content = repository.loadAll(setOf(null, TRACKED_GAME_ID, otherGameId))
+
+        assertTrue(content[null] is RaTileContent.Account)
+        assertEquals(TRACKED_GAME_ID, (content[TRACKED_GAME_ID] as RaTileContent.TrackedGame).gameId)
+        assertEquals(otherGameId, (content[otherGameId] as RaTileContent.TrackedGame).gameId)
+        coVerify(exactly = 1) { service.refreshRAProgressionIfNeeded(any()) }
+        coVerify(exactly = 1) { service.getProgression() }
+        coVerify(exactly = 1) { fetch(TRACKED_GAME_ID, any(), TRACKED_RA_ID, false) }
+        coVerify(exactly = 1) { fetch(otherGameId, any(), 600L, false) }
     }
 
     @Test
@@ -153,7 +181,7 @@ class RaTileContentRepositoryTest {
         coEvery { achievementDao.countUnlockedByGameId(1L, OWNER, true) } returns 3
         coEvery { achievementDao.countByGameId(1L, OWNER) } returns 12
 
-        val content = repository.load(trackedGameId = null) as RaTileContent.Account
+        val content = load(trackedGameId = null) as RaTileContent.Account
 
         assertEquals("nendo", content.username)
         assertEquals(RaFeaturedMode.HARDCORE, content.featuredMode)
@@ -176,7 +204,7 @@ class RaTileContentRepositoryTest {
     fun `an all softcore window tallies every unlock`() = runTest {
         coEvery { achievementDao.getRecentUnlocks(OWNER, any()) } returns softcoreWindow()
 
-        val content = repository.load(trackedGameId = null) as RaTileContent.Account
+        val content = load(trackedGameId = null) as RaTileContent.Account
 
         assertEquals(RaFeaturedMode.SOFTCORE, content.featuredMode)
         coVerify { achievementDao.sumUnlockedPoints(OWNER, false) }
@@ -196,7 +224,7 @@ class RaTileContentRepositoryTest {
         coEvery { achievementDao.getNextLocked(TRACKED_GAME_ID, OWNER, true, any()) } returns
             listOf(11L, 12L, 13L, 14L).map { achievement(it, points = (it - 10).toInt() * 5) }
 
-        val content = repository.load(TRACKED_GAME_ID) as RaTileContent.TrackedGame
+        val content = load(TRACKED_GAME_ID) as RaTileContent.TrackedGame
 
         assertEquals(TRACKED_GAME_ID, content.gameId)
         assertEquals("Game 5", content.gameTitle)
@@ -222,7 +250,7 @@ class RaTileContentRepositoryTest {
         coEvery { achievementDao.countByGameId(TRACKED_GAME_ID, OWNER) } returns 4
         coEvery { achievementDao.countUnlockedByGameId(TRACKED_GAME_ID, OWNER, false) } returns 2
 
-        val content = repository.load(TRACKED_GAME_ID) as RaTileContent.TrackedGame
+        val content = load(TRACKED_GAME_ID) as RaTileContent.TrackedGame
 
         assertEquals(RaFeaturedMode.SOFTCORE, content.featuredMode)
         assertEquals(2, content.unlocks)
@@ -233,7 +261,7 @@ class RaTileContentRepositoryTest {
     fun `a tracked game that left the library falls back to the account`() = runTest {
         coEvery { gameDao.getById(TRACKED_GAME_ID) } returns null
 
-        assertTrue(repository.load(TRACKED_GAME_ID) is RaTileContent.Account)
+        assertTrue(load(TRACKED_GAME_ID) is RaTileContent.Account)
     }
 
     @Test
@@ -247,7 +275,7 @@ class RaTileContentRepositoryTest {
         }
         coEvery { gameDao.getById(TRACKED_GAME_ID) } returns game(TRACKED_GAME_ID, TRACKED_RA_ID)
 
-        repository.load(TRACKED_GAME_ID)
+        load(TRACKED_GAME_ID)
 
         coVerify(exactly = 6) { fetch(any(), any(), any(), false) }
         coVerify { fetch(TRACKED_GAME_ID, 105L, TRACKED_RA_ID, false) }
@@ -269,7 +297,7 @@ class RaTileContentRepositoryTest {
             game(107L, raId = 107L, fetchedAt = parseTimestamp(award)!! + 1L)
         coEvery { achievementDao.countByGameId(107L, OWNER) } returns 20
 
-        repository.load(trackedGameId = null)
+        load(trackedGameId = null)
 
         coVerify(exactly = 0) { fetch(any(), any(), any(), any()) }
     }
@@ -285,7 +313,7 @@ class RaTileContentRepositoryTest {
             game(107L, raId = 107L, fetchedAt = parseTimestamp(award)!! - 1L)
         coEvery { achievementDao.countByGameId(107L, OWNER) } returns 20
 
-        repository.load(trackedGameId = null)
+        load(trackedGameId = null)
 
         coVerify(exactly = 1) { fetch(107L, 207L, 107L, false) }
     }
@@ -295,7 +323,7 @@ class RaTileContentRepositoryTest {
         coEvery { service.refreshRAProgressionIfNeeded(any()) } throws RuntimeException("boom")
         coEvery { achievementDao.getRecentUnlocks(OWNER, any()) } returns softcoreWindow()
 
-        val content = repository.load(trackedGameId = null)
+        val content = load(trackedGameId = null)
 
         assertTrue(content is RaTileContent.Account)
         assertEquals(1L, content?.latestUnlock?.raId)

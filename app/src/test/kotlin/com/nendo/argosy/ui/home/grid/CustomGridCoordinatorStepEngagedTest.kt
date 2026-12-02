@@ -18,6 +18,7 @@ import org.junit.Test
 private const val RA_TILE_ID = 1L
 private const val GAME_TILE_ID = 2L
 private const val BROWSE_COUNT = 4
+private const val SECOND_RA_TILE_ID = 3L
 
 class CustomGridCoordinatorStepEngagedTest {
 
@@ -54,7 +55,7 @@ class CustomGridCoordinatorStepEngagedTest {
             rows = 2,
             engagedTileId = tileId,
             engagedIndex = index,
-            raTile = RaTileStatus(signedIn = true, browseCount = BROWSE_COUNT)
+            raTiles = mapOf(RA_TILE_ID to RaTileStatus(signedIn = true, browseCount = BROWSE_COUNT))
         )
     }
 
@@ -85,9 +86,28 @@ class CustomGridCoordinatorStepEngagedTest {
     @Test
     fun `an RA tile with nothing to browse does not step`() {
         engaged(RA_TILE_ID, index = 0)
-        state = state.copy(raTile = RaTileStatus(signedIn = true, browseCount = 0))
+        state = state.copy(raTiles = mapOf(RA_TILE_ID to RaTileStatus(signedIn = true, browseCount = 0)))
 
         assertFalse(coordinator.stepEngaged(1))
+        assertEquals(0, state.engagedIndex)
+    }
+
+    @Test
+    fun `a second RA tile wraps at its own browse count`() {
+        val secondRaTile = raTile.copy(id = SECOND_RA_TILE_ID, rect = TileRect(2, 0))
+        state = CustomGridState(
+            tiles = listOf(raTile, gameTile, secondRaTile),
+            columns = 4,
+            rows = 2,
+            engagedTileId = SECOND_RA_TILE_ID,
+            engagedIndex = 1,
+            raTiles = mapOf(
+                RA_TILE_ID to RaTileStatus(signedIn = true, browseCount = BROWSE_COUNT),
+                SECOND_RA_TILE_ID to RaTileStatus(signedIn = true, tracksGame = true, browseCount = 2)
+            )
+        )
+
+        assertTrue(coordinator.stepEngaged(1))
         assertEquals(0, state.engagedIndex)
     }
 }

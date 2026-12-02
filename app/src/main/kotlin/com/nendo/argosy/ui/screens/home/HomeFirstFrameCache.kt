@@ -14,7 +14,7 @@ import javax.inject.Singleton
 data class HomeTilesSnapshot(
     val gridKind: HomeGridKind,
     val tiles: List<HomeTile>,
-    val raTile: RaTileStatus,
+    val raTiles: Map<Long, RaTileStatus>,
     val tileGames: Map<Long, HomeGameUi>,
     val tileCollections: Map<Long, TileCollectionUi>,
     val tileApps: Map<String, String>,
@@ -23,7 +23,7 @@ data class HomeTilesSnapshot(
     val tileFolders: Map<Long, FolderTileUi>,
     val tileShowcases: Map<Long, PresentationSlot.PlatformShowcase>,
     val continueGameId: Long?,
-    val raTileSummary: RaTileContent?,
+    val raTileSummaries: Map<Long, RaTileContent>,
     val pendingTileIds: Set<Long>
 )
 

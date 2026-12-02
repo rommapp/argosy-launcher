@@ -1,10 +1,13 @@
 package com.nendo.argosy.ui.screens.home
 
 import com.nendo.argosy.data.repository.LibraryLinkSummary
+import com.nendo.argosy.domain.model.FeatureTileKind
 import com.nendo.argosy.domain.model.HomeGridKind
 import com.nendo.argosy.domain.model.HomeTile
 import com.nendo.argosy.domain.model.HomeTileTargetRef
 import com.nendo.argosy.domain.model.LibraryLinkFilters
+import com.nendo.argosy.domain.model.RaTileContent
+import com.nendo.argosy.ui.common.toGridStatus
 import com.nendo.argosy.ui.components.RaTileStatus
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.sync.Mutex
@@ -30,7 +33,7 @@ fun phaseOneTilesSnapshot(gridKind: HomeGridKind, shown: List<HomeTile>): HomeTi
     HomeTilesSnapshot(
         gridKind = gridKind,
         tiles = shown,
-        raTile = RaTileStatus(),
+        raTiles = emptyMap(),
         tileGames = emptyMap(),
         tileCollections = emptyMap(),
         tileApps = emptyMap(),
@@ -39,9 +42,34 @@ fun phaseOneTilesSnapshot(gridKind: HomeGridKind, shown: List<HomeTile>): HomeTi
         tileFolders = emptyMap(),
         tileShowcases = emptyMap(),
         continueGameId = null,
-        raTileSummary = null,
+        raTileSummaries = emptyMap(),
         pendingTileIds = shown.map { it.id }.toSet()
     )
+
+/**
+ * What each RetroAchievements tile in [shown] displays, keyed by tile id. [loadAll] is called once
+ * with every distinct pick, so tiles sharing a pick share one build. A tile [loadAll] answers
+ * nothing for has no entry.
+ */
+suspend fun resolveRaTileSummaries(
+    shown: List<HomeTile>,
+    loadAll: suspend (Set<Long?>) -> Map<Long?, RaTileContent>
+): Map<Long, RaTileContent> {
+    val picks = shown.mapNotNull { tile ->
+        (tile.target as? HomeTileTargetRef.Feature)
+            ?.takeIf { it.kind == FeatureTileKind.RA_SUMMARY }
+            ?.let { tile.id to it.pickedGameId }
+    }
+    if (picks.isEmpty()) return emptyMap()
+    val content = loadAll(picks.map { (_, pick) -> pick }.toSet())
+    return picks.mapNotNull { (tileId, pick) -> content[pick]?.let { tileId to it } }.toMap()
+}
+
+/**
+ * The grid's routing status for each tile in [summaries].
+ */
+fun raTileStatuses(summaries: Map<Long, RaTileContent>): Map<Long, RaTileStatus> =
+    summaries.mapValues { (_, content) -> content.toGridStatus() }
 
 /**
  * Library link queries for one publish. Each distinct series set, summary and stack is computed

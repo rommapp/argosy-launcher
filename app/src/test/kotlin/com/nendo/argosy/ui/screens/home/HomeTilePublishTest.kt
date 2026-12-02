@@ -1,17 +1,22 @@
 package com.nendo.argosy.ui.screens.home
 
 import android.content.Context
+import com.nendo.argosy.domain.model.FeatureTileKind
 import com.nendo.argosy.domain.model.HomeGridKind
 import com.nendo.argosy.domain.model.HomeTile
 import com.nendo.argosy.domain.model.HomeTileTargetRef
+import com.nendo.argosy.domain.model.RaFeaturedMode
+import com.nendo.argosy.domain.model.RaTileContent
 import com.nendo.argosy.domain.model.TileRect
 import com.nendo.argosy.ui.components.CustomGridState
 import com.nendo.argosy.ui.components.RaTileStatus
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -43,7 +48,7 @@ class HomeTilePublishTest {
         assertEquals(HomeGridKind.PAGED, snapshot.gridKind)
         assertEquals(listOf(gameTile, appTile), snapshot.tiles)
         assertEquals(setOf(1L, 3L), snapshot.pendingTileIds)
-        assertEquals(RaTileStatus(), snapshot.raTile)
+        assertTrue(snapshot.raTiles.isEmpty())
         assertTrue(snapshot.tileGames.isEmpty())
         assertTrue(snapshot.tileCollections.isEmpty())
         assertTrue(snapshot.tileApps.isEmpty())
@@ -52,7 +57,100 @@ class HomeTilePublishTest {
         assertTrue(snapshot.tileFolders.isEmpty())
         assertTrue(snapshot.tileShowcases.isEmpty())
         assertNull(snapshot.continueGameId)
-        assertNull(snapshot.raTileSummary)
+        assertTrue(snapshot.raTileSummaries.isEmpty())
+    }
+
+    @Test
+    fun `each RetroAchievements tile gets the content for its own pick`() = runTest {
+        val requests = mutableListOf<Set<Long?>>()
+        val summaries = resolveRaTileSummaries(
+            listOf(gameTile, raTile(20L, pick = 5L), raTile(21L, pick = 6L), raTile(22L, pick = null))
+        ) { picks ->
+            requests += picks
+            picks.associateWith { raContent(it) }
+        }
+
+        assertEquals(listOf(setOf(5L, 6L, null)), requests)
+        assertEquals(5L, (summaries[20L] as RaTileContent.TrackedGame).gameId)
+        assertEquals(6L, (summaries[21L] as RaTileContent.TrackedGame).gameId)
+        assertTrue(summaries[22L] is RaTileContent.Account)
+        assertEquals(setOf(20L, 21L, 22L), summaries.keys)
+    }
+
+    @Test
+    fun `tiles sharing a pick share one build`() = runTest {
+        val requests = mutableListOf<Set<Long?>>()
+        val summaries = resolveRaTileSummaries(listOf(raTile(20L, pick = 5L), raTile(21L, pick = 5L))) { picks ->
+            requests += picks
+            picks.associateWith { raContent(it) }
+        }
+
+        assertEquals(listOf(setOf<Long?>(5L)), requests)
+        assertSame(summaries[20L], summaries[21L])
+    }
+
+    @Test
+    fun `a page without a RetroAchievements tile loads nothing`() = runTest {
+        var calls = 0
+        val summaries = resolveRaTileSummaries(listOf(gameTile, appTile)) {
+            calls++
+            emptyMap()
+        }
+
+        assertEquals(0, calls)
+        assertTrue(summaries.isEmpty())
+    }
+
+    @Test
+    fun `signed out leaves every RetroAchievements tile without content`() = runTest {
+        val summaries = resolveRaTileSummaries(listOf(raTile(20L, pick = 5L), raTile(21L, pick = null))) {
+            emptyMap()
+        }
+
+        assertTrue(summaries.isEmpty())
+        assertEquals(RaTileStatus(), gridState(emptySet()).customGrid.raTileStatusOf(20L))
+    }
+
+    @Test
+    fun `a changed pick makes that tile pending and the next resolve gives it the new content`() = runTest {
+        val before = raTile(20L, pick = 5L)
+        val untouched = raTile(21L, pick = 6L)
+        val after = before.copy(target = (before.target as HomeTileTargetRef.Feature).copy(pickedGameId = 7L))
+        val resolved = mapOf(before.id to before.target, untouched.id to untouched.target)
+
+        assertEquals(setOf(20L), pendingHomeTileIds(resolved, listOf(after, untouched)))
+        val summaries = resolveRaTileSummaries(listOf(after, untouched)) { picks ->
+            picks.associateWith { raContent(it) }
+        }
+        assertEquals(7L, (summaries[20L] as RaTileContent.TrackedGame).gameId)
+        assertEquals(6L, (summaries[21L] as RaTileContent.TrackedGame).gameId)
+    }
+
+    @Test
+    fun `grid statuses follow each tile's own content`() {
+        val statuses = raTileStatuses(mapOf(20L to raContent(5L), 22L to raContent(null)))
+
+        assertTrue(statuses.getValue(20L).tracksGame)
+        assertFalse(statuses.getValue(22L).tracksGame)
+        assertTrue(statuses.values.all { it.signedIn })
+        assertNull(statuses[21L])
+    }
+
+    @Test
+    fun `each RetroAchievements tile draws its own summary`() {
+        val tracked = raTile(20L, pick = 5L)
+        val account = raTile(22L, pick = null)
+        val trackedContent = raContent(5L)
+        val accountContent = raContent(null)
+        val state = HomeUiState(
+            layoutKind = com.nendo.argosy.domain.model.HomeLayoutKind.CUSTOM_GRID,
+            customGrid = CustomGridState(tiles = listOf(tracked, account)),
+            raTileSummaries = mapOf(tracked.id to trackedContent, account.id to accountContent)
+        )
+        val context = mockk<Context>(relaxed = true)
+
+        assertSame(trackedContent, state.tileContentFor(tracked, context)!!.ra?.content)
+        assertSame(accountContent, state.tileContentFor(account, context)!!.ra?.content)
     }
 
     @Test
@@ -95,6 +193,36 @@ class HomeTilePublishTest {
 
         assertFalse(content.isMissing)
         assertEquals("Example", content.label)
+    }
+
+    private fun raTile(id: Long, pick: Long?) =
+        tile(id, HomeTileTargetRef.Feature(FeatureTileKind.RA_SUMMARY, pickedGameId = pick))
+
+    private fun raContent(pick: Long?): RaTileContent = if (pick == null) {
+        RaTileContent.Account(
+            username = "nendo",
+            featuredMode = RaFeaturedMode.SOFTCORE,
+            points = 0,
+            unlocks = 0,
+            latestUnlock = null,
+            recentUnlocks = emptyList(),
+            latestGameEarned = 0,
+            latestGameTotal = 0
+        )
+    } else {
+        RaTileContent.TrackedGame(
+            username = "nendo",
+            featuredMode = RaFeaturedMode.SOFTCORE,
+            points = 0,
+            unlocks = 0,
+            latestUnlock = null,
+            gameId = pick,
+            gameTitle = "Game $pick",
+            gameCoverPath = null,
+            total = 0,
+            nextLocked = emptyList(),
+            mastered = false
+        )
     }
 
     private fun gridState(pendingTileIds: Set<Long>) = HomeUiState(

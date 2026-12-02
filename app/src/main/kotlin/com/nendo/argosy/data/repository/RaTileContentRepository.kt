@@ -52,19 +52,23 @@ class RaTileContentRepository @Inject constructor(
 ) {
 
     /**
-     * Null when no RetroAchievements account is signed in. [trackedGameId] null builds the account
-     * overview; a game no longer in the library falls back to the overview rather than to nothing.
+     * The content for each of [trackedGameIds], built after one shared refresh. Empty when no
+     * RetroAchievements account is signed in. A null id, or an id missing from the library, maps
+     * to the account overview.
      */
-    suspend fun load(trackedGameId: Long?): RaTileContent? = withContext(Dispatchers.IO) {
+    suspend fun loadAll(trackedGameIds: Set<Long?>): Map<Long?, RaTileContent> = withContext(Dispatchers.IO) {
+        if (trackedGameIds.isEmpty()) return@withContext emptyMap()
         val username = retroAchievementsRepository.getCredentials()?.username
-            ?: return@withContext null
+            ?: return@withContext emptyMap()
         val owner = retroAchievementsRepository.activeOwnerUserId()
-        refreshLocalRows(trackedGameId, owner)
-        val tracked = trackedGameId?.let { gameDao.getById(it) }
-        if (tracked != null) trackedContent(username, owner, tracked) else accountContent(username, owner)
+        refreshLocalRows(trackedGameIds.filterNotNull(), owner)
+        trackedGameIds.associateWith { trackedGameId ->
+            val tracked = trackedGameId?.let { gameDao.getById(it) }
+            if (tracked != null) trackedContent(username, owner, tracked) else accountContent(username, owner)
+        }
     }
 
-    private suspend fun refreshLocalRows(trackedGameId: Long?, owner: Long) {
+    private suspend fun refreshLocalRows(trackedGameIds: List<Long>, owner: Long) {
         val awards = try {
             romMAchievementService.refreshRAProgressionIfNeeded()
             latestAwards(romMAchievementService.getProgression())
@@ -76,8 +80,8 @@ class RaTileContentRepository @Inject constructor(
         val recentGames = awards
             .take(RECENT_GAME_REFRESH_LIMIT)
             .mapNotNull { (raId, _) -> gameDao.getByRaId(raId) }
-        val tracked = trackedGameId?.let { gameDao.getById(it) }
-        val candidates = (listOfNotNull(tracked) + recentGames).distinctBy { it.id }
+        val tracked = trackedGameIds.mapNotNull { gameDao.getById(it) }
+        val candidates = (tracked + recentGames).distinctBy { it.id }
         for (game in candidates) {
             val raId = game.effectiveRaId ?: continue
             if (!needsFetch(game, owner, awardedAt[raId])) continue

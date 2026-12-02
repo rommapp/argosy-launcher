@@ -235,7 +235,7 @@ enum class TileEditMode { NONE, MOVE, RESIZE }
 enum class TilePickerPurpose { PLACE, TRACK_RA_GAME }
 
 /**
- * The little the grid has to know about the RetroAchievements tile's content to route a press:
+ * The little the grid has to know about one RetroAchievements tile's content to route a press:
  * whether anyone is signed in, whether the tile follows one game, and how many badges a browse can
  * step through. The content itself stays on the surface's own state.
  */
@@ -305,7 +305,11 @@ data class CustomGridState(
      */
     val supportsRaTileSetup: Boolean = false,
     val supportsFolderRules: Boolean = false,
-    val raTile: RaTileStatus = RaTileStatus(),
+    /**
+     * Each RetroAchievements tile's status, keyed by tile id. A tile with no entry reads as signed
+     * out.
+     */
+    val raTiles: Map<Long, RaTileStatus> = emptyMap(),
     /**
      * The tile currently holding the d-pad, or null. An engaged tile plays with sound and takes
      * the directional keys for its own transport; Menu and system Back are never taken, so there
@@ -797,12 +801,17 @@ data class CustomGridState(
     val isFocusedRaTile: Boolean
         get() = focusedTile?.target.isRaSummary()
 
+    fun raTileStatusOf(tileId: Long?): RaTileStatus = tileId?.let { raTiles[it] } ?: RaTileStatus()
+
+    val focusedRaTileStatus: RaTileStatus
+        get() = raTileStatusOf(focusedTile?.id)
+
     /**
      * Whether the secondary action browses the focused RetroAchievements tile: one following a game,
      * whose confirm plays the game, with achievements to step through.
      */
     val browsesFocusedRaTileOnSecondary: Boolean
-        get() = !isEditMode && isFocusedRaTile && raTile.tracksGame && raTile.browseCount > 0
+        get() = !isEditMode && isFocusedRaTile && focusedRaTileStatus.let { it.tracksGame && it.browseCount > 0 }
 
     fun libraryStackCardsOf(tileId: Long): Int = libraryStackCardCount(libraryStackSizes[tileId] ?: 0)
 
@@ -881,9 +890,9 @@ data class CustomGridState(
                         R.string.ui_custom_grid_confirm_open
                     }
                 target.kind != FeatureTileKind.RA_SUMMARY -> R.string.ui_custom_grid_confirm_play
-                !raTile.signedIn -> R.string.ui_custom_grid_confirm_sign_in
-                raTile.tracksGame -> R.string.ui_custom_grid_confirm_play
-                raTile.browseCount > 0 -> R.string.ui_custom_grid_confirm_browse
+                !focusedRaTileStatus.signedIn -> R.string.ui_custom_grid_confirm_sign_in
+                focusedRaTileStatus.tracksGame -> R.string.ui_custom_grid_confirm_play
+                focusedRaTileStatus.browseCount > 0 -> R.string.ui_custom_grid_confirm_browse
                 else -> R.string.ui_custom_grid_confirm_library
             }
             is HomeTileTargetRef.Folder -> R.string.ui_custom_grid_confirm_open

@@ -3,6 +3,7 @@ package com.nendo.argosy.ui.screens.settings.delegates
 import com.nendo.argosy.data.model.IconPack
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.repository.CustomGridShapeStore
+import com.nendo.argosy.data.repository.HomeLayoutWriter
 import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -26,9 +27,12 @@ class DisplaySettingsIconPackTest {
         gameRepository = mockk(relaxed = true),
         ledController = mockk(relaxed = true),
         screenCaptureManager = mockk(relaxed = true),
-        customGridShapeStore = CustomGridShapeStore(),
-        homeTileRepository = mockk(relaxed = true),
-        syncPreferencesRepository = mockk(relaxed = true),
+        homeLayoutWriter = HomeLayoutWriter(
+            preferencesRepository = preferences,
+            customGridShapeStore = CustomGridShapeStore(),
+            homeTileRepository = mockk(relaxed = true),
+            syncPreferencesRepository = mockk(relaxed = true)
+        ),
         homeAppAvailability = mockk(relaxed = true)
     )
 

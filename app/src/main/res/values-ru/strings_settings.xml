@@ -477,6 +477,8 @@
     <string name="settings_home_screen_installed_only_title">Только установленные игры</string>
     <string name="settings_home_screen_box_art_title">Обложки</string>
     <string name="settings_home_screen_box_art_subtitle">Показывает 3D-коробку для игр, у которых она есть</string>
+    <string name="settings_home_screen_edit_home_title">Изменить главный экран</string>
+    <string name="settings_home_screen_edit_home_subtitle">Форма сетки, страницы и плитки редактируются прямо на главном экране</string>
     <string name="settings_home_screen_box_art_option_2d">2D-обложка</string>
     <string name="settings_home_screen_box_art_option_3d">3D-коробка</string>
     <string name="settings_home_screen_installed_only_subtitle">Показывать на главном экране только скачанные игры</string>

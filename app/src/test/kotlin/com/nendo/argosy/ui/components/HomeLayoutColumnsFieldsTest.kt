@@ -1,6 +1,5 @@
 package com.nendo.argosy.ui.components
 
-import com.nendo.argosy.domain.model.CustomGridShape
 import com.nendo.argosy.domain.model.HomeColumnCount
 import com.nendo.argosy.domain.model.HomeColumnTheme
 import com.nendo.argosy.domain.model.HomeLayoutKind
@@ -11,8 +10,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class HomeLayoutColumnsFieldsTest {
-
-    private val shape = CustomGridShape(columns = 3, rows = 3)
 
     private val columns = HomeLayoutSettings(selected = HomeLayoutKind.COLUMNS)
 
@@ -42,8 +39,8 @@ class HomeLayoutColumnsFieldsTest {
 
     @Test
     fun `left turns a theme off and right turns it on`() {
-        val off = adjustHomeLayoutField(columns, HomeLayoutSettingField.COLUMNS_THEME_FAVORITES, -1, shape)
-        val on = adjustHomeLayoutField(off, HomeLayoutSettingField.COLUMNS_THEME_FAVORITES, 1, shape)
+        val off = adjustHomeLayoutField(columns, HomeLayoutSettingField.COLUMNS_THEME_FAVORITES, -1)
+        val on = adjustHomeLayoutField(off, HomeLayoutSettingField.COLUMNS_THEME_FAVORITES, 1)
 
         assertFalse(off.columns.showsTheme(HomeColumnTheme.FAVORITES))
         assertTrue(on.columns.showsTheme(HomeColumnTheme.FAVORITES))
@@ -51,7 +48,7 @@ class HomeLayoutColumnsFieldsTest {
 
     @Test
     fun `column count steps through auto three five seven and stops at either end`() {
-        val steps = generateSequence(columns) { adjustHomeLayoutField(it, HomeLayoutSettingField.COLUMNS_COUNT, 1, shape) }
+        val steps = generateSequence(columns) { adjustHomeLayoutField(it, HomeLayoutSettingField.COLUMNS_COUNT, 1) }
             .take(5)
             .map { it.columns.columnCount }
             .toList()

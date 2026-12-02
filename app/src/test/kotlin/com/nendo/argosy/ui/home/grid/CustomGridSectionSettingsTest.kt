@@ -2,12 +2,18 @@ package com.nendo.argosy.ui.home.grid
 
 import android.content.Context
 import com.nendo.argosy.data.local.entity.HomeGridPageEntity
+import com.nendo.argosy.data.local.entity.PageAudioKind
+import com.nendo.argosy.data.local.entity.PageBackgroundKind
 import com.nendo.argosy.data.repository.HomeGridPageRepository
 import com.nendo.argosy.data.repository.HomeTileRepository
 import com.nendo.argosy.domain.model.GridCell
 import com.nendo.argosy.domain.model.HomeScrollAxis
 import com.nendo.argosy.ui.components.CustomGridState
 import com.nendo.argosy.ui.components.GridPageSettings
+import com.nendo.argosy.ui.components.PageChooserAction
+import com.nendo.argosy.ui.components.PageChooserEntry
+import com.nendo.argosy.ui.components.PageChooserKind
+import com.nendo.argosy.ui.components.PageChooserState
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
@@ -128,12 +134,98 @@ class CustomGridSectionSettingsTest {
     }
 
     @Test
-    fun `setting a blur on a scrolling grid before its first section writes nothing`() {
+    fun `setting a blur before the first stored section creates the first section at line 0`() {
         observe(row(SCROLL, startLine = 4))
         scrollingAt(1)
 
         coordinator.setPageBlur(20)
 
-        coVerify(exactly = 0) { pageRepository.setSectionLook(any(), any(), any(), any()) }
+        assertEquals(20, state.sectionSettings.getValue(0).blurPercent)
+        coVerify(exactly = 1) { pageRepository.setSectionLook(null, 0, 20, null) }
+    }
+
+    @Test
+    fun `a backdrop chosen on a scrolling grid lands on the section holding the cursor`() {
+        state = state.copy(sectionSettings = mapOf(4 to GridPageSettings()))
+        scrollingAt(6)
+        coordinator.openPageChooser(PageChooserKind.BACKDROP)
+        state = state.copy(
+            pageChooser = state.pageChooser?.copy(
+                entries = listOf(PageChooserEntry(label = "", action = PageChooserAction.UseCoverGlow))
+            )
+        )
+
+        coordinator.confirmPageChooser()
+
+        assertEquals(PageBackgroundKind.COVER_GLOW, state.sectionSettings.getValue(4).backgroundKind)
+        coVerify(exactly = 1) {
+            pageRepository.setSectionBackground(null, 4, PageBackgroundKind.COVER_GLOW, null, null)
+        }
+        coVerify(exactly = 0) { pageRepository.setBackground(any(), any(), any(), any(), any()) }
+    }
+
+    @Test
+    fun `music chosen on a scrolling grid lands on the section holding the cursor`() {
+        scrollingAt(2)
+        state = state.copy(
+            pageChooser = PageChooserState(
+                kind = PageChooserKind.MUSIC,
+                page = 0,
+                sectionStart = 0,
+                entries = listOf(PageChooserEntry(label = "", action = PageChooserAction.UseTrack("/t.ogg")))
+            )
+        )
+
+        coordinator.confirmPageChooser()
+
+        assertEquals("/t.ogg", state.sectionSettings.getValue(0).audioPath)
+        coVerify(exactly = 1) { pageRepository.setSectionAudio(null, 0, PageAudioKind.THEME, "/t.ogg") }
+        coVerify(exactly = 0) { pageRepository.setAudio(any(), any(), any(), any()) }
+    }
+
+    @Test
+    fun `the page chooser opened on a scrolling grid names the cursor's section`() {
+        state = state.copy(sectionSettings = mapOf(3 to GridPageSettings()))
+        scrollingAt(5)
+
+        coordinator.openPageChooser(PageChooserKind.BACKDROP)
+
+        assertEquals(3, state.pageChooser?.sectionStart)
+    }
+
+    @Test
+    fun `a new section copies the look of the section it splits`() {
+        state = state.copy(sectionSettings = mapOf(0 to GridPageSettings(dimPercent = 40)))
+        scrollingAt(2)
+
+        coordinator.createSectionAtCursor()
+
+        assertEquals(40, state.sectionSettings.getValue(2).dimPercent)
+        coVerify(exactly = 1) { pageRepository.createSection(null, 2, copyFrom = 0) }
+    }
+
+    @Test
+    fun `deleting a section merges its lines into the section before it`() {
+        state = state.copy(
+            sectionSettings = mapOf(0 to GridPageSettings(dimPercent = 10), 3 to GridPageSettings(dimPercent = 70))
+        )
+        scrollingAt(4)
+
+        coordinator.deleteCurrentSection()
+
+        assertEquals(0, state.currentSectionStart)
+        assertEquals(10, state.currentPageSettings.dimPercent)
+        coVerify(exactly = 1) { pageRepository.removeSection(null, 3) }
+    }
+
+    @Test
+    fun `the first section cannot be deleted`() {
+        state = state.copy(sectionSettings = mapOf(0 to GridPageSettings()))
+        scrollingAt(1)
+
+        coordinator.deleteCurrentSection()
+
+        assertEquals(setOf(0), state.sectionSettings.keys)
+        coVerify(exactly = 0) { pageRepository.removeSection(any(), any()) }
     }
 }

@@ -3,6 +3,7 @@ package com.nendo.argosy.ui.home.grid
 import android.content.Context
 import com.nendo.argosy.R
 import com.nendo.argosy.data.repository.HomeTileRepository
+import com.nendo.argosy.domain.model.CustomGridConfig
 import com.nendo.argosy.domain.model.CustomGridLayout
 import com.nendo.argosy.domain.model.CustomGridMove
 import com.nendo.argosy.domain.model.CustomGridShape
@@ -10,7 +11,6 @@ import com.nendo.argosy.domain.model.GridCell
 import com.nendo.argosy.domain.model.GridDirection2D
 import com.nendo.argosy.domain.model.FeatureTileKind
 import com.nendo.argosy.domain.model.HomeGridKind
-import com.nendo.argosy.domain.model.HomeScrollAxis
 import com.nendo.argosy.domain.model.HomeTile
 import com.nendo.argosy.domain.model.LibraryLinkFilters
 import com.nendo.argosy.domain.model.StickerOutline
@@ -33,6 +33,7 @@ import com.nendo.argosy.ui.components.PAGE_LOOK_PERCENT_MAX
 import com.nendo.argosy.ui.components.CustomGridState
 import com.nendo.argosy.ui.components.CustomTileMenuAction
 import com.nendo.argosy.ui.components.EditorArea
+import com.nendo.argosy.ui.components.EditorCardId
 import com.nendo.argosy.ui.components.EditorLevel
 import com.nendo.argosy.ui.components.FolderAppearanceRow
 import com.nendo.argosy.ui.components.GridPageSettings
@@ -78,6 +79,7 @@ class CustomGridCoordinator(
     private val raGamePickerEntries: (suspend (String) -> List<TilePickerEntry>)? = null,
     private val onOpenOnScreen: ((HomeTileTargetRef, AppMenuRow.OpenOnScreen) -> Unit)? = null,
     private val autoFolderGames: (suspend (LibraryLinkFilters) -> List<Long>)? = null,
+    private val onGridConfig: ((CustomGridConfig) -> Unit)? = null,
     private val read: () -> CustomGridState,
     private val write: ((CustomGridState) -> CustomGridState) -> Unit
 ) {
@@ -157,7 +159,34 @@ class CustomGridCoordinator(
      */
     private var recuratingTileId: Long? = null
 
-    val editor = GridEditorController(grid = this, read = read, write = write)
+    private val sections = GridSectionController(
+        scope = scope,
+        pageRepository = pageRepository,
+        ownerUserId = ownerUserId,
+        read = read,
+        write = write
+    )
+
+    val editor = GridEditorController(
+        grid = this,
+        read = read,
+        write = write,
+        applySlider = ::applyEditorSlider,
+        writeGridConfig = onGridConfig?.let { store ->
+            { config: CustomGridConfig ->
+                applyConfig(config)
+                store(config)
+            }
+        }
+    )
+
+    private fun applyEditorSlider(id: EditorCardId, value: Int?) {
+        when (id) {
+            EditorCardId.BLUR -> setPageBlur(value)
+            EditorCardId.DIM -> setPageDim(value)
+            else -> Unit
+        }
+    }
 
     fun setTiles(tiles: List<HomeTile>) = write { it.copy(tiles = tiles) }
 
@@ -174,7 +203,7 @@ class CustomGridCoordinator(
      * caller can fall back to whatever a press on that tile otherwise means. A tile playing a file
      * takes the d-pad for its transport; the account RetroAchievements tile takes it to browse its
      * unlocks. A tracked RetroAchievements tile does not engage on a press, because a press on it
-     * plays the game; browsing that one is a menu entry. A library link tile with games takes it to
+     * plays the game; browsing that one is the secondary action. A library link tile with games takes it to
      * step through its stack, starting from the card it was last left on.
      */
     fun engageFocusedTile(): Boolean {
@@ -193,8 +222,7 @@ class CustomGridCoordinator(
     }
 
     /**
-     * Hands the d-pad to the focused RetroAchievements tile whichever mode it is in, which is what
-     * the tile menu's browse entry does.
+     * Hands the d-pad to the focused RetroAchievements tile whichever mode it is in.
      */
     fun browseFocusedRaTile(): Boolean {
         val current = read()
@@ -333,13 +361,15 @@ class CustomGridCoordinator(
      * than read from preferences at each decision point, so a placement and the page it lands on
      * cannot disagree about the rules mid-edit.
      */
-    fun applyConfig(autoFit: Boolean, storedPages: Int, scrollAxis: HomeScrollAxis?) = write {
+    fun applyConfig(config: CustomGridConfig) = write {
+        val scrollAxis = config.scrollAxis
         if (it.scrollAxis == scrollAxis) {
-            it.copy(autoFit = autoFit, storedPages = storedPages)
+            it.copy(gridConfig = config, autoFit = config.autoFit, storedPages = config.pageCount)
         } else {
             it.copy(
-                autoFit = autoFit,
-                storedPages = storedPages,
+                gridConfig = config,
+                autoFit = config.autoFit,
+                storedPages = config.pageCount,
                 scrollAxis = scrollAxis,
                 page = 0,
                 cell = GridCell(0, 0),
@@ -350,12 +380,13 @@ class CustomGridCoordinator(
                 editingPage = null,
                 pendingPage = null,
                 engagedTileId = null,
+                heardSectionStart = null,
                 showMenu = false,
                 menuListsHidden = false,
                 folderOverlay = null,
                 folderChooser = null,
                 folderAppearance = null,
-                editor = null
+                editor = it.editor?.copy(solo = null, thumbIndex = 0)
             )
         }
     }
@@ -1248,11 +1279,16 @@ class CustomGridCoordinator(
      * because both the soundtrack library and the games with artwork change while the app runs.
      */
     fun openPageChooser(kind: PageChooserKind) {
-        val page = read().page
+        val current = read()
         write {
             it.copy(
                 showMenu = false,
-                pageChooser = PageChooserState(kind = kind, page = page, isLoading = true)
+                pageChooser = PageChooserState(
+                    kind = kind,
+                    page = current.page,
+                    sectionStart = current.currentSectionStart,
+                    isLoading = true
+                )
             )
         }
         loadChooserEntries()
@@ -1416,7 +1452,13 @@ class CustomGridCoordinator(
             PageChooserAction.OpenFileBrowser -> if (chooser.kind == PageChooserKind.DECOR) {
                 write { it.copy(showFileBrowser = true, pageChooser = null) }
             } else {
-                write { it.copy(showFileBrowser = true, pendingBackgroundPage = chooser.page) }
+                write {
+                    it.copy(
+                        showFileBrowser = true,
+                        pendingBackgroundPage = chooser.page,
+                        pendingBackgroundSection = chooser.sectionStart
+                    )
+                }
             }
 
             is PageChooserAction.UseDecorArt -> {
@@ -1456,23 +1498,23 @@ class CustomGridCoordinator(
             }
 
             is PageChooserAction.UseArt -> {
-                applyBackdrop(chooser.page, PageBackgroundKind.GAME_ART, action.path, chooser.gameId)
+                applyBackdrop(chooser,PageBackgroundKind.GAME_ART, action.path, chooser.gameId)
                 closePageChooser()
             }
 
             PageChooserAction.UseGameBackground -> {
                 val gameId = chooser.gameId ?: return
-                applyBackdrop(chooser.page, PageBackgroundKind.GAME_ART, null, gameId)
+                applyBackdrop(chooser,PageBackgroundKind.GAME_ART, null, gameId)
                 closePageChooser()
             }
 
             PageChooserAction.ClearBackdrop -> {
-                applyBackdrop(chooser.page, PageBackgroundKind.NONE, null, null)
+                applyBackdrop(chooser,PageBackgroundKind.NONE, null, null)
                 closePageChooser()
             }
 
             PageChooserAction.UseCoverGlow -> {
-                applyBackdrop(chooser.page, PageBackgroundKind.COVER_GLOW, null, null)
+                applyBackdrop(chooser,PageBackgroundKind.COVER_GLOW, null, null)
                 closePageChooser()
             }
 
@@ -1482,17 +1524,17 @@ class CustomGridCoordinator(
             }
 
             is PageChooserAction.UseTrack -> {
-                applyAudio(chooser.page, PageAudioKind.THEME, action.path)
+                applyAudio(chooser,PageAudioKind.THEME, action.path)
                 closePageChooser()
             }
 
             PageChooserAction.UseTileAudio -> {
-                applyAudio(chooser.page, PageAudioKind.TILE, null)
+                applyAudio(chooser,PageAudioKind.TILE, null)
                 closePageChooser()
             }
 
             PageChooserAction.UseLauncherMusic -> {
-                applyAudio(chooser.page, PageAudioKind.GLOBAL, null)
+                applyAudio(chooser,PageAudioKind.GLOBAL, null)
                 closePageChooser()
             }
         }
@@ -1567,26 +1609,52 @@ class CustomGridCoordinator(
         }
     }
 
-    private fun applyBackdrop(page: Int, kind: PageBackgroundKind, path: String?, gameId: Long?) {
+    private fun applyBackdrop(chooser: PageChooserState, kind: PageBackgroundKind, path: String?, gameId: Long?) {
+        val section = chooser.sectionStart
+        if (section != null) {
+            sections.setBackdrop(section, kind, path, gameId)
+            return
+        }
+        val page = chooser.page
         applyPageSettings(page) {
             it.copy(backgroundKind = kind, backgroundPath = path, backgroundGameId = gameId)
         }
         scope.launch { pageRepository?.setBackground(ownerUserId(), page, kind, path, gameId) }
     }
 
-    private fun applyAudio(page: Int, kind: PageAudioKind, path: String?) {
+    private fun applyAudio(chooser: PageChooserState, kind: PageAudioKind, path: String?) {
+        val section = chooser.sectionStart
+        if (section != null) {
+            sections.setAudio(section, kind, path)
+            return
+        }
+        val page = chooser.page
         applyPageSettings(page) { it.copy(audioKind = kind, audioPath = path ?: it.audioPath) }
         scope.launch { pageRepository?.setAudio(ownerUserId(), page, kind, path) }
     }
 
+    fun createSectionAtCursor(): Boolean = sections.createAtCursor()
+
+    fun deleteCurrentSection(): Boolean = sections.deleteCurrent()
+
     /**
-     * Applies a chosen file to the page that asked for it. A page already carrying a background is
-     * cleared instead, so the same action both sets and removes one.
+     * Hands a scrolling grid's music to the section starting at [start].
+     */
+    fun setHeardSection(start: Int?) = write { it.copy(heardSectionStart = start) }
+
+    /**
+     * Applies a chosen file to the page or section that asked for it.
      */
     fun setPageBackground(path: String) {
-        val page = read().pendingBackgroundPage ?: return
-        write { it.copy(showFileBrowser = false, pendingBackgroundPage = null) }
+        val current = read()
+        val page = current.pendingBackgroundPage ?: return
+        val section = current.pendingBackgroundSection
+        write { it.copy(showFileBrowser = false, pendingBackgroundPage = null, pendingBackgroundSection = null) }
         if (path.isBlank()) return
+        if (section != null) {
+            sections.setBackdrop(section, PageBackgroundKind.FILE, path, null)
+            return
+        }
         applyPageSettings(page) {
             it.copy(
                 backgroundKind = PageBackgroundKind.FILE,
@@ -1617,22 +1685,15 @@ class CustomGridCoordinator(
             state.copy(pageSettings = state.pageSettings + (page to transform(existing)))
         }
 
-    private fun applySectionSettings(startLine: Int, transform: (GridPageSettings) -> GridPageSettings) =
-        write { state ->
-            val existing = state.sectionSettings[startLine] ?: GridPageSettings()
-            state.copy(sectionSettings = state.sectionSettings + (startLine to transform(existing)))
-        }
-
     /**
      * Sets the blur of the page shown, or of the section holding the cursor on a scrolling grid, as
-     * a percentage; null follows the launcher's background blur. Does nothing on a scrolling grid
-     * before its first section.
+     * a percentage; null follows the launcher's background blur.
      */
     fun setPageBlur(percent: Int?) = applyLook { it.copy(blurPercent = percent?.coerceIn(0, PAGE_LOOK_PERCENT_MAX)) }
 
     /**
      * Sets the dim of the page shown, or of the section holding the cursor on a scrolling grid, as a
-     * percentage; null draws no dim. Does nothing on a scrolling grid before its first section.
+     * percentage; null draws no dim.
      */
     fun setPageDim(percent: Int?) = applyLook { it.copy(dimPercent = percent?.coerceIn(0, PAGE_LOOK_PERCENT_MAX)) }
 
@@ -1648,11 +1709,7 @@ class CustomGridCoordinator(
             return
         }
         val start = current.currentSectionStart ?: return
-        val updated = transform(current.sectionSettings[start] ?: GridPageSettings())
-        applySectionSettings(start) { updated }
-        scope.launch {
-            pageRepository?.setSectionLook(ownerUserId(), start, updated.blurPercent, updated.dimPercent)
-        }
+        sections.setLook(start, transform)
     }
 
     fun setPageSettings(
@@ -1687,7 +1744,12 @@ class CustomGridCoordinator(
     fun openFileBrowser() = write { it.copy(showFileBrowser = true) }
 
     fun closeFileBrowser() = write {
-        it.copy(showFileBrowser = false, pendingBackgroundPage = null, pendingPicture = null)
+        it.copy(
+            showFileBrowser = false,
+            pendingBackgroundPage = null,
+            pendingBackgroundSection = null,
+            pendingPicture = null
+        )
     }
 
     /**

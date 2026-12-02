@@ -457,6 +457,8 @@
     <string name="settings_home_screen_installed_only_title">仅显示已安装游戏</string>
     <string name="settings_home_screen_box_art_title">封面图</string>
     <string name="settings_home_screen_box_art_subtitle">为有 3D 盒装图的游戏显示 3D 盒装</string>
+    <string name="settings_home_screen_edit_home_title">编辑主页</string>
+    <string name="settings_home_screen_edit_home_subtitle">直接在主页上编辑网格形状、页面和磁贴</string>
     <string name="settings_home_screen_box_art_option_2d">2D 封面</string>
     <string name="settings_home_screen_box_art_option_3d">3D 盒装</string>
     <string name="settings_home_screen_installed_only_subtitle">主屏幕仅显示已下载的游戏</string>

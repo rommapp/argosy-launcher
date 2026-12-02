@@ -342,8 +342,6 @@ data class HomeUiState(
         com.nendo.argosy.data.preferences.NewBadgePlacement.RIGHT,
     val layoutKind: com.nendo.argosy.domain.model.HomeLayoutKind =
         com.nendo.argosy.domain.model.HomeLayoutKind.CAROUSEL,
-    val customGridConfig: com.nendo.argosy.domain.model.CustomGridConfig =
-        com.nendo.argosy.domain.model.CustomGridConfig(),
     val columnsConfig: com.nendo.argosy.domain.model.ColumnsConfig =
         com.nendo.argosy.domain.model.ColumnsConfig(),
     val customGrid: com.nendo.argosy.ui.components.CustomGridState =

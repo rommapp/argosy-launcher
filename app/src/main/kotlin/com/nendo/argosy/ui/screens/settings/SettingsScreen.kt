@@ -195,6 +195,7 @@ fun SettingsScreen(
     initialPlatformId: Long? = null,
     onNavigateToAvatarEditor: () -> Unit = {},
     onNavigate: (String) -> Unit = {},
+    onOpenHome: () -> Unit = {},
     viewModel: SettingsViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -353,6 +354,10 @@ fun SettingsScreen(
         viewModel.navigationEvents.collect { event ->
             onNavigate(event.route)
         }
+    }
+
+    LaunchedEffect(onOpenHome) {
+        viewModel.openHomeEvent.collect { onOpenHome() }
     }
 
     LaunchedEffect(Unit) {

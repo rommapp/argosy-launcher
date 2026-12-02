@@ -514,15 +514,6 @@
     <string name="ui_home_layout_show_titles">显示标题</string>
     <string name="ui_home_layout_show_all_games">显示全部游戏</string>
     <string name="ui_home_layout_show_all_games_subtitle">滚动浏览平台的完整游戏库，而不是在“查看全部”处停止</string>
-    <string name="ui_home_layout_custom_grid_columns">列数</string>
-    <string name="ui_home_layout_custom_grid_rows">行数</string>
-    <string name="ui_home_layout_custom_grid_auto_add">添加新下载</string>
-    <string name="ui_home_layout_custom_grid_empty_slots">显示空白格</string>
-    <string name="ui_home_layout_custom_grid_empty_slots_subtitle">为空白的格子加上轮廓</string>
-    <string name="ui_home_layout_custom_grid_persist_pages">保留空白页面</string>
-    <string name="ui_home_layout_custom_grid_persist_pages_subtitle">新增的页面即使为空也会保留</string>
-    <string name="ui_home_layout_custom_grid_auto_fit">自动适配格子</string>
-    <string name="ui_home_layout_custom_grid_auto_fit_subtitle">放置内容时移动或缩小占用的磁贴，而不是拒绝放置</string>
     <string name="ui_home_layout_rail_libraries">媒体库</string>
     <string name="ui_home_layout_rail_libraries_subtitle">媒体服务器上每个库对应一行</string>
     <string name="ui_home_layout_rail_continue_watching">继续观看</string>
@@ -546,9 +537,6 @@
     <string name="ui_home_layout_columns_theme_most_played_genre">“最常玩的类型”列</string>
     <string name="ui_home_layout_columns_platforms">平台列</string>
     <string name="ui_home_layout_columns_platforms_subtitle">在所选列之后为每个平台显示一列</string>
-    <string name="ui_home_layout_auto_add_off">关闭</string>
-    <string name="ui_home_layout_auto_add_auto">自动</string>
-    <string name="ui_home_layout_auto_add_prompt">先询问</string>
     <string name="ui_home_layout_kind_carousel">轮播</string>
     <string name="ui_home_layout_kind_auto_grid">自动网格</string>
     <string name="ui_home_layout_kind_custom_grid">自定义网格</string>
@@ -680,6 +668,7 @@
     <string name="ui_drawer_server_connected">RomM已连接</string>
     <string name="ui_drawer_server_offline">RomM离线</string>
     <string name="ui_drawer_nav_home">首页</string>
+    <string name="ui_drawer_nav_edit_home">编辑主页</string>
     <string name="ui_drawer_nav_social">社交</string>
     <string name="ui_drawer_nav_quaypass">签到</string>
     <string name="ui_drawer_nav_collections">合集</string>

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import com.nendo.argosy.ui.screens.settings.components.SectionPaneLayout
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -122,6 +123,13 @@ internal sealed class HomeScreenItem(
         visibleWhen = { it.box3dCapableGames > 0 || it.homeLayout.boxArt3d }
     )
 
+    data object EditHome : Row(
+        key = "editHome",
+        section = "layout",
+        labelRes = R.string.settings_home_screen_edit_home_title,
+        visibleWhen = { it.homeLayout.selected == HomeLayoutKind.CUSTOM_GRID }
+    )
+
     /**
      * One home setting field on this pane, with its section and visibility taken from the field. A
      * rail field shows when the selected layout shows that rail; every other field follows the
@@ -207,6 +215,7 @@ internal sealed class HomeScreenItem(
                 LayoutHeader,
                 LayoutPreview,
                 LayoutSelector,
+                EditHome,
                 BoxArt,
                 *HomeLayoutKind.entries
                     .flatMap { homeLayoutFieldsFor(it) }
@@ -282,7 +291,6 @@ fun HomeScreenSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
         display.surfaceBackdrop.enabled,
         display.homeBackgroundMode,
         display.homeLayout.selected,
-        display.homeLayout.customGrid.gridKind,
         display.box3dCapableGames,
         display.homeLayout.boxArt3d
     ) {
@@ -294,7 +302,6 @@ fun HomeScreenSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
         display.surfaceBackdrop.enabled,
         display.homeBackgroundMode,
         display.homeLayout.selected,
-        display.homeLayout.customGrid.gridKind,
         display.box3dCapableGames,
         display.homeLayout.boxArt3d,
         context
@@ -453,6 +460,17 @@ fun HomeScreenSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                     onToggle = {
                         viewModel.setFocusIndex(homeScreenFocusIndexOf(item, display))
                         viewModel.setHomeLayout(toggleHomeLayoutField(display.homeLayout, item.field))
+                    }
+                )
+
+                is HomeScreenItem.EditHome -> ActionPreference(
+                    icon = Icons.Outlined.Edit,
+                    title = stringResource(item.labelRes),
+                    subtitle = stringResource(R.string.settings_home_screen_edit_home_subtitle),
+                    isFocused = isFocused(item),
+                    onClick = {
+                        viewModel.setFocusIndex(homeScreenFocusIndexOf(item, display))
+                        viewModel.openHomeEditor()
                     }
                 )
 

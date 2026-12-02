@@ -887,6 +887,8 @@
     <string name="settings_home_screen_box_art_title">Capa do Jogo</string>
     <!-- Second line under the home screen box art setting. -->
     <string name="settings_home_screen_box_art_subtitle">Mostra uma caixa 3D para jogos que têm uma</string>
+    <string name="settings_home_screen_edit_home_title">Editar início</string>
+    <string name="settings_home_screen_edit_home_subtitle">Formato da grade, páginas e blocos, editados no próprio início</string>
     <!-- Home box art option: the flat front cover. Keep short; shown in a segmented control. -->
     <string name="settings_home_screen_box_art_option_2d">Capa 2D</string>
     <!-- Home box art option: the game\'s box drawn at an angle. Keep short; shown in a segmented control. -->

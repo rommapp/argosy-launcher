@@ -70,10 +70,31 @@
     <string name="home_editor_value_cover_default">डिफ़ॉल्ट</string>
     <string name="home_editor_value_cover_custom">कस्टम</string>
     <string name="home_tile_menu_edit_home">होम संपादित करें</string>
+    <string name="home_editor_level_section">सेक्शन</string>
+    <string name="home_editor_card_blur">धुंधलापन</string>
+    <string name="home_editor_card_dim">मंद करें</string>
+    <string name="home_editor_card_focus_game">मौजूदा गेम</string>
+    <string name="home_editor_card_new_section">यहाँ नया सेक्शन</string>
+    <string name="home_editor_card_delete_section">सेक्शन हटाएं</string>
+    <string name="home_editor_card_columns">कॉलम</string>
+    <string name="home_editor_card_rows">पंक्तियाँ</string>
+    <string name="home_editor_card_empty_slots">खाली स्लॉट दिखाएं</string>
+    <string name="home_editor_card_auto_fit">ऑटो फ़िट</string>
+    <string name="home_editor_card_auto_add">नए गेम जोड़ें</string>
+    <string name="home_editor_card_keep_pages">खाली पेज बनाए रखें</string>
+    <string name="home_editor_thumb_new_page">नया पेज</string>
+    <string name="home_editor_value_blur_default">डिफ़ॉल्ट</string>
+    <string name="home_editor_value_axis_fill">स्क्रीन में फ़िट</string>
+    <string name="home_editor_value_axis_scroll">स्क्रॉल</string>
+    <string name="home_editor_value_auto_add_off">बंद</string>
+    <string name="home_editor_value_auto_add_auto">अपने आप</string>
+    <string name="home_editor_value_auto_add_prompt">पहले पूछें</string>
+    <string name="home_footer_editor_hold_delete_section">हटाने के लिए दबाए रखें</string>
 
     <string name="home_footer_grid_page">पेज</string>
     <string name="home_footer_grid_finished">पूर्ण</string>
     <string name="home_footer_grid_reroll">फिर से चुनें</string>
+    <string name="home_footer_grid_ra_browse">उपलब्धियाँ</string>
     <string name="home_footer_grid_swap_screens">स्क्रीन बदलें</string>
     <string name="home_footer_grid_hold_swap_screens">स्क्रीन बदलने के लिए दबाए रखें</string>
 

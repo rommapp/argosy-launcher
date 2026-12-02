@@ -2,6 +2,7 @@ package com.nendo.argosy.ui.screens.settings.delegates
 
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.repository.CustomGridShapeStore
+import com.nendo.argosy.data.repository.HomeLayoutWriter
 import com.nendo.argosy.data.repository.HomeTileRepository
 import com.nendo.argosy.domain.model.CustomGridConfig
 import com.nendo.argosy.domain.model.CustomGridLayout
@@ -35,9 +36,12 @@ class DisplaySettingsScrollReflowTest {
         gameRepository = mockk(relaxed = true),
         ledController = mockk(relaxed = true),
         screenCaptureManager = mockk(relaxed = true),
-        customGridShapeStore = CustomGridShapeStore(),
-        homeTileRepository = homeTileRepository,
-        syncPreferencesRepository = syncPreferences,
+        homeLayoutWriter = HomeLayoutWriter(
+            preferencesRepository = mockk(relaxed = true),
+            customGridShapeStore = CustomGridShapeStore(),
+            homeTileRepository = homeTileRepository,
+            syncPreferencesRepository = syncPreferences
+        ),
         homeAppAvailability = mockk(relaxed = true)
     )
 

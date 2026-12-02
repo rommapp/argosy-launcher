@@ -103,6 +103,42 @@ class HomeGridPageRepository @Inject constructor(
         pageDao.getAt(ownerUserId, HomeGridKind.SCROLL.name, 0, startLine)?.let { pageDao.delete(it) }
     }
 
+    /**
+     * Stores a section starting at [startLine] carrying the look and sound of the section at
+     * [copyFrom], or the defaults when that section was never stored.
+     */
+    suspend fun createSection(ownerUserId: Long?, startLine: Int, copyFrom: Int) {
+        val created = ensureSection(ownerUserId, startLine)
+        val source = pageDao.getAt(ownerUserId, HomeGridKind.SCROLL.name, 0, copyFrom) ?: return
+        pageDao.update(
+            created.copy(
+                backgroundKind = source.backgroundKind,
+                backgroundPath = source.backgroundPath,
+                backgroundGameId = source.backgroundGameId,
+                audioKind = source.audioKind,
+                audioPath = source.audioPath,
+                blurPercent = source.blurPercent,
+                dimPercent = source.dimPercent
+            )
+        )
+    }
+
+    suspend fun setSectionBackground(
+        ownerUserId: Long?,
+        startLine: Int,
+        kind: PageBackgroundKind,
+        path: String? = null,
+        gameId: Long? = null
+    ) {
+        val section = ensureSection(ownerUserId, startLine)
+        pageDao.update(section.copy(backgroundKind = kind.name, backgroundPath = path, backgroundGameId = gameId))
+    }
+
+    suspend fun setSectionAudio(ownerUserId: Long?, startLine: Int, kind: PageAudioKind, path: String? = null) {
+        val section = ensureSection(ownerUserId, startLine)
+        pageDao.update(section.copy(audioKind = kind.name, audioPath = path))
+    }
+
     suspend fun setBackground(
         ownerUserId: Long?,
         sortOrder: Int,

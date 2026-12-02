@@ -1,7 +1,9 @@
 package com.nendo.argosy.ui.components
 
 import com.nendo.argosy.R
+import com.nendo.argosy.domain.model.CustomGridConfig
 import com.nendo.argosy.domain.model.FeatureTileKind
+import com.nendo.argosy.domain.model.GridAxis
 import com.nendo.argosy.domain.model.GridCell
 import com.nendo.argosy.domain.model.HomeGridKind
 import com.nendo.argosy.domain.model.HomeScrollAxis
@@ -13,6 +15,7 @@ import com.nendo.argosy.domain.model.StickerOutlineColor
 import com.nendo.argosy.domain.model.TileCoverScale
 import com.nendo.argosy.domain.model.TileImageSource
 import com.nendo.argosy.domain.model.TileRect
+import com.nendo.argosy.domain.model.stepIndex
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -194,23 +197,87 @@ class GridEditorCardsTest {
     }
 
     @Test
-    fun `the page level offers backdrop, music and deleting the page`() {
+    fun `the page level offers backdrop, blur, dim, music and deleting the page`() {
         val grid = state(listOf(tile(game)), level = EditorLevel.PAGE)
 
         assertEquals(
-            listOf(EditorCardId.BACKDROP, EditorCardId.MUSIC, EditorCardId.DELETE_PAGE),
+            listOf(
+                EditorCardId.BACKDROP,
+                EditorCardId.BLUR,
+                EditorCardId.DIM,
+                EditorCardId.MUSIC,
+                EditorCardId.DELETE_PAGE
+            ),
             grid.editorStrip.map { it.id }
         )
     }
 
     @Test
-    fun `the only page cannot be deleted and a scrolling grid has no page backdrop`() {
+    fun `the only page cannot be deleted and a scrolling grid offers its section look and music`() {
         val single = state(listOf(tile(game)), pages = 1, level = EditorLevel.PAGE)
-        val scrolling = state(listOf(tile(game)), scrollAxis = HomeScrollAxis.VERTICAL, level = EditorLevel.PAGE)
+        val scrolling = state(
+            listOf(tile(game, kind = HomeGridKind.SCROLL)),
+            scrollAxis = HomeScrollAxis.VERTICAL,
+            level = EditorLevel.PAGE
+        )
+        val scrollIds = scrolling.editorStrip.map { it.id }
 
         assertTrue(EditorCardId.DELETE_PAGE !in single.editorStrip.map { it.id })
-        assertTrue(EditorCardId.BACKDROP !in scrolling.editorStrip.map { it.id })
-        assertTrue(EditorCardId.MUSIC !in scrolling.editorStrip.map { it.id })
+        assertTrue(EditorCardId.BACKDROP in scrollIds)
+        assertTrue(EditorCardId.MUSIC in scrollIds)
+        assertTrue(EditorCardId.BLUR in scrollIds)
+        assertTrue(EditorCardId.DELETE_PAGE !in scrollIds)
+    }
+
+    @Test
+    fun `an unset blur reads as default one step below zero and an unset dim reads as zero`() {
+        val grid = state(listOf(tile(game)), level = EditorLevel.PAGE)
+        val blur = grid.editorStrip.first { it.id == EditorCardId.BLUR } as EditorCard.Slider
+        val dim = grid.editorStrip.first { it.id == EditorCardId.DIM } as EditorCard.Slider
+
+        assertNull(blur.value)
+        assertEquals(R.string.home_editor_value_blur_default, blur.unsetRes)
+        assertEquals(-blur.step, blur.position)
+        assertNull(blur.valueAt(blur.lowest))
+        assertEquals(0, blur.valueAt(0))
+        assertEquals(0, dim.position)
+        assertEquals(0, dim.valueAt(-dim.step))
+    }
+
+    @Test
+    fun `the page sliders read the page's stored blur and dim`() {
+        val grid = state(listOf(tile(game)), level = EditorLevel.PAGE)
+            .copy(pageSettings = mapOf(0 to GridPageSettings(blurPercent = 30, dimPercent = 55)))
+
+        assertEquals(30, (grid.editorStrip.first { it.id == EditorCardId.BLUR } as EditorCard.Slider).value)
+        assertEquals(55, (grid.editorStrip.first { it.id == EditorCardId.DIM } as EditorCard.Slider).value)
+    }
+
+    @Test
+    fun `the focus game card appears only on a collection being played through`() {
+        val playing = state(
+            listOf(tile(HomeTileTargetRef.Collection(collectionId = 3L, focusGameId = 11L))),
+            level = EditorLevel.PAGE
+        )
+        val idle = state(listOf(tile(HomeTileTargetRef.Collection(collectionId = 3L))), level = EditorLevel.PAGE)
+
+        assertTrue(EditorCardId.FOCUS_GAME in playing.editorStrip.map { it.id })
+        assertTrue(EditorCardId.FOCUS_GAME !in idle.editorStrip.map { it.id })
+    }
+
+    @Test
+    fun `a stored section other than the first can be deleted, and a new one starts below it`() {
+        val scrolling = state(emptyList(), scrollAxis = HomeScrollAxis.VERTICAL, level = EditorLevel.PAGE)
+            .copy(sectionSettings = mapOf(2 to GridPageSettings()))
+        val inFirst = scrolling.copy(cell = GridCell(0, 1))
+        val inSecond = scrolling.copy(cell = GridCell(0, 2))
+        val belowSecond = scrolling.copy(cell = GridCell(0, 3))
+
+        assertTrue(EditorCardId.DELETE_SECTION !in inFirst.editorStrip.map { it.id })
+        assertTrue(EditorCardId.NEW_SECTION in inFirst.editorStrip.map { it.id })
+        assertTrue(EditorCardId.DELETE_SECTION in inSecond.editorStrip.map { it.id })
+        assertTrue(EditorCardId.NEW_SECTION !in inSecond.editorStrip.map { it.id })
+        assertEquals(3, belowSecond.newSectionStart)
     }
 
     @Test
@@ -223,9 +290,61 @@ class GridEditorCardsTest {
     }
 
     @Test
-    fun `the all pages level has no cards yet and the strip is empty outside edit mode`() {
-        assertTrue(state(listOf(tile(game)), level = EditorLevel.ALL).editorStrip.isEmpty())
+    fun `the all pages level offers the grid's shared settings and the strip is empty outside edit mode`() {
+        assertEquals(
+            listOf(
+                EditorCardId.COLUMNS,
+                EditorCardId.ROWS,
+                EditorCardId.EMPTY_SLOTS,
+                EditorCardId.AUTO_FIT,
+                EditorCardId.AUTO_ADD,
+                EditorCardId.KEEP_PAGES
+            ),
+            state(listOf(tile(game)), level = EditorLevel.ALL).editorStrip.map { it.id }
+        )
         assertTrue(state(listOf(tile(game))).copy(editor = null).editorStrip.isEmpty())
+    }
+
+    @Test
+    fun `keeping blank pages is not offered while the grid scrolls`() {
+        val scrolling = state(emptyList(), level = EditorLevel.ALL)
+            .copy(gridConfig = CustomGridConfig(columns = GridAxis.Fixed(4), rows = GridAxis.Scroll))
+
+        assertTrue(EditorCardId.KEEP_PAGES !in scrolling.editorStrip.map { it.id })
+    }
+
+    @Test
+    fun `the axis cards read their step and show fit screen, scroll or a count`() {
+        val grid = state(emptyList(), level = EditorLevel.ALL)
+            .copy(gridConfig = CustomGridConfig(columns = GridAxis.Fill, rows = GridAxis.Fixed(3)))
+        val columns = grid.editorStrip.first { it.id == EditorCardId.COLUMNS } as EditorCard.Stepper
+        val rows = grid.editorStrip.first { it.id == EditorCardId.ROWS } as EditorCard.Stepper
+
+        assertEquals(GridAxis.Fill.stepIndex, columns.value)
+        assertEquals(EditorValue.Text(R.string.home_editor_value_axis_fill), columns.display)
+        assertEquals(EditorValue.Count(3), rows.display)
+    }
+
+    @Test
+    fun `a paged grid shows a thumbnail per page then a new page`() {
+        val thumbs = pageThumbs(state(listOf(tile(game)), pages = 3))
+
+        assertEquals(listOf(0, 1, 2, 3), thumbs.map { it.page })
+        assertEquals(listOf(false, false, false, true), thumbs.map { it.isNew })
+        assertEquals(listOf(TileRect(0, 0)), thumbs.first().tiles)
+    }
+
+    @Test
+    fun `a scrolling grid shows its whole canvas as one thumbnail`() {
+        val scrolling = state(
+            listOf(tile(game, kind = HomeGridKind.SCROLL)),
+            scrollAxis = HomeScrollAxis.VERTICAL
+        )
+        val thumbs = pageThumbs(scrolling)
+
+        assertEquals(1, thumbs.size)
+        assertFalse(thumbs.single().isNew)
+        assertEquals(scrolling.canvasRows, thumbs.single().rows)
     }
 
     @Test

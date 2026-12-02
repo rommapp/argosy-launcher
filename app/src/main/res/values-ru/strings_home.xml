@@ -70,10 +70,31 @@
     <string name="home_editor_value_cover_default">По умолчанию</string>
     <string name="home_editor_value_cover_custom">Своя</string>
     <string name="home_tile_menu_edit_home">Изменить главный экран</string>
+    <string name="home_editor_level_section">Раздел</string>
+    <string name="home_editor_card_blur">Размытие</string>
+    <string name="home_editor_card_dim">Затемнение</string>
+    <string name="home_editor_card_focus_game">Текущая игра</string>
+    <string name="home_editor_card_new_section">Новый раздел здесь</string>
+    <string name="home_editor_card_delete_section">Удалить раздел</string>
+    <string name="home_editor_card_columns">Столбцы</string>
+    <string name="home_editor_card_rows">Строки</string>
+    <string name="home_editor_card_empty_slots">Показывать пустые ячейки</string>
+    <string name="home_editor_card_auto_fit">Автоподбор</string>
+    <string name="home_editor_card_auto_add">Добавлять новые игры</string>
+    <string name="home_editor_card_keep_pages">Сохранять пустые страницы</string>
+    <string name="home_editor_thumb_new_page">Новая страница</string>
+    <string name="home_editor_value_blur_default">По умолчанию</string>
+    <string name="home_editor_value_axis_fill">По размеру экрана</string>
+    <string name="home_editor_value_axis_scroll">Прокрутка</string>
+    <string name="home_editor_value_auto_add_off">Выкл</string>
+    <string name="home_editor_value_auto_add_auto">Автоматически</string>
+    <string name="home_editor_value_auto_add_prompt">Спрашивать</string>
+    <string name="home_footer_editor_hold_delete_section">Удерживайте для удаления</string>
 
     <string name="home_footer_grid_page">Страница</string>
     <string name="home_footer_grid_finished">Пройдено</string>
     <string name="home_footer_grid_reroll">Перевыбрать</string>
+    <string name="home_footer_grid_ra_browse">Достижения</string>
     <string name="home_footer_grid_swap_screens">Поменять экраны</string>
     <string name="home_footer_grid_hold_swap_screens">Удерживайте, чтобы поменять экраны</string>
 

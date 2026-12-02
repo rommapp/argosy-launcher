@@ -471,6 +471,8 @@
     <string name="settings_home_screen_installed_only_title">Jeux installés uniquement</string>
     <string name="settings_home_screen_box_art_title">Jaquette</string>
     <string name="settings_home_screen_box_art_subtitle">Affiche un boîtier 3D pour les jeux qui en ont un</string>
+    <string name="settings_home_screen_edit_home_title">Modifier l\'accueil</string>
+    <string name="settings_home_screen_edit_home_subtitle">Forme de la grille, pages et tuiles, modifiées directement sur l\'accueil</string>
     <string name="settings_home_screen_box_art_option_2d">Jaquette 2D</string>
     <string name="settings_home_screen_box_art_option_3d">Boîtier 3D</string>
     <string name="settings_home_screen_installed_only_subtitle">N\'afficher que les jeux téléchargés sur l\'écran d\'accueil</string>

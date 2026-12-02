@@ -153,6 +153,8 @@ data class DrawerItem(
     @StringRes val labelRes: Int
 )
 
+internal val EDIT_HOME_DRAWER_ITEM = DrawerItem("drawer-action/edit-home", R.string.ui_drawer_nav_edit_home)
+
 data class NavRingState(
     val destinations: List<DrawerItem> = emptyList(),
     val pages: List<DrawerItem> = emptyList(),
@@ -229,7 +231,8 @@ class ArgosyViewModel @Inject constructor(
     private val syncQueueManager: com.nendo.argosy.data.sync.SyncQueueManager,
     private val activityHistory: com.nendo.argosy.core.notification.ActivityHistory,
     private val activeControllerProfiles: com.nendo.argosy.data.preferences.ActiveControllerProfiles,
-    musicLibrary: com.nendo.argosy.data.music.library.MusicLibrary
+    musicLibrary: com.nendo.argosy.data.music.library.MusicLibrary,
+    private val homeEditorRequest: com.nendo.argosy.ui.home.grid.HomeEditorRequest
 ) : ViewModel() {
 
     private val hasMusicSources: StateFlow<Boolean> = musicLibrary.configuredSources()
@@ -477,10 +480,20 @@ class ArgosyViewModel @Inject constructor(
     val drawerItems: List<DrawerItem>
         get() {
             val socialConnected = socialRepository.connectionState.value is SocialConnectionState.Connected
-            return allDrawerItems.filter {
+            val pages = allDrawerItems.filter {
                 isNavRouteAvailable(it.route, socialConnected, _isMediaSignedIn, hasMusicSources.value)
             }
+            val customGrid = preferencesRepository.latest?.homeLayout?.selected ==
+                com.nendo.argosy.domain.model.HomeLayoutKind.CUSTOM_GRID
+            if (!customGrid) return pages
+            val afterHome = pages.indexOfFirst { it.route == Screen.Home.route } + 1
+            return pages.take(afterHome) + EDIT_HOME_DRAWER_ITEM + pages.drop(afterHome)
         }
+
+    /**
+     * Asks Home to open its edit mode at the tile level once it is shown.
+     */
+    fun requestHomeEditor() = homeEditorRequest.request(com.nendo.argosy.ui.components.EditorLevel.TILE)
 
     private val navBarVisibility = NavBarVisibility(viewModelScope)
 

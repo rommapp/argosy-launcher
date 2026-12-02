@@ -2,6 +2,8 @@ package com.nendo.argosy.ui.home.grid
 
 import android.content.Context
 import com.nendo.argosy.data.repository.HomeTileRepository
+import com.nendo.argosy.domain.model.CustomGridConfig
+import com.nendo.argosy.domain.model.GridAxis
 import com.nendo.argosy.domain.model.GridCell
 import com.nendo.argosy.domain.model.GridDirection2D
 import com.nendo.argosy.domain.model.HomeTile
@@ -13,6 +15,8 @@ import com.nendo.argosy.ui.components.CustomGridState
 import com.nendo.argosy.ui.components.EditorArea
 import com.nendo.argosy.ui.components.EditorCardId
 import com.nendo.argosy.ui.components.EditorLevel
+import com.nendo.argosy.ui.components.GridPageSettings
+import com.nendo.argosy.ui.components.pageThumbs
 import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.CoroutineScope
@@ -144,13 +148,122 @@ class GridEditorControllerTest {
 
     @Test
     fun `a level with no cards moves focus out of the strip`() {
-        editor.enter(EditorLevel.TILE)
+        state = state.copy(cell = GridCell(3, 0))
+        editor.enter(EditorLevel.PAGE)
         editor.toggleStrip()
 
-        editor.setLevel(EditorLevel.ALL)
+        editor.setLevel(EditorLevel.TILE)
 
         assertEquals(EditorArea.GRID, state.editor?.area)
         assertEquals(0, state.editor?.cardIndex)
+    }
+
+    @Test
+    fun `a blur slider steps up from default and back restores default`() {
+        editor.enter(EditorLevel.PAGE)
+        editor.focusCard(cardIndex(EditorCardId.BLUR))
+        editor.confirm()
+
+        assertEquals(EditorPress.BOUNDARY, editor.move(GridDirection2D.LEFT))
+        assertEquals(EditorPress.DONE, editor.move(GridDirection2D.RIGHT))
+        assertEquals(0, state.pageSettings[0]?.blurPercent)
+        editor.move(GridDirection2D.RIGHT)
+        assertTrue((state.pageSettings[0]?.blurPercent ?: 0) > 0)
+
+        assertEquals(EditorPress.BACK, editor.back())
+        assertNull(state.pageSettings[0]?.blurPercent)
+        assertNull(state.editor?.solo)
+    }
+
+    @Test
+    fun `a slider stepped down below zero returns to default`() {
+        state = state.copy(pageSettings = mapOf(0 to GridPageSettings(blurPercent = 0)))
+        editor.enter(EditorLevel.PAGE)
+        editor.focusCard(cardIndex(EditorCardId.BLUR))
+        editor.confirm()
+
+        editor.move(GridDirection2D.LEFT)
+
+        assertNull(state.pageSettings[0]?.blurPercent)
+        assertEquals(EditorPress.SELECT, editor.confirm())
+        assertNull(state.pageSettings[0]?.blurPercent)
+    }
+
+    @Test
+    fun `back on an untouched slider writes nothing`() {
+        editor.enter(EditorLevel.PAGE)
+        editor.focusCard(cardIndex(EditorCardId.DIM))
+        editor.confirm()
+
+        editor.back()
+
+        assertNull(state.pageSettings[0])
+    }
+
+    @Test
+    fun `the all pages level moves between page thumbnails and wraps`() {
+        editor.enter(EditorLevel.ALL)
+
+        assertEquals(0, state.editor?.thumbIndex)
+        editor.move(GridDirection2D.LEFT)
+        assertEquals(2, state.editor?.thumbIndex)
+        editor.move(GridDirection2D.RIGHT)
+        assertEquals(0, state.editor?.thumbIndex)
+        assertEquals(EditorPress.SECTION, editor.move(GridDirection2D.DOWN))
+        assertEquals(EditorArea.STRIP, state.editor?.area)
+    }
+
+    @Test
+    fun `a page thumbnail opens that page at the page level`() {
+        editor.enter(EditorLevel.ALL)
+        editor.move(GridDirection2D.RIGHT)
+
+        assertEquals(EditorPress.SELECT, editor.confirm())
+
+        assertEquals(1, state.page)
+        assertEquals(EditorLevel.PAGE, state.editor?.level)
+    }
+
+    @Test
+    fun `the new page thumbnail adds a page and stays at all pages`() {
+        editor.enter(EditorLevel.ALL)
+        editor.activateThumb(2)
+
+        assertEquals(2, state.pendingPage)
+        assertEquals(2, state.page)
+        assertEquals(EditorLevel.ALL, state.editor?.level)
+        assertEquals(4, pageThumbs(state).size)
+    }
+
+    @Test
+    fun `an all pages card writes the stepped grid config through the store`() {
+        val written = mutableListOf<CustomGridConfig>()
+        val storing = CustomGridCoordinator(
+            context = mockk<Context>(relaxed = true),
+            scope = CoroutineScope(Dispatchers.Unconfined),
+            repository = repository,
+            ownerUserId = { null },
+            pickerEntries = { _, _, _ -> emptyList() },
+            onGridConfig = { written += it },
+            read = { state },
+            write = { transform -> state = transform(state) }
+        )
+        state = state.copy(gridConfig = CustomGridConfig(columns = GridAxis.Fixed(4), rows = GridAxis.Fixed(1)))
+        storing.editor.enter(EditorLevel.ALL)
+        storing.editor.focusCard(cardIndex(EditorCardId.COLUMNS))
+
+        assertEquals(EditorPress.DONE, storing.editor.move(GridDirection2D.UP))
+
+        assertEquals(GridAxis.Fixed(5), written.single().columns)
+        assertEquals(GridAxis.Fixed(5), state.gridConfig.columns)
+    }
+
+    @Test
+    fun `an all pages card does nothing on a surface with no store`() {
+        editor.enter(EditorLevel.ALL)
+        editor.focusCard(cardIndex(EditorCardId.COLUMNS))
+
+        assertEquals(EditorPress.BOUNDARY, editor.move(GridDirection2D.UP))
     }
 
     @Test

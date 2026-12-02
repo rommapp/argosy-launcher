@@ -481,6 +481,8 @@
     <string name="settings_home_screen_installed_only_title">Solo juegos instalados</string>
     <string name="settings_home_screen_box_art_title">Carátula</string>
     <string name="settings_home_screen_box_art_subtitle">Muestra una caja 3D en los juegos que la tienen</string>
+    <string name="settings_home_screen_edit_home_title">Editar inicio</string>
+    <string name="settings_home_screen_edit_home_subtitle">Forma de la cuadrícula, páginas y mosaicos, editados en el propio inicio</string>
     <string name="settings_home_screen_box_art_option_2d">Portada 2D</string>
     <string name="settings_home_screen_box_art_option_3d">Caja 3D</string>
     <string name="settings_home_screen_installed_only_subtitle">Mostrar solo los juegos descargados en la pantalla de inicio</string>

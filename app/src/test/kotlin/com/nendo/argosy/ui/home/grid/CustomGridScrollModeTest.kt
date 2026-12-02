@@ -2,8 +2,10 @@ package com.nendo.argosy.ui.home.grid
 
 import android.content.Context
 import com.nendo.argosy.data.repository.HomeTileRepository
+import com.nendo.argosy.domain.model.CustomGridConfig
 import com.nendo.argosy.domain.model.CustomGridLayout
 import com.nendo.argosy.domain.model.CustomGridShape
+import com.nendo.argosy.domain.model.GridAxis
 import com.nendo.argosy.domain.model.GridCell
 import com.nendo.argosy.domain.model.GridDirection2D
 import com.nendo.argosy.domain.model.HomeGridKind
@@ -242,14 +244,24 @@ class CustomGridScrollModeTest {
     }
 
     @Test
-    fun `the page level offers no page backdrop, music or delete on a scrolling grid`() {
+    fun `the section level on the first line offers its look and music but no page or section to delete`() {
         state = state.copy(cell = GridCell(0, 0))
 
         val cards = pageCards(state).map { it.id }
 
-        assertFalse(EditorCardId.BACKDROP in cards)
-        assertFalse(EditorCardId.MUSIC in cards)
+        assertTrue(EditorCardId.BACKDROP in cards)
+        assertTrue(EditorCardId.MUSIC in cards)
         assertFalse(EditorCardId.DELETE_PAGE in cards)
+        assertFalse(EditorCardId.NEW_SECTION in cards)
+        assertFalse(EditorCardId.DELETE_SECTION in cards)
+    }
+
+    @Test
+    fun `a new section starts at the band holding the cursor`() {
+        state = state.copy(cell = GridCell(0, 2))
+
+        assertTrue(EditorCardId.NEW_SECTION in pageCards(state).map { it.id })
+        assertEquals(1, state.newSectionStart)
     }
 
     @Test
@@ -273,7 +285,7 @@ class CustomGridScrollModeTest {
     fun `switching kinds puts the cursor back at the start`() {
         state = state.copy(scrollAxis = null, page = 2, cell = GridCell(1, 1))
 
-        coordinator.applyConfig(autoFit = true, storedPages = 0, scrollAxis = HomeScrollAxis.VERTICAL)
+        coordinator.applyConfig(CustomGridConfig(columns = GridAxis.Fixed(3), rows = GridAxis.Scroll))
 
         assertEquals(0, state.page)
         assertEquals(GridCell(0, 0), state.cell)

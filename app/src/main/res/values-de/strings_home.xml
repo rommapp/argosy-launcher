@@ -70,10 +70,31 @@
     <string name="home_editor_value_cover_default">Standard</string>
     <string name="home_editor_value_cover_custom">Eigenes</string>
     <string name="home_tile_menu_edit_home">Startseite bearbeiten</string>
+    <string name="home_editor_level_section">Abschnitt</string>
+    <string name="home_editor_card_blur">Unschärfe</string>
+    <string name="home_editor_card_dim">Abdunkeln</string>
+    <string name="home_editor_card_focus_game">Aktuelles Spiel</string>
+    <string name="home_editor_card_new_section">Neuer Abschnitt hier</string>
+    <string name="home_editor_card_delete_section">Abschnitt löschen</string>
+    <string name="home_editor_card_columns">Spalten</string>
+    <string name="home_editor_card_rows">Zeilen</string>
+    <string name="home_editor_card_empty_slots">Leere Felder zeigen</string>
+    <string name="home_editor_card_auto_fit">Automatisch einpassen</string>
+    <string name="home_editor_card_auto_add">Neue Spiele hinzufügen</string>
+    <string name="home_editor_card_keep_pages">Leere Seiten behalten</string>
+    <string name="home_editor_thumb_new_page">Neue Seite</string>
+    <string name="home_editor_value_blur_default">Standard</string>
+    <string name="home_editor_value_axis_fill">Bildschirm füllen</string>
+    <string name="home_editor_value_axis_scroll">Scrollen</string>
+    <string name="home_editor_value_auto_add_off">Aus</string>
+    <string name="home_editor_value_auto_add_auto">Automatisch</string>
+    <string name="home_editor_value_auto_add_prompt">Vorher fragen</string>
+    <string name="home_footer_editor_hold_delete_section">Zum Löschen halten</string>
 
     <string name="home_footer_grid_page">Seite</string>
     <string name="home_footer_grid_finished">Durchgespielt</string>
     <string name="home_footer_grid_reroll">Neu würfeln</string>
+    <string name="home_footer_grid_ra_browse">Erfolge</string>
     <string name="home_footer_grid_swap_screens">Bildschirme tauschen</string>
     <string name="home_footer_grid_hold_swap_screens">Halten für Bildschirme tauschen</string>
 

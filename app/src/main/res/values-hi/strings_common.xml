@@ -538,15 +538,6 @@
     <string name="ui_home_layout_show_titles">टाइटल दिखाएं</string>
     <string name="ui_home_layout_show_all_games">हर गेम दिखाएं</string>
     <string name="ui_home_layout_show_all_games_subtitle">\'सभी देखें\' पर रुकने के बजाय पूरे प्लेटफ़ॉर्म की लाइब्रेरी स्क्रॉल करें</string>
-    <string name="ui_home_layout_custom_grid_columns">कॉलम</string>
-    <string name="ui_home_layout_custom_grid_rows">पंक्तियाँ</string>
-    <string name="ui_home_layout_custom_grid_auto_add">नए डाउनलोड जोड़ें</string>
-    <string name="ui_home_layout_custom_grid_empty_slots">खाली स्लॉट दिखाएं</string>
-    <string name="ui_home_layout_custom_grid_empty_slots_subtitle">जिन सेल पर कुछ नहीं है उन्हें आउटलाइन करें</string>
-    <string name="ui_home_layout_custom_grid_persist_pages">खाली पेज बनाए रखें</string>
-    <string name="ui_home_layout_custom_grid_persist_pages_subtitle">जोड़ा गया पेज खाली रहते हुए भी बना रहता है</string>
-    <string name="ui_home_layout_custom_grid_auto_fit">ऑटो-फिट सेल</string>
-    <string name="ui_home_layout_custom_grid_auto_fit_subtitle">जिन टाइल पर प्लेसमेंट होता है उन्हें मना करने के बजाय हटाएं या छोटा करें</string>
     <string name="ui_home_layout_rail_libraries">मीडिया लाइब्रेरी</string>
     <string name="ui_home_layout_rail_libraries_subtitle">आपके मीडिया सर्वर की हर लाइब्रेरी के लिए एक रो</string>
     <string name="ui_home_layout_rail_continue_watching">देखना जारी रखें</string>
@@ -570,9 +561,6 @@
     <string name="ui_home_layout_columns_theme_most_played_genre">सबसे ज़्यादा खेली गई शैली कॉलम</string>
     <string name="ui_home_layout_columns_platforms">प्लेटफ़ॉर्म कॉलम</string>
     <string name="ui_home_layout_columns_platforms_subtitle">चुने गए कॉलम के बाद हर प्लेटफ़ॉर्म के लिए एक कॉलम</string>
-    <string name="ui_home_layout_auto_add_off">बंद</string>
-    <string name="ui_home_layout_auto_add_auto">अपने आप</string>
-    <string name="ui_home_layout_auto_add_prompt">पहले पूछें</string>
     <string name="ui_home_layout_kind_carousel">कैरोसेल</string>
     <string name="ui_home_layout_kind_auto_grid">ऑटो ग्रिड</string>
     <string name="ui_home_layout_kind_custom_grid">कस्टम ग्रिड</string>
@@ -709,6 +697,7 @@
     <string name="ui_drawer_server_connected">RomM कनेक्टेड</string>
     <string name="ui_drawer_server_offline">RomM ऑफ़लाइन</string>
     <string name="ui_drawer_nav_home">होम</string>
+    <string name="ui_drawer_nav_edit_home">होम संपादित करें</string>
     <string name="ui_drawer_nav_social">सोशल</string>
     <string name="ui_drawer_nav_quaypass">चेक-इन</string>
     <string name="ui_drawer_nav_collections">कलेक्शन</string>

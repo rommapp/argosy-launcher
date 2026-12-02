@@ -70,10 +70,31 @@
     <string name="home_editor_value_cover_default">默认</string>
     <string name="home_editor_value_cover_custom">自定义</string>
     <string name="home_tile_menu_edit_home">编辑主页</string>
+    <string name="home_editor_level_section">分区</string>
+    <string name="home_editor_card_blur">模糊</string>
+    <string name="home_editor_card_dim">变暗</string>
+    <string name="home_editor_card_focus_game">当前游戏</string>
+    <string name="home_editor_card_new_section">在此新建分区</string>
+    <string name="home_editor_card_delete_section">删除分区</string>
+    <string name="home_editor_card_columns">列数</string>
+    <string name="home_editor_card_rows">行数</string>
+    <string name="home_editor_card_empty_slots">显示空白格</string>
+    <string name="home_editor_card_auto_fit">自动适配</string>
+    <string name="home_editor_card_auto_add">添加新游戏</string>
+    <string name="home_editor_card_keep_pages">保留空白页面</string>
+    <string name="home_editor_thumb_new_page">新页面</string>
+    <string name="home_editor_value_blur_default">默认</string>
+    <string name="home_editor_value_axis_fill">适应屏幕</string>
+    <string name="home_editor_value_axis_scroll">滚动</string>
+    <string name="home_editor_value_auto_add_off">关闭</string>
+    <string name="home_editor_value_auto_add_auto">自动</string>
+    <string name="home_editor_value_auto_add_prompt">先询问</string>
+    <string name="home_footer_editor_hold_delete_section">按住删除</string>
 
     <string name="home_footer_grid_page">翻页</string>
     <string name="home_footer_grid_finished">已完成</string>
     <string name="home_footer_grid_reroll">重新随机</string>
+    <string name="home_footer_grid_ra_browse">成就</string>
     <string name="home_footer_grid_swap_screens">交换屏幕</string>
     <string name="home_footer_grid_hold_swap_screens">长按交换屏幕</string>
 

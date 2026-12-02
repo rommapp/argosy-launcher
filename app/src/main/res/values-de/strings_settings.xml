@@ -474,6 +474,8 @@
     <string name="settings_home_screen_installed_only_title">Nur installierte Spiele</string>
     <string name="settings_home_screen_box_art_title">Box-Art</string>
     <string name="settings_home_screen_box_art_subtitle">Zeigt eine 3D-Box für Spiele, die eine haben</string>
+    <string name="settings_home_screen_edit_home_title">Startseite bearbeiten</string>
+    <string name="settings_home_screen_edit_home_subtitle">Rasterform, Seiten und Kacheln direkt auf der Startseite bearbeiten</string>
     <string name="settings_home_screen_box_art_option_2d">2D-Cover</string>
     <string name="settings_home_screen_box_art_option_3d">3D-Box</string>
     <string name="settings_home_screen_installed_only_subtitle">Nur heruntergeladene Spiele auf dem Startbildschirm anzeigen</string>

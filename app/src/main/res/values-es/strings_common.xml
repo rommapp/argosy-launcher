@@ -554,15 +554,6 @@
     <string name="ui_home_layout_show_titles">Mostrar títulos</string>
     <string name="ui_home_layout_show_all_games">Mostrar todos los juegos</string>
     <string name="ui_home_layout_show_all_games_subtitle">Desplázate por toda la biblioteca de una plataforma en lugar de detenerte en Ver todo</string>
-    <string name="ui_home_layout_custom_grid_columns">Columnas</string>
-    <string name="ui_home_layout_custom_grid_rows">Filas</string>
-    <string name="ui_home_layout_custom_grid_auto_add">Agregar descargas nuevas</string>
-    <string name="ui_home_layout_custom_grid_empty_slots">Mostrar espacios vacíos</string>
-    <string name="ui_home_layout_custom_grid_empty_slots_subtitle">Resaltar las celdas donde no hay nada</string>
-    <string name="ui_home_layout_custom_grid_persist_pages">Conservar páginas vacías</string>
-    <string name="ui_home_layout_custom_grid_persist_pages_subtitle">Una página agregada permanece aunque no contenga nada</string>
-    <string name="ui_home_layout_custom_grid_auto_fit">Ajuste automático de celdas</string>
-    <string name="ui_home_layout_custom_grid_auto_fit_subtitle">Mueve o reduce los mosaicos donde cae una colocación, en lugar de rechazarla</string>
     <string name="ui_home_layout_rail_libraries">Bibliotecas multimedia</string>
     <string name="ui_home_layout_rail_libraries_subtitle">Una fila para cada biblioteca de tu servidor multimedia</string>
     <string name="ui_home_layout_rail_continue_watching">Continuar viendo</string>
@@ -586,9 +577,6 @@
     <string name="ui_home_layout_columns_theme_most_played_genre">Columna Género más jugado</string>
     <string name="ui_home_layout_columns_platforms">Columnas de plataformas</string>
     <string name="ui_home_layout_columns_platforms_subtitle">Una columna por plataforma después de las columnas elegidas</string>
-    <string name="ui_home_layout_auto_add_off">Desactivado</string>
-    <string name="ui_home_layout_auto_add_auto">Automáticamente</string>
-    <string name="ui_home_layout_auto_add_prompt">Preguntar siempre</string>
     <string name="ui_home_layout_kind_carousel">Carrusel</string>
     <string name="ui_home_layout_kind_auto_grid">Cuadrícula automática</string>
     <string name="ui_home_layout_kind_custom_grid">Cuadrícula personalizada</string>
@@ -726,6 +714,7 @@
     <string name="ui_drawer_server_connected">RomM conectado</string>
     <string name="ui_drawer_server_offline">RomM sin conexión</string>
     <string name="ui_drawer_nav_home">Inicio</string>
+    <string name="ui_drawer_nav_edit_home">Editar inicio</string>
     <string name="ui_drawer_nav_social">Social</string>
     <string name="ui_drawer_nav_quaypass">Check-In</string>
     <string name="ui_drawer_nav_collections">Colecciones</string>

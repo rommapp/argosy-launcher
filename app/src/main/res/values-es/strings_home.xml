@@ -70,10 +70,31 @@
     <string name="home_editor_value_cover_default">Predeterminada</string>
     <string name="home_editor_value_cover_custom">Personalizada</string>
     <string name="home_tile_menu_edit_home">Editar inicio</string>
+    <string name="home_editor_level_section">Sección</string>
+    <string name="home_editor_card_blur">Desenfoque</string>
+    <string name="home_editor_card_dim">Oscurecer</string>
+    <string name="home_editor_card_focus_game">Juego actual</string>
+    <string name="home_editor_card_new_section">Nueva sección aquí</string>
+    <string name="home_editor_card_delete_section">Eliminar sección</string>
+    <string name="home_editor_card_columns">Columnas</string>
+    <string name="home_editor_card_rows">Filas</string>
+    <string name="home_editor_card_empty_slots">Mostrar espacios vacíos</string>
+    <string name="home_editor_card_auto_fit">Ajuste automático</string>
+    <string name="home_editor_card_auto_add">Agregar juegos nuevos</string>
+    <string name="home_editor_card_keep_pages">Conservar páginas vacías</string>
+    <string name="home_editor_thumb_new_page">Nueva página</string>
+    <string name="home_editor_value_blur_default">Predeterminado</string>
+    <string name="home_editor_value_axis_fill">Ajustar a pantalla</string>
+    <string name="home_editor_value_axis_scroll">Desplazar</string>
+    <string name="home_editor_value_auto_add_off">Desactivado</string>
+    <string name="home_editor_value_auto_add_auto">Automáticamente</string>
+    <string name="home_editor_value_auto_add_prompt">Preguntar antes</string>
+    <string name="home_footer_editor_hold_delete_section">Mantén para eliminar</string>
 
     <string name="home_footer_grid_page">Página</string>
     <string name="home_footer_grid_finished">Terminado</string>
     <string name="home_footer_grid_reroll">Volver a elegir</string>
+    <string name="home_footer_grid_ra_browse">Logros</string>
     <string name="home_footer_grid_swap_screens">Cambiar pantallas</string>
     <string name="home_footer_grid_hold_swap_screens">Mantén para cambiar pantallas</string>
 

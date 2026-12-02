@@ -945,6 +945,11 @@
     <string name="settings_home_screen_box_art_title">Box Art</string>
     <!-- Second line under the home screen box art setting. -->
     <string name="settings_home_screen_box_art_subtitle">Shows a 3D box for games that have one</string>
+    <!-- Home screen setting row for the curated grid. Verb phrase: opens the home screen in its
+         editing mode. -->
+    <string name="settings_home_screen_edit_home_title">Edit Home</string>
+    <!-- Second line under the Edit Home row. -->
+    <string name="settings_home_screen_edit_home_subtitle">Grid shape, pages and tiles, edited on Home itself</string>
     <!-- Home box art option: the flat front cover. Keep short; shown in a segmented control. -->
     <string name="settings_home_screen_box_art_option_2d">2D Cover</string>
     <!-- Home box art option: the game's box drawn at an angle. Keep short; shown in a segmented control. -->

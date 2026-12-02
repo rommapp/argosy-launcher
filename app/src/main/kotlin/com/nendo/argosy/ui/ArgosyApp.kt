@@ -243,7 +243,13 @@ fun ArgosyApp(
     }
 
     val navigateFromDrawer: (String) -> Unit = remember {
-        { route ->
+        { requested ->
+            val route = if (requested == EDIT_HOME_DRAWER_ITEM.route) {
+                viewModel.requestHomeEditor()
+                Screen.Home.route
+            } else {
+                requested
+            }
             val current = navController.currentDestination?.route
             if (route != current) {
                 navController.navigate(route) {

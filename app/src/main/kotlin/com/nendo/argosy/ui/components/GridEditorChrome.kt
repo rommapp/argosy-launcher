@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -59,16 +60,18 @@ import com.nendo.argosy.ui.util.clickableNoFocus
 import kotlin.math.roundToInt
 
 /**
- * The editor's zoom levels as a pill. [focused] marks the pill as holding the d-pad.
+ * The editor's zoom levels as a pill. [focused] marks the pill as holding the d-pad; [scrolling] names
+ * the page level for a scrolling grid's sections.
  */
 @Composable
 fun EditorLevelPill(
     level: EditorLevel,
     focused: Boolean,
+    scrolling: Boolean,
     onLevel: (EditorLevel) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val labels = EditorLevel.entries.map { stringResource(it.labelRes) }
+    val labels = EditorLevel.entries.map { stringResource(it.labelFor(scrolling)) }
     SegmentedControl(
         options = labels,
         selectedIndex = level.ordinal,
@@ -297,16 +300,29 @@ private fun EditorCardValue(
             onIncrement = { onStep(1) },
             numericValue = card.value
         )
-        is EditorCard.Slider -> if (isSolo) {
-            ArgosyTrackSlider(
-                value = card.value.toFloat(),
-                onValueChange = { onSlide(it.roundToInt()) },
-                minValue = card.min.toFloat(),
-                maxValue = card.max.toFloat(),
-                focused = focused
-            )
-        } else {
-            EditorValueText(EditorValue.Count(card.value).text(), focused)
+        is EditorCard.Slider -> {
+            val shown = card.value?.let { EditorValue.Count(it) }
+                ?: card.unsetRes?.let { EditorValue.Text(it) }
+                ?: EditorValue.Count(card.min)
+            if (isSolo) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    ArgosyTrackSlider(
+                        value = card.position.toFloat(),
+                        onValueChange = { onSlide(it.roundToInt()) },
+                        minValue = card.lowest.toFloat(),
+                        maxValue = card.max.toFloat(),
+                        focused = focused,
+                        modifier = Modifier.weight(1f)
+                    )
+                    EditorValueText(shown.text(), focused)
+                }
+            } else {
+                EditorValueText(shown.text(), focused)
+            }
         }
         is EditorCard.Picker -> card.display?.let { EditorValueText(it.text(), focused) }
         is EditorCard.Destructive -> Unit

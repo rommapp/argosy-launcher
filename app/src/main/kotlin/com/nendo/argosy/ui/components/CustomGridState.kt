@@ -5,6 +5,7 @@ import com.nendo.argosy.R
 import com.nendo.argosy.data.local.entity.PageAudioKind
 import com.nendo.argosy.data.local.entity.PageBackgroundKind
 import com.nendo.argosy.data.repository.HomeTileRepository
+import com.nendo.argosy.domain.model.CustomGridConfig
 import com.nendo.argosy.domain.model.CustomGridLayout
 import com.nendo.argosy.domain.model.CustomGridShape
 import com.nendo.argosy.domain.model.FeatureTileKind
@@ -25,9 +26,11 @@ import com.nendo.argosy.domain.model.folderMembers
 import com.nendo.argosy.domain.model.gridKindFor
 import com.nendo.argosy.domain.model.isDecor
 import com.nendo.argosy.domain.model.measureFillRows
+import com.nendo.argosy.domain.model.mergeTargetFor
+import com.nendo.argosy.domain.model.newSectionStart as sectionStartAtCursor
 import com.nendo.argosy.domain.model.placeScrollTiles
 import com.nendo.argosy.domain.model.placeTiles
-import com.nendo.argosy.domain.model.sectionStartFor
+import com.nendo.argosy.domain.model.sectionHolding
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 
 /**
@@ -166,11 +169,13 @@ data class PageChooserEntry(
 
 /**
  * Choosing what a page shows or plays. [gameId] is set once a game has been opened, which is what
- * tells Back whether to leave the chooser or step back to the list of games.
+ * tells Back whether to leave the chooser or step back to the list of games. [sectionStart] names
+ * the section of a scrolling grid the choice lands on, and is null on a paged grid.
  */
 data class PageChooserState(
     val kind: PageChooserKind,
     val page: Int,
+    val sectionStart: Int? = null,
     val entries: List<PageChooserEntry> = emptyList(),
     val focusIndex: Int = 0,
     val query: String = "",
@@ -366,7 +371,12 @@ data class CustomGridState(
      * section starts on. A section runs to the next section's start.
      */
     val sectionSettings: Map<Int, GridPageSettings> = emptyMap(),
+    /**
+     * The section whose music a scrolling grid is playing, which trails [currentSectionStart].
+     */
+    val heardSectionStart: Int? = null,
     val pendingBackgroundPage: Int? = null,
+    val pendingBackgroundSection: Int? = null,
     val pageChooser: PageChooserState? = null,
     val mediaSetup: MediaTileSetup? = null,
     val featureSetup: FeatureTileSetup? = null,
@@ -374,6 +384,7 @@ data class CustomGridState(
     val pendingAdd: TilePickerEntry? = null,
     val pendingAddFocusIndex: Int = 0,
     val scrollAxis: HomeScrollAxis? = null,
+    val gridConfig: CustomGridConfig = CustomGridConfig(),
     val folderOverlay: FolderOverlayState? = null,
     val folderChooser: FolderChooserState? = null,
     val folderNaming: FolderNamingState? = null,
@@ -698,13 +709,14 @@ data class CustomGridState(
         get() = tilesOnPage(page).any { it.rect.covers(cell.columnIndex, cell.rowIndex) }
 
     /**
-     * The start line of the section holding the cursor on a scrolling grid, or null on a paged grid
-     * or before the first section.
+     * The start line of the section holding the cursor on a scrolling grid, or null on a paged grid.
+     * Lines before every stored section belong to the first section, which starts at 0 whether or
+     * not it has been stored.
      */
     val currentSectionStart: Int?
         get() {
             val axis = scrollAxis ?: return null
-            return sectionStartFor(cell.lineOn(axis), sectionSettings.keys)
+            return sectionHolding(cell.lineOn(axis), sectionSettings.keys)
         }
 
     val currentPageSettings: GridPageSettings
@@ -712,6 +724,36 @@ data class CustomGridState(
             currentSectionStart?.let { sectionSettings[it] } ?: GridPageSettings()
         } else {
             pageSettings[page] ?: GridPageSettings()
+        }
+
+    /**
+     * The settings whose music plays: the page shown, or the section in [heardSectionStart].
+     */
+    val heardPageSettings: GridPageSettings
+        get() = if (isScrolling) {
+            heardSectionStart?.let { sectionSettings[it] } ?: GridPageSettings()
+        } else {
+            currentPageSettings
+        }
+
+    /**
+     * Where a section created at the cursor would begin, or null when one already begins there or
+     * the grid does not scroll.
+     */
+    val newSectionStart: Int?
+        get() {
+            val axis = scrollAxis ?: return null
+            if (isEditing) return null
+            return sectionStartAtCursor(cell.lineOn(axis), scrollBands, sectionSettings.keys)
+        }
+
+    /**
+     * Whether the section holding the cursor can be deleted: a stored section other than the first.
+     */
+    val canDeleteSection: Boolean
+        get() {
+            val start = currentSectionStart ?: return false
+            return !isEditing && start in sectionSettings && mergeTargetFor(start, sectionSettings.keys) != null
         }
 
     val engagedTile: HomeTile?
@@ -732,6 +774,13 @@ data class CustomGridState(
 
     val isFocusedRaTile: Boolean
         get() = focusedTile?.target.isRaSummary()
+
+    /**
+     * Whether the secondary action browses the focused RetroAchievements tile: one following a game,
+     * whose confirm plays the game, with achievements to step through.
+     */
+    val browsesFocusedRaTileOnSecondary: Boolean
+        get() = !isEditMode && isFocusedRaTile && raTile.tracksGame && raTile.browseCount > 0
 
     fun libraryStackCardsOf(tileId: Long): Int = libraryStackCardCount(libraryStackSizes[tileId] ?: 0)
 

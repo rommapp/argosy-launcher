@@ -31,7 +31,6 @@ import com.nendo.argosy.data.remote.jellyfin.JellyfinConnectionManager
 import com.nendo.argosy.data.remote.jellyfin.JellyfinSignInCallbacks
 import com.nendo.argosy.data.remote.romm.RomMRepository
 import com.nendo.argosy.data.repository.GameRepository
-import com.nendo.argosy.domain.model.CustomGridShape
 import com.nendo.argosy.domain.model.ArgosyPermission
 import com.nendo.argosy.data.permissions.PermissionGrant
 import com.nendo.argosy.data.social.SocialAuthManager
@@ -182,7 +181,8 @@ class SettingsViewModel @Inject constructor(
     internal val streamingConfigStore: com.nendo.argosy.data.streaming.StreamingConfigStore,
     private val downloadFileStatusRepository: com.nendo.argosy.data.repository.DownloadFileStatusRepository,
     activeControllerProfiles: com.nendo.argosy.data.preferences.ActiveControllerProfiles,
-    radioController: com.nendo.argosy.hardware.RadioController
+    radioController: com.nendo.argosy.hardware.RadioController,
+    private val homeEditorRequest: com.nendo.argosy.ui.home.grid.HomeEditorRequest
 ) : ViewModel() {
 
     private var jellyfinSignInJob: Job? = null
@@ -315,6 +315,17 @@ class SettingsViewModel @Inject constructor(
 
     internal val _openDeviceSettingsEvent = MutableSharedFlow<Unit>()
     val openDeviceSettingsEvent: SharedFlow<Unit> = _openDeviceSettingsEvent.asSharedFlow()
+
+    private val _openHomeEvent = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    val openHomeEvent: SharedFlow<Unit> = _openHomeEvent.asSharedFlow()
+
+    /**
+     * Leaves Settings for Home with the custom grid's edit mode open at All pages.
+     */
+    fun openHomeEditor() {
+        homeEditorRequest.request(com.nendo.argosy.ui.components.EditorLevel.ALL)
+        _openHomeEvent.tryEmit(Unit)
+    }
 
     init {
         aboutTools.bind(viewModelScope)
@@ -1255,8 +1266,6 @@ class SettingsViewModel @Inject constructor(
     fun setHomeBackgroundMode(mode: HomeBackgroundMode) = displayDelegate.setHomeBackgroundMode(viewModelScope, mode)
     fun setHomeLayout(settings: com.nendo.argosy.domain.model.HomeLayoutSettings) =
         displayDelegate.setHomeLayout(viewModelScope, settings)
-    fun customGridShape(): CustomGridShape =
-        displayDelegate.customGridShape()
     fun adjustHomeLayoutField(field: com.nendo.argosy.ui.components.HomeLayoutSettingField, direction: Int) =
         routeAdjustHomeLayoutField(this, field, direction)
     fun setPresentationStyle(style: com.nendo.argosy.domain.model.PresentationStyle) =

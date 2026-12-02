@@ -562,15 +562,6 @@
     <string name="ui_home_layout_show_titles">Показывать названия</string>
     <string name="ui_home_layout_show_all_games">Показывать все игры</string>
     <string name="ui_home_layout_show_all_games_subtitle">Прокручивать всю библиотеку платформы вместо остановки на плитке \"Смотреть все\"</string>
-    <string name="ui_home_layout_custom_grid_columns">Столбцы</string>
-    <string name="ui_home_layout_custom_grid_rows">Строки</string>
-    <string name="ui_home_layout_custom_grid_auto_add">Добавлять новые загрузки</string>
-    <string name="ui_home_layout_custom_grid_empty_slots">Показывать пустые ячейки</string>
-    <string name="ui_home_layout_custom_grid_empty_slots_subtitle">Обводить контуром ячейки, на которых ничего нет</string>
-    <string name="ui_home_layout_custom_grid_persist_pages">Сохранять пустые страницы</string>
-    <string name="ui_home_layout_custom_grid_persist_pages_subtitle">Добавленная страница остаётся, даже если на ней ничего нет</string>
-    <string name="ui_home_layout_custom_grid_auto_fit">Автоподбор ячеек</string>
-    <string name="ui_home_layout_custom_grid_auto_fit_subtitle">Сдвигать или уменьшать плитки, на которые попадает размещение, вместо отказа</string>
     <string name="ui_home_layout_rail_libraries">Медиатеки</string>
     <string name="ui_home_layout_rail_libraries_subtitle">Ряд для каждой библиотеки на вашем медиасервере</string>
     <string name="ui_home_layout_rail_continue_watching">Продолжить просмотр</string>
@@ -594,9 +585,6 @@
     <string name="ui_home_layout_columns_theme_most_played_genre">Столбец \"Любимый жанр\"</string>
     <string name="ui_home_layout_columns_platforms">Столбцы платформ</string>
     <string name="ui_home_layout_columns_platforms_subtitle">Столбец для каждой платформы после выбранных столбцов</string>
-    <string name="ui_home_layout_auto_add_off">Выкл</string>
-    <string name="ui_home_layout_auto_add_auto">Автоматически</string>
-    <string name="ui_home_layout_auto_add_prompt">Спрашивать каждый раз</string>
     <string name="ui_home_layout_kind_carousel">Карусель</string>
     <string name="ui_home_layout_kind_auto_grid">Автосетка</string>
     <string name="ui_home_layout_kind_custom_grid">Своя сетка</string>
@@ -731,6 +719,7 @@
     <string name="ui_drawer_server_connected">RomM подключен</string>
     <string name="ui_drawer_server_offline">RomM не в сети</string>
     <string name="ui_drawer_nav_home">Главная</string>
+    <string name="ui_drawer_nav_edit_home">Изменить главный экран</string>
     <string name="ui_drawer_nav_social">Общение</string>
     <string name="ui_drawer_nav_quaypass">Регистрация</string>
     <string name="ui_drawer_nav_collections">Коллекции</string>

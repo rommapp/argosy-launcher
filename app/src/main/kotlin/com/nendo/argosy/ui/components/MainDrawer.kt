@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.CloudSync
 import androidx.compose.material.icons.filled.CollectionsBookmark
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.FeaturedPlayList
 import androidx.compose.material.icons.filled.ViewCarousel
 import androidx.compose.material.icons.filled.Groups
@@ -53,6 +54,7 @@ import com.nendo.argosy.data.social.SocialUser
 import com.nendo.argosy.ui.DRAWER_ACCOUNT_ROW_INDEX
 import com.nendo.argosy.ui.DRAWER_NAV_ITEM_OFFSET
 import com.nendo.argosy.ui.DrawerItem
+import com.nendo.argosy.ui.EDIT_HOME_DRAWER_ITEM
 import com.nendo.argosy.ui.DrawerState
 import com.nendo.argosy.ui.drawerRouteAt
 import com.nendo.argosy.ui.components.friends.SocialAvatar
@@ -323,6 +325,7 @@ private fun DrawerBadge(count: Int) {
 
 internal fun getIconForRoute(route: String): ImageVector = when (route) {
     Screen.Home.route -> Icons.Filled.FeaturedPlayList
+    EDIT_HOME_DRAWER_ITEM.route -> Icons.Filled.Edit
     Screen.Social.route -> Icons.Default.Groups
     Screen.Library.route -> Icons.Default.VideoLibrary
     Screen.Collections.route -> Icons.Default.CollectionsBookmark

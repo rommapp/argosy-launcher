@@ -327,6 +327,7 @@ object ComponentDefaults {
         const val stickerOutlineThinRatio = 0.015f
         const val stickerOutlineMediumRatio = 0.03f
         const val stickerOutlineThickRatio = 0.05f
+        const val sectionMusicPickupMs = 3000
     }
 
     object GridEditor {
@@ -337,6 +338,11 @@ object ComponentDefaults {
         const val fadedCardAlpha = 0.15f
         const val holdRingStrokeDp = 3
         const val removeHoldMs = 1000
+        const val lookSliderStep = 5
+        const val pageThumbWidthDp = 72
+        const val pageThumbHeightDp = 44
+        const val scrollThumbLengthDp = 104
+        const val pageThumbTileAlpha = 0.55f
     }
 
     object LibraryStack {

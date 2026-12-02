@@ -1098,30 +1098,6 @@
     <!-- Second line under that row. "View All" names the card that ends a row and matches
          ui_view_all_outline_label. -->
     <string name="ui_home_layout_show_all_games_subtitle">Scroll a platform\'s whole library instead of stopping at View All</string>
-    <!-- Settings row: how many columns of cells the curated grid has. Noun, plural. -->
-    <string name="ui_home_layout_custom_grid_columns">Columns</string>
-    <!-- Settings row: how many rows of cells the curated grid has. Noun, plural. -->
-    <string name="ui_home_layout_custom_grid_rows">Rows</string>
-    <!-- Value of the Columns and Rows rows meaning as many cells as fit the screen. The infinity
-         symbol, not a word. -->
-    <string name="ui_home_layout_custom_grid_axis_fill" translatable="false">&#8734;</string>
-    <!-- Value of the Columns and Rows rows meaning the grid scrolls without end along that axis.
-         Arrows either side of the infinity symbol, not a word. -->
-    <string name="ui_home_layout_custom_grid_axis_scroll" translatable="false">&lt;-&#8734;-&gt;</string>
-    <!-- Settings row: what happens to a game once it finishes downloading. Verb phrase. -->
-    <string name="ui_home_layout_custom_grid_auto_add">Add New Downloads</string>
-    <!-- Settings row: whether empty cells are outlined. Verb phrase. -->
-    <string name="ui_home_layout_custom_grid_empty_slots">Show Blank Slots</string>
-    <!-- Second line under that row. -->
-    <string name="ui_home_layout_custom_grid_empty_slots_subtitle">Outline the cells nothing sits on</string>
-    <!-- Settings row: whether a page with nothing on it is kept. Verb phrase. -->
-    <string name="ui_home_layout_custom_grid_persist_pages">Keep Blank Pages</string>
-    <!-- Second line under that row. -->
-    <string name="ui_home_layout_custom_grid_persist_pages_subtitle">An added page stays even while it holds nothing</string>
-    <!-- Settings row: whether a placement moves the tiles it lands on. Verb phrase. -->
-    <string name="ui_home_layout_custom_grid_auto_fit">Auto-fit Cells</string>
-    <!-- Second line under that row. -->
-    <string name="ui_home_layout_custom_grid_auto_fit_subtitle">Move or shrink tiles a placement lands on, instead of refusing it</string>
     <!-- Settings row: whether the home screen shows a row per media library. Noun, plural. -->
     <string name="ui_home_layout_rail_libraries">Media Libraries</string>
     <!-- Second line under that row. -->
@@ -1172,12 +1148,6 @@
     <string name="ui_home_layout_columns_platforms">Platform Columns</string>
     <!-- Second line under that row. -->
     <string name="ui_home_layout_columns_platforms_subtitle">A column for each platform after the picked columns</string>
-    <!-- Value of the new-download setting: nothing is added. Adverb. -->
-    <string name="ui_home_layout_auto_add_off">Off</string>
-    <!-- Value of the new-download setting: a tile appears without asking. Adverb. -->
-    <string name="ui_home_layout_auto_add_auto">Automatically</string>
-    <!-- Value of the new-download setting: the reader is asked each time. Verb phrase. -->
-    <string name="ui_home_layout_auto_add_prompt">Ask First</string>
     <!-- Name of the home layout that lays games out in scrolling rows. Noun. -->
     <string name="ui_home_layout_kind_carousel">Carousel</string>
     <!-- Name of the home layout that fills a grid by itself. Noun phrase. -->
@@ -1659,6 +1629,8 @@
     <string name="ui_drawer_server_offline">RomM Offline</string>
     <!-- Drawer row leading to the home screen. -->
     <string name="ui_drawer_nav_home">Home</string>
+    <!-- Drawer row that opens the home screen in its editing mode. Verb phrase. -->
+    <string name="ui_drawer_nav_edit_home">Edit Home</string>
     <!-- Drawer row leading to friends and activity. Adjective used as a noun. -->
     <string name="ui_drawer_nav_social">Social</string>
     <!-- Drawer row leading to QuayPass. "Check-In" is what the feature does; QuayPass is its

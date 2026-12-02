@@ -426,7 +426,7 @@ internal fun routeAdjustHomeLayoutField(vm: SettingsViewModel, field: HomeLayout
     if (isHomeLayoutFieldAtBound(settings, field, direction)) {
         vm.hapticManager.vibrate(HapticPattern.BOUNDARY_HIT)
     }
-    vm.setHomeLayout(adjustHomeLayoutField(settings, field, direction, vm.customGridShape()))
+    vm.setHomeLayout(adjustHomeLayoutField(settings, field, direction))
 }
 
 internal fun routeCycleBackgroundBlur(vm: SettingsViewModel) {

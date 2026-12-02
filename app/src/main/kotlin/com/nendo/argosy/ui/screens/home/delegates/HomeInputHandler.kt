@@ -1097,6 +1097,10 @@ class HomeInputHandler(
                 actions.rerollRandomTile()
                 return InputResult.handled(SoundType.TOGGLE)
             }
+            if (state.customGrid.browsesFocusedRaTileOnSecondary) {
+                actions.browseFocusedRaTile()
+                return InputResult.handled(SoundType.OPEN_MODAL)
+            }
         }
         if (!isCustomGrid(state) && focusedIsMedia(state)) {
             val media = state.focusedMedia ?: return InputResult.UNHANDLED

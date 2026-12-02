@@ -1,5 +1,8 @@
 package com.nendo.argosy.ui.home.grid
 
+import com.nendo.argosy.domain.model.CustomGridConfig
+import com.nendo.argosy.domain.model.CustomGridShape
+import com.nendo.argosy.domain.model.GridCell
 import com.nendo.argosy.domain.model.GridDirection2D
 import com.nendo.argosy.domain.model.HomeTileTargetRef
 import com.nendo.argosy.domain.model.StickerOutlineWidth
@@ -15,8 +18,13 @@ import com.nendo.argosy.ui.components.LOOK_COVER_SCALES
 import com.nendo.argosy.ui.components.LOOK_STICKER_OUTLINES
 import com.nendo.argosy.ui.components.PageChooserKind
 import com.nendo.argosy.ui.components.PicturePurpose
+import com.nendo.argosy.ui.components.gridConfigAdjusted
 import com.nendo.argosy.ui.components.isAdjustable
 import com.nendo.argosy.ui.components.lookCard
+import com.nendo.argosy.ui.components.lowest
+import com.nendo.argosy.ui.components.pageThumbs
+import com.nendo.argosy.ui.components.position
+import com.nendo.argosy.ui.components.valueAt
 
 /**
  * What a press did inside the editor, for the input handler to voice.
@@ -28,19 +36,27 @@ enum class EditorPress { DONE, BOUNDARY, SECTION, SELECT, TOGGLE, BACK, SILENT }
  * its own; [GridEditorState] lives on [CustomGridState.editor], and every change to the grid itself
  * goes through [grid]'s existing draft and commit paths.
  *
- * [applySlider] sets a slider card's value; null on a surface with no slider cards.
+ * [applySlider] sets a slider card's value, null meaning unset. [writeGridConfig] stores a changed
+ * All pages setting; the All pages cards do nothing on a surface without one.
  */
 class GridEditorController(
     private val grid: CustomGridCoordinator,
     private val read: () -> CustomGridState,
     private val write: ((CustomGridState) -> CustomGridState) -> Unit,
-    private val applySlider: ((EditorCardId, Int) -> Unit)? = null
+    private val applySlider: ((EditorCardId, Int?) -> Unit)? = null,
+    private val writeGridConfig: ((CustomGridConfig) -> Unit)? = null
 ) {
 
     fun enter(level: EditorLevel) = write { state ->
+        val thumbIndex = currentThumbIndex(state)
         state.copy(
-            editor = state.editor?.copy(level = level, area = EditorArea.GRID, cardIndex = 0, solo = null)
-                ?: GridEditorState(level = level),
+            editor = state.editor?.copy(
+                level = level,
+                area = EditorArea.GRID,
+                cardIndex = 0,
+                solo = null,
+                thumbIndex = thumbIndex
+            ) ?: GridEditorState(level = level, thumbIndex = thumbIndex),
             engagedTileId = null,
             engagedPaused = false,
             engagedSeekTicks = 0,
@@ -81,6 +97,7 @@ class GridEditorController(
     }
 
     private fun moveOnGrid(direction: GridDirection2D): EditorPress {
+        if (read().editor?.level == EditorLevel.ALL) return moveOnThumbs(direction)
         if (grid.moveFocus(direction)) return EditorPress.DONE
         return when (direction) {
             GridDirection2D.UP -> focusArea(EditorArea.PILL)
@@ -92,6 +109,58 @@ class GridEditorController(
             else -> EditorPress.BOUNDARY
         }
     }
+
+    private fun moveOnThumbs(direction: GridDirection2D): EditorPress = when (direction) {
+        GridDirection2D.UP -> focusArea(EditorArea.PILL)
+        GridDirection2D.DOWN -> focusArea(EditorArea.STRIP)
+        GridDirection2D.LEFT, GridDirection2D.RIGHT -> {
+            val thumbs = pageThumbs(read())
+            if (thumbs.size < 2) {
+                EditorPress.BOUNDARY
+            } else {
+                val step = if (direction == GridDirection2D.LEFT) -1 else 1
+                write { state ->
+                    val editor = state.editor ?: return@write state
+                    val index = editor.thumbIndex.coerceIn(0, thumbs.lastIndex)
+                    state.copy(editor = editor.copy(thumbIndex = (index + step).mod(thumbs.size)))
+                }
+                EditorPress.DONE
+            }
+        }
+    }
+
+    /**
+     * Puts the d-pad on page thumbnail [index] at the All pages level.
+     */
+    fun focusThumb(index: Int) = write { state ->
+        val editor = state.editor ?: return@write state
+        if (index !in pageThumbs(state).indices) return@write state
+        state.copy(editor = editor.copy(area = EditorArea.GRID, thumbIndex = index, solo = null))
+    }
+
+    fun activateThumb(index: Int): EditorPress {
+        focusThumb(index)
+        return openThumb()
+    }
+
+    private fun openThumb(): EditorPress {
+        val current = read()
+        val thumbs = pageThumbs(current)
+        val thumb = thumbs.getOrNull((current.editor?.thumbIndex ?: 0).coerceIn(0, thumbs.lastIndex))
+            ?: return EditorPress.BOUNDARY
+        if (thumb.isNew) {
+            write { it.copy(page = thumb.page, cell = GridCell(0, 0), engagedTileId = null) }
+            grid.confirmAddPage()
+            write { it.copy(editor = it.editor?.copy(thumbIndex = thumb.page)) }
+            return EditorPress.SELECT
+        }
+        write { it.copy(page = thumb.page, cell = GridCell(0, 0), engagedTileId = null) }
+        setLevel(EditorLevel.PAGE)
+        return EditorPress.SELECT
+    }
+
+    private fun currentThumbIndex(state: CustomGridState): Int =
+        state.page.coerceIn(0, pageThumbs(state).lastIndex.coerceAtLeast(0))
 
     private fun moveOnPill(direction: GridDirection2D): EditorPress = when (direction) {
         GridDirection2D.UP -> EditorPress.BOUNDARY
@@ -144,6 +213,7 @@ class GridEditorController(
     }
 
     private fun confirmOnGrid(current: CustomGridState): EditorPress {
+        if (current.editor?.level == EditorLevel.ALL) return openThumb()
         when {
             current.isOnAddPage -> grid.confirmAddPage()
             current.focusedTile != null -> grid.enterMoveMode()
@@ -187,7 +257,8 @@ class GridEditorController(
         }
         val solo = editor.solo
         if (solo != null) {
-            applySlider?.invoke(solo.cardId, solo.entryValue)
+            val card = current.editorStrip.firstOrNull { it.id == solo.cardId } as? EditorCard.Slider
+            if (card != null && card.value != solo.entryValue) applySlider?.invoke(solo.cardId, solo.entryValue)
             write { it.copy(editor = it.editor?.copy(solo = null)) }
             return EditorPress.BACK
         }
@@ -226,7 +297,9 @@ class GridEditorController(
 
     fun setLevel(level: EditorLevel) = write { state ->
         val editor = state.editor ?: return@write state
-        val moved = state.copy(editor = editor.copy(level = level, cardIndex = 0, solo = null))
+        val moved = state.copy(
+            editor = editor.copy(level = level, cardIndex = 0, solo = null, thumbIndex = currentThumbIndex(state))
+        )
         if (editor.area == EditorArea.STRIP && moved.editorStrip.isEmpty()) {
             moved.copy(editor = moved.editor?.copy(area = EditorArea.GRID))
         } else {
@@ -280,7 +353,8 @@ class GridEditorController(
         val solo = read().editor?.solo ?: return
         val card = read().focusedEditorCard as? EditorCard.Slider ?: return
         if (card.id != solo.cardId) return
-        applySlider?.invoke(card.id, value.coerceIn(card.min, card.max))
+        val next = card.valueAt(value)
+        if (next != card.value) applySlider?.invoke(card.id, next)
     }
 
     /**
@@ -293,6 +367,7 @@ class GridEditorController(
         when (id) {
             EditorCardId.REMOVE -> grid.removeFocusedTile()
             EditorCardId.DELETE_PAGE -> grid.deleteCurrentPage()
+            EditorCardId.DELETE_SECTION -> grid.deleteCurrentSection()
             else -> return
         }
         write { it.copy(editor = it.editor?.copy(area = EditorArea.GRID, cardIndex = 0)) }
@@ -320,17 +395,26 @@ class GridEditorController(
         is EditorCard.Stepper -> when (card.id) {
             EditorCardId.WIDTH -> stepWidth(delta)
             EditorCardId.HEIGHT -> stepHeight(delta)
-            else -> EditorPress.BOUNDARY
+            else -> pressed(stepGridConfig(card.id, delta))
         }
         else -> EditorPress.BOUNDARY
     }
 
     private fun adjustSolo(delta: Int): EditorPress {
         val card = read().focusedEditorCard as? EditorCard.Slider ?: return EditorPress.BOUNDARY
-        val next = (card.value + delta * card.step).coerceIn(card.min, card.max)
-        if (next == card.value) return EditorPress.BOUNDARY
-        applySlider?.invoke(card.id, next)
+        val next = (card.position + delta * card.step).coerceIn(card.lowest, card.max)
+        if (next == card.position) return EditorPress.BOUNDARY
+        applySlider?.invoke(card.id, card.valueAt(next))
         return EditorPress.DONE
+    }
+
+    private fun stepGridConfig(id: EditorCardId, delta: Int): Boolean {
+        val store = writeGridConfig ?: return false
+        val current = read()
+        val shape = CustomGridShape(current.columns.coerceAtLeast(1), current.rows.coerceAtLeast(1))
+        val next = gridConfigAdjusted(current.gridConfig, id, delta, shape) ?: return false
+        store(next)
+        return true
     }
 
     private fun liftedFor(step: () -> Boolean): EditorPress {
@@ -362,6 +446,10 @@ class GridEditorController(
     }
 
     private fun applyChoice(id: EditorCardId, index: Int) {
+        if (id == EditorCardId.AUTO_ADD) {
+            stepGridConfig(id, index - read().gridConfig.autoAdd.ordinal)
+            return
+        }
         val tile = read().focusedTile ?: return
         when (id) {
             EditorCardId.LOOK -> if (tile.target is HomeTileTargetRef.Sticker) {
@@ -384,7 +472,12 @@ class GridEditorController(
     }
 
     private fun applyToggle(id: EditorCardId, on: Boolean) {
-        if (id == EditorCardId.NAME) grid.setFocusedCollectionShowsName(on)
+        when (id) {
+            EditorCardId.NAME -> grid.setFocusedCollectionShowsName(on)
+            EditorCardId.EMPTY_SLOTS, EditorCardId.AUTO_FIT, EditorCardId.KEEP_PAGES ->
+                stepGridConfig(id, if (on) 1 else -1)
+            else -> Unit
+        }
     }
 
     private fun runPicker(id: EditorCardId) {
@@ -400,6 +493,8 @@ class GridEditorController(
             EditorCardId.BACKDROP -> grid.openPageChooser(PageChooserKind.BACKDROP)
             EditorCardId.MUSIC -> grid.openPageChooser(PageChooserKind.MUSIC)
             EditorCardId.HIDDEN_TILES -> grid.openHiddenTiles()
+            EditorCardId.FOCUS_GAME -> grid.openPageChooser(PageChooserKind.FOCUS_GAME)
+            EditorCardId.NEW_SECTION -> grid.createSectionAtCursor()
             else -> Unit
         }
     }

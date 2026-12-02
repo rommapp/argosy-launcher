@@ -1055,6 +1055,10 @@ private fun routeHomeScreenConfirm(vm: SettingsViewModel, state: SettingsUiState
         }
         HomeScreenItem.NewBadge, HomeScreenItem.LayoutSelector, HomeScreenItem.BoxArt ->
             return InputResult.handled(SoundType.SILENT)
+        HomeScreenItem.EditHome -> {
+            vm.openHomeEditor()
+            return InputResult.handled(SoundType.SELECT)
+        }
         is HomeScreenItem.LayoutField -> {
             val updated = toggleHomeLayoutField(state.display.homeLayout, focused.field)
             if (updated == state.display.homeLayout) return InputResult.handled(SoundType.SILENT)

@@ -956,7 +956,7 @@ fun HomeScreen(
                             LoadingState()
                         }
                         isCustomGrid -> {
-                            val pageSettings = uiState.customGrid.currentPageSettings
+                            val pageSettings = uiState.customGrid.heardPageSettings
                             com.nendo.argosy.ui.components.PageThemePlayer(
                                 filePath = pageSettings.audioPath.takeIf {
                                     pageSettings.audioKind ==
@@ -966,9 +966,10 @@ fun HomeScreen(
                             com.nendo.argosy.ui.components.CustomGridSurface(
                                 state = uiState.customGrid,
                                 contentFor = { tile -> uiState.tileContentFor(tile, context) },
-                                columns = uiState.customGridConfig.columns,
-                                rows = uiState.customGridConfig.rows,
-                                showCursor = !uiState.appBarFocused,
+                                columns = uiState.customGrid.gridConfig.columns,
+                                rows = uiState.customGrid.gridConfig.rows,
+                                showCursor = !uiState.appBarFocused &&
+                                    uiState.customGrid.editor?.level != com.nendo.argosy.ui.components.EditorLevel.ALL,
                                 onCellTap = { cell ->
                                     val grid = uiState.customGrid
                                     val onFocused = grid.tileAt(cell)
@@ -1001,7 +1002,7 @@ fun HomeScreen(
                                 onPlaybackPosition = { path, position ->
                                     viewModel.rememberTilePlaybackPosition(path, position)
                                 },
-                                showEmptySlots = uiState.customGridConfig.showEmptySlots,
+                                showEmptySlots = uiState.customGrid.gridConfig.showEmptySlots,
                                 onShapeResolved = viewModel::setCustomGridShape,
                                 onAddPage = { viewModel.confirmAddPage() },
                                 onHiddenTilesTap = viewModel::openHiddenCustomGridTiles,
@@ -1227,6 +1228,7 @@ fun HomeScreen(
                     val gridPageLabel = stringResource(R.string.home_footer_grid_page)
                     val gridFinishedLabel = stringResource(R.string.home_footer_grid_finished)
                     val gridRerollLabel = stringResource(R.string.home_footer_grid_reroll)
+                    val gridRaBrowseLabel = stringResource(R.string.home_footer_grid_ra_browse)
                     val gridSwapScreensLabel = stringResource(R.string.home_footer_grid_swap_screens)
                     val gridHoldSwapScreensLabel =
                         stringResource(R.string.home_footer_grid_hold_swap_screens)
@@ -1338,6 +1340,9 @@ fun HomeScreen(
                                     as? com.nendo.argosy.domain.model.HomeTileTargetRef.Feature
                                 if (feature?.kind == com.nendo.argosy.domain.model.FeatureTileKind.RANDOM_GAME) {
                                     add(InputButton.Y to gridRerollLabel)
+                                }
+                                if (grid.browsesFocusedRaTileOnSecondary) {
+                                    add(InputButton.Y to gridRaBrowseLabel)
                                 }
                                 if (grid.focusedGameId != null) {
                                     add(InputButton.X to gridDetailsLabel)

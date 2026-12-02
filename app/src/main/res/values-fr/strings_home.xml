@@ -70,10 +70,31 @@
     <string name="home_editor_value_cover_default">Par défaut</string>
     <string name="home_editor_value_cover_custom">Personnalisée</string>
     <string name="home_tile_menu_edit_home">Modifier l\'accueil</string>
+    <string name="home_editor_level_section">Section</string>
+    <string name="home_editor_card_blur">Flou</string>
+    <string name="home_editor_card_dim">Assombrir</string>
+    <string name="home_editor_card_focus_game">Jeu en cours</string>
+    <string name="home_editor_card_new_section">Nouvelle section ici</string>
+    <string name="home_editor_card_delete_section">Supprimer la section</string>
+    <string name="home_editor_card_columns">Colonnes</string>
+    <string name="home_editor_card_rows">Lignes</string>
+    <string name="home_editor_card_empty_slots">Afficher les cases vides</string>
+    <string name="home_editor_card_auto_fit">Ajustement auto</string>
+    <string name="home_editor_card_auto_add">Ajouter les nouveaux jeux</string>
+    <string name="home_editor_card_keep_pages">Conserver les pages vides</string>
+    <string name="home_editor_thumb_new_page">Nouvelle page</string>
+    <string name="home_editor_value_blur_default">Par défaut</string>
+    <string name="home_editor_value_axis_fill">Remplir l\'écran</string>
+    <string name="home_editor_value_axis_scroll">Défilement</string>
+    <string name="home_editor_value_auto_add_off">Désactivé</string>
+    <string name="home_editor_value_auto_add_auto">Automatiquement</string>
+    <string name="home_editor_value_auto_add_prompt">Demander d\'abord</string>
+    <string name="home_footer_editor_hold_delete_section">Maintenir pour supprimer</string>
 
     <string name="home_footer_grid_page">Page</string>
     <string name="home_footer_grid_finished">Terminé</string>
     <string name="home_footer_grid_reroll">Relancer</string>
+    <string name="home_footer_grid_ra_browse">Succès</string>
     <string name="home_footer_grid_swap_screens">Inverser les écrans</string>
     <string name="home_footer_grid_hold_swap_screens">Maintenir pour inverser les écrans</string>
 

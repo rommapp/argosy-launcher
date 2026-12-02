@@ -522,15 +522,6 @@
     <string name="ui_home_layout_show_titles">顯示標題</string>
     <string name="ui_home_layout_show_all_games">顯示所有遊戲</string>
     <string name="ui_home_layout_show_all_games_subtitle">捲動整個平台的遊戲庫，而不是停在查看全部</string>
-    <string name="ui_home_layout_custom_grid_columns">欄數</string>
-    <string name="ui_home_layout_custom_grid_rows">列數</string>
-    <string name="ui_home_layout_custom_grid_auto_add">自動加入新下載項目</string>
-    <string name="ui_home_layout_custom_grid_empty_slots">顯示空白格</string>
-    <string name="ui_home_layout_custom_grid_empty_slots_subtitle">為沒有內容的格子加上外框</string>
-    <string name="ui_home_layout_custom_grid_persist_pages">保留空白頁面</string>
-    <string name="ui_home_layout_custom_grid_persist_pages_subtitle">即使頁面沒有內容，仍會保留該頁面</string>
-    <string name="ui_home_layout_custom_grid_auto_fit">自動調整格子</string>
-    <string name="ui_home_layout_custom_grid_auto_fit_subtitle">放置項目時自動移動或縮小相關圖塊，而不是拒絕放置</string>
     <string name="ui_home_layout_rail_libraries">媒體庫</string>
     <string name="ui_home_layout_rail_libraries_subtitle">為媒體伺服器上的每個媒體庫顯示一列</string>
     <string name="ui_home_layout_rail_continue_watching">繼續觀看</string>
@@ -554,9 +545,6 @@
     <string name="ui_home_layout_columns_theme_most_played_genre">「最常玩的類型」欄</string>
     <string name="ui_home_layout_columns_platforms">平台欄</string>
     <string name="ui_home_layout_columns_platforms_subtitle">在所選欄位之後為每個平台顯示一欄</string>
-    <string name="ui_home_layout_auto_add_off">關閉</string>
-    <string name="ui_home_layout_auto_add_auto">自動</string>
-    <string name="ui_home_layout_auto_add_prompt">每次詢問</string>
     <string name="ui_home_layout_kind_carousel">輪播</string>
     <string name="ui_home_layout_kind_auto_grid">自動網格</string>
     <string name="ui_home_layout_kind_custom_grid">自訂網格</string>
@@ -692,6 +680,7 @@
     <string name="ui_drawer_server_connected">RomM已連線</string>
     <string name="ui_drawer_server_offline">RomM已離線</string>
     <string name="ui_drawer_nav_home">首頁</string>
+    <string name="ui_drawer_nav_edit_home">編輯主畫面</string>
     <string name="ui_drawer_nav_social">社群</string>
     <string name="ui_drawer_nav_quaypass">打卡</string>
     <string name="ui_drawer_nav_collections">合輯</string>

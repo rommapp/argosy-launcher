@@ -295,7 +295,10 @@ fun NavGraph(
                 onNavigateToAvatarEditor = {
                     navController.navigate(Screen.AvatarDoodle.route)
                 },
-                onNavigate = { route -> navController.navigate(route) }
+                onNavigate = { route -> navController.navigate(route) },
+                onOpenHome = {
+                    if (!navController.popBackStack(Screen.Home.route, inclusive = false)) navigateToDefault()
+                }
             )
         }
 

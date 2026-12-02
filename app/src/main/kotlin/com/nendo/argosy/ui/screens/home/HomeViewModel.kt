@@ -131,6 +131,8 @@ class HomeViewModel @Inject constructor(
     private val appsRepository: com.nendo.argosy.data.repository.AppsRepository,
     private val homeTileRepository: com.nendo.argosy.data.repository.HomeTileRepository,
     private val customGridShapeStore: CustomGridShapeStore,
+    private val homeLayoutWriter: com.nendo.argosy.data.repository.HomeLayoutWriter,
+    private val homeEditorRequest: com.nendo.argosy.ui.home.grid.HomeEditorRequest,
     private val homeGridPageRepository: com.nendo.argosy.data.repository.HomeGridPageRepository,
     private val raTileContentRepository: com.nendo.argosy.data.repository.RaTileContentRepository,
     private val pageChooserEntrySource: com.nendo.argosy.ui.home.grid.PageChooserEntrySource,
@@ -257,8 +259,18 @@ class HomeViewModel @Inject constructor(
         raGamePickerEntries = { query -> libraryDelegate.searchRaCompatibleForTiles(query) },
         onOpenOnScreen = { target, screen -> openTileOnScreen(target, screen) },
         autoFolderGames = { rule -> resolveAutoFolderGames(rule) },
+        onGridConfig = { config -> viewModelScope.launch { homeLayoutWriter.writeCustomGrid(config) } },
         read = { _uiState.value.customGrid },
         write = { transform -> _uiState.update { it.copy(customGrid = transform(it.customGrid)) } }
+    )
+
+    private val sectionMusic = com.nendo.argosy.ui.home.grid.SectionMusicFollower(
+        scope = viewModelScope,
+        clock = android.os.SystemClock::uptimeMillis,
+        intervalMs = com.nendo.argosy.ui.theme.generated.ComponentDefaults.CustomGrid.sectionMusicPickupMs.toLong(),
+        read = { _uiState.value.customGrid },
+        setHeard = customGrid::setHeardSection,
+        onHeardChanged = { applyPageAudio() }
     )
 
     private var storedTiles: List<com.nendo.argosy.domain.model.HomeTile> = emptyList()
@@ -332,6 +344,8 @@ class HomeViewModel @Inject constructor(
         observeCollectionModal()
         observeDelegateStates()
         observeHomeTiles()
+        observeGridMusic()
+        observeEditorRequests()
         observeTilePrompts()
         columnsDelegate.observe(viewModelScope, _uiState) { transform -> _uiState.update(transform) }
         customGrid.setLocalVideoSupported(true)
@@ -481,6 +495,7 @@ class HomeViewModel @Inject constructor(
         val grid = prefs.homeLayout.customGrid
         val seeded = base.withLayoutFrom(prefs).copy(
             customGrid = base.customGrid.copy(
+                gridConfig = grid,
                 autoFit = grid.autoFit,
                 storedPages = grid.pageCount,
                 scrollAxis = grid.scrollAxis,
@@ -520,7 +535,6 @@ class HomeViewModel @Inject constructor(
         boxArt3d = prefs.homeLayout.boxArt3d,
         installedOnlyHome = prefs.installedOnlyHome,
         newBadgePlacement = prefs.newBadgePlacement,
-        customGridConfig = prefs.homeLayout.customGrid,
         columnsConfig = prefs.homeLayout.columns,
         layoutKind = prefs.homeLayout.selected
     )
@@ -820,11 +834,7 @@ class HomeViewModel @Inject constructor(
                 _uiState.update { it.withLayoutFrom(prefs) }
                 val scrollAxis = prefs.homeLayout.customGrid.scrollAxis
                 val axisChanged = _uiState.value.customGrid.scrollAxis != scrollAxis
-                customGrid.applyConfig(
-                    autoFit = prefs.homeLayout.customGrid.autoFit,
-                    storedPages = prefs.homeLayout.customGrid.pageCount,
-                    scrollAxis = scrollAxis
-                )
+                customGrid.applyConfig(prefs.homeLayout.customGrid)
                 if (axisChanged) applyPageAudio()
 
                 val showsEveryGame = prefs.homeLayout.showsEveryGame
@@ -1216,6 +1226,29 @@ class HomeViewModel @Inject constructor(
         }
     }
 
+    private fun observeGridMusic() {
+        _uiState
+            .map { Triple(it.customGrid.isScrolling, it.customGrid.page, it.customGrid.currentSectionStart) }
+            .distinctUntilChanged()
+            .onEach {
+                applyPageAudio()
+                sectionMusic.follow()
+            }
+            .launchIn(viewModelScope)
+    }
+
+    private fun observeEditorRequests() {
+        combine(
+            homeEditorRequest.pending,
+            _uiState.map { it.layoutKind }.distinctUntilChanged()
+        ) { level, kind -> level != null && kind == HomeLayoutKind.CUSTOM_GRID }
+            .distinctUntilChanged()
+            .onEach { ready ->
+                if (ready) homeEditorRequest.consume()?.let(::enterEditMode)
+            }
+            .launchIn(viewModelScope)
+    }
+
     /**
      * Hands the grid the tiles it can actually draw, and resolves what each one points at.
      *
@@ -1279,7 +1312,7 @@ class HomeViewModel @Inject constructor(
     private fun rememberPublishedTiles() {
         val state = _uiState.value
         firstFrameCache.tiles = HomeTilesSnapshot(
-            gridKind = state.customGridConfig.gridKind,
+            gridKind = state.customGrid.gridConfig.gridKind,
             tiles = state.customGrid.tiles,
             raTile = state.customGrid.raTile,
             tileGames = state.tileGames,
@@ -1556,7 +1589,7 @@ class HomeViewModel @Inject constructor(
     }
 
     private fun persistLegacyLaneOrientation(portrait: Boolean) {
-        if (!_uiState.value.customGridConfig.lanesOnShortEdge) return
+        if (!_uiState.value.customGrid.gridConfig.lanesOnShortEdge) return
         viewModelScope.launch {
             val settings = preferencesRepository.userPreferences.first().homeLayout
             if (!settings.customGrid.lanesOnShortEdge) return@launch
@@ -1585,7 +1618,7 @@ class HomeViewModel @Inject constructor(
     private fun applyPageAudio() {
         val grid = _uiState.value.customGrid
         val pageOwns = _uiState.value.layoutKind == HomeLayoutKind.CUSTOM_GRID &&
-            grid.currentPageSettings.silencesGlobalAudio
+            grid.heardPageSettings.silencesGlobalAudio
         videoPreviewDelegate.setPageOwnsAudio(pageOwns)
     }
 
@@ -1657,6 +1690,12 @@ class HomeViewModel @Inject constructor(
 
     fun slideEditorCard(value: Int) = customGrid.editor.slideTo(value)
 
+    fun focusEditorThumb(index: Int) = customGrid.editor.focusThumb(index)
+
+    fun activateEditorThumb(index: Int) {
+        customGrid.editor.activateThumb(index)
+    }
+
     fun confirmEditorDestructive(id: com.nendo.argosy.ui.components.EditorCardId) =
         customGrid.editor.confirmDestructive(id)
 
@@ -1703,7 +1742,7 @@ class HomeViewModel @Inject constructor(
      * otherwise implied by the tiles on them, so an empty one has nowhere to live but the config.
      */
     private fun persistCustomGridPageCount(count: Int) {
-        val config = _uiState.value.customGridConfig
+        val config = _uiState.value.customGrid.gridConfig
         if (!config.persistBlankPages || count <= config.pageCount) return
         viewModelScope.launch {
             val settings = preferencesRepository.userPreferences.first().homeLayout
@@ -1718,7 +1757,7 @@ class HomeViewModel @Inject constructor(
      * just removed, and the next preferences emission puts it straight back.
      */
     private fun persistCustomGridPageRemoval(count: Int) {
-        val config = _uiState.value.customGridConfig
+        val config = _uiState.value.customGrid.gridConfig
         if (config.pageCount <= count) return
         viewModelScope.launch {
             val settings = preferencesRepository.userPreferences.first().homeLayout

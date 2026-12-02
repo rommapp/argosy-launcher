@@ -440,6 +440,8 @@
     <string name="settings_home_screen_installed_only_title">僅限已安裝的遊戲</string>
     <string name="settings_home_screen_box_art_title">封面圖</string>
     <string name="settings_home_screen_box_art_subtitle">為有 3D 盒裝圖的遊戲顯示 3D 盒裝</string>
+    <string name="settings_home_screen_edit_home_title">編輯主畫面</string>
+    <string name="settings_home_screen_edit_home_subtitle">直接在主畫面上編輯格線形狀、頁面和圖塊</string>
     <string name="settings_home_screen_box_art_option_2d">2D 封面</string>
     <string name="settings_home_screen_box_art_option_3d">3D 盒裝</string>
     <string name="settings_home_screen_installed_only_subtitle">主畫面僅顯示已下載的遊戲</string>

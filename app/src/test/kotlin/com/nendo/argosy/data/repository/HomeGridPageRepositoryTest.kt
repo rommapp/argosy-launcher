@@ -3,6 +3,8 @@ package com.nendo.argosy.data.repository
 import com.nendo.argosy.data.cache.ImageCacheManager
 import com.nendo.argosy.data.local.dao.HomeGridPageDao
 import com.nendo.argosy.data.local.entity.HomeGridPageEntity
+import com.nendo.argosy.data.local.entity.PageAudioKind
+import com.nendo.argosy.data.local.entity.PageBackgroundKind
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
@@ -54,6 +56,60 @@ class HomeGridPageRepositoryTest {
 
         coVerify(exactly = 1) { dao.getAt(OWNER, PAGED, 1, 0) }
         coVerify(exactly = 1) { dao.closeGapAfter(OWNER, PAGED, 1) }
+    }
+
+    @Test
+    fun `a new section carries the look and sound of the section it splits`() = runTest {
+        val source = HomeGridPageEntity(
+            id = 2L,
+            ownerUserId = OWNER,
+            sortOrder = 0,
+            gridKind = SCROLL,
+            startLine = 0,
+            backgroundKind = "FILE",
+            backgroundPath = "/bg.png",
+            audioKind = "THEME",
+            audioPath = "/t.ogg",
+            blurPercent = 20,
+            dimPercent = 35
+        )
+        coEvery { dao.getAt(OWNER, SCROLL, 0, 4) } returns null
+        coEvery { dao.getAt(OWNER, SCROLL, 0, 0) } returns source
+        coEvery { dao.insert(any()) } returns 7L
+        val written = slot<HomeGridPageEntity>()
+        coEvery { dao.update(capture(written)) } returns Unit
+
+        repository.createSection(OWNER, 4, copyFrom = 0)
+
+        assertEquals(7L, written.captured.id)
+        assertEquals(4, written.captured.startLine)
+        assertEquals(source.copy(id = 7L, startLine = 4, createdAt = written.captured.createdAt), written.captured)
+    }
+
+    @Test
+    fun `a new section split from an unstored section keeps the defaults`() = runTest {
+        coEvery { dao.getAt(OWNER, SCROLL, 0, any()) } returns null
+        coEvery { dao.insert(any()) } returns 7L
+
+        repository.createSection(OWNER, 4, copyFrom = 0)
+
+        coVerify(exactly = 1) { dao.insert(match { it.gridKind == SCROLL && it.startLine == 4 }) }
+        coVerify(exactly = 0) { dao.update(any()) }
+    }
+
+    @Test
+    fun `a section's backdrop and music are written to its scroll row`() = runTest {
+        val section = HomeGridPageEntity(id = 3L, ownerUserId = OWNER, sortOrder = 0, gridKind = SCROLL, startLine = 6)
+        coEvery { dao.getAt(OWNER, SCROLL, 0, 6) } returns section
+        val written = mutableListOf<HomeGridPageEntity>()
+        coEvery { dao.update(capture(written)) } returns Unit
+
+        repository.setSectionBackground(OWNER, 6, PageBackgroundKind.COVER_GLOW)
+        repository.setSectionAudio(OWNER, 6, PageAudioKind.THEME, "/t.ogg")
+
+        assertEquals(PageBackgroundKind.COVER_GLOW.name, written[0].backgroundKind)
+        assertEquals(PageAudioKind.THEME.name to "/t.ogg", written[1].audioKind to written[1].audioPath)
+        coVerify(exactly = 0) { dao.getAt(any(), PAGED, any(), any()) }
     }
 
     @Test

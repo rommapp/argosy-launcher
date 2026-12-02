@@ -92,6 +92,9 @@
     <string name="home_footer_editor_hold_remove">Hold to remove</string>
     <!-- Footer hint on the Delete page card. Hold the confirm button down to delete the page. -->
     <string name="home_footer_editor_hold_delete">Hold to delete</string>
+    <!-- Footer hint on the Delete section card. Hold the confirm button down to delete the
+         section of a scrolling home grid. -->
+    <string name="home_footer_editor_hold_delete_section">Hold to delete</string>
 
     <!-- Home edit mode level pill. Edit the tile under the cursor. -->
     <string name="home_editor_level_tile">Tile</string>
@@ -99,6 +102,9 @@
     <string name="home_editor_level_page">Page</string>
     <!-- Home edit mode level pill. Edit settings shared by every page. -->
     <string name="home_editor_level_all">All pages</string>
+    <!-- Home edit mode level pill on a home grid that scrolls instead of paging. Noun: a run of
+         rows that share one backdrop and music. -->
+    <string name="home_editor_level_section">Section</string>
     <!-- Home edit mode: shown in place of the setting cards when the level has none. -->
     <string name="home_editor_strip_empty">No settings here</string>
 
@@ -145,6 +151,34 @@
     <string name="home_editor_card_hidden">Hidden tiles</string>
     <!-- Setting card for the page. Verb: remove the page and its tiles. -->
     <string name="home_editor_card_delete_page">Delete page</string>
+    <!-- Setting card for the page. Noun: how blurred the picture behind the tiles is. -->
+    <string name="home_editor_card_blur">Blur</string>
+    <!-- Setting card for the page. Noun: how much the picture behind the tiles is darkened. -->
+    <string name="home_editor_card_dim">Dim</string>
+    <!-- Setting card for the page while the cursor is on a collection being played in order. Noun:
+         the game the collection tile plays next. -->
+    <string name="home_editor_card_focus_game">Focus game</string>
+    <!-- Setting card on a scrolling home grid. Verb phrase: start a new section at the row under
+         the cursor. -->
+    <string name="home_editor_card_new_section">New section here</string>
+    <!-- Setting card on a scrolling home grid. Verb: remove the section, so the one above it runs
+         on over its rows. -->
+    <string name="home_editor_card_delete_section">Delete section</string>
+    <!-- Setting card shared by every page. Noun: how many cells across the grid is. -->
+    <string name="home_editor_card_columns">Columns</string>
+    <!-- Setting card shared by every page. Noun: how many cells down the grid is. -->
+    <string name="home_editor_card_rows">Rows</string>
+    <!-- Setting card shared by every page: whether cells with nothing on them are outlined. -->
+    <string name="home_editor_card_empty_slots">Show empty slots</string>
+    <!-- Setting card shared by every page: whether tiles in the way move or shrink when a tile is
+         placed, instead of the placement being refused. -->
+    <string name="home_editor_card_auto_fit">Auto fit</string>
+    <!-- Setting card shared by every page: what happens to a game when its download finishes. -->
+    <string name="home_editor_card_auto_add">Add new games</string>
+    <!-- Setting card shared by every page: whether an added page stays while it holds nothing. -->
+    <string name="home_editor_card_keep_pages">Keep blank pages</string>
+    <!-- Label of the trailing page thumbnail at the All pages level. Verb phrase: add a page. -->
+    <string name="home_editor_thumb_new_page">New page</string>
 
     <!-- Width card value: the tile stretches to the next tile or the edge of the grid. -->
     <string name="home_editor_value_fill_row">Fill row</string>
@@ -170,6 +204,18 @@
     <string name="home_editor_value_cover_default">Default</string>
     <!-- Cover picture card value: the tile shows a chosen picture. -->
     <string name="home_editor_value_cover_custom">Custom</string>
+    <!-- Blur card value: the page follows the launcher's own background blur. -->
+    <string name="home_editor_value_blur_default">Default</string>
+    <!-- Columns and Rows card value: the grid takes as many cells as the screen fits. -->
+    <string name="home_editor_value_axis_fill">Fit screen</string>
+    <!-- Columns and Rows card value: the grid has no end along this direction and scrolls. -->
+    <string name="home_editor_value_axis_scroll">Scroll</string>
+    <!-- Add new games card value: downloaded games are not added to the grid. -->
+    <string name="home_editor_value_auto_add_off">Off</string>
+    <!-- Add new games card value: downloaded games are placed on the grid without asking. -->
+    <string name="home_editor_value_auto_add_auto">Automatically</string>
+    <!-- Add new games card value: the grid asks before placing each downloaded game. -->
+    <string name="home_editor_value_auto_add_prompt">Ask first</string>
 
     <!-- Hold menu on a grid tile, after the play-on-screen rows. Verb phrase: turn on the editing
          mode for the home screen. -->
@@ -184,6 +230,9 @@
     <string name="home_footer_grid_finished">Finished</string>
     <!-- Footer hint on a random game tile: pick a different game. -->
     <string name="home_footer_grid_reroll">Re-roll</string>
+    <!-- Footer hint on a RetroAchievements tile that follows one game. Noun: steps through that
+         game's achievements on the tile. -->
+    <string name="home_footer_grid_ra_browse">Achievements</string>
     <!-- Footer hint on the curated grid on a two-screen device. Verb: moves the home screen and
          the game presentation to the other display. -->
     <string name="home_footer_grid_swap_screens">Swap Screens</string>

@@ -70,10 +70,31 @@
     <string name="home_editor_value_cover_default">Padrão</string>
     <string name="home_editor_value_cover_custom">Personalizada</string>
     <string name="home_tile_menu_edit_home">Editar início</string>
+    <string name="home_editor_level_section">Seção</string>
+    <string name="home_editor_card_blur">Desfoque</string>
+    <string name="home_editor_card_dim">Escurecer</string>
+    <string name="home_editor_card_focus_game">Jogo atual</string>
+    <string name="home_editor_card_new_section">Nova seção aqui</string>
+    <string name="home_editor_card_delete_section">Excluir seção</string>
+    <string name="home_editor_card_columns">Colunas</string>
+    <string name="home_editor_card_rows">Linhas</string>
+    <string name="home_editor_card_empty_slots">Mostrar espaços vazios</string>
+    <string name="home_editor_card_auto_fit">Ajuste automático</string>
+    <string name="home_editor_card_auto_add">Adicionar novos jogos</string>
+    <string name="home_editor_card_keep_pages">Manter páginas vazias</string>
+    <string name="home_editor_thumb_new_page">Nova página</string>
+    <string name="home_editor_value_blur_default">Padrão</string>
+    <string name="home_editor_value_axis_fill">Ajustar à tela</string>
+    <string name="home_editor_value_axis_scroll">Rolar</string>
+    <string name="home_editor_value_auto_add_off">Desligado</string>
+    <string name="home_editor_value_auto_add_auto">Automaticamente</string>
+    <string name="home_editor_value_auto_add_prompt">Perguntar primeiro</string>
+    <string name="home_footer_editor_hold_delete_section">Segure para excluir</string>
 
     <string name="home_footer_grid_page">Página</string>
     <string name="home_footer_grid_finished">Concluído</string>
     <string name="home_footer_grid_reroll">Sortear novamente</string>
+    <string name="home_footer_grid_ra_browse">Conquistas</string>
     <string name="home_footer_grid_swap_screens">Trocar telas</string>
     <string name="home_footer_grid_hold_swap_screens">Segure para trocar telas</string>
 

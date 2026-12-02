@@ -2,15 +2,24 @@ package com.nendo.argosy.ui.components
 
 import androidx.annotation.StringRes
 import com.nendo.argosy.R
+import com.nendo.argosy.domain.model.CustomGridConfig
+import com.nendo.argosy.domain.model.CustomGridShape
 import com.nendo.argosy.domain.model.FeatureTileKind
+import com.nendo.argosy.domain.model.GRID_AXIS_STEPS
+import com.nendo.argosy.domain.model.GridAxis
 import com.nendo.argosy.domain.model.HomeTile
+import com.nendo.argosy.domain.model.HomeTileAutoAdd
 import com.nendo.argosy.domain.model.HomeTileTargetRef
 import com.nendo.argosy.domain.model.StickerOutlineColor
 import com.nendo.argosy.domain.model.StickerOutlineWidth
 import com.nendo.argosy.domain.model.TileCoverScale
+import com.nendo.argosy.domain.model.TileRect
 import com.nendo.argosy.domain.model.acceptsCustomCover
 import com.nendo.argosy.domain.model.customCover
 import com.nendo.argosy.domain.model.measuresFillRows
+import com.nendo.argosy.domain.model.stepIndex
+import com.nendo.argosy.domain.model.stepped
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 
 enum class EditorLevel(@StringRes val labelRes: Int) {
     TILE(R.string.home_editor_level_tile),
@@ -18,18 +27,31 @@ enum class EditorLevel(@StringRes val labelRes: Int) {
     ALL(R.string.home_editor_level_all)
 }
 
+/**
+ * The level's name in the pill. A scrolling grid has sections where a paged grid has pages.
+ */
+@StringRes
+fun EditorLevel.labelFor(scrolling: Boolean): Int =
+    if (this == EditorLevel.PAGE && scrolling) R.string.home_editor_level_section else labelRes
+
 enum class EditorArea { GRID, PILL, STRIP }
 
 /**
- * A slider card taken over for live adjustment. [entryValue] is what Back restores.
+ * A slider card taken over for live adjustment. [entryValue] is what Back restores, null when the
+ * setting was unset.
  */
-data class EditorSolo(val cardId: EditorCardId, val entryValue: Int)
+data class EditorSolo(val cardId: EditorCardId, val entryValue: Int?)
 
+/**
+ * [thumbIndex] is the page thumbnail the d-pad is on at the All pages level, where the grid area is
+ * the row of thumbnails.
+ */
 data class GridEditorState(
     val level: EditorLevel = EditorLevel.TILE,
     val area: EditorArea = EditorArea.GRID,
     val cardIndex: Int = 0,
-    val solo: EditorSolo? = null
+    val solo: EditorSolo? = null,
+    val thumbIndex: Int = 0
 )
 
 enum class EditorCardId {
@@ -51,7 +73,18 @@ enum class EditorCardId {
     BACKDROP,
     MUSIC,
     HIDDEN_TILES,
-    DELETE_PAGE
+    DELETE_PAGE,
+    BLUR,
+    DIM,
+    FOCUS_GAME,
+    NEW_SECTION,
+    DELETE_SECTION,
+    COLUMNS,
+    ROWS,
+    EMPTY_SLOTS,
+    AUTO_FIT,
+    AUTO_ADD,
+    KEEP_PAGES
 }
 
 sealed interface EditorValue {
@@ -92,13 +125,18 @@ sealed interface EditorCard {
         val display: EditorValue
     ) : EditorCard
 
+    /**
+     * A null [value] is unset. A slider naming [unsetRes] reads one step below [min] as unset, so
+     * the slider itself is the way back to it.
+     */
     data class Slider(
         override val id: EditorCardId,
         @StringRes override val labelRes: Int,
-        val value: Int,
+        val value: Int?,
         val min: Int,
         val max: Int,
-        val step: Int
+        val step: Int,
+        @StringRes val unsetRes: Int? = null
     ) : EditorCard
 
     data class Picker(
@@ -116,6 +154,24 @@ sealed interface EditorCard {
 
 val EditorCard.isAdjustable: Boolean
     get() = this is EditorCard.Choice || this is EditorCard.Toggle || this is EditorCard.Stepper
+
+val EditorCard.Slider.lowest: Int
+    get() = if (unsetRes != null) min - step else min
+
+/**
+ * Where the slider's thumb sits: its value, or [lowest] while unset.
+ */
+val EditorCard.Slider.position: Int
+    get() = value ?: lowest
+
+/**
+ * The value a thumb at [position] stands for, clamped to the track; null below [EditorCard.Slider.min]
+ * on a slider that can be unset.
+ */
+fun EditorCard.Slider.valueAt(position: Int): Int? {
+    val clamped = position.coerceIn(lowest, max)
+    return if (clamped < min) null else clamped
+}
 
 val LOOK_COVER_SCALES: List<TileCoverScale> = listOf(TileCoverScale.CROP, TileCoverScale.FIT)
 
@@ -185,14 +241,38 @@ fun tileCards(state: CustomGridState, tile: HomeTile): List<EditorCard> = buildL
 }
 
 /**
- * The page's own settings: its backdrop and music on a paged grid, the tiles this screen cannot
- * draw, and deleting the page.
+ * The settings of the page shown, or of the section holding the cursor on a scrolling grid: its
+ * look and sound, the tiles this screen cannot draw, and creating or deleting pages and sections.
  */
 fun pageCards(state: CustomGridState): List<EditorCard> = buildList {
     if (state.isOnAddPage) return@buildList
-    if (!state.isScrolling) {
-        add(EditorCard.Picker(EditorCardId.BACKDROP, R.string.home_editor_card_backdrop))
-        add(EditorCard.Picker(EditorCardId.MUSIC, R.string.home_editor_card_music))
+    val look = state.currentPageSettings
+    val lookStep = ComponentDefaults.GridEditor.lookSliderStep
+    add(EditorCard.Picker(EditorCardId.BACKDROP, R.string.home_editor_card_backdrop))
+    add(
+        EditorCard.Slider(
+            id = EditorCardId.BLUR,
+            labelRes = R.string.home_editor_card_blur,
+            value = look.blurPercent,
+            min = 0,
+            max = PAGE_LOOK_PERCENT_MAX,
+            step = lookStep,
+            unsetRes = R.string.home_editor_value_blur_default
+        )
+    )
+    add(
+        EditorCard.Slider(
+            id = EditorCardId.DIM,
+            labelRes = R.string.home_editor_card_dim,
+            value = look.dimPercent,
+            min = 0,
+            max = PAGE_LOOK_PERCENT_MAX,
+            step = lookStep
+        )
+    )
+    add(EditorCard.Picker(EditorCardId.MUSIC, R.string.home_editor_card_music))
+    if (state.focusedCollection?.focusGameId != null) {
+        add(EditorCard.Picker(EditorCardId.FOCUS_GAME, R.string.home_editor_card_focus_game))
     }
     if (state.hiddenTiles.isNotEmpty()) {
         add(
@@ -200,6 +280,18 @@ fun pageCards(state: CustomGridState): List<EditorCard> = buildList {
                 EditorCardId.HIDDEN_TILES,
                 R.string.home_editor_card_hidden,
                 EditorValue.Count(state.hiddenTiles.size)
+            )
+        )
+    }
+    if (state.newSectionStart != null) {
+        add(EditorCard.Picker(EditorCardId.NEW_SECTION, R.string.home_editor_card_new_section))
+    }
+    if (state.canDeleteSection) {
+        add(
+            EditorCard.Destructive(
+                EditorCardId.DELETE_SECTION,
+                R.string.home_editor_card_delete_section,
+                R.string.home_footer_editor_hold_delete_section
             )
         )
     }
@@ -214,7 +306,100 @@ fun pageCards(state: CustomGridState): List<EditorCard> = buildList {
     }
 }
 
-fun allCards(@Suppress("UNUSED_PARAMETER") state: CustomGridState): List<EditorCard> = emptyList()
+/**
+ * The settings every page shares: the grid's shape, its empty slots, how placement settles, what
+ * happens to new games and, on a paged grid, whether blank pages are kept.
+ */
+fun allCards(state: CustomGridState): List<EditorCard> = buildList {
+    val config = state.gridConfig
+    add(axisCard(EditorCardId.COLUMNS, R.string.home_editor_card_columns, config.columns))
+    add(axisCard(EditorCardId.ROWS, R.string.home_editor_card_rows, config.rows))
+    add(EditorCard.Toggle(EditorCardId.EMPTY_SLOTS, R.string.home_editor_card_empty_slots, config.showEmptySlots))
+    add(EditorCard.Toggle(EditorCardId.AUTO_FIT, R.string.home_editor_card_auto_fit, config.autoFit))
+    add(
+        EditorCard.Choice(
+            id = EditorCardId.AUTO_ADD,
+            labelRes = R.string.home_editor_card_auto_add,
+            options = HomeTileAutoAdd.entries.map { it.editorLabelRes },
+            selected = config.autoAdd.ordinal
+        )
+    )
+    if (config.scrollAxis == null) {
+        add(EditorCard.Toggle(EditorCardId.KEEP_PAGES, R.string.home_editor_card_keep_pages, config.persistBlankPages))
+    }
+}
+
+/**
+ * [config] with the All pages card [id] stepped by [delta], or null when [id] is not one of those
+ * cards or the step changes nothing. [shape] is the measured grid, whose count an axis takes when
+ * the other axis stops being fixed.
+ */
+fun gridConfigAdjusted(
+    config: CustomGridConfig,
+    id: EditorCardId,
+    delta: Int,
+    shape: CustomGridShape
+): CustomGridConfig? {
+    val next = when (id) {
+        EditorCardId.COLUMNS -> config.withColumns(config.columns.stepped(delta), shape)
+        EditorCardId.ROWS -> config.withRows(config.rows.stepped(delta), shape)
+        EditorCardId.EMPTY_SLOTS -> config.copy(showEmptySlots = delta > 0)
+        EditorCardId.AUTO_FIT -> config.copy(autoFit = delta > 0)
+        EditorCardId.KEEP_PAGES -> config.copy(persistBlankPages = delta > 0)
+        EditorCardId.AUTO_ADD -> config.copy(
+            autoAdd = HomeTileAutoAdd.entries[(config.autoAdd.ordinal + delta).mod(HomeTileAutoAdd.entries.size)]
+        )
+        else -> return null
+    }
+    return next.takeIf { it != config }
+}
+
+/**
+ * One thumbnail in the All pages row. [page] is the page it opens; [isNew] marks the trailing
+ * thumbnail that adds a page. [columns] and [rows] are the bounds [tiles] are laid out in.
+ */
+data class EditorPageThumb(
+    val page: Int,
+    val tiles: List<TileRect>,
+    val columns: Int,
+    val rows: Int,
+    val isNew: Boolean = false
+)
+
+/**
+ * The All pages row: every page then a new page on a paged grid, or the whole canvas as one
+ * thumbnail on a scrolling grid.
+ */
+fun pageThumbs(state: CustomGridState): List<EditorPageThumb> {
+    if (state.isScrolling) {
+        return listOf(
+            EditorPageThumb(
+                page = state.page,
+                tiles = state.tilesOnPage(state.page).map { it.rect },
+                columns = state.canvasColumns,
+                rows = state.canvasRows
+            )
+        )
+    }
+    val pages = (0 until state.pageCount).map { page ->
+        EditorPageThumb(page, state.tilesOnPage(page).map { it.rect }, state.columns, state.rows)
+    }
+    return pages + EditorPageThumb(state.pageCount, emptyList(), state.columns, state.rows, isNew = true)
+}
+
+private fun axisCard(id: EditorCardId, @StringRes labelRes: Int, axis: GridAxis): EditorCard.Stepper =
+    EditorCard.Stepper(
+        id = id,
+        labelRes = labelRes,
+        value = axis.stepIndex,
+        min = 0,
+        max = GRID_AXIS_STEPS.lastIndex,
+        display = when (axis) {
+            is GridAxis.Fixed -> EditorValue.Count(axis.count)
+            GridAxis.Fill -> EditorValue.Text(R.string.home_editor_value_axis_fill)
+            GridAxis.Scroll -> EditorValue.Text(R.string.home_editor_value_axis_scroll)
+        }
+    )
 
 private fun widthCard(state: CustomGridState, tile: HomeTile): EditorCard.Stepper {
     val columns = state.layoutColumns
@@ -296,6 +481,14 @@ private val TileCoverScale.editorLabelRes: Int
     get() = when (this) {
         TileCoverScale.CROP -> R.string.home_editor_value_crop
         TileCoverScale.FIT -> R.string.home_editor_value_fit
+    }
+
+@get:StringRes
+private val HomeTileAutoAdd.editorLabelRes: Int
+    get() = when (this) {
+        HomeTileAutoAdd.OFF -> R.string.home_editor_value_auto_add_off
+        HomeTileAutoAdd.AUTO -> R.string.home_editor_value_auto_add_auto
+        HomeTileAutoAdd.PROMPT -> R.string.home_editor_value_auto_add_prompt
     }
 
 @get:StringRes

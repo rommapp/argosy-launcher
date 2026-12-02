@@ -623,7 +623,6 @@ internal fun routeLoadSettings(vm: SettingsViewModel) {
             presentationBackgroundBlur = prefs.presentationBackgroundBlur,
             box3dCapableGames = box3dCapableGames,
             libraryBoxArt3d = prefs.libraryBoxArt3d,
-            box3dUpright = prefs.box3dUpright,
             useAccentColorFooter = prefs.useAccentColorFooter,
             compactFooter = prefs.compactFooter,
             hideSystemNavigationBar = prefs.hideSystemNavigationBar,

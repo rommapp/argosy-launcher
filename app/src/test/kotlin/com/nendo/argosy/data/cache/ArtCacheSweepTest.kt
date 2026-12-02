@@ -11,8 +11,8 @@ class ArtCacheSweepTest {
     private val old = 1_000L
     private val cutoff = 5_000L
 
-    private fun file(dir: String, name: String, modified: Long = old) =
-        ArtCacheFile("$root/$dir/$name", name, modified)
+    private fun file(dir: String, name: String, modified: Long = old, length: Long = 2_048L) =
+        ArtCacheFile("$root/$dir/$name", name, modified, length)
 
     @Test
     fun `a cover file no row references is an orphan`() {
@@ -140,6 +140,48 @@ class ArtCacheSweepTest {
         val plan = planArtSweep(emptyList(), listOf("https://romm/covers/42.png"), emptyList(), cutoff)
 
         assertTrue(plan.missingCachedPaths.isEmpty())
+    }
+
+    @Test
+    fun `upright 3d box siblings that match their source are kept`() {
+        val source = file("covers", "box_3d_42_abc.png")
+        val key = uprightBox3dKey(source.length, source.lastModified)
+        val siblings = listOf(
+            file("covers", uprightBox3dName(source.name, key)),
+            file("covers", flatBox3dMarkerName(source.name, key))
+        )
+
+        val plan = planArtSweep(listOf(source) + siblings, listOf(source.path), emptyList(), cutoff)
+
+        assertTrue(plan.orphanFiles.isEmpty())
+    }
+
+    @Test
+    fun `upright 3d box siblings of a changed or missing source are orphans`() {
+        val source = file("covers", "box_3d_42_abc.png")
+        val staleKey = uprightBox3dKey(source.length + 1, source.lastModified)
+        val stale = file("covers", uprightBox3dName(source.name, staleKey))
+        val olderMarker = file("covers", flatBox3dMarkerName(source.name, uprightBox3dKey(source.length, 1L)))
+        val sourceless = file("covers", uprightBox3dName("box_3d_43_def.png", "v1-1-1"))
+        val temp = file("covers", uprightBox3dName(source.name, uprightBox3dKey(source.length, source.lastModified)) + ".tmp")
+
+        val plan = planArtSweep(
+            listOf(source, stale, olderMarker, sourceless, temp),
+            listOf(source.path),
+            emptyList(),
+            cutoff
+        )
+
+        assertEquals(setOf(stale.path, olderMarker.path, sourceless.path, temp.path), plan.orphanFiles.toSet())
+    }
+
+    @Test
+    fun `a fresh upright 3d box sibling is left for a later pass`() {
+        val fresh = file("covers", uprightBox3dName("box_3d_43_def.png", "v1-1-1"), modified = cutoff)
+
+        val plan = planArtSweep(listOf(fresh), emptyList(), emptyList(), cutoff)
+
+        assertTrue(plan.orphanFiles.isEmpty())
     }
 
     @Test

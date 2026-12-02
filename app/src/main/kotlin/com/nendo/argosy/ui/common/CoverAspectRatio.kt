@@ -9,7 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
-import com.nendo.argosy.ui.theme.LocalBoxArtStyle
+import com.nendo.argosy.data.cache.uprightBox3dFile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -56,10 +56,8 @@ fun rememberCoverAspectRatio(path: String?, fallback: Float): Float =
  */
 @Composable
 fun rememberBox3dAspectRatio(path: String?, fallback: Float): Float =
-    if (LocalBoxArtStyle.current.box3dUpright) {
-        rememberAspectRatio(path, path?.let { "box3d:$it" }, fallback, ::box3dAspectRatio)
-    } else {
-        rememberCoverAspectRatio(path, fallback)
+    rememberAspectRatio(path, path?.let { "box3d:$it" }, fallback) {
+        decodeAspectRatio(uprightBox3dFile(File(it)).path)
     }
 
 @Composable

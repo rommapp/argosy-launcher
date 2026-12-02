@@ -25,7 +25,6 @@ import com.nendo.argosy.data.preferences.FontSlot
 import com.nendo.argosy.data.preferences.SurfaceMaterial
 import com.nendo.argosy.data.preferences.ThemeMode
 import com.nendo.argosy.data.preferences.UserPreferences
-import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.hardware.AmbientLedContext
 import com.nendo.argosy.hardware.AmbientLedManager
@@ -75,7 +74,6 @@ data class ThemeState(
     val systemIconPadding: SystemIconPadding = SystemIconPadding.MEDIUM,
     val platformIndicatorStyle: PlatformIndicatorStyle = PlatformIndicatorStyle.TAB,
     val platformIndicatorContent: PlatformIndicatorContent = PlatformIndicatorContent.NAME,
-    val box3dUpright: Boolean = ComponentDefaults.BoxArt.box3dUpright,
     val useAccentColorFooter: Boolean = false,
     val compactFooter: Boolean = false,
     val uiScale: Int = 100,
@@ -235,7 +233,6 @@ fun UserPreferences.toThemeState(): ThemeState = ThemeState(
     systemIconPadding = systemIconPadding,
     platformIndicatorStyle = platformIndicatorStyle,
     platformIndicatorContent = platformIndicatorContent,
-    box3dUpright = box3dUpright,
     useAccentColorFooter = useAccentColorFooter,
     compactFooter = compactFooter,
     uiScale = uiScale,

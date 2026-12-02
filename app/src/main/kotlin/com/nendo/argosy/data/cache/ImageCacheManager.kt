@@ -2119,10 +2119,12 @@ class ImageCacheManager @Inject constructor(
         val listed = withContext(Dispatchers.IO) {
             cacheDir.walk()
                 .filter { it.isFile && it.name != ".nomedia" && it.name != VALIDATION_MARKER }
-                .map { ArtCacheFile(it.absolutePath, it.name, it.lastModified()) }
+                .map { ArtCacheFile(it.absolutePath, it.name, it.lastModified(), it.length()) }
                 .toList()
         }
-        val files = listed.filter { it.lastModified >= validatedThrough }.map { File(it.path) }
+        val files = listed
+            .filter { it.lastModified >= validatedThrough && !isFlatBox3dMarker(it.name) }
+            .map { File(it.path) }
         val totalFiles = files.size
         onProgress?.invoke("Checking $totalFiles cached files...", 0, totalFiles)
 

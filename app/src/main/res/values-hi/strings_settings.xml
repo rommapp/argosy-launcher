@@ -476,10 +476,6 @@
     <string name="settings_home_screen_edit_home_subtitle">ग्रिड का आकार, पेज और टाइल सीधे होम पर संपादित करें</string>
     <string name="settings_home_screen_box_art_option_2d">2D कवर</string>
     <string name="settings_home_screen_box_art_option_3d">3D बॉक्स</string>
-    <string name="settings_home_screen_box_3d_angle_title">3D बॉक्स कोण</string>
-    <string name="settings_home_screen_box_3d_angle_subtitle">नीचे से दिखाए गए बॉक्स का कोण, जैसे N64 और SNES</string>
-    <string name="settings_home_screen_box_3d_angle_original">मूल</string>
-    <string name="settings_home_screen_box_3d_angle_upright">सीधा</string>
     <string name="settings_home_screen_installed_only_subtitle">होम स्क्रीन पर केवल डाउनलोड किए गए गेम दिखाएँ</string>
     <string name="settings_home_screen_recent_new_games_title">हाल के गेम में नए गेम</string>
     <string name="settings_home_screen_recent_new_games_subtitle">पिछले एक दिन में जोड़े गए बिना खेले गेम</string>
@@ -2036,10 +2032,6 @@
     <string name="settings_library_box_art_subtitle">जिन गेम में 3D बॉक्स है, उनके लिए उसे दिखाता है</string>
     <string name="settings_library_box_art_option_2d">2D कवर</string>
     <string name="settings_library_box_art_option_3d">3D बॉक्स</string>
-    <string name="settings_library_box_3d_angle_title">3D बॉक्स कोण</string>
-    <string name="settings_library_box_3d_angle_subtitle">नीचे से दिखाए गए बॉक्स का कोण, जैसे N64 और SNES</string>
-    <string name="settings_library_box_3d_angle_original">मूल</string>
-    <string name="settings_library_box_3d_angle_upright">सीधा</string>
     <string name="settings_library_grid_density_title">ग्रिड डेंसिटी</string>
     <string name="settings_library_grid_density_compact">कॉम्पैक्ट</string>
     <string name="settings_library_grid_density_normal">सामान्य</string>

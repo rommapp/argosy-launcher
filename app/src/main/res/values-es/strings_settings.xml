@@ -493,10 +493,6 @@
     <string name="settings_home_screen_edit_home_subtitle">Forma de la cuadrícula, páginas y mosaicos, editados en el propio inicio</string>
     <string name="settings_home_screen_box_art_option_2d">Portada 2D</string>
     <string name="settings_home_screen_box_art_option_3d">Caja 3D</string>
-    <string name="settings_home_screen_box_3d_angle_title">Ángulo de la caja 3D</string>
-    <string name="settings_home_screen_box_3d_angle_subtitle">El ángulo de las cajas vistas desde abajo, como las de N64 y SNES</string>
-    <string name="settings_home_screen_box_3d_angle_original">Original</string>
-    <string name="settings_home_screen_box_3d_angle_upright">Vertical</string>
     <string name="settings_home_screen_installed_only_subtitle">Mostrar solo los juegos descargados en la pantalla de inicio</string>
     <string name="settings_home_screen_recent_new_games_title">Juegos nuevos en Recientes</string>
     <string name="settings_home_screen_recent_new_games_subtitle">Juegos sin jugar añadidos en el último día</string>
@@ -2102,10 +2098,6 @@
     <string name="settings_library_box_art_subtitle">Muestra una caja 3D en los juegos que la tienen</string>
     <string name="settings_library_box_art_option_2d">Portada 2D</string>
     <string name="settings_library_box_art_option_3d">Caja 3D</string>
-    <string name="settings_library_box_3d_angle_title">Ángulo de la caja 3D</string>
-    <string name="settings_library_box_3d_angle_subtitle">El ángulo de las cajas vistas desde abajo, como las de N64 y SNES</string>
-    <string name="settings_library_box_3d_angle_original">Original</string>
-    <string name="settings_library_box_3d_angle_upright">Vertical</string>
     <string name="settings_library_grid_density_title">Densidad de cuadrícula</string>
     <string name="settings_library_grid_density_compact">Compacta</string>
     <string name="settings_library_grid_density_normal">Normal</string>

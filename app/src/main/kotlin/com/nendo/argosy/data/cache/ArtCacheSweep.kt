@@ -7,7 +7,7 @@ private val KEPT_ART_PREFIXES = listOf(
     "cover_override_", "cover_manual_", "bg_override_", "bg_custom_", "logo_override_"
 )
 
-data class ArtCacheFile(val path: String, val name: String, val lastModified: Long)
+data class ArtCacheFile(val path: String, val name: String, val lastModified: Long, val length: Long)
 
 data class ArtSweepPlan(
     val orphanFiles: List<String>,
@@ -25,7 +25,8 @@ fun isSweptArtFileName(name: String): Boolean =
 
 /**
  * Set difference between the art files listed on disk and the stored art paths. A swept art file
- * no cached or override path references is an orphan unless it was modified at or after
+ * no cached or override path references is an orphan, and so is an upright 3D box sibling whose
+ * source file is missing or differs from its key; neither is collected when modified at or after
  * [recentCutoff]. A local path not among [listedFiles] is reported missing; callers confirm a
  * missing path against the storage volume before clearing it.
  */
@@ -35,18 +36,26 @@ fun planArtSweep(
     overridePaths: Collection<String>,
     recentCutoff: Long
 ): ArtSweepPlan {
-    val onDisk = listedFiles.mapTo(HashSet(listedFiles.size)) { it.path }
+    val byPath = listedFiles.associateBy { it.path }
     val referenced = HashSet<String>(cachedPaths.size + overridePaths.size).apply {
         addAll(cachedPaths)
         addAll(overridePaths)
     }
     val orphans = listedFiles
-        .filter { isSweptArtFileName(it.name) && it.path !in referenced && it.lastModified < recentCutoff }
+        .filter { it.lastModified < recentCutoff && isOrphan(it, referenced, byPath) }
         .map { it.path }
+    val onDisk = byPath.keys
     val isMissing: (String) -> Boolean = { path -> path.startsWith("/") && path !in onDisk }
     return ArtSweepPlan(
         orphanFiles = orphans,
         missingCachedPaths = cachedPaths.filterTo(HashSet(), isMissing),
         missingOverridePaths = overridePaths.filterTo(HashSet(), isMissing)
     )
+}
+
+private fun isOrphan(file: ArtCacheFile, referenced: Set<String>, byPath: Map<String, ArtCacheFile>): Boolean {
+    val sibling = parseUprightBox3dSibling(file.name)
+        ?: return isSweptArtFileName(file.name) && file.path !in referenced
+    val sourcePath = "${file.path.substringBeforeLast('/')}/${sibling.sourceName}"
+    return sibling.isStaleFor(byPath[sourcePath])
 }

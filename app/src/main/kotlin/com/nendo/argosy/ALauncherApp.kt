@@ -31,6 +31,8 @@ import com.nendo.argosy.libretro.LibretroBuildbot
 import com.nendo.argosy.libretro.LibretroCoreManager
 import com.nendo.argosy.data.remote.ssl.UserCertTrustManager.withUserCertTrust
 import com.nendo.argosy.ui.coil.AppIconFetcher
+import com.nendo.argosy.ui.coil.UprightBox3dFetcher
+import com.nendo.argosy.ui.coil.UprightBox3dKeyer
 import dagger.hilt.android.HiltAndroidApp
 import okhttp3.OkHttpClient
 import com.nendo.argosy.util.SafeCoroutineScope
@@ -405,6 +407,8 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
             .okHttpClient(okHttpClient)
             .components {
                 add(AppIconFetcher.Factory(packageManager, iconPackRepository))
+                add(UprightBox3dFetcher.Factory())
+                add(UprightBox3dKeyer())
                 add(coil.decode.SvgDecoder.Factory())
                 if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
                     add(coil.decode.ImageDecoderDecoder.Factory())

@@ -19,7 +19,6 @@ import com.nendo.argosy.data.emulator.EmulatorDef
 import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.platform.PlatformDefinitions
 import com.nendo.argosy.data.emulator.ExtensionOption
-import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.data.emulator.InstalledEmulator
 import com.nendo.argosy.data.emulator.RetroArchCore
 import com.nendo.argosy.data.local.entity.GameListItem
@@ -291,7 +290,6 @@ data class DisplayState(
     val presentationBackgroundBlur: Int = 0,
     val box3dCapableGames: Int = 0,
     val libraryBoxArt3d: Boolean = false,
-    val box3dUpright: Boolean = ComponentDefaults.BoxArt.box3dUpright,
     val useAccentColorFooter: Boolean = false,
     val compactFooter: Boolean = false,
     val hideSystemNavigationBar: Boolean = true,

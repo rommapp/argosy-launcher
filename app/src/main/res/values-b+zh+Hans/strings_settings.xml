@@ -469,10 +469,6 @@
     <string name="settings_home_screen_edit_home_subtitle">直接在主页上编辑网格形状、页面和磁贴</string>
     <string name="settings_home_screen_box_art_option_2d">2D 封面</string>
     <string name="settings_home_screen_box_art_option_3d">3D 盒装</string>
-    <string name="settings_home_screen_box_3d_angle_title">3D 盒装角度</string>
-    <string name="settings_home_screen_box_3d_angle_subtitle">从下方展示的盒装（如 N64 和 SNES）的角度</string>
-    <string name="settings_home_screen_box_3d_angle_original">原始</string>
-    <string name="settings_home_screen_box_3d_angle_upright">直立</string>
     <string name="settings_home_screen_installed_only_subtitle">主屏幕仅显示已下载的游戏</string>
     <string name="settings_home_screen_recent_new_games_title">最近中的新游戏</string>
     <string name="settings_home_screen_recent_new_games_subtitle">过去一天内添加且尚未玩过的游戏</string>
@@ -1986,10 +1982,6 @@
     <string name="settings_library_box_art_subtitle">为有 3D 盒装图的游戏显示 3D 盒装</string>
     <string name="settings_library_box_art_option_2d">2D 封面</string>
     <string name="settings_library_box_art_option_3d">3D 盒装</string>
-    <string name="settings_library_box_3d_angle_title">3D 盒装角度</string>
-    <string name="settings_library_box_3d_angle_subtitle">从下方展示的盒装（如 N64 和 SNES）的角度</string>
-    <string name="settings_library_box_3d_angle_original">原始</string>
-    <string name="settings_library_box_3d_angle_upright">直立</string>
     <string name="settings_library_grid_density_title">网格密度</string>
     <string name="settings_library_grid_density_compact">紧凑</string>
     <string name="settings_library_grid_density_normal">正常</string>

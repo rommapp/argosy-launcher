@@ -1,5 +1,6 @@
 package com.nendo.argosy.ui.common
 
+import com.nendo.argosy.data.cache.UprightBox3d
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull

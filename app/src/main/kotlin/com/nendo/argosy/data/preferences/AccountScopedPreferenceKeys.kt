@@ -127,7 +127,6 @@ object AccountScopedPreferenceKeys {
         "video_wallpaper_muted",
         "video_wallpaper_delay_seconds",
         "box_art_shape",
-        "box_3d_upright",
         "box_art_corner_radius",
         "box_art_border_thickness",
         "box_art_border_style",

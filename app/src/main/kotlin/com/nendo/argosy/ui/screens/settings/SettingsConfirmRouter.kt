@@ -1053,7 +1053,7 @@ private fun routeHomeScreenConfirm(vm: SettingsViewModel, state: SettingsUiState
             vm.requestEnumPicker(HomeScreenItem.RecentNewGames.key)
             return InputResult.handled(SoundType.OPEN_MODAL)
         }
-        HomeScreenItem.NewBadge, HomeScreenItem.LayoutSelector, HomeScreenItem.BoxArt, HomeScreenItem.Box3dAngle ->
+        HomeScreenItem.NewBadge, HomeScreenItem.LayoutSelector, HomeScreenItem.BoxArt ->
             return InputResult.handled(SoundType.SILENT)
         HomeScreenItem.EditHome -> {
             vm.openHomeEditor()
@@ -1219,7 +1219,7 @@ private fun routeLibraryViewConfirm(vm: SettingsViewModel, state: SettingsUiStat
             InputResult.handled(SoundType.TOGGLE)
         }
         LibraryItem.LayoutItem, LibraryItem.ListStyleItem, LibraryItem.GridDensityItem,
-        LibraryItem.BoxArtItem, LibraryItem.Box3dAngleItem, LibraryItem.DefaultSource ->
+        LibraryItem.BoxArtItem, LibraryItem.DefaultSource ->
             InputResult.handled(SoundType.SILENT)
         else -> {
             vm.requestEnumPicker(item.key)

@@ -700,7 +700,7 @@ data class HomeUiState(
      */
     fun coverGameOf(tile: com.nendo.argosy.domain.model.HomeTile): HomeGameUi? {
         val stack = tileStacks[tile.id]
-        if (stack != null && customGrid.engagedTileId == tile.id) {
+        if (stack != null) {
             return com.nendo.argosy.ui.components.libraryStackFrontGameId(
                 stack,
                 customGrid.libraryStackPosition(tile.id)

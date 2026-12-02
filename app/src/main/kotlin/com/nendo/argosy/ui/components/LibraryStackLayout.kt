@@ -159,7 +159,8 @@ private fun sidePlacements(
     val maxSliver = cardWidth * spec.sliverMaxRatio
     val fits = if (minSliver <= 0f) 1 else floor(room / minSliver).toInt() + 1
     val shown = minOf(count, fits, spec.maxSide.coerceAtLeast(1))
-    val sliver = if (shown > 1) (room / (shown - 1)).coerceIn(minSliver, maxSliver) else 0f
+    val spread = if (shown > 1) (room / (shown - 1)).coerceAtLeast(minSliver) else 0f
+    val sliver = if (count > shown) spread else spread.coerceAtMost(maxSliver)
     val hiddenOne = if (count > shown) 1 else 0
     return (1..shown + hiddenOne).map { away ->
         val hidden = away > shown

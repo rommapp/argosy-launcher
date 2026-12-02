@@ -125,7 +125,7 @@ internal fun LibraryStackTileBox(
                 .clip(shape)
                 .background(tileFrameFill(theme.surfaceRaised))
                 .argosyFocusIndicators(
-                    focused = isFocused,
+                    focused = isFocused && !isEngaged,
                     indicators = FocusIndicators.Ring,
                     tint = ringTint,
                     shape = shape
@@ -179,7 +179,7 @@ internal fun LibraryStackTileBox(
                 }
             }
         }
-        TileKindBadge(icon = stack.kind.badgeIcon, modifier = Modifier.align(Alignment.TopStart))
+        TileKindBadge(icon = stack.kind.badgeIcon, modifier = Modifier.align(Alignment.BottomEnd))
         if (editModeLabel != null && isFocused) {
             TileModeTab(label = editModeLabel, modifier = Modifier.align(Alignment.TopEnd))
         }

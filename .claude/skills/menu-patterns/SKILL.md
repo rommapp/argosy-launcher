@@ -557,7 +557,11 @@ private fun interceptMyModal(state: SettingsUiState, method: InputMethod): Input
 
 ### Modal Focus Management
 - Modal focus is independent from main menu focus
-- Reset modal focus to 0 when opening (exception: pickers showing current value may pre-select it)
+- Reset modal focus to 0 when opening, except a chooser with a current choice: it opens on that
+  choice (`initialChoiceIndex` in `ui/components/ChooserCursor.kt`)
+- Focus is the only fill. A current choice shows a trailing check and an accent label, never a
+  fill; a current page or route in a navigation list shows an accent label plus the stripe
+  (`argosyFocusIndicators(selected = ...)` draws only the stripe)
 - Preserve main menu focus while modal is open
 - Modal content must scroll when it can overflow. `Modal` caps its height at 85% of the
   screen and gives its content column `weight(1f, fill = false)`, so put a list in a

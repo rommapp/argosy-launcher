@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.filled.SwapHoriz
@@ -293,7 +294,7 @@ private fun LayoutChoiceCard(
         modifier = modifier
             .clip(shape)
             .background(theme.surfaceRaised)
-            .argosyFocusIndicators(focused = focused, indicators = FocusIndicators.ListRow, selected = selected, shape = shape)
+            .argosyFocusIndicators(focused = focused, indicators = FocusIndicators.ListRow, shape = shape)
             .clickableNoFocus(onClick = onClick)
             .padding(Dimens.spacingMd),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -303,11 +304,22 @@ private fun LayoutChoiceCard(
             swaps = if (nintendo) NINTENDO_GLYPHS else XBOX_GLYPHS,
             variant = ControllerDiagramSize.MINI,
         )
-        Text(
-            text = stringResource(if (nintendo) R.string.setup_controller_nintendo else R.string.setup_controller_xbox),
-            style = MaterialTheme.typography.titleSmall,
-            color = if (focused) theme.focusAccent else theme.textPrimary,
-        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs),
+        ) {
+            Text(
+                text = stringResource(if (nintendo) R.string.setup_controller_nintendo else R.string.setup_controller_xbox),
+                style = MaterialTheme.typography.titleSmall,
+                color = if (focused || selected) theme.focusAccent else theme.textPrimary,
+            )
+            Icon(
+                imageVector = Icons.Default.Check,
+                contentDescription = null,
+                tint = if (selected) theme.focusAccent else Color.Transparent,
+                modifier = Modifier.size(Dimens.iconSm),
+            )
+        }
         Text(
             text = stringResource(
                 if (nintendo) R.string.setup_controller_nintendo_detail else R.string.setup_controller_xbox_detail

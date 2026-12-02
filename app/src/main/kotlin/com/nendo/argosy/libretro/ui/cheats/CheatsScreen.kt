@@ -18,8 +18,11 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -994,15 +997,15 @@ private fun VariantRow(
     isSelected: Boolean,
     onSelect: () -> Unit
 ) {
-    val backgroundColor = when {
-        isFocused -> MaterialTheme.colorScheme.primaryContainer
-        isSelected -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-        else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.2f)
-    }
-    val contentColor = if (isFocused) {
-        MaterialTheme.colorScheme.onPrimaryContainer
+    val backgroundColor = if (isFocused) {
+        MaterialTheme.colorScheme.primaryContainer
     } else {
-        MaterialTheme.colorScheme.onSurface
+        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.2f)
+    }
+    val contentColor = when {
+        isFocused -> MaterialTheme.colorScheme.onPrimaryContainer
+        isSelected -> MaterialTheme.colorScheme.primary
+        else -> MaterialTheme.colorScheme.onSurface
     }
     val secondaryColor = if (isFocused) {
         MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
@@ -1052,10 +1055,11 @@ private fun VariantRow(
                 color = secondaryColor
             )
             if (isSelected) {
-                Text(
-                    text = "*",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary
+                Icon(
+                    imageVector = Icons.Default.Check,
+                    contentDescription = null,
+                    tint = if (isFocused) contentColor else MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(Dimens.iconSm)
                 )
             }
         }

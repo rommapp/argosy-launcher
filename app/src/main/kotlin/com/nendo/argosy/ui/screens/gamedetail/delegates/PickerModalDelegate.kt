@@ -23,6 +23,9 @@ import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.ui.screens.gamedetail.ArtCandidate
 import com.nendo.argosy.ui.screens.gamedetail.artGridStep
 import com.nendo.argosy.ui.screens.gamedetail.pickerConfig
+import com.nendo.argosy.ui.screens.gamedetail.modals.emulatorPickerCurrentRow
+import com.nendo.argosy.ui.screens.gamedetail.modals.isActiveVariant
+import com.nendo.argosy.ui.components.initialChoiceIndex
 import dagger.hilt.android.qualifiers.ApplicationContext
 import com.nendo.argosy.data.platform.InstalledAppResolver
 import com.nendo.argosy.data.platform.LaunchableApp
@@ -236,6 +239,7 @@ class PickerModalDelegate @Inject constructor(
         gameId: Long,
         platformId: Long,
         platformSlug: String,
+        currentEmulatorName: String?,
         builtinEnabled: Boolean = true
     ) {
         if (emulatorDetector.installedEmulators.value.isEmpty()) {
@@ -254,7 +258,7 @@ class PickerModalDelegate @Inject constructor(
             it.copy(
                 showEmulatorPicker = true,
                 availableEmulators = available,
-                emulatorPickerFocusIndex = 0,
+                emulatorPickerFocusIndex = emulatorPickerCurrentRow(available, currentEmulatorName),
                 builtinCore = builtinCore
             )
         }
@@ -478,7 +482,7 @@ class PickerModalDelegate @Inject constructor(
             it.copy(
                 showVariantPicker = true,
                 variantPickerOptions = sorted,
-                variantPickerFocusIndex = 0,
+                variantPickerFocusIndex = initialChoiceIndex(sorted, isCurrent = { isActiveVariant(it, activeFileId) }),
                 variantPickerActiveFileId = activeFileId
             )
         }

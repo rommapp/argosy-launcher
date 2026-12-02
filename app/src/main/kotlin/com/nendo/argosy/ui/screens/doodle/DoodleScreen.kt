@@ -546,11 +546,8 @@ private fun SizeSelector(
                 modifier = Modifier
                     .clip(RoundedCornerShape(4.dp))
                     .background(
-                        when {
-                            isSizeFocused -> LocalArgosyTheme.current.focusAccent.copy(alpha = 0.15f)
-                            isSelected -> MaterialTheme.colorScheme.secondaryContainer
-                            else -> Color.Transparent
-                        }
+                        if (isSizeFocused) LocalArgosyTheme.current.focusAccent.copy(alpha = 0.15f)
+                        else Color.Transparent
                     )
                     .clickableNoFocus { onSizeSelect(size) }
                     .padding(horizontal = 8.dp, vertical = 4.dp),
@@ -561,7 +558,7 @@ private fun SizeSelector(
                     style = MaterialTheme.typography.labelMedium,
                     color = when {
                         isSizeFocused -> lerp(LocalArgosyTheme.current.focusAccent, Color.White, 0.45f)
-                        isSelected -> MaterialTheme.colorScheme.onSecondaryContainer
+                        isSelected -> MaterialTheme.colorScheme.primary
                         else -> MaterialTheme.colorScheme.onSurface
                     }
                 )

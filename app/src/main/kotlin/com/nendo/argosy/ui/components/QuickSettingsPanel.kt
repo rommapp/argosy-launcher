@@ -294,10 +294,6 @@ private fun QuickSettingsRailItem(
         modifier = Modifier
             .fillMaxWidth()
             .height(Dimens.quickPanelRailWidth)
-            .background(
-                if (isActive) theme.focusAccent.copy(alpha = ComponentDefaults.QuickPanel.selectedFillAlpha)
-                else Color.Transparent
-            )
             .argosyFocusIndicators(focused = false, selected = isActive, indicators = RailActiveIndicator)
             .clickableNoFocus(onClick = onClick),
         contentAlignment = Alignment.Center

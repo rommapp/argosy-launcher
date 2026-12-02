@@ -45,8 +45,8 @@ private fun focusedLabelColor(focused: Boolean): Color {
 }
 
 /**
- * A single-select row: selected draws the selected fill and a trailing check, focus draws the
- * focus fill. A row with [enabled] false is dimmed and takes no tap.
+ * A single-select row: selected draws an accent icon and title and a trailing check, focus draws
+ * the focus fill. A row with [enabled] false is dimmed and takes no tap.
  */
 @Composable
 fun SetupChoiceRow(
@@ -71,7 +71,6 @@ fun SetupChoiceRow(
                 .argosyFocusIndicators(
                     focused = focused,
                     indicators = FocusIndicators.ListRow,
-                    selected = selected,
                     shape = shape,
                 )
                 .clickableNoFocus(enabled = enabled, onClick = onClick)
@@ -83,14 +82,14 @@ fun SetupChoiceRow(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = if (focused) theme.focusAccent else theme.textDim,
+                tint = if (focused || selected) theme.focusAccent else theme.textDim,
                 modifier = Modifier.size(Dimens.iconMd),
             )
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleSmall,
-                    color = focusedLabelColor(focused),
+                    color = if (selected && !focused) theme.focusAccent else focusedLabelColor(focused),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )

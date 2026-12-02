@@ -49,6 +49,8 @@ import com.nendo.argosy.core.emulator.EmulatorDownloadState
 import com.nendo.argosy.ui.screens.settings.EmulatorPickerInfo
 import com.nendo.argosy.ui.screens.settings.EmulatorUpdateInfo
 import com.nendo.argosy.ui.screens.settings.pickerDownloadBaseIndex
+import com.nendo.argosy.ui.screens.settings.pickerIsAutoCurrent
+import com.nendo.argosy.ui.screens.settings.pickerIsCurrent
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.input.ModalPresenceEffect
 import com.nendo.argosy.ui.theme.Dimens
@@ -177,7 +179,7 @@ fun EmulatorPickerPopup(
                 items(visibleItems, key = { it.key }) { item ->
                     when (item) {
                         PickerItem.AutoItem -> {
-                            val isCurrentEmulator = info.selectedEmulatorName == null
+                            val isCurrentEmulator = pickerIsAutoCurrent(info)
                             EmulatorPickerItem(
                                 name = stringResource(R.string.settings_emulator_picker_auto_name),
                                 subtitle = stringResource(R.string.settings_emulator_picker_auto_subtitle),
@@ -189,7 +191,7 @@ fun EmulatorPickerPopup(
                         }
 
                         is PickerItem.InstalledItem -> {
-                            val isCurrentEmulator = item.emulator.def.displayName == info.selectedEmulatorName
+                            val isCurrentEmulator = pickerIsCurrent(info, item.emulator)
                             val updateInfo = info.updates[item.emulator.def.id]
                             val isDownloading = info.downloadingEmulatorId == item.emulator.def.id
                             val downloadState = if (isDownloading) info.downloadState else EmulatorDownloadState.Idle
@@ -350,11 +352,8 @@ private fun EmulatorPickerItem(
             .fillMaxWidth()
             .clip(RoundedCornerShape(Dimens.radiusMd))
             .background(
-                when {
-                    isHighlighted -> LocalArgosyTheme.current.focusAccent.copy(alpha = 0.15f)
-                    isCurrentEmulator -> MaterialTheme.colorScheme.surfaceVariant
-                    else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-                }
+                if (isHighlighted) LocalArgosyTheme.current.focusAccent.copy(alpha = 0.15f)
+                else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
             )
             .clickableNoFocus(enabled = !isDisabled, onClick = onClick)
     ) {
@@ -369,8 +368,11 @@ private fun EmulatorPickerItem(
                 Text(
                     text = name,
                     style = MaterialTheme.typography.titleMedium,
-                    color = (if (isHighlighted) focusContent
-                            else MaterialTheme.colorScheme.onSurface).copy(alpha = contentAlpha)
+                    color = when {
+                        isHighlighted -> focusContent
+                        isCurrentEmulator -> MaterialTheme.colorScheme.primary
+                        else -> MaterialTheme.colorScheme.onSurface
+                    }.copy(alpha = contentAlpha)
                 )
                 if (subtitle != null) {
                     Text(

@@ -30,18 +30,17 @@ import androidx.compose.ui.unit.dp
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.Motion
-import com.nendo.argosy.ui.theme.SurfaceRole
 import com.nendo.argosy.ui.theme.motionEnter
 import com.nendo.argosy.ui.theme.motionExit
 import com.nendo.argosy.ui.util.clickableNoFocus
 
 internal const val DRAWER_FOCUS_WASH_ALPHA = 0.15f
-private const val NAV_ROW_SELECTED_FILL_ALPHA = 0.5f
 private const val NAV_ROW_DISABLED_ALPHA = 0.4f
 
 /**
- * Navigation drawer row: a primary left indicator while focused, the icon, then the label.
- * Setting [labelVisible] to false animates the label and [trailing] out so the row narrows
+ * Navigation drawer row: the icon, then the label. Focus draws the accent wash. The current
+ * destination, [isSelected], draws the primary left stripe and an accent icon and label, never a
+ * fill. Setting [labelVisible] to false animates the label and [trailing] out so the row narrows
  * to its icon. A disabled row keeps its focus visuals and dims its content.
  */
 @Composable
@@ -56,13 +55,10 @@ fun NavDrawerRow(
     labelVisible: Boolean = true,
     trailing: @Composable RowScope.() -> Unit = {}
 ) {
-    val backgroundColor = when {
-        isFocused -> LocalArgosyTheme.current.focusAccent.copy(alpha = DRAWER_FOCUS_WASH_ALPHA)
-        isSelected -> materialColor(
-            SurfaceRole.PANEL,
-            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = NAV_ROW_SELECTED_FILL_ALPHA)
-        )
-        else -> Color.Transparent
+    val backgroundColor = if (isFocused) {
+        LocalArgosyTheme.current.focusAccent.copy(alpha = DRAWER_FOCUS_WASH_ALPHA)
+    } else {
+        Color.Transparent
     }
 
     val baseContentColor = if (isFocused || isSelected) {
@@ -72,7 +68,7 @@ fun NavDrawerRow(
     }
     val contentColor = if (enabled) baseContentColor else baseContentColor.copy(alpha = NAV_ROW_DISABLED_ALPHA)
 
-    val indicatorWidth = if (isFocused) Dimens.spacingXs else 0.dp
+    val indicatorWidth = if (isSelected) Dimens.spacingXs else 0.dp
     val shape = RoundedCornerShape(topEnd = Dimens.radiusMd, bottomEnd = Dimens.radiusMd)
 
     Row(
@@ -90,7 +86,7 @@ fun NavDrawerRow(
                 .height(Dimens.spacingXxl)
                 .background(MaterialTheme.colorScheme.primary)
         )
-        Spacer(modifier = Modifier.width(if (isFocused) (Dimens.spacingLg - Dimens.spacingXs) else Dimens.spacingLg))
+        Spacer(modifier = Modifier.width(if (isSelected) (Dimens.spacingLg - Dimens.spacingXs) else Dimens.spacingLg))
         Icon(
             imageVector = icon,
             contentDescription = label,

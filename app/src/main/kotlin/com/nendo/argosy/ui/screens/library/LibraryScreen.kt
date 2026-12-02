@@ -97,6 +97,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.nendo.argosy.R
+import com.nendo.argosy.ui.primitives.currentTabUnderline
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.Motion
@@ -1458,17 +1459,19 @@ internal fun FilterMenuOverlay(
                                     )
                                 } else Modifier
                             )
-                            .background(
-                                if (isCurrent) LocalArgosyTheme.current.focusAccent.copy(alpha = 0.15f)
-                                    .compositeOver(MaterialTheme.colorScheme.surface)
-                                else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+                            .currentTabUnderline(
+                                visible = isCurrent,
+                                color = LocalArgosyTheme.current.focusAccent,
+                                thickness = Dimens.borderThick,
+                                inset = Dimens.spacingMd
                             )
                             .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm)
                     ) {
                         Text(
                             text = stringResource(category.labelRes),
                             style = MaterialTheme.typography.labelMedium,
-                            color = if (isCurrent) lerp(LocalArgosyTheme.current.focusAccent, Color.White, 0.45f)
+                            color = if (isCurrent) LocalArgosyTheme.current.focusAccent
                                     else MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                             softWrap = false
@@ -1550,6 +1553,7 @@ internal fun FilterMenuOverlay(
                             label = option,
                             isFocused = isFocused,
                             isSelected = isSelected,
+                            isMultiSelect = isMultiSelect,
                             onClick = { onOptionSelect(index) }
                         )
                     }
@@ -1644,6 +1648,7 @@ private fun FilterOptionItem(
     label: String,
     isFocused: Boolean,
     isSelected: Boolean,
+    isMultiSelect: Boolean,
     onClick: () -> Unit
 ) {
     Row(
@@ -1652,11 +1657,11 @@ private fun FilterOptionItem(
             .clip(RoundedCornerShape(Dimens.radiusMd))
             .clickableNoFocus(onClick = onClick)
             .background(
-                when {
-                    isFocused -> LocalArgosyTheme.current.focusAccent.copy(alpha = 0.15f)
+                if (isFocused) {
+                    LocalArgosyTheme.current.focusAccent.copy(alpha = 0.15f)
                         .compositeOver(MaterialTheme.colorScheme.surface)
-                    isSelected -> MaterialTheme.colorScheme.surfaceVariant
-                    else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                } else {
+                    MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
                 }
             )
             .padding(Dimens.spacingMd),
@@ -1666,8 +1671,11 @@ private fun FilterOptionItem(
         Text(
             text = label,
             style = MaterialTheme.typography.bodyMedium,
-            color = if (isFocused) lerp(LocalArgosyTheme.current.focusAccent, Color.White, 0.45f)
-                    else MaterialTheme.colorScheme.onSurface
+            color = when {
+                isFocused -> lerp(LocalArgosyTheme.current.focusAccent, Color.White, 0.45f)
+                isSelected && !isMultiSelect -> MaterialTheme.colorScheme.primary
+                else -> MaterialTheme.colorScheme.onSurface
+            }
         )
         if (isSelected) {
             Icon(

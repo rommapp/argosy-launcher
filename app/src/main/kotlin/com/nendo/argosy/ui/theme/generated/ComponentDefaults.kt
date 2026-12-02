@@ -788,7 +788,6 @@ object ComponentDefaults {
     }
 
     object QuickPanel {
-        const val selectedFillAlpha = 0.108f
         const val offlineAvatarAlpha = 0.6f
         const val disabledContentAlpha = 0.38f
         const val sectionLabelTrackingSp = 1.5f

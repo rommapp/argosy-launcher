@@ -306,19 +306,18 @@ private fun OverlayRow(
 ) {
     val theme = LocalArgosyTheme.current
     val shape = RoundedCornerShape(Dimens.radiusControl)
-    val tint = if (focused) theme.focusAccent else theme.textPrimary
+    val tint = if (focused || selected) theme.focusAccent else theme.textPrimary
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = Dimens.menuRowHeight)
+            .clip(shape)
+            .background(theme.surfaceElevated)
             .argosyFocusIndicators(
                 focused = focused,
                 indicators = FocusIndicators.ListRow,
-                selected = selected,
                 shape = shape
             )
-            .clip(shape)
-            .background(theme.surfaceElevated)
             .clickableNoFocus(onClick = onClick)
             .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm),
         verticalAlignment = Alignment.CenterVertically,

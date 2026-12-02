@@ -17,16 +17,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.primitives.InputGlyph
+import com.nendo.argosy.ui.primitives.currentTabUnderline
 import com.nendo.argosy.ui.quickmenu.QuickMenuOrb
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
@@ -84,24 +81,15 @@ private fun TopTab(
     val theme = LocalArgosyTheme.current
     val shape = RoundedCornerShape(Dimens.radiusMd)
     val accent = theme.focusAccent
-    val selectedFill = if (isSelected) accent.copy(alpha = ComponentDefaults.QuickPanel.selectedFillAlpha) else Color.Transparent
-    val indicatorHeight = Dimens.borderThick
-    val indicatorInset = Dimens.spacingMd
     Column(
         modifier = modifier
             .clip(shape)
-            .background(selectedFill, shape)
-            .drawBehind {
-                if (!isSelected) return@drawBehind
-                val h = indicatorHeight.toPx()
-                val inset = indicatorInset.toPx().coerceAtMost(size.width / 4f)
-                drawRoundRect(
-                    color = accent,
-                    topLeft = Offset(inset, size.height - h),
-                    size = Size(size.width - inset * 2f, h),
-                    cornerRadius = CornerRadius(h / 2f, h / 2f)
-                )
-            }
+            .currentTabUnderline(
+                visible = isSelected,
+                color = accent,
+                thickness = Dimens.borderThick,
+                inset = Dimens.spacingMd
+            )
             .clickableNoFocus(onClick = onClick)
             .padding(vertical = Dimens.spacingXs),
         horizontalAlignment = Alignment.CenterHorizontally,

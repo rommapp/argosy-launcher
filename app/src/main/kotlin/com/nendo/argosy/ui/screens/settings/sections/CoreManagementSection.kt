@@ -364,10 +364,10 @@ private fun CoreChip(
     }
 
     val chipShape = RoundedCornerShape(Dimens.radiusPill)
-    val background = when {
-        isFocused -> theme.focusAccent.copy(alpha = 0.15f).compositeOver(theme.surfaceElevated)
-        core.isActive -> theme.focusAccent.copy(alpha = 0.108f).compositeOver(theme.surfaceElevated)
-        else -> theme.surfaceElevated
+    val background = if (isFocused) {
+        theme.focusAccent.copy(alpha = 0.15f).compositeOver(theme.surfaceElevated)
+    } else {
+        theme.surfaceElevated
     }
 
     Box(

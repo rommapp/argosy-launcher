@@ -288,7 +288,7 @@ private fun VersionRow(
         modifier = Modifier
             .fillMaxWidth()
             .clip(shape)
-            .argosyFocusIndicators(focused = focused, indicators = FocusIndicators.ListRow, selected = selected, shape = shape)
+            .argosyFocusIndicators(focused = focused, indicators = FocusIndicators.NavRow, selected = selected, shape = shape)
             .clickableNoFocus(onClick = onClick)
             .padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingXs)
     ) {
@@ -299,7 +299,7 @@ private fun VersionRow(
             Text(
                 text = release.tag,
                 style = MaterialTheme.typography.bodyMedium,
-                color = theme.textPrimary
+                color = if (selected && !focused) theme.focusAccent else theme.textPrimary
             )
             if (release.prerelease) {
                 Text(

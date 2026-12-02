@@ -250,7 +250,6 @@ private fun MultiSelectRow(label: String, focused: Boolean, checked: Boolean, on
             .argosyFocusIndicators(
                 focused = focused,
                 indicators = FocusIndicators.ListRow,
-                selected = checked,
                 shape = RoundedCornerShape(Dimens.radiusControl)
             )
             .clickableNoFocus(onClick = onClick)

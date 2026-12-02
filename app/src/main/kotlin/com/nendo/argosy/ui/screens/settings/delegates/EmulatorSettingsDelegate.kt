@@ -41,6 +41,7 @@ import com.nendo.argosy.ui.screens.settings.PlatformEmulatorConfig
 import com.nendo.argosy.ui.screens.settings.pickerDownloadBaseIndex
 import com.nendo.argosy.ui.screens.settings.pickerEmulatorIdAt
 import com.nendo.argosy.ui.screens.settings.pickerIndexOf
+import com.nendo.argosy.ui.screens.settings.pickerInitialFocus
 import com.nendo.argosy.ui.screens.settings.pickerItemCount
 import com.nendo.argosy.ui.screens.settings.SavePathModalInfo
 import com.nendo.argosy.ui.screens.settings.VariantOption
@@ -190,20 +191,21 @@ class EmulatorSettingsDelegate @Inject constructor(
                 null
             }
 
+            val info = EmulatorPickerInfo(
+                platformId = config.platform.id,
+                platformSlug = config.platform.slug,
+                platformName = config.platform.name,
+                installedEmulators = config.availableEmulators,
+                downloadableEmulators = config.downloadableEmulators,
+                selectedEmulatorName = config.selectedEmulator,
+                updates = updateMap,
+                builtinCore = builtinCore
+            )
             _state.update {
                 it.copy(
                     showEmulatorPicker = true,
-                    emulatorPickerInfo = EmulatorPickerInfo(
-                        platformId = config.platform.id,
-                        platformSlug = config.platform.slug,
-                        platformName = config.platform.name,
-                        installedEmulators = config.availableEmulators,
-                        downloadableEmulators = config.downloadableEmulators,
-                        selectedEmulatorName = config.selectedEmulator,
-                        updates = updateMap,
-                        builtinCore = builtinCore
-                    ),
-                    emulatorPickerFocusIndex = 0
+                    emulatorPickerInfo = info,
+                    emulatorPickerFocusIndex = pickerInitialFocus(info)
                 )
             }
         }

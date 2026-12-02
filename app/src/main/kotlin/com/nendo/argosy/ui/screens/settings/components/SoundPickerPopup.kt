@@ -130,11 +130,8 @@ private fun SoundPickerItem(
             .fillMaxWidth()
             .clip(RoundedCornerShape(Dimens.radiusMd))
             .background(
-                when {
-                    isFocused -> LocalArgosyTheme.current.focusAccent.copy(alpha = 0.15f)
-                    isSelected -> MaterialTheme.colorScheme.surfaceVariant
-                    else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-                }
+                if (isFocused) LocalArgosyTheme.current.focusAccent.copy(alpha = 0.15f)
+                else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
             )
             .clickableNoFocus(onClick = onClick)
             .padding(Dimens.spacingMd),
@@ -144,8 +141,11 @@ private fun SoundPickerItem(
         Text(
             text = name,
             style = MaterialTheme.typography.titleMedium,
-            color = if (isFocused) focusContent
-                    else MaterialTheme.colorScheme.onSurface
+            color = when {
+                isFocused -> focusContent
+                isSelected -> MaterialTheme.colorScheme.primary
+                else -> MaterialTheme.colorScheme.onSurface
+            }
         )
         if (isSelected) {
             Icon(

@@ -56,8 +56,6 @@ private fun CustomGridState.tilePickerUi(): FullScreenPickerUi {
 
 private fun CustomGridState.pageChooserUi(chooser: PageChooserState): FullScreenPickerUi {
     val focused = chooser.entries.getOrNull(chooser.focusIndex)?.takeIf { !chooser.searchFocused }
-    val settings = chooserSettings(chooser)
-    val focusGameId = focusedCollection?.focusGameId
     return FullScreenPickerUi(
         kind = GridPickerKind.PAGE,
         titleRes = chooser.titleRes,
@@ -72,8 +70,7 @@ private fun CustomGridState.pageChooserUi(chooser: PageChooserState): FullScreen
                 isHeader = entry.isHeader,
                 themeTitle = entry.themeLabel,
                 themeSubtitle = entry.themeSubtitle,
-                isCurrent = chooser.kind != PageChooserKind.DECOR &&
-                    entry.action?.let { isCurrentChoice(it, settings, chooser.gameId, focusGameId) } == true
+                isCurrent = isCurrentEntry(chooser, entry)
             )
         },
         focusIndex = chooser.focusIndex,
@@ -111,6 +108,19 @@ fun CustomGridState.offersTileAudio(chooser: PageChooserState): Boolean {
     }
     return tiles.any { it.target is HomeTileTargetRef.Media || it.target is HomeTileTargetRef.LocalMedia }
 }
+
+/**
+ * Whether [entry] is the choice already in effect for what [chooser] decorates. The decor chooser
+ * places a new picture each time and has no current row.
+ */
+fun CustomGridState.isCurrentEntry(chooser: PageChooserState, entry: PageChooserEntry): Boolean {
+    if (chooser.kind == PageChooserKind.DECOR) return false
+    val action = entry.action ?: return false
+    return isCurrentChoice(action, chooserSettings(chooser), chooser.gameId, focusedCollection?.focusGameId)
+}
+
+fun CustomGridState.initialChooserFocus(chooser: PageChooserState, entries: List<PageChooserEntry>): Int =
+    initialChoiceIndex(entries, isCurrent = { isCurrentEntry(chooser, it) }, isChoosable = { !it.isHeader })
 
 private fun CustomGridState.chooserSettings(chooser: PageChooserState): GridPageSettings {
     val section = chooser.sectionStart

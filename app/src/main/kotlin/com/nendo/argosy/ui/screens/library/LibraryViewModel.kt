@@ -1714,10 +1714,11 @@ class LibraryViewModel @Inject constructor(
         val wasShowing = _uiState.value.showFilterMenu
         _uiState.update { state ->
             val newShowFilter = !state.showFilterMenu
+            val panel = if (newShowFilter) state.filterPanel.opened() else state.filterPanel
             state.copy(
                 showFilterMenu = newShowFilter,
-                filterCategoryIndex = if (newShowFilter) 0 else state.filterCategoryIndex,
-                filterOptionIndex = if (newShowFilter) 0 else state.filterOptionIndex
+                filterCategoryIndex = panel.categoryIndex,
+                filterOptionIndex = panel.optionIndex
             )
         }
         if (!wasShowing) {

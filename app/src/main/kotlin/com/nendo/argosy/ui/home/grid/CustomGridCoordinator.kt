@@ -41,6 +41,7 @@ import com.nendo.argosy.ui.components.PageChooserAction
 import com.nendo.argosy.ui.components.PageChooserEntry
 import com.nendo.argosy.ui.components.PageChooserKind
 import com.nendo.argosy.ui.components.PageChooserState
+import com.nendo.argosy.ui.components.initialChooserFocus
 import com.nendo.argosy.ui.components.RaTileStatus
 import com.nendo.argosy.ui.components.TileEditMode
 import com.nendo.argosy.ui.components.TilePickerAction
@@ -1483,7 +1484,7 @@ class CustomGridCoordinator(
                     pageChooser = current.copy(
                         entries = entries,
                         isLoading = false,
-                        focusIndex = entries.indexOfFirst { !it.isHeader }.coerceAtLeast(0)
+                        focusIndex = state.initialChooserFocus(current, entries)
                     )
                 )
             }

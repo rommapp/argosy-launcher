@@ -195,7 +195,7 @@ private fun MediaMenuRow(
     val theme = LocalArgosyTheme.current
     val contentColor = when {
         focused -> lerp(theme.focusAccent, Color.White, 0.45f)
-        selected -> theme.textPrimary
+        selected -> theme.focusAccent
         else -> theme.textDim
     }
 

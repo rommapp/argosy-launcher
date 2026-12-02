@@ -26,6 +26,9 @@ import com.nendo.argosy.ui.theme.Dimens
 
 private const val VARIANT_TAG_SEPARATOR = " • "
 
+fun isActiveVariant(variant: VariantOption, activeFileId: Long?): Boolean =
+    variant.isDownloaded && variant.fileId == activeFileId
+
 @Composable
 fun VariantPickerModal(
     variants: List<VariantOption>,
@@ -93,7 +96,7 @@ fun VariantPickerModal(
                         },
                         trailingTint = if (!downloaded && canDownload) MaterialTheme.colorScheme.primary else null,
                         isFocused = focusIndex == index,
-                        isSelected = showActiveMarker && downloaded && variant.fileId == activeFileId,
+                        isSelected = showActiveMarker && isActiveVariant(variant, activeFileId),
                         isEnabled = downloaded || canDownload,
                         onClick = {
                             if (downloaded) {

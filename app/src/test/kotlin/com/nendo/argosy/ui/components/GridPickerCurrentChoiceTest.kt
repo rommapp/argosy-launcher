@@ -101,6 +101,54 @@ class GridPickerCurrentChoiceTest {
         assertEquals(listOf("silent"), grid.pickerUi()?.rows?.filter { it.isCurrent }?.map { it.title })
     }
 
+    private fun opensOn(chooser: PageChooserState, look: GridPageSettings): Int =
+        CustomGridState(pageSettings = mapOf(0 to look), pageChooser = chooser)
+            .initialChooserFocus(chooser, chooser.entries)
+
+    @Test
+    fun `the music chooser opens on the sound in effect, never on a header`() {
+        assertEquals(0, opensOn(music, GridPageSettings()))
+        assertEquals(2, opensOn(music, GridPageSettings(audioKind = PageAudioKind.TILE)))
+        assertEquals(5, opensOn(music, GridPageSettings(audioKind = PageAudioKind.THEME, audioPath = "/b.ogg")))
+    }
+
+    @Test
+    fun `a chooser with no choice in effect opens on its first row`() {
+        val stale = GridPageSettings(audioKind = PageAudioKind.THEME, audioPath = "/gone.ogg")
+
+        assertEquals(0, opensOn(music, stale))
+    }
+
+    @Test
+    fun `the backdrop chooser opens on the backdrop in effect`() {
+        val root = PageChooserState(
+            kind = PageChooserKind.BACKDROP,
+            page = 0,
+            entries = listOf(
+                PageChooserEntry(label = "art", action = PageChooserAction.BrowseGameArt),
+                PageChooserEntry(label = "file", action = PageChooserAction.OpenFileBrowser),
+                PageChooserEntry(label = "none", action = PageChooserAction.ClearBackdrop)
+            )
+        )
+
+        assertEquals(2, opensOn(root, GridPageSettings()))
+        assertEquals(1, opensOn(root, GridPageSettings(backgroundKind = PageBackgroundKind.FILE)))
+    }
+
+    @Test
+    fun `the decor chooser opens on its first row`() {
+        val decor = PageChooserState(
+            kind = PageChooserKind.DECOR,
+            page = 0,
+            entries = listOf(
+                PageChooserEntry(label = "group", isHeader = true),
+                PageChooserEntry(label = "art", action = PageChooserAction.BrowseGameArt)
+            )
+        )
+
+        assertEquals(1, opensOn(decor, GridPageSettings(backgroundKind = PageBackgroundKind.GAME_ART)))
+    }
+
     @Test
     fun `the decor chooser marks nothing`() {
         val decor = PageChooserState(

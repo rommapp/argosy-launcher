@@ -261,19 +261,12 @@ internal fun RegionPickerItem(
     val emphasized = isFocused || isHeld
     val emphasisColor = lerp(theme.focusAccent, Color.White, 0.45f)
     val focusFill = materialColor(SurfaceRole.FOCUS)
-    val selectedFill = materialColor(SurfaceRole.PANEL, MaterialTheme.colorScheme.surfaceVariant)
     val restingFill = materialColor(SurfaceRole.PANEL, MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
     Row(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(Dimens.radiusMd))
-            .background(
-                when {
-                    emphasized -> focusFill
-                    isSelected -> selectedFill
-                    else -> restingFill
-                }
-            )
+            .background(if (emphasized) focusFill else restingFill)
             .then(
                 if (isHeld) {
                     Modifier.border(

@@ -233,7 +233,6 @@ private fun EpisodePickerActionButton(
             .argosyFocusIndicators(
                 focused = isFocused,
                 indicators = FocusIndicators.Button,
-                selected = isPrimary,
                 shape = shape
             )
             .clickableNoFocus(enabled = isEnabled, onClick = onClick)
@@ -245,7 +244,8 @@ private fun EpisodePickerActionButton(
             style = MaterialTheme.typography.labelLarge,
             color = when {
                 !isEnabled -> theme.textMute
-                isFocused || isPrimary -> theme.textPrimary
+                isFocused -> theme.textPrimary
+                isPrimary -> theme.focusAccent
                 else -> theme.textDim
             },
             maxLines = 1,

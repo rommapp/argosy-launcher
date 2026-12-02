@@ -99,7 +99,7 @@ data class FilterPanelState(
             }
         }
 
-    fun opened(): FilterPanelState = copy(categoryIndex = 0, optionIndex = 0)
+    fun opened(): FilterPanelState = withCategory(FilterCategory.entries.first())
 
     fun movedCategory(delta: Int): FilterPanelState {
         val categories = availableCategories
@@ -111,7 +111,18 @@ data class FilterPanelState(
     }
 
     fun withCategory(category: FilterCategory): FilterPanelState =
-        copy(categoryIndex = FilterCategory.entries.indexOf(category), optionIndex = 0)
+        copy(categoryIndex = FilterCategory.entries.indexOf(category), optionIndex = currentChoiceIn(category))
+
+    private fun currentChoiceIn(category: FilterCategory): Int = when (category) {
+        FilterCategory.SORT -> selectedSortIndex
+        FilterCategory.SOURCE -> selectedSourceIndex
+        FilterCategory.PLAYERS -> selectedPlayersIndex.coerceAtLeast(0)
+        FilterCategory.SEARCH,
+        FilterCategory.PLATFORM,
+        FilterCategory.GENRE,
+        FilterCategory.REGION,
+        FilterCategory.SERIES -> 0
+    }
 
     fun movedOption(delta: Int): FilterPanelState {
         val stopCount = currentOptionCount + filterLeadingStops

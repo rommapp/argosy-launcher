@@ -398,7 +398,6 @@ private fun PickerRowItem(row: PickerRow, compact: Boolean, isFocused: Boolean, 
             .argosyFocusIndicators(
                 focused = isFocused,
                 indicators = FocusIndicators.ListRow,
-                selected = row.isCurrent,
                 shape = shape
             )
             .clickableNoFocus(onClick = onClick)
@@ -413,7 +412,7 @@ private fun PickerRowItem(row: PickerRow, compact: Boolean, isFocused: Boolean, 
                 text = row.themeTitle?.takeIf { themed }
                     ?: row.title.ifBlank { row.titleRes?.let { stringResource(it) }.orEmpty() },
                 style = MaterialTheme.typography.bodyLarge,
-                color = theme.textPrimary,
+                color = if (row.isCurrent) theme.focusAccent else theme.textPrimary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )

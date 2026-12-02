@@ -195,7 +195,6 @@ private fun FunctionKeyView(
     KeySurface(
         fill = theme.surfaceElevated,
         focused = focused,
-        selected = shiftActive,
         enabled = state.enabled,
         onTap = onTap,
         onLongPress = onLongPress,
@@ -283,7 +282,6 @@ internal fun KeySurface(
     onTap: () -> Unit,
     onLongPress: () -> Unit,
     modifier: Modifier = Modifier,
-    selected: Boolean = false,
     focusTint: Color? = null,
     content: @Composable RowScope.() -> Unit
 ) {
@@ -302,7 +300,6 @@ internal fun KeySurface(
             .argosyFocusIndicators(
                 focused = focused,
                 indicators = FocusIndicators(fill = true, ring = true),
-                selected = selected,
                 tint = focusTint,
                 shape = shape
             )

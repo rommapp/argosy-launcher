@@ -32,6 +32,24 @@ class EmulatorPickerLayoutTest {
     }
 
     @Test
+    fun `the picker opens on the emulator in effect`() {
+        val installed = listOf(InstalledEmulator(edenNx2, "1.0", 1), InstalledEmulator(edenDuo, "0.3.54", 1))
+        val picker = info(installed, emptyList())
+
+        assertEquals(0, pickerInitialFocus(picker))
+        assertEquals(1, pickerInitialFocus(picker.copy(selectedEmulatorName = edenNx2.displayName)))
+        assertEquals(2, pickerInitialFocus(picker.copy(selectedEmulatorName = edenDuo.displayName)))
+    }
+
+    @Test
+    fun `a selection no installed emulator carries opens the picker at the top`() {
+        val picker = info(listOf(InstalledEmulator(edenDuo, "0.3.54", 1)), listOf(edenNx2))
+
+        assertEquals(0, pickerInitialFocus(picker.copy(selectedEmulatorName = "Gone")))
+        assertEquals(0, pickerInitialFocus(info(emptyList(), listOf(edenNx2)).copy(selectedEmulatorName = "Gone")))
+    }
+
+    @Test
     fun `an emulator keeps focus when it moves from downloads to installed`() {
         val before = info(emptyList(), listOf(edenNx2, edenDuo))
         val after = info(listOf(InstalledEmulator(edenDuo, "0.3.54", 1)), listOf(edenNx2))

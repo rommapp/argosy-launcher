@@ -49,6 +49,7 @@ import com.nendo.argosy.ui.screens.settings.ShaderStackState
 import com.nendo.argosy.ui.screens.settings.components.LocalSettingsTouchFocus
 import com.nendo.argosy.ui.screens.settings.components.ShaderPickerModal
 import com.nendo.argosy.ui.primitives.StepperControl
+import com.nendo.argosy.ui.primitives.currentTabUnderline
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.Motion
@@ -213,21 +214,23 @@ private fun ShaderTabBar(
             val isSelected = index == selectedIndex
             val isHeld = index == heldIndex
             val focusAccent = LocalArgosyTheme.current.focusAccent
-            val bgColor = when {
-                isHeld -> focusAccent.copy(alpha = 0.3f)
-                isSelected -> focusAccent.copy(alpha = 0.15f)
-                else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-            }
-            val textColor = if (isSelected) {
-                lerp(focusAccent, Color.White, 0.45f)
+            val bgColor = if (isHeld) {
+                focusAccent.copy(alpha = 0.3f)
             } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
+                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
             }
+            val textColor = if (isSelected) focusAccent else MaterialTheme.colorScheme.onSurfaceVariant
 
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(Dimens.radiusMd))
                     .background(bgColor)
+                    .currentTabUnderline(
+                        visible = isSelected && !isHeld,
+                        color = focusAccent,
+                        thickness = Dimens.borderThick,
+                        inset = Dimens.spacingMd
+                    )
                     .then(
                         if (isHeld) {
                             Modifier.border(

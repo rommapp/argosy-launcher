@@ -49,6 +49,12 @@ data class SigilRoute(
     val libretro: Boolean = false
 )
 
+/**
+ * Where a restore places a game's save. [anchored] is false for a placement that stores no Sigil
+ * sync state for [route]'s root.
+ */
+data class SigilRestoreTarget(val route: SigilRoute, val anchored: Boolean)
+
 sealed class SigilCollect {
     data object NotRouted : SigilCollect()
     data object Absent : SigilCollect()
@@ -129,6 +135,32 @@ class SigilSaveHandler @Inject constructor(
         private const val TAG = "SigilSaveHandler"
         private const val NEUTRAL_SRAM_NAME = "save.sram"
         private val SRAM_NAMED_SINGLE_PLATFORMS = setOf("gb", "gbc", "gba")
+        private val OWN_FORM_PLATFORMS = setOf("gba")
+        private const val GBA_CLOCK_FOOTER = 16L
+        private const val GBA_FOOTER_ALIGNMENT = 512L
+        private const val VBA_NEXT_FILE_SIZE = 0x22000L
+        private const val GBA_CORE_SAVE_MEMORY = 0x20000L
+
+        /**
+         * Whether a restore on [platformSlug] still places through the game's own Sigil layout when
+         * [unitsEnabled] is false: the platforms whose layouts rewrite any emulator's raw file into
+         * the form the target emulator reads.
+         */
+        fun restoresInOwnForm(platformSlug: String, unitsEnabled: Boolean): Boolean =
+            !unitsEnabled && PlatformDefinitions.getCanonicalSlug(platformSlug) in OWN_FORM_PLATFORMS
+
+        /**
+         * Whether a [length]-byte save on [platformSlug] is another emulator's form that the
+         * built-in core refuses, being longer than its 128 KiB save memory: standalone mGBA's
+         * 16-byte clock footer past 128 KiB of flash, or VBA Next's 136 KiB file. A shorter
+         * footered file loads as it is, with the clock where the core reads it.
+         */
+        fun needsFormRepair(platformSlug: String, length: Long): Boolean {
+            if (PlatformDefinitions.getCanonicalSlug(platformSlug) !in OWN_FORM_PLATFORMS) return false
+            if (length <= GBA_CORE_SAVE_MEMORY) return false
+            val footered = length % GBA_FOOTER_ALIGNMENT == GBA_CLOCK_FOOTER
+            return footered || length == VBA_NEXT_FILE_SIZE
+        }
 
         private val LAYOUTS: Map<String, Map<String, String>> = mapOf(
             "gc" to mapOf("dolphin" to "dolphin_standalone", "dolphin_mmjr" to "dolphin_standalone"),
@@ -146,7 +178,7 @@ class SigilSaveHandler @Inject constructor(
             "wiiu" to mapOf("cemu" to "cemu", "cemu_dualscreen" to "cemu"),
             "3ds" to mapOf(
                 "citra" to "citra", "citra_mmj" to "citra", "borked3ds" to "citra",
-                "azahar" to "azahar", "lime3ds" to "lime3ds"
+                "azahar" to "azahar", "lime3ds" to "lime3ds", "pokedaisy" to "citra"
             ),
             "dreamcast" to mapOf("flycast" to FLYCAST_STANDALONE_LAYOUT),
             "gba" to mapOf("pokedaisy" to MGBA_STANDALONE_LAYOUT)
@@ -690,26 +722,68 @@ class SigilSaveHandler @Inject constructor(
         unitFile: File,
         emulatorId: String? = null
     ): SigilRestore = withContext(Dispatchers.IO) {
-        val route = route(gameId, emulatorId) ?: return@withContext SigilRestore.NotRouted
-        restoreInto(route, gameId, unitFile.readBytes())
+        val target = restoreTarget(gameId, emulatorId) ?: return@withContext SigilRestore.NotRouted
+        val unit = unitFile.readBytes()
+        if (target.anchored) return@withContext restoreInto(target.route, gameId, unit)
+        when (val placed = place(target.route, gameId, unit, anchor = false)) {
+            is SigilRestore.Refused -> {
+                Logger.warn(TAG, "[SaveSync] SIGIL | game $gameId: ${target.route.layout} refused the save in its own form, placing it as it came | ${placed.reason}")
+                SigilRestore.NotRouted
+            }
+            else -> placed
+        }
     }
+
+    /**
+     * Where a restore of [gameId]'s save for [emulatorId] is placed: under [route], anchored, or
+     * under the game's own layout, unanchored, as [restoresInOwnForm] allows.
+     */
+    suspend fun restoreTarget(gameId: Long, emulatorId: String?): SigilRestoreTarget? = withContext(Dispatchers.IO) {
+        route(gameId, emulatorId)?.let { return@withContext SigilRestoreTarget(it, anchored = true) }
+        val game = gameDao.getById(gameId) ?: return@withContext null
+        if (!restoresInOwnForm(game.platformSlug, unitsEnabled())) return@withContext null
+        resolveRoute(gameId, emulatorId, allowGeneric = false)?.let { SigilRestoreTarget(it, anchored = false) }
+    }
+
+    /**
+     * Rewrites [saveFile] into the form [emulatorId] reads through the game's own layout, on any
+     * server and storing no sync state. NotRouted for a platform [needsFormRepair] never flags or a
+     * [saveFile] that layout does not place.
+     */
+    suspend fun repairForm(gameId: Long, emulatorId: String?, saveFile: File): SigilRestore = withContext(Dispatchers.IO) {
+        val game = gameDao.getById(gameId) ?: return@withContext SigilRestore.NotRouted
+        if (PlatformDefinitions.getCanonicalSlug(game.platformSlug) !in OWN_FORM_PLATFORMS) {
+            return@withContext SigilRestore.NotRouted
+        }
+        val route = resolveRoute(gameId, emulatorId, allowGeneric = false) ?: return@withContext SigilRestore.NotRouted
+        if (!placesFile(route, game, saveFile)) return@withContext SigilRestore.NotRouted
+        place(route, gameId, saveFile.readBytes(), anchor = false)
+    }
+
+    private fun placesFile(route: SigilRoute, game: GameEntity, file: File): Boolean =
+        File(route.root).absoluteFile == file.absoluteFile.parentFile &&
+            file.nameWithoutExtension == File(contentName(game)).nameWithoutExtension
 
     /**
      * Restores [unit] under [route], overwriting what is there, and stores the sync state the
      * restore produced for that root. Only this game's entries of a shared container change.
      */
-    suspend fun restoreInto(route: SigilRoute, gameId: Long, unit: ByteArray): SigilRestore = withContext(Dispatchers.IO) {
-        val game = gameDao.getById(gameId) ?: return@withContext SigilRestore.NotRouted
-        if (route.layout in CLOSED_EMULATOR_LAYOUTS && !emulatorIsClosed(route.emulatorPackage)) {
-            return@withContext SigilRestore.Refused("the emulator must be closed before its saves are restored")
+    suspend fun restoreInto(route: SigilRoute, gameId: Long, unit: ByteArray): SigilRestore =
+        place(route, gameId, unit, anchor = true)
+
+    private suspend fun place(route: SigilRoute, gameId: Long, unit: ByteArray, anchor: Boolean): SigilRestore =
+        withContext(Dispatchers.IO) {
+            val game = gameDao.getById(gameId) ?: return@withContext SigilRestore.NotRouted
+            if (route.layout in CLOSED_EMULATOR_LAYOUTS && !emulatorIsClosed(route.emulatorPackage)) {
+                return@withContext SigilRestore.Refused("the emulator must be closed before its saves are restored")
+            }
+            fal.prepareSaveAccess(*accessPaths(route))
+            try {
+                restore(route, game, unit, anchor)
+            } catch (e: SigilException) {
+                SigilRestore.Refused(describe(e), e.code)
+            }
         }
-        fal.prepareSaveAccess(*accessPaths(route))
-        try {
-            restore(route, game, unit)
-        } catch (e: SigilException) {
-            SigilRestore.Refused(describe(e), e.code)
-        }
-    }
 
     suspend fun probe(route: SigilRoute, gameId: Long): SigilProbe = withContext(Dispatchers.IO) {
         val game = gameDao.getById(gameId) ?: return@withContext SigilProbe.Absent
@@ -809,7 +883,7 @@ class SigilSaveHandler @Inject constructor(
         return true
     }
 
-    private suspend fun restore(route: SigilRoute, game: GameEntity, unit: ByteArray): SigilRestore {
+    private suspend fun restore(route: SigilRoute, game: GameEntity, unit: ByteArray, anchor: Boolean): SigilRestore {
         val ids = titleIdCandidates(game)
         val stateKey = stateKey(route, game)
         val result = Sigil.restore(
@@ -829,7 +903,7 @@ class SigilSaveHandler @Inject constructor(
         if (!fal.commitSaveAccess(*accessPaths(route))) {
             return SigilRestore.Refused("the restored files did not reach ${route.root}")
         }
-        sigilSyncStateDao.upsert(row(stateKey, result.state, result.unowned))
+        if (anchor) sigilSyncStateDao.upsert(row(stateKey, result.state, result.unowned))
         return SigilRestore.Restored(result.hardcoreMarker)
     }
 

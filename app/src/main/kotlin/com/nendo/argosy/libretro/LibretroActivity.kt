@@ -1031,6 +1031,15 @@ open class LibretroActivity : ComponentActivity() {
             channelName = channelName,
             isVariant = variantFileId >= 0,
             primarySavePath = primarySavePath,
+            formRepair = if (isGuestJoinedSession) null else SaveStateManager.FormRepair(
+                needed = { length ->
+                    com.nendo.argosy.data.sync.platform.SigilSaveHandler.needsFormRepair(platformSlug, length)
+                },
+                repair = { file ->
+                    sigilSaveHandler.repairForm(gameId, EmulatorRegistry.BUILTIN_ID, file) is
+                        com.nendo.argosy.data.sync.platform.SigilRestore.Restored
+                }
+            ),
             onLiveStateWritten = { slot, file ->
                 recordStateOwnership(slot, file, channelName)
                 publishSessionControls()

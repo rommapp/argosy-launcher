@@ -500,7 +500,10 @@ libretro side keeps the clock inside its save RAM or not at all, and never in a
 `.rtc`. Uploaded raw, a PokeDaisy save is 16 bytes longer than the built-in
 core's save RAM, and libretrodroid refuses it as a size mismatch (#663). Sigil
 splits the footer into the unit's `clock.rtc` on collect and writes it back on a
-restore to PokeDaisy, so the server holds the chip at its own size. The clock and
+restore to PokeDaisy, so the server holds the chip at its own size. A raw PokeDaisy
+save already on a server, or on disk, still reaches the built-in core in its own form:
+GBA restores go through Sigil on every server version, and the built-in launch rewrites
+a footered `.srm` through Sigil after keeping the original as a rollback. The clock and
 chip feature bits that tell Sigil a cart has a clock come from the ROM scan in
 `CartFeatureScanner`, which covers GBA for this. Details per emulator are in
 Sigil's `docs/platforms/gba.md`.

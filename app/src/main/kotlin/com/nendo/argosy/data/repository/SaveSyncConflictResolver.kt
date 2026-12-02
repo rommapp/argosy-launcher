@@ -14,7 +14,6 @@ import com.nendo.argosy.data.sync.SaveArchiver
 import com.nendo.argosy.data.sync.SavePathResolver
 import com.nendo.argosy.data.sync.platform.SaveContext
 import com.nendo.argosy.data.sync.platform.SigilRestore
-import com.nendo.argosy.data.sync.platform.SigilSaveHandler
 import com.nendo.argosy.util.Logger
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -81,15 +80,14 @@ class SaveSyncConflictResolver @Inject constructor(
                     val gciConfig = game?.let { SavePathRegistry.getConfigForPlatform(resolution.emulatorId, it.platformSlug) }
                         ?.takeIf { it.usesGciFormat }
                     var placedPath = resolution.targetPath
-                    val sigilHandler = saveHandlerRegistry.sigil.takeIf { sigil ->
-                        game != null && sigil.route(game.id, resolution.emulatorId) != null
+                    val sigilRestore = game?.let {
+                        saveHandlerRegistry.sigil.restore(it.id, tempFile, resolution.emulatorId)
+                    } ?: SigilRestore.NotRouted
+                    if (sigilRestore is SigilRestore.Refused) {
+                        return@withContext SaveSyncResult.Error("Failed to place save: ${sigilRestore.reason}")
                     }
-                    if (game != null && sigilHandler != null) {
-                        val restored = sigilHandler.restore(game.id, tempFile, resolution.emulatorId)
-                        if (restored !is SigilRestore.Restored) {
-                            val reason = (restored as? SigilRestore.Refused)?.reason ?: "no Sigil layout"
-                            return@withContext SaveSyncResult.Error("Failed to place save: $reason")
-                        }
+                    if (sigilRestore is SigilRestore.Restored) {
+                        Logger.debug(TAG, "[SaveSync] RESOLVE gameId=${resolution.gameId} | Restored through Sigil")
                     } else if (game != null && gciConfig != null) {
                         val emulatorPackage = emulatorResolver.getEmulatorPackageForGame(game.id, game.platformId, game.platformSlug)
                         val placed = gciSaveHandler.extractDownload(

@@ -164,6 +164,17 @@ stored `localContentHash`, and restore verification.
   core, and Azahar's core, keep their user folder (`Citra/`, `Azahar/`) inside that save folder.
   Without a Sigil route, the libretro and built-in GameCube cores build the unit in
   `GciSaveHandler`.
+- GBA restores through Sigil on every server (`SigilSaveHandler.restoreTarget`,
+  `restoresInOwnForm`): on an older server a download, or a cache row with a null `saveFormat`,
+  is placed under the game's own GBA layout, so a save another emulator uploaded raw (standalone
+  mGBA's clock footer, VBA Next's 136 KiB file) reaches the target emulator in its own form. That
+  placement stores no `sigil_sync_state` row, and a Sigil refusal there falls back to the raw
+  write. Upload on an older server stays legacy. At launch the built-in core's
+  `SaveStateManager` also rewrites a save on disk whose length `SigilSaveHandler.needsFormRepair`
+  flags, one longer than the core's 128 KiB save memory (`repairForm`, also stateless), after
+  `cacheAsRollback` kept the original; with no rollback or a refused rewrite it loads the save as
+  it was. The hardcore conflict download (`SaveSyncConflictResolver`) places through the same
+  `restore`, falling back to its other writers only when Sigil does not route the game.
 - Each `save_cache` row records the format of its bytes in `saveFormat` at write time: `neutral`
   for a unit Sigil built, `native` for the files the emulator wrote. An offline-chain push
   (`SnapshotSyncEngine.pushCached`) labels the save with the row's format, and a cache restore

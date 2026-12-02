@@ -35,6 +35,7 @@ class SaveStateManager(
     private val channelName: String? = null,
     private val isVariant: Boolean = false,
     primarySavePath: String? = null,
+    private val formRepair: FormRepair? = null,
     private val onLiveStateWritten: ((Int, File) -> Unit)? = null,
     private val onLiveStateRemoved: ((Int, File) -> Unit)? = null
 ) {
@@ -51,6 +52,15 @@ class SaveStateManager(
         val switchToHardcore: Boolean = false,
         val casualSaveInHardcore: Boolean = false,
         val rtcData: ByteArray? = null
+    )
+
+    /**
+     * Rewrites a save on disk that is in another emulator's form. [needed] takes the save's length;
+     * [repair] rewrites the file in place and is true when it did.
+     */
+    class FormRepair(
+        val needed: (Long) -> Boolean,
+        val repair: suspend (File) -> Boolean
     )
 
     fun getRtcFile(): File = File(savesDir, "$romBaseName.rtc")
@@ -269,9 +279,34 @@ class SaveStateManager(
      * The SRAM to load for [launchMode], placed on the live .srm as [ActiveSaveDiskJudge] decides
      * against the save already there. An explicit save-management restore wins over the resume
      * pick; RESUME_HARDCORE with no hardcore save falls back to the active save, flagged
-     * casualSaveInHardcore.
+     * casualSaveInHardcore. A save on disk in another emulator's form is rewritten through
+     * [formRepair] first, after a rollback copy of it is kept.
      */
-    suspend fun restoreSaveForLaunchMode(launchMode: LaunchMode): RestoreResult {
+    suspend fun restoreSaveForLaunchMode(launchMode: LaunchMode): RestoreResult =
+        inCoreForm(placeSaveForLaunchMode(launchMode))
+
+    private suspend fun inCoreForm(result: RestoreResult): RestoreResult {
+        val repair = formRepair ?: return result
+        val bytes = result.sramData ?: return result
+        if (isVariant || gameId < 0 || !repair.needed(bytes.size.toLong())) return result
+        if (diskBytes()?.contentEquals(bytes) != true) return result
+        val kept = withContext(NonCancellable) {
+            saveCacheManager.cacheAsRollback(gameId, EmulatorRegistry.BUILTIN_ID, primarySaveFile.absolutePath)
+        }
+        if (kept !is SaveCacheManager.CacheResult.Created && kept !is SaveCacheManager.CacheResult.Duplicate) {
+            Log.w(TAG, "[SRAM] ${bytes.size}-byte save is in another emulator's form but no rollback copy could be kept, loading it as it is")
+            return result
+        }
+        if (!repair.repair(primarySaveFile)) {
+            Log.w(TAG, "[SRAM] ${bytes.size}-byte save is in another emulator's form and could not be rewritten, loading it as it is")
+            return result
+        }
+        val repaired = diskBytes() ?: return result
+        Log.i(TAG, "[SRAM] rewrote a ${bytes.size}-byte save from another emulator's form into ${repaired.size} bytes; the original is kept as a rollback")
+        return result.copy(sramData = coreBytes(repaired))
+    }
+
+    private suspend fun placeSaveForLaunchMode(launchMode: LaunchMode): RestoreResult {
         if (usesExternalMemcard) {
             Log.d(TAG, "External memcard - skipping flat .srm restore")
             return RestoreResult(null)

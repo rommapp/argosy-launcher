@@ -339,6 +339,20 @@ object ComponentDefaults {
         const val removeHoldMs = 1000
     }
 
+    object LibraryStack {
+        const val cardFillRatio = 0.86f
+        const val earlierStepRatio = 0.55f
+        const val laterStepRatio = 0.14f
+        const val earlierScaleStep = 0.14f
+        const val laterScaleStep = 0.07f
+        const val earlierAlphaStep = 0.4f
+        const val laterAlphaStep = 0.15f
+        const val maxEarlier = 2
+        const val maxLater = 5
+        const val preloadMargin = 6
+        const val swipeStepDp = 40
+    }
+
     object CollectionShowcase {
         const val coverScrollMsPerCover = 1400
         const val coverScrollDwellMs = 2200

@@ -47,6 +47,8 @@ import com.nendo.argosy.ui.components.TilePickerAction
 import com.nendo.argosy.ui.components.TilePickerCategory
 import com.nendo.argosy.ui.components.TilePickerEntry
 import com.nendo.argosy.ui.components.TilePickerPurpose
+import com.nendo.argosy.ui.components.clampLibraryStackIndex
+import com.nendo.argosy.ui.components.libraryStackCardCount
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -172,11 +174,16 @@ class CustomGridCoordinator(
      * caller can fall back to whatever a press on that tile otherwise means. A tile playing a file
      * takes the d-pad for its transport; the account RetroAchievements tile takes it to browse its
      * unlocks. A tracked RetroAchievements tile does not engage on a press, because a press on it
-     * plays the game; browsing that one is a menu entry.
+     * plays the game; browsing that one is a menu entry. A library link tile with games takes it to
+     * step through its stack, starting from the card it was last left on.
      */
     fun engageFocusedTile(): Boolean {
         val current = read()
         val tile = current.focusedTile ?: return false
+        if (current.libraryStackCardsOf(tile.id) > 0) {
+            engage(tile.id, index = current.libraryStackPosition(tile.id))
+            return true
+        }
         val browsesOnPress = current.isFocusedRaTile &&
             !current.raTile.tracksGame &&
             current.raTile.browseCount > 0
@@ -243,6 +250,54 @@ class CustomGridCoordinator(
         val count = current.raTile.browseCount
         if (count == 0) return false
         write { it.copy(engagedIndex = (it.engagedIndex + delta).mod(count)) }
+        return true
+    }
+
+    /**
+     * Takes the game counts of every library link stack, keyed by tile id. Each remembered card
+     * stays where it was, or moves onto the last card of a stack now shorter than that. An engaged
+     * stack left with nothing in it lets go of the d-pad.
+     */
+    fun setLibraryStacks(gameCounts: Map<Long, Int>) = write { state ->
+        val positions = state.libraryStackPositions.mapValues { (tileId, index) ->
+            clampLibraryStackIndex(index, libraryStackCardCount(gameCounts[tileId] ?: 0))
+        }
+        val engaged = state.engagedTileId?.takeIf { it in state.libraryStackSizes }
+        val resized = state.copy(libraryStackSizes = gameCounts, libraryStackPositions = positions)
+        when {
+            engaged == null -> resized
+            resized.libraryStackCardsOf(engaged) == 0 -> resized.copy(engagedTileId = null, engagedIndex = 0)
+            else -> resized.copy(engagedIndex = resized.libraryStackPosition(engaged))
+        }
+    }
+
+    /**
+     * Moves the engaged stack one card at a time, stopping at either end. Answers false when there
+     * is no engaged stack or it is already against the end it was pushed toward.
+     */
+    fun stepLibraryStack(delta: Int): Boolean {
+        val current = read()
+        if (!current.engagedLibraryStack) return false
+        return moveLibraryStackTo(current.engagedIndex + delta)
+    }
+
+    /**
+     * Puts [index] on top of the engaged stack, clamped to its cards. Answers false when nothing
+     * moved, which for a tap means the card was already on top.
+     */
+    fun moveLibraryStackTo(index: Int): Boolean {
+        val current = read()
+        val tileId = current.engagedTileId ?: return false
+        val count = current.libraryStackCardsOf(tileId)
+        if (count == 0) return false
+        val target = clampLibraryStackIndex(index, count)
+        if (target == current.engagedIndex) return false
+        write {
+            it.copy(
+                engagedIndex = target,
+                libraryStackPositions = it.libraryStackPositions + (tileId to target)
+            )
+        }
         return true
     }
 

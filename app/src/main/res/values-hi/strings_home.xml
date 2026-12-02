@@ -255,6 +255,10 @@
         <item quantity="one">%d आइटम</item>
         <item quantity="other">%d आइटम</item>
     </plurals>
+    <plurals name="home_grid_tile_library_stack_all">
+        <item quantity="one">सभी %d गेम</item>
+        <item quantity="other">सभी %d गेम</item>
+    </plurals>
     <string name="home_tile_file_browser_decor_title">चित्र चुनें</string>
 
     <string name="home_columns_theme_continue">जारी रखें</string>

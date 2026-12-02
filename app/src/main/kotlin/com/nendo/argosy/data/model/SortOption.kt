@@ -105,7 +105,7 @@ private fun <T> orderedSections(
     return if (sort.descending) sections else sections.reversed()
 }
 
-private fun <T> flatOrdered(
+fun <T> flatOrdered(
     items: List<T>,
     sort: ActiveSort,
     props: SortableProps<T>

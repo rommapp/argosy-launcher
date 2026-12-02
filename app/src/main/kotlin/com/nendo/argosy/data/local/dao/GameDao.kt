@@ -1311,7 +1311,9 @@ interface GameDao {
 
     @Query("""
         SELECT games.id, genre, players, developer, releaseYear, status, addedAt, achievementCount,
-            earnedAchievementCount, $RESOLVED_ART_SQL AS coverPath FROM games
+            earnedAchievementCount, $RESOLVED_ART_SQL AS coverPath, games.sortTitle, games.localPath,
+            games.isFavorite, games.rating, games.userRating, games.userDifficulty, games.playCount,
+            games.playTimeMinutes, games.lastPlayed FROM games
         $COVER_ART_JOIN
         WHERE (
             (:source = 'HIDDEN') = EXISTS (SELECT 1 FROM user_roms_hidden h WHERE h.gameId = games.id AND (h.ownerUserId IS NULL OR h.ownerUserId IS :ownerUserId))
@@ -1579,7 +1581,16 @@ data class LibraryLinkCandidate(
     val status: String? = null,
     val addedAt: Long = 0L,
     val achievementCount: Int = 0,
-    val earnedAchievementCount: Int = 0
+    val earnedAchievementCount: Int = 0,
+    val sortTitle: String = "",
+    val localPath: String? = null,
+    val isFavorite: Boolean = false,
+    val rating: Float? = null,
+    val userRating: Int = 0,
+    val userDifficulty: Int = 0,
+    val playCount: Int = 0,
+    val playTimeMinutes: Int = 0,
+    val lastPlayed: Long? = null
 )
 
 data class GameStorageInfo(

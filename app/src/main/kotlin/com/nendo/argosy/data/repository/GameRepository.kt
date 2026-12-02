@@ -901,6 +901,36 @@ class GameRepository @Inject constructor(
         seriesGameIds: Set<Long>?,
         collapseSiblings: Boolean = false
     ): LibraryLinkSummary {
+        val matching = matchingLibraryLinkCandidates(filters, seriesGameIds, collapseSiblings)
+        return LibraryLinkSummary(
+            gameCount = matching.size,
+            coverGameId = matching.firstOrNull { !it.coverPath.isNullOrBlank() }?.id,
+            gameIds = matching.map { it.id }
+        )
+    }
+
+    /**
+     * The games a library link's [filters] match, one per sibling group the way the library lists
+     * them, in the link's own sort order. [seriesGameIds] is resolved by the caller, as for
+     * [summarizeLibraryLink].
+     */
+    suspend fun libraryLinkStack(
+        filters: com.nendo.argosy.domain.model.LibraryLinkFilters,
+        seriesGameIds: Set<Long>?
+    ): List<Long> {
+        val matching = matchingLibraryLinkCandidates(filters, seriesGameIds, collapseSiblings = true)
+        if (matching.isEmpty()) return emptyList()
+        return withContext(Dispatchers.Default) {
+            com.nendo.argosy.data.model.flatOrdered(matching, filters.sort, LibraryLinkCandidateProps)
+                .map { it.id }
+        }
+    }
+
+    private suspend fun matchingLibraryLinkCandidates(
+        filters: com.nendo.argosy.domain.model.LibraryLinkFilters,
+        seriesGameIds: Set<Long>?,
+        collapseSiblings: Boolean
+    ): List<com.nendo.argosy.data.local.dao.LibraryLinkCandidate> {
         val candidates = gameDao.getLibraryLinkCandidates(
             ownerUserId = hiddenOwnerId(),
             platformCount = filters.platformIds.size,
@@ -909,7 +939,7 @@ class GameRepository @Inject constructor(
             collapseSiblings = collapseSiblings
         )
         val now = System.currentTimeMillis()
-        val matching = candidates.filter { candidate ->
+        return candidates.filter { candidate ->
             filters.admits(
                 com.nendo.argosy.domain.model.LibraryFilterFacts(
                     id = candidate.id,
@@ -926,11 +956,6 @@ class GameRepository @Inject constructor(
                 now
             )
         }
-        return LibraryLinkSummary(
-            gameCount = matching.size,
-            coverGameId = matching.firstOrNull { !it.coverPath.isNullOrBlank() }?.id,
-            gameIds = matching.map { it.id }
-        )
     }
 
     suspend fun getByIds(ids: List<Long>): List<GameEntity> = gameDao.getByIds(ids)
@@ -1264,6 +1289,21 @@ data class LibraryLinkSummary(
     val coverGameId: Long?,
     val gameIds: List<Long> = emptyList()
 )
+
+private object LibraryLinkCandidateProps :
+    com.nendo.argosy.data.model.SortableProps<com.nendo.argosy.data.local.dao.LibraryLinkCandidate> {
+    override fun isInstalled(item: com.nendo.argosy.data.local.dao.LibraryLinkCandidate) = item.localPath != null
+    override fun isFavorite(item: com.nendo.argosy.data.local.dao.LibraryLinkCandidate) = item.isFavorite
+    override fun sortTitle(item: com.nendo.argosy.data.local.dao.LibraryLinkCandidate) = item.sortTitle
+    override fun rating(item: com.nendo.argosy.data.local.dao.LibraryLinkCandidate) = item.rating
+    override fun userRating(item: com.nendo.argosy.data.local.dao.LibraryLinkCandidate) = item.userRating
+    override fun userDifficulty(item: com.nendo.argosy.data.local.dao.LibraryLinkCandidate) = item.userDifficulty
+    override fun releaseYear(item: com.nendo.argosy.data.local.dao.LibraryLinkCandidate) = item.releaseYear
+    override fun playCount(item: com.nendo.argosy.data.local.dao.LibraryLinkCandidate) = item.playCount
+    override fun playTimeMinutes(item: com.nendo.argosy.data.local.dao.LibraryLinkCandidate) = item.playTimeMinutes
+    override fun lastPlayedEpochMilli(item: com.nendo.argosy.data.local.dao.LibraryLinkCandidate) = item.lastPlayed
+    override fun addedAtEpochMilli(item: com.nendo.argosy.data.local.dao.LibraryLinkCandidate) = item.addedAt
+}
 
 private val BRACKETED_TAG = Regex("""\s*[(\[][^)\]]*[)\]]""")
 private val NON_ALPHANUMERIC = Regex("[^a-z0-9]+")

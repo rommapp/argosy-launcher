@@ -1003,6 +1003,11 @@ fun HomeScreen(
                                     viewModel.releaseAppBar()
                                     inputHandler.onConfirm()
                                 },
+                                onStackCardTap = { index ->
+                                    viewModel.releaseAppBar()
+                                    if (!viewModel.moveLibraryStackTo(index)) inputHandler.onConfirm()
+                                },
+                                onStackStep = { delta -> viewModel.stepLibraryStack(delta) },
                                 downloadIndicatorFor = {
                                     downloadIndicators.value[it] ?: GameDownloadIndicator.NONE
                                 },
@@ -1221,6 +1226,10 @@ fun HomeScreen(
                     val editorDoneLabel = stringResource(R.string.home_footer_editor_done)
                     FooterHints(
                         hints = when {
+                            grid.engagedLibraryStack -> listOfNotNull(
+                                (InputButton.X to gridDetailsLabel)
+                                    .takeIf { grid.engagedLibraryStackGameIndex != null }
+                            )
                             grid.engagedRaTile -> listOf(
                                 InputButton.DPAD_HORIZONTAL to
                                     stringResource(R.string.home_footer_grid_engaged_browse),

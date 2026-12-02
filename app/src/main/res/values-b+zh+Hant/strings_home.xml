@@ -250,6 +250,9 @@
     <plurals name="home_grid_tile_folder_count">
         <item quantity="other">%d 項</item>
     </plurals>
+    <plurals name="home_grid_tile_library_stack_all">
+        <item quantity="other">全部 %d 款遊戲</item>
+    </plurals>
     <string name="home_tile_file_browser_decor_title">選擇圖片</string>
 
     <string name="home_columns_theme_continue">繼續遊戲</string>

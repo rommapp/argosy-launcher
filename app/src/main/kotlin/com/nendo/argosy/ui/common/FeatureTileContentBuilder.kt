@@ -6,9 +6,11 @@ import com.nendo.argosy.domain.model.FeatureTileKind
 import com.nendo.argosy.domain.model.HomeTileTargetRef
 import com.nendo.argosy.domain.model.RaTileContent
 import com.nendo.argosy.ui.components.CustomGridTileContent
+import com.nendo.argosy.ui.components.LibraryStackContent
 import com.nendo.argosy.ui.components.RaTileLabels
 import com.nendo.argosy.ui.components.RaTileUi
 import com.nendo.argosy.ui.components.TilePickerEntry
+import com.nendo.argosy.ui.components.libraryStackWindow
 import com.nendo.argosy.ui.components.tileStatsFor
 import com.nendo.argosy.ui.screens.home.HomeGameUi
 import java.util.concurrent.TimeUnit
@@ -62,7 +64,8 @@ private const val LIBRARY_LINK_MAX_PARTS = 3
 
 /**
  * What a feature tile draws, from what the surface has resolved: the games the page points at,
- * the game the continue tile resumes, and what the RetroAchievements tile shows.
+ * the game the continue tile resumes, and what the RetroAchievements tile shows. A library link
+ * with games draws them as a stack resting on [stackPosition].
  */
 fun featureTileContentFor(
     target: HomeTileTargetRef.Feature,
@@ -72,6 +75,7 @@ fun featureTileContentFor(
     context: Context,
     strings: FeatureTileStrings,
     libraryLink: com.nendo.argosy.ui.screens.home.LibraryLinkTileUi? = null,
+    stackPosition: Int = 0,
     now: Long = System.currentTimeMillis()
 ): CustomGridTileContent = when (target.kind) {
     FeatureTileKind.RANDOM_GAME -> {
@@ -104,7 +108,16 @@ fun featureTileContentFor(
                 (libraryLink?.gameCount ?: 0).toString()
             )
         ),
-        isLibraryLink = true
+        isLibraryLink = true,
+        libraryStack = libraryLink?.stackGameIds?.takeIf { it.isNotEmpty() }?.let { ids ->
+            LibraryStackContent(
+                gameIds = ids,
+                games = libraryStackWindow(ids, stackPosition)
+                    .mapNotNull { id -> tileGames[id]?.let { id to it } }
+                    .toMap(),
+                position = stackPosition
+            )
+        }
     )
     FeatureTileKind.RA_SUMMARY -> CustomGridTileContent(
         game = null,

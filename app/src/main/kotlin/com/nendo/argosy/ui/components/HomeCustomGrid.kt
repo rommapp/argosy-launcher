@@ -212,7 +212,12 @@ data class CustomGridTileContent(
      */
     val ra: RaTileUi? = null,
     val folder: FolderTileContent? = null,
-    val decor: DecorTileContent? = null
+    val decor: DecorTileContent? = null,
+    /**
+     * A library link tile's games as a card stack. Null when the link matches nothing, which draws
+     * the summary instead.
+     */
+    val libraryStack: LibraryStackContent? = null
 )
 
 /**
@@ -299,6 +304,8 @@ fun HomeCustomGridPage(
     engagedIndex: Int = 0,
     onBadgeTap: ((Int) -> Unit)? = null,
     onBandTap: (() -> Unit)? = null,
+    onStackCardTap: ((Int) -> Unit)? = null,
+    onStackStep: ((Int) -> Unit)? = null,
     playbackPositions: Map<String, Long> = emptyMap(),
     onPlaybackPosition: (String, Long) -> Unit = { _, _ -> },
     onTakeAudio: () -> Unit = {},
@@ -360,6 +367,8 @@ fun HomeCustomGridPage(
             engagedIndex = engagedIndex,
             onBadgeTap = onBadgeTap,
             onBandTap = onBandTap,
+            onStackCardTap = onStackCardTap,
+            onStackStep = onStackStep,
             playbackPositions = playbackPositions,
             onPlaybackPosition = onPlaybackPosition,
             onTakeAudio = onTakeAudio,
@@ -418,7 +427,9 @@ internal fun CustomGridCells(
     onPlaybackPosition: (String, Long) -> Unit,
     onTakeAudio: () -> Unit,
     onReleaseAudio: () -> Unit,
-    decorInteractive: Boolean = false
+    decorInteractive: Boolean = false,
+    onStackCardTap: ((Int) -> Unit)? = null,
+    onStackStep: ((Int) -> Unit)? = null
 ) {
     val occupied = remember(tiles) {
         tiles.flatMap { tile ->
@@ -497,6 +508,8 @@ internal fun CustomGridCells(
                 engagedIndex = if (tile.id == engagedTileId) engagedIndex else 0,
                 onBadgeTap = onBadgeTap,
                 onBandTap = onBandTap,
+                onStackCardTap = onStackCardTap,
+                onStackStep = onStackStep,
                 startPositionMs = tilePlayback[tile.id]?.let { playbackPositions[it] } ?: 0L,
                 onPlaybackPosition = onPlaybackPosition,
                 onTakeAudio = onTakeAudio,
@@ -541,6 +554,8 @@ private fun CustomGridCellBox(
     engagedIndex: Int = 0,
     onBadgeTap: ((Int) -> Unit)? = null,
     onBandTap: (() -> Unit)? = null,
+    onStackCardTap: ((Int) -> Unit)? = null,
+    onStackStep: ((Int) -> Unit)? = null,
     startPositionMs: Long = 0L,
     onPlaybackPosition: (String, Long) -> Unit = { _, _ -> },
     onTakeAudio: () -> Unit = {},
@@ -619,6 +634,28 @@ private fun CustomGridCellBox(
             onBadgeTap = onBadgeTap,
             onBandTap = onBandTap,
             onCoverLoaded = onCoverLoaded
+        )
+        return
+    }
+
+    val stack = content?.libraryStack
+    if (stack != null) {
+        LibraryStackTileBox(
+            placement = placement,
+            rect = rect,
+            stack = stack,
+            isFocused = isFocused,
+            isEngaged = isEngaged,
+            isOverlapped = isOverlapped,
+            editModeLabel = editModeLabel,
+            onClick = onClick,
+            onLongClick = onLongClick,
+            onCardTap = onStackCardTap,
+            onStep = onStackStep,
+            downloadIndicatorFor = downloadIndicatorFor,
+            onCoverLoadFailed = onCoverLoadFailed,
+            onCoverLoaded = onCoverLoaded,
+            useBoxArt = useBoxArt
         )
         return
     }
@@ -1074,7 +1111,7 @@ private fun CollectionQueueBadge(modifier: Modifier = Modifier) {
  * the die is what visibly rolls when the pick changes.
  */
 @Composable
-private fun TileKindBadge(
+internal fun TileKindBadge(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     modifier: Modifier = Modifier,
     rotation: Float = 0f

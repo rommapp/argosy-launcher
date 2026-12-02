@@ -334,6 +334,16 @@ data class CustomGridState(
      */
     val engagedIndex: Int = 0,
     /**
+     * How many games each library link tile's stack holds, keyed by tile id. A tile absent here or
+     * at zero has no stack and draws its summary.
+     */
+    val libraryStackSizes: Map<Long, Int> = emptyMap(),
+    /**
+     * The card each library link stack was last left on, keyed by tile id. Held for as long as this
+     * screen is, and never stored.
+     */
+    val libraryStackPositions: Map<Long, Int> = emptyMap(),
+    /**
      * Local files the media tiles on this page resolve to, keyed by tile id. Only tiles with an
      * entry here can preview; everything else draws its poster.
      */
@@ -722,6 +732,24 @@ data class CustomGridState(
     val isFocusedRaTile: Boolean
         get() = focusedTile?.target.isRaSummary()
 
+    fun libraryStackCardsOf(tileId: Long): Int = libraryStackCardCount(libraryStackSizes[tileId] ?: 0)
+
+    fun libraryStackPosition(tileId: Long): Int =
+        clampLibraryStackIndex(libraryStackPositions[tileId] ?: 0, libraryStackCardsOf(tileId))
+
+    val engagedLibraryStack: Boolean
+        get() = engagedTileId?.let { libraryStackCardsOf(it) > 0 } == true
+
+    /**
+     * The position in its game list of the cover on top of the engaged stack, or null when the
+     * stack is not engaged or its trailing library card is on top.
+     */
+    val engagedLibraryStackGameIndex: Int?
+        get() {
+            val tileId = engagedTileId ?: return null
+            return engagedIndex.takeIf { it in 0 until (libraryStackSizes[tileId] ?: 0) }
+        }
+
     private fun HomeTileTargetRef?.isRaSummary(): Boolean =
         (this as? HomeTileTargetRef.Feature)?.kind == FeatureTileKind.RA_SUMMARY
 
@@ -774,7 +802,12 @@ data class CustomGridState(
             }
             is HomeTileTargetRef.VirtualCollection -> R.string.ui_custom_grid_confirm_open
             is HomeTileTargetRef.Feature -> when {
-                target.kind == FeatureTileKind.LIBRARY_LINK -> R.string.ui_custom_grid_confirm_open
+                target.kind == FeatureTileKind.LIBRARY_LINK ->
+                    if (focusedTile?.let { libraryStackCardsOf(it.id) > 0 } == true) {
+                        R.string.ui_custom_grid_confirm_browse
+                    } else {
+                        R.string.ui_custom_grid_confirm_open
+                    }
                 target.kind != FeatureTileKind.RA_SUMMARY -> R.string.ui_custom_grid_confirm_play
                 !raTile.signedIn -> R.string.ui_custom_grid_confirm_sign_in
                 raTile.tracksGame -> R.string.ui_custom_grid_confirm_play

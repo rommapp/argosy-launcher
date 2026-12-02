@@ -255,6 +255,10 @@
         <item quantity="one">%d Element</item>
         <item quantity="other">%d Elemente</item>
     </plurals>
+    <plurals name="home_grid_tile_library_stack_all">
+        <item quantity="one">%d Spiel insgesamt</item>
+        <item quantity="other">Alle %d Spiele</item>
+    </plurals>
     <string name="home_tile_file_browser_decor_title">Bild auswählen</string>
 
     <string name="home_columns_theme_continue">Weiterspielen</string>

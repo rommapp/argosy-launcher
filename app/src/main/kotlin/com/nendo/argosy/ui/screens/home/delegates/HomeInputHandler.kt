@@ -120,6 +120,12 @@ interface HomeInputActions {
      */
     fun stepEngagedTile(delta: Int): Boolean
 
+    /**
+     * Moves an engaged library link stack one card. False at either end, where it stops without
+     * wrapping.
+     */
+    fun stepLibraryStack(delta: Int): Boolean
+
     fun browseFocusedRaTile(): Boolean
 
     fun engageRaTileAt(index: Int): Boolean
@@ -329,6 +335,7 @@ class HomeInputHandler(
             actions.moveAppBarFocus(if (dockIsRtl) 1 else -1)
             return InputResult.HANDLED
         }
+        if (actions.uiState.value.customGrid.engagedLibraryStack) return stackStep(-1)
         if (actions.uiState.value.customGrid.engagedTileId != null) {
             if (!actions.stepEngagedTile(-1)) actions.seekEngagedTile(false)
             return InputResult.HANDLED
@@ -364,6 +371,7 @@ class HomeInputHandler(
             actions.moveAppBarFocus(if (dockIsRtl) -1 else 1)
             return InputResult.HANDLED
         }
+        if (actions.uiState.value.customGrid.engagedLibraryStack) return stackStep(1)
         if (actions.uiState.value.customGrid.engagedTileId != null) {
             if (!actions.stepEngagedTile(1)) actions.seekEngagedTile(true)
             return InputResult.HANDLED
@@ -390,6 +398,9 @@ class HomeInputHandler(
         val moved = if (railIsReversed(state)) actions.previousGame() else actions.nextGame()
         return if (moved) InputResult.HANDLED else InputResult.UNHANDLED
     }
+
+    private fun stackStep(delta: Int): InputResult =
+        if (actions.stepLibraryStack(delta)) InputResult.HANDLED else InputResult.handled(SoundType.BOUNDARY)
 
     private fun isGrid(state: HomeUiState): Boolean = state.layoutKind == HomeLayoutKind.AUTO_GRID
 
@@ -703,6 +714,31 @@ class HomeInputHandler(
         return true
     }
 
+    /**
+     * A press while a library link stack is engaged: the cover on top plays the way any game tile
+     * does, and the trailing card lets go of the stack and opens the library on the tile's filters.
+     */
+    private fun confirmEngagedLibraryStack(state: HomeUiState): Boolean {
+        val grid = state.customGrid
+        if (!grid.engagedLibraryStack) return false
+        val gameId = engagedStackGameId(state)
+        if (gameId != null) {
+            activateTileGame(gameId, state)
+            return true
+        }
+        val feature = grid.engagedTile?.target as? com.nendo.argosy.domain.model.HomeTileTargetRef.Feature
+        actions.disengageTile()
+        actions.openTileLibraryLink(feature?.libraryLink ?: com.nendo.argosy.domain.model.LibraryLinkFilters())
+        return true
+    }
+
+    private fun engagedStackGameId(state: HomeUiState): Long? {
+        val grid = state.customGrid
+        val index = grid.engagedLibraryStackGameIndex ?: return null
+        val tileId = grid.engagedTileId ?: return null
+        return state.tileLibraryLinks[tileId]?.stackGameIds?.getOrNull(index)
+    }
+
     private fun customPageTurn(delta: Int): InputResult {
         if (actions.uiState.value.customGrid.isScrolling) return InputResult.handled(SoundType.BOUNDARY)
         actions.turnCustomGridPage(delta)
@@ -771,6 +807,7 @@ class HomeInputHandler(
             return InputResult.handled(SoundType.SELECT)
         }
         if (state.customGrid.engagedTileId != null) {
+            if (confirmEngagedLibraryStack(state)) return InputResult.HANDLED
             if (!confirmEngagedRaTile(state)) actions.toggleEngagedPlayback()
             return InputResult.HANDLED
         }
@@ -1145,6 +1182,11 @@ class HomeInputHandler(
         if (restoredTakeover()) return InputResult.HANDLED
         val state = actions.uiState.value
         if (state.appBarFocused) return InputResult.HANDLED
+        if (state.customGrid.engagedLibraryStack) {
+            val gameId = engagedStackGameId(state) ?: return InputResult.handled(SoundType.BOUNDARY)
+            onGameSelect(gameId)
+            return InputResult.HANDLED
+        }
         if (state.customGrid.engagedTileId != null) {
             actions.openEngagedFullscreen()
             return InputResult.HANDLED

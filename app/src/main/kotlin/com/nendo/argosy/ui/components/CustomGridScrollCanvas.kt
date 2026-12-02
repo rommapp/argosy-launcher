@@ -53,6 +53,8 @@ fun CustomGridScrollCanvas(
     onTileLongPress: ((GridCell) -> Unit)? = null,
     onBadgeTap: ((Int) -> Unit)? = null,
     onBandTap: (() -> Unit)? = null,
+    onStackCardTap: ((Int) -> Unit)? = null,
+    onStackStep: ((Int) -> Unit)? = null,
     onTileDrag: ((GridCell) -> Unit)? = null,
     onTileResize: ((GridCell) -> Unit)? = null,
     onToggleEditMode: (() -> Unit)? = null,
@@ -165,7 +167,9 @@ fun CustomGridScrollCanvas(
                     onPlaybackPosition = onPlaybackPosition,
                     onTakeAudio = onTakeAudio,
                     onReleaseAudio = onReleaseAudio,
-                    decorInteractive = state.decorFocusable
+                    decorInteractive = state.decorFocusable,
+                    onStackCardTap = onStackCardTap,
+                    onStackStep = onStackStep
                 )
             }
         }

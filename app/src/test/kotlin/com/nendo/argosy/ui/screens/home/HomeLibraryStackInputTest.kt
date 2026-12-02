@@ -1,0 +1,155 @@
+package com.nendo.argosy.ui.screens.home
+
+import com.nendo.argosy.core.input.SoundType
+import com.nendo.argosy.domain.model.FeatureTileKind
+import com.nendo.argosy.domain.model.HomeLayoutKind
+import com.nendo.argosy.domain.model.HomeTile
+import com.nendo.argosy.domain.model.HomeTileTargetRef
+import com.nendo.argosy.domain.model.LibraryLinkFilters
+import com.nendo.argosy.domain.model.TileRect
+import com.nendo.argosy.data.model.SourceFilter
+import com.nendo.argosy.ui.components.CustomGridState
+import com.nendo.argosy.ui.input.InputResult
+import com.nendo.argosy.ui.screens.home.delegates.HomeInputActions
+import com.nendo.argosy.ui.screens.home.delegates.HomeInputHandler
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.verify
+import kotlinx.coroutines.flow.MutableStateFlow
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+private const val TILE_ID = 1L
+private const val FIRST_GAME = 5L
+private const val SECOND_GAME = 6L
+
+class HomeLibraryStackInputTest {
+
+    private val filters = LibraryLinkFilters(source = SourceFilter.FAVORITES)
+
+    private val game = HomeGameUi(
+        id = FIRST_GAME,
+        title = "Game",
+        platformId = 7,
+        platformSlug = "snes",
+        platformDisplayName = "SNES",
+        platformShortName = "SNES",
+        coverPath = null,
+        backgroundPath = null,
+        developer = null,
+        releaseYear = null,
+        genre = null,
+        isFavorite = false,
+        isDownloaded = true,
+        isRommGame = true,
+        isSteamGame = false,
+        needsInstall = false
+    )
+
+    private fun state(engagedIndex: Int?) = HomeUiState(
+        layoutKind = HomeLayoutKind.CUSTOM_GRID,
+        customGrid = CustomGridState(
+            tiles = listOf(
+                HomeTile(
+                    TILE_ID,
+                    0,
+                    TileRect(0, 0),
+                    HomeTileTargetRef.Feature(kind = FeatureTileKind.LIBRARY_LINK, libraryLink = filters)
+                )
+            ),
+            columns = 4,
+            rows = 2,
+            libraryStackSizes = mapOf(TILE_ID to 2),
+            engagedTileId = engagedIndex?.let { TILE_ID },
+            engagedIndex = engagedIndex ?: 0
+        ),
+        tileLibraryLinks = mapOf(
+            TILE_ID to LibraryLinkTileUi(gameCount = 2, stackGameIds = listOf(FIRST_GAME, SECOND_GAME))
+        ),
+        tileGames = mapOf(FIRST_GAME to game)
+    )
+
+    private fun handler(
+        state: HomeUiState,
+        onGameSelect: (Long) -> Unit = {}
+    ): Pair<HomeInputHandler, HomeInputActions> {
+        val actions = mockk<HomeInputActions>(relaxed = true)
+        every { actions.uiState } returns MutableStateFlow(state)
+        return HomeInputHandler(actions, true, onGameSelect, {}, {}) to actions
+    }
+
+    @Test
+    fun `left and right do nothing to a stack until it is engaged`() {
+        val (handler, actions) = handler(state(engagedIndex = null))
+
+        handler.onRight()
+
+        verify(exactly = 0) { actions.stepLibraryStack(any()) }
+        verify(exactly = 1) { actions.moveCustomGridFocus(any()) }
+    }
+
+    @Test
+    fun `an engaged stack takes left and right and sounds the boundary at an end`() {
+        val (handler, actions) = handler(state(engagedIndex = 0))
+        every { actions.stepLibraryStack(-1) } returns false
+        every { actions.stepLibraryStack(1) } returns true
+
+        assertEquals(InputResult.handled(SoundType.BOUNDARY), handler.onLeft())
+        assertEquals(InputResult.HANDLED, handler.onRight())
+        verify(exactly = 0) { actions.seekEngagedTile(any()) }
+    }
+
+    @Test
+    fun `confirm on a cover activates that exact game`() {
+        val (handler, actions) = handler(state(engagedIndex = 0))
+
+        handler.onConfirm()
+
+        verify(exactly = 1) { actions.activateExactGame(game) }
+        verify(exactly = 0) { actions.openTileLibraryLink(any()) }
+        verify(exactly = 0) { actions.toggleEngagedPlayback() }
+    }
+
+    @Test
+    fun `confirm on a cover not yet resolved launches it by id`() {
+        val (handler, actions) = handler(state(engagedIndex = 1))
+
+        handler.onConfirm()
+
+        verify(exactly = 1) { actions.launchGame(SECOND_GAME) }
+    }
+
+    @Test
+    fun `confirm on the all games card lets go and opens the library on the tile filters`() {
+        val (handler, actions) = handler(state(engagedIndex = 2))
+
+        handler.onConfirm()
+
+        verify(exactly = 1) { actions.disengageTile() }
+        verify(exactly = 1) { actions.openTileLibraryLink(filters) }
+        verify(exactly = 0) { actions.activateExactGame(any()) }
+    }
+
+    @Test
+    fun `the details button opens the cover on top and does nothing on the all games card`() {
+        val selected = mutableListOf<Long>()
+        val (onCover, _) = handler(state(engagedIndex = 0)) { selected += it }
+        onCover.onContextMenu()
+        assertEquals(listOf(FIRST_GAME), selected)
+
+        val (onAll, actions) = handler(state(engagedIndex = 2)) { selected += it }
+        assertEquals(InputResult.handled(SoundType.BOUNDARY), onAll.onContextMenu())
+        assertEquals(listOf(FIRST_GAME), selected)
+        verify(exactly = 0) { actions.openEngagedFullscreen() }
+    }
+
+    @Test
+    fun `back lets go of an engaged stack`() {
+        val (handler, actions) = handler(state(engagedIndex = 1))
+        every { actions.disengageTile() } returns true
+
+        handler.onBack()
+
+        verify(exactly = 1) { actions.disengageTile() }
+    }
+}

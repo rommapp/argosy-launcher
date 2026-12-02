@@ -68,12 +68,14 @@ private const val CAROUSEL_RECENT_LIMIT = 10
 
 /**
  * What a library link tile shows: how many games its filters match, one of them to draw a cover
- * from, and the platform and genre names naming the filter.
+ * from, the platform and genre names naming the filter, and [stackGameIds], the games its card
+ * stack steps through, one per sibling group in the link's sort order.
  */
 data class LibraryLinkTileUi(
     val gameCount: Int = 0,
     val coverGameId: Long? = null,
     val gameIds: List<Long> = emptyList(),
+    val stackGameIds: List<Long> = emptyList(),
     val platformNames: List<String> = emptyList(),
     val genres: List<String> = emptyList(),
     val series: List<String> = emptyList(),
@@ -81,6 +83,9 @@ data class LibraryLinkTileUi(
         com.nendo.argosy.data.model.SourceFilter.ALL,
     val players: com.nendo.argosy.domain.model.PlayerCountBucket? = null
 )
+
+fun Map<Long, LibraryLinkTileUi>.stackGameCounts(): Map<Long, Int> =
+    mapValues { (_, link) -> link.stackGameIds.size }
 
 /**
  * A folder tile resolved for drawing: how many members it holds and the games among them, in folder
@@ -852,7 +857,8 @@ data class HomeUiState(
                     raSummary = raTileSummary,
                     context = context,
                     strings = HOME_FEATURE_TILE_STRINGS,
-                    libraryLink = tileLibraryLinks[tile.id]
+                    libraryLink = tileLibraryLinks[tile.id],
+                    stackPosition = customGrid.libraryStackPosition(tile.id)
                 ).copy(customCoverPath = target.customCover?.let(::pictureFor))
             is com.nendo.argosy.domain.model.HomeTileTargetRef.Folder -> {
                 val folder = tileFolders[tile.id]

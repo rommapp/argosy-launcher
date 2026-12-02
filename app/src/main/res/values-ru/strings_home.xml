@@ -265,6 +265,12 @@
         <item quantity="many">%d элементов</item>
         <item quantity="other">%d элемента</item>
     </plurals>
+    <plurals name="home_grid_tile_library_stack_all">
+        <item quantity="one">Все игры: %d</item>
+        <item quantity="few">Все игры: %d</item>
+        <item quantity="many">Все игры: %d</item>
+        <item quantity="other">Все игры: %d</item>
+    </plurals>
     <string name="home_tile_file_browser_decor_title">Выберите картинку</string>
 
     <string name="home_columns_theme_continue">Продолжить</string>

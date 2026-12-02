@@ -243,6 +243,48 @@ class FeatureTileContentBuilderTest {
         assertNull(content.game)
     }
 
+    @Test
+    fun `a library link with games draws them as a stack resting on the remembered card`() {
+        val content = com.nendo.argosy.ui.common.featureTileContentFor(
+            target = HomeTileTargetRef.Feature(FeatureTileKind.LIBRARY_LINK),
+            tileGames = tileGames,
+            continueGameId = null,
+            raSummary = null,
+            context = context,
+            strings = strings,
+            libraryLink = com.nendo.argosy.ui.screens.home.LibraryLinkTileUi(
+                gameCount = 2,
+                stackGameIds = listOf(TRACKED_GAME_ID, LATEST_GAME_ID)
+            ),
+            stackPosition = 1,
+            now = NOW
+        )
+
+        val stack = requireNotNull(content.libraryStack)
+        assertEquals(listOf(TRACKED_GAME_ID, LATEST_GAME_ID), stack.gameIds)
+        assertEquals(1, stack.position)
+        assertEquals(3, stack.cardCount)
+        assertEquals(setOf(TRACKED_GAME_ID, LATEST_GAME_ID), stack.games.keys)
+    }
+
+    @Test
+    fun `a library link matching nothing keeps its summary and draws no stack`() {
+        val content = com.nendo.argosy.ui.common.featureTileContentFor(
+            target = HomeTileTargetRef.Feature(FeatureTileKind.LIBRARY_LINK),
+            tileGames = tileGames,
+            continueGameId = null,
+            raSummary = null,
+            context = context,
+            strings = strings,
+            libraryLink = com.nendo.argosy.ui.screens.home.LibraryLinkTileUi(gameCount = 0),
+            now = NOW
+        )
+
+        assertNull(content.libraryStack)
+        assertTrue(content.isLibraryLink)
+        assertEquals("0", content.stats.single().value)
+    }
+
     private fun game(id: Long, title: String) = HomeGameUi(
         id = id,
         title = title,

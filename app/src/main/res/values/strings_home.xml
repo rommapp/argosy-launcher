@@ -565,6 +565,12 @@
         <item quantity="one">%d item</item>
         <item quantity="other">%d items</item>
     </plurals>
+    <!-- Last card of a library link tile's stack of covers; selecting it opens the library on the
+         tile's filters. %d is how many games the filters match. -->
+    <plurals name="home_grid_tile_library_stack_all">
+        <item quantity="one">All %d game</item>
+        <item quantity="other">All %d games</item>
+    </plurals>
     <string name="home_tile_file_browser_decor_title">Choose a picture</string>
 
     <!-- Columns home layout. Theme names head a column of games and are drawn in capitals. -->

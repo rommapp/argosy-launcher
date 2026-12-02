@@ -260,6 +260,11 @@
         <item quantity="many">%d éléments</item>
         <item quantity="other">%d éléments</item>
     </plurals>
+    <plurals name="home_grid_tile_library_stack_all">
+        <item quantity="one">%d jeu au total</item>
+        <item quantity="many">Les %d jeux</item>
+        <item quantity="other">Les %d jeux</item>
+    </plurals>
     <string name="home_tile_file_browser_decor_title">Choisir une image</string>
 
     <string name="home_columns_theme_continue">Continuer</string>

@@ -493,6 +493,7 @@ class HomeViewModel @Inject constructor(
             customGrid = seeded.customGrid.copy(
                 tiles = tiles.tiles,
                 raTile = tiles.raTile,
+                libraryStackSizes = tiles.tileLibraryLinks.stackGameCounts(),
                 page = carriedFocus?.gridPage ?: seeded.customGrid.page,
                 cell = carriedFocus?.gridCell ?: seeded.customGrid.cell
             ),
@@ -1226,11 +1227,18 @@ class HomeViewModel @Inject constructor(
         val feature = featureTileContent(shown)
         val libraryLinks = resolveLibraryLinks(shown)
         val folders = resolveFolders(shown)
+        val stackPositions = _uiState.value.customGrid.libraryStackPositions
         val games = libraryDelegate.resolveTileGames(
             (
                 shown.mapNotNull { tileGameId(it.target) } +
                     listOfNotNull(feature.continueGameId, feature.raSummary?.groundGameId) +
                     libraryLinks.values.mapNotNull { it.coverGameId } +
+                    libraryLinks.flatMap { (tileId, link) ->
+                        com.nendo.argosy.ui.components.libraryStackWindow(
+                            link.stackGameIds,
+                            stackPositions[tileId] ?: 0
+                        )
+                    } +
                     shown.flatMap { pictureGameIds(it.target) } +
                     folders.values.flatMap {
                         it.gameIds.take(com.nendo.argosy.ui.theme.generated.ComponentDefaults.CustomGrid.folderMosaicCount)
@@ -1249,6 +1257,7 @@ class HomeViewModel @Inject constructor(
         )
         customGrid.setTiles(shown)
         customGrid.setRaTile(feature.raSummary.toGridStatus())
+        customGrid.setLibraryStacks(libraryLinks.stackGameCounts())
         val gradients = gradientExtractionDelegate.gradients.value
         _uiState.update {
             it.copy(
@@ -1362,11 +1371,13 @@ class HomeViewModel @Inject constructor(
         val platformNames = libraryDelegate.platformOptionsForTiles()
             .associate { it.id to it.shortLabel }
         return links.associate { (tileId, filters) ->
-            val summary = gameRepository.summarizeLibraryLink(filters, seriesGameIdsFor(filters))
+            val seriesGameIds = seriesGameIdsFor(filters)
+            val summary = gameRepository.summarizeLibraryLink(filters, seriesGameIds)
             tileId to LibraryLinkTileUi(
                 gameCount = summary.gameCount,
                 coverGameId = summary.coverGameId,
                 gameIds = summary.gameIds,
+                stackGameIds = gameRepository.libraryLinkStack(filters, seriesGameIds),
                 platformNames = filters.platformIds.mapNotNull { platformNames[it] }.sorted(),
                 genres = filters.genres.sorted(),
                 series = filters.series.sorted(),
@@ -1388,13 +1399,35 @@ class HomeViewModel @Inject constructor(
 
     private suspend fun resolveAutoFolderGames(rule: com.nendo.argosy.domain.model.LibraryLinkFilters): List<Long> {
         val ids = autoFolderGameIds(rule)
+        resolveMissingTileGames(ids)
+        return ids
+    }
+
+    private suspend fun resolveMissingTileGames(ids: List<Long>) {
         val known = _uiState.value.tileGames.keys
-        val resolved = libraryDelegate.resolveTileGames(ids.filterNot { it in known })
+        val missing = ids.filterNot { it in known }
+        if (missing.isEmpty()) return
+        val resolved = libraryDelegate.resolveTileGames(missing)
         val gradients = gradientExtractionDelegate.gradients.value
         _uiState.update { state ->
             state.copy(tileGames = state.tileGames + resolved.mapValues { (_, game) -> game.applyGradient(gradients) })
         }
-        return ids
+    }
+
+    /**
+     * Resolves the covers of every card the engaged stack can draw from where it now rests, plus the
+     * preload margin either side.
+     */
+    private fun preloadEngagedStackCovers() {
+        val state = _uiState.value
+        val tileId = state.customGrid.engagedTileId ?: return
+        val ids = state.tileLibraryLinks[tileId]?.stackGameIds ?: return
+        val window = com.nendo.argosy.ui.components.libraryStackWindow(
+            ids,
+            state.customGrid.libraryStackPosition(tileId)
+        )
+        if (window.all { it in state.tileGames }) return
+        viewModelScope.launch { resolveMissingTileGames(window) }
     }
 
     private suspend fun resolveFolders(
@@ -2005,15 +2038,37 @@ class HomeViewModel @Inject constructor(
 
     override fun engageFocusedTile(): Boolean {
         val engaged = customGrid.engageFocusedTile()
-        if (engaged) videoPreviewDelegate.holdForTileAudio()
-        return engaged
+        if (!engaged) return false
+        if (_uiState.value.customGrid.engagedLibraryStack) {
+            preloadEngagedStackCovers()
+        } else {
+            videoPreviewDelegate.holdForTileAudio()
+        }
+        return true
     }
 
     override fun disengageTile(): Boolean {
+        val wasStack = _uiState.value.customGrid.engagedLibraryStack
         flushPlaybackPositions()
         val released = customGrid.disengageTile()
-        if (released) videoPreviewDelegate.releaseTileAudio()
+        if (released && !wasStack) videoPreviewDelegate.releaseTileAudio()
         return released
+    }
+
+    override fun stepLibraryStack(delta: Int): Boolean {
+        val moved = customGrid.stepLibraryStack(delta)
+        if (moved) preloadEngagedStackCovers()
+        return moved
+    }
+
+    /**
+     * Brings a tapped card of the engaged stack to the top. False when nothing moved, which is a
+     * tap on the card already there.
+     */
+    fun moveLibraryStackTo(index: Int): Boolean {
+        val moved = customGrid.moveLibraryStackTo(index)
+        if (moved) preloadEngagedStackCovers()
+        return moved
     }
 
     override fun toggleEngagedPlayback() = customGrid.toggleEngagedPlayback()

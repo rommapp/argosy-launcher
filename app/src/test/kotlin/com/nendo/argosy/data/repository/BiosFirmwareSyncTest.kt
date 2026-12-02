@@ -31,6 +31,7 @@ import java.time.Instant
 class BiosFirmwareSyncTest {
 
     private val rows = mutableListOf<FirmwareEntity>()
+    private val skipped = mutableSetOf<Long>()
     private val filesDir = File("build/tmp/bios-sync")
     private var afterSyncRead: suspend () -> Unit = {}
     private var duringTransfer: () -> Unit = {}
@@ -85,6 +86,13 @@ class BiosFirmwareSyncTest {
             duringTransfer()
             Response.success(ByteArray(1024).toResponseBody())
         }
+        skipped.clear()
+        coEvery { prefs.getSkippedFirmwareIds() } answers { skipped.toSet() }
+        coEvery { prefs.setFirmwareSkipped(any(), any()) } answers {
+            if (secondArg()) skipped += firstArg<Long>() else skipped -= firstArg<Long>()
+        }
+        coEvery { dao.getSyncEnabledMissing() } answers { rows.filter { it.localPath == null } }
+        coEvery { dao.getAllDownloaded() } answers { rows.filter { it.localPath != null } }
         repository = BiosRepository(
             context = context,
             firmwareDao = dao,
@@ -294,6 +302,62 @@ class BiosFirmwareSyncTest {
         assertTrue(result is BiosDownloadResult.Success)
         assertTrue(biosFile("firmware.bin").exists())
         assertEquals(biosFile("firmware.bin").absolutePath, rows.single().localPath)
+    }
+
+    @Test
+    fun `a downloaded file the server replaced under the same id counts as missing again`() = runBlocking {
+        rows += storedAsListed(70, "prod.keys", localPath = "/bios/3ds/prod.keys").copy(md5Hash = "aaa")
+
+        repository.syncPlatformFirmware(3, "3ds", listOf(remote(70, "prod.keys").copy(md5Hash = "bbb")))
+
+        val row = rows.single()
+        assertNull(row.localPath)
+        assertNull(row.downloadedAt)
+        assertEquals("bbb", row.md5Hash)
+    }
+
+    @Test
+    fun `a downloaded file whose hash only changed case keeps its local copy`() = runBlocking {
+        rows += storedAsListed(70, "prod.keys", localPath = "/bios/3ds/prod.keys").copy(md5Hash = "abc")
+
+        repository.syncPlatformFirmware(3, "3ds", listOf(remote(70, "prod.keys").copy(md5Hash = "ABC")))
+
+        assertEquals("/bios/3ds/prod.keys", rows.single().localPath)
+    }
+
+    @Test
+    fun `without hashes a size change marks the local copy stale`() = runBlocking {
+        rows += storedAsListed(69, "title.keys", localPath = "/bios/3ds/title.keys").copy(fileSizeBytes = 408)
+
+        repository.syncPlatformFirmware(3, "3ds", listOf(remote(69, "title.keys")))
+
+        assertNull(rows.single().localPath)
+    }
+
+    @Test
+    fun `pruning deletes the downloaded file and bulk downloads skip it`() = runBlocking {
+        val disk = biosFile("firmware.bin").apply { parentFile.mkdirs(); writeBytes(ByteArray(1024)) }
+        rows += row(10, 3, "firmware.bin", localPath = disk.absolutePath)
+        rows += row(11, 3, "aes_keys.txt")
+
+        assertTrue(repository.pruneFirmware(10))
+        val summary = repository.downloadAllMissing()
+
+        assertFalse(disk.exists())
+        assertNull(rows.single { it.rommId == 10L }.localPath)
+        assertEquals(setOf(10L), skipped)
+        assertEquals(1, summary.downloaded)
+    }
+
+    @Test
+    fun `downloading a pruned file by itself brings it back into bulk downloads`() = runBlocking {
+        rows += row(10, 3, "firmware.bin")
+        skipped += 10L
+
+        val result = repository.downloadFirmware(10)
+
+        assertTrue(result is BiosDownloadResult.Success)
+        assertEquals(emptySet<Long>(), skipped)
     }
 
     @Test

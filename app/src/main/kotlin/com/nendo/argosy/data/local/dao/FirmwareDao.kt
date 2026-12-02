@@ -41,12 +41,6 @@ interface FirmwareDao {
     @Query("SELECT * FROM firmware WHERE platformSlug = :platformSlug ORDER BY fileName")
     fun observeByPlatformSlug(platformSlug: String): Flow<List<FirmwareEntity>>
 
-    @Query("SELECT COUNT(*) FROM firmware WHERE localPath IS NULL")
-    fun observeMissingCount(): Flow<Int>
-
-    @Query("SELECT COUNT(*) FROM firmware WHERE localPath IS NOT NULL")
-    fun observeDownloadedCount(): Flow<Int>
-
     @Upsert
     suspend fun upsert(firmware: FirmwareEntity)
 

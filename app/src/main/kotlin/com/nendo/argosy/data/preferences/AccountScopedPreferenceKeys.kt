@@ -43,6 +43,10 @@ object AccountScopedPreferenceKeys {
         "download_category_platform_overrides"
     )
 
+    private val BIOS = setOf(
+        "bios_skipped_firmware_ids"
+    )
+
     private val SOCIAL = setOf(
         "social_session_token",
         "social_user_id",
@@ -173,7 +177,7 @@ object AccountScopedPreferenceKeys {
     )
 
     val PER_ACCOUNT: Set<String> =
-        RETROACHIEVEMENTS + SYNC_WATERMARKS_AND_FILTERS + REGION_PRIORITY + PLAY_CHOICES + DOWNLOAD_CATEGORIES +
+        RETROACHIEVEMENTS + SYNC_WATERMARKS_AND_FILTERS + REGION_PRIORITY + PLAY_CHOICES + DOWNLOAD_CATEGORIES + BIOS +
             SOCIAL + QUAYPASS + INTERFACE + RECAPS + NOTIFICATIONS
 
     fun isPerAccount(key: Preferences.Key<*>): Boolean = key.name in PER_ACCOUNT

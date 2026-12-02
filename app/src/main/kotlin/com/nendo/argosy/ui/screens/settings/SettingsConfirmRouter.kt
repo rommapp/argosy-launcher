@@ -1267,7 +1267,9 @@ private fun routeBiosConfirm(vm: SettingsViewModel, state: SettingsUiState): Inp
             }
         }
         is BiosItem.FirmwareFile -> {
-            if (!item.firmware.isDownloaded) {
+            if (item.firmware.isDownloaded) {
+                vm.requestPruneBios(item.firmware)
+            } else {
                 vm.downloadSingleBios(item.firmware.rommId)
             }
         }

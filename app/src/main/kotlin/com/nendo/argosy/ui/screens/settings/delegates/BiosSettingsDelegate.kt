@@ -59,6 +59,8 @@ class BiosSettingsDelegate @Inject constructor(
         val prefs = preferencesRepository.preferences.first()
         biosRepository.reconcileDownloadedFirmware()
         val allFirmware = firmwareDao.getAllFirmware()
+        val skipped = biosRepository.getSkippedFirmwareIds()
+        val wanted = allFirmware.filterNot { it.rommId in skipped }
         val platforms = platformRepository.getAllPlatforms()
 
         val platformGroups = allFirmware
@@ -74,22 +76,24 @@ class BiosSettingsDelegate @Inject constructor(
                             fileName = entity.fileName,
                             fileSizeBytes = entity.fileSizeBytes,
                             isDownloaded = entity.localPath != null,
-                            localPath = entity.localPath
+                            localPath = entity.localPath,
+                            isSkipped = entity.localPath == null && entity.rommId in skipped
                         )
                     }
+                    val wantedItems = items.filterNot { it.rommId in skipped }
                     BiosPlatformGroup(
                         platformSlug = slug,
                         platformName = platform.name,
-                        totalFiles = items.size,
-                        downloadedFiles = items.count { it.localPath != null },
+                        totalFiles = wantedItems.size,
+                        downloadedFiles = wantedItems.count { it.localPath != null },
                         firmwareItems = firmwareItems
                     )
                 } else null
             }
             .sortedBy { it.platformName }
 
-        val totalFiles = allFirmware.size
-        val downloadedFiles = allFirmware.count { it.localPath != null }
+        val totalFiles = wanted.size
+        val downloadedFiles = wanted.count { it.localPath != null }
 
         _state.update {
             it.copy(
@@ -174,9 +178,7 @@ class BiosSettingsDelegate @Inject constructor(
         scope.launch {
             _state.update { it.copy(isDownloading = true, downloadProgress = 0f) }
 
-            biosRepository.reconcileDownloadedFirmware()
-            val missing = firmwareDao.getMissingByPlatformSlug(platformSlug)
-            val targets = missing.ifEmpty { firmwareDao.getByPlatformSlug(platformSlug) }
+            val targets = biosRepository.platformDownloadTargets(platformSlug)
             var completed = 0
             val failedFiles = mutableListOf<String>()
 
@@ -248,6 +250,24 @@ class BiosSettingsDelegate @Inject constructor(
                 )
             }
 
+            loadBiosState()
+        }
+    }
+
+    fun requestPruneBios(firmware: BiosFirmwareItem) {
+        if (!firmware.isDownloaded || _state.value.isDownloading) return
+        _state.update { it.copy(pruneConfirm = firmware) }
+    }
+
+    fun dismissPruneBios() {
+        _state.update { it.copy(pruneConfirm = null) }
+    }
+
+    fun confirmPruneBios(scope: CoroutineScope) {
+        val firmware = _state.value.pruneConfirm ?: return
+        _state.update { it.copy(pruneConfirm = null) }
+        scope.launch {
+            biosRepository.pruneFirmware(firmware.rommId)
             loadBiosState()
         }
     }

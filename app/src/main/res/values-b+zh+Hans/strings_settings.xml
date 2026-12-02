@@ -626,6 +626,10 @@
 
     <string name="settings_bios_firmware_downloaded">已下载</string>
     <string name="settings_bios_firmware_downloading">正在下载...</string>
+    <string name="settings_bios_firmware_removed">已移除</string>
+    <string name="settings_bios_prune_confirm_title">从此设备移除？</string>
+    <string name="settings_bios_prune_confirm_message">%1$s 将从此设备删除，批量下载 BIOS 文件时会跳过它。再次选择即可下载。已提供给模拟器的副本保持不变。</string>
+    <string name="settings_bios_prune_confirm_action">移除</string>
 
     <string name="settings_bios_summary_title">BIOS状态</string>
     <string name="settings_bios_summary_empty">未找到BIOS文件</string>

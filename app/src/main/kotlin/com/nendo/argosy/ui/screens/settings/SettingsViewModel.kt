@@ -2435,6 +2435,9 @@ class SettingsViewModel @Inject constructor(
             loadPlatformDetailStats(_uiState.value.platformDetail.platformIndex)
         }
     fun downloadSingleBios(rommId: Long) = biosDelegate.downloadSingleBios(rommId, viewModelScope)
+    fun requestPruneBios(firmware: BiosFirmwareItem) = biosDelegate.requestPruneBios(firmware)
+    fun dismissPruneBios() = biosDelegate.dismissPruneBios()
+    fun confirmPruneBios() = biosDelegate.confirmPruneBios(viewModelScope)
     fun onBiosFolderSelected(path: String) = biosDelegate.onBiosFolderSelected(path, viewModelScope)
 
     private var pendingBiosCopyPlatformSlug: String? = null

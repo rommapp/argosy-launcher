@@ -579,6 +579,8 @@ class UserPreferencesRepository @Inject constructor(
     suspend fun setFolderNameFromRom(enabled: Boolean) = storagePrefs.setFolderNameFromRom(enabled)
     suspend fun setPlatformFoldersFromServer(enabled: Boolean) = storagePrefs.setPlatformFoldersFromServer(enabled)
     suspend fun setCustomBiosPath(path: String?) = storagePrefs.setCustomBiosPath(path)
+    suspend fun getSkippedFirmwareIds(): Set<Long> = storagePrefs.getSkippedFirmwareIds()
+    suspend fun setFirmwareSkipped(rommId: Long, skipped: Boolean) = storagePrefs.setFirmwareSkipped(rommId, skipped)
 
     suspend fun setPeanutsBuildPath(path: String?) = storagePrefs.setPeanutsBuildPath(path)
     suspend fun setWeeklyIntegrityCheckEnabled(enabled: Boolean) = storagePrefs.setWeeklyIntegrityCheckEnabled(enabled)

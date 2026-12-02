@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.nendo.argosy.data.launcher.GameNativeSyncFolder
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -51,6 +52,7 @@ class StoragePreferencesRepository @Inject constructor(
         val PLATFORM_FOLDERS_FROM_SERVER = booleanPreferencesKey("platform_folders_from_server")
         val CUSTOM_BIOS_PATH = stringPreferencesKey("custom_bios_path")
         val PEANUTS_BUILD_PATH = stringPreferencesKey("peanuts_build_path")
+        val BIOS_SKIPPED_FIRMWARE_IDS = stringSetPreferencesKey("bios_skipped_firmware_ids")
         val WEEKLY_INTEGRITY_CHECK = booleanPreferencesKey("weekly_integrity_check_enabled")
         val LAST_INTEGRITY_CHECK = longPreferencesKey("last_integrity_check_time")
         val GAMENATIVE_SYNC_DIR = stringPreferencesKey("gamenative_sync_dir")
@@ -148,6 +150,19 @@ class StoragePreferencesRepository @Inject constructor(
         dataStore.edit { prefs ->
             if (path != null) prefs[Keys.CUSTOM_BIOS_PATH] = path
             else prefs.remove(Keys.CUSTOM_BIOS_PATH)
+        }
+    }
+
+    suspend fun getSkippedFirmwareIds(): Set<Long> =
+        dataStore.data.first()[Keys.BIOS_SKIPPED_FIRMWARE_IDS].orEmpty()
+            .mapNotNullTo(mutableSetOf()) { it.toLongOrNull() }
+
+    suspend fun setFirmwareSkipped(rommId: Long, skipped: Boolean) {
+        dataStore.edit { prefs ->
+            val current = prefs[Keys.BIOS_SKIPPED_FIRMWARE_IDS].orEmpty()
+            val next = if (skipped) current + rommId.toString() else current - rommId.toString()
+            if (next.isEmpty()) prefs.remove(Keys.BIOS_SKIPPED_FIRMWARE_IDS)
+            else prefs[Keys.BIOS_SKIPPED_FIRMWARE_IDS] = next
         }
     }
 

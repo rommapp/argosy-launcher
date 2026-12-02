@@ -51,6 +51,7 @@ import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.util.formatBytes
 import com.nendo.argosy.ui.components.ExpandedChildItem
 import com.nendo.argosy.ui.components.ImageCachePreference
+import com.nendo.argosy.ui.primitives.ArgosyConfirmModalHost
 import com.nendo.argosy.ui.screens.settings.BiosFirmwareItem
 import com.nendo.argosy.ui.screens.settings.BiosPlatformGroup
 import com.nendo.argosy.ui.screens.settings.BiosDownloadFailureItem
@@ -282,12 +283,15 @@ fun BiosSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                                 stringResource(R.string.settings_bios_firmware_downloaded)
                             isThisDownloading ->
                                 stringResource(R.string.settings_bios_firmware_downloading)
+                            item.firmware.isSkipped ->
+                                stringResource(R.string.settings_bios_firmware_removed)
                             else -> formatBytes(item.firmware.fileSizeBytes)
                         },
                         isFocused = isFocused(item),
                         onClick = {
-                            if (!item.firmware.isDownloaded && !isThisDownloading) {
-                                viewModel.downloadSingleBios(item.firmware.rommId)
+                            when {
+                                item.firmware.isDownloaded -> viewModel.requestPruneBios(item.firmware)
+                                !isThisDownloading -> viewModel.downloadSingleBios(item.firmware.rommId)
                             }
                         }
                     )
@@ -305,6 +309,19 @@ fun BiosSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
             }
         }
     }
+
+    ArgosyConfirmModalHost(
+        visible = bios.pruneConfirm != null,
+        title = stringResource(R.string.settings_bios_prune_confirm_title),
+        message = stringResource(
+            R.string.settings_bios_prune_confirm_message,
+            bios.pruneConfirm?.fileName.orEmpty()
+        ),
+        confirmLabel = stringResource(R.string.settings_bios_prune_confirm_action),
+        destructive = true,
+        onConfirm = { viewModel.confirmPruneBios() },
+        onDismiss = { viewModel.dismissPruneBios() }
+    )
 
     if (bios.showGpuDriverPrompt) {
         GpuDriverPromptModal(

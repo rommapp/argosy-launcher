@@ -90,7 +90,8 @@ class SettingsBackupKeysTest {
     )
 
     private val localRowIdsAndSets = setOf(
-        "library_default_platform_id", "library_default_regions", "quick_menu_top_new_not_interested"
+        "library_default_platform_id", "library_default_regions", "quick_menu_top_new_not_interested",
+        "bios_skipped_firmware_ids"
     )
 
     private val derivedAndGenerated = setOf(

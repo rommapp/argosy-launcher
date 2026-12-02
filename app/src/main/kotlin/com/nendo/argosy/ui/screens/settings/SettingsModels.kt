@@ -1844,7 +1844,8 @@ data class BiosFirmwareItem(
     val fileName: String,
     val fileSizeBytes: Long,
     val isDownloaded: Boolean,
-    val localPath: String? = null
+    val localPath: String? = null,
+    val isSkipped: Boolean = false
 )
 
 data class BiosPlatformGroup(
@@ -1901,6 +1902,7 @@ data class BiosState(
     val showDownloadFailureModal: Boolean = false,
     val downloadFailures: List<BiosDownloadFailureItem> = emptyList(),
     val customBiosPath: String? = null,
+    val pruneConfirm: BiosFirmwareItem? = null,
     val isBiosMigrating: Boolean = false,
     val expandedPlatformIndex: Int = -1,
     val platformSubFocusIndex: Int = 0,

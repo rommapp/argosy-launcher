@@ -191,6 +191,7 @@
     <string name="settings_shell_platform_fallback">Plataforma</string>
     <string name="settings_shell_filebrowser_platform_rom_path_title">%1$s Caminho da ROM</string>
     <string name="settings_shell_filebrowser_gamenative_sync_folder_title">%1$s Pasta de sincronização</string>
+    <string name="settings_shell_filebrowser_peanuts_build_folder_title">Pasta de compilações do Peanuts</string>
     <string name="settings_shell_filebrowser_save_path_title">Caminho de save</string>
     <string name="settings_shell_filebrowser_platform_save_path_title">%1$s Caminho de save</string>
     <string name="settings_shell_filebrowser_platform_state_path_title">%1$s Caminho de states</string>

@@ -267,6 +267,7 @@ class SettingsViewModel @Inject constructor(
         jellyfinDelegate.passwordSignInRequestEvent
     val openMusicBrowserSfxEvent: SharedFlow<SoundType> = soundsDelegate.openMusicBrowserSfxEvent
     val launchPlatformFolderPicker: SharedFlow<Long> = storageDelegate.launchPlatformFolderPicker
+    val launchPeanutsBuildFolderPicker: SharedFlow<Unit> = storageDelegate.launchPeanutsBuildFolderPicker
     val launchSavePathPicker: SharedFlow<Unit> = emulatorDelegate.launchSavePathPicker
     val builtinNavigationEvent = emulatorDelegate.builtinNavigationEvent
 
@@ -1296,6 +1297,10 @@ class SettingsViewModel @Inject constructor(
         displayDelegate.setNotifyCharging(viewModelScope, enabled)
     fun setNotifyControllers(enabled: Boolean) =
         displayDelegate.setNotifyControllers(viewModelScope, enabled)
+    fun setNoticeCorner(corner: com.nendo.argosy.data.preferences.NoticeCorner) =
+        displayDelegate.setNoticeCorner(viewModelScope, corner)
+    fun cycleNoticeCorner(direction: Int = 1) =
+        displayDelegate.cycleNoticeCorner(viewModelScope, direction)
     fun setHomeAppAvailable(available: Boolean) =
         displayDelegate.setHomeAppAvailable(viewModelScope, available)
     fun refreshDefaultHome() = displayDelegate.refreshDefaultHome(viewModelScope)
@@ -2146,6 +2151,9 @@ class SettingsViewModel @Inject constructor(
         }
     }
     fun openPlatformFolderPicker(platformId: Long) = storageDelegate.openPlatformFolderPicker(viewModelScope, platformId)
+    fun openPeanutsBuildFolderPicker() = storageDelegate.openPeanutsBuildFolderPicker(viewModelScope)
+    fun setPeanutsBuildPath(path: String) = storageDelegate.setPeanutsBuildPath(viewModelScope, path)
+    fun clearPeanutsBuildPath() = storageDelegate.setPeanutsBuildPath(viewModelScope, null)
     fun setPlatformPath(platformId: Long, path: String) =
         storageDelegate.setPlatformPath(viewModelScope, platformId, path)
     fun resetPlatformToGlobal(platformId: Long) = storageDelegate.resetPlatformToGlobal(viewModelScope, platformId)
@@ -2427,6 +2435,9 @@ class SettingsViewModel @Inject constructor(
             loadPlatformDetailStats(_uiState.value.platformDetail.platformIndex)
         }
     fun downloadSingleBios(rommId: Long) = biosDelegate.downloadSingleBios(rommId, viewModelScope)
+    fun requestPruneBios(firmware: BiosFirmwareItem) = biosDelegate.requestPruneBios(firmware)
+    fun dismissPruneBios() = biosDelegate.dismissPruneBios()
+    fun confirmPruneBios() = biosDelegate.confirmPruneBios(viewModelScope)
     fun onBiosFolderSelected(path: String) = biosDelegate.onBiosFolderSelected(path, viewModelScope)
 
     private var pendingBiosCopyPlatformSlug: String? = null

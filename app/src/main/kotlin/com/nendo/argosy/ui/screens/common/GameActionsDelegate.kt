@@ -68,7 +68,13 @@ class GameActionsDelegate @Inject constructor(
 
     suspend fun deleteDownloadConfirm(gameId: Long): GameConfirm.DeleteDownload? =
         storageBreakdown.deleteSummary(gameId)?.let {
-            GameConfirm.DeleteDownload(gameId, it.title, it.hasSoundtrack, it.unsyncedSaves)
+            GameConfirm.DeleteDownload(
+                gameId,
+                it.title,
+                it.hasSoundtrack,
+                it.unsyncedSaves,
+                playsInPeanutsAfterDelete = it.playableInPeanuts
+            )
         }
 
     suspend fun hideConfirm(gameId: Long): GameConfirm.Hide? =

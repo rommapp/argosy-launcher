@@ -14,8 +14,7 @@ private const val DOWNLOAD_COMPLETE_MARKER = ".download_complete"
  * Single source of truth for "is this game's payload present on disk." Routes every
  * filesystem probe through [FileAccessLayer] and forces the IO onto [Dispatchers.IO]
  * so callers can invoke from arbitrary contexts (ViewModels, observers) without
- * blocking the main thread. Suspend-only by design - the four call sites all need
- * a one-shot answer rather than a hot stream.
+ * blocking the main thread. Every answer is one-shot rather than a hot stream.
  */
 @Singleton
 class DownloadFileStatusRepository @Inject constructor(
@@ -48,6 +47,7 @@ class DownloadFileStatusRepository @Inject constructor(
         game.source == GameSource.ANDROID_APP -> true
         game.steamAppId != null -> isSteamInstalled(game.isExternallyManaged, game.localPath)
         game.isExternallyManaged -> true
+        game.playableInPeanuts -> true
         game.localPath != null -> pathExists(game.localPath)
         else -> false
     }

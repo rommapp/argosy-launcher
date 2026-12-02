@@ -433,7 +433,7 @@
     <string name="ui_page_chooser_source_game_art">Ilustración de un juego</string>
     <string name="ui_page_chooser_source_game_art_subtitle">Portadas y capturas de pantalla ya en tu biblioteca</string>
     <string name="ui_page_chooser_source_file">Un archivo en este dispositivo</string>
-    <string name="ui_page_chooser_source_file_subtitle">Una imagen, una animación o un video corto</string>
+    <string name="ui_page_chooser_source_file_subtitle">Una imagen, un GIF o un video. MP4 con H.264 funciona en cualquier dispositivo.</string>
     <string name="ui_page_chooser_source_none">Sin fondo</string>
     <string name="ui_page_chooser_source_none_subtitle">Mostrar el fondo propio del launcher</string>
     <string name="ui_page_chooser_art_background">Ilustración de fondo</string>
@@ -755,23 +755,20 @@
     <string name="ui_launch_overlay_cancel">Cancelar</string>
     <string name="ui_launch_overlay_cancel_option">Cancelar inicio</string>
     <string name="ui_launch_overlay_cancel_option_subtitle">Volver sin iniciar el juego</string>
-    <string name="ui_launch_overlay_wait_previous">Aún se está terminando el inicio anterior</string>
-    <string name="ui_launch_overlay_wait_recap">Aún se está cargando tu última sesión</string>
-    <string name="ui_launch_overlay_wait_save">Aún se está sincronizando tu partida guardada</string>
-    <string name="ui_launch_overlay_wait_core">Aún se está descargando el núcleo del emulador</string>
-    <string name="ui_launch_overlay_wait_core_sized">Aún se está descargando el núcleo del emulador &#183; %1$s</string>
-    <string name="ui_launch_overlay_wait_prepare">Aún se está preparando el emulador</string>
-    <string name="ui_launch_overlay_wait_emulator_settings">Terminando los ajustes del emulador</string>
     <string name="ui_launch_overlay_failed_connect">RomM no respondió. Se inicia con la partida guardada de este dispositivo.</string>
     <string name="ui_launch_overlay_failed_timeout">RomM tardó demasiado en responder. Se inicia con la partida guardada de este dispositivo.</string>
     <string name="ui_launch_overlay_failed_download">No se pudo descargar tu partida guardada. Se inicia con la partida guardada de este dispositivo.</string>
     <string name="ui_launch_overlay_failed_write">No se pudo escribir tu partida guardada. Se inicia con la partida guardada de este dispositivo.</string>
-    <string name="ui_launch_overlay_percent">%1$d %%</string>
-    <plurals name="ui_launch_overlay_percent_eta">
-        <item quantity="one">%1$d %% &#183; queda aproximadamente %2$d segundo</item>
-        <item quantity="many">%1$d %% &#183; quedan aproximadamente %2$d segundos</item>
-        <item quantity="other">%1$d %% &#183; quedan aproximadamente %2$d segundos</item>
-    </plurals>
+    <string name="ui_launch_status_finishing_previous">Terminando el último inicio</string>
+    <string name="ui_launch_status_loading_recap">Cargando tu última sesión</string>
+    <string name="ui_launch_status_checking_saves">Comprobando partidas guardadas</string>
+    <string name="ui_launch_status_downloading_save">Descargando partida guardada</string>
+    <string name="ui_launch_status_restoring_save">Restaurando partida guardada</string>
+    <string name="ui_launch_status_downloading_core">Descargando núcleo del emulador</string>
+    <string name="ui_launch_status_preparing">Preparando emulador</string>
+    <string name="ui_launch_status_emulator_settings">Aplicando ajustes del emulador</string>
+    <string name="ui_launch_status_starting">Iniciando</string>
+    <string name="ui_launch_status_restoring_state">Restaurando estado</string>
     <string name="ui_launch_overlay_hint_cancel">Cancelar</string>
     <string name="ui_launch_overlay_launcher_choice_title">Elegir launcher</string>
     <string name="ui_launch_overlay_launcher_choice_message">%1$s está instalado en más de un launcher. Fija uno con \"Cambiar launcher\" en la página del juego para no volver a ver esta pregunta.</string>
@@ -1034,7 +1031,8 @@
         <item quantity="many">%d partidas guardadas sincronizadas</item>
         <item quantity="other">%d partidas guardadas sincronizadas</item>
     </plurals>
-    <string name="ui_sync_notice_batch_subtitle">%1$s, +%2$d más</string>
+    <string name="ui_sync_notice_batch_names_two">%1$s, %2$s</string>
+    <string name="ui_sync_notice_batch_names_more">%1$s, %2$s +%3$d</string>
     <string name="ui_sync_notice_upload_failed_title">Error al subir</string>
     <string name="ui_sync_notice_download_failed_title">Error al descargar</string>
     <string name="ui_sync_notice_failed_game_with_slot">%1$s (%2$s)</string>
@@ -1268,6 +1266,7 @@
     <string name="common_game_confirm_hide_title">¿Ocultar %1$s?</string>
     <string name="common_game_confirm_hide_message">Los juegos ocultos se pueden volver a mostrar en la Biblioteca filtrando Origen por Ocultos.</string>
     <string name="common_game_confirm_hide_confirm">Ocultar</string>
+    <string name="common_game_confirm_delete_peanuts_keeps_playing">Peanuts Native lo sigue ejecutando desde su compilación.</string>
     <string name="ui_launch_overlay_running_busy_title">%1$s está en ejecución</string>
     <string name="ui_launch_overlay_running_busy_message_game">%1$s sigue ejecutando %2$s en segundo plano.</string>
     <string name="ui_launch_overlay_running_busy_message">%1$s sigue abierto en segundo plano.</string>

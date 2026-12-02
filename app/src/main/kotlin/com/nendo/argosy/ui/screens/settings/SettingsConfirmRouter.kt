@@ -801,6 +801,10 @@ private fun routeInterfaceConfirm(vm: SettingsViewModel, state: SettingsUiState)
             vm.requestEnumPicker(InterfaceItem.ScreenOrientation.key)
             return InputResult.handled(SoundType.OPEN_MODAL)
         }
+        InterfaceItem.NoticeCorner -> {
+            vm.requestEnumPicker(InterfaceItem.NoticeCorner.key)
+            return InputResult.handled(SoundType.OPEN_MODAL)
+        }
         InterfaceItem.ReducedMotion -> vm.setReduceAnimations(!state.display.reduceAnimations)
         InterfaceItem.CompactFooter -> vm.setCompactFooter(!state.display.compactFooter)
         InterfaceItem.HideSystemNavigationBar ->
@@ -1263,7 +1267,9 @@ private fun routeBiosConfirm(vm: SettingsViewModel, state: SettingsUiState): Inp
             }
         }
         is BiosItem.FirmwareFile -> {
-            if (!item.firmware.isDownloaded) {
+            if (item.firmware.isDownloaded) {
+                vm.requestPruneBios(item.firmware)
+            } else {
                 vm.downloadSingleBios(item.firmware.rommId)
             }
         }
@@ -1626,6 +1632,7 @@ private fun routePlatformDetailConfirm(vm: SettingsViewModel, state: SettingsUiS
         PlatformDetailItem.ScanFiles -> vm.scanFilesForPlatform(config.platform.id)
         PlatformDetailItem.ScanApps -> vm.scanInstalledAndroidGames()
         PlatformDetailItem.RomPath -> vm.openPlatformFolderPicker(config.platform.id)
+        PlatformDetailItem.PeanutsBuildFolder -> vm.openPeanutsBuildFolderPicker()
         PlatformDetailItem.SavePath -> vm.launchSavePathPicker(config.platform.id)
         PlatformDetailItem.MemoryCard -> vm.openMemcardPicker(config)
         PlatformDetailItem.StatePath -> vm.launchStatePathPicker(config.platform.id)

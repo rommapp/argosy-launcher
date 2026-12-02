@@ -55,6 +55,9 @@ class SavePathResolverDiscoveryTest {
     private val saveHandlerRegistry = mockk<PlatformSaveHandlerRegistry>(relaxed = true)
     private val saveUnitResolver = mockk<SaveUnitResolver>(relaxed = true)
     private val duckStationCardFinder = mockk<DuckStationCardFinder>(relaxed = true)
+    private val melonDsSaveFolder = mockk<com.nendo.argosy.data.emulator.savepath.MelonDsSaveFolder> {
+        every { saveDirFor(any(), any()) } returns null
+    }
     private val builtinPreferences =
         mockk<com.nendo.argosy.data.preferences.BuiltinEmulatorPreferencesRepository>(relaxed = true)
     private val platformLibretroSettingsDao =
@@ -102,6 +105,7 @@ class SavePathResolverDiscoveryTest {
             saveUnitResolver,
             com.nendo.argosy.data.emulator.BuiltinSaveBase(libretroSavePaths, saveConfigRepository, emulatorConfigDao),
             duckStationCardFinder,
+            melonDsSaveFolder,
         )
     }
 

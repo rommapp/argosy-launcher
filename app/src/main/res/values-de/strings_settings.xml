@@ -439,6 +439,12 @@
     <string name="settings_interface_notify_charging_subtitle">Einen Hinweis zeigen, wenn das Ladegerät beim Spielen ein- oder ausgesteckt wird</string>
     <string name="settings_interface_notify_controllers_title">Controller</string>
     <string name="settings_interface_notify_controllers_subtitle">Einen Hinweis zeigen, wenn ein Controller verbunden oder getrennt wird oder sein Akku schwach ist</string>
+    <string name="settings_interface_notice_corner_title">Position der Hinweise</string>
+    <string name="settings_interface_notice_corner_subtitle">Die Bildschirmecke, in der Hinweise erscheinen</string>
+    <string name="settings_interface_notice_corner_top_start">Oben links</string>
+    <string name="settings_interface_notice_corner_top_end">Oben rechts</string>
+    <string name="settings_interface_notice_corner_bottom_start">Unten links</string>
+    <string name="settings_interface_notice_corner_bottom_end">Unten rechts</string>
 
     <string name="settings_home_screen_background_title">Hintergrund</string>
     <string name="settings_home_screen_background_subtitle">Spielgrafik oder Hintergrundmuster</string>
@@ -642,6 +648,10 @@
 
     <string name="settings_bios_firmware_downloaded">Heruntergeladen</string>
     <string name="settings_bios_firmware_downloading">Wird heruntergeladen…</string>
+    <string name="settings_bios_firmware_removed">Entfernt</string>
+    <string name="settings_bios_prune_confirm_title">Von diesem Gerät entfernen?</string>
+    <string name="settings_bios_prune_confirm_message">%1$s wird von diesem Gerät gelöscht und beim gemeinsamen Herunterladen der BIOS-Dateien übersprungen. Wähle die Datei erneut aus, um sie herunterzuladen. Kopien, die Emulatoren bereits erhalten haben, bleiben erhalten.</string>
+    <string name="settings_bios_prune_confirm_action">Entfernen</string>
 
     <string name="settings_bios_summary_title">BIOS-Status</string>
     <string name="settings_bios_summary_empty">Keine BIOS-Dateien gefunden</string>
@@ -669,6 +679,8 @@
     <string name="settings_bios_distribute_failure_keys_mismatch">Keys passen nicht zu dieser Firmware</string>
     <string name="settings_bios_distribute_failure_emulator_missing">Emulator nicht installiert</string>
     <string name="settings_bios_distribute_failure_install_failed">Installation fehlgeschlagen</string>
+    <string name="settings_bios_distribute_pick_firmware_in_emulator">Schlüssel installiert. Wähle das Firmware-Zip aus dem BIOS-Ordner in den Einstellungen des Emulators</string>
+    <string name="settings_bios_distribute_pick_keys_and_firmware_in_emulator">Wähle prod.keys und das Firmware-Zip aus dem BIOS-Ordner in den Einstellungen des Emulators</string>
 
     <string name="settings_bios_download_failed_title">Einige Dateien wurden nicht heruntergeladen</string>
     <plurals name="settings_bios_download_failed_message">
@@ -1818,6 +1830,8 @@
     <string name="settings_platform_core_options_subtitle">Core-Einstellungen für diese Plattform</string>
     <string name="settings_platform_emulator_options_title">Emulator-Optionen</string>
     <string name="settings_platform_emulator_options_subtitle">Konfigurationsdateien und ihre Werte</string>
+    <string name="settings_platform_peanuts_build_folder_title">Peanuts-Build-Ordner</string>
+    <string name="settings_platform_peanuts_build_folder_unset">Nicht festgelegt. Builds werden im Switch-Spieleordner gesucht.</string>
 
     <!-- ===== Emulator options submenu ===== -->
     <string name="settings_emulator_options_header">EMULATOR-OPTIONEN</string>

@@ -47,6 +47,9 @@
     <string name="home_footer_game_play">Играть</string>
     <string name="home_footer_game_download">Скачать</string>
     <string name="home_footer_game_resume_download">Продолжить</string>
+    <string name="home_footer_game_queued">В очереди</string>
+    <string name="home_footer_game_downloading">Загрузка</string>
+    <string name="home_footer_game_extracting">Распаковка</string>
     <string name="home_footer_game_favorite">В избранное</string>
     <string name="home_footer_game_unfavorite">Убрать из избранного</string>
     <string name="home_footer_game_details">Детали</string>
@@ -65,6 +68,9 @@
     <string name="home_media_tile_notice_download_title">Скачайте, чтобы смотреть здесь</string>
 
     <string name="home_tile_file_browser_backdrop_title">Выберите фон</string>
+    <string name="home_tile_file_unreadable">Argosy не может открыть этот файл. Выберите файл вне Android/data.</string>
+    <string name="home_tile_file_unsupported_video">Это устройство не может декодировать это видео. MP4 с H.264 воспроизводится на любом устройстве.</string>
+    <string name="home_tile_file_video_still">Анимации уменьшены, поэтому видео показывают первый кадр.</string>
     <string name="home_tile_file_browser_video_title">Выберите видео</string>
 
     <string name="home_empty_pinned_row">Нет игр в %1$s</string>

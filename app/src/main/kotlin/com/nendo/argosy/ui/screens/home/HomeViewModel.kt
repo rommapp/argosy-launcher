@@ -1749,7 +1749,38 @@ class HomeViewModel @Inject constructor(
 
     fun closeTileFileBrowser() = customGrid.closeFileBrowser()
 
-    fun placeLocalVideoTile(path: String) = customGrid.placeLocalVideo(path)
+    fun placeLocalVideoTile(path: String) {
+        if (path.isBlank()) {
+            customGrid.placeLocalVideo(path)
+            return
+        }
+        viewModelScope.launch {
+            val check = kotlinx.coroutines.withContext(Dispatchers.IO) {
+                com.nendo.argosy.core.media.MediaFileProbe.check(path)
+            }
+            when (check) {
+                com.nendo.argosy.core.media.MediaFileCheck.UNREADABLE ->
+                    notificationManager.showError(NotificationText.Res(R.string.home_tile_file_unreadable))
+                com.nendo.argosy.core.media.MediaFileCheck.UNSUPPORTED_VIDEO ->
+                    notificationManager.showError(NotificationText.Res(R.string.home_tile_file_unsupported_video))
+                com.nendo.argosy.core.media.MediaFileCheck.USABLE -> {
+                    customGrid.placeLocalVideo(path)
+                    noteStillVideo(path)
+                }
+            }
+        }
+    }
+
+    private suspend fun noteStillVideo(path: String) {
+        if (!com.nendo.argosy.core.media.VideoFileTypes.isVideoContainer(path)) return
+        val reduceAnimations = preferencesRepository.preferences.first().reduceAnimations
+        val animatorsEnabled = android.animation.ValueAnimator.areAnimatorsEnabled()
+        if (!com.nendo.argosy.domain.model.isReducedMotion(reduceAnimations, animatorsEnabled)) return
+        notificationManager.show(
+            title = NotificationText.Res(R.string.home_tile_file_video_still),
+            duration = com.nendo.argosy.core.notification.NotificationDuration.LONG
+        )
+    }
 
     /**
      * Activates a tile that is not a game. An app launches through the same intent path the apps
@@ -2154,6 +2185,7 @@ class HomeViewModel @Inject constructor(
             HomeGameActivation.INSTALL -> installApk(game.id)
             HomeGameActivation.LAUNCH -> launchGame(game.id)
             HomeGameActivation.RESUME_DOWNLOAD -> resumeDownload(game.id)
+            HomeGameActivation.IN_PROGRESS -> Unit
             HomeGameActivation.STEAM_LINK_LAUNCHER -> linkSteamLauncher(game.id)
             HomeGameActivation.STREAM -> streamLauncher.open(game.id)
             HomeGameActivation.DOWNLOAD_EXACT -> downloadDelegate.queueDownload(viewModelScope, game.id)

@@ -306,6 +306,8 @@ data class DisplayState(
     val notifyBattery: Boolean = true,
     val notifyCharging: Boolean = true,
     val notifyControllers: Boolean = true,
+    val noticeCorner: com.nendo.argosy.data.preferences.NoticeCorner =
+        com.nendo.argosy.data.preferences.NoticeCorner.DEFAULT,
     val iconPack: String? = null,
     val iconPacks: List<com.nendo.argosy.data.model.IconPack> = emptyList(),
     val boxArtShape: BoxArtShape = BoxArtShape.STANDARD,
@@ -1131,7 +1133,8 @@ data class StorageState(
     val isHardResetting: Boolean = false,
     val weeklyIntegrityCheckEnabled: Boolean = true,
     val busyPlatformIds: Set<Long> = emptySet(),
-    val isLibrarySyncing: Boolean = false
+    val isLibrarySyncing: Boolean = false,
+    val peanutsBuildPath: String? = null
 )
 
 enum class StorageGamesSortMode { PLATFORM, SIZE }
@@ -1841,7 +1844,8 @@ data class BiosFirmwareItem(
     val fileName: String,
     val fileSizeBytes: Long,
     val isDownloaded: Boolean,
-    val localPath: String? = null
+    val localPath: String? = null,
+    val isSkipped: Boolean = false
 )
 
 data class BiosPlatformGroup(
@@ -1866,7 +1870,8 @@ data class PlatformDistributeResult(
     val platformSlug: String,
     val platformName: String,
     val filesCopied: Int,
-    @StringRes val failureRes: Int? = null
+    @StringRes val failureRes: Int? = null,
+    val isNextStep: Boolean = false
 )
 
 data class BiosDownloadFailureItem(
@@ -1897,6 +1902,7 @@ data class BiosState(
     val showDownloadFailureModal: Boolean = false,
     val downloadFailures: List<BiosDownloadFailureItem> = emptyList(),
     val customBiosPath: String? = null,
+    val pruneConfirm: BiosFirmwareItem? = null,
     val isBiosMigrating: Boolean = false,
     val expandedPlatformIndex: Int = -1,
     val platformSubFocusIndex: Int = 0,

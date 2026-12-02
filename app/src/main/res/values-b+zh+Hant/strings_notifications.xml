@@ -33,8 +33,22 @@
     <string name="notif_storage_hardreset_failed">重設失敗－%1$s</string>
     <string name="notif_storage_hardreset_failed_default_detail">請再試一次</string>
 
-    <string name="notif_social_presence_playing_title">正在遊玩</string>
-    <string name="notif_social_presence_online_title">線上</string>
+    <string name="notif_social_presence_playing">%1$s 正在遊玩</string>
+    <plurals name="notif_social_presence_playing_same_game">
+        <item quantity="other">%1$s 和其他 %2$d 人正在遊玩</item>
+    </plurals>
+    <plurals name="notif_social_presence_playing_friends">
+        <item quantity="other">%1$d 位好友正在遊玩</item>
+    </plurals>
+    <string name="notif_social_presence_game_with_platform">%1$s [%2$s]</string>
+    <string name="notif_social_presence_games_two">%1$s、%2$s</string>
+    <string name="notif_social_presence_games_more">%1$s、%2$s +%3$d</string>
+    <string name="notif_social_presence_is_online">%1$s 已上線</string>
+    <plurals name="notif_social_presence_friends_online">
+        <item quantity="other">%1$d 位好友上線</item>
+    </plurals>
+    <string name="notif_social_presence_friends_two">%1$s、%2$s</string>
+    <string name="notif_social_presence_friends_more">%1$s、%2$s +%3$d</string>
 
     <string name="notif_settings_cache_validate_title">正在驗證圖片快取</string>
     <string name="notif_settings_cache_validate_starting">開始中&#8230;</string>

@@ -20,9 +20,10 @@ import com.nendo.argosy.core.notification.PadNoticeKind
 import com.nendo.argosy.core.notification.padBatteryNoticeKey
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.notification.InGameNotice
-import com.nendo.argosy.ui.notification.InGameNoticeIcon
 import com.nendo.argosy.ui.notification.NOTICE_GLYPH_MARKER
+import com.nendo.argosy.ui.notification.NoticeBandArt
 import com.nendo.argosy.ui.notification.NotificationSeverity
+import com.nendo.argosy.ui.theme.generated.ColorTokens
 import java.util.TreeMap
 
 const val CONTROLLER_PAUSE_NOTICE_KEY = "controller-paused"
@@ -94,7 +95,8 @@ class InGameControllerNotices(
                     body = NotificationText.Raw(pad.name),
                     durationMs = NotificationDuration.MEDIUM.ms,
                     key = padBatteryNoticeKey(pad.controllerId),
-                    icon = InGameNoticeIcon.Glyph(Icons.Filled.BatteryAlert),
+                    icon = NoticeBandArt.Glyph(Icons.Filled.BatteryAlert),
+                    accent = ColorTokens.Domain.Battery.low,
                     badge = host.seatOf(pad.controllerId)?.let(::playerBadge)
                 )
             )
@@ -201,7 +203,7 @@ class InGameControllerNotices(
                 body = NotificationText.Raw(name),
                 durationMs = NotificationDuration.SHORT.ms,
                 key = CONTROLLER_PAUSE_NOTICE_KEY,
-                icon = InGameNoticeIcon.Glyph(Icons.Filled.SportsEsports),
+                icon = NoticeBandArt.Glyph(Icons.Filled.SportsEsports),
                 badge = playerBadge(port)
             ),
             onDismissed = ::releasePauseIfResolved
@@ -224,7 +226,7 @@ class InGameControllerNotices(
                 bodyGlyph = InputButton.A,
                 durationMs = null,
                 key = CONTROLLER_PAUSE_NOTICE_KEY,
-                icon = InGameNoticeIcon.Glyph(Icons.Filled.SportsEsports),
+                icon = NoticeBandArt.Glyph(Icons.Filled.SportsEsports),
                 badge = playerBadge(current.port)
             )
         } else {
@@ -234,7 +236,7 @@ class InGameControllerNotices(
                 body = NotificationText.Res(R.string.ingame_controller_paused_body),
                 durationMs = null,
                 key = CONTROLLER_PAUSE_NOTICE_KEY,
-                icon = InGameNoticeIcon.Glyph(Icons.Filled.Pause),
+                icon = NoticeBandArt.Glyph(Icons.Filled.Pause),
                 badge = if (lostSeats.size == 1) playerBadge(lostSeats.firstKey()) else countBadge(lostSeats.size)
             )
         }
@@ -257,21 +259,21 @@ class InGameControllerNotices(
             severity = NotificationSeverity.WARNING,
             title = NotificationText.Res(R.string.ingame_controller_disconnected_title),
             body = NotificationText.Raw(pad.name),
-            icon = InGameNoticeIcon.Glyph(Icons.Filled.VideogameAssetOff),
+            icon = NoticeBandArt.Glyph(Icons.Filled.VideogameAssetOff),
             badge = pad.seat?.let(::playerBadge)
         )
         PadNoticeKind.JOINED -> InGameNotice(
             severity = NotificationSeverity.SUCCESS,
             title = NotificationText.Res(R.string.ingame_controller_joined_title, listOf((pad.seat ?: 0) + 1)),
             body = NotificationText.Raw(pad.name),
-            icon = InGameNoticeIcon.Glyph(Icons.Filled.SportsEsports),
+            icon = NoticeBandArt.Glyph(Icons.Filled.SportsEsports),
             badge = pad.seat?.let(::playerBadge)
         )
         PadNoticeKind.WAITING, PadNoticeKind.CONNECTED -> InGameNotice(
             severity = NotificationSeverity.INFO,
             title = NotificationText.Res(R.string.ingame_controller_join_prompt_title),
             body = NotificationText.Raw(pad.name),
-            icon = InGameNoticeIcon.Glyph(Icons.Filled.SportsEsports)
+            icon = NoticeBandArt.Glyph(Icons.Filled.SportsEsports)
         )
     }
 
@@ -282,7 +284,7 @@ class InGameControllerNotices(
                 severity = NotificationSeverity.WARNING,
                 title = NotificationText.Plural(R.plurals.ingame_controller_burst_disconnected_title, count, listOf(count)),
                 body = playersBody(pads),
-                icon = InGameNoticeIcon.Glyph(Icons.Filled.VideogameAssetOff),
+                icon = NoticeBandArt.Glyph(Icons.Filled.VideogameAssetOff),
                 badge = countBadge(count)
             )
         }
@@ -292,7 +294,7 @@ class InGameControllerNotices(
                 severity = NotificationSeverity.SUCCESS,
                 title = NotificationText.Plural(R.plurals.ingame_controller_burst_joined_title, count, listOf(count)),
                 body = playersBody(pads),
-                icon = InGameNoticeIcon.Glyph(Icons.Filled.SportsEsports),
+                icon = NoticeBandArt.Glyph(Icons.Filled.SportsEsports),
                 badge = countBadge(count)
             )
         }
@@ -300,7 +302,7 @@ class InGameControllerNotices(
             severity = NotificationSeverity.INFO,
             title = NotificationText.Plural(R.plurals.ingame_controller_burst_connected_title, count, listOf(count)),
             body = NotificationText.Plural(R.plurals.ingame_controller_burst_waiting_body, waiting, listOf(waiting)),
-            icon = InGameNoticeIcon.Glyph(Icons.Filled.SportsEsports),
+            icon = NoticeBandArt.Glyph(Icons.Filled.SportsEsports),
             badge = countBadge(count)
         )
     }

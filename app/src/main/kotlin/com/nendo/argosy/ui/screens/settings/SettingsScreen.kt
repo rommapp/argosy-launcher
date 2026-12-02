@@ -474,6 +474,15 @@ fun SettingsScreen(
         }
     }
 
+    val peanutsBuildFolderTitle = stringResource(R.string.settings_shell_filebrowser_peanuts_build_folder_title)
+    LaunchedEffect(Unit) {
+        viewModel.launchPeanutsBuildFolderPicker.collect {
+            fileBrowserTitle = peanutsBuildFolderTitle
+            fileBrowserCallback = { path -> viewModel.setPeanutsBuildPath(path) }
+            showFileBrowser = true
+        }
+    }
+
     val gameNativeSyncFolderTitleTemplate = stringResource(R.string.settings_shell_filebrowser_gamenative_sync_folder_title)
     LaunchedEffect(Unit) {
         viewModel.openGameNativeSyncDirPickerEvent.collect { folder ->
@@ -2205,6 +2214,7 @@ private fun SettingsFooter(
             }
             val canReset = when (focusedItem) {
                 is PlatformDetailItem.RomPath -> storageConfig?.customRomPath != null
+                is PlatformDetailItem.PeanutsBuildFolder -> uiState.storage.peanutsBuildPath != null
                 is PlatformDetailItem.SavePath -> storageConfig?.canResetSavePath == true
                 is PlatformDetailItem.StatePath -> storageConfig?.isUserStatePathOverride == true
                 is PlatformDetailItem.MemoryCard -> storageConfig?.memcardResettable == true

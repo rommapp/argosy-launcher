@@ -53,6 +53,15 @@ import com.nendo.argosy.ui.notification.InGameNoticeHost
 import com.nendo.argosy.ui.notification.InGameNoticeOverlay
 import com.nendo.argosy.ui.notification.NotificationSeverity
 import com.nendo.argosy.ui.notification.asInGameNotice
+import com.nendo.argosy.ui.notification.bandEdgeInsets
+import com.nendo.argosy.data.preferences.NoticeCorner
+import com.nendo.argosy.ui.common.OverlayKind
+import com.nendo.argosy.ui.common.OverlayRequest
+import com.nendo.argosy.ui.common.overlayAlignment
+import com.nendo.argosy.ui.common.overlayCorner
+import com.nendo.argosy.ui.common.placeOverlays
+import com.nendo.argosy.ui.components.launch.LaunchStatusLine
+import com.nendo.argosy.ui.components.launch.LaunchStatusPhase
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.core.input.ConnectedControllerTracker
 import com.nendo.argosy.core.input.ControllerDetector
@@ -375,6 +384,7 @@ open class LibretroActivity : ComponentActivity() {
     private var matchedScreens: MatchedScreens? = null
     private var firstFrameRendered = false
     private var arrivalRevealed by mutableStateOf(false)
+    private var launchStatus by mutableStateOf<LaunchStatusPhase?>(LaunchStatusPhase.STARTING)
     private var framesSinceSample = 0
     private var measuredFps by mutableIntStateOf(0)
     private lateinit var audioController: LibretroAudioController
@@ -1262,6 +1272,7 @@ open class LibretroActivity : ComponentActivity() {
                 Log.e(TAG, "Context: gameId=$gameId, core=$coreName, rom=$romPath")
                 gameLoadFailed = true
                 arrivalRevealed = true
+                launchStatus = null
                 coreLoadedSuccessfully = false
                 showNotice(NotificationSeverity.ERROR, errorRes)
                 finish()
@@ -1314,7 +1325,11 @@ open class LibretroActivity : ComponentActivity() {
                             }
                             corePortDevices = readCorePortDevices()
                             applyControllerTypes()
-                            attemptAutoRestore()
+                            try {
+                                attemptAutoRestore()
+                            } finally {
+                                launchStatus = null
+                            }
                             netplay.triggerPendingNetplayJoin()
                             startRollingSave()
                         }
@@ -2027,6 +2042,21 @@ open class LibretroActivity : ComponentActivity() {
                     }
                 }
 
+                var saveMarkShowing by androidx.compose.runtime.remember(saveWrittenAt) {
+                    mutableStateOf(saveWrittenAt != 0L)
+                }
+                com.nendo.argosy.ui.common.OverlayPanelEffect(open = resumeOverlayOpen)
+                val overlayPlacements = placeOverlays(
+                    listOfNotNull(
+                        OverlayRequest(OverlayKind.NOTICES, launchPreferences.noticeCorner),
+                        OverlayRequest(OverlayKind.LAUNCH_STATUS, NoticeCorner.BOTTOM_START)
+                            .takeIf { launchStatus != null },
+                        OverlayRequest(OverlayKind.SAVE_WRITTEN, NoticeCorner.BOTTOM_START)
+                            .takeIf { saveMarkShowing },
+                        OverlayRequest(OverlayKind.STATUS_HUD, hudCornerFor(touchSettingsState.hudCorner).overlayCorner)
+                            .takeIf { touchSettingsState.hudEnabled }
+                    )
+                )
                 Box(modifier = Modifier.fillMaxSize()) {
                     if (netplay.inSession && !menuVisible) {
                         val playerCount = if (netplay.peerConnected) 2 else 1
@@ -2048,13 +2078,18 @@ open class LibretroActivity : ComponentActivity() {
                                 .padding(start = 4.dp, top = 4.dp)
                         )
                     }
+                    val noticePlacement = overlayPlacements.getValue(OverlayKind.NOTICES)
                     InGameNoticeOverlay(
                         host = inGameNotices,
+                        corner = noticePlacement.corner,
                         isSecondaryDisplay = onSecondaryDisplayState,
                         modifier = Modifier
-                            .align(Alignment.BottomEnd)
-                            .safeDrawingPadding()
-                            .padding(Dimens.spacingMd)
+                            .align(noticePlacement.corner.overlayAlignment)
+                            .padding(noticePlacement.bandEdgeInsets())
+                    )
+                    LaunchStatusLine(
+                        phase = launchStatus,
+                        placement = overlayPlacements[OverlayKind.LAUNCH_STATUS]
                     )
                     RAConnectionStatus(
                         connectionInfo = achievementBridge.connectionInfo,
@@ -2065,18 +2100,22 @@ open class LibretroActivity : ComponentActivity() {
                             .statusBarsPadding()
                             .padding(Dimens.spacingMd)
                     )
-                    com.nendo.argosy.libretro.ui.SaveWrittenIndicator(
-                        writtenAt = saveWrittenAt,
-                        modifier = Modifier
-                            .align(Alignment.BottomStart)
-                            .navigationBarsPadding()
-                    )
+                    overlayPlacements[OverlayKind.SAVE_WRITTEN]?.let { placement ->
+                        com.nendo.argosy.libretro.ui.SaveWrittenIndicator(
+                            writtenAt = saveWrittenAt,
+                            onHidden = { saveMarkShowing = false },
+                            modifier = Modifier
+                                .align(placement.corner.overlayAlignment)
+                                .navigationBarsPadding()
+                        )
+                    }
                 }
 
-                if (touchSettingsState.hudEnabled && !isAnyMenuOpen) {
+                val hudPlacement = overlayPlacements[OverlayKind.STATUS_HUD]
+                if (hudPlacement != null && !isAnyMenuOpen) {
                     com.nendo.argosy.ui.components.InGameStatusHud(
                         state = rememberHudState(),
-                        corner = hudCornerFor(touchSettingsState.hudCorner),
+                        placement = hudPlacement,
                         modifier = Modifier
                             .fillMaxSize()
                             .safeDrawingPadding()
@@ -3263,6 +3302,7 @@ open class LibretroActivity : ComponentActivity() {
                 Log.w(TAG, "One-shot resume state kept: core=$resolvedCoreId cannot load it in this session")
                 return
             }
+            launchStatus = LaunchStatusPhase.RESTORING_STATE
             val resumed = withContext(Dispatchers.IO) {
                 withSerializableCore { view -> saveStateManager.performSlotLoad(view, SaveStateManager.RESUME_SLOT) }
             } ?: return
@@ -3285,6 +3325,7 @@ open class LibretroActivity : ComponentActivity() {
 
         if (!settings.autoRestoreState || hardcoreMode || coreDestroyed) return
 
+        launchStatus = LaunchStatusPhase.RESTORING_STATE
         val outcome = withContext(Dispatchers.IO) {
             withSerializableCore { view -> saveStateManager.loadAutoSlotMatchingSave(view) }
         } ?: return

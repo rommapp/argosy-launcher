@@ -401,7 +401,7 @@
     <string name="ui_page_chooser_source_game_art">来自游戏的美术图</string>
     <string name="ui_page_chooser_source_game_art_subtitle">游戏库中已有的封面和截图</string>
     <string name="ui_page_chooser_source_file">此设备上的文件</string>
-    <string name="ui_page_chooser_source_file_subtitle">图片、动画或短视频</string>
+    <string name="ui_page_chooser_source_file_subtitle">图片、GIF 或视频。H.264 编码的 MP4 在所有设备上都能播放。</string>
     <string name="ui_page_chooser_source_none">无背景</string>
     <string name="ui_page_chooser_source_none_subtitle">显示启动器自带的背景</string>
     <string name="ui_page_chooser_art_background">背景图</string>
@@ -707,21 +707,20 @@
     <string name="ui_launch_overlay_cancel">取消</string>
     <string name="ui_launch_overlay_cancel_option">取消启动</string>
     <string name="ui_launch_overlay_cancel_option_subtitle">返回且不启动游戏</string>
-    <string name="ui_launch_overlay_wait_previous">仍在完成上一次启动</string>
-    <string name="ui_launch_overlay_wait_recap">仍在加载上次游玩记录</string>
-    <string name="ui_launch_overlay_wait_save">仍在同步存档</string>
-    <string name="ui_launch_overlay_wait_core">仍在下载模拟器核心</string>
-    <string name="ui_launch_overlay_wait_core_sized">仍在下载模拟器核心 &#183; %1$s</string>
-    <string name="ui_launch_overlay_wait_prepare">仍在准备模拟器</string>
-    <string name="ui_launch_overlay_wait_emulator_settings">正在完成模拟器设置</string>
     <string name="ui_launch_overlay_failed_connect">RomM 未响应。将使用此设备上的存档启动。</string>
     <string name="ui_launch_overlay_failed_timeout">RomM 响应超时。将使用此设备上的存档启动。</string>
     <string name="ui_launch_overlay_failed_download">无法下载存档。将使用此设备上的存档启动。</string>
     <string name="ui_launch_overlay_failed_write">无法写入存档。将使用此设备上的存档启动。</string>
-    <string name="ui_launch_overlay_percent">%1$d%%</string>
-    <plurals name="ui_launch_overlay_percent_eta">
-        <item quantity="other">%1$d%% &#183; 约剩 %2$d 秒</item>
-    </plurals>
+    <string name="ui_launch_status_finishing_previous">正在结束上次启动</string>
+    <string name="ui_launch_status_loading_recap">正在加载上次游玩</string>
+    <string name="ui_launch_status_checking_saves">正在检查存档</string>
+    <string name="ui_launch_status_downloading_save">正在下载存档</string>
+    <string name="ui_launch_status_restoring_save">正在恢复存档</string>
+    <string name="ui_launch_status_downloading_core">正在下载模拟器核心</string>
+    <string name="ui_launch_status_preparing">正在准备模拟器</string>
+    <string name="ui_launch_status_emulator_settings">正在应用模拟器设置</string>
+    <string name="ui_launch_status_starting">正在启动</string>
+    <string name="ui_launch_status_restoring_state">正在恢复即时存档</string>
     <string name="ui_launch_overlay_hint_cancel">取消</string>
     <string name="ui_launch_overlay_launcher_choice_title">选择启动器</string>
     <string name="ui_launch_overlay_launcher_choice_message">%1$s已安装在多个启动器中。在游戏页面通过“更改启动器”固定一个，即可不再询问。</string>
@@ -956,7 +955,8 @@
     <plurals name="ui_sync_notice_batch_title">
         <item quantity="other">%d个存档已同步</item>
     </plurals>
-    <string name="ui_sync_notice_batch_subtitle">%1$s，还有%2$d个</string>
+    <string name="ui_sync_notice_batch_names_two">%1$s、%2$s</string>
+    <string name="ui_sync_notice_batch_names_more">%1$s、%2$s +%3$d</string>
     <string name="ui_sync_notice_upload_failed_title">上传失败</string>
     <string name="ui_sync_notice_download_failed_title">下载失败</string>
     <string name="ui_sync_notice_failed_game_with_slot">%1$s（%2$s）</string>
@@ -1158,6 +1158,7 @@
     <string name="common_game_confirm_hide_title">隐藏%1$s？</string>
     <string name="common_game_confirm_hide_message">在游戏库中将来源筛选为已隐藏，即可再次显示隐藏的游戏。</string>
     <string name="common_game_confirm_hide_confirm">隐藏</string>
+    <string name="common_game_confirm_delete_peanuts_keeps_playing">Peanuts Native 会继续从其构建版本运行此游戏。</string>
     <string name="ui_launch_overlay_running_busy_title">%1$s正在运行</string>
     <string name="ui_launch_overlay_running_busy_message_game">%1$s仍在后台运行%2$s。</string>
     <string name="ui_launch_overlay_running_busy_message">%1$s仍在后台打开。</string>

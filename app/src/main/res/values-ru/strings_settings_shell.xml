@@ -154,6 +154,7 @@
     <string name="settings_shell_platform_fallback">Платформа</string>
     <string name="settings_shell_filebrowser_platform_rom_path_title">Путь к ROM %1$s</string>
     <string name="settings_shell_filebrowser_gamenative_sync_folder_title">Папка синхронизации %1$s</string>
+    <string name="settings_shell_filebrowser_peanuts_build_folder_title">Папка сборок Peanuts</string>
     <string name="settings_shell_filebrowser_save_path_title">Путь сохранения</string>
     <string name="settings_shell_filebrowser_platform_save_path_title">Путь сохранения %1$s</string>
     <string name="settings_shell_filebrowser_platform_state_path_title">Путь состояний %1$s</string>

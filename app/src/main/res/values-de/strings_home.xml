@@ -47,6 +47,9 @@
     <string name="home_footer_game_play">Spielen</string>
     <string name="home_footer_game_download">Herunterladen</string>
     <string name="home_footer_game_resume_download">Fortsetzen</string>
+    <string name="home_footer_game_queued">Wartend</string>
+    <string name="home_footer_game_downloading">Herunterladen</string>
+    <string name="home_footer_game_extracting">Entpacken</string>
     <string name="home_footer_game_favorite">Favorit</string>
     <string name="home_footer_game_unfavorite">Favorit entfernen</string>
     <string name="home_footer_game_details">Details</string>
@@ -65,6 +68,9 @@
     <string name="home_media_tile_notice_download_title">Zum Abspielen herunterladen</string>
 
     <string name="home_tile_file_browser_backdrop_title">Hintergrund wählen</string>
+    <string name="home_tile_file_unreadable">Argosy kann diese Datei nicht öffnen. Wähle eine außerhalb von Android/data.</string>
+    <string name="home_tile_file_unsupported_video">Dieses Gerät kann das Video nicht dekodieren. MP4 mit H.264 läuft auf jedem Gerät.</string>
+    <string name="home_tile_file_video_still">Animationen sind reduziert, daher zeigen Videos ihr erstes Bild.</string>
     <string name="home_tile_file_browser_video_title">Video wählen</string>
 
     <string name="home_empty_pinned_row">Keine Spiele in %1$s</string>

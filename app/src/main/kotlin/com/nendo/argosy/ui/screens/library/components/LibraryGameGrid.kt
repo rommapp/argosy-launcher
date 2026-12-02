@@ -141,6 +141,7 @@ internal fun LibraryGameCard(
             genre = null,
             isFavorite = game.isFavorite,
             isDownloaded = game.isDownloaded,
+            playableWithoutFile = game.playableWithoutFile,
             isRommGame = game.isRommGame,
             needsInstall = game.needsInstall
         ),

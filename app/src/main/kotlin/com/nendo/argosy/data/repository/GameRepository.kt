@@ -9,8 +9,12 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeoutOrNull
 import com.nendo.argosy.data.download.ZipExtractor
 import com.nendo.argosy.data.emulator.M3uManager
+import com.nendo.argosy.data.emulator.PeanutsBuilds
+import com.nendo.argosy.data.emulator.PeanutsNative
+import com.nendo.argosy.data.platform.PlatformDefinitions
 import com.nendo.argosy.util.DiscSheets
 import com.nendo.argosy.util.FileNames
+import com.nendo.argosy.util.deleteRomTree
 import com.nendo.argosy.data.local.dao.GameArtDao
 import com.nendo.argosy.data.local.dao.GameChangeDao
 import com.nendo.argosy.data.local.dao.GameDao
@@ -92,7 +96,8 @@ class GameRepository @Inject constructor(
     private val gameArtDao: GameArtDao,
     private val gameScreenshotDao: GameScreenshotDao,
     private val platformFolderResolver: PlatformFolderResolver,
-    private val gameChangeDao: GameChangeDao
+    private val gameChangeDao: GameChangeDao,
+    private val peanutsBuilds: dagger.Lazy<PeanutsBuilds>
 ) {
     private val legacyDownloadDir: File get() = platformFolderResolver.legacyAppDownloadsDir
 
@@ -302,7 +307,9 @@ class GameRepository @Inject constructor(
         return discovered
     }
 
-    suspend fun discoverLocalFiles(): Int? = withContext(Dispatchers.IO) {
+    suspend fun discoverLocalFiles(): Int? = claimUnlinkedLocalFiles().also { peanutsBuilds.get().refresh() }
+
+    private suspend fun claimUnlinkedLocalFiles(): Int? = withContext(Dispatchers.IO) {
         if (!isStorageReady()) {
             Log.w(TAG, "discoverLocalFiles: storage not ready, skipping")
             return@withContext null
@@ -749,9 +756,7 @@ class GameRepository @Inject constructor(
                     Log.w(TAG, "Refusing to delete folder $path: it holds the platform folder ${platformDir.path}")
                     continue
                 }
-                if (file.exists()) {
-                    if (file.isDirectory) file.deleteRecursively() else file.delete()
-                }
+                if (file.exists()) file.deleteRomTree(game.platformSlug)
                 gameDao.clearLocalPath(game.id)
                 deleted++
             } catch (e: Exception) {
@@ -763,7 +768,15 @@ class GameRepository @Inject constructor(
         deleted
     }
 
-    suspend fun discoverLocalFilesForPlatform(platformId: Long): Int = withContext(Dispatchers.IO) {
+    suspend fun discoverLocalFilesForPlatform(platformId: Long): Int =
+        claimUnlinkedLocalFilesForPlatform(platformId).also {
+            val slug = platformDao.getById(platformId)?.slug
+            if (slug != null && PlatformDefinitions.getCanonicalSlug(slug) == PeanutsNative.PLATFORM_SLUG) {
+                peanutsBuilds.get().refresh()
+            }
+        }
+
+    private suspend fun claimUnlinkedLocalFilesForPlatform(platformId: Long): Int = withContext(Dispatchers.IO) {
         if (!isStorageReady()) return@withContext 0
 
         val games = gameDao.getGamesWithRommIdButNoPathByPlatform(platformId)
@@ -1115,7 +1128,8 @@ class GameRepository @Inject constructor(
         platformId: Long,
         limit: Int,
         offset: Int = 0
-    ): List<GameEntity> = gameDao.getByPlatformTitleOrdered(platformId, hiddenOwnerId(), limit, offset)
+    ): List<GameEntity> =
+        gameDao.getByPlatformTitleOrdered(platformId, hiddenOwnerId(), limit, offset)
 
     suspend fun getAllSortedByTitle(): List<GameEntity> =
         hydrateByIds(gameDao.getAllSortedByTitleIds(hiddenOwnerId()))

@@ -102,8 +102,11 @@ fun SourceFilter.admitsSource(game: GameListItem): Boolean = when (this) {
     SourceFilter.ALL -> !game.isHidden
     SourceFilter.HIDDEN -> game.isHidden
     SourceFilter.FAVORITES -> !game.isHidden && game.isFavorite
-    SourceFilter.PLAYABLE -> !game.isHidden && game.source in PLAYABLE_SOURCES &&
-        (game.source != GameSource.STEAM || game.localPath != null || game.isExternallyManaged)
+    SourceFilter.PLAYABLE -> !game.isHidden && (
+        game.playableInPeanuts ||
+            (game.source in PLAYABLE_SOURCES &&
+                (game.source != GameSource.STEAM || game.localPath != null || game.isExternallyManaged))
+        )
 }
 
 suspend fun buildLibraryListing(

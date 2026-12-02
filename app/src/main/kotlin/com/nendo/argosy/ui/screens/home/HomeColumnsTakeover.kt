@@ -179,7 +179,7 @@ private fun TakeoverInfo(
     val dataLine = listOfNotNull(
         game.platformDisplayName.takeIf { it.isNotBlank() },
         homeColumnFact(column, item, friends)
-    ).joinToString(BAND_FACT_SEPARATOR)
+    ).distinct().joinToString(BAND_FACT_SEPARATOR)
     Column(
         modifier = modifier.graphicsLayer { alpha = shown() },
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)

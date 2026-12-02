@@ -82,6 +82,7 @@ internal fun routeObserveDelegateStates(vm: SettingsViewModel) {
         if (progress != null) {
             vm.emulatorDelegate.updatePickerDownloadState(progress.emulatorId, progress.state)
             vm.emulatorDelegate.updateUpdateModalProgress(progress.emulatorId, progress.state)
+            if (progress.state is EmulatorDownloadState.Installed) vm.refreshEmulators()
         } else {
             vm.emulatorDelegate.updatePickerDownloadState(null, EmulatorDownloadState.Idle)
         }
@@ -636,6 +637,7 @@ internal fun routeLoadSettings(vm: SettingsViewModel) {
             notifyBattery = prefs.notifyBattery,
             notifyCharging = prefs.notifyCharging,
             notifyControllers = prefs.notifyControllers,
+            noticeCorner = prefs.noticeCorner,
             iconPack = prefs.iconPack,
             iconPacks = iconPacks,
             boxArtShape = prefs.boxArtShape,
@@ -790,6 +792,7 @@ internal fun routeLoadSettings(vm: SettingsViewModel) {
             emulatorUpdateVersions = currentEmulatorState.emulatorUpdateVersions,
             coreUpdatesAvailable = currentEmulatorState.coreUpdatesAvailable
         ))
+        vm.emulatorDelegate.reopenPickerAfterReload(currentEmulatorState, filteredPlatformConfigs)
         vm.emulatorDelegate.updateCoreCounts()
         anchoredPlatformId?.let { anchorId ->
             val reanchored = filteredPlatformConfigs.indexOfFirst { it.platform.id == anchorId }
@@ -869,7 +872,8 @@ internal fun routeLoadSettings(vm: SettingsViewModel) {
             screenDimmerEnabled = prefs.screenDimmerEnabled,
             screenDimmerTimeoutMinutes = prefs.screenDimmerTimeoutMinutes,
             screenDimmerLevel = prefs.screenDimmerLevel,
-            weeklyIntegrityCheckEnabled = prefs.weeklyIntegrityCheckEnabled
+            weeklyIntegrityCheckEnabled = prefs.weeklyIntegrityCheckEnabled,
+            peanutsBuildPath = prefs.peanutsBuildPath
         ))
         vm.storageDelegate.checkAllFilesAccess()
         val platformEmulatorInfoMap = mutableMapOf<Long, StorageSettingsDelegate.PlatformEmulatorInfo>()

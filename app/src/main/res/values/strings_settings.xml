@@ -405,6 +405,16 @@
     <string name="settings_interface_notify_controllers_title">Controllers</string>
     <!-- Second line of that row. -->
     <string name="settings_interface_notify_controllers_subtitle">Show a notice when a controller connects, disconnects or runs low</string>
+    <!-- Picker for the screen corner Argosy notices appear in, in the launcher and over games.
+         "Notice" is a noun, one of the short messages Argosy shows. -->
+    <string name="settings_interface_notice_corner_title">Notice position</string>
+    <!-- Second line of that row. -->
+    <string name="settings_interface_notice_corner_subtitle">The corner of the screen notices appear in</string>
+    <!-- Options of that picker, each a corner of the screen. -->
+    <string name="settings_interface_notice_corner_top_start">Top left</string>
+    <string name="settings_interface_notice_corner_top_end">Top right</string>
+    <string name="settings_interface_notice_corner_bottom_start">Bottom left</string>
+    <string name="settings_interface_notice_corner_bottom_end">Bottom right</string>
     <!-- Row opening the settings for handhelds with a clip-on grip. Noun phrase. -->
     <string name="settings_interface_controller_grip_title">Controller Grip</string>
     <!-- Second line of that row. -->
@@ -1272,6 +1282,14 @@
     <string name="settings_bios_firmware_downloaded">Downloaded</string>
     <!-- Value beside one file that is being fetched right now. Verb phrase. -->
     <string name="settings_bios_firmware_downloading">Downloading...</string>
+    <!-- Value beside one file the user removed from the device; bulk downloads skip it until it is selected again. Adjective. -->
+    <string name="settings_bios_firmware_removed">Removed</string>
+    <!-- Title of the confirmation shown when a downloaded BIOS file is selected. Question. -->
+    <string name="settings_bios_prune_confirm_title">Remove from this device?</string>
+    <!-- Body of that confirmation. %1$s is the file name. -->
+    <string name="settings_bios_prune_confirm_message">%1$s is deleted from this device and skipped when downloading BIOS files together. Select it again to download it. Copies already given to emulators stay where they are.</string>
+    <!-- Button that confirms the removal. Verb. -->
+    <string name="settings_bios_prune_confirm_action">Remove</string>
 
     <!-- Heading of the card summarising the BIOS files. Noun phrase. -->
     <string name="settings_bios_summary_title">BIOS Status</string>
@@ -1323,6 +1341,10 @@
     <string name="settings_bios_distribute_failure_emulator_missing">Emulator not installed</string>
     <!-- Same place. Copying the files into the emulator's folder failed. -->
     <string name="settings_bios_distribute_failure_install_failed">Couldn\'t install</string>
+    <!-- BIOS distribute result for an emulator that only takes firmware it picks itself: the keys are in place, the firmware zip in the BIOS folder still has to be chosen inside the emulator. -->
+    <string name="settings_bios_distribute_pick_firmware_in_emulator">Keys installed. Pick the firmware zip from the BIOS folder in the emulator\'s settings</string>
+    <!-- BIOS distribute result for an emulator Argosy can't copy files into: both files in the BIOS folder have to be chosen inside the emulator. -->
+    <string name="settings_bios_distribute_pick_keys_and_firmware_in_emulator">Pick prod.keys and the firmware zip from the BIOS folder in the emulator\'s settings</string>
 
     <!-- Heading shown when a BIOS download run finished with some files missing. -->
     <string name="settings_bios_download_failed_title">Some Files Did Not Download</string>
@@ -3474,6 +3496,11 @@
     <string name="settings_platform_emulator_options_title">Emulator Options</string>
     <!-- Second line of that row. "Config files" are the emulator's settings files. -->
     <string name="settings_platform_emulator_options_subtitle">Config files and the values in them</string>
+    <!-- Row choosing the folder Peanuts Native writes its game builds to. "Peanuts" is an
+         emulator's name and is not translated. "Build" is a noun: a converted copy of a game. -->
+    <string name="settings_platform_peanuts_build_folder_title">Peanuts Build Folder</string>
+    <!-- Second line of that row while no folder is chosen. -->
+    <string name="settings_platform_peanuts_build_folder_unset">Not set. Builds are found in the Switch game folder.</string>
 
     <!-- ===== Emulator options submenu (Settings > Platforms > platform > Emulator Options) ===== -->
     <!-- Screen heading. Rendered in caps in English. -->

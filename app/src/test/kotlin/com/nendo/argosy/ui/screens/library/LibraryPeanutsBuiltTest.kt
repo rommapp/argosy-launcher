@@ -1,0 +1,110 @@
+package com.nendo.argosy.ui.screens.library
+
+import com.nendo.argosy.data.local.entity.GameListItem
+import com.nendo.argosy.data.model.ActiveSort
+import com.nendo.argosy.data.model.GameSource
+import com.nendo.argosy.data.model.SortPartition
+import com.nendo.argosy.data.model.SourceFilter
+import com.nendo.argosy.data.model.computeSections
+import java.time.Instant
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class LibraryPeanutsBuiltTest {
+
+    @Test
+    fun `playable admits a remote row flagged playable in Peanuts`() {
+        assertTrue(SourceFilter.PLAYABLE.admitsSource(item(playableInPeanuts = true)))
+    }
+
+    @Test
+    fun `playable still rejects a remote row with no flag`() {
+        assertFalse(SourceFilter.PLAYABLE.admitsSource(item(playableInPeanuts = false)))
+    }
+
+    @Test
+    fun `playable rejects a hidden flagged row`() {
+        assertFalse(SourceFilter.PLAYABLE.admitsSource(item(playableInPeanuts = true, isHidden = true)))
+    }
+
+    @Test
+    fun `installed first lifts a flagged row with no local file`() {
+        val sections = computeSections(
+            listOf(item(id = 1, playableInPeanuts = false), item(id = 2, playableInPeanuts = true)),
+            ActiveSort(),
+            SortPartition(installedFirst = true)
+        )
+
+        assertEquals(listOf(2L), sections.first().games.map { it.id })
+    }
+
+    @Test
+    fun `a built game with no dump offers play but no delete`() {
+        val rows = libraryQuickMenuRows(ui(playableWithoutFile = true), isCustomGridHome = false, hasSiblingGroup = false)
+
+        assertTrue(rows.contains(LibraryQuickMenuRow.PRIMARY))
+        assertFalse(rows.contains(LibraryQuickMenuRow.DELETE))
+    }
+
+    @Test
+    fun `a built game that still has its dump offers delete`() {
+        val rows = libraryQuickMenuRows(ui(playableWithoutFile = false), isCustomGridHome = false, hasSiblingGroup = false)
+
+        assertTrue(rows.contains(LibraryQuickMenuRow.DELETE))
+    }
+
+    private fun ui(playableWithoutFile: Boolean) = LibraryGameUi(
+        id = 1,
+        title = "Game",
+        sortTitle = "game",
+        platformId = 7,
+        platformSlug = "switch",
+        platformDisplayName = "Switch",
+        coverPath = null,
+        source = GameSource.ROMM_REMOTE,
+        isFavorite = false,
+        isDownloaded = true,
+        playableWithoutFile = playableWithoutFile,
+        isRommGame = true,
+        isAndroidApp = false,
+        emulatorName = null,
+        listDetails = com.nendo.argosy.ui.common.GameListDetails()
+    )
+
+    private fun item(id: Long = 1, playableInPeanuts: Boolean, isHidden: Boolean = false) = GameListItem(
+        id = id,
+        platformId = 7,
+        platformSlug = "switch",
+        title = "Game $id",
+        sortTitle = "game $id",
+        localPath = null,
+        source = GameSource.ROMM_REMOTE,
+        isFavorite = false,
+        isHidden = isHidden,
+        isMultiDisc = false,
+        rommId = id,
+        steamAppId = null,
+        packageName = null,
+        steamLauncher = null,
+        playCount = 0,
+        playTimeMinutes = 0,
+        lastPlayed = null,
+        genre = null,
+        players = null,
+        rating = null,
+        userRating = 0,
+        userDifficulty = 0,
+        releaseYear = null,
+        addedAt = Instant.EPOCH,
+        achievementCount = 0,
+        earnedAchievementCount = 0,
+        completion = 0,
+        status = null,
+        developer = null,
+        igdbId = null,
+        timeToBeatMainSec = null,
+        playableInPeanuts = playableInPeanuts
+    )
+}

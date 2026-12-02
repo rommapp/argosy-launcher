@@ -1,6 +1,7 @@
 package com.nendo.argosy.core.notification
 
 import com.nendo.argosy.data.preferences.AppPreferences
+import com.nendo.argosy.data.preferences.NoticeCorner
 
 enum class NoticeRoute {
     IN_APP,
@@ -12,15 +13,17 @@ enum class NoticeRoute {
 
 /**
  * The notice settings as one read. A category in [disabledCategories] is dropped even when
- * [enabled] is true.
+ * [enabled] is true. [corner] is where every host draws its notices.
  */
 data class NoticePreferences(
     val enabled: Boolean = true,
-    val disabledCategories: Set<NotificationCategory> = emptySet()
+    val disabledCategories: Set<NotificationCategory> = emptySet(),
+    val corner: NoticeCorner = NoticeCorner.DEFAULT
 ) {
     companion object {
         fun from(prefs: AppPreferences) = NoticePreferences(
             enabled = prefs.notificationsEnabled,
+            corner = prefs.noticeCorner,
             disabledCategories = buildSet {
                 if (!prefs.notifyDownloadsFinished) add(NotificationCategory.DOWNLOAD)
                 if (!prefs.notifyBattery) add(NotificationCategory.BATTERY)

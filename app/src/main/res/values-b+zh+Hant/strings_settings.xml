@@ -406,6 +406,12 @@
     <string name="settings_interface_notify_charging_subtitle">遊戲中插上或拔下充電器時顯示通知</string>
     <string name="settings_interface_notify_controllers_title">控制器</string>
     <string name="settings_interface_notify_controllers_subtitle">控制器連接、中斷或電量不足時顯示通知</string>
+    <string name="settings_interface_notice_corner_title">通知位置</string>
+    <string name="settings_interface_notice_corner_subtitle">通知出現在螢幕的哪個角落</string>
+    <string name="settings_interface_notice_corner_top_start">左上</string>
+    <string name="settings_interface_notice_corner_top_end">右上</string>
+    <string name="settings_interface_notice_corner_bottom_start">左下</string>
+    <string name="settings_interface_notice_corner_bottom_end">右下</string>
 
     <string name="settings_home_screen_background_title">背景</string>
     <string name="settings_home_screen_background_subtitle">遊戲美術圖或背景圖案</string>
@@ -595,6 +601,10 @@
 
     <string name="settings_bios_firmware_downloaded">已下載</string>
     <string name="settings_bios_firmware_downloading">下載中&#8230;</string>
+    <string name="settings_bios_firmware_removed">已移除</string>
+    <string name="settings_bios_prune_confirm_title">從此裝置移除？</string>
+    <string name="settings_bios_prune_confirm_message">%1$s 將從此裝置刪除，批次下載 BIOS 檔案時會略過它。再次選取即可下載。已提供給模擬器的副本保持不變。</string>
+    <string name="settings_bios_prune_confirm_action">移除</string>
 
     <string name="settings_bios_summary_title">BIOS狀態</string>
     <string name="settings_bios_summary_empty">找不到BIOS檔案</string>
@@ -621,6 +631,8 @@
     <string name="settings_bios_distribute_failure_keys_mismatch">金鑰與此韌體不相符</string>
     <string name="settings_bios_distribute_failure_emulator_missing">模擬器未安裝</string>
     <string name="settings_bios_distribute_failure_install_failed">無法安裝</string>
+    <string name="settings_bios_distribute_pick_firmware_in_emulator">金鑰已安裝。請在模擬器設定中從 BIOS 資料夾選擇韌體 zip</string>
+    <string name="settings_bios_distribute_pick_keys_and_firmware_in_emulator">請在模擬器設定中從 BIOS 資料夾選擇 prod.keys 和韌體 zip</string>
 
     <string name="settings_bios_download_failed_title">部分檔案未下載</string>
     <plurals name="settings_bios_download_failed_message">
@@ -1688,6 +1700,8 @@
     <string name="settings_platform_core_options_subtitle">此平台各核心的設定</string>
     <string name="settings_platform_emulator_options_title">模擬器選項</string>
     <string name="settings_platform_emulator_options_subtitle">設定檔及其中的值</string>
+    <string name="settings_platform_peanuts_build_folder_title">Peanuts 建置資料夾</string>
+    <string name="settings_platform_peanuts_build_folder_unset">未設定。將在 Switch 遊戲資料夾中尋找建置版本。</string>
 
     <!-- ===== Emulator options submenu ===== -->
     <string name="settings_emulator_options_header">模擬器選項</string>

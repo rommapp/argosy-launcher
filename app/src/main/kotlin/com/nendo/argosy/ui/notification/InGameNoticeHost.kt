@@ -1,43 +1,33 @@
 package com.nendo.argosy.ui.notification
 
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.ContentScale
-import coil.compose.AsyncImage
 import com.nendo.argosy.core.notification.NotificationDuration
 import com.nendo.argosy.core.notification.NotificationText
 import com.nendo.argosy.core.notification.ResolvedNotice
 import com.nendo.argosy.core.notification.resolve
 import com.nendo.argosy.core.notification.severity
+import com.nendo.argosy.data.preferences.NoticeCorner
+import com.nendo.argosy.ui.common.overlayPanelOpenHere
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.theme.ArgosyDarkTheme
-import com.nendo.argosy.ui.theme.Dimens
-import com.nendo.argosy.ui.theme.Motion
-import com.nendo.argosy.ui.theme.generated.MotionTokens
-import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
-
-sealed interface InGameNoticeIcon {
-    data class Image(val url: String) : InGameNoticeIcon
-    data class Glyph(val vector: ImageVector) : InGameNoticeIcon
-}
 
 /**
  * [key] replaces a queued or visible notice with the same key. [accent] replaces the severity
- * color. [durationMs] counts from the latest show of the notice; null keeps it on screen until a
- * notice with the same key replaces it. [badge] draws as a pill on the icon slot, and [bodyGlyph]
- * in place of [NOTICE_GLYPH_MARKER] in the body.
+ * color. [durationMs] counts from the latest show of the notice, and only while no panel covers
+ * it; null keeps it on screen until a notice with the same key replaces it. Without an [icon] the band draws the launcher mark.
+ * [badge] draws as a pill on the image slot, and [bodyGlyph] in place of [NOTICE_GLYPH_MARKER] in
+ * the body.
  */
 data class InGameNotice(
     val severity: NotificationSeverity,
@@ -45,7 +35,7 @@ data class InGameNotice(
     val body: NotificationText? = null,
     val durationMs: Long? = severity.defaultInGameDuration().ms,
     val key: String? = null,
-    val icon: InGameNoticeIcon? = null,
+    val icon: NoticeBandArt? = null,
     val accent: Color? = null,
     val badge: NotificationText? = null,
     val bodyGlyph: InputButton? = null
@@ -57,7 +47,7 @@ fun ResolvedNotice.asInGameNotice(): InGameNotice = InGameNotice(
     body = body?.let { NotificationText.Raw(it) },
     durationMs = duration.ms,
     key = key,
-    icon = imagePath?.let { InGameNoticeIcon.Image(it) },
+    icon = images.takeIf { it.isNotEmpty() }?.let { NoticeBandArt.Images(it, imageTotal) },
     accent = accentColor?.let { Color(it) }
 )
 
@@ -119,57 +109,38 @@ class InGameNoticeHost {
 @Composable
 fun InGameNoticeOverlay(
     host: InGameNoticeHost,
+    corner: NoticeCorner,
     modifier: Modifier = Modifier,
     isSecondaryDisplay: Boolean = false
 ) {
     val entry = host.current ?: return
-    var visible by remember { mutableStateOf(false) }
+    val gated = rememberUpdatedState(overlayPanelOpenHere())
+    var frame by remember { mutableStateOf(NoticeHoldFrame.Hidden) }
 
     LaunchedEffect(entry.id, entry.revision) {
-        visible = true
-        entry.notice.durationMs?.let { delay(it) } ?: awaitCancellation()
-        visible = false
-        delay(maxOf(MotionTokens.Tween.noticeRevealMs, Motion.durationContent).toLong())
+        runNoticeHold(entry.notice.durationMs, snapshotFlow { gated.value }, onFrame = { frame = it })
+        frame = frame.copy(visible = false)
+        delay(NOTICE_BAND_EXIT_MS)
         host.finish(entry.id)
     }
 
-    val noticeIcon = entry.notice.icon
-    val iconContent: (@Composable (Color) -> Unit)? = when (noticeIcon) {
-        null -> null
-        else -> { accent -> InGameNoticeIconContent(noticeIcon, accent) }
-    }
-
+    val notice = entry.notice
     ArgosyDarkTheme(isSecondaryDisplay = isSecondaryDisplay) {
-        NotificationCard(
-            visible = visible,
-            severity = entry.notice.severity,
-            title = entry.notice.title.resolve(),
-            body = entry.notice.body?.resolve(),
-            bodyGlyph = entry.notice.bodyGlyph,
-            badge = entry.notice.badge?.resolve(),
-            accentOverride = entry.notice.accent,
-            icon = iconContent,
-            modifier = modifier
-        )
-    }
-}
-
-@Composable
-private fun InGameNoticeIconContent(icon: InGameNoticeIcon, accent: Color) {
-    when (icon) {
-        is InGameNoticeIcon.Image -> AsyncImage(
-            model = icon.url,
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier
-                .size(Dimens.avatarMd)
-                .clip(RoundedCornerShape(Dimens.radiusSm))
-        )
-        is InGameNoticeIcon.Glyph -> Icon(
-            imageVector = icon.vector,
-            contentDescription = null,
-            tint = accent,
-            modifier = Modifier.size(Dimens.iconMd)
-        )
+        key(entry.id) {
+            NoticeBand(
+                visible = frame.visible,
+                corner = corner,
+                text = NoticeBandText(
+                    title = notice.title.resolve(),
+                    subtitle = notice.body?.resolve(),
+                    subtitleGlyph = notice.bodyGlyph
+                ),
+                art = notice.icon ?: NoticeBandArt.Mark,
+                accent = notice.accent ?: notice.severity.accentColor(),
+                bar = notice.durationMs?.let { frame.holdBar(it, entry.revision) } ?: NoticeBandBar.None,
+                badge = notice.badge?.resolve(),
+                modifier = modifier
+            )
+        }
     }
 }

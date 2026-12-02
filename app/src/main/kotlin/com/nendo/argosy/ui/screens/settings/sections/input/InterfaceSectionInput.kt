@@ -113,6 +113,10 @@ internal class InterfaceSectionInput(
             InterfaceItem.NotifyControllers -> return toggleLeftRight(direction, state.display.notifyControllers) {
                 viewModel.setNotifyControllers(it)
             }
+            InterfaceItem.NoticeCorner -> {
+                viewModel.cycleNoticeCorner(direction)
+                return InputResult.HANDLED
+            }
             else -> {}
         }
         return InputResult.UNHANDLED

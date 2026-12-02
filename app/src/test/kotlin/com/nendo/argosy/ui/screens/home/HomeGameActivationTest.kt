@@ -48,6 +48,27 @@ class HomeGameActivationTest {
     }
 
     @Test
+    fun `a game already downloading or extracting is not queued again`() {
+        listOf(GameDownloadIndicator(isDownloading = true), GameDownloadIndicator(isExtracting = true)).forEach { indicator ->
+            listOf(true, false).forEach { exact ->
+                assertEquals(HomeGameActivation.IN_PROGRESS, homeGameActivation(game(), indicator, exact))
+            }
+        }
+    }
+
+    @Test
+    fun `the footer names the download state instead of offering Download`() {
+        fun footer(indicator: GameDownloadIndicator) =
+            homeGamePrimaryAction(game(), isRunning = false, indicator = indicator, streamLeads = false)
+
+        assertEquals(HomeGamePrimaryAction.DOWNLOADING, footer(GameDownloadIndicator(isDownloading = true)))
+        assertEquals(HomeGamePrimaryAction.EXTRACTING, footer(GameDownloadIndicator(isExtracting = true)))
+        assertEquals(HomeGamePrimaryAction.QUEUED, footer(GameDownloadIndicator(isQueued = true)))
+        assertEquals(HomeGamePrimaryAction.RESUME_DOWNLOAD, footer(GameDownloadIndicator(isPaused = true)))
+        assertEquals(HomeGamePrimaryAction.DOWNLOAD, footer(GameDownloadIndicator.NONE))
+    }
+
+    @Test
     fun `a tile that is not downloaded fetches its exact rom`() {
         assertEquals(
             HomeGameActivation.DOWNLOAD_EXACT,

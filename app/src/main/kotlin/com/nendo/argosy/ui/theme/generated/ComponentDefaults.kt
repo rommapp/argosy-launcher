@@ -497,16 +497,13 @@ object ComponentDefaults {
         const val scrimAlphaLight = 0.55f
         const val heroScrimAlphaDark = 0.5f
         const val heroScrimAlphaLight = 0.35f
-        const val progressWidthDp = 280
         const val fadeMs = 300
         const val veilMs = 700
         const val arrivalMs = 400
         const val audioRiseMs = 1000
-        const val patienceMs = 2500
         const val reflowMs = 900
         const val statusFadeMs = 700
         const val statusFadeDelayMs = 500
-        const val etaTickMs = 250
         const val artHeightDp = 240
         const val artHeightRatio = 0.4f
         const val titleMaxLines = 2
@@ -789,6 +786,62 @@ object ComponentDefaults {
         const val badgeFontSizeSp = 10
         const val badgeFillAlpha = 0.3f
         const val bodyGlyphSizeRatio = 1.1f
+    }
+
+    object NoticeBand {
+        const val textHeightDp = 26
+        const val imageSizeDp = 38
+        const val imageGapDp = 8
+        const val trailingPaddingDp = 12
+        const val edgeInsetDp = 20
+        const val maxWidthRatio = 0.4f
+        const val titleFontSizeSp = 12
+        const val titleLineHeightSp = 14
+        const val titleFontWeight = 600
+        const val titleLetterSpacingSp = 0.5f
+        const val subtitleFontSizeSp = 11
+        const val subtitleLineHeightSp = 13
+        const val subtitleFontWeight = 400
+        const val subtitleLetterSpacingSp = 0.25f
+        const val subtitleAlpha = 0.8f
+        const val scrimAlpha = 0.85f
+        const val scrimLeadingExtentDp = 40
+        const val scrimVerticalExtentDp = 9
+        const val scrimSolidRatio = 0.55f
+        const val scrimFeatherRatio = 0.35f
+        const val textShadowBlurDp = 4
+        const val ringWidthDp = 1
+        const val ringGapDp = 1.5f
+        const val glyphSizeRatio = 0.58f
+        const val coverCornerRatio = 0.15f
+        const val moreFontSizeRatio = 0.32f
+        const val stackLayerOffsetDp = 10
+        const val stackShiftDp = 4
+        const val stackRotationDeg = -14
+        const val stackScaleStep = 0.04f
+        const val stackDarkenAlpha = 0.18f
+        const val stackHeadroomDp = 4
+        const val fanSpreadScale = 2f
+        const val fanOutMs = 220
+        const val fanSettleMs = 280
+        const val arriveOffsetDp = 12
+        const val enterOffsetDp = 10
+        const val exitOffsetDp = 6
+        const val exitMs = 200
+        const val textSwapMs = 180
+        const val textSwapDelayMs = 40
+        const val barHeightDp = 1.5f
+        const val barGapDp = 3
+        const val barTrackAlpha = 0.25f
+        const val indeterminateMs = 1200
+        const val indeterminateSegmentRatio = 0.3f
+    }
+
+    object LaunchStatus {
+        const val spinnerStrokeDp = 2
+        const val enterOffsetDp = 8
+        const val fadeMs = 220
+        const val textSwapMs = 180
     }
 
     object ControllerKeyboard {

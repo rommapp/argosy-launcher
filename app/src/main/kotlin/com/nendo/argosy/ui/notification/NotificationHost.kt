@@ -1,13 +1,9 @@
 package com.nendo.argosy.core.notification
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -16,23 +12,34 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
-import coil.compose.AsyncImage
+import com.nendo.argosy.R
+import com.nendo.argosy.data.preferences.NoticeCorner
+import com.nendo.argosy.ui.common.OverlayPlacement
+import com.nendo.argosy.ui.common.overlayAlignment
+import com.nendo.argosy.ui.common.overlayPanelOpenHere
 import com.nendo.argosy.ui.components.PlatformIconAssets
-import com.nendo.argosy.ui.notification.NotificationCard
+import com.nendo.argosy.ui.notification.NoticeBand
+import com.nendo.argosy.ui.notification.NoticeBandArt
+import com.nendo.argosy.ui.notification.NoticeBandBar
+import com.nendo.argosy.ui.notification.NoticeBandText
+import com.nendo.argosy.ui.notification.NoticeHoldFrame
 import com.nendo.argosy.ui.notification.NotificationSeverity
-import com.nendo.argosy.ui.theme.Dimens
-import kotlinx.coroutines.delay
+import com.nendo.argosy.ui.notification.accentColor
+import com.nendo.argosy.ui.notification.bandEdgeInsets
+import com.nendo.argosy.ui.notification.holdBar
+import com.nendo.argosy.ui.notification.runNoticeHold
 
 @Composable
 fun NotificationText.resolve(): String = when (this) {
@@ -48,12 +55,15 @@ fun NotificationText.resolve(context: android.content.Context): String = when (t
 }
 
 /**
- * The in-app notice cards, bottom end. [criticalOnly] draws only [Notification.isCritical] notices;
- * the others keep their timers and expire unseen, and persistent cards return once it clears.
+ * The in-app notice bands, at [placement]. [criticalOnly] draws only [Notification.isCritical]
+ * notices; the others keep their timers and expire unseen, and persistent bands return once it
+ * clears. While a panel is open on this display the bands hide, the transient hold pauses and
+ * later notices queue behind it.
  */
 @Composable
 fun NotificationHost(
     manager: NotificationManager,
+    placement: OverlayPlacement,
     modifier: Modifier = Modifier,
     mutedKeys: Set<String> = emptySet(),
     criticalOnly: Boolean = false
@@ -68,7 +78,9 @@ fun NotificationHost(
     val notifications by manager.notifications.collectAsState()
     val persistentAll by manager.persistentNotifications.collectAsState()
     val noticePreferences by manager.preferences.collectAsState()
-    val visiblePersistent = if (started && noticePreferences.enabled) {
+    val panelOpen = overlayPanelOpenHere()
+    val gated = rememberUpdatedState(panelOpen)
+    val visiblePersistent = if (started && noticePreferences.enabled && !panelOpen) {
         persistentAll.filterNot { it.key in mutedKeys || (criticalOnly && !it.isCritical) }
     } else {
         emptyList()
@@ -76,36 +88,44 @@ fun NotificationHost(
     val persistent = visiblePersistent.lastOrNull()
     val current = if (started) notifications.firstOrNull { it.key == null || it.key !in mutedKeys } else null
 
+    var hold by remember { mutableStateOf<Pair<String, NoticeHoldFrame>?>(null) }
     LaunchedEffect(current?.id) {
         current?.let { notification ->
-            delay(notification.duration.ms)
+            runNoticeHold(notification.duration.ms, snapshotFlow { gated.value }, onFrame = { frame ->
+                hold = notification.id to frame
+            })
             manager.dismiss(notification.id)
         }
     }
+    val currentFrame = hold?.takeIf { it.first == current?.id }?.second ?: NoticeHoldFrame.Hidden
 
-    val drawnTransient = current?.takeIf { !criticalOnly || it.isCritical }
+    val drawnTransient = current?.takeIf { (!criticalOnly || it.isCritical) && currentFrame.visible }
     val shownTransient = rememberLatest(drawnTransient)
     val shownPersistent = rememberLatest(persistent)
 
+    val corner = placement.corner
     Box(modifier = modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(end = Dimens.spacingMd, bottom = Dimens.footerHeight + Dimens.spacingXs),
-            horizontalAlignment = Alignment.End,
-            verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
+                .align(corner.overlayAlignment)
+                .padding(placement.bandEdgeInsets()),
+            horizontalAlignment = if (corner.isStart) Alignment.Start else Alignment.End
         ) {
             shownTransient?.let { notification ->
-                TransientNotificationCard(
+                TransientNotificationBand(
                     notification = notification,
-                    visible = drawnTransient != null
+                    visible = drawnTransient != null,
+                    frame = hold?.takeIf { it.first == notification.id }?.second
+                        ?: NoticeHoldFrame(visible = false, remainingMs = 0L),
+                    corner = corner
                 )
             }
             shownPersistent?.let { notification ->
-                PersistentNotificationCard(
+                PersistentNotificationBand(
                     notification = notification,
                     alsoRunning = visiblePersistent.size - 1,
-                    visible = persistent != null
+                    visible = persistent != null,
+                    corner = corner
                 )
             }
         }
@@ -130,74 +150,52 @@ private fun rememberPlatformIconUri(platformSlug: String?): String? {
 }
 
 @Composable
-private fun TransientNotificationCard(
+private fun TransientNotificationBand(
     notification: Notification,
-    visible: Boolean
+    visible: Boolean,
+    frame: NoticeHoldFrame,
+    corner: NoticeCorner
 ) {
     val platformIconUri = rememberPlatformIconUri(notification.platformSlug)
-    val imagePath = notification.imagePath
-    val icon: (@Composable (Color) -> Unit)? = when {
-        imagePath != null -> { _ ->
-            AsyncImage(
-                model = imagePath,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .size(Dimens.avatarMd)
-                    .clip(RoundedCornerShape(Dimens.radiusSm))
-            )
-        }
-        platformIconUri != null -> { _ ->
-            AsyncImage(
-                model = platformIconUri,
-                contentDescription = null,
-                contentScale = ContentScale.Fit,
-                modifier = Modifier.size(Dimens.iconMd)
-            )
-        }
-        else -> null
+    val art = when {
+        notification.images.isNotEmpty() -> NoticeBandArt.Images(notification.images)
+        platformIconUri != null -> NoticeBandArt.Asset(platformIconUri)
+        else -> NoticeBandArt.Mark
     }
 
-    NotificationCard(
+    NoticeBand(
         visible = visible,
-        severity = notification.type.severity(),
-        title = notification.title.resolve(),
-        body = notification.subtitle?.resolve(),
-        accentOverride = notification.accentColor?.let { Color(it) },
-        icon = icon
+        corner = corner,
+        text = NoticeBandText(
+            title = notification.title.resolve(),
+            subtitle = notification.subtitle?.resolve()
+        ),
+        art = art,
+        accent = notification.accentColor?.let { Color(it) } ?: notification.type.severity().accentColor(),
+        bar = frame.holdBar(durationMs = notification.duration.ms, restartKey = notification.id)
     )
 }
 
 @Composable
-private fun PersistentNotificationCard(
+private fun PersistentNotificationBand(
     notification: Notification,
     alsoRunning: Int,
-    visible: Boolean
+    visible: Boolean,
+    corner: NoticeCorner
 ) {
     val platformIconUri = rememberPlatformIconUri(notification.platformSlug)
 
-    NotificationCard(
+    NoticeBand(
         visible = visible,
-        severity = NotificationSeverity.PROGRESS,
-        title = notification.title.resolve(),
-        body = notification.subtitle?.resolve(),
-        badge = if (alsoRunning > 0) "+$alsoRunning" else null,
-        progress = notification.progress?.fraction,
-        icon = { accent ->
-            CircularProgressIndicator(
-                modifier = Modifier.size(Dimens.iconLg),
-                color = accent,
-                strokeWidth = Dimens.borderMedium
-            )
-            platformIconUri?.let { uri ->
-                AsyncImage(
-                    model = uri,
-                    contentDescription = null,
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier.size(Dimens.iconSm)
-                )
-            }
-        }
+        corner = corner,
+        text = NoticeBandText(
+            title = notification.title.resolve(),
+            subtitle = notification.subtitle?.resolve()
+        ),
+        art = platformIconUri?.let { NoticeBandArt.Asset(it) } ?: NoticeBandArt.Mark,
+        accent = NotificationSeverity.PROGRESS.accentColor(),
+        bar = notification.progress?.let { NoticeBandBar.Progress(it.fraction) } ?: NoticeBandBar.Indeterminate,
+        badge = if (alsoRunning > 0) stringResource(R.string.notif_band_progress_also_running, alsoRunning) else null
     )
 }
 

@@ -1,5 +1,6 @@
 package com.nendo.argosy.data.emulator.background
 
+import com.nendo.argosy.core.notification.NoticeImage
 import com.nendo.argosy.core.notification.NotificationCategory
 import com.nendo.argosy.core.notification.NotificationDuration
 import com.nendo.argosy.core.notification.NotificationManager
@@ -174,7 +175,7 @@ class RunningGames @Inject constructor(
                 title = NotificationText.Res(copy.stopped),
                 subtitle = game?.title?.let { NotificationText.Raw(it) },
                 type = NotificationType.WARNING,
-                imagePath = gameArtDao.resolved(slot.gameId).coverPath,
+                images = NoticeImage.coverOf(gameArtDao.resolved(slot.gameId).coverPath),
                 duration = NotificationDuration.LONG,
                 key = noticeKey(slot.gameId),
                 immediate = true,

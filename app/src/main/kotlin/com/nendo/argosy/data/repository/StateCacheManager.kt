@@ -508,6 +508,9 @@ class StateCacheManager @Inject constructor(
     suspend fun getStatesForGameOnce(gameId: Long): List<StateCacheEntity> =
         stateCacheDao.getByGame(gameId, syncPreferencesRepository.getRommUserId())
 
+    suspend fun hasStatesForGame(gameId: Long): Boolean =
+        stateCacheDao.countByGameAndOwner(gameId, syncPreferencesRepository.getRommUserId()) > 0
+
     /**
      * Duplicates a cached state into another slot of the same game, channel and core, replacing
      * whatever occupied that slot. The copy is a new local row queued for upload; the replaced

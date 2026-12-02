@@ -170,7 +170,7 @@ class BuildHomeColumnsUseCase @Inject constructor() {
             columnId.removePrefix(ID_PLATFORM).takeIf { it != columnId }?.toLongOrNull()
 
         private val LEAD_ORDER: Comparator<GameEntity> =
-            compareBy<GameEntity> { ownershipTier(it.isDownloaded, it.isFavorite) }
+            compareBy<GameEntity> { ownershipTier(it.isDownloaded || it.playableInPeanuts, it.isFavorite) }
                 .thenBy { it.lastPlayed == null }
                 .thenByDescending { it.lastPlayed }
                 .thenBy { it.rating == null }

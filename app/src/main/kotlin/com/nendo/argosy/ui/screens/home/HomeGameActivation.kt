@@ -4,6 +4,7 @@ enum class HomeGameActivation {
     INSTALL,
     LAUNCH,
     RESUME_DOWNLOAD,
+    IN_PROGRESS,
     STEAM_LINK_LAUNCHER,
     STREAM,
     DOWNLOAD_EXACT,
@@ -24,6 +25,7 @@ fun homeGameActivation(
     game.needsInstall -> HomeGameActivation.INSTALL
     game.isDownloaded -> HomeGameActivation.LAUNCH
     indicator.isPaused || indicator.isQueued -> HomeGameActivation.RESUME_DOWNLOAD
+    indicator.isDownloading || indicator.isExtracting -> HomeGameActivation.IN_PROGRESS
     game.isSteamGame -> HomeGameActivation.STEAM_LINK_LAUNCHER
     leadsWithStream -> HomeGameActivation.STREAM
     exactRow -> HomeGameActivation.DOWNLOAD_EXACT

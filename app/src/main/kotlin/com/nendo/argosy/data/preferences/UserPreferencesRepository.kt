@@ -179,6 +179,7 @@ class UserPreferencesRepository @Inject constructor(
             notifyBattery = app.notifyBattery,
             notifyCharging = app.notifyCharging,
             notifyControllers = app.notifyControllers,
+            noticeCorner = app.noticeCorner,
             saveSyncEnabled = sync.saveSyncEnabled,
             notOnDeviceAction = sync.notOnDeviceAction,
             secureSaves = sync.secureSaves,
@@ -225,6 +226,7 @@ class UserPreferencesRepository @Inject constructor(
             screenDimmerTimeoutMinutes = display.screenDimmerTimeoutMinutes,
             screenDimmerLevel = display.screenDimmerLevel,
             customBiosPath = storage.customBiosPath,
+            peanutsBuildPath = storage.peanutsBuildPath,
             weeklyIntegrityCheckEnabled = storage.weeklyIntegrityCheckEnabled,
             lastIntegrityCheckTime = storage.lastIntegrityCheckTime,
             videoWallpaperEnabled = display.videoWallpaperEnabled,
@@ -577,6 +579,10 @@ class UserPreferencesRepository @Inject constructor(
     suspend fun setFolderNameFromRom(enabled: Boolean) = storagePrefs.setFolderNameFromRom(enabled)
     suspend fun setPlatformFoldersFromServer(enabled: Boolean) = storagePrefs.setPlatformFoldersFromServer(enabled)
     suspend fun setCustomBiosPath(path: String?) = storagePrefs.setCustomBiosPath(path)
+    suspend fun getSkippedFirmwareIds(): Set<Long> = storagePrefs.getSkippedFirmwareIds()
+    suspend fun setFirmwareSkipped(rommId: Long, skipped: Boolean) = storagePrefs.setFirmwareSkipped(rommId, skipped)
+
+    suspend fun setPeanutsBuildPath(path: String?) = storagePrefs.setPeanutsBuildPath(path)
     suspend fun setWeeklyIntegrityCheckEnabled(enabled: Boolean) = storagePrefs.setWeeklyIntegrityCheckEnabled(enabled)
     suspend fun setLastIntegrityCheckTime(timeMs: Long) = storagePrefs.setLastIntegrityCheckTime(timeMs)
     suspend fun setMediaStoragePath(path: String?) = storagePrefs.setMediaStoragePath(path)
@@ -631,6 +637,7 @@ class UserPreferencesRepository @Inject constructor(
     suspend fun setNotifyBattery(enabled: Boolean) = appPrefs.setNotifyBattery(enabled)
     suspend fun setNotifyCharging(enabled: Boolean) = appPrefs.setNotifyCharging(enabled)
     suspend fun setNotifyControllers(enabled: Boolean) = appPrefs.setNotifyControllers(enabled)
+    suspend fun setNoticeCorner(corner: NoticeCorner) = appPrefs.setNoticeCorner(corner)
 
     suspend fun setPreLaunchRecapBaseline(at: java.time.Instant) = appPrefs.setPreLaunchRecapBaseline(at)
 
@@ -997,6 +1004,7 @@ data class UserPreferences(
     val notifyBattery: Boolean = true,
     val notifyCharging: Boolean = true,
     val notifyControllers: Boolean = true,
+    val noticeCorner: NoticeCorner = NoticeCorner.DEFAULT,
     val saveSyncEnabled: Boolean = false,
     val notOnDeviceAction: NotOnDeviceAction = NotOnDeviceAction.DOWNLOAD,
     val secureSaves: Boolean = true,
@@ -1062,6 +1070,7 @@ data class UserPreferences(
     val screenDimmerTimeoutMinutes: Int = 2,
     val screenDimmerLevel: Int = 50,
     val customBiosPath: String? = null,
+    val peanutsBuildPath: String? = null,
     val videoWallpaperEnabled: Boolean = false,
     val videoWallpaperDelaySeconds: Int = 3,
     val videoWallpaperMuted: Boolean = com.nendo.argosy.ui.theme.generated.ComponentDefaults.Background.videoWallpaperMuted,

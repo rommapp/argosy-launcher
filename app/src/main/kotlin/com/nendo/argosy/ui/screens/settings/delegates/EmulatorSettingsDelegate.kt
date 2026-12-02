@@ -38,6 +38,10 @@ import com.nendo.argosy.ui.screens.settings.EmulatorState
 import com.nendo.argosy.ui.screens.settings.EmulatorUpdateInfo
 import com.nendo.argosy.ui.screens.settings.MemcardPickerInfo
 import com.nendo.argosy.ui.screens.settings.PlatformEmulatorConfig
+import com.nendo.argosy.ui.screens.settings.pickerDownloadBaseIndex
+import com.nendo.argosy.ui.screens.settings.pickerEmulatorIdAt
+import com.nendo.argosy.ui.screens.settings.pickerIndexOf
+import com.nendo.argosy.ui.screens.settings.pickerItemCount
 import com.nendo.argosy.ui.screens.settings.SavePathModalInfo
 import com.nendo.argosy.ui.screens.settings.VariantOption
 import com.nendo.argosy.ui.screens.settings.VariantPickerInfo
@@ -231,12 +235,31 @@ class EmulatorSettingsDelegate @Inject constructor(
         _state.update { it.copy(platformSubFocusIndex = 0) }
     }
 
+    /**
+     * Puts back the picker [previous] had open, its lists rebuilt from the platform's entry in
+     * [configs] and focus kept on the emulator it was on, which moves to the installed list once
+     * that emulator is installed.
+     */
+    fun reopenPickerAfterReload(previous: EmulatorState, configs: List<PlatformEmulatorConfig>) {
+        val info = previous.emulatorPickerInfo?.takeIf { previous.showEmulatorPicker } ?: return
+        val config = configs.firstOrNull { it.platform.id == info.platformId } ?: return
+        val focusedId = pickerEmulatorIdAt(info, previous.emulatorPickerFocusIndex)
+        val refreshed = info.copy(
+            installedEmulators = config.availableEmulators,
+            downloadableEmulators = config.downloadableEmulators,
+            selectedEmulatorName = config.selectedEmulator
+        )
+        val focus = focusedId?.let { pickerIndexOf(refreshed, it) }
+            ?: previous.emulatorPickerFocusIndex.coerceAtMost(pickerItemCount(refreshed) - 1)
+        _state.update {
+            it.copy(showEmulatorPicker = true, emulatorPickerInfo = refreshed, emulatorPickerFocusIndex = focus)
+        }
+    }
+
     fun moveEmulatorPickerFocus(delta: Int) {
         _state.update { state ->
             val info = state.emulatorPickerInfo ?: return@update state
-            val hasInstalled = info.installedEmulators.isNotEmpty()
-            val totalItems = (if (hasInstalled) 1 else 0) + info.installedEmulators.size + info.downloadableEmulators.size + 1
-            val maxIndex = (totalItems - 1).coerceAtLeast(0)
+            val maxIndex = (pickerItemCount(info) - 1).coerceAtLeast(0)
             val newIndex = (state.emulatorPickerFocusIndex + delta).coerceIn(0, maxIndex)
             state.copy(emulatorPickerFocusIndex = newIndex)
         }
@@ -265,7 +288,7 @@ class EmulatorSettingsDelegate @Inject constructor(
             val focusIndex = state.emulatorPickerFocusIndex
             val installedCount = info.installedEmulators.size
             val hasInstalled = installedCount > 0
-            val downloadBaseIndex = if (hasInstalled) 1 + installedCount else 0
+            val downloadBaseIndex = pickerDownloadBaseIndex(info)
             val otherAppIndex = downloadBaseIndex + info.downloadableEmulators.size
 
             if (info.downloadState !is EmulatorDownloadState.Idle) return@launch

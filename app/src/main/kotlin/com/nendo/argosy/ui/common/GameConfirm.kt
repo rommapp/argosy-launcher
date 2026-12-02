@@ -21,7 +21,8 @@ sealed interface GameConfirm {
         override val gameId: Long,
         override val title: String,
         val hasSoundtrack: Boolean,
-        val unsyncedSaves: Int
+        val unsyncedSaves: Int,
+        val playsInPeanutsAfterDelete: Boolean = false
     ) : GameConfirm
 
     data class Hide(
@@ -95,7 +96,7 @@ fun GameConfirmModal(
             onDismiss = onDismiss
         )
         is GameConfirm.DeleteDownload -> {
-            val saveWarning = if (confirm.unsyncedSaves > 0) {
+            val unsyncedWarning = if (confirm.unsyncedSaves > 0) {
                 " " + pluralStringResource(
                     R.plurals.settings_shell_unsynced_saves_warning,
                     confirm.unsyncedSaves,
@@ -104,6 +105,12 @@ fun GameConfirmModal(
             } else {
                 ""
             }
+            val peanutsNote = if (confirm.playsInPeanutsAfterDelete) {
+                " " + stringResource(R.string.common_game_confirm_delete_peanuts_keeps_playing)
+            } else {
+                ""
+            }
+            val saveWarning = unsyncedWarning + peanutsNote
             if (confirm.hasSoundtrack) {
                 ArgosyConfirmModalHost(
                     visible = true,

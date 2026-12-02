@@ -49,6 +49,7 @@ import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.core.emulator.EmulatorDownloadState
 import com.nendo.argosy.ui.screens.settings.EmulatorPickerInfo
 import com.nendo.argosy.ui.screens.settings.EmulatorUpdateInfo
+import com.nendo.argosy.ui.screens.settings.pickerDownloadBaseIndex
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.input.ModalPresenceEffect
 import com.nendo.argosy.ui.theme.Dimens
@@ -93,7 +94,7 @@ private sealed class PickerItem(
                 items.add(InstalledItem(emulator, 1 + index))
             }
             items.add(DownloadHeader)
-            val downloadBaseIndex = if (info.installedEmulators.isNotEmpty()) 1 + info.installedEmulators.size else 0
+            val downloadBaseIndex = pickerDownloadBaseIndex(info)
             info.downloadableEmulators.forEachIndexed { index, emulator ->
                 items.add(DownloadableItem(emulator, downloadBaseIndex + index))
             }
@@ -251,7 +252,6 @@ fun EmulatorPickerPopup(
                         }
 
                         is PickerItem.DownloadableItem -> {
-                            val isPlayStore = item.emulator.downloadUrl?.contains("play.google.com") == true
                             val isDownloading = info.downloadingEmulatorId == item.emulator.id
                             val downloadState = if (isDownloading) info.downloadState else EmulatorDownloadState.Idle
                             val isDisabled = info.downloadState !is EmulatorDownloadState.Idle && !isDownloading
@@ -266,8 +266,14 @@ fun EmulatorPickerPopup(
                                     stringResource(R.string.settings_emulator_picker_downloadable_installing)
                                 downloadState is EmulatorDownloadState.Failed ->
                                     stringResource(R.string.settings_emulator_picker_downloadable_download_error)
-                                isPlayStore -> stringResource(R.string.settings_emulator_picker_source_play_store)
-                                else -> stringResource(R.string.settings_emulator_picker_source_github)
+                                else -> when (val source = item.emulator.downloadSource()) {
+                                    EmulatorDownloadSource.PlayStore ->
+                                        stringResource(R.string.settings_emulator_picker_source_play_store)
+                                    EmulatorDownloadSource.GitHub ->
+                                        stringResource(R.string.settings_emulator_picker_source_github)
+                                    is EmulatorDownloadSource.Site -> source.host
+                                    null -> null
+                                }
                             }
 
                             EmulatorPickerItem(
@@ -319,7 +325,7 @@ fun EmulatorPickerPopup(
 @Composable
 private fun EmulatorPickerItem(
     name: String,
-    subtitle: String,
+    subtitle: String?,
     isFocused: Boolean,
     isCurrentEmulator: Boolean,
     isDownload: Boolean,
@@ -371,15 +377,17 @@ private fun EmulatorPickerItem(
                     color = (if (isHighlighted) focusContent
                             else MaterialTheme.colorScheme.onSurface).copy(alpha = contentAlpha)
                 )
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = when {
-                        isFailed -> MaterialTheme.colorScheme.error
-                        isHighlighted -> focusContent.copy(alpha = 0.7f * contentAlpha)
-                        else -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = contentAlpha)
-                    }
-                )
+                if (subtitle != null) {
+                    Text(
+                        text = subtitle,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = when {
+                            isFailed -> MaterialTheme.colorScheme.error
+                            isHighlighted -> focusContent.copy(alpha = 0.7f * contentAlpha)
+                            else -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = contentAlpha)
+                        }
+                    )
+                }
             }
 
             when {

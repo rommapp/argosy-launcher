@@ -128,6 +128,12 @@
     <string name="home_footer_game_download">Download</string>
     <!-- Footer hint on a game whose download is paused in the queue. Verb: starts that download. -->
     <string name="home_footer_game_resume_download">Resume</string>
+    <!-- Footer hint on a game waiting in the download queue. Status adjective, not a verb. -->
+    <string name="home_footer_game_queued">Queued</string>
+    <!-- Footer hint on a game being downloaded right now. Status, not a command. -->
+    <string name="home_footer_game_downloading">Downloading</string>
+    <!-- Footer hint on a game whose download is being unpacked. Status, not a command. -->
+    <string name="home_footer_game_extracting">Extracting</string>
     <!-- Footer hint on a game that is still running in the background. Verb: brings the running
          game back to the front. Not the paused-download Resume. -->
     <string name="home_footer_game_resume_game">Resume</string>
@@ -178,6 +184,12 @@
     <!-- Title of the file browser opened to pick an image or video to sit behind a curated grid
          page. "Backdrop" is the page's background art. -->
     <string name="home_tile_file_browser_backdrop_title">Choose a backdrop</string>
+    <!-- Error notice after picking a file for a curated grid tile or page backdrop that Argosy cannot read. "Android/data" is a folder path; do not translate it. -->
+    <string name="home_tile_file_unreadable">Argosy can\'t open this file. Pick one outside Android/data.</string>
+    <!-- Error notice after picking a video whose format this device has no decoder for. -->
+    <string name="home_tile_file_unsupported_video">This device can\'t decode this video. MP4 with H.264 plays on every device.</string>
+    <!-- Notice after picking a video while animations are reduced: the video shows its first frame and does not play. -->
+    <string name="home_tile_file_video_still">Animations are reduced, so videos show their first frame.</string>
     <!-- Title of the file browser opened to pick a video file for a tile on the curated grid. -->
     <string name="home_tile_file_browser_video_title">Choose a video</string>
 

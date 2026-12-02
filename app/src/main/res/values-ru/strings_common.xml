@@ -443,7 +443,7 @@
     <string name="ui_page_chooser_source_game_art">Артворк игры</string>
     <string name="ui_page_chooser_source_game_art_subtitle">Обложки и скриншоты, уже имеющиеся в библиотеке</string>
     <string name="ui_page_chooser_source_file">Файл на этом устройстве</string>
-    <string name="ui_page_chooser_source_file_subtitle">Изображение, анимация или короткое видео</string>
+    <string name="ui_page_chooser_source_file_subtitle">Изображение, GIF или видео. MP4 с H.264 воспроизводится на любом устройстве.</string>
     <string name="ui_page_chooser_source_none">Без фона</string>
     <string name="ui_page_chooser_source_none_subtitle">Показать собственный фон лаунчера</string>
     <string name="ui_page_chooser_art_background">Фоновое изображение</string>
@@ -758,24 +758,20 @@
     <string name="ui_launch_overlay_cancel">Отмена</string>
     <string name="ui_launch_overlay_cancel_option">Отменить запуск</string>
     <string name="ui_launch_overlay_cancel_option_subtitle">Вернуться, не запуская игру</string>
-    <string name="ui_launch_overlay_wait_previous">Предыдущий запуск ещё завершается</string>
-    <string name="ui_launch_overlay_wait_recap">Ваша последняя сессия ещё загружается</string>
-    <string name="ui_launch_overlay_wait_save">Сохранение ещё синхронизируется</string>
-    <string name="ui_launch_overlay_wait_core">Ядро эмулятора ещё загружается</string>
-    <string name="ui_launch_overlay_wait_core_sized">Ядро эмулятора ещё загружается &#183; %1$s</string>
-    <string name="ui_launch_overlay_wait_prepare">Эмулятор ещё подготавливается</string>
-    <string name="ui_launch_overlay_wait_emulator_settings">Завершается сохранение настроек эмулятора</string>
     <string name="ui_launch_overlay_failed_connect">RomM не ответил. Запуск с сохранением на этом устройстве.</string>
     <string name="ui_launch_overlay_failed_timeout">RomM слишком долго не отвечал. Запуск с сохранением на этом устройстве.</string>
     <string name="ui_launch_overlay_failed_download">Не удалось загрузить сохранение. Запуск с сохранением на этом устройстве.</string>
     <string name="ui_launch_overlay_failed_write">Не удалось записать сохранение. Запуск с сохранением на этом устройстве.</string>
-    <string name="ui_launch_overlay_percent">%1$d %%</string>
-    <plurals name="ui_launch_overlay_percent_eta">
-        <item quantity="one">%1$d %% &#183; осталось около %2$d секунды</item>
-        <item quantity="few">%1$d %% &#183; осталось около %2$d секунд</item>
-        <item quantity="many">%1$d %% &#183; осталось около %2$d секунд</item>
-        <item quantity="other">%1$d %% &#183; осталось около %2$d секунды</item>
-    </plurals>
+    <string name="ui_launch_status_finishing_previous">Завершение прошлого запуска</string>
+    <string name="ui_launch_status_loading_recap">Загрузка прошлой сессии</string>
+    <string name="ui_launch_status_checking_saves">Проверка сохранений</string>
+    <string name="ui_launch_status_downloading_save">Загрузка сохранения</string>
+    <string name="ui_launch_status_restoring_save">Восстановление сохранения</string>
+    <string name="ui_launch_status_downloading_core">Загрузка ядра эмулятора</string>
+    <string name="ui_launch_status_preparing">Подготовка эмулятора</string>
+    <string name="ui_launch_status_emulator_settings">Применение настроек эмулятора</string>
+    <string name="ui_launch_status_starting">Запуск</string>
+    <string name="ui_launch_status_restoring_state">Восстановление состояния</string>
     <string name="ui_launch_overlay_hint_cancel">Отмена</string>
     <string name="ui_launch_overlay_launcher_choice_title">Выберите лаунчер</string>
     <string name="ui_launch_overlay_launcher_choice_message">%1$s установлена в нескольких лаунчерах. Закрепите один через \"Сменить лаунчер\" на странице игры, чтобы этот вопрос больше не появлялся.</string>
@@ -1040,7 +1036,8 @@
         <item quantity="many">%d сохранений синхронизировано</item>
         <item quantity="other">%d сохранения синхронизировано</item>
     </plurals>
-    <string name="ui_sync_notice_batch_subtitle">%1$s и ещё %2$d</string>
+    <string name="ui_sync_notice_batch_names_two">%1$s, %2$s</string>
+    <string name="ui_sync_notice_batch_names_more">%1$s, %2$s +%3$d</string>
     <string name="ui_sync_notice_upload_failed_title">Не удалось отправить</string>
     <string name="ui_sync_notice_download_failed_title">Не удалось загрузить</string>
     <string name="ui_sync_notice_failed_game_with_slot">%1$s (%2$s)</string>
@@ -1287,6 +1284,7 @@
     <string name="common_game_confirm_hide_title">Скрыть %1$s?</string>
     <string name="common_game_confirm_hide_message">Скрытые игры можно снова показать в Библиотеке, выбрав в фильтре Источник значение Скрытые.</string>
     <string name="common_game_confirm_hide_confirm">Скрыть</string>
+    <string name="common_game_confirm_delete_peanuts_keeps_playing">Peanuts Native продолжит запускать игру из своей сборки.</string>
     <string name="ui_launch_overlay_running_busy_title">%1$s работает</string>
     <string name="ui_launch_overlay_running_busy_message_game">%1$s всё ещё выполняет %2$s в фоне.</string>
     <string name="ui_launch_overlay_running_busy_message">%1$s всё ещё работает в фоне.</string>

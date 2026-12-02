@@ -37,6 +37,8 @@ import com.nendo.argosy.ui.common.LocalHighlightedRunningGame
 import com.nendo.argosy.ui.common.LocalOpenRunningGames
 import com.nendo.argosy.ui.common.LocalRunningGames
 import com.nendo.argosy.ui.common.RunningGamesUi
+import com.nendo.argosy.ui.common.reservesOverlayChrome
+import com.nendo.argosy.data.preferences.NoticeCorner
 import com.nendo.argosy.ui.components.nowplaying.NowPlayingPillSegment
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.util.clickableNoFocus
@@ -228,6 +230,8 @@ fun ProvideStatusBarItems(
  * [scrim] backs the bar with a plate so it reads over artwork. Turn it off on a flat surface,
  * where the plate has nothing to separate the bar from and only shows as a panel of its own.
  * [allowWrap] places network and battery below the clock when network status is shown.
+ * [reservesCorners] marks the bar as fixed chrome in those corners while it draws: corner overlays
+ * there sit below it.
  */
 @Composable
 fun SystemStatusBar(
@@ -235,7 +239,8 @@ fun SystemStatusBar(
     contentColor: Color = Color.Unspecified,
     scrim: Boolean = true,
     allowWrap: Boolean = false,
-    showsRunningSlots: Boolean = true
+    showsRunningSlots: Boolean = true,
+    reservesCorners: Set<NoticeCorner> = emptySet()
 ) {
     val isScrapingArtwork = LocalArtworkScraping.current
     val shown = LocalStatusBarItems.current
@@ -256,6 +261,7 @@ fun SystemStatusBar(
     }
 
     val statusModifier = modifier
+        .reservesOverlayChrome(reservesCorners)
         .then(if (scrim) Modifier.heightIn(min = frostedVisualChromeHeight).frostedSurface() else Modifier)
         .padding(
             horizontal = if (scrim) {

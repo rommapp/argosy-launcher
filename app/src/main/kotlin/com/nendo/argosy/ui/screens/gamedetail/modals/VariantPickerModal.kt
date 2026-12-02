@@ -76,7 +76,7 @@ fun VariantPickerModal(
                     val isOriginal = variant.fileId == null
                     val label = if (isOriginal) original else parsedTitle.gameName
                     val series = if (isOriginal) null else parsedTitle.seriesName
-                    val subtext = parts.tags
+                    val subtext = parts.formatAndTags
                         .takeIf { !isOriginal && it.isNotEmpty() }
                         ?.joinToString(VARIANT_TAG_SEPARATOR)
                     val downloaded = variant.isDownloaded

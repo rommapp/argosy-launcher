@@ -423,6 +423,12 @@
     <string name="settings_interface_notify_charging_subtitle">游戏中插上或拔下充电器时显示通知</string>
     <string name="settings_interface_notify_controllers_title">手柄</string>
     <string name="settings_interface_notify_controllers_subtitle">手柄连接、断开或电量不足时显示通知</string>
+    <string name="settings_interface_notice_corner_title">通知位置</string>
+    <string name="settings_interface_notice_corner_subtitle">通知出现在屏幕的哪个角落</string>
+    <string name="settings_interface_notice_corner_top_start">左上</string>
+    <string name="settings_interface_notice_corner_top_end">右上</string>
+    <string name="settings_interface_notice_corner_bottom_start">左下</string>
+    <string name="settings_interface_notice_corner_bottom_end">右下</string>
 
     <string name="settings_home_screen_background_title">背景</string>
     <string name="settings_home_screen_background_subtitle">游戏美术图或背景图案</string>
@@ -620,6 +626,10 @@
 
     <string name="settings_bios_firmware_downloaded">已下载</string>
     <string name="settings_bios_firmware_downloading">正在下载...</string>
+    <string name="settings_bios_firmware_removed">已移除</string>
+    <string name="settings_bios_prune_confirm_title">从此设备移除？</string>
+    <string name="settings_bios_prune_confirm_message">%1$s 将从此设备删除，批量下载 BIOS 文件时会跳过它。再次选择即可下载。已提供给模拟器的副本保持不变。</string>
+    <string name="settings_bios_prune_confirm_action">移除</string>
 
     <string name="settings_bios_summary_title">BIOS状态</string>
     <string name="settings_bios_summary_empty">未找到BIOS文件</string>
@@ -646,6 +656,8 @@
     <string name="settings_bios_distribute_failure_keys_mismatch">密钥与此固件不匹配</string>
     <string name="settings_bios_distribute_failure_emulator_missing">模拟器未安装</string>
     <string name="settings_bios_distribute_failure_install_failed">无法安装</string>
+    <string name="settings_bios_distribute_pick_firmware_in_emulator">密钥已安装。请在模拟器设置中从 BIOS 文件夹选择固件 zip</string>
+    <string name="settings_bios_distribute_pick_keys_and_firmware_in_emulator">请在模拟器设置中从 BIOS 文件夹选择 prod.keys 和固件 zip</string>
 
     <string name="settings_bios_download_failed_title">部分文件未下载</string>
     <plurals name="settings_bios_download_failed_message">
@@ -1763,6 +1775,8 @@
     <string name="settings_platform_core_options_subtitle">此平台的各核心设置</string>
     <string name="settings_platform_emulator_options_title">模拟器选项</string>
     <string name="settings_platform_emulator_options_subtitle">配置文件及其中的值</string>
+    <string name="settings_platform_peanuts_build_folder_title">Peanuts 构建文件夹</string>
+    <string name="settings_platform_peanuts_build_folder_unset">未设置。将在 Switch 游戏文件夹中查找构建版本。</string>
 
     <!-- ===== Emulator options submenu ===== -->
     <string name="settings_emulator_options_header">模拟器选项</string>

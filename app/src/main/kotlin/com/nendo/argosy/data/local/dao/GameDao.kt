@@ -21,8 +21,13 @@ const val SHOWCASE_COVER_LIMIT = 250
 internal const val INSTALLED_SQL =
     "(localPath IS NOT NULL OR (steamLauncher IS NOT NULL AND steamLauncher != '${GameEntity.LAUNCHER_UNSPECIFIED}'))"
 
+internal const val PLAYABLE_IN_PEANUTS_SQL = "playableInPeanuts = 1"
+
+internal const val INSTALLED_OR_BUILT_SQL = "($INSTALLED_SQL OR $PLAYABLE_IN_PEANUTS_SQL)"
+
 internal const val OWNERSHIP_TIER_SQL =
-    "CASE WHEN $INSTALLED_SQL AND isFavorite = 1 THEN 0 WHEN $INSTALLED_SQL THEN 1 WHEN isFavorite = 1 THEN 2 ELSE 3 END"
+    "CASE WHEN $INSTALLED_OR_BUILT_SQL AND isFavorite = 1 THEN 0 WHEN $INSTALLED_OR_BUILT_SQL THEN 1 " +
+        "WHEN isFavorite = 1 THEN 2 ELSE 3 END"
 
 internal const val ENABLED_PLATFORM_SQL =
     "EXISTS (SELECT 1 FROM platforms WHERE platforms.id = games.platformId AND $PLATFORM_ENABLED_SQL)"
@@ -34,15 +39,17 @@ internal const val HIDDEN_FOR_OWNER_SQL =
 internal const val NOT_HIDDEN_SQL = "NOT $HIDDEN_FOR_OWNER_SQL"
 
 internal const val PLAYABLE_SOURCE_SQL =
-    "(source = 'LOCAL_ONLY' OR source = 'ROMM_SYNCED' OR source = 'STEAM' OR source = 'ANDROID_APP') " +
-        "AND (source != 'STEAM' OR localPath IS NOT NULL OR (steamLauncher IS NOT NULL AND steamLauncher != 'native'))"
+    "(((source = 'LOCAL_ONLY' OR source = 'ROMM_SYNCED' OR source = 'STEAM' OR source = 'ANDROID_APP') " +
+        "AND (source != 'STEAM' OR localPath IS NOT NULL OR (steamLauncher IS NOT NULL AND steamLauncher != 'native'))) " +
+        "OR $PLAYABLE_IN_PEANUTS_SQL)"
 
 internal const val GAME_LIST_COLUMNS =
     "id, platformId, platformSlug, title, sortTitle, localPath, source, isFavorite, " +
         "$HIDDEN_FOR_OWNER_SQL AS isHidden, " +
         "isMultiDisc, rommId, steamAppId, packageName, steamLauncher, playCount, playTimeMinutes, " +
         "lastPlayed, genre, players, rating, userRating, userDifficulty, releaseYear, addedAt, " +
-        "achievementCount, earnedAchievementCount, completion, status, developer, igdbId, timeToBeatMainSec"
+        "achievementCount, earnedAchievementCount, completion, status, developer, igdbId, timeToBeatMainSec, " +
+        "playableInPeanuts"
 
 internal const val ALL_LIST_SCOPE_SQL = "isGroupVisible = 1 AND $NOT_HIDDEN_SQL AND $ENABLED_PLATFORM_SQL"
 
@@ -132,12 +139,7 @@ interface GameDao {
         AND isGroupVisible = 1
         AND NOT EXISTS (SELECT 1 FROM user_roms_hidden h WHERE h.gameId = games.id AND (h.ownerUserId IS NULL OR h.ownerUserId IS :ownerUserId))
         ORDER BY
-            CASE
-                WHEN $INSTALLED_SQL AND isFavorite = 1 THEN 0
-                WHEN $INSTALLED_SQL THEN 1
-                WHEN isFavorite = 1 THEN 2
-                ELSE 3
-            END,
+            $OWNERSHIP_TIER_SQL,
             CASE WHEN lastPlayed IS NULL THEN 1 ELSE 0 END,
             lastPlayed DESC,
             CASE WHEN rating IS NULL THEN 1 ELSE 0 END,
@@ -145,7 +147,11 @@ interface GameDao {
             sortTitle ASC
         LIMIT :limit
     """)
-    suspend fun getByPlatformSorted(platformId: Long, ownerUserId: Long?, limit: Int = 20): List<GameEntity>
+    suspend fun getByPlatformSorted(
+        platformId: Long,
+        ownerUserId: Long?,
+        limit: Int = 20
+    ): List<GameEntity>
 
     @Query("""
         SELECT * FROM games
@@ -153,12 +159,7 @@ interface GameDao {
         AND isGroupVisible = 1
         AND NOT EXISTS (SELECT 1 FROM user_roms_hidden h WHERE h.gameId = games.id AND (h.ownerUserId IS NULL OR h.ownerUserId IS :ownerUserId))
         ORDER BY
-            CASE
-                WHEN $INSTALLED_SQL AND isFavorite = 1 THEN 0
-                WHEN $INSTALLED_SQL THEN 1
-                WHEN isFavorite = 1 THEN 2
-                ELSE 3
-            END,
+            $OWNERSHIP_TIER_SQL,
             CASE WHEN upper(substr(sortTitle, 1, 1)) BETWEEN 'A' AND 'Z' THEN 1 ELSE 0 END,
             sortTitle COLLATE NOCASE ASC,
             id ASC
@@ -233,7 +234,8 @@ interface GameDao {
                EXISTS(SELECT 1 FROM user_roms_hidden h WHERE h.gameId = games.id AND (h.ownerUserId IS NULL OR h.ownerUserId IS :ownerUserId)) AS isHidden,
                isMultiDisc, rommId, steamAppId, packageName, steamLauncher, playCount, playTimeMinutes,
                lastPlayed, genre, players, rating, userRating, userDifficulty, releaseYear, addedAt,
-               achievementCount, earnedAchievementCount, completion, status, developer, igdbId, timeToBeatMainSec
+               achievementCount, earnedAchievementCount, completion, status, developer, igdbId, timeToBeatMainSec,
+               playableInPeanuts
         FROM games
         WHERE source = :source
         AND NOT EXISTS (SELECT 1 FROM user_roms_hidden h WHERE h.gameId = games.id AND (h.ownerUserId IS NULL OR h.ownerUserId IS :ownerUserId))
@@ -252,7 +254,8 @@ interface GameDao {
                EXISTS(SELECT 1 FROM user_roms_hidden h WHERE h.gameId = games.id AND (h.ownerUserId IS NULL OR h.ownerUserId IS :ownerUserId)) AS isHidden,
                isMultiDisc, rommId, steamAppId, packageName, steamLauncher, playCount, playTimeMinutes,
                lastPlayed, genre, players, rating, userRating, userDifficulty, releaseYear, addedAt,
-               achievementCount, earnedAchievementCount, completion, status, developer, igdbId, timeToBeatMainSec
+               achievementCount, earnedAchievementCount, completion, status, developer, igdbId, timeToBeatMainSec,
+               playableInPeanuts
         FROM games
         ORDER BY sortTitle ASC
     """)
@@ -263,7 +266,8 @@ interface GameDao {
                EXISTS(SELECT 1 FROM user_roms_hidden h WHERE h.gameId = g.id AND (h.ownerUserId IS NULL OR h.ownerUserId IS :ownerUserId)) AS isHidden,
                g.isMultiDisc, g.rommId, g.steamAppId, g.packageName, g.steamLauncher, g.playCount, g.playTimeMinutes,
                g.lastPlayed, g.genre, g.players, g.rating, g.userRating, g.userDifficulty, g.releaseYear, g.addedAt,
-               g.achievementCount, g.earnedAchievementCount, g.completion, g.status, g.developer, g.igdbId, g.timeToBeatMainSec
+               g.achievementCount, g.earnedAchievementCount, g.completion, g.status, g.developer, g.igdbId, g.timeToBeatMainSec,
+               g.playableInPeanuts
         FROM games g
         INNER JOIN platforms p ON g.platformId = p.id
         WHERE p.syncEnabled = 1
@@ -305,7 +309,8 @@ interface GameDao {
                EXISTS(SELECT 1 FROM user_roms_hidden h WHERE h.gameId = games.id AND (h.ownerUserId IS NULL OR h.ownerUserId IS :ownerUserId)) AS isHidden,
                isMultiDisc, rommId, steamAppId, packageName, steamLauncher, playCount, playTimeMinutes,
                lastPlayed, genre, players, rating, userRating, userDifficulty, releaseYear, addedAt,
-               achievementCount, earnedAchievementCount, completion, status, developer, igdbId, timeToBeatMainSec
+               achievementCount, earnedAchievementCount, completion, status, developer, igdbId, timeToBeatMainSec,
+               playableInPeanuts
         FROM games
         WHERE platformId = :platformId
         ORDER BY sortTitle ASC
@@ -317,7 +322,8 @@ interface GameDao {
                EXISTS(SELECT 1 FROM user_roms_hidden h WHERE h.gameId = games.id AND (h.ownerUserId IS NULL OR h.ownerUserId IS :ownerUserId)) AS isHidden,
                isMultiDisc, rommId, steamAppId, packageName, steamLauncher, playCount, playTimeMinutes,
                lastPlayed, genre, players, rating, userRating, userDifficulty, releaseYear, addedAt,
-               achievementCount, earnedAchievementCount, completion, status, developer, igdbId, timeToBeatMainSec
+               achievementCount, earnedAchievementCount, completion, status, developer, igdbId, timeToBeatMainSec,
+               playableInPeanuts
         FROM games
         WHERE isFavorite = 1
         ORDER BY (source = 'ROMM_REMOTE') ASC, sortTitle ASC
@@ -329,7 +335,8 @@ interface GameDao {
                EXISTS(SELECT 1 FROM user_roms_hidden h WHERE h.gameId = games.id AND (h.ownerUserId IS NULL OR h.ownerUserId IS :ownerUserId)) AS isHidden,
                isMultiDisc, rommId, steamAppId, packageName, steamLauncher, playCount, playTimeMinutes,
                lastPlayed, genre, players, rating, userRating, userDifficulty, releaseYear, addedAt,
-               achievementCount, earnedAchievementCount, completion, status, developer, igdbId, timeToBeatMainSec
+               achievementCount, earnedAchievementCount, completion, status, developer, igdbId, timeToBeatMainSec,
+               playableInPeanuts
         FROM games
         WHERE EXISTS (SELECT 1 FROM user_roms_hidden h WHERE h.gameId = games.id AND (h.ownerUserId IS NULL OR h.ownerUserId IS :ownerUserId))
         AND $ENABLED_PLATFORM_SQL
@@ -342,7 +349,8 @@ interface GameDao {
                EXISTS(SELECT 1 FROM user_roms_hidden h WHERE h.gameId = games.id AND (h.ownerUserId IS NULL OR h.ownerUserId IS :ownerUserId)) AS isHidden,
                isMultiDisc, rommId, steamAppId, packageName, steamLauncher, playCount, playTimeMinutes,
                lastPlayed, genre, players, rating, userRating, userDifficulty, releaseYear, addedAt,
-               achievementCount, earnedAchievementCount, completion, status, developer, igdbId, timeToBeatMainSec
+               achievementCount, earnedAchievementCount, completion, status, developer, igdbId, timeToBeatMainSec,
+               playableInPeanuts
         FROM games
         WHERE platformId = :platformId
         AND EXISTS (SELECT 1 FROM user_roms_hidden h WHERE h.gameId = games.id AND (h.ownerUserId IS NULL OR h.ownerUserId IS :ownerUserId))
@@ -440,7 +448,11 @@ interface GameDao {
             sortTitle ASC
         LIMIT :limit
     """)
-    suspend fun getPlatformLeadOrdered(platformId: Long, ownerUserId: Long?, limit: Int): List<GameEntity>
+    suspend fun getPlatformLeadOrdered(
+        platformId: Long,
+        ownerUserId: Long?,
+        limit: Int
+    ): List<GameEntity>
 
     /**
      * Newly added games, narrowed to what can be launched only when [installedOnly] asks for it.
@@ -455,7 +467,8 @@ interface GameDao {
         AND $ENABLED_PLATFORM_SQL
         AND (:installedOnly = 0
             OR localPath IS NOT NULL OR source = 'ANDROID_APP'
-            OR (source = 'STEAM' AND steamLauncher IS NOT NULL AND steamLauncher != 'native'))
+            OR (source = 'STEAM' AND steamLauncher IS NOT NULL AND steamLauncher != 'native')
+            OR $PLAYABLE_IN_PEANUTS_SQL)
         ORDER BY addedAt DESC
         LIMIT :limit
     """)
@@ -1053,7 +1066,8 @@ interface GameDao {
                EXISTS(SELECT 1 FROM user_roms_hidden h WHERE h.gameId = games.id AND (h.ownerUserId IS NULL OR h.ownerUserId IS :ownerUserId)) AS isHidden,
                isMultiDisc, rommId, steamAppId, packageName, steamLauncher, playCount, playTimeMinutes,
                lastPlayed, genre, players, rating, userRating, userDifficulty, releaseYear, addedAt,
-               achievementCount, earnedAchievementCount, completion, status, developer, igdbId, timeToBeatMainSec
+               achievementCount, earnedAchievementCount, completion, status, developer, igdbId, timeToBeatMainSec,
+               playableInPeanuts
         FROM games
         WHERE NOT EXISTS (SELECT 1 FROM user_roms_hidden h WHERE h.gameId = games.id AND (h.ownerUserId IS NULL OR h.ownerUserId IS :ownerUserId))
         AND id != :excludeGameId
@@ -1076,7 +1090,8 @@ interface GameDao {
                EXISTS(SELECT 1 FROM user_roms_hidden h WHERE h.gameId = games.id AND (h.ownerUserId IS NULL OR h.ownerUserId IS :ownerUserId)) AS isHidden,
                isMultiDisc, rommId, steamAppId, packageName, steamLauncher, playCount, playTimeMinutes,
                lastPlayed, genre, players, rating, userRating, userDifficulty, releaseYear, addedAt,
-               achievementCount, earnedAchievementCount, completion, status, developer, igdbId, timeToBeatMainSec
+               achievementCount, earnedAchievementCount, completion, status, developer, igdbId, timeToBeatMainSec,
+               playableInPeanuts
         FROM games
         WHERE NOT EXISTS (SELECT 1 FROM user_roms_hidden h WHERE h.gameId = games.id AND (h.ownerUserId IS NULL OR h.ownerUserId IS :ownerUserId))
         AND id != :excludeGameId
@@ -1099,7 +1114,8 @@ interface GameDao {
                EXISTS(SELECT 1 FROM user_roms_hidden h WHERE h.gameId = games.id AND (h.ownerUserId IS NULL OR h.ownerUserId IS :ownerUserId)) AS isHidden,
                isMultiDisc, rommId, steamAppId, packageName, steamLauncher, playCount, playTimeMinutes,
                lastPlayed, genre, players, rating, userRating, userDifficulty, releaseYear, addedAt,
-               achievementCount, earnedAchievementCount, completion, status, developer, igdbId, timeToBeatMainSec
+               achievementCount, earnedAchievementCount, completion, status, developer, igdbId, timeToBeatMainSec,
+               playableInPeanuts
         FROM games
         WHERE NOT EXISTS (SELECT 1 FROM user_roms_hidden h WHERE h.gameId = games.id AND (h.ownerUserId IS NULL OR h.ownerUserId IS :ownerUserId))
         AND id != :excludeGameId
@@ -1248,6 +1264,15 @@ interface GameDao {
     @Query("SELECT * FROM games WHERE id IN (:ids)")
     suspend fun getByIds(ids: List<Long>): List<GameEntity>
 
+    @Query("SELECT * FROM games WHERE titleId IS NOT NULL AND platformId IN (:platformIds)")
+    suspend fun getWithTitleIdOnPlatforms(platformIds: List<Long>): List<GameEntity>
+
+    @Query("SELECT id FROM games WHERE $PLAYABLE_IN_PEANUTS_SQL")
+    suspend fun getPlayableInPeanutsIds(): List<Long>
+
+    @Query("UPDATE games SET playableInPeanuts = :playable WHERE id IN (:ids) AND playableInPeanuts != :playable")
+    suspend fun setPlayableInPeanuts(ids: List<Long>, playable: Boolean)
+
     @Query("UPDATE games SET platformId = :newPlatformId, platformSlug = :newPlatformSlug WHERE platformId = :oldPlatformId")
     suspend fun migratePlatform(oldPlatformId: Long, newPlatformId: Long, newPlatformSlug: String)
 
@@ -1271,7 +1296,7 @@ interface GameDao {
         SELECT id, genres FROM games
         WHERE NOT EXISTS (SELECT 1 FROM user_roms_hidden h WHERE h.gameId = games.id AND (h.ownerUserId IS NULL OR h.ownerUserId IS :ownerUserId))
         AND (status IS NULL OR status NOT IN ('retired', 'never_playing'))
-        AND (:downloadedOnly = 0 OR localPath IS NOT NULL)
+        AND (:downloadedOnly = 0 OR localPath IS NOT NULL OR $PLAYABLE_IN_PEANUTS_SQL)
         AND (:neverPlayed = 0 OR (playCount = 0 AND lastPlayed IS NULL))
         AND (:platformCount = 0 OR platformId IN (:platformIds))
         AND $ENABLED_PLATFORM_SQL
@@ -1294,12 +1319,7 @@ interface GameDao {
         AND (:collapseSiblings = 0 OR isGroupVisible = 1)
         AND (:platformCount = 0 OR platformId IN (:platformIds))
         AND (:source != 'FAVORITES' OR isFavorite = 1)
-        AND (
-            :source != 'PLAYABLE' OR (
-                source IN ('LOCAL_ONLY', 'ROMM_SYNCED', 'STEAM', 'ANDROID_APP')
-                AND (source != 'STEAM' OR localPath IS NOT NULL OR (steamLauncher IS NOT NULL AND steamLauncher != 'native'))
-            )
-        )
+        AND (:source != 'PLAYABLE' OR $PLAYABLE_SOURCE_SQL)
         AND $ENABLED_PLATFORM_SQL
         ORDER BY sortTitle ASC
     """)
@@ -1338,6 +1358,7 @@ interface GameDao {
             source = 'ANDROID_APP'
             OR localPath IS NOT NULL
             OR (steamLauncher IS NOT NULL AND steamLauncher != 'native')
+            OR $PLAYABLE_IN_PEANUTS_SQL
         )
         AND $ENABLED_PLATFORM_SQL
         ORDER BY
@@ -1401,7 +1422,8 @@ interface GameDao {
                isMultiDisc, rommId, steamAppId, packageName, steamLauncher,
                playCount, playTimeMinutes, lastPlayed, genre, players,
                rating, userRating, userDifficulty, releaseYear, addedAt,
-               achievementCount, earnedAchievementCount, completion, status, developer, igdbId, timeToBeatMainSec
+               achievementCount, earnedAchievementCount, completion, status, developer, igdbId, timeToBeatMainSec,
+               playableInPeanuts
         FROM games
         $COVER_ART_JOIN
         WHERE $RESOLVED_ART_SQL LIKE '/%'
@@ -1416,7 +1438,8 @@ interface GameDao {
                isMultiDisc, rommId, steamAppId, packageName, steamLauncher,
                playCount, playTimeMinutes, lastPlayed, genre, players,
                rating, userRating, userDifficulty, releaseYear, addedAt,
-               achievementCount, earnedAchievementCount, completion, status, developer, igdbId, timeToBeatMainSec
+               achievementCount, earnedAchievementCount, completion, status, developer, igdbId, timeToBeatMainSec,
+               playableInPeanuts
         FROM games
         $COVER_ART_JOIN
         WHERE $RESOLVED_ART_SQL LIKE '/%' AND lastPlayed IS NOT NULL AND localPath IS NOT NULL
@@ -1432,7 +1455,8 @@ interface GameDao {
                isMultiDisc, rommId, steamAppId, packageName, steamLauncher,
                playCount, playTimeMinutes, lastPlayed, genre, players,
                rating, userRating, userDifficulty, releaseYear, addedAt,
-               achievementCount, earnedAchievementCount, completion, status, developer, igdbId, timeToBeatMainSec
+               achievementCount, earnedAchievementCount, completion, status, developer, igdbId, timeToBeatMainSec,
+               playableInPeanuts
         FROM games
         $COVER_ART_JOIN
         WHERE $RESOLVED_ART_SQL LIKE '/%' AND lastPlayed IS NOT NULL

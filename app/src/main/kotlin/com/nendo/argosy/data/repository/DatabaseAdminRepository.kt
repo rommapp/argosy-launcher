@@ -17,6 +17,7 @@ import com.nendo.argosy.data.storage.StorageAttributionRepository
 import com.nendo.argosy.data.storage.StorageCategory
 import com.nendo.argosy.util.AppPaths
 import com.nendo.argosy.util.FileNames
+import com.nendo.argosy.util.deleteRomTree
 import dagger.Lazy
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -240,9 +241,10 @@ class DatabaseAdminRepository @Inject constructor(
                     }
                     val removed = if (file.isDirectory) {
                         val platformDir = gameRepository.get().getDownloadDirForPlatformId(target.game.platformId)
-                        platformDir != null && !FileNames.isWithin(platformDir, file) && file.deleteRecursively()
+                        platformDir != null && !FileNames.isWithin(platformDir, file) &&
+                            file.deleteRomTree(target.game.platformSlug)
                     } else {
-                        file.delete()
+                        file.deleteRomTree(target.game.platformSlug)
                     }
                     if (removed) {
                         session.recordDeleted(target.game.id)

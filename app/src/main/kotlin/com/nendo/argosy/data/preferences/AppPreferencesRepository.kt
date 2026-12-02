@@ -49,7 +49,8 @@ data class AppPreferences(
     val notifyDownloadsFinished: Boolean = true,
     val notifyBattery: Boolean = true,
     val notifyCharging: Boolean = true,
-    val notifyControllers: Boolean = true
+    val notifyControllers: Boolean = true,
+    val noticeCorner: NoticeCorner = NoticeCorner.DEFAULT
 )
 
 @Singleton
@@ -94,6 +95,7 @@ class AppPreferencesRepository @Inject constructor(
         val NOTIFY_BATTERY = booleanPreferencesKey("notify_battery")
         val NOTIFY_CHARGING = booleanPreferencesKey("notify_charging")
         val NOTIFY_CONTROLLERS = booleanPreferencesKey("notify_controllers")
+        val NOTICE_CORNER = stringPreferencesKey("notice_corner")
         val PERMISSIONS_ACKNOWLEDGED = stringPreferencesKey("permissions_acknowledged")
         val PERMISSIONS_REVOCATIONS_NOTICED = stringPreferencesKey("permissions_revocations_noticed")
     }
@@ -150,7 +152,8 @@ class AppPreferencesRepository @Inject constructor(
             notifyDownloadsFinished = prefs[Keys.NOTIFY_DOWNLOADS_FINISHED] ?: true,
             notifyBattery = prefs[Keys.NOTIFY_BATTERY] ?: true,
             notifyCharging = prefs[Keys.NOTIFY_CHARGING] ?: true,
-            notifyControllers = prefs[Keys.NOTIFY_CONTROLLERS] ?: true
+            notifyControllers = prefs[Keys.NOTIFY_CONTROLLERS] ?: true,
+            noticeCorner = NoticeCorner.fromToken(prefs[Keys.NOTICE_CORNER])
         )
     }.flowOn(Dispatchers.Default)
 
@@ -413,6 +416,10 @@ class AppPreferencesRepository @Inject constructor(
 
     suspend fun setNotifyControllers(enabled: Boolean) {
         dataStore.edit { it[Keys.NOTIFY_CONTROLLERS] = enabled }
+    }
+
+    suspend fun setNoticeCorner(corner: NoticeCorner) {
+        dataStore.edit { it[Keys.NOTICE_CORNER] = corner.token }
     }
 
     suspend fun setLastMonthlyRecapShown(month: YearMonth) {

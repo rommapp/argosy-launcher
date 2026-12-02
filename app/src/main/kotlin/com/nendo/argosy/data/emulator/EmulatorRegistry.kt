@@ -271,6 +271,22 @@ sealed class LaunchConfig {
         )
     }
 
+    data class Peanuts(
+        val activityClass: String = PeanutsNative.LAUNCH_ACTIVITY,
+        val titleIdExtra: String = PeanutsNative.EXTRA_TITLE_ID
+    ) : LaunchConfig() {
+        override val defaultIntentFlags: Int =
+            Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+
+        override fun bindingDefaults(emulator: EmulatorDef): BindingDefaults = BindingDefaults(
+            data = "None",
+            extras = "Title ID ($titleIdExtra)",
+            clipData = "None",
+            dataLocked = true,
+            extrasLocked = true
+        )
+    }
+
     object BuiltIn : LaunchConfig() {
         override val defaultIntentFlags: Int = Intent.FLAG_ACTIVITY_NEW_TASK
 
@@ -657,6 +673,19 @@ object EmulatorRegistry {
             releaseSource = ReleaseSource.GitHub("JaviiDeveloper/eden-nx2-android")
         ),
         EmulatorDef(
+            id = BananaNative.EMULATOR_ID,
+            packageName = BananaNative.PACKAGE,
+            displayName = "Banana Native",
+            supportedPlatforms = setOf(BananaNative.PLATFORM_SLUG),
+            launchAction = Intent.ACTION_MAIN,
+            launchConfig = LaunchConfig.Custom(
+                activityClass = BananaNative.LAUNCH_ACTIVITY,
+                intentExtras = mapOf(BananaNative.EXTRA_GAME to ExtraValue.FilePath)
+            ),
+            downloadUrl = "https://git.eden-emu.dev/Wick3dPhant0m/BananaNative/releases",
+            releaseSource = ReleaseSource.Gitea("https://git.eden-emu.dev", "Wick3dPhant0m/BananaNative")
+        ),
+        EmulatorDef(
             id = "eden_duo",
             packageName = "dev.igawa6.edenduo",
             displayName = "Eden Duo",
@@ -667,6 +696,17 @@ object EmulatorRegistry {
             defaultLaunchMethod = LaunchMethod.SHELL,
             downloadUrl = "https://github.com/igawa6/eden-duo/releases",
             releaseSource = ReleaseSource.GitHub("igawa6/eden-duo")
+        ),
+        EmulatorDef(
+            id = PeanutsNative.EMULATOR_ID,
+            packageName = PeanutsNative.PACKAGE,
+            displayName = "Peanuts Native",
+            supportedPlatforms = setOf(PeanutsNative.PLATFORM_SLUG),
+            launchAction = Intent.ACTION_MAIN,
+            launchConfig = LaunchConfig.Peanuts(),
+            downloadUrl = "https://github.com/igawa6/peanuts-native/releases",
+            releaseSource = ReleaseSource.GitHub("igawa6/peanuts-native"),
+            drawsBothScreens = true
         ),
         EmulatorDef(
             id = "lemon",
@@ -1316,8 +1356,8 @@ object EmulatorRegistry {
         "gc" to listOf(BUILTIN_ID, "dolphin", "dolphin_handheld", "dolphin_cs", "retroarch", "retroarch_64", "retroarch_32"),
         "wii" to listOf(BUILTIN_ID, "dolphin", "dolphin_handheld", "dolphin_cs", "retroarch", "retroarch_64", "retroarch_32"),
         "wiiu" to listOf("cemu", "cemu_dualscreen"),
-        "switch" to listOf("eden", "eden_duo", "lemon", "citron", "sudachi", "ryujinx", "yuzu", "strato", "skyline"),
-        "switch2" to listOf("eden_nx2"),
+        "switch" to listOf("eden", "eden_duo", PeanutsNative.EMULATOR_ID, "lemon", "citron", "sudachi", "ryujinx", "yuzu", "strato", "skyline"),
+        "switch2" to listOf("eden_nx2", BananaNative.EMULATOR_ID),
         "gba" to listOf(BUILTIN_ID, "pizza_boy_gba_pro", "pizza_boy_gba", "linkboy", "retroarch", "retroarch_64", "retroarch_32", "pokedaisy"),
         "gb" to listOf(BUILTIN_ID, "pizza_boy_gb_pro", "pizza_boy_gb", "linkboy", "retroarch", "retroarch_64", "retroarch_32", "pokedaisy"),
         "gbc" to listOf(BUILTIN_ID, "pizza_boy_gb_pro", "pizza_boy_gb", "linkboy", "retroarch", "retroarch_64", "retroarch_32", "pokedaisy"),

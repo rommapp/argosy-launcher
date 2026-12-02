@@ -4572,6 +4572,12 @@ object Migration_235_236 : Migration(235, 236) {
     }
 }
 
+object Migration_236_237 : Migration(236, 237) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `games` ADD COLUMN `playableInPeanuts` INTEGER NOT NULL DEFAULT 0")
+    }
+}
+
 object Migration_203_204 : Migration(203, 204) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL(

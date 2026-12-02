@@ -214,7 +214,7 @@ class CrossEmulatorSaveMigratorTest {
             title = NotificationText.Res(R.string.sync_migration_refused_title, listOf(GAME.title)),
             subtitle = NotificationText.Res(message),
             type = any(),
-            imagePath = any(),
+            images = any(),
             platformSlug = any(),
             duration = any(),
             key = "save-migration-$GAME_ID",

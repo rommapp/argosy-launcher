@@ -120,8 +120,8 @@ class SyncNotificationObserver @Inject constructor(
                 title = NotificationText.Res(R.string.ui_sync_notice_success_title),
                 subtitle = subtitle,
                 type = NotificationType.SUCCESS,
-                imagePath = op.coverPath,
-                duration = NotificationDuration.MEDIUM,
+                images = NoticeImage.coverOf(op.coverPath),
+                duration = NotificationDuration.SHORT,
                 key = "sync-${op.gameId}",
                 immediate = true,
                 category = categoryFor(op.gameId)
@@ -129,21 +129,17 @@ class SyncNotificationObserver @Inject constructor(
             return
         }
 
-        val titles = batch.take(3).joinToString(", ") { it.gameName }
-        val subtitle = if (batch.size > 3) {
-            NotificationText.Res(R.string.ui_sync_notice_batch_subtitle, listOf(titles, batch.size - 3))
-        } else {
-            NotificationText.Raw(titles)
-        }
+        val newestFirst = batch.asReversed()
         notificationManager.show(
             title = NotificationText.Plural(
                 R.plurals.ui_sync_notice_batch_title,
                 batch.size,
                 listOf(batch.size)
             ),
-            subtitle = subtitle,
+            subtitle = syncBatchNames(newestFirst.map { it.gameName }),
             type = NotificationType.SUCCESS,
-            duration = NotificationDuration.MEDIUM,
+            images = newestFirst.flatMap { NoticeImage.coverOf(it.coverPath) },
+            duration = NotificationDuration.SHORT,
             key = "sync-batch",
             immediate = true
         )
@@ -169,7 +165,7 @@ class SyncNotificationObserver @Inject constructor(
             title = title,
             subtitle = subtitle,
             type = NotificationType.ERROR,
-            imagePath = operation.coverPath,
+            images = NoticeImage.coverOf(operation.coverPath),
             duration = NotificationDuration.MEDIUM,
             key = "sync-${operation.gameId}",
             immediate = true,
@@ -188,3 +184,6 @@ class SyncNotificationObserver @Inject constructor(
         return operations.map { it.gameId to it.status }
     }
 }
+
+internal fun syncBatchNames(names: List<String>): NotificationText? =
+    truncatedNames(names, R.string.ui_sync_notice_batch_names_two, R.string.ui_sync_notice_batch_names_more)

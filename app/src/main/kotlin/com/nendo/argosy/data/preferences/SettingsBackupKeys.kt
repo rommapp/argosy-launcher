@@ -301,7 +301,8 @@ object SettingsBackupKeys {
         SettingsBackupKey("notify_downloads_finished", SettingsBackupType.BOOLEAN),
         SettingsBackupKey("notify_battery", SettingsBackupType.BOOLEAN),
         SettingsBackupKey("notify_charging", SettingsBackupType.BOOLEAN),
-        SettingsBackupKey("notify_controllers", SettingsBackupType.BOOLEAN)
+        SettingsBackupKey("notify_controllers", SettingsBackupType.BOOLEAN),
+        SettingsBackupKey("notice_corner", SettingsBackupType.STRING)
     )
 
     private val NOW_PLAYING = listOf(

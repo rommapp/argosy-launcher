@@ -47,6 +47,9 @@
     <string name="home_footer_game_play">प्ले</string>
     <string name="home_footer_game_download">डाउनलोड</string>
     <string name="home_footer_game_resume_download">फिर से शुरू करें</string>
+    <string name="home_footer_game_queued">कतार में</string>
+    <string name="home_footer_game_downloading">डाउनलोड हो रहा है</string>
+    <string name="home_footer_game_extracting">एक्सट्रैक्ट हो रहा है</string>
     <string name="home_footer_game_favorite">पसंदीदा</string>
     <string name="home_footer_game_unfavorite">पसंदीदा हटाएं</string>
     <string name="home_footer_game_details">विवरण</string>
@@ -65,6 +68,9 @@
     <string name="home_media_tile_notice_download_title">यहां चलाने के लिए डाउनलोड करें</string>
 
     <string name="home_tile_file_browser_backdrop_title">एक बैकड्रॉप चुनें</string>
+    <string name="home_tile_file_unreadable">Argosy यह फ़ाइल नहीं खोल सकता। Android/data के बाहर की फ़ाइल चुनें।</string>
+    <string name="home_tile_file_unsupported_video">यह डिवाइस इस वीडियो को डिकोड नहीं कर सकता। H.264 वाला MP4 हर डिवाइस पर चलता है।</string>
+    <string name="home_tile_file_video_still">एनिमेशन कम किए गए हैं, इसलिए वीडियो अपना पहला फ़्रेम दिखाते हैं।</string>
     <string name="home_tile_file_browser_video_title">एक वीडियो चुनें</string>
 
     <string name="home_empty_pinned_row">%1$s में कोई गेम नहीं</string>

@@ -163,7 +163,9 @@ data class GameEntity(
     @ColumnInfo(defaultValue = "1")
     val isGroupVisible: Boolean = true,
     @ColumnInfo(defaultValue = "0")
-    val changeSeq: Long = 0
+    val changeSeq: Long = 0,
+    @ColumnInfo(defaultValue = "0")
+    val playableInPeanuts: Boolean = false
 ) {
     val effectiveRaId: Long? get() = if (raIdVerified) verifiedRaId else (verifiedRaId ?: raId)
 
@@ -226,7 +228,8 @@ data class GameListItem(
     val status: String?,
     val developer: String?,
     val igdbId: Long?,
-    val timeToBeatMainSec: Int?
+    val timeToBeatMainSec: Int?,
+    val playableInPeanuts: Boolean = false
 ) {
     val isExternallyManaged: Boolean
         get() = steamLauncher != null && steamLauncher != GameEntity.LAUNCHER_UNSPECIFIED
@@ -269,7 +272,8 @@ fun GameEntity.toListItem(isHidden: Boolean): GameListItem = GameListItem(
     status = status,
     developer = developer,
     igdbId = igdbId,
-    timeToBeatMainSec = timeToBeatMainSec
+    timeToBeatMainSec = timeToBeatMainSec,
+    playableInPeanuts = playableInPeanuts
 )
 
 fun isServerRemovedRomm(source: GameSource, rommId: Long?): Boolean =

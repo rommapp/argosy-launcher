@@ -375,6 +375,12 @@
     <string name="settings_interface_notify_charging_subtitle">Mostrar um aviso ao conectar ou desconectar o carregador durante o jogo</string>
     <string name="settings_interface_notify_controllers_title">Controles</string>
     <string name="settings_interface_notify_controllers_subtitle">Mostrar um aviso quando um controle se conecta, se desconecta ou fica com pouca bateria</string>
+    <string name="settings_interface_notice_corner_title">Posição dos avisos</string>
+    <string name="settings_interface_notice_corner_subtitle">O canto da tela onde os avisos aparecem</string>
+    <string name="settings_interface_notice_corner_top_start">Superior esquerdo</string>
+    <string name="settings_interface_notice_corner_top_end">Superior direito</string>
+    <string name="settings_interface_notice_corner_bottom_start">Inferior esquerdo</string>
+    <string name="settings_interface_notice_corner_bottom_end">Inferior direito</string>
     <!-- Row opening the settings for handhelds with a clip-on grip. Noun phrase. -->
     <string name="settings_interface_controller_grip_title">Empunhadura do controle</string>
     <!-- Second line of that row. -->
@@ -1207,6 +1213,10 @@
     <string name="settings_bios_firmware_downloaded">Baixado</string>
     <!-- Value beside one file that is being fetched right now. Verb phrase. -->
     <string name="settings_bios_firmware_downloading">Baixando...</string>
+    <string name="settings_bios_firmware_removed">Removido</string>
+    <string name="settings_bios_prune_confirm_title">Remover deste dispositivo?</string>
+    <string name="settings_bios_prune_confirm_message">%1$s será apagado deste dispositivo e ignorado ao baixar os arquivos de BIOS em conjunto. Selecione-o de novo para baixá-lo. As cópias já entregues aos emuladores continuam onde estão.</string>
+    <string name="settings_bios_prune_confirm_action">Remover</string>
 
     <!-- Heading of the card summarising the BIOS files. Noun phrase. -->
     <string name="settings_bios_summary_title">Status do BIOS</string>
@@ -1254,6 +1264,8 @@
     <string name="settings_bios_distribute_failure_keys_mismatch">As chaves não correspondem a este firmware</string>
     <string name="settings_bios_distribute_failure_emulator_missing">Emulador não instalado</string>
     <string name="settings_bios_distribute_failure_install_failed">Não foi possível instalar</string>
+    <string name="settings_bios_distribute_pick_firmware_in_emulator">Chaves instaladas. Escolha o zip do firmware da pasta BIOS nas configurações do emulador</string>
+    <string name="settings_bios_distribute_pick_keys_and_firmware_in_emulator">Escolha prod.keys e o zip do firmware da pasta BIOS nas configurações do emulador</string>
 
     <!-- Heading shown when a BIOS download run finished with some files missing. -->
     <string name="settings_bios_download_failed_title">Alguns Arquivos Não Foram Baixados</string>
@@ -3296,6 +3308,8 @@
     <string name="settings_platform_core_options_subtitle">Configurações por core para esta plataforma</string>
     <string name="settings_platform_emulator_options_title">Opções do emulador</string>
     <string name="settings_platform_emulator_options_subtitle">Arquivos de configuração e seus valores</string>
+    <string name="settings_platform_peanuts_build_folder_title">Pasta de compilações do Peanuts</string>
+    <string name="settings_platform_peanuts_build_folder_unset">Não definida. As compilações são procuradas na pasta de jogos do Switch.</string>
 
     <!-- ===== Emulator options submenu ===== -->
     <string name="settings_emulator_options_header">OPÇÕES DO EMULADOR</string>

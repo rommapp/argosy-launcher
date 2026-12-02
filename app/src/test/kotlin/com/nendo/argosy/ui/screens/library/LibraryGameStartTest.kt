@@ -95,7 +95,7 @@ class LibraryGameStartTest {
                     title = any(),
                     subtitle = NotificationText.Res(R.string.notif_gamelaunch_launch_failed),
                     type = NotificationType.ERROR,
-                    imagePath = any(),
+                    images = any(),
                     platformSlug = any(),
                     duration = any(),
                     key = any(),

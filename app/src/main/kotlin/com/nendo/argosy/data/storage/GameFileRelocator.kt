@@ -5,6 +5,7 @@ import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.music.MusicDirectoryManager
 import com.nendo.argosy.data.platform.PlatformDefinitions
 import com.nendo.argosy.util.DiscSheets
+import com.nendo.argosy.util.deleteRomTree
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -47,14 +48,14 @@ class GameFileRelocator @Inject constructor(
         try {
             for ((from, to) in moves) {
                 to.parentFile?.mkdirs()
-                if (to.exists()) to.deleteRecursively()
+                if (to.exists()) to.deleteRomTree(game.platformSlug)
                 copied += to
                 if (!from.copyRecursively(to, overwrite = true)) {
                     throw IOException("Copy failed: ${from.absolutePath} -> ${to.absolutePath}")
                 }
             }
         } catch (e: Exception) {
-            copied.forEach { it.deleteRecursively() }
+            copied.forEach { it.deleteRomTree(game.platformSlug) }
             throw e
         }
 

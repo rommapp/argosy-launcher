@@ -47,6 +47,9 @@
     <string name="home_footer_game_play">遊玩</string>
     <string name="home_footer_game_download">下載</string>
     <string name="home_footer_game_resume_download">繼續</string>
+    <string name="home_footer_game_queued">排隊中</string>
+    <string name="home_footer_game_downloading">下載中</string>
+    <string name="home_footer_game_extracting">解壓縮中</string>
     <string name="home_footer_game_favorite">最愛</string>
     <string name="home_footer_game_unfavorite">取消最愛</string>
     <string name="home_footer_game_details">詳情</string>
@@ -65,6 +68,9 @@
     <string name="home_media_tile_notice_download_title">下載後即可在此播放</string>
 
     <string name="home_tile_file_browser_backdrop_title">選擇背景</string>
+    <string name="home_tile_file_unreadable">Argosy 無法開啟此檔案。請選擇 Android/data 以外的檔案。</string>
+    <string name="home_tile_file_unsupported_video">此裝置無法解碼這部影片。H.264 編碼的 MP4 在所有裝置上都能播放。</string>
+    <string name="home_tile_file_video_still">已減少動畫，影片只會顯示第一個畫格。</string>
     <string name="home_tile_file_browser_video_title">選擇影片</string>
 
     <string name="home_empty_pinned_row">%1$s中沒有遊戲</string>

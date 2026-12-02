@@ -103,6 +103,7 @@ import com.nendo.argosy.ui.input.gamepadEventFor
 import com.nendo.argosy.ui.input.GamepadEvent
 import com.nendo.argosy.core.input.forDevice
 import com.nendo.argosy.data.preferences.ActiveControllerProfiles
+import com.nendo.argosy.ui.common.OverlayPanelState
 import com.nendo.argosy.ui.theme.ALauncherTheme
 import com.nendo.argosy.ui.theme.ThemeViewModel
 import com.nendo.argosy.util.hideWindowSystemBars
@@ -196,6 +197,7 @@ class QuickPanelOverlay @Inject constructor(
         }
         session = next
         _isOpen.value = true
+        OverlayPanelState.open(next, displayId)
         soundManager.play(SoundType.OPEN_MODAL)
         return true
     }
@@ -218,6 +220,7 @@ class QuickPanelOverlay @Inject constructor(
         session = null
         target.detach()
         _isOpen.value = false
+        OverlayPanelState.close(target)
     }
 
     private fun windowContextFor(displayId: Int): Context? {

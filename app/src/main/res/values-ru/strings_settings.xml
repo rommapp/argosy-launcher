@@ -440,6 +440,12 @@
     <string name="settings_interface_notify_charging_subtitle">Показывать уведомление, когда зарядку подключают или отключают во время игры</string>
     <string name="settings_interface_notify_controllers_title">Контроллеры</string>
     <string name="settings_interface_notify_controllers_subtitle">Показывать уведомление, когда контроллер подключается, отключается или разряжается</string>
+    <string name="settings_interface_notice_corner_title">Положение уведомлений</string>
+    <string name="settings_interface_notice_corner_subtitle">Угол экрана, в котором появляются уведомления</string>
+    <string name="settings_interface_notice_corner_top_start">Вверху слева</string>
+    <string name="settings_interface_notice_corner_top_end">Вверху справа</string>
+    <string name="settings_interface_notice_corner_bottom_start">Внизу слева</string>
+    <string name="settings_interface_notice_corner_bottom_end">Внизу справа</string>
 
     <string name="settings_home_screen_background_title">Фон</string>
     <string name="settings_home_screen_background_subtitle">Арт игры или фоновый узор</string>
@@ -655,6 +661,10 @@
 
     <string name="settings_bios_firmware_downloaded">Скачано</string>
     <string name="settings_bios_firmware_downloading">Загрузка...</string>
+    <string name="settings_bios_firmware_removed">Удалено</string>
+    <string name="settings_bios_prune_confirm_title">Удалить с этого устройства?</string>
+    <string name="settings_bios_prune_confirm_message">%1$s будет удалён с этого устройства и пропущен при общей загрузке файлов BIOS. Выберите его снова, чтобы скачать. Копии, уже переданные эмуляторам, останутся на месте.</string>
+    <string name="settings_bios_prune_confirm_action">Удалить</string>
 
     <string name="settings_bios_summary_title">Статус BIOS</string>
     <string name="settings_bios_summary_empty">Файлы BIOS не найдены</string>
@@ -684,6 +694,8 @@
     <string name="settings_bios_distribute_failure_keys_mismatch">Ключи не подходят к этой прошивке</string>
     <string name="settings_bios_distribute_failure_emulator_missing">Эмулятор не установлен</string>
     <string name="settings_bios_distribute_failure_install_failed">Не удалось установить</string>
+    <string name="settings_bios_distribute_pick_firmware_in_emulator">Ключи установлены. Выберите zip прошивки из папки BIOS в настройках эмулятора</string>
+    <string name="settings_bios_distribute_pick_keys_and_firmware_in_emulator">Выберите prod.keys и zip прошивки из папки BIOS в настройках эмулятора</string>
 
     <string name="settings_bios_download_failed_title">Некоторые файлы не загрузились</string>
     <plurals name="settings_bios_download_failed_message">
@@ -1905,6 +1917,8 @@
     <string name="settings_platform_core_options_subtitle">Настройки ядра для этой платформы</string>
     <string name="settings_platform_emulator_options_title">Настройки эмулятора</string>
     <string name="settings_platform_emulator_options_subtitle">Файлы конфигурации и их значения</string>
+    <string name="settings_platform_peanuts_build_folder_title">Папка сборок Peanuts</string>
+    <string name="settings_platform_peanuts_build_folder_unset">Не задана. Сборки ищутся в папке игр Switch.</string>
 
     <!-- ===== Emulator options submenu ===== -->
     <string name="settings_emulator_options_header">НАСТРОЙКИ ЭМУЛЯТОРА</string>

@@ -47,6 +47,9 @@
     <string name="home_footer_game_play">开始</string>
     <string name="home_footer_game_download">下载</string>
     <string name="home_footer_game_resume_download">继续</string>
+    <string name="home_footer_game_queued">排队中</string>
+    <string name="home_footer_game_downloading">下载中</string>
+    <string name="home_footer_game_extracting">解压中</string>
     <string name="home_footer_game_favorite">收藏</string>
     <string name="home_footer_game_unfavorite">取消收藏</string>
     <string name="home_footer_game_details">详情</string>
@@ -65,6 +68,9 @@
     <string name="home_media_tile_notice_download_title">下载后即可在此播放</string>
 
     <string name="home_tile_file_browser_backdrop_title">选择背景图</string>
+    <string name="home_tile_file_unreadable">Argosy 无法打开此文件。请选择 Android/data 以外的文件。</string>
+    <string name="home_tile_file_unsupported_video">此设备无法解码该视频。H.264 编码的 MP4 在所有设备上都能播放。</string>
+    <string name="home_tile_file_video_still">已减少动画，视频只显示第一帧。</string>
     <string name="home_tile_file_browser_video_title">选择视频</string>
 
     <string name="home_empty_pinned_row">%1$s中没有游戏</string>

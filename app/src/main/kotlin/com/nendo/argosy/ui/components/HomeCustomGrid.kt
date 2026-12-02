@@ -221,7 +221,12 @@ data class CustomGridTileContent(
      * A library link tile's games as a card stack. Null when the link matches nothing, which draws
      * the summary instead.
      */
-    val libraryStack: LibraryStackContent? = null
+    val libraryStack: LibraryStackContent? = null,
+    /**
+     * The artwork gradient of the cover this tile shows, which its focus frame and glow take their
+     * colours from. Null for a picture no game owns, which falls back to the accent.
+     */
+    val coverGradient: Pair<Color, Color>? = null
 )
 
 /**
@@ -636,6 +641,7 @@ private fun CustomGridCellBox(
             label = content?.label.orEmpty(),
             folder = folder,
             coverScale = coverScale,
+            coverGradient = content?.coverGradient,
             isFocused = isFocused,
             isOverlapped = isOverlapped,
             focusScale = focusScaleForSpan(rect),
@@ -652,6 +658,7 @@ private fun CustomGridCellBox(
             placement = placement,
             rect = rect,
             ra = ra,
+            coverGradient = content?.coverGradient,
             isFocused = isFocused,
             isOverlapped = isOverlapped,
             isEngaged = isEngaged,
@@ -832,7 +839,11 @@ private fun CustomGridCellBox(
                     androidx.compose.runtime.derivedStateOf { indicatorFor(game.id) }
                 }
                 GameCard(
-                    game = game,
+                    game = if (game.gradientColors == content.coverGradient) {
+                        game
+                    } else {
+                        game.copy(gradientColors = content.coverGradient)
+                    },
                     isFocused = isFocused,
                     focusScale = focusScaleForSpan(rect),
                     downloadIndicator = indicator,
@@ -917,6 +928,7 @@ private fun CustomGridCellBox(
             .argosyFocusIndicators(
                 focused = isFocused,
                 indicators = FocusIndicators.Ring,
+                tint = content?.coverGradient?.first,
                 shape = shape,
                 alphaSpec = if (content == null) emptySlotFade else null
             )
@@ -1208,6 +1220,15 @@ private fun CustomCoverTileBox(
     onLongClick: (() -> Unit)?
 ) {
     val theme = LocalArgosyTheme.current
+    val boxArtStyle = com.nendo.argosy.ui.theme.LocalBoxArtStyle.current
+    val shape = RoundedCornerShape(boxArtStyle.cornerRadiusDp)
+    val accent = boxArtStyle.accentColor ?: theme.focusAccent
+    val borderBrush = wideTileBorderBrush(
+        style = boxArtStyle.borderStyle,
+        gradientColors = content.coverGradient,
+        accent = accent,
+        secondary = boxArtStyle.secondaryColor ?: accent
+    ).takeIf { isFocused && boxArtStyle.borderThicknessDp.value > 0f }
     Box(modifier = placement) {
         Box(
             modifier = Modifier
@@ -1216,7 +1237,15 @@ private fun CustomCoverTileBox(
                     isFocused = isFocused,
                     focusScale = focusScale,
                     alphaOverride = if (isOverlapped) OVERLAPPED_ALPHA else null,
+                    artworkGradient = content.coverGradient,
                     background = SolidColor(tileFrameFill(theme.surfaceRaised))
+                )
+                .then(
+                    if (borderBrush != null) {
+                        Modifier.border(boxArtStyle.borderThicknessDp, borderBrush, shape)
+                    } else {
+                        Modifier
+                    }
                 )
                 .then(
                     if (onLongClick == null) {
@@ -1378,7 +1407,7 @@ private fun WideTileBox(
     val boxArtStyle = com.nendo.argosy.ui.theme.LocalBoxArtStyle.current
     val shape = RoundedCornerShape(boxArtStyle.cornerRadiusDp)
     val reroll = rememberRerollAnimation(enabled = content.isRandom, pickKey = content.game?.id ?: 0L)
-    val gradientColors = content.game?.gradientColors
+    val gradientColors = content.coverGradient
     val accent = boxArtStyle.accentColor ?: theme.focusAccent
     val borderBrush = wideTileBorderBrush(
         style = boxArtStyle.borderStyle,

@@ -26,6 +26,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -61,6 +62,7 @@ import com.nendo.argosy.ui.theme.LocalBoxArtStyle
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.motionSpec
+import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.util.clickableNoFocus
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
@@ -111,30 +113,35 @@ internal fun LibraryStackTileBox(
     } else {
         Modifier
     }
-    val frontGame = libraryStackFrontGameId(stack.gameIds, stack.position)?.let { stack.games[it] }
+    val shown = rememberSteppedPosition(stack.position)
+    val frontGame = libraryStackFrontGameId(stack.gameIds, shown)?.let { stack.games[it] }
     val aspect = if (boxArtStyle.nativeAspectRatio) {
         rememberCoverAspectRatio(frontGame?.coverPath, boxArtStyle.aspectRatio)
     } else {
         boxArtStyle.aspectRatio
     }
-    val settledColors = rememberSettledTint(stack.paletteGame?.gradientColors)
+    val settledColors = rememberSettledTint(stack.paletteGame?.gradientColors, landed = shown == stack.position)
     val accent = boxArtStyle.accentColor ?: theme.focusAccent
-    val borderBrush = (
-        wideTileBorderBrush(
-            style = boxArtStyle.borderStyle,
-            gradientColors = settledColors,
-            accent = accent,
-            secondary = boxArtStyle.secondaryColor ?: accent
-        ) ?: SolidColor(settledColors?.first ?: accent)
-    ).takeIf { isFocused && !isEngaged && boxArtStyle.borderThicknessDp.value > 0f }
+    val framed = isFocused && !isEngaged
+    val borderBrush = wideTileBorderBrush(
+        style = boxArtStyle.borderStyle,
+        gradientColors = settledColors,
+        accent = accent,
+        secondary = boxArtStyle.secondaryColor ?: accent
+    ).takeIf { framed && boxArtStyle.borderThicknessDp.value > 0f }
 
     Box(modifier = placement) {
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
-                .then(if (isOverlapped) Modifier.alpha(OVERLAPPED_ALPHA) else Modifier)
+                .boxArtFrame(
+                    isFocused = framed,
+                    focusScale = focusScaleForSpan(rect),
+                    alphaOverride = if (isOverlapped) OVERLAPPED_ALPHA else null,
+                    artworkGradient = settledColors,
+                    background = SolidColor(tileFrameFill(theme.surfaceRaised))
+                )
                 .clip(shape)
-                .background(tileFrameFill(theme.surfaceRaised))
                 .then(
                     if (borderBrush != null) {
                         Modifier.border(boxArtStyle.borderThicknessDp, borderBrush, shape)
@@ -157,8 +164,8 @@ internal fun LibraryStackTileBox(
             val cardTopPx = (tileHeightPx - card.height) / 2f
             val cardWidth = with(density) { card.width.toDp() }
             val cardHeight = with(density) { card.height.toDp() }
-            val placements = remember(stack.position, stack.cardCount, tileWidthPx, card.width, insetPx) {
-                libraryStackPlacements(stack.position, stack.cardCount, tileWidthPx, card.width, insetPx)
+            val placements = remember(shown, stack.cardCount, tileWidthPx, card.width, insetPx) {
+                libraryStackPlacements(shown, stack.cardCount, tileWidthPx, card.width, insetPx)
             }
             placements.forEach { cardPlacement ->
                 val gameId = stack.gameIds.getOrNull(cardPlacement.index)
@@ -205,13 +212,31 @@ private val LibraryStackKind.badgeIcon: ImageVector
     }
 
 @Composable
-private fun rememberSettledTint(target: Pair<Color, Color>?): Pair<Color, Color>? {
+private fun rememberSettledTint(target: Pair<Color, Color>?, landed: Boolean): Pair<Color, Color>? {
     var settled by remember { mutableStateOf(target) }
-    LaunchedEffect(target) {
+    LaunchedEffect(target, landed) {
+        if (!landed) return@LaunchedEffect
         delay(ComponentDefaults.LibraryStack.paletteSettleMs.toLong())
         settled = target
     }
     return settled
+}
+
+@Composable
+private fun rememberSteppedPosition(target: Int): Int {
+    val reduced = reducedMotion()
+    var shown by remember { mutableIntStateOf(target) }
+    LaunchedEffect(target, reduced) {
+        if (reduced) {
+            shown = target
+            return@LaunchedEffect
+        }
+        while (shown != target) {
+            shown = libraryStackStepToward(shown, target)
+            if (shown != target) delay(ComponentDefaults.LibraryStack.jumpStepMs.toLong())
+        }
+    }
+    return shown
 }
 
 @Composable

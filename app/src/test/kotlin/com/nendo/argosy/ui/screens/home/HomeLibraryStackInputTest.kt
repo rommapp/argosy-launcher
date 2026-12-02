@@ -1,12 +1,12 @@
 package com.nendo.argosy.ui.screens.home
 
 import com.nendo.argosy.core.input.SoundType
-import com.nendo.argosy.domain.model.CollectionTileLook
 import com.nendo.argosy.domain.model.FeatureTileKind
 import com.nendo.argosy.domain.model.HomeLayoutKind
 import com.nendo.argosy.domain.model.HomeTile
 import com.nendo.argosy.domain.model.HomeTileTargetRef
 import com.nendo.argosy.domain.model.LibraryLinkFilters
+import com.nendo.argosy.domain.model.TileLook
 import com.nendo.argosy.domain.model.TileRect
 import com.nendo.argosy.data.model.SourceFilter
 import com.nendo.argosy.ui.components.CustomGridState
@@ -52,7 +52,7 @@ class HomeLibraryStackInputTest {
 
     private val collectionStack = HomeTileTargetRef.Collection(
         collectionId = COLLECTION_ID,
-        look = CollectionTileLook.STACK
+        look = TileLook.STACK
     )
 
     private fun state(engagedIndex: Int?, target: HomeTileTargetRef = libraryLink) = HomeUiState(
@@ -162,6 +162,37 @@ class HomeLibraryStackInputTest {
         assertEquals(InputResult.handled(SoundType.BOUNDARY), onAll.onContextMenu())
         assertEquals(listOf(FIRST_GAME), selected)
         verify(exactly = 0) { actions.openEngagedFullscreen() }
+    }
+
+    @Test
+    fun `the bumpers jump an engaged stack instead of turning the page`() {
+        val (handler, actions) = handler(state(engagedIndex = 0))
+        every { actions.jumpLibraryStack(1) } returns true
+        every { actions.jumpLibraryStack(-1) } returns false
+
+        assertEquals(InputResult.HANDLED, handler.onNextSection())
+        assertEquals(InputResult.handled(SoundType.BOUNDARY), handler.onPrevSection())
+        verify(exactly = 1) { actions.jumpLibraryStack(1) }
+        verify(exactly = 1) { actions.jumpLibraryStack(-1) }
+        verify(exactly = 0) { actions.turnCustomGridPage(any()) }
+    }
+
+    @Test
+    fun `the bumpers jump an engaged collection stack too`() {
+        val (handler, actions) = handler(state(engagedIndex = 0, target = collectionStack))
+        every { actions.jumpLibraryStack(1) } returns true
+
+        assertEquals(InputResult.HANDLED, handler.onNextSection())
+        verify(exactly = 1) { actions.jumpLibraryStack(1) }
+    }
+
+    @Test
+    fun `the bumpers leave a stack alone until it is engaged`() {
+        val (handler, actions) = handler(state(engagedIndex = null))
+
+        handler.onNextSection()
+
+        verify(exactly = 0) { actions.jumpLibraryStack(any()) }
     }
 
     @Test

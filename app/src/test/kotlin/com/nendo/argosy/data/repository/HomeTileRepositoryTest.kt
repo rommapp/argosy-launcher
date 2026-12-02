@@ -2,7 +2,6 @@ package com.nendo.argosy.data.repository
 
 import com.nendo.argosy.data.local.dao.HomeTileDao
 import com.nendo.argosy.data.local.entity.HomeTileEntity
-import com.nendo.argosy.domain.model.CollectionTileLook
 import com.nendo.argosy.domain.model.CustomGridLayout
 import com.nendo.argosy.domain.model.CustomGridShape
 import com.nendo.argosy.domain.model.FeatureTileKind
@@ -11,6 +10,7 @@ import com.nendo.argosy.domain.model.HomeScrollAxis
 import com.nendo.argosy.domain.model.HomeTileTargetRef
 import com.nendo.argosy.domain.model.TileArtSlot
 import com.nendo.argosy.domain.model.TileImageSource
+import com.nendo.argosy.domain.model.TileLook
 import com.nendo.argosy.domain.model.TileRect
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -164,11 +164,77 @@ class HomeTileRepositoryTest {
 
     @Test
     fun `a stacked collection keeps its look across a write and a read`() = runTest {
-        val target = HomeTileTargetRef.Collection(collectionId = 4L, look = CollectionTileLook.STACK)
+        val target = HomeTileTargetRef.Collection(collectionId = 4L, look = TileLook.STACK)
 
         val (row, read) = roundTrip(target)
 
-        assertEquals(CollectionTileLook.STACK.name, JSONObject(row.featureConfig.orEmpty()).getString(KEY_LOOK))
+        assertEquals(TileLook.STACK.name, JSONObject(row.featureConfig.orEmpty()).getString(KEY_LOOK))
+        assertEquals(target, read)
+    }
+
+    @Test
+    fun `a library link in its cover look keeps the look and its picture across a write and a read`() = runTest {
+        val target = HomeTileTargetRef.Feature(
+            kind = FeatureTileKind.LIBRARY_LINK,
+            libraryLink = com.nendo.argosy.domain.model.LibraryLinkFilters(platformIds = setOf(3L)),
+            coverSource = TileImageSource.File("/p.png"),
+            look = TileLook.COVER
+        )
+
+        val (row, read) = roundTrip(target)
+
+        val config = JSONObject(row.featureConfig.orEmpty())
+        assertEquals(TileLook.COVER.name, config.getString(KEY_LOOK))
+        assertTrue(config.has(KEY_COVER_SOURCE))
+        assertEquals(target, read)
+    }
+
+    @Test
+    fun `a library link in its stack look stores no look key and reads back stacked`() = runTest {
+        val target = HomeTileTargetRef.Feature(
+            kind = FeatureTileKind.LIBRARY_LINK,
+            libraryLink = com.nendo.argosy.domain.model.LibraryLinkFilters()
+        )
+
+        val (row, read) = roundTrip(target)
+
+        assertFalse(JSONObject(row.featureConfig.orEmpty()).has(KEY_LOOK))
+        assertEquals(TileLook.STACK, (read as HomeTileTargetRef.Feature).look)
+    }
+
+    @Test
+    fun `a library link row written before the look setting reads back stacked`() = runTest {
+        every { dao.observeAllEpisodes() } returns flowOf(emptyList())
+        every { dao.observeTiles(OWNER, PAGED) } returns flowOf(
+            listOf(
+                HomeTileEntity(
+                    id = TILE_ID,
+                    ownerUserId = OWNER,
+                    pageIndex = 0,
+                    columnIndex = 0,
+                    rowIndex = 0,
+                    targetType = "FEATURE",
+                    featureKind = FeatureTileKind.LIBRARY_LINK.name,
+                    featureConfig = "{\"source\":\"ALL\"}"
+                )
+            )
+        )
+
+        val read = repository.observeTiles(OWNER, HomeGridKind.PAGED).first().single().target
+
+        assertEquals(TileLook.STACK, (read as HomeTileTargetRef.Feature).look)
+    }
+
+    @Test
+    fun `a folder rule never carries a look`() = runTest {
+        val target = HomeTileTargetRef.Folder(
+            name = "RPGs",
+            rule = com.nendo.argosy.domain.model.LibraryLinkFilters(genres = setOf("RPG"))
+        )
+
+        val (row, read) = roundTrip(target)
+
+        assertFalse(JSONObject(row.featureConfig.orEmpty()).getJSONObject("rule").has(KEY_LOOK))
         assertEquals(target, read)
     }
 
@@ -178,7 +244,7 @@ class HomeTileRepositoryTest {
             collectionId = 4L,
             coverSource = TileImageSource.File("/p.png"),
             showName = false,
-            look = CollectionTileLook.STACK
+            look = TileLook.STACK
         )
 
         val (_, read) = roundTrip(target)
@@ -193,7 +259,7 @@ class HomeTileRepositoryTest {
         val (row, read) = roundTrip(target)
 
         assertFalse(JSONObject(row.featureConfig.orEmpty()).has(KEY_LOOK))
-        assertEquals(CollectionTileLook.COVER, (read as HomeTileTargetRef.Collection).look)
+        assertEquals(TileLook.COVER, (read as HomeTileTargetRef.Collection).look)
     }
 
     @Test

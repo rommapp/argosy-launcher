@@ -22,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.ContentScale
@@ -98,6 +99,7 @@ internal fun FolderTileBox(
     label: String,
     folder: FolderTileContent,
     coverScale: TileCoverScale,
+    coverGradient: Pair<Color, Color>?,
     isFocused: Boolean,
     isOverlapped: Boolean,
     focusScale: Float,
@@ -118,6 +120,7 @@ internal fun FolderTileBox(
                 path = picture,
                 label = label.takeIf { folder.showName },
                 folder = folder,
+                coverGradient = coverGradient,
                 isFocused = isFocused,
                 isOverlapped = isOverlapped,
                 touch = touch
@@ -129,6 +132,7 @@ internal fun FolderTileBox(
                         isFocused = isFocused,
                         focusScale = focusScale,
                         alphaOverride = if (isOverlapped) OVERLAPPED_ALPHA else null,
+                        artworkGradient = coverGradient,
                         background = SolidColor(tileFrameFill(theme.surfaceRaised))
                     )
                     .then(touch)
@@ -159,6 +163,7 @@ internal fun FolderTileBox(
                 label = label.takeIf { folder.showName },
                 folder = folder,
                 coverScale = coverScale,
+                coverGradient = coverGradient,
                 isFocused = isFocused,
                 isOverlapped = isOverlapped,
                 focusScale = focusScale,
@@ -176,6 +181,7 @@ private fun FolderMosaicFace(
     label: String?,
     folder: FolderTileContent,
     coverScale: TileCoverScale,
+    coverGradient: Pair<Color, Color>?,
     isFocused: Boolean,
     isOverlapped: Boolean,
     focusScale: Float,
@@ -189,6 +195,7 @@ private fun FolderMosaicFace(
                 isFocused = isFocused,
                 focusScale = focusScale,
                 alphaOverride = if (isOverlapped) OVERLAPPED_ALPHA else null,
+                artworkGradient = coverGradient,
                 background = SolidColor(tileFrameFill(theme.surfaceRaised))
             )
             .then(touch)
@@ -222,6 +229,7 @@ private fun FolderStickerFace(
     path: String,
     label: String?,
     folder: FolderTileContent,
+    coverGradient: Pair<Color, Color>?,
     isFocused: Boolean,
     isOverlapped: Boolean,
     touch: Modifier
@@ -231,7 +239,12 @@ private fun FolderStickerFace(
         modifier = Modifier
             .fillMaxSize()
             .alpha(if (isOverlapped) OVERLAPPED_ALPHA else 1f)
-            .argosyFocusIndicators(focused = isFocused, indicators = FocusIndicators.Ring, shape = shape)
+            .argosyFocusIndicators(
+                focused = isFocused,
+                indicators = FocusIndicators.Ring,
+                tint = coverGradient?.first,
+                shape = shape
+            )
             .then(touch),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)

@@ -3,6 +3,7 @@ package com.nendo.argosy.ui.components
 import com.nendo.argosy.ui.screens.home.HomeGameUi
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import kotlin.math.floor
+import kotlin.math.sign
 
 /**
  * Where a stack tile's games come from, which also decides its badge and where its trailing card
@@ -58,6 +59,22 @@ fun libraryStackCardCount(gameCount: Int): Int = if (gameCount > 0) gameCount + 
 
 fun clampLibraryStackIndex(index: Int, cardCount: Int): Int =
     if (cardCount <= 0) 0 else index.coerceIn(0, cardCount - 1)
+
+/**
+ * The card a jump from [from] toward [delta]'s sign lands on: [span] cards along, clamped to the
+ * first card and the trailing card of a stack of [cardCount]. A zero [delta] stays put.
+ */
+fun libraryStackJumpTarget(
+    from: Int,
+    delta: Int,
+    cardCount: Int,
+    span: Int = ComponentDefaults.LibraryStack.jumpSpan
+): Int = clampLibraryStackIndex(from + delta.sign * span, cardCount)
+
+/**
+ * The next card a stack drawn on [from] shows on its way to [to]: one card closer, or [to] itself.
+ */
+fun libraryStackStepToward(from: Int, to: Int): Int = from + (to - from).sign
 
 /**
  * The game resting in front of a stack of [gameIds] at [position], or null when the trailing card
@@ -176,13 +193,14 @@ private fun sidePlacements(
 
 /**
  * The games worth resolving covers for while the stack rests on [position]: every card a side can
- * draw, plus [margin] cards either side.
+ * draw, plus [margin] cards either side. The default margin also covers every card drawn on the way
+ * through a jump that lands on [position].
  */
 fun libraryStackWindow(
     gameIds: List<Long>,
     position: Int,
     spec: LibraryStackSpec = LibraryStackSpec(),
-    margin: Int = ComponentDefaults.LibraryStack.preloadMargin
+    margin: Int = ComponentDefaults.LibraryStack.preloadMargin + ComponentDefaults.LibraryStack.jumpSpan
 ): List<Long> {
     if (gameIds.isEmpty()) return emptyList()
     val from = (position - spec.maxSide - margin).coerceIn(0, gameIds.size)

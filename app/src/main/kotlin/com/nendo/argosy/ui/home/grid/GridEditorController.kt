@@ -34,9 +34,9 @@ import com.nendo.argosy.ui.components.RA_MODE_TRACK
 import com.nendo.argosy.ui.components.filterRow
 import com.nendo.argosy.ui.components.gridConfigAdjusted
 import com.nendo.argosy.ui.components.isAdjustable
-import com.nendo.argosy.ui.components.collectionLookChoices
 import com.nendo.argosy.ui.components.lookCard
-import com.nendo.argosy.ui.components.stackableCollection
+import com.nendo.argosy.ui.components.stackableLook
+import com.nendo.argosy.ui.components.tileLookChoices
 import com.nendo.argosy.ui.components.lowest
 import com.nendo.argosy.ui.components.pageThumbs
 import com.nendo.argosy.ui.components.position
@@ -651,11 +651,10 @@ class GridEditorController(
         when (id) {
             EditorCardId.RA_MODE -> if (index == RA_MODE_TRACK) grid.chooseRaGame() else grid.showRaAccount()
             EditorCardId.LOOK -> {
-                val collection = stackableCollection(tile)
                 when {
-                    collection != null -> {
-                        val choice = collectionLookChoices(collection)[index]
-                        grid.setCollectionLook(tile.id, choice.look, choice.coverScale)
+                    stackableLook(tile) != null -> {
+                        val choice = tileLookChoices(tile.target)[index]
+                        grid.setTileLook(tile.id, choice.look, choice.coverScale)
                     }
                     tile.target is HomeTileTargetRef.Sticker -> {
                         val color = LOOK_STICKER_OUTLINES[index]

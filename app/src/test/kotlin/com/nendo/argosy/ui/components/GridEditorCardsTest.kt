@@ -3,7 +3,6 @@ package com.nendo.argosy.ui.components
 import com.nendo.argosy.R
 import com.nendo.argosy.data.local.entity.PageAudioKind
 import com.nendo.argosy.data.local.entity.PageBackgroundKind
-import com.nendo.argosy.domain.model.CollectionTileLook
 import com.nendo.argosy.domain.model.CustomGridConfig
 import com.nendo.argosy.domain.model.FeatureTileKind
 import com.nendo.argosy.domain.model.FolderAccent
@@ -22,6 +21,7 @@ import com.nendo.argosy.domain.model.StickerOutline
 import com.nendo.argosy.domain.model.StickerOutlineColor
 import com.nendo.argosy.domain.model.TileCoverScale
 import com.nendo.argosy.domain.model.TileImageSource
+import com.nendo.argosy.domain.model.TileLook
 import com.nendo.argosy.domain.model.TileRect
 import com.nendo.argosy.domain.model.stepIndex
 import org.junit.Assert.assertEquals
@@ -116,7 +116,7 @@ class GridEditorCardsTest {
     fun `a collection's look offers its cover then the stack, selecting the stored look`() {
         val cover = lookCard(tile(HomeTileTargetRef.Collection(collectionId = 3L)))!!
         val stacked = lookCard(
-            tile(HomeTileTargetRef.Collection(collectionId = 3L, look = CollectionTileLook.STACK))
+            tile(HomeTileTargetRef.Collection(collectionId = 3L, look = TileLook.STACK))
         )!!
 
         assertEquals(
@@ -129,22 +129,22 @@ class GridEditorCardsTest {
 
     @Test
     fun `a collection with a chosen picture offers crop and fit before the stack`() {
-        val choices = collectionLookChoices(HomeTileTargetRef.Collection(collectionId = 3L, coverSource = picture))
+        val choices = tileLookChoices(HomeTileTargetRef.Collection(collectionId = 3L, coverSource = picture))
         val fit = lookCard(
             tile(HomeTileTargetRef.Collection(collectionId = 3L, coverSource = picture), coverScale = TileCoverScale.FIT)
         )!!
         val stacked = lookCard(
             tile(
-                HomeTileTargetRef.Collection(collectionId = 3L, coverSource = picture, look = CollectionTileLook.STACK),
+                HomeTileTargetRef.Collection(collectionId = 3L, coverSource = picture, look = TileLook.STACK),
                 coverScale = TileCoverScale.FIT
             )
         )!!
 
         assertEquals(
             listOf(
-                CollectionLookChoice(CollectionTileLook.COVER, TileCoverScale.CROP),
-                CollectionLookChoice(CollectionTileLook.COVER, TileCoverScale.FIT),
-                CollectionLookChoice(CollectionTileLook.STACK)
+                TileLookChoice(TileLook.COVER, TileCoverScale.CROP),
+                TileLookChoice(TileLook.COVER, TileCoverScale.FIT),
+                TileLookChoice(TileLook.STACK)
             ),
             choices
         )
@@ -153,12 +153,77 @@ class GridEditorCardsTest {
     }
 
     @Test
+    fun `a library link's look offers its cover then the stack, starting on the stack`() {
+        val link = lookCard(tile(HomeTileTargetRef.Feature(FeatureTileKind.LIBRARY_LINK)))!!
+        val cover = lookCard(
+            tile(HomeTileTargetRef.Feature(FeatureTileKind.LIBRARY_LINK, look = TileLook.COVER))
+        )!!
+
+        assertEquals(
+            listOf(R.string.home_editor_value_look_cover, R.string.home_editor_value_look_stack),
+            link.options
+        )
+        assertEquals(1, link.selected)
+        assertEquals(0, cover.selected)
+    }
+
+    @Test
+    fun `a library link with a chosen picture offers crop and fit before the stack`() {
+        val pictured = HomeTileTargetRef.Feature(
+            FeatureTileKind.LIBRARY_LINK,
+            coverSource = picture,
+            look = TileLook.COVER
+        )
+        val fit = lookCard(tile(pictured, coverScale = TileCoverScale.FIT))!!
+        val crop = lookCard(tile(pictured, coverScale = TileCoverScale.CROP))!!
+        val stacked = lookCard(tile(pictured.copy(look = TileLook.STACK), coverScale = TileCoverScale.FIT))!!
+
+        assertEquals(
+            listOf(
+                TileLookChoice(TileLook.COVER, TileCoverScale.CROP),
+                TileLookChoice(TileLook.COVER, TileCoverScale.FIT),
+                TileLookChoice(TileLook.STACK)
+            ),
+            tileLookChoices(pictured)
+        )
+        assertEquals(0, crop.selected)
+        assertEquals(1, fit.selected)
+        assertEquals(2, stacked.selected)
+    }
+
+    @Test
+    fun `the cover picture card shows only while the tile draws its cover`() {
+        val linkStack = HomeTileTargetRef.Feature(FeatureTileKind.LIBRARY_LINK)
+        val linkCover = HomeTileTargetRef.Feature(FeatureTileKind.LIBRARY_LINK, look = TileLook.COVER)
+        val collectionStack = HomeTileTargetRef.Collection(collectionId = 3L, coverSource = picture, look = TileLook.STACK)
+        val collectionCover = HomeTileTargetRef.Collection(collectionId = 3L, coverSource = picture)
+
+        assertTrue(EditorCardId.COVER !in ids(linkStack))
+        assertTrue(EditorCardId.COVER in ids(linkCover))
+        assertTrue(EditorCardId.COVER !in ids(collectionStack))
+        assertTrue(EditorCardId.NAME !in ids(collectionStack))
+        assertTrue(EditorCardId.COVER in ids(collectionCover))
+        assertTrue(EditorCardId.NAME in ids(collectionCover))
+    }
+
+    @Test
+    fun `a library link inside a folder keeps the crop and fit look`() {
+        val member = tile(HomeTileTargetRef.Feature(FeatureTileKind.LIBRARY_LINK)).copy(parentTileId = 2L)
+
+        assertNull(stackableLook(member))
+        assertEquals(
+            listOf(R.string.home_editor_value_crop, R.string.home_editor_value_fit),
+            lookCard(member)!!.options
+        )
+    }
+
+    @Test
     fun `a queue collection or one inside a folder is not offered the stack`() {
         val queue = tile(HomeTileTargetRef.Collection(collectionId = 3L, focusGameId = 11L))
         val member = tile(HomeTileTargetRef.Collection(collectionId = 3L)).copy(parentTileId = 2L)
 
-        assertNull(stackableCollection(queue))
-        assertNull(stackableCollection(member))
+        assertNull(stackableLook(queue))
+        assertNull(stackableLook(member))
         assertNull(lookCard(queue))
         assertNull(lookCard(member))
     }

@@ -1278,6 +1278,7 @@ fun HomeScreen(
                                     stringResource(R.string.home_footer_grid_stack_view_all)
                                 },
                                 (InputButton.X to gridDetailsLabel).takeIf { stackOnGame },
+                                InputButton.LB_RB to stringResource(R.string.home_footer_grid_stack_jump),
                                 InputButton.B to stringResource(R.string.home_footer_grid_stack_leave)
                             )
                             grid.engagedRaTile -> listOf(

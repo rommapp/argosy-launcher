@@ -107,6 +107,12 @@ interface HomeInputActions {
      */
     fun stepLibraryStack(delta: Int): Boolean
 
+    /**
+     * Moves an engaged stack a jump of cards toward [delta]'s sign, stopping at either end. False
+     * when it is already against that end.
+     */
+    fun jumpLibraryStack(delta: Int): Boolean
+
     fun browseFocusedRaTile(): Boolean
 
     fun engageRaTileAt(index: Int): Boolean
@@ -1000,6 +1006,11 @@ class HomeInputHandler(
 
     private fun bumper(delta: Int): InputResult {
         if (restoredTakeover()) return InputResult.HANDLED
+        val state = actions.uiState.value
+        if (!appOverlayOpen() && focusPicker == null && state.customGrid.engagedLibraryStack) {
+            val jumped = actions.jumpLibraryStack(delta)
+            return if (jumped) InputResult.HANDLED else InputResult.handled(SoundType.BOUNDARY)
+        }
         editorShoulder(delta, isTrigger = false)?.let { return it }
         return if (isColumns(actions.uiState.value) || actions.rowsFollowTriggers() || actions.quickNavigation()) {
             bumperInModal(delta)

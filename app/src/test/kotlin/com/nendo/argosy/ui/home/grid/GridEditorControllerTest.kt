@@ -4,6 +4,7 @@ import android.content.Context
 import com.nendo.argosy.R
 import com.nendo.argosy.data.repository.HomeTileRepository
 import com.nendo.argosy.domain.model.CustomGridConfig
+import com.nendo.argosy.domain.model.FeatureTileKind
 import com.nendo.argosy.domain.model.GridAxis
 import com.nendo.argosy.domain.model.GridCell
 import com.nendo.argosy.domain.model.GridDirection2D
@@ -13,6 +14,7 @@ import com.nendo.argosy.domain.model.HomeTile
 import com.nendo.argosy.domain.model.HomeTileTargetRef
 import com.nendo.argosy.domain.model.StickerOutlineColor
 import com.nendo.argosy.domain.model.TileImageSource
+import com.nendo.argosy.domain.model.TileLook
 import com.nendo.argosy.domain.model.TileRect
 import com.nendo.argosy.ui.components.CustomGridState
 import com.nendo.argosy.ui.components.EditorArea
@@ -690,6 +692,30 @@ class GridEditorControllerTest {
         coordinator.setCell(GridCell(2, 0))
 
         assertEquals(EditorArea.GRID, state.editor?.area)
+    }
+
+    @Test
+    fun `the look card switches a library link between its stack and its cover`() {
+        val link = HomeTile(
+            id = 3L,
+            pageIndex = 0,
+            rect = TileRect(2, 0),
+            target = HomeTileTargetRef.Feature(FeatureTileKind.LIBRARY_LINK)
+        )
+        state = state.copy(tiles = state.tiles + link, cell = GridCell(2, 0))
+        editor.enter(EditorLevel.TILE)
+
+        editor.stepCard(cardIndex(EditorCardId.LOOK), -1)
+
+        val cover = HomeTileTargetRef.Feature(FeatureTileKind.LIBRARY_LINK, look = TileLook.COVER)
+        assertEquals(cover, state.tiles.first { it.id == 3L }.target)
+        assertTrue(EditorCardId.COVER in state.editorStrip.map { it.id })
+        coVerify(exactly = 1) { repository.retarget(3L, cover, emptyList()) }
+
+        editor.stepCard(cardIndex(EditorCardId.LOOK), 1)
+
+        assertEquals(TileLook.STACK, (state.tiles.first { it.id == 3L }.target as HomeTileTargetRef.Feature).look)
+        assertTrue(EditorCardId.COVER !in state.editorStrip.map { it.id })
     }
 
     @Test

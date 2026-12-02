@@ -2090,6 +2090,12 @@ class HomeViewModel @Inject constructor(
         return moved
     }
 
+    override fun jumpLibraryStack(delta: Int): Boolean {
+        val moved = customGrid.jumpLibraryStack(delta)
+        if (moved) preloadEngagedStackCovers()
+        return moved
+    }
+
     /**
      * Brings a tapped card of the engaged stack to the top. False when nothing moved, which is a
      * tap on the card already there.

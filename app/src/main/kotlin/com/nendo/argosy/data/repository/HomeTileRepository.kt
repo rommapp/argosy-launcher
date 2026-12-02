@@ -8,7 +8,6 @@ import com.nendo.argosy.data.local.entity.MediaTilePlayMode
 import com.nendo.argosy.data.model.ActiveSort
 import com.nendo.argosy.data.model.SortOption
 import com.nendo.argosy.data.model.SourceFilter
-import com.nendo.argosy.domain.model.CollectionTileLook
 import com.nendo.argosy.domain.model.CustomGridLayout
 import com.nendo.argosy.domain.model.CustomGridShape
 import com.nendo.argosy.domain.model.FOLDER_MEMBER_PAGE_INDEX
@@ -31,6 +30,7 @@ import com.nendo.argosy.domain.model.StickerOutlineWidth
 import com.nendo.argosy.domain.model.TileArtSlot
 import com.nendo.argosy.domain.model.TileCoverScale
 import com.nendo.argosy.domain.model.TileImageSource
+import com.nendo.argosy.domain.model.TileLook
 import com.nendo.argosy.domain.model.TileRect
 import com.nendo.argosy.domain.model.firstFreeScrollRect
 import com.nendo.argosy.domain.model.gridKindFor
@@ -537,7 +537,7 @@ private fun encodeCoverSource(source: TileImageSource): JSONObject =
     JSONObject().also { encodeImageSource(source, it) }
 
 private fun encodeCollectionConfig(target: HomeTileTargetRef.Collection): String? {
-    val defaultLook = target.look == CollectionTileLook.COVER
+    val defaultLook = target.look == TileLook.COLLECTION_DEFAULT
     if (target.coverSource == null && target.showName && defaultLook) return null
     return JSONObject().apply {
         target.coverSource?.let { put(KEY_COVER_SOURCE, encodeCoverSource(it)) }
@@ -553,7 +553,7 @@ private fun decodeCollection(collectionId: Long, focusGameId: Long?, config: Str
         focusGameId = focusGameId,
         coverSource = json?.let(::decodeCoverSource),
         showName = json?.optBoolean(KEY_SHOW_NAME, true) ?: true,
-        look = CollectionTileLook.fromStored(json?.optString(KEY_LOOK))
+        look = TileLook.fromStored(json?.optString(KEY_LOOK), TileLook.COLLECTION_DEFAULT)
     )
 }
 
@@ -564,6 +564,7 @@ private fun encodeFeatureConfig(target: HomeTileTargetRef.Feature): String =
     if (target.kind == FeatureTileKind.LIBRARY_LINK) {
         val link = JSONObject(encodeLibraryLink(target.libraryLink ?: LibraryLinkFilters()))
         target.coverSource?.let { link.put(KEY_COVER_SOURCE, encodeCoverSource(it)) }
+        if (target.look != TileLook.LIBRARY_LINK_DEFAULT) link.put(KEY_LOOK, target.look.name)
         link.toString()
     } else {
         JSONObject().apply {
@@ -636,7 +637,8 @@ private fun decodeFeature(kind: FeatureTileKind, config: String?): HomeTileTarge
         return HomeTileTargetRef.Feature(
             kind,
             libraryLink = decodeLibraryLink(json),
-            coverSource = decodeCoverSource(json)
+            coverSource = decodeCoverSource(json),
+            look = TileLook.fromStored(json.optString(KEY_LOOK), TileLook.LIBRARY_LINK_DEFAULT)
         )
     }
     val platformIds = json.optJSONArray(KEY_PLATFORM_IDS)

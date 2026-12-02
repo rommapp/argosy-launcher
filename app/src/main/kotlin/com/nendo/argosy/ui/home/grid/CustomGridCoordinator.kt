@@ -22,7 +22,9 @@ import com.nendo.argosy.domain.model.TileRect
 import com.nendo.argosy.domain.model.claimedRect
 import com.nendo.argosy.domain.model.customGridStep
 import com.nendo.argosy.domain.model.settleAfterEdit
+import com.nendo.argosy.domain.model.tileLook
 import com.nendo.argosy.domain.model.withCustomCover
+import com.nendo.argosy.domain.model.withTileLook
 import com.nendo.argosy.data.local.entity.HomeGridPageEntity
 import com.nendo.argosy.data.local.entity.PageAudioKind
 import com.nendo.argosy.data.local.entity.PageBackgroundKind
@@ -47,6 +49,7 @@ import com.nendo.argosy.ui.components.TilePickerEntry
 import com.nendo.argosy.ui.components.TilePickerPurpose
 import com.nendo.argosy.ui.components.clampLibraryStackIndex
 import com.nendo.argosy.ui.components.libraryStackCardCount
+import com.nendo.argosy.ui.components.libraryStackJumpTarget
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -293,6 +296,20 @@ class CustomGridCoordinator(
         val current = read()
         if (!current.engagedLibraryStack) return false
         return moveLibraryStackTo(current.engagedIndex + delta)
+    }
+
+    /**
+     * Moves the engaged stack a jump of cards toward [delta]'s sign from the card now on top,
+     * stopping at the first card and at the trailing card. Answers false when there is no engaged
+     * stack or it is already against that end.
+     */
+    fun jumpLibraryStack(delta: Int): Boolean {
+        val current = read()
+        if (!current.engagedLibraryStack) return false
+        val tileId = current.engagedTileId ?: return false
+        return moveLibraryStackTo(
+            libraryStackJumpTarget(current.engagedIndex, delta, current.libraryStackCardsOf(tileId))
+        )
     }
 
     /**
@@ -1337,17 +1354,17 @@ class CustomGridCoordinator(
         retargetTile(tile.id, retargeted, tile.playlist)
     }
 
-    internal fun setCollectionLook(
+    internal fun setTileLook(
         tileId: Long,
-        look: com.nendo.argosy.domain.model.CollectionTileLook,
+        look: com.nendo.argosy.domain.model.TileLook,
         coverScale: TileCoverScale?
     ) {
         val tile = read().tiles.firstOrNull { it.id == tileId } ?: return
-        val collection = tile.target as? HomeTileTargetRef.Collection ?: return
-        val lookChanged = collection.look != look
+        val current = tile.target.tileLook ?: return
+        val retargeted = tile.target.withTileLook(look) ?: return
+        val lookChanged = current != look
         val scale = coverScale?.takeIf { it != tile.coverScale }
         if (!lookChanged && scale == null) return
-        val retargeted = collection.copy(look = look)
         write { state ->
             state.copy(
                 tiles = state.tiles.map {

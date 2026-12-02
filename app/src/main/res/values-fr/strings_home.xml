@@ -16,6 +16,7 @@
     <string name="home_footer_grid_stack_play">Jouer</string>
     <string name="home_footer_grid_stack_view_all">Tout afficher</string>
     <string name="home_footer_grid_stack_leave">Quitter</string>
+    <string name="home_footer_grid_stack_jump">Sauter</string>
 
     <string name="home_footer_media_notice_choose">Choisir</string>
 

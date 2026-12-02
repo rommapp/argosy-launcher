@@ -65,7 +65,7 @@ sealed interface HomeTileTargetRef {
         val focusGameId: Long? = null,
         val coverSource: TileImageSource? = null,
         val showName: Boolean = true,
-        val look: CollectionTileLook = CollectionTileLook.COVER
+        val look: TileLook = TileLook.COLLECTION_DEFAULT
     ) : HomeTileTargetRef
     data class VirtualCollection(val type: String, val name: String) : HomeTileTargetRef
     data class App(val packageName: String) : HomeTileTargetRef
@@ -90,18 +90,16 @@ sealed interface HomeTileTargetRef {
     data class LocalMedia(val filePath: String) : HomeTileTargetRef
 
     /**
-     * A tile that performs an action. Each kind reads the one field it owns: [filters] on
-     * [FeatureTileKind.RANDOM_GAME], [libraryLink] on [FeatureTileKind.LIBRARY_LINK], and
-     * [pickedGameId] on [FeatureTileKind.RA_SUMMARY], null there meaning the account overview.
-     * [coverSource] is read on [FeatureTileKind.LIBRARY_LINK] only: a chosen picture drawn in place
-     * of the cover of the first matching game.
+     * Each kind reads only its own field: [filters] on RANDOM_GAME, [pickedGameId] on RA_SUMMARY
+     * (null is the account overview), and [libraryLink], [coverSource] and [look] on LIBRARY_LINK.
      */
     data class Feature(
         val kind: FeatureTileKind,
         val filters: RandomTileFilters = RandomTileFilters(),
         val pickedGameId: Long? = null,
         val libraryLink: LibraryLinkFilters? = null,
-        val coverSource: TileImageSource? = null
+        val coverSource: TileImageSource? = null,
+        val look: TileLook = TileLook.LIBRARY_LINK_DEFAULT
     ) : HomeTileTargetRef
 
     /**
@@ -274,13 +272,37 @@ fun HomeTileTargetRef.withCustomCover(source: TileImageSource?): HomeTileTargetR
     else -> null
 }
 
-enum class CollectionTileLook {
+enum class TileLook {
     COVER,
     STACK;
 
     companion object {
-        fun fromStored(value: String?): CollectionTileLook = entries.find { it.name == value } ?: COVER
+        val COLLECTION_DEFAULT: TileLook = COVER
+        val LIBRARY_LINK_DEFAULT: TileLook = STACK
+
+        fun fromStored(value: String?, default: TileLook): TileLook = entries.find { it.name == value } ?: default
     }
+}
+
+/**
+ * Whether this target draws its cover or its games as a stack, or null for a target with no such
+ * choice: anything but a collection that is not a queue or a library link.
+ */
+val HomeTileTargetRef.tileLook: TileLook?
+    get() = when (this) {
+        is HomeTileTargetRef.Collection -> look.takeIf { focusGameId == null }
+        is HomeTileTargetRef.Feature -> look.takeIf { kind == FeatureTileKind.LIBRARY_LINK }
+        else -> null
+    }
+
+/**
+ * This target drawn with [look], or null for a target whose [tileLook] is null.
+ */
+fun HomeTileTargetRef.withTileLook(look: TileLook): HomeTileTargetRef? = when {
+    tileLook == null -> null
+    this is HomeTileTargetRef.Collection -> copy(look = look)
+    this is HomeTileTargetRef.Feature -> copy(look = look)
+    else -> null
 }
 
 /**
@@ -293,20 +315,13 @@ sealed interface TileStackSource {
 }
 
 val HomeTileTargetRef.stackSource: TileStackSource?
-    get() = when (this) {
-        is HomeTileTargetRef.Feature ->
-            if (kind == FeatureTileKind.LIBRARY_LINK) {
-                TileStackSource.LibraryLink(libraryLink ?: LibraryLinkFilters())
-            } else {
-                null
-            }
-        is HomeTileTargetRef.Collection ->
-            if (look == CollectionTileLook.STACK && focusGameId == null) {
-                TileStackSource.Collection(collectionId)
-            } else {
-                null
-            }
-        else -> null
+    get() {
+        if (tileLook != TileLook.STACK) return null
+        return when (this) {
+            is HomeTileTargetRef.Feature -> TileStackSource.LibraryLink(libraryLink ?: LibraryLinkFilters())
+            is HomeTileTargetRef.Collection -> TileStackSource.Collection(collectionId)
+            else -> null
+        }
     }
 
 enum class FeatureTileKind {

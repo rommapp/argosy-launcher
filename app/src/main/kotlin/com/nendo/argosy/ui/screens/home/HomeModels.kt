@@ -14,6 +14,7 @@ import com.nendo.argosy.data.preferences.HomeBackgroundMode
 import com.nendo.argosy.domain.model.HomeSectionKind
 import com.nendo.argosy.domain.model.PinnedCollection
 import com.nendo.argosy.domain.model.customCover
+import com.nendo.argosy.domain.model.stackSource
 import com.nendo.argosy.domain.usecase.collection.CategoryType
 import com.nendo.argosy.ui.screens.common.DiscPickerState
 import com.nendo.argosy.ui.screens.common.SyncOverlayState
@@ -699,7 +700,7 @@ data class HomeUiState(
      * tile's own cover. Null for a picture no game owns.
      */
     fun coverGameOf(tile: com.nendo.argosy.domain.model.HomeTile): HomeGameUi? {
-        val stack = tileStacks[tile.id]
+        val stack = stackGameIdsOf(tile)
         if (stack != null) {
             return com.nendo.argosy.ui.components.libraryStackFrontGameId(
                 stack,
@@ -823,6 +824,12 @@ data class HomeUiState(
         tile: com.nendo.argosy.domain.model.HomeTile,
         context: Context
     ): com.nendo.argosy.ui.components.CustomGridTileContent? =
+        targetContentFor(tile, context)?.copy(coverGradient = coverGameOf(tile)?.gradientColors)
+
+    private fun targetContentFor(
+        tile: com.nendo.argosy.domain.model.HomeTile,
+        context: Context
+    ): com.nendo.argosy.ui.components.CustomGridTileContent? =
         when (val target = tile.target) {
             is com.nendo.argosy.domain.model.HomeTileTargetRef.Game -> {
                 val game = tileGames[target.gameId]
@@ -943,7 +950,7 @@ data class HomeUiState(
         tile: com.nendo.argosy.domain.model.HomeTile,
         kind: com.nendo.argosy.ui.components.LibraryStackKind
     ): com.nendo.argosy.ui.components.LibraryStackContent? {
-        val ids = tileStacks[tile.id] ?: return null
+        val ids = stackGameIdsOf(tile) ?: return null
         return com.nendo.argosy.ui.components.libraryStackContent(
             kind = kind,
             gameIds = ids,
@@ -952,6 +959,9 @@ data class HomeUiState(
             paletteGame = coverGameOf(tile)
         )
     }
+
+    private fun stackGameIdsOf(tile: com.nendo.argosy.domain.model.HomeTile): List<Long>? =
+        tileStacks[tile.id]?.takeIf { tile.target.stackSource != null }
 
     private fun pictureFor(source: com.nendo.argosy.domain.model.TileImageSource): String? = when (source) {
         is com.nendo.argosy.domain.model.TileImageSource.File -> source.path

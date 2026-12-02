@@ -53,6 +53,43 @@ class LibraryStackLayoutTest {
     }
 
     @Test
+    fun `a jump moves a full span in the direction pressed`() {
+        assertEquals(15, libraryStackJumpTarget(5, 1, CARDS, span = 10))
+        assertEquals(5, libraryStackJumpTarget(15, -1, CARDS, span = 10))
+        assertEquals(15, libraryStackJumpTarget(5, 3, CARDS, span = 10))
+    }
+
+    @Test
+    fun `a jump stops at the first card and at the trailing card`() {
+        assertEquals(0, libraryStackJumpTarget(4, -1, CARDS, span = 10))
+        assertEquals(LAST, libraryStackJumpTarget(LAST - 3, 1, CARDS, span = 10))
+        assertEquals(LAST, libraryStackJumpTarget(LAST, 1, CARDS, span = 10))
+        assertEquals(0, libraryStackJumpTarget(0, -1, CARDS, span = 10))
+    }
+
+    @Test
+    fun `a jump on an empty stack or without a direction stays put`() {
+        assertEquals(0, libraryStackJumpTarget(3, 1, 0, span = 10))
+        assertEquals(7, libraryStackJumpTarget(7, 0, CARDS, span = 10))
+    }
+
+    @Test
+    fun `a jump pressed mid-flight lands a span from where the stack now rests`() {
+        val first = libraryStackJumpTarget(0, 1, CARDS, span = 10)
+        assertEquals(20, libraryStackJumpTarget(first, 1, CARDS, span = 10))
+        assertEquals(0, libraryStackJumpTarget(first, -1, CARDS, span = 10))
+    }
+
+    @Test
+    fun `the drawn stack walks one card at a time toward its target, either way`() {
+        assertEquals(4, libraryStackStepToward(3, 13))
+        assertEquals(12, libraryStackStepToward(13, 3))
+        assertEquals(5, libraryStackStepToward(5, 5))
+        val walk = generateSequence(0) { shown -> libraryStackStepToward(shown, 10).takeIf { shown != 10 } }.toList()
+        assertEquals((0..10).toList(), walk)
+    }
+
+    @Test
     fun `the front game is the game at the position, and none on the trailing card`() {
         val ids = listOf(5L, 6L)
         assertEquals(6L, libraryStackFrontGameId(ids, 1))

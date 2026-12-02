@@ -78,6 +78,7 @@ internal fun RaTileBox(
     placement: Modifier,
     rect: TileRect,
     ra: RaTileUi,
+    coverGradient: Pair<Color, Color>?,
     isFocused: Boolean,
     isOverlapped: Boolean,
     isEngaged: Boolean,
@@ -93,7 +94,7 @@ internal fun RaTileBox(
     val boxArtStyle = LocalBoxArtStyle.current
     val shape = RoundedCornerShape(boxArtStyle.cornerRadiusDp)
     val ground = ra.groundGame
-    val gradientColors = ground?.gradientColors
+    val gradientColors = coverGradient
     val accent = boxArtStyle.accentColor ?: theme.focusAccent
     val borderBrush = wideTileBorderBrush(
         style = boxArtStyle.borderStyle,

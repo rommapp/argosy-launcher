@@ -362,6 +362,8 @@ object ComponentDefaults {
         const val preloadMargin = 6
         const val swipeStepDp = 40
         const val paletteSettleMs = 250
+        const val jumpSpan = 10
+        const val jumpStepMs = 24
     }
 
     object CollectionShowcase {

@@ -23,8 +23,24 @@ class TileStackSourceTest {
     }
 
     @Test
+    fun `a library link starts in its stack look`() {
+        assertEquals(TileLook.STACK, HomeTileTargetRef.Feature(FeatureTileKind.LIBRARY_LINK).tileLook)
+    }
+
+    @Test
+    fun `a library link in its cover look draws no stack`() {
+        val link = HomeTileTargetRef.Feature(
+            FeatureTileKind.LIBRARY_LINK,
+            libraryLink = LibraryLinkFilters(source = SourceFilter.FAVORITES),
+            look = TileLook.COVER
+        )
+
+        assertNull(link.stackSource)
+    }
+
+    @Test
     fun `a collection in its stack look reads its own members`() {
-        val collection = HomeTileTargetRef.Collection(collectionId = 4L, look = CollectionTileLook.STACK)
+        val collection = HomeTileTargetRef.Collection(collectionId = 4L, look = TileLook.STACK)
 
         assertEquals(TileStackSource.Collection(4L), collection.stackSource)
     }
@@ -36,22 +52,36 @@ class TileStackSourceTest {
 
     @Test
     fun `a queue collection draws no stack whatever its look`() {
-        val queue = HomeTileTargetRef.Collection(collectionId = 4L, focusGameId = 9L, look = CollectionTileLook.STACK)
+        val queue = HomeTileTargetRef.Collection(collectionId = 4L, focusGameId = 9L, look = TileLook.STACK)
 
         assertNull(queue.stackSource)
+        assertNull(queue.tileLook)
     }
 
     @Test
-    fun `other tiles draw no stack`() {
+    fun `other tiles draw no stack and have no look to choose`() {
         assertNull(HomeTileTargetRef.Game(1L).stackSource)
         assertNull(HomeTileTargetRef.Feature(FeatureTileKind.RANDOM_GAME).stackSource)
         assertNull(HomeTileTargetRef.Folder(name = "RPGs").stackSource)
+        assertNull(HomeTileTargetRef.Feature(FeatureTileKind.RANDOM_GAME).tileLook)
+        assertNull(HomeTileTargetRef.Feature(FeatureTileKind.RANDOM_GAME).withTileLook(TileLook.COVER))
     }
 
     @Test
-    fun `a stored look reads back, and anything unknown reads as the cover`() {
-        assertEquals(CollectionTileLook.STACK, CollectionTileLook.fromStored("STACK"))
-        assertEquals(CollectionTileLook.COVER, CollectionTileLook.fromStored("SPIRAL"))
-        assertEquals(CollectionTileLook.COVER, CollectionTileLook.fromStored(null))
+    fun `a look is set on a collection and a library link alike`() {
+        val link = HomeTileTargetRef.Feature(FeatureTileKind.LIBRARY_LINK).withTileLook(TileLook.COVER)
+        val collection = HomeTileTargetRef.Collection(collectionId = 4L).withTileLook(TileLook.STACK)
+
+        assertEquals(TileLook.COVER, link?.tileLook)
+        assertEquals(TileLook.STACK, collection?.tileLook)
+    }
+
+    @Test
+    fun `a stored look reads back, and anything unknown reads as the default it is given`() {
+        assertEquals(TileLook.STACK, TileLook.fromStored("STACK", TileLook.COVER))
+        assertEquals(TileLook.COVER, TileLook.fromStored("COVER", TileLook.STACK))
+        assertEquals(TileLook.COVER, TileLook.fromStored("SPIRAL", TileLook.COVER))
+        assertEquals(TileLook.STACK, TileLook.fromStored("", TileLook.STACK))
+        assertEquals(TileLook.STACK, TileLook.fromStored(null, TileLook.STACK))
     }
 }

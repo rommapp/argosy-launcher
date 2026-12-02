@@ -134,6 +134,48 @@ class CustomGridCoordinatorLibraryStackTest {
     }
 
     @Test
+    fun `a jump moves the engaged stack a span at a time and stops at either end`() {
+        focusedOnStack(games = 25, remembered = 3)
+        coordinator.engageFocusedTile()
+        val span = com.nendo.argosy.ui.theme.generated.ComponentDefaults.LibraryStack.jumpSpan
+
+        assertTrue(coordinator.jumpLibraryStack(1))
+        assertEquals(3 + span, state.engagedIndex)
+        assertEquals(3 + span, state.libraryStackPosition(STACK_TILE_ID))
+        assertTrue(coordinator.jumpLibraryStack(1))
+        assertTrue(coordinator.jumpLibraryStack(1))
+        assertEquals(25, state.engagedIndex)
+        assertFalse(coordinator.jumpLibraryStack(1))
+        assertTrue(coordinator.jumpLibraryStack(-1))
+        assertEquals(25 - span, state.engagedIndex)
+    }
+
+    @Test
+    fun `a jump does nothing to a stack that is not engaged`() {
+        focusedOnStack(games = 25)
+
+        assertFalse(coordinator.jumpLibraryStack(1))
+        assertEquals(0, state.libraryStackPosition(STACK_TILE_ID))
+    }
+
+    @Test
+    fun `a library link in its cover look has no stack to engage`() {
+        state = CustomGridState(
+            tiles = listOf(
+                stackTile.copy(
+                    target = (stackTile.target as HomeTileTargetRef.Feature)
+                        .copy(look = com.nendo.argosy.domain.model.TileLook.COVER)
+                )
+            ),
+            columns = 4,
+            rows = 2
+        )
+
+        assertFalse(coordinator.engageFocusedTile())
+        assertEquals(R.string.ui_custom_grid_confirm_open, state.confirmLabelRes)
+    }
+
+    @Test
     fun `a list that shrinks pulls the remembered and engaged card back inside it`() {
         focusedOnStack(remembered = 8)
         coordinator.engageFocusedTile()

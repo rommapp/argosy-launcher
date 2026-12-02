@@ -16,6 +16,7 @@
     <string name="home_footer_grid_stack_play">Spielen</string>
     <string name="home_footer_grid_stack_view_all">Alle anzeigen</string>
     <string name="home_footer_grid_stack_leave">Verlassen</string>
+    <string name="home_footer_grid_stack_jump">Springen</string>
 
     <string name="home_footer_media_notice_choose">Wählen</string>
 

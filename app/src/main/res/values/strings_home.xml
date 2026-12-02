@@ -51,6 +51,8 @@
     <string name="home_footer_grid_stack_view_all">View all</string>
     <!-- Footer hint on a browsed card stack: stop browsing it and return to the grid -->
     <string name="home_footer_grid_stack_leave">Leave</string>
+    <!-- Footer hint on a browsed card stack: move several cards at once with the shoulder buttons -->
+    <string name="home_footer_grid_stack_jump">Jump</string>
 
     <!-- Footer hint while the curated grid asks whether a media tile should play from this device
          or be downloaded. Verb: the left and right directions move between the two answers. -->

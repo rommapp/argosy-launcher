@@ -62,4 +62,18 @@ class EmulatorSaveRootsTest {
         assertEquals(SigilSaveHandler.MGBA_STANDALONE_LAYOUT, layout)
         assertEquals(saves.absolutePath, root)
     }
+
+    @Test
+    fun `PokeDaisy on 3DS roots at the folder holding its sdmc tree under the citra layout`() = runTest {
+        val config = SavePathRegistry.getConfigForPlatformByPackage("com.pokedaisy.app", "3ds")
+            ?: error("PokeDaisy 3DS not registered")
+        val n3ds = File(internal, "Android/data/com.pokedaisy.app/files/n3ds")
+        File(n3ds, "sdmc/Nintendo 3DS").mkdirs()
+        val layout = SigilSaveHandler.layoutFor("pokedaisy", "3ds") ?: error("PokeDaisy 3DS has no Sigil layout")
+
+        val root = saveRoots.rootFor(config, "3ds", layout, "com.pokedaisy.app")
+
+        assertEquals("citra", layout)
+        assertEquals(n3ds.absolutePath, root)
+    }
 }

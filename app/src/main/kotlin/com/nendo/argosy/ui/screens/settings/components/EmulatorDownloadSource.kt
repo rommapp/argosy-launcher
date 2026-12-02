@@ -15,6 +15,7 @@ fun EmulatorDef.downloadSource(): EmulatorDownloadSource? {
         is ReleaseSource.GitHub -> return EmulatorDownloadSource.GitHub
         is ReleaseSource.Gitea -> source.baseUrl
         is ReleaseSource.GitLab -> source.baseUrl
+        is ReleaseSource.ReleaseFeed -> source.latestUrl
         null -> downloadUrl
     } ?: return null
     val host = runCatching { URI(url).host }.getOrNull()?.lowercase()?.removePrefix("www.") ?: return null

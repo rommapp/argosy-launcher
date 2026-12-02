@@ -447,6 +447,14 @@ object SavePathRegistry {
             saveExtensions = listOf("sav", "srm"),
             savesBesideRom = true
         ),
+        "pokedaisy_3ds" to SavePathConfig(
+            emulatorId = "pokedaisy",
+            defaultPaths = listOf(
+                "{extStorage}/Android/data/com.pokedaisy.app/files/n3ds/sdmc/Nintendo 3DS"
+            ),
+            saveExtensions = listOf("*"),
+            usesFolderBasedSaves = true
+        ),
         "melonds" to SavePathConfig(
             emulatorId = "melonds",
             defaultPaths = listOf(

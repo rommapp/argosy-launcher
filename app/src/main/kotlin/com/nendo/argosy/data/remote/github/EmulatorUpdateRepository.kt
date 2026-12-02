@@ -10,7 +10,10 @@ import com.nendo.argosy.data.local.entity.EmulatorUpdateEntity
 import com.nendo.argosy.data.remote.gitea.GiteaApi
 import com.nendo.argosy.data.remote.gitlab.GitLabApi
 import com.squareup.moshi.Moshi
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
+import okhttp3.Request
 import retrofit2.Retrofit
 import retrofit2.converter.moshi.MoshiConverterFactory
 import java.net.URLEncoder
@@ -198,6 +201,15 @@ class EmulatorUpdateRepository @Inject constructor(
                     } ?: emptyList()
                 )
             }
+            is ReleaseSource.ReleaseFeed -> fetchFeedRelease(source.latestUrl)
+        }
+    }
+
+    private suspend fun fetchFeedRelease(latestUrl: String): GitHubRelease? = withContext(Dispatchers.IO) {
+        val request = Request.Builder().url(latestUrl).build()
+        httpClient.newCall(request).execute().use { response ->
+            if (!response.isSuccessful) return@use null
+            response.body?.string()?.let { moshi.adapter(GitHubRelease::class.java).fromJson(it) }
         }
     }
 
@@ -215,6 +227,7 @@ class EmulatorUpdateRepository @Inject constructor(
                 if (response.isSuccessful) response.body() else null
             }
             is ReleaseSource.GitLab -> null
+            is ReleaseSource.ReleaseFeed -> null
         }
     }
 

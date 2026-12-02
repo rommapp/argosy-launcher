@@ -53,6 +53,14 @@ class EmulatorDownloadSourceTest {
     }
 
     @Test
+    fun `a release feed on the project's own site names that site`() {
+        assertEquals(
+            EmulatorDownloadSource.Site("pokedaisy.com"),
+            EmulatorRegistry.getById("pokedaisy")!!.downloadSource()
+        )
+    }
+
+    @Test
     fun `no url names no source`() {
         assertNull(def(null, null).downloadSource())
     }

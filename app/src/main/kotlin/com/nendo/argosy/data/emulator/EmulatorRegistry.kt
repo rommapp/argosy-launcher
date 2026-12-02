@@ -8,6 +8,12 @@ sealed class ReleaseSource {
     data class GitHub(val repo: String) : ReleaseSource()
     data class Gitea(val baseUrl: String, val repo: String) : ReleaseSource()
     data class GitLab(val baseUrl: String, val projectPath: String) : ReleaseSource()
+
+    /**
+     * A project's own site serving its newest release at [latestUrl] in GitHub's release JSON
+     * shape, assets carrying `browser_download_url`.
+     */
+    data class ReleaseFeed(val latestUrl: String) : ReleaseSource()
 }
 
 data class EmulatorDef(
@@ -810,14 +816,14 @@ object EmulatorRegistry {
             id = "pokedaisy",
             packageName = "com.pokedaisy.app",
             displayName = "PokeDaisy",
-            supportedPlatforms = setOf("gb", "gbc", "gba", "nds"),
+            supportedPlatforms = setOf("gb", "gbc", "gba", "nds", "3ds"),
             launchAction = Intent.ACTION_MAIN,
             launchConfig = LaunchConfig.Custom(
                 activityClass = "com.pokedaisy.app.LaunchActivity",
                 intentExtras = mapOf("rom" to ExtraValue.FilePath)
             ),
-            downloadUrl = "https://github.com/lidor30/pokedaisy/releases",
-            releaseSource = ReleaseSource.GitHub("lidor30/pokedaisy"),
+            downloadUrl = "https://pokedaisy.com/releases/",
+            releaseSource = ReleaseSource.ReleaseFeed("https://pokedaisy.com/api/releases/v1/latest.json"),
             drawsBothScreens = true
         ),
         EmulatorDef(
@@ -1351,7 +1357,7 @@ object EmulatorRegistry {
         "nds" to listOf(BUILTIN_ID, "drastic", "seedlessds", "melonds", "melondualds", "pizza_boy_ds", "retroarch", "retroarch_64", "retroarch_32", "pokedaisy"),
         "3ds" to listOf(
             BUILTIN_ID, "azahar", "citra_mmj", "borked3ds", "citra",
-            "retroarch", "retroarch_64", "retroarch_32"
+            "retroarch", "retroarch_64", "retroarch_32", "pokedaisy"
         ),
         "gc" to listOf(BUILTIN_ID, "dolphin", "dolphin_handheld", "dolphin_cs", "retroarch", "retroarch_64", "retroarch_32"),
         "wii" to listOf(BUILTIN_ID, "dolphin", "dolphin_handheld", "dolphin_cs", "retroarch", "retroarch_64", "retroarch_32"),

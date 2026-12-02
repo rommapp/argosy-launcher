@@ -1,6 +1,7 @@
 package com.nendo.argosy.ui.home.grid
 
 import android.content.Context
+import com.nendo.argosy.R
 import com.nendo.argosy.data.model.SortOption
 import com.nendo.argosy.data.repository.HomeTileRepository
 import com.nendo.argosy.domain.model.FeatureTileKind
@@ -24,6 +25,7 @@ import com.nendo.argosy.ui.components.TilePickerPurpose
 import com.nendo.argosy.ui.components.pickerUi
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -57,8 +59,12 @@ class GridPickerControllerTest {
         storedPages = 1
     )
 
+    private val context = mockk<Context>(relaxed = true).also {
+        every { it.getString(R.string.ui_folder_default_name) } returns DEFAULT_FOLDER_NAME
+    }
+
     private val coordinator = CustomGridCoordinator(
-        context = mockk<Context>(relaxed = true),
+        context = context,
         scope = CoroutineScope(Dispatchers.Unconfined),
         repository = repository,
         ownerUserId = { null },
@@ -167,6 +173,68 @@ class GridPickerControllerTest {
             )
         }
         assertEquals(PLACED_ID, state.editingTileId)
+    }
+
+    @Test
+    fun `the features tab leads with the new folder row`() {
+        coordinator.openPicker()
+        coordinator.setPickerCategory(TilePickerCategory.FEATURES)
+
+        val lead = state.pickerEntries.first()
+        assertEquals(HomeTileTargetRef.Folder(name = ""), lead.target)
+        assertEquals(TilePickerAction.PLACE, lead.action)
+        assertEquals(lead.key, state.pickerUi()?.rows?.first()?.key)
+        assertEquals(1, state.pickerEntries.count { it.target == HomeTileTargetRef.Folder(name = "") })
+    }
+
+    @Test
+    fun `no other tab offers the new folder row`() {
+        coordinator.openPicker()
+
+        state.pickerCategories.filter { it != TilePickerCategory.FEATURES }.forEach { category ->
+            coordinator.setPickerCategory(category)
+            assertTrue(state.pickerEntries.none { it.target is HomeTileTargetRef.Folder })
+        }
+    }
+
+    @Test
+    fun `a new folder arrives empty under the default name on the cursor's cell, held`() {
+        coordinator.openPicker()
+        coordinator.setPickerCategory(TilePickerCategory.FEATURES)
+        pickers.selectRow(0)
+
+        coVerify {
+            repository.place(
+                any(),
+                any(),
+                0,
+                TileRect(1, 0),
+                HomeTileTargetRef.Folder(name = DEFAULT_FOLDER_NAME),
+                emptyList()
+            )
+        }
+        coVerify(exactly = 0) { repository.moveIntoFolder(any(), any()) }
+        assertNull(state.activePicker)
+        assertEquals(TileEditMode.MOVE, state.editMode)
+        assertEquals(PLACED_ID, state.editingTileId)
+    }
+
+    @Test
+    fun `an auto folder keeps its rule under the same default name`() {
+        coordinator.openPicker()
+        coordinator.setPickerCategory(TilePickerCategory.FEATURES)
+        pickers.selectRow(state.pickerEntries.indexOfFirst { (it.target as? HomeTileTargetRef.Folder)?.rule != null })
+
+        coVerify {
+            repository.place(
+                any(),
+                any(),
+                any(),
+                any(),
+                HomeTileTargetRef.Folder(name = DEFAULT_FOLDER_NAME, rule = LibraryLinkFilters()),
+                any()
+            )
+        }
     }
 
     @Test
@@ -295,5 +363,6 @@ class GridPickerControllerTest {
 
     private companion object {
         const val PLACED_ID = 42L
+        const val DEFAULT_FOLDER_NAME = "Folder"
     }
 }

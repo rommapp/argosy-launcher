@@ -651,8 +651,9 @@
     <string name="home_grid_tile_ra_points_label">Points</string>
     <!-- Stat label beside how many achievements have been earned. Noun. -->
     <string name="home_grid_tile_ra_unlocks_label">Unlocks</string>
-    <string name="home_grid_picker_folder_title">Folder</string>
-    <string name="home_grid_picker_folder_subtitle">Group tiles of any kind under one tile</string>
+    <!-- First row of the Features tab when adding a tile: places an empty folder tile on the grid. -->
+    <string name="home_grid_picker_folder_title">New folder</string>
+    <string name="home_grid_picker_folder_subtitle">An empty folder to drop tiles into</string>
     <string name="home_grid_picker_auto_folder_title">Auto folder</string>
     <string name="home_grid_picker_auto_folder_subtitle">Fills itself with the games a rule matches</string>
     <string name="home_grid_picker_image_title">Image</string>

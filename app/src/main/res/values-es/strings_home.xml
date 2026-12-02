@@ -287,8 +287,8 @@
     <string name="home_title_running_in">En ejecución en %1$s</string>
     <string name="home_title_saving">Guardando</string>
     <string name="home_title_running_with_time">En ejecución desde hace %1$s</string>
-    <string name="home_grid_picker_folder_title">Carpeta</string>
-    <string name="home_grid_picker_folder_subtitle">Agrupa mosaicos de cualquier tipo bajo uno solo</string>
+    <string name="home_grid_picker_folder_title">Carpeta nueva</string>
+    <string name="home_grid_picker_folder_subtitle">Una carpeta vacía donde dejar mosaicos</string>
     <string name="home_grid_picker_auto_folder_title">Carpeta automática</string>
     <string name="home_grid_picker_auto_folder_subtitle">Se llena con los juegos que cumplen una regla</string>
     <string name="home_grid_picker_image_title">Imagen</string>

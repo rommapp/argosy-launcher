@@ -304,18 +304,24 @@ class FolderController(
         scope.launch { tiles.moveIntoFolder(chooser.tileId, folder.id) }
     }
 
+    /**
+     * A folder not yet on the grid, under the default name, filled by hand or by [rule].
+     */
+    fun newFolder(rule: LibraryLinkFilters? = null): HomeTileTargetRef.Folder =
+        HomeTileTargetRef.Folder(name = defaultFolderName(), rule = rule)
+
     private fun createHolding(current: CustomGridState, tileId: Long) {
         val tiles = repository ?: return
         val moving = current.tilesOnPage(current.page).firstOrNull { it.id == tileId }
         val anchor = moving?.rect ?: TileRect(current.cell.columnIndex, current.cell.rowIndex)
-        val name = defaultFolderName()
+        val folder = newFolder()
         scope.launch {
             val folderId = tiles.place(
                 ownerUserId = ownerUserId(),
                 kind = current.kind,
                 pageIndex = moving?.pageIndex ?: current.page,
                 rect = TileRect(anchor.columnIndex, anchor.rowIndex),
-                target = HomeTileTargetRef.Folder(name = name)
+                target = folder
             )
             tiles.moveIntoFolder(tileId, folderId)
         }

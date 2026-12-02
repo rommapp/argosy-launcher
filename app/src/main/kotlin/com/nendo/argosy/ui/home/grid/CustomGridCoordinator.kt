@@ -1183,6 +1183,11 @@ class CustomGridCoordinator(
         entries: List<TilePickerEntry>
     ): List<TilePickerEntry> {
         if (current.pickerCategory != TilePickerCategory.FEATURES) return entries
+        val newFolderRow = TilePickerEntry(
+            target = HomeTileTargetRef.Folder(name = ""),
+            title = context.getString(R.string.home_grid_picker_folder_title),
+            subtitle = context.getString(R.string.home_grid_picker_folder_subtitle)
+        )
         val trackRow = TilePickerEntry(
             target = HomeTileTargetRef.Feature(FeatureTileKind.RA_SUMMARY),
             title = context.getString(R.string.home_grid_picker_ra_track_title),
@@ -1195,12 +1200,7 @@ class CustomGridCoordinator(
         } else {
             entries.take(raIndex + 1) + trackRow + entries.drop(raIndex + 1)
         }
-        return features + listOfNotNull(
-            TilePickerEntry(
-                target = HomeTileTargetRef.Folder(name = ""),
-                title = context.getString(R.string.home_grid_picker_folder_title),
-                subtitle = context.getString(R.string.home_grid_picker_folder_subtitle)
-            ),
+        return listOf(newFolderRow) + features + listOfNotNull(
             TilePickerEntry(
                 target = HomeTileTargetRef.Folder(name = "", rule = LibraryLinkFilters()),
                 title = context.getString(R.string.home_grid_picker_auto_folder_title),
@@ -1231,8 +1231,8 @@ class CustomGridCoordinator(
 
     /**
      * Acts on a chosen row, by tap or by confirm. Most rows place their tile on the cursor's cell
-     * with its defaults; a media file or series, a folder and a picture ask for one more thing
-     * first, and a followed RetroAchievements tile lists its games.
+     * with its defaults, a folder empty under the default name; a media file or series and a
+     * picture ask for one more thing first, and a followed RetroAchievements tile lists its games.
      */
     fun selectPickerEntry(entry: TilePickerEntry) {
         if (read().pickerPurpose == TilePickerPurpose.TRACK_RA_GAME) {
@@ -1255,7 +1255,7 @@ class CustomGridCoordinator(
         when (val target = entry.target) {
             is HomeTileTargetRef.Folder -> {
                 closePicker()
-                placeOnFocusedCell(target.copy(name = context.getString(R.string.ui_folder_default_name)))
+                placeOnFocusedCell(folderController.newFolder(target.rule))
                 return
             }
             is HomeTileTargetRef.Image -> {

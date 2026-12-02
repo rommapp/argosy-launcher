@@ -283,8 +283,8 @@
     <string name="home_title_running_in">Läuft in %1$s</string>
     <string name="home_title_saving">Speichert</string>
     <string name="home_title_running_with_time">Läuft seit %1$s</string>
-    <string name="home_grid_picker_folder_title">Ordner</string>
-    <string name="home_grid_picker_folder_subtitle">Kacheln jeder Art unter einer Kachel bündeln</string>
+    <string name="home_grid_picker_folder_title">Neuer Ordner</string>
+    <string name="home_grid_picker_folder_subtitle">Ein leerer Ordner, in den du Kacheln legst</string>
     <string name="home_grid_picker_auto_folder_title">Automatischer Ordner</string>
     <string name="home_grid_picker_auto_folder_subtitle">Füllt sich mit den Spielen, die eine Regel trifft</string>
     <string name="home_grid_picker_image_title">Bild</string>

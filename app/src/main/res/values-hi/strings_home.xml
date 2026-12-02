@@ -283,8 +283,8 @@
     <string name="home_title_running_in">%1$s में चल रहा है</string>
     <string name="home_title_saving">सेव हो रहा है</string>
     <string name="home_title_running_with_time">%1$s से चल रहा है</string>
-    <string name="home_grid_picker_folder_title">फ़ोल्डर</string>
-    <string name="home_grid_picker_folder_subtitle">किसी भी तरह की टाइलों को एक टाइल में रखें</string>
+    <string name="home_grid_picker_folder_title">नया फ़ोल्डर</string>
+    <string name="home_grid_picker_folder_subtitle">टाइलें रखने के लिए एक खाली फ़ोल्डर</string>
     <string name="home_grid_picker_auto_folder_title">ऑटो फ़ोल्डर</string>
     <string name="home_grid_picker_auto_folder_subtitle">नियम से मेल खाने वाले गेम अपने आप भरता है</string>
     <string name="home_grid_picker_image_title">इमेज</string>

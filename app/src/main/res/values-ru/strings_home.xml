@@ -291,8 +291,8 @@
     <string name="home_title_running_in">Запущена в %1$s</string>
     <string name="home_title_saving">Сохранение</string>
     <string name="home_title_running_with_time">В игре %1$s</string>
-    <string name="home_grid_picker_folder_title">Папка</string>
-    <string name="home_grid_picker_folder_subtitle">Собирает плитки любого типа под одной плиткой</string>
+    <string name="home_grid_picker_folder_title">Новая папка</string>
+    <string name="home_grid_picker_folder_subtitle">Пустая папка, куда можно сложить плитки</string>
     <string name="home_grid_picker_auto_folder_title">Автопапка</string>
     <string name="home_grid_picker_auto_folder_subtitle">Сама наполняется играми, подходящими под правило</string>
     <string name="home_grid_picker_image_title">Картинка</string>

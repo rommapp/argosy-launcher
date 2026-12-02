@@ -122,26 +122,28 @@ interface CollectionDao {
     @Query("SELECT gameId FROM collection_games WHERE collectionId = :collectionId ORDER BY addedAt DESC")
     suspend fun getOrderedGameIdsInCollection(collectionId: Long): List<Long>
 
-    @Query("""
-        SELECT cg.gameId FROM collection_games cg
-        INNER JOIN game_art art ON art.gameId = cg.gameId AND art.slot = 'COVER'
-        WHERE cg.collectionId = :collectionId AND $RESOLVED_ART_SQL IS NOT NULL
-        ORDER BY cg.addedAt DESC
-        LIMIT 1
-    """)
-    suspend fun getCollectionCoverGameId(collectionId: Long): Long?
-
     @Query("DELETE FROM collection_games WHERE collectionId = :collectionId")
     suspend fun clearCollectionGames(collectionId: Long)
 
+    @Query("SELECT * FROM collections WHERE id IN (:ids)")
+    suspend fun getCollectionsByIds(ids: List<Long>): List<CollectionEntity>
+
     @Query("""
-        SELECT $RESOLVED_ART_SQL FROM collection_games cg
+        SELECT collectionId, COUNT(*) AS gameCount FROM collection_games
+        WHERE collectionId IN (:collectionIds)
+        GROUP BY collectionId
+    """)
+    suspend fun getGameCountsInCollections(collectionIds: List<Long>): List<CollectionGameCount>
+
+    @Query("""
+        SELECT cg.collectionId AS collectionId, cg.gameId AS gameId, $RESOLVED_ART_SQL AS coverPath
+        FROM collection_games cg
         INNER JOIN game_art art ON art.gameId = cg.gameId AND art.slot = 'COVER'
         WHERE cg.collectionId = :collectionId AND $RESOLVED_ART_SQL IS NOT NULL
         ORDER BY cg.addedAt DESC
-        LIMIT 4
+        LIMIT :limit
     """)
-    suspend fun getCollectionCoverPaths(collectionId: Long): List<String>
+    suspend fun getNewestCoverRowsInCollection(collectionId: Long, limit: Int): List<CollectionCoverRow>
 
     @Query("""
         SELECT COUNT(*) FROM collection_games cg
@@ -263,3 +265,7 @@ data class CollectionStats(
 )
 
 data class CollectionCoverGame(val collectionId: Long, val gameId: Long)
+
+data class CollectionGameCount(val collectionId: Long, val gameCount: Int)
+
+data class CollectionCoverRow(val collectionId: Long, val gameId: Long, val coverPath: String)

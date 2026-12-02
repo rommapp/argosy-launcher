@@ -971,6 +971,14 @@ fun HomeScreen(
                             LoadingState()
                         }
                         isCustomGrid -> {
+                            val showsTiles = uiState.customGrid.tiles.isNotEmpty()
+                            LaunchedEffect(showsTiles) {
+                                if (showsTiles && com.nendo.argosy.ui.startup.HomeBootLog.claim("compose.tiles")) {
+                                    com.nendo.argosy.ui.startup.HomeBootLog.mark(
+                                        "HomeScreen first composition with tiles, pending ${uiState.pendingTileIds.size}"
+                                    )
+                                }
+                            }
                             val pageSettings = uiState.customGrid.heardPageSettings
                             com.nendo.argosy.ui.components.PageThemePlayer(
                                 filePath = pageSettings.audioPath.takeIf {

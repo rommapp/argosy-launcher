@@ -82,6 +82,11 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.withContext
+import com.nendo.argosy.ui.startup.HomeBootLog
 import javax.inject.Inject
 
 /**
@@ -294,9 +299,11 @@ class HomeViewModel @Inject constructor(
         onCommand = { command -> customGrid.runGridEditorCommand(command) }
     )
 
-    private var storedTiles: List<com.nendo.argosy.domain.model.HomeTile> = emptyList()
-    private var storedTilesLoaded = false
-    private var tileMediaShown: Boolean = false
+    private var resolvedTileTargets: Map<Long, HomeTileTargetRef> = _uiState.value.let { state ->
+        state.customGrid.tiles
+            .filterNot { it.id in state.pendingTileIds }
+            .associate { it.id to it.target }
+    }
 
     private var achievementPrefetchJob: Job? = null
     private val achievementPrefetchDebounceMs = 300L
@@ -468,24 +475,8 @@ class HomeViewModel @Inject constructor(
                 }
                 syncSelectedMediaLibrary()
                 customGrid.setMediaAvailable(media.isSignedIn)
-                applyTileMediaVisibility(media.isSignedIn)
             }
         }
-    }
-
-    /**
-     * Keeps the curated grid's tiles in step with whether media exists here at all.
-     *
-     * Signing out takes the media tiles off the page rather than leaving them as dead squares: with
-     * no account there is nothing behind one, and a permanent unavailable tile is exactly the orphan
-     * a reader who does not use media should never meet. Nothing is deleted -- the rows stay stored
-     * and the tiles come back on the next sign-in, taking whatever cells are still free.
-     */
-    private fun applyTileMediaVisibility(signedIn: Boolean) {
-        if (signedIn == tileMediaShown) return
-        tileMediaShown = signedIn
-        if (!storedTilesLoaded) return
-        viewModelScope.launch { publishHomeTiles(storedTiles) }
     }
 
     /**
@@ -512,7 +503,11 @@ class HomeViewModel @Inject constructor(
             focusedGameIndex = gameIndex,
             isLoading = !preloaded
         )
-        val prefs = preferencesRepository.latest ?: return base
+        val prefs = preferencesRepository.latest
+        if (prefs == null) {
+            HomeBootLog.mark("restoreInitialState: no preferences yet")
+            return base
+        }
         val grid = prefs.homeLayout.customGrid
         val seeded = base.withLayoutFrom(prefs).copy(
             customGrid = base.customGrid.copy(
@@ -524,7 +519,12 @@ class HomeViewModel @Inject constructor(
                 sectionSettings = firstFrameCache.sectionSettings ?: base.customGrid.sectionSettings
             )
         )
-        val tiles = firstFrameCache.tiles?.takeIf { it.gridKind == grid.gridKind } ?: return seeded
+        val tiles = firstFrameCache.tiles?.takeIf { it.gridKind == grid.gridKind }
+        HomeBootLog.mark(
+            "restoreInitialState layout=${prefs.homeLayout.selected} tile cache " +
+                if (tiles == null) "miss" else "hit (${tiles.tiles.size} tiles, ${tiles.pendingTileIds.size} pending)"
+        )
+        if (tiles == null) return seeded
         return seeded.copy(
             customGrid = seeded.customGrid.copy(
                 tiles = tiles.tiles,
@@ -541,7 +541,8 @@ class HomeViewModel @Inject constructor(
             tileFolders = tiles.tileFolders,
             tileShowcases = tiles.tileShowcases,
             continueGameId = tiles.continueGameId,
-            raTileSummary = tiles.raTileSummary
+            raTileSummary = tiles.raTileSummary,
+            pendingTileIds = tiles.pendingTileIds
         )
     }
 
@@ -1232,15 +1233,20 @@ class HomeViewModel @Inject constructor(
     private fun observeHomeTiles() {
         viewModelScope.launch {
             val owner = syncPreferencesRepository.getRommUserId()
-            preferencesRepository.preferences
+            val stored = preferencesRepository.preferences
                 .map { it.homeLayout.customGrid.gridKind }
                 .distinctUntilChanged()
                 .flatMapLatest { kind -> homeTileRepository.observeTiles(owner, kind) }
-                .collect { tiles ->
-                    storedTiles = tiles
-                    storedTilesLoaded = true
-                    publishHomeTiles(tiles)
+                .onEach { tiles ->
+                    if (HomeBootLog.claim("tiles.first")) {
+                        HomeBootLog.mark("first tiles emission (${tiles.size} stored)")
+                    }
                 }
+            val mediaSignedIn = preferencesRepository.preferences
+                .map { it.isJellyfinSignedIn }
+                .distinctUntilChanged()
+            combine(stored, mediaSignedIn) { tiles, signedIn -> shownHomeTiles(tiles, signedIn) }
+                .collectLatest { shown -> publishHomeTiles(shown) }
         }
         customGrid.observePageSettings {
             val grid = _uiState.value.customGrid
@@ -1278,65 +1284,119 @@ class HomeViewModel @Inject constructor(
         homeStarted.value = started
     }
 
-    /**
-     * Hands the grid the tiles it can actually draw, and resolves what each one points at.
-     *
-     * The stored list is kept whole here and filtered on the way out, so hiding media while signed
-     * out never writes anything: the page the database holds is still the page the user arranged.
-     */
-    private suspend fun publishHomeTiles(tiles: List<com.nendo.argosy.domain.model.HomeTile>) {
-        val shown = shownTiles(tiles)
-        val feature = featureTileContent(shown)
-        val libraryLinks = resolveLibraryLinks(shown)
-        val stacks = resolveTileStacks(shown)
-        val folders = resolveFolders(shown)
-        val collections = libraryDelegate.resolveTileCollections(
-            shown.mapNotNull { (it.target as? HomeTileTargetRef.Collection)?.collectionId }.distinct()
-        )
-        val stackPositions = _uiState.value.customGrid.libraryStackPositions
-        val games = libraryDelegate.resolveTileGames(
-            (
-                shown.mapNotNull { tileGameId(it.target) } +
-                    listOfNotNull(feature.continueGameId, feature.raSummary?.groundGameId) +
-                    libraryLinks.values.mapNotNull { it.coverGameId } +
-                    collections.values.mapNotNull { it.coverGameId } +
-                    stacks.flatMap { (tileId, ids) ->
-                        com.nendo.argosy.ui.components.libraryStackWindow(ids, stackPositions[tileId] ?: 0)
-                    } +
-                    shown.flatMap { pictureGameIds(it.target) } +
-                    folders.values.flatMap {
-                        it.gameIds.take(com.nendo.argosy.ui.theme.generated.ComponentDefaults.CustomGrid.folderMosaicCount)
-                    }
-            ).distinct()
-        )
-        val apps = libraryDelegate.resolveTileApps(
-            shown.mapNotNull { (it.target as? HomeTileTargetRef.App)?.packageName }.distinct()
-        )
-        val showcases = resolveTileShowcases(shown, libraryLinks, collections, folders)
+    private suspend fun publishHomeTiles(shown: List<com.nendo.argosy.domain.model.HomeTile>) {
+        val boot = HomeBootLog.claim("publish.first")
+        val pending = pendingHomeTileIds(resolvedTileTargets, shown)
+        _uiState.update { it.copy(pendingTileIds = pending) }
+        customGrid.setTiles(shown)
         mediaDelegate.selectTileItems(
             shown.mapNotNull { (it.target as? HomeTileTargetRef.Media)?.itemId }.distinct()
         )
-        customGrid.setTiles(shown)
-        customGrid.setRaTile(feature.raSummary.toGridStatus())
-        customGrid.setLibraryStacks(stacks.stackGameCounts())
+        if (boot) {
+            HomeBootLog.mark("phase 1 written (${shown.size} tiles, ${pending.size} pending)")
+        }
+        val resolved = withContext(Dispatchers.Default) { resolveTileContent(shown, boot) }
+        customGrid.setRaTile(resolved.feature.raSummary.toGridStatus())
+        customGrid.setLibraryStacks(resolved.stacks.stackGameCounts())
         val gradients = gradientExtractionDelegate.gradients.value
         _uiState.update {
             it.copy(
-                tileGames = games.mapValues { (_, game) -> game.applyGradient(gradients) },
-                tileCollections = collections,
-                tileApps = apps,
-                tileLibraryLinks = libraryLinks,
-                tileStacks = stacks,
-                tileFolders = folders,
-                tileShowcases = showcases,
-                continueGameId = feature.continueGameId,
-                raTileSummary = feature.raSummary
+                tileGames = resolved.games.mapValues { (_, game) -> game.applyGradient(gradients) },
+                tileCollections = resolved.collections,
+                tileApps = resolved.apps,
+                tileLibraryLinks = resolved.libraryLinks,
+                tileStacks = resolved.stacks,
+                tileFolders = resolved.folders,
+                tileShowcases = resolved.showcases,
+                continueGameId = resolved.feature.continueGameId,
+                raTileSummary = resolved.feature.raSummary,
+                pendingTileIds = emptySet()
             )
         }
+        resolvedTileTargets = shown.associate { it.id to it.target }
+        if (boot) HomeBootLog.mark("phase 2 written")
         rememberPublishedTiles()
         resolveTilePlayback(shown)
-        ensureRandomPicks(shown, games)
+        ensureRandomPicks(shown, resolved.games)
     }
+
+    private suspend fun resolveTileContent(
+        shown: List<com.nendo.argosy.domain.model.HomeTile>,
+        boot: Boolean
+    ): ResolvedTileContent = coroutineScope {
+        val links = libraryLinkResolutions()
+        val feature = async { HomeBootLog.timed("resolve features", boot) { featureTileContent(shown) } }
+        val libraryLinks = async {
+            HomeBootLog.timed("resolve library links", boot) { resolveLibraryLinks(shown, links) }
+        }
+        val stacks = async { HomeBootLog.timed("resolve stacks", boot) { resolveTileStacks(shown, links) } }
+        val folders = async { HomeBootLog.timed("resolve folders", boot) { resolveFolders(shown, links) } }
+        val collections = async {
+            HomeBootLog.timed("resolve collections", boot) {
+                libraryDelegate.resolveTileCollections(
+                    shown.mapNotNull { (it.target as? HomeTileTargetRef.Collection)?.collectionId }.distinct()
+                )
+            }
+        }
+        val apps = async {
+            HomeBootLog.timed("resolve apps", boot) {
+                libraryDelegate.resolveTileApps(
+                    shown.mapNotNull { (it.target as? HomeTileTargetRef.App)?.packageName }.distinct()
+                )
+            }
+        }
+        val directGameIds = (shown.mapNotNull { tileGameId(it.target) } + shown.flatMap { pictureGameIds(it.target) })
+            .distinct()
+        val directGames = async {
+            HomeBootLog.timed("resolve placed games", boot) { libraryDelegate.resolveTileGames(directGameIds) }
+        }
+        val showcases = async {
+            val linkUis = libraryLinks.await()
+            val collectionUis = collections.await()
+            val folderUis = folders.await()
+            HomeBootLog.timed("resolve showcases", boot) {
+                resolveTileShowcases(shown, linkUis, collectionUis, folderUis)
+            }
+        }
+        val stackPositions = _uiState.value.customGrid.libraryStackPositions
+        val features = feature.await()
+        val derivedGameIds = (
+            listOfNotNull(features.continueGameId, features.raSummary?.groundGameId) +
+                libraryLinks.await().values.mapNotNull { it.coverGameId } +
+                collections.await().values.mapNotNull { it.coverGameId } +
+                stacks.await().flatMap { (tileId, ids) ->
+                    com.nendo.argosy.ui.components.libraryStackWindow(ids, stackPositions[tileId] ?: 0)
+                } +
+                folders.await().values.flatMap {
+                    it.gameIds.take(com.nendo.argosy.ui.theme.generated.ComponentDefaults.CustomGrid.folderMosaicCount)
+                }
+            ).distinct() - directGameIds.toSet()
+        val derivedGames = HomeBootLog.timed("resolve derived games", boot) {
+            libraryDelegate.resolveTileGames(derivedGameIds)
+        }
+        ResolvedTileContent(
+            feature = features,
+            libraryLinks = libraryLinks.await(),
+            stacks = stacks.await(),
+            folders = folders.await(),
+            collections = collections.await(),
+            apps = apps.await(),
+            games = directGames.await() + derivedGames,
+            showcases = showcases.await()
+        )
+    }
+
+    private fun libraryLinkResolutions() = LibraryLinkResolutions(
+        loadSeriesGameIds = { names ->
+            collectionRepository.observeGameIdsByTypeAndNames(CollectionType.SERIES, names.toList())
+                .first()
+                .toSet()
+        },
+        loadSummary = { filters, seriesGameIds, collapseSiblings ->
+            gameRepository.summarizeLibraryLink(filters, seriesGameIds, collapseSiblings)
+        },
+        loadStack = { filters, seriesGameIds -> gameRepository.libraryLinkStack(filters, seriesGameIds) }
+    )
 
     private fun rememberPublishedTiles() {
         val state = _uiState.value
@@ -1352,14 +1412,10 @@ class HomeViewModel @Inject constructor(
             tileFolders = state.tileFolders,
             tileShowcases = state.tileShowcases,
             continueGameId = state.continueGameId,
-            raTileSummary = state.raTileSummary
+            raTileSummary = state.raTileSummary,
+            pendingTileIds = state.pendingTileIds
         )
     }
-
-    private fun shownTiles(
-        tiles: List<com.nendo.argosy.domain.model.HomeTile>
-    ): List<com.nendo.argosy.domain.model.HomeTile> =
-        if (tileMediaShown) tiles else tiles.filterNot { it.target is HomeTileTargetRef.Media }
 
     /**
      * What the continue and RetroAchievements tiles show, read fresh each time. Both move while
@@ -1383,7 +1439,7 @@ class HomeViewModel @Inject constructor(
 
     private fun refreshTileGamesAndFeatures() {
         viewModelScope.launch {
-            val feature = featureTileContent(shownTiles(storedTiles))
+            val feature = featureTileContent(_uiState.value.customGrid.tiles)
             val resolved = libraryDelegate.resolveTileGames(
                 (
                     _uiState.value.tileGames.keys +
@@ -1423,7 +1479,8 @@ class HomeViewModel @Inject constructor(
     }
 
     private suspend fun resolveLibraryLinks(
-        tiles: List<com.nendo.argosy.domain.model.HomeTile>
+        tiles: List<com.nendo.argosy.domain.model.HomeTile>,
+        resolutions: LibraryLinkResolutions
     ): Map<Long, LibraryLinkTileUi> {
         val links = tiles.mapNotNull { tile ->
             val target = tile.target as? HomeTileTargetRef.Feature ?: return@mapNotNull null
@@ -1434,8 +1491,7 @@ class HomeViewModel @Inject constructor(
         val platformNames = libraryDelegate.platformOptionsForTiles()
             .associate { it.id to it.shortLabel }
         return links.associate { (tileId, filters) ->
-            val seriesGameIds = seriesGameIdsFor(filters)
-            val summary = gameRepository.summarizeLibraryLink(filters, seriesGameIds)
+            val summary = resolutions.summary(filters)
             tileId to LibraryLinkTileUi(
                 gameCount = summary.gameCount,
                 coverGameId = summary.coverGameId,
@@ -1450,11 +1506,12 @@ class HomeViewModel @Inject constructor(
     }
 
     private suspend fun resolveTileStacks(
-        tiles: List<com.nendo.argosy.domain.model.HomeTile>
+        tiles: List<com.nendo.argosy.domain.model.HomeTile>,
+        resolutions: LibraryLinkResolutions
     ): Map<Long, List<Long>> = tiles.filterNot { it.isInFolder }.mapNotNull { tile ->
         val ids = when (val source = tile.target.stackSource) {
             is com.nendo.argosy.domain.model.TileStackSource.LibraryLink ->
-                gameRepository.libraryLinkStack(source.filters, seriesGameIdsFor(source.filters))
+                resolutions.stack(source.filters)
             is com.nendo.argosy.domain.model.TileStackSource.Collection ->
                 collectionRepository.getOrderedGameIdsInCollection(source.collectionId)
             null -> return@mapNotNull null
@@ -1462,18 +1519,13 @@ class HomeViewModel @Inject constructor(
         tile.id to ids
     }.toMap()
 
-    private suspend fun seriesGameIdsFor(filters: com.nendo.argosy.domain.model.LibraryLinkFilters): Set<Long>? =
-        filters.series.takeIf { it.isNotEmpty() }?.let { names ->
-            collectionRepository.observeGameIdsByTypeAndNames(CollectionType.SERIES, names.toList())
-                .first()
-                .toSet()
-        }
-
-    private suspend fun autoFolderGameIds(rule: com.nendo.argosy.domain.model.LibraryLinkFilters): List<Long> =
-        gameRepository.summarizeLibraryLink(rule, seriesGameIdsFor(rule), collapseSiblings = true).gameIds
+    private suspend fun autoFolderGameIds(
+        rule: com.nendo.argosy.domain.model.LibraryLinkFilters,
+        resolutions: LibraryLinkResolutions
+    ): List<Long> = resolutions.summary(rule, collapseSiblings = true).gameIds
 
     private suspend fun resolveAutoFolderGames(rule: com.nendo.argosy.domain.model.LibraryLinkFilters): List<Long> {
-        val ids = autoFolderGameIds(rule)
+        val ids = autoFolderGameIds(rule, libraryLinkResolutions())
         resolveMissingTileGames(ids)
         return ids
     }
@@ -1506,7 +1558,8 @@ class HomeViewModel @Inject constructor(
     }
 
     private suspend fun resolveFolders(
-        tiles: List<com.nendo.argosy.domain.model.HomeTile>
+        tiles: List<com.nendo.argosy.domain.model.HomeTile>,
+        resolutions: LibraryLinkResolutions
     ): Map<Long, FolderTileUi> = tiles.mapNotNull { tile ->
         val folder = tile.target as? HomeTileTargetRef.Folder ?: return@mapNotNull null
         if (tile.isInFolder) return@mapNotNull null
@@ -1515,7 +1568,7 @@ class HomeViewModel @Inject constructor(
             val members = com.nendo.argosy.domain.model.folderMembers(tiles, tile.id)
             FolderTileUi(memberCount = members.size, gameIds = members.mapNotNull { tileGameId(it.target) })
         } else {
-            val ids = autoFolderGameIds(rule)
+            val ids = autoFolderGameIds(rule, resolutions)
             FolderTileUi(memberCount = ids.size, gameIds = ids)
         }
         tile.id to ui
@@ -2818,6 +2871,17 @@ class HomeViewModel @Inject constructor(
         }
     }
 }
+
+private data class ResolvedTileContent(
+    val feature: FeatureTileContent,
+    val libraryLinks: Map<Long, LibraryLinkTileUi>,
+    val stacks: Map<Long, List<Long>>,
+    val folders: Map<Long, FolderTileUi>,
+    val collections: Map<Long, com.nendo.argosy.ui.components.TileCollectionUi>,
+    val apps: Map<String, String>,
+    val games: Map<Long, HomeGameUi>,
+    val showcases: Map<Long, com.nendo.argosy.ui.dualscreen.PresentationSlot.PlatformShowcase>
+)
 
 private fun HomeUiState.clampedToCompletePlatformRow(complete: Boolean): HomeUiState {
     if (!complete || currentRow !is HomeRow.Platform || isPlatformRowLoading) return this

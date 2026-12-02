@@ -1,0 +1,88 @@
+package com.nendo.argosy.ui.screens.home
+
+import com.nendo.argosy.data.repository.LibraryLinkSummary
+import com.nendo.argosy.domain.model.HomeGridKind
+import com.nendo.argosy.domain.model.HomeTile
+import com.nendo.argosy.domain.model.HomeTileTargetRef
+import com.nendo.argosy.domain.model.LibraryLinkFilters
+import com.nendo.argosy.ui.components.RaTileStatus
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+
+/**
+ * The stored tiles the grid draws. Media tiles are left out while no media account is signed in;
+ * the stored rows stay untouched.
+ */
+fun shownHomeTiles(tiles: List<HomeTile>, mediaShown: Boolean): List<HomeTile> =
+    if (mediaShown) tiles else tiles.filterNot { it.target is HomeTileTargetRef.Media }
+
+/**
+ * The tiles of [shown] whose target differs from the one last resolved for that tile id.
+ */
+fun pendingHomeTileIds(resolved: Map<Long, HomeTileTargetRef>, shown: List<HomeTile>): Set<Long> =
+    shown.filter { resolved[it.id] != it.target }.map { it.id }.toSet()
+
+/**
+ * A first-frame snapshot holding [shown] with nothing resolved yet, every tile pending.
+ */
+fun phaseOneTilesSnapshot(gridKind: HomeGridKind, shown: List<HomeTile>): HomeTilesSnapshot =
+    HomeTilesSnapshot(
+        gridKind = gridKind,
+        tiles = shown,
+        raTile = RaTileStatus(),
+        tileGames = emptyMap(),
+        tileCollections = emptyMap(),
+        tileApps = emptyMap(),
+        tileLibraryLinks = emptyMap(),
+        tileStacks = emptyMap(),
+        tileFolders = emptyMap(),
+        tileShowcases = emptyMap(),
+        continueGameId = null,
+        raTileSummary = null,
+        pendingTileIds = shown.map { it.id }.toSet()
+    )
+
+/**
+ * Library link queries for one publish. Each distinct series set, summary and stack is computed
+ * once and shared by every caller in that publish, concurrent callers included.
+ */
+class LibraryLinkResolutions(
+    loadSeriesGameIds: suspend (Set<String>) -> Set<Long>,
+    loadSummary: suspend (LibraryLinkFilters, Set<Long>?, Boolean) -> LibraryLinkSummary,
+    loadStack: suspend (LibraryLinkFilters, Set<Long>?) -> List<Long>
+) {
+    private val series = SuspendMemo(loadSeriesGameIds)
+    private val summaries = SuspendMemo<Pair<LibraryLinkFilters, Boolean>, LibraryLinkSummary> { (filters, collapse) ->
+        loadSummary(filters, seriesGameIdsFor(filters), collapse)
+    }
+    private val stacks = SuspendMemo<LibraryLinkFilters, List<Long>> { filters ->
+        loadStack(filters, seriesGameIdsFor(filters))
+    }
+
+    suspend fun summary(filters: LibraryLinkFilters, collapseSiblings: Boolean = false): LibraryLinkSummary =
+        summaries.get(filters to collapseSiblings)
+
+    suspend fun stack(filters: LibraryLinkFilters): List<Long> = stacks.get(filters)
+
+    private suspend fun seriesGameIdsFor(filters: LibraryLinkFilters): Set<Long>? =
+        filters.series.takeIf { it.isNotEmpty() }?.let { series.get(it) }
+}
+
+private class SuspendMemo<K, V>(private val compute: suspend (K) -> V) {
+    private val lock = Mutex()
+    private val entries = HashMap<K, CompletableDeferred<V>>()
+
+    suspend fun get(key: K): V {
+        val (entry, owns) = lock.withLock {
+            entries[key]?.let { it to false }
+                ?: CompletableDeferred<V>().also { entries[key] = it }.let { it to true }
+        }
+        if (owns) {
+            runCatching { compute(key) }
+                .onSuccess { entry.complete(it) }
+                .onFailure { entry.completeExceptionally(it) }
+        }
+        return entry.await()
+    }
+}

@@ -8,6 +8,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import com.nendo.argosy.ui.theme.generated.TypographyTokens
 import java.io.File
+import java.util.concurrent.ConcurrentHashMap
 
 data class CustomFontFamilies(
     val display: FontFamily? = null,
@@ -16,7 +17,29 @@ data class CustomFontFamilies(
 
 object CustomFontLoader {
 
+    private val loaded = ConcurrentHashMap<String, FontFamily>()
+
     fun fontsDir(context: Context): File = File(context.filesDir, "fonts")
+
+    /**
+     * [loadFamily] remembered by path for the life of the process. A failed load is not remembered.
+     */
+    fun loadFamilyCached(path: String): FontFamily? =
+        loaded[path] ?: loadFamily(path)?.also { loaded[path] = it }
+
+    /**
+     * The already-loaded families for [displayPath] and [bodyPath], or null when a non-null path
+     * has not been loaded yet. Reads no file.
+     */
+    fun loadedFamilies(displayPath: String?, bodyPath: String?): CustomFontFamilies? {
+        val display = displayPath?.let { loaded[it] ?: return null }
+        val body = bodyPath?.let { loaded[it] ?: return null }
+        return CustomFontFamilies(display = display, body = body)
+    }
+
+    fun forget(path: String) {
+        loaded.remove(path)
+    }
 
     fun loadFamily(path: String): FontFamily? {
         val file = File(path)

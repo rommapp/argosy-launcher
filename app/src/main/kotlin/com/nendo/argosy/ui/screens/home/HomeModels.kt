@@ -354,6 +354,7 @@ data class HomeUiState(
     val tileShowcases: Map<Long, com.nendo.argosy.ui.dualscreen.PresentationSlot.PlatformShowcase> =
         emptyMap(),
     val tileMedia: Map<String, HomeMediaUi> = emptyMap(),
+    val pendingTileIds: Set<Long> = emptySet(),
     val columns: ColumnsState = ColumnsState(),
     val continueGameId: Long? = null,
     val runningOrder: Map<Long, Int> = emptyMap(),
@@ -812,19 +813,22 @@ data class HomeUiState(
         customGrid.tilesOnPage(pageIndex)
 
     /**
-     * What a tile draws. A game whose row survived but whose library entry did not resolves to a
-     * missing marker rather than to nothing, so a page keeps its shape and says what is wrong. A
-     * pinned title the library sync has not stored yet reads the same way, and fills itself in as
-     * soon as the library holding it is read.
-     *
-     * [context] is here for the wording a tile falls back to when its target resolves to nothing.
-     * The state itself holds no display text, so the caller passes the one it is composing under.
+     * What a tile draws: a missing marker when its target does not resolve, blank while the tile is
+     * in [pendingTileIds]. [context] supplies the missing marker's wording.
      */
     fun tileContentFor(
         tile: com.nendo.argosy.domain.model.HomeTile,
         context: Context
     ): com.nendo.argosy.ui.components.CustomGridTileContent? =
-        targetContentFor(tile, context)?.copy(coverGradient = coverGameOf(tile)?.gradientColors)
+        targetContentFor(tile, context)
+            ?.let { content ->
+                if (content.isMissing && tile.id in pendingTileIds) {
+                    content.copy(isMissing = false, label = "", subtitle = null, stats = emptyList())
+                } else {
+                    content
+                }
+            }
+            ?.copy(coverGradient = coverGameOf(tile)?.gradientColors)
 
     private fun targetContentFor(
         tile: com.nendo.argosy.domain.model.HomeTile,

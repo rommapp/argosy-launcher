@@ -22,6 +22,7 @@ import org.junit.Test
 
 private const val LATEST_GAME_ID = 11L
 private const val TRACKED_GAME_ID = 22L
+private const val UNRESOLVED_GAME_ID = 33L
 private const val NOW = 1_700_000_000_000L
 
 class FeatureTileContentBuilderTest {
@@ -64,6 +65,22 @@ class FeatureTileContentBuilderTest {
     @Before
     fun setUp() {
         every { context.getString(any<Int>()) } answers { "res:${firstArg<Int>()}" }
+    }
+
+    @Test
+    fun `a random pick still resolving draws blank, and only no pick says nothing matches`() {
+        fun random(picked: Long?) = featureTileContentFor(
+            target = HomeTileTargetRef.Feature(FeatureTileKind.RANDOM_GAME, pickedGameId = picked),
+            tileGames = tileGames,
+            continueGameId = null,
+            raSummary = null,
+            context = context,
+            strings = strings
+        )
+
+        assertEquals("", random(UNRESOLVED_GAME_ID).label)
+        assertEquals("res:${R.string.home_grid_tile_feature_random_empty}", random(null).label)
+        assertEquals("Sonic", random(LATEST_GAME_ID).label)
     }
 
     @Test

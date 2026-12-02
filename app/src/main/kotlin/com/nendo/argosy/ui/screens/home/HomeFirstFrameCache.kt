@@ -23,7 +23,8 @@ data class HomeTilesSnapshot(
     val tileFolders: Map<Long, FolderTileUi>,
     val tileShowcases: Map<Long, PresentationSlot.PlatformShowcase>,
     val continueGameId: Long?,
-    val raTileSummary: RaTileContent?
+    val raTileSummary: RaTileContent?,
+    val pendingTileIds: Set<Long>
 )
 
 data class HomeFocusSnapshot(

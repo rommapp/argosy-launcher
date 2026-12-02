@@ -120,10 +120,21 @@ class ThemeViewModel @Inject constructor(
             .launchIn(viewModelScope)
     }
 
+    private val seedPreferences: UserPreferences? = preferencesRepository.latest
+
     val themeState: StateFlow<ThemeState> = combine(
         preferencesRepository.userPreferences,
         connectedControllerTracker.connectedControllerIds
-    ) { prefs, connectedIds ->
+    ) { prefs, connectedIds -> themeStateFor(prefs, connectedIds) }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = seedPreferences
+                ?.let { themeStateFor(it, connectedControllerTracker.connectedControllerIds.value) }
+                ?: ThemeState()
+        )
+
+    private fun themeStateFor(prefs: UserPreferences, connectedIds: Set<String>): ThemeState =
         prefs.toThemeState().copy(
             gripAutoControllerConnected = isGripAutoControllerConnected(
                 autoEnabled = prefs.gripReserveMode == GripReserveMode.AUTO,
@@ -131,14 +142,6 @@ class ThemeViewModel @Inject constructor(
                 connectedControllerIds = connectedIds
             )
         )
-    }
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
-            initialValue = ThemeState()
-        )
-
-    private val fontFamilyCache = mutableMapOf<String, FontFamily>()
 
     val customFonts: StateFlow<CustomFontFamilies> = preferencesRepository.userPreferences
         .map { it.displayFontPath to it.bodyFontPath }
@@ -154,18 +157,15 @@ class ThemeViewModel @Inject constructor(
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
-            initialValue = CustomFontFamilies()
+            initialValue = seedPreferences
+                ?.let { CustomFontLoader.loadedFamilies(it.displayFontPath, it.bodyFontPath) }
+                ?: CustomFontFamilies()
         )
 
     private suspend fun resolveFontFamily(slot: FontSlot, path: String?): FontFamily? {
         if (path == null) return null
-        fontFamilyCache[path]?.let { return it }
-        val family = CustomFontLoader.loadFamily(path)
-        if (family == null) {
-            preferencesRepository.setCustomFont(slot, null, null)
-        } else {
-            fontFamilyCache[path] = family
-        }
+        val family = CustomFontLoader.loadFamilyCached(path)
+        if (family == null) preferencesRepository.setCustomFont(slot, null, null)
         return family
     }
 

@@ -90,6 +90,7 @@ private fun importFontFile(context: Context, slot: FontSlot, uri: Uri): FontImpo
         val fontsDir = CustomFontLoader.fontsDir(context).apply { mkdirs() }
         val target = File(fontsDir, "${slot.key}-$sanitized.$extension")
         tempFile.copyTo(target, overwrite = true)
+        CustomFontLoader.forget(target.absolutePath)
         deleteSlotFonts(context, slot, keep = target)
         return FontImportResult.Success(target.absolutePath, displayName)
     } catch (e: Exception) {

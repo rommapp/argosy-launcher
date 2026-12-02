@@ -81,7 +81,7 @@ fun featureTileContentFor(
         val game = target.pickedGameId?.let { tileGames[it] }
         CustomGridTileContent(
             game = game,
-            label = game?.title ?: context.getString(strings.randomEmpty),
+            label = game?.title ?: if (target.pickedGameId == null) context.getString(strings.randomEmpty) else "",
             subtitle = context.getString(strings.randomLabel),
             stats = game?.let { tileStatsFor(it, context) }.orEmpty(),
             isRandom = true

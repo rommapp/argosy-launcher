@@ -312,6 +312,11 @@ class UserPreferencesRepository @Inject constructor(
      */
     val latest: UserPreferences? get() = hotPreferences.replayCache.firstOrNull()
 
+    /**
+     * Suspends until [latest] holds a value, then returns it.
+     */
+    suspend fun awaitLatest(): UserPreferences = hotPreferences.first()
+
     val menuWrapMode: MenuWrapMode get() = (latest ?: UserPreferences()).menuWrapMode
 
     // --- Display delegates ---

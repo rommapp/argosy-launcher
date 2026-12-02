@@ -771,25 +771,27 @@ class HomeLibraryDelegate @Inject constructor(
      * Collections and apps a tile can point at. Both are small enough to list whole, so they are
      * filtered in memory rather than through a query the way the library has to be.
      */
-    suspend fun collectionsForTiles(query: String): List<com.nendo.argosy.ui.components.TilePickerEntry> =
-        collectionRepository.getAllCollections()
+    suspend fun collectionsForTiles(query: String): List<com.nendo.argosy.ui.components.TilePickerEntry> {
+        val matching = collectionRepository.getAllCollections()
             .filter { it.name.isNotBlank() }
             .filter { query.isBlank() || it.name.lowercase().contains(query) }
             .take(TILE_PICKER_LIMIT)
-            .map { collection ->
-                val count = collectionRepository.getGameCountInCollection(collection.id)
-                com.nendo.argosy.ui.components.TilePickerEntry(
-                    target = com.nendo.argosy.domain.model.HomeTileTargetRef.Collection(collection.id),
-                    title = collection.name,
-                    subtitle = context.resources.getQuantityString(
-                        R.plurals.home_tile_picker_collection_game_count,
-                        count,
-                        count
-                    ),
-                    coverPath = collectionRepository.getCollectionCoverPaths(collection.id)
-                        .firstOrNull()
-                )
-            }
+        val summaries = collectionRepository.getTileSummaries(matching.map { it.id })
+        return matching.map { collection ->
+            val summary = summaries[collection.id]
+            val count = summary?.gameCount ?: 0
+            com.nendo.argosy.ui.components.TilePickerEntry(
+                target = com.nendo.argosy.domain.model.HomeTileTargetRef.Collection(collection.id),
+                title = collection.name,
+                subtitle = context.resources.getQuantityString(
+                    R.plurals.home_tile_picker_collection_game_count,
+                    count,
+                    count
+                ),
+                coverPath = summary?.coverPaths?.firstOrNull()
+            )
+        }
+    }
 
     /**
      * Names and art for the collections and apps a page points at. Resolved by id the same way the
@@ -800,23 +802,19 @@ class HomeLibraryDelegate @Inject constructor(
         ids: List<Long>
     ): Map<Long, com.nendo.argosy.ui.components.TileCollectionUi> {
         if (ids.isEmpty()) return emptyMap()
-        return collectionRepository.getAllCollections()
-            .filter { it.id in ids }
-            .associate { collection ->
-                collection.id to com.nendo.argosy.ui.components.TileCollectionUi(
-                    name = collection.name,
-                    coverPaths = collectionRepository.getCollectionCoverPaths(collection.id),
-                    gameCount = collectionRepository.getGameCountInCollection(collection.id),
-                    coverGameId = collectionRepository.getCollectionCoverGameId(collection.id)
-                )
-            }
+        return collectionRepository.getTileSummaries(ids).mapValues { (_, summary) ->
+            com.nendo.argosy.ui.components.TileCollectionUi(
+                name = summary.name,
+                coverPaths = summary.coverPaths,
+                gameCount = summary.gameCount,
+                coverGameId = summary.coverGameId
+            )
+        }
     }
 
     suspend fun resolveTileApps(packageNames: List<String>): Map<String, String> {
         if (packageNames.isEmpty()) return emptyMap()
-        return appsRepository.getInstalledApps(includeSystemApps = true)
-            .filter { it.packageName in packageNames }
-            .associate { it.packageName to it.label }
+        return appsRepository.getLauncherLabels(packageNames.toSet())
     }
 
     private val emulatorPackages: Set<String> by lazy {

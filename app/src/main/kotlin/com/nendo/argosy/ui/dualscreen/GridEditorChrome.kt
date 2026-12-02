@@ -1,8 +1,10 @@
 package com.nendo.argosy.ui.dualscreen
 
 import com.nendo.argosy.domain.model.HomeScrollAxis
+import com.nendo.argosy.domain.model.HomeTile
 import com.nendo.argosy.domain.model.HomeTileTargetRef
 import com.nendo.argosy.ui.components.CustomGridState
+import com.nendo.argosy.ui.components.CustomGridTileContent
 import com.nendo.argosy.ui.components.EditorArea
 import com.nendo.argosy.ui.components.EditorCard
 import com.nendo.argosy.ui.components.EditorCardId
@@ -26,7 +28,7 @@ private const val GRID_EDITOR_TOUCH_BUFFER = 32
  * The grid editor's controls as the screen not showing the edited grid draws them. [owner] names
  * the Home that is editing; touches on the drawn controls go back to that Home only.
  * [holdStartedAtMs] is the uptime at which a gamepad hold on the focused destructive card began,
- * null while none is held. [thumbs] is empty below the All pages level.
+ * null while none is held. [thumbs] is empty below the All pages level, [tilePreview] above Tile.
  */
 data class GridEditorChrome(
     val owner: SlotOwner,
@@ -35,6 +37,8 @@ data class GridEditorChrome(
     val scrolling: Boolean,
     val folderName: String?,
     val showsControls: Boolean,
+    val showsStrip: Boolean,
+    val tilePreview: GridEditorTilePreview?,
     val cards: List<EditorCard>,
     val cardIndex: Int,
     val stripFocused: Boolean,
@@ -49,6 +53,8 @@ data class GridEditorChrome(
 )
 
 data class GridEditorHold(val cardId: EditorCardId, val startedAtMs: Long)
+
+data class GridEditorTilePreview(val tile: HomeTile, val content: CustomGridTileContent)
 
 /**
  * A touch on the grid editor's controls drawn on the other screen, run by the editing Home exactly
@@ -76,9 +82,15 @@ data class GridEditorTouch(val owner: SlotOwner, val command: GridEditorCommand)
 /**
  * The grid editor's controls in edit mode, or null outside it. A [CustomGridState] with no editor
  * draws no controls anywhere. [hold] counts only while it names the card a held confirm would commit.
+ * [focusedContent] is what the focused tile draws, previewed at the tile level.
  */
-fun CustomGridState.gridEditorChrome(owner: SlotOwner, hold: GridEditorHold?): GridEditorChrome? {
+fun CustomGridState.gridEditorChrome(
+    owner: SlotOwner,
+    hold: GridEditorHold?,
+    focusedContent: CustomGridTileContent?
+): GridEditorChrome? {
     val editor = editor ?: return null
+    val previewed = focusedTile?.takeIf { editor.level == EditorLevel.TILE }
     return GridEditorChrome(
         owner = owner,
         level = editor.level,
@@ -86,6 +98,8 @@ fun CustomGridState.gridEditorChrome(owner: SlotOwner, hold: GridEditorHold?): G
         scrolling = isScrolling,
         folderName = (openFolder?.target as? HomeTileTargetRef.Folder)?.name?.takeIf { isFolderZoomed },
         showsControls = !isEditing || editor.solo != null,
+        showsStrip = showsEditorStrip,
+        tilePreview = previewed?.let { tile -> focusedContent?.let { GridEditorTilePreview(tile, it) } },
         cards = editorStrip,
         cardIndex = editor.cardIndex,
         stripFocused = editor.area == EditorArea.STRIP,

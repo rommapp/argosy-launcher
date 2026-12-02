@@ -57,12 +57,15 @@ import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.SurfaceRole
+import com.nendo.argosy.ui.theme.backdrop.LocalSurfaceBackdrop
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
+import com.nendo.argosy.ui.theme.generated.DimensionTokens
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.util.clickableNoFocus
 
 private val LIST_MAX_WIDTH = ComponentDefaults.FullScreenPicker.listMaxWidthDp.dp
 private val ROW_HEIGHT = ComponentDefaults.FullScreenPicker.rowHeightDp.dp
+private val SINGLE_LINE_ROW_HEIGHT = DimensionTokens.Layout.menuRowHeight.dp
 private val THUMB_WIDTH = ComponentDefaults.FullScreenPicker.thumbWidthDp.dp
 private val PREVIEW_WIDTH = ComponentDefaults.FullScreenPicker.previewWidthDp.dp
 private val DRAWER_MIN_WIDTH = ComponentDefaults.FullScreenPicker.drawerMinWidthDp.dp
@@ -385,10 +388,12 @@ private fun PickerHeader(row: PickerRow) {
 private fun PickerRowItem(row: PickerRow, compact: Boolean, isFocused: Boolean, onClick: () -> Unit) {
     val theme = LocalArgosyTheme.current
     val shape = RoundedCornerShape(Dimens.radiusControl)
+    val themed = LocalSurfaceBackdrop.current.enabled
+    val rowHeight = if (row.isSingleLine) SINGLE_LINE_ROW_HEIGHT else ROW_HEIGHT
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .then(if (compact) Modifier.heightIn(min = ROW_HEIGHT) else Modifier.height(ROW_HEIGHT))
+            .then(if (compact) Modifier.heightIn(min = rowHeight) else Modifier.height(rowHeight))
             .clip(shape)
             .argosyFocusIndicators(
                 focused = isFocused,
@@ -405,13 +410,16 @@ private fun PickerRowItem(row: PickerRow, compact: Boolean, isFocused: Boolean, 
         PickerThumb(row)
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = row.title.ifBlank { row.titleRes?.let { stringResource(it) }.orEmpty() },
+                text = row.themeTitle?.takeIf { themed }
+                    ?: row.title.ifBlank { row.titleRes?.let { stringResource(it) }.orEmpty() },
                 style = MaterialTheme.typography.bodyLarge,
                 color = theme.textPrimary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            val subtitle = row.subtitle ?: row.subtitleRes?.let { stringResource(it) }
+            val subtitle = row.themeSubtitle?.takeIf { themed }
+                ?: row.subtitle
+                ?: row.subtitleRes?.let { stringResource(it) }
             if (!subtitle.isNullOrBlank()) {
                 Text(
                     text = subtitle,

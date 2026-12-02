@@ -27,6 +27,7 @@
     <string name="home_footer_tile_picker_tab">Вкладка</string>
     <string name="home_footer_tile_picker_jump">Переход</string>
     <string name="home_footer_tile_picker_search">Поиск</string>
+    <string name="home_footer_tile_picker_back">Назад</string>
 
     <string name="home_footer_editor_level">Уровень</string>
     <string name="home_footer_editor_options">Параметры</string>
@@ -112,6 +113,7 @@
     <string name="home_footer_editor_hold_settings">Удерживайте для настроек</string>
     <string name="home_footer_editor_keep">Оставить</string>
     <string name="home_footer_editor_revert">Вернуть</string>
+    <string name="home_footer_editor_add_page">Добавить страницу</string>
     <string name="home_editor_value_blur_images_only">Только изображения</string>
     <string name="home_editor_value_dim_default">По умолчанию</string>
     <string name="home_editor_value_dim_no_backdrop">Нет фона</string>

@@ -394,6 +394,8 @@
     <string name="ui_page_chooser_source_cover_glow_subtitle">取自所选游戏封面的柔和色彩</string>
     <string name="ui_page_chooser_source_none">无背景</string>
     <string name="ui_page_chooser_source_none_subtitle">显示启动器自带的背景</string>
+    <string name="ui_page_chooser_source_theme">主题背景</string>
+    <string name="ui_page_chooser_source_theme_subtitle">启动器自带的背景</string>
     <string name="ui_page_chooser_art_background">背景图</string>
     <string name="ui_page_chooser_art_cover">封面</string>
     <string name="ui_page_chooser_art_screenshot">截图%1$d</string>

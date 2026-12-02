@@ -6,7 +6,9 @@ import com.nendo.argosy.domain.model.HomeTile
 import com.nendo.argosy.domain.model.HomeTileTargetRef
 import com.nendo.argosy.domain.model.TileRect
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class GridEditorFooterTest {
@@ -145,10 +147,63 @@ class GridEditorFooterTest {
             listOf(
                 InputButton.LB_RB to R.string.home_footer_tile_picker_tab,
                 InputButton.LT_RT to R.string.home_footer_tile_picker_jump,
-                InputButton.Y to R.string.home_footer_tile_picker_search
+                InputButton.Y to R.string.home_footer_tile_picker_search,
+                InputButton.B to R.string.home_footer_tile_picker_back
             ),
             tabbed.footerHints().map { it.button to it.labelRes }
         )
-        assertEquals(emptyList<EditorFooterHint>(), plain.footerHints())
+        assertEquals(
+            listOf(InputButton.B to R.string.home_footer_tile_picker_back),
+            plain.footerHints().map { it.button to it.labelRes }
+        )
+    }
+
+    @Test
+    fun `the add page stub offers adding a page at the tile and page levels`() {
+        val addPage = InputButton.A to R.string.home_footer_editor_add_page
+        val onStub = { level: EditorLevel, area: EditorArea ->
+            grid(GridEditorState(level = level, area = area)).copy(page = 2)
+        }
+
+        assertTrue(addPage in hints(onStub(EditorLevel.TILE, EditorArea.GRID)).orEmpty())
+        assertTrue(addPage in hints(onStub(EditorLevel.PAGE, EditorArea.GRID)).orEmpty())
+        assertFalse(addPage in hints(onStub(EditorLevel.TILE, EditorArea.PILL)).orEmpty())
+        assertFalse(addPage in hints(onStub(EditorLevel.ALL, EditorArea.GRID)).orEmpty())
+        assertFalse(addPage in hints(grid(GridEditorState(level = EditorLevel.TILE))).orEmpty())
+    }
+
+    @Test
+    fun `an engaged card keeps keep and revert at every level`() {
+        val keepRevert = listOf(
+            InputButton.A to R.string.home_footer_editor_keep,
+            InputButton.B to R.string.home_footer_editor_revert
+        )
+        val columns = grid(
+            GridEditorState(
+                level = EditorLevel.ALL,
+                area = EditorArea.STRIP,
+                solo = EditorSolo(EditorCardId.COLUMNS, 0, entryConfig = com.nendo.argosy.domain.model.CustomGridConfig())
+            )
+        )
+
+        assertEquals(keepRevert, hints(columns))
+    }
+
+    @Test
+    fun `the grid cursor shows only at the tile and folder levels while the grid holds the d-pad`() {
+        assertTrue(grid(editor = null).showsGridCursor)
+        assertTrue(grid(GridEditorState(level = EditorLevel.TILE)).showsGridCursor)
+        assertFalse(grid(GridEditorState(level = EditorLevel.PAGE)).showsGridCursor)
+        assertFalse(grid(GridEditorState(level = EditorLevel.ALL)).showsGridCursor)
+        assertFalse(grid(GridEditorState(level = EditorLevel.TILE, area = EditorArea.STRIP)).showsGridCursor)
+        assertFalse(grid(GridEditorState(level = EditorLevel.TILE, area = EditorArea.PILL)).showsGridCursor)
+    }
+
+    @Test
+    fun `the strip scrolls to the focused card only while it holds the d-pad`() {
+        assertEquals(3, stripScrollIndex(focused = true, cardIndex = 3, cardCount = 5))
+        assertEquals(4, stripScrollIndex(focused = true, cardIndex = 9, cardCount = 5))
+        assertEquals(0, stripScrollIndex(focused = false, cardIndex = 3, cardCount = 5))
+        assertEquals(0, stripScrollIndex(focused = true, cardIndex = 3, cardCount = 0))
     }
 }

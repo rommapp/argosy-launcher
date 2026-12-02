@@ -359,13 +359,14 @@ fun FooterBar(
     hints: List<Pair<InputButton, String>>,
     modifier: Modifier = Modifier,
     onHintClick: ((InputButton) -> Unit)? = null,
-    trailingContent: @Composable (() -> Unit)? = null
+    trailingContent: @Composable (() -> Unit)? = null,
+    forceVisible: Boolean = false
 ) {
     val backgroundColor = footerSurfaceColor()
     var measuredWidth by remember { mutableIntStateOf(0) }
     var trailingWidth by remember { mutableIntStateOf(0) }
 
-    val quiet = hints.all { isObviousHint(it.first) }
+    val quiet = !forceVisible && hints.all { isObviousHint(it.first) }
     var displayHints by remember { mutableStateOf(hints) }
     if (!quiet) displayHints = hints
     val collapseProgress = footerCollapseProgress(quiet)
@@ -544,7 +545,8 @@ private fun TappableFooterHint(
 fun SubtleFooterBar(
     hints: List<Pair<InputButton, String>>,
     modifier: Modifier = Modifier,
-    onHintClick: ((InputButton) -> Unit)? = null
+    onHintClick: ((InputButton) -> Unit)? = null,
+    forceVisible: Boolean = false
 ) {
-    FooterBar(hints = hints, modifier = modifier, onHintClick = onHintClick)
+    FooterBar(hints = hints, modifier = modifier, onHintClick = onHintClick, forceVisible = forceVisible)
 }

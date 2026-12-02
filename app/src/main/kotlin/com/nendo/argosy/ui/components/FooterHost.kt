@@ -139,7 +139,8 @@ fun FooterHost(
             FooterVariant.SUBTLE -> SubtleFooterBar(
                 hints = entry.hints.map { it.button to it.action },
                 modifier = modifier,
-                onHintClick = entry.onHintClick
+                onHintClick = entry.onHintClick,
+                forceVisible = entry.forced
             )
             else -> FooterBarWithState(
                 hints = entry?.hints ?: emptyList(),

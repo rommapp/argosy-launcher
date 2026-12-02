@@ -27,6 +27,7 @@
     <string name="home_footer_tile_picker_tab">टैब</string>
     <string name="home_footer_tile_picker_jump">जंप</string>
     <string name="home_footer_tile_picker_search">खोजें</string>
+    <string name="home_footer_tile_picker_back">वापस</string>
 
     <string name="home_footer_editor_level">स्तर</string>
     <string name="home_footer_editor_options">विकल्प</string>
@@ -112,6 +113,7 @@
     <string name="home_footer_editor_hold_settings">सेटिंग्स के लिए दबाए रखें</string>
     <string name="home_footer_editor_keep">रखें</string>
     <string name="home_footer_editor_revert">पहले जैसा करें</string>
+    <string name="home_footer_editor_add_page">एक पेज जोड़ें</string>
     <string name="home_editor_value_blur_images_only">केवल चित्र</string>
     <string name="home_editor_value_dim_default">डिफ़ॉल्ट</string>
     <string name="home_editor_value_dim_no_backdrop">कोई पृष्ठभूमि नहीं</string>

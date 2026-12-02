@@ -27,6 +27,7 @@
     <string name="home_footer_tile_picker_tab">Onglet</string>
     <string name="home_footer_tile_picker_jump">Sauter</string>
     <string name="home_footer_tile_picker_search">Rechercher</string>
+    <string name="home_footer_tile_picker_back">Retour</string>
 
     <string name="home_footer_editor_level">Niveau</string>
     <string name="home_footer_editor_options">Options</string>
@@ -112,6 +113,7 @@
     <string name="home_footer_editor_hold_settings">Maintenir pour les réglages</string>
     <string name="home_footer_editor_keep">Garder</string>
     <string name="home_footer_editor_revert">Annuler</string>
+    <string name="home_footer_editor_add_page">Ajouter une page</string>
     <string name="home_editor_value_blur_images_only">Images uniquement</string>
     <string name="home_editor_value_dim_default">Par défaut</string>
     <string name="home_editor_value_dim_no_backdrop">Aucun arrière-plan</string>

@@ -3,7 +3,9 @@ package com.nendo.argosy.ui.components
 import com.nendo.argosy.R
 import com.nendo.argosy.data.local.entity.PageAudioKind
 import com.nendo.argosy.data.local.entity.PageBackgroundKind
+import com.nendo.argosy.domain.model.HomeScrollAxis
 import com.nendo.argosy.domain.model.HomeTileTargetRef
+import com.nendo.argosy.domain.model.sectionHolding
 
 /**
  * What the full-screen picker draws for the picker [CustomGridState.activePicker] names, or null
@@ -68,6 +70,8 @@ private fun CustomGridState.pageChooserUi(chooser: PageChooserState): FullScreen
                 subtitle = entry.subtitle,
                 imagePath = entry.previewPath,
                 isHeader = entry.isHeader,
+                themeTitle = entry.themeLabel,
+                themeSubtitle = entry.themeSubtitle,
                 isCurrent = chooser.kind != PageChooserKind.DECOR &&
                     entry.action?.let { isCurrentChoice(it, settings, chooser.gameId, focusGameId) } == true
             )
@@ -87,6 +91,25 @@ private fun CustomGridState.pageChooserUi(chooser: PageChooserState): FullScreen
         emptyRes = R.string.ui_page_chooser_empty,
         previewPath = focused?.previewPath?.takeIf { chooser.kind == PageChooserKind.DECOR }
     )
+}
+
+/**
+ * Whether the Music chooser for [chooser] offers the sound of a video tile: the page or section it
+ * sets holds a media tile, or already plays one.
+ */
+fun CustomGridState.offersTileAudio(chooser: PageChooserState): Boolean {
+    if (chooserSettings(chooser).audioKind == PageAudioKind.TILE) return true
+    val axis = scrollAxis
+    val section = chooser.sectionStart
+    val tiles = if (axis == null || section == null) {
+        tilesOnPage(chooser.page)
+    } else {
+        tilesOnPage(chooser.page).filter { tile ->
+            val line = if (axis == HomeScrollAxis.VERTICAL) tile.rect.rowIndex else tile.rect.columnIndex
+            sectionHolding(line, sectionSettings.keys) == section
+        }
+    }
+    return tiles.any { it.target is HomeTileTargetRef.Media || it.target is HomeTileTargetRef.LocalMedia }
 }
 
 private fun CustomGridState.chooserSettings(chooser: PageChooserState): GridPageSettings {

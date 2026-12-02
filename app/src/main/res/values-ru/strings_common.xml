@@ -436,6 +436,8 @@
     <string name="ui_page_chooser_source_cover_glow_subtitle">Мягкие цвета обложки выбранной игры</string>
     <string name="ui_page_chooser_source_none">Без фона</string>
     <string name="ui_page_chooser_source_none_subtitle">Показать собственный фон лаунчера</string>
+    <string name="ui_page_chooser_source_theme">Фон темы</string>
+    <string name="ui_page_chooser_source_theme_subtitle">Собственный фон лаунчера</string>
     <string name="ui_page_chooser_art_background">Фоновое изображение</string>
     <string name="ui_page_chooser_art_cover">Обложка</string>
     <string name="ui_page_chooser_art_screenshot">Скриншот %1$d</string>

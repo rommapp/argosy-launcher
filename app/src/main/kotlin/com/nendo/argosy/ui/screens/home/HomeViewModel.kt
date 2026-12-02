@@ -43,6 +43,7 @@ import com.nendo.argosy.domain.model.stackSource
 import com.nendo.argosy.domain.model.MediaTilePlayback
 import com.nendo.argosy.ui.components.AutoGridMove
 import com.nendo.argosy.ui.components.autoGridMove
+import com.nendo.argosy.ui.components.offersTileAudio
 import com.nendo.argosy.ui.home.grid.runGridEditorCommand
 import com.nendo.argosy.ui.screens.home.delegates.GameMenuAction
 import com.nendo.argosy.ui.screens.home.delegates.GameMenuRunningRows
@@ -293,6 +294,11 @@ class HomeViewModel @Inject constructor(
         owner = com.nendo.argosy.ui.dualscreen.SlotOwner.of("home.gridEditor", this),
         grid = _uiState.map { state ->
             state.customGrid.takeIf { state.layoutKind == HomeLayoutKind.CUSTOM_GRID }
+        },
+        focusedContent = _uiState.map { state ->
+            state.customGrid.focusedTile
+                ?.takeIf { state.customGrid.editor?.level == com.nendo.argosy.ui.components.EditorLevel.TILE }
+                ?.let { tile -> state.tileContentFor(tile, context) }
         },
         channels = DualScreenManagerHolder.instanceFlow.map { it?.gridEditorChannel },
         onCommand = { command -> customGrid.runGridEditorCommand(command) }
@@ -1206,8 +1212,14 @@ class HomeViewModel @Inject constructor(
      */
     private suspend fun pageChooserEntriesFor(
         chooser: com.nendo.argosy.ui.components.PageChooserState
-    ): List<com.nendo.argosy.ui.components.PageChooserEntry> =
-        pageChooserEntrySource.entriesFor(chooser, _uiState.value.customGrid.focusedCollection)
+    ): List<com.nendo.argosy.ui.components.PageChooserEntry> {
+        val grid = _uiState.value.customGrid
+        return pageChooserEntrySource.entriesFor(
+            chooser = chooser,
+            focusedCollection = grid.focusedCollection,
+            offersTileAudio = grid.offersTileAudio(chooser)
+        )
+    }
 
     private suspend fun firstGameInCollection(collectionId: Long): Long? =
         collectionRepository.getGamesInCollection(collectionId).firstOrNull()?.id

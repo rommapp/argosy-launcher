@@ -133,8 +133,10 @@ fun EditorCardStrip(
     }
     val index = focusedIndex.coerceIn(0, cards.lastIndex)
     val listState = rememberLazyListState()
-    LaunchedEffect(index, cards.size, focused, solo?.cardId) {
-        listState.animateScrollToItemCentered(index, reduced)
+    val scrollIndex = stripScrollIndex(focused, index, cards.size)
+    val cardIds = remember(cards) { cards.map { it.id } }
+    LaunchedEffect(scrollIndex, cardIds, solo?.cardId) {
+        listState.animateScrollToItemCentered(scrollIndex, reduced)
     }
     LazyRow(
         state = listState,
@@ -163,6 +165,12 @@ fun EditorCardStrip(
         }
     }
 }
+
+/**
+ * The card the strip scrolls to: the focused card while the strip holds the d-pad, else its first.
+ */
+fun stripScrollIndex(focused: Boolean, cardIndex: Int, cardCount: Int): Int =
+    if (focused && cardCount > 0) cardIndex.coerceIn(0, cardCount - 1) else 0
 
 @Composable
 private fun EditorEmptyStrip(modifier: Modifier) {

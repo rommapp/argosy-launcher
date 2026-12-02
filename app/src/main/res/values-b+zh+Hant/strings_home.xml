@@ -27,6 +27,7 @@
     <string name="home_footer_tile_picker_tab">分頁</string>
     <string name="home_footer_tile_picker_jump">跳至</string>
     <string name="home_footer_tile_picker_search">搜尋</string>
+    <string name="home_footer_tile_picker_back">返回</string>
 
     <string name="home_footer_editor_level">層級</string>
     <string name="home_footer_editor_options">選項</string>
@@ -112,6 +113,7 @@
     <string name="home_footer_editor_hold_settings">按住開啟設定</string>
     <string name="home_footer_editor_keep">保留</string>
     <string name="home_footer_editor_revert">還原</string>
+    <string name="home_footer_editor_add_page">新增頁面</string>
     <string name="home_editor_value_blur_images_only">僅限圖片</string>
     <string name="home_editor_value_dim_default">預設</string>
     <string name="home_editor_value_dim_no_backdrop">無背景</string>

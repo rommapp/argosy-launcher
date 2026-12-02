@@ -134,15 +134,17 @@ sealed interface PageChooserAction {
 }
 
 /**
- * A row in the page chooser. A header labels the group beneath it and is skipped by the cursor, so
- * a long list reads as sections rather than one run of rows.
+ * A row in the page chooser. A header labels the group beneath it and is skipped by the cursor.
+ * [themeLabel] and [themeSubtitle] replace [label] and [subtitle] while the theme draws a backdrop.
  */
 data class PageChooserEntry(
     val label: String,
     val subtitle: String? = null,
     val previewPath: String? = null,
     val isHeader: Boolean = false,
-    val action: PageChooserAction? = null
+    val action: PageChooserAction? = null,
+    val themeLabel: String? = null,
+    val themeSubtitle: String? = null
 )
 
 /**
@@ -614,14 +616,24 @@ data class CustomGridState(
         get() = editor != null
 
     /**
-     * Whether the grid draws its cursor: false while a picker, the level pill, the card strip or the
-     * All pages thumbnails hold the d-pad.
+     * Whether the grid draws its cursor: never under a picker, and in edit mode only at the tile and
+     * folder levels while the grid holds the d-pad.
      */
     val showsGridCursor: Boolean
         get() {
             if (activePicker != null) return false
             val editor = editor ?: return true
-            return editor.level != EditorLevel.ALL && editor.area == EditorArea.GRID
+            val tileLevel = editor.level == EditorLevel.TILE || editor.level == EditorLevel.FOLDER
+            return tileLevel && editor.area == EditorArea.GRID
+        }
+
+    /**
+     * Whether edit mode draws its card strip: everywhere but the add-a-page stub below All pages.
+     */
+    val showsEditorStrip: Boolean
+        get() {
+            val editor = editor ?: return false
+            return !isOnAddPage || editor.level == EditorLevel.ALL
         }
 
     /**

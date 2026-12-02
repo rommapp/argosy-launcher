@@ -7,6 +7,7 @@ import com.nendo.argosy.domain.model.HomeTile
 import com.nendo.argosy.domain.model.HomeTileTargetRef
 import com.nendo.argosy.domain.model.TileRect
 import com.nendo.argosy.ui.components.CustomGridState
+import com.nendo.argosy.ui.components.CustomGridTileContent
 import com.nendo.argosy.ui.components.EditorArea
 import com.nendo.argosy.ui.components.EditorCardId
 import com.nendo.argosy.ui.components.EditorLevel
@@ -51,6 +52,7 @@ class GridEditorChromePublisherTest {
     )
 
     private val grid = MutableStateFlow<CustomGridState?>(editing)
+    private val focusedContent = MutableStateFlow<CustomGridTileContent?>(null)
     private val relay = GridEditorChromeRelay()
     private val channels = MutableStateFlow<GridEditorChromeRelay?>(relay)
     private val commands = mutableListOf<GridEditorCommand>()
@@ -59,6 +61,7 @@ class GridEditorChromePublisherTest {
         scope = scope,
         owner = owner,
         grid = grid,
+        focusedContent = focusedContent,
         channels = channels,
         onCommand = { commands += it }
     ).also { runCurrent() }
@@ -71,7 +74,20 @@ class GridEditorChromePublisherTest {
         publisher.show()
         runCurrent()
 
-        assertEquals(editing.gridEditorChrome(owner, hold = null), relay.chrome.value)
+        assertEquals(editing.gridEditorChrome(owner, hold = null, focusedContent = null), relay.chrome.value)
+    }
+
+    @Test
+    fun `the focused tile's look reaches the published preview`() = runTest(UnconfinedTestDispatcher()) {
+        publisher().show()
+        runCurrent()
+        assertNull(relay.chrome.value?.tilePreview)
+
+        val content = CustomGridTileContent(game = null, label = "Ico")
+        focusedContent.value = content
+        runCurrent()
+
+        assertEquals(content, relay.chrome.value?.tilePreview?.content)
     }
 
     @Test

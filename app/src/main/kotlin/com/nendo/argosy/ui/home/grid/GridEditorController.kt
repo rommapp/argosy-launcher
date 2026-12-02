@@ -119,10 +119,16 @@ class GridEditorController(
     }
 
     private fun moveOnGrid(direction: GridDirection2D): EditorPress {
-        val level = read().editor?.level
+        val before = read()
+        val level = before.editor?.level
         if (level == EditorLevel.ALL) return moveOnThumbs(direction)
         val moved = if (level == EditorLevel.FOLDER) folders.moveFocus(direction) else grid.moveFocus(direction)
-        if (moved) return EditorPress.DONE
+        if (moved) {
+            if (read().stripSubject() != before.stripSubject()) {
+                write { it.copy(editor = it.editor?.copy(cardIndex = 0)) }
+            }
+            return EditorPress.DONE
+        }
         return when (direction) {
             GridDirection2D.UP -> focusArea(EditorArea.PILL)
             GridDirection2D.DOWN -> if (read().editorStrip.isEmpty()) {
@@ -722,4 +728,7 @@ class GridEditorController(
     }
 
     private fun pressed(done: Boolean): EditorPress = if (done) EditorPress.DONE else EditorPress.BOUNDARY
+
+    private fun CustomGridState.stripSubject(): Triple<Long?, Long?, List<EditorCardId>> =
+        Triple(focusedTile?.id, focusedFolderMember?.id, editorStrip.map { it.id })
 }

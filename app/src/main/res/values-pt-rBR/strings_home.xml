@@ -27,6 +27,7 @@
     <string name="home_footer_tile_picker_tab">Aba</string>
     <string name="home_footer_tile_picker_jump">Saltar</string>
     <string name="home_footer_tile_picker_search">Buscar</string>
+    <string name="home_footer_tile_picker_back">Voltar</string>
 
     <string name="home_footer_editor_level">Nível</string>
     <string name="home_footer_editor_options">Opções</string>
@@ -112,6 +113,7 @@
     <string name="home_footer_editor_hold_settings">Segure para ajustes</string>
     <string name="home_footer_editor_keep">Manter</string>
     <string name="home_footer_editor_revert">Reverter</string>
+    <string name="home_footer_editor_add_page">Adicionar uma página</string>
     <string name="home_editor_value_blur_images_only">Só imagens</string>
     <string name="home_editor_value_dim_default">Padrão</string>
     <string name="home_editor_value_dim_no_backdrop">Sem fundo</string>

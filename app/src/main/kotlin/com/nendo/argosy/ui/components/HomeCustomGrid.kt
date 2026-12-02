@@ -1523,51 +1523,12 @@ private fun WideTileBox(
                     }
                 }
             }
-            Column(
+            WideTileInfo(
+                content = content,
                 modifier = Modifier
                     .weight(1f)
-                    .padding(Dimens.spacingSm),
-                verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
-            ) {
-                if (content.showName) {
-                    Text(
-                        text = content.label,
-                        style = MaterialTheme.typography.titleSmall,
-                        color = theme.textPrimary,
-                        maxLines = 2,
-                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                    )
-                }
-                val subtitle = content.subtitle
-                if (subtitle != null) {
-                    Text(
-                        text = subtitle,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = theme.textDim,
-                        maxLines = 1,
-                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                    )
-                }
-                content.stats.forEach { stat ->
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(
-                            text = stat.label,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = theme.textMute,
-                            maxLines = 1
-                        )
-                        Text(
-                            text = stat.value,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = theme.textDim,
-                            maxLines = 1
-                        )
-                    }
-                }
-            }
+                    .padding(Dimens.spacingSm)
+            )
         }
         }
         if (editModeLabel != null && isFocused) {
@@ -1577,6 +1538,96 @@ private fun WideTileBox(
 }
 
 private const val WIDE_TILE_COVER_ASPECT = 0.7f
+
+@Composable
+private fun WideTileInfo(content: CustomGridTileContent, modifier: Modifier) {
+    val theme = LocalArgosyTheme.current
+    val subtitle = content.subtitle
+    val headerCount = (if (content.showName) 1 else 0) + (if (subtitle != null) 1 else 0)
+    val gapPx = with(LocalDensity.current) { Dimens.spacingXs.roundToPx() }
+    androidx.compose.ui.layout.Layout(
+        modifier = modifier,
+        content = {
+            if (content.showName) {
+                Text(
+                    text = content.label,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = theme.textPrimary,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                )
+            }
+            if (subtitle != null) {
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = theme.textDim,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                )
+            }
+            content.stats.forEach { stat ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
+                ) {
+                    Text(
+                        text = stat.label,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = theme.textMute,
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Text(
+                        text = stat.value,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = theme.textDim,
+                        maxLines = 1
+                    )
+                }
+            }
+        }
+    ) { measurables, constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val placeables = measurables.map { it.measure(loose) }
+        val headers = placeables.take(headerCount)
+        val stats = placeables.drop(headerCount)
+        val shownStats = if (constraints.hasBoundedHeight) {
+            fittingStatRows(constraints.maxHeight, headers.map { it.height }, stats.map { it.height }, gapPx)
+        } else {
+            stats.size
+        }
+        val shown = headers + stats.take(shownStats)
+        val height = shown.sumOf { it.height } + gapPx * (shown.size - 1).coerceAtLeast(0)
+        layout(constraints.maxWidth, height.coerceIn(constraints.minHeight, constraints.maxHeight)) {
+            var y = 0
+            shown.forEach { placeable ->
+                placeable.placeRelative(0, y)
+                y += placeable.height + gapPx
+            }
+        }
+    }
+}
+
+/**
+ * How many stat rows of [statHeights], in order, fit under the [headerHeights] lines in [available]
+ * pixels with [gap] between every two lines. A row that would cross the bottom is dropped with every
+ * row after it.
+ */
+fun fittingStatRows(available: Int, headerHeights: List<Int>, statHeights: List<Int>, gap: Int): Int {
+    var used = headerHeights.sum() + gap * (headerHeights.size - 1).coerceAtLeast(0)
+    var lines = headerHeights.size
+    var fitted = 0
+    for (height in statHeights) {
+        val next = used + (if (lines > 0) gap else 0) + height
+        if (next > available) break
+        used = next
+        lines++
+        fitted++
+    }
+    return fitted
+}
 
 /**
  * What a wide game tile says beside its cover. Only facts that exist are offered: a game with no

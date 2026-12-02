@@ -411,6 +411,8 @@
     <string name="ui_page_chooser_source_cover_glow_subtitle">Cores suaves da capa do jogo em foco</string>
     <string name="ui_page_chooser_source_none">Sem fundo</string>
     <string name="ui_page_chooser_source_none_subtitle">Mostrar o fundo próprio do launcher</string>
+    <string name="ui_page_chooser_source_theme">Fundo do tema</string>
+    <string name="ui_page_chooser_source_theme_subtitle">O fundo próprio do launcher</string>
     <string name="ui_page_chooser_art_background">Arte de fundo</string>
     <string name="ui_page_chooser_art_cover">Capa</string>
     <string name="ui_page_chooser_art_screenshot">Captura de tela %1$d</string>

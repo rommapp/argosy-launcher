@@ -10,6 +10,7 @@ import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.data.repository.PlatformRepository
 import com.nendo.argosy.domain.model.HomeTileTargetRef
 import com.nendo.argosy.domain.model.TileArtSlot
+import com.nendo.argosy.domain.usecase.music.GetBgmTrackGamesUseCase
 import com.nendo.argosy.ui.components.PageChooserAction
 import com.nendo.argosy.ui.components.PageChooserEntry
 import com.nendo.argosy.ui.components.PageChooserKind
@@ -34,20 +35,22 @@ class PageChooserEntrySource @Inject constructor(
     private val gameRepository: GameRepository,
     private val platformRepository: PlatformRepository,
     private val collectionRepository: CollectionRepository,
-    private val bgmPlaylistRepository: BgmPlaylistRepository
+    private val bgmPlaylistRepository: BgmPlaylistRepository,
+    private val getBgmTrackGames: GetBgmTrackGamesUseCase
 ) {
 
     /**
-     * [canBrowseFiles] answers whether the surface can open the file browser. A companion display
-     * cannot yet, so it offers the sources it can reach rather than a row that leads nowhere.
+     * [offersTileAudio] answers whether the Music chooser offers the page's video sound, and
+     * [canBrowseFiles] whether the surface can open the file browser.
      */
     suspend fun entriesFor(
         chooser: PageChooserState,
         focusedCollection: HomeTileTargetRef.Collection?,
+        offersTileAudio: Boolean,
         canBrowseFiles: Boolean = true
     ): List<PageChooserEntry> = when {
         chooser.kind == PageChooserKind.FOCUS_GAME -> focusGameEntries(focusedCollection)
-        chooser.kind == PageChooserKind.MUSIC -> musicEntries()
+        chooser.kind == PageChooserKind.MUSIC -> musicEntries(offersTileAudio)
         chooser.kind == PageChooserKind.DECOR && chooser.gameId != null -> decorArtEntries(chooser.gameId)
         chooser.gameId != null -> gameArtEntries(chooser.gameId)
         chooser.gameTitle != null -> gameArtSourceEntries(chooser.query)
@@ -149,7 +152,9 @@ class PageChooserEntrySource @Inject constructor(
             PageChooserEntry(
                 label = context.getString(R.string.ui_page_chooser_source_none),
                 subtitle = context.getString(R.string.ui_page_chooser_source_none_subtitle),
-                action = PageChooserAction.ClearBackdrop
+                action = PageChooserAction.ClearBackdrop,
+                themeLabel = context.getString(R.string.ui_page_chooser_source_theme),
+                themeSubtitle = context.getString(R.string.ui_page_chooser_source_theme_subtitle)
             )
         )
     }
@@ -202,7 +207,7 @@ class PageChooserEntrySource @Inject constructor(
             }
     }.distinctBy { it.path }
 
-    private suspend fun musicEntries(): List<PageChooserEntry> = buildList {
+    private suspend fun musicEntries(offersTileAudio: Boolean): List<PageChooserEntry> = buildList {
         add(
             PageChooserEntry(
                 label = context.getString(R.string.ui_page_chooser_music_launcher),
@@ -215,14 +220,17 @@ class PageChooserEntrySource @Inject constructor(
                 action = PageChooserAction.UseSilence
             )
         )
-        add(
-            PageChooserEntry(
-                label = context.getString(R.string.ui_page_chooser_music_tile_audio),
-                action = PageChooserAction.UseTileAudio
+        if (offersTileAudio) {
+            add(
+                PageChooserEntry(
+                    label = context.getString(R.string.ui_page_chooser_music_tile_audio),
+                    action = PageChooserAction.UseTileAudio
+                )
             )
-        )
+        }
         val tracks = bgmPlaylistRepository.playableTracks()
         if (tracks.isEmpty()) return@buildList
+        val games = getBgmTrackGames(tracks.mapNotNull { it.gameFileId })
         add(
             PageChooserEntry(
                 label = context.getString(R.string.ui_page_chooser_music_soundtracks_header),
@@ -233,6 +241,7 @@ class PageChooserEntrySource @Inject constructor(
             add(
                 PageChooserEntry(
                     label = track.displayName,
+                    subtitle = track.gameFileId?.let { games[it]?.title },
                     action = PageChooserAction.UseTrack(track.filePath)
                 )
             )

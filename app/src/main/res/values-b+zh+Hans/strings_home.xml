@@ -27,6 +27,7 @@
     <string name="home_footer_tile_picker_tab">标签页</string>
     <string name="home_footer_tile_picker_jump">跳转</string>
     <string name="home_footer_tile_picker_search">搜索</string>
+    <string name="home_footer_tile_picker_back">返回</string>
 
     <string name="home_footer_editor_level">层级</string>
     <string name="home_footer_editor_options">选项</string>
@@ -112,6 +113,7 @@
     <string name="home_footer_editor_hold_settings">按住打开设置</string>
     <string name="home_footer_editor_keep">保留</string>
     <string name="home_footer_editor_revert">还原</string>
+    <string name="home_footer_editor_add_page">添加页面</string>
     <string name="home_editor_value_blur_images_only">仅限图片</string>
     <string name="home_editor_value_dim_default">默认</string>
     <string name="home_editor_value_dim_no_backdrop">无背景</string>

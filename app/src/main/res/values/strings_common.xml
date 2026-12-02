@@ -836,6 +836,11 @@
     <string name="ui_page_chooser_source_none">No backdrop</string>
     <!-- Second line under that row. -->
     <string name="ui_page_chooser_source_none_subtitle">Show the launcher\'s own background</string>
+    <!-- The same row while the app's visual theme draws a backdrop of its own, which then shows
+         behind the page. "Theme" is the app's visual theme. -->
+    <string name="ui_page_chooser_source_theme">Theme backdrop</string>
+    <!-- Second line under that row. -->
+    <string name="ui_page_chooser_source_theme_subtitle">The launcher\'s own backdrop</string>
     <!-- Name of one of a game's images: the wide art shown behind it. Noun phrase. -->
     <string name="ui_page_chooser_art_background">Background art</string>
     <!-- Name of one of a game's images: its box front. Noun. -->

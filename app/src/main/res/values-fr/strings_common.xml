@@ -437,6 +437,8 @@
     <string name="ui_page_chooser_source_cover_glow_subtitle">Couleurs douces de la jaquette du jeu sélectionné</string>
     <string name="ui_page_chooser_source_none">Aucun arrière-plan</string>
     <string name="ui_page_chooser_source_none_subtitle">Afficher l\'arrière-plan par défaut du launcher</string>
+    <string name="ui_page_chooser_source_theme">Arrière-plan du thème</string>
+    <string name="ui_page_chooser_source_theme_subtitle">L\'arrière-plan propre au launcher</string>
     <string name="ui_page_chooser_art_background">Illustration d\'arrière-plan</string>
     <string name="ui_page_chooser_art_cover">Jaquette</string>
     <string name="ui_page_chooser_art_screenshot">Capture d\'écran %1$d</string>

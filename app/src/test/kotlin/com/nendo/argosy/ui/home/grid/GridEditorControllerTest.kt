@@ -115,6 +115,22 @@ class GridEditorControllerTest {
     }
 
     @Test
+    fun `the strip keeps its card on return to the grid and starts over on another tile`() {
+        editor.enter(EditorLevel.TILE)
+        editor.move(GridDirection2D.DOWN)
+        editor.move(GridDirection2D.LEFT)
+        val last = state.editorStrip.lastIndex
+
+        editor.move(GridDirection2D.UP)
+        assertEquals(EditorArea.GRID, state.editor?.area)
+        assertEquals(last, state.editor?.cardIndex)
+
+        assertEquals(EditorPress.DONE, editor.move(GridDirection2D.RIGHT))
+        assertEquals(sticker, state.focusedTile)
+        assertEquals(0, state.editor?.cardIndex)
+    }
+
+    @Test
     fun `an empty cell has no strip to enter`() {
         state = state.copy(cell = GridCell(3, 0))
         editor.enter(EditorLevel.TILE)

@@ -12,7 +12,8 @@ data class PickerTab(val key: String, @StringRes val labelRes: Int)
 /**
  * One row of the full-screen picker, named by [title] or, when that is blank, [titleRes].
  * [checked] is null on a single-choice row, where [isCurrent] marks the choice already in effect. A
- * header row is never focused.
+ * header row is never focused. [themeTitle] and [themeSubtitle] replace the title and subtitle while
+ * the theme draws a backdrop of its own.
  */
 data class PickerRow(
     val key: String,
@@ -26,8 +27,22 @@ data class PickerRow(
     val checked: Boolean? = null,
     val isHeader: Boolean = false,
     val needsDownload: Boolean = false,
-    val isCurrent: Boolean = false
-)
+    val isCurrent: Boolean = false,
+    val themeTitle: String? = null,
+    val themeSubtitle: String? = null
+) {
+    val hasThumb: Boolean
+        get() = packageName != null || !posterUrl.isNullOrBlank() || imagePath != null
+
+    val hasSubtitle: Boolean
+        get() = !subtitle.isNullOrBlank() || subtitleRes != null || !themeSubtitle.isNullOrBlank()
+
+    /**
+     * Whether the row takes a single line's height: no subtitle and no thumbnail to make room for.
+     */
+    val isSingleLine: Boolean
+        get() = !hasSubtitle && !hasThumb
+}
 
 data class PickerSearch(
     val query: String,

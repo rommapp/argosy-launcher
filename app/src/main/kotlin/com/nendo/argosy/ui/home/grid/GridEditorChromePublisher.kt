@@ -1,6 +1,7 @@
 package com.nendo.argosy.ui.home.grid
 
 import com.nendo.argosy.ui.components.CustomGridState
+import com.nendo.argosy.ui.components.CustomGridTileContent
 import com.nendo.argosy.ui.components.EditorCardId
 import com.nendo.argosy.ui.dualscreen.GridEditorChromeRelay
 import com.nendo.argosy.ui.dualscreen.GridEditorCommand
@@ -18,14 +19,14 @@ import kotlinx.coroutines.launch
 
 /**
  * Publishes one Home's grid editor controls on [channels]' current relay and runs the touches that
- * come back for [owner]. [grid] is null while Home shows a layout other than the custom grid.
- * Nothing is published until [show] and after [hide]; the controls are withdrawn when edit mode ends,
- * when the relay is replaced and when [scope] ends.
+ * come back for [owner]. [grid] is null while Home shows another layout. Nothing is published until
+ * [show] and after [hide], when edit mode ends, the relay is replaced or [scope] ends.
  */
 class GridEditorChromePublisher(
     scope: CoroutineScope,
     private val owner: SlotOwner,
     grid: Flow<CustomGridState?>,
+    focusedContent: Flow<CustomGridTileContent?>,
     channels: Flow<GridEditorChromeRelay?>,
     onCommand: (GridEditorCommand) -> Unit
 ) {
@@ -37,8 +38,8 @@ class GridEditorChromePublisher(
             channels.distinctUntilChanged().collectLatest { channel ->
                 if (channel == null) return@collectLatest
                 try {
-                    combine(grid, hold, shown) { state, held, isShown ->
-                        state?.takeIf { isShown }?.gridEditorChrome(owner, held)
+                    combine(grid, focusedContent, hold, shown) { state, content, held, isShown ->
+                        state?.takeIf { isShown }?.gridEditorChrome(owner, held, content)
                     }
                         .distinctUntilChanged()
                         .collect { chrome ->

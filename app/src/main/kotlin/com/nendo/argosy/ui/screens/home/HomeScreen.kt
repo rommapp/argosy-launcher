@@ -1277,7 +1277,7 @@ fun HomeScreen(
                     val editorCardEngaged = gridPickerUi == null && grid.editor?.solo != null
                     val stackOnGame = grid.engagedLibraryStackGameIndex != null
                     FooterHints(
-                        forced = editorCardEngaged || grid.engagedLibraryStack,
+                        forced = editorCardEngaged || gridPickerUi != null || grid.engagedLibraryStack,
                         hints = when {
                             grid.engagedLibraryStack -> listOfNotNull(
                                 InputButton.A to if (stackOnGame) {
@@ -1370,6 +1370,7 @@ fun HomeScreen(
                                     InputButton.LB_RB -> viewModel.gridPickers.cycleTab(1)
                                     InputButton.LT_RT -> viewModel.gridPickers.jumpLetter(forward = true)
                                     InputButton.Y -> viewModel.gridPickers.openSearch()
+                                    InputButton.B -> viewModel.gridPickers.back()
                                     else -> Unit
                                 }
                             } else {

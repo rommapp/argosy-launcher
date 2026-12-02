@@ -29,7 +29,11 @@ fun CustomGridState.editorFooterHints(): List<EditorFooterHint>? {
     }
     return buildList {
         add(EditorFooterHint(InputButton.LT_RT, R.string.home_footer_editor_level))
-        val onTile = editor.level == EditorLevel.TILE && editor.area == EditorArea.GRID && focusedTile != null
+        val onGrid = editor.area == EditorArea.GRID
+        if (onGrid && isOnAddPage && (editor.level == EditorLevel.TILE || editor.level == EditorLevel.PAGE)) {
+            add(EditorFooterHint(InputButton.A, R.string.home_footer_editor_add_page))
+        }
+        val onTile = editor.level == EditorLevel.TILE && onGrid && focusedTile != null
         if (onTile) {
             add(EditorFooterHint(InputButton.A, R.string.home_footer_editor_lift))
             if (editorStrip.isNotEmpty()) add(EditorFooterHint(InputButton.A, R.string.home_footer_editor_hold_settings))
@@ -51,4 +55,5 @@ fun FullScreenPickerUi.footerHints(): List<EditorFooterHint> = buildList {
     if (showsTabs) add(EditorFooterHint(InputButton.LB_RB, R.string.home_footer_tile_picker_tab))
     if (jumpsByLetter) add(EditorFooterHint(InputButton.LT_RT, R.string.home_footer_tile_picker_jump))
     if (search != null) add(EditorFooterHint(InputButton.Y, R.string.home_footer_tile_picker_search))
+    add(EditorFooterHint(InputButton.B, R.string.home_footer_tile_picker_back))
 }

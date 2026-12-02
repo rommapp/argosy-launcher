@@ -179,18 +179,20 @@ fun BoxScope.HomeGridEditorHost(
                 onActivateThumb = viewModel::activateEditorThumb
             )
         }
-        EditorCardStrip(
-            cards = grid.editorStrip,
-            focusedIndex = editor.cardIndex,
-            focused = editor.area == EditorArea.STRIP,
-            solo = editor.solo,
-            holdTracker = tracker,
-            onFocusCard = viewModel::focusEditorCard,
-            onStepCard = viewModel::stepEditorCard,
-            onActivateCard = viewModel::activateEditorCard,
-            onSlide = viewModel::slideEditorCard,
-            onHoldConfirmed = viewModel::confirmEditorDestructive
-        )
+        if (grid.showsEditorStrip) {
+            EditorCardStrip(
+                cards = grid.editorStrip,
+                focusedIndex = editor.cardIndex,
+                focused = editor.area == EditorArea.STRIP,
+                solo = editor.solo,
+                holdTracker = tracker,
+                onFocusCard = viewModel::focusEditorCard,
+                onStepCard = viewModel::stepEditorCard,
+                onActivateCard = viewModel::activateEditorCard,
+                onSlide = viewModel::slideEditorCard,
+                onHoldConfirmed = viewModel::confirmEditorDestructive
+            )
+        }
     }
 }
 

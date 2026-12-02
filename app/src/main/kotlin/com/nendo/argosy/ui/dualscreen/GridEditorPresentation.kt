@@ -14,6 +14,7 @@ import com.nendo.argosy.ui.components.EditorCardStrip
 import com.nendo.argosy.ui.components.EditorLevel
 import com.nendo.argosy.ui.components.EditorLevelPill
 import com.nendo.argosy.ui.components.EditorPageThumbRow
+import com.nendo.argosy.ui.components.EditorTilePreview
 import com.nendo.argosy.ui.components.FullScreenPicker
 import com.nendo.argosy.ui.components.frostedVisualChromeHeight
 import com.nendo.argosy.ui.theme.Dimens
@@ -35,23 +36,30 @@ fun GridEditorPresentation(
             .padding(bottom = bottomInset)
     ) {
         if (chrome.showsControls && chrome.picker == null) {
-            EditorLevelPill(
-                level = chrome.level,
-                focused = chrome.pillFocused,
-                scrolling = chrome.scrolling,
-                folderName = chrome.folderName,
-                onLevel = { onCommand(GridEditorCommand.SetLevel(it)) },
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .padding(top = Dimens.spacingLg + frostedVisualChromeHeight + Dimens.spacingSm)
-            )
             Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm),
                 modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth()
-                    .padding(bottom = Dimens.spacingSm)
+                    .fillMaxSize()
+                    .padding(top = Dimens.spacingLg + frostedVisualChromeHeight + Dimens.spacingSm, bottom = Dimens.spacingSm)
             ) {
+                EditorLevelPill(
+                    level = chrome.level,
+                    focused = chrome.pillFocused,
+                    scrolling = chrome.scrolling,
+                    folderName = chrome.folderName,
+                    onLevel = { onCommand(GridEditorCommand.SetLevel(it)) }
+                )
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .padding(horizontal = Dimens.spacingLg, vertical = Dimens.spacingMd)
+                ) {
+                    chrome.tilePreview?.let { preview ->
+                        EditorTilePreview(tile = preview.tile, content = preview.content, modifier = Modifier.fillMaxSize())
+                    }
+                }
                 if (chrome.level == EditorLevel.ALL) {
                     EditorPageThumbRow(
                         thumbs = chrome.thumbs,
@@ -63,19 +71,21 @@ fun GridEditorPresentation(
                         onActivateThumb = { onCommand(GridEditorCommand.ActivateThumb(it)) }
                     )
                 }
-                EditorCardStrip(
-                    cards = chrome.cards,
-                    focusedIndex = chrome.cardIndex,
-                    focused = chrome.stripFocused,
-                    solo = chrome.solo,
-                    holdTracker = null,
-                    mirroredHoldStartedAtMs = chrome.holdStartedAtMs,
-                    onFocusCard = { onCommand(GridEditorCommand.FocusCard(it)) },
-                    onStepCard = { index, delta -> onCommand(GridEditorCommand.StepCard(index, delta)) },
-                    onActivateCard = { onCommand(GridEditorCommand.ActivateCard(it)) },
-                    onSlide = { onCommand(GridEditorCommand.Slide(it)) },
-                    onHoldConfirmed = { onCommand(GridEditorCommand.ConfirmDestructive(it)) }
-                )
+                if (chrome.showsStrip) {
+                    EditorCardStrip(
+                        cards = chrome.cards,
+                        focusedIndex = chrome.cardIndex,
+                        focused = chrome.stripFocused,
+                        solo = chrome.solo,
+                        holdTracker = null,
+                        mirroredHoldStartedAtMs = chrome.holdStartedAtMs,
+                        onFocusCard = { onCommand(GridEditorCommand.FocusCard(it)) },
+                        onStepCard = { index, delta -> onCommand(GridEditorCommand.StepCard(index, delta)) },
+                        onActivateCard = { onCommand(GridEditorCommand.ActivateCard(it)) },
+                        onSlide = { onCommand(GridEditorCommand.Slide(it)) },
+                        onHoldConfirmed = { onCommand(GridEditorCommand.ConfirmDestructive(it)) }
+                    )
+                }
             }
         }
         chrome.picker?.let { picker ->

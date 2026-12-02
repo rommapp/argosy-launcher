@@ -27,6 +27,7 @@
     <string name="home_footer_tile_picker_tab">Pestaña</string>
     <string name="home_footer_tile_picker_jump">Saltar</string>
     <string name="home_footer_tile_picker_search">Buscar</string>
+    <string name="home_footer_tile_picker_back">Atrás</string>
 
     <string name="home_footer_editor_level">Nivel</string>
     <string name="home_footer_editor_options">Opciones</string>
@@ -112,6 +113,7 @@
     <string name="home_footer_editor_hold_settings">Mantén para ajustes</string>
     <string name="home_footer_editor_keep">Conservar</string>
     <string name="home_footer_editor_revert">Revertir</string>
+    <string name="home_footer_editor_add_page">Agregar una página</string>
     <string name="home_editor_value_blur_images_only">Solo imágenes</string>
     <string name="home_editor_value_dim_default">Predeterminado</string>
     <string name="home_editor_value_dim_no_backdrop">Sin fondo</string>

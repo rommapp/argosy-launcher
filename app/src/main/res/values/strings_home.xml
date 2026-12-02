@@ -75,6 +75,9 @@
     <string name="home_footer_tile_picker_jump">Jump</string>
     <!-- Footer hint in the tile picker. Verb: opens the text field for filtering the list. -->
     <string name="home_footer_tile_picker_search">Search</string>
+    <!-- Footer hint while a picker drawer is open over the home grid. Verb: closes the picker or
+         steps back to its previous list. -->
+    <string name="home_footer_tile_picker_back">Back</string>
 
     <!-- Footer hint in the home edit mode. Noun: the triggers switch between editing one tile, one
          page, or all pages. -->
@@ -115,6 +118,9 @@
     <!-- Footer hint while a setting card is engaged in the home edit mode. Verb: puts the value back
          to what it was before the card was engaged. -->
     <string name="home_footer_editor_revert">Revert</string>
+    <!-- Footer hint in the home edit mode while the cursor is on the stub after the last page.
+         Verb phrase: creates a new page. -->
+    <string name="home_footer_editor_add_page">Add a page</string>
 
     <!-- Home edit mode level pill: the inside of an opened folder, shown when the folder has no
          name. -->

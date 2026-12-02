@@ -5,6 +5,7 @@ import com.nendo.argosy.domain.model.HomeTile
 import com.nendo.argosy.domain.model.HomeTileTargetRef
 import com.nendo.argosy.domain.model.TileRect
 import com.nendo.argosy.ui.components.CustomGridState
+import com.nendo.argosy.ui.components.CustomGridTileContent
 import com.nendo.argosy.ui.components.EditorArea
 import com.nendo.argosy.ui.components.EditorCardId
 import com.nendo.argosy.ui.components.EditorLevel
@@ -40,13 +41,46 @@ class GridEditorChromeTest {
         editor = GridEditorState(level = EditorLevel.TILE, area = EditorArea.STRIP, cardIndex = Int.MAX_VALUE)
     )
 
-    private val chrome = onRemove.gridEditorChrome(owner, hold = null)!!
+    private val content = CustomGridTileContent(game = null, label = "Ico")
+
+    private val chrome = onRemove.gridEditorChrome(owner, hold = null, focusedContent = null)!!
 
     private val detail = PresentationSlot.Detail(CompanionDetail(title = "Ico"))
 
     @Test
     fun `a grid outside edit mode has no controls to draw`() {
-        assertNull(onRemove.copy(editor = null).gridEditorChrome(owner, hold = null))
+        assertNull(onRemove.copy(editor = null).gridEditorChrome(owner, hold = null, focusedContent = content))
+    }
+
+    @Test
+    fun `the tile level previews the focused tile with what it draws`() {
+        val shown = onRemove.gridEditorChrome(owner, hold = null, focusedContent = content)
+
+        assertEquals(GridEditorTilePreview(game, content), shown?.tilePreview)
+    }
+
+    @Test
+    fun `the page and all pages levels and an empty cell preview nothing`() {
+        val page = onRemove.copy(editor = GridEditorState(level = EditorLevel.PAGE))
+        val all = onRemove.copy(editor = GridEditorState(level = EditorLevel.ALL))
+        val emptyCell = onRemove.copy(cell = GridCell(3, 0))
+
+        listOf(page, all, emptyCell).forEach { state ->
+            assertNull(state.gridEditorChrome(owner, hold = null, focusedContent = content)?.tilePreview)
+        }
+        assertNull(chrome.tilePreview)
+    }
+
+    @Test
+    fun `the add page stub leaves the strip off below the all pages level`() {
+        val stub = onRemove.copy(page = 2)
+
+        assertTrue(chrome.showsStrip)
+        assertFalse(stub.gridEditorChrome(owner, hold = null, focusedContent = null)!!.showsStrip)
+        assertTrue(
+            stub.copy(editor = GridEditorState(level = EditorLevel.ALL))
+                .gridEditorChrome(owner, hold = null, focusedContent = null)!!.showsStrip
+        )
     }
 
     @Test
@@ -63,14 +97,15 @@ class GridEditorChromeTest {
 
     @Test
     fun `a lifted tile hides the controls`() {
-        val lifted = onRemove.copy(editMode = TileEditMode.MOVE).gridEditorChrome(owner, hold = null)
+        val lifted = onRemove.copy(editMode = TileEditMode.MOVE).gridEditorChrome(owner, hold = null, focusedContent = null)
 
         assertFalse(lifted!!.showsControls)
     }
 
     @Test
     fun `the all pages level carries the page thumbnails`() {
-        val all = onRemove.copy(editor = GridEditorState(level = EditorLevel.ALL)).gridEditorChrome(owner, hold = null)
+        val all = onRemove.copy(editor = GridEditorState(level = EditorLevel.ALL))
+            .gridEditorChrome(owner, hold = null, focusedContent = null)
 
         assertTrue(all!!.thumbs.isNotEmpty())
     }
@@ -79,8 +114,8 @@ class GridEditorChromeTest {
     fun `a hold shows only while it names the card a held confirm commits`() {
         assertEquals(EditorCardId.REMOVE, onRemove.editorHoldTarget)
 
-        val onTarget = onRemove.gridEditorChrome(owner, GridEditorHold(EditorCardId.REMOVE, startedAtMs = 120L))
-        val elsewhere = onRemove.gridEditorChrome(owner, GridEditorHold(EditorCardId.WIDTH, startedAtMs = 120L))
+        val onTarget = onRemove.gridEditorChrome(owner, GridEditorHold(EditorCardId.REMOVE, startedAtMs = 120L), null)
+        val elsewhere = onRemove.gridEditorChrome(owner, GridEditorHold(EditorCardId.WIDTH, startedAtMs = 120L), null)
 
         assertEquals(120L, onTarget?.holdStartedAtMs)
         assertNull(elsewhere?.holdStartedAtMs)

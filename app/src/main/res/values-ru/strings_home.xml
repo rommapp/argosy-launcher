@@ -47,6 +47,9 @@
     <string name="home_footer_game_play">Играть</string>
     <string name="home_footer_game_download">Скачать</string>
     <string name="home_footer_game_resume_download">Продолжить</string>
+    <string name="home_footer_game_queued">В очереди</string>
+    <string name="home_footer_game_downloading">Загрузка</string>
+    <string name="home_footer_game_extracting">Распаковка</string>
     <string name="home_footer_game_favorite">В избранное</string>
     <string name="home_footer_game_unfavorite">Убрать из избранного</string>
     <string name="home_footer_game_details">Детали</string>

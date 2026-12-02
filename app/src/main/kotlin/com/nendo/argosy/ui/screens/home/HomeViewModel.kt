@@ -2185,6 +2185,7 @@ class HomeViewModel @Inject constructor(
             allowVariantPrompt = false,
             start = GameStart(gameId = gameId, overrideDisplayId = displayId, onFailure = { showLaunchFailed() })
         )
+            HomeGameActivation.IN_PROGRESS -> Unit
     }
 
     private fun showLaunchFailed() {

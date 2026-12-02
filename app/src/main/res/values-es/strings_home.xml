@@ -47,6 +47,9 @@
     <string name="home_footer_game_play">Jugar</string>
     <string name="home_footer_game_download">Descargar</string>
     <string name="home_footer_game_resume_download">Reanudar</string>
+    <string name="home_footer_game_queued">En cola</string>
+    <string name="home_footer_game_downloading">Descargando</string>
+    <string name="home_footer_game_extracting">Extrayendo</string>
     <string name="home_footer_game_favorite">Agregar a favoritos</string>
     <string name="home_footer_game_unfavorite">Quitar de favoritos</string>
     <string name="home_footer_game_details">Detalles</string>

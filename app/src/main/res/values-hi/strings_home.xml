@@ -47,6 +47,9 @@
     <string name="home_footer_game_play">प्ले</string>
     <string name="home_footer_game_download">डाउनलोड</string>
     <string name="home_footer_game_resume_download">फिर से शुरू करें</string>
+    <string name="home_footer_game_queued">कतार में</string>
+    <string name="home_footer_game_downloading">डाउनलोड हो रहा है</string>
+    <string name="home_footer_game_extracting">एक्सट्रैक्ट हो रहा है</string>
     <string name="home_footer_game_favorite">पसंदीदा</string>
     <string name="home_footer_game_unfavorite">पसंदीदा हटाएं</string>
     <string name="home_footer_game_details">विवरण</string>

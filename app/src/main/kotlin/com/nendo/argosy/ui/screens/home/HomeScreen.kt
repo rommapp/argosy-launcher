@@ -1369,6 +1369,9 @@ fun HomeScreen(
                                         HomeGamePrimaryAction.PLAY -> R.string.home_footer_game_play
                                         HomeGamePrimaryAction.RESUME_DOWNLOAD ->
                                             R.string.home_footer_game_resume_download
+                                        HomeGamePrimaryAction.QUEUED -> R.string.home_footer_game_queued
+                                        HomeGamePrimaryAction.DOWNLOADING -> R.string.home_footer_game_downloading
+                                        HomeGamePrimaryAction.EXTRACTING -> R.string.home_footer_game_extracting
                                         HomeGamePrimaryAction.STREAM -> R.string.stream_home_footer_stream
                                         HomeGamePrimaryAction.DOWNLOAD -> R.string.home_footer_game_download
                                     }

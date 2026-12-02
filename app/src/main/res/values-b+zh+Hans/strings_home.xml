@@ -47,6 +47,9 @@
     <string name="home_footer_game_play">开始</string>
     <string name="home_footer_game_download">下载</string>
     <string name="home_footer_game_resume_download">继续</string>
+    <string name="home_footer_game_queued">排队中</string>
+    <string name="home_footer_game_downloading">下载中</string>
+    <string name="home_footer_game_extracting">解压中</string>
     <string name="home_footer_game_favorite">收藏</string>
     <string name="home_footer_game_unfavorite">取消收藏</string>
     <string name="home_footer_game_details">详情</string>

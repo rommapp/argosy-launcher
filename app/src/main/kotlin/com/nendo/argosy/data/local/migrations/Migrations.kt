@@ -4578,6 +4578,25 @@ object Migration_236_237 : Migration(236, 237) {
     }
 }
 
+/**
+ * Gives grid pages a grid kind, a section start line, a blur and a dim, and re-keys their unique
+ * index on all four keys so scrolling-grid sections sit beside pages. Gives tiles a fill-row flag.
+ */
+object Migration_237_238 : Migration(237, 238) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `home_grid_pages` ADD COLUMN `gridKind` TEXT NOT NULL DEFAULT 'PAGED'")
+        db.execSQL("ALTER TABLE `home_grid_pages` ADD COLUMN `startLine` INTEGER NOT NULL DEFAULT 0")
+        db.execSQL("ALTER TABLE `home_grid_pages` ADD COLUMN `blurPercent` INTEGER")
+        db.execSQL("ALTER TABLE `home_grid_pages` ADD COLUMN `dimPercent` INTEGER")
+        db.execSQL("DROP INDEX IF EXISTS `index_home_grid_pages_ownerUserId_sortOrder`")
+        db.execSQL(
+            "CREATE UNIQUE INDEX IF NOT EXISTS `index_home_grid_pages_ownerUserId_gridKind_sortOrder_startLine` " +
+                "ON `home_grid_pages` (`ownerUserId`, `gridKind`, `sortOrder`, `startLine`)"
+        )
+        db.execSQL("ALTER TABLE `home_tiles` ADD COLUMN `fillRow` INTEGER NOT NULL DEFAULT 0")
+    }
+}
+
 object Migration_203_204 : Migration(203, 204) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL(

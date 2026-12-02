@@ -484,7 +484,8 @@ class HomeViewModel @Inject constructor(
                 autoFit = grid.autoFit,
                 storedPages = grid.pageCount,
                 scrollAxis = grid.scrollAxis,
-                pageSettings = firstFrameCache.pageSettings ?: base.customGrid.pageSettings
+                pageSettings = firstFrameCache.pageSettings ?: base.customGrid.pageSettings,
+                sectionSettings = firstFrameCache.sectionSettings ?: base.customGrid.sectionSettings
             )
         )
         val tiles = firstFrameCache.tiles?.takeIf { it.gridKind == grid.gridKind } ?: return seeded
@@ -1207,7 +1208,9 @@ class HomeViewModel @Inject constructor(
                 }
         }
         customGrid.observePageSettings {
-            firstFrameCache.pageSettings = _uiState.value.customGrid.pageSettings
+            val grid = _uiState.value.customGrid
+            firstFrameCache.pageSettings = grid.pageSettings
+            firstFrameCache.sectionSettings = grid.sectionSettings
             applyPageAudio()
         }
     }

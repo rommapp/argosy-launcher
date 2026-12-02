@@ -128,6 +128,11 @@ class HomeTileRepository @Inject constructor(
         homeTileDao.update(row.copy(coverScale = scale.name))
     }
 
+    suspend fun setFillRow(tileId: Long, fillRow: Boolean) {
+        val row = homeTileDao.getById(tileId) ?: return
+        homeTileDao.update(row.copy(fillRow = fillRow))
+    }
+
     /**
      * Changes what a stored tile points at, reading its page, rectangle and cover scale from the
      * stored row. The span only grows when the new target's minimum demands it. The playlist is
@@ -149,7 +154,8 @@ class HomeTileRepository @Inject constructor(
                 artStyle = row.artStyle,
                 createdAt = row.createdAt,
                 parentTileId = row.parentTileId,
-                pageIndex = row.pageIndex
+                pageIndex = row.pageIndex,
+                fillRow = row.fillRow
             )
         )
         homeTileDao.replaceEpisodes(
@@ -657,7 +663,8 @@ private fun HomeTileEntity.toDomain(playlist: List<String>): HomeTile = HomeTile
     playlist = playlist,
     coverScale = TileCoverScale.fromString(coverScale),
     kind = gridKindOf(this),
-    parentTileId = parentTileId
+    parentTileId = parentTileId,
+    fillRow = fillRow
 )
 
 /**

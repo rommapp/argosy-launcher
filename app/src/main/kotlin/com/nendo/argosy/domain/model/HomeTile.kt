@@ -325,6 +325,8 @@ enum class TileCoverScale {
  *
  * [parentTileId] names the folder holding this tile, or null for a tile on the grid itself. A
  * folder member is never placed on a page; its [rect] column is its position inside the folder.
+ *
+ * [fillRow] makes the tile's width derived rather than chosen: see [measureFillRows].
  */
 data class HomeTile(
     val id: Long,
@@ -334,7 +336,8 @@ data class HomeTile(
     val playlist: List<String> = emptyList(),
     val coverScale: TileCoverScale = TileCoverScale.CROP,
     val kind: HomeGridKind = HomeGridKind.PAGED,
-    val parentTileId: Long? = null
+    val parentTileId: Long? = null,
+    val fillRow: Boolean = false
 ) {
     val minSpan: Int get() = minimumSpanFor(target)
 
@@ -357,6 +360,49 @@ fun folderMembers(tiles: List<HomeTile>, folderId: Long): List<HomeTile> =
  * The bound a scrolling grid gives its scroll axis wherever the placement rules take a page size.
  */
 const val SCROLL_AXIS_BOUND = 100_000
+
+/**
+ * Whether fill-row tiles are measured on a grid [columns] wide: false on a grid whose columns scroll,
+ * where a fill-row tile keeps its stored span.
+ */
+fun measuresFillRows(columns: Int): Boolean = columns in 1 until SCROLL_AXIS_BOUND
+
+/**
+ * [tiles] with every fill-row tile's span measured on a grid [columns] wide: from its own column to
+ * the nearest anchor of another tile to its right in any row it covers, or to the last column. The
+ * span never drops below the tile's minimum; a tile squeezed below it overlaps its blocker and is
+ * then handled by placement like any tile that does not fit. Folder members are neither measured nor
+ * blockers, and [tiles] come back unchanged when [measuresFillRows] is false.
+ */
+fun measureFillRows(tiles: List<HomeTile>, columns: Int): List<HomeTile> {
+    if (!measuresFillRows(columns) || tiles.none { it.fillRow && !it.isInFolder }) return tiles
+    val onPage = tiles.filterNot { it.isInFolder }
+    return tiles.map { tile ->
+        if (!tile.fillRow || tile.isInFolder) return@map tile
+        val rect = tile.rect
+        val edge = onPage
+            .filter { other ->
+                other.id != tile.id &&
+                    other.rect.columnIndex > rect.columnIndex &&
+                    other.rect.rowIndex <= rect.lastRow &&
+                    rect.rowIndex <= other.rect.lastRow
+            }
+            .minOfOrNull { it.rect.columnIndex }
+            ?: columns
+        val span = maxOf(edge - rect.columnIndex, tile.minSpan, 1)
+        if (span == rect.columnSpan) tile else tile.copy(rect = rect.copy(columnSpan = span))
+    }
+}
+
+/**
+ * The cells [tile] claims while a page on a grid [columns] wide settles: its rectangle, or for a
+ * measured fill-row tile only its minimum span from its anchor.
+ */
+fun claimedRect(tile: HomeTile, columns: Int): TileRect {
+    if (!tile.fillRow || !measuresFillRows(columns)) return tile.rect
+    val room = (columns - tile.rect.columnIndex).coerceAtLeast(1)
+    return tile.rect.copy(columnSpan = tile.minSpan.coerceAtMost(room))
+}
 
 /**
  * The first [columnSpan] by [rowSpan] rectangle clear of [taken] on a canvas with [lanes] cells
@@ -392,18 +438,23 @@ fun firstFreeScrollRect(
 }
 
 /**
- * How [tiles] show on a scrolling canvas with [lanes] cells across [axis], in stored order. A tile
- * keeps its stored rectangle, cut to the lanes, where that is clear; any other tile takes the first
- * free spot of its size. No tile is ever displaced, and nothing here is written back.
+ * How [tiles] show on a scrolling canvas with [lanes] cells across [axis], in stored order with
+ * fill-row tiles after every other tile. On a vertical canvas fill-row tiles are measured first
+ * ([measureFillRows]). A tile keeps its stored rectangle, cut to the lanes, where that is clear; any
+ * other tile takes the first free spot of its size, a fill-row tile of its claimed size
+ * ([claimedRect]). No tile is ever displaced, and nothing here is written back.
  */
 fun placeScrollTiles(tiles: List<HomeTile>, lanes: Int, axis: HomeScrollAxis): List<HomeTile> {
     val placed = mutableListOf<HomeTile>()
-    for (tile in tiles.filterNot { it.isInFolder }) {
+    val onCanvas = tiles.filterNot { it.isInFolder }
+    val fillLanes = if (axis == HomeScrollAxis.VERTICAL) lanes else SCROLL_AXIS_BOUND
+    for (tile in measureFillRows(onCanvas, fillLanes).sortedBy { it.fillRow }) {
         val sized = scrollSized(tile, lanes, axis)
         val taken = placed.map { it.rect }
         val kept = sized.takeIf { rect -> rect.withinLanes(lanes, axis) && taken.none { it.overlaps(rect) } }
+        val fallback = scrollSized(tile.copy(rect = claimedRect(tile, fillLanes)), lanes, axis)
         placed += tile.copy(
-            rect = kept ?: firstFreeScrollRect(taken, lanes, axis, sized.columnSpan, sized.rowSpan)
+            rect = kept ?: firstFreeScrollRect(taken, lanes, axis, fallback.columnSpan, fallback.rowSpan)
         )
     }
     return placed
@@ -413,6 +464,8 @@ fun placeScrollTiles(tiles: List<HomeTile>, lanes: Int, axis: HomeScrollAxis): L
  * [tiles] repacked onto the scrolling canvas [to] describes, read in [from]'s order: along its
  * scroll axis first, then across it. Each tile keeps its spans, the one across the lanes cut to
  * [to]'s lanes but never below the tile's minimum span unless the lanes themselves are narrower.
+ * On a vertical [to] a fill-row tile is packed at its claimed size ([claimedRect]) and measured
+ * afterwards ([measureFillRows]).
  * [tiles] come back unchanged when [from] and [to] are not both scrolling or share axis and lanes.
  */
 fun reflowScrollTiles(
@@ -428,14 +481,15 @@ fun reflowScrollTiles(
     } else {
         compareBy<HomeTile>({ it.rect.columnIndex }, { it.rect.rowIndex }, { it.id })
     }
+    val fillLanes = if (toAxis == HomeScrollAxis.VERTICAL) to.lanes else SCROLL_AXIS_BOUND
     val placed = mutableListOf<HomeTile>()
     for (tile in tiles.filterNot { it.isInFolder }.sortedWith(readingOrder)) {
-        val sized = scrollSized(tile, to.lanes, toAxis)
+        val sized = scrollSized(tile.copy(rect = claimedRect(tile, fillLanes)), to.lanes, toAxis)
         placed += tile.copy(
             rect = firstFreeScrollRect(placed.map { it.rect }, to.lanes, toAxis, sized.columnSpan, sized.rowSpan)
         )
     }
-    return placed
+    return measureFillRows(placed, fillLanes)
 }
 
 private fun scrollSized(tile: HomeTile, lanes: Int, axis: HomeScrollAxis): TileRect {
@@ -457,12 +511,13 @@ private fun TileRect.withinLanes(lanes: Int, axis: HomeScrollAxis): Boolean =
  * How [tiles] show on a page of [columns] by [rows] on one screen, in stored order with the first
  * claim on a cell winning. A tile whose anchor is on the page and free is drawn trimmed to the edge
  * and to its neighbours; it is [TilePlacement.displaced] when its anchor is off the page or taken, or
- * when the trimmed rectangle falls below its minimum span. Nothing here is ever written back.
+ * when the trimmed rectangle falls below its minimum span. Fill-row tiles are measured first
+ * ([measureFillRows]) and claim cells after every other tile. Nothing here is ever written back.
  */
 fun placeTiles(tiles: List<HomeTile>, columns: Int, rows: Int): TilePlacement {
     val placed = mutableListOf<HomeTile>()
     val displaced = mutableListOf<HomeTile>()
-    for (tile in tiles.filterNot { it.isInFolder }) {
+    for (tile in measureFillRows(tiles.filterNot { it.isInFolder }, columns).sortedBy { it.fillRow }) {
         val anchor = TileRect(tile.rect.columnIndex, tile.rect.rowIndex)
         if (!anchor.withinBounds(columns, rows) || placed.any { it.rect.overlaps(anchor) }) {
             displaced += tile
@@ -568,6 +623,10 @@ enum class GridDirection2D { LEFT, RIGHT, UP, DOWN }
  *
  * [placed] holds the settled tiles including [editing]; [dropped] holds any that could not be fitted
  * anywhere and are reported rather than silently deleted.
+ *
+ * Fill-row tiles settle at their claimed size ([claimedRect]) and are measured afterwards
+ * ([measureFillRows]): a tile placed or settling into a fill-row tile's stretch shrinks it. A fill-row
+ * tile squeezed below its minimum span goes through push, shrink and relocate like any other tile.
  */
 fun settleAfterEdit(
     editing: HomeTile,
@@ -575,13 +634,15 @@ fun settleAfterEdit(
     columns: Int,
     rows: Int
 ): TilePlacement {
-    val settled = mutableListOf(editing)
+    val claimed = { tile: HomeTile -> tile.copy(rect = claimedRect(tile, columns)) }
+    val anchored = claimed(editing)
+    val settled = mutableListOf(anchored)
     val dropped = mutableListOf<HomeTile>()
-    val onPage = others.filterNot { it.isInFolder }
-    val untouched = onPage.filterNot { it.rect.overlaps(editing.rect) }
+    val onPage = others.filterNot { it.isInFolder }.map(claimed)
+    val untouched = onPage.filterNot { it.rect.overlaps(anchored.rect) }
     settled += untouched
-    for (tile in onPage.filter { it.rect.overlaps(editing.rect) }) {
-        val pushed = pushClear(tile, editing.rect, settled, columns, rows)
+    for (tile in onPage.filter { it.rect.overlaps(anchored.rect) }) {
+        val pushed = pushClear(tile, anchored.rect, settled, columns, rows)
         if (pushed != null) {
             settled += tile.copy(rect = pushed)
             continue
@@ -598,7 +659,7 @@ fun settleAfterEdit(
         }
         dropped += tile
     }
-    return TilePlacement(settled, dropped)
+    return TilePlacement(measureFillRows(settled, columns), dropped)
 }
 
 private fun fits(rect: TileRect, taken: List<HomeTile>, columns: Int, rows: Int): Boolean =

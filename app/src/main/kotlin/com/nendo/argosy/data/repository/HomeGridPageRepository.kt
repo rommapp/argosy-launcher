@@ -5,6 +5,7 @@ import com.nendo.argosy.data.local.dao.HomeGridPageDao
 import com.nendo.argosy.data.local.entity.HomeGridPageEntity
 import com.nendo.argosy.data.local.entity.PageAudioKind
 import com.nendo.argosy.data.local.entity.PageBackgroundKind
+import com.nendo.argosy.domain.model.HomeGridKind
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -56,16 +57,50 @@ class HomeGridPageRepository @Inject constructor(
             backgroundPath == null
 
     suspend fun pageAt(ownerUserId: Long?, sortOrder: Int): HomeGridPageEntity? =
-        pageDao.getAt(ownerUserId, sortOrder)
+        pageDao.getAt(ownerUserId, HomeGridKind.PAGED.name, sortOrder, 0)
 
-    /**
-     * The row for a page, created if this is the first setting it has been given.
-     */
-    private suspend fun ensurePage(ownerUserId: Long?, sortOrder: Int): HomeGridPageEntity {
-        pageDao.getAt(ownerUserId, sortOrder)?.let { return it }
-        val created = HomeGridPageEntity(ownerUserId = ownerUserId, sortOrder = sortOrder)
+    private suspend fun ensurePage(ownerUserId: Long?, sortOrder: Int): HomeGridPageEntity =
+        ensureRow(ownerUserId, HomeGridKind.PAGED, sortOrder, 0)
+
+    private suspend fun ensureSection(ownerUserId: Long?, startLine: Int): HomeGridPageEntity =
+        ensureRow(ownerUserId, HomeGridKind.SCROLL, 0, startLine)
+
+    private suspend fun ensureRow(
+        ownerUserId: Long?,
+        kind: HomeGridKind,
+        sortOrder: Int,
+        startLine: Int
+    ): HomeGridPageEntity {
+        pageDao.getAt(ownerUserId, kind.name, sortOrder, startLine)?.let { return it }
+        val created = HomeGridPageEntity(
+            ownerUserId = ownerUserId,
+            sortOrder = sortOrder,
+            gridKind = kind.name,
+            startLine = startLine
+        )
         val id = pageDao.insert(created)
         return created.copy(id = id)
+    }
+
+    /**
+     * Stores a page's blur and dim, each a percentage; null follows the default.
+     */
+    suspend fun setLook(ownerUserId: Long?, sortOrder: Int, blurPercent: Int?, dimPercent: Int?) {
+        val page = ensurePage(ownerUserId, sortOrder)
+        pageDao.update(page.copy(blurPercent = blurPercent, dimPercent = dimPercent))
+    }
+
+    /**
+     * Stores the blur and dim of the scrolling grid's section starting at [startLine], creating the
+     * section when none starts there.
+     */
+    suspend fun setSectionLook(ownerUserId: Long?, startLine: Int, blurPercent: Int?, dimPercent: Int?) {
+        val section = ensureSection(ownerUserId, startLine)
+        pageDao.update(section.copy(blurPercent = blurPercent, dimPercent = dimPercent))
+    }
+
+    suspend fun removeSection(ownerUserId: Long?, startLine: Int) {
+        pageDao.getAt(ownerUserId, HomeGridKind.SCROLL.name, 0, startLine)?.let { pageDao.delete(it) }
     }
 
     suspend fun setBackground(
@@ -105,7 +140,7 @@ class HomeGridPageRepository @Inject constructor(
      * inherit a background it was never given.
      */
     suspend fun removePage(ownerUserId: Long?, sortOrder: Int) {
-        pageDao.getAt(ownerUserId, sortOrder)?.let { pageDao.delete(it) }
-        pageDao.closeGapAfter(ownerUserId, sortOrder)
+        pageAt(ownerUserId, sortOrder)?.let { pageDao.delete(it) }
+        pageDao.closeGapAfter(ownerUserId, HomeGridKind.PAGED.name, sortOrder)
     }
 }

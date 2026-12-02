@@ -561,6 +561,57 @@ class HomeTileRepositoryTest {
     }
 
     @Test
+    fun `retargeting keeps the stored fill row flag`() = runTest {
+        val written = slot<HomeTileEntity>()
+        coEvery { dao.getById(TILE_ID) } returns pageRow(TILE_ID, 0, 0).copy(fillRow = true)
+        coEvery { dao.update(capture(written)) } returns Unit
+
+        repository.retarget(TILE_ID, HomeTileTargetRef.Game(4L), emptyList())
+
+        assertTrue(written.captured.fillRow)
+    }
+
+    @Test
+    fun `a stored fill row flag reads back on the tile and an unset one reads back off`() = runTest {
+        every { dao.observeAllEpisodes() } returns flowOf(emptyList())
+        every { dao.observeTiles(OWNER, PAGED) } returns flowOf(
+            listOf(pageRow(5, 0, 0).copy(fillRow = true), pageRow(6, 0, 1))
+        )
+
+        val tiles = repository.observeTiles(OWNER, HomeGridKind.PAGED).first()
+
+        assertEquals(listOf(true, false), tiles.map { it.fillRow })
+    }
+
+    @Test
+    fun `setting fill row rewrites only the flag`() = runTest {
+        val stored = pageRow(TILE_ID, 1, 2, columnSpan = 3).copy(coverScale = "FIT", createdAt = 9L)
+        val written = slot<HomeTileEntity>()
+        coEvery { dao.getById(TILE_ID) } returns stored
+        coEvery { dao.update(capture(written)) } returns Unit
+
+        repository.setFillRow(TILE_ID, true)
+
+        assertEquals(stored.copy(fillRow = true), written.captured)
+    }
+
+    @Test
+    fun `a vertical scroll reflow writes a fill row tile at its measured width`() = runTest {
+        val fillTile = pageRow(1, 0, 0, columnSpan = 2, kind = SCROLL).copy(fillRow = true)
+        coEvery { dao.getPage(OWNER, SCROLL, 0) } returns listOf(fillTile)
+        val written = slot<List<HomeTileEntity>>()
+        coEvery { dao.updateAll(capture(written)) } returns Unit
+
+        repository.reflowScroll(
+            OWNER,
+            scrolling(lanes = 2, axis = HomeScrollAxis.VERTICAL),
+            scrolling(lanes = 5, axis = HomeScrollAxis.VERTICAL)
+        )
+
+        assertEquals(listOf(fillTile.copy(columnSpan = 5)), written.captured)
+    }
+
+    @Test
     fun `removing a page only touches paged tiles`() = runTest {
         repository.removePage(OWNER, 1)
 

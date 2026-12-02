@@ -22,9 +22,13 @@ interface HomeGridPageDao {
     suspend fun getById(id: Long): HomeGridPageEntity?
 
     @Query(
-        "SELECT * FROM home_grid_pages WHERE ownerUserId IS :ownerUserId AND sortOrder = :sortOrder"
+        """
+        SELECT * FROM home_grid_pages
+        WHERE ownerUserId IS :ownerUserId AND gridKind = :gridKind
+            AND sortOrder = :sortOrder AND startLine = :startLine
+        """
     )
-    suspend fun getAt(ownerUserId: Long?, sortOrder: Int): HomeGridPageEntity?
+    suspend fun getAt(ownerUserId: Long?, gridKind: String, sortOrder: Int, startLine: Int): HomeGridPageEntity?
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(page: HomeGridPageEntity): Long
@@ -36,14 +40,14 @@ interface HomeGridPageDao {
     suspend fun delete(page: HomeGridPageEntity)
 
     /**
-     * Closes the gap left by a removed page. Run inside the same transaction as the delete so the
-     * stored order never has a hole in it.
+     * Closes the gap left by a removed page among the [gridKind] rows. Run inside the same
+     * transaction as the delete so the stored order never has a hole in it.
      */
     @Query(
         """
         UPDATE home_grid_pages SET sortOrder = sortOrder - 1
-        WHERE ownerUserId IS :ownerUserId AND sortOrder > :removedOrder
+        WHERE ownerUserId IS :ownerUserId AND gridKind = :gridKind AND sortOrder > :removedOrder
         """
     )
-    suspend fun closeGapAfter(ownerUserId: Long?, removedOrder: Int)
+    suspend fun closeGapAfter(ownerUserId: Long?, gridKind: String, removedOrder: Int)
 }

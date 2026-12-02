@@ -29,6 +29,7 @@ import com.nendo.argosy.domain.model.gridKindFor
 import com.nendo.argosy.domain.model.isDecor
 import com.nendo.argosy.domain.model.placeScrollTiles
 import com.nendo.argosy.domain.model.placeTiles
+import com.nendo.argosy.domain.model.sectionStartFor
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 
 /**
@@ -265,16 +266,23 @@ data class PageChooserState(
 /**
  * What a page shows behind its tiles and what it does about sound. Held per page rather than per
  * position, so an arrangement keeps its look when the pages around it move.
+ *
+ * [blurPercent] null follows the launcher's background blur; [dimPercent] null draws no dim.
  */
 data class GridPageSettings(
     val backgroundKind: PageBackgroundKind = PageBackgroundKind.NONE,
     val backgroundPath: String? = null,
     val backgroundGameId: Long? = null,
     val audioKind: PageAudioKind = PageAudioKind.GLOBAL,
-    val audioPath: String? = null
+    val audioPath: String? = null,
+    val blurPercent: Int? = null,
+    val dimPercent: Int? = null
 ) {
     val hasBackground: Boolean
         get() = backgroundKind != PageBackgroundKind.NONE && backgroundPath != null
+
+    val dimAlpha: Float
+        get() = (dimPercent ?: 0).coerceIn(0, PAGE_LOOK_PERCENT_MAX) / PAGE_LOOK_PERCENT_MAX.toFloat()
 
     /**
      * Whether the launcher's own music should stand aside while this page is shown.
@@ -282,6 +290,8 @@ data class GridPageSettings(
     val silencesGlobalAudio: Boolean
         get() = audioKind != PageAudioKind.GLOBAL
 }
+
+const val PAGE_LOOK_PERCENT_MAX = 100
 
 /**
  * Editing a placed tile. Moving and resizing are the same activity with the d-pad meaning two
@@ -392,6 +402,11 @@ data class CustomGridState(
      * given either and draws the launcher's own background and music.
      */
     val pageSettings: Map<Int, GridPageSettings> = emptyMap(),
+    /**
+     * Per-section look and sound of the scrolling grid, keyed by the line along the scroll axis each
+     * section starts on. A section runs to the next section's start.
+     */
+    val sectionSettings: Map<Int, GridPageSettings> = emptyMap(),
     val pendingBackgroundPage: Int? = null,
     val pageChooser: PageChooserState? = null,
     val mediaSetup: MediaTileSetup? = null,
@@ -690,8 +705,22 @@ data class CustomGridState(
     val isCellOccupied: Boolean
         get() = tilesOnPage(page).any { it.rect.covers(cell.columnIndex, cell.rowIndex) }
 
+    /**
+     * The start line of the section holding the cursor on a scrolling grid, or null on a paged grid
+     * or before the first section.
+     */
+    val currentSectionStart: Int?
+        get() {
+            val axis = scrollAxis ?: return null
+            return sectionStartFor(cell.lineOn(axis), sectionSettings.keys)
+        }
+
     val currentPageSettings: GridPageSettings
-        get() = if (isScrolling) GridPageSettings() else pageSettings[page] ?: GridPageSettings()
+        get() = if (isScrolling) {
+            currentSectionStart?.let { sectionSettings[it] } ?: GridPageSettings()
+        } else {
+            pageSettings[page] ?: GridPageSettings()
+        }
 
     val engagedTile: HomeTile?
         get() = engagedTileId?.let { id -> tiles.firstOrNull { it.id == id } }

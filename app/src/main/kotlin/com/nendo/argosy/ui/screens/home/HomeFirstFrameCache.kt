@@ -41,5 +41,8 @@ class HomeFirstFrameCache @Inject constructor() {
     var pageSettings: Map<Int, GridPageSettings>? = null
 
     @Volatile
+    var sectionSettings: Map<Int, GridPageSettings>? = null
+
+    @Volatile
     var focus: HomeFocusSnapshot? = null
 }

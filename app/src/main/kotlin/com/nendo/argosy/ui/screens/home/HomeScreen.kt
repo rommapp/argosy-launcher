@@ -725,7 +725,8 @@ fun HomeScreen(
                     modifier = Modifier.fillMaxSize()
                 ) { path ->
                     if (path != null) {
-                        val pageBlur = backgroundBlurDp + modalBlur
+                        val ownBlur = pageSettings.blurPercent?.backgroundBlurDp ?: backgroundBlurDp
+                        val pageBlur = ownBlur + modalBlur
                         com.nendo.argosy.ui.components.PageBackdrop(
                             path = path,
                             modifier = Modifier
@@ -733,6 +734,14 @@ fun HomeScreen(
                                 .let { if (pageBlur > 0.dp) it.blur(pageBlur) else it }
                                 .modalScrim(modalOpen)
                         )
+                        val dimAlpha = pageSettings.dimAlpha
+                        if (dimAlpha > 0f) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(Color.Black.copy(alpha = dimAlpha))
+                            )
+                        }
                     }
                 }
             }

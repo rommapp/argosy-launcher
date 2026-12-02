@@ -1,5 +1,6 @@
 package com.nendo.argosy.data.local.entity
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -8,10 +9,15 @@ import androidx.room.PrimaryKey
  * Where a curated grid page's own settings live. A page is a thing rather than a position, so a
  * background or a sound stays with the page it was set on when the pages around it are moved or
  * removed.
+ *
+ * [gridKind] is the token of the grid the row belongs to. A PAGED row is a page keyed by
+ * [sortOrder] with [startLine] 0; a SCROLL row is a section of the scrolling grid keyed by [startLine]
+ * with [sortOrder] 0, covering the lines from [startLine] up to the next section's. [blurPercent] null
+ * follows the launcher's background blur and [dimPercent] null draws no dim.
  */
 @Entity(
     tableName = "home_grid_pages",
-    indices = [Index(value = ["ownerUserId", "sortOrder"], unique = true)]
+    indices = [Index(value = ["ownerUserId", "gridKind", "sortOrder", "startLine"], unique = true)]
 )
 data class HomeGridPageEntity(
     @PrimaryKey(autoGenerate = true)
@@ -24,7 +30,13 @@ data class HomeGridPageEntity(
     val backgroundGameId: Long? = null,
     val audioKind: String = PageAudioKind.GLOBAL.name,
     val audioPath: String? = null,
-    val createdAt: Long = System.currentTimeMillis()
+    val createdAt: Long = System.currentTimeMillis(),
+    @ColumnInfo(defaultValue = "PAGED")
+    val gridKind: String = "PAGED",
+    @ColumnInfo(defaultValue = "0")
+    val startLine: Int = 0,
+    val blurPercent: Int? = null,
+    val dimPercent: Int? = null
 )
 
 /**

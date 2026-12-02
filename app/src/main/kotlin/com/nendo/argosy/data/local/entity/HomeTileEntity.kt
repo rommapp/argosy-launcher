@@ -79,7 +79,9 @@ data class HomeTileEntity(
     val featureKind: String? = null,
     val featureConfig: String? = null,
     val createdAt: Long = System.currentTimeMillis(),
-    val parentTileId: Long? = null
+    val parentTileId: Long? = null,
+    @ColumnInfo(defaultValue = "0")
+    val fillRow: Boolean = false
 )
 
 /**

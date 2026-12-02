@@ -9,6 +9,7 @@ import com.nendo.argosy.domain.model.CustomGridShape
 import com.nendo.argosy.domain.model.GridCell
 import com.nendo.argosy.domain.model.GridDirection2D
 import com.nendo.argosy.domain.model.FeatureTileKind
+import com.nendo.argosy.domain.model.HomeGridKind
 import com.nendo.argosy.domain.model.HomeScrollAxis
 import com.nendo.argosy.domain.model.HomeTile
 import com.nendo.argosy.domain.model.LibraryLinkFilters
@@ -21,13 +22,16 @@ import com.nendo.argosy.ui.components.DecorKind
 import com.nendo.argosy.ui.components.FeatureFilterOptions
 import com.nendo.argosy.domain.model.HomeTileTargetRef
 import com.nendo.argosy.domain.model.TileRect
+import com.nendo.argosy.domain.model.claimedRect
 import com.nendo.argosy.domain.model.customCover
 import com.nendo.argosy.domain.model.customGridStep
 import com.nendo.argosy.domain.model.settleAfterEdit
 import com.nendo.argosy.domain.model.withCustomCover
+import com.nendo.argosy.data.local.entity.HomeGridPageEntity
 import com.nendo.argosy.data.local.entity.PageAudioKind
 import com.nendo.argosy.data.local.entity.PageBackgroundKind
 import com.nendo.argosy.ui.components.AppMenuRow
+import com.nendo.argosy.ui.components.PAGE_LOOK_PERCENT_MAX
 import com.nendo.argosy.ui.components.CustomGridState
 import com.nendo.argosy.ui.components.CustomTileMenuAction
 import com.nendo.argosy.ui.components.FolderAppearanceRow
@@ -661,15 +665,17 @@ class CustomGridCoordinator(
         val others = current.tiles.filter {
             it.pageIndex == page && it.kind == current.kind && it.id != stored.id
         }
-        if (!current.autoFit && others.any { it.rect.overlaps(rect) }) return false
+        val columns = current.layoutColumns
+        if (!current.autoFit && others.any { claimedRect(it, columns).overlaps(rect) }) return false
         val settled = settleAfterEdit(
             editing = stored.copy(rect = rect, pageIndex = page),
             others = others,
-            columns = current.layoutColumns,
+            columns = columns,
             rows = current.layoutRows
         )
+        val landed = settled.placed.firstOrNull { it.id == stored.id }?.rect ?: rect
         scope.launch {
-            tiles.move(stored, rect, page)
+            tiles.move(stored, landed, page)
             settled.placed.filter { it.id != stored.id }.forEach { moved ->
                 val was = others.firstOrNull { it.id == moved.id }
                 if (was != null && was.rect != moved.rect) tiles.move(was, moved.rect)
@@ -1568,8 +1574,49 @@ class CustomGridCoordinator(
             state.copy(pageSettings = state.pageSettings + (page to transform(existing)))
         }
 
-    fun setPageSettings(settings: Map<Int, GridPageSettings>) = write {
-        it.copy(pageSettings = settings)
+    private fun applySectionSettings(startLine: Int, transform: (GridPageSettings) -> GridPageSettings) =
+        write { state ->
+            val existing = state.sectionSettings[startLine] ?: GridPageSettings()
+            state.copy(sectionSettings = state.sectionSettings + (startLine to transform(existing)))
+        }
+
+    /**
+     * Sets the blur of the page shown, or of the section holding the cursor on a scrolling grid, as
+     * a percentage; null follows the launcher's background blur. Does nothing on a scrolling grid
+     * before its first section.
+     */
+    fun setPageBlur(percent: Int?) = applyLook { it.copy(blurPercent = percent?.coerceIn(0, PAGE_LOOK_PERCENT_MAX)) }
+
+    /**
+     * Sets the dim of the page shown, or of the section holding the cursor on a scrolling grid, as a
+     * percentage; null draws no dim. Does nothing on a scrolling grid before its first section.
+     */
+    fun setPageDim(percent: Int?) = applyLook { it.copy(dimPercent = percent?.coerceIn(0, PAGE_LOOK_PERCENT_MAX)) }
+
+    private fun applyLook(transform: (GridPageSettings) -> GridPageSettings) {
+        val current = read()
+        if (!current.isScrolling) {
+            val page = current.page
+            val updated = transform(current.pageSettings[page] ?: GridPageSettings())
+            applyPageSettings(page) { updated }
+            scope.launch {
+                pageRepository?.setLook(ownerUserId(), page, updated.blurPercent, updated.dimPercent)
+            }
+            return
+        }
+        val start = current.currentSectionStart ?: return
+        val updated = transform(current.sectionSettings[start] ?: GridPageSettings())
+        applySectionSettings(start) { updated }
+        scope.launch {
+            pageRepository?.setSectionLook(ownerUserId(), start, updated.blurPercent, updated.dimPercent)
+        }
+    }
+
+    fun setPageSettings(
+        pages: Map<Int, GridPageSettings>,
+        sections: Map<Int, GridPageSettings>
+    ) = write {
+        it.copy(pageSettings = pages, sectionSettings = sections)
     }
 
     /**
@@ -1584,15 +1631,10 @@ class CustomGridCoordinator(
         scope.launch {
             pages.observePages(ownerUserId()).collect { rows ->
                 setPageSettings(
-                    rows.associate { page ->
-                        page.sortOrder to GridPageSettings(
-                            backgroundKind = PageBackgroundKind.fromString(page.backgroundKind),
-                            backgroundPath = page.backgroundPath,
-                            backgroundGameId = page.backgroundGameId,
-                            audioKind = PageAudioKind.fromString(page.audioKind),
-                            audioPath = page.audioPath
-                        )
-                    }
+                    pages = rows.filter { it.gridKind == HomeGridKind.PAGED.name }
+                        .associate { it.sortOrder to it.toGridPageSettings() },
+                    sections = rows.filter { it.gridKind == HomeGridKind.SCROLL.name }
+                        .associate { it.startLine to it.toGridPageSettings() }
                 )
                 onChanged()
             }
@@ -1753,3 +1795,13 @@ class CustomGridCoordinator(
         }
     }
 }
+
+private fun HomeGridPageEntity.toGridPageSettings(): GridPageSettings = GridPageSettings(
+    backgroundKind = PageBackgroundKind.fromString(backgroundKind),
+    backgroundPath = backgroundPath,
+    backgroundGameId = backgroundGameId,
+    audioKind = PageAudioKind.fromString(audioKind),
+    audioPath = audioPath,
+    blurPercent = blurPercent,
+    dimPercent = dimPercent
+)

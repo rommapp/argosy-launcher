@@ -42,6 +42,7 @@ import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.SurfaceRole
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.util.clickableNoFocus
 
@@ -72,7 +73,7 @@ fun FullScreenPicker(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(Color.Black.copy(alpha = SCRIM_ALPHA))
+            .background(materialDim(Color.Black.copy(alpha = SCRIM_ALPHA)))
             .clickableNoFocus(onClick = onDismiss)
     ) {
         Row(
@@ -131,7 +132,7 @@ fun FullScreenPicker(
                         .aspectRatio(THUMB_ASPECT)
                         .align(Alignment.CenterVertically)
                         .clip(RoundedCornerShape(Dimens.radiusControl))
-                        .background(theme.surfaceRaised)
+                        .surfaceMaterial(SurfaceRole.PANEL, RoundedCornerShape(Dimens.radiusControl), theme.surfaceRaised)
                 ) {
                     AsyncImage(
                         model = rememberFileImageModel(ui.previewPath),
@@ -202,7 +203,7 @@ private fun PickerTabs(
                         indicators = FocusIndicators.ListRow,
                         shape = shape
                     )
-                    .background(if (current) theme.surfaceRaised else Color.Transparent)
+                    .then(if (current) Modifier.surfaceMaterial(SurfaceRole.PANEL, shape, theme.surfaceRaised) else Modifier)
                     .clickableNoFocus { onSelectTab(index) }
                     .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm)
             )
@@ -322,7 +323,7 @@ private fun PickerThumb(row: PickerRow) {
             .width(THUMB_WIDTH)
             .aspectRatio(THUMB_ASPECT)
             .clip(RoundedCornerShape(Dimens.radiusSm))
-            .background(LocalArgosyTheme.current.surfaceRaised)
+            .surfaceMaterial(SurfaceRole.PANEL, RoundedCornerShape(Dimens.radiusSm), LocalArgosyTheme.current.surfaceRaised)
     ) {
         AsyncImage(
             model = appIcon ?: poster ?: file,

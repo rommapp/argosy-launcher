@@ -6,7 +6,6 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -57,6 +56,7 @@ import com.nendo.argosy.ui.primitives.segmentedInlineWidth
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.Motion
+import com.nendo.argosy.ui.theme.SurfaceRole
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.util.clickableNoFocus
@@ -91,6 +91,7 @@ fun EditorLevelPill(
         selectedIndex = levels.indexOf(level).coerceAtLeast(0),
         onSelect = { onLevel(levels[it]) },
         focused = focused,
+        trackRole = SurfaceRole.PANEL,
         modifier = modifier.width(segmentedInlineWidth(labels))
     )
 }
@@ -257,7 +258,7 @@ private fun EditorCardView(
             .height(ComponentDefaults.GridEditor.cardHeightDp.dp)
             .alpha(alpha)
             .clip(shape)
-            .background(theme.surfaceElevated)
+            .surfaceMaterial(SurfaceRole.PANEL, shape, theme.surfaceElevated)
             .argosyFocusIndicators(focused = focused, indicators = FocusIndicators.Button, shape = shape)
             .drawWithContent {
                 drawContent()

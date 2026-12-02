@@ -1,7 +1,6 @@
 package com.nendo.argosy.ui.components
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -36,6 +35,7 @@ import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.SurfaceRole
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.util.clickableNoFocus
@@ -99,7 +99,7 @@ private fun EditorPageThumbView(
         modifier = Modifier
             .size(size)
             .clip(shape)
-            .background(theme.surfaceElevated)
+            .surfaceMaterial(SurfaceRole.PANEL, shape, theme.surfaceElevated)
             .border(Dimens.borderThin, if (current) theme.focusAccent else Color.Transparent, shape)
             .argosyFocusIndicators(focused = focused, indicators = FocusIndicators.Button, shape = shape)
             .clickableNoFocus(onClick = onTap)

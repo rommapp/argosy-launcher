@@ -33,7 +33,6 @@ import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.util.clickableNoFocus
 
 private const val MOSAIC_SIDE = 2
@@ -151,7 +150,7 @@ internal fun FolderTileBox(
                         modifier = Modifier
                             .align(Alignment.BottomStart)
                             .fillMaxWidth()
-                            .background(theme.surfaceBase.copy(alpha = ComponentDefaults.FrostedSurface.fillAlpha))
+                            .background(tileLabelScrim())
                             .padding(Dimens.spacingXs)
                     )
                 }

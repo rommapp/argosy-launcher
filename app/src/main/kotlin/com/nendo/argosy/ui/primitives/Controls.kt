@@ -56,9 +56,11 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.nendo.argosy.ui.components.surfaceMaterial
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalUiScale
+import com.nendo.argosy.ui.theme.SurfaceRole
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
@@ -329,7 +331,8 @@ private fun segmentedTrackWidth(segment: Float, count: Int, scale: Float): Dp {
 /**
  * Pill track of equal segments for an enum of up to four options. [focused] marks the owning row:
  * the selected segment turns solid accent while it holds focus. Selection moves on Left/Right and
- * tap; confirm never touches it.
+ * tap; confirm never touches it. [trackRole] paints the track in the current surface material;
+ * null keeps it opaque.
  */
 @Composable
 fun SegmentedControl(
@@ -339,6 +342,7 @@ fun SegmentedControl(
     modifier: Modifier = Modifier,
     focused: Boolean = false,
     enabled: Boolean = true,
+    trackRole: SurfaceRole? = null,
 ) {
     val theme = LocalArgosyTheme.current
     val s = LocalUiScale.current.scale
@@ -352,7 +356,13 @@ fun SegmentedControl(
         modifier = modifier
             .height((ComponentDefaults.Segmented.heightDp * s).dp)
             .clip(pill)
-            .background(theme.surfaceElevated)
+            .then(
+                if (trackRole != null) {
+                    Modifier.surfaceMaterial(trackRole, pill, theme.surfaceElevated)
+                } else {
+                    Modifier.background(theme.surfaceElevated)
+                }
+            )
             .padding((ComponentDefaults.Segmented.trackPaddingDp * s).dp),
     ) {
         val segmentWidth = (maxWidth - gap * (count - 1)) / count

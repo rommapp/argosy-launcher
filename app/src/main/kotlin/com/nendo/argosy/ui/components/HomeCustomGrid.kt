@@ -67,6 +67,7 @@ import com.nendo.argosy.ui.screens.media.components.MediaDownloadBadge
 import com.nendo.argosy.ui.screens.media.components.MediaProgressBar
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.SurfaceRole
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.generated.MotionTokens
 import kotlinx.coroutines.launch
@@ -900,7 +901,7 @@ private fun CustomGridCellBox(
                         Modifier
                     }
                 } else {
-                    Modifier.background(theme.surfaceRaised)
+                    Modifier.surfaceMaterial(SurfaceRole.PANEL, shape, theme.surfaceRaised)
                 }
             )
             .argosyFocusIndicators(
@@ -1117,7 +1118,7 @@ private fun CollectionQueueBadge(modifier: Modifier = Modifier) {
         modifier = modifier
             .padding(Dimens.spacingXs)
             .clip(RoundedCornerShape(Dimens.radiusSm))
-            .background(theme.surfaceBase.copy(alpha = COLLECTION_BADGE_SCRIM_ALPHA))
+            .background(materialDim(theme.surfaceBase.copy(alpha = COLLECTION_BADGE_SCRIM_ALPHA)))
             .padding(Dimens.spacingXs)
     ) {
         Icon(
@@ -1145,7 +1146,7 @@ internal fun TileKindBadge(
         modifier = modifier
             .padding(Dimens.spacingXs)
             .clip(RoundedCornerShape(Dimens.radiusSm))
-            .background(theme.surfaceBase.copy(alpha = COLLECTION_BADGE_SCRIM_ALPHA))
+            .background(materialDim(theme.surfaceBase.copy(alpha = COLLECTION_BADGE_SCRIM_ALPHA)))
             .padding(Dimens.spacingXs)
     ) {
         Icon(
@@ -1158,6 +1159,10 @@ internal fun TileKindBadge(
         )
     }
 }
+
+@Composable
+internal fun tileLabelScrim(): Color =
+    materialPaint(SurfaceRole.CHROME, LocalArgosyTheme.current.surfaceBase).unsampledFill
 
 @Composable
 private fun CustomCoverTileBox(
@@ -1217,7 +1222,7 @@ private fun CustomCoverTileBox(
                     modifier = Modifier
                         .align(Alignment.BottomStart)
                         .fillMaxWidth()
-                        .background(theme.surfaceBase.copy(alpha = ComponentDefaults.FrostedSurface.fillAlpha))
+                        .background(tileLabelScrim())
                         .padding(Dimens.spacingXs)
                 )
             }
@@ -1393,7 +1398,7 @@ private fun WideTileBox(
                 modifier = Modifier
                     .fillMaxHeight()
                     .aspectRatio(WIDE_TILE_COVER_ASPECT)
-                    .background(theme.surfaceBase)
+                    .surfaceMaterial(SurfaceRole.PANEL, base = theme.surfaceBase)
             ) {
                 when {
                     appIcon != null -> coil.compose.AsyncImage(

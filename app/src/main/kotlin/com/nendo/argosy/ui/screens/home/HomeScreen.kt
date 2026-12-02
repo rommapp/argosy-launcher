@@ -25,6 +25,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import com.nendo.argosy.ui.components.LocalFrostedBackdrop
 import com.nendo.argosy.ui.components.frostedBackdropSource
+import com.nendo.argosy.ui.components.materialColor
+import com.nendo.argosy.ui.components.surfaceMaterial
+import com.nendo.argosy.ui.theme.SurfaceRole
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -973,6 +976,7 @@ fun HomeScreen(
                                         com.nendo.argosy.data.local.entity.PageAudioKind.THEME
                                 }
                             )
+                            androidx.compose.runtime.CompositionLocalProvider(LocalFrostedBackdrop provides null) {
                             HomeGridEditorFrame(
                                 grid = uiState.customGrid,
                                 viewModel = viewModel,
@@ -1053,6 +1057,7 @@ fun HomeScreen(
                                 useBoxArt = uiState.boxArt3d,
                                 modifier = Modifier.fillMaxSize()
                             )
+                            }
                             }
                         }
                         isColumns && !uiState.columns.isLoaded -> LoadingState()
@@ -2032,7 +2037,7 @@ private fun SplashOverlay() {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
+            .background(materialColor(SurfaceRole.CANVAS)),
         contentAlignment = Alignment.Center
     ) {
         Column(
@@ -2462,7 +2467,7 @@ private fun GameSelectOverlay(
     ) {
         Column(
             modifier = Modifier
-                .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(Dimens.radiusLg))
+                .surfaceMaterial(SurfaceRole.PANEL, RoundedCornerShape(Dimens.radiusLg))
                 .clickableNoFocus {}
                 .padding(Dimens.spacingLg)
                 .width(Dimens.modalWidth)

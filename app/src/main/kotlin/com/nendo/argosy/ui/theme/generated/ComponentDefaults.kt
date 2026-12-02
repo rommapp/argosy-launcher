@@ -559,7 +559,7 @@ object ComponentDefaults {
         const val strengthFloorRatio = 0.7f
         const val contentIntensityRatio = 0.9f
         const val wallpaperIntensityRatio = 1f
-        const val colorFadeMs = 1000
+        const val colorFadeMs = 2500
         const val changeDebounceMs = 350
     }
 

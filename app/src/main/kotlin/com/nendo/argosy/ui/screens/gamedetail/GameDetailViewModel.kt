@@ -2248,7 +2248,10 @@ class GameDetailViewModel @Inject constructor(
         val game = _uiState.value.game ?: return
         if (!game.isSteamGame) return
         moreOptionsDelegate.reset()
-        pickerModalDelegate.showSteamLauncherPicker()
+        pickerModalDelegate.showSteamLauncherPicker(
+            currentPackage = game.steamLauncherPackage,
+            isAutomatic = !game.steamLauncherSetManually
+        )
     }
 
     fun dismissSteamLauncherPicker() = pickerModalDelegate.dismissSteamLauncherPicker()

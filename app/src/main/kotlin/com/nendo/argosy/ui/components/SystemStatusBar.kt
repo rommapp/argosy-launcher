@@ -186,6 +186,12 @@ val LocalStatusBarItems = androidx.compose.runtime.compositionLocalOf { StatusBa
 
 val LocalTransientHomeStatusVisible = androidx.compose.runtime.compositionLocalOf { false }
 
+/**
+ * Whether an app-level drawer (the main drawer or the quick settings panel) is open over the
+ * screen. A screen's own status pill fades out while it holds; those drawers carry their own.
+ */
+val LocalStatusPillCovered = androidx.compose.runtime.compositionLocalOf { false }
+
 fun statusBarItemsOf(prefs: com.nendo.argosy.data.preferences.UserPreferences) = StatusBarItems(
     clock = prefs.showStatusClock,
     battery = prefs.showStatusBattery,

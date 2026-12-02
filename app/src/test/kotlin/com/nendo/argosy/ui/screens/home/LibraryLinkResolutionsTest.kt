@@ -1,5 +1,8 @@
 package com.nendo.argosy.ui.screens.home
 
+import com.nendo.argosy.data.model.ActiveSort
+import com.nendo.argosy.data.model.SortOption
+import com.nendo.argosy.data.repository.LibraryLinkMatches
 import com.nendo.argosy.data.repository.LibraryLinkSummary
 import com.nendo.argosy.domain.model.LibraryLinkFilters
 import kotlinx.coroutines.CompletableDeferred
@@ -8,13 +11,15 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Test
 
 class LibraryLinkResolutionsTest {
 
     private val seriesCalls = mutableListOf<Set<String>>()
-    private val summaryCalls = mutableListOf<Triple<LibraryLinkFilters, Set<Long>?, Boolean>>()
-    private val stackCalls = mutableListOf<Pair<LibraryLinkFilters, Set<Long>?>>()
+    private val matchCalls = mutableListOf<Pair<LibraryLinkFilters, Set<Long>?>>()
+    private val summaryCalls = mutableListOf<Pair<LibraryLinkMatches, Boolean>>()
+    private val stackCalls = mutableListOf<Pair<LibraryLinkMatches, ActiveSort>>()
 
     private val zelda = LibraryLinkFilters(series = setOf("Zelda"))
     private val snes = LibraryLinkFilters(platformIds = setOf(4L))
@@ -25,18 +30,22 @@ class LibraryLinkResolutionsTest {
             seriesCalls += names
             setOf(1L, 2L)
         },
-        loadSummary = { filters, seriesIds, collapse ->
-            summaryCalls += Triple(filters, seriesIds, collapse)
+        loadMatches = { filters, seriesIds ->
+            matchCalls += filters to seriesIds
+            LibraryLinkMatches(emptyList())
+        },
+        summarize = { matches, collapse ->
+            summaryCalls += matches to collapse
             LibraryLinkSummary(gameCount = if (collapse) 1 else 2, coverGameId = 1L, gameIds = listOf(1L, 2L))
         },
-        loadStack = { filters, seriesIds ->
-            stackCalls += filters to seriesIds
+        orderStack = { matches, sort ->
+            stackCalls += matches to sort
             listOf(2L, 1L)
         }
     )
 
     @Test
-    fun `a link, its stack and an auto folder on one rule share one series lookup`() = runTest {
+    fun `a link, its stack and an auto folder on one rule share one series lookup and one match scan`() = runTest {
         val links = resolutions()
 
         links.summary(zelda)
@@ -44,7 +53,19 @@ class LibraryLinkResolutionsTest {
         links.summary(zelda, collapseSiblings = true)
 
         assertEquals(listOf(setOf("Zelda")), seriesCalls)
-        assertEquals(listOf(zelda to setOf(1L, 2L)), stackCalls)
+        assertEquals(listOf(zelda to setOf(1L, 2L)), matchCalls)
+        val scanned = summaryCalls.first().first
+        assertSame(scanned, summaryCalls.last().first)
+        assertSame(scanned, stackCalls.single().first)
+    }
+
+    @Test
+    fun `the stack is ordered by the rule's own sort`() = runTest {
+        val byLastPlayed = zelda.copy(sort = ActiveSort(SortOption.LAST_PLAYED))
+
+        resolutions().stack(byLastPlayed)
+
+        assertEquals(ActiveSort(SortOption.LAST_PLAYED), stackCalls.single().second)
     }
 
     @Test
@@ -64,7 +85,7 @@ class LibraryLinkResolutionsTest {
 
         assertEquals(2, links.summary(zelda).gameCount)
         assertEquals(1, links.summary(zelda, collapseSiblings = true).gameCount)
-        assertEquals(listOf(false, true), summaryCalls.map { it.third })
+        assertEquals(listOf(false, true), summaryCalls.map { it.second })
     }
 
     @Test
@@ -75,8 +96,7 @@ class LibraryLinkResolutionsTest {
         links.stack(snes)
 
         assertEquals(emptyList<Set<String>>(), seriesCalls)
-        assertNull(summaryCalls.single().second)
-        assertNull(stackCalls.single().second)
+        assertNull(matchCalls.single().second)
     }
 
     @Test
@@ -93,6 +113,7 @@ class LibraryLinkResolutionsTest {
         assertEquals(a.await(), b.await())
         c.await()
         assertEquals(1, seriesCalls.size)
+        assertEquals(1, matchCalls.size)
         assertEquals(1, summaryCalls.size)
     }
 
@@ -101,6 +122,7 @@ class LibraryLinkResolutionsTest {
         resolutions().summary(zelda)
         resolutions().summary(zelda)
 
+        assertEquals(2, matchCalls.size)
         assertEquals(2, summaryCalls.size)
     }
 }

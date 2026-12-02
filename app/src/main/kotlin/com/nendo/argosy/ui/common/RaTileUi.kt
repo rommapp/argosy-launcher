@@ -17,10 +17,6 @@ val RaTileContent?.browseEntries: List<RaBrowseEntry>
                 nextLocked.map { RaBrowseEntry.Locked(it) }
     }
 
-/**
- * The game whose cover stands behind the tile, resolved into the same game map a game tile reads
- * so the cover and its gradient are the ones every other tile would draw.
- */
 val RaTileContent.groundGameId: Long?
     get() = when (this) {
         is RaTileContent.Account -> latestUnlock?.gameId
@@ -36,8 +32,20 @@ fun RaTileContent.browseGameId(index: Int): Long? = when (this) {
     is RaTileContent.TrackedGame -> gameId
 }
 
-fun RaTileContent?.toGridStatus(): RaTileStatus = RaTileStatus(
-    signedIn = this != null,
-    tracksGame = this is RaTileContent.TrackedGame,
-    browseCount = browseEntries.size
-)
+fun RaTileContent?.toGridStatus(): RaTileStatus = when (this) {
+    null -> RaTileStatus()
+    is RaTileContent.Account -> RaTileStatus(
+        signedIn = true,
+        entryCount = browseEntries.size,
+        latestUnlockGame = latestUnlock?.gameTitle
+    )
+    is RaTileContent.TrackedGame -> RaTileStatus(
+        signedIn = true,
+        tracksGame = true,
+        entryCount = browseEntries.size,
+        gameTitle = gameTitle,
+        earned = unlocks,
+        total = total,
+        latestUnlockGame = latestUnlock?.gameTitle
+    )
+}

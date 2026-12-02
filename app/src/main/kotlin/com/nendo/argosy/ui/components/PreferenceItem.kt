@@ -61,7 +61,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.ui.graphics.lerp
 import com.nendo.argosy.ui.primitives.ArgosyToggle
 import com.nendo.argosy.ui.primitives.ArgosyTrackSlider
 import com.nendo.argosy.ui.primitives.EnumValueControl
@@ -129,7 +128,7 @@ internal fun preferenceModifier(
 internal fun preferenceContentColor(isFocused: Boolean, isDangerous: Boolean = false): Color {
     return when {
         isDangerous -> LocalArgosyTheme.current.destructive
-        isFocused -> lerp(LocalArgosyTheme.current.focusAccent, Color.White, 0.45f)
+        isFocused -> LocalArgosyTheme.current.focusLabel
         else -> MaterialTheme.colorScheme.onSurface
     }
 }
@@ -137,7 +136,7 @@ internal fun preferenceContentColor(isFocused: Boolean, isDangerous: Boolean = f
 @Composable
 internal fun preferenceSecondaryColor(isFocused: Boolean): Color {
     return if (isFocused) {
-        lerp(LocalArgosyTheme.current.focusAccent, Color.White, 0.45f).copy(alpha = 0.65f)
+        LocalArgosyTheme.current.focusLabel.copy(alpha = 0.65f)
     } else {
         MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f)
     }

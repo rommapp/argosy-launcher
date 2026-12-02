@@ -999,6 +999,8 @@ fun HomeScreen(
                                 columns = uiState.customGrid.gridConfig.columns,
                                 rows = uiState.customGrid.gridConfig.rows,
                                 showCursor = !uiState.appBarFocused && uiState.customGrid.showsGridCursor,
+                                highlightedSection = uiState.customGrid.focusedSectionLines
+                                    ?.takeUnless { uiState.appBarFocused },
                                 onCellTap = { cell ->
                                     val grid = uiState.customGrid
                                     val onFocused = grid.tileAt(cell)
@@ -1638,6 +1640,8 @@ fun HomeScreen(
                 isStacked = isPortrait,
                 showStatus = !presentationShowsHints &&
                     (!isPortrait || com.nendo.argosy.ui.components.LocalTransientHomeStatusVisible.current),
+                statusCovered = com.nendo.argosy.ui.components.LocalStatusPillCovered.current ||
+                    (gridPickerUi != null && !gridEditorRemote),
                 onNavigationWidthChanged = { navigationPillWidth = it },
                 edgePadding = ComponentDefaults.Carousel.headerEdgePaddingDp.dp,
                 bottomPadding = chromeVerticalPadding,
@@ -2088,6 +2092,7 @@ private fun HomeHeader(
     onSelectRow: (HomeRow) -> Unit,
     isStacked: Boolean,
     showStatus: Boolean,
+    statusCovered: Boolean,
     onNavigationWidthChanged: (Dp) -> Unit,
     edgePadding: Dp,
     bottomPadding: Dp,
@@ -2098,6 +2103,12 @@ private fun HomeHeader(
         LocalStatusBarItems.current,
         LocalArtworkScraping.current
     )
+    val statusAlpha by animateFloatAsState(
+        targetValue = if (statusCovered) 0f else 1f,
+        animationSpec = tween(if (reducedMotion()) 0 else Motion.durationSlide),
+        label = "home-status-pill"
+    )
+    val statusFade = Modifier.graphicsLayer { alpha = statusAlpha }
     if (!showSections && !statusVisible) return
     val statusCorners = if (isStacked) TOP_CORNERS else END_TOP_CORNER
     if (!showSections) {
@@ -2109,7 +2120,7 @@ private fun HomeHeader(
             horizontalArrangement = if (isStacked) Arrangement.Center else Arrangement.End,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            if (statusVisible) SystemStatusBar(reservesCorners = statusCorners)
+            if (statusVisible) SystemStatusBar(modifier = statusFade, reservesCorners = statusCorners)
         }
         return
     }
@@ -2127,7 +2138,7 @@ private fun HomeHeader(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.Center
                 ) {
-                    SystemStatusBar(reservesCorners = statusCorners)
+                    SystemStatusBar(modifier = statusFade, reservesCorners = statusCorners)
                 }
             }
             PlatformBreadcrumb(
@@ -2161,7 +2172,7 @@ private fun HomeHeader(
             modifier = Modifier.weight(1f).reservesOverlayChrome(START_TOP_CORNER)
         )
 
-        if (statusVisible) SystemStatusBar(reservesCorners = statusCorners)
+        if (statusVisible) SystemStatusBar(modifier = statusFade, reservesCorners = statusCorners)
     }
 }
 

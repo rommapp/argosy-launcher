@@ -22,7 +22,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -41,7 +40,7 @@ import com.nendo.argosy.ui.util.clickableNoFocus
 @Composable
 private fun focusedLabelColor(focused: Boolean): Color {
     val theme = LocalArgosyTheme.current
-    return if (focused) lerp(theme.focusAccent, Color.White, 0.45f) else theme.textPrimary
+    return if (focused) theme.focusLabel else theme.textPrimary
 }
 
 /**
@@ -82,14 +81,14 @@ fun SetupChoiceRow(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = if (focused || selected) theme.focusAccent else theme.textDim,
+                tint = if (focused || selected) theme.accentInk else theme.textDim,
                 modifier = Modifier.size(Dimens.iconMd),
             )
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleSmall,
-                    color = if (selected && !focused) theme.focusAccent else focusedLabelColor(focused),
+                    color = if (selected && !focused) theme.accentInk else focusedLabelColor(focused),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -107,7 +106,7 @@ fun SetupChoiceRow(
                 Icon(
                     imageVector = Icons.Default.Check,
                     contentDescription = stringResource(R.string.firstrun_save_sync_option_selected),
-                    tint = theme.focusAccent,
+                    tint = theme.accentInk,
                     modifier = Modifier.size(Dimens.iconMd),
                 )
             }
@@ -258,7 +257,7 @@ fun SetupSummaryRow(icon: ImageVector, label: String, value: String, modifier: M
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd),
     ) {
-        Icon(imageVector = icon, contentDescription = null, tint = theme.focusAccent, modifier = Modifier.size(Dimens.iconSm))
+        Icon(imageVector = icon, contentDescription = null, tint = theme.accentInk, modifier = Modifier.size(Dimens.iconSm))
         Text(text = label, style = MaterialTheme.typography.bodyMedium, color = theme.textDim)
         Text(
             text = value,

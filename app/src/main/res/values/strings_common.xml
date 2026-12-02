@@ -764,7 +764,7 @@
          and series. -->
     <string name="ui_tile_picker_empty_media">No titles to add</string>
     <string name="ui_tile_picker_empty_features">No widgets available</string>
-    <!-- Shown while choosing which game the RetroAchievements tile tracks, when RetroAchievements
+    <!-- Shown while choosing which game the RetroAchievements tile follows, when RetroAchievements
          does not recognize any game in the library. -->
     <string name="ui_tile_picker_empty_ra_games">No games recognized by RetroAchievements</string>
     <!-- Choice on the RetroAchievements tile's setting: the tile follows the whole account. Noun
@@ -772,7 +772,7 @@
     <string name="ui_feature_setup_mode_account">Account overview</string>
     <!-- Choice on the RetroAchievements tile's setting: the tile follows one game the user picks.
          Verb phrase. -->
-    <string name="ui_feature_setup_mode_track">Track a game</string>
+    <string name="ui_feature_setup_mode_track">Follow a game</string>
     <string name="ui_feature_setup_step_platforms">Platforms</string>
     <string name="ui_feature_setup_step_genres">Genres</string>
     <string name="ui_feature_setup_downloaded_only">Only downloaded games</string>
@@ -2133,6 +2133,14 @@
     <string name="ui_file_browser_footer_new_folder">New Folder</string>
     <!-- Footer hint in the browser. Verb phrase: takes the folder currently open. -->
     <string name="ui_file_browser_footer_use_folder">Use Folder</string>
+    <!-- Footer hint in the browser. Verb: opens the focused folder, drive or dialog. -->
+    <string name="ui_file_browser_footer_open">Open</string>
+    <!-- Footer hint in the browser. Verb: takes the focused file or folder as the answer. -->
+    <string name="ui_file_browser_footer_choose">Choose</string>
+    <!-- Footer hint in the browser. Verb phrase: goes to the folder that holds the one open. -->
+    <string name="ui_file_browser_footer_up">Up a folder</string>
+    <!-- Footer hint in the browser at the top of a drive. Verb: closes the browser. -->
+    <string name="ui_file_browser_footer_back">Back</string>
     <!-- Heading of the modal that makes a folder. Noun phrase. -->
     <string name="ui_file_browser_new_folder_title">New Folder</string>
     <!-- Label of that modal's text field. Noun phrase naming what to type. -->

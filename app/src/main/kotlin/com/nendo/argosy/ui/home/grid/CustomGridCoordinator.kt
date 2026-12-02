@@ -205,7 +205,7 @@ class CustomGridCoordinator(
         }
         val browsesOnPress = current.isFocusedRaTile &&
             !current.focusedRaTileStatus.tracksGame &&
-            current.focusedRaTileStatus.browseCount > 0
+            current.focusedRaBrowseCount > 0
         if (tile.id !in current.tilePlayback && !browsesOnPress) return false
         engage(tile.id, index = 0)
         return true
@@ -217,7 +217,7 @@ class CustomGridCoordinator(
     fun browseFocusedRaTile(): Boolean {
         val current = read()
         val tile = current.focusedTile ?: return false
-        if (!current.isFocusedRaTile || current.focusedRaTileStatus.browseCount == 0) return false
+        if (!current.isFocusedRaTile || current.focusedRaBrowseCount == 0) return false
         engage(tile.id, index = 0)
         return true
     }
@@ -229,7 +229,7 @@ class CustomGridCoordinator(
         val current = read()
         if (current.isEditMode) return false
         val tile = current.focusedTile ?: return false
-        val count = current.focusedRaTileStatus.browseCount
+        val count = current.focusedRaBrowseCount
         if (!current.isFocusedRaTile || count == 0) return false
         engage(tile.id, index = index.coerceIn(0, count - 1))
         return true
@@ -265,7 +265,7 @@ class CustomGridCoordinator(
     fun stepEngaged(delta: Int): Boolean {
         val current = read()
         if (!current.engagedRaTile) return false
-        val count = current.raTileStatusOf(current.engagedTileId).browseCount
+        val count = current.raBrowseCountOf(current.engagedTileId)
         if (count == 0) return false
         write { it.copy(engagedIndex = (it.engagedIndex + delta).mod(count)) }
         return true

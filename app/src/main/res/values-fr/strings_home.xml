@@ -50,6 +50,8 @@
     <string name="home_editor_card_cover">Image de jaquette</string>
     <string name="home_editor_card_name">Nom</string>
     <string name="home_editor_card_tile_setup">Compte ou jeu</string>
+    <string name="home_editor_value_ra_earned">%1$d sur %2$d obtenus</string>
+    <string name="home_editor_value_ra_suggested">Suggestion : %1$s</string>
     <string name="home_editor_card_order">Ordre</string>
     <string name="home_grid_picker_ra_track_title">Suivre un jeu</string>
     <string name="home_grid_picker_ra_track_subtitle">Les succès d\'un jeu au choix</string>
@@ -226,8 +228,12 @@
     <string name="home_grid_tile_feature_library_link_count">Jeux</string>
     <string name="home_grid_tile_feature_ra_signed_out">Connectez-vous pour voir vos succès</string>
     <string name="home_grid_tile_feature_ra_no_unlocks">Aucun succès pour l\'instant</string>
-    <string name="home_grid_tile_ra_latest_heading">Dernier</string>
-    <string name="home_grid_tile_ra_next_heading">Suivant</string>
+    <string name="home_grid_tile_ra_mode_hardcore">Hardcore</string>
+    <string name="home_grid_tile_ra_mode_softcore">Softcore</string>
+    <string name="home_grid_tile_ra_tally_points">points</string>
+    <string name="home_grid_tile_ra_tally_unlocks">succès</string>
+    <string name="home_grid_tile_ra_of_total">sur %1$d</string>
+    <string name="home_grid_tile_ra_locked_meta">%1$s, verrouillé</string>
     <string name="home_grid_tile_ra_mastered">Maîtrisé</string>
     <string name="home_grid_tile_ra_locked">Pas encore débloqué</string>
     <plurals name="home_grid_tile_ra_points">
@@ -241,9 +247,6 @@
         <item quantity="other">%d succès</item>
     </plurals>
     <string name="home_grid_tile_ra_unlock_meta">%1$s, %2$s</string>
-    <string name="home_grid_tile_ra_account_tally">%1$s, %2$s</string>
-    <string name="home_grid_tile_ra_progress">%1$d/%2$d</string>
-    <string name="home_grid_tile_ra_game_progress">%1$s %2$d/%3$d</string>
 
     <string name="home_notice_game_data_refreshed">Données du jeu actualisées</string>
     <string name="home_notice_removed_from_library">Retiré de la bibliothèque</string>

@@ -50,6 +50,8 @@
     <string name="home_editor_card_cover">Imagen de carátula</string>
     <string name="home_editor_card_name">Nombre</string>
     <string name="home_editor_card_tile_setup">Cuenta o juego</string>
+    <string name="home_editor_value_ra_earned">%1$d de %2$d obtenidos</string>
+    <string name="home_editor_value_ra_suggested">Sugerencia: %1$s</string>
     <string name="home_editor_card_order">Orden</string>
     <string name="home_grid_picker_ra_track_title">Seguir un juego</string>
     <string name="home_grid_picker_ra_track_subtitle">Logros de un juego que elijas</string>
@@ -226,8 +228,12 @@
     <string name="home_grid_tile_feature_library_link_count">Juegos</string>
     <string name="home_grid_tile_feature_ra_signed_out">Inicia sesión para ver tus logros</string>
     <string name="home_grid_tile_feature_ra_no_unlocks">Aún sin logros</string>
-    <string name="home_grid_tile_ra_latest_heading">Último</string>
-    <string name="home_grid_tile_ra_next_heading">Siguiente</string>
+    <string name="home_grid_tile_ra_mode_hardcore">Hardcore</string>
+    <string name="home_grid_tile_ra_mode_softcore">Softcore</string>
+    <string name="home_grid_tile_ra_tally_points">puntos</string>
+    <string name="home_grid_tile_ra_tally_unlocks">logros</string>
+    <string name="home_grid_tile_ra_of_total">de %1$d</string>
+    <string name="home_grid_tile_ra_locked_meta">%1$s, bloqueado</string>
     <string name="home_grid_tile_ra_mastered">Maestría</string>
     <string name="home_grid_tile_ra_locked">Aún no desbloqueado</string>
     <plurals name="home_grid_tile_ra_points">
@@ -241,9 +247,6 @@
         <item quantity="other">%d logros</item>
     </plurals>
     <string name="home_grid_tile_ra_unlock_meta">%1$s, %2$s</string>
-    <string name="home_grid_tile_ra_account_tally">%1$s, %2$s</string>
-    <string name="home_grid_tile_ra_progress">%1$d/%2$d</string>
-    <string name="home_grid_tile_ra_game_progress">%1$s %2$d/%3$d</string>
 
     <string name="home_notice_game_data_refreshed">Datos del juego actualizados</string>
     <string name="home_notice_removed_from_library">Quitado de la biblioteca</string>

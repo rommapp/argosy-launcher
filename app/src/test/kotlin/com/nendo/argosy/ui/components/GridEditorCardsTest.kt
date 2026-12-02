@@ -273,6 +273,71 @@ class GridEditorCardsTest {
     }
 
     @Test
+    fun `a followed game's card names the game over how much of it is earned`() {
+        val shown = raSetupShown(
+            followsGame = true,
+            status = RaTileStatus(signedIn = true, tracksGame = true, gameTitle = "Super Mario Bros. 3", earned = 11, total = 89)
+        )
+
+        assertEquals(EditorValue.Named("Super Mario Bros. 3"), shown.value)
+        assertEquals(EditorValue.Formatted(R.string.home_editor_value_ra_earned, listOf(11, 89)), shown.detail)
+    }
+
+    @Test
+    fun `an account card suggests the game of the newest unlock`() {
+        val shown = raSetupShown(
+            followsGame = false,
+            status = RaTileStatus(signedIn = true, latestUnlockGame = "Super Mario Bros. 3")
+        )
+
+        assertEquals(EditorValue.Text(R.string.ui_feature_setup_mode_account), shown.value)
+        assertEquals(EditorValue.Formatted(R.string.home_editor_value_ra_suggested, listOf("Super Mario Bros. 3")), shown.detail)
+    }
+
+    @Test
+    fun `an account card with no unlocks suggests nothing`() {
+        val shown = raSetupShown(followsGame = false, status = RaTileStatus(signedIn = true))
+
+        assertEquals(EditorValue.Text(R.string.ui_feature_setup_mode_account), shown.value)
+        assertNull(shown.detail)
+    }
+
+    @Test
+    fun `a followed game whose content has not loaded reads as the plain choice`() {
+        val unloaded = raSetupShown(followsGame = true, status = RaTileStatus())
+        val stale = raSetupShown(
+            followsGame = true,
+            status = RaTileStatus(signedIn = true, latestUnlockGame = "Super Mario Bros. 3")
+        )
+
+        assertEquals(EditorValue.Text(R.string.ui_feature_setup_mode_track), unloaded.value)
+        assertNull(unloaded.detail)
+        assertEquals(EditorValue.Text(R.string.ui_feature_setup_mode_track), stale.value)
+        assertNull(stale.detail)
+    }
+
+    @Test
+    fun `the card shows the followed game until a draft moves off it`() {
+        val tracking = HomeTileTargetRef.Feature(FeatureTileKind.RA_SUMMARY, pickedGameId = 4L)
+        val status = RaTileStatus(signedIn = true, tracksGame = true, gameTitle = "Metroid", earned = 3, total = 20)
+        val resting = state(listOf(tile(tracking))).copy(raTiles = mapOf(1L to status))
+        val engaged = resting.copy(
+            editor = GridEditorState(solo = EditorSolo(EditorCardId.RA_MODE, entryValue = RA_MODE_TRACK, draft = RA_MODE_TRACK))
+        )
+        val moved = resting.copy(
+            editor = GridEditorState(solo = EditorSolo(EditorCardId.RA_MODE, entryValue = RA_MODE_TRACK, draft = 0))
+        )
+
+        fun card(grid: CustomGridState) = grid.editorStrip.first { it.id == EditorCardId.RA_MODE } as EditorCard.Choice
+
+        assertEquals(EditorValue.Named("Metroid"), card(resting).display)
+        assertEquals(EditorValue.Named("Metroid"), card(engaged).display)
+        assertNull(card(moved).display)
+        assertNull(card(moved).detail)
+        assertEquals(0, card(moved).selected)
+    }
+
+    @Test
     fun `each filter tile kind offers one card per filter it stores`() {
         assertEquals(
             listOf(

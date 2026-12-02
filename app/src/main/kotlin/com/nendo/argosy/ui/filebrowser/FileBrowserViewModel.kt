@@ -37,6 +37,8 @@ class FileBrowserViewModel @Inject constructor(
     private val _resultPath = MutableSharedFlow<String>()
     val resultPath: SharedFlow<String> = _resultPath.asSharedFlow()
 
+    private val rememberedFocus = mutableMapOf<String, String>()
+
     init {
         recheckPermission()
     }
@@ -84,7 +86,13 @@ class FileBrowserViewModel @Inject constructor(
         navigate(volume.path)
     }
 
-    fun navigate(path: String) {
+    /**
+     * Lists [path] with the cursor on [focusPath], else on the entry last focused there, else on
+     * its first entry. The entry focused in the folder being left is remembered for a later return.
+     */
+    fun navigate(path: String, focusPath: String? = null) {
+        rememberFocus(_state.value)
+        val target = focusPath ?: rememberedFocus[path.trimEnd('/')]
         viewModelScope.launch {
             _state.update { it.copy(isLoading = true, errorRes = null) }
 
@@ -94,13 +102,12 @@ class FileBrowserViewModel @Inject constructor(
             when (result) {
                 is DirectoryListing.Success -> {
                     _state.update { state ->
-                        val listed = state.copy(
+                        state.copy(
                             currentPath = path,
                             entries = result.entries,
                             focusedPane = FocusedPane.FILES,
                             isLoading = false
-                        )
-                        listed.copy(fileFocusIndex = listed.firstEntryIndex)
+                        ).withFocusOn(target)
                     }
                 }
                 is DirectoryListing.Error -> {
@@ -121,7 +128,7 @@ class FileBrowserViewModel @Inject constructor(
     }
 
     private fun loadDirectory(path: String): DirectoryListing {
-        val isVolumeRoot = _state.value.volumes.any { it.path == path }
+        val isVolumeRoot = _state.value.volumes.any { samePath(it.path, path) }
         val fileFilter = _state.value.fileFilter
 
         val children = fileAccessLayer.listFiles(path)
@@ -130,7 +137,7 @@ class FileBrowserViewModel @Inject constructor(
         val entries = mutableListOf<FileEntry>()
 
         if (!isVolumeRoot) {
-            parentOf(path)?.let { parentPath ->
+            parentPathOf(path)?.let { parentPath ->
                 entries.add(
                     FileEntry(
                         name = "..",
@@ -168,25 +175,16 @@ class FileBrowserViewModel @Inject constructor(
         lastModified = lastModified
     )
 
-    private fun parentOf(path: String): String? {
-        val trimmed = path.trimEnd('/')
-        if (trimmed.isEmpty() || trimmed == "/") return null
-        val idx = trimmed.lastIndexOf('/')
-        if (idx <= 0) return null
-        return trimmed.substring(0, idx)
+    private fun rememberFocus(state: FileBrowserState) {
+        if (state.currentPath.isEmpty()) return
+        val entry = state.focusedEntry?.takeUnless { it.isParentLink } ?: return
+        rememberedFocus[state.currentPath.trimEnd('/')] = entry.path
     }
 
     fun goUp() {
-        val currentPath = _state.value.currentPath
-        val isVolumeRoot = _state.value.volumes.any { it.path == currentPath }
-
-        if (!isVolumeRoot) {
-            parentOf(currentPath)?.let { navigate(it) }
-        }
-    }
-
-    fun isAtVolumeRoot(): Boolean {
-        return _state.value.volumes.any { it.path == _state.value.currentPath }
+        val state = _state.value
+        if (state.isAtVolumeRoot) return
+        parentPathOf(state.currentPath)?.let { navigate(it, focusPath = state.currentPath) }
     }
 
     fun moveFocus(delta: Int): Boolean {
@@ -242,6 +240,7 @@ class FileBrowserViewModel @Inject constructor(
 
     fun openEntry(entry: FileEntry) {
         when {
+            entry.isParentLink -> goUp()
             entry.isDirectory -> navigate(entry.path)
             _state.value.mode != FileBrowserMode.FOLDER_SELECTION -> selectPath(entry.path)
         }
@@ -340,7 +339,7 @@ class FileBrowserViewModel @Inject constructor(
 
             if (success) {
                 dismissCreateFolderDialog()
-                navigate(state.currentPath)
+                navigate(state.currentPath, focusPath = newPath)
             }
         }
     }

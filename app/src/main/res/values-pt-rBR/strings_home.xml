@@ -50,6 +50,8 @@
     <string name="home_editor_card_cover">Imagem de capa</string>
     <string name="home_editor_card_name">Nome</string>
     <string name="home_editor_card_tile_setup">Conta ou jogo</string>
+    <string name="home_editor_value_ra_earned">%1$d de %2$d conquistadas</string>
+    <string name="home_editor_value_ra_suggested">Sugestão: %1$s</string>
     <string name="home_editor_card_order">Ordem</string>
     <string name="home_grid_picker_ra_track_title">Acompanhar um jogo</string>
     <string name="home_grid_picker_ra_track_subtitle">Conquistas de um jogo à sua escolha</string>
@@ -226,8 +228,12 @@
     <string name="home_grid_tile_feature_library_link_label">Biblioteca</string>
     <string name="home_grid_tile_feature_library_link_all">Todos os jogos</string>
     <string name="home_grid_tile_feature_library_link_count">Jogos</string>
-    <string name="home_grid_tile_ra_latest_heading">Mais recente</string>
-    <string name="home_grid_tile_ra_next_heading">A seguir</string>
+    <string name="home_grid_tile_ra_mode_hardcore">Hardcore</string>
+    <string name="home_grid_tile_ra_mode_softcore">Softcore</string>
+    <string name="home_grid_tile_ra_tally_points">pontos</string>
+    <string name="home_grid_tile_ra_tally_unlocks">conquistas</string>
+    <string name="home_grid_tile_ra_of_total">de %1$d</string>
+    <string name="home_grid_tile_ra_locked_meta">%1$s, bloqueada</string>
     <string name="home_grid_tile_ra_mastered">Dominado</string>
     <string name="home_grid_tile_ra_locked">Ainda não desbloqueado</string>
     <plurals name="home_grid_tile_ra_points">
@@ -241,9 +247,6 @@
         <item quantity="other">%d desbloqueios</item>
     </plurals>
     <string name="home_grid_tile_ra_unlock_meta">%1$s, %2$s</string>
-    <string name="home_grid_tile_ra_account_tally">%1$s, %2$s</string>
-    <string name="home_grid_tile_ra_progress">%1$d/%2$d</string>
-    <string name="home_grid_tile_ra_game_progress">%1$s %2$d/%3$d</string>
 
     <string name="home_notice_game_data_refreshed">Dados do jogo atualizados</string>
     <string name="home_notice_android_data_refreshed">Dados do jogo atualizados</string>

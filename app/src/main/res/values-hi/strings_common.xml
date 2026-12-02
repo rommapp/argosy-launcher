@@ -375,7 +375,7 @@
     <string name="ui_tile_picker_empty_features">कोई विजेट उपलब्ध नहीं</string>
     <string name="ui_tile_picker_empty_ra_games">RetroAchievements द्वारा पहचाना गया कोई गेम नहीं</string>
     <string name="ui_feature_setup_mode_account">खाता अवलोकन</string>
-    <string name="ui_feature_setup_mode_track">एक गेम ट्रैक करें</string>
+    <string name="ui_feature_setup_mode_track">एक गेम फ़ॉलो करें</string>
     <string name="ui_feature_setup_step_platforms">प्लेटफ़ॉर्म</string>
     <string name="ui_feature_setup_step_genres">शैलियाँ</string>
     <string name="ui_feature_setup_downloaded_only">केवल डाउनलोड किए गए गेम</string>
@@ -928,6 +928,10 @@
     <string name="ui_file_browser_action_new_folder">नया फ़ोल्डर</string>
     <string name="ui_file_browser_footer_new_folder">नया फ़ोल्डर</string>
     <string name="ui_file_browser_footer_use_folder">फ़ोल्डर इस्तेमाल करें</string>
+    <string name="ui_file_browser_footer_open">खोलें</string>
+    <string name="ui_file_browser_footer_choose">चुनें</string>
+    <string name="ui_file_browser_footer_up">ऊपर वाला फ़ोल्डर</string>
+    <string name="ui_file_browser_footer_back">वापस</string>
     <string name="ui_file_browser_new_folder_title">नया फ़ोल्डर</string>
     <string name="ui_file_browser_new_folder_field_label">फ़ोल्डर का नाम</string>
     <string name="ui_file_browser_new_folder_cancel">रद्द करें</string>

@@ -38,7 +38,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import com.nendo.argosy.core.input.SoundType
@@ -207,8 +206,8 @@ private fun EnumPickerRow(
             text = label,
             style = MaterialTheme.typography.bodyMedium,
             color = when {
-                focused -> lerp(theme.focusAccent, Color.White, 0.45f)
-                selected -> theme.focusAccent
+                focused -> theme.focusLabel
+                selected -> theme.accentInk
                 else -> theme.textPrimary
             },
             modifier = Modifier.weight(1f),
@@ -217,7 +216,7 @@ private fun EnumPickerRow(
             Icon(
                 imageVector = Icons.Default.Check,
                 contentDescription = null,
-                tint = theme.focusAccent,
+                tint = theme.accentInk,
                 modifier = Modifier.size(Dimens.iconSm),
             )
         }

@@ -47,6 +47,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
@@ -155,10 +156,11 @@ fun FooterHint(
 ) {
     val footerStyle = LocalFooterStyle.current
     val disabledAlpha = 0.38f
-    val iconColor = if (footerStyle.useAccentColor) {
-        contrastingFrostedContent(MaterialTheme.colorScheme.primary)
-    } else {
-        MaterialTheme.colorScheme.primary
+    val theme = LocalArgosyTheme.current
+    val iconColor = when {
+        footerStyle.useAccentColor -> contrastingFrostedContent(MaterialTheme.colorScheme.primary)
+        theme.isDark -> MaterialTheme.colorScheme.primary
+        else -> theme.accentInk
     }.let { if (enabled) it else it.copy(alpha = disabledAlpha) }
     val textColor = if (footerStyle.useAccentColor) {
         contrastingFrostedContent(MaterialTheme.colorScheme.primary)

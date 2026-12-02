@@ -26,6 +26,7 @@ import com.nendo.argosy.data.local.dao.PlatformDao
 import com.nendo.argosy.data.local.dao.PlatformShowcaseStats
 import com.nendo.argosy.data.local.dao.UserRomsHiddenDao
 import com.nendo.argosy.data.local.dao.coverPathsForGamesChunked
+import com.nendo.argosy.data.local.dao.firstWithCover
 import com.nendo.argosy.data.local.dao.forGames
 import com.nendo.argosy.data.local.dao.getByIdsChunked
 import com.nendo.argosy.data.local.dao.getByIgdbIdsChunked
@@ -891,55 +892,22 @@ class GameRepository @Inject constructor(
         }
 
     /**
-     * How many games a library link's [filters] match, and the first of them carrying a cover.
-     * [seriesGameIds] are the games in the link's series, resolved by the caller through the
-     * collection tables; null when the link names no series. [collapseSiblings] counts one game
-     * per sibling group, the way the library lists them.
+     * Every game a library link's [filters] admit, from one candidate query. [seriesGameIds] are
+     * the games in the link's series, resolved by the caller through the collection tables; null
+     * when the link names no series.
      */
-    suspend fun summarizeLibraryLink(
-        filters: com.nendo.argosy.domain.model.LibraryLinkFilters,
-        seriesGameIds: Set<Long>?,
-        collapseSiblings: Boolean = false
-    ): LibraryLinkSummary {
-        val matching = matchingLibraryLinkCandidates(filters, seriesGameIds, collapseSiblings)
-        return LibraryLinkSummary(
-            gameCount = matching.size,
-            coverGameId = matching.firstOrNull { !it.coverPath.isNullOrBlank() }?.id,
-            gameIds = matching.map { it.id }
-        )
-    }
-
-    /**
-     * The games a library link's [filters] match, one per sibling group the way the library lists
-     * them, in the link's own sort order. [seriesGameIds] is resolved by the caller, as for
-     * [summarizeLibraryLink].
-     */
-    suspend fun libraryLinkStack(
+    suspend fun libraryLinkMatches(
         filters: com.nendo.argosy.domain.model.LibraryLinkFilters,
         seriesGameIds: Set<Long>?
-    ): List<Long> {
-        val matching = matchingLibraryLinkCandidates(filters, seriesGameIds, collapseSiblings = true)
-        if (matching.isEmpty()) return emptyList()
-        return withContext(Dispatchers.Default) {
-            com.nendo.argosy.data.model.flatOrdered(matching, filters.sort, LibraryLinkCandidateProps)
-                .map { it.id }
-        }
-    }
-
-    private suspend fun matchingLibraryLinkCandidates(
-        filters: com.nendo.argosy.domain.model.LibraryLinkFilters,
-        seriesGameIds: Set<Long>?,
-        collapseSiblings: Boolean
-    ): List<com.nendo.argosy.data.local.dao.LibraryLinkCandidate> {
+    ): LibraryLinkMatches {
         val candidates = gameDao.getLibraryLinkCandidates(
             ownerUserId = hiddenOwnerId(),
             platformCount = filters.platformIds.size,
             platformIds = filters.platformIds.toList(),
-            source = filters.source.name,
-            collapseSiblings = collapseSiblings
+            source = filters.source.name
         )
         val now = System.currentTimeMillis()
-        return candidates.filter { candidate ->
+        val admitted = candidates.filter { candidate ->
             filters.admits(
                 com.nendo.argosy.domain.model.LibraryFilterFacts(
                     id = candidate.id,
@@ -955,6 +923,37 @@ class GameRepository @Inject constructor(
                 seriesGameIds,
                 now
             )
+        }
+        return LibraryLinkMatches(admitted)
+    }
+
+    /**
+     * How many of [matches] the link counts, and the first of them carrying a cover.
+     * [collapseSiblings] counts one game per sibling group, the way the library lists them.
+     */
+    suspend fun summarizeLibraryLink(
+        matches: LibraryLinkMatches,
+        collapseSiblings: Boolean = false
+    ): LibraryLinkSummary {
+        val ids = matches.listed(collapseSiblings).map { it.id }
+        return LibraryLinkSummary(
+            gameCount = ids.size,
+            coverGameId = gameArtDao.firstWithCover(ids),
+            gameIds = ids
+        )
+    }
+
+    /**
+     * The ids of [matches], one per sibling group the way the library lists them, in [sort] order.
+     */
+    suspend fun libraryLinkStack(
+        matches: LibraryLinkMatches,
+        sort: com.nendo.argosy.data.model.ActiveSort
+    ): List<Long> {
+        val listed = matches.listed(collapseSiblings = true)
+        if (listed.isEmpty()) return emptyList()
+        return withContext(Dispatchers.Default) {
+            com.nendo.argosy.data.model.flatOrdered(listed, sort, LibraryLinkCandidateProps).map { it.id }
         }
     }
 
@@ -1282,27 +1281,6 @@ class GameRepository @Inject constructor(
 
     suspend fun getInstalledSteamGames(): List<GameEntity> =
         gameDao.getInstalledSteamGames()
-}
-
-data class LibraryLinkSummary(
-    val gameCount: Int,
-    val coverGameId: Long?,
-    val gameIds: List<Long> = emptyList()
-)
-
-private object LibraryLinkCandidateProps :
-    com.nendo.argosy.data.model.SortableProps<com.nendo.argosy.data.local.dao.LibraryLinkCandidate> {
-    override fun isInstalled(item: com.nendo.argosy.data.local.dao.LibraryLinkCandidate) = item.localPath != null
-    override fun isFavorite(item: com.nendo.argosy.data.local.dao.LibraryLinkCandidate) = item.isFavorite
-    override fun sortTitle(item: com.nendo.argosy.data.local.dao.LibraryLinkCandidate) = item.sortTitle
-    override fun rating(item: com.nendo.argosy.data.local.dao.LibraryLinkCandidate) = item.rating
-    override fun userRating(item: com.nendo.argosy.data.local.dao.LibraryLinkCandidate) = item.userRating
-    override fun userDifficulty(item: com.nendo.argosy.data.local.dao.LibraryLinkCandidate) = item.userDifficulty
-    override fun releaseYear(item: com.nendo.argosy.data.local.dao.LibraryLinkCandidate) = item.releaseYear
-    override fun playCount(item: com.nendo.argosy.data.local.dao.LibraryLinkCandidate) = item.playCount
-    override fun playTimeMinutes(item: com.nendo.argosy.data.local.dao.LibraryLinkCandidate) = item.playTimeMinutes
-    override fun lastPlayedEpochMilli(item: com.nendo.argosy.data.local.dao.LibraryLinkCandidate) = item.lastPlayed
-    override fun addedAtEpochMilli(item: com.nendo.argosy.data.local.dao.LibraryLinkCandidate) = item.addedAt
 }
 
 private val BRACKETED_TAG = Regex("""\s*[(\[][^)\]]*[)\]]""")

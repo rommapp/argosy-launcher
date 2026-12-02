@@ -50,6 +50,8 @@
     <string name="home_editor_card_cover">封面图片</string>
     <string name="home_editor_card_name">名称</string>
     <string name="home_editor_card_tile_setup">账号或游戏</string>
+    <string name="home_editor_value_ra_earned">已获得 %1$d／%2$d</string>
+    <string name="home_editor_value_ra_suggested">建议：%1$s</string>
     <string name="home_editor_card_order">顺序</string>
     <string name="home_grid_picker_ra_track_title">关注一个游戏</string>
     <string name="home_grid_picker_ra_track_subtitle">所选游戏的成就</string>
@@ -226,8 +228,12 @@
     <string name="home_grid_tile_feature_library_link_count">游戏</string>
     <string name="home_grid_tile_feature_ra_signed_out">登录以查看你的解锁</string>
     <string name="home_grid_tile_feature_ra_no_unlocks">还没有解锁</string>
-    <string name="home_grid_tile_ra_latest_heading">最新</string>
-    <string name="home_grid_tile_ra_next_heading">接下来</string>
+    <string name="home_grid_tile_ra_mode_hardcore">硬核</string>
+    <string name="home_grid_tile_ra_mode_softcore">软核</string>
+    <string name="home_grid_tile_ra_tally_points">点数</string>
+    <string name="home_grid_tile_ra_tally_unlocks">已解锁</string>
+    <string name="home_grid_tile_ra_of_total">共 %1$d</string>
+    <string name="home_grid_tile_ra_locked_meta">%1$s，未解锁</string>
     <string name="home_grid_tile_ra_mastered">已精通</string>
     <string name="home_grid_tile_ra_locked">尚未解锁</string>
     <plurals name="home_grid_tile_ra_points">
@@ -237,9 +243,6 @@
         <item quantity="other">%d项解锁</item>
     </plurals>
     <string name="home_grid_tile_ra_unlock_meta">%1$s，%2$s</string>
-    <string name="home_grid_tile_ra_account_tally">%1$s，%2$s</string>
-    <string name="home_grid_tile_ra_progress">%1$d/%2$d</string>
-    <string name="home_grid_tile_ra_game_progress">%1$s %2$d/%3$d</string>
 
     <string name="home_notice_game_data_refreshed">游戏数据已刷新</string>
     <string name="home_notice_removed_from_library">已从游戏库中移除</string>

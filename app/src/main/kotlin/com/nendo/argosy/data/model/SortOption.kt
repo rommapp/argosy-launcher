@@ -194,7 +194,10 @@ object GameListItemProps : SortableProps<GameListItem> {
 
 private fun <T> bucketByTitle(items: List<T>, p: SortableProps<T>): List<Section<T>> {
     val collator = Collator.getInstance().apply { strength = Collator.SECONDARY }
-    val sorted = items.sortedWith(compareBy(collator) { p.sortTitle(it) })
+    val sorted = items
+        .map { it to collator.getCollationKey(p.sortTitle(it)) }
+        .sortedBy { (_, key) -> key }
+        .map { (item, _) -> item }
     val grouped = sorted.groupBy { item ->
         val first = p.sortTitle(item).uppercase().firstOrNull()
         if (first != null && first.isLetter()) first.toString() else "#"

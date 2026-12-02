@@ -1,5 +1,7 @@
 package com.nendo.argosy.ui.screens.home
 
+import com.nendo.argosy.data.model.ActiveSort
+import com.nendo.argosy.data.repository.LibraryLinkMatches
 import com.nendo.argosy.data.repository.LibraryLinkSummary
 import com.nendo.argosy.domain.model.FeatureTileKind
 import com.nendo.argosy.domain.model.HomeGridKind
@@ -72,20 +74,25 @@ fun raTileStatuses(summaries: Map<Long, RaTileContent>): Map<Long, RaTileStatus>
     summaries.mapValues { (_, content) -> content.toGridStatus() }
 
 /**
- * Library link queries for one publish. Each distinct series set, summary and stack is computed
- * once and shared by every caller in that publish, concurrent callers included.
+ * Library link queries for one publish. Each distinct series set, match set, summary and stack is
+ * computed once and shared by every caller in that publish, concurrent callers included. A rule's
+ * summaries in both sibling modes and its stack all derive from its one match set.
  */
 class LibraryLinkResolutions(
     loadSeriesGameIds: suspend (Set<String>) -> Set<Long>,
-    loadSummary: suspend (LibraryLinkFilters, Set<Long>?, Boolean) -> LibraryLinkSummary,
-    loadStack: suspend (LibraryLinkFilters, Set<Long>?) -> List<Long>
+    loadMatches: suspend (LibraryLinkFilters, Set<Long>?) -> LibraryLinkMatches,
+    summarize: suspend (LibraryLinkMatches, Boolean) -> LibraryLinkSummary,
+    orderStack: suspend (LibraryLinkMatches, ActiveSort) -> List<Long>
 ) {
     private val series = SuspendMemo(loadSeriesGameIds)
+    private val matches = SuspendMemo<LibraryLinkFilters, LibraryLinkMatches> { filters ->
+        loadMatches(filters, seriesGameIdsFor(filters))
+    }
     private val summaries = SuspendMemo<Pair<LibraryLinkFilters, Boolean>, LibraryLinkSummary> { (filters, collapse) ->
-        loadSummary(filters, seriesGameIdsFor(filters), collapse)
+        summarize(matches.get(filters), collapse)
     }
     private val stacks = SuspendMemo<LibraryLinkFilters, List<Long>> { filters ->
-        loadStack(filters, seriesGameIdsFor(filters))
+        orderStack(matches.get(filters), filters.sort)
     }
 
     suspend fun summary(filters: LibraryLinkFilters, collapseSiblings: Boolean = false): LibraryLinkSummary =

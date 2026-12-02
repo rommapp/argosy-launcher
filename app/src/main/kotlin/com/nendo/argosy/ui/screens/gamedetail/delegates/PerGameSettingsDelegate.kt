@@ -20,6 +20,7 @@ import com.nendo.argosy.ui.common.gpuDriverBlock
 import com.nendo.argosy.ui.common.gpuDriverPickerEntries
 import com.nendo.argosy.ui.common.optionsUi
 import com.nendo.argosy.ui.common.toOption
+import com.nendo.argosy.ui.components.initialChoiceIndex
 import com.nendo.argosy.data.emulator.EmulatorDetector
 import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.EmulatorResolver
@@ -132,6 +133,9 @@ data class PerGameSettingsState(
                 isDefault = true
             )
         ) + memcardCards
+
+    val memcardPickerInitialIndex: Int
+        get() = initialChoiceIndex(memcardPickerCards, isCurrent = { it.path == (selectedMemcardPath ?: "") })
 }
 
 class PerGameSettingsDelegate @Inject constructor(
@@ -236,7 +240,7 @@ class PerGameSettingsDelegate @Inject constructor(
 
     fun openMemcardPicker() {
         if (!_state.value.showMemcardRow) return
-        _state.update { it.copy(showMemcardPicker = true, memcardPickerFocusIndex = 0) }
+        _state.update { it.copy(showMemcardPicker = true, memcardPickerFocusIndex = it.memcardPickerInitialIndex) }
         soundManager.play(SoundType.OPEN_MODAL)
     }
 

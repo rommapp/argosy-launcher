@@ -384,13 +384,17 @@ class PickerModalDelegate @Inject constructor(
 
     // region Steam Launcher Picker
 
-    fun showSteamLauncherPicker() {
+    fun showSteamLauncherPicker(currentPackage: String?, isAutomatic: Boolean) {
         val available = SteamLaunchers.getInstalled(context)
         _state.update {
             it.copy(
                 showSteamLauncherPicker = true,
                 availableSteamLaunchers = available,
-                steamLauncherPickerFocusIndex = 0
+                steamLauncherPickerFocusIndex = steamLauncherInitialIndex(
+                    available.map { launcher -> launcher.packageName },
+                    currentPackage,
+                    isAutomatic
+                )
             )
         }
         soundManager.play(SoundType.OPEN_MODAL)
@@ -677,3 +681,9 @@ class PickerModalDelegate @Inject constructor(
         _selection.value = null
     }
 }
+
+internal fun steamLauncherInitialIndex(packages: List<String>, currentPackage: String?, isAutomatic: Boolean): Int =
+    initialChoiceIndex(
+        listOf<String?>(null) + packages,
+        isCurrent = { row -> if (isAutomatic) row == null else row != null && row == currentPackage }
+    )

@@ -74,10 +74,18 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.ui.common.rememberStorageAccessRequest
+import androidx.compose.runtime.CompositionLocalProvider
 import com.nendo.argosy.ui.components.FooterHints
 import com.nendo.argosy.ui.components.FooterSpacer
 import com.nendo.argosy.ui.components.InputButton
+import com.nendo.argosy.ui.components.LocalFrostedBackdrop
 import com.nendo.argosy.ui.components.Modal
+import com.nendo.argosy.ui.components.ScreenBackdropLayer
+import com.nendo.argosy.ui.components.materialColor
+import com.nendo.argosy.ui.components.rememberFrostedBackdrop
+import com.nendo.argosy.ui.components.surfaceMaterial
+import com.nendo.argosy.ui.theme.SurfaceRole
+import com.nendo.argosy.ui.theme.backdrop.BackdropRole
 import com.nendo.argosy.ui.components.keyboard.ControllerKeyboardSession
 import com.nendo.argosy.ui.components.keyboard.ControllerKeyboardTapTarget
 import com.nendo.argosy.ui.input.InputHandler
@@ -125,80 +133,91 @@ fun FileBrowserScreen(
         }
     }
 
+    val browserBackdrop = rememberFrostedBackdrop()
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
             .clickableNoFocus {}
     ) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            FileBrowserHeader(
-                title = title ?: when (mode) {
-                    FileBrowserMode.FOLDER_SELECTION ->
-                        stringResource(R.string.ui_file_browser_title_folder)
-                    FileBrowserMode.FILE_SELECTION ->
-                        stringResource(R.string.ui_file_browser_title_file)
-                    FileBrowserMode.FILE_OR_FOLDER_SELECTION ->
-                        stringResource(R.string.ui_file_browser_title_file_or_folder)
-                }
-            )
-
-            if (!state.hasPermission) {
-                PermissionRequiredPane(
-                    onGrant = requestStoragePermission,
-                    modifier = Modifier.weight(1f)
+        CompositionLocalProvider(LocalFrostedBackdrop provides browserBackdrop) {
+            ScreenBackdropLayer(BackdropRole.CONTENT)
+            Column(modifier = Modifier.fillMaxSize()) {
+                FileBrowserHeader(
+                    title = title ?: when (mode) {
+                        FileBrowserMode.FOLDER_SELECTION ->
+                            stringResource(R.string.ui_file_browser_title_folder)
+                        FileBrowserMode.FILE_SELECTION ->
+                            stringResource(R.string.ui_file_browser_title_file)
+                        FileBrowserMode.FILE_OR_FOLDER_SELECTION ->
+                            stringResource(R.string.ui_file_browser_title_file_or_folder)
+                    }
                 )
 
-                FileBrowserPermissionFooter(
-                    onGrant = requestStoragePermission,
-                    onCancel = onDismiss
-                )
-            } else {
-                val configuration = LocalConfiguration.current
-                val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-                val volumePaneFraction = if (isLandscape) 0.20f else 0.35f
-
-                Row(
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(Dimens.spacingMd)
-                ) {
-                    VolumePane(
-                        volumes = state.volumes,
-                        focusedIndex = state.volumeFocusIndex,
-                        isFocused = state.focusedPane == FocusedPane.VOLUMES,
-                        onVolumeClick = { viewModel.selectVolume(it) },
-                        modifier = Modifier.fillMaxWidth(volumePaneFraction)
+                if (!state.hasPermission) {
+                    PermissionRequiredPane(
+                        onGrant = requestStoragePermission,
+                        modifier = Modifier.weight(1f)
                     )
 
-                    Spacer(modifier = Modifier.width(Dimens.spacingMd))
+                    FileBrowserPermissionFooter(
+                        onGrant = requestStoragePermission,
+                        onCancel = onDismiss
+                    )
+                } else {
+                    val configuration = LocalConfiguration.current
+                    val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+                    val volumePaneFraction = if (isLandscape) 0.20f else 0.35f
 
-                    Column(modifier = Modifier.weight(1f)) {
-                        BreadcrumbBar(
-                            path = state.currentPath,
-                            volumes = state.volumes
+                    Row(
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(Dimens.spacingMd)
+                    ) {
+                        VolumePane(
+                            volumes = state.volumes,
+                            focusedIndex = state.volumeFocusIndex,
+                            isFocused = state.focusedPane == FocusedPane.VOLUMES,
+                            onVolumeClick = { viewModel.selectVolume(it) },
+                            modifier = Modifier.fillMaxWidth(volumePaneFraction)
                         )
 
-                        Spacer(modifier = Modifier.height(Dimens.spacingSm))
+                        Spacer(modifier = Modifier.width(Dimens.spacingMd))
 
-                        FilePane(
-                            actions = state.actions,
-                            entries = state.entries,
-                            focusedIndex = state.fileFocusIndex,
-                            isFocused = state.focusedPane == FocusedPane.FILES,
-                            isLoading = state.isLoading,
-                            errorRes = state.errorRes,
-                            onActionClick = { viewModel.performAction(it) },
-                            onEntryClick = { viewModel.openEntry(it) },
-                            modifier = Modifier.weight(1f)
-                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            BreadcrumbBar(
+                                path = state.currentPath,
+                                volumes = state.volumes
+                            )
+
+                            Spacer(modifier = Modifier.height(Dimens.spacingSm))
+
+                            FilePane(
+                                actions = state.actions,
+                                entries = state.entries,
+                                focusedIndex = state.fileFocusIndex,
+                                isFocused = state.focusedPane == FocusedPane.FILES,
+                                isLoading = state.isLoading,
+                                errorRes = state.errorRes,
+                                onActionClick = { viewModel.performAction(it) },
+                                onEntryClick = { viewModel.openEntry(it) },
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
                     }
-                }
 
-                FileBrowserFooter(
-                    actions = state.actions,
-                    onAction = { viewModel.performAction(it) }
-                )
+                    FileBrowserFooter(
+                        state = state,
+                        onHint = { button ->
+                            when (button) {
+                                InputButton.A -> inputHandler.onConfirm()
+                                InputButton.B -> inputHandler.onBack()
+                                InputButton.X -> inputHandler.onContextMenu()
+                                InputButton.Y -> inputHandler.onSecondaryAction()
+                                else -> Unit
+                            }
+                        }
+                    )
+                }
             }
         }
 
@@ -219,7 +238,7 @@ private fun FileBrowserHeader(title: String) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .surfaceMaterial(SurfaceRole.HEADER, base = MaterialTheme.colorScheme.surfaceVariant)
             .padding(horizontal = Dimens.spacingLg, vertical = Dimens.spacingMd)
     ) {
         Text(
@@ -289,6 +308,7 @@ private fun FileBrowserPermissionFooter(
             InputButton.A to stringResource(R.string.ui_file_browser_permission_footer_grant),
             InputButton.B to stringResource(R.string.ui_file_browser_permission_footer_back)
         ),
+        forced = true,
         onHintClick = { button ->
             when (button) {
                 InputButton.A -> onGrant()
@@ -349,7 +369,7 @@ private fun VolumePane(
             .fillMaxHeight()
             .border(Dimens.borderThin, borderColor, RoundedCornerShape(Dimens.radiusMd))
             .clip(RoundedCornerShape(Dimens.radiusMd))
-            .background(MaterialTheme.colorScheme.surface)
+            .surfaceMaterial(SurfaceRole.PANEL, RoundedCornerShape(Dimens.radiusMd))
             .padding(Dimens.spacingSm)
     ) {
         itemsIndexed(volumes, key = { _, v -> v.id }) { index, volume ->
@@ -375,11 +395,7 @@ private fun VolumeItem(
         StorageVolumeType.UNKNOWN -> Icons.Default.Storage
     }
 
-    val backgroundColor = if (isFocused) {
-        LocalArgosyTheme.current.focusAccent.copy(alpha = 0.15f)
-    } else {
-        Color.Transparent
-    }
+    val backgroundColor = if (isFocused) materialColor(SurfaceRole.FOCUS) else Color.Transparent
 
     val contentColor = if (isFocused) {
         lerp(LocalArgosyTheme.current.focusAccent, Color.White, 0.45f)
@@ -437,9 +453,10 @@ private fun BreadcrumbBar(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .background(
-                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                RoundedCornerShape(Dimens.radiusSm)
+            .surfaceMaterial(
+                SurfaceRole.PANEL,
+                RoundedCornerShape(Dimens.radiusSm),
+                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
             )
             .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm)
     ) {
@@ -506,7 +523,7 @@ private fun FilePane(
             .fillMaxWidth()
             .border(Dimens.borderThin, borderColor, RoundedCornerShape(Dimens.radiusMd))
             .clip(RoundedCornerShape(Dimens.radiusMd))
-            .background(MaterialTheme.colorScheme.surface)
+            .surfaceMaterial(SurfaceRole.PANEL, RoundedCornerShape(Dimens.radiusMd))
     ) {
         if (actions.isNotEmpty()) {
             Column(
@@ -673,11 +690,7 @@ private fun FileBrowserRow(
     isFocused: Boolean,
     onClick: () -> Unit
 ) {
-    val backgroundColor = if (isFocused) {
-        LocalArgosyTheme.current.focusAccent.copy(alpha = 0.15f)
-    } else {
-        Color.Transparent
-    }
+    val backgroundColor = if (isFocused) materialColor(SurfaceRole.FOCUS) else Color.Transparent
 
     val contentColor = if (isFocused) {
         lerp(LocalArgosyTheme.current.focusAccent, Color.White, 0.45f)
@@ -723,26 +736,28 @@ private fun FileBrowserRow(
 
 @Composable
 private fun FileBrowserFooter(
-    actions: List<FileBrowserAction>,
-    onAction: (FileBrowserAction) -> Unit
+    state: FileBrowserState,
+    onHint: (InputButton) -> Unit
 ) {
+    val openHint = stringResource(R.string.ui_file_browser_footer_open)
+    val chooseHint = stringResource(R.string.ui_file_browser_footer_choose)
+    val upHint = stringResource(R.string.ui_file_browser_footer_up)
+    val backHint = stringResource(R.string.ui_file_browser_footer_back)
     val newFolderHint = stringResource(R.string.ui_file_browser_footer_new_folder)
     val useFolderHint = stringResource(R.string.ui_file_browser_footer_use_folder)
+    val actions = state.actions
     val hints = buildList {
+        when (state.confirmAction) {
+            FileBrowserConfirm.OPEN -> add(InputButton.A to openHint)
+            FileBrowserConfirm.CHOOSE -> add(InputButton.A to chooseHint)
+            null -> Unit
+        }
+        add(InputButton.B to if (state.isAtVolumeRoot) backHint else upHint)
         if (FileBrowserAction.NEW_FOLDER in actions) add(InputButton.Y to newFolderHint)
         if (FileBrowserAction.USE_FOLDER in actions) add(InputButton.X to useFolderHint)
     }
 
-    FooterHints(
-        hints = hints,
-        onHintClick = { button ->
-            when (button) {
-                InputButton.Y -> onAction(FileBrowserAction.NEW_FOLDER)
-                InputButton.X -> onAction(FileBrowserAction.USE_FOLDER)
-                else -> {}
-            }
-        }
-    )
+    FooterHints(hints = hints, forced = true, onHintClick = onHint)
     FooterSpacer()
 }
 

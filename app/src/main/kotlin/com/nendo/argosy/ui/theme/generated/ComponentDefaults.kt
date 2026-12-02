@@ -71,6 +71,9 @@ object ComponentDefaults {
         const val overlayLightAlpha = 0.3f
         const val overlayDarkAlpha = 0.7f
         const val focusGlowAlpha = 0.4f
+        const val accentInkContrastRatio = 4.5f
+        const val accentInkDarkenStep = 0.05f
+        const val focusLabelLightenRatio = 0.45f
         val themeMode = ThemeMode.SYSTEM
         val defaultView = DefaultView.HOME
         val gridDensity = GridDensity.NORMAL
@@ -366,6 +369,25 @@ object ComponentDefaults {
         const val jumpStepMs = 24
     }
 
+    object RaTile {
+        const val smallBadgeDp = 40
+        const val wideAccountBadgeDp = 64
+        const val wideGameBadgeDp = 50
+        const val tallBadgeDp = 44
+        const val largeBadgeDp = 56
+        const val coverThumbWidthDp = 44
+        const val coverThumbHeightDp = 60
+        const val coverWashAlpha = 0.78f
+        const val railHeightDp = 6
+        const val railGapDp = 1
+        const val railMaxSegments = 120
+        const val accountShelfWide = 2
+        const val accountShelfTall = 6
+        const val gameShelfSmall = 2
+        const val gameShelfWide = 3
+        const val gameShelfTall = 4
+    }
+
     object CollectionShowcase {
         const val coverScrollMsPerCover = 1400
         const val coverScrollDwellMs = 2200
@@ -530,7 +552,7 @@ object ComponentDefaults {
         const val previewWidthDp = 280
         const val scrimAlpha = 0.88f
         const val drawerWidthRatio = 0.4f
-        const val drawerMinWidthDp = 320
+        const val drawerMinWidthDp = 240
         const val drawerScrimAlphaDark = 0.3f
         const val drawerScrimAlphaLight = 0.2f
     }

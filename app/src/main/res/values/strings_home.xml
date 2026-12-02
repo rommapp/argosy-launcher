@@ -153,6 +153,12 @@
     <string name="home_editor_card_name">Name</string>
     <!-- Setting card on the RetroAchievements tile: whether it shows the account or one game. -->
     <string name="home_editor_card_tile_setup">Account or game</string>
+    <!-- Second line under the followed game's title on that card. %1$d is how many of the game's
+         achievements are earned, %2$d how many it has. -->
+    <string name="home_editor_value_ra_earned">%1$d of %2$d earned</string>
+    <!-- Second line under "Account overview" on that card, offering the game of the newest unlock
+         to follow. %1$s is the game's title. -->
+    <string name="home_editor_value_ra_suggested">Suggested: %1$s</string>
     <!-- Editor card: whether a library link lists its games ascending or descending -->
     <string name="home_editor_card_order">Order</string>
     <!-- Add-tile picker row: a RetroAchievements tile that follows one chosen game -->
@@ -544,12 +550,23 @@
     <!-- Stands for the filters a library link tile has no room to name. %1$d is how many are
          left unnamed; the whole value renders after the last name that did fit. -->
     <string name="home_grid_tile_feature_library_link_more" translatable="false">+%1$d</string>
-    <!-- Heading of the row showing the most recently earned achievement on the
-         RetroAchievements tile. Adjective, short for "latest achievement". -->
-    <string name="home_grid_tile_ra_latest_heading">Latest</string>
-    <!-- Heading of the row showing the achievements still to earn on the RetroAchievements tile.
-         Adjective, short for "next achievements". -->
-    <string name="home_grid_tile_ra_next_heading">Next</string>
+    <!-- Small label on the RetroAchievements tile naming the mode its totals count. Hardcore is
+         the RetroAchievements mode name. -->
+    <string name="home_grid_tile_ra_mode_hardcore">Hardcore</string>
+    <!-- Small label on the RetroAchievements tile naming the mode its totals count. Softcore is
+         the RetroAchievements mode name. -->
+    <string name="home_grid_tile_ra_mode_softcore">Softcore</string>
+    <!-- Caption under the large point total on the RetroAchievements tile. The number is drawn
+         separately above it, so this word is not inflected for it. -->
+    <string name="home_grid_tile_ra_tally_points">points</string>
+    <!-- Caption under the large count of earned achievements on the RetroAchievements tile. The
+         number is drawn separately above it, so this word is not inflected for it. -->
+    <string name="home_grid_tile_ra_tally_unlocks">unlocks</string>
+    <!-- Drawn after the large count of earned achievements of the followed game, as in "11 of 89".
+         %1$d is how many achievements the game has. -->
+    <string name="home_grid_tile_ra_of_total">of %1$d</string>
+    <!-- Line under a locked achievement's title. %1$s is its score, such as "5 points". -->
+    <string name="home_grid_tile_ra_locked_meta">%1$s, locked</string>
     <!-- Band on the RetroAchievements tile when every achievement of the followed game has been
          earned. RetroAchievements calls this state mastery. -->
     <string name="home_grid_tile_ra_mastered">Mastered</string>
@@ -568,15 +585,6 @@
     </plurals>
     <!-- Line under an achievement's title. %1$s is its score, %2$s how long ago it was earned. -->
     <string name="home_grid_tile_ra_unlock_meta">%1$s, %2$s</string>
-    <!-- Account tally on the RetroAchievements tile. %1$s is the score, %2$s the number of
-         achievements earned. -->
-    <string name="home_grid_tile_ra_account_tally">%1$s, %2$s</string>
-    <!-- Progress through the followed game. %1$d is how many achievements have been earned,
-         %2$d how many the game has. -->
-    <string name="home_grid_tile_ra_progress">%1$d/%2$d</string>
-    <!-- Progress through the game of the latest achievement. %1$s is the game's title, %2$d how
-         many of its achievements have been earned, %3$d how many it has. -->
-    <string name="home_grid_tile_ra_game_progress">%1$s %2$d/%3$d</string>
 
     <!-- Brief message after refreshing one game's metadata from the game server. Past tense
          statement, not a command. -->

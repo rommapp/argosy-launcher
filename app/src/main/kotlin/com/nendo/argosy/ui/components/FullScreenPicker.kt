@@ -44,6 +44,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.max
 import androidx.compose.ui.unit.min
@@ -180,7 +181,7 @@ fun PickerDrawer(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.CenterEnd
         ) {
-            val drawerWidth = min(max(maxWidth * DRAWER_WIDTH_RATIO, DRAWER_MIN_WIDTH), maxWidth)
+            val drawerWidth = pickerDrawerWidth(maxWidth)
             AnimatedVisibility(
                 visible = visible,
                 enter = slideInHorizontally(tween(phase, easing = Motion.argosyEase)) { it },
@@ -203,17 +204,16 @@ fun PickerDrawer(
                             .fillMaxHeight()
                             .surfaceMaterial(SurfaceRole.PANEL, base = theme.surfaceBase)
                             .clickableNoFocus {}
-                            .padding(
-                                start = Dimens.spacingLg,
-                                end = Dimens.spacingLg,
-                                top = Dimens.spacingLg + frostedVisualChromeHeight + Dimens.spacingSm
-                            )
+                            .padding(start = Dimens.spacingLg, end = Dimens.spacingLg, top = Dimens.spacingLg)
                     )
                 }
             }
         }
     }
 }
+
+internal fun pickerDrawerWidth(screenWidth: Dp): Dp =
+    min(max(screenWidth * DRAWER_WIDTH_RATIO, DRAWER_MIN_WIDTH), screenWidth)
 
 @Composable
 private fun PickerBody(
@@ -332,7 +332,7 @@ private fun PickerTabs(
             Text(
                 text = stringResource(tab.labelRes),
                 style = MaterialTheme.typography.titleSmall,
-                color = if (current) theme.focusAccent else theme.textDim,
+                color = if (current) theme.accentInk else theme.textDim,
                 maxLines = 1,
                 softWrap = false,
                 modifier = Modifier
@@ -412,7 +412,7 @@ private fun PickerRowItem(row: PickerRow, compact: Boolean, isFocused: Boolean, 
                 text = row.themeTitle?.takeIf { themed }
                     ?: row.title.ifBlank { row.titleRes?.let { stringResource(it) }.orEmpty() },
                 style = MaterialTheme.typography.bodyLarge,
-                color = if (row.isCurrent) theme.focusAccent else theme.textPrimary,
+                color = if (row.isCurrent) theme.accentInk else theme.textPrimary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -441,7 +441,7 @@ private fun PickerRowItem(row: PickerRow, compact: Boolean, isFocused: Boolean, 
             Icon(
                 imageVector = Icons.Default.Check,
                 contentDescription = null,
-                tint = theme.focusAccent,
+                tint = theme.accentInk,
                 modifier = Modifier.size(Dimens.iconSm)
             )
         }

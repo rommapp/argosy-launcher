@@ -1112,7 +1112,7 @@ fun CustomGridPageDots(
                 .clip(CircleShape)
                 .border(
                     Dimens.borderThin,
-                    if (currentPage == pageCount) theme.focusAccent else theme.textDim.copy(alpha = DOT_IDLE_ALPHA),
+                    if (currentPage == pageCount) theme.accentInk else theme.textDim.copy(alpha = DOT_IDLE_ALPHA),
                     CircleShape
                 ),
             contentAlignment = Alignment.Center
@@ -1120,7 +1120,7 @@ fun CustomGridPageDots(
             Icon(
                 imageVector = Icons.Filled.Add,
                 contentDescription = null,
-                tint = if (currentPage == pageCount) theme.focusAccent else theme.textDim,
+                tint = if (currentPage == pageCount) theme.accentInk else theme.textDim,
                 modifier = Modifier.size(Dimens.spacingSm)
             )
         }

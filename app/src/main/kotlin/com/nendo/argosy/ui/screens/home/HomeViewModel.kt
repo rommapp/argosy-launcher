@@ -1337,7 +1337,7 @@ class HomeViewModel @Inject constructor(
         shown: List<com.nendo.argosy.domain.model.HomeTile>,
         boot: Boolean
     ): ResolvedTileContent = coroutineScope {
-        val links = libraryLinkResolutions()
+        val links = libraryLinkResolutions(boot)
         val feature = async { HomeBootLog.timed("resolve features", boot) { featureTileContent(shown) } }
         val libraryLinks = async {
             HomeBootLog.timed("resolve library links", boot) { resolveLibraryLinks(shown, links) }
@@ -1400,16 +1400,25 @@ class HomeViewModel @Inject constructor(
         )
     }
 
-    private fun libraryLinkResolutions() = LibraryLinkResolutions(
+    private fun libraryLinkResolutions(boot: Boolean = false) = LibraryLinkResolutions(
         loadSeriesGameIds = { names ->
             collectionRepository.observeGameIdsByTypeAndNames(CollectionType.SERIES, names.toList())
                 .first()
                 .toSet()
         },
-        loadSummary = { filters, seriesGameIds, collapseSiblings ->
-            gameRepository.summarizeLibraryLink(filters, seriesGameIds, collapseSiblings)
+        loadMatches = { filters, seriesGameIds ->
+            HomeBootLog.timed("library link match scan", boot) {
+                gameRepository.libraryLinkMatches(filters, seriesGameIds)
+            }
         },
-        loadStack = { filters, seriesGameIds -> gameRepository.libraryLinkStack(filters, seriesGameIds) }
+        summarize = { matches, collapseSiblings ->
+            HomeBootLog.timed("library link summary (collapse=$collapseSiblings)", boot) {
+                gameRepository.summarizeLibraryLink(matches, collapseSiblings)
+            }
+        },
+        orderStack = { matches, sort ->
+            HomeBootLog.timed("library link stack order", boot) { gameRepository.libraryLinkStack(matches, sort) }
+        }
     )
 
     private fun rememberPublishedTiles() {

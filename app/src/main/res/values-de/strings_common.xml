@@ -375,7 +375,7 @@
     <string name="ui_tile_picker_empty_features">Keine Widgets verfügbar</string>
     <string name="ui_tile_picker_empty_ra_games">Kein von RetroAchievements erkanntes Spiel</string>
     <string name="ui_feature_setup_mode_account">Kontoübersicht</string>
-    <string name="ui_feature_setup_mode_track">Ein Spiel verfolgen</string>
+    <string name="ui_feature_setup_mode_track">Einem Spiel folgen</string>
     <string name="ui_feature_setup_step_platforms">Plattformen</string>
     <string name="ui_feature_setup_step_genres">Genres</string>
     <string name="ui_feature_setup_downloaded_only">Nur heruntergeladene Spiele</string>
@@ -928,6 +928,10 @@
     <string name="ui_file_browser_action_new_folder">Neuer Ordner</string>
     <string name="ui_file_browser_footer_new_folder">Neuer Ordner</string>
     <string name="ui_file_browser_footer_use_folder">Ordner verwenden</string>
+    <string name="ui_file_browser_footer_open">Öffnen</string>
+    <string name="ui_file_browser_footer_choose">Auswählen</string>
+    <string name="ui_file_browser_footer_up">Übergeordneter Ordner</string>
+    <string name="ui_file_browser_footer_back">Zurück</string>
     <string name="ui_file_browser_new_folder_title">Neuer Ordner</string>
     <string name="ui_file_browser_new_folder_field_label">Ordnername</string>
     <string name="ui_file_browser_new_folder_cancel">Abbrechen</string>

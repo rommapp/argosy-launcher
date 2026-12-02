@@ -3,13 +3,22 @@ package com.nendo.argosy.ui.theme
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import com.nendo.argosy.ui.theme.generated.ColorTokens
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 
-/** Resolved V2 surface/text ramp; every field is user-theme value falling back to token. */
+/**
+ * Resolved V2 surface/text ramp; every field is user-theme value falling back to token.
+ * [accentInk] is the accent as text or a glyph on a surface, and [focusLabel] is a label on a
+ * focused row; in light themes both are the accent darkened until it reads on every surface.
+ */
 data class ArgosyThemeTokens(
     val isDark: Boolean,
     val focusAccent: Color,
+    val accentInk: Color,
+    val focusLabel: Color,
     val destructive: Color,
     val surfaceBase: Color,
     val surfaceRaised: Color,
@@ -27,31 +36,74 @@ fun argosyThemeTokens(
     tintHue: Float = 0f,
     tintBleed: Int = 0
 ): ArgosyThemeTokens {
-    return if (isDark) ArgosyThemeTokens(
-        isDark = true,
-        focusAccent = focusAccent ?: ColorTokens.Scheme.Dark.primary,
-        destructive = lerp(ColorTokens.Domain.difficulty, Color.White, 0.25f),
-        surfaceBase = tintSurface(ColorTokens.Scheme.Dark.surface, tintHue, tintBleed),
-        surfaceRaised = tintSurface(ColorTokens.Scheme.Dark.surfaceVariant, tintHue, tintBleed),
-        surfaceElevated = tintSurface(ColorTokens.Scheme.Dark.surfaceElevated, tintHue, tintBleed),
-        hairlineLow = tintSurface(ColorTokens.Scheme.Dark.outlineVariant, tintHue, tintBleed),
-        hairlineHigh = tintSurface(ColorTokens.Scheme.Dark.outline, tintHue, tintBleed),
-        textPrimary = ColorTokens.Scheme.Dark.onSurface,
-        textDim = ColorTokens.Scheme.Dark.onSurface.copy(alpha = 0.7f),
-        textMute = ColorTokens.Scheme.Dark.onSurface.copy(alpha = 0.45f),
-    ) else ArgosyThemeTokens(
-        isDark = false,
-        focusAccent = focusAccent ?: ColorTokens.Scheme.Light.primary,
-        destructive = ColorTokens.Domain.difficulty,
-        surfaceBase = tintSurface(ColorTokens.Scheme.Light.surface, tintHue, tintBleed),
-        surfaceRaised = tintSurface(ColorTokens.Scheme.Light.surfaceVariant, tintHue, tintBleed),
-        surfaceElevated = tintSurface(ColorTokens.Scheme.Light.surfaceElevated, tintHue, tintBleed),
-        hairlineLow = tintSurface(ColorTokens.Scheme.Light.outlineVariant, tintHue, tintBleed),
-        hairlineHigh = tintSurface(ColorTokens.Scheme.Light.outline, tintHue, tintBleed),
-        textPrimary = ColorTokens.Scheme.Light.onSurface,
-        textDim = ColorTokens.Scheme.Light.onSurface.copy(alpha = 0.7f),
-        textMute = ColorTokens.Scheme.Light.onSurface.copy(alpha = 0.55f),
-    )
+    return if (isDark) {
+        val accent = focusAccent ?: ColorTokens.Scheme.Dark.primary
+        ArgosyThemeTokens(
+            isDark = true,
+            focusAccent = accent,
+            accentInk = accent,
+            focusLabel = lerp(accent, Color.White, ComponentDefaults.Launcher.focusLabelLightenRatio),
+            destructive = lerp(ColorTokens.Domain.difficulty, Color.White, 0.25f),
+            surfaceBase = tintSurface(ColorTokens.Scheme.Dark.surface, tintHue, tintBleed),
+            surfaceRaised = tintSurface(ColorTokens.Scheme.Dark.surfaceVariant, tintHue, tintBleed),
+            surfaceElevated = tintSurface(ColorTokens.Scheme.Dark.surfaceElevated, tintHue, tintBleed),
+            hairlineLow = tintSurface(ColorTokens.Scheme.Dark.outlineVariant, tintHue, tintBleed),
+            hairlineHigh = tintSurface(ColorTokens.Scheme.Dark.outline, tintHue, tintBleed),
+            textPrimary = ColorTokens.Scheme.Dark.onSurface,
+            textDim = ColorTokens.Scheme.Dark.onSurface.copy(alpha = 0.7f),
+            textMute = ColorTokens.Scheme.Dark.onSurface.copy(alpha = 0.45f),
+        )
+    } else {
+        val accent = focusAccent ?: ColorTokens.Scheme.Light.primary
+        val surfaceBase = tintSurface(ColorTokens.Scheme.Light.surface, tintHue, tintBleed)
+        val surfaceRaised = tintSurface(ColorTokens.Scheme.Light.surfaceVariant, tintHue, tintBleed)
+        val surfaceElevated = tintSurface(ColorTokens.Scheme.Light.surfaceElevated, tintHue, tintBleed)
+        val focusFill = accent.copy(alpha = ComponentDefaults.SurfaceMaterial.focusMaxAlpha)
+        val ink = accentInkOn(
+            accent = accent,
+            grounds = listOf(surfaceBase, surfaceRaised, surfaceElevated).flatMap { listOf(it, focusFill.compositeOver(it)) }
+        )
+        ArgosyThemeTokens(
+            isDark = false,
+            focusAccent = accent,
+            accentInk = ink,
+            focusLabel = ink,
+            destructive = ColorTokens.Domain.difficulty,
+            surfaceBase = surfaceBase,
+            surfaceRaised = surfaceRaised,
+            surfaceElevated = surfaceElevated,
+            hairlineLow = tintSurface(ColorTokens.Scheme.Light.outlineVariant, tintHue, tintBleed),
+            hairlineHigh = tintSurface(ColorTokens.Scheme.Light.outline, tintHue, tintBleed),
+            textPrimary = ColorTokens.Scheme.Light.onSurface,
+            textDim = ColorTokens.Scheme.Light.onSurface.copy(alpha = 0.7f),
+            textMute = ColorTokens.Scheme.Light.onSurface.copy(alpha = 0.55f),
+        )
+    }
+}
+
+/**
+ * [accent] stepped toward black until its contrast against every one of [grounds] reaches
+ * [ComponentDefaults.Launcher.accentInkContrastRatio], or black when no step does.
+ */
+fun accentInkOn(accent: Color, grounds: List<Color>): Color {
+    val target = ComponentDefaults.Launcher.accentInkContrastRatio
+    val step = ComponentDefaults.Launcher.accentInkDarkenStep
+    var darkened = 0f
+    var ink = accent
+    while (darkened < 1f && grounds.any { contrastRatio(ink, it) < target }) {
+        darkened = (darkened + step).coerceAtMost(1f)
+        ink = lerp(accent, Color.Black, darkened)
+    }
+    return ink
+}
+
+/**
+ * The WCAG contrast ratio between two opaque colours, from 1 for identical to 21 for black on white.
+ */
+fun contrastRatio(a: Color, b: Color): Float {
+    val la = a.luminance()
+    val lb = b.luminance()
+    return (maxOf(la, lb) + 0.05f) / (minOf(la, lb) + 0.05f)
 }
 
 fun argosyThemeTokens(palette: ArgosyPalette): ArgosyThemeTokens =

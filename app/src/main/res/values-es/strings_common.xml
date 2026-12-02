@@ -953,6 +953,10 @@
     <string name="ui_file_browser_action_new_folder">Nueva carpeta</string>
     <string name="ui_file_browser_footer_new_folder">Nueva carpeta</string>
     <string name="ui_file_browser_footer_use_folder">Usar carpeta</string>
+    <string name="ui_file_browser_footer_open">Abrir</string>
+    <string name="ui_file_browser_footer_choose">Elegir</string>
+    <string name="ui_file_browser_footer_up">Carpeta superior</string>
+    <string name="ui_file_browser_footer_back">Atrás</string>
     <string name="ui_file_browser_new_folder_title">Nueva carpeta</string>
     <string name="ui_file_browser_new_folder_field_label">Nombre de la carpeta</string>
     <string name="ui_file_browser_new_folder_cancel">Cancelar</string>

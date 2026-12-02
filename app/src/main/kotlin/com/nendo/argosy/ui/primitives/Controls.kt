@@ -165,7 +165,7 @@ fun EnumValueControl(
     optionCount: Int? = null,
 ) {
     val theme = LocalArgosyTheme.current
-    val triangleTint = if (focused) theme.focusAccent else theme.textMute
+    val triangleTint = if (focused) theme.accentInk else theme.textMute
     val flashTint = lerp(theme.focusAccent, Color.White, 0.5f)
     val s = LocalUiScale.current.scale
     val leftFlash = remember { Animatable(0f) }
@@ -217,7 +217,7 @@ fun EnumValueControl(
             Text(
                 text = shown,
                 style = MaterialTheme.typography.bodyMedium,
-                color = valueColor ?: (if (focused) lerp(theme.focusAccent, Color.White, 0.45f) else theme.focusAccent),
+                color = valueColor ?: (if (focused) theme.focusLabel else theme.accentInk),
                 modifier = Modifier.clickableNoFocus(onClick = onOpen),
             )
         }
@@ -241,7 +241,7 @@ fun StepperControl(
     numericValue: Int? = null,
 ) {
     val theme = LocalArgosyTheme.current
-    val signTint = if (focused) theme.focusAccent else theme.textMute
+    val signTint = if (focused) theme.accentInk else theme.textMute
     val flashTint = lerp(theme.focusAccent, Color.White, 0.5f)
     val minusFlash = remember { Animatable(0f) }
     val plusFlash = remember { Animatable(0f) }
@@ -286,7 +286,7 @@ fun StepperControl(
             Text(
                 text = shown,
                 style = MaterialTheme.typography.bodyMedium,
-                color = if (focused) lerp(theme.focusAccent, Color.White, 0.45f) else theme.textPrimary,
+                color = if (focused) theme.focusLabel else theme.textPrimary,
                 maxLines = 1,
                 softWrap = false,
             )
@@ -350,7 +350,7 @@ fun SegmentedControl(
     val pill = RoundedCornerShape(Dimens.radiusPill)
     val gap = (ComponentDefaults.Segmented.gapDp * s).dp
     val selectedFill = if (focused) theme.focusAccent else theme.surfaceBase
-    val selectedLabel = if (focused) MaterialTheme.colorScheme.onPrimary else theme.focusAccent
+    val selectedLabel = if (focused) MaterialTheme.colorScheme.onPrimary else theme.accentInk
     val count = options.size.coerceAtLeast(1)
     BoxWithConstraints(
         modifier = modifier

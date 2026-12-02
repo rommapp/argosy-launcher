@@ -361,7 +361,7 @@
     <string name="ui_tile_picker_empty_features">沒有可用的小工具</string>
     <string name="ui_tile_picker_empty_ra_games">RetroAchievements 未識別任何遊戲</string>
     <string name="ui_feature_setup_mode_account">帳號總覽</string>
-    <string name="ui_feature_setup_mode_track">追蹤一款遊戲</string>
+    <string name="ui_feature_setup_mode_track">關注一個遊戲</string>
     <string name="ui_feature_setup_step_platforms">平台</string>
     <string name="ui_feature_setup_step_genres">類型</string>
     <string name="ui_feature_setup_downloaded_only">僅已下載的遊戲</string>
@@ -903,6 +903,10 @@
     <string name="ui_file_browser_action_new_folder">新增資料夾</string>
     <string name="ui_file_browser_footer_new_folder">新增資料夾</string>
     <string name="ui_file_browser_footer_use_folder">使用此資料夾</string>
+    <string name="ui_file_browser_footer_open">開啟</string>
+    <string name="ui_file_browser_footer_choose">選擇</string>
+    <string name="ui_file_browser_footer_up">上一層資料夾</string>
+    <string name="ui_file_browser_footer_back">返回</string>
     <string name="ui_file_browser_new_folder_title">新增資料夾</string>
     <string name="ui_file_browser_new_folder_field_label">資料夾名稱</string>
     <string name="ui_file_browser_new_folder_cancel">取消</string>

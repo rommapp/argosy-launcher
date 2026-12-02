@@ -68,6 +68,7 @@ import com.nendo.argosy.ui.components.LocalNavBarClearance
 import com.nendo.argosy.ui.components.LocalFrostedBackdrop
 import com.nendo.argosy.ui.components.frostedBackdropSource
 import com.nendo.argosy.ui.components.rememberFrostedBackdrop
+import com.nendo.argosy.ui.components.LocalStatusPillCovered
 import com.nendo.argosy.ui.components.LocalTransientHomeStatusVisible
 import com.nendo.argosy.data.sync.ConflictResolution
 import com.nendo.argosy.ui.components.MainDrawer
@@ -1371,7 +1372,8 @@ fun ArgosyApp(
                                 !presentationShowsHints && navBarAllowed && navRingState.isBarVisible
                             ),
                         LocalFrostedBackdrop provides screenFrostedBackdrop,
-                        LocalNavBarClearance provides navBarClearance
+                        LocalNavBarClearance provides navBarClearance,
+                        LocalStatusPillCovered provides (isDrawerOpen || isQuickSettingsOpen)
                     ) {
                         NavGraph(
                             navController = navController,

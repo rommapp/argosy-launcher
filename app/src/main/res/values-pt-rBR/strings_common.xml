@@ -374,7 +374,7 @@
     <string name="ui_tile_picker_empty_features">Nenhum widget disponível</string>
     <string name="ui_tile_picker_empty_ra_games">Nenhum jogo reconhecido pelo RetroAchievements</string>
     <string name="ui_feature_setup_mode_account">Visão geral da conta</string>
-    <string name="ui_feature_setup_mode_track">Rastrear um jogo</string>
+    <string name="ui_feature_setup_mode_track">Acompanhar um jogo</string>
     <string name="ui_feature_setup_step_platforms">Plataformas</string>
     <string name="ui_feature_setup_step_genres">Gêneros</string>
     <string name="ui_feature_setup_downloaded_only">Somente jogos baixados</string>
@@ -994,6 +994,10 @@
     <string name="ui_file_browser_action_new_folder">Nova pasta</string>
     <string name="ui_file_browser_footer_new_folder">Nova pasta</string>
     <string name="ui_file_browser_footer_use_folder">Usar pasta</string>
+    <string name="ui_file_browser_footer_open">Abrir</string>
+    <string name="ui_file_browser_footer_choose">Escolher</string>
+    <string name="ui_file_browser_footer_up">Pasta acima</string>
+    <string name="ui_file_browser_footer_back">Voltar</string>
     <string name="ui_file_browser_new_folder_title">Nova pasta</string>
     <string name="ui_file_browser_new_folder_field_label">Nome da pasta</string>
     <string name="ui_file_browser_new_folder_cancel">Cancelar</string>

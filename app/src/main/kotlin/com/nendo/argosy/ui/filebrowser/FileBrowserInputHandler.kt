@@ -38,7 +38,7 @@ class FileBrowserInputHandler(
     }
 
     override fun onBack(): InputResult {
-        if (!viewModel.hasPermission() || viewModel.isAtVolumeRoot()) {
+        if (!viewModel.hasPermission() || viewModel.state.value.isAtVolumeRoot) {
             onDismiss()
         } else {
             viewModel.goUp()

@@ -37,14 +37,14 @@ class CustomGridCoordinatorStepEngagedTest {
     private val raTile = HomeTile(
         id = RA_TILE_ID,
         pageIndex = 0,
-        rect = TileRect(0, 0),
+        rect = TileRect(0, 0, columnSpan = 2, rowSpan = 2),
         target = HomeTileTargetRef.Feature(FeatureTileKind.RA_SUMMARY)
     )
 
     private val gameTile = HomeTile(
         id = GAME_TILE_ID,
         pageIndex = 0,
-        rect = TileRect(1, 0),
+        rect = TileRect(2, 0),
         target = HomeTileTargetRef.Game(gameId = 9L)
     )
 
@@ -55,7 +55,7 @@ class CustomGridCoordinatorStepEngagedTest {
             rows = 2,
             engagedTileId = tileId,
             engagedIndex = index,
-            raTiles = mapOf(RA_TILE_ID to RaTileStatus(signedIn = true, browseCount = BROWSE_COUNT))
+            raTiles = mapOf(RA_TILE_ID to RaTileStatus(signedIn = true, entryCount = BROWSE_COUNT))
         )
     }
 
@@ -86,7 +86,7 @@ class CustomGridCoordinatorStepEngagedTest {
     @Test
     fun `an RA tile with nothing to browse does not step`() {
         engaged(RA_TILE_ID, index = 0)
-        state = state.copy(raTiles = mapOf(RA_TILE_ID to RaTileStatus(signedIn = true, browseCount = 0)))
+        state = state.copy(raTiles = mapOf(RA_TILE_ID to RaTileStatus(signedIn = true, entryCount = 0)))
 
         assertFalse(coordinator.stepEngaged(1))
         assertEquals(0, state.engagedIndex)
@@ -94,7 +94,7 @@ class CustomGridCoordinatorStepEngagedTest {
 
     @Test
     fun `a second RA tile wraps at its own browse count`() {
-        val secondRaTile = raTile.copy(id = SECOND_RA_TILE_ID, rect = TileRect(2, 0))
+        val secondRaTile = raTile.copy(id = SECOND_RA_TILE_ID, rect = TileRect(3, 0))
         state = CustomGridState(
             tiles = listOf(raTile, gameTile, secondRaTile),
             columns = 4,
@@ -102,12 +102,43 @@ class CustomGridCoordinatorStepEngagedTest {
             engagedTileId = SECOND_RA_TILE_ID,
             engagedIndex = 1,
             raTiles = mapOf(
-                RA_TILE_ID to RaTileStatus(signedIn = true, browseCount = BROWSE_COUNT),
-                SECOND_RA_TILE_ID to RaTileStatus(signedIn = true, tracksGame = true, browseCount = 2)
+                RA_TILE_ID to RaTileStatus(signedIn = true, entryCount = BROWSE_COUNT),
+                SECOND_RA_TILE_ID to RaTileStatus(signedIn = true, tracksGame = true, entryCount = 2)
             )
         )
 
         assertTrue(coordinator.stepEngaged(1))
         assertEquals(0, state.engagedIndex)
+    }
+
+    @Test
+    fun `an engaged tile wraps at what its shelf shows, not at every entry`() {
+        val wide = raTile.copy(rect = TileRect(0, 0, columnSpan = 2, rowSpan = 1))
+        state = CustomGridState(
+            tiles = listOf(wide, gameTile),
+            columns = 4,
+            rows = 2,
+            engagedTileId = RA_TILE_ID,
+            engagedIndex = 1,
+            raTiles = mapOf(RA_TILE_ID to RaTileStatus(signedIn = true, entryCount = BROWSE_COUNT))
+        )
+
+        assertTrue(coordinator.stepEngaged(1))
+        assertEquals(0, state.engagedIndex)
+    }
+
+    @Test
+    fun `a one-cell account tile has no shelf to step through`() {
+        val single = raTile.copy(rect = TileRect(0, 0))
+        state = CustomGridState(
+            tiles = listOf(single, gameTile),
+            columns = 4,
+            rows = 2,
+            engagedTileId = RA_TILE_ID,
+            engagedIndex = 0,
+            raTiles = mapOf(RA_TILE_ID to RaTileStatus(signedIn = true, entryCount = BROWSE_COUNT))
+        )
+
+        assertFalse(coordinator.stepEngaged(1))
     }
 }

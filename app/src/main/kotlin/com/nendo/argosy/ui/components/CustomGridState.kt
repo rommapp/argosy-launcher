@@ -28,6 +28,7 @@ import com.nendo.argosy.domain.model.newSectionStart as sectionStartAtCursor
 import com.nendo.argosy.domain.model.placeScrollTiles
 import com.nendo.argosy.domain.model.placeTiles
 import com.nendo.argosy.domain.model.sectionHolding
+import com.nendo.argosy.domain.model.sectionLines
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 
 /**
@@ -237,15 +238,22 @@ enum class TileEditMode { NONE, MOVE, RESIZE }
 enum class TilePickerPurpose { PLACE, TRACK_RA_GAME }
 
 /**
- * The little the grid has to know about one RetroAchievements tile's content to route a press:
- * whether anyone is signed in, whether the tile follows one game, and how many badges a browse can
- * step through. The content itself stays on the surface's own state.
+ * The little the grid has to know about one RetroAchievements tile's content to route a press and
+ * name it on the editor's card. [entryCount] is every badge the tile could browse; how many its
+ * shelf shows depends on the tile's size. [gameTitle], [earned] and [total] describe a followed
+ * game; [latestUnlockGame] is the game of the newest unlock.
  */
 data class RaTileStatus(
     val signedIn: Boolean = false,
     val tracksGame: Boolean = false,
-    val browseCount: Int = 0
-)
+    val entryCount: Int = 0,
+    val gameTitle: String? = null,
+    val earned: Int = 0,
+    val total: Int = 0,
+    val latestUnlockGame: String? = null
+) {
+    fun browseCount(size: RaTileSize): Int = raShelfCount(size, tracksGame, entryCount)
+}
 
 /**
  * Everything the custom grid needs to draw and edit itself, held once for both home surfaces.
@@ -628,6 +636,19 @@ data class CustomGridState(
         }
 
     /**
+     * The lines of the section a scrolling grid highlights at the Section level while the grid holds
+     * the d-pad, in place of a cursor; null everywhere else.
+     */
+    val focusedSectionLines: IntRange?
+        get() {
+            if (activePicker != null) return null
+            val editor = editor ?: return null
+            if (editor.level != EditorLevel.PAGE || editor.area != EditorArea.GRID) return null
+            val start = currentSectionStart ?: return null
+            return sectionLines(start, sectionSettings.keys)
+        }
+
+    /**
      * Whether edit mode draws its card strip: everywhere but the add-a-page stub below All pages.
      */
     val showsEditorStrip: Boolean
@@ -819,11 +840,24 @@ data class CustomGridState(
         get() = raTileStatusOf(focusedTile?.id)
 
     /**
+     * How many badges the RetroAchievements tile [tileId] shows on its shelf at the size it is drawn
+     * on this page, which is how far an engaged cursor walks.
+     */
+    fun raBrowseCountOf(tileId: Long?): Int {
+        val id = tileId ?: return 0
+        val tile = tilesOnPage(page).firstOrNull { it.id == id } ?: tiles.firstOrNull { it.id == id } ?: return 0
+        return raTileStatusOf(id).browseCount(raTileSizeOf(tile.rect))
+    }
+
+    val focusedRaBrowseCount: Int
+        get() = focusedTile?.let { raTileStatusOf(it.id).browseCount(raTileSizeOf(it.rect)) } ?: 0
+
+    /**
      * Whether the secondary action browses the focused RetroAchievements tile: one following a game,
      * whose confirm plays the game, with achievements to step through.
      */
     val browsesFocusedRaTileOnSecondary: Boolean
-        get() = !isEditMode && isFocusedRaTile && focusedRaTileStatus.let { it.tracksGame && it.browseCount > 0 }
+        get() = !isEditMode && isFocusedRaTile && focusedRaTileStatus.tracksGame && focusedRaBrowseCount > 0
 
     fun libraryStackCardsOf(tileId: Long): Int = libraryStackCardCount(libraryStackSizes[tileId] ?: 0)
 
@@ -904,7 +938,7 @@ data class CustomGridState(
                 target.kind != FeatureTileKind.RA_SUMMARY -> R.string.ui_custom_grid_confirm_play
                 !focusedRaTileStatus.signedIn -> R.string.ui_custom_grid_confirm_sign_in
                 focusedRaTileStatus.tracksGame -> R.string.ui_custom_grid_confirm_play
-                focusedRaTileStatus.browseCount > 0 -> R.string.ui_custom_grid_confirm_browse
+                focusedRaBrowseCount > 0 -> R.string.ui_custom_grid_confirm_browse
                 else -> R.string.ui_custom_grid_confirm_library
             }
             is HomeTileTargetRef.Folder -> R.string.ui_custom_grid_confirm_open

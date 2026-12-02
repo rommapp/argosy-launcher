@@ -399,7 +399,7 @@
     <string name="ui_tile_picker_empty_features">Нет доступных виджетов</string>
     <string name="ui_tile_picker_empty_ra_games">Нет игр, распознанных RetroAchievements</string>
     <string name="ui_feature_setup_mode_account">Обзор аккаунта</string>
-    <string name="ui_feature_setup_mode_track">Отслеживать игру</string>
+    <string name="ui_feature_setup_mode_track">Следить за игрой</string>
     <string name="ui_feature_setup_step_platforms">Платформы</string>
     <string name="ui_feature_setup_step_genres">Жанры</string>
     <string name="ui_feature_setup_downloaded_only">Только загруженные игры</string>
@@ -960,6 +960,10 @@
     <string name="ui_file_browser_action_new_folder">Новая папка</string>
     <string name="ui_file_browser_footer_new_folder">Новая папка</string>
     <string name="ui_file_browser_footer_use_folder">Использовать папку</string>
+    <string name="ui_file_browser_footer_open">Открыть</string>
+    <string name="ui_file_browser_footer_choose">Выбрать</string>
+    <string name="ui_file_browser_footer_up">На уровень выше</string>
+    <string name="ui_file_browser_footer_back">Назад</string>
     <string name="ui_file_browser_new_folder_title">Новая папка</string>
     <string name="ui_file_browser_new_folder_field_label">Имя папки</string>
     <string name="ui_file_browser_new_folder_cancel">Отмена</string>

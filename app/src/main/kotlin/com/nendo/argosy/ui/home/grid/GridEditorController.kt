@@ -4,8 +4,10 @@ import com.nendo.argosy.domain.model.CustomGridConfig
 import com.nendo.argosy.domain.model.CustomGridShape
 import com.nendo.argosy.domain.model.GridCell
 import com.nendo.argosy.domain.model.GridDirection2D
+import com.nendo.argosy.domain.model.HomeScrollAxis
 import com.nendo.argosy.domain.model.HomeTileTargetRef
 import com.nendo.argosy.domain.model.StickerOutlineWidth
+import com.nendo.argosy.domain.model.adjacentSectionStart
 import com.nendo.argosy.domain.model.measuresFillRows
 import com.nendo.argosy.ui.components.COVER_CUSTOM
 import com.nendo.argosy.ui.components.CustomGridState
@@ -122,6 +124,7 @@ class GridEditorController(
         val before = read()
         val level = before.editor?.level
         if (level == EditorLevel.ALL) return moveOnThumbs(direction)
+        if (level == EditorLevel.PAGE) return moveOnPage(direction)
         val moved = if (level == EditorLevel.FOLDER) folders.moveFocus(direction) else grid.moveFocus(direction)
         if (moved) {
             if (read().stripSubject() != before.stripSubject()) {
@@ -138,6 +141,46 @@ class GridEditorController(
             }
             else -> EditorPress.BOUNDARY
         }
+    }
+
+    private fun moveOnPage(direction: GridDirection2D): EditorPress {
+        val current = read()
+        val axis = current.scrollAxis
+        if (axis != null && direction.isAlong(axis)) {
+            val delta = if (direction == GridDirection2D.UP || direction == GridDirection2D.LEFT) -1 else 1
+            if (stepSection(current, axis, delta)) return EditorPress.DONE
+        }
+        return when (direction) {
+            GridDirection2D.UP -> focusArea(EditorArea.PILL)
+            GridDirection2D.DOWN -> if (current.editorStrip.isEmpty()) {
+                EditorPress.BOUNDARY
+            } else {
+                focusArea(EditorArea.STRIP)
+            }
+            else -> EditorPress.BOUNDARY
+        }
+    }
+
+    private fun stepSection(current: CustomGridState, axis: HomeScrollAxis, delta: Int): Boolean {
+        val start = current.currentSectionStart ?: return false
+        val next = adjacentSectionStart(start, current.sectionSettings.keys, delta) ?: return false
+        write { state ->
+            val cell = if (axis == HomeScrollAxis.VERTICAL) {
+                state.cell.copy(rowIndex = next)
+            } else {
+                state.cell.copy(columnIndex = next)
+            }
+            state.copy(cell = cell)
+        }
+        if (read().stripSubject() != current.stripSubject()) {
+            write { it.copy(editor = it.editor?.copy(cardIndex = 0)) }
+        }
+        return true
+    }
+
+    private fun GridDirection2D.isAlong(axis: HomeScrollAxis): Boolean = when (axis) {
+        HomeScrollAxis.VERTICAL -> this == GridDirection2D.UP || this == GridDirection2D.DOWN
+        HomeScrollAxis.HORIZONTAL -> this == GridDirection2D.LEFT || this == GridDirection2D.RIGHT
     }
 
     private fun moveOnThumbs(direction: GridDirection2D): EditorPress = when (direction) {
@@ -242,6 +285,7 @@ class GridEditorController(
         when (current.editor?.level) {
             EditorLevel.ALL -> return openThumb()
             EditorLevel.FOLDER -> return if (folders.liftFocusedMember()) EditorPress.SELECT else EditorPress.BOUNDARY
+            EditorLevel.PAGE -> return if (current.editorStrip.isEmpty()) EditorPress.BOUNDARY else focusArea(EditorArea.STRIP)
             else -> Unit
         }
         when {

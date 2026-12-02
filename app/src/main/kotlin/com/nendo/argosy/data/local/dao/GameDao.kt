@@ -1310,15 +1310,12 @@ interface GameDao {
     ): List<RandomCandidate>
 
     @Query("""
-        SELECT games.id, genre, players, developer, releaseYear, status, addedAt, achievementCount,
-            earnedAchievementCount, $RESOLVED_ART_SQL AS coverPath, games.sortTitle, games.localPath,
-            games.isFavorite, games.rating, games.userRating, games.userDifficulty, games.playCount,
-            games.playTimeMinutes, games.lastPlayed FROM games
-        $COVER_ART_JOIN
+        SELECT id, genre, players, developer, releaseYear, status, addedAt, achievementCount,
+            earnedAchievementCount, isGroupVisible, sortTitle, localPath IS NOT NULL AS isInstalled,
+            isFavorite, rating, userRating, userDifficulty, playCount, playTimeMinutes, lastPlayed FROM games
         WHERE (
             (:source = 'HIDDEN') = EXISTS (SELECT 1 FROM user_roms_hidden h WHERE h.gameId = games.id AND (h.ownerUserId IS NULL OR h.ownerUserId IS :ownerUserId))
         )
-        AND (:collapseSiblings = 0 OR isGroupVisible = 1)
         AND (:platformCount = 0 OR platformId IN (:platformIds))
         AND (:source != 'FAVORITES' OR isFavorite = 1)
         AND (:source != 'PLAYABLE' OR $PLAYABLE_SOURCE_SQL)
@@ -1329,8 +1326,7 @@ interface GameDao {
         ownerUserId: Long?,
         platformCount: Int,
         platformIds: List<Long>,
-        source: String,
-        collapseSiblings: Boolean = false
+        source: String
     ): List<LibraryLinkCandidate>
 
     @Query("""
@@ -1575,15 +1571,15 @@ data class LibraryLinkCandidate(
     val id: Long,
     val genre: String?,
     val players: String?,
-    val coverPath: String?,
     val developer: String? = null,
     val releaseYear: Int? = null,
     val status: String? = null,
     val addedAt: Long = 0L,
     val achievementCount: Int = 0,
     val earnedAchievementCount: Int = 0,
+    val isGroupVisible: Boolean = true,
     val sortTitle: String = "",
-    val localPath: String? = null,
+    val isInstalled: Boolean = false,
     val isFavorite: Boolean = false,
     val rating: Float? = null,
     val userRating: Int = 0,

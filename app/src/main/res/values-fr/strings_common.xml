@@ -964,6 +964,10 @@
     <string name="ui_file_browser_action_new_folder">Nouveau dossier</string>
     <string name="ui_file_browser_footer_new_folder">Nouveau dossier</string>
     <string name="ui_file_browser_footer_use_folder">Utiliser le dossier</string>
+    <string name="ui_file_browser_footer_open">Ouvrir</string>
+    <string name="ui_file_browser_footer_choose">Choisir</string>
+    <string name="ui_file_browser_footer_up">Dossier parent</string>
+    <string name="ui_file_browser_footer_back">Retour</string>
     <string name="ui_file_browser_new_folder_title">Nouveau dossier</string>
     <string name="ui_file_browser_new_folder_field_label">Nom du dossier</string>
     <string name="ui_file_browser_new_folder_cancel">Annuler</string>

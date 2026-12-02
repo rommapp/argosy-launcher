@@ -82,6 +82,14 @@ object ColorTokens {
             val hardcore = Color(0xFFFFD700)
             val softcore = Color(0xFFCD7F32)
             val hardcoreHighlight = Color(0xFFFFF8DC)
+            object HardcoreInk {
+                val dark = Color(0xFFFFD700)
+                val light = Color(0xFF866600)
+            }
+            object SoftcoreInk {
+                val dark = Color(0xFFCD7F32)
+                val light = Color(0xFF8B5420)
+            }
         }
         object Completion {
             object Playing {

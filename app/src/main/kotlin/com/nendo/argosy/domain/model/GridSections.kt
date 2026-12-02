@@ -31,6 +31,24 @@ fun newSectionStart(line: Int, bands: List<IntRange>, starts: Collection<Int>): 
     snapSectionStart(line, bands).takeIf { it > 0 && it !in starts }
 
 /**
+ * The start of the section [delta] sections away from the one beginning at [start], counting the
+ * implicit first section at 0. Null past the first or last section.
+ */
+fun adjacentSectionStart(start: Int, starts: Collection<Int>, delta: Int): Int? {
+    val ordered = (starts + 0).distinct().sorted()
+    val index = ordered.indexOf(sectionHolding(start, starts))
+    return ordered.getOrNull(index + delta)
+}
+
+/**
+ * The lines of the section beginning at [start]: up to the next start, or open-ended for the last.
+ */
+fun sectionLines(start: Int, starts: Collection<Int>): IntRange {
+    val next = starts.filter { it > start }.minOrNull() ?: return start..Int.MAX_VALUE
+    return start until next
+}
+
+/**
  * The section that takes over the lines of the section at [start] once it is deleted: the nearest
  * earlier start, or the implicit first section at 0. Null for the first section.
  */

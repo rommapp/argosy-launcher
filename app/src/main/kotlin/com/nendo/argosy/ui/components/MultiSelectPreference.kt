@@ -266,7 +266,7 @@ private fun MultiSelectRow(label: String, focused: Boolean, checked: Boolean, on
             Icon(
                 imageVector = Icons.Default.Check,
                 contentDescription = null,
-                tint = theme.focusAccent,
+                tint = theme.accentInk,
                 modifier = Modifier.size(Dimens.iconSm)
             )
         }

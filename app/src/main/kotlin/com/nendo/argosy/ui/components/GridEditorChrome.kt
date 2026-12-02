@@ -323,7 +323,8 @@ private fun EditorCardValue(
     val showsAffordances = focused || isSolo
     when (card) {
         is EditorCard.Choice -> {
-            val value = stringResource(card.options[card.selected.coerceIn(0, card.options.lastIndex)])
+            val value = card.display?.text()
+                ?: stringResource(card.options[card.selected.coerceIn(0, card.options.lastIndex)])
             if (showsAffordances) {
                 EnumValueControl(
                     value = value,
@@ -337,6 +338,7 @@ private fun EditorCardValue(
             } else {
                 EditorValueText(value, focused)
             }
+            card.detail?.let { EditorDetailText(it.text()) }
         }
         is EditorCard.Toggle -> ArgosyToggle(
             checked = card.on,
@@ -390,7 +392,18 @@ private fun EditorValueText(text: String, focused: Boolean) {
     Text(
         text = text,
         style = MaterialTheme.typography.bodyMedium,
-        color = if (focused) theme.focusAccent else theme.textPrimary,
+        color = if (focused) theme.accentInk else theme.textPrimary,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis
+    )
+}
+
+@Composable
+private fun EditorDetailText(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelSmall,
+        color = LocalArgosyTheme.current.textDim,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis
     )
@@ -426,4 +439,5 @@ private fun EditorValue.text(): String = when (this) {
     is EditorValue.Quantity -> androidx.compose.ui.res.pluralStringResource(res, count, count)
     is EditorValue.Named -> name
     is EditorValue.ThemeOrNone -> stringResource(if (LocalSurfaceBackdrop.current.enabled) themeRes else noneRes)
+    is EditorValue.Formatted -> stringResource(res, *args.toTypedArray())
 }

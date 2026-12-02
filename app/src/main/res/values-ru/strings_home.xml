@@ -50,6 +50,8 @@
     <string name="home_editor_card_cover">Изображение обложки</string>
     <string name="home_editor_card_name">Название</string>
     <string name="home_editor_card_tile_setup">Аккаунт или игра</string>
+    <string name="home_editor_value_ra_earned">Получено %1$d из %2$d</string>
+    <string name="home_editor_value_ra_suggested">Предложение: %1$s</string>
     <string name="home_editor_card_order">Порядок</string>
     <string name="home_grid_picker_ra_track_title">Следить за игрой</string>
     <string name="home_grid_picker_ra_track_subtitle">Достижения выбранной игры</string>
@@ -226,8 +228,12 @@
     <string name="home_grid_tile_feature_library_link_count">Игры</string>
     <string name="home_grid_tile_feature_ra_signed_out">Войдите, чтобы увидеть достижения</string>
     <string name="home_grid_tile_feature_ra_no_unlocks">Пока нет достижений</string>
-    <string name="home_grid_tile_ra_latest_heading">Последнее</string>
-    <string name="home_grid_tile_ra_next_heading">Далее</string>
+    <string name="home_grid_tile_ra_mode_hardcore">Хардкор</string>
+    <string name="home_grid_tile_ra_mode_softcore">Софткор</string>
+    <string name="home_grid_tile_ra_tally_points">очки</string>
+    <string name="home_grid_tile_ra_tally_unlocks">получено</string>
+    <string name="home_grid_tile_ra_of_total">из %1$d</string>
+    <string name="home_grid_tile_ra_locked_meta">%1$s, закрыто</string>
     <string name="home_grid_tile_ra_mastered">Освоено</string>
     <string name="home_grid_tile_ra_locked">Ещё не получено</string>
     <plurals name="home_grid_tile_ra_points">
@@ -243,9 +249,6 @@
         <item quantity="other">%d достижения</item>
     </plurals>
     <string name="home_grid_tile_ra_unlock_meta">%1$s, %2$s</string>
-    <string name="home_grid_tile_ra_account_tally">%1$s, %2$s</string>
-    <string name="home_grid_tile_ra_progress">%1$d/%2$d</string>
-    <string name="home_grid_tile_ra_game_progress">%1$s %2$d/%3$d</string>
 
     <string name="home_notice_game_data_refreshed">Данные игры обновлены</string>
     <string name="home_notice_removed_from_library">Удалено из библиотеки</string>

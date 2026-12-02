@@ -1038,16 +1038,17 @@ internal val HOME_FEATURE_TILE_STRINGS = com.nendo.argosy.ui.common.FeatureTileS
     ra = com.nendo.argosy.ui.components.RaTileLabels(
         signedOut = R.string.home_grid_tile_feature_ra_signed_out,
         empty = R.string.home_grid_tile_feature_ra_no_unlocks,
-        latestHeading = R.string.home_grid_tile_ra_latest_heading,
-        nextHeading = R.string.home_grid_tile_ra_next_heading,
+        modeHardcore = R.string.home_grid_tile_ra_mode_hardcore,
+        modeSoftcore = R.string.home_grid_tile_ra_mode_softcore,
         mastered = R.string.home_grid_tile_ra_mastered,
         locked = R.string.home_grid_tile_ra_locked,
         points = R.plurals.home_grid_tile_ra_points,
         unlocks = R.plurals.home_grid_tile_ra_unlocks,
+        tallyPoints = R.string.home_grid_tile_ra_tally_points,
+        tallyUnlocks = R.string.home_grid_tile_ra_tally_unlocks,
+        ofTotal = R.string.home_grid_tile_ra_of_total,
         unlockMeta = R.string.home_grid_tile_ra_unlock_meta,
-        accountTally = R.string.home_grid_tile_ra_account_tally,
-        progress = R.string.home_grid_tile_ra_progress,
-        gameProgress = R.string.home_grid_tile_ra_game_progress
+        lockedMeta = R.string.home_grid_tile_ra_locked_meta
     )
 )
 

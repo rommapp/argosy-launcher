@@ -50,6 +50,8 @@
     <string name="home_editor_card_cover">कवर चित्र</string>
     <string name="home_editor_card_name">नाम</string>
     <string name="home_editor_card_tile_setup">खाता या गेम</string>
+    <string name="home_editor_value_ra_earned">%2$d में से %1$d अर्जित</string>
+    <string name="home_editor_value_ra_suggested">सुझाव: %1$s</string>
     <string name="home_editor_card_order">क्रम</string>
     <string name="home_grid_picker_ra_track_title">एक गेम फ़ॉलो करें</string>
     <string name="home_grid_picker_ra_track_subtitle">आपके चुने गेम की उपलब्धियाँ</string>
@@ -226,8 +228,12 @@
     <string name="home_grid_tile_feature_library_link_count">गेम</string>
     <string name="home_grid_tile_feature_ra_signed_out">अपने अनलॉक देखने के लिए साइन इन करें</string>
     <string name="home_grid_tile_feature_ra_no_unlocks">अभी तक कोई अनलॉक नहीं</string>
-    <string name="home_grid_tile_ra_latest_heading">नवीनतम</string>
-    <string name="home_grid_tile_ra_next_heading">अगला</string>
+    <string name="home_grid_tile_ra_mode_hardcore">हार्डकोर</string>
+    <string name="home_grid_tile_ra_mode_softcore">सॉफ्टकोर</string>
+    <string name="home_grid_tile_ra_tally_points">पॉइंट</string>
+    <string name="home_grid_tile_ra_tally_unlocks">अनलॉक</string>
+    <string name="home_grid_tile_ra_of_total">%1$d में से</string>
+    <string name="home_grid_tile_ra_locked_meta">%1$s, लॉक</string>
     <string name="home_grid_tile_ra_mastered">महारत हासिल</string>
     <string name="home_grid_tile_ra_locked">अभी तक अनलॉक नहीं</string>
     <plurals name="home_grid_tile_ra_points">
@@ -239,9 +245,6 @@
         <item quantity="other">%d अनलॉक</item>
     </plurals>
     <string name="home_grid_tile_ra_unlock_meta">%1$s, %2$s</string>
-    <string name="home_grid_tile_ra_account_tally">%1$s, %2$s</string>
-    <string name="home_grid_tile_ra_progress">%1$d/%2$d</string>
-    <string name="home_grid_tile_ra_game_progress">%1$s %2$d/%3$d</string>
 
     <string name="home_notice_game_data_refreshed">गेम डेटा रीफ्रेश हुआ</string>
     <string name="home_notice_removed_from_library">लाइब्रेरी से हटाया गया</string>

@@ -50,6 +50,8 @@
     <string name="home_editor_card_cover">Coverbild</string>
     <string name="home_editor_card_name">Name</string>
     <string name="home_editor_card_tile_setup">Konto oder Spiel</string>
+    <string name="home_editor_value_ra_earned">%1$d von %2$d freigeschaltet</string>
+    <string name="home_editor_value_ra_suggested">Vorschlag: %1$s</string>
     <string name="home_editor_card_order">Reihenfolge</string>
     <string name="home_grid_picker_ra_track_title">Einem Spiel folgen</string>
     <string name="home_grid_picker_ra_track_subtitle">Erfolge aus einem Spiel deiner Wahl</string>
@@ -226,8 +228,12 @@
     <string name="home_grid_tile_feature_library_link_count">Spiele</string>
     <string name="home_grid_tile_feature_ra_signed_out">Anmelden, um deine Freischaltungen zu sehen</string>
     <string name="home_grid_tile_feature_ra_no_unlocks">Noch keine Freischaltungen</string>
-    <string name="home_grid_tile_ra_latest_heading">Zuletzt</string>
-    <string name="home_grid_tile_ra_next_heading">Nächste</string>
+    <string name="home_grid_tile_ra_mode_hardcore">Hardcore</string>
+    <string name="home_grid_tile_ra_mode_softcore">Softcore</string>
+    <string name="home_grid_tile_ra_tally_points">Punkte</string>
+    <string name="home_grid_tile_ra_tally_unlocks">Freischaltungen</string>
+    <string name="home_grid_tile_ra_of_total">von %1$d</string>
+    <string name="home_grid_tile_ra_locked_meta">%1$s, gesperrt</string>
     <string name="home_grid_tile_ra_mastered">Gemeistert</string>
     <string name="home_grid_tile_ra_locked">Noch nicht freigeschaltet</string>
     <plurals name="home_grid_tile_ra_points">
@@ -239,9 +245,6 @@
         <item quantity="other">%d Freischaltungen</item>
     </plurals>
     <string name="home_grid_tile_ra_unlock_meta">%1$s, %2$s</string>
-    <string name="home_grid_tile_ra_account_tally">%1$s, %2$s</string>
-    <string name="home_grid_tile_ra_progress">%1$d/%2$d</string>
-    <string name="home_grid_tile_ra_game_progress">%1$s %2$d/%3$d</string>
 
     <string name="home_notice_game_data_refreshed">Spieldaten aktualisiert</string>
     <string name="home_notice_removed_from_library">Aus Bibliothek entfernt</string>

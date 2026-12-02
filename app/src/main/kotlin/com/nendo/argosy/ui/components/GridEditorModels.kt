@@ -185,6 +185,8 @@ sealed interface EditorValue {
      * nothing draws.
      */
     data class ThemeOrNone(@StringRes val themeRes: Int, @StringRes val noneRes: Int) : EditorValue
+
+    data class Formatted(@StringRes val res: Int, val args: List<Any>) : EditorValue
 }
 
 val TileFilterRow.cardId: EditorCardId
@@ -232,11 +234,17 @@ sealed interface EditorCard {
     @get:StringRes
     val labelRes: Int
 
+    /**
+     * [display] names the stored choice in place of its option label, and [detail] is a second line
+     * under it. Both are dropped once a draft moves off the stored choice.
+     */
     data class Choice(
         override val id: EditorCardId,
         @StringRes override val labelRes: Int,
         val options: List<Int>,
-        val selected: Int
+        val selected: Int,
+        val display: EditorValue? = null,
+        val detail: EditorValue? = null
     ) : EditorCard
 
     data class Toggle(
@@ -332,7 +340,8 @@ fun editorCards(state: CustomGridState): List<EditorCard> {
     val draft = solo.draft ?: return cards
     return cards.map { card ->
         if (card is EditorCard.Choice && card.id == solo.cardId) {
-            card.copy(selected = draft.coerceIn(0, card.options.lastIndex))
+            val shown = draft.coerceIn(0, card.options.lastIndex)
+            if (shown == card.selected) card else card.copy(selected = shown, display = null, detail = null)
         } else {
             card
         }
@@ -371,7 +380,7 @@ fun tileCards(state: CustomGridState, tile: HomeTile): List<EditorCard> = buildL
     if (collection != null && collection.coverSource != null && collection.focusGameId == null && !drawsStack) {
         add(EditorCard.Toggle(EditorCardId.NAME, R.string.home_editor_card_name, collection.showName))
     }
-    raModeCard(state, target)?.let { add(it) }
+    raModeCard(state, tile)?.let { add(it) }
     addAll(filterCards(state, target))
     if (collection != null) {
         if (collection.focusGameId == null) {
@@ -793,14 +802,42 @@ const val RA_MODE_TRACK = 1
  */
 const val COVER_CUSTOM = 1
 
-private fun raModeCard(state: CustomGridState, target: HomeTileTargetRef): EditorCard.Choice? {
-    val feature = target as? HomeTileTargetRef.Feature ?: return null
+private fun raModeCard(state: CustomGridState, tile: HomeTile): EditorCard.Choice? {
+    val feature = tile.target as? HomeTileTargetRef.Feature ?: return null
     if (feature.kind != FeatureTileKind.RA_SUMMARY || !state.supportsRaTileSetup) return null
+    val followsGame = feature.pickedGameId != null
+    val shown = raSetupShown(followsGame, state.raTileStatusOf(tile.id))
     return EditorCard.Choice(
         id = EditorCardId.RA_MODE,
         labelRes = R.string.home_editor_card_tile_setup,
         options = listOf(R.string.ui_feature_setup_mode_account, R.string.ui_feature_setup_mode_track),
-        selected = if (feature.pickedGameId == null) 0 else RA_MODE_TRACK
+        selected = if (followsGame) RA_MODE_TRACK else 0,
+        display = shown.value,
+        detail = shown.detail
+    )
+}
+
+data class RaSetupShown(val value: EditorValue, val detail: EditorValue?)
+
+/**
+ * What the RetroAchievements tile's Account or game card reads: the followed game's title over how
+ * many of its achievements are earned, or the account overview over the game of the newest unlock.
+ * A followed game whose content has not loaded reads as the plain choice.
+ */
+fun raSetupShown(followsGame: Boolean, status: RaTileStatus): RaSetupShown {
+    if (!followsGame) {
+        return RaSetupShown(
+            value = EditorValue.Text(R.string.ui_feature_setup_mode_account),
+            detail = status.latestUnlockGame?.let {
+                EditorValue.Formatted(R.string.home_editor_value_ra_suggested, listOf(it))
+            }
+        )
+    }
+    val title = status.gameTitle?.takeIf { status.tracksGame }
+        ?: return RaSetupShown(EditorValue.Text(R.string.ui_feature_setup_mode_track), null)
+    return RaSetupShown(
+        value = EditorValue.Named(title),
+        detail = EditorValue.Formatted(R.string.home_editor_value_ra_earned, listOf(status.earned, status.total))
     )
 }
 

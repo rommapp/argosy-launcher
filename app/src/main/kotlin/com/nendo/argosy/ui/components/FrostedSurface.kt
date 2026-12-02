@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.TextStyle
+import com.nendo.argosy.ui.input.LocalModalPresence
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalLauncherTheme
@@ -60,6 +61,7 @@ import com.nendo.argosy.ui.theme.SurfacePaint
 import com.nendo.argosy.ui.theme.SurfaceRole
 import com.nendo.argosy.ui.theme.generated.ColorTokens
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
+import com.nendo.argosy.ui.theme.forOverlay
 import com.nendo.argosy.ui.theme.surfaceDim
 import com.nendo.argosy.ui.theme.surfacePaint
 import com.nendo.argosy.ui.theme.surfaceScrim
@@ -202,8 +204,14 @@ fun Scrim(
     content: @Composable BoxScope.() -> Unit
 ) {
     val shade = color.compositeOver(LocalBackdropShade.current)
+    val presence = LocalModalPresence.current
+    val opensOverModal = remember(presence) { presence?.isModalShown() == true }
+    val materials = LocalSurfaceMaterials.current.forOverlay(opensOverModal)
     Box(modifier = modifier.background(color), contentAlignment = contentAlignment) {
-        CompositionLocalProvider(LocalBackdropShade provides shade) { content() }
+        CompositionLocalProvider(
+            LocalBackdropShade provides shade,
+            LocalSurfaceMaterials provides materials
+        ) { content() }
     }
 }
 

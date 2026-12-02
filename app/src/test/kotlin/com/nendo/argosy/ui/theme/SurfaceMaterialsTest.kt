@@ -15,6 +15,18 @@ import org.junit.Test
 
 class SurfaceMaterialsTest {
 
+    @Test
+    fun `an overlay opened over a modal paints solid and keeps the rest of its materials`() {
+        val glass = SurfaceMaterials(ResolvedSurfaceMaterial.GLASS, strength = 0.3f, isDark = false)
+
+        val stacked = glass.forOverlay(opensOverModal = true)
+
+        assertEquals(ResolvedSurfaceMaterial.SOLID, stacked.material)
+        assertEquals(glass.strength, stacked.strength)
+        assertEquals(glass.isDark, stacked.isDark)
+        assertEquals(glass, glass.forOverlay(opensOverModal = false))
+    }
+
     private val defaults = ComponentDefaults.SurfaceMaterial
     private val glow = BackdropConfig(enabled = true, preset = BackdropPreset.COVER_GLOW)
     private val dots = BackdropConfig(enabled = true, preset = BackdropPreset.DOTS)

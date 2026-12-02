@@ -33,6 +33,13 @@ data class SurfaceMaterials(
 
 val LocalSurfaceMaterials = staticCompositionLocalOf { SurfaceMaterials() }
 
+/**
+ * The materials for an overlay. One that opens over a modal paints solid, so the modal beneath
+ * never shows through it.
+ */
+fun SurfaceMaterials.forOverlay(opensOverModal: Boolean): SurfaceMaterials =
+    if (opensOverModal) copy(material = ResolvedSurfaceMaterial.SOLID) else this
+
 fun resolveSurfaceMaterial(
     stored: SurfaceMaterial,
     backdrop: BackdropConfig,

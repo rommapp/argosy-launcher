@@ -82,6 +82,8 @@ class InputDispatcher(
         shownModals[token] = Unit
     }
 
+    fun isModalShown(): Boolean = shownModals.isNotEmpty()
+
     fun markModalHidden(token: Any) {
         shownModals.remove(token)
     }

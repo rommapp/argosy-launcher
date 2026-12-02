@@ -33,6 +33,7 @@ import com.nendo.argosy.ui.screens.gamedetail.delegates.PerGameSettingsState
 import com.nendo.argosy.ui.screens.settings.components.PathConfigItem
 import com.nendo.argosy.ui.screens.settings.sections.formatStoragePath
 import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.util.clickableNoFocus
 
 @Composable
@@ -304,7 +305,7 @@ private fun ValueConfigItem(
     }
     val valueColor = when {
         isOverride && isFocused -> MaterialTheme.colorScheme.onPrimaryContainer
-        isOverride -> MaterialTheme.colorScheme.primary
+        isOverride -> LocalArgosyTheme.current.accentInk
         else -> secondaryColor
     }
 

@@ -37,6 +37,7 @@ import com.nendo.argosy.ui.screens.settings.components.DriverVersionPickerModal
 import com.nendo.argosy.ui.screens.settings.components.LocalSettingsTouchFocus
 import com.nendo.argosy.ui.screens.settings.components.SettingsRowTapArea
 import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 
 @Composable
 fun DriversSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
@@ -86,7 +87,7 @@ fun DriversSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                 Text(
                     text = stringResource(R.string.settings_drivers_section_downloaded),
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = LocalArgosyTheme.current.accentInk,
                     modifier = Modifier.padding(start = Dimens.spacingSm)
                 )
             }
@@ -147,7 +148,7 @@ private fun DriversHeader(drivers: DriversState) {
             Text(
                 text = drivers.recommendedDriver,
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.primary,
+                color = LocalArgosyTheme.current.accentInk,
                 fontWeight = FontWeight.SemiBold
             )
         }

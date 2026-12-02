@@ -471,7 +471,7 @@ private fun MusicBrowserHeader(
             Text(
                 text = it,
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
+                color = LocalArgosyTheme.current.accentInk,
                 modifier = Modifier.padding(horizontal = Dimens.spacingMd)
             )
         }
@@ -503,7 +503,7 @@ private fun MusicSearchField(
         Icon(
             Icons.Default.Search,
             contentDescription = null,
-            tint = if (isSearchFocused) MaterialTheme.colorScheme.primary
+            tint = if (isSearchFocused) LocalArgosyTheme.current.accentInk
             else MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(Dimens.iconSm)
         )
@@ -589,7 +589,7 @@ private fun FilterChip(
     Text(
         text = label,
         style = MaterialTheme.typography.labelLarge,
-        color = if (isActive) MaterialTheme.colorScheme.primary
+        color = if (isActive) LocalArgosyTheme.current.accentInk
         else MaterialTheme.colorScheme.onSurfaceVariant,
         maxLines = 1,
         modifier = Modifier
@@ -769,7 +769,7 @@ private fun MusicTrackRow(
                 } else {
                     stringResource(R.string.media_music_track_preview)
                 },
-                tint = if (isPreviewing) MaterialTheme.colorScheme.primary
+                tint = if (isPreviewing) LocalArgosyTheme.current.accentInk
                 else MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
@@ -822,7 +822,7 @@ private fun MusicBrowserError(
             Text(
                 text = stringResource(R.string.media_music_error_retry),
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
+                color = LocalArgosyTheme.current.accentInk,
                 modifier = Modifier
                     .clip(RoundedCornerShape(Dimens.radiusMd))
                     .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
@@ -865,7 +865,7 @@ private fun FacetPickerPopup(
             Text(
                 text = picker.title.uppercase(),
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary
+                color = LocalArgosyTheme.current.accentInk
             )
 
             if (picker.isLoading) {

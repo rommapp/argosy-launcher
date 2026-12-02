@@ -267,7 +267,7 @@ private fun PinRow(
             Icon(
                 Icons.Default.DragHandle,
                 contentDescription = stringResource(R.string.settings_shell_managepins_moving_desc),
-                tint = MaterialTheme.colorScheme.primary,
+                tint = LocalArgosyTheme.current.accentInk,
                 modifier = Modifier.size(Dimens.iconMd)
             )
         } else {

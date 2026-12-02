@@ -62,7 +62,7 @@ fun NavDrawerRow(
     }
 
     val baseContentColor = if (isFocused || isSelected) {
-        MaterialTheme.colorScheme.primary
+        LocalArgosyTheme.current.accentInk
     } else {
         MaterialTheme.colorScheme.onSurface
     }

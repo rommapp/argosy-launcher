@@ -78,7 +78,7 @@ fun PlatformShowcaseContent(slot: PresentationSlot.PlatformShowcase) {
                 Text(
                     text = span,
                     style = MaterialTheme.typography.titleMedium,
-                    color = theme.focusAccent
+                    color = theme.accentInk
                 )
             }
             if (slot.facts.isNotEmpty()) {

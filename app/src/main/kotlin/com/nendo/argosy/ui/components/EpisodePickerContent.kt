@@ -176,7 +176,7 @@ private fun EpisodePickerRowView(
                 else -> Icons.Default.CheckBoxOutlineBlank
             },
             contentDescription = null,
-            tint = if (row.isLocked) theme.focusAccent else theme.textDim,
+            tint = if (row.isLocked) theme.accentInk else theme.textDim,
             modifier = Modifier.size(Dimens.iconSm)
         )
         Column(modifier = Modifier.weight(1f)) {

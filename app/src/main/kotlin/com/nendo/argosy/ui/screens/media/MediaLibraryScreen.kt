@@ -103,7 +103,7 @@ fun MediaLibraryScreen(
             Text(
                 text = stringResource(R.string.media_library_heading),
                 style = MaterialTheme.typography.labelLarge,
-                color = theme.focusAccent,
+                color = theme.accentInk,
                 modifier = Modifier.padding(
                     start = Dimens.spacingLg,
                     end = Dimens.spacingLg,

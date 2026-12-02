@@ -206,7 +206,7 @@ private fun ThemeSoundsSectionHeader(title: String) {
     Text(
         text = title.uppercase(),
         style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.primary,
+        color = LocalArgosyTheme.current.accentInk,
         modifier = Modifier.padding(vertical = Dimens.spacingXs)
     )
 }

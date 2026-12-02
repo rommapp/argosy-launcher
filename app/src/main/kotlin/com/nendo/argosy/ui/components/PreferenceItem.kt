@@ -208,8 +208,8 @@ fun CyclePreference(
     val selected = selectedIndex ?: options?.indexOf(value)
     val valueColor = when {
         isFocused -> MaterialTheme.colorScheme.onPrimaryContainer
-        isCustom -> MaterialTheme.colorScheme.primary
-        else -> MaterialTheme.colorScheme.primary
+        isCustom -> LocalArgosyTheme.current.accentInk
+        else -> LocalArgosyTheme.current.accentInk
     }
     val hasPicker = options != null && onSelect != null
     var pickerVisible by remember { mutableStateOf(false) }
@@ -579,7 +579,7 @@ fun SwitchPreference(
                         Text(
                             text = stringResource(R.string.ui_toggle_preference_custom_marker),
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.primary
+                            color = LocalArgosyTheme.current.accentInk
                         )
                     }
                 }

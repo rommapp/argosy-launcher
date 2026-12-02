@@ -42,7 +42,7 @@ class FileBrowserViewModel @Inject constructor(
 
     private var openRequested = false
 
-    private var startFile: String? = null
+    private var startPath: String? = null
 
     private var listingJob: Job? = null
 
@@ -84,13 +84,14 @@ class FileBrowserViewModel @Inject constructor(
     }
 
     /**
-     * Lists the folder holding [initialFile] with the cursor on it, else the folder this browser
-     * last showed, else the first volume's root, keeping only files [filter] matches.
+     * Lists [initialPath] when it is a folder, else the folder holding it with the cursor on it,
+     * else the folder this browser last showed, else the first volume's root, keeping only files
+     * [filter] matches.
      */
-    fun open(filter: FileFilter?, initialFile: String?) {
+    fun open(filter: FileFilter?, initialPath: String?) {
         _state.update { it.copy(fileFilter = filter) }
         openRequested = true
-        startFile = initialFile
+        startPath = initialPath
         if (_state.value.volumes.isNotEmpty()) openStart()
     }
 
@@ -98,7 +99,7 @@ class FileBrowserViewModel @Inject constructor(
         val state = _state.value
         list(
             browserStartCandidates(
-                initialFile = startFile,
+                initialPath = startPath,
                 rememberedFolder = state.currentPath,
                 volumeRoots = state.volumes.map { it.path }
             )

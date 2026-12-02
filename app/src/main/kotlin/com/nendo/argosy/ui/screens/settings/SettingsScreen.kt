@@ -264,6 +264,7 @@ fun SettingsScreen(
     var showFileBrowser by remember { mutableStateOf(false) }
     var fileBrowserTitle by remember { mutableStateOf<String?>(null) }
     var fileBrowserCallback by remember { mutableStateOf<((String) -> Unit)?>(null) }
+    var fileBrowserStartPath by remember { mutableStateOf<String?>(null) }
     var showSettingsBackupBrowser by remember { mutableStateOf(false) }
     var showCertBrowser by remember { mutableStateOf(false) }
     var showClientCertBrowser by remember { mutableStateOf(false) }
@@ -297,6 +298,7 @@ fun SettingsScreen(
     LaunchedEffect(uiState.currentSection) {
         showFileBrowser = false
         fileBrowserCallback = null
+        fileBrowserStartPath = null
         inputDispatcher.blockInputFor(Motion.transitionDebounceMs)
     }
 
@@ -306,6 +308,11 @@ fun SettingsScreen(
                 viewModel.hasPendingBiosCopy -> { path: String -> viewModel.onBiosCopyFolderSelected(path) }
                 else -> { path: String -> viewModel.setStoragePath(path) }
             }
+            fileBrowserStartPath = if (viewModel.hasPendingBiosCopy) {
+                null
+            } else {
+                uiState.storage.romStoragePath.takeIf { it.isNotEmpty() }
+            }
             showFileBrowser = true
             viewModel.clearFolderPickerFlag()
         }
@@ -314,6 +321,7 @@ fun SettingsScreen(
     LaunchedEffect(Unit) {
         viewModel.openLogFolderPickerEvent.collect {
             fileBrowserCallback = { path -> viewModel.setFileLoggingPath(path) }
+            fileBrowserStartPath = uiState.fileLoggingPath
             showFileBrowser = true
         }
     }
@@ -473,11 +481,15 @@ fun SettingsScreen(
     fun platformName(platformId: Long): String =
         uiState.emulators.platforms.find { it.platform.id == platformId }?.platform?.name ?: platformFallbackName
 
+    fun platformStorage(platformId: Long): PlatformStorageConfig? =
+        uiState.storage.platformConfigs.find { it.platformId == platformId }
+
     val platformRomPathTitleTemplate = stringResource(R.string.settings_shell_filebrowser_platform_rom_path_title)
     LaunchedEffect(Unit) {
         viewModel.launchPlatformFolderPicker.collect { platformId ->
             fileBrowserTitle = platformRomPathTitleTemplate.format(platformName(platformId))
             fileBrowserCallback = { path -> viewModel.setPlatformPath(platformId, path) }
+            fileBrowserStartPath = platformStorage(platformId)?.effectivePath
             showFileBrowser = true
         }
     }
@@ -487,6 +499,7 @@ fun SettingsScreen(
         viewModel.launchPeanutsBuildFolderPicker.collect {
             fileBrowserTitle = peanutsBuildFolderTitle
             fileBrowserCallback = { path -> viewModel.setPeanutsBuildPath(path) }
+            fileBrowserStartPath = uiState.storage.peanutsBuildPath
             showFileBrowser = true
         }
     }
@@ -496,6 +509,7 @@ fun SettingsScreen(
         viewModel.openGameNativeSyncDirPickerEvent.collect { folder ->
             fileBrowserTitle = gameNativeSyncFolderTitleTemplate.format(folder.displayName)
             fileBrowserCallback = { path -> viewModel.setGameNativeSyncDir(folder, path) }
+            fileBrowserStartPath = uiState.steam.gameNativeSyncDirs[folder]
             showFileBrowser = true
         }
     }
@@ -503,9 +517,10 @@ fun SettingsScreen(
     val savePathTitle = stringResource(R.string.settings_shell_filebrowser_save_path_title)
     LaunchedEffect(Unit) {
         viewModel.launchSavePathPicker.collect {
-            uiState.emulators.savePathModalInfo?.emulatorId?.let { emulatorId ->
+            uiState.emulators.savePathModalInfo?.let { info ->
                 fileBrowserTitle = savePathTitle
-                fileBrowserCallback = { path -> viewModel.setEmulatorSavePath(emulatorId, path) }
+                fileBrowserCallback = { path -> viewModel.setEmulatorSavePath(info.emulatorId, path) }
+                fileBrowserStartPath = info.savePath
                 showFileBrowser = true
             }
         }
@@ -516,6 +531,7 @@ fun SettingsScreen(
         viewModel.launchPlatformSavePathPicker.collect { platformId ->
             fileBrowserTitle = platformSavePathTitleTemplate.format(platformName(platformId))
             fileBrowserCallback = { path -> viewModel.setPlatformSavePath(platformId, path) }
+            fileBrowserStartPath = platformStorage(platformId)?.effectiveSavePath
             showFileBrowser = true
         }
     }
@@ -531,6 +547,7 @@ fun SettingsScreen(
         viewModel.launchPlatformStatePathPicker.collect { platformId ->
             fileBrowserTitle = platformStatePathTitleTemplate.format(platformName(platformId))
             fileBrowserCallback = { path -> viewModel.setPlatformStatePath(platformId, path) }
+            fileBrowserStartPath = platformStorage(platformId)?.effectiveStatePath
             showFileBrowser = true
         }
     }
@@ -540,6 +557,7 @@ fun SettingsScreen(
         viewModel.launchBuiltinSavePathPicker.collect {
             fileBrowserTitle = builtinSavePathTitle
             fileBrowserCallback = { path -> viewModel.setBuiltinSavePath(path) }
+            fileBrowserStartPath = uiState.builtinVideo.savePath.takeIf { it.isNotEmpty() }
             showFileBrowser = true
         }
     }
@@ -549,6 +567,7 @@ fun SettingsScreen(
         viewModel.launchBuiltinStatePathPicker.collect {
             fileBrowserTitle = builtinStatePathTitle
             fileBrowserCallback = { path -> viewModel.setBuiltinStatePath(path) }
+            fileBrowserStartPath = uiState.builtinVideo.statePath.takeIf { it.isNotEmpty() }
             showFileBrowser = true
         }
     }
@@ -559,6 +578,8 @@ fun SettingsScreen(
         viewModel.launchPlatformBuiltinSavePathPicker.collect { platformId ->
             fileBrowserTitle = platformBuiltinSavePathTitleTemplate.format(platformName(platformId))
             fileBrowserCallback = { path -> viewModel.setPlatformBuiltinSavePath(platformId, path) }
+            fileBrowserStartPath = uiState.platformLibretro.platformSettings[platformId]?.savePath
+                ?: uiState.builtinVideo.savePath.takeIf { it.isNotEmpty() }
             showFileBrowser = true
         }
     }
@@ -569,6 +590,8 @@ fun SettingsScreen(
         viewModel.launchPlatformBuiltinStatePathPicker.collect { platformId ->
             fileBrowserTitle = platformBuiltinStatePathTitleTemplate.format(platformName(platformId))
             fileBrowserCallback = { path -> viewModel.setPlatformBuiltinStatePath(platformId, path) }
+            fileBrowserStartPath = uiState.platformLibretro.platformSettings[platformId]?.statePath
+                ?: uiState.builtinVideo.statePath.takeIf { it.isNotEmpty() }
             showFileBrowser = true
         }
     }
@@ -730,8 +753,9 @@ fun SettingsScreen(
                             uiState = uiState,
                             viewModel = viewModel,
                             onLaunchSavePathPicker = {
-                                uiState.emulators.savePathModalInfo?.emulatorId?.let { emulatorId ->
-                                    fileBrowserCallback = { path -> viewModel.setEmulatorSavePath(emulatorId, path) }
+                                uiState.emulators.savePathModalInfo?.let { info ->
+                                    fileBrowserCallback = { path -> viewModel.setEmulatorSavePath(info.emulatorId, path) }
+                                    fileBrowserStartPath = info.savePath
                                     showFileBrowser = true
                                 }
                             }
@@ -740,8 +764,9 @@ fun SettingsScreen(
                             uiState = uiState,
                             viewModel = viewModel,
                             onLaunchSavePathPicker = {
-                                uiState.emulators.savePathModalInfo?.emulatorId?.let { emulatorId ->
-                                    fileBrowserCallback = { path -> viewModel.setEmulatorSavePath(emulatorId, path) }
+                                uiState.emulators.savePathModalInfo?.let { info ->
+                                    fileBrowserCallback = { path -> viewModel.setEmulatorSavePath(info.emulatorId, path) }
+                                    fileBrowserStartPath = info.savePath
                                     showFileBrowser = true
                                 }
                             }
@@ -1395,15 +1420,18 @@ fun SettingsScreen(
         FileBrowserScreen(
             mode = FileBrowserMode.FOLDER_SELECTION,
             title = fileBrowserTitle,
+            initialPath = fileBrowserStartPath,
             onPathSelected = { path ->
                 showFileBrowser = false
                 fileBrowserTitle = null
+                fileBrowserStartPath = null
                 fileBrowserCallback?.invoke(path)
                 fileBrowserCallback = null
             },
             onDismiss = {
                 showFileBrowser = false
                 fileBrowserTitle = null
+                fileBrowserStartPath = null
                 fileBrowserCallback = null
             }
         )
@@ -1486,6 +1514,7 @@ fun SettingsScreen(
         FileBrowserScreen(
             mode = FileBrowserMode.FOLDER_SELECTION,
             title = stringResource(R.string.settings_shell_filebrowser_music_location_title),
+            initialPath = uiState.ambientAudio.musicDirPath,
             onPathSelected = { path ->
                 showMusicLocationBrowser = false
                 viewModel.onMusicLocationSelected(path)
@@ -1500,6 +1529,7 @@ fun SettingsScreen(
         FileBrowserScreen(
             mode = FileBrowserMode.FOLDER_SELECTION,
             title = stringResource(R.string.settings_shell_filebrowser_media_location_title),
+            initialPath = uiState.jellyfin.mediaDirPath,
             onPathSelected = { path ->
                 showMediaLocationBrowser = false
                 viewModel.onMediaLocationSelected(path)
@@ -1538,6 +1568,9 @@ fun SettingsScreen(
             mode = FileBrowserMode.FILE_SELECTION,
             fileFilter = FileFilter.AUDIO,
             title = stringResource(R.string.settings_shell_filebrowser_custom_sound_title),
+            initialPath = uiState.sounds.soundConfigs[soundType]
+                ?.takeIf { !it.isRommSource }
+                ?.customFilePath,
             onPathSelected = { path ->
                 customSoundTargetType = null
                 viewModel.setCustomSoundFile(soundType, path)
@@ -1559,6 +1592,7 @@ fun SettingsScreen(
     if (showImageCacheBrowser) {
         FileBrowserScreen(
             mode = FileBrowserMode.FOLDER_SELECTION,
+            initialPath = uiState.syncSettings.imageCachePath,
             onPathSelected = { path ->
                 showImageCacheBrowser = false
                 viewModel.setImageCachePath(path)
@@ -1580,6 +1614,7 @@ fun SettingsScreen(
     if (showBiosFolderBrowser) {
         FileBrowserScreen(
             mode = FileBrowserMode.FOLDER_SELECTION,
+            initialPath = uiState.bios.customBiosPath,
             onPathSelected = { path ->
                 showBiosFolderBrowser = false
                 viewModel.onBiosFolderSelected(path)

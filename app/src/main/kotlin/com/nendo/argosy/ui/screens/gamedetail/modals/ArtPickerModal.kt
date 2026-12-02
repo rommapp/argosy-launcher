@@ -53,6 +53,7 @@ import com.nendo.argosy.ui.screens.gamedetail.components.OptionItem
 import com.nendo.argosy.ui.screens.gamedetail.pickerConfig
 import com.nendo.argosy.ui.screens.gamedetail.stepped
 import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.generated.ColorTokens
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.generated.DimensionTokens
@@ -314,7 +315,7 @@ private fun ArtTile(
                 text = label,
                 style = MaterialTheme.typography.labelSmall,
                 color = if (isFocused) {
-                    MaterialTheme.colorScheme.primary
+                    LocalArgosyTheme.current.accentInk
                 } else {
                     MaterialTheme.colorScheme.onSurfaceVariant
                 },

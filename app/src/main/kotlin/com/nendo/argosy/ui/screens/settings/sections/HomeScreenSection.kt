@@ -49,6 +49,7 @@ import com.nendo.argosy.ui.screens.settings.delegates.DisplaySettingsDelegate
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.screens.settings.search.SearchableSetting
 import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 
 internal sealed class HomeScreenItem(
@@ -550,7 +551,7 @@ private fun HomeScreenSectionHeader(title: String) {
     Text(
         text = title.uppercase(),
         style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.primary,
+        color = LocalArgosyTheme.current.accentInk,
         modifier = Modifier.padding(vertical = Dimens.spacingXs)
     )
 }

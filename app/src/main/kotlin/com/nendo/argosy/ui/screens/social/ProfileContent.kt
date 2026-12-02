@@ -243,7 +243,7 @@ private fun RelationshipIcons(profile: UserProfileData) {
                     imageVector = Icons.Outlined.HowToReg,
                     contentDescription = stringResource(R.string.social_relationship_friends_desc),
                     modifier = Modifier.size(18.dp),
-                    tint = MaterialTheme.colorScheme.primary
+                    tint = LocalArgosyTheme.current.accentInk
                 )
                 Icon(
                     imageVector = if (profile.isFavorite) Icons.Filled.Star else Icons.Filled.StarBorder,
@@ -375,7 +375,7 @@ fun PlaytimeLineChart(dailyPlaytime: List<DailyPlaytime>, modifier: Modifier = M
                 Text(
                     text = stringResource(R.string.social_playtimechart_header),
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = LocalArgosyTheme.current.accentInk,
                     fontWeight = FontWeight.SemiBold
                 )
                 Text(

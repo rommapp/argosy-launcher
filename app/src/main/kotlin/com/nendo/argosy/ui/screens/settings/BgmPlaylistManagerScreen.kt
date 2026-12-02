@@ -331,14 +331,14 @@ private fun BgmPlaylistHeader(
             Icon(
                 Icons.Default.Add,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = LocalArgosyTheme.current.accentInk,
                 modifier = Modifier.size(Dimens.iconSm)
             )
             Spacer(modifier = Modifier.width(Dimens.spacingXs))
             Text(
                 text = stringResource(R.string.settings_shell_bgm_add_label),
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary
+                color = LocalArgosyTheme.current.accentInk
             )
         }
     }
@@ -349,7 +349,7 @@ private fun BgmPlaylistGroupHeader(title: String) {
     Text(
         text = title,
         style = MaterialTheme.typography.labelSmall,
-        color = MaterialTheme.colorScheme.primary,
+        color = LocalArgosyTheme.current.accentInk,
         modifier = Modifier.padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingXs)
     )
 }
@@ -480,7 +480,7 @@ private fun BgmPlaylistEntryRow(
                     Icon(
                         Icons.Default.DragHandle,
                         contentDescription = stringResource(R.string.settings_shell_bgm_moving_desc),
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = LocalArgosyTheme.current.accentInk,
                         modifier = Modifier.size(Dimens.iconMd)
                     )
                 }

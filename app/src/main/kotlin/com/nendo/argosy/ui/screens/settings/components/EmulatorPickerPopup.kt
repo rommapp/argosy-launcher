@@ -160,7 +160,7 @@ fun EmulatorPickerPopup(
             Text(
                 text = stringResource(R.string.settings_emulator_picker_title),
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary
+                color = LocalArgosyTheme.current.accentInk
             )
             Text(
                 text = info.platformName,
@@ -369,7 +369,7 @@ private fun EmulatorPickerItem(
                     style = MaterialTheme.typography.titleMedium,
                     color = when {
                         isHighlighted -> focusContent
-                        isCurrentEmulator -> MaterialTheme.colorScheme.primary
+                        isCurrentEmulator -> LocalArgosyTheme.current.accentInk
                         else -> MaterialTheme.colorScheme.onSurface
                     }.copy(alpha = contentAlpha)
                 )
@@ -397,7 +397,7 @@ private fun EmulatorPickerItem(
                     imageVector = Icons.Default.Check,
                     contentDescription = null,
                     tint = (if (isHighlighted) focusContent
-                           else MaterialTheme.colorScheme.primary).copy(alpha = contentAlpha),
+                           else LocalArgosyTheme.current.accentInk).copy(alpha = contentAlpha),
                     modifier = Modifier.size(Dimens.iconSm)
                 )
                 hasUpdate -> Icon(
@@ -411,7 +411,7 @@ private fun EmulatorPickerItem(
                     imageVector = Icons.Default.Cloud,
                     contentDescription = null,
                     tint = (if (isHighlighted) focusContent
-                           else MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)).copy(alpha = contentAlpha),
+                           else LocalArgosyTheme.current.accentInk.copy(alpha = 0.7f)).copy(alpha = contentAlpha),
                     modifier = Modifier.size(Dimens.iconSm)
                 )
             }

@@ -26,6 +26,7 @@ import com.nendo.argosy.R
 import com.nendo.argosy.data.social.ReviewSummary
 import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import com.nendo.argosy.ui.util.clickableNoFocus
 
@@ -56,7 +57,7 @@ fun ReviewSummarySection(
         Text(
             text = stringResource(R.string.gamedetail_section_reviews_heading),
             style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.primary
+            color = LocalArgosyTheme.current.accentInk
         )
         androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(top = Dimens.spacingSm))
 

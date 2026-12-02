@@ -52,6 +52,7 @@ import com.nendo.argosy.ui.components.platformBadgeLabel
 import com.nendo.argosy.ui.components.friends.SocialAvatar
 import com.nendo.argosy.ui.screens.home.GameDownloadIndicator
 import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalBoxArtStyle
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.util.clickableNoFocus
@@ -342,7 +343,7 @@ internal fun GameCoverImage(
 private fun SaveStateMark(state: SaveListState) {
     val tint = when (state.markTone) {
         SaveMarkTone.MUTED -> MaterialTheme.colorScheme.onSurfaceVariant
-        SaveMarkTone.ACCENT -> MaterialTheme.colorScheme.primary
+        SaveMarkTone.ACCENT -> LocalArgosyTheme.current.accentInk
         SaveMarkTone.ERROR -> MaterialTheme.colorScheme.error
     }
     val description = when (state) {
@@ -390,13 +391,13 @@ internal fun DownloadStateMark(
         needsInstall -> Icon(
             Icons.Default.InstallMobile,
             contentDescription = stringResource(R.string.gamelist_row_cd_needs_install),
-            tint = primary,
+            tint = LocalArgosyTheme.current.accentInk,
             modifier = size
         )
         isDownloaded -> Icon(
             Icons.Default.CheckCircle,
             contentDescription = stringResource(R.string.gamelist_row_cd_downloaded),
-            tint = primary,
+            tint = LocalArgosyTheme.current.accentInk,
             modifier = size
         )
     }

@@ -96,7 +96,7 @@ fun MediaEpisodeRow(
                     Icon(
                         imageVector = Icons.Default.PlayArrow,
                         contentDescription = stringResource(R.string.media_episode_row_now_playing),
-                        tint = theme.focusAccent,
+                        tint = theme.accentInk,
                         modifier = Modifier.size(Dimens.iconXs)
                     )
                 }
@@ -104,7 +104,7 @@ fun MediaEpisodeRow(
                     Text(
                         text = it,
                         style = MaterialTheme.typography.labelMedium,
-                        color = theme.focusAccent
+                        color = theme.accentInk
                     )
                 }
                 Text(
@@ -118,7 +118,7 @@ fun MediaEpisodeRow(
                     Icon(
                         imageVector = Icons.Default.CheckCircle,
                         contentDescription = stringResource(R.string.media_episode_row_watched),
-                        tint = theme.focusAccent,
+                        tint = theme.accentInk,
                         modifier = Modifier.size(Dimens.iconXs)
                     )
                 }

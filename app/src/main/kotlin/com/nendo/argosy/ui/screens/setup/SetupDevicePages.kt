@@ -311,12 +311,12 @@ private fun LayoutChoiceCard(
             Text(
                 text = stringResource(if (nintendo) R.string.setup_controller_nintendo else R.string.setup_controller_xbox),
                 style = MaterialTheme.typography.titleSmall,
-                color = if (focused || selected) theme.focusAccent else theme.textPrimary,
+                color = if (focused || selected) theme.accentInk else theme.textPrimary,
             )
             Icon(
                 imageVector = Icons.Default.Check,
                 contentDescription = null,
-                tint = if (selected) theme.focusAccent else Color.Transparent,
+                tint = if (selected) theme.accentInk else Color.Transparent,
                 modifier = Modifier.size(Dimens.iconSm),
             )
         }

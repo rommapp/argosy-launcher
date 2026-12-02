@@ -54,6 +54,7 @@ import com.nendo.argosy.ui.common.achievements.rememberAchievementCommentsInput
 import com.nendo.argosy.ui.input.ModalInputEffect
 import com.nendo.argosy.ui.theme.ALauncherColors
 import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.util.clickableNoFocus
 
 @Composable
@@ -225,7 +226,7 @@ private fun AchievementListHeader(
                 percentage
             ),
             style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.primary
+            color = LocalArgosyTheme.current.accentInk
         )
     }
 }

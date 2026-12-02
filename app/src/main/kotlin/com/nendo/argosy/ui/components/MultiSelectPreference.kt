@@ -97,7 +97,7 @@ fun MultiSelectPreference(
         Text(
             text = value,
             style = MaterialTheme.typography.bodyMedium,
-            color = if (isFocused) preferenceContentColor(true) else MaterialTheme.colorScheme.primary,
+            color = if (isFocused) preferenceContentColor(true) else LocalArgosyTheme.current.accentInk,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )

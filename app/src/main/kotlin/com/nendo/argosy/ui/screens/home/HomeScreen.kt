@@ -97,10 +97,11 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.compositeOver
 import com.nendo.argosy.data.preferences.HomeBackgroundMode
 import com.nendo.argosy.data.preferences.NoticeCorner
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.focusLabelFor
 import com.nendo.argosy.ui.theme.backdrop.BackdropRole
 import com.nendo.argosy.ui.theme.backdrop.LocalSurfaceBackdrop
 import com.nendo.argosy.ui.theme.backdrop.surfaceBackdrop
@@ -1984,7 +1985,11 @@ fun HomeScreen(
                         else -> com.nendo.argosy.core.media.VideoFileTypes.EXTENSIONS
                     }
                 ),
-                initialFile = uiState.customGrid.pendingBackgroundFile,
+                initialPath = when {
+                    choosingBackground -> uiState.customGrid.pendingBackgroundFile
+                    choosingDecor -> uiState.customGrid.pendingPictureFile
+                    else -> null
+                },
                 onPathSelected = viewModel::placeLocalVideoTile,
                 onDismiss = viewModel::closeTileFileBrowser
             )
@@ -2546,16 +2551,18 @@ private fun MenuOption(
     isDangerous: Boolean = false,
     onClick: () -> Unit
 ) {
-    val contentColor = when {
-        isDangerous && isFocused -> lerp(LocalArgosyTheme.current.destructive, Color.White, 0.45f)
-        isDangerous -> LocalArgosyTheme.current.destructive
-        isFocused -> LocalArgosyTheme.current.focusLabel
-        else -> MaterialTheme.colorScheme.onSurface
-    }
+    val theme = LocalArgosyTheme.current
     val backgroundColor = when {
-        isDangerous && isFocused -> LocalArgosyTheme.current.destructive.copy(alpha = 0.15f)
-        isFocused -> LocalArgosyTheme.current.focusAccent.copy(alpha = 0.15f)
+        isDangerous && isFocused -> theme.destructive.copy(alpha = 0.15f)
+        isFocused -> theme.focusAccent.copy(alpha = 0.15f)
         else -> Color.Transparent
+    }
+    val contentColor = when {
+        isDangerous && isFocused ->
+            theme.focusLabelFor(theme.destructive, backgroundColor.compositeOver(theme.surfaceElevated))
+        isDangerous -> theme.destructive
+        isFocused -> theme.focusLabel
+        else -> MaterialTheme.colorScheme.onSurface
     }
 
     Row(

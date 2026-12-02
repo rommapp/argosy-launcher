@@ -89,7 +89,7 @@ fun TransportIconButton(
         Icon(
             imageVector = icon,
             contentDescription = description,
-            tint = if (isFocused || showDot) theme.focusAccent else theme.textPrimary,
+            tint = if (isFocused || showDot) theme.accentInk else theme.textPrimary,
             modifier = Modifier.size(Dimens.iconMd)
         )
         if (showDot) {

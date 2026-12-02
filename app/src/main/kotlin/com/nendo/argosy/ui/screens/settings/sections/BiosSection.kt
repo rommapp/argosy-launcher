@@ -240,7 +240,7 @@ fun BiosSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                     Text(
                         text = stringResource(R.string.settings_bios_section_platforms),
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = LocalArgosyTheme.current.accentInk,
                         modifier = Modifier.padding(start = Dimens.spacingSm)
                     )
                 }
@@ -808,7 +808,7 @@ private fun BiosSummaryCard(
             Icon(
                 imageVector = if (isComplete) Icons.Default.CheckCircle else Icons.Default.Warning,
                 contentDescription = null,
-                tint = if (isComplete) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                tint = if (isComplete) LocalArgosyTheme.current.accentInk else MaterialTheme.colorScheme.error,
                 modifier = Modifier.size(Dimens.iconMd)
             )
         }
@@ -961,7 +961,7 @@ private fun BiosPlatformItem(
         Icon(
             imageVector = if (group.isComplete) Icons.Default.CheckCircle else Icons.Default.Memory,
             contentDescription = null,
-            tint = if (group.isComplete) MaterialTheme.colorScheme.primary else contentColor,
+            tint = if (group.isComplete) LocalArgosyTheme.current.accentInk else contentColor,
             modifier = Modifier.size(Dimens.iconMd)
         )
         Spacer(modifier = Modifier.width(Dimens.spacingMd))
@@ -987,7 +987,7 @@ private fun BiosPlatformItem(
         val downloadTextColor = if (downloadSubFocused) {
             MaterialTheme.colorScheme.onPrimary
         } else {
-            MaterialTheme.colorScheme.primary
+            LocalArgosyTheme.current.accentInk
         }
         Box(
             modifier = Modifier

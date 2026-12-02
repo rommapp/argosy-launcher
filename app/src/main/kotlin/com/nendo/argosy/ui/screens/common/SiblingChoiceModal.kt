@@ -30,6 +30,7 @@ import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.ModalInputEffect
 import com.nendo.argosy.ui.screens.gamedetail.components.OptionItem
 import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 
 private const val TOKEN_SEPARATOR = ", "
 
@@ -156,7 +157,7 @@ private fun ColumnScope.SiblingChoiceList(
             }
             OptionItem(
                 icon = downloadIcon,
-                iconTint = if (!member.isDownloaded && isDownload) MaterialTheme.colorScheme.primary else null,
+                iconTint = if (!member.isDownloaded && isDownload) LocalArgosyTheme.current.accentInk else null,
                 label = member.title,
                 subtext = memberSubtext(member),
                 isFocused = content.focusIndex == rowIndex,

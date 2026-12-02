@@ -96,7 +96,7 @@ private fun CreateCollectionRow(
 ) {
     val shape = RoundedCornerShape(Dimens.radiusMd)
     val borderModifier = if (isFocused) {
-        Modifier.border(Dimens.borderMedium, MaterialTheme.colorScheme.primary, shape)
+        Modifier.border(Dimens.borderMedium, LocalArgosyTheme.current.accentInk, shape)
     } else Modifier
 
     Row(
@@ -117,7 +117,7 @@ private fun CreateCollectionRow(
         Icon(
             Icons.Default.Add,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
+            tint = LocalArgosyTheme.current.accentInk,
             modifier = Modifier.size(Dimens.iconMd)
         )
 
@@ -126,7 +126,7 @@ private fun CreateCollectionRow(
         Text(
             text = stringResource(R.string.ui_add_to_collection_create),
             style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.primary
+            color = LocalArgosyTheme.current.accentInk
         )
     }
 }
@@ -140,7 +140,7 @@ private fun CollectionCheckRow(
 ) {
     val shape = RoundedCornerShape(Dimens.radiusMd)
     val borderModifier = if (isFocused) {
-        Modifier.border(Dimens.borderMedium, MaterialTheme.colorScheme.primary, shape)
+        Modifier.border(Dimens.borderMedium, LocalArgosyTheme.current.accentInk, shape)
     } else Modifier
 
     Row(
@@ -179,7 +179,7 @@ private fun CollectionCheckRow(
             Icon(
                 Icons.Default.Check,
                 contentDescription = stringResource(R.string.ui_add_to_collection_member),
-                tint = MaterialTheme.colorScheme.primary,
+                tint = LocalArgosyTheme.current.accentInk,
                 modifier = Modifier.size(Dimens.iconMd)
             )
         }

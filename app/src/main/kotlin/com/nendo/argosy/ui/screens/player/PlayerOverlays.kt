@@ -135,7 +135,7 @@ private fun QualityOverlay(
             Text(
                 text = stringResource(R.string.media_player_overlay_quality_apply_button),
                 style = MaterialTheme.typography.labelLarge,
-                color = theme.focusAccent,
+                color = theme.accentInk,
                 modifier = Modifier
                     .clip(RoundedCornerShape(Dimens.radiusControl))
                     .background(theme.surfaceElevated)
@@ -306,7 +306,7 @@ private fun OverlayRow(
 ) {
     val theme = LocalArgosyTheme.current
     val shape = RoundedCornerShape(Dimens.radiusControl)
-    val tint = if (focused || selected) theme.focusAccent else theme.textPrimary
+    val tint = if (focused || selected) theme.accentInk else theme.textPrimary
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -345,7 +345,7 @@ private fun OverlayRow(
             Icon(
                 imageVector = Icons.Default.Check,
                 contentDescription = null,
-                tint = theme.focusAccent,
+                tint = theme.accentInk,
                 modifier = Modifier.size(Dimens.iconSm)
             )
         }

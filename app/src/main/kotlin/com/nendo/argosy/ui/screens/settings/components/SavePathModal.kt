@@ -169,7 +169,7 @@ private fun SavePathOptionItem(
                     Text(
                         text = badge,
                         style = MaterialTheme.typography.labelSmall,
-                        color = if (isFocused) focusContent else MaterialTheme.colorScheme.primary
+                        color = if (isFocused) focusContent else LocalArgosyTheme.current.accentInk
                     )
                 }
                 if (!enabled) {
@@ -205,7 +205,7 @@ private fun SavePathOptionItem(
             Text(
                 text = path,
                 style = MaterialTheme.typography.bodySmall,
-                color = if (isCustom && isFocused) focusContent else if (isCustom) MaterialTheme.colorScheme.primary else secondaryColor,
+                color = if (isCustom && isFocused) focusContent else if (isCustom) LocalArgosyTheme.current.accentInk else secondaryColor,
                 modifier = Modifier.padding(top = Dimens.spacingXs)
             )
         } else if (enabled) {

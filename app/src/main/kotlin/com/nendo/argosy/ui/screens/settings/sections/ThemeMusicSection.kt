@@ -32,6 +32,7 @@ import com.nendo.argosy.ui.screens.settings.delegates.levelIndexIn
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.screens.settings.search.SearchableSetting
 import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 
 internal data class ThemeMusicLayoutState(
     val bgmEnabled: Boolean,
@@ -167,7 +168,7 @@ fun ThemeMusicSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
             is ThemeMusicItem.Header -> Text(
                 text = stringResource(item.titleRes).uppercase(),
                 style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary,
+                color = LocalArgosyTheme.current.accentInk,
                 modifier = Modifier.padding(vertical = Dimens.spacingXs)
             )
 

@@ -925,7 +925,7 @@ private fun LibraryHeader(
                     Text(
                         text = displayName,
                         style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.primary
+                        color = LocalArgosyTheme.current.accentInk
                     )
 
                     Spacer(modifier = Modifier.width(Dimens.spacingXs))
@@ -1290,7 +1290,7 @@ internal fun SectionDivider(
         Text(
             text = label,
             style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.primary,
+            color = LocalArgosyTheme.current.accentInk,
             fontWeight = FontWeight.Bold
         )
         HorizontalDivider(
@@ -1414,7 +1414,7 @@ internal fun FilterMenuOverlay(
             Text(
                 text = stringResource(R.string.library_filter_title),
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary
+                color = LocalArgosyTheme.current.accentInk
             )
 
             if (uiState.activeFilters.activeCount > 0) {
@@ -1672,7 +1672,7 @@ private fun FilterOptionItem(
             style = MaterialTheme.typography.bodyMedium,
             color = when {
                 isFocused -> LocalArgosyTheme.current.focusLabel
-                isSelected && !isMultiSelect -> MaterialTheme.colorScheme.primary
+                isSelected && !isMultiSelect -> LocalArgosyTheme.current.accentInk
                 else -> MaterialTheme.colorScheme.onSurface
             }
         )
@@ -1681,7 +1681,7 @@ private fun FilterOptionItem(
                 imageVector = Icons.Default.Check,
                 contentDescription = null,
                 tint = if (isFocused) LocalArgosyTheme.current.focusLabel
-                       else MaterialTheme.colorScheme.primary,
+                       else LocalArgosyTheme.current.accentInk,
                 modifier = Modifier.size(Dimens.iconSm)
             )
         }

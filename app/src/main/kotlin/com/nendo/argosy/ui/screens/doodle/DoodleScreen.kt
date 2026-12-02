@@ -557,7 +557,7 @@ private fun SizeSelector(
                     style = MaterialTheme.typography.labelMedium,
                     color = when {
                         isSizeFocused -> LocalArgosyTheme.current.focusLabel
-                        isSelected -> MaterialTheme.colorScheme.primary
+                        isSelected -> LocalArgosyTheme.current.accentInk
                         else -> MaterialTheme.colorScheme.onSurface
                     }
                 )

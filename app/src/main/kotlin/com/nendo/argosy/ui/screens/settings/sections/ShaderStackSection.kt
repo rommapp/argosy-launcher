@@ -217,7 +217,7 @@ private fun ShaderTabBar(
             } else {
                 MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
             }
-            val textColor = if (isSelected) focusAccent else MaterialTheme.colorScheme.onSurfaceVariant
+            val textColor = if (isSelected) LocalArgosyTheme.current.accentInk else MaterialTheme.colorScheme.onSurfaceVariant
 
             Box(
                 modifier = Modifier
@@ -300,7 +300,7 @@ private fun ShaderParamItem(
             text = displayName,
             style = if (isSectionLabel) MaterialTheme.typography.labelMedium
                     else MaterialTheme.typography.titleMedium,
-            color = if (isSectionLabel) MaterialTheme.colorScheme.primary else textColor,
+            color = if (isSectionLabel) LocalArgosyTheme.current.accentInk else textColor,
             modifier = Modifier.weight(1f)
         )
         if (!isSectionLabel) {

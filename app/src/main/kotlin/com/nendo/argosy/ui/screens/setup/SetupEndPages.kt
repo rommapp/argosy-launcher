@@ -33,13 +33,13 @@ internal fun WelcomePage(state: SetupUiState, onStart: () -> Unit) {
         Icon(
             painter = painterResource(R.drawable.ic_helm),
             contentDescription = null,
-            tint = theme.focusAccent,
+            tint = theme.accentInk,
             modifier = Modifier.size(Dimens.iconXl),
         )
         Text(
             text = stringResource(R.string.firstrun_welcome_wordmark),
             style = MaterialTheme.typography.titleLarge,
-            color = theme.focusAccent,
+            color = theme.accentInk,
             modifier = Modifier.padding(top = Dimens.spacingSm),
         )
         Text(

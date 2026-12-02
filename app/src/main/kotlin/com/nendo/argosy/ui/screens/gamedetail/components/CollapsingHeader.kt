@@ -50,6 +50,7 @@ import com.nendo.argosy.ui.screens.gamedetail.GameDetailUi
 import com.nendo.argosy.ui.screens.gamedetail.toCompanionDetail
 import com.nendo.argosy.ui.theme.ALauncherColors
 import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.motionEnter
 import com.nendo.argosy.ui.theme.motionExit
 import com.nendo.argosy.ui.theme.motionSpec
@@ -182,7 +183,7 @@ internal fun CollapsedHeader(
             Text(
                 text = game.platformName,
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.primary
+                color = LocalArgosyTheme.current.accentInk
             )
         }
 
@@ -203,7 +204,7 @@ internal fun CollapsedHeader(
                             Icon(
                                 imageVector = Icons.Default.Public,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
+                                tint = LocalArgosyTheme.current.accentInk,
                                 modifier = Modifier.size(16.dp)
                             )
                             Text(

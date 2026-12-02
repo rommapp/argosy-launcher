@@ -381,7 +381,7 @@ private fun SectionHeader(
         Text(
             text = title,
             style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.primary
+            color = LocalArgosyTheme.current.accentInk
         )
         if (speedSuffix != null) {
             Text(
@@ -552,7 +552,7 @@ private fun DownloadItem(
     val (statusIcon, iconTint) = when {
         isMoving -> Icons.Filled.DriveFileMove to workingColor
         isExtracting -> Icons.Filled.FolderZip to workingColor
-        isActiveDownload -> Icons.Default.Download to theme.focusAccent
+        isActiveDownload -> Icons.Default.Download to theme.accentInk
         download.state == DownloadState.PAUSED -> Icons.Default.Pause to theme.textMute
         download.state == DownloadState.WAITING_FOR_STORAGE -> Icons.Default.Warning to LocalArgosyTheme.current.destructive
         download.state == DownloadState.FAILED -> Icons.Default.Error to LocalArgosyTheme.current.destructive
@@ -604,7 +604,7 @@ private fun DownloadItem(
                         Text(
                             text = if (status != null) "$byteText $status" else byteText,
                             style = MaterialTheme.typography.bodySmall,
-                            color = theme.focusAccent,
+                            color = theme.accentInk,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f, fill = false)
@@ -676,7 +676,7 @@ private fun CompletedDownloadItem(
 ) {
     val theme = LocalArgosyTheme.current
     val (icon, iconColor) = when (download.state) {
-        DownloadState.COMPLETED -> Icons.Default.CheckCircle to theme.focusAccent
+        DownloadState.COMPLETED -> Icons.Default.CheckCircle to theme.accentInk
         DownloadState.FAILED -> Icons.Default.Error to LocalArgosyTheme.current.destructive
         else -> Icons.Default.CheckCircle to theme.textMute
     }
@@ -704,7 +704,7 @@ private fun CompletedDownloadItem(
                 download.state == DownloadState.COMPLETED -> Text(
                     text = stringResource(R.string.downloads_completed_status_installed),
                     style = MaterialTheme.typography.bodySmall,
-                    color = theme.focusAccent
+                    color = theme.accentInk
                 )
             }
         }
@@ -744,7 +744,7 @@ private fun DownloadCover(download: DownloadProgress, modifier: Modifier) {
                 imageVector = Icons.Default.Download,
                 contentDescription = null,
                 modifier = Modifier.size(Dimens.iconLg),
-                tint = theme.focusAccent
+                tint = theme.accentInk
             )
         }
     }

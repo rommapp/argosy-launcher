@@ -39,6 +39,7 @@ import androidx.compose.foundation.layout.height
 import com.nendo.argosy.ui.components.FooterHintsWithState
 import com.nendo.argosy.ui.components.FooterSpacer
 import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.components.FooterHintItem
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.input.InputHandler
@@ -342,7 +343,7 @@ fun UserProfileScreen(
                             Text(
                                 text = stringResource(R.string.social_userprofile_most_played_header),
                                 style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.primary,
+                                color = LocalArgosyTheme.current.accentInk,
                                 fontWeight = FontWeight.SemiBold,
                                 modifier = Modifier.padding(start = 4.dp, top = 4.dp)
                             )

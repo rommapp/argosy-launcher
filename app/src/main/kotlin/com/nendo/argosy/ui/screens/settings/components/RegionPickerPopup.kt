@@ -227,7 +227,7 @@ internal fun RegionPopupFrame(
             Text(
                 text = title,
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary
+                color = LocalArgosyTheme.current.accentInk
             )
             Text(
                 text = subtitle,
@@ -300,7 +300,7 @@ internal fun RegionPickerItem(
             isSelected -> Icon(
                 imageVector = Icons.Default.Check,
                 contentDescription = null,
-                tint = if (isFocused) emphasisColor else MaterialTheme.colorScheme.primary,
+                tint = if (isFocused) emphasisColor else LocalArgosyTheme.current.accentInk,
                 modifier = Modifier.size(Dimens.iconSm)
             )
         }

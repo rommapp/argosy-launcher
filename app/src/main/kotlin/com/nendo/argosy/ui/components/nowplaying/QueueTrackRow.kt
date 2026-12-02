@@ -65,7 +65,7 @@ fun QueueTrackRow(
                 Icon(
                     imageVector = Icons.Default.GraphicEq,
                     contentDescription = currentDescription,
-                    tint = theme.focusAccent,
+                    tint = theme.accentInk,
                     modifier = Modifier.size(Dimens.iconSm)
                 )
             } else {

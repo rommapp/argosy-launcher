@@ -14,14 +14,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.focusLabelFor
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.util.clickableNoFocus
 
 /**
@@ -42,6 +43,10 @@ fun CustomTileMenuModal(
     header: String = stringResource(R.string.ui_custom_tile_menu_header)
 ) {
     val theme = LocalArgosyTheme.current
+    val dangerFocusLabel = theme.focusLabelFor(
+        theme.destructive,
+        theme.focusAccent.copy(alpha = ComponentDefaults.SurfaceMaterial.focusMaxAlpha).compositeOver(theme.surfaceElevated)
+    )
     val listState = rememberLazyListState()
     FocusedScroll(listState = listState, focusedIndex = focusIndex)
     Modal(
@@ -69,7 +74,7 @@ fun CustomTileMenuModal(
                         text = label,
                         style = MaterialTheme.typography.bodyMedium,
                         color = when {
-                            isDangerous && isFocused -> lerp(theme.destructive, Color.White, 0.45f)
+                            isDangerous && isFocused -> dangerFocusLabel
                             isDangerous -> theme.destructive
                             else -> theme.textPrimary
                         },

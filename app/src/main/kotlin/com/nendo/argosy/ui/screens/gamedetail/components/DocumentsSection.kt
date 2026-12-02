@@ -51,7 +51,7 @@ fun DocumentsSection(
         Text(
             text = stringResource(R.string.gamedetail_section_documents_heading),
             style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.primary
+            color = LocalArgosyTheme.current.accentInk
         )
         Spacer(modifier = Modifier.height(Dimens.spacingSm))
         documents.forEachIndexed { index, document ->

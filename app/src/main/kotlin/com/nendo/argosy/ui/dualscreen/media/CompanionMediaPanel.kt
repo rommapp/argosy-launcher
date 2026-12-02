@@ -264,7 +264,7 @@ private fun NowPlayingHero(
                                 R.string.dual_media_transport_paused_description
                             }
                         ),
-                        tint = if (isPlaying) theme.focusAccent else theme.textMute,
+                        tint = if (isPlaying) theme.accentInk else theme.textMute,
                         modifier = Modifier.size(Dimens.iconSm)
                     )
                 }

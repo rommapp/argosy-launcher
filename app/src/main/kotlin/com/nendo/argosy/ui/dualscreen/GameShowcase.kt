@@ -763,7 +763,7 @@ private fun JournalJourneyCard(stats: CompanionGameStats, style: PresentationSty
                 Text(
                     text = "${(it * PERCENT).toInt()}%",
                     style = MaterialTheme.typography.labelMedium,
-                    color = theme.focusAccent
+                    color = theme.accentInk
                 )
             }
         }
@@ -1030,7 +1030,7 @@ private fun showcaseRailItems(
     journeyShown: Boolean
 ): List<Pair<PresentationStat, RailItem>> {
     val context = LocalContext.current
-    val primary = MaterialTheme.colorScheme.primary
+    val primary = LocalArgosyTheme.current.accentInk
     val playedTemplate = stringResource(R.string.dual_showcase_played)
     return PresentationStat.entries.filter { style.shows(it) }.mapNotNull { stat ->
         when (stat) {

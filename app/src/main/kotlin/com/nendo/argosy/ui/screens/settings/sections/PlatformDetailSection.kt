@@ -60,6 +60,7 @@ import com.nendo.argosy.libretro.LibretroCoreRegistry
 import com.nendo.argosy.libretro.NetplaySupportLevel
 import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import com.nendo.argosy.ui.theme.animateModalBlur
 import com.nendo.argosy.ui.theme.modalScrim
@@ -614,7 +615,7 @@ fun PlatformDetailSection(
                                         stringResource(R.string.settings_platform_stat_sync),
                                         syncText,
                                         textColor,
-                                        MaterialTheme.colorScheme.primary,
+                                        LocalArgosyTheme.current.accentInk,
                                         style
                                     )
                                 }

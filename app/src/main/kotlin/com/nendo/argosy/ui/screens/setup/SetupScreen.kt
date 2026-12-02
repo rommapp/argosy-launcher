@@ -165,6 +165,11 @@ fun SetupScreen(
                 SetupPicker.CLIENT_CERTIFICATE -> FileFilter.CLIENT_CERTIFICATE
                 SetupPicker.ROM_FOLDER, SetupPicker.COVER_FOLDER -> null
             },
+            initialPath = when (shown) {
+                SetupPicker.ROM_FOLDER -> state.folders.customPath
+                SetupPicker.COVER_FOLDER -> state.folders.publicCoverPath
+                SetupPicker.CERTIFICATE, SetupPicker.CLIENT_CERTIFICATE -> null
+            },
             onPathSelected = { path ->
                 picker = null
                 when (shown) {

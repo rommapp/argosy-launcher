@@ -30,6 +30,7 @@ import com.nendo.argosy.domain.model.CompletionStatus
 import com.nendo.argosy.ui.common.color
 import com.nendo.argosy.ui.common.icon
 import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.ui.util.clickableNoFocus
@@ -220,7 +221,7 @@ fun CommunityRatingChip(rating: Float, modifier: Modifier = Modifier) {
             Icon(
                 imageVector = Icons.Default.Public,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = LocalArgosyTheme.current.accentInk,
                 modifier = Modifier.size(Dimens.iconXs)
             )
             Text(

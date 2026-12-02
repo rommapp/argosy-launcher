@@ -208,7 +208,7 @@ private fun ActionChoice(
     modifier: Modifier = Modifier
 ) {
     val theme = LocalArgosyTheme.current
-    val tint = if (focused) theme.focusAccent else theme.textPrimary
+    val tint = if (focused) theme.accentInk else theme.textPrimary
     ActionButton(onClick = onClick, modifier = modifier, focused = focused) {
         Icon(imageVector = icon, contentDescription = null, tint = tint, modifier = Modifier.size(Dimens.iconSm))
         Spacer(modifier = Modifier.width(Dimens.spacingXs))

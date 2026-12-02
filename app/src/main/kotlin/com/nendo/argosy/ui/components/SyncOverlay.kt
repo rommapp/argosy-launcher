@@ -69,6 +69,7 @@ import com.nendo.argosy.ui.components.launch.LaunchQuestionCard
 import com.nendo.argosy.ui.components.launch.LaunchQuestionChoice
 import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.generated.MotionTokens
@@ -173,7 +174,7 @@ private fun ActiveSyncContent(
         Icon(
             imageVector = Icons.Default.Sync,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
+            tint = LocalArgosyTheme.current.accentInk,
             modifier = Modifier
                 .size(56.dp)
                 .rotate(rotation)

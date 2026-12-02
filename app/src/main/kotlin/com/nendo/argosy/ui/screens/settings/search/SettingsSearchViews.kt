@@ -34,6 +34,7 @@ import com.nendo.argosy.ui.components.preferenceSecondaryColor
 import com.nendo.argosy.ui.screens.settings.SETTINGS_SEARCH_FIELD_INDEX
 import com.nendo.argosy.ui.screens.settings.components.LocalSettingsTouchFocus
 import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 
 private const val PATH_SEPARATOR = " > "
 
@@ -132,7 +133,7 @@ private fun SettingsSearchResultRow(result: SettingsSearchResult, isFocused: Boo
 private fun highlighted(label: String, start: Int, length: Int): AnnotatedString {
     val end = start + length
     if (start < 0 || length <= 0 || end > label.length) return AnnotatedString(label)
-    val highlight = SpanStyle(color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+    val highlight = SpanStyle(color = LocalArgosyTheme.current.accentInk, fontWeight = FontWeight.Bold)
     return buildAnnotatedString {
         append(label.substring(0, start))
         withStyle(highlight) { append(label.substring(start, end)) }

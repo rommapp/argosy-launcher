@@ -53,6 +53,7 @@ import com.nendo.argosy.ui.components.StatBadgeItem
 import com.nendo.argosy.ui.components.friends.FriendsActivityBadge
 import com.nendo.argosy.ui.components.gameStatBadges
 import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalBoxArtStyle
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.reducedMotion
@@ -363,7 +364,7 @@ private fun BandInfoLine(game: HomeGameUi, modifier: Modifier = Modifier) {
 @Composable
 private fun BandBadges(game: HomeGameUi, friends: List<FriendActivity>) {
     val textColor = MaterialTheme.colorScheme.onSurfaceVariant
-    val ratingColor = MaterialTheme.colorScheme.primary
+    val ratingColor = LocalArgosyTheme.current.accentInk
     val statBadge = { rating: Float?, userRating: Int, difficulty: Int ->
         gameStatBadges(rating, userRating, difficulty, 0, 0, null, textColor, ratingColor).firstOrNull()
     }

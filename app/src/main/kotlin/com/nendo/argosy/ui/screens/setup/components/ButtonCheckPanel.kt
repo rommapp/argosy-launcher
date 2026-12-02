@@ -223,7 +223,7 @@ fun ButtonCheckPanel(
                 Text(
                     text = stringResource(R.string.setup_check_testing_hint),
                     style = MaterialTheme.typography.bodySmall,
-                    color = theme.focusAccent,
+                    color = theme.accentInk,
                 )
             }
         }

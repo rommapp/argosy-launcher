@@ -40,6 +40,7 @@ import com.nendo.argosy.data.social.GameReviewsPage
 import com.nendo.argosy.data.social.SocialUser
 import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import com.nendo.argosy.ui.util.clickableNoFocus
 import com.nendo.argosy.util.formatPlayTime
@@ -110,7 +111,7 @@ fun ReviewListOverlay(
                             Text(
                                 text = stringResource(entry.heading),
                                 style = MaterialTheme.typography.titleSmall,
-                                color = MaterialTheme.colorScheme.primary
+                                color = LocalArgosyTheme.current.accentInk
                             )
                         }
                         val review = entry.review

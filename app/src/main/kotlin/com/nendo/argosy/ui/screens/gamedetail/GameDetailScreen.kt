@@ -1043,6 +1043,7 @@ private fun GameDetailModals(
         com.nendo.argosy.ui.filebrowser.FileBrowserScreen(
             mode = com.nendo.argosy.ui.filebrowser.FileBrowserMode.FOLDER_SELECTION,
             title = stringResource(R.string.gamedetail_per_game_save_path_browser_title),
+            initialPath = uiState.perGameSettings.savePath,
             onPathSelected = viewModel::setPerGameSavePath,
             onDismiss = viewModel::dismissPerGameSavePathBrowser
         )
@@ -1304,6 +1305,16 @@ private fun GameDetailModals(
             fileFilter = com.nendo.argosy.ui.filebrowser.FileFilter(
                 extensions = setOf("png", "jpg", "jpeg", "webp")
             ),
+            initialPath = uiState.game?.let { shown ->
+                when (pickerState.artPickerSlot) {
+                    com.nendo.argosy.data.model.ArtSlot.COVER -> shown.coverPath
+                    com.nendo.argosy.data.model.ArtSlot.BACKGROUND -> shown.backgroundPath
+                    com.nendo.argosy.data.model.ArtSlot.BOX_SPINE -> shown.boxSpinePath
+                    com.nendo.argosy.data.model.ArtSlot.BOX_BACK -> shown.boxBackPath
+                    com.nendo.argosy.data.model.ArtSlot.LOGO,
+                    com.nendo.argosy.data.model.ArtSlot.BOX_3D -> null
+                }
+            },
             onPathSelected = viewModel::selectArtFile,
             onDismiss = viewModel::closeArtFileBrowser
         )

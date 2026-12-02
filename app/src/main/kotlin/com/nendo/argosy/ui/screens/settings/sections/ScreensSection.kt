@@ -36,6 +36,7 @@ import com.nendo.argosy.ui.screens.settings.ScreenAssignment
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.util.clickableNoFocus
 
 internal fun screenRoleTitleRes(role: ScreenRole): Int = when (role) {
@@ -268,7 +269,7 @@ private fun ScreenRoleModal(
             Text(
                 text = stringResource(R.string.settings_screens_role_modal_title, screen.number),
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary
+                color = LocalArgosyTheme.current.accentInk
             )
 
             ScreenRole.entries.forEachIndexed { index, role ->
@@ -316,7 +317,7 @@ private fun ScreenRoleOption(
                 Text(
                     text = stringResource(R.string.settings_screens_role_current),
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary
+                    color = LocalArgosyTheme.current.accentInk
                 )
             }
         }

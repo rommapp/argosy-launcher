@@ -89,6 +89,7 @@ import com.nendo.argosy.ui.screens.gamedetail.ScreenshotPair
 import com.nendo.argosy.core.game.AchievementUi
 import com.nendo.argosy.ui.theme.ALauncherColors
 import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalBoxArtStyle
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.components.GameCard
@@ -142,7 +143,7 @@ fun GameHeader(
                 Text(
                     text = game.platformName,
                     style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = LocalArgosyTheme.current.accentInk,
                     modifier = Modifier.weight(1f, fill = false)
                 )
                 game.releaseYear?.let { year ->
@@ -479,7 +480,7 @@ fun DescriptionSection(
         Text(
             text = stringResource(R.string.gamedetail_section_description_heading),
             style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.primary
+            color = LocalArgosyTheme.current.accentInk
         )
         Spacer(modifier = Modifier.height(Dimens.spacingSm))
         Text(
@@ -517,7 +518,7 @@ fun ScreenshotsSection(
         Text(
             text = stringResource(R.string.gamedetail_section_screenshots_heading),
             style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.primary
+            color = LocalArgosyTheme.current.accentInk
         )
         Spacer(modifier = Modifier.height(Dimens.radiusLg))
 
@@ -630,7 +631,7 @@ fun RelatedGamesSection(
         Text(
             text = stringResource(R.string.gamedetail_section_related_heading),
             style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.primary
+            color = LocalArgosyTheme.current.accentInk
         )
         Spacer(modifier = Modifier.height(Dimens.radiusLg))
 
@@ -692,7 +693,7 @@ fun AchievementsSection(
             Text(
                 text = stringResource(R.string.gamedetail_section_achievements_heading),
                 style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primary
+                color = LocalArgosyTheme.current.accentInk
             )
             Text(
                 text = stringResource(

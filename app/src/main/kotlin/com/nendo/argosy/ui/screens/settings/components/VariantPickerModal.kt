@@ -78,7 +78,7 @@ fun VariantPickerModal(
             Text(
                 text = stringResource(R.string.settings_variant_picker_title),
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary
+                color = LocalArgosyTheme.current.accentInk
             )
             Text(
                 text = info.emulatorName,
@@ -202,7 +202,7 @@ fun EmulatorUpdateModal(
             Text(
                 text = stringResource(R.string.settings_emulator_update_title, modal.emulatorName),
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary
+                color = LocalArgosyTheme.current.accentInk
             )
 
             when (val state = modal.state) {
@@ -238,7 +238,7 @@ fun EmulatorUpdateModal(
                     Text(
                         text = stringResource(R.string.settings_emulator_update_downloading, percent),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.primary
+                        color = LocalArgosyTheme.current.accentInk
                     )
                     ArgosyProgressBar(progress = state.progress)
                 }
@@ -246,7 +246,7 @@ fun EmulatorUpdateModal(
                     Text(
                         text = stringResource(R.string.settings_emulator_update_installing),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.primary
+                        color = LocalArgosyTheme.current.accentInk
                     )
                     ArgosyProgressBar(progress = null, style = ProgressBarStyle.Working)
                 }
@@ -254,7 +254,7 @@ fun EmulatorUpdateModal(
                     Text(
                         text = stringResource(R.string.settings_emulator_update_installed),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.primary
+                        color = LocalArgosyTheme.current.accentInk
                     )
                 }
                 is com.nendo.argosy.ui.screens.settings.UpdateModalState.Failed -> {

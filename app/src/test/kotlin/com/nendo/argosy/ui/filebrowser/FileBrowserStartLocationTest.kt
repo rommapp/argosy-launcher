@@ -8,13 +8,15 @@ class FileBrowserStartLocationTest {
 
     private val roots = listOf("/storage/emulated/0", "/storage/ABCD-1234")
     private val backdrop = "/storage/ABCD-1234/Wallpapers/forest.png"
+    private val romFolder = "/storage/ABCD-1234/Roms/snes"
 
     @Test
-    fun `a current file opens its folder with the cursor on it, ahead of every fallback`() {
+    fun `a current path is tried as a folder, then as an entry of its parent, ahead of every fallback`() {
         val candidates = browserStartCandidates(backdrop, "/storage/emulated/0/Games", roots)
 
         assertEquals(
             listOf(
+                BrowserLocation(backdrop),
                 BrowserLocation("/storage/ABCD-1234/Wallpapers", backdrop),
                 BrowserLocation("/storage/emulated/0/Games"),
                 BrowserLocation("/storage/emulated/0")
@@ -24,7 +26,22 @@ class FileBrowserStartLocationTest {
     }
 
     @Test
-    fun `with no current file the remembered folder comes first`() {
+    fun `a current folder opens itself before its parent`() {
+        val candidates = browserStartCandidates(romFolder, null, roots)
+
+        assertEquals(BrowserLocation(romFolder), candidates[0])
+        assertEquals(BrowserLocation("/storage/ABCD-1234/Roms", romFolder), candidates[1])
+    }
+
+    @Test
+    fun `a current folder written with a trailing slash opens without it`() {
+        val candidates = browserStartCandidates("$romFolder/", null, roots)
+
+        assertEquals(BrowserLocation(romFolder), candidates.first())
+    }
+
+    @Test
+    fun `with no current path the remembered folder comes first`() {
         val candidates = browserStartCandidates(null, "/storage/emulated/0/Games", roots)
 
         assertEquals(BrowserLocation("/storage/emulated/0/Games"), candidates.first())
@@ -38,15 +55,23 @@ class FileBrowserStartLocationTest {
     }
 
     @Test
-    fun `a current file that is not an absolute path is ignored`() {
+    fun `a current path that is not absolute is ignored`() {
         val candidates = browserStartCandidates("content://media/42", null, roots)
 
         assertEquals(listOf(BrowserLocation("/storage/emulated/0")), candidates)
     }
 
     @Test
-    fun `a file directly under the filesystem root has no folder to open`() {
-        assertEquals(listOf(BrowserLocation("/storage/emulated/0")), browserStartCandidates("/cover.png", null, roots))
+    fun `a file directly under the filesystem root has no parent folder to open`() {
+        assertEquals(
+            listOf(BrowserLocation("/cover.png"), BrowserLocation("/storage/emulated/0")),
+            browserStartCandidates("/cover.png", null, roots)
+        )
+    }
+
+    @Test
+    fun `the filesystem root itself adds no candidate`() {
+        assertEquals(listOf(BrowserLocation("/storage/emulated/0")), browserStartCandidates("/", null, roots))
     }
 
     @Test
@@ -61,7 +86,7 @@ class FileBrowserStartLocationTest {
             FileEntry(name = "city.png", path = "/storage/ABCD-1234/Wallpapers/city.png", isDirectory = false),
             FileEntry(name = "forest.png", path = backdrop, isDirectory = false)
         )
-        val start = browserStartCandidates(backdrop, null, roots).first()
+        val start = browserStartCandidates(backdrop, null, roots).first { it.focusPath != null }
         val listed = FileBrowserState(
             currentPath = start.folder,
             entries = entries,

@@ -78,7 +78,7 @@ fun MediaExpandedHeader(item: MediaItemUi, modifier: Modifier = Modifier) {
                 Text(
                     text = seriesName,
                     style = MaterialTheme.typography.labelLarge,
-                    color = theme.focusAccent
+                    color = theme.accentInk
                 )
             }
             Text(
@@ -219,7 +219,7 @@ fun MediaMetadataChips(item: MediaItemUi, modifier: Modifier = Modifier) {
                     Icon(
                         imageVector = Icons.Default.Star,
                         contentDescription = null,
-                        tint = theme.focusAccent,
+                        tint = theme.accentInk,
                         modifier = Modifier.size(Dimens.iconXs)
                     )
                     Text(

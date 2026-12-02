@@ -57,6 +57,7 @@ import com.nendo.argosy.domain.model.CollectionSummary
 import com.nendo.argosy.ui.common.rememberFileImageModel
 import com.nendo.argosy.ui.components.gamelist.ListRowTabs
 import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalBoxArtStyle
 import com.nendo.argosy.ui.theme.generated.ColorTokens
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
@@ -107,7 +108,7 @@ fun CollectionCell(
                 Icon(
                     Icons.Default.PushPin,
                     contentDescription = it,
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = LocalArgosyTheme.current.accentInk,
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .padding(Dimens.spacingSm)
@@ -254,7 +255,7 @@ private fun SummaryStats(
         if (summary.installedCount > 0) {
             Stat(
                 Icons.Default.CheckCircle,
-                MaterialTheme.colorScheme.primary,
+                LocalArgosyTheme.current.accentInk,
                 stringResource(R.string.collections_cell_installed, summary.installedCount)
             )
         }

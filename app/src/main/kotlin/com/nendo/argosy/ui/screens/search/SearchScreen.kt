@@ -686,7 +686,7 @@ private fun RowScope.ResultLabels(
             Text(
                 text = primaryDetail,
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.primary,
+                color = LocalArgosyTheme.current.accentInk,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )

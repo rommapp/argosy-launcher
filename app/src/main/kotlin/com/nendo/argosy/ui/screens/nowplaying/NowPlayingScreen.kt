@@ -465,7 +465,7 @@ private fun NowPlayingKicker(state: NowPlayingUiState) {
             Text(
                 text = it.uppercase(Locale.getDefault()),
                 style = style,
-                color = theme.focusAccent,
+                color = theme.accentInk,
                 maxLines = 1
             )
         }

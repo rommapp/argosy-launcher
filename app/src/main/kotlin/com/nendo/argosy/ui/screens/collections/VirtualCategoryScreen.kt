@@ -46,6 +46,7 @@ import com.nendo.argosy.ui.primitives.ArgosyProgressBar
 import com.nendo.argosy.ui.screens.collections.dialogs.CollectionOptionsModal
 import com.nendo.argosy.ui.screens.running.RunningGameCloseHost
 import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 
 private val CATEGORY_LABELS = GameSetLabels(
     loading = R.string.collections_category_loading,
@@ -266,7 +267,7 @@ private fun DownloadAllModal(
                     imageVector = Icons.Default.Download,
                     contentDescription = null,
                     modifier = Modifier.size(Dimens.iconXl),
-                    tint = MaterialTheme.colorScheme.primary
+                    tint = LocalArgosyTheme.current.accentInk
                 )
 
                 Spacer(modifier = Modifier.height(Dimens.spacingMd))

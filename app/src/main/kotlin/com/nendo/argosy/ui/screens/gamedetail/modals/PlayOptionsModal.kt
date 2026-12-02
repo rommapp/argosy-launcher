@@ -232,7 +232,7 @@ private fun SectionLabel(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.labelSmall,
-        color = MaterialTheme.colorScheme.primary,
+        color = LocalArgosyTheme.current.accentInk,
         modifier = Modifier.padding(horizontal = Dimens.spacingXs)
     )
 }

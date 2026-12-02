@@ -29,6 +29,7 @@ import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.Motion
+import com.nendo.argosy.ui.theme.focusLabelFor
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.util.clickableNoFocus
 import com.nendo.argosy.ui.util.pressScale
@@ -98,10 +99,11 @@ fun actionButtonLabelColor(
     enabled: Boolean = true,
 ): Color {
     val theme = LocalArgosyTheme.current
+    val accent = accentColor ?: theme.focusAccent
     return when {
         !enabled -> theme.textMute
         primary -> Color.White
-        focused -> lerp(accentColor ?: theme.focusAccent, Color.White, 0.45f)
+        focused -> theme.focusLabelFor(accent, accent.copy(alpha = 0.2f).compositeOver(theme.surfaceElevated))
         else -> theme.textPrimary
     }
 }

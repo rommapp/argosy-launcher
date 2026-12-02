@@ -143,7 +143,7 @@ private fun PickerRow(
         Text(
             text = label,
             style = MaterialTheme.typography.bodyMedium,
-            color = if (focused) theme.focusAccent else theme.textPrimary,
+            color = if (focused) theme.accentInk else theme.textPrimary,
             modifier = Modifier.weight(1f)
         )
         EnumValueControl(

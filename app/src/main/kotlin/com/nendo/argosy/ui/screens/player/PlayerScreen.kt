@@ -310,7 +310,7 @@ private fun PanelButton(label: String, focused: Boolean, onClick: () -> Unit) {
     Text(
         text = label,
         style = MaterialTheme.typography.labelLarge,
-        color = if (focused) theme.focusAccent else theme.textDim,
+        color = if (focused) theme.accentInk else theme.textDim,
         modifier = Modifier
             .argosyFocusIndicators(focused = focused, indicators = FocusIndicators.Button, shape = shape)
             .clip(shape)

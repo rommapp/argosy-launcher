@@ -40,6 +40,7 @@ import com.nendo.argosy.ui.screens.settings.screenRole
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.screens.settings.search.SearchableSetting
 import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 
 internal data class DisplaysLayoutState(
     val display: DisplayState,
@@ -524,7 +525,7 @@ private fun DisplaysSectionHeader(title: String) {
     Text(
         text = title.uppercase(),
         style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.primary,
+        color = LocalArgosyTheme.current.accentInk,
         modifier = Modifier.padding(vertical = Dimens.spacingXs)
     )
 }

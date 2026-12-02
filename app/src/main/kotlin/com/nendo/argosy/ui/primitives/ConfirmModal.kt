@@ -29,7 +29,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.R
 import com.nendo.argosy.core.input.SoundType
@@ -39,6 +38,7 @@ import com.nendo.argosy.ui.input.ModalInputEffect
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.Motion
+import com.nendo.argosy.ui.theme.focusLabelFor
 import com.nendo.argosy.ui.theme.generated.ColorTokens
 import com.nendo.argosy.ui.util.clickableNoFocus
 
@@ -242,15 +242,16 @@ internal fun ModalActionButton(
 ) {
     val theme = LocalArgosyTheme.current
     val shape = RoundedCornerShape(Dimens.radiusControl)
+    val focusedBackground = tint.copy(alpha = 0.2f).compositeOver(theme.surfaceElevated)
     val background by animateColorAsState(
-        targetValue = if (focused) tint.copy(alpha = 0.2f).compositeOver(theme.surfaceElevated) else theme.surfaceElevated,
+        targetValue = if (focused) focusedBackground else theme.surfaceElevated,
         animationSpec = Motion.focusColorSpec,
         label = "confirm-bg",
     )
     val labelColor by animateColorAsState(
         targetValue = when {
             !enabled -> restLabelColor.copy(alpha = 0.4f)
-            focused -> lerp(tint, Color.White, 0.45f)
+            focused -> theme.focusLabelFor(tint, focusedBackground)
             else -> restLabelColor
         },
         animationSpec = Motion.focusColorSpec,

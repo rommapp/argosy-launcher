@@ -110,7 +110,7 @@ fun ShaderPickerModal(
             Text(
                 text = stringResource(R.string.settings_shader_picker_title),
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary
+                color = LocalArgosyTheme.current.accentInk
             )
 
             Spacer(modifier = Modifier.height(Dimens.spacingSm))
@@ -126,7 +126,7 @@ fun ShaderPickerModal(
                             Text(
                                 text = stringResource(item.category.labelRes),
                                 style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.primary,
+                                color = LocalArgosyTheme.current.accentInk,
                                 modifier = Modifier.padding(
                                     top = Dimens.spacingSm,
                                     bottom = Dimens.spacingXs

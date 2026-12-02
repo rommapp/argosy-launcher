@@ -169,7 +169,7 @@ private fun SaveSourceRow(
     isNewer: Boolean,
     subtitle: String? = null
 ) {
-    val tint = if (isNewer) MaterialTheme.colorScheme.primary
+    val tint = if (isNewer) LocalArgosyTheme.current.accentInk
     else MaterialTheme.colorScheme.onSurfaceVariant
 
     Row(
@@ -205,7 +205,7 @@ private fun SaveSourceRow(
         Text(
             text = timestamp,
             style = MaterialTheme.typography.bodySmall,
-            color = if (isNewer) MaterialTheme.colorScheme.primary
+            color = if (isNewer) LocalArgosyTheme.current.accentInk
             else MaterialTheme.colorScheme.onSurfaceVariant
         )
     }

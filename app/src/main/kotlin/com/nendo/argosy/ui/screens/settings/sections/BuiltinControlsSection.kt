@@ -45,6 +45,7 @@ import com.nendo.argosy.ui.screens.settings.components.InputMappingModal
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.screens.settings.search.SearchableSetting
 import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 
 internal sealed class BuiltinControlsItem(
     val key: String,
@@ -330,7 +331,7 @@ fun BuiltinControlsSection(
                     Text(
                         text = stringResource(item.titleRes).uppercase(),
                         style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = LocalArgosyTheme.current.accentInk,
                         modifier = Modifier.padding(
                             start = Dimens.spacingSm,
                             top = Dimens.spacingXs,

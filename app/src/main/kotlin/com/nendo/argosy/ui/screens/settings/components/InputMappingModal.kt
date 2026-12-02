@@ -773,7 +773,7 @@ private fun RecordingOverlay(
                     contentDescription = null,
                     modifier = Modifier.size(64.dp),
                     tint = if (isCancelling) MaterialTheme.colorScheme.error
-                        else MaterialTheme.colorScheme.primary
+                        else LocalArgosyTheme.current.accentInk
                 )
                 Text(
                     text = if (isCancelling) {

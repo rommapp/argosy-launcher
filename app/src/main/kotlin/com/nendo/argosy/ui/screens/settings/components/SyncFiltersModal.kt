@@ -32,6 +32,7 @@ import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.SwitchPreference
 import com.nendo.argosy.ui.input.ModalPresenceEffect
 import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.components.Scrim
 import com.nendo.argosy.ui.components.materialScrim
 import com.nendo.argosy.ui.components.surfaceMaterial
@@ -90,7 +91,7 @@ fun SyncFiltersModal(
             Text(
                 text = stringResource(R.string.settings_sync_filters_title),
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary
+                color = LocalArgosyTheme.current.accentInk
             )
             Text(
                 text = stringResource(R.string.settings_sync_filters_subtitle),

@@ -23,6 +23,7 @@ import com.nendo.argosy.ui.components.parseGameTitle
 import com.nendo.argosy.ui.components.Modal
 import com.nendo.argosy.ui.screens.gamedetail.components.OptionItem
 import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 
 private const val VARIANT_TAG_SEPARATOR = " • "
 
@@ -61,7 +62,7 @@ fun VariantPickerModal(
                         Text(
                             text = stringResource(category.labelRes),
                             style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.primary,
+                            color = LocalArgosyTheme.current.accentInk,
                             modifier = Modifier.padding(
                                 top = Dimens.spacingMd,
                                 bottom = Dimens.spacingXs,
@@ -94,7 +95,7 @@ fun VariantPickerModal(
                             variant.isMultiDisc -> Icons.Default.Album
                             else -> null
                         },
-                        trailingTint = if (!downloaded && canDownload) MaterialTheme.colorScheme.primary else null,
+                        trailingTint = if (!downloaded && canDownload) LocalArgosyTheme.current.accentInk else null,
                         isFocused = focusIndex == index,
                         isSelected = showActiveMarker && isActiveVariant(variant, activeFileId),
                         isEnabled = downloaded || canDownload,

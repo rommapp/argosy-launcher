@@ -147,7 +147,7 @@ private fun CompanionBody(body: SetupCompanionBody) {
             Icon(
                 painter = painterResource(R.drawable.ic_helm),
                 contentDescription = null,
-                tint = theme.focusAccent,
+                tint = theme.accentInk,
                 modifier = Modifier.size(Dimens.iconXl),
             )
             Text(
@@ -202,7 +202,7 @@ private fun CompanionBody(body: SetupCompanionBody) {
                 Icon(
                     imageVector = Icons.Default.SwapHoriz,
                     contentDescription = null,
-                    tint = theme.focusAccent,
+                    tint = theme.accentInk,
                     modifier = Modifier.size(Dimens.iconXl),
                 )
                 Text(text = body.server, style = MaterialTheme.typography.headlineSmall, color = theme.textPrimary)

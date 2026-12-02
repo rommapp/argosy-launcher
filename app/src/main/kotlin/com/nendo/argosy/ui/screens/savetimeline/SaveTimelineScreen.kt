@@ -174,7 +174,7 @@ private fun SaveTimelineTopBar(
             Text(
                 text = stringResource(R.string.save_channels_timeline_header_device, deviceChannel),
                 style = MaterialTheme.typography.labelMedium,
-                color = theme.focusAccent,
+                color = theme.accentInk,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier

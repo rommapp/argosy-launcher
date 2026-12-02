@@ -487,7 +487,7 @@ private fun TrackRow(
             Icon(
                 imageVector = Icons.Filled.GraphicEq,
                 contentDescription = stringResource(R.string.music_library_badge_playing),
-                tint = theme.focusAccent,
+                tint = theme.accentInk,
                 modifier = Modifier
                     .width(numberWidth)
                     .size(Dimens.iconSm)

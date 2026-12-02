@@ -262,7 +262,7 @@ fun VirtualBrowserScreen(
                     Text(
                         text = letter,
                         style = MaterialTheme.typography.displayMedium,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = LocalArgosyTheme.current.accentInk,
                         textAlign = TextAlign.Center
                     )
                 }

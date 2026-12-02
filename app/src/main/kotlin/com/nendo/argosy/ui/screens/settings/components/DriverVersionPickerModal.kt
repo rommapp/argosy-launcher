@@ -85,7 +85,7 @@ fun DriverVersionPickerModal(
             Text(
                 text = stringResource(R.string.settings_driver_picker_title),
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary
+                color = LocalArgosyTheme.current.accentInk
             )
             Text(
                 text = group.name,
@@ -187,7 +187,7 @@ private fun DriverReleaseRow(
                 imageVector = Icons.Default.CheckCircle,
                 contentDescription = stringResource(R.string.settings_driver_picker_downloaded_desc),
                 tint = if (isFocused) focusContent
-                       else MaterialTheme.colorScheme.primary,
+                       else LocalArgosyTheme.current.accentInk,
                 modifier = Modifier.size(Dimens.iconSm)
             )
             Spacer(modifier = Modifier.width(Dimens.spacingSm))
@@ -202,7 +202,7 @@ private fun DriverReleaseRow(
                 )
                 if (release.isLatestStable) {
                     Spacer(modifier = Modifier.width(Dimens.spacingSm))
-                    StatusPill(text = stringResource(R.string.settings_driver_picker_latest_badge), color = MaterialTheme.colorScheme.primary)
+                    StatusPill(text = stringResource(R.string.settings_driver_picker_latest_badge), color = LocalArgosyTheme.current.accentInk)
                 }
                 if (release.prerelease) {
                     Spacer(modifier = Modifier.width(Dimens.spacingSm))
@@ -250,7 +250,7 @@ private fun DownloadStatusBlock(download: DriverDownloadState) {
                 Text(
                     text = stringResource(R.string.settings_driver_picker_saved_to_header),
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = LocalArgosyTheme.current.accentInk,
                     fontWeight = FontWeight.SemiBold
                 )
                 Text(

@@ -77,7 +77,7 @@ fun SoundPickerPopup(
             Text(
                 text = displayName.uppercase(),
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary
+                color = LocalArgosyTheme.current.accentInk
             )
 
             LazyColumn(
@@ -141,7 +141,7 @@ private fun SoundPickerItem(
             style = MaterialTheme.typography.titleMedium,
             color = when {
                 isFocused -> focusContent
-                isSelected -> MaterialTheme.colorScheme.primary
+                isSelected -> LocalArgosyTheme.current.accentInk
                 else -> MaterialTheme.colorScheme.onSurface
             }
         )
@@ -150,7 +150,7 @@ private fun SoundPickerItem(
                 imageVector = Icons.Default.Check,
                 contentDescription = null,
                 tint = if (isFocused) focusContent
-                       else MaterialTheme.colorScheme.primary,
+                       else LocalArgosyTheme.current.accentInk,
                 modifier = Modifier.size(Dimens.iconSm)
             )
         }

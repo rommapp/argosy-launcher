@@ -505,7 +505,7 @@ private fun VisibilityToggle(
             imageVector = if (isPublic) Icons.Default.Public else Icons.Default.Lock,
             contentDescription = null,
             modifier = Modifier.size(20.dp),
-            tint = if (isPublic) MaterialTheme.colorScheme.primary
+            tint = if (isPublic) LocalArgosyTheme.current.accentInk
             else MaterialTheme.colorScheme.onSurfaceVariant
         )
         Column {

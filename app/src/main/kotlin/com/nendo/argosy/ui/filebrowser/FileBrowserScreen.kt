@@ -96,12 +96,17 @@ import com.nendo.argosy.ui.primitives.ModalActionButton
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 
+/**
+ * [initialPath] is the value the caller's setting holds now: a folder opens listed, a file opens
+ * its folder with the cursor on it, and null or an unreadable path falls back to the folder this
+ * browser last showed.
+ */
 @Composable
 fun FileBrowserScreen(
     mode: FileBrowserMode = FileBrowserMode.FOLDER_SELECTION,
     title: String? = null,
     fileFilter: FileFilter? = null,
-    initialFile: String? = null,
+    initialPath: String? = null,
     onPathSelected: (String) -> Unit,
     onDismiss: () -> Unit,
     viewModel: FileBrowserViewModel = hiltViewModel()
@@ -112,9 +117,9 @@ fun FileBrowserScreen(
 
     val requestStoragePermission = rememberStorageAccessRequest(onResult = { viewModel.recheckPermission() })
 
-    LaunchedEffect(mode, fileFilter, initialFile) {
+    LaunchedEffect(mode, fileFilter, initialPath) {
         viewModel.setMode(mode)
-        viewModel.open(fileFilter, initialFile)
+        viewModel.open(fileFilter, initialPath)
     }
 
     val inputHandler = remember(onDismiss, requestStoragePermission) {
@@ -264,7 +269,7 @@ private fun PermissionRequiredPane(
         Icon(
             imageVector = Icons.Default.Lock,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
+            tint = LocalArgosyTheme.current.accentInk,
             modifier = Modifier.size(Dimens.iconXl)
         )
         Spacer(modifier = Modifier.height(Dimens.spacingMd))
@@ -670,7 +675,7 @@ private fun FileItem(
     FileBrowserRow(
         icon = icon,
         restIconTint = if (entry.isDirectory) {
-            MaterialTheme.colorScheme.primary
+            LocalArgosyTheme.current.accentInk
         } else {
             MaterialTheme.colorScheme.onSurfaceVariant
         },

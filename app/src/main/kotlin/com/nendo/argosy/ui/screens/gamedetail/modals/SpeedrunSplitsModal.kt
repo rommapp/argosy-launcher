@@ -52,6 +52,7 @@ import com.nendo.argosy.ui.screens.gamedetail.delegates.SpeedrunPrompt
 import com.nendo.argosy.ui.screens.gamedetail.delegates.SpeedrunSplitsDelegate
 import com.nendo.argosy.ui.screens.gamedetail.delegates.SpeedrunSplitsState
 import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 
 @Composable
 fun SpeedrunSplitsModal(
@@ -227,7 +228,7 @@ fun SpeedrunSplitsModal(
                             ),
                             isFocused = state.focusIndex == index,
                             trailingIcon = if (state.reorder?.heldIndex == index) Icons.Default.DragHandle else null,
-                            trailingTint = MaterialTheme.colorScheme.primary,
+                            trailingTint = LocalArgosyTheme.current.accentInk,
                             onClick = { delegate.confirmFocusedAt(index) }
                         )
                     }

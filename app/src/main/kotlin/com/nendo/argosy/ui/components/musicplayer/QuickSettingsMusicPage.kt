@@ -177,7 +177,7 @@ private fun NowPlayingLinkRow(isFocused: Boolean, onClick: (() -> Unit)?) {
             Icon(
                 imageVector = Icons.Default.Album,
                 contentDescription = null,
-                tint = if (isFocused && enabled) theme.focusAccent else theme.textDim,
+                tint = if (isFocused && enabled) theme.accentInk else theme.textDim,
                 modifier = Modifier.size(Dimens.iconMd)
             )
             Spacer(modifier = Modifier.width(Dimens.spacingSm))
@@ -252,7 +252,7 @@ private fun SourceButtons(state: MusicPlayerUiState, onSelect: (MusicBrowseKind)
     ) {
         MusicSources.forEach { source ->
             val focused = state.isSourceFocused(source.kind)
-            val tint = if (focused) theme.focusAccent else theme.textPrimary
+            val tint = if (focused) theme.accentInk else theme.textPrimary
             ActionButton(
                 onClick = { onSelect(source.kind) },
                 focused = focused,
@@ -310,7 +310,7 @@ private fun SourceTiles(state: MusicPlayerUiState, onSelect: (MusicBrowseKind) -
                 Icon(
                     imageVector = source.icon,
                     contentDescription = null,
-                    tint = if (focused) theme.focusAccent else theme.textDim,
+                    tint = if (focused) theme.accentInk else theme.textDim,
                     modifier = Modifier.size(Dimens.iconLg)
                 )
                 Text(
@@ -402,7 +402,7 @@ private fun TrackRow(
                     Icon(
                         imageVector = Icons.Default.GraphicEq,
                         contentDescription = stringResource(R.string.ui_quick_settings_music_now_playing),
-                        tint = theme.focusAccent,
+                        tint = theme.accentInk,
                         modifier = Modifier.size(Dimens.iconSm)
                     )
                 } else {
@@ -419,7 +419,7 @@ private fun TrackRow(
                 Text(
                     text = title,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = if (isCurrent) theme.focusAccent else theme.textPrimary,
+                    color = if (isCurrent) theme.accentInk else theme.textPrimary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -509,7 +509,7 @@ private fun NowPlayingText(
             Text(
                 text = sourceLabel,
                 style = MaterialTheme.typography.labelSmall,
-                color = theme.focusAccent,
+                color = theme.accentInk,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -624,7 +624,7 @@ private fun MusicBrowseList(
                 text = stringResource(noticeRes(browse.kind, notice)),
                 style = MaterialTheme.typography.labelSmall,
                 color = when {
-                    signInAction != null -> theme.focusAccent
+                    signInAction != null -> theme.accentInk
                     isSignIn -> theme.textMute
                     else -> theme.textDim
                 },
@@ -700,7 +700,7 @@ private fun RetryRow(isFocused: Boolean, onClick: () -> Unit) {
             Icon(
                 imageVector = Icons.Default.Refresh,
                 contentDescription = null,
-                tint = if (isFocused) theme.focusAccent else theme.textDim,
+                tint = if (isFocused) theme.accentInk else theme.textDim,
                 modifier = Modifier.size(Dimens.iconMd)
             )
             Spacer(modifier = Modifier.width(Dimens.spacingSm))
@@ -775,7 +775,7 @@ private fun MusicSearchField(
         Icon(
             imageVector = Icons.Default.Search,
             contentDescription = null,
-            tint = if (isFocused) theme.focusAccent else theme.textDim,
+            tint = if (isFocused) theme.accentInk else theme.textDim,
             modifier = Modifier.size(Dimens.iconSm)
         )
         Spacer(modifier = Modifier.width(Dimens.spacingSm))
@@ -872,7 +872,7 @@ private fun BrowseRow(
                 isActive -> Icon(
                     imageVector = Icons.Default.GraphicEq,
                     contentDescription = stringResource(R.string.ui_quick_settings_music_now_playing),
-                    tint = theme.focusAccent,
+                    tint = theme.accentInk,
                     modifier = Modifier.size(Dimens.iconSm)
                 )
             }

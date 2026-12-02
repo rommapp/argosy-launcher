@@ -492,7 +492,7 @@ private fun AwaitingAuthContent(
                 Text(
                     text = loginCode,
                     style = MaterialTheme.typography.headlineMedium,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = LocalArgosyTheme.current.accentInk,
                     letterSpacing = 2.sp
                 )
             }
@@ -611,7 +611,7 @@ private fun SectionHeader(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.primary,
+        color = LocalArgosyTheme.current.accentInk,
         modifier = Modifier.padding(
             start = Dimens.spacingSm,
             top = Dimens.spacingMd,

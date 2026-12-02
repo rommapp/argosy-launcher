@@ -17,8 +17,10 @@ import com.nendo.argosy.domain.model.HomeScrollAxis
 import com.nendo.argosy.domain.model.HomeTile
 import com.nendo.argosy.domain.model.HomeTileTargetRef
 import com.nendo.argosy.domain.model.SCROLL_AXIS_BOUND
+import com.nendo.argosy.domain.model.TileImageSource
 import com.nendo.argosy.domain.model.TilePlacement
 import com.nendo.argosy.domain.model.TileRect
+import com.nendo.argosy.domain.model.customCover
 import com.nendo.argosy.domain.model.folderMembers
 import com.nendo.argosy.domain.model.gridKindFor
 import com.nendo.argosy.domain.model.isDecor
@@ -788,6 +790,33 @@ data class CustomGridState(
             val section = pendingBackgroundSection
             val settings = if (section != null) sectionSettings[section] else pageSettings[page]
             return settings?.takeIf { it.backgroundKind == PageBackgroundKind.FILE }?.backgroundPath
+        }
+
+    /**
+     * The file the tile or folder waiting on [pendingPicture] shows now, or null when it shows no
+     * file or the picture is for a decoration not yet placed.
+     */
+    val pendingPictureFile: String?
+        get() {
+            val purpose = pendingPicture ?: return null
+            val target = when (purpose) {
+                is PicturePurpose.Decor -> return null
+                is PicturePurpose.TileCover -> tiles.firstOrNull { it.id == purpose.tileId }?.target
+                is PicturePurpose.DecorPicture -> tiles.firstOrNull { it.id == purpose.tileId }?.target
+                is PicturePurpose.FolderCover -> tiles.firstOrNull { it.id == purpose.folderId }?.target
+                is PicturePurpose.FolderBackdrop -> tiles.firstOrNull { it.id == purpose.folderId }?.target
+            }
+            val source = when {
+                purpose is PicturePurpose.TileCover -> target?.customCover
+                target is HomeTileTargetRef.Image -> target.source
+                target is HomeTileTargetRef.Sticker -> target.source
+                target is HomeTileTargetRef.Folder && purpose is PicturePurpose.FolderCover ->
+                    target.appearance.coverSource
+                target is HomeTileTargetRef.Folder && purpose is PicturePurpose.FolderBackdrop ->
+                    target.appearance.backdropSource
+                else -> null
+            }
+            return (source as? TileImageSource.File)?.path
         }
 
     val currentPageSettings: GridPageSettings

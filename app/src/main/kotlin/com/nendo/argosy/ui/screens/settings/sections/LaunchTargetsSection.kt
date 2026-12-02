@@ -302,7 +302,7 @@ private fun EntryRow(
             label = "launch-target-tag"
         ) { isSet ->
             if (isSet) {
-                CoreTag(text = stringResource(R.string.settings_launch_targets_tag_set), color = theme.focusAccent)
+                CoreTag(text = stringResource(R.string.settings_launch_targets_tag_set), color = theme.accentInk)
             } else {
                 CoreTag(text = stringResource(R.string.settings_launch_targets_tag_default), color = theme.textDim)
             }

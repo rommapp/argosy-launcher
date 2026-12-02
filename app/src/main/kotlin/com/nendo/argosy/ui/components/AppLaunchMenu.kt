@@ -35,7 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -44,6 +44,7 @@ import com.nendo.argosy.R
 import com.nendo.argosy.ui.coil.AppIconData
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.focusLabelFor
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.util.clickableNoFocus
 
@@ -148,14 +149,15 @@ fun AppMenuItemRow(
         isFocused -> theme.focusAccent.copy(alpha = 0.15f)
         else -> Color.Transparent
     }
+    val dangerFocusLabel = theme.focusLabelFor(theme.destructive, backgroundColor.compositeOver(theme.surfaceElevated))
     val contentColor = when {
-        isFocused && isDangerous -> lerp(theme.destructive, Color.White, 0.45f)
+        isFocused && isDangerous -> dangerFocusLabel
         isFocused -> theme.focusLabel
         isDangerous -> theme.destructive
         else -> MaterialTheme.colorScheme.onSurface
     }
     val iconColor = when {
-        isFocused && isDangerous -> lerp(theme.destructive, Color.White, 0.45f)
+        isFocused && isDangerous -> dangerFocusLabel
         isFocused -> theme.focusLabel
         isDangerous -> theme.destructive
         else -> MaterialTheme.colorScheme.onSurfaceVariant

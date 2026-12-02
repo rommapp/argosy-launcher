@@ -26,6 +26,7 @@ import com.nendo.argosy.R
 import com.nendo.argosy.domain.model.ChangelogEntry
 import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.domain.model.RequiredAction
 
 @Composable
@@ -69,7 +70,7 @@ fun ChangelogModal(
                         modifier = Modifier
                             .padding(top = Dimens.spacingSm - Dimens.borderMedium)
                             .size(Dimens.spacingSm - Dimens.borderMedium),
-                        tint = MaterialTheme.colorScheme.primary
+                        tint = LocalArgosyTheme.current.accentInk
                     )
                     Spacer(modifier = Modifier.width(Dimens.radiusLg))
                     Text(

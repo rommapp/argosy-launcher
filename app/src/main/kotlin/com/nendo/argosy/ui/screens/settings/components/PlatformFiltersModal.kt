@@ -35,6 +35,7 @@ import com.nendo.argosy.ui.components.platformFilterHints
 import com.nendo.argosy.ui.screens.settings.PlatformFilterItem
 import com.nendo.argosy.ui.input.ModalPresenceEffect
 import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.components.Scrim
 import com.nendo.argosy.ui.components.materialScrim
 import com.nendo.argosy.ui.components.surfaceMaterial
@@ -88,7 +89,7 @@ fun PlatformFiltersModal(
             Text(
                 text = stringResource(R.string.settings_platform_filters_title),
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary
+                color = LocalArgosyTheme.current.accentInk
             )
             Text(
                 text = stringResource(R.string.settings_platform_filters_subtitle),

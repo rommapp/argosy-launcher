@@ -311,7 +311,7 @@ private fun LaunchArgsOptionRow(
                     Text(
                         text = stringResource(R.string.settings_launch_args_custom_badge),
                         style = MaterialTheme.typography.labelSmall,
-                        color = if (isFocused) focusedContent else MaterialTheme.colorScheme.primary
+                        color = if (isFocused) focusedContent else LocalArgosyTheme.current.accentInk
                     )
                 }
             }

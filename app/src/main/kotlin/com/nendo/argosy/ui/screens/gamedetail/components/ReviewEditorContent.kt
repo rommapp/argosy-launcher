@@ -263,7 +263,7 @@ private fun EditorHeader(state: ReviewEditorState) {
                     if (state.isEditing) R.string.reviews_editor_title_edit else R.string.reviews_editor_title
                 ),
                 style = MaterialTheme.typography.labelMedium,
-                color = theme.focusAccent
+                color = theme.accentInk
             )
             Text(
                 text = state.gameTitle,

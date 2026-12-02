@@ -40,6 +40,7 @@ import com.nendo.argosy.ui.screens.settings.components.SectionPaneLayout
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.screens.settings.search.SearchableSetting
 import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 
 internal val PRESENTATION_MENU_STATS: List<PresentationStat> = listOf(
     PresentationStat.DEVELOPER,
@@ -235,7 +236,7 @@ fun PresentationSection(uiState: SettingsUiState, viewModel: SettingsViewModel) 
             is PresentationItem.Header -> Text(
                 text = stringResource(item.titleRes).uppercase(),
                 style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary,
+                color = LocalArgosyTheme.current.accentInk,
                 modifier = Modifier.padding(vertical = Dimens.spacingXs)
             )
 

@@ -74,6 +74,7 @@ import com.nendo.argosy.data.repository.SaveSyncApiClient
 import com.nendo.argosy.ui.screens.gamedetail.GameDownloadStatus
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.motionSpec
 import com.nendo.argosy.ui.util.clickableNoFocus
@@ -634,12 +635,12 @@ private fun SavesMenuItem(
 
     val iconTint = when {
         isSyncing || needsAttention -> MaterialTheme.colorScheme.secondary
-        isFocused -> MaterialTheme.colorScheme.primary
+        isFocused -> LocalArgosyTheme.current.accentInk
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
     val textColor = when {
         needsAttention -> MaterialTheme.colorScheme.secondary
-        isFocused -> MaterialTheme.colorScheme.primary
+        isFocused -> LocalArgosyTheme.current.accentInk
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
     val textStyle = if (isFocused || needsAttention) {
@@ -711,7 +712,7 @@ private fun FavoriteMenuItem(
 
     val icon = if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder
 
-    val textColor = if (isFocused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+    val textColor = if (isFocused) LocalArgosyTheme.current.accentInk else MaterialTheme.colorScheme.onSurfaceVariant
     val textStyle = if (isFocused) {
         MaterialTheme.typography.bodyMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
     } else {
@@ -768,7 +769,7 @@ private fun PrivacyMenuItem(
     onClick: () -> Unit
 ) {
     val iconTint = when {
-        isFocused -> MaterialTheme.colorScheme.primary
+        isFocused -> LocalArgosyTheme.current.accentInk
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
 
@@ -779,7 +780,7 @@ private fun PrivacyMenuItem(
         stringResource(R.string.gamedetail_menu_privacy_public)
     }
 
-    val textColor = if (isFocused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+    val textColor = if (isFocused) LocalArgosyTheme.current.accentInk else MaterialTheme.colorScheme.onSurfaceVariant
     val textStyle = if (isFocused) {
         MaterialTheme.typography.bodyMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
     } else {
@@ -827,12 +828,12 @@ private fun OptionsMenuItem(
     onClick: () -> Unit
 ) {
     val iconTint = if (isFocused) {
-        MaterialTheme.colorScheme.primary
+        LocalArgosyTheme.current.accentInk
     } else {
         MaterialTheme.colorScheme.onSurfaceVariant
     }
 
-    val textColor = if (isFocused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+    val textColor = if (isFocused) LocalArgosyTheme.current.accentInk else MaterialTheme.colorScheme.onSurfaceVariant
     val textStyle = if (isFocused) {
         MaterialTheme.typography.bodyMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
     } else {
@@ -886,12 +887,12 @@ private fun IconTextMenuItem(
 ) {
     val textColor = when {
         !isEnabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-        isFocused -> MaterialTheme.colorScheme.primary
+        isFocused -> LocalArgosyTheme.current.accentInk
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
     val iconTint = when {
         !isEnabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-        isFocused -> MaterialTheme.colorScheme.primary
+        isFocused -> LocalArgosyTheme.current.accentInk
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
     val textStyle = if (isFocused && isEnabled) {

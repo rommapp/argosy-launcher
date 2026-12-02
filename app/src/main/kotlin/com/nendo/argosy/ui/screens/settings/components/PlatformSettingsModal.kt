@@ -280,7 +280,7 @@ fun PathConfigItem(
                 color = when {
                     !enabled -> secondaryColor
                     isCustom && isFocused -> MaterialTheme.colorScheme.onPrimaryContainer
-                    isCustom -> MaterialTheme.colorScheme.primary
+                    isCustom -> LocalArgosyTheme.current.accentInk
                     else -> secondaryColor
                 },
                 modifier = Modifier.padding(top = Dimens.spacingXs)

@@ -23,7 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.R
@@ -31,6 +31,7 @@ import com.nendo.argosy.ui.input.ModalPresenceEffect
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalLauncherTheme
+import com.nendo.argosy.ui.theme.focusLabelFor
 import com.nendo.argosy.ui.util.clickableNoFocus
 
 data class GameActionEntry(
@@ -119,16 +120,18 @@ private fun GameActionItem(
     isDangerous: Boolean = false,
     onClick: () -> Unit
 ) {
-    val contentColor = when {
-        isDangerous && isFocused -> lerp(LocalArgosyTheme.current.destructive, Color.White, 0.45f)
-        isDangerous -> LocalArgosyTheme.current.destructive
-        isFocused -> LocalArgosyTheme.current.focusLabel
-        else -> MaterialTheme.colorScheme.onSurface
-    }
+    val theme = LocalArgosyTheme.current
     val backgroundColor = when {
-        isDangerous && isFocused -> LocalArgosyTheme.current.destructive.copy(alpha = 0.15f)
-        isFocused -> LocalArgosyTheme.current.focusAccent.copy(alpha = 0.15f)
+        isDangerous && isFocused -> theme.destructive.copy(alpha = 0.15f)
+        isFocused -> theme.focusAccent.copy(alpha = 0.15f)
         else -> Color.Transparent
+    }
+    val contentColor = when {
+        isDangerous && isFocused ->
+            theme.focusLabelFor(theme.destructive, backgroundColor.compositeOver(MaterialTheme.colorScheme.surface))
+        isDangerous -> theme.destructive
+        isFocused -> theme.focusLabel
+        else -> MaterialTheme.colorScheme.onSurface
     }
 
     Row(

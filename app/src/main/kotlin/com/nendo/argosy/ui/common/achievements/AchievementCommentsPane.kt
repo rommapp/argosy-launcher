@@ -39,6 +39,7 @@ import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.screens.gamedetail.components.AchievementRow
 import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.util.formatRelativeTime
 import java.time.ZoneId
@@ -213,7 +214,7 @@ private fun CommentList(
                         text = comment.user,
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.primary
+                        color = LocalArgosyTheme.current.accentInk
                     )
                     Text(
                         text = formatRelativeTime(context, comment.submitted, absolute = dateFormat::format),

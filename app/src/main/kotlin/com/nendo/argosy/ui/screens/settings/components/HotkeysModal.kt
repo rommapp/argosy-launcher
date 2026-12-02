@@ -719,7 +719,7 @@ internal fun RecordingContent(
                             imageVector = Icons.Default.CheckCircle,
                             contentDescription = null,
                             modifier = Modifier.size(40.dp),
-                            tint = MaterialTheme.colorScheme.primary
+                            tint = LocalArgosyTheme.current.accentInk
                         )
                     } else {
                         Text(
@@ -749,7 +749,7 @@ internal fun RecordingContent(
                         Text(
                             text = HotkeyManager.formatCombo(heldKeys.toList()),
                             style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.primary
+                            color = LocalArgosyTheme.current.accentInk
                         )
                     }
                 }

@@ -69,6 +69,7 @@ import com.nendo.argosy.ui.screens.gamedetail.components.SaveStatusInfo
 import com.nendo.argosy.ui.screens.gamedetail.components.SaveStatusRow
 import com.nendo.argosy.ui.screens.gamedetail.components.mapSaveSyncStatus
 import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import com.nendo.argosy.ui.util.clickableNoFocus
 import com.nendo.argosy.data.sync.SyncDirection
@@ -269,7 +270,7 @@ private fun AttentionAction.confirmLabel(): String = stringResource(
 
 @Composable
 private fun ThisDeviceRow(card: ThisDeviceCard) {
-    val accent = if (card.isConnected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
+    val accent = if (card.isConnected) LocalArgosyTheme.current.accentInk else MaterialTheme.colorScheme.error
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(Dimens.radiusLg),
@@ -386,7 +387,7 @@ private fun SaveCountChip(saveCount: Int) {
             text = saveCount.toString(),
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary
+            color = LocalArgosyTheme.current.accentInk
         )
         Text(
             text = pluralStringResource(R.plurals.savesync_device_save_count_unit, saveCount),
@@ -441,7 +442,7 @@ private fun OtherDevicesCard(
                 text = devices.size.toString(),
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.primary
+                color = LocalArgosyTheme.current.accentInk
             )
             Icon(
                 imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
@@ -507,7 +508,7 @@ private fun OtherDeviceRow(device: DeviceSummary) {
             text = device.saveCount.toString(),
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.primary
+            color = LocalArgosyTheme.current.accentInk
         )
     }
 }
@@ -561,7 +562,7 @@ private fun SectionHeader(title: String) {
     Text(
         text = title,
         style = MaterialTheme.typography.titleMedium,
-        color = MaterialTheme.colorScheme.primary,
+        color = LocalArgosyTheme.current.accentInk,
         modifier = Modifier.padding(top = Dimens.spacingSm, bottom = Dimens.spacingXs)
     )
 }
@@ -730,7 +731,7 @@ private fun ConflictSide(
                 text = stringResource(R.string.savesync_conflict_newer_badge),
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
+                color = LocalArgosyTheme.current.accentInk
             )
         }
     }
@@ -794,7 +795,7 @@ private fun InProgressRowCard(row: InProgressRow, isFocused: Boolean) {
                     Icon(
                         imageVector = if (row.direction == SyncDirection.UPLOAD) Icons.Default.ArrowUpward else Icons.Default.ArrowDownward,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = LocalArgosyTheme.current.accentInk,
                         modifier = Modifier.size(Dimens.iconSm)
                     )
                     Spacer(modifier = Modifier.width(Dimens.spacingXs))
@@ -928,7 +929,7 @@ private fun CoverThumbnail(coverPath: String?, size: androidx.compose.ui.unit.Dp
 @Composable
 private fun JustSyncedPill() = Pill(
     text = stringResource(R.string.savesync_game_pill_just_synced),
-    color = MaterialTheme.colorScheme.primary
+    color = LocalArgosyTheme.current.accentInk
 )
 
 @Composable
@@ -970,7 +971,7 @@ private fun ForceSaveCheckCard(
             Icon(
                 imageVector = Icons.Default.Refresh,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = LocalArgosyTheme.current.accentInk,
                 modifier = Modifier.size(Dimens.iconLg)
             )
             Column(modifier = Modifier.weight(1f)) {

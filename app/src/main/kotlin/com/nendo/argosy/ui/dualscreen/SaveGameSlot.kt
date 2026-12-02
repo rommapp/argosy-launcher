@@ -169,7 +169,7 @@ private fun SaveGameHeader(slot: PresentationSlot.SaveGame) {
             Text(
                 text = it,
                 style = MaterialTheme.typography.headlineMedium,
-                color = theme.focusAccent
+                color = theme.accentInk
             )
         }
     }

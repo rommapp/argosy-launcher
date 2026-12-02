@@ -42,7 +42,7 @@ fun argosyThemeTokens(
             isDark = true,
             focusAccent = accent,
             accentInk = accent,
-            focusLabel = lerp(accent, Color.White, ComponentDefaults.Launcher.focusLabelLightenRatio),
+            focusLabel = lightenedFocusLabel(accent),
             destructive = lerp(ColorTokens.Domain.difficulty, Color.White, 0.25f),
             surfaceBase = tintSurface(ColorTokens.Scheme.Dark.surface, tintHue, tintBleed),
             surfaceRaised = tintSurface(ColorTokens.Scheme.Dark.surfaceVariant, tintHue, tintBleed),
@@ -80,6 +80,17 @@ fun argosyThemeTokens(
         )
     }
 }
+
+/**
+ * The label colour for a focused element drawn in a caller-chosen [tint] over [ground], the
+ * focused background it sits on. Dark themes lighten [tint] exactly as [ArgosyThemeTokens.focusLabel]
+ * lightens the accent; light themes darken it until it reads on [ground].
+ */
+fun ArgosyThemeTokens.focusLabelFor(tint: Color, ground: Color): Color =
+    if (isDark) lightenedFocusLabel(tint) else accentInkOn(tint, listOf(ground))
+
+private fun lightenedFocusLabel(tint: Color): Color =
+    lerp(tint, Color.White, ComponentDefaults.Launcher.focusLabelLightenRatio)
 
 /**
  * [accent] stepped toward black until its contrast against every one of [grounds] reaches

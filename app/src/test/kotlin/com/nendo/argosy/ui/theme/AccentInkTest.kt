@@ -1,7 +1,10 @@
 package com.nendo.argosy.ui.theme
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
+import com.nendo.argosy.ui.theme.generated.ColorTokens
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -41,6 +44,36 @@ class AccentInkTest {
     @Test
     fun `a ground nothing can read on ends at black`() {
         assertEquals(0f, accentInkOn(PALE_TEAL, listOf(Color(0xFF555555))).luminance(), 0.001f)
+    }
+
+    @Test
+    fun `a dark theme lightens a caller tint by the focus label ratio`() {
+        val dark = argosyThemeTokens(isDark = true)
+        val destructiveRed = ColorTokens.Domain.difficulty
+
+        assertEquals(
+            lerp(destructiveRed, Color.White, ComponentDefaults.Launcher.focusLabelLightenRatio),
+            dark.focusLabelFor(destructiveRed, DEEP_NAVY)
+        )
+        assertEquals(dark.focusLabel, dark.focusLabelFor(dark.focusAccent, DEEP_NAVY))
+    }
+
+    @Test
+    fun `a light theme darkens the destructive red until it reads on its focused ground`() {
+        val light = argosyThemeTokens(isDark = false)
+        val destructiveRed = ColorTokens.Domain.difficulty
+        val ground = destructiveRed.copy(alpha = 0.2f).compositeOver(light.surfaceElevated)
+
+        assertTrue(contrastRatio(light.focusLabelFor(destructiveRed, ground), ground) >= target)
+    }
+
+    @Test
+    fun `a light theme darkens a pale teal until it reads on a light ground`() {
+        val light = argosyThemeTokens(isDark = false)
+        val label = light.focusLabelFor(PALE_TEAL, LIGHT_GREY)
+
+        assertTrue(contrastRatio(label, LIGHT_GREY) >= target)
+        assertTrue(label.luminance() < PALE_TEAL.luminance())
     }
 
     @Test

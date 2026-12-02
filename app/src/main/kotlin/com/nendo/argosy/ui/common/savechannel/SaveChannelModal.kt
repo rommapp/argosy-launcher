@@ -584,7 +584,7 @@ private fun SlotRow(
     isSelected: Boolean,
     onClick: () -> Unit
 ) {
-    val accentColor = MaterialTheme.colorScheme.primary
+    val accentColor = LocalArgosyTheme.current.accentInk
     val textColor = if (slot.isActive) accentColor
         else MaterialTheme.colorScheme.onSurface
 
@@ -642,13 +642,13 @@ private fun NewSlotRow(
         Icon(
             imageVector = Icons.Filled.Add,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
+            tint = LocalArgosyTheme.current.accentInk,
             modifier = Modifier.size(18.dp)
         )
         Text(
             text = stringResource(R.string.ui_save_channel_slot_new),
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.primary
+            color = LocalArgosyTheme.current.accentInk
         )
     }
 }
@@ -728,7 +728,7 @@ private fun HistoryRow(
                         contentDescription = stringResource(
                             R.string.ui_save_channel_history_active_point
                         ),
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = LocalArgosyTheme.current.accentInk,
                         modifier = Modifier.size(14.dp)
                     )
                 }
@@ -736,7 +736,7 @@ private fun HistoryRow(
                     Text(
                         text = stringResource(R.string.ui_save_channel_history_latest),
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary
+                        color = LocalArgosyTheme.current.accentInk
                     )
                 }
             }
@@ -784,7 +784,7 @@ private fun ActiveSaveIndicator(activeChannel: String?) {
         Text(
             text = SaveSyncApiClient.syncKeyOf(activeChannel),
             style = MaterialTheme.typography.labelMedium,
-            color = accent,
+            color = LocalArgosyTheme.current.accentInk,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
@@ -1049,7 +1049,7 @@ private fun SlotPickerRow(
 ) {
     val labelColor = when {
         item.isBlocked -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f)
-        item.isNewSave -> MaterialTheme.colorScheme.primary
+        item.isNewSave -> LocalArgosyTheme.current.accentInk
         else -> MaterialTheme.colorScheme.onSurface
     }
 

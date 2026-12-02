@@ -23,6 +23,7 @@ import com.nendo.argosy.ui.screens.settings.components.SettingsRowTapArea
 import com.nendo.argosy.ui.screens.settings.components.settingsRowItems
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 
 /**
  * Which libretro settings a screen renders. [VIDEO] is every group except saving; [SAVES] is
@@ -223,7 +224,7 @@ private fun LibretroSectionHeader(text: String, isFirst: Boolean) {
     Text(
         text = text,
         style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.primary,
+        color = LocalArgosyTheme.current.accentInk,
         modifier = Modifier.padding(
             start = Dimens.spacingSm,
             top = Dimens.spacingXs,

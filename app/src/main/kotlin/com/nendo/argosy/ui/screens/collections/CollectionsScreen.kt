@@ -138,7 +138,7 @@ fun CollectionsScreen(
                 Text(
                     text = stringResource(R.string.collections_section_mine),
                     style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = LocalArgosyTheme.current.accentInk,
                     modifier = Modifier.padding(bottom = Dimens.spacingSm)
                 )
             }
@@ -183,7 +183,7 @@ fun CollectionsScreen(
                 Text(
                     text = stringResource(R.string.collections_section_browse_by),
                     style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = LocalArgosyTheme.current.accentInk,
                     modifier = Modifier.padding(bottom = Dimens.spacingSm)
                 )
             }
@@ -354,7 +354,7 @@ private fun NewCollectionRow(
                 Icon(
                     Icons.Default.Add,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = LocalArgosyTheme.current.accentInk,
                     modifier = Modifier.size(Dimens.iconLg)
                 )
             }
@@ -408,7 +408,7 @@ private fun BrowseByRow(
             Icon(
                 icon,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = LocalArgosyTheme.current.accentInk,
                 modifier = Modifier.size(Dimens.iconLg)
             )
 

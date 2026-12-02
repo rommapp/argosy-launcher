@@ -225,7 +225,7 @@ private fun SaveSyncContext(server: String) {
             horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm),
         ) {
             Text(text = stringResource(R.string.setup_save_sync_context_device), color = theme.textPrimary)
-            Icon(imageVector = Icons.Default.SwapHoriz, contentDescription = null, tint = theme.focusAccent)
+            Icon(imageVector = Icons.Default.SwapHoriz, contentDescription = null, tint = theme.accentInk)
             Text(text = server, color = theme.textPrimary)
         }
         Text(stringResource(R.string.setup_save_sync_context_when))

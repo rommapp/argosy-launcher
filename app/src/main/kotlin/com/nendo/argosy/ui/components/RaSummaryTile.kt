@@ -125,9 +125,16 @@ private fun RaCoverGround(ra: RaTileUi, wash: Color, onCoverLoaded: ((Long, Bitm
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(wash.copy(alpha = ComponentDefaults.RaTile.coverWashAlpha))
+            .background(wash.copy(alpha = raCoverWashAlpha(LocalArgosyTheme.current.isDark)))
     )
 }
+
+internal fun raCoverWashAlpha(isDark: Boolean): Float =
+    if (isDark) {
+        ComponentDefaults.RaTile.coverWashAlpha
+    } else {
+        maxOf(ComponentDefaults.RaTile.coverWashAlpha, ComponentDefaults.SurfaceMaterial.lightGroundFloorAlpha)
+    }
 
 @Composable
 private fun RaTileBody(

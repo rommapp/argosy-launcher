@@ -122,7 +122,7 @@ fun CompanionDetailScreen(
                     Text(
                         text = subtitle,
                         style = MaterialTheme.typography.labelLarge,
-                        color = theme.focusAccent,
+                        color = theme.accentInk,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )

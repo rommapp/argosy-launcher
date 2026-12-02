@@ -12,6 +12,13 @@ import org.junit.Test
 class RaTileShelfTest {
 
     @Test
+    fun `the cover wash never drops below the light ground floor in light themes`() {
+        assertEquals(ComponentDefaults.RaTile.coverWashAlpha, raCoverWashAlpha(isDark = true))
+        assertTrue(raCoverWashAlpha(isDark = false) >= ComponentDefaults.SurfaceMaterial.lightGroundFloorAlpha)
+        assertTrue(raCoverWashAlpha(isDark = false) >= ComponentDefaults.RaTile.coverWashAlpha)
+    }
+
+    @Test
     fun `the size tier follows the span`() {
         assertEquals(RaTileSize.SMALL, raTileSizeOf(TileRect(0, 0, 1, 1)))
         assertEquals(RaTileSize.WIDE, raTileSizeOf(TileRect(0, 0, 2, 1)))

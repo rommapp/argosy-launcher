@@ -309,7 +309,7 @@ private fun ActivateButton(isFocused: Boolean, onClick: () -> Unit, modifier: Mo
         Icon(
             imageVector = SnapshotDetailAction.ACTIVATE.icon,
             contentDescription = null,
-            tint = theme.focusAccent,
+            tint = theme.accentInk,
             modifier = Modifier.size(Dimens.iconLg)
         )
         Text(

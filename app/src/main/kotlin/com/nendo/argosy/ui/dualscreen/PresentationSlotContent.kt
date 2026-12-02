@@ -521,7 +521,7 @@ private fun PlayShareSlot(slot: PresentationSlot.PlayShare) {
             Text(
                 text = slot.totalLabel,
                 style = MaterialTheme.typography.headlineSmall,
-                color = theme.focusAccent
+                color = theme.accentInk
             )
         }
         slot.rows.chunked(PLAY_SHARE_COLUMNS).forEach { pair ->
@@ -683,7 +683,7 @@ private fun PlayTimelineSlot(slot: PresentationSlot.PlayTimeline) {
                 Text(
                     text = it,
                     style = MaterialTheme.typography.headlineSmall,
-                    color = theme.focusAccent
+                    color = theme.accentInk
                 )
             }
         }

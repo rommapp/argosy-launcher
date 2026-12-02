@@ -52,16 +52,19 @@ class RaTileContentRepository @Inject constructor(
 ) {
 
     /**
-     * The content for each of [trackedGameIds], built after one shared refresh. Empty when no
-     * RetroAchievements account is signed in. A null id, or an id missing from the library, maps
-     * to the account overview.
+     * The content for each of [trackedGameIds], built from local rows after one shared server
+     * refresh when [refresh] is set. Empty when signed out. A null id, or an id missing from the
+     * library, maps to the account overview.
      */
-    suspend fun loadAll(trackedGameIds: Set<Long?>): Map<Long?, RaTileContent> = withContext(Dispatchers.IO) {
+    suspend fun loadAll(
+        trackedGameIds: Set<Long?>,
+        refresh: Boolean = true
+    ): Map<Long?, RaTileContent> = withContext(Dispatchers.IO) {
         if (trackedGameIds.isEmpty()) return@withContext emptyMap()
         val username = retroAchievementsRepository.getCredentials()?.username
             ?: return@withContext emptyMap()
         val owner = retroAchievementsRepository.activeOwnerUserId()
-        refreshLocalRows(trackedGameIds.filterNotNull(), owner)
+        if (refresh) refreshLocalRows(trackedGameIds.filterNotNull(), owner)
         trackedGameIds.associateWith { trackedGameId ->
             val tracked = trackedGameId?.let { gameDao.getById(it) }
             if (tracked != null) trackedContent(username, owner, tracked) else accountContent(username, owner)

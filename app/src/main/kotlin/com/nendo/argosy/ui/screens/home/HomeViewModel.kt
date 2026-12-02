@@ -1331,6 +1331,7 @@ class HomeViewModel @Inject constructor(
         rememberPublishedTiles()
         resolveTilePlayback(shown)
         ensureRandomPicks(shown, resolved.games)
+        if (resolved.feature.raSummaries.isNotEmpty()) refreshTileGamesAndFeatures()
     }
 
     private suspend fun resolveTileContent(
@@ -1338,7 +1339,7 @@ class HomeViewModel @Inject constructor(
         boot: Boolean
     ): ResolvedTileContent = coroutineScope {
         val links = libraryLinkResolutions(boot)
-        val feature = async { HomeBootLog.timed("resolve features", boot) { featureTileContent(shown) } }
+        val feature = async { HomeBootLog.timed("resolve features", boot) { featureTileContent(shown, refreshRa = false) } }
         val libraryLinks = async {
             HomeBootLog.timed("resolve library links", boot) { resolveLibraryLinks(shown, links) }
         }
@@ -1446,7 +1447,8 @@ class HomeViewModel @Inject constructor(
      * add unlocks, and neither touches the stored tile list.
      */
     private suspend fun featureTileContent(
-        shown: List<com.nendo.argosy.domain.model.HomeTile>
+        shown: List<com.nendo.argosy.domain.model.HomeTile>,
+        refreshRa: Boolean
     ): FeatureTileContent {
         val features = shown.mapNotNull { it.target as? HomeTileTargetRef.Feature }
         return FeatureTileContent(
@@ -1455,13 +1457,13 @@ class HomeViewModel @Inject constructor(
             } else {
                 null
             },
-            raSummaries = resolveRaTileSummaries(shown, raTileContentRepository::loadAll)
+            raSummaries = resolveRaTileSummaries(shown) { picks -> raTileContentRepository.loadAll(picks, refreshRa) }
         )
     }
 
     private fun refreshTileGamesAndFeatures() {
         viewModelScope.launch {
-            val feature = featureTileContent(_uiState.value.customGrid.tiles)
+            val feature = featureTileContent(_uiState.value.customGrid.tiles, refreshRa = true)
             val resolved = libraryDelegate.resolveTileGames(
                 (
                     _uiState.value.tileGames.keys +

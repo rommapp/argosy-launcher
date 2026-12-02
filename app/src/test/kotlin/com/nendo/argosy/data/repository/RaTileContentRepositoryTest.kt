@@ -174,6 +174,18 @@ class RaTileContentRepositoryTest {
     }
 
     @Test
+    fun `a load without refresh builds from local rows and never calls the server`() = runTest {
+        coEvery { gameDao.getById(TRACKED_GAME_ID) } returns game(TRACKED_GAME_ID, TRACKED_RA_ID)
+
+        val content = repository.loadAll(setOf(null, TRACKED_GAME_ID), refresh = false)
+
+        assertTrue(content[null] is RaTileContent.Account)
+        assertEquals(TRACKED_GAME_ID, (content[TRACKED_GAME_ID] as RaTileContent.TrackedGame).gameId)
+        coVerify(exactly = 0) { service.refreshRAProgressionIfNeeded(any()) }
+        coVerify(exactly = 0) { service.getProgression() }
+    }
+
+    @Test
     fun `account content is built from local rows when the server is unreachable`() = runTest {
         coEvery { achievementDao.getRecentUnlocks(OWNER, any()) } returns softcoreWindow(hardcoreAtIndex = 3)
         coEvery { achievementDao.sumUnlockedPoints(OWNER, true) } returns 120

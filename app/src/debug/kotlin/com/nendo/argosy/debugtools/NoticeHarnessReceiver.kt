@@ -3,8 +3,11 @@ package com.nendo.argosy.debugtools
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import com.nendo.argosy.core.notification.NoticeImage
+import com.nendo.argosy.core.notification.NotificationDuration
 import com.nendo.argosy.core.notification.NotificationManager
 import com.nendo.argosy.core.notification.NotificationProgress
 import com.nendo.argosy.core.notification.NotificationText
@@ -22,7 +25,8 @@ import dagger.hilt.components.SingletonComponent
  * Ops: `playing` and `online` post `count` (default 1) fake friend events through the presence
  * grouping (`game` sets the title, `igdb` its IGDB id); `sync` posts a synced-saves notice with one
  * cover per comma-separated path in `covers`; `progress` shows, advances or ends a persistent
- * notice by `step` (`start`, a percentage, or `done`).
+ * notice by `step` (`start`, a percentage, or `done`); `hold` keeps a synced-save notice with
+ * `covers` on screen until sent again with `step` `done`.
  */
 class NoticeHarnessReceiver : BroadcastReceiver() {
 
@@ -50,6 +54,7 @@ class NoticeHarnessReceiver : BroadcastReceiver() {
             OP_ONLINE -> fakeFriends(count).forEach { entryPoint.friendPresenceNotices().friendCameOnline(it) }
             OP_SYNC -> sync(intent, entryPoint.notificationManager())
             OP_PROGRESS -> progress(intent, entryPoint.notificationManager())
+            OP_HOLD -> hold(intent, entryPoint.notificationManager())
             else -> Log.w(TAG, "unknown op $op")
         }
     }
@@ -64,6 +69,27 @@ class NoticeHarnessReceiver : BroadcastReceiver() {
             key = "harness-sync",
             immediate = true
         )
+    }
+
+    private fun hold(intent: Intent, notifications: NotificationManager) {
+        holdHandler.removeCallbacksAndMessages(null)
+        if (intent.getStringExtra(EXTRA_STEP) == STEP_DONE) return
+        val covers = intent.getStringExtra(EXTRA_COVERS)?.split(',')?.filter { it.isNotBlank() }.orEmpty()
+        val post = object : Runnable {
+            override fun run() {
+                notifications.show(
+                    title = NotificationText.Raw("Save synced"),
+                    subtitle = NotificationText.Raw(intent.getStringExtra(EXTRA_GAME) ?: DEFAULT_GAME),
+                    type = NotificationType.SUCCESS,
+                    images = covers.map { NoticeImage.Cover(it) },
+                    key = HOLD_KEY,
+                    immediate = true,
+                    duration = NotificationDuration.LONG
+                )
+                holdHandler.postDelayed(this, HOLD_REPOST_MS)
+            }
+        }
+        post.run()
     }
 
     private fun progress(intent: Intent, notifications: NotificationManager) {
@@ -109,6 +135,10 @@ class NoticeHarnessReceiver : BroadcastReceiver() {
         const val OP_ONLINE = "online"
         const val OP_SYNC = "sync"
         const val OP_PROGRESS = "progress"
+        const val OP_HOLD = "hold"
+        const val HOLD_KEY = "harness-hold"
+        const val HOLD_REPOST_MS = 4000L
+        val holdHandler = Handler(Looper.getMainLooper())
         const val STEP_START = "start"
         const val STEP_DONE = "done"
         const val PROGRESS_KEY = "harness-progress"

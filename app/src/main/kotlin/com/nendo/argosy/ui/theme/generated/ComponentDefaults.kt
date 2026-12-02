@@ -893,7 +893,7 @@ object ComponentDefaults {
         const val textHeightDp = 26
         const val imageSizeDp = 38
         const val imageGapDp = 8
-        const val trailingPaddingDp = 12
+        const val trailingPaddingDp = 20
         const val edgeInsetDp = 20
         const val maxWidthRatio = 0.4f
         const val titleFontSizeSp = 12
@@ -905,14 +905,15 @@ object ComponentDefaults {
         const val subtitleFontWeight = 400
         const val subtitleLetterSpacingSp = 0.25f
         const val subtitleAlpha = 0.8f
-        const val pillVerticalPaddingDp = 9
-        const val pillInnerPaddingDp = 12
+        const val pillPaddingDp = 8
+        const val pillArtPaddingDp = 4
         const val pillEdgeMarginDp = 12
         const val textShadowBlurDp = 4
         const val ringWidthDp = 1
         const val ringGapDp = 1.5f
         const val glyphSizeRatio = 0.58f
-        const val coverCornerRatio = 0.15f
+        const val coverHeightRatio = 1.4f
+        const val coverReferenceWidthDp = 120
         const val moreFontSizeRatio = 0.32f
         const val stackLayerOffsetDp = 10
         const val stackShiftDp = 4

@@ -36,6 +36,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.InlineTextContent
@@ -149,16 +152,13 @@ data class NoticeBandText(
 val NOTICE_BAND_EXIT_MS: Long = Band.exitMs.toLong()
 
 /**
- * Places the band's text block [ComponentDefaults.NoticeBand.edgeInsetDp] past the placement's
+ * Places the notice capsule [ComponentDefaults.NoticeBand.pillEdgeMarginDp] past the placement's
  * clearance from its corner's top or bottom edge.
  */
 fun OverlayPlacement.bandEdgeInsets(): PaddingValues = if (corner.isTop) {
-    PaddingValues(
-        top = (Band.edgeInsetDp - (Band.imageSizeDp - Band.textHeightDp) - Band.stackHeadroomDp).coerceAtLeast(0).dp +
-            clearanceDp.dp
-    )
+    PaddingValues(top = (Band.pillEdgeMarginDp - Band.stackHeadroomDp).coerceAtLeast(0).dp + clearanceDp.dp)
 } else {
-    PaddingValues(bottom = (Band.edgeInsetDp - Band.pillVerticalPaddingDp).coerceAtLeast(0).dp + clearanceDp.dp)
+    PaddingValues(bottom = Band.pillEdgeMarginDp.dp + clearanceDp.dp)
 }
 
 /**
@@ -208,7 +208,10 @@ fun NoticeBand(
             )
         }
         NoticeBandFrame(corner = corner) {
-            val textBlock = Modifier.weight(1f, fill = false)
+            val textBlock = Modifier
+                .weight(1f, fill = false)
+                .height(Band.imageSizeDp.dp)
+                .wrapContentHeight(Alignment.CenterVertically)
             if (corner.isStart) {
                 Spacer(Modifier.width(Band.trailingPaddingDp.dp))
                 NoticeBandTextBlock(text, palette, bar, accent, edgeSign, reduced, textBlock)
@@ -282,28 +285,26 @@ private fun NoticeBandFrame(
 ) {
     val maxWidth = LocalConfiguration.current.screenWidthDp.dp * Band.maxWidthRatio
     val headroom = Band.stackHeadroomDp.dp
-    val verticalPadding = Band.pillVerticalPaddingDp.dp
-    val innerPadding = Band.pillInnerPaddingDp.dp
-    val breakout = (Band.imageSizeDp - Band.textHeightDp).dp
-    val pillTop = (headroom + breakout - verticalPadding).coerceAtLeast(0.dp)
-    Box(
-        modifier = Modifier.padding(
-            start = if (corner.isStart) Band.pillEdgeMarginDp.dp else 0.dp,
-            end = if (corner.isStart) 0.dp else Band.pillEdgeMarginDp.dp
-        )
-    ) {
+    val padding = Band.pillPaddingDp.dp
+    val grounded = if (corner.isStart) {
+        RoundedCornerShape(topEndPercent = 50, bottomEndPercent = 50)
+    } else {
+        RoundedCornerShape(topStartPercent = 50, bottomStartPercent = 50)
+    }
+    Box {
         Box(
             modifier = Modifier
                 .matchParentSize()
-                .padding(top = pillTop)
-                .surfaceMaterial(SurfaceRole.PANEL, RoundedCornerShape(Dimens.radiusPanel))
+                .wrapContentHeight(Alignment.Bottom)
+                .height(Band.imageSizeDp.dp + padding * 2)
+                .surfaceMaterial(SurfaceRole.PANEL, grounded)
         )
         Row(
             modifier = Modifier
-                .padding(top = headroom, bottom = verticalPadding)
+                .padding(top = headroom + padding, bottom = padding)
                 .padding(
-                    start = if (corner.isStart) 0.dp else innerPadding,
-                    end = if (corner.isStart) innerPadding else 0.dp
+                    start = if (corner.isStart) 0.dp else Band.pillArtPaddingDp.dp,
+                    end = if (corner.isStart) Band.pillArtPaddingDp.dp else 0.dp
                 )
                 .widthIn(max = maxWidth),
             verticalAlignment = Alignment.Bottom,
@@ -390,9 +391,9 @@ private fun NoticeStack(
     }
     val settled = remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { settled.value = true }
-    val cardSize = Band.imageSizeDp.dp
+    val cardSize = noticeImageSize((layers.firstOrNull() as? NoticeStackLayer.Picture)?.image)
     val slotWidth by animateDpAsState(
-        targetValue = cardSize + Band.stackLayerOffsetDp.dp * (layers.size - 1).coerceAtLeast(0),
+        targetValue = cardSize.width + Band.stackLayerOffsetDp.dp * (layers.size - 1).coerceAtLeast(0),
         animationSpec = if (reduced) snap() else tween(Band.fanSettleMs, easing = Motion.standardEase),
         label = "noticeStackWidth"
     )
@@ -400,13 +401,14 @@ private fun NoticeStack(
         if (departed) emptyList() else departing
 
     Box(
-        modifier = Modifier.width(slotWidth).height(cardSize),
+        modifier = Modifier.width(slotWidth).height(cardSize.height),
         contentAlignment = cardAlignment
     ) {
         entries.forEach { entry ->
             key(entry.layer.stackKey()) {
                 StackCard(
                     entry = entry,
+                    stackSize = cardSize,
                     stackRound = round,
                     accent = accent,
                     palette = palette,
@@ -423,6 +425,7 @@ private fun NoticeStack(
 @Composable
 private fun StackCard(
     entry: StackEntry,
+    stackSize: DpSize,
     stackRound: Boolean,
     accent: Color,
     palette: BandPalette,
@@ -431,9 +434,10 @@ private fun StackCard(
     reduced: Boolean,
     arrives: Boolean
 ) {
-    val cardSize = Band.imageSizeDp.dp
     val layer = entry.layer
     val round = if (layer is NoticeStackLayer.Picture) layer.image.isRound() else stackRound
+    val cardSize = if (layer is NoticeStackLayer.Picture) noticeImageSize(layer.image) else stackSize
+    val coverCorner = noticeCoverCorner(cardSize.width)
     val depth by animateFloatAsState(
         targetValue = entry.depth.toFloat(),
         animationSpec = if (reduced) snap() else tween(Band.fanSettleMs, easing = Motion.standardEase),
@@ -453,7 +457,7 @@ private fun StackCard(
     val arrivePx = if (reduced) 0f else with(density) { Band.arriveOffsetDp.dp.toPx() }
     val gapPx = with(density) { Band.ringGapDp.dp.toPx() }
     val ringPx = with(density) { Band.ringWidthDp.dp.toPx() }
-    val cornerPx = with(density) { (cardSize * Band.coverCornerRatio).toPx() }
+    val cornerPx = with(density) { coverCorner.toPx() }
     val front = entry.depth == 0 && !entry.leaving && layer is NoticeStackLayer.Picture
 
     Box(
@@ -479,19 +483,23 @@ private fun StackCard(
             }
     ) {
         when (layer) {
-            is NoticeStackLayer.Picture -> NoticeImageIcon(image = layer.image, size = cardSize)
-            is NoticeStackLayer.More -> MoreCard(count = layer.count, round = round, palette = palette)
+            is NoticeStackLayer.Picture -> NoticeImageIcon(image = layer.image)
+            is NoticeStackLayer.More -> MoreCard(
+                count = layer.count,
+                size = cardSize,
+                shape = if (round) CircleShape else noticeCoverShape(cardSize.width),
+                palette = palette
+            )
         }
     }
 }
 
 @Composable
-private fun MoreCard(count: Int, round: Boolean, palette: BandPalette) {
-    val cardSize = Band.imageSizeDp.dp
+private fun MoreCard(count: Int, size: DpSize, shape: Shape, palette: BandPalette) {
     Box(
         modifier = Modifier
-            .size(cardSize)
-            .clip(noticeCardShape(round, cardSize))
+            .size(size)
+            .clip(shape)
             .background(palette.elevated),
         contentAlignment = Alignment.Center
     ) {

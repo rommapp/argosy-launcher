@@ -91,23 +91,6 @@
 
     <!-- ================= Custom home-grid tile menu actions ================= -->
 
-    <string name="custom_tile_menu_action_arrange">Verschieben oder Größe ändern</string>
-    <string name="custom_tile_menu_action_recurate">Playlist</string>
-    <string name="custom_tile_menu_action_fit_cover">Cover in Zelle einpassen</string>
-    <string name="custom_tile_menu_action_crop_cover">Cover zuschneiden, um die Zelle zu füllen</string>
-    <string name="custom_tile_menu_action_show_name">Namen anzeigen</string>
-    <string name="custom_tile_menu_action_hide_name">Namen ausblenden</string>
-    <string name="custom_tile_menu_action_edit_filters">Filter</string>
-    <string name="custom_tile_menu_action_edit_tile">Konto oder Spiel</string>
-    <string name="custom_tile_menu_action_browse_achievements">Erfolge durchsuchen</string>
-    <string name="custom_tile_menu_action_remove">Kachel entfernen</string>
-    <string name="custom_tile_menu_action_start_game_queue">Warteschlange starten</string>
-    <string name="custom_tile_menu_action_set_focus_game">Nächstes Spiel wählen</string>
-    <string name="custom_tile_menu_action_advance_focus_game">Als beendet markieren</string>
-    <string name="custom_tile_menu_action_hidden_tiles">Ausgeblendete Kacheln</string>
-    <string name="custom_tile_menu_action_page_backdrop">Hintergrund für diese Seite</string>
-    <string name="custom_tile_menu_action_page_music">Musik für diese Seite</string>
-    <string name="custom_tile_menu_action_delete_page">Seite löschen</string>
     <string name="custom_tile_menu_action_open_on_screen">Auf Bildschirm %1$d öffnen</string>
     <string name="custom_tile_menu_action_play_on_screen">Auf Bildschirm %1$d spielen</string>
 
@@ -188,16 +171,4 @@
     <!-- ================= List reorder (shared drop hint) ================= -->
 
     <string name="reorder_hint_done">Fertig</string>
-
-    <string name="custom_tile_menu_action_move_to_folder">In Ordner verschieben</string>
-    <string name="custom_tile_menu_action_rename_folder">Ordner umbenennen</string>
-    <string name="custom_tile_menu_action_folder_appearance">Darstellung</string>
-    <string name="custom_tile_menu_action_cover_picture">Coverbild</string>
-    <string name="custom_tile_menu_action_default_cover">Standardcover verwenden</string>
-    <string name="custom_tile_menu_action_sticker_outline_on">Umriss hinzufügen</string>
-    <string name="custom_tile_menu_action_sticker_outline_off">Umriss entfernen</string>
-    <string name="custom_tile_menu_action_sticker_outline_width">Umrissbreite ändern</string>
-    <string name="custom_tile_menu_action_sticker_outline_color">Umrissfarbe ändern</string>
-    <string name="custom_tile_menu_action_edit_decor">Dekorationen bearbeiten</string>
-    <string name="custom_tile_menu_action_finish_decor">Dekorationen fertig bearbeiten</string>
 </resources>

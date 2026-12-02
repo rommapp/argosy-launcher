@@ -4,6 +4,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -39,41 +42,49 @@ fun CustomTileMenuModal(
     header: String = stringResource(R.string.ui_custom_tile_menu_header)
 ) {
     val theme = LocalArgosyTheme.current
+    val listState = rememberLazyListState()
+    FocusedScroll(listState = listState, focusedIndex = focusIndex)
     Modal(
         title = header,
         subtitle = title,
         onDismiss = onDismiss
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(Dimens.listGap)) {
-            entries.forEachIndexed { index, label ->
+        LazyColumn(
+            state = listState,
+            verticalArrangement = Arrangement.spacedBy(Dimens.listGap),
+            modifier = Modifier.weight(1f, fill = false)
+        ) {
+            itemsIndexed(entries, key = { index, _ -> index }) { index, label ->
                 val shape = RoundedCornerShape(Dimens.radiusControl)
                 val isFocused = index == focusIndex
                 val isDangerous = dangerFromIndex != null && index >= dangerFromIndex
-                if (index == dangerFromIndex && index > 0) {
-                    HorizontalDivider(
-                        modifier = Modifier.padding(vertical = Dimens.spacingXs),
-                        color = theme.hairlineLow
+                Column {
+                    if (index == dangerFromIndex && index > 0) {
+                        HorizontalDivider(
+                            modifier = Modifier.padding(vertical = Dimens.spacingXs),
+                            color = theme.hairlineLow
+                        )
+                    }
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = when {
+                            isDangerous && isFocused -> lerp(theme.destructive, Color.White, 0.45f)
+                            isDangerous -> theme.destructive
+                            else -> theme.textPrimary
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(shape)
+                            .argosyFocusIndicators(
+                                focused = isFocused,
+                                indicators = FocusIndicators.ListRow,
+                                shape = shape
+                            )
+                            .clickableNoFocus { onSelect(index) }
+                            .padding(Dimens.spacingSm)
                     )
                 }
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = when {
-                        isDangerous && isFocused -> lerp(theme.destructive, Color.White, 0.45f)
-                        isDangerous -> theme.destructive
-                        else -> theme.textPrimary
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(shape)
-                        .argosyFocusIndicators(
-                            focused = isFocused,
-                            indicators = FocusIndicators.ListRow,
-                            shape = shape
-                        )
-                        .clickableNoFocus { onSelect(index) }
-                        .padding(Dimens.spacingSm)
-                )
             }
         }
     }

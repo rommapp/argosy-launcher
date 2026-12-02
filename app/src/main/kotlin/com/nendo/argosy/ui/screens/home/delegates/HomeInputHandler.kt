@@ -8,7 +8,8 @@ import com.nendo.argosy.domain.model.HomeLayoutKind
 import com.nendo.argosy.ui.common.GridDirection
 import com.nendo.argosy.ui.common.browseGameId
 import com.nendo.argosy.ui.components.AutoGridMove
-import com.nendo.argosy.ui.components.TileEditMode
+import com.nendo.argosy.ui.components.EditorLevel
+import com.nendo.argosy.ui.home.grid.EditorPress
 import com.nendo.argosy.ui.screens.home.HomeRow
 import com.nendo.argosy.ui.screens.home.HomeGameUi
 import com.nendo.argosy.ui.screens.home.HomeRowItem
@@ -52,19 +53,31 @@ interface HomeInputActions {
     fun resetColumnsFocus(): Boolean
     fun moveCustomGridFocus(direction: com.nendo.argosy.domain.model.GridDirection2D): Boolean
     fun turnCustomGridPage(delta: Int): Boolean
-    fun moveFocusedTile(direction: com.nendo.argosy.domain.model.GridDirection2D): Boolean
-    fun resizeFocusedTile(direction: com.nendo.argosy.domain.model.GridDirection2D): Boolean
-    fun enterTileMoveMode()
-    fun exitTileMoveMode()
-    fun commitTileEdit()
-    fun cancelTileEdit()
-    fun toggleTileEditMode()
+
+    /**
+     * Turns on the custom grid's edit mode at [level], from hold-confirm, the drawer or Settings.
+     */
+    fun enterEditMode(level: EditorLevel)
+    fun exitEditMode()
+
+    /**
+     * Hold-confirm on a grid cell: opens the screen menu when the focused tile can launch on another
+     * screen, and enters edit mode when it cannot.
+     */
+    fun holdGridCell()
+    fun editorMove(direction: com.nendo.argosy.domain.model.GridDirection2D): EditorPress
+    fun editorConfirm(): EditorPress
+    fun editorBack(): EditorPress
+    fun editorToggleStrip(): EditorPress
+    fun editorStepLevel(delta: Int): EditorPress
+    fun editorStepWidth(delta: Int): EditorPress
+    fun editorStepHeight(delta: Int): EditorPress
+    fun editorCycleLook(): EditorPress
     fun advanceFocusGame()
     fun rerollRandomTile()
     fun movePageChooserFocus(delta: Int)
     fun confirmPageChooser()
     fun backOutOfPageChooser()
-    fun openTileMenu()
     fun closeTileMenu()
     fun moveTileMenuFocus(delta: Int)
     fun confirmTileMenu()
@@ -78,7 +91,6 @@ interface HomeInputActions {
     fun moveFolderChooserFocus(delta: Int)
     fun confirmFolderChooser()
     fun closeFolderChooser()
-    fun finishDecorEditing()
     fun closeFolderAppearance(): Boolean
     fun moveFolderAppearanceFocus(delta: Int)
     fun cycleFolderAppearance(delta: Int): Boolean
@@ -238,6 +250,7 @@ class HomeInputHandler(
                 actions.moveTilePickerFocus(-1)
                 InputResult.HANDLED
             }
+            inEditor(state) -> actions.editorMove(GridDirection2D.UP).result()
             isCustomGrid(state) -> customMove(GridDirection2D.UP)
             isGrid(state) -> gridMove(GridDirection.UP)
             isColumns(state) -> columnsStep(-1)
@@ -293,6 +306,7 @@ class HomeInputHandler(
                 InputResult.HANDLED
             }
             state.appBarFocused -> InputResult.handled(SoundType.BOUNDARY)
+            inEditor(state) -> actions.editorMove(GridDirection2D.DOWN).result()
             isCustomGrid(state) -> customMove(GridDirection2D.DOWN)
             isGrid(state) -> gridMove(GridDirection.DOWN)
             isColumns(state) -> columnsStep(1)
@@ -334,6 +348,7 @@ class HomeInputHandler(
         }
         if (state.customGrid.isFeatureSetupOpen) return InputResult.HANDLED
         if (state.showAddToCollectionModal || state.showGameMenu) return InputResult.HANDLED
+        if (inEditor(state)) return editorSideways(state, GridDirection2D.LEFT)
         if (isCustomGrid(state)) return customMove(GridDirection2D.LEFT)
         if (isGrid(state)) return gridMove(GridDirection.LEFT)
         if (isColumns(state)) return columnsMove(if (dockIsRtl) 1 else -1)
@@ -368,6 +383,7 @@ class HomeInputHandler(
         }
         if (state.customGrid.isFeatureSetupOpen) return InputResult.HANDLED
         if (state.showAddToCollectionModal || state.showGameMenu) return InputResult.HANDLED
+        if (inEditor(state)) return editorSideways(state, GridDirection2D.RIGHT)
         if (isCustomGrid(state)) return customMove(GridDirection2D.RIGHT)
         if (isGrid(state)) return gridMove(GridDirection.RIGHT)
         if (isColumns(state)) return columnsMove(if (dockIsRtl) -1 else 1)
@@ -379,6 +395,47 @@ class HomeInputHandler(
 
     private fun isCustomGrid(state: HomeUiState): Boolean =
         state.layoutKind == HomeLayoutKind.CUSTOM_GRID
+
+    private fun inEditor(state: HomeUiState): Boolean = isCustomGrid(state) && state.customGrid.isEditMode
+
+    private fun editorSideways(state: HomeUiState, direction: GridDirection2D): InputResult =
+        if (gridOverlayOpen(state) || state.showTilePicker) {
+            InputResult.HANDLED
+        } else {
+            actions.editorMove(direction).result()
+        }
+
+    private fun editorBlocked(state: HomeUiState): Boolean =
+        appOverlayOpen() ||
+            state.showAddToCollectionModal ||
+            state.showGameMenu ||
+            state.customGrid.mediaSetup != null ||
+            state.customGrid.featureSetup != null ||
+            state.showTilePicker ||
+            gridOverlayOpen(state)
+
+    private fun editorShoulder(delta: Int, isTrigger: Boolean): InputResult? {
+        val state = actions.uiState.value
+        if (!inEditor(state) || editorBlocked(state)) return null
+        if (state.customGrid.editor?.solo != null) return InputResult.handled(SoundType.SILENT)
+        val press = when {
+            state.customGrid.isEditing && isTrigger -> actions.editorStepHeight(delta)
+            state.customGrid.isEditing -> actions.editorStepWidth(delta)
+            isTrigger -> actions.editorStepLevel(delta)
+            else -> return customPageTurn(delta)
+        }
+        return press.result()
+    }
+
+    private fun EditorPress.result(): InputResult = when (this) {
+        EditorPress.DONE -> InputResult.HANDLED
+        EditorPress.BOUNDARY -> InputResult.handled(SoundType.BOUNDARY)
+        EditorPress.SECTION -> InputResult.handled(SoundType.SECTION_CHANGE)
+        EditorPress.SELECT -> InputResult.handled(SoundType.SELECT)
+        EditorPress.TOGGLE -> InputResult.handled(SoundType.TOGGLE)
+        EditorPress.BACK -> InputResult.handled(SoundType.BACK)
+        EditorPress.SILENT -> InputResult.handled(SoundType.SILENT)
+    }
 
     private fun isColumns(state: HomeUiState): Boolean = state.layoutKind == HomeLayoutKind.COLUMNS
 
@@ -653,13 +710,8 @@ class HomeInputHandler(
     }
 
     private fun customMove(direction: GridDirection2D): InputResult {
-        val mode = actions.uiState.value.customGrid.editMode
-        val moved = when (mode) {
-            TileEditMode.MOVE -> actions.moveFocusedTile(direction)
-            TileEditMode.RESIZE -> actions.resizeFocusedTile(direction)
-            TileEditMode.NONE -> actions.moveCustomGridFocus(direction)
-        }
-        if (!moved && mode == TileEditMode.NONE && direction == GridDirection2D.DOWN && actions.focusAppBar()) {
+        val moved = actions.moveCustomGridFocus(direction)
+        if (!moved && direction == GridDirection2D.DOWN && actions.focusAppBar()) {
             return InputResult.handled(SoundType.SECTION_CHANGE)
         }
         return if (moved) InputResult.HANDLED else InputResult.handled(SoundType.BOUNDARY)
@@ -745,10 +797,7 @@ class HomeInputHandler(
             state.customGrid.isFeatureSetupOpen -> actions.confirmFeatureTileSetup()
             state.showTilePicker -> actions.confirmTilePickerSelection()
             state.customGrid.showMenu -> actions.confirmTileMenu()
-            state.customGrid.isEditing -> {
-                actions.commitTileEdit()
-                return InputResult.handled(SoundType.SELECT)
-            }
+            inEditor(state) -> return actions.editorConfirm().result()
             state.showAddToCollectionModal -> actions.confirmCollectionSelection()
             state.showGameMenu -> actions.confirmGameMenuSelection(onGameSelect)
             isCustomGrid(state) -> confirmCustomGridCell()
@@ -816,14 +865,7 @@ class HomeInputHandler(
             actions.closeTileMenu()
             return InputResult.handled(SoundType.CLOSE_MODAL)
         }
-        if (state.customGrid.isEditing) {
-            actions.cancelTileEdit()
-            return InputResult.handled(SoundType.BACK)
-        }
-        if (state.customGrid.decorEditing) {
-            actions.finishDecorEditing()
-            return InputResult.handled(SoundType.BACK)
-        }
+        if (inEditor(state)) return actions.editorBack().result()
         if (state.showAddToCollectionModal) {
             actions.dismissAddToCollectionModal()
             return InputResult.HANDLED
@@ -861,6 +903,11 @@ class HomeInputHandler(
         if (state.showGameMenu) {
             actions.toggleGameMenu()
             return InputResult.UNHANDLED
+        }
+        if (inEditor(state) && !editorBlocked(state)) {
+            if (state.customGrid.editor?.solo != null) return InputResult.handled(SoundType.SILENT)
+            actions.exitEditMode()
+            return InputResult.handled(SoundType.CLOSE_MODAL)
         }
         onDrawerToggle()
         return InputResult.HANDLED
@@ -903,7 +950,7 @@ class HomeInputHandler(
     private fun homeOverlayOpen(state: HomeUiState): Boolean =
         state.showGameMenu ||
             state.showTilePicker ||
-            state.customGrid.isEditing ||
+            state.customGrid.isEditMode ||
             state.customGrid.isMediaSetupOpen ||
             state.customGrid.isFeatureSetupOpen ||
             gridOverlayOpen(state)
@@ -962,11 +1009,11 @@ class HomeInputHandler(
         if (isCustomGrid(state)) {
             if (state.customGrid.mediaSetup != null || state.customGrid.featureSetup != null) return InputResult.HANDLED
             if (state.showTilePicker || state.customGrid.showMenu) return InputResult.UNHANDLED
-            if (state.customGrid.isEditing) {
-                actions.commitTileEdit()
-                return InputResult.handled(SoundType.TOGGLE)
+            if (state.customGrid.isEditMode) {
+                if (gridOverlayOpen(state) || !state.customGrid.isEditing) return InputResult.handled(SoundType.SILENT)
+                return actions.editorConfirm().result()
             }
-            actions.openTileMenu()
+            actions.holdGridCell()
             return InputResult.handled(SoundType.OPEN_MODAL)
         }
         if (!focusedIsMedia(state)) {
@@ -996,6 +1043,10 @@ class HomeInputHandler(
         if (state.showTilePicker) {
             actions.openTilePickerSearch()
             return InputResult.HANDLED
+        }
+        if (inEditor(state)) {
+            if (gridOverlayOpen(state)) return InputResult.HANDLED
+            return actions.editorCycleLook().result()
         }
         if (isCustomGrid(state)) {
             val collection = state.customGrid.focusedCollection
@@ -1034,20 +1085,22 @@ class HomeInputHandler(
 
     private fun trigger(delta: Int): InputResult {
         if (restoredTakeover()) return InputResult.HANDLED
+        editorShoulder(delta, isTrigger = true)?.let { return it }
         val movesRows = isColumns(actions.uiState.value) || actions.rowsFollowTriggers() || actions.quickNavigation()
         return shiftRowOrPage(delta, movesRows = movesRows) {
             actions.jumpTilePickerLetter(delta > 0)
         }
     }
 
-    private fun bumper(delta: Int): InputResult =
-        if (restoredTakeover()) {
-            InputResult.HANDLED
-        } else if (isColumns(actions.uiState.value) || actions.rowsFollowTriggers() || actions.quickNavigation()) {
+    private fun bumper(delta: Int): InputResult {
+        if (restoredTakeover()) return InputResult.HANDLED
+        editorShoulder(delta, isTrigger = false)?.let { return it }
+        return if (isColumns(actions.uiState.value) || actions.rowsFollowTriggers() || actions.quickNavigation()) {
             bumperInModal(delta)
         } else {
             shiftRowOrPage(delta, movesRows = true) { actions.cycleTilePickerCategory(delta) }
         }
+    }
 
     private fun shiftRowOrPage(delta: Int, movesRows: Boolean, pickerStep: () -> Unit): InputResult {
         if (appOverlayOpen()) return InputResult.handled(SoundType.BOUNDARY)
@@ -1076,7 +1129,7 @@ class HomeInputHandler(
             return InputResult.handled(SoundType.SECTION_CHANGE)
         }
         if (gridOverlayOpen(state)) return InputResult.HANDLED
-        if (state.customGrid.isEditing || state.customGrid.engagedTileId != null) return InputResult.HANDLED
+        if (state.customGrid.isEditMode || state.customGrid.engagedTileId != null) return InputResult.HANDLED
         return InputResult.UNHANDLED
     }
 
@@ -1097,9 +1150,9 @@ class HomeInputHandler(
             return InputResult.HANDLED
         }
         if (state.customGrid.mediaSetup != null || state.customGrid.featureSetup != null) return InputResult.HANDLED
-        if (isCustomGrid(state) && state.customGrid.isEditing) {
-            actions.toggleTileEditMode()
-            return InputResult.handled(SoundType.TOGGLE)
+        if (inEditor(state)) {
+            if (gridOverlayOpen(state) || state.showTilePicker) return InputResult.HANDLED
+            return actions.editorToggleStrip().result()
         }
         if (isCustomGrid(state)) {
             state.customGrid.focusedGameId?.let { gameId ->

@@ -8,7 +8,7 @@ import com.nendo.argosy.domain.model.TileRect
 import com.nendo.argosy.ui.components.AppMenuRow
 import com.nendo.argosy.ui.components.CustomGridState
 import com.nendo.argosy.ui.components.CustomTileMenuAction
-import com.nendo.argosy.ui.components.TileEditMode
+import com.nendo.argosy.ui.components.EditorLevel
 import io.mockk.mockk
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -50,24 +50,21 @@ class CustomGridTileScreenMenuTest {
     )
 
     @Test
-    fun `screen rows sit above the tile's own actions`() {
+    fun `screen rows sit above the edit home row`() {
         coordinator.openMenu(screens)
 
         assertTrue(state.showMenu)
-        assertEquals(screens.size + state.menuActions.size, state.menuEntryCount)
+        assertEquals(screens.size + 1, state.menuEntryCount)
         assertEquals(screens[0], state.menuScreenAt(0))
-        assertEquals(state.menuActions.first(), state.menuActionAt(screens.size))
+        assertEquals(CustomTileMenuAction.EDIT_HOME, state.menuActionAt(screens.size))
         assertNull(state.menuActionAt(0))
     }
 
     @Test
-    fun `the destructive fence moves down by the screen rows`() {
-        coordinator.openMenu(screens)
+    fun `a menu with no screens does not open`() {
+        coordinator.openMenu(emptyList())
 
-        assertEquals(
-            screens.size + state.menuActions.indexOf(CustomTileMenuAction.REMOVE),
-            state.menuDangerFromIndex
-        )
+        assertFalse(state.showMenu)
     }
 
     @Test
@@ -82,23 +79,15 @@ class CustomGridTileScreenMenuTest {
     }
 
     @Test
-    fun `confirming the first action after the screens runs that action`() {
+    fun `confirming edit home after the screens enters edit mode at the tile level`() {
         coordinator.openMenu(screens)
         coordinator.moveMenuFocus(screens.size)
-        assertEquals(CustomTileMenuAction.ARRANGE, state.menuActionAt(state.menuFocusIndex))
 
         coordinator.confirmMenu()
 
         assertTrue(launched.isEmpty())
-        assertEquals(TileEditMode.MOVE, state.editMode)
-    }
-
-    @Test
-    fun `a menu opened without screens starts on the tile's first action`() {
-        coordinator.openMenu()
-
-        assertTrue(state.menuScreens.isEmpty())
-        assertEquals(state.menuActions.first(), state.menuActionAt(0))
-        assertNull(state.menuScreenAt(0))
+        assertFalse(state.showMenu)
+        assertEquals(EditorLevel.TILE, state.editor?.level)
+        assertFalse(state.isEditing)
     }
 }

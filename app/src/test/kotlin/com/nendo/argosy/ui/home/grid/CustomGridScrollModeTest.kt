@@ -12,8 +12,10 @@ import com.nendo.argosy.domain.model.HomeTile
 import com.nendo.argosy.domain.model.HomeTileTargetRef
 import com.nendo.argosy.domain.model.TileRect
 import com.nendo.argosy.ui.components.CustomGridState
-import com.nendo.argosy.ui.components.CustomTileMenuAction
+import com.nendo.argosy.ui.components.EditorCardId
+import com.nendo.argosy.ui.components.EditorLevel
 import com.nendo.argosy.ui.components.TilePickerEntry
+import com.nendo.argosy.ui.components.pageCards
 import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.CoroutineScope
@@ -173,7 +175,7 @@ class CustomGridScrollModeTest {
         assertEquals(setOf(TOP_TILE_ID, TALL_TILE_ID, DEEP_TILE_ID), shown.map { it.id }.toSet())
         assertTrue(shown.all { it.rect.lastColumn < 2 })
         assertTrue(state.hiddenTiles.isEmpty())
-        assertFalse(CustomTileMenuAction.HIDDEN_TILES in state.menuActions)
+        assertFalse(EditorCardId.HIDDEN_TILES in pageCards(state).map { it.id })
     }
 
     @Test
@@ -240,15 +242,24 @@ class CustomGridScrollModeTest {
     }
 
     @Test
-    fun `the tile menu offers no page rows`() {
+    fun `the page level offers no page backdrop, music or delete on a scrolling grid`() {
         state = state.copy(cell = GridCell(0, 0))
 
-        val actions = state.menuActions
+        val cards = pageCards(state).map { it.id }
 
-        assertFalse(CustomTileMenuAction.PAGE_BACKDROP in actions)
-        assertFalse(CustomTileMenuAction.PAGE_MUSIC in actions)
-        assertFalse(CustomTileMenuAction.DELETE_PAGE in actions)
-        assertTrue(CustomTileMenuAction.ARRANGE in actions)
+        assertFalse(EditorCardId.BACKDROP in cards)
+        assertFalse(EditorCardId.MUSIC in cards)
+        assertFalse(EditorCardId.DELETE_PAGE in cards)
+    }
+
+    @Test
+    fun `a scrolling tile can be resized from its cards while resting`() {
+        state = state.copy(cell = GridCell(0, 0))
+        coordinator.editor.enter(EditorLevel.TILE)
+
+        assertEquals(EditorPress.DONE, coordinator.editor.stepHeight(1))
+
+        coVerify(exactly = 1) { repository.move(match { it.id == TOP_TILE_ID }, TileRect(0, 0, 1, 2), 0) }
     }
 
     @Test

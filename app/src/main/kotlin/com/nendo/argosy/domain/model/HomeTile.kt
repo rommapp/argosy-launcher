@@ -117,13 +117,13 @@ sealed interface HomeTileTargetRef {
     ) : HomeTileTargetRef
 
     /**
-     * A picture filling its cells, cropped like a cover. Never focused outside decoration editing.
+     * A picture filling its cells, cropped like a cover. Never focused outside the grid's edit mode.
      */
     data class Image(val source: TileImageSource) : HomeTileTargetRef
 
     /**
      * A picture with transparency drawn without tile chrome, fitted inside its cells, with an
-     * optional outline traced around its opaque pixels. Never focused outside decoration editing.
+     * optional outline traced around its opaque pixels. Never focused outside the grid's edit mode.
      */
     data class Sticker(
         val source: TileImageSource,

@@ -14,8 +14,6 @@ import com.nendo.argosy.domain.model.HomeScrollAxis
 import com.nendo.argosy.domain.model.HomeTile
 import com.nendo.argosy.domain.model.LibraryLinkFilters
 import com.nendo.argosy.domain.model.StickerOutline
-import com.nendo.argosy.domain.model.StickerOutlineColor
-import com.nendo.argosy.domain.model.StickerOutlineWidth
 import com.nendo.argosy.domain.model.TileCoverScale
 import com.nendo.argosy.domain.model.TileImageSource
 import com.nendo.argosy.ui.components.DecorKind
@@ -34,6 +32,8 @@ import com.nendo.argosy.ui.components.AppMenuRow
 import com.nendo.argosy.ui.components.PAGE_LOOK_PERCENT_MAX
 import com.nendo.argosy.ui.components.CustomGridState
 import com.nendo.argosy.ui.components.CustomTileMenuAction
+import com.nendo.argosy.ui.components.EditorArea
+import com.nendo.argosy.ui.components.EditorLevel
 import com.nendo.argosy.ui.components.FolderAppearanceRow
 import com.nendo.argosy.ui.components.GridPageSettings
 import com.nendo.argosy.ui.components.PicturePurpose
@@ -155,6 +155,8 @@ class CustomGridCoordinator(
      */
     private var recuratingTileId: Long? = null
 
+    val editor = GridEditorController(grid = this, read = read, write = write)
+
     fun setTiles(tiles: List<HomeTile>) = write { it.copy(tiles = tiles) }
 
     fun setTilePlayback(playback: Map<Long, String>) = write { it.copy(tilePlayback = playback) }
@@ -200,6 +202,7 @@ class CustomGridCoordinator(
      */
     fun engageRaTileAt(index: Int): Boolean {
         val current = read()
+        if (current.isEditMode) return false
         val tile = current.focusedTile ?: return false
         val count = current.raTile.browseCount
         if (!current.isFocusedRaTile || count == 0) return false
@@ -288,6 +291,7 @@ class CustomGridCoordinator(
                 editMode = TileEditMode.NONE,
                 editingTileId = null,
                 editingRect = null,
+                editingFillRow = null,
                 editingPage = null,
                 pendingPage = null,
                 engagedTileId = null,
@@ -296,7 +300,7 @@ class CustomGridCoordinator(
                 folderOverlay = null,
                 folderChooser = null,
                 folderAppearance = null,
-                decorEditing = false
+                editor = null
             )
         }
     }
@@ -335,7 +339,9 @@ class CustomGridCoordinator(
 
     fun setShape(columns: Int, rows: Int) = write { it.copy(columns = columns, rows = rows) }
 
-    fun setCell(cell: GridCell) = write { it.copy(cell = cell) }
+    fun setCell(cell: GridCell) = write {
+        it.copy(cell = cell, editor = it.editor?.copy(area = EditorArea.GRID, solo = null))
+    }
 
     fun focusedTile(): HomeTile? = read().focusedTile
 
@@ -388,11 +394,11 @@ class CustomGridCoordinator(
     }
 
     /**
-     * Opens the tile menu. [screens] are listed above the tile's own actions and launch the
-     * focused tile on that screen through [onOpenOnScreen].
+     * Opens the hold menu. [screens] launch the focused tile on that screen through [onOpenOnScreen]
+     * and are followed by the row that enters edit mode.
      */
-    fun openMenu(screens: List<AppMenuRow.OpenOnScreen> = emptyList()) {
-        if (read().menuActions.isEmpty() && screens.isEmpty()) return
+    fun openMenu(screens: List<AppMenuRow.OpenOnScreen>) {
+        if (screens.isEmpty()) return
         write {
             it.copy(showMenu = true, menuFocusIndex = 0, menuListsHidden = false, menuScreens = screens)
         }
@@ -435,38 +441,7 @@ class CustomGridCoordinator(
         val action = current.menuActionAt(current.menuFocusIndex) ?: return
         closeMenu()
         when (action) {
-            CustomTileMenuAction.HIDDEN_TILES -> openHiddenTiles()
-            CustomTileMenuAction.ARRANGE -> enterMoveMode()
-            CustomTileMenuAction.RECURATE -> recurateFocusedTile()
-            CustomTileMenuAction.FIT_COVER -> setFocusedCoverScale(TileCoverScale.FIT)
-            CustomTileMenuAction.CROP_COVER -> setFocusedCoverScale(TileCoverScale.CROP)
-            CustomTileMenuAction.SHOW_NAME -> setFocusedCollectionShowsName(true)
-            CustomTileMenuAction.HIDE_NAME -> setFocusedCollectionShowsName(false)
-            CustomTileMenuAction.COVER_PICTURE -> current.focusedTile?.let { choosePicture(PicturePurpose.TileCover(it.id)) }
-            CustomTileMenuAction.DEFAULT_COVER -> current.focusedTile?.let { setTileCover(it.id, null) }
-            CustomTileMenuAction.EDIT_FILTERS -> editFocusedFeature()
-            CustomTileMenuAction.EDIT_TILE -> editFocusedFeature()
-            CustomTileMenuAction.BROWSE_ACHIEVEMENTS -> browseFocusedRaTile()
-            CustomTileMenuAction.MOVE_TO_FOLDER -> folderController.openChooser()
-            CustomTileMenuAction.RENAME_FOLDER -> folderController.beginRename()
-            CustomTileMenuAction.FOLDER_APPEARANCE -> appearanceController.open()
-            CustomTileMenuAction.STICKER_OUTLINE_ON -> updateFocusedSticker { it.copy(enabled = true) }
-            CustomTileMenuAction.STICKER_OUTLINE_OFF -> updateFocusedSticker { it.copy(enabled = false) }
-            CustomTileMenuAction.STICKER_OUTLINE_WIDTH -> updateFocusedSticker {
-                it.copy(width = StickerOutlineWidth.entries[(it.width.ordinal + 1).mod(StickerOutlineWidth.entries.size)])
-            }
-            CustomTileMenuAction.STICKER_OUTLINE_COLOR -> updateFocusedSticker {
-                it.copy(color = StickerOutlineColor.entries[(it.color.ordinal + 1).mod(StickerOutlineColor.entries.size)])
-            }
-            CustomTileMenuAction.EDIT_DECOR -> setDecorEditing(true)
-            CustomTileMenuAction.FINISH_DECOR -> setDecorEditing(false)
-            CustomTileMenuAction.REMOVE -> removeFocusedTile()
-            CustomTileMenuAction.START_GAME_QUEUE -> startGameQueue()
-            CustomTileMenuAction.SET_FOCUS_GAME -> openPageChooser(PageChooserKind.FOCUS_GAME)
-            CustomTileMenuAction.ADVANCE_FOCUS_GAME -> advanceFocusGame()
-            CustomTileMenuAction.PAGE_BACKDROP -> openPageChooser(PageChooserKind.BACKDROP)
-            CustomTileMenuAction.PAGE_MUSIC -> openPageChooser(PageChooserKind.MUSIC)
-            CustomTileMenuAction.DELETE_PAGE -> deleteCurrentPage()
+            CustomTileMenuAction.EDIT_HOME -> editor.enter(EditorLevel.TILE)
         }
     }
 
@@ -499,11 +474,12 @@ class CustomGridCoordinator(
     fun moveFocusedTile(direction: GridDirection2D): Boolean {
         val current = read()
         val tile = current.focusedTile ?: return false
+        val base = claimedRect(tile, current.layoutColumns)
         val moved = when (direction) {
-            GridDirection2D.LEFT -> tile.rect.copy(columnIndex = tile.rect.columnIndex - 1)
-            GridDirection2D.RIGHT -> tile.rect.copy(columnIndex = tile.rect.columnIndex + 1)
-            GridDirection2D.UP -> tile.rect.copy(rowIndex = tile.rect.rowIndex - 1)
-            GridDirection2D.DOWN -> tile.rect.copy(rowIndex = tile.rect.rowIndex + 1)
+            GridDirection2D.LEFT -> base.copy(columnIndex = base.columnIndex - 1)
+            GridDirection2D.RIGHT -> base.copy(columnIndex = base.columnIndex + 1)
+            GridDirection2D.UP -> base.copy(rowIndex = base.rowIndex - 1)
+            GridDirection2D.DOWN -> base.copy(rowIndex = base.rowIndex + 1)
         }
         if (moved.withinBounds(current.layoutColumns, current.layoutRows)) {
             write {
@@ -644,11 +620,12 @@ class CustomGridCoordinator(
             return
         }
         val page = current.editingPage ?: stored.pageIndex
-        if (draft == stored.rect && page == stored.pageIndex) {
+        val fillRow = current.editingFillRow ?: stored.fillRow
+        if (draft == stored.rect && page == stored.pageIndex && fillRow == stored.fillRow) {
             clearEdit()
             return
         }
-        if (!storeArrangement(current, stored, draft, page)) {
+        if (!storeArrangement(current, stored, draft, page, fillRow)) {
             cancelEdit()
             return
         }
@@ -659,22 +636,27 @@ class CustomGridCoordinator(
         current: CustomGridState,
         stored: HomeTile,
         rect: TileRect,
-        page: Int
+        page: Int,
+        fillRow: Boolean = stored.fillRow
     ): Boolean {
         val tiles = repository ?: return false
         val others = current.tiles.filter {
             it.pageIndex == page && it.kind == current.kind && it.id != stored.id
         }
         val columns = current.layoutColumns
-        if (!current.autoFit && others.any { claimedRect(it, columns).overlaps(rect) }) return false
+        val editing = stored.copy(rect = rect, pageIndex = page, fillRow = fillRow)
+        if (!current.autoFit && others.any { claimedRect(it, columns).overlaps(claimedRect(editing, columns)) }) {
+            return false
+        }
         val settled = settleAfterEdit(
-            editing = stored.copy(rect = rect, pageIndex = page),
+            editing = editing,
             others = others,
             columns = columns,
             rows = current.layoutRows
         )
         val landed = settled.placed.firstOrNull { it.id == stored.id }?.rect ?: rect
         scope.launch {
+            if (fillRow != stored.fillRow) tiles.setFillRow(stored.id, fillRow)
             tiles.move(stored, landed, page)
             settled.placed.filter { it.id != stored.id }.forEach { moved ->
                 val was = others.firstOrNull { it.id == moved.id }
@@ -736,6 +718,7 @@ class CustomGridCoordinator(
             editMode = TileEditMode.NONE,
             editingTileId = null,
             editingRect = null,
+            editingFillRow = null,
             editingPage = null
         )
     }
@@ -754,7 +737,7 @@ class CustomGridCoordinator(
         scope.launch { tiles.remove(tile.id) }
     }
 
-    private fun updateFocusedSticker(transform: (StickerOutline) -> StickerOutline) {
+    internal fun updateFocusedSticker(transform: (StickerOutline) -> StickerOutline) {
         val tile = read().focusedTile ?: return
         val sticker = tile.target as? HomeTileTargetRef.Sticker ?: return
         val retargeted = sticker.copy(outline = transform(sticker.outline))
@@ -764,17 +747,17 @@ class CustomGridCoordinator(
         retargetTile(tile.id, retargeted, emptyList())
     }
 
-    /**
-     * Lets the cursor reach image and sticker tiles, or stops it. Leaving the mode while the cursor
-     * sits on one steps the cursor on so it rests on something it can act on.
-     */
-    fun setDecorEditing(enabled: Boolean) {
-        write { it.copy(decorEditing = enabled, showMenu = false) }
-        if (enabled) return
+    internal fun stepOffDecor() {
         val current = read()
         if (!current.isCellOccupied || current.focusedTile != null) return
         if (!moveFocus(GridDirection2D.RIGHT)) moveFocus(GridDirection2D.LEFT)
     }
+
+    internal fun openFolderChooser() = folderController.openChooser()
+
+    internal fun beginFolderRename() = folderController.beginRename()
+
+    internal fun openFolderAppearance() = appearanceController.open()
 
     fun openFolder(tile: HomeTile) = folderController.open(tile)
 
@@ -811,7 +794,7 @@ class CustomGridCoordinator(
 
     fun activateFolderAppearanceRow(row: FolderAppearanceRow): Boolean = appearanceController.activate(row)
 
-    private fun setFocusedCoverScale(scale: TileCoverScale) {
+    internal fun setFocusedCoverScale(scale: TileCoverScale) {
         val tile = read().focusedTile ?: return
         val tiles = repository ?: return
         scope.launch { tiles.setCoverScale(tile.id, scale) }
@@ -1225,7 +1208,7 @@ class CustomGridCoordinator(
         choosePicture(PicturePurpose.Decor(kind))
     }
 
-    private fun choosePicture(purpose: PicturePurpose) {
+    internal fun choosePicture(purpose: PicturePurpose) {
         write { it.copy(pendingPicture = purpose) }
         openPageChooser(PageChooserKind.DECOR)
     }
@@ -1246,7 +1229,7 @@ class CustomGridCoordinator(
         }
     }
 
-    private fun setFocusedCollectionShowsName(shows: Boolean) {
+    internal fun setFocusedCollectionShowsName(shows: Boolean) {
         val tile = read().focusedTile ?: return
         val collection = tile.target as? HomeTileTargetRef.Collection ?: return
         val retargeted = collection.copy(showName = shows)
@@ -1256,7 +1239,7 @@ class CustomGridCoordinator(
         retargetTile(tile.id, retargeted, tile.playlist)
     }
 
-    private fun setTileCover(tileId: Long, source: TileImageSource?) {
+    internal fun setTileCover(tileId: Long, source: TileImageSource?) {
         val tile = read().tiles.firstOrNull { it.id == tileId } ?: return
         val retargeted = tile.target.withCustomCover(source) ?: return
         write { state ->

@@ -1,0 +1,75 @@
+package com.nendo.argosy.ui.screens.home
+
+import android.view.KeyEvent
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import com.nendo.argosy.ui.components.CustomGridState
+import com.nendo.argosy.ui.components.EditorArea
+import com.nendo.argosy.ui.components.EditorCardStrip
+import com.nendo.argosy.ui.components.EditorLevelPill
+import com.nendo.argosy.ui.components.GamepadHoldTracker
+import com.nendo.argosy.ui.input.GamepadEvent
+import com.nendo.argosy.ui.input.LocalGamepadInputHandler
+import com.nendo.argosy.ui.theme.Dimens
+
+@Composable
+fun BoxScope.HomeGridEditorHost(grid: CustomGridState, viewModel: HomeViewModel) {
+    val editor = grid.editor ?: return
+    val tracker = remember { GamepadHoldTracker() }
+    val gamepad = LocalGamepadInputHandler.current
+    val armed = grid.editorHoldTarget != null
+    DisposableEffect(gamepad, armed) {
+        if (gamepad == null || !armed) return@DisposableEffect onDispose { tracker.forceRelease() }
+        gamepad.setRawKeyEventFilter { event ->
+            when (gamepad.mapKeyToEvent(event.keyCode, event.deviceId)) {
+                GamepadEvent.Confirm -> {
+                    when (event.action) {
+                        KeyEvent.ACTION_DOWN -> tracker.onConfirmKeyDown(isRepeat = event.repeatCount > 0)
+                        KeyEvent.ACTION_UP -> tracker.onConfirmKeyUp()
+                    }
+                    true
+                }
+                GamepadEvent.Back -> if (tracker.isHeld) {
+                    if (event.action == KeyEvent.ACTION_DOWN) tracker.forceRelease()
+                    true
+                } else {
+                    false
+                }
+                else -> tracker.isHeld
+            }
+        }
+        onDispose {
+            tracker.forceRelease()
+            gamepad.setRawKeyEventFilter(null)
+        }
+    }
+    if (grid.isEditing) return
+    EditorLevelPill(
+        level = editor.level,
+        focused = editor.area == EditorArea.PILL,
+        onLevel = viewModel::setEditorLevel,
+        modifier = Modifier
+            .align(Alignment.TopCenter)
+            .padding(top = Dimens.spacingSm)
+    )
+    EditorCardStrip(
+        cards = grid.editorStrip,
+        focusedIndex = editor.cardIndex,
+        focused = editor.area == EditorArea.STRIP,
+        solo = editor.solo,
+        holdTracker = tracker,
+        onFocusCard = viewModel::focusEditorCard,
+        onStepCard = viewModel::stepEditorCard,
+        onActivateCard = viewModel::activateEditorCard,
+        onSlide = viewModel::slideEditorCard,
+        onHoldConfirmed = viewModel::confirmEditorDestructive,
+        modifier = Modifier
+            .align(Alignment.BottomCenter)
+            .padding(bottom = Dimens.spacingSm)
+    )
+}

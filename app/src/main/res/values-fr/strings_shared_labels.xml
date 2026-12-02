@@ -91,23 +91,6 @@
 
     <!-- ================= Custom home-grid tile menu actions ================= -->
 
-    <string name="custom_tile_menu_action_arrange">Déplacer ou redimensionner</string>
-    <string name="custom_tile_menu_action_recurate">Playlist</string>
-    <string name="custom_tile_menu_action_fit_cover">Ajuster la jaquette à la case</string>
-    <string name="custom_tile_menu_action_crop_cover">Rogner la jaquette pour remplir la case</string>
-    <string name="custom_tile_menu_action_show_name">Afficher le nom</string>
-    <string name="custom_tile_menu_action_hide_name">Masquer le nom</string>
-    <string name="custom_tile_menu_action_edit_filters">Filtres</string>
-    <string name="custom_tile_menu_action_edit_tile">Compte ou jeu</string>
-    <string name="custom_tile_menu_action_browse_achievements">Parcourir les succès</string>
-    <string name="custom_tile_menu_action_remove">Retirer la tuile</string>
-    <string name="custom_tile_menu_action_start_game_queue">Lancer la file</string>
-    <string name="custom_tile_menu_action_set_focus_game">Choisir le prochain jeu</string>
-    <string name="custom_tile_menu_action_advance_focus_game">Marquer terminé</string>
-    <string name="custom_tile_menu_action_hidden_tiles">Tuiles masquées</string>
-    <string name="custom_tile_menu_action_page_backdrop">Arrière-plan de cette page</string>
-    <string name="custom_tile_menu_action_page_music">Musique de cette page</string>
-    <string name="custom_tile_menu_action_delete_page">Supprimer la page</string>
     <string name="custom_tile_menu_action_open_on_screen">Ouvrir sur l\'écran %1$d</string>
     <string name="custom_tile_menu_action_play_on_screen">Jouer sur l\'écran %1$d</string>
 
@@ -194,15 +177,4 @@
 
     <string name="reorder_hint_done">Terminé</string>
 
-    <string name="custom_tile_menu_action_move_to_folder">Déplacer dans un dossier</string>
-    <string name="custom_tile_menu_action_rename_folder">Renommer le dossier</string>
-    <string name="custom_tile_menu_action_folder_appearance">Apparence</string>
-    <string name="custom_tile_menu_action_cover_picture">Image de jaquette</string>
-    <string name="custom_tile_menu_action_default_cover">Utiliser la jaquette par défaut</string>
-    <string name="custom_tile_menu_action_sticker_outline_on">Ajouter un contour</string>
-    <string name="custom_tile_menu_action_sticker_outline_off">Retirer le contour</string>
-    <string name="custom_tile_menu_action_sticker_outline_width">Changer l\'épaisseur du contour</string>
-    <string name="custom_tile_menu_action_sticker_outline_color">Changer la couleur du contour</string>
-    <string name="custom_tile_menu_action_edit_decor">Modifier les décorations</string>
-    <string name="custom_tile_menu_action_finish_decor">Terminer les décorations</string>
 </resources>

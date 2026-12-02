@@ -68,18 +68,112 @@
     <!-- Footer hint in the tile picker. Verb: opens the text field for filtering the list. -->
     <string name="home_footer_tile_picker_search">Search</string>
 
-    <!-- Footer hint while rearranging the curated grid. Verb: switches the directions from moving
-         the tile to changing how many cells it covers. -->
-    <string name="home_footer_grid_edit_resize">Resize</string>
-    <!-- Footer hint while rearranging the curated grid. Verb: switches the directions from
-         changing the tile's size back to moving it around the page. -->
-    <string name="home_footer_grid_edit_move">Move</string>
-    <!-- Footer hint while rearranging the curated grid. Verb: drops the tile where it now sits and
-         ends the rearrangement. -->
-    <string name="home_footer_grid_edit_place">Place</string>
-    <!-- Footer hint while rearranging the curated grid. Verb: abandons the rearrangement and puts
-         the tile back where it started. -->
-    <string name="home_footer_grid_edit_cancel">Cancel</string>
+    <!-- Footer hint in the home edit mode. Noun: the triggers switch between editing one tile, one
+         page, or all pages. -->
+    <string name="home_footer_editor_level">Level</string>
+    <!-- Footer hint in the home edit mode. Noun: moves the cursor down into the row of setting
+         cards. -->
+    <string name="home_footer_editor_options">Options</string>
+    <!-- Footer hint in the home edit mode while the setting cards hold the cursor. Noun: moves the
+         cursor back up onto the grid of tiles. -->
+    <string name="home_footer_editor_grid">Grid</string>
+    <!-- Footer hint while a tile is lifted in the home edit mode. Noun: the shoulder buttons make
+         the tile narrower or wider. -->
+    <string name="home_footer_editor_width">Width</string>
+    <!-- Footer hint while a tile is lifted in the home edit mode. Noun: the triggers make the tile
+         shorter or taller. -->
+    <string name="home_footer_editor_height">Height</string>
+    <!-- Footer hint while a tile is lifted in the home edit mode. Noun: steps through how the tile
+         draws its picture. -->
+    <string name="home_footer_editor_look">Look</string>
+    <!-- Footer hint in the home edit mode. Verb: leaves edit mode; changes are already saved. -->
+    <string name="home_footer_editor_done">Done</string>
+    <!-- Footer hint on the Remove tile card. Hold the confirm button down to remove the tile. -->
+    <string name="home_footer_editor_hold_remove">Hold to remove</string>
+    <!-- Footer hint on the Delete page card. Hold the confirm button down to delete the page. -->
+    <string name="home_footer_editor_hold_delete">Hold to delete</string>
+
+    <!-- Home edit mode level pill. Edit the tile under the cursor. -->
+    <string name="home_editor_level_tile">Tile</string>
+    <!-- Home edit mode level pill. Edit the page being shown. -->
+    <string name="home_editor_level_page">Page</string>
+    <!-- Home edit mode level pill. Edit settings shared by every page. -->
+    <string name="home_editor_level_all">All pages</string>
+    <!-- Home edit mode: shown in place of the setting cards when the level has none. -->
+    <string name="home_editor_strip_empty">No settings here</string>
+
+    <!-- Setting card in the home edit mode: how many cells across the tile covers. -->
+    <string name="home_editor_card_width">Width</string>
+    <!-- Setting card in the home edit mode: how many cells down the tile covers. -->
+    <string name="home_editor_card_height">Height</string>
+    <!-- Setting card in the home edit mode. Noun: how the tile draws its picture (cover crop or
+         fit, or a sticker's outline). -->
+    <string name="home_editor_card_look">Look</string>
+    <!-- Setting card in the home edit mode: thickness of a sticker's outline. -->
+    <string name="home_editor_card_outline">Outline</string>
+    <!-- Setting card in the home edit mode: the picture a collection or library tile shows. -->
+    <string name="home_editor_card_cover">Cover picture</string>
+    <!-- Setting card in the home edit mode: whether a collection tile prints its name over its
+         picture. -->
+    <string name="home_editor_card_name">Name</string>
+    <!-- Setting card in the home edit mode. Noun: the rules choosing which games the tile uses. -->
+    <string name="home_editor_card_filters">Filters</string>
+    <!-- Setting card on the RetroAchievements tile: whether it shows the account or one game. -->
+    <string name="home_editor_card_tile_setup">Account or game</string>
+    <!-- Setting card on a collection tile. Verb: start playing the collection in order. -->
+    <string name="home_editor_card_queue_start">Start queue</string>
+    <!-- Setting card on a collection being played in order. Verb: marks the current game done and
+         moves on to the next. -->
+    <string name="home_editor_card_queue_finished">Mark finished</string>
+    <!-- Setting card on a collection being played in order. Verb: pick which game comes next. -->
+    <string name="home_editor_card_queue_next">Choose next game</string>
+    <!-- Setting card on a media tile. Noun: the episodes the tile plays. -->
+    <string name="home_editor_card_playlist">Playlist</string>
+    <!-- Setting card in the home edit mode. Verb: put the tile inside a folder. -->
+    <string name="home_editor_card_folder">Move to folder</string>
+    <!-- Setting card on a folder tile. Verb: give the folder a new name. -->
+    <string name="home_editor_card_rename">Rename</string>
+    <!-- Setting card on a folder tile. Noun: the folder's cover, backdrop and colours. -->
+    <string name="home_editor_card_appearance">Appearance</string>
+    <!-- Setting card in the home edit mode. Verb: take the tile off the page. -->
+    <string name="home_editor_card_remove">Remove tile</string>
+    <!-- Setting card for the page. Noun: the picture behind the page's tiles. -->
+    <string name="home_editor_card_backdrop">Backdrop</string>
+    <!-- Setting card for the page. Noun: what plays while the page is shown. -->
+    <string name="home_editor_card_music">Music</string>
+    <!-- Setting card for the page: tiles this screen is too small to draw. -->
+    <string name="home_editor_card_hidden">Hidden tiles</string>
+    <!-- Setting card for the page. Verb: remove the page and its tiles. -->
+    <string name="home_editor_card_delete_page">Delete page</string>
+
+    <!-- Width card value: the tile stretches to the next tile or the edge of the grid. -->
+    <string name="home_editor_value_fill_row">Fill row</string>
+    <!-- Look card value: the cover fills the cell and loses its edges. -->
+    <string name="home_editor_value_crop">Crop</string>
+    <!-- Look card value: the whole cover shows inside the cell. -->
+    <string name="home_editor_value_fit">Fit</string>
+    <!-- Look card value for a sticker: drawn without an outline. -->
+    <string name="home_editor_value_outline_off">No outline</string>
+    <!-- Look card value for a sticker: drawn with a white outline. -->
+    <string name="home_editor_value_outline_white">White outline</string>
+    <!-- Look card value for a sticker: drawn with a black outline. -->
+    <string name="home_editor_value_outline_black">Black outline</string>
+    <!-- Look card value for a sticker: outline drawn in the theme's accent colour. -->
+    <string name="home_editor_value_outline_accent">Accent outline</string>
+    <!-- Outline card value: outline thickness. -->
+    <string name="home_editor_value_thin">Thin</string>
+    <!-- Outline card value: outline thickness. -->
+    <string name="home_editor_value_medium">Medium</string>
+    <!-- Outline card value: outline thickness. -->
+    <string name="home_editor_value_thick">Thick</string>
+    <!-- Cover picture card value: the tile shows its own art. -->
+    <string name="home_editor_value_cover_default">Default</string>
+    <!-- Cover picture card value: the tile shows a chosen picture. -->
+    <string name="home_editor_value_cover_custom">Custom</string>
+
+    <!-- Hold menu on a grid tile, after the play-on-screen rows. Verb phrase: turn on the editing
+         mode for the home screen. -->
+    <string name="home_tile_menu_edit_home">Edit Home</string>
 
     <!-- Footer hint on the curated grid. Noun: the triggers turn to the previous or next
          page of tiles. -->

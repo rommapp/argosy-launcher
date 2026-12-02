@@ -5,7 +5,9 @@ import com.nendo.argosy.domain.model.HomeLayoutKind
 import com.nendo.argosy.ui.components.AppContextMenuItem
 import com.nendo.argosy.ui.components.AppMenuRow
 import com.nendo.argosy.ui.components.CustomGridState
+import com.nendo.argosy.ui.components.GridEditorState
 import com.nendo.argosy.ui.components.TileEditMode
+import com.nendo.argosy.ui.home.grid.EditorPress
 import com.nendo.argosy.ui.screens.home.delegates.HomeInputActions
 import com.nendo.argosy.ui.screens.home.delegates.HomeInputHandler
 import io.mockk.every
@@ -103,11 +105,13 @@ class HomeDockInputTest {
 
     @Test
     fun `failed tile edit movement cannot enter dock`() {
-        for (mode in listOf(TileEditMode.MOVE, TileEditMode.RESIZE)) {
+        for (mode in listOf(TileEditMode.NONE, TileEditMode.MOVE, TileEditMode.RESIZE)) {
             val (handler, actions) = handler(HomeUiState(layoutKind = HomeLayoutKind.CUSTOM_GRID,
-                customGrid = CustomGridState(editMode = mode)))
+                customGrid = CustomGridState(editMode = mode, editor = GridEditorState())))
+            every { actions.editorMove(GridDirection2D.DOWN) } returns EditorPress.BOUNDARY
             handler.onDown()
             verify(exactly = 0) { actions.focusAppBar() }
+            verify(exactly = 1) { actions.editorMove(GridDirection2D.DOWN) }
         }
     }
 

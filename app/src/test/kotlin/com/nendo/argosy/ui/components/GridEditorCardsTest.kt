@@ -1,0 +1,249 @@
+package com.nendo.argosy.ui.components
+
+import com.nendo.argosy.R
+import com.nendo.argosy.domain.model.FeatureTileKind
+import com.nendo.argosy.domain.model.GridCell
+import com.nendo.argosy.domain.model.HomeGridKind
+import com.nendo.argosy.domain.model.HomeScrollAxis
+import com.nendo.argosy.domain.model.HomeTile
+import com.nendo.argosy.domain.model.HomeTileTargetRef
+import com.nendo.argosy.domain.model.LibraryLinkFilters
+import com.nendo.argosy.domain.model.StickerOutline
+import com.nendo.argosy.domain.model.StickerOutlineColor
+import com.nendo.argosy.domain.model.TileCoverScale
+import com.nendo.argosy.domain.model.TileImageSource
+import com.nendo.argosy.domain.model.TileRect
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class GridEditorCardsTest {
+
+    private val game = HomeTileTargetRef.Game(7L)
+    private val picture = TileImageSource.File("/p.png")
+
+    private fun tile(
+        target: HomeTileTargetRef,
+        rect: TileRect = TileRect(0, 0),
+        coverScale: TileCoverScale = TileCoverScale.CROP,
+        fillRow: Boolean = false,
+        kind: HomeGridKind = HomeGridKind.PAGED
+    ) = HomeTile(
+        id = 1L,
+        pageIndex = 0,
+        rect = rect,
+        target = target,
+        coverScale = coverScale,
+        kind = kind,
+        fillRow = fillRow
+    )
+
+    private fun state(
+        tiles: List<HomeTile>,
+        pages: Int = 2,
+        level: EditorLevel = EditorLevel.TILE,
+        scrollAxis: HomeScrollAxis? = null,
+        supportsRaTileSetup: Boolean = true,
+        supportsFolderRules: Boolean = true
+    ) = CustomGridState(
+        tiles = tiles,
+        page = 0,
+        cell = GridCell(0, 0),
+        columns = 4,
+        rows = 4,
+        storedPages = pages,
+        scrollAxis = scrollAxis,
+        supportsRaTileSetup = supportsRaTileSetup,
+        supportsFolderRules = supportsFolderRules,
+        editor = GridEditorState(level = level)
+    )
+
+    private fun ids(target: HomeTileTargetRef, supportsRaTileSetup: Boolean = true): List<EditorCardId> {
+        val grid = state(listOf(tile(target)), supportsRaTileSetup = supportsRaTileSetup)
+        return grid.editorStrip.map { it.id }
+    }
+
+    @Test
+    fun `a game tile offers size, look, folder and remove`() {
+        assertEquals(
+            listOf(EditorCardId.WIDTH, EditorCardId.HEIGHT, EditorCardId.LOOK, EditorCardId.FOLDER, EditorCardId.REMOVE),
+            ids(game)
+        )
+    }
+
+    @Test
+    fun `the look card selects the tile's own cover scale`() {
+        val crop = lookCard(tile(game, coverScale = TileCoverScale.CROP))!!
+        val fit = lookCard(tile(game, coverScale = TileCoverScale.FIT))!!
+
+        assertEquals(LOOK_COVER_SCALES.indexOf(TileCoverScale.CROP), crop.selected)
+        assertEquals(LOOK_COVER_SCALES.indexOf(TileCoverScale.FIT), fit.selected)
+    }
+
+    @Test
+    fun `a sticker's look covers its outline, and width appears only while outlined`() {
+        val plain = HomeTileTargetRef.Sticker(picture)
+        val outlined = HomeTileTargetRef.Sticker(
+            picture,
+            outline = StickerOutline(enabled = true, color = StickerOutlineColor.BLACK)
+        )
+
+        assertEquals(0, lookCard(tile(plain))!!.selected)
+        assertTrue(EditorCardId.OUTLINE_WIDTH !in ids(plain))
+        assertEquals(LOOK_STICKER_OUTLINES.indexOf(StickerOutlineColor.BLACK), lookCard(tile(outlined))!!.selected)
+        assertTrue(EditorCardId.OUTLINE_WIDTH in ids(outlined))
+    }
+
+    @Test
+    fun `an app tile has no look card`() {
+        assertNull(lookCard(tile(HomeTileTargetRef.App("com.example"))))
+    }
+
+    @Test
+    fun `a collection playing through offers finishing and choosing next, not starting`() {
+        val playing = ids(HomeTileTargetRef.Collection(collectionId = 3L, focusGameId = 11L))
+        val idle = ids(HomeTileTargetRef.Collection(collectionId = 3L))
+
+        assertTrue(EditorCardId.QUEUE_FINISHED in playing)
+        assertTrue(EditorCardId.QUEUE_NEXT in playing)
+        assertTrue(EditorCardId.QUEUE_START !in playing)
+        assertTrue(EditorCardId.QUEUE_START in idle)
+    }
+
+    @Test
+    fun `the cover card reads custom only when a picture is chosen`() {
+        val plain = state(listOf(tile(HomeTileTargetRef.Collection(collectionId = 3L))))
+        val custom = state(listOf(tile(HomeTileTargetRef.Collection(collectionId = 3L, coverSource = picture))))
+
+        assertEquals(0, (plain.editorStrip.first { it.id == EditorCardId.COVER } as EditorCard.Choice).selected)
+        assertEquals(1, (custom.editorStrip.first { it.id == EditorCardId.COVER } as EditorCard.Choice).selected)
+    }
+
+    @Test
+    fun `the name card appears only where a collection draws its name over a picture`() {
+        val named = HomeTileTargetRef.Collection(3L, coverSource = picture, showName = false)
+
+        assertFalse(
+            (state(listOf(tile(named))).editorStrip.first { it.id == EditorCardId.NAME } as EditorCard.Toggle).on
+        )
+        assertTrue(EditorCardId.NAME !in ids(HomeTileTargetRef.Collection(3L)))
+        assertTrue(EditorCardId.NAME !in ids(HomeTileTargetRef.Collection(3L, focusGameId = 11L, coverSource = picture)))
+    }
+
+    @Test
+    fun `the retroachievements tile offers its setup only where the surface can run it`() {
+        val ra = HomeTileTargetRef.Feature(FeatureTileKind.RA_SUMMARY)
+        val card = state(listOf(tile(ra))).editorStrip.first { it.id == EditorCardId.FILTERS }
+
+        assertEquals(R.string.home_editor_card_tile_setup, card.labelRes)
+        assertTrue(EditorCardId.FILTERS !in ids(ra, supportsRaTileSetup = false))
+    }
+
+    @Test
+    fun `filter tiles and auto folders offer filters`() {
+        assertTrue(EditorCardId.FILTERS in ids(HomeTileTargetRef.Feature(FeatureTileKind.RANDOM_GAME)))
+        assertTrue(EditorCardId.FILTERS in ids(HomeTileTargetRef.Feature(FeatureTileKind.LIBRARY_LINK)))
+        assertTrue(EditorCardId.FILTERS in ids(HomeTileTargetRef.Folder(name = "A", rule = LibraryLinkFilters())))
+        assertTrue(EditorCardId.FILTERS !in ids(HomeTileTargetRef.Folder(name = "A")))
+    }
+
+    @Test
+    fun `a folder offers rename and appearance instead of moving into a folder`() {
+        val folder = ids(HomeTileTargetRef.Folder(name = "RPGs"))
+
+        assertTrue(EditorCardId.RENAME in folder)
+        assertEquals(folder.indexOf(EditorCardId.RENAME) + 1, folder.indexOf(EditorCardId.APPEARANCE))
+        assertTrue(EditorCardId.FOLDER !in folder)
+        assertTrue(EditorCardId.APPEARANCE !in ids(game))
+    }
+
+    @Test
+    fun `remove is always the last tile card`() {
+        listOf(game, HomeTileTargetRef.Folder(name = "A"), HomeTileTargetRef.Sticker(picture)).forEach {
+            assertEquals(EditorCardId.REMOVE, ids(it).last())
+        }
+    }
+
+    @Test
+    fun `width steps up to the room left in the row, then fill row`() {
+        val grid = state(listOf(tile(game, rect = TileRect(0, 0, 2, 1))))
+        val width = grid.editorStrip.first { it.id == EditorCardId.WIDTH } as EditorCard.Stepper
+
+        assertEquals(2, width.value)
+        assertEquals(5, width.max)
+        assertEquals(EditorValue.Count(2), width.display)
+    }
+
+    @Test
+    fun `a fill row tile reads as fill row at the top of the width steps`() {
+        val grid = state(listOf(tile(game, fillRow = true)))
+        val width = grid.editorStrip.first { it.id == EditorCardId.WIDTH } as EditorCard.Stepper
+
+        assertEquals(width.max, width.value)
+        assertEquals(EditorValue.Text(R.string.home_editor_value_fill_row), width.display)
+    }
+
+    @Test
+    fun `a grid whose columns scroll offers no fill row step`() {
+        val grid = state(listOf(tile(game, kind = HomeGridKind.SCROLL)), scrollAxis = HomeScrollAxis.HORIZONTAL)
+        val width = grid.editorStrip.first { it.id == EditorCardId.WIDTH } as EditorCard.Stepper
+
+        assertEquals(grid.layoutColumns, width.max)
+    }
+
+    @Test
+    fun `the page level offers backdrop, music and deleting the page`() {
+        val grid = state(listOf(tile(game)), level = EditorLevel.PAGE)
+
+        assertEquals(
+            listOf(EditorCardId.BACKDROP, EditorCardId.MUSIC, EditorCardId.DELETE_PAGE),
+            grid.editorStrip.map { it.id }
+        )
+    }
+
+    @Test
+    fun `the only page cannot be deleted and a scrolling grid has no page backdrop`() {
+        val single = state(listOf(tile(game)), pages = 1, level = EditorLevel.PAGE)
+        val scrolling = state(listOf(tile(game)), scrollAxis = HomeScrollAxis.VERTICAL, level = EditorLevel.PAGE)
+
+        assertTrue(EditorCardId.DELETE_PAGE !in single.editorStrip.map { it.id })
+        assertTrue(EditorCardId.BACKDROP !in scrolling.editorStrip.map { it.id })
+        assertTrue(EditorCardId.MUSIC !in scrolling.editorStrip.map { it.id })
+    }
+
+    @Test
+    fun `hidden tiles are offered at the page level with their count`() {
+        val hidden = HomeTile(id = 2L, pageIndex = 0, rect = TileRect(6, 0), target = HomeTileTargetRef.Game(8L))
+        val grid = state(listOf(tile(game), hidden), level = EditorLevel.PAGE)
+        val card = grid.editorStrip.first { it.id == EditorCardId.HIDDEN_TILES } as EditorCard.Picker
+
+        assertEquals(EditorValue.Count(1), card.display)
+    }
+
+    @Test
+    fun `the all pages level has no cards yet and the strip is empty outside edit mode`() {
+        assertTrue(state(listOf(tile(game)), level = EditorLevel.ALL).editorStrip.isEmpty())
+        assertTrue(state(listOf(tile(game))).copy(editor = null).editorStrip.isEmpty())
+    }
+
+    @Test
+    fun `an empty cell has no tile cards`() {
+        assertTrue(state(emptyList()).editorStrip.isEmpty())
+    }
+
+    @Test
+    fun `the hold target is the focused destructive card while nothing covers the strip`() {
+        val grid = state(listOf(tile(game)))
+        val removeIndex = grid.editorStrip.indexOfFirst { it.id == EditorCardId.REMOVE }
+        val onRemove = grid.copy(editor = GridEditorState(area = EditorArea.STRIP, cardIndex = removeIndex))
+
+        assertEquals(EditorCardId.REMOVE, onRemove.editorHoldTarget)
+        assertNull(onRemove.copy(editor = onRemove.editor?.copy(area = EditorArea.GRID)).editorHoldTarget)
+        assertNull(onRemove.copy(editor = onRemove.editor?.copy(cardIndex = 0)).editorHoldTarget)
+        assertNull(onRemove.copy(showPicker = true).editorHoldTarget)
+        assertNull(onRemove.copy(folderChooser = FolderChooserState(tileId = 1L)).editorHoldTarget)
+        assertNull(onRemove.copy(editMode = TileEditMode.MOVE, editingTileId = 1L).editorHoldTarget)
+    }
+}

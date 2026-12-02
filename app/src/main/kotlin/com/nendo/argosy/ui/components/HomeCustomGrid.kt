@@ -442,7 +442,7 @@ internal fun CustomGridCells(
                 originY = originY,
                 isFocused = isCursor && showCursor,
                 onClick = { onCellTap(GridCell(column, row)) },
-                onLongClick = null,
+                onLongClick = onTileLongPress?.let { handler -> { handler(GridCell(column, row)) } },
                 content = null,
                 outlineEmpty = showEmptyCells,
                 editModeLabel = null,

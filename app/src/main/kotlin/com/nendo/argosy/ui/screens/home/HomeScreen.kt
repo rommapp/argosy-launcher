@@ -148,7 +148,6 @@ import com.nendo.argosy.ui.components.CarouselRail
 import com.nendo.argosy.ui.components.HomeAutoGrid
 import com.nendo.argosy.ui.components.HomeCustomGridPage
 import com.nendo.argosy.ui.components.HomeTilePickerModal
-import com.nendo.argosy.ui.components.TileEditMode
 import com.nendo.argosy.domain.model.HomeFocusPosition
 import com.nendo.argosy.domain.model.HomeLayoutKind
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
@@ -962,6 +961,10 @@ fun HomeScreen(
                                             viewModel.releaseAppBar()
                                             viewModel.setCustomGridCell(cell)
                                         }
+                                        onFocused && grid.isEditMode -> {
+                                            viewModel.setCustomGridCell(cell)
+                                            inputHandler.onConfirm()
+                                        }
                                         onFocused -> inputHandler.onConfirm()
                                         else -> viewModel.setCustomGridCell(cell)
                                     }
@@ -986,7 +989,11 @@ fun HomeScreen(
                                 onTileLongPress = { cell ->
                                     viewModel.releaseAppBar()
                                     viewModel.setCustomGridCell(cell)
-                                    viewModel.openTileMenu()
+                                    if (uiState.customGrid.isEditMode) {
+                                        inputHandler.onConfirm()
+                                    } else {
+                                        viewModel.holdGridCell()
+                                    }
                                 },
                                 onBadgeTap = { index ->
                                     viewModel.releaseAppBar()
@@ -1005,6 +1012,7 @@ fun HomeScreen(
                                 useBoxArt = uiState.boxArt3d,
                                 modifier = Modifier.fillMaxSize()
                             )
+                            HomeGridEditorHost(grid = uiState.customGrid, viewModel = viewModel)
                         }
                         isColumns && !uiState.columns.isLoaded -> LoadingState()
                         isColumns && uiState.columns.columns.isEmpty() -> EmptyState(
@@ -1204,6 +1212,13 @@ fun HomeScreen(
                         stringResource(R.string.home_footer_grid_engaged_fullscreen)
                     val engagedIsMedia = grid.engagedTile?.target is
                         com.nendo.argosy.domain.model.HomeTileTargetRef.Media
+                    val editorLevelLabel = stringResource(R.string.home_footer_editor_level)
+                    val editorOptionsLabel = stringResource(R.string.home_footer_editor_options)
+                    val editorGridLabel = stringResource(R.string.home_footer_editor_grid)
+                    val editorWidthLabel = stringResource(R.string.home_footer_editor_width)
+                    val editorHeightLabel = stringResource(R.string.home_footer_editor_height)
+                    val editorLookLabel = stringResource(R.string.home_footer_editor_look)
+                    val editorDoneLabel = stringResource(R.string.home_footer_editor_done)
                     FooterHints(
                         hints = when {
                             grid.engagedRaTile -> listOf(
@@ -1259,19 +1274,30 @@ fun HomeScreen(
                                 InputButton.Y to
                                     stringResource(R.string.home_footer_tile_picker_search)
                             )
-                            grid.isEditing -> listOf(
-                                InputButton.DPAD to
-                                    grid.editLabelRes?.let { stringResource(it) }.orEmpty(),
-                                InputButton.X to if (grid.editMode == TileEditMode.MOVE) {
-                                    stringResource(R.string.home_footer_grid_edit_resize)
-                                } else {
-                                    stringResource(R.string.home_footer_grid_edit_move)
-                                },
-                                InputButton.A to
-                                    stringResource(R.string.home_footer_grid_edit_place),
-                                InputButton.B to
-                                    stringResource(R.string.home_footer_grid_edit_cancel)
-                            )
+                            grid.editor?.solo != null -> emptyList()
+                            grid.isEditing -> buildList {
+                                add(InputButton.LB_RB to editorWidthLabel)
+                                add(InputButton.LT_RT to editorHeightLabel)
+                                val lifted = grid.editingTile
+                                if (lifted != null && com.nendo.argosy.ui.components.lookCard(lifted) != null) {
+                                    add(InputButton.Y to editorLookLabel)
+                                }
+                                add(InputButton.START to editorDoneLabel)
+                            }
+                            grid.isEditMode -> buildList {
+                                add(InputButton.LT_RT to editorLevelLabel)
+                                if (grid.editor?.area == com.nendo.argosy.ui.components.EditorArea.STRIP) {
+                                    add(InputButton.X to editorGridLabel)
+                                } else if (grid.editorStrip.isNotEmpty()) {
+                                    add(InputButton.X to editorOptionsLabel)
+                                }
+                                val holdCard = grid.focusedEditorCard
+                                    as? com.nendo.argosy.ui.components.EditorCard.Destructive
+                                if (grid.editorHoldTarget != null && holdCard != null) {
+                                    add(InputButton.A to stringResource(holdCard.holdHintRes))
+                                }
+                                add(InputButton.START to editorDoneLabel)
+                            }
                             else -> buildList {
                                 if (!grid.isScrolling) add(rowButtons to gridPageLabel)
                                 grid.confirmLabelRes?.let {
@@ -1303,6 +1329,9 @@ fun HomeScreen(
                                 InputButton.A -> inputHandler.onConfirm()
                                 InputButton.Y -> inputHandler.onSecondaryAction()
                                 InputButton.X -> inputHandler.onContextMenu()
+                                InputButton.LB_RB -> inputHandler.onNextSection()
+                                InputButton.LT_RT -> inputHandler.onNextTrigger()
+                                InputButton.START -> inputHandler.onMenu()
                                 InputButton.SELECT -> com.nendo.argosy.DualScreenManagerHolder.instance?.swapRoles()
                                 else -> Unit
                             }
@@ -1752,8 +1781,7 @@ fun HomeScreen(
                     viewModel.moveTileMenuFocus(index - uiState.customGrid.menuFocusIndex)
                     viewModel.confirmTileMenu()
                 },
-                onDismiss = viewModel::closeTileMenu,
-                dangerFromIndex = uiState.customGrid.menuDangerFromIndex
+                onDismiss = viewModel::closeTileMenu
             )
         }
 

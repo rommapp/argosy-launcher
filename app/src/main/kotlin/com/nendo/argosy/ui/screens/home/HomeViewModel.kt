@@ -1574,11 +1574,62 @@ class HomeViewModel @Inject constructor(
     fun tileMenuActions(): List<com.nendo.argosy.ui.components.CustomTileMenuAction> =
         _uiState.value.customGrid.menuActions
 
-    override fun openTileMenu() = customGrid.openMenu(tileLaunchScreens())
+    override fun holdGridCell() {
+        if (_uiState.value.customGrid.isEditMode) return
+        disengageTile()
+        val screens = tileLaunchScreens()
+        if (screens.isEmpty()) {
+            enterEditMode(com.nendo.argosy.ui.components.EditorLevel.TILE)
+        } else {
+            customGrid.openMenu(screens)
+        }
+    }
+
+    override fun enterEditMode(level: com.nendo.argosy.ui.components.EditorLevel) {
+        disengageTile()
+        releaseAppBar()
+        customGrid.editor.enter(level)
+    }
+
+    override fun exitEditMode() = customGrid.editor.exit()
+
+    override fun editorMove(direction: com.nendo.argosy.domain.model.GridDirection2D) =
+        customGrid.editor.move(direction)
+
+    override fun editorConfirm() = customGrid.editor.confirm()
+
+    override fun editorBack() = customGrid.editor.back()
+
+    override fun editorToggleStrip() = customGrid.editor.toggleStrip()
+
+    override fun editorStepLevel(delta: Int) = customGrid.editor.stepLevel(delta)
+
+    override fun editorStepWidth(delta: Int) = customGrid.editor.stepWidth(delta)
+
+    override fun editorStepHeight(delta: Int) = customGrid.editor.stepHeight(delta)
+
+    override fun editorCycleLook() = customGrid.editor.cycleLook()
+
+    fun setEditorLevel(level: com.nendo.argosy.ui.components.EditorLevel) = customGrid.editor.setLevel(level)
+
+    fun focusEditorCard(index: Int) = customGrid.editor.focusCard(index)
+
+    fun stepEditorCard(index: Int, delta: Int) {
+        customGrid.editor.stepCard(index, delta)
+    }
+
+    fun activateEditorCard(index: Int) {
+        customGrid.editor.activateCard(index)
+    }
+
+    fun slideEditorCard(value: Int) = customGrid.editor.slideTo(value)
+
+    fun confirmEditorDestructive(id: com.nendo.argosy.ui.components.EditorCardId) =
+        customGrid.editor.confirmDestructive(id)
 
     private fun tileLaunchScreens(): List<com.nendo.argosy.ui.components.AppMenuRow.OpenOnScreen> {
         val state = _uiState.value
-        if (state.customGrid.isEditing) return emptyList()
+        if (state.customGrid.isEditMode) return emptyList()
         val launchable = when (val target = state.customGrid.focusedTile?.target) {
             is HomeTileTargetRef.App -> true
             is HomeTileTargetRef.Game -> state.tileGames[target.gameId]?.isDownloaded == true
@@ -1670,8 +1721,6 @@ class HomeViewModel @Inject constructor(
     fun confirmFolderChooserAt(index: Int) = customGrid.confirmFolderChooser(index)
 
     override fun closeFolderChooser() = customGrid.closeFolderChooser()
-
-    override fun finishDecorEditing() = customGrid.setDecorEditing(false)
 
     override fun closeFolderAppearance(): Boolean = customGrid.closeFolderAppearance()
 
@@ -2030,15 +2079,9 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    override fun enterTileMoveMode() = customGrid.enterMoveMode()
+    fun commitTileEdit() = customGrid.commitEdit()
 
-    override fun exitTileMoveMode() = customGrid.commitEdit()
-
-    override fun commitTileEdit() = customGrid.commitEdit()
-
-    override fun cancelTileEdit() = customGrid.cancelEdit()
-
-    override fun toggleTileEditMode() = customGrid.toggleEditMode()
+    fun toggleTileEditMode() = customGrid.toggleEditMode()
 
     override fun advanceFocusGame() = customGrid.advanceFocusGame()
 
@@ -2059,14 +2102,6 @@ class HomeViewModel @Inject constructor(
     fun closePageChooserKeyboard() = customGrid.closePageChooserKeyboard()
 
     fun closePageChooser() = customGrid.closePageChooser()
-
-    override fun moveFocusedTile(
-        direction: com.nendo.argosy.domain.model.GridDirection2D
-    ): Boolean = customGrid.moveFocusedTile(direction)
-
-    override fun resizeFocusedTile(
-        direction: com.nendo.argosy.domain.model.GridDirection2D
-    ): Boolean = customGrid.resizeFocusedTile(direction)
 
     override fun moveGridFocus(direction: GridDirection): AutoGridMove {
         val state = _uiState.value

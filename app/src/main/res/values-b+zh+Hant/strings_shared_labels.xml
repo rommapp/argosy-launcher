@@ -97,23 +97,6 @@
 
     <!-- ================= Custom home-grid tile menu actions ================= -->
 
-    <string name="custom_tile_menu_action_arrange">移動或調整大小</string>
-    <string name="custom_tile_menu_action_recurate">播放清單</string>
-    <string name="custom_tile_menu_action_fit_cover">封面完整顯示於格內</string>
-    <string name="custom_tile_menu_action_crop_cover">裁剪封面以填滿格子</string>
-    <string name="custom_tile_menu_action_show_name">顯示名稱</string>
-    <string name="custom_tile_menu_action_hide_name">隱藏名稱</string>
-    <string name="custom_tile_menu_action_edit_filters">篩選</string>
-    <string name="custom_tile_menu_action_edit_tile">帳號或遊戲</string>
-    <string name="custom_tile_menu_action_browse_achievements">瀏覽成就</string>
-    <string name="custom_tile_menu_action_remove">移除圖塊</string>
-    <string name="custom_tile_menu_action_start_game_queue">依序播放</string>
-    <string name="custom_tile_menu_action_set_focus_game">選擇下一個遊戲</string>
-    <string name="custom_tile_menu_action_advance_focus_game">標記為完成</string>
-    <string name="custom_tile_menu_action_hidden_tiles">隱藏的圖塊</string>
-    <string name="custom_tile_menu_action_page_backdrop">此頁面的背景</string>
-    <string name="custom_tile_menu_action_page_music">此頁面的音樂</string>
-    <string name="custom_tile_menu_action_delete_page">刪除頁面</string>
     <string name="custom_tile_menu_action_open_on_screen">在螢幕 %1$d 上開啟</string>
     <string name="custom_tile_menu_action_play_on_screen">在螢幕 %1$d 上遊玩</string>
 
@@ -199,15 +182,4 @@
 
     <string name="reorder_hint_done">完成</string>
 
-    <string name="custom_tile_menu_action_move_to_folder">移到資料夾</string>
-    <string name="custom_tile_menu_action_rename_folder">重新命名資料夾</string>
-    <string name="custom_tile_menu_action_folder_appearance">外觀</string>
-    <string name="custom_tile_menu_action_cover_picture">封面圖片</string>
-    <string name="custom_tile_menu_action_default_cover">使用預設封面</string>
-    <string name="custom_tile_menu_action_sticker_outline_on">加上外框</string>
-    <string name="custom_tile_menu_action_sticker_outline_off">移除外框</string>
-    <string name="custom_tile_menu_action_sticker_outline_width">變更外框粗細</string>
-    <string name="custom_tile_menu_action_sticker_outline_color">變更外框顏色</string>
-    <string name="custom_tile_menu_action_edit_decor">編輯裝飾</string>
-    <string name="custom_tile_menu_action_finish_decor">完成裝飾編輯</string>
 </resources>

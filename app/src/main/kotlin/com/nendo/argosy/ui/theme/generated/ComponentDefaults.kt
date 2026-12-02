@@ -329,6 +329,16 @@ object ComponentDefaults {
         const val stickerOutlineThickRatio = 0.05f
     }
 
+    object GridEditor {
+        const val cardWidthDp = 148
+        const val cardHeightDp = 84
+        const val soloCardWidthDp = 320
+        const val idleStripAlpha = 0.6f
+        const val fadedCardAlpha = 0.15f
+        const val holdRingStrokeDp = 3
+        const val removeHoldMs = 1000
+    }
+
     object CollectionShowcase {
         const val coverScrollMsPerCover = 1400
         const val coverScrollDwellMs = 2200

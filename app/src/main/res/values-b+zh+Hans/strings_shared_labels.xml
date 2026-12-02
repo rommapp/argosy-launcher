@@ -91,23 +91,6 @@
 
     <!-- ================= Custom home-grid tile menu actions ================= -->
 
-    <string name="custom_tile_menu_action_arrange">移动或调整大小</string>
-    <string name="custom_tile_menu_action_recurate">播放列表</string>
-    <string name="custom_tile_menu_action_fit_cover">封面完整显示于格内</string>
-    <string name="custom_tile_menu_action_crop_cover">裁剪封面以填满格子</string>
-    <string name="custom_tile_menu_action_show_name">显示名称</string>
-    <string name="custom_tile_menu_action_hide_name">隐藏名称</string>
-    <string name="custom_tile_menu_action_edit_filters">筛选</string>
-    <string name="custom_tile_menu_action_edit_tile">账号或游戏</string>
-    <string name="custom_tile_menu_action_browse_achievements">浏览成就</string>
-    <string name="custom_tile_menu_action_remove">移除磁贴</string>
-    <string name="custom_tile_menu_action_start_game_queue">顺序播放</string>
-    <string name="custom_tile_menu_action_set_focus_game">选择下一个游戏</string>
-    <string name="custom_tile_menu_action_advance_focus_game">标记为完成</string>
-    <string name="custom_tile_menu_action_hidden_tiles">隐藏的磁贴</string>
-    <string name="custom_tile_menu_action_page_backdrop">此页面的背景</string>
-    <string name="custom_tile_menu_action_page_music">此页面的音乐</string>
-    <string name="custom_tile_menu_action_delete_page">删除页面</string>
     <string name="custom_tile_menu_action_open_on_screen">在屏幕 %1$d 上打开</string>
     <string name="custom_tile_menu_action_play_on_screen">在屏幕 %1$d 上开始</string>
 
@@ -186,15 +169,4 @@
 
     <string name="reorder_hint_done">完成</string>
 
-    <string name="custom_tile_menu_action_move_to_folder">移到文件夹</string>
-    <string name="custom_tile_menu_action_rename_folder">重命名文件夹</string>
-    <string name="custom_tile_menu_action_folder_appearance">外观</string>
-    <string name="custom_tile_menu_action_cover_picture">封面图片</string>
-    <string name="custom_tile_menu_action_default_cover">使用默认封面</string>
-    <string name="custom_tile_menu_action_sticker_outline_on">添加描边</string>
-    <string name="custom_tile_menu_action_sticker_outline_off">移除描边</string>
-    <string name="custom_tile_menu_action_sticker_outline_width">更改描边粗细</string>
-    <string name="custom_tile_menu_action_sticker_outline_color">更改描边颜色</string>
-    <string name="custom_tile_menu_action_edit_decor">编辑装饰</string>
-    <string name="custom_tile_menu_action_finish_decor">完成装饰编辑</string>
 </resources>

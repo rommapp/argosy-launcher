@@ -91,23 +91,6 @@
 
     <!-- ================= Custom home-grid tile menu actions ================= -->
 
-    <string name="custom_tile_menu_action_arrange">Переместить или изменить размер</string>
-    <string name="custom_tile_menu_action_recurate">Плейлист</string>
-    <string name="custom_tile_menu_action_fit_cover">Вписать обложку в ячейку</string>
-    <string name="custom_tile_menu_action_crop_cover">Обрезать обложку, чтобы заполнить ячейку</string>
-    <string name="custom_tile_menu_action_show_name">Показывать название</string>
-    <string name="custom_tile_menu_action_hide_name">Скрыть название</string>
-    <string name="custom_tile_menu_action_edit_filters">Фильтры</string>
-    <string name="custom_tile_menu_action_edit_tile">Аккаунт или игра</string>
-    <string name="custom_tile_menu_action_browse_achievements">Просмотреть достижения</string>
-    <string name="custom_tile_menu_action_remove">Убрать плитку</string>
-    <string name="custom_tile_menu_action_start_game_queue">Начать очередь</string>
-    <string name="custom_tile_menu_action_set_focus_game">Выбрать следующую игру</string>
-    <string name="custom_tile_menu_action_advance_focus_game">Отметить пройденной</string>
-    <string name="custom_tile_menu_action_hidden_tiles">Скрытые плитки</string>
-    <string name="custom_tile_menu_action_page_backdrop">Фон для этой страницы</string>
-    <string name="custom_tile_menu_action_page_music">Музыка для этой страницы</string>
-    <string name="custom_tile_menu_action_delete_page">Удалить страницу</string>
     <string name="custom_tile_menu_action_open_on_screen">Открыть на экране %1$d</string>
     <string name="custom_tile_menu_action_play_on_screen">Играть на экране %1$d</string>
 
@@ -195,15 +178,4 @@
 
     <string name="reorder_hint_done">Готово</string>
 
-    <string name="custom_tile_menu_action_move_to_folder">Переместить в папку</string>
-    <string name="custom_tile_menu_action_rename_folder">Переименовать папку</string>
-    <string name="custom_tile_menu_action_folder_appearance">Оформление</string>
-    <string name="custom_tile_menu_action_cover_picture">Изображение обложки</string>
-    <string name="custom_tile_menu_action_default_cover">Использовать обложку по умолчанию</string>
-    <string name="custom_tile_menu_action_sticker_outline_on">Добавить контур</string>
-    <string name="custom_tile_menu_action_sticker_outline_off">Убрать контур</string>
-    <string name="custom_tile_menu_action_sticker_outline_width">Изменить толщину контура</string>
-    <string name="custom_tile_menu_action_sticker_outline_color">Изменить цвет контура</string>
-    <string name="custom_tile_menu_action_edit_decor">Изменить украшения</string>
-    <string name="custom_tile_menu_action_finish_decor">Закончить с украшениями</string>
 </resources>

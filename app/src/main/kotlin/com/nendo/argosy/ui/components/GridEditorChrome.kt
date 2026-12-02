@@ -129,7 +129,7 @@ fun EditorCardStrip(
     }
     val index = focusedIndex.coerceIn(0, cards.lastIndex)
     val listState = rememberLazyListState()
-    LaunchedEffect(index, cards.size) {
+    LaunchedEffect(index, cards.size, focused, solo?.cardId) {
         listState.animateScrollToItemCentered(index, reduced)
     }
     LazyRow(
@@ -394,4 +394,5 @@ private fun EditorValue.text(): String = when (this) {
     is EditorValue.Text -> stringResource(res)
     is EditorValue.Count -> value.toString()
     is EditorValue.Quantity -> androidx.compose.ui.res.pluralStringResource(res, count, count)
+    is EditorValue.Named -> name
 }

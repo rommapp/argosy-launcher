@@ -230,6 +230,19 @@
     <string name="home_editor_value_auto_add_auto">Automatically</string>
     <!-- Add new games card value: the grid asks before placing each downloaded game. -->
     <string name="home_editor_value_auto_add_prompt">Ask first</string>
+    <!-- Backdrop card value: nothing is drawn behind the page's tiles. -->
+    <string name="home_editor_value_backdrop_none">None</string>
+    <!-- Backdrop card value: a picture file chosen from storage is drawn behind the tiles. -->
+    <string name="home_editor_value_backdrop_image">Image</string>
+    <!-- Backdrop card value: a game's artwork is drawn behind the tiles. -->
+    <string name="home_editor_value_backdrop_game_art">Game art</string>
+    <!-- Backdrop card value: soft drifting colours taken from the focused game's cover are drawn
+         behind the tiles. -->
+    <string name="home_editor_value_backdrop_cover_glow">Cover glow</string>
+    <!-- Music card value: the launcher's own background music keeps playing on this page. -->
+    <string name="home_editor_value_music_launcher">Launcher</string>
+    <!-- Music card value: the page plays the sound of the video tile that is playing on it. -->
+    <string name="home_editor_value_music_tile">Video tile</string>
 
     <!-- Hold menu on a grid tile, after the play-on-screen rows. Verb phrase: turn on the editing
          mode for the home screen. -->

@@ -492,6 +492,12 @@ val hints = buildList {
 | `ModalScaffold` (`ui/primitives/ModalScaffold.kt`) | V2 scrim + GlassPanel shell; pure visuals, captures no input | 0.55 black |
 | `ArgosyConfirmModalHost` (`ui/primitives/ConfirmModal.kt`) | V2 confirm modal host; pushes onto the modal input stack in the composition that opens it | - |
 
+The alphas above are the Solid material. Scrims come from `materialScrim()` / `materialDim()`
+(`ui/components/FrostedSurface.kt`), which lighten them by `surfaceMaterial.translucentScrimRatio`
+when Theme > Surfaces > Material is Translucent or Glass. Panel, row, focus, header and chrome
+fills come from `Modifier.surfaceMaterial(role, shape)` or `materialColor(role)`; never write
+`background(colorScheme.surface)` or `accent.copy(alpha).compositeOver(surface)` for a new surface.
+
 ### Current Input-Routing Infrastructure (settings)
 
 - `ArgosyConfirmModalHost` is the standard way to show a confirm modal WITH input

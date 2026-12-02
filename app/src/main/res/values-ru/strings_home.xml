@@ -95,6 +95,12 @@
     <string name="home_editor_value_auto_add_off">Выкл</string>
     <string name="home_editor_value_auto_add_auto">Автоматически</string>
     <string name="home_editor_value_auto_add_prompt">Спрашивать</string>
+    <string name="home_editor_value_backdrop_none">Нет</string>
+    <string name="home_editor_value_backdrop_image">Изображение</string>
+    <string name="home_editor_value_backdrop_game_art">Арт игры</string>
+    <string name="home_editor_value_backdrop_cover_glow">Свечение обложки</string>
+    <string name="home_editor_value_music_launcher">Лаунчер</string>
+    <string name="home_editor_value_music_tile">Видеоплитка</string>
     <string name="home_footer_editor_hold_delete_section">Удерживайте для удаления</string>
 
     <string name="home_footer_grid_page">Страница</string>

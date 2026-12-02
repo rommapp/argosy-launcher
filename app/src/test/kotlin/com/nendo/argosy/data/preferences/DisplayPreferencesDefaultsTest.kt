@@ -39,6 +39,8 @@ class DisplayPreferencesDefaultsTest {
         assertEquals(display.backdropPreset, user.backdropPreset)
         assertEquals(display.backdropEdgeStyle, user.backdropEdgeStyle)
         assertEquals(display.backdropMotion, user.backdropMotion)
+        assertEquals(display.surfaceMaterial, user.surfaceMaterial)
+        assertEquals(display.surfaceMaterialStrength, user.surfaceMaterialStrength)
         assertEquals(display.boxArtBorderStyle, user.boxArtBorderStyle)
         assertEquals(display.glassBorderTint, user.glassBorderTint)
         assertEquals(display.boxArtOuterEffectThickness, user.boxArtOuterEffectThickness)

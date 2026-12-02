@@ -1212,6 +1212,9 @@ class SettingsViewModel @Inject constructor(
     fun resetToDefaultSecondaryColor() = displayDelegate.resetToDefaultSecondaryColor(viewModelScope)
     fun adjustSurfaceTintBleed(delta: Int) = displayDelegate.adjustSurfaceTintBleed(viewModelScope, delta)
     fun cycleSurfaceTintBleed() = displayDelegate.cycleSurfaceTintBleed(viewModelScope)
+    fun setSurfaceMaterial(material: com.nendo.argosy.data.preferences.SurfaceMaterial) =
+        displayDelegate.setSurfaceMaterial(viewModelScope, material)
+    fun adjustSurfaceMaterialStrength(delta: Int) = displayDelegate.adjustSurfaceMaterialStrength(viewModelScope, delta)
     fun setBackdropEnabled(enabled: Boolean) = displayDelegate.setBackdropEnabled(viewModelScope, enabled)
     fun setBackdropPreset(preset: com.nendo.argosy.data.preferences.BackdropPreset) = displayDelegate.setBackdropPreset(viewModelScope, preset)
     fun cycleBackdropPreset(direction: Int = 1) = displayDelegate.cycleBackdropPreset(viewModelScope, direction)

@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -14,7 +15,7 @@ import com.nendo.argosy.ui.components.EditorLevel
 import com.nendo.argosy.ui.components.EditorLevelPill
 import com.nendo.argosy.ui.components.EditorPageThumbRow
 import com.nendo.argosy.ui.components.FullScreenPicker
-import com.nendo.argosy.ui.components.InputButton
+import com.nendo.argosy.ui.components.frostedVisualChromeHeight
 import com.nendo.argosy.ui.theme.Dimens
 
 /**
@@ -33,7 +34,7 @@ fun GridEditorPresentation(
             .fillMaxSize()
             .padding(bottom = bottomInset)
     ) {
-        if (chrome.showsControls) {
+        if (chrome.showsControls && chrome.picker == null) {
             EditorLevelPill(
                 level = chrome.level,
                 focused = chrome.pillFocused,
@@ -42,12 +43,13 @@ fun GridEditorPresentation(
                 onLevel = { onCommand(GridEditorCommand.SetLevel(it)) },
                 modifier = Modifier
                     .align(Alignment.TopCenter)
-                    .padding(top = Dimens.spacingLg)
+                    .padding(top = Dimens.spacingLg + frostedVisualChromeHeight + Dimens.spacingSm)
             )
             Column(
                 verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm),
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
                     .padding(bottom = Dimens.spacingSm)
             ) {
                 if (chrome.level == EditorLevel.ALL) {
@@ -84,14 +86,7 @@ fun GridEditorPresentation(
                 onDismiss = { onCommand(GridEditorCommand.DismissPicker) },
                 onQueryChange = { onCommand(GridEditorCommand.SetPickerQuery(it)) },
                 onOpenKeyboard = { onCommand(GridEditorCommand.OpenPickerSearch) },
-                onCloseKeyboard = { onCommand(GridEditorCommand.ClosePickerKeyboard) },
-                onHintClick = { button ->
-                    when (button) {
-                        InputButton.LB_RB -> onCommand(GridEditorCommand.CyclePickerTab(1))
-                        InputButton.Y -> onCommand(GridEditorCommand.OpenPickerSearch)
-                        else -> Unit
-                    }
-                }
+                onCloseKeyboard = { onCommand(GridEditorCommand.ClosePickerKeyboard) }
             )
         }
     }

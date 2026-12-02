@@ -4,6 +4,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import kotlin.math.abs
+import kotlin.math.ceil
 
 private val Defaults = ComponentDefaults.CoverGlow
 
@@ -14,9 +15,11 @@ private val Defaults = ComponentDefaults.CoverGlow
 data class CoverGlowPalette(val base: Color, val orbs: List<Color>)
 
 /**
- * Expands a cover's sampled colours into [orbCount] orbs, each a hue and lightness variation of one
- * seed, over a base tinted by the first seed. Empty [seeds] means the cover gave nothing to sample;
- * [fallback], a theme colour, then stands in desaturated.
+ * Expands a cover's sampled colours into [orbCount] orbs over a base tinted by the dominant seed.
+ * The dominant seed, the first of [coverGlowSeedOrder], owns the largest orbs; the others take the
+ * smaller ones. Each orb keeps most of its seed's lightness and saturation and shifts its hue by a
+ * few degrees. Empty [seeds] means the cover gave nothing to sample; [fallback], a theme colour, then
+ * stands in desaturated.
  */
 fun coverGlowPalette(
     seeds: List<Color>,
@@ -25,18 +28,21 @@ fun coverGlowPalette(
     orbCount: Int = Defaults.orbCount
 ): CoverGlowPalette {
     val fromCover = seeds.isNotEmpty()
-    val sources = seeds.ifEmpty { listOf(fallback) }.map { it.toHsl() }
+    val sources = coverGlowSeedOrder(seeds.ifEmpty { listOf(fallback) }).map { it.toHsl() }
     val saturationScale = if (fromCover) 1f else Defaults.fallbackSaturationRatio
     val floor = if (isDarkTheme) Defaults.orbLightnessMinDark else Defaults.orbLightnessMinLight
     val ceiling = if (isDarkTheme) Defaults.orbLightnessMaxDark else Defaults.orbLightnessMaxLight
     val alpha = if (isDarkTheme) Defaults.orbAlphaDark else Defaults.orbAlphaLight
-    val orbs = List(orbCount.coerceAtLeast(1)) { index ->
-        val seed = sources[index.mod(sources.size)]
+    val count = orbCount.coerceAtLeast(1)
+    val seedIndices = coverGlowOrbSeedIndices(count, sources.size)
+    val orbs = List(count) { index ->
+        val seed = sources[seedIndices[index]]
         val hue = (seed.hue + Defaults.hueShiftsDegrees.coverGlowCyclic(index)).mod(DEGREES_PER_TURN)
         val saturation = (seed.saturation * saturationScale).coerceIn(0f, Defaults.orbSaturationMaxRatio)
         val anchored = floor + (ceiling - floor) * seed.lightness
+        val kept = (anchored + (seed.lightness - anchored) * Defaults.orbLightnessKeepRatio).coerceIn(floor, ceiling)
         val step = Defaults.lightnessSteps.coverGlowCyclic(index)
-        val stepped = if (anchored + step in floor..ceiling) anchored + step else anchored - step
+        val stepped = if (kept + step in floor..ceiling) kept + step else kept - step
         Color.hsl(hue, saturation, stepped.coerceIn(floor, ceiling), alpha)
     }
     val tint = sources.first()
@@ -60,6 +66,34 @@ fun CoverGlowPalette.lerpTo(other: CoverGlowPalette, fraction: Float): CoverGlow
             lerp(orbs.getOrElse(index) { target.copy(alpha = 0f) }, target, t)
         }
     )
+}
+
+internal fun coverGlowSeedOrder(seeds: List<Color>): List<Color> =
+    seeds.withIndex()
+        .sortedByDescending { (rank, seed) -> coverGlowSeedScore(seed, rank) }
+        .map { it.value }
+
+internal fun coverGlowSeedScore(seed: Color, rank: Int): Float {
+    val weights = Defaults.seedRankWeights
+    val weight = if (weights.isEmpty()) 1f else weights[rank.coerceIn(0, weights.size - 1)]
+    val chroma = maxOf(seed.red, seed.green, seed.blue) - minOf(seed.red, seed.green, seed.blue)
+    val hue = seed.toHsl().hue
+    val warm = chroma > 0f &&
+        (hue <= Defaults.warmHueMaxDegrees || hue >= Defaults.warmHueWrapDegrees)
+    return weight * chroma * if (warm) 1f + Defaults.warmHueBonusRatio else 1f
+}
+
+internal fun coverGlowOrbSeedIndices(orbCount: Int, seedCount: Int): List<Int> {
+    val bySize = (0 until orbCount).sortedByDescending { Defaults.orbRadiusRatios.coverGlowCyclic(it) }
+    val dominantCount = ceil(orbCount * Defaults.dominantOrbShareRatio).toInt().coerceIn(1, orbCount)
+    val seeds = IntArray(orbCount)
+    bySize.forEachIndexed { rank, orb ->
+        seeds[orb] = when {
+            rank < dominantCount || seedCount <= 1 -> 0
+            else -> 1 + (rank - dominantCount).mod(seedCount - 1)
+        }
+    }
+    return seeds.toList()
 }
 
 private const val DEGREES_PER_TURN = 360f

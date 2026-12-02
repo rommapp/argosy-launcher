@@ -95,6 +95,12 @@
     <string name="home_editor_value_auto_add_off">Desligado</string>
     <string name="home_editor_value_auto_add_auto">Automaticamente</string>
     <string name="home_editor_value_auto_add_prompt">Perguntar primeiro</string>
+    <string name="home_editor_value_backdrop_none">Nenhum</string>
+    <string name="home_editor_value_backdrop_image">Imagem</string>
+    <string name="home_editor_value_backdrop_game_art">Arte do jogo</string>
+    <string name="home_editor_value_backdrop_cover_glow">Brilho da capa</string>
+    <string name="home_editor_value_music_launcher">Launcher</string>
+    <string name="home_editor_value_music_tile">Bloco de vídeo</string>
     <string name="home_footer_editor_hold_delete_section">Segure para excluir</string>
 
     <string name="home_footer_grid_page">Página</string>

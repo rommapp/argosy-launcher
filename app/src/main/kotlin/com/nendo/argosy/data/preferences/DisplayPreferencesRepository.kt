@@ -31,6 +31,8 @@ data class DisplayPreferences(
     val secondaryColor: Int? = null,
     val tertiaryColor: Int? = null,
     val surfaceTintBleed: Int = 0,
+    val surfaceMaterial: SurfaceMaterial = SurfaceMaterial.AUTO,
+    val surfaceMaterialStrength: Int = ComponentDefaults.SurfaceMaterial.strengthDefault,
     val backdropEnabled: Boolean = false,
     val backdropPreset: BackdropPreset = BackdropPreset.DOTS,
     val backdropCellSize: Int = ComponentDefaults.SurfaceBackdrop.cellSizeDefaultDp,
@@ -159,6 +161,8 @@ class DisplayPreferencesRepository @Inject constructor(
         val SECONDARY_COLOR = intPreferencesKey("secondary_color")
         val TERTIARY_COLOR = intPreferencesKey("tertiary_color")
         val SURFACE_TINT_BLEED = intPreferencesKey("surface_tint_bleed")
+        val SURFACE_MATERIAL = stringPreferencesKey("surface_material")
+        val SURFACE_MATERIAL_STRENGTH = intPreferencesKey("surface_material_strength")
         val BACKDROP_ENABLED = booleanPreferencesKey("backdrop_enabled")
         val BACKDROP_PRESET = stringPreferencesKey("backdrop_preset")
         val BACKDROP_CELL_SIZE = intPreferencesKey("backdrop_cell_size")
@@ -274,6 +278,10 @@ class DisplayPreferencesRepository @Inject constructor(
             secondaryColor = prefs[Keys.SECONDARY_COLOR],
             tertiaryColor = prefs[Keys.TERTIARY_COLOR],
             surfaceTintBleed = prefs[Keys.SURFACE_TINT_BLEED] ?: 0,
+            surfaceMaterial = SurfaceMaterial.fromString(prefs[Keys.SURFACE_MATERIAL]),
+            surfaceMaterialStrength = clampSurfaceMaterialStrength(
+                prefs[Keys.SURFACE_MATERIAL_STRENGTH] ?: ComponentDefaults.SurfaceMaterial.strengthDefault
+            ),
             backdropEnabled = prefs[Keys.BACKDROP_ENABLED] ?: false,
             backdropPreset = BackdropPreset.fromString(prefs[Keys.BACKDROP_PRESET]),
             backdropCellSize = prefs[Keys.BACKDROP_CELL_SIZE] ?: ComponentDefaults.SurfaceBackdrop.cellSizeDefaultDp,
@@ -423,6 +431,14 @@ class DisplayPreferencesRepository @Inject constructor(
 
     suspend fun setSurfaceTintBleed(bleed: Int) {
         dataStore.edit { it[Keys.SURFACE_TINT_BLEED] = bleed.coerceIn(0, 100) }
+    }
+
+    suspend fun setSurfaceMaterial(material: SurfaceMaterial) {
+        dataStore.edit { it[Keys.SURFACE_MATERIAL] = material.name }
+    }
+
+    suspend fun setSurfaceMaterialStrength(strength: Int) {
+        dataStore.edit { it[Keys.SURFACE_MATERIAL_STRENGTH] = clampSurfaceMaterialStrength(strength) }
     }
 
     suspend fun setBackdropEnabled(enabled: Boolean) {

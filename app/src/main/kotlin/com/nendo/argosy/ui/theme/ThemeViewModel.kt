@@ -22,8 +22,10 @@ import com.nendo.argosy.data.preferences.SystemIconPadding
 import com.nendo.argosy.data.preferences.SystemIconPosition
 import androidx.compose.ui.text.font.FontFamily
 import com.nendo.argosy.data.preferences.FontSlot
+import com.nendo.argosy.data.preferences.SurfaceMaterial
 import com.nendo.argosy.data.preferences.ThemeMode
 import com.nendo.argosy.data.preferences.UserPreferences
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.hardware.AmbientLedContext
 import com.nendo.argosy.hardware.AmbientLedManager
@@ -53,6 +55,8 @@ data class ThemeState(
     val secondaryColor: Int? = null,
     val tertiaryColor: Int? = null,
     val surfaceTintBleed: Int = 0,
+    val surfaceMaterial: SurfaceMaterial = SurfaceMaterial.AUTO,
+    val surfaceMaterialStrength: Int = ComponentDefaults.SurfaceMaterial.strengthDefault,
     val surfaceBackdrop: BackdropConfig = BackdropConfig(),
     val boxArtShape: BoxArtShape = BoxArtShape.STANDARD,
     val boxArtCornerRadius: BoxArtCornerRadius = BoxArtCornerRadius.MEDIUM,
@@ -197,6 +201,8 @@ fun UserPreferences.toThemeState(): ThemeState = ThemeState(
     secondaryColor = secondaryColor,
     tertiaryColor = tertiaryColor,
     surfaceTintBleed = surfaceTintBleed,
+    surfaceMaterial = surfaceMaterial,
+    surfaceMaterialStrength = surfaceMaterialStrength,
     surfaceBackdrop = BackdropConfig(
         enabled = backdropEnabled,
         preset = backdropPreset,

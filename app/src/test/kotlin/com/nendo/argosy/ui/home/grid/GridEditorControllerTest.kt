@@ -6,6 +6,8 @@ import com.nendo.argosy.domain.model.CustomGridConfig
 import com.nendo.argosy.domain.model.GridAxis
 import com.nendo.argosy.domain.model.GridCell
 import com.nendo.argosy.domain.model.GridDirection2D
+import com.nendo.argosy.domain.model.HomeGridKind
+import com.nendo.argosy.domain.model.HomeScrollAxis
 import com.nendo.argosy.domain.model.HomeTile
 import com.nendo.argosy.domain.model.HomeTileTargetRef
 import com.nendo.argosy.domain.model.StickerOutlineColor
@@ -292,6 +294,23 @@ class GridEditorControllerTest {
         assertEquals(EditorPress.DONE, editor.stepWidth(-1))
         assertEquals(false, state.editingFillRow)
         assertEquals(4, state.editingRect?.columnSpan)
+    }
+
+    @Test
+    fun `width on a grid whose columns scroll stops at the columns the screen shows`() {
+        state = state.copy(
+            tiles = listOf(game.copy(kind = HomeGridKind.SCROLL)),
+            scrollAxis = HomeScrollAxis.HORIZONTAL
+        )
+        editor.enter(EditorLevel.TILE)
+        editor.confirm()
+
+        repeat(3) { assertEquals(EditorPress.DONE, editor.stepWidth(1)) }
+        assertEquals(4, state.editingRect?.columnSpan)
+        assertEquals(EditorPress.BOUNDARY, editor.stepWidth(1))
+        assertEquals(4, state.editingRect?.columnSpan)
+        assertEquals(EditorPress.DONE, editor.stepWidth(-1))
+        assertEquals(3, state.editingRect?.columnSpan)
     }
 
     @Test

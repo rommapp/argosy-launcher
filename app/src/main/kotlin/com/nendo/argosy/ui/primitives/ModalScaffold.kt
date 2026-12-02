@@ -16,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
+import com.nendo.argosy.ui.components.materialDim
 import com.nendo.argosy.ui.input.ModalPresenceEffect
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.Motion
@@ -49,7 +50,7 @@ fun ModalScaffold(
             modifier = modifier
                 .fillMaxSize()
                 .then(
-                    if (scrim) Modifier.background(Color.Black.copy(alpha = 0.55f))
+                    if (scrim) Modifier.background(materialDim(Color.Black.copy(alpha = 0.55f)))
                     else Modifier
                 )
                 .clickableNoFocus { onDismiss() },

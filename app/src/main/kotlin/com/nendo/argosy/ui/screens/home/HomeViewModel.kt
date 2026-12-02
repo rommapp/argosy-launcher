@@ -183,6 +183,8 @@ class HomeViewModel @Inject constructor(
         monthlyRecap.onHomeHidden()
     }
 
+    private val homeStarted = MutableStateFlow(false)
+
     val quickNavigationEnabled: StateFlow<Boolean> get() = quickNavigationSource.enabled
 
     override fun quickNavigation(): Boolean = quickNavigationSource.enabled.value
@@ -1258,15 +1260,20 @@ class HomeViewModel @Inject constructor(
     }
 
     private fun observeEditorRequests() {
-        combine(
-            homeEditorRequest.pending,
-            _uiState.map { it.layoutKind }.distinctUntilChanged()
-        ) { level, kind -> level != null && kind == HomeLayoutKind.CUSTOM_GRID }
-            .distinctUntilChanged()
-            .onEach { ready ->
-                if (ready) homeEditorRequest.consume()?.let(::enterEditMode)
-            }
+        homeEditorRequest.claims(
+            showing = homeStarted,
+            customGrid = _uiState.map { it.layoutKind == HomeLayoutKind.CUSTOM_GRID }
+        )
+            .onEach(::enterEditMode)
             .launchIn(viewModelScope)
+    }
+
+    /**
+     * Whether this Home is composed in a started activity, the one condition under which it takes a
+     * pending edit-mode request.
+     */
+    fun setHomeStarted(started: Boolean) {
+        homeStarted.value = started
     }
 
     /**

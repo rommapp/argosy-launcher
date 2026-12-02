@@ -9,6 +9,8 @@ import com.nendo.argosy.data.preferences.BackdropEdgeStyle
 import com.nendo.argosy.data.preferences.BackdropMotion
 import com.nendo.argosy.data.preferences.BackdropPreset
 import com.nendo.argosy.data.preferences.BackdropVertexIcon
+import com.nendo.argosy.data.preferences.SurfaceMaterial
+import com.nendo.argosy.data.preferences.clampSurfaceMaterialStrength
 import com.nendo.argosy.ui.theme.AccentHue
 import com.nendo.argosy.ui.theme.GRIP_RESERVE_MAX_PERCENT
 import com.nendo.argosy.ui.theme.GRIP_RESERVE_MIN_PERCENT
@@ -203,6 +205,27 @@ class DisplaySettingsDelegate @Inject constructor(
     fun cycleSurfaceTintBleed(scope: CoroutineScope) {
         val next = (_state.value.surfaceTintBleed + 10) % 110
         setSurfaceTintBleed(scope, next)
+    }
+
+    fun setSurfaceMaterial(scope: CoroutineScope, material: SurfaceMaterial) {
+        scope.launch {
+            preferencesRepository.setSurfaceMaterial(material)
+            _state.update { it.copy(surfaceMaterial = material) }
+        }
+    }
+
+    fun setSurfaceMaterialStrength(scope: CoroutineScope, strength: Int) {
+        val clamped = clampSurfaceMaterialStrength(strength)
+        scope.launch {
+            preferencesRepository.setSurfaceMaterialStrength(clamped)
+            _state.update { it.copy(surfaceMaterialStrength = clamped) }
+        }
+    }
+
+    fun adjustSurfaceMaterialStrength(scope: CoroutineScope, delta: Int) {
+        val current = _state.value.surfaceMaterialStrength
+        val newValue = clampSurfaceMaterialStrength(current + delta)
+        if (newValue != current) setSurfaceMaterialStrength(scope, newValue)
     }
 
     private fun updateBackdrop(scope: CoroutineScope, write: suspend () -> Unit, transform: (BackdropConfig) -> BackdropConfig) {

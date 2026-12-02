@@ -65,7 +65,6 @@ sealed interface GridEditorCommand {
     data class ActivateThumb(val index: Int) : GridEditorCommand
     data class SelectPickerTab(val index: Int) : GridEditorCommand
     data class SelectPickerRow(val index: Int) : GridEditorCommand
-    data class CyclePickerTab(val delta: Int) : GridEditorCommand
     data class SetPickerQuery(val query: String) : GridEditorCommand
     data object OpenPickerSearch : GridEditorCommand
     data object ClosePickerKeyboard : GridEditorCommand

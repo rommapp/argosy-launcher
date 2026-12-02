@@ -73,6 +73,7 @@ import com.nendo.argosy.ui.theme.AccentHue
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.Motion
+import com.nendo.argosy.ui.theme.SurfaceRole
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.util.clickableNoFocus
@@ -108,11 +109,13 @@ fun QuickSettingsPanel(
         modifier = modifier.fillMaxSize(),
         contentAlignment = Alignment.CenterEnd
     ) {
-        val scrim = if (theme.isDark) {
-            Color.Black.copy(alpha = ComponentDefaults.Launcher.overlayDarkAlpha)
-        } else {
-            Color.White.copy(alpha = ComponentDefaults.Launcher.overlayLightAlpha)
-        }
+        val scrim = materialDim(
+            if (theme.isDark) {
+                Color.Black.copy(alpha = ComponentDefaults.Launcher.overlayDarkAlpha)
+            } else {
+                Color.White.copy(alpha = ComponentDefaults.Launcher.overlayLightAlpha)
+            }
+        )
         AnimatedVisibility(
             visible = isVisible,
             enter = fadeIn(tween(phase)),
@@ -139,7 +142,7 @@ fun QuickSettingsPanel(
             Row(
                 modifier = Modifier
                     .fillMaxHeight()
-                    .background(theme.surfaceBase)
+                    .surfaceMaterial(SurfaceRole.PANEL, base = theme.surfaceBase)
             ) {
                 Column(
                     modifier = Modifier
@@ -230,7 +233,7 @@ private fun QuickSettingsRail(
         modifier = Modifier
             .width(Dimens.quickPanelRailWidth)
             .fillMaxHeight()
-            .background(theme.surfaceRaised)
+            .background(materialColor(SurfaceRole.PANEL, theme.surfaceRaised))
             .padding(vertical = Dimens.spacingSm),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {

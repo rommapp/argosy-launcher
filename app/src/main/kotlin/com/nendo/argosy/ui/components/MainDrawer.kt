@@ -34,6 +34,7 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.VideoLibrary
 import com.nendo.argosy.ui.quaypass.QuayPassIcons
+import androidx.compose.material3.DrawerDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -60,6 +61,7 @@ import com.nendo.argosy.ui.drawerRouteAt
 import com.nendo.argosy.ui.components.friends.SocialAvatar
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.SurfaceRole
 import com.nendo.argosy.ui.navigation.Screen
 
 @Composable
@@ -71,7 +73,12 @@ fun MainDrawer(
     onNavigate: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    ModalDrawerSheet(modifier = modifier.width(Dimens.navDrawerWidth)) {
+    ModalDrawerSheet(
+        modifier = modifier
+            .width(Dimens.navDrawerWidth)
+            .surfaceMaterial(SurfaceRole.PANEL, DrawerDefaults.shape, DrawerDefaults.modalContainerColor),
+        drawerContainerColor = Color.Transparent
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxHeight()

@@ -95,6 +95,12 @@
     <string name="home_editor_value_auto_add_off">Aus</string>
     <string name="home_editor_value_auto_add_auto">Automatisch</string>
     <string name="home_editor_value_auto_add_prompt">Vorher fragen</string>
+    <string name="home_editor_value_backdrop_none">Keiner</string>
+    <string name="home_editor_value_backdrop_image">Bild</string>
+    <string name="home_editor_value_backdrop_game_art">Spielgrafik</string>
+    <string name="home_editor_value_backdrop_cover_glow">Cover-Leuchten</string>
+    <string name="home_editor_value_music_launcher">Launcher</string>
+    <string name="home_editor_value_music_tile">Videokachel</string>
     <string name="home_footer_editor_hold_delete_section">Zum Löschen halten</string>
 
     <string name="home_footer_grid_page">Seite</string>

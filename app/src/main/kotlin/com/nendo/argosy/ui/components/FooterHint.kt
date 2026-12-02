@@ -546,52 +546,5 @@ fun SubtleFooterBar(
     modifier: Modifier = Modifier,
     onHintClick: ((InputButton) -> Unit)? = null
 ) {
-    var measuredWidth by remember { mutableIntStateOf(0) }
-    val quiet = hints.all { isObviousHint(it.first) }
-    var displayHints by remember { mutableStateOf(hints) }
-    if (!quiet) displayHints = hints
-    val collapseProgress = footerCollapseProgress(quiet)
-
-    val filteredHints = filterHintsByWidth(
-        displayHints,
-        measuredWidth = measuredWidth,
-        tappable = onHintClick != null,
-        buttonOf = { it.first },
-        labelOf = { it.second },
-        priorityOf = { it.first.hidePriority() }
-    )
-
-    val dpadHints = filteredHints.filter { it.first.category() == HintCategory.DPAD }
-    val faceHints = filteredHints.filter { it.first.category() == HintCategory.FACE }
-        .sortedBy { it.first.faceButtonPriority() }
-
-    val backgroundColor = footerSurfaceColor()
-
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .onSizeChanged { measuredWidth = it.width }
-            .footerCollapse(collapseProgress)
-            .heightIn(min = Dimens.footerHeight)
-            .frostedSurface(
-                shape = RectangleShape,
-                color = backgroundColor
-            )
-            .padding(horizontal = Dimens.spacingMd),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingLg)) {
-            dpadHints.forEach { (button, action) ->
-                TappableFooterHint(button, action, onHintClick)
-            }
-        }
-
-        Spacer(modifier = Modifier.weight(1f))
-
-        Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingLg)) {
-            faceHints.forEach { (button, action) ->
-                TappableFooterHint(button, action, onHintClick)
-            }
-        }
-    }
+    FooterBar(hints = hints, modifier = modifier, onHintClick = onHintClick)
 }

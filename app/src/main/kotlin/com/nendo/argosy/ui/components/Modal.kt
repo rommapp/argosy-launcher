@@ -32,8 +32,8 @@ import androidx.compose.ui.unit.dp
 import com.nendo.argosy.ui.input.ModalPresenceEffect
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.generated.DimensionTokens
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import com.nendo.argosy.ui.theme.LocalUiScale
+import com.nendo.argosy.ui.theme.SurfaceRole
 
 @Composable
 fun Modal(
@@ -51,9 +51,9 @@ fun Modal(
     content: @Composable ColumnScope.() -> Unit
 ) {
     ModalPresenceEffect()
-    val isDarkTheme = LocalLauncherTheme.current.isDarkTheme
-    val overlayColor = if (isDarkTheme) Color.Black.copy(alpha = 0.7f) else Color.White.copy(alpha = 0.5f)
+    val overlayColor = materialScrim()
     val scale = LocalUiScale.current.scale
+    val panelShape = RoundedCornerShape(Dimens.radiusPanel)
 
     BoxWithConstraints(
         modifier = Modifier
@@ -72,8 +72,8 @@ fun Modal(
                     if (fillHeight) Modifier.fillMaxHeight()
                     else Modifier.heightIn(max = modalMaxHeight)
                 )
-                .clip(RoundedCornerShape(Dimens.radiusPanel))
-                .background(MaterialTheme.colorScheme.surface)
+                .clip(panelShape)
+                .surfaceMaterial(SurfaceRole.PANEL, panelShape)
                 .clickableNoFocus {}
         ) {
             Column(
@@ -133,8 +133,7 @@ fun CenteredModal(
     content: @Composable ColumnScope.() -> Unit
 ) {
     ModalPresenceEffect()
-    val isDarkTheme = LocalLauncherTheme.current.isDarkTheme
-    val overlayColor = if (isDarkTheme) Color.Black.copy(alpha = 0.7f) else Color.White.copy(alpha = 0.5f)
+    val overlayColor = materialScrim()
     val scale = LocalUiScale.current.scale
 
     BoxWithConstraints(
@@ -149,10 +148,7 @@ fun CenteredModal(
         Column(
             modifier = modifier
                 .width(modalWidth)
-                .background(
-                    MaterialTheme.colorScheme.surface,
-                    RoundedCornerShape(Dimens.radiusPanel)
-                )
+                .surfaceMaterial(SurfaceRole.PANEL, RoundedCornerShape(Dimens.radiusPanel))
                 .clickableNoFocus {}
                 .padding(Dimens.spacingLg),
             horizontalAlignment = Alignment.CenterHorizontally
@@ -215,8 +211,7 @@ fun NestedModal(
     content: @Composable ColumnScope.() -> Unit
 ) {
     ModalPresenceEffect()
-    val isDarkTheme = LocalLauncherTheme.current.isDarkTheme
-    val overlayColor = if (isDarkTheme) Color.Black.copy(alpha = 0.5f) else Color.White.copy(alpha = 0.35f)
+    val overlayColor = materialScrim(nested = true)
     val scale = LocalUiScale.current.scale
 
     BoxWithConstraints(
@@ -231,10 +226,7 @@ fun NestedModal(
         Column(
             modifier = modifier
                 .width(modalWidth)
-                .background(
-                    MaterialTheme.colorScheme.surface,
-                    RoundedCornerShape(Dimens.radiusPanel)
-                )
+                .surfaceMaterial(SurfaceRole.PANEL, RoundedCornerShape(Dimens.radiusPanel))
                 .clickableNoFocus {}
                 .padding(Dimens.spacingLg),
             horizontalAlignment = Alignment.CenterHorizontally

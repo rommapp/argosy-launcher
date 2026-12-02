@@ -366,8 +366,6 @@
     <string name="ui_media_tile_error_series_not_synced">Nenhum episódio foi sincronizado para esta série ainda</string>
 
     <string name="ui_tile_picker_title">ADICIONAR À GRADE</string>
-    <string name="ui_grid_picker_hint_source">Origem</string>
-    <string name="ui_grid_picker_hint_search">Buscar</string>
     <string name="ui_tile_picker_title_track_game">RASTREAR UM JOGO</string>
     <string name="ui_tile_picker_empty_games">Nenhum jogo instalado para adicionar</string>
     <string name="ui_tile_picker_empty_collections">Nenhuma coleção ainda</string>

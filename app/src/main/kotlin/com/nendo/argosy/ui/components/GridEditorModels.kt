@@ -3,6 +3,8 @@ package com.nendo.argosy.ui.components
 import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 import com.nendo.argosy.R
+import com.nendo.argosy.data.local.entity.PageAudioKind
+import com.nendo.argosy.data.local.entity.PageBackgroundKind
 import com.nendo.argosy.data.model.SortOption
 import com.nendo.argosy.data.model.SourceFilter
 import com.nendo.argosy.ui.common.folderOutlineLabelRes
@@ -132,6 +134,11 @@ sealed interface EditorValue {
     data class Text(@StringRes val res: Int) : EditorValue
     data class Count(val value: Int) : EditorValue
     data class Quantity(@PluralsRes val res: Int, val count: Int) : EditorValue
+
+    /**
+     * A value named by the user's own data, such as a track's file name, shown as it is.
+     */
+    data class Named(val name: String) : EditorValue
 }
 
 val TileFilterRow.cardId: EditorCardId
@@ -415,7 +422,7 @@ fun pageCards(state: CustomGridState): List<EditorCard> = buildList {
     if (state.isOnAddPage) return@buildList
     val look = state.currentPageSettings
     val lookStep = ComponentDefaults.GridEditor.lookSliderStep
-    add(EditorCard.Picker(EditorCardId.BACKDROP, R.string.home_editor_card_backdrop))
+    add(EditorCard.Picker(EditorCardId.BACKDROP, R.string.home_editor_card_backdrop, backdropValue(look)))
     add(
         EditorCard.Slider(
             id = EditorCardId.BLUR,
@@ -437,7 +444,7 @@ fun pageCards(state: CustomGridState): List<EditorCard> = buildList {
             step = lookStep
         )
     )
-    add(EditorCard.Picker(EditorCardId.MUSIC, R.string.home_editor_card_music))
+    add(EditorCard.Picker(EditorCardId.MUSIC, R.string.home_editor_card_music, musicValue(look)))
     if (state.focusedCollection?.focusGameId != null) {
         add(EditorCard.Picker(EditorCardId.FOCUS_GAME, R.string.home_editor_card_focus_game))
     }
@@ -470,6 +477,33 @@ fun pageCards(state: CustomGridState): List<EditorCard> = buildList {
                 R.string.home_footer_editor_hold_delete
             )
         )
+    }
+}
+
+/**
+ * What the Backdrop card reads for a page or section: the kind of backdrop it draws.
+ */
+fun backdropValue(look: GridPageSettings): EditorValue = EditorValue.Text(
+    when (look.backgroundKind) {
+        PageBackgroundKind.NONE -> R.string.home_editor_value_backdrop_none
+        PageBackgroundKind.FILE -> R.string.home_editor_value_backdrop_image
+        PageBackgroundKind.GAME_ART -> R.string.home_editor_value_backdrop_game_art
+        PageBackgroundKind.COVER_GLOW -> R.string.home_editor_value_backdrop_cover_glow
+    }
+)
+
+/**
+ * What the Music card reads for a page or section: the launcher's music, the playing video tile's
+ * sound, or the chosen track by its file name.
+ */
+fun musicValue(look: GridPageSettings): EditorValue {
+    val track = look.audioPath?.takeIf { look.audioKind == PageAudioKind.THEME }
+        ?.let { java.io.File(it).nameWithoutExtension }
+        ?.takeIf { it.isNotBlank() }
+    return when {
+        track != null -> EditorValue.Named(track)
+        look.audioKind == PageAudioKind.TILE -> EditorValue.Text(R.string.home_editor_value_music_tile)
+        else -> EditorValue.Text(R.string.home_editor_value_music_launcher)
     }
 }
 
@@ -569,11 +603,10 @@ private fun axisCard(id: EditorCardId, @StringRes labelRes: Int, axis: GridAxis)
     )
 
 private fun widthCard(state: CustomGridState, tile: HomeTile): EditorCard.Stepper {
-    val columns = state.layoutColumns
-    val room = (columns - tile.rect.columnIndex).coerceAtLeast(1)
+    val room = state.columnSpanCeiling(tile.rect.columnIndex)
     val floor = tile.minSpan.coerceAtMost(room)
-    val fillable = measuresFillRows(columns)
-    val ceiling = if (fillable) room + 1 else room
+    val fillable = measuresFillRows(state.layoutColumns)
+    val ceiling = if (fillable) room + 1 else maxOf(room, tile.rect.columnSpan)
     return if (tile.fillRow && fillable) {
         EditorCard.Stepper(
             id = EditorCardId.WIDTH,

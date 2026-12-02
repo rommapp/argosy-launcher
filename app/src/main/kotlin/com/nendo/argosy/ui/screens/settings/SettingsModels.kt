@@ -265,6 +265,9 @@ data class DisplayState(
     val primaryColor: Int? = null,
     val secondaryColor: Int? = null,
     val surfaceTintBleed: Int = 0,
+    val surfaceMaterial: com.nendo.argosy.data.preferences.SurfaceMaterial =
+        com.nendo.argosy.data.preferences.SurfaceMaterial.AUTO,
+    val surfaceMaterialStrength: Int = com.nendo.argosy.ui.theme.generated.ComponentDefaults.SurfaceMaterial.strengthDefault,
     val surfaceBackdrop: BackdropConfig = BackdropConfig(),
     val displayFontName: String? = null,
     val bodyFontName: String? = null,

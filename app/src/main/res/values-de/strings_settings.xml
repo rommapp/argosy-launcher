@@ -104,6 +104,14 @@
     <string name="settings_theme_accent_footer_title">Akzentfarbe für Footer</string>
     <string name="settings_theme_accent_footer_subtitle">Akzentfarbe als Footer-Hintergrund verwenden</string>
     <string name="settings_theme_tint_bleed_title">Oberflächentönung</string>
+    <string name="settings_theme_section_surfaces">Oberflächen</string>
+    <string name="settings_theme_material_title">Material</string>
+    <string name="settings_theme_material_subtitle">Wie Bedienfelder und Menüs über dem Hintergrund liegen. Auto wird über Cover-Leuchten durchscheinend.</string>
+    <string name="settings_theme_material_auto">Auto</string>
+    <string name="settings_theme_material_solid">Deckend</string>
+    <string name="settings_theme_material_translucent">Durchscheinend</string>
+    <string name="settings_theme_material_glass">Glas</string>
+    <string name="settings_theme_material_strength_title">Materialstärke</string>
 
     <string name="settings_theme_backdrop_title">Hintergrundmuster</string>
     <string name="settings_theme_backdrop_subtitle_off">Aus</string>
@@ -788,7 +796,7 @@
     <string name="settings_backdrop_section_layers">Ebenen</string>
 
     <string name="settings_backdrop_enabled_title">Hintergrundmuster</string>
-    <string name="settings_backdrop_enabled_subtitle">Gekacheltes Muster hinter Menüs und dem Begleitbildschirm</string>
+    <string name="settings_backdrop_enabled_subtitle">Hinter Menüs und dem Begleitbildschirm gezeichnet</string>
 
     <string name="settings_backdrop_preset_title">Muster</string>
     <string name="settings_backdrop_preset_dots">Punkte</string>

@@ -127,11 +127,109 @@ class CoverGlowPaletteTest {
         assertEquals(count, starts.distinct().size)
     }
 
+    private val skyBlue = Color(0xFF5C94FC)
+    private val marioYellow = Color(0xFFFCC010)
+    private val marioRed = Color(0xFFE03020)
+
+    @Test
+    fun aWarmSaturatedSecondaryOutranksACoolerPrimary() {
+        assertEquals(marioYellow, coverGlowSeedOrder(listOf(skyBlue, marioYellow)).first())
+        assertEquals(marioRed, coverGlowSeedOrder(listOf(skyBlue, marioRed)).first())
+    }
+
+    @Test
+    fun theWarmSeedLeadsInEitherExtractionOrder() {
+        assertEquals(marioYellow, coverGlowSeedOrder(listOf(marioYellow, skyBlue)).first())
+        assertEquals(marioYellow, coverGlowSeedOrder(listOf(skyBlue, marioYellow)).first())
+    }
+
+    @Test
+    fun equalSeedsKeepExtractionOrder() {
+        val first = Color(0xFF3060C0)
+        val second = Color(0xFF3060C0)
+        assertEquals(listOf(first, second), coverGlowSeedOrder(listOf(first, second)))
+        assertEquals(listOf(red, teal), coverGlowSeedOrder(listOf(red, teal)))
+    }
+
+    @Test
+    fun raisingASeedsChromaNeverDemotesIt() {
+        var promoted = false
+        (0..10).forEach { step ->
+            val grey = 0.5f
+            val spread = step / 20f
+            val secondary = Color(grey + spread, grey, grey - spread)
+            val leads = coverGlowSeedOrder(listOf(skyBlue, secondary)).first() == secondary
+            if (promoted) assertTrue("demoted at step $step", leads)
+            promoted = promoted || leads
+        }
+        assertTrue(promoted)
+    }
+
+    @Test
+    fun marioCoverGlowsYellowAndRedOnTheLargestOrbs() {
+        val palette = coverGlowPalette(listOf(skyBlue, marioYellow, marioRed), themePrimary, isDarkTheme = true)
+        val bySize = palette.orbs.indices.sortedByDescending {
+            ComponentDefaults.CoverGlow.orbRadiusRatios.coverGlowCyclic(it)
+        }
+        val dominantCount = kotlin.math.ceil(palette.orbs.size * ComponentDefaults.CoverGlow.dominantOrbShareRatio).toInt()
+        bySize.take(dominantCount).forEach { orb ->
+            val hue = hueOf(palette.orbs[orb])
+            assertTrue("orb $orb hue $hue is not yellow", hue in 35f..55f)
+        }
+        val secondLargestFamily = hueOf(palette.orbs[bySize[dominantCount]])
+        assertTrue("next orb hue $secondLargestFamily is not red", secondLargestFamily < 20f || secondLargestFamily > 340f)
+        assertTrue(palette.base.red > palette.base.blue)
+    }
+
+    @Test
+    fun dominantOrbsVaryTheHueByOnlyAFewDegrees() {
+        val palette = coverGlowPalette(listOf(marioYellow, skyBlue), themePrimary, isDarkTheme = true)
+        val seedIndices = coverGlowOrbSeedIndices(palette.orbs.size, 2)
+        val dominantHues = palette.orbs.indices.filter { seedIndices[it] == 0 }.map { hueOf(palette.orbs[it]) }
+        val spread = dominantHues.max() - dominantHues.min()
+        assertTrue("hue spread $spread", spread <= MAX_DOMINANT_HUE_SPREAD)
+    }
+
+    @Test
+    fun aBrightSeedKeepsMostOfItsChroma() {
+        val palette = coverGlowPalette(listOf(marioYellow), themePrimary, isDarkTheme = true)
+        palette.orbs.forEach { orb ->
+            assertTrue(
+                "orb chroma ${chroma(orb)} vs seed ${chroma(marioYellow)}",
+                chroma(orb.copy(alpha = 1f)) >= chroma(marioYellow) * MIN_KEPT_CHROMA_RATIO
+            )
+        }
+    }
+
+    @Test
+    fun theLargestOrbsTakeTheDominantSeed() {
+        val indices = coverGlowOrbSeedIndices(5, 3)
+        val bySize = (0 until 5).sortedByDescending { ComponentDefaults.CoverGlow.orbRadiusRatios.coverGlowCyclic(it) }
+        assertEquals(listOf(0, 0, 0, 1, 2), bySize.map { indices[it] })
+        assertEquals(List(5) { 0 }, coverGlowOrbSeedIndices(5, 1))
+        assertEquals(listOf(0), coverGlowOrbSeedIndices(1, 2))
+    }
+
+    private fun hueOf(color: Color): Float {
+        val max = maxOf(color.red, color.green, color.blue)
+        val min = minOf(color.red, color.green, color.blue)
+        val c = max - min
+        if (c <= 0f) return 0f
+        val sector = when (max) {
+            color.red -> ((color.green - color.blue) / c).mod(6f)
+            color.green -> (color.blue - color.red) / c + 2f
+            else -> (color.red - color.green) / c + 4f
+        }
+        return (sector * 60f).mod(360f)
+    }
+
     private fun chroma(color: Color): Float =
         maxOf(color.red, color.green, color.blue) - minOf(color.red, color.green, color.blue)
 
     private companion object {
         const val ALPHA_TOLERANCE = 0.01f
         const val CHANNEL_TOLERANCE = 0.01f
+        const val MAX_DOMINANT_HUE_SPREAD = 12f
+        const val MIN_KEPT_CHROMA_RATIO = 0.7f
     }
 }

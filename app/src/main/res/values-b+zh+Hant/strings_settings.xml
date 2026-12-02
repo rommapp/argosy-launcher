@@ -85,6 +85,14 @@
     <string name="settings_theme_accent_footer_title">頁尾使用強調色</string>
     <string name="settings_theme_accent_footer_subtitle">頁尾背景使用強調色</string>
     <string name="settings_theme_tint_bleed_title">表面色調</string>
+    <string name="settings_theme_section_surfaces">表面</string>
+    <string name="settings_theme_material_title">材質</string>
+    <string name="settings_theme_material_subtitle">面板與選單疊在背景上的方式。自動會在封面光暈上變為半透明。</string>
+    <string name="settings_theme_material_auto">自動</string>
+    <string name="settings_theme_material_solid">實色</string>
+    <string name="settings_theme_material_translucent">半透明</string>
+    <string name="settings_theme_material_glass">玻璃</string>
+    <string name="settings_theme_material_strength_title">材質強度</string>
 
     <string name="settings_theme_backdrop_title">介面背景</string>
     <string name="settings_theme_backdrop_subtitle_off">關閉</string>
@@ -730,7 +738,7 @@
     <string name="settings_backdrop_section_layers">圖層</string>
 
     <string name="settings_backdrop_enabled_title">介面背景</string>
-    <string name="settings_backdrop_enabled_subtitle">選單與隨附螢幕背後的重複圖案</string>
+    <string name="settings_backdrop_enabled_subtitle">顯示在選單與隨附螢幕背後</string>
 
     <string name="settings_backdrop_preset_title">圖案</string>
     <string name="settings_backdrop_preset_dots">圓點</string>

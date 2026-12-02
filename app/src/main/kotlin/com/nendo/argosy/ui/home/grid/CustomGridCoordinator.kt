@@ -608,7 +608,7 @@ class CustomGridCoordinator(
         val current = read()
         val tile = current.editingTile ?: return false
         val floor = tile.minSpan
-        val columnCeiling = (current.layoutColumns - tile.rect.columnIndex).coerceAtLeast(1)
+        val columnCeiling = current.columnSpanCeiling(tile.rect.columnIndex)
         val rowCeiling = (current.layoutRows - tile.rect.rowIndex).coerceAtLeast(1)
         val columnSpan = (target.columnIndex - tile.rect.columnIndex + 1)
             .coerceIn(floor.coerceAtMost(columnCeiling), columnCeiling)
@@ -673,6 +673,7 @@ class CustomGridCoordinator(
         val floor = tile.minSpan
         if (resized.columnSpan < floor || resized.rowSpan < floor) return false
         if (!resized.withinBounds(current.layoutColumns, current.layoutRows)) return false
+        if (horizontal && grow && resized.columnSpan > current.columnSpanCeiling(resized.columnIndex)) return false
         write { it.copy(editingRect = resized) }
         return true
     }

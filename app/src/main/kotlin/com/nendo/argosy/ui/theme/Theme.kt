@@ -2,6 +2,7 @@ package com.nendo.argosy.ui.theme
 
 import android.animation.ValueAnimator
 import android.content.res.Configuration
+import android.os.Build
 import android.graphics.Color as AndroidColor
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
@@ -435,12 +436,22 @@ fun ProvideArgosyThemeLocals(
         animatorsEnabled = ValueAnimator.areAnimatorsEnabled()
     )
 
+    val surfaceMaterials = SurfaceMaterials(
+        material = resolveSurfaceMaterial(
+            stored = themeState.surfaceMaterial,
+            backdrop = themeState.surfaceBackdrop,
+            sdkInt = Build.VERSION.SDK_INT
+        ),
+        strength = surfaceMaterialStrength(themeState.surfaceMaterialStrength)
+    )
+
     CompositionLocalProvider(
         LocalMotionTier provides motionTier,
         LocalUiScale provides uiScaleConfig,
         LocalLauncherTheme provides launcherConfig,
         LocalArgosyTheme provides argosyThemeTokens(palette),
         LocalSurfaceBackdrop provides themeState.surfaceBackdrop,
+        LocalSurfaceMaterials provides surfaceMaterials,
         LocalBackdropStamps provides stampProvider,
         LocalCoverGlowSource provides glowSource,
         LocalBoxArtStyle provides boxArtStyle,

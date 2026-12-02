@@ -494,6 +494,7 @@ internal fun CustomGridCells(
                 coverScale = tile.coverScale,
                 editModeLabel = editModeLabel.takeIf { tile.id == editingTileId },
                 isOverlapped = tile.id in overlappedTileIds,
+                yieldsToDrop = tile.id == editingTileId && dropTargetId != null,
                 dragOffset = if (tile.id == editingTileId) {
                     dragOffset
                 } else {
@@ -563,13 +564,28 @@ private fun CustomGridCellBox(
     onPlaybackPosition: (String, Long) -> Unit = { _, _ -> },
     onTakeAudio: () -> Unit = {},
     onReleaseAudio: () -> Unit = {},
-    interactive: Boolean = true
+    interactive: Boolean = true,
+    yieldsToDrop: Boolean = false
 ) {
     val theme = LocalArgosyTheme.current
     val boxArtStyle = com.nendo.argosy.ui.theme.LocalBoxArtStyle.current
     val shape = RoundedCornerShape(boxArtStyle.cornerRadiusDp)
     val width = cellWidth * rect.columnSpan + gap * (rect.columnSpan - 1)
     val height = cellHeight * rect.rowSpan + gap * (rect.rowSpan - 1)
+    val reduced = com.nendo.argosy.ui.theme.reducedMotion()
+    val dropScale by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = if (yieldsToDrop) ComponentDefaults.GridEditor.dropPreviewScale else 1f,
+        animationSpec = if (reduced) {
+            androidx.compose.animation.core.snap()
+        } else {
+            androidx.compose.animation.core.tween(
+                com.nendo.argosy.ui.theme.Motion.durationMicro,
+                easing = com.nendo.argosy.ui.theme.Motion.argosyEase
+            )
+        },
+        label = "drop-preview-scale"
+    )
+    val dropAlpha = if (yieldsToDrop) ComponentDefaults.GridEditor.dropPreviewAlpha else 1f
     val placement = Modifier
         .zIndex(
             when {
@@ -585,6 +601,9 @@ private fun CustomGridCellBox(
         .graphicsLayer {
             translationX = dragOffset.x
             translationY = dragOffset.y
+            scaleX = dropScale
+            scaleY = dropScale
+            alpha = dropAlpha
         }
         .size(width, height)
 
@@ -775,6 +794,7 @@ private fun CustomGridCellBox(
         val keepsWholeCover = boxArtStyle.nativeAspectRatio || coverScale == TileCoverScale.FIT
         val art = gameTileArt(customCoverPath = customCover, useBoxArt = useBoxArt)
         val shapePicture = art.shapePicturePath
+        val drawnArt = com.nendo.argosy.ui.common.rememberResolvedArt(game.id)
         val artRatio = when {
             !keepsWholeCover -> tileRatio
             shapePicture != null -> com.nendo.argosy.ui.common.rememberCoverAspectRatio(
@@ -782,9 +802,9 @@ private fun CustomGridCellBox(
                 fallback = boxArtStyle.aspectRatio
             )
             else -> com.nendo.argosy.ui.common.rememberGameArtAspectRatio(
-                game = game,
+                game = game.copy(box3dPath = drawnArt?.box3dPath ?: game.box3dPath),
                 useBoxArt = art.drawsBoxArt,
-                coverPath = game.coverPath,
+                coverPath = drawnArt?.coverPath ?: game.coverPath,
                 fallback = boxArtStyle.aspectRatio
             )
         }

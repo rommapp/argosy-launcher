@@ -153,7 +153,8 @@ internal val themeBackdropLayout = SettingsLayout<ThemeBackdropItem, ThemeBackdr
     }
 )
 
-private fun backdropPresetLabelRes(preset: BackdropPreset): Int = when (preset) {
+@StringRes
+internal fun backdropPresetLabelRes(preset: BackdropPreset): Int = when (preset) {
     BackdropPreset.DOTS -> R.string.settings_backdrop_preset_dots
     BackdropPreset.SCANLINES -> R.string.settings_backdrop_preset_scanlines
     BackdropPreset.HEX -> R.string.settings_backdrop_preset_hex

@@ -897,7 +897,7 @@ private fun routeAudioConfirm(vm: SettingsViewModel, state: SettingsUiState): In
 
 private fun routeThemeConfirm(vm: SettingsViewModel, state: SettingsUiState): InputResult {
     when (themeItemAtFocusIndex(state.focusedIndex)) {
-        ThemeItem.Mode -> return InputResult.handled(SoundType.SILENT)
+        ThemeItem.Mode, ThemeItem.Material, ThemeItem.MaterialStrength -> return InputResult.handled(SoundType.SILENT)
         ThemeItem.TintBleed -> vm.cycleSurfaceTintBleed()
         ThemeItem.AccentFooter -> vm.setUseAccentColorFooter(!state.display.useAccentColorFooter)
         ThemeItem.Backdrop -> vm.navigateToThemeBackdrop()

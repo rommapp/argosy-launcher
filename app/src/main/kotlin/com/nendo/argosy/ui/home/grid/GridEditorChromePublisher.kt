@@ -92,7 +92,6 @@ fun CustomGridCoordinator.runGridEditorCommand(command: GridEditorCommand) {
         is GridEditorCommand.ActivateThumb -> editor.activateThumb(command.index)
         is GridEditorCommand.SelectPickerTab -> pickers.selectTab(command.index)
         is GridEditorCommand.SelectPickerRow -> pickers.selectRow(command.index)
-        is GridEditorCommand.CyclePickerTab -> pickers.cycleTab(command.delta)
         is GridEditorCommand.SetPickerQuery -> pickers.setQuery(command.query)
         GridEditorCommand.OpenPickerSearch -> pickers.openSearch()
         GridEditorCommand.ClosePickerKeyboard -> pickers.closeKeyboard()

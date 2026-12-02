@@ -277,6 +277,14 @@
     <string name="settings_theme_accent_footer_subtitle">Usar cor de destaque no fundo do rodapé</string>
     <!-- Row title. Noun phrase: how much of the accent colour bleeds into panels and cards. -->
     <string name="settings_theme_tint_bleed_title">Tint de Superfície</string>
+    <string name="settings_theme_section_surfaces">Superfícies</string>
+    <string name="settings_theme_material_title">Material</string>
+    <string name="settings_theme_material_subtitle">Como painéis e menus ficam sobre o plano de fundo. Automático fica translúcido sobre Brilho da capa.</string>
+    <string name="settings_theme_material_auto">Automático</string>
+    <string name="settings_theme_material_solid">Sólido</string>
+    <string name="settings_theme_material_translucent">Translúcido</string>
+    <string name="settings_theme_material_glass">Vidro</string>
+    <string name="settings_theme_material_strength_title">Intensidade do Material</string>
 
     <!-- Row opening the settings for the pattern drawn behind full screens. Noun phrase. -->
     <string name="settings_theme_backdrop_title">Plano de Fundo</string>
@@ -1457,7 +1465,7 @@
     <!-- Row title. Noun phrase: the pattern drawn behind full screens. -->
     <string name="settings_backdrop_enabled_title">Plano de Fundo</string>
     <!-- Second line of that row. "Companion screen" is the second display. -->
-    <string name="settings_backdrop_enabled_subtitle">Padrão repetido atrás dos menus e da tela secundária</string>
+    <string name="settings_backdrop_enabled_subtitle">Exibido atrás dos menus e da tela secundária</string>
 
     <!-- Row title. Noun: which repeating shape is drawn. -->
     <string name="settings_backdrop_preset_title">Padrão</string>

@@ -31,7 +31,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.input.ImeAction
@@ -40,8 +39,10 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.ui.components.keyboard.ControllerKeyboardTapTarget
+import com.nendo.argosy.ui.components.materialColor
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.SurfaceRole
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 
 internal const val PAIRING_CODE_LENGTH = 8
@@ -70,9 +71,9 @@ fun PairingCodeInput(
     var hasInputFocus by remember { mutableStateOf(false) }
     val imeBottom = WindowInsets.ime.getBottom(LocalDensity.current)
     val filledColor = if (isFocused) {
-        focusAccent.copy(alpha = 0.15f).compositeOver(MaterialTheme.colorScheme.surface)
+        materialColor(SurfaceRole.FOCUS)
     } else {
-        MaterialTheme.colorScheme.surfaceVariant
+        materialColor(SurfaceRole.PANEL, MaterialTheme.colorScheme.surfaceVariant)
     }
     val borderColor = if (isFocused) {
         focusAccent

@@ -36,7 +36,9 @@ import com.nendo.argosy.ui.components.platformFilterHints
 import com.nendo.argosy.ui.screens.settings.PlatformFilterItem
 import com.nendo.argosy.ui.input.ModalPresenceEffect
 import com.nendo.argosy.ui.theme.Dimens
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
+import com.nendo.argosy.ui.components.materialScrim
+import com.nendo.argosy.ui.components.surfaceMaterial
+import com.nendo.argosy.ui.theme.SurfaceRole
 import com.nendo.argosy.util.PlatformFilterLogic
 
 @Composable
@@ -63,8 +65,7 @@ fun PlatformFiltersModal(
 ) {
     val listState = rememberLazyListState()
     ModalPresenceEffect()
-    val isDarkTheme = LocalLauncherTheme.current.isDarkTheme
-    val overlayColor = if (isDarkTheme) Color.Black.copy(alpha = 0.7f) else Color.White.copy(alpha = 0.5f)
+    val overlayColor = materialScrim()
 
     FocusedScroll(listState = listState, focusedIndex = focusIndex)
 
@@ -79,7 +80,7 @@ fun PlatformFiltersModal(
             modifier = Modifier
                 .width(Dimens.modalWidthXl)
                 .clip(RoundedCornerShape(Dimens.radiusLg))
-                .background(MaterialTheme.colorScheme.surface)
+                .surfaceMaterial(SurfaceRole.PANEL, RoundedCornerShape(Dimens.radiusLg))
                 .clickableNoFocus(enabled = false) {}
                 .padding(Dimens.spacingLg),
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)

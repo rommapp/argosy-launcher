@@ -66,8 +66,7 @@ fun FullScreenPicker(
     modifier: Modifier = Modifier,
     onQueryChange: (String) -> Unit = {},
     onOpenKeyboard: () -> Unit = {},
-    onCloseKeyboard: () -> Unit = {},
-    onHintClick: ((InputButton) -> Unit)? = null
+    onCloseKeyboard: () -> Unit = {}
 ) {
     val theme = LocalArgosyTheme.current
     Box(
@@ -79,7 +78,12 @@ fun FullScreenPicker(
         Row(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(Dimens.spacingLg),
+                .padding(
+                    start = Dimens.spacingLg,
+                    end = Dimens.spacingLg,
+                    top = Dimens.spacingLg + frostedVisualChromeHeight + Dimens.spacingSm,
+                    bottom = Dimens.spacingLg
+                ),
             horizontalArrangement = Arrangement.spacedBy(Dimens.spacingLg, Alignment.CenterHorizontally)
         ) {
             Column(
@@ -118,7 +122,7 @@ fun FullScreenPicker(
                         else -> PickerList(ui = ui, onSelectRow = onSelectRow)
                     }
                 }
-                PickerHints(ui = ui, onHintClick = onHintClick)
+                FooterSpacer()
             }
             if (ui.previewPath != null) {
                 Box(
@@ -339,14 +343,3 @@ private fun PickerMessage(text: String) {
     )
 }
 
-@Composable
-private fun PickerHints(ui: FullScreenPickerUi, onHintClick: ((InputButton) -> Unit)?) {
-    val sourceHint = stringResource(R.string.ui_grid_picker_hint_source)
-    val searchHint = stringResource(R.string.ui_grid_picker_hint_search)
-    val hints = buildList {
-        if (ui.showsTabs) add(InputButton.LB_RB to sourceHint)
-        if (ui.search != null) add(InputButton.Y to searchHint)
-    }
-    if (hints.isEmpty()) return
-    FooterBar(hints = hints, onHintClick = onHintClick)
-}

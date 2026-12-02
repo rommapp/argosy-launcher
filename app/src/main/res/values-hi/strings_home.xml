@@ -95,6 +95,12 @@
     <string name="home_editor_value_auto_add_off">बंद</string>
     <string name="home_editor_value_auto_add_auto">अपने आप</string>
     <string name="home_editor_value_auto_add_prompt">पहले पूछें</string>
+    <string name="home_editor_value_backdrop_none">कोई नहीं</string>
+    <string name="home_editor_value_backdrop_image">छवि</string>
+    <string name="home_editor_value_backdrop_game_art">गेम आर्ट</string>
+    <string name="home_editor_value_backdrop_cover_glow">कवर ग्लो</string>
+    <string name="home_editor_value_music_launcher">लॉन्चर</string>
+    <string name="home_editor_value_music_tile">वीडियो टाइल</string>
     <string name="home_footer_editor_hold_delete_section">हटाने के लिए दबाए रखें</string>
 
     <string name="home_footer_grid_page">पेज</string>

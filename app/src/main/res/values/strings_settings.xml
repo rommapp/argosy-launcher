@@ -287,6 +287,25 @@
     <!-- Row title. Noun phrase: how much of the accent colour bleeds into panels and cards. -->
     <string name="settings_theme_tint_bleed_title">Surface Tint</string>
 
+    <!-- Heading over the rows that set how panels, lists and bars are painted over the backdrop.
+         Noun, plural. -->
+    <string name="settings_theme_section_surfaces">Surfaces</string>
+    <!-- Row title. Noun: what panels, menus and bars look like they are made of. -->
+    <string name="settings_theme_material_title">Material</string>
+    <!-- Second line of that row. "Cover glow" is the name of a backdrop pattern, written as it
+         appears in the backdrop settings. -->
+    <string name="settings_theme_material_subtitle">How panels and menus sit over the backdrop. Auto turns translucent over Cover glow.</string>
+    <!-- Value of that row: chosen automatically from the backdrop. Short for "automatic". -->
+    <string name="settings_theme_material_auto">Auto</string>
+    <!-- Value of that row: panels fully cover what is behind them. Adjective. -->
+    <string name="settings_theme_material_solid">Solid</string>
+    <!-- Value of that row: panels let the backdrop show through. Adjective. -->
+    <string name="settings_theme_material_translucent">Translucent</string>
+    <!-- Value of that row: panels blur the backdrop like frosted glass. Noun used as an adjective. -->
+    <string name="settings_theme_material_glass">Glass</string>
+    <!-- Row title. Noun phrase: how strongly panels tint what shows through them. -->
+    <string name="settings_theme_material_strength_title">Material Strength</string>
+
     <!-- Row opening the settings for the pattern drawn behind full screens. Noun phrase. -->
     <string name="settings_theme_backdrop_title">Backdrop</string>
     <!-- Second line of that row when no pattern is drawn. Adverb. -->
@@ -1539,7 +1558,7 @@
     <!-- Row title. Noun phrase: the pattern drawn behind full screens. -->
     <string name="settings_backdrop_enabled_title">Backdrop</string>
     <!-- Second line of that row. "Companion screen" is the second display. -->
-    <string name="settings_backdrop_enabled_subtitle">Tiled pattern behind menus and the companion screen</string>
+    <string name="settings_backdrop_enabled_subtitle">Drawn behind menus and the companion screen</string>
 
     <!-- Row title. Noun: which repeating shape is drawn. -->
     <string name="settings_backdrop_preset_title">Pattern</string>
@@ -1550,7 +1569,7 @@
     <!-- Value of that row: six-sided tiles. Noun, short for "hexagons". -->
     <string name="settings_backdrop_preset_hex">Hex</string>
     <!-- Value of that row: a grid of small pictures. Noun phrase. -->
-    <string name="settings_backdrop_preset_icon_grid">Icon Grid</string>
+    <string name="settings_backdrop_preset_icon_grid">Icon grid</string>
     <!-- Value of that row: console logos. Noun, plural. -->
     <string name="settings_backdrop_preset_platforms">Platforms</string>
     <!-- Value of that row: soft drifting colours taken from the cover of the game last focused.

@@ -148,6 +148,8 @@ import com.nendo.argosy.ui.components.CarouselRail
 import com.nendo.argosy.ui.components.HomeAutoGrid
 import com.nendo.argosy.ui.components.HomeCustomGridPage
 import com.nendo.argosy.ui.components.pickerUi
+import com.nendo.argosy.ui.components.editorFooterHints
+import com.nendo.argosy.ui.components.footerHints
 import com.nendo.argosy.domain.model.HomeFocusPosition
 import com.nendo.argosy.domain.model.HomeLayoutKind
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
@@ -506,7 +508,7 @@ fun HomeScreen(
         uiState.showAddToCollectionModal || uiState.showCreateCollectionDialog ||
         uiState.discPickerState != null || uiState.memcardPickerState != null ||
         uiState.syncOverlayState != null || uiState.changelogEntry != null || siblingChoiceOpen ||
-        dockReorder != null
+        dockReorder != null || uiState.customGrid.isEditMode
     val currentPreviewBlocked by rememberUpdatedState(previewBlocked)
     val videoReduced = reducedMotion()
 
@@ -544,6 +546,8 @@ fun HomeScreen(
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
+                Lifecycle.Event.ON_START -> viewModel.setHomeStarted(true)
+                Lifecycle.Event.ON_STOP -> viewModel.setHomeStarted(false)
                 Lifecycle.Event.ON_PAUSE -> {
                     viewModel.dismissAppBarTools()
                     viewModel.deactivateVideoPreview()
@@ -558,6 +562,7 @@ fun HomeScreen(
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose {
             lifecycleOwner.lifecycle.removeObserver(observer)
+            viewModel.setHomeStarted(false)
         }
     }
 
@@ -672,6 +677,7 @@ fun HomeScreen(
         val defaultHeaderHeight = Dimens.headerHeight
         var headerBlockHeight by remember { mutableStateOf(defaultHeaderHeight) }
         var dockHeight by remember { mutableStateOf(0.dp) }
+        val gridPickerUi = uiState.customGrid.pickerUi()
         val localDensity = LocalDensity.current
     val edgeThresholdPx = with(LocalDensity.current) {
         ComponentDefaults.Carousel.edgeTouchHeightDp.dp.toPx()
@@ -967,6 +973,12 @@ fun HomeScreen(
                                         com.nendo.argosy.data.local.entity.PageAudioKind.THEME
                                 }
                             )
+                            HomeGridEditorFrame(
+                                grid = uiState.customGrid,
+                                viewModel = viewModel,
+                                remote = gridEditorRemote,
+                                modifier = Modifier.padding(top = if (presentationShowsHints) edge else 0.dp)
+                            ) {
                             com.nendo.argosy.ui.components.CustomGridSurface(
                                 state = uiState.customGrid,
                                 contentFor = { tile -> uiState.tileContentFor(tile, context) },
@@ -1041,11 +1053,7 @@ fun HomeScreen(
                                 useBoxArt = uiState.boxArt3d,
                                 modifier = Modifier.fillMaxSize()
                             )
-                            HomeGridEditorHost(
-                                grid = uiState.customGrid,
-                                viewModel = viewModel,
-                                remote = gridEditorRemote
-                            )
+                            }
                         }
                         isColumns && !uiState.columns.isLoaded -> LoadingState()
                         isColumns && uiState.columns.columns.isEmpty() -> EmptyState(
@@ -1246,13 +1254,8 @@ fun HomeScreen(
                         stringResource(R.string.home_footer_grid_engaged_fullscreen)
                     val engagedIsMedia = grid.engagedTile?.target is
                         com.nendo.argosy.domain.model.HomeTileTargetRef.Media
-                    val editorLevelLabel = stringResource(R.string.home_footer_editor_level)
-                    val editorOptionsLabel = stringResource(R.string.home_footer_editor_options)
-                    val editorGridLabel = stringResource(R.string.home_footer_editor_grid)
-                    val editorWidthLabel = stringResource(R.string.home_footer_editor_width)
-                    val editorHeightLabel = stringResource(R.string.home_footer_editor_height)
-                    val editorLookLabel = stringResource(R.string.home_footer_editor_look)
-                    val editorDoneLabel = stringResource(R.string.home_footer_editor_done)
+                    val overlayHints = (gridPickerUi?.footerHints() ?: grid.editorFooterHints())
+                        ?.map { it.button to stringResource(it.labelRes) }
                     FooterHints(
                         hints = when {
                             grid.engagedLibraryStack -> listOfNotNull(
@@ -1304,38 +1307,7 @@ fun HomeScreen(
                                 InputButton.B to
                                     stringResource(R.string.home_footer_media_setup_back)
                             )
-                            grid.showPicker -> listOf(
-                                InputButton.LB_RB to
-                                    stringResource(R.string.home_footer_tile_picker_tab),
-                                InputButton.LT_RT to
-                                    stringResource(R.string.home_footer_tile_picker_jump),
-                                InputButton.Y to
-                                    stringResource(R.string.home_footer_tile_picker_search)
-                            )
-                            grid.editor?.solo != null -> emptyList()
-                            grid.isEditing -> buildList {
-                                add(InputButton.LB_RB to editorWidthLabel)
-                                add(InputButton.LT_RT to editorHeightLabel)
-                                val lifted = grid.editingTile
-                                if (lifted != null && com.nendo.argosy.ui.components.lookCard(lifted) != null) {
-                                    add(InputButton.Y to editorLookLabel)
-                                }
-                                add(InputButton.START to editorDoneLabel)
-                            }
-                            grid.isEditMode -> buildList {
-                                add(InputButton.LT_RT to editorLevelLabel)
-                                if (grid.editor?.area == com.nendo.argosy.ui.components.EditorArea.STRIP) {
-                                    add(InputButton.X to editorGridLabel)
-                                } else if (grid.editorStrip.isNotEmpty()) {
-                                    add(InputButton.X to editorOptionsLabel)
-                                }
-                                val holdCard = grid.focusedEditorCard
-                                    as? com.nendo.argosy.ui.components.EditorCard.Destructive
-                                if (grid.editorHoldTarget != null && holdCard != null) {
-                                    add(InputButton.A to stringResource(holdCard.holdHintRes))
-                                }
-                                add(InputButton.START to editorDoneLabel)
-                            }
+                            overlayHints != null -> overlayHints
                             else -> buildList {
                                 if (!grid.isScrolling) add(rowButtons to gridPageLabel)
                                 grid.confirmLabelRes?.let {
@@ -1366,15 +1338,24 @@ fun HomeScreen(
                         },
                         variant = FooterVariant.SUBTLE,
                         onHintClick = { button ->
-                            when (button) {
-                                InputButton.A -> inputHandler.onConfirm()
-                                InputButton.Y -> inputHandler.onSecondaryAction()
-                                InputButton.X -> inputHandler.onContextMenu()
-                                InputButton.LB_RB -> inputHandler.onNextSection()
-                                InputButton.LT_RT -> inputHandler.onNextTrigger()
-                                InputButton.START -> inputHandler.onMenu()
-                                InputButton.SELECT -> com.nendo.argosy.DualScreenManagerHolder.instance?.swapRoles()
-                                else -> Unit
+                            if (gridPickerUi != null) {
+                                when (button) {
+                                    InputButton.LB_RB -> viewModel.gridPickers.cycleTab(1)
+                                    InputButton.LT_RT -> viewModel.gridPickers.jumpLetter(forward = true)
+                                    InputButton.Y -> viewModel.gridPickers.openSearch()
+                                    else -> Unit
+                                }
+                            } else {
+                                when (button) {
+                                    InputButton.A -> inputHandler.onConfirm()
+                                    InputButton.Y -> inputHandler.onSecondaryAction()
+                                    InputButton.X -> inputHandler.onContextMenu()
+                                    InputButton.LB_RB -> inputHandler.onNextSection()
+                                    InputButton.LT_RT -> inputHandler.onNextTrigger()
+                                    InputButton.START -> inputHandler.onMenu()
+                                    InputButton.SELECT -> com.nendo.argosy.DualScreenManagerHolder.instance?.swapRoles()
+                                    else -> Unit
+                                }
                             }
                         }
                     )
@@ -1891,7 +1872,6 @@ fun HomeScreen(
             }
         }
 
-        val gridPickerUi = uiState.customGrid.pickerUi()
         val gridPickers = viewModel.gridPickers
         val gridPickerInput = remember(gridPickers) { com.nendo.argosy.ui.home.grid.GridPickerInput(gridPickers) }
         com.nendo.argosy.ui.input.ModalInputEffect(active = gridPickerUi != null, handler = gridPickerInput)
@@ -1921,14 +1901,7 @@ fun HomeScreen(
                     onDismiss = gridPickers::dismiss,
                     onQueryChange = gridPickers::setQuery,
                     onOpenKeyboard = { gridPickers.openSearch() },
-                    onCloseKeyboard = gridPickers::closeKeyboard,
-                    onHintClick = { button ->
-                        when (button) {
-                            com.nendo.argosy.ui.components.InputButton.LB_RB -> gridPickers.cycleTab(1)
-                            com.nendo.argosy.ui.components.InputButton.Y -> gridPickers.openSearch()
-                            else -> Unit
-                        }
-                    }
+                    onCloseKeyboard = gridPickers::closeKeyboard
                 )
             }
         }

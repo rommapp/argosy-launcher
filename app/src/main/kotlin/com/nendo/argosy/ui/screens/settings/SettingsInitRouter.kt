@@ -589,6 +589,8 @@ internal fun routeLoadSettings(vm: SettingsViewModel) {
             primaryColor = prefs.primaryColor,
             secondaryColor = prefs.secondaryColor,
             surfaceTintBleed = prefs.surfaceTintBleed,
+            surfaceMaterial = prefs.surfaceMaterial,
+            surfaceMaterialStrength = prefs.surfaceMaterialStrength,
             surfaceBackdrop = com.nendo.argosy.ui.theme.backdrop.BackdropConfig(
                 enabled = prefs.backdropEnabled,
                 preset = prefs.backdropPreset,

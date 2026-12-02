@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.R
+import com.nendo.argosy.data.preferences.SurfaceMaterial
 import com.nendo.argosy.data.preferences.ThemeMode
 import com.nendo.argosy.ui.components.CyclePreference
 import com.nendo.argosy.ui.components.HueSliderPreference
@@ -32,6 +33,7 @@ import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.screens.settings.search.SearchableSetting
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.colorIntToHue
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.hueToColorInt
 
 internal sealed class ThemeItem(val key: String, val section: String) {
@@ -51,6 +53,10 @@ internal sealed class ThemeItem(val key: String, val section: String) {
         Row("secondaryColor", "appearance", R.string.settings_theme_secondary_color_title)
     data object TintBleed : Row("tintBleed", "appearance", R.string.settings_theme_tint_bleed_title)
 
+    data object Material : Row("surfaceMaterial", "surfaces", R.string.settings_theme_material_title)
+    data object MaterialStrength :
+        Row("surfaceMaterialStrength", "surfaces", R.string.settings_theme_material_strength_title)
+
     data object Backdrop : Row("backdrop", "identity", R.string.settings_theme_backdrop_title)
     data object Fonts : Row("fonts", "identity", R.string.settings_theme_fonts_title)
     data object IconPack : Row("iconPack", "identity", R.string.settings_theme_icon_pack_title)
@@ -58,6 +64,9 @@ internal sealed class ThemeItem(val key: String, val section: String) {
     companion object {
         private val AppearanceHeader =
             Header("appearanceHeader", "appearance", R.string.settings_theme_section_appearance)
+        private val SurfacesSpacer = SectionSpacer("surfacesSpacer", "surfaces")
+        private val SurfacesHeader =
+            Header("surfacesHeader", "surfaces", R.string.settings_theme_section_surfaces)
         private val IdentitySpacer = SectionSpacer("identitySpacer", "identity")
         private val IdentityHeader =
             Header("identityHeader", "identity", R.string.settings_theme_section_identity)
@@ -66,6 +75,8 @@ internal sealed class ThemeItem(val key: String, val section: String) {
             get() = listOf(
                 AppearanceHeader,
                 Mode, AccentColor, AccentFooter, SecondaryColor, TintBleed,
+                SurfacesSpacer, SurfacesHeader,
+                Material, MaterialStrength,
                 IdentitySpacer, IdentityHeader,
                 Backdrop, Fonts, IconPack
             )
@@ -80,6 +91,7 @@ internal val themeLayout =SettingsLayout<ThemeItem, Unit>(
     sectionTitleRes = {
         when (it) {
             "appearance" -> R.string.settings_theme_section_appearance
+            "surfaces" -> R.string.settings_theme_section_surfaces
             "identity" -> R.string.settings_theme_section_identity
             else -> null
         }
@@ -100,6 +112,14 @@ private fun themeModeLabelRes(mode: ThemeMode): Int = when (mode) {
     ThemeMode.LIGHT -> R.string.settings_theme_mode_light
     ThemeMode.DARK -> R.string.settings_theme_mode_dark
     ThemeMode.SYSTEM -> R.string.settings_theme_mode_system
+}
+
+@StringRes
+private fun surfaceMaterialLabelRes(material: SurfaceMaterial): Int = when (material) {
+    SurfaceMaterial.AUTO -> R.string.settings_theme_material_auto
+    SurfaceMaterial.SOLID -> R.string.settings_theme_material_solid
+    SurfaceMaterial.TRANSLUCENT -> R.string.settings_theme_material_translucent
+    SurfaceMaterial.GLASS -> R.string.settings_theme_material_glass
 }
 
 @Composable
@@ -191,11 +211,31 @@ fun ThemeSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                 onAdjust = { viewModel.adjustSurfaceTintBleed(it) }
             )
 
+            is ThemeItem.Material -> SegmentedPreference(
+                title = stringResource(item.labelRes),
+                subtitle = stringResource(R.string.settings_theme_material_subtitle),
+                options = SurfaceMaterial.entries.map { stringResource(surfaceMaterialLabelRes(it)) },
+                selectedIndex = SurfaceMaterial.entries.indexOf(display.surfaceMaterial),
+                isFocused = isFocused(item),
+                onSelect = { viewModel.setSurfaceMaterial(SurfaceMaterial.entries[it]) }
+            )
+
+            is ThemeItem.MaterialStrength -> SliderPreference(
+                title = stringResource(item.labelRes),
+                value = display.surfaceMaterialStrength,
+                minValue = ComponentDefaults.SurfaceMaterial.strengthMin,
+                maxValue = ComponentDefaults.SurfaceMaterial.strengthMax,
+                step = ComponentDefaults.SurfaceMaterial.strengthStep,
+                suffix = "%",
+                isFocused = isFocused(item),
+                onAdjust = { viewModel.adjustSurfaceMaterialStrength(it) }
+            )
+
             is ThemeItem.Backdrop -> NavigationPreference(
                 icon = Icons.Outlined.Texture,
                 title = stringResource(item.labelRes),
                 subtitle = if (display.surfaceBackdrop.enabled) {
-                    display.surfaceBackdrop.preset.displayName
+                    stringResource(backdropPresetLabelRes(display.surfaceBackdrop.preset))
                 } else {
                     stringResource(R.string.settings_theme_backdrop_subtitle_off)
                 },

@@ -94,6 +94,14 @@
     <string name="settings_theme_accent_footer_title">एक्सेंट कलर फ़ुटर</string>
     <string name="settings_theme_accent_footer_subtitle">फ़ुटर बैकग्राउंड के लिए एक्सेंट कलर का उपयोग करें</string>
     <string name="settings_theme_tint_bleed_title">सरफ़ेस टिंट</string>
+    <string name="settings_theme_section_surfaces">सरफ़ेस</string>
+    <string name="settings_theme_material_title">मटीरियल</string>
+    <string name="settings_theme_material_subtitle">पैनल और मेनू बैकड्रॉप के ऊपर कैसे दिखते हैं। ऑटो कवर ग्लो पर पारभासी हो जाता है।</string>
+    <string name="settings_theme_material_auto">ऑटो</string>
+    <string name="settings_theme_material_solid">ठोस</string>
+    <string name="settings_theme_material_translucent">पारभासी</string>
+    <string name="settings_theme_material_glass">ग्लास</string>
+    <string name="settings_theme_material_strength_title">मटीरियल की तीव्रता</string>
 
     <string name="settings_theme_backdrop_title">बैकड्रॉप</string>
     <string name="settings_theme_backdrop_subtitle_off">बंद</string>
@@ -778,7 +786,7 @@
     <string name="settings_backdrop_section_layers">लेयर</string>
 
     <string name="settings_backdrop_enabled_title">बैकड्रॉप</string>
-    <string name="settings_backdrop_enabled_subtitle">मेनू और कम्पैनियन स्क्रीन के पीछे टाइल किया गया पैटर्न</string>
+    <string name="settings_backdrop_enabled_subtitle">मेनू और कम्पैनियन स्क्रीन के पीछे दिखता है</string>
 
     <string name="settings_backdrop_preset_title">पैटर्न</string>
     <string name="settings_backdrop_preset_dots">डॉट्स</string>

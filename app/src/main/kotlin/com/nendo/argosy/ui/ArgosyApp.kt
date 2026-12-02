@@ -1211,7 +1211,9 @@ fun ArgosyApp(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.background)
+                    .background(
+                        com.nendo.argosy.ui.components.materialColor(com.nendo.argosy.ui.theme.SurfaceRole.CANVAS)
+                    )
                     .windowInsetsPadding(WindowInsets.launcherContent)
                     .clipToBounds()
                     .padding(bottom = bottomReserved)

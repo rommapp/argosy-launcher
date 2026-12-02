@@ -1,6 +1,8 @@
 package com.nendo.argosy.ui.components
 
 import com.nendo.argosy.R
+import com.nendo.argosy.data.local.entity.PageAudioKind
+import com.nendo.argosy.data.local.entity.PageBackgroundKind
 import com.nendo.argosy.domain.model.CustomGridConfig
 import com.nendo.argosy.domain.model.FeatureTileKind
 import com.nendo.argosy.domain.model.FolderAccent
@@ -356,11 +358,120 @@ class GridEditorCardsTest {
     }
 
     @Test
-    fun `a grid whose columns scroll offers no fill row step`() {
+    fun `a grid whose columns scroll offers no fill row step and caps width at the visible columns`() {
         val grid = state(listOf(tile(game, kind = HomeGridKind.SCROLL)), scrollAxis = HomeScrollAxis.HORIZONTAL)
         val width = grid.editorStrip.first { it.id == EditorCardId.WIDTH } as EditorCard.Stepper
 
-        assertEquals(grid.layoutColumns, width.max)
+        assertEquals(grid.columns, width.max)
+        assertEquals(EditorValue.Count(1), width.display)
+    }
+
+    @Test
+    fun `a scrolling tile already wider than the screen keeps its width as the card's top`() {
+        val wide = tile(game, rect = TileRect(0, 0, 7, 1), kind = HomeGridKind.SCROLL)
+        val grid = state(listOf(wide), scrollAxis = HomeScrollAxis.HORIZONTAL)
+        val width = grid.editorStrip.first { it.id == EditorCardId.WIDTH } as EditorCard.Stepper
+
+        assertEquals(7, width.value)
+        assertEquals(7, width.max)
+    }
+
+    @Test
+    fun `span ceilings are the room to the edge on a paged grid and the screen on a scrolling one`() {
+        val paged = state(emptyList())
+        val scrolling = state(emptyList(), scrollAxis = HomeScrollAxis.HORIZONTAL)
+
+        assertEquals(4, paged.columnSpanCeiling(0))
+        assertEquals(1, paged.columnSpanCeiling(3))
+        assertEquals(4, scrolling.columnSpanCeiling(0))
+        assertEquals(4, scrolling.columnSpanCeiling(12))
+    }
+
+    @Test
+    fun `backdrop and music cards read the page's current choice`() {
+        val page = { look: GridPageSettings ->
+            state(listOf(tile(game)), level = EditorLevel.PAGE).copy(pageSettings = mapOf(0 to look))
+        }
+        fun picker(grid: CustomGridState, id: EditorCardId) =
+            (grid.editorStrip.first { it.id == id } as EditorCard.Picker).display
+
+        assertEquals(
+            EditorValue.Text(R.string.home_editor_value_backdrop_none),
+            picker(state(listOf(tile(game)), level = EditorLevel.PAGE), EditorCardId.BACKDROP)
+        )
+        assertEquals(
+            EditorValue.Text(R.string.home_editor_value_backdrop_cover_glow),
+            picker(page(GridPageSettings(backgroundKind = PageBackgroundKind.COVER_GLOW)), EditorCardId.BACKDROP)
+        )
+        assertEquals(
+            EditorValue.Text(R.string.home_editor_value_backdrop_game_art),
+            picker(page(GridPageSettings(backgroundKind = PageBackgroundKind.GAME_ART, backgroundGameId = 3L)), EditorCardId.BACKDROP)
+        )
+        assertEquals(
+            EditorValue.Text(R.string.home_editor_value_backdrop_image),
+            picker(page(GridPageSettings(backgroundKind = PageBackgroundKind.FILE, backgroundPath = "/b.png")), EditorCardId.BACKDROP)
+        )
+        assertEquals(
+            EditorValue.Text(R.string.home_editor_value_music_launcher),
+            picker(page(GridPageSettings()), EditorCardId.MUSIC)
+        )
+        assertEquals(
+            EditorValue.Text(R.string.home_editor_value_music_tile),
+            picker(page(GridPageSettings(audioKind = PageAudioKind.TILE)), EditorCardId.MUSIC)
+        )
+        assertEquals(
+            EditorValue.Named("Green Hill"),
+            picker(page(GridPageSettings(audioKind = PageAudioKind.THEME, audioPath = "/music/Green Hill.ogg")), EditorCardId.MUSIC)
+        )
+    }
+
+    @Test
+    fun `a scrolling section's backdrop card reads the section the cursor is in`() {
+        val scrolling = state(emptyList(), scrollAxis = HomeScrollAxis.VERTICAL, level = EditorLevel.PAGE)
+            .copy(
+                sectionSettings = mapOf(2 to GridPageSettings(backgroundKind = PageBackgroundKind.COVER_GLOW)),
+                cell = GridCell(0, 3)
+            )
+        val backdrop = scrolling.editorStrip.first { it.id == EditorCardId.BACKDROP } as EditorCard.Picker
+
+        assertEquals(EditorValue.Text(R.string.home_editor_value_backdrop_cover_glow), backdrop.display)
+    }
+
+    @Test
+    fun `a horizontally scrolling grid offers a new section at the column band under the cursor`() {
+        val narrow = { id: Long, column: Int, row: Int ->
+            HomeTile(
+                id = id,
+                pageIndex = 0,
+                rect = TileRect(column, row),
+                target = HomeTileTargetRef.Game(id),
+                kind = HomeGridKind.SCROLL
+            )
+        }
+        val grid = state(
+            listOf(narrow(1L, 0, 0), narrow(2L, 1, 1), narrow(3L, 2, 2)),
+            scrollAxis = HomeScrollAxis.HORIZONTAL,
+            level = EditorLevel.PAGE
+        )
+
+        assertNull(grid.newSectionStart)
+        assertEquals(2, grid.copy(cell = GridCell(2, 0)).newSectionStart)
+        assertTrue(EditorCardId.NEW_SECTION in grid.copy(cell = GridCell(2, 3)).editorStrip.map { it.id })
+    }
+
+    @Test
+    fun `a tile spanning the cursor's column joins the bands, so no section starts inside it`() {
+        val wide = HomeTile(
+            id = 1L,
+            pageIndex = 0,
+            rect = TileRect(0, 0, 3, 1),
+            target = game,
+            kind = HomeGridKind.SCROLL
+        )
+        val grid = state(listOf(wide), scrollAxis = HomeScrollAxis.HORIZONTAL, level = EditorLevel.PAGE)
+
+        assertNull(grid.copy(cell = GridCell(2, 1)).newSectionStart)
+        assertEquals(3, grid.copy(cell = GridCell(3, 1)).newSectionStart)
     }
 
     @Test

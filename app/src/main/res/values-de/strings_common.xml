@@ -367,8 +367,6 @@
     <string name="ui_media_tile_error_series_not_synced">Für diese Serie wurden noch keine Episoden synchronisiert</string>
 
     <string name="ui_tile_picker_title">ZUM RASTER HINZUFÜGEN</string>
-    <string name="ui_grid_picker_hint_source">Quelle</string>
-    <string name="ui_grid_picker_hint_search">Suchen</string>
     <string name="ui_tile_picker_title_track_game">EIN SPIEL VERFOLGEN</string>
     <string name="ui_tile_picker_empty_games">Keine installierten Spiele zum Hinzufügen</string>
     <string name="ui_tile_picker_empty_collections">Noch keine Sammlungen</string>

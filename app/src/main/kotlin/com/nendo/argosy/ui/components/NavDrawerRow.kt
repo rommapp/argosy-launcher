@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.Motion
+import com.nendo.argosy.ui.theme.SurfaceRole
 import com.nendo.argosy.ui.theme.motionEnter
 import com.nendo.argosy.ui.theme.motionExit
 import com.nendo.argosy.ui.util.clickableNoFocus
@@ -57,7 +58,10 @@ fun NavDrawerRow(
 ) {
     val backgroundColor = when {
         isFocused -> LocalArgosyTheme.current.focusAccent.copy(alpha = DRAWER_FOCUS_WASH_ALPHA)
-        isSelected -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = NAV_ROW_SELECTED_FILL_ALPHA)
+        isSelected -> materialColor(
+            SurfaceRole.PANEL,
+            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = NAV_ROW_SELECTED_FILL_ALPHA)
+        )
         else -> Color.Transparent
     }
 

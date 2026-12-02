@@ -343,6 +343,8 @@ object ComponentDefaults {
         const val pageThumbHeightDp = 44
         const val scrollThumbLengthDp = 104
         const val pageThumbTileAlpha = 0.55f
+        const val dropPreviewScale = 0.6f
+        const val dropPreviewAlpha = 0.75f
     }
 
     object LibraryStack {
@@ -521,7 +523,7 @@ object ComponentDefaults {
         const val rowHeightDp = 64
         const val thumbWidthDp = 40
         const val previewWidthDp = 280
-        const val scrimAlpha = 0.72f
+        const val scrimAlpha = 0.88f
     }
 
     object CoverGlow {
@@ -533,23 +535,29 @@ object ComponentDefaults {
         val orbPeriodsSeconds = listOf(46f, 58f, 52f, 70f, 40f, 64f)
         const val orbitXRatio = 0.18f
         const val orbitYRatio = 0.14f
-        const val orbAlphaDark = 0.6f
-        const val orbAlphaLight = 0.5f
+        const val orbAlphaDark = 0.8f
+        const val orbAlphaLight = 0.65f
         const val orbMidStopRatio = 0.45f
-        const val orbMidAlphaRatio = 0.5f
-        const val orbSaturationMaxRatio = 0.85f
-        const val orbLightnessMinDark = 0.32f
-        const val orbLightnessMaxDark = 0.6f
-        const val orbLightnessMinLight = 0.62f
+        const val orbMidAlphaRatio = 0.55f
+        const val orbSaturationMaxRatio = 1f
+        const val orbLightnessMinDark = 0.3f
+        const val orbLightnessMaxDark = 0.7f
+        const val orbLightnessMinLight = 0.55f
         const val orbLightnessMaxLight = 0.84f
-        val hueShiftsDegrees = listOf(0f, 20f, -20f, 36f, -36f, 52f)
-        val lightnessSteps = listOf(0f, 0.1f, -0.08f, 0.16f, -0.04f, 0.06f)
+        const val orbLightnessKeepRatio = 0.75f
+        val hueShiftsDegrees = listOf(0f, 4f, -4f, 6f, -6f, 3f)
+        val lightnessSteps = listOf(0f, 0.05f, -0.05f, 0.08f, -0.03f, 0.04f)
+        const val dominantOrbShareRatio = 0.6f
+        val seedRankWeights = listOf(1f, 0.85f, 0.75f, 0.6f)
+        const val warmHueBonusRatio = 0.25f
+        const val warmHueMaxDegrees = 70
+        const val warmHueWrapDegrees = 330
         const val baseLightnessDark = 0.08f
         const val baseLightnessLight = 0.94f
-        const val baseSaturationRatio = 0.4f
+        const val baseSaturationRatio = 0.5f
         const val fallbackSaturationRatio = 0.3f
-        const val strengthFloorRatio = 0.5f
-        const val contentIntensityRatio = 0.8f
+        const val strengthFloorRatio = 0.7f
+        const val contentIntensityRatio = 0.9f
         const val wallpaperIntensityRatio = 1f
         const val colorFadeMs = 1000
         const val changeDebounceMs = 350
@@ -838,6 +846,37 @@ object ComponentDefaults {
         const val statusBatteryFontSizeRatio = 0.75f
         const val statusPaddingHorizontalDp = 24
         const val footerLabelFontSizeSp = 14
+    }
+
+    object SurfaceMaterial {
+        const val strengthDefault = 50
+        const val strengthMin = 10
+        const val strengthMax = 100
+        const val strengthStep = 10
+        const val rowSolidAlpha = 0.1f
+        const val focusSolidAlpha = 0.15f
+        const val raisedPanelSolidAlpha = 0.92f
+        const val panelMinAlpha = 0.45f
+        const val panelMaxAlpha = 0.92f
+        const val rowMinAlpha = 0.04f
+        const val rowMaxAlpha = 0.16f
+        const val focusMinAlpha = 0.18f
+        const val focusMaxAlpha = 0.34f
+        const val headerMinAlpha = 0.35f
+        const val headerMaxAlpha = 0.85f
+        const val chromeMinAlpha = 0.4f
+        const val chromeMaxAlpha = 0.85f
+        const val glassFillRatio = 0.65f
+        const val glassEdgeAlpha = 0.35f
+        const val glassMinSdk = 31
+        const val glassSampleDownscale = 4f
+        const val glassMaxBlurHz = 30
+        const val scrimAlphaDark = 0.7f
+        const val scrimAlphaLight = 0.5f
+        const val nestedScrimAlphaDark = 0.5f
+        const val nestedScrimAlphaLight = 0.35f
+        const val translucentScrimRatio = 0.7f
+        const val headerFadeDp = 24
     }
 
     object Notification {

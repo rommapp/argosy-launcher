@@ -21,6 +21,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -78,34 +79,40 @@ fun FolderOverlay(
     LaunchedEffect(focusIndex, members.size) {
         if (focusIndex in members.indices) gridState.animateScrollToItem(focusIndex)
     }
+    val folderBackdrop = if (backdropPath != null) rememberFrostedBackdrop() else null
     Box(modifier = Modifier.fillMaxSize()) {
-        if (backdropPath != null) {
+        if (backdropPath != null && folderBackdrop != null) {
             coil.compose.AsyncImage(
                 model = rememberFileImageModel(backdropPath),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .fillMaxSize()
+                    .frostedBackdropSource(folderBackdrop)
                     .then(if (blurBackdrop) Modifier.blur(Dimens.gameArtBackdropBlur) else Modifier)
             )
         }
-        FolderPanel(
-            title = title,
-            members = members,
-            contentFor = contentFor,
-            focusIndex = focusIndex,
-            isLoading = isLoading,
-            isAuto = isAuto,
-            columns = columns,
-            accent = accent,
-            gridState = gridState,
-            removeLabel = removeLabel,
-            isFocusLifted = isFocusLifted,
-            onFocusMember = onFocusMember,
-            onActivateFocused = onActivateFocused,
-            onRemoveFocused = onRemoveFocused,
-            onDismiss = onDismiss
-        )
+        CompositionLocalProvider(
+            LocalFrostedBackdrop provides (folderBackdrop ?: LocalFrostedBackdrop.current)
+        ) {
+            FolderPanel(
+                title = title,
+                members = members,
+                contentFor = contentFor,
+                focusIndex = focusIndex,
+                isLoading = isLoading,
+                isAuto = isAuto,
+                columns = columns,
+                accent = accent,
+                gridState = gridState,
+                removeLabel = removeLabel,
+                isFocusLifted = isFocusLifted,
+                onFocusMember = onFocusMember,
+                onActivateFocused = onActivateFocused,
+                onRemoveFocused = onRemoveFocused,
+                onDismiss = onDismiss
+            )
+        }
     }
 }
 

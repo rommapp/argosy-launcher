@@ -479,6 +479,13 @@ data class CustomGridState(
         get() = if (scrollAxis == HomeScrollAxis.VERTICAL) SCROLL_AXIS_BOUND else rows
 
     /**
+     * The widest a tile starting at [columnIndex] may be: the columns left before the grid's edge, and
+     * never more than the screen shows when the columns scroll.
+     */
+    fun columnSpanCeiling(columnIndex: Int): Int =
+        minOf(layoutColumns - columnIndex, columns.coerceAtLeast(1)).coerceAtLeast(1)
+
+    /**
      * Lines a scrolling grid draws along its scroll axis: the tiles plus one empty line after the
      * furthest, never fewer than the screen shows or than the cursor needs. Zero for a paged grid.
      */

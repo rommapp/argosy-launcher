@@ -63,13 +63,17 @@ fun Modifier.coverGlow(palette: CoverGlowPalette, intensity: Float = 1f): Modifi
 
     val lifecycleOwner = LocalLifecycleOwner.current
     val elapsedMs = remember { mutableLongStateOf(0L) }
-    LaunchedEffect(lifecycleOwner, reduced) {
+    val frameIntervalMs = glassThrottleIntervalMs()
+    LaunchedEffect(lifecycleOwner, reduced, frameIntervalMs) {
         if (reduced) return@LaunchedEffect
         lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
             val resumedAt = elapsedMs.longValue
             val firstFrame = withFrameMillis { it }
             while (true) {
-                withFrameMillis { frame -> elapsedMs.longValue = resumedAt + frame - firstFrame }
+                withFrameMillis { frame ->
+                    val next = resumedAt + frame - firstFrame
+                    if (admitsGlassFrame(elapsedMs.longValue, next, frameIntervalMs)) elapsedMs.longValue = next
+                }
             }
         }
     }

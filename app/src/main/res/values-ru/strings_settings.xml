@@ -97,6 +97,14 @@
     <string name="settings_theme_accent_footer_title">Акцентный цвет панели</string>
     <string name="settings_theme_accent_footer_subtitle">Использовать акцентный цвет для фона нижней панели</string>
     <string name="settings_theme_tint_bleed_title">Оттенок поверхностей</string>
+    <string name="settings_theme_section_surfaces">Поверхности</string>
+    <string name="settings_theme_material_title">Материал</string>
+    <string name="settings_theme_material_subtitle">Как панели и меню лежат поверх фона. «Авто» становится полупрозрачным поверх свечения обложки.</string>
+    <string name="settings_theme_material_auto">Авто</string>
+    <string name="settings_theme_material_solid">Сплошной</string>
+    <string name="settings_theme_material_translucent">Полупрозрачный</string>
+    <string name="settings_theme_material_glass">Стекло</string>
+    <string name="settings_theme_material_strength_title">Сила материала</string>
 
     <string name="settings_theme_backdrop_title">Фон экрана</string>
     <string name="settings_theme_backdrop_subtitle_off">Выкл</string>
@@ -807,7 +815,7 @@
     <string name="settings_backdrop_section_layers">Слои</string>
 
     <string name="settings_backdrop_enabled_title">Фон экрана</string>
-    <string name="settings_backdrop_enabled_subtitle">Повторяющийся узор за меню и на экране-компаньоне</string>
+    <string name="settings_backdrop_enabled_subtitle">Рисуется за меню и на экране-компаньоне</string>
 
     <string name="settings_backdrop_preset_title">Узор</string>
     <string name="settings_backdrop_preset_dots">Точки</string>

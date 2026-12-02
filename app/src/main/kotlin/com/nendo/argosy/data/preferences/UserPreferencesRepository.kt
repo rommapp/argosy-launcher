@@ -78,6 +78,8 @@ class UserPreferencesRepository @Inject constructor(
             secondaryColor = display.secondaryColor,
             tertiaryColor = display.tertiaryColor,
             surfaceTintBleed = display.surfaceTintBleed,
+            surfaceMaterial = display.surfaceMaterial,
+            surfaceMaterialStrength = display.surfaceMaterialStrength,
             backdropEnabled = display.backdropEnabled,
             backdropPreset = display.backdropPreset,
             backdropCellSize = display.backdropCellSize,
@@ -324,6 +326,8 @@ class UserPreferencesRepository @Inject constructor(
     suspend fun setPrimaryColor(color: Int?) = displayPrefs.setCustomColors(color, null, null)
     suspend fun setSecondaryColor(color: Int?) = displayPrefs.setSecondaryColor(color)
     suspend fun setSurfaceTintBleed(bleed: Int) = displayPrefs.setSurfaceTintBleed(bleed)
+    suspend fun setSurfaceMaterial(material: SurfaceMaterial) = displayPrefs.setSurfaceMaterial(material)
+    suspend fun setSurfaceMaterialStrength(strength: Int) = displayPrefs.setSurfaceMaterialStrength(strength)
     suspend fun setBackdropEnabled(enabled: Boolean) = displayPrefs.setBackdropEnabled(enabled)
     suspend fun setBackdropPreset(preset: BackdropPreset, edgeStyle: BackdropEdgeStyle, vertexIcons: BackdropVertexIcon) =
         displayPrefs.setBackdropPreset(preset, edgeStyle, vertexIcons)
@@ -920,6 +924,8 @@ data class UserPreferences(
     val secondaryColor: Int? = null,
     val tertiaryColor: Int? = null,
     val surfaceTintBleed: Int = 0,
+    val surfaceMaterial: SurfaceMaterial = SurfaceMaterial.AUTO,
+    val surfaceMaterialStrength: Int = ComponentDefaults.SurfaceMaterial.strengthDefault,
     val backdropEnabled: Boolean = false,
     val backdropPreset: BackdropPreset = BackdropPreset.DOTS,
     val backdropCellSize: Int = ComponentDefaults.SurfaceBackdrop.cellSizeDefaultDp,

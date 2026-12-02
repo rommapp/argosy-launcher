@@ -40,7 +40,9 @@ import com.nendo.argosy.ui.input.SoundPreset
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
+import com.nendo.argosy.ui.components.materialScrim
+import com.nendo.argosy.ui.components.surfaceMaterial
+import com.nendo.argosy.ui.theme.SurfaceRole
 
 @Composable
 fun SoundPickerPopup(
@@ -60,8 +62,7 @@ fun SoundPickerPopup(
     )
 
     ModalPresenceEffect()
-    val isDarkTheme = LocalLauncherTheme.current.isDarkTheme
-    val overlayColor = if (isDarkTheme) Color.Black.copy(alpha = 0.7f) else Color.White.copy(alpha = 0.5f)
+    val overlayColor = materialScrim()
 
     BoxWithConstraints(
         modifier = Modifier
@@ -77,7 +78,7 @@ fun SoundPickerPopup(
                 .width(Dimens.modalWidthLg)
                 .heightIn(max = maxModalHeight)
                 .clip(RoundedCornerShape(Dimens.radiusPanel))
-                .background(MaterialTheme.colorScheme.surface)
+                .surfaceMaterial(SurfaceRole.PANEL, RoundedCornerShape(Dimens.radiusPanel))
                 .clickableNoFocus(enabled = false) {}
                 .padding(Dimens.spacingLg),
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)

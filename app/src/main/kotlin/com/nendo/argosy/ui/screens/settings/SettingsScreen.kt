@@ -52,7 +52,9 @@ import com.nendo.argosy.ui.dualscreen.PresentationSlot
 import com.nendo.argosy.ui.dualscreen.SlotOwner
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.backdrop.BackdropRole
-import com.nendo.argosy.ui.theme.backdrop.surfaceBackdrop
+import com.nendo.argosy.ui.components.ScreenBackdropLayer
+import com.nendo.argosy.ui.components.surfaceMaterial
+import com.nendo.argosy.ui.theme.SurfaceRole
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.nendo.argosy.libretro.frame.FrameRegistry
@@ -620,12 +622,12 @@ fun SettingsScreen(
     val soundPickerBlur by animateModalBlur(uiState.sounds.showSoundPicker, label = "soundPickerBlur")
 
     Box(modifier = Modifier.fillMaxSize()) {
+        ScreenBackdropLayer(BackdropRole.CONTENT, Modifier.blur(soundPickerBlur))
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .blur(soundPickerBlur)
                 .modalScrim(uiState.sounds.showSoundPicker)
-                .surfaceBackdrop(BackdropRole.CONTENT)
         ) {
             SettingsAmbientPresentation(uiState, viewModel)
             if (uiState.currentSection != SettingsSection.SHADER_STACK &&
@@ -1710,7 +1712,7 @@ private fun SettingsHeader(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surface)
+            .surfaceMaterial(SurfaceRole.HEADER, base = MaterialTheme.colorScheme.surface)
             .padding(horizontal = Dimens.spacingLg, vertical = Dimens.spacingMd),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween

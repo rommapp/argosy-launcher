@@ -106,6 +106,14 @@
     <string name="settings_theme_accent_footer_title">Pie de página con color de acento</string>
     <string name="settings_theme_accent_footer_subtitle">Usar el color de acento en el fondo del pie de página</string>
     <string name="settings_theme_tint_bleed_title">Tinte de superficie</string>
+    <string name="settings_theme_section_surfaces">Superficies</string>
+    <string name="settings_theme_material_title">Material</string>
+    <string name="settings_theme_material_subtitle">Cómo se apoyan los paneles y menús sobre el fondo. Automático se vuelve translúcido sobre Brillo de carátula.</string>
+    <string name="settings_theme_material_auto">Automático</string>
+    <string name="settings_theme_material_solid">Sólido</string>
+    <string name="settings_theme_material_translucent">Translúcido</string>
+    <string name="settings_theme_material_glass">Cristal</string>
+    <string name="settings_theme_material_strength_title">Intensidad del material</string>
 
     <string name="settings_theme_backdrop_title">Fondo</string>
     <string name="settings_theme_backdrop_subtitle_off">Desactivado</string>
@@ -804,7 +812,7 @@
     <string name="settings_backdrop_section_layers">Capas</string>
 
     <string name="settings_backdrop_enabled_title">Fondo</string>
-    <string name="settings_backdrop_enabled_subtitle">Patrón en mosaico detrás de los menús y la pantalla complementaria</string>
+    <string name="settings_backdrop_enabled_subtitle">Se dibuja detrás de los menús y la pantalla complementaria</string>
 
     <string name="settings_backdrop_preset_title">Patrón</string>
     <string name="settings_backdrop_preset_dots">Puntos</string>

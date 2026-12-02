@@ -95,6 +95,12 @@
     <string name="home_editor_value_auto_add_off">關閉</string>
     <string name="home_editor_value_auto_add_auto">自動</string>
     <string name="home_editor_value_auto_add_prompt">先詢問</string>
+    <string name="home_editor_value_backdrop_none">無</string>
+    <string name="home_editor_value_backdrop_image">圖片</string>
+    <string name="home_editor_value_backdrop_game_art">遊戲圖稿</string>
+    <string name="home_editor_value_backdrop_cover_glow">封面光暈</string>
+    <string name="home_editor_value_music_launcher">啟動器</string>
+    <string name="home_editor_value_music_tile">影片磚</string>
     <string name="home_footer_editor_hold_delete_section">按住以刪除</string>
 
     <string name="home_footer_grid_page">頁面</string>

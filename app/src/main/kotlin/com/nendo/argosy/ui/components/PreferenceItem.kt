@@ -61,7 +61,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.lerp
 import com.nendo.argosy.ui.primitives.ArgosyToggle
 import com.nendo.argosy.ui.primitives.ArgosyTrackSlider
@@ -74,6 +73,7 @@ import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.theme.Motion
+import com.nendo.argosy.ui.theme.SurfaceRole
 import com.nendo.argosy.ui.theme.readableAccent
 import com.nendo.argosy.ui.theme.generated.ColorTokens
 
@@ -98,10 +98,10 @@ internal fun preferenceModifier(
 ): Modifier {
     val preferenceShape = RoundedCornerShape(Dimens.radiusControl)
     val currentDirectionalTap by rememberUpdatedState(onDirectionalTap)
-    val accent = preferenceAccent(isDangerous)
-    val surface = MaterialTheme.colorScheme.surface
+    val focusFill = materialColor(SurfaceRole.FOCUS, preferenceAccent(isDangerous))
+    val restingFill = materialColor(SurfaceRole.ROW)
     val background by animateColorAsState(
-        targetValue = if (isFocused) accent.copy(alpha = 0.15f).compositeOver(surface) else surface.copy(alpha = 0.10f),
+        targetValue = if (isFocused) focusFill else restingFill,
         animationSpec = Motion.focusColorSpec,
         label = "pref-bg"
     )

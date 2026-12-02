@@ -49,7 +49,7 @@ import com.nendo.argosy.ui.dualscreen.SlotOwner
 import com.nendo.argosy.ui.dualscreen.presentationTakesSlotsState
 import com.nendo.argosy.ui.dualscreen.selectSwapModeState
 import com.nendo.argosy.ui.theme.backdrop.BackdropRole
-import com.nendo.argosy.ui.theme.backdrop.surfaceBackdrop
+import com.nendo.argosy.ui.components.ScreenBackdropLayer
 import com.nendo.argosy.ui.components.FooterHints
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.animateScrollToItemCentered
@@ -103,18 +103,17 @@ fun MusicStatsScreen(
     if (split) MusicStatsOnPresentation(uiState = uiState, owner = slotOwner)
     val selectSwaps = selectSwapModeState() == SelectSwapMode.TAP
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .then(if (split) Modifier.surfaceBackdrop(BackdropRole.CONTENT) else Modifier)
-    ) {
-        StatsHeader(
-            selected = uiState.tab,
-            onBack = { inputHandler.onBack() },
-            onSelectTab = viewModel::selectTab
-        )
-        Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
-            StatsBody(uiState = uiState, viewModel = viewModel)
+    Box(modifier = Modifier.fillMaxSize()) {
+        if (split) ScreenBackdropLayer(BackdropRole.CONTENT)
+        Column(modifier = Modifier.fillMaxSize()) {
+            StatsHeader(
+                selected = uiState.tab,
+                onBack = { inputHandler.onBack() },
+                onSelectTab = viewModel::selectTab
+            )
+            Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
+                StatsBody(uiState = uiState, viewModel = viewModel)
+            }
         }
     }
 

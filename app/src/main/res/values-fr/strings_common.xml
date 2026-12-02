@@ -392,8 +392,6 @@
     <string name="ui_media_tile_error_series_not_synced">Aucun épisode n\'a encore été synchronisé pour cette série</string>
 
     <string name="ui_tile_picker_title">AJOUTER À LA GRILLE</string>
-    <string name="ui_grid_picker_hint_source">Source</string>
-    <string name="ui_grid_picker_hint_search">Rechercher</string>
     <string name="ui_tile_picker_title_track_game">SUIVRE UN JEU</string>
     <string name="ui_tile_picker_empty_games">Aucun jeu installé à ajouter</string>
     <string name="ui_tile_picker_empty_collections">Aucune collection pour l\'instant</string>

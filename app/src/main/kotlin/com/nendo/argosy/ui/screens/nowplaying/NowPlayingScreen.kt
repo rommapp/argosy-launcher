@@ -50,7 +50,7 @@ import com.nendo.argosy.ui.dualscreen.selectSwapModeState
 import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.theme.backdrop.BackdropRole
-import com.nendo.argosy.ui.theme.backdrop.surfaceBackdrop
+import com.nendo.argosy.ui.components.ScreenBackdropLayer
 import com.nendo.argosy.domain.model.MusicSelection
 import com.nendo.argosy.ui.components.FooterHints
 import com.nendo.argosy.ui.components.FooterSpacer
@@ -136,10 +136,9 @@ fun NowPlayingScreen(
     ModalInputEffect(active = picker != null && picker.ownsInput, handler = playlistHandler)
 
     Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .then(if (state.split) Modifier.surfaceBackdrop(BackdropRole.CONTENT) else Modifier)
+        modifier = Modifier.fillMaxSize()
     ) {
+        if (state.split) ScreenBackdropLayer(BackdropRole.CONTENT)
         if (state.hasQueue && !state.split) {
             state.playback.displayArt?.let { BlurredHero(it) }
             NowPlayingVisualizer(

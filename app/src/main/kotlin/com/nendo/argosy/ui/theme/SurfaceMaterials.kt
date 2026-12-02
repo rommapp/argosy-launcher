@@ -1,0 +1,129 @@
+package com.nendo.argosy.ui.theme
+
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
+import com.nendo.argosy.data.preferences.BackdropPreset
+import com.nendo.argosy.data.preferences.SurfaceMaterial
+import com.nendo.argosy.ui.theme.backdrop.BackdropConfig
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
+
+private val Defaults = ComponentDefaults.SurfaceMaterial
+
+enum class SurfaceRole { CANVAS, PANEL, ROW, FOCUS, HEADER, CHROME }
+
+enum class ResolvedSurfaceMaterial { SOLID, TRANSLUCENT, GLASS }
+
+/**
+ * What one surface draws: [fill] over a blurred sample of the screen backdrop when
+ * [samplesBackdrop] holds and a sample is recorded, [unsampledFill] when none is, outlined by
+ * [edge] when it is not transparent.
+ */
+data class SurfacePaint(
+    val fill: Color,
+    val samplesBackdrop: Boolean,
+    val edge: Color,
+    val unsampledFill: Color = fill
+)
+
+data class SurfaceMaterials(
+    val material: ResolvedSurfaceMaterial = ResolvedSurfaceMaterial.SOLID,
+    val strength: Float = surfaceMaterialStrength(Defaults.strengthDefault)
+)
+
+val LocalSurfaceMaterials = staticCompositionLocalOf { SurfaceMaterials() }
+
+fun resolveSurfaceMaterial(
+    stored: SurfaceMaterial,
+    backdrop: BackdropConfig,
+    sdkInt: Int
+): ResolvedSurfaceMaterial {
+    val chosen = when (stored) {
+        SurfaceMaterial.AUTO ->
+            if (backdrop.enabled && backdrop.preset == BackdropPreset.COVER_GLOW) {
+                ResolvedSurfaceMaterial.TRANSLUCENT
+            } else {
+                ResolvedSurfaceMaterial.SOLID
+            }
+        SurfaceMaterial.SOLID -> ResolvedSurfaceMaterial.SOLID
+        SurfaceMaterial.TRANSLUCENT -> ResolvedSurfaceMaterial.TRANSLUCENT
+        SurfaceMaterial.GLASS -> ResolvedSurfaceMaterial.GLASS
+    }
+    val glassUnsupported = chosen == ResolvedSurfaceMaterial.GLASS && sdkInt < Defaults.glassMinSdk
+    return if (glassUnsupported) ResolvedSurfaceMaterial.TRANSLUCENT else chosen
+}
+
+fun surfaceMaterialStrength(percent: Int): Float {
+    val span = (Defaults.strengthMax - Defaults.strengthMin).coerceAtLeast(1)
+    return ((percent - Defaults.strengthMin).toFloat() / span).coerceIn(0f, 1f)
+}
+
+/**
+ * The paint for a [role] surface whose solid look is [base]. [under] is what a FOCUS fill sits on
+ * in the solid material; [hairline] is the edge colour glass outlines with. CANVAS stays [base] in
+ * every material, and CHROME samples the backdrop in every material.
+ */
+fun surfacePaint(
+    role: SurfaceRole,
+    materials: SurfaceMaterials,
+    base: Color,
+    under: Color = Color.Transparent,
+    hairline: Color = Color.Transparent
+): SurfacePaint {
+    val material = materials.material
+    if (role == SurfaceRole.CANVAS) return SurfacePaint(base, samplesBackdrop = false, edge = Color.Transparent)
+    if (material == ResolvedSurfaceMaterial.SOLID) {
+        val fill = if (role == SurfaceRole.FOCUS) {
+            base.copy(alpha = Defaults.focusSolidAlpha).compositeOver(under)
+        } else {
+            base.copy(alpha = base.alpha * role.solidAlpha)
+        }
+        return SurfacePaint(fill, samplesBackdrop = role == SurfaceRole.CHROME, edge = Color.Transparent)
+    }
+    val glass = material == ResolvedSurfaceMaterial.GLASS && role.frostsAsGlass
+    val translucent = base.copy(alpha = (base.alpha * role.translucentAlpha(materials.strength)).coerceIn(0f, 1f))
+    val fill = if (glass) translucent.copy(alpha = translucent.alpha * Defaults.glassFillRatio) else translucent
+    return SurfacePaint(
+        fill = fill,
+        samplesBackdrop = glass || role == SurfaceRole.CHROME,
+        edge = if (glass) hairline.copy(alpha = Defaults.glassEdgeAlpha) else Color.Transparent,
+        unsampledFill = translucent
+    )
+}
+
+fun surfaceScrim(materials: SurfaceMaterials, isDark: Boolean, nested: Boolean): Color {
+    val alpha = when {
+        nested && isDark -> Defaults.nestedScrimAlphaDark
+        nested -> Defaults.nestedScrimAlphaLight
+        isDark -> Defaults.scrimAlphaDark
+        else -> Defaults.scrimAlphaLight
+    }
+    return surfaceDim(materials, (if (isDark) Color.Black else Color.White).copy(alpha = alpha))
+}
+
+fun surfaceDim(materials: SurfaceMaterials, solidScrim: Color): Color {
+    val ratio = if (materials.material == ResolvedSurfaceMaterial.SOLID) 1f else Defaults.translucentScrimRatio
+    return solidScrim.copy(alpha = solidScrim.alpha * ratio)
+}
+
+private val SurfaceRole.solidAlpha: Float
+    get() = when (this) {
+        SurfaceRole.ROW -> Defaults.rowSolidAlpha
+        SurfaceRole.CHROME -> ComponentDefaults.FrostedSurface.fillAlpha
+        SurfaceRole.CANVAS, SurfaceRole.PANEL, SurfaceRole.FOCUS, SurfaceRole.HEADER -> 1f
+    }
+
+private val SurfaceRole.frostsAsGlass: Boolean
+    get() = this == SurfaceRole.PANEL || this == SurfaceRole.HEADER || this == SurfaceRole.CHROME
+
+private fun SurfaceRole.translucentAlpha(strength: Float): Float {
+    val (low, high) = when (this) {
+        SurfaceRole.PANEL -> Defaults.panelMinAlpha to Defaults.panelMaxAlpha
+        SurfaceRole.ROW -> Defaults.rowMinAlpha to Defaults.rowMaxAlpha
+        SurfaceRole.FOCUS -> Defaults.focusMinAlpha to Defaults.focusMaxAlpha
+        SurfaceRole.HEADER -> Defaults.headerMinAlpha to Defaults.headerMaxAlpha
+        SurfaceRole.CHROME -> Defaults.chromeMinAlpha to Defaults.chromeMaxAlpha
+        SurfaceRole.CANVAS -> 1f to 1f
+    }
+    return low + (high - low) * strength.coerceIn(0f, 1f)
+}

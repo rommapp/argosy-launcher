@@ -508,7 +508,7 @@ class GridEditorController(
     private fun stepHeldWidth(delta: Int): Boolean {
         val current = read()
         val tile = current.editingTile ?: return false
-        val room = (current.layoutColumns - tile.rect.columnIndex).coerceAtLeast(1)
+        val room = current.columnSpanCeiling(tile.rect.columnIndex)
         if (tile.fillRow) {
             if (delta > 0) return false
             write { it.copy(editingFillRow = false, editingRect = tile.rect.copy(columnSpan = room)) }

@@ -92,6 +92,14 @@
     <string name="settings_theme_accent_footer_title">底栏使用强调色</string>
     <string name="settings_theme_accent_footer_subtitle">底栏背景使用强调色</string>
     <string name="settings_theme_tint_bleed_title">表面色调</string>
+    <string name="settings_theme_section_surfaces">表面</string>
+    <string name="settings_theme_material_title">材质</string>
+    <string name="settings_theme_material_subtitle">面板和菜单叠在背景上的方式。自动在封面光晕上变为半透明。</string>
+    <string name="settings_theme_material_auto">自动</string>
+    <string name="settings_theme_material_solid">实色</string>
+    <string name="settings_theme_material_translucent">半透明</string>
+    <string name="settings_theme_material_glass">玻璃</string>
+    <string name="settings_theme_material_strength_title">材质强度</string>
 
     <string name="settings_theme_backdrop_title">背景图案</string>
     <string name="settings_theme_backdrop_subtitle_off">关闭</string>
@@ -764,7 +772,7 @@
     <string name="settings_backdrop_section_layers">图层</string>
 
     <string name="settings_backdrop_enabled_title">背景图案</string>
-    <string name="settings_backdrop_enabled_subtitle">菜单与伴侣屏幕背后的平铺图案</string>
+    <string name="settings_backdrop_enabled_subtitle">显示在菜单与伴侣屏幕背后</string>
 
     <string name="settings_backdrop_preset_title">图案</string>
     <string name="settings_backdrop_preset_dots">圆点</string>

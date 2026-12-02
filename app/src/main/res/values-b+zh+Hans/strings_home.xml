@@ -95,6 +95,12 @@
     <string name="home_editor_value_auto_add_off">关闭</string>
     <string name="home_editor_value_auto_add_auto">自动</string>
     <string name="home_editor_value_auto_add_prompt">先询问</string>
+    <string name="home_editor_value_backdrop_none">无</string>
+    <string name="home_editor_value_backdrop_image">图片</string>
+    <string name="home_editor_value_backdrop_game_art">游戏图稿</string>
+    <string name="home_editor_value_backdrop_cover_glow">封面光晕</string>
+    <string name="home_editor_value_music_launcher">启动器</string>
+    <string name="home_editor_value_music_tile">视频磁贴</string>
     <string name="home_footer_editor_hold_delete_section">按住删除</string>
 
     <string name="home_footer_grid_page">翻页</string>

@@ -349,8 +349,6 @@
     <string name="ui_media_tile_error_series_not_synced">此剧集尚未同步任何集</string>
 
     <string name="ui_tile_picker_title">添加到网格</string>
-    <string name="ui_grid_picker_hint_source">来源</string>
-    <string name="ui_grid_picker_hint_search">搜索</string>
     <string name="ui_tile_picker_title_track_game">追踪一款游戏</string>
     <string name="ui_tile_picker_empty_games">没有可添加的已安装游戏</string>
     <string name="ui_tile_picker_empty_collections">还没有合集</string>

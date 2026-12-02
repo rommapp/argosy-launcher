@@ -44,7 +44,7 @@ import com.nendo.argosy.ui.dualscreen.SlotOwner
 import com.nendo.argosy.ui.dualscreen.presentationTakesSlotsState
 import com.nendo.argosy.ui.dualscreen.selectSwapModeState
 import com.nendo.argosy.ui.theme.backdrop.BackdropRole
-import com.nendo.argosy.ui.theme.backdrop.surfaceBackdrop
+import com.nendo.argosy.ui.components.ScreenBackdropLayer
 import com.nendo.argosy.ui.components.FooterHints
 import com.nendo.argosy.ui.components.LetterJumpOverlay
 import com.nendo.argosy.ui.components.InputButton
@@ -106,10 +106,9 @@ fun MusicScreen(
     val selectSwaps = selectSwapModeState() == SelectSwapMode.TAP
 
     Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .then(if (split) Modifier.surfaceBackdrop(BackdropRole.CONTENT) else Modifier)
+        modifier = Modifier.fillMaxSize()
     ) {
+        if (split) ScreenBackdropLayer(BackdropRole.CONTENT)
         val contents = uiState.contents
         if (contents != null) {
             MusicContentsView(

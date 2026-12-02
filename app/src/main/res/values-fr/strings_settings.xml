@@ -96,6 +96,14 @@
     <string name="settings_theme_accent_footer_title">Couleur d\'accent du pied de page</string>
     <string name="settings_theme_accent_footer_subtitle">Utiliser la couleur d\'accent pour le fond du pied de page</string>
     <string name="settings_theme_tint_bleed_title">Teinte de surface</string>
+    <string name="settings_theme_section_surfaces">Surfaces</string>
+    <string name="settings_theme_material_title">Matière</string>
+    <string name="settings_theme_material_subtitle">La façon dont les panneaux et menus se posent sur l\'arrière-plan. Auto devient translucide sur Halo de jaquette.</string>
+    <string name="settings_theme_material_auto">Auto</string>
+    <string name="settings_theme_material_solid">Opaque</string>
+    <string name="settings_theme_material_translucent">Translucide</string>
+    <string name="settings_theme_material_glass">Verre</string>
+    <string name="settings_theme_material_strength_title">Intensité de la matière</string>
 
     <string name="settings_theme_backdrop_title">Arrière-plan</string>
     <string name="settings_theme_backdrop_subtitle_off">Désactivé</string>
@@ -794,7 +802,7 @@
     <string name="settings_backdrop_section_layers">Calques</string>
 
     <string name="settings_backdrop_enabled_title">Arrière-plan</string>
-    <string name="settings_backdrop_enabled_subtitle">Motif en mosaïque derrière les menus et l\'écran compagnon</string>
+    <string name="settings_backdrop_enabled_subtitle">Affiché derrière les menus et l\'écran compagnon</string>
 
     <string name="settings_backdrop_preset_title">Motif</string>
     <string name="settings_backdrop_preset_dots">Points</string>

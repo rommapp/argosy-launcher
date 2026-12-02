@@ -31,7 +31,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -48,8 +47,11 @@ import com.nendo.argosy.ui.components.liftedReorderHints
 import com.nendo.argosy.ui.components.rememberDragReorderState
 import com.nendo.argosy.ui.input.ModalPresenceEffect
 import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.components.materialColor
+import com.nendo.argosy.ui.components.materialScrim
+import com.nendo.argosy.ui.components.surfaceMaterial
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
+import com.nendo.argosy.ui.theme.SurfaceRole
 
 @Composable
 fun RegionPickerPopup(
@@ -205,8 +207,8 @@ internal fun RegionPopupFrame(
     content: @Composable () -> Unit
 ) {
     ModalPresenceEffect()
-    val isDarkTheme = LocalLauncherTheme.current.isDarkTheme
-    val overlayColor = if (isDarkTheme) Color.Black.copy(alpha = 0.7f) else Color.White.copy(alpha = 0.5f)
+    val overlayColor = materialScrim()
+    val panelShape = RoundedCornerShape(Dimens.radiusPanel)
 
     Box(
         modifier = Modifier
@@ -218,8 +220,8 @@ internal fun RegionPopupFrame(
         Column(
             modifier = Modifier
                 .width(Dimens.modalWidthLg)
-                .clip(RoundedCornerShape(Dimens.radiusPanel))
-                .background(MaterialTheme.colorScheme.surface)
+                .clip(panelShape)
+                .surfaceMaterial(SurfaceRole.PANEL, panelShape)
                 .clickableNoFocus(enabled = false) {}
                 .padding(Dimens.spacingLg),
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
@@ -258,18 +260,18 @@ internal fun RegionPickerItem(
     val theme = LocalArgosyTheme.current
     val emphasized = isFocused || isHeld
     val emphasisColor = lerp(theme.focusAccent, Color.White, 0.45f)
+    val focusFill = materialColor(SurfaceRole.FOCUS)
+    val selectedFill = materialColor(SurfaceRole.PANEL, MaterialTheme.colorScheme.surfaceVariant)
+    val restingFill = materialColor(SurfaceRole.PANEL, MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
     Row(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(Dimens.radiusMd))
             .background(
                 when {
-                    isHeld -> theme.focusAccent.copy(alpha = 0.3f)
-                        .compositeOver(MaterialTheme.colorScheme.surface)
-                    isFocused -> theme.focusAccent.copy(alpha = 0.15f)
-                        .compositeOver(MaterialTheme.colorScheme.surface)
-                    isSelected -> MaterialTheme.colorScheme.surfaceVariant
-                    else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                    emphasized -> focusFill
+                    isSelected -> selectedFill
+                    else -> restingFill
                 }
             )
             .then(

@@ -7,7 +7,6 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
@@ -27,7 +26,11 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.data.preferences.BackdropMotion
 import com.nendo.argosy.ui.common.rememberCoverGlowPalette
+import com.nendo.argosy.ui.components.admitsGlassFrame
 import com.nendo.argosy.ui.components.coverGlow
+import com.nendo.argosy.ui.components.glassThrottleIntervalMs
+import com.nendo.argosy.ui.components.materialColor
+import com.nendo.argosy.ui.theme.SurfaceRole
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.theme.reducedMotion
@@ -57,15 +60,15 @@ private const val MILLIS_PER_SECOND = 1000f
 private const val DEGREES_TO_RADIANS = PI.toFloat() / 180f
 private const val MOTION_SPEED_BASE = 100f
 private const val NANOS_TO_SECONDS = 1e-9f
+private const val NANOS_PER_MILLI = 1_000_000L
 private const val DRIFT_AXIS_EPSILON = 0.001f
 private const val PERCENT = 100f
 
 private class BackdropLayer(val shader: Shader, val brush: ShaderBrush, val tileSizePx: Float)
 
-/** Paints colorScheme.background then the tiled lattice above it, tinted with focusAccent so the pattern tracks the accent hue family; disabled is byte-identical to a plain background. */
 @Composable
 fun Modifier.surfaceBackdrop(role: BackdropRole): Modifier {
-    val base = MaterialTheme.colorScheme.background
+    val base = materialColor(SurfaceRole.CANVAS)
     val config = LocalSurfaceBackdrop.current
     if (!config.enabled) return background(base)
     if (!config.preset.drawsLattice) {
@@ -157,16 +160,23 @@ private fun rememberBackdropStamps(
 @Composable
 private fun integrateDriftOffset(speed: State<Offset>, tileSizePx: Float): State<Offset> {
     val offset = remember { mutableStateOf(Offset.Zero) }
-    LaunchedEffect(tileSizePx) {
+    val frameIntervalMs = glassThrottleIntervalMs()
+    LaunchedEffect(tileSizePx, frameIntervalMs) {
         var last = -1L
+        var shownMs = 0L
+        var x = offset.value.x
+        var y = offset.value.y
         while (isActive) {
             withFrameNanos { now ->
                 if (last > 0) {
                     val dt = (now - last) * NANOS_TO_SECONDS
-                    offset.value = Offset(
-                        (offset.value.x + speed.value.x * dt).mod(tileSizePx),
-                        (offset.value.y + speed.value.y * dt).mod(tileSizePx),
-                    )
+                    x = (x + speed.value.x * dt).mod(tileSizePx)
+                    y = (y + speed.value.y * dt).mod(tileSizePx)
+                    val nowMs = now / NANOS_PER_MILLI
+                    if (admitsGlassFrame(shownMs, nowMs, frameIntervalMs)) {
+                        offset.value = Offset(x, y)
+                        shownMs = nowMs
+                    }
                 }
                 last = now
             }
@@ -178,11 +188,21 @@ private fun integrateDriftOffset(speed: State<Offset>, tileSizePx: Float): State
 @Composable
 private fun integratePhase(velocity: State<Float>): State<Float> {
     val phase = remember { mutableFloatStateOf(0f) }
-    LaunchedEffect(Unit) {
+    val frameIntervalMs = glassThrottleIntervalMs()
+    LaunchedEffect(frameIntervalMs) {
         var last = -1L
+        var shownMs = 0L
+        var accumulated = phase.floatValue
         while (isActive) {
             withFrameNanos { now ->
-                if (last > 0) phase.floatValue += velocity.value * ((now - last) * NANOS_TO_SECONDS)
+                if (last > 0) {
+                    accumulated += velocity.value * ((now - last) * NANOS_TO_SECONDS)
+                    val nowMs = now / NANOS_PER_MILLI
+                    if (admitsGlassFrame(shownMs, nowMs, frameIntervalMs)) {
+                        phase.floatValue = accumulated
+                        shownMs = nowMs
+                    }
+                }
                 last = now
             }
         }

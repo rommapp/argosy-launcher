@@ -34,7 +34,9 @@ import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.SwitchPreference
 import com.nendo.argosy.ui.input.ModalPresenceEffect
 import com.nendo.argosy.ui.theme.Dimens
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
+import com.nendo.argosy.ui.components.materialScrim
+import com.nendo.argosy.ui.components.surfaceMaterial
+import com.nendo.argosy.ui.theme.SurfaceRole
 import com.nendo.argosy.ui.theme.animateModalBlur
 import com.nendo.argosy.ui.theme.modalScrim
 
@@ -59,8 +61,7 @@ fun SyncFiltersModal(
 ) {
     val listState = rememberLazyListState()
     ModalPresenceEffect()
-    val isDarkTheme = LocalLauncherTheme.current.isDarkTheme
-    val overlayColor = if (isDarkTheme) Color.Black.copy(alpha = 0.7f) else Color.White.copy(alpha = 0.5f)
+    val overlayColor = materialScrim()
 
     val modalBlur by animateModalBlur(showRegionPicker, label = "regionPickerBlur")
 
@@ -80,7 +81,7 @@ fun SyncFiltersModal(
             modifier = Modifier
                 .width(Dimens.modalWidthXl)
                 .clip(RoundedCornerShape(Dimens.radiusLg))
-                .background(MaterialTheme.colorScheme.surface)
+                .surfaceMaterial(SurfaceRole.PANEL, RoundedCornerShape(Dimens.radiusLg))
                 .clickableNoFocus(enabled = false) {}
                 .padding(Dimens.spacingLg)
                 .blur(modalBlur)

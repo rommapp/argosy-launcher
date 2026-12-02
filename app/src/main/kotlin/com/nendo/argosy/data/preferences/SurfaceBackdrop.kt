@@ -5,7 +5,8 @@ enum class BackdropPreset(val displayName: String) {
     SCANLINES("Scanlines"),
     HEX("Hex"),
     ICON_GRID("Icon Grid"),
-    PLATFORMS("Platforms");
+    PLATFORMS("Platforms"),
+    COVER_GLOW("Cover Glow");
 
     companion object {
         fun fromString(value: String?): BackdropPreset =

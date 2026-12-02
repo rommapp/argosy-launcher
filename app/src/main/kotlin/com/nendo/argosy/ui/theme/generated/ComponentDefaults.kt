@@ -516,6 +516,37 @@ object ComponentDefaults {
         const val previewSizeDp = 48
     }
 
+    object CoverGlow {
+        const val orbCount = 5
+        val orbRadiusRatios = listOf(0.9f, 0.78f, 0.66f, 0.58f, 0.5f, 0.72f)
+        val orbAnchorXRatios = listOf(0.18f, 0.82f, 0.5f, 0.28f, 0.74f, 0.6f)
+        val orbAnchorYRatios = listOf(0.22f, 0.3f, 0.78f, 0.68f, 0.82f, 0.5f)
+        val orbPathYFrequencies = listOf(1f, 2f, 1f, 1f, 2f, 1f)
+        val orbPeriodsSeconds = listOf(46f, 58f, 52f, 70f, 40f, 64f)
+        const val orbitXRatio = 0.18f
+        const val orbitYRatio = 0.14f
+        const val orbAlphaDark = 0.6f
+        const val orbAlphaLight = 0.5f
+        const val orbMidStopRatio = 0.45f
+        const val orbMidAlphaRatio = 0.5f
+        const val orbSaturationMaxRatio = 0.85f
+        const val orbLightnessMinDark = 0.32f
+        const val orbLightnessMaxDark = 0.6f
+        const val orbLightnessMinLight = 0.62f
+        const val orbLightnessMaxLight = 0.84f
+        val hueShiftsDegrees = listOf(0f, 20f, -20f, 36f, -36f, 52f)
+        val lightnessSteps = listOf(0f, 0.1f, -0.08f, 0.16f, -0.04f, 0.06f)
+        const val baseLightnessDark = 0.08f
+        const val baseLightnessLight = 0.94f
+        const val baseSaturationRatio = 0.4f
+        const val fallbackSaturationRatio = 0.3f
+        const val strengthFloorRatio = 0.5f
+        const val contentIntensityRatio = 0.8f
+        const val wallpaperIntensityRatio = 1f
+        const val colorFadeMs = 1000
+        const val changeDebounceMs = 350
+    }
+
     object LaunchOverlay {
         const val scrimAlphaDark = 0.8f
         const val scrimAlphaLight = 0.55f

@@ -402,6 +402,8 @@
     <string name="ui_page_chooser_source_game_art_subtitle">游戏库中已有的封面和截图</string>
     <string name="ui_page_chooser_source_file">此设备上的文件</string>
     <string name="ui_page_chooser_source_file_subtitle">图片、GIF 或视频。H.264 编码的 MP4 在所有设备上都能播放。</string>
+    <string name="ui_page_chooser_source_cover_glow">封面光晕</string>
+    <string name="ui_page_chooser_source_cover_glow_subtitle">取自所选游戏封面的柔和色彩</string>
     <string name="ui_page_chooser_source_none">无背景</string>
     <string name="ui_page_chooser_source_none_subtitle">显示启动器自带的背景</string>
     <string name="ui_page_chooser_art_background">背景图</string>

@@ -41,12 +41,14 @@ data class HomeGridPageEntity(
 
 /**
  * [GAME_ART] draws artwork already held for a game in the library, so a page can be themed without
- * bringing a second copy of the image onto the device.
+ * bringing a second copy of the image onto the device. [COVER_GLOW] stores no path: it draws colours
+ * sampled from the cover of the game focused most recently.
  */
 enum class PageBackgroundKind {
     NONE,
     FILE,
-    GAME_ART;
+    GAME_ART,
+    COVER_GLOW;
 
     companion object {
         fun fromString(value: String?): PageBackgroundKind =

@@ -444,6 +444,8 @@
     <string name="ui_page_chooser_source_game_art_subtitle">Обложки и скриншоты, уже имеющиеся в библиотеке</string>
     <string name="ui_page_chooser_source_file">Файл на этом устройстве</string>
     <string name="ui_page_chooser_source_file_subtitle">Изображение, GIF или видео. MP4 с H.264 воспроизводится на любом устройстве.</string>
+    <string name="ui_page_chooser_source_cover_glow">Свечение обложки</string>
+    <string name="ui_page_chooser_source_cover_glow_subtitle">Мягкие цвета обложки выбранной игры</string>
     <string name="ui_page_chooser_source_none">Без фона</string>
     <string name="ui_page_chooser_source_none_subtitle">Показать собственный фон лаунчера</string>
     <string name="ui_page_chooser_art_background">Фоновое изображение</string>

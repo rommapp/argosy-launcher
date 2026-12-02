@@ -51,18 +51,23 @@ import com.nendo.argosy.ui.screens.settings.search.SearchableSetting
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.backdrop.BackdropRole
+import com.nendo.argosy.ui.theme.backdrop.drawsLattice
 import com.nendo.argosy.ui.theme.backdrop.surfaceBackdrop
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import kotlin.math.roundToInt
 
 internal data class ThemeBackdropLayoutState(
     val enabled: Boolean,
-    val motion: BackdropMotion
+    val motion: BackdropMotion,
+    val drawsLattice: Boolean = true
 ) {
+    val shapesLattice: Boolean get() = enabled && drawsLattice
+
     companion object {
         fun from(state: SettingsUiState) = ThemeBackdropLayoutState(
             enabled = state.display.surfaceBackdrop.enabled,
-            motion = state.display.surfaceBackdrop.motion
+            motion = state.display.surfaceBackdrop.motion,
+            drawsLattice = state.display.surfaceBackdrop.preset.drawsLattice
         )
     }
 }
@@ -91,39 +96,40 @@ internal sealed class ThemeBackdropItem(
     data object Preset :
         Row("backdropPreset", "pattern", R.string.settings_backdrop_preset_title, { it.enabled })
     data object Density :
-        Row("backdropDensity", "pattern", R.string.settings_backdrop_density_title, { it.enabled })
+        Row("backdropDensity", "pattern", R.string.settings_backdrop_density_title, { it.shapesLattice })
     data object Scatter :
-        Row("backdropScatter", "pattern", R.string.settings_backdrop_scatter_title, { it.enabled })
+        Row("backdropScatter", "pattern", R.string.settings_backdrop_scatter_title, { it.shapesLattice })
     data object ScaleJitter :
-        Row("backdropScaleJitter", "pattern", R.string.settings_backdrop_scale_jitter_title, { it.enabled })
+        Row("backdropScaleJitter", "pattern", R.string.settings_backdrop_scale_jitter_title, { it.shapesLattice })
     data object Strength :
         Row("backdropStrength", "pattern", R.string.settings_backdrop_strength_title, { it.enabled })
     data object EdgeLines :
-        Row("backdropEdgeLines", "layers", R.string.settings_backdrop_edge_title, { it.enabled })
+        Row("backdropEdgeLines", "layers", R.string.settings_backdrop_edge_title, { it.shapesLattice })
     data object CornerIcons :
-        Row("backdropCornerIcons", "layers", R.string.settings_backdrop_corner_title, { it.enabled })
-    data object Motion : Row("backdropMotion", "layers", R.string.settings_backdrop_motion_title, { it.enabled })
+        Row("backdropCornerIcons", "layers", R.string.settings_backdrop_corner_title, { it.shapesLattice })
+    data object Motion :
+        Row("backdropMotion", "layers", R.string.settings_backdrop_motion_title, { it.shapesLattice })
     data object Speed : Row(
         "backdropMotionSpeed",
         "layers",
         R.string.settings_backdrop_speed_title,
-        { it.enabled && it.motion != BackdropMotion.OFF }
+        { it.shapesLattice && it.motion != BackdropMotion.OFF }
     )
     data object Direction : Row(
         "backdropDriftAngle",
         "layers",
         R.string.settings_backdrop_direction_title,
-        { it.enabled && it.motion == BackdropMotion.DRIFT }
+        { it.shapesLattice && it.motion == BackdropMotion.DRIFT }
     )
     data object Reshuffle :
-        Row("backdropReshuffle", "pattern", R.string.settings_backdrop_reshuffle_title, { it.enabled })
+        Row("backdropReshuffle", "pattern", R.string.settings_backdrop_reshuffle_title, { it.shapesLattice })
 
     companion object {
         private val PatternHeader =
             Header("patternHeader", "pattern", R.string.settings_backdrop_section_pattern)
-        private val LayersSpacer = SectionSpacer("layersSpacer", "layers", { it.enabled })
+        private val LayersSpacer = SectionSpacer("layersSpacer", "layers", { it.shapesLattice })
         private val LayersHeader =
-            Header("layersHeader", "layers", R.string.settings_backdrop_section_layers, { it.enabled })
+            Header("layersHeader", "layers", R.string.settings_backdrop_section_layers, { it.shapesLattice })
 
         val ALL: List<ThemeBackdropItem>
             get() = listOf(
@@ -153,6 +159,7 @@ private fun backdropPresetLabelRes(preset: BackdropPreset): Int = when (preset) 
     BackdropPreset.HEX -> R.string.settings_backdrop_preset_hex
     BackdropPreset.ICON_GRID -> R.string.settings_backdrop_preset_icon_grid
     BackdropPreset.PLATFORMS -> R.string.settings_backdrop_preset_platforms
+    BackdropPreset.COVER_GLOW -> R.string.settings_backdrop_preset_cover_glow
 }
 
 private fun backdropEdgeStyleLabelRes(style: BackdropEdgeStyle): Int = when (style) {
@@ -189,8 +196,12 @@ fun ThemeBackdropSection(uiState: SettingsUiState, viewModel: SettingsViewModel)
     val config = uiState.display.surfaceBackdrop
     val context = LocalContext.current
 
-    val layoutState = remember(config.enabled, config.motion) {
-        ThemeBackdropLayoutState(enabled = config.enabled, motion = config.motion)
+    val layoutState = remember(config.enabled, config.motion, config.preset) {
+        ThemeBackdropLayoutState(
+            enabled = config.enabled,
+            motion = config.motion,
+            drawsLattice = config.preset.drawsLattice
+        )
     }
     val visibleItems = remember(layoutState) { themeBackdropLayout.visibleItems(layoutState) }
     val sections = remember(layoutState, context) {

@@ -188,6 +188,10 @@ fun LibraryScreen(
     val uiState by viewModel.uiState.collectAsState()
     val quickNavigation by viewModel.quickNavigationEnabled.collectAsState()
     val downloadIndicators = viewModel.downloadIndicators.collectAsState()
+    com.nendo.argosy.ui.common.ReportCoverGlowFocus(
+        gameId = uiState.focusedGame?.id,
+        coverPath = uiState.focusedGame?.coverPath
+    )
     val initialGridIndex = remember { viewModel.gameIndexToGridIndex(uiState.focusedIndex) }
     val gridState = rememberLazyGridState(initialFirstVisibleItemIndex = initialGridIndex)
     val platformGridState = rememberLazyGridState()

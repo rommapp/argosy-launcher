@@ -450,7 +450,6 @@
     <string name="settings_home_screen_background_subtitle">Spielgrafik oder Hintergrundmuster</string>
     <string name="settings_home_screen_background_mode_game_art">Spielgrafik</string>
     <string name="settings_home_screen_background_mode_pattern">Muster</string>
-
     <string name="settings_home_screen_game_artwork_title">Spielgrafik</string>
     <string name="settings_home_screen_game_artwork_subtitle">Spielcover als Hintergrund verwenden</string>
     <string name="settings_home_screen_custom_image_title">Eigenes Bild</string>
@@ -795,6 +794,7 @@
     <string name="settings_backdrop_preset_hex">Hex</string>
     <string name="settings_backdrop_preset_icon_grid">Icon-Raster</string>
     <string name="settings_backdrop_preset_platforms">Plattformen</string>
+    <string name="settings_backdrop_preset_cover_glow">Cover-Leuchten</string>
 
     <string name="settings_backdrop_density_title">Dichte</string>
     <string name="settings_backdrop_scatter_title">Streuung</string>

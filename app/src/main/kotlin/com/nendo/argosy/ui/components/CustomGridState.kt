@@ -148,6 +148,7 @@ sealed interface PageChooserAction {
     data object UseTileAudio : PageChooserAction
     data object UseLauncherMusic : PageChooserAction
     data object ClearBackdrop : PageChooserAction
+    data object UseCoverGlow : PageChooserAction
     data class UseDecorArt(val slot: com.nendo.argosy.domain.model.TileArtSlot) : PageChooserAction
 }
 

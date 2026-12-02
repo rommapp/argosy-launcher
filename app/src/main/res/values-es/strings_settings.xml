@@ -456,7 +456,6 @@
     <string name="settings_home_screen_background_subtitle">Carátula del juego o patrón de fondo</string>
     <string name="settings_home_screen_background_mode_game_art">Carátula del juego</string>
     <string name="settings_home_screen_background_mode_pattern">Patrón</string>
-
     <string name="settings_home_screen_game_artwork_title">Arte del juego</string>
     <string name="settings_home_screen_game_artwork_subtitle">Usar la carátula del juego como fondo</string>
     <string name="settings_home_screen_custom_image_title">Imagen personalizada</string>
@@ -811,6 +810,7 @@
     <string name="settings_backdrop_preset_hex">Hex</string>
     <string name="settings_backdrop_preset_icon_grid">Cuadrícula de iconos</string>
     <string name="settings_backdrop_preset_platforms">Plataformas</string>
+    <string name="settings_backdrop_preset_cover_glow">Brillo de carátula</string>
 
     <string name="settings_backdrop_density_title">Densidad</string>
     <string name="settings_backdrop_scatter_title">Dispersión</string>

@@ -434,7 +434,6 @@
     <string name="settings_home_screen_background_subtitle">游戏美术图或背景图案</string>
     <string name="settings_home_screen_background_mode_game_art">游戏美术图</string>
     <string name="settings_home_screen_background_mode_pattern">图案</string>
-
     <string name="settings_home_screen_game_artwork_title">游戏美术图</string>
     <string name="settings_home_screen_game_artwork_subtitle">使用游戏封面作为背景</string>
     <string name="settings_home_screen_custom_image_title">自定义图片</string>
@@ -771,6 +770,7 @@
     <string name="settings_backdrop_preset_hex">六边形</string>
     <string name="settings_backdrop_preset_icon_grid">图标网格</string>
     <string name="settings_backdrop_preset_platforms">平台</string>
+    <string name="settings_backdrop_preset_cover_glow">封面光晕</string>
 
     <string name="settings_backdrop_density_title">密度</string>
     <string name="settings_backdrop_scatter_title">散布</string>

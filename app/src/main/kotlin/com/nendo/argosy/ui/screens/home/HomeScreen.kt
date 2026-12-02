@@ -712,18 +712,37 @@ fun HomeScreen(
                 else Modifier
             )
         ) {
+            com.nendo.argosy.ui.common.ReportCoverGlowFocus(
+                gameId = uiState.focusedGame?.id,
+                coverPath = uiState.focusedGame?.coverPath
+            )
             if (backdropEnabled) {
                 Box(modifier = Modifier.fillMaxSize().surfaceBackdrop(BackdropRole.CONTENT))
             }
             if (isCustomGrid) {
                 val pageSettings = uiState.customGrid.currentPageSettings
+                val glowPage = pageSettings.backgroundKind ==
+                    com.nendo.argosy.data.local.entity.PageBackgroundKind.COVER_GLOW
                 Crossfade(
-                    targetState = pageSettings.backgroundPath.takeIf { pageSettings.hasBackground },
+                    targetState = glowPage to pageSettings.backgroundPath.takeIf { pageSettings.hasBackground },
                     animationSpec = tween(Motion.durationSlide, easing = Motion.argosyEase),
                     label = "page-backdrop",
                     modifier = Modifier.fillMaxSize()
-                ) { path ->
-                    if (path != null) {
+                ) { (glow, path) ->
+                    if (glow) {
+                        com.nendo.argosy.ui.components.CoverGlowBackdrop(
+                            palette = com.nendo.argosy.ui.common.rememberCoverGlowPalette(),
+                            modifier = Modifier.fillMaxSize().modalScrim(modalOpen)
+                        )
+                        val glowDim = pageSettings.dimAlpha
+                        if (glowDim > 0f) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(Color.Black.copy(alpha = glowDim))
+                            )
+                        }
+                    } else if (path != null) {
                         val ownBlur = pageSettings.blurPercent?.backgroundBlurDp ?: backgroundBlurDp
                         val pageBlur = ownBlur + modalBlur
                         com.nendo.argosy.ui.components.PageBackdrop(

@@ -29,6 +29,8 @@ import com.nendo.argosy.data.preferences.PlatformIndicatorContent
 import com.nendo.argosy.data.preferences.PlatformIndicatorStyle
 import com.nendo.argosy.data.preferences.SystemIconPosition
 import com.nendo.argosy.data.preferences.ThemeMode
+import com.nendo.argosy.ui.common.LocalCoverGlowSource
+import com.nendo.argosy.ui.common.coverGlowSource
 import com.nendo.argosy.ui.components.FooterStyleConfig
 import com.nendo.argosy.ui.components.LocalFooterStyle
 import com.nendo.argosy.ui.theme.backdrop.LocalBackdropStamps
@@ -424,6 +426,9 @@ fun ProvideArgosyThemeLocals(
     val stampProvider = remember(context) {
         runCatching { backdropStampProvider(context) }.getOrNull()
     }
+    val glowSource = remember(context) {
+        runCatching { coverGlowSource(context) }.getOrNull()
+    }
 
     val motionTier = resolveMotionTier(
         reduceAnimations = themeState.reduceAnimations,
@@ -437,6 +442,7 @@ fun ProvideArgosyThemeLocals(
         LocalArgosyTheme provides argosyThemeTokens(palette),
         LocalSurfaceBackdrop provides themeState.surfaceBackdrop,
         LocalBackdropStamps provides stampProvider,
+        LocalCoverGlowSource provides glowSource,
         LocalBoxArtStyle provides boxArtStyle,
         LocalFooterStyle provides footerStyle,
         content = content

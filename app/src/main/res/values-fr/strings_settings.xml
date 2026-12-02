@@ -446,7 +446,6 @@
     <string name="settings_home_screen_background_subtitle">Jaquette du jeu ou motif de fond</string>
     <string name="settings_home_screen_background_mode_game_art">Jaquette du jeu</string>
     <string name="settings_home_screen_background_mode_pattern">Motif</string>
-
     <string name="settings_home_screen_game_artwork_title">Jaquette du jeu</string>
     <string name="settings_home_screen_game_artwork_subtitle">Utiliser la jaquette du jeu comme arrière-plan</string>
     <string name="settings_home_screen_custom_image_title">Image personnalisée</string>
@@ -801,6 +800,7 @@
     <string name="settings_backdrop_preset_hex">Hex</string>
     <string name="settings_backdrop_preset_icon_grid">Grille d\'icônes</string>
     <string name="settings_backdrop_preset_platforms">Plateformes</string>
+    <string name="settings_backdrop_preset_cover_glow">Halo de jaquette</string>
 
     <string name="settings_backdrop_density_title">Densité</string>
     <string name="settings_backdrop_scatter_title">Dispersion</string>

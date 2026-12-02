@@ -1471,6 +1471,11 @@ class CustomGridCoordinator(
                 closePageChooser()
             }
 
+            PageChooserAction.UseCoverGlow -> {
+                applyBackdrop(chooser.page, PageBackgroundKind.COVER_GLOW, null, null)
+                closePageChooser()
+            }
+
             is PageChooserAction.UseFocusGame -> {
                 setFocusGame(action.gameId)
                 closePageChooser()

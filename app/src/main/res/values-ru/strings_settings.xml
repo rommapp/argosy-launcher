@@ -451,7 +451,6 @@
     <string name="settings_home_screen_background_subtitle">Арт игры или фоновый узор</string>
     <string name="settings_home_screen_background_mode_game_art">Арт игры</string>
     <string name="settings_home_screen_background_mode_pattern">Узор</string>
-
     <string name="settings_home_screen_game_artwork_title">Арт игры</string>
     <string name="settings_home_screen_game_artwork_subtitle">Использовать обложку игры как фон</string>
     <string name="settings_home_screen_custom_image_title">Своё изображение</string>
@@ -814,6 +813,7 @@
     <string name="settings_backdrop_preset_hex">Соты</string>
     <string name="settings_backdrop_preset_icon_grid">Сетка иконок</string>
     <string name="settings_backdrop_preset_platforms">Платформы</string>
+    <string name="settings_backdrop_preset_cover_glow">Свечение обложки</string>
 
     <string name="settings_backdrop_density_title">Плотность</string>
     <string name="settings_backdrop_scatter_title">Разброс</string>

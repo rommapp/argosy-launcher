@@ -440,7 +440,6 @@
     <string name="settings_home_screen_background_subtitle">गेम आर्ट या बैकड्रॉप पैटर्न</string>
     <string name="settings_home_screen_background_mode_game_art">गेम आर्ट</string>
     <string name="settings_home_screen_background_mode_pattern">पैटर्न</string>
-
     <string name="settings_home_screen_game_artwork_title">गेम आर्टवर्क</string>
     <string name="settings_home_screen_game_artwork_subtitle">बैकग्राउंड के रूप में गेम कवर का उपयोग करें</string>
     <string name="settings_home_screen_custom_image_title">कस्टम इमेज</string>
@@ -785,6 +784,7 @@
     <string name="settings_backdrop_preset_hex">हेक्स</string>
     <string name="settings_backdrop_preset_icon_grid">आइकन ग्रिड</string>
     <string name="settings_backdrop_preset_platforms">प्लेटफ़ॉर्म</string>
+    <string name="settings_backdrop_preset_cover_glow">कवर ग्लो</string>
 
     <string name="settings_backdrop_density_title">डेंसिटी</string>
     <string name="settings_backdrop_scatter_title">स्कैटर</string>

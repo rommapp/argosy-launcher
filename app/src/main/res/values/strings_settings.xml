@@ -902,7 +902,6 @@
     <string name="settings_home_screen_background_mode_game_art">Game Art</string>
     <!-- Value of that row: the repeating theme pattern. Noun. -->
     <string name="settings_home_screen_background_mode_pattern">Pattern</string>
-
     <!-- Row title. Noun phrase: the picture that comes with a game. -->
     <string name="settings_home_screen_game_artwork_title">Game Artwork</string>
     <!-- Second line of that row. -->
@@ -1549,6 +1548,9 @@
     <string name="settings_backdrop_preset_icon_grid">Icon Grid</string>
     <!-- Value of that row: console logos. Noun, plural. -->
     <string name="settings_backdrop_preset_platforms">Platforms</string>
+    <!-- Value of that row: soft drifting colours taken from the cover of the game last focused.
+         Noun phrase; "glow" is a noun here. -->
+    <string name="settings_backdrop_preset_cover_glow">Cover glow</string>
 
     <!-- Row title. Noun: how closely the pattern is packed. -->
     <string name="settings_backdrop_density_title">Density</string>

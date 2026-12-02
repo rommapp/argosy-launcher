@@ -434,6 +434,8 @@
     <string name="ui_page_chooser_source_game_art_subtitle">Portadas y capturas de pantalla ya en tu biblioteca</string>
     <string name="ui_page_chooser_source_file">Un archivo en este dispositivo</string>
     <string name="ui_page_chooser_source_file_subtitle">Una imagen, un GIF o un video. MP4 con H.264 funciona en cualquier dispositivo.</string>
+    <string name="ui_page_chooser_source_cover_glow">Brillo de carátula</string>
+    <string name="ui_page_chooser_source_cover_glow_subtitle">Colores suaves de la carátula del juego seleccionado</string>
     <string name="ui_page_chooser_source_none">Sin fondo</string>
     <string name="ui_page_chooser_source_none_subtitle">Mostrar el fondo propio del launcher</string>
     <string name="ui_page_chooser_art_background">Ilustración de fondo</string>

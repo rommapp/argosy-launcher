@@ -26,6 +26,8 @@ import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.data.preferences.BackdropMotion
+import com.nendo.argosy.ui.common.rememberCoverGlowPalette
+import com.nendo.argosy.ui.components.coverGlow
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.theme.reducedMotion
@@ -56,6 +58,7 @@ private const val DEGREES_TO_RADIANS = PI.toFloat() / 180f
 private const val MOTION_SPEED_BASE = 100f
 private const val NANOS_TO_SECONDS = 1e-9f
 private const val DRIFT_AXIS_EPSILON = 0.001f
+private const val PERCENT = 100f
 
 private class BackdropLayer(val shader: Shader, val brush: ShaderBrush, val tileSizePx: Float)
 
@@ -65,6 +68,9 @@ fun Modifier.surfaceBackdrop(role: BackdropRole): Modifier {
     val base = MaterialTheme.colorScheme.background
     val config = LocalSurfaceBackdrop.current
     if (!config.enabled) return background(base)
+    if (!config.preset.drawsLattice) {
+        return coverGlow(rememberCoverGlowPalette(), coverGlowIntensity(config.strength, role))
+    }
     val tint = LocalArgosyTheme.current.focusAccent
     val cellSizePx = with(LocalDensity.current) {
         (config.cellSize * LocalUiScale.current.scale).dp.toPx()
@@ -118,6 +124,16 @@ fun Modifier.surfaceBackdrop(role: BackdropRole): Modifier {
         }
         BackdropMotion.OFF -> background(base).drawBehind { drawRect(layer.brush) }
     }
+}
+
+private fun coverGlowIntensity(strength: Int, role: BackdropRole): Float {
+    val floor = ComponentDefaults.CoverGlow.strengthFloorRatio
+    val scaled = floor + (1f - floor) * (strength / PERCENT).coerceIn(0f, 1f)
+    val roleRatio = when (role) {
+        BackdropRole.CONTENT -> ComponentDefaults.CoverGlow.contentIntensityRatio
+        BackdropRole.WALLPAPER -> ComponentDefaults.CoverGlow.wallpaperIntensityRatio
+    }
+    return scaled * roleRatio
 }
 
 @Composable

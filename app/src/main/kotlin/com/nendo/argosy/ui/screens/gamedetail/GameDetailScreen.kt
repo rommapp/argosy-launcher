@@ -147,6 +147,10 @@ fun GameDetailScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val context = LocalContext.current
+    com.nendo.argosy.ui.common.ReportCoverGlowFocus(
+        gameId = uiState.game?.id,
+        coverPath = uiState.game?.coverPath
+    )
 
     androidx.lifecycle.compose.LifecycleResumeEffect(viewModel) {
         if (viewModel.achievementComments.state.value?.needsKey == true) viewModel.achievementComments.retry()

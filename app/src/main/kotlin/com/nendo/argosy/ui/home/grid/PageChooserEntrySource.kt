@@ -140,6 +140,13 @@ class PageChooserEntrySource @Inject constructor(
         }
         add(
             PageChooserEntry(
+                label = context.getString(R.string.ui_page_chooser_source_cover_glow),
+                subtitle = context.getString(R.string.ui_page_chooser_source_cover_glow_subtitle),
+                action = PageChooserAction.UseCoverGlow
+            )
+        )
+        add(
+            PageChooserEntry(
                 label = context.getString(R.string.ui_page_chooser_source_none),
                 subtitle = context.getString(R.string.ui_page_chooser_source_none_subtitle),
                 action = PageChooserAction.ClearBackdrop

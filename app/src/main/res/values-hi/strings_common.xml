@@ -419,7 +419,7 @@
     <string name="ui_page_chooser_source_game_art">किसी गेम की आर्टवर्क</string>
     <string name="ui_page_chooser_source_game_art_subtitle">आपकी लाइब्रेरी में मौजूद कवर और स्क्रीनशॉट</string>
     <string name="ui_page_chooser_source_file">इस डिवाइस की एक फ़ाइल</string>
-    <string name="ui_page_chooser_source_file_subtitle">एक तस्वीर, एनिमेशन या छोटा वीडियो</string>
+    <string name="ui_page_chooser_source_file_subtitle">एक तस्वीर, GIF या वीडियो। H.264 वाला MP4 हर डिवाइस पर चलता है।</string>
     <string name="ui_page_chooser_source_none">कोई बैकड्रॉप नहीं</string>
     <string name="ui_page_chooser_source_none_subtitle">लॉन्चर की अपनी बैकग्राउंड दिखाएं</string>
     <string name="ui_page_chooser_art_background">बैकग्राउंड आर्ट</string>

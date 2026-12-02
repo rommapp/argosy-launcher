@@ -406,6 +406,12 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
             .components {
                 add(AppIconFetcher.Factory(packageManager, iconPackRepository))
                 add(coil.decode.SvgDecoder.Factory())
+                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+                    add(coil.decode.ImageDecoderDecoder.Factory())
+                } else {
+                    add(coil.decode.GifDecoder.Factory())
+                }
+                add(coil.decode.VideoFrameDecoder.Factory())
             }
             .crossfade(true)
             .build()

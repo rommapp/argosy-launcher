@@ -95,6 +95,8 @@ media3-datasource-okhttp = { group = "androidx.media3", name = "media3-datasourc
 # Image loading
 coil-compose = { group = "io.coil-kt", name = "coil-compose", version.ref = "coil" }
 coil-svg = { group = "io.coil-kt", name = "coil-svg", version.ref = "coil" }
+coil-gif = { group = "io.coil-kt", name = "coil-gif", version.ref = "coil" }
+coil-video = { group = "io.coil-kt", name = "coil-video", version.ref = "coil" }
 
 # Color extraction
 androidx-palette = { group = "androidx.palette", name = "palette-ktx", version.ref = "palette" }

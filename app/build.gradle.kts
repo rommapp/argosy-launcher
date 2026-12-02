@@ -287,6 +287,8 @@ dependencies {
     // Image loading
     implementation(libs.coil.compose)
     implementation(libs.coil.svg)
+    implementation(libs.coil.gif)
+    implementation(libs.coil.video)
 
     // QR code generation
     implementation("com.google.zxing:core:3.5.4")

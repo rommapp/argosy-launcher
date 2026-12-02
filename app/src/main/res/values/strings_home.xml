@@ -184,6 +184,12 @@
     <!-- Title of the file browser opened to pick an image or video to sit behind a curated grid
          page. "Backdrop" is the page's background art. -->
     <string name="home_tile_file_browser_backdrop_title">Choose a backdrop</string>
+    <!-- Error notice after picking a file for a curated grid tile or page backdrop that Argosy cannot read. "Android/data" is a folder path; do not translate it. -->
+    <string name="home_tile_file_unreadable">Argosy can\'t open this file. Pick one outside Android/data.</string>
+    <!-- Error notice after picking a video whose format this device has no decoder for. -->
+    <string name="home_tile_file_unsupported_video">This device can\'t decode this video. MP4 with H.264 plays on every device.</string>
+    <!-- Notice after picking a video while animations are reduced: the video shows its first frame and does not play. -->
+    <string name="home_tile_file_video_still">Animations are reduced, so videos show their first frame.</string>
     <!-- Title of the file browser opened to pick a video file for a tile on the curated grid. -->
     <string name="home_tile_file_browser_video_title">Choose a video</string>
 

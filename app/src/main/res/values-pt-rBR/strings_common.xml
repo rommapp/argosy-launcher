@@ -418,7 +418,7 @@
     <string name="ui_page_chooser_source_game_art">Arte de um jogo</string>
     <string name="ui_page_chooser_source_game_art_subtitle">Capas e capturas já na sua biblioteca</string>
     <string name="ui_page_chooser_source_file">Um arquivo neste dispositivo</string>
-    <string name="ui_page_chooser_source_file_subtitle">Uma imagem, uma animação ou um vídeo curto</string>
+    <string name="ui_page_chooser_source_file_subtitle">Uma imagem, um GIF ou um vídeo. MP4 com H.264 funciona em qualquer aparelho.</string>
     <string name="ui_page_chooser_source_none">Sem fundo</string>
     <string name="ui_page_chooser_source_none_subtitle">Mostrar o fundo próprio do launcher</string>
     <string name="ui_page_chooser_art_background">Arte de fundo</string>

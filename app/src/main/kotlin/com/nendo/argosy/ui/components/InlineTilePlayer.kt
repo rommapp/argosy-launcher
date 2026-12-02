@@ -37,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
@@ -51,6 +52,12 @@ import androidx.media3.common.VideoSize
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.AspectRatioFrameLayout
+import coil.compose.AsyncImage
+import coil.decode.BitmapFactoryDecoder
+import coil.request.ImageRequest
+import coil.request.videoFrameMillis
+import com.nendo.argosy.core.media.MediaFileProbe
+import com.nendo.argosy.core.media.VideoFileTypes
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.generated.ColorTokens
@@ -79,6 +86,9 @@ private const val SEEK_STEP_MS = 10_000L
  * The player is released, never paused, on every exit path. Hardware decoders are finite and shared
  * with the emulator and the fullscreen player.
  *
+ * Until the player draws, or while motion is reduced, the file's first frame stands in for it. An
+ * animated image goes to the image loader, held on its first frame while motion is reduced.
+ *
  * @param filePath an already resolved local path; nothing here opens a network stream.
  * @param isPlaying the caller's decision to spend a decoder on this tile.
  * @param isEngaged sound on, audio focus taken, transport readout visible.
@@ -104,6 +114,76 @@ fun InlineTilePlayer(
     onPositionChanged: (Long) -> Unit = {},
     onTakeAudio: () -> Unit = {},
     onReleaseAudio: () -> Unit = {}
+) {
+    if (VideoFileTypes.isAnimatedImage(filePath)) {
+        AnimatedTileImage(filePath = filePath, modifier = modifier)
+        return
+    }
+    VideoTilePlayer(
+        filePath = filePath,
+        isPlaying = isPlaying,
+        isEngaged = isEngaged,
+        modifier = modifier,
+        isPaused = isPaused,
+        seekTicks = seekTicks,
+        startPositionMs = startPositionMs,
+        onPositionChanged = onPositionChanged,
+        onTakeAudio = onTakeAudio,
+        onReleaseAudio = onReleaseAudio
+    )
+}
+
+@Composable
+private fun AnimatedTileImage(filePath: String, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val still = reducedMotion()
+    val request = remember(filePath, still) {
+        ImageRequest.Builder(context)
+            .data(File(filePath))
+            .apply { if (still) decoderFactory(BitmapFactoryDecoder.Factory()) }
+            .build()
+    }
+    Box(modifier = modifier) {
+        TilePlaceholder(icon = Icons.Outlined.Movie, modifier = Modifier.fillMaxSize())
+        AsyncImage(
+            model = request,
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize()
+        )
+    }
+}
+
+@Composable
+private fun VideoFirstFrame(filePath: String, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val request = remember(filePath) {
+        ImageRequest.Builder(context)
+            .data(File(filePath))
+            .videoFrameMillis(0L)
+            .build()
+    }
+    AsyncImage(
+        model = request,
+        contentDescription = null,
+        contentScale = ContentScale.Crop,
+        modifier = modifier
+    )
+}
+
+@OptIn(UnstableApi::class)
+@Composable
+private fun VideoTilePlayer(
+    filePath: String,
+    isPlaying: Boolean,
+    isEngaged: Boolean,
+    modifier: Modifier,
+    isPaused: Boolean,
+    seekTicks: Int,
+    startPositionMs: Long,
+    onPositionChanged: (Long) -> Unit,
+    onTakeAudio: () -> Unit,
+    onReleaseAudio: () -> Unit
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -135,7 +215,7 @@ fun InlineTilePlayer(
     }
 
     LaunchedEffect(filePath) {
-        isFileReadable = withContext(Dispatchers.IO) { isReadableVideoFile(filePath) }
+        isFileReadable = withContext(Dispatchers.IO) { MediaFileProbe.isReadable(filePath) }
     }
 
     val previewAllowed = isEngaged || !reducedMotion()
@@ -259,6 +339,9 @@ fun InlineTilePlayer(
                 icon = if (isFileReadable == false || hasFailed) Icons.Outlined.VideocamOff else Icons.Outlined.Movie,
                 modifier = Modifier.fillMaxSize()
             )
+            if (isFileReadable == true && !hasFailed) {
+                VideoFirstFrame(filePath = filePath, modifier = Modifier.fillMaxSize())
+            }
         }
 
         if (isEngaged && active != null && hasFirstFrame) {
@@ -363,11 +446,6 @@ private fun tileFocusRequest(onFocusChanged: (Boolean) -> Unit): AudioFocusReque
             onFocusChanged(change == AudioManager.AUDIOFOCUS_GAIN)
         }
         .build()
-
-private fun isReadableVideoFile(filePath: String): Boolean = runCatching {
-    val file = File(filePath)
-    file.isFile && file.canRead() && file.length() > 0L
-}.getOrDefault(false)
 
 private fun aspectOf(size: VideoSize): Float =
     if (size.height == 0 || size.width == 0) 0f

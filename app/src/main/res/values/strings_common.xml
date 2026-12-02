@@ -850,7 +850,7 @@
     <!-- Row of the chooser leading to the device's file browser. Noun phrase. -->
     <string name="ui_page_chooser_source_file">A file on this device</string>
     <!-- Second line under that row. -->
-    <string name="ui_page_chooser_source_file_subtitle">A picture, an animation, or a short video</string>
+    <string name="ui_page_chooser_source_file_subtitle">A picture, a GIF, or a video. MP4 with H.264 plays on every device.</string>
     <!-- Row of the chooser that leaves the page with no background art of its own. -->
     <string name="ui_page_chooser_source_none">No backdrop</string>
     <!-- Second line under that row. -->

@@ -444,7 +444,7 @@
     <string name="ui_page_chooser_source_game_art">Illustration d\'un jeu</string>
     <string name="ui_page_chooser_source_game_art_subtitle">Jaquettes et captures d\'écran déjà dans votre bibliothèque</string>
     <string name="ui_page_chooser_source_file">Un fichier sur cet appareil</string>
-    <string name="ui_page_chooser_source_file_subtitle">Une image, une animation ou une courte vidéo</string>
+    <string name="ui_page_chooser_source_file_subtitle">Une image, un GIF ou une vidéo. Le MP4 en H.264 fonctionne sur tous les appareils.</string>
     <string name="ui_page_chooser_source_none">Aucun arrière-plan</string>
     <string name="ui_page_chooser_source_none_subtitle">Afficher l\'arrière-plan par défaut du launcher</string>
     <string name="ui_page_chooser_art_background">Illustration d\'arrière-plan</string>

@@ -419,7 +419,7 @@
     <string name="ui_page_chooser_source_game_art">Artwork eines Spiels</string>
     <string name="ui_page_chooser_source_game_art_subtitle">Cover und Screenshots, die bereits in Ihrer Bibliothek sind</string>
     <string name="ui_page_chooser_source_file">Eine Datei auf diesem Gerät</string>
-    <string name="ui_page_chooser_source_file_subtitle">Ein Bild, eine Animation oder ein kurzes Video</string>
+    <string name="ui_page_chooser_source_file_subtitle">Ein Bild, ein GIF oder ein Video. MP4 mit H.264 läuft auf jedem Gerät.</string>
     <string name="ui_page_chooser_source_none">Kein Hintergrund</string>
     <string name="ui_page_chooser_source_none_subtitle">Den eigenen Hintergrund des Launchers anzeigen</string>
     <string name="ui_page_chooser_art_background">Hintergrundbild</string>

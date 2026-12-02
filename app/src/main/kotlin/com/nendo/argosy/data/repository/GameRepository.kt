@@ -894,19 +894,38 @@ class GameRepository @Inject constructor(
     /**
      * Every game a library link's [filters] admit, from one candidate query. [seriesGameIds] are
      * the games in the link's series, resolved by the caller through the collection tables; null
-     * when the link names no series.
+     * when the link names no series. A title-sorted link whose filters need no row facts fetches
+     * only the id, title and sibling visibility of each game.
      */
     suspend fun libraryLinkMatches(
         filters: com.nendo.argosy.domain.model.LibraryLinkFilters,
         seriesGameIds: Set<Long>?
-    ): LibraryLinkMatches {
+    ): LibraryLinkMatches<*> {
+        val ownerUserId = hiddenOwnerId()
+        val platformIds = filters.platformIds.toList()
+        val now = System.currentTimeMillis()
+        if (!filters.needsRowFacts && filters.sort.option == com.nendo.argosy.data.model.SortOption.TITLE) {
+            val rows = gameDao.getLibraryLinkTitleRows(
+                ownerUserId = ownerUserId,
+                platformCount = platformIds.size,
+                platformIds = platformIds,
+                source = filters.source.name
+            )
+            val admitted = rows.filter { row ->
+                filters.admits(
+                    com.nendo.argosy.domain.model.LibraryFilterFacts(id = row.id, genre = null, players = null),
+                    seriesGameIds,
+                    now
+                )
+            }
+            return titleSortedMatches(admitted, filters.sort.descending)
+        }
         val candidates = gameDao.getLibraryLinkCandidates(
-            ownerUserId = hiddenOwnerId(),
-            platformCount = filters.platformIds.size,
-            platformIds = filters.platformIds.toList(),
+            ownerUserId = ownerUserId,
+            platformCount = platformIds.size,
+            platformIds = platformIds,
             source = filters.source.name
         )
-        val now = System.currentTimeMillis()
         val admitted = candidates.filter { candidate ->
             filters.admits(
                 com.nendo.argosy.domain.model.LibraryFilterFacts(
@@ -924,7 +943,7 @@ class GameRepository @Inject constructor(
                 now
             )
         }
-        return LibraryLinkMatches(admitted)
+        return sortedMatches(admitted, filters.sort)
     }
 
     /**
@@ -932,7 +951,7 @@ class GameRepository @Inject constructor(
      * [collapseSiblings] counts one game per sibling group, the way the library lists them.
      */
     suspend fun summarizeLibraryLink(
-        matches: LibraryLinkMatches,
+        matches: LibraryLinkMatches<*>,
         collapseSiblings: Boolean = false
     ): LibraryLinkSummary {
         val ids = matches.listed(collapseSiblings).map { it.id }
@@ -944,18 +963,11 @@ class GameRepository @Inject constructor(
     }
 
     /**
-     * The ids of [matches], one per sibling group the way the library lists them, in [sort] order.
+     * The ids of [matches], one per sibling group the way the library lists them, in the sort of
+     * the filters they were fetched for.
      */
-    suspend fun libraryLinkStack(
-        matches: LibraryLinkMatches,
-        sort: com.nendo.argosy.data.model.ActiveSort
-    ): List<Long> {
-        val listed = matches.listed(collapseSiblings = true)
-        if (listed.isEmpty()) return emptyList()
-        return withContext(Dispatchers.Default) {
-            com.nendo.argosy.data.model.flatOrdered(listed, sort, LibraryLinkCandidateProps).map { it.id }
-        }
-    }
+    suspend fun libraryLinkStack(matches: LibraryLinkMatches<*>): List<Long> =
+        withContext(Dispatchers.Default) { matches.stack() }
 
     suspend fun getByIds(ids: List<Long>): List<GameEntity> = gameDao.getByIds(ids)
 

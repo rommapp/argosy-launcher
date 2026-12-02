@@ -43,6 +43,14 @@ internal const val PLAYABLE_SOURCE_SQL =
         "AND (source != 'STEAM' OR localPath IS NOT NULL OR (steamLauncher IS NOT NULL AND steamLauncher != 'native'))) " +
         "OR $PLAYABLE_IN_PEANUTS_SQL)"
 
+internal const val LIBRARY_LINK_CANDIDATE_SCOPE_SQL =
+    "FROM games WHERE ((:source = 'HIDDEN') = $HIDDEN_FOR_OWNER_SQL) " +
+        "AND (:platformCount = 0 OR platformId IN (:platformIds)) " +
+        "AND (:source != 'FAVORITES' OR isFavorite = 1) " +
+        "AND (:source != 'PLAYABLE' OR $PLAYABLE_SOURCE_SQL) " +
+        "AND $ENABLED_PLATFORM_SQL " +
+        "ORDER BY sortTitle ASC"
+
 internal const val GAME_LIST_COLUMNS =
     "id, platformId, platformSlug, title, sortTitle, localPath, source, isFavorite, " +
         "$HIDDEN_FOR_OWNER_SQL AS isHidden, " +
@@ -1312,15 +1320,8 @@ interface GameDao {
     @Query("""
         SELECT id, genre, players, developer, releaseYear, status, addedAt, achievementCount,
             earnedAchievementCount, isGroupVisible, sortTitle, localPath IS NOT NULL AS isInstalled,
-            isFavorite, rating, userRating, userDifficulty, playCount, playTimeMinutes, lastPlayed FROM games
-        WHERE (
-            (:source = 'HIDDEN') = EXISTS (SELECT 1 FROM user_roms_hidden h WHERE h.gameId = games.id AND (h.ownerUserId IS NULL OR h.ownerUserId IS :ownerUserId))
-        )
-        AND (:platformCount = 0 OR platformId IN (:platformIds))
-        AND (:source != 'FAVORITES' OR isFavorite = 1)
-        AND (:source != 'PLAYABLE' OR $PLAYABLE_SOURCE_SQL)
-        AND $ENABLED_PLATFORM_SQL
-        ORDER BY sortTitle ASC
+            isFavorite, rating, userRating, userDifficulty, playCount, playTimeMinutes, lastPlayed
+        $LIBRARY_LINK_CANDIDATE_SCOPE_SQL
     """)
     suspend fun getLibraryLinkCandidates(
         ownerUserId: Long?,
@@ -1328,6 +1329,17 @@ interface GameDao {
         platformIds: List<Long>,
         source: String
     ): List<LibraryLinkCandidate>
+
+    @Query("""
+        SELECT id, sortTitle, isGroupVisible
+        $LIBRARY_LINK_CANDIDATE_SCOPE_SQL
+    """)
+    suspend fun getLibraryLinkTitleRows(
+        ownerUserId: Long?,
+        platformCount: Int,
+        platformIds: List<Long>,
+        source: String
+    ): List<LibraryLinkTitleRow>
 
     @Query("""
         SELECT * FROM games
@@ -1567,8 +1579,20 @@ data class RandomCandidate(
     val genres: String?
 )
 
+interface LibraryLinkRow {
+    val id: Long
+    val sortTitle: String
+    val isGroupVisible: Boolean
+}
+
+data class LibraryLinkTitleRow(
+    override val id: Long,
+    override val sortTitle: String,
+    override val isGroupVisible: Boolean
+) : LibraryLinkRow
+
 data class LibraryLinkCandidate(
-    val id: Long,
+    override val id: Long,
     val genre: String?,
     val players: String?,
     val developer: String? = null,
@@ -1577,8 +1601,8 @@ data class LibraryLinkCandidate(
     val addedAt: Long = 0L,
     val achievementCount: Int = 0,
     val earnedAchievementCount: Int = 0,
-    val isGroupVisible: Boolean = true,
-    val sortTitle: String = "",
+    override val isGroupVisible: Boolean = true,
+    override val sortTitle: String = "",
     val isInstalled: Boolean = false,
     val isFavorite: Boolean = false,
     val rating: Float? = null,
@@ -1587,7 +1611,7 @@ data class LibraryLinkCandidate(
     val playCount: Int = 0,
     val playTimeMinutes: Int = 0,
     val lastPlayed: Long? = null
-)
+) : LibraryLinkRow
 
 data class GameStorageInfo(
     val id: Long,

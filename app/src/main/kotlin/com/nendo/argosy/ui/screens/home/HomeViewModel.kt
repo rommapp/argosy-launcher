@@ -1416,8 +1416,8 @@ class HomeViewModel @Inject constructor(
                 gameRepository.summarizeLibraryLink(matches, collapseSiblings)
             }
         },
-        orderStack = { matches, sort ->
-            HomeBootLog.timed("library link stack order", boot) { gameRepository.libraryLinkStack(matches, sort) }
+        orderStack = { matches ->
+            HomeBootLog.timed("library link stack order", boot) { gameRepository.libraryLinkStack(matches) }
         }
     )
 

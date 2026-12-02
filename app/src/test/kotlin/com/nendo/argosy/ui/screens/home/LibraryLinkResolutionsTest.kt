@@ -4,6 +4,7 @@ import com.nendo.argosy.data.model.ActiveSort
 import com.nendo.argosy.data.model.SortOption
 import com.nendo.argosy.data.repository.LibraryLinkMatches
 import com.nendo.argosy.data.repository.LibraryLinkSummary
+import com.nendo.argosy.data.repository.titleSortedMatches
 import com.nendo.argosy.domain.model.LibraryLinkFilters
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
@@ -18,8 +19,9 @@ class LibraryLinkResolutionsTest {
 
     private val seriesCalls = mutableListOf<Set<String>>()
     private val matchCalls = mutableListOf<Pair<LibraryLinkFilters, Set<Long>?>>()
-    private val summaryCalls = mutableListOf<Pair<LibraryLinkMatches, Boolean>>()
-    private val stackCalls = mutableListOf<Pair<LibraryLinkMatches, ActiveSort>>()
+    private val summaryCalls = mutableListOf<Pair<LibraryLinkMatches<*>, Boolean>>()
+    private val stackCalls = mutableListOf<LibraryLinkMatches<*>>()
+    private val loadedMatches = mutableMapOf<LibraryLinkFilters, LibraryLinkMatches<*>>()
 
     private val zelda = LibraryLinkFilters(series = setOf("Zelda"))
     private val snes = LibraryLinkFilters(platformIds = setOf(4L))
@@ -32,14 +34,14 @@ class LibraryLinkResolutionsTest {
         },
         loadMatches = { filters, seriesIds ->
             matchCalls += filters to seriesIds
-            LibraryLinkMatches(emptyList())
+            titleSortedMatches(emptyList(), filters.sort.descending).also { loadedMatches[filters] = it }
         },
         summarize = { matches, collapse ->
             summaryCalls += matches to collapse
             LibraryLinkSummary(gameCount = if (collapse) 1 else 2, coverGameId = 1L, gameIds = listOf(1L, 2L))
         },
-        orderStack = { matches, sort ->
-            stackCalls += matches to sort
+        orderStack = { matches ->
+            stackCalls += matches
             listOf(2L, 1L)
         }
     )
@@ -56,16 +58,19 @@ class LibraryLinkResolutionsTest {
         assertEquals(listOf(zelda to setOf(1L, 2L)), matchCalls)
         val scanned = summaryCalls.first().first
         assertSame(scanned, summaryCalls.last().first)
-        assertSame(scanned, stackCalls.single().first)
+        assertSame(scanned, stackCalls.single())
     }
 
     @Test
-    fun `the stack is ordered by the rule's own sort`() = runTest {
+    fun `the stack orders the matches loaded for the rule's own sort`() = runTest {
         val byLastPlayed = zelda.copy(sort = ActiveSort(SortOption.LAST_PLAYED))
+        val links = resolutions()
 
-        resolutions().stack(byLastPlayed)
+        links.stack(zelda)
+        links.stack(byLastPlayed)
 
-        assertEquals(ActiveSort(SortOption.LAST_PLAYED), stackCalls.single().second)
+        assertEquals(listOf(zelda, byLastPlayed), matchCalls.map { it.first })
+        assertSame(loadedMatches.getValue(byLastPlayed), stackCalls.last())
     }
 
     @Test

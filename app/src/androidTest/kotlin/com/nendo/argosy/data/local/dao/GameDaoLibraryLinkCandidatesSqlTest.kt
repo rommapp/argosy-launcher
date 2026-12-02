@@ -7,9 +7,12 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.nendo.argosy.data.local.ALauncherDatabase
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.PlatformEntity
+import com.nendo.argosy.data.model.ActiveSort
 import com.nendo.argosy.data.model.ArtSlot
 import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.repository.LibraryLinkMatches
+import com.nendo.argosy.data.repository.sortedMatches
+import com.nendo.argosy.data.repository.titleSortedMatches
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -111,7 +114,7 @@ class GameDaoLibraryLinkCandidatesSqlTest {
             ORDER BY sortTitle ASC
         """
         val rows = mutableListOf<Pair<Long, String?>>()
-        db.query(SimpleSQLiteQuery(sql, arrayOf(source, null, if (collapseSiblings) 1 else 0))).use { cursor ->
+        db.query(SimpleSQLiteQuery(sql, arrayOf<Any?>(source, null, if (collapseSiblings) 1 else 0))).use { cursor ->
             while (cursor.moveToNext()) {
                 rows += cursor.getLong(0) to (if (cursor.isNull(1)) null else cursor.getString(1))
             }
@@ -122,27 +125,49 @@ class GameDaoLibraryLinkCandidatesSqlTest {
         )
     }
 
-    private suspend fun currentQuery(source: String, collapseSiblings: Boolean, platformIds: List<Long>): Listing {
-        val matches = LibraryLinkMatches(
-            gameDao.getLibraryLinkCandidates(
-                ownerUserId = null,
-                platformCount = platformIds.size,
-                platformIds = platformIds,
-                source = source
-            )
-        )
+    private suspend fun wideMatches(source: String, platformIds: List<Long>) = sortedMatches(
+        gameDao.getLibraryLinkCandidates(
+            ownerUserId = null,
+            platformCount = platformIds.size,
+            platformIds = platformIds,
+            source = source
+        ),
+        ActiveSort()
+    )
+
+    private suspend fun narrowMatches(source: String, platformIds: List<Long>) = titleSortedMatches(
+        gameDao.getLibraryLinkTitleRows(
+            ownerUserId = null,
+            platformCount = platformIds.size,
+            platformIds = platformIds,
+            source = source
+        ),
+        descending = false
+    )
+
+    private suspend fun listing(matches: LibraryLinkMatches<*>, collapseSiblings: Boolean): Listing {
         val ids = matches.listed(collapseSiblings).map { it.id }
         return Listing(ids = ids, coverGameId = artDao.firstWithCover(ids))
     }
 
+    private suspend fun currentQuery(source: String, collapseSiblings: Boolean, platformIds: List<Long>): Listing =
+        listing(wideMatches(source, platformIds), collapseSiblings)
+
     private fun assertSameListing(source: String, collapseSiblings: Boolean, platformIds: List<Long> = emptyList()) =
         runBlocking {
-            assertEquals(
-                "source=$source collapse=$collapseSiblings platforms=$platformIds",
-                previousQuery(source, collapseSiblings, platformIds),
-                currentQuery(source, collapseSiblings, platformIds)
-            )
+            val label = "source=$source collapse=$collapseSiblings platforms=$platformIds"
+            val previous = previousQuery(source, collapseSiblings, platformIds)
+            assertEquals(label, previous, currentQuery(source, collapseSiblings, platformIds))
+            assertEquals(label, previous, listing(narrowMatches(source, platformIds), collapseSiblings))
         }
+
+    private fun assertSameStack(source: String, platformIds: List<Long> = emptyList()) = runBlocking {
+        assertEquals(
+            "source=$source platforms=$platformIds",
+            wideMatches(source, platformIds).stack(),
+            narrowMatches(source, platformIds).stack()
+        )
+    }
 
     @Test
     fun every_source_and_sibling_mode_lists_what_the_per_mode_query_listed() {
@@ -153,6 +178,16 @@ class GameDaoLibraryLinkCandidatesSqlTest {
                 assertSameListing(source, collapse, listOf(enabledPlatform, secondEnabledPlatform))
                 assertSameListing(source, collapse, listOf(disabledPlatform))
             }
+        }
+    }
+
+    @Test
+    fun title_rows_stack_like_full_candidates_for_every_source() {
+        listOf("ALL", "FAVORITES", "PLAYABLE", "HIDDEN").forEach { source ->
+            assertSameStack(source)
+            assertSameStack(source, listOf(enabledPlatform))
+            assertSameStack(source, listOf(enabledPlatform, secondEnabledPlatform))
+            assertSameStack(source, listOf(disabledPlatform))
         }
     }
 

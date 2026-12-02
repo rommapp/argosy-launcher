@@ -1,6 +1,5 @@
 package com.nendo.argosy.ui.screens.home
 
-import com.nendo.argosy.data.model.ActiveSort
 import com.nendo.argosy.data.repository.LibraryLinkMatches
 import com.nendo.argosy.data.repository.LibraryLinkSummary
 import com.nendo.argosy.domain.model.FeatureTileKind
@@ -80,19 +79,19 @@ fun raTileStatuses(summaries: Map<Long, RaTileContent>): Map<Long, RaTileStatus>
  */
 class LibraryLinkResolutions(
     loadSeriesGameIds: suspend (Set<String>) -> Set<Long>,
-    loadMatches: suspend (LibraryLinkFilters, Set<Long>?) -> LibraryLinkMatches,
-    summarize: suspend (LibraryLinkMatches, Boolean) -> LibraryLinkSummary,
-    orderStack: suspend (LibraryLinkMatches, ActiveSort) -> List<Long>
+    loadMatches: suspend (LibraryLinkFilters, Set<Long>?) -> LibraryLinkMatches<*>,
+    summarize: suspend (LibraryLinkMatches<*>, Boolean) -> LibraryLinkSummary,
+    orderStack: suspend (LibraryLinkMatches<*>) -> List<Long>
 ) {
     private val series = SuspendMemo(loadSeriesGameIds)
-    private val matches = SuspendMemo<LibraryLinkFilters, LibraryLinkMatches> { filters ->
+    private val matches = SuspendMemo<LibraryLinkFilters, LibraryLinkMatches<*>> { filters ->
         loadMatches(filters, seriesGameIdsFor(filters))
     }
     private val summaries = SuspendMemo<Pair<LibraryLinkFilters, Boolean>, LibraryLinkSummary> { (filters, collapse) ->
         summarize(matches.get(filters), collapse)
     }
     private val stacks = SuspendMemo<LibraryLinkFilters, List<Long>> { filters ->
-        orderStack(matches.get(filters), filters.sort)
+        orderStack(matches.get(filters))
     }
 
     suspend fun summary(filters: LibraryLinkFilters, collapseSiblings: Boolean = false): LibraryLinkSummary =

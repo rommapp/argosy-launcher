@@ -38,6 +38,13 @@ data class LibraryLinkFilters(
             raProgress == null
 
     /**
+     * Whether [admits] reads any [LibraryFilterFacts] field besides the id: true when any category
+     * other than source, platform, series and sort differs from its default.
+     */
+    val needsRowFacts: Boolean
+        get() = this != LibraryLinkFilters(source = source, platformIds = platformIds, series = series, sort = sort)
+
+    /**
      * Whether [game] passes every category this filter narrows by except platform and source,
      * which the candidate query already applied. [seriesGameIds] is null when the filter names no
      * series.

@@ -1,0 +1,9 @@
+- New RomM-less mode with metadata providers and ROM scanning (experimental)
+- New BIOS import from files on the device
+- New default backdrop for the custom grid
+- Peanuts Native and Banana Native detect finished builds
+- Game folders now match Peanuts Native's naming
+- Redesigned columns Home launch animation
+- Fix deleting a game removing other games' files
+- Fix false save conflicts after a game session
+- Fix Peanuts saves not syncing on older RomM servers

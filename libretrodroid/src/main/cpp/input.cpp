@@ -65,6 +65,8 @@ int16_t Input::getInputState(unsigned port, unsigned device, unsigned index, uns
                         default:
                             return 0;
                     }
+                case RETRO_DEVICE_INDEX_ANALOG_BUTTON:
+                    return getButtonState(port, id) ? MAX_RANGE_MOTION : 0;
                 default:
                     return 0;
             }

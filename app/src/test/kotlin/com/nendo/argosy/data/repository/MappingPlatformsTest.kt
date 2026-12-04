@@ -195,6 +195,27 @@ class MappingPlatformsTest {
     }
 
     @Test
+    fun `classic shoulder labels follow dolphin input descriptors`() {
+        val classic = MappingPlatforms.WII_CLASSIC
+        assertEquals("ZL", classic.buttonLabels[RetroButton.L])
+        assertEquals("ZR", classic.buttonLabels[RetroButton.R])
+        assertEquals("L", classic.buttonLabels[RetroButton.L2])
+        assertEquals("R", classic.buttonLabels[RetroButton.R2])
+
+        val pro = MappingPlatforms.WII_CLASSIC_PRO
+        assertEquals("L", pro.buttonLabels[RetroButton.L])
+        assertEquals("R", pro.buttonLabels[RetroButton.R])
+        assertEquals("ZL", pro.buttonLabels[RetroButton.L2])
+        assertEquals("ZR", pro.buttonLabels[RetroButton.R2])
+
+        listOf(classic, pro).forEach { profile ->
+            listOf(RetroButton.L, RetroButton.R, RetroButton.L2, RetroButton.R2).forEach { button ->
+                assertTrue(button in profile.buttons)
+            }
+        }
+    }
+
+    @Test
     fun `fbneo and mame number their classic pad differently from button five`() {
         val fbneo = MappingPlatforms.profileForSlug("fbneo")
         val mame = MappingPlatforms.profileForSlug("mame")

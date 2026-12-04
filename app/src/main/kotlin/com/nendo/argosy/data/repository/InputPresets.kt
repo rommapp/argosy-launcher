@@ -762,6 +762,8 @@ object MappingPlatforms {
             RetroButton.START, RetroButton.SELECT
         ) + DPAD,
         buttonLabels = mapOf(
+            RetroButton.L to "L",
+            RetroButton.R to "R",
             RetroButton.L2 to "ZL",
             RetroButton.R2 to "ZR",
             RetroButton.R3 to "Home",

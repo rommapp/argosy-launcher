@@ -279,14 +279,15 @@ sealed class LaunchConfig {
 
     data class Peanuts(
         val activityClass: String = PeanutsNative.LAUNCH_ACTIVITY,
-        val titleIdExtra: String = PeanutsNative.EXTRA_TITLE_ID
+        val titleIdExtra: String = PeanutsNative.EXTRA_TITLE_ID,
+        val gameExtra: String = PeanutsNative.EXTRA_GAME
     ) : LaunchConfig() {
         override val defaultIntentFlags: Int =
             Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
 
         override fun bindingDefaults(emulator: EmulatorDef): BindingDefaults = BindingDefaults(
             data = "None",
-            extras = "Title ID ($titleIdExtra)",
+            extras = "Title ID ($titleIdExtra) or game path ($gameExtra)",
             clipData = "None",
             dataLocked = true,
             extrasLocked = true

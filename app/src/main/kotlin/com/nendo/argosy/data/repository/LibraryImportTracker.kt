@@ -1,5 +1,6 @@
 package com.nendo.argosy.data.repository
 
+import com.nendo.argosy.data.metadata.LocalMetadataService
 import com.nendo.argosy.data.remote.romm.RomMRepository
 import com.nendo.argosy.data.scanner.RomScanner
 import com.nendo.argosy.data.steam.LibrarySyncState
@@ -17,9 +18,6 @@ import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/**
- * True while a RomM library sync, a local ROM scan or a Steam library sync is writing games.
- */
 @Singleton
 class LibraryImportTracker internal constructor(
     scope: CoroutineScope,
@@ -29,13 +27,15 @@ class LibraryImportTracker internal constructor(
     @Inject constructor(
         romMRepository: RomMRepository,
         romScanner: RomScanner,
-        steamLibraryManager: SteamLibraryManager
+        steamLibraryManager: SteamLibraryManager,
+        localMetadataService: LocalMetadataService
     ) : this(
         SafeCoroutineScope(Dispatchers.Default, TAG),
         listOf(
             romMRepository.syncProgress.map { it.isSyncing },
             romScanner.progress.map { it.isScanning },
-            steamLibraryManager.syncState.map { it.isRunning() }
+            steamLibraryManager.syncState.map { it.isRunning() },
+            localMetadataService.progress.map { it.running }
         )
     )
 

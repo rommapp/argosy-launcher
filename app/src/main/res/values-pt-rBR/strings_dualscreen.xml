@@ -576,7 +576,6 @@
     <string name="dual_library_grid_empty_title">Nenhum jogo ainda</string>
     <!-- Body under that heading when no filter is on. "Rom Manager" is the name of the server
          product and stays untranslated; "Settings" names Argosy's own settings screen. -->
-    <string name="dual_library_grid_empty_body">Sincronize sua biblioteca do Rom Manager nas configurações</string>
     <!-- Body under that heading when filters emptied the grid. %1$s names the filters: one
          filter's own value such as "Playable" or a search term in quotes, or a count such as
          "3 filters", assembled elsewhere and not translated here. -->

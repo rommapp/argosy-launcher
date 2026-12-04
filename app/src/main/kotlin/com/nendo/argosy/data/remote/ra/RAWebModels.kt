@@ -27,7 +27,11 @@ data class RAWebAchievementProgress(
     @Json(name = "ID") val id: Long,
     @Json(name = "BadgeName") val badgeName: String? = null,
     @Json(name = "DateEarned") val dateEarned: String? = null,
-    @Json(name = "DateEarnedHardcore") val dateEarnedHardcore: String? = null
+    @Json(name = "DateEarnedHardcore") val dateEarnedHardcore: String? = null,
+    @Json(name = "Title") val title: String? = null,
+    @Json(name = "Description") val description: String? = null,
+    @Json(name = "Points") val points: Int? = null,
+    @Json(name = "type") val type: String? = null
 )
 
 /**
@@ -40,6 +44,16 @@ data class RAWebGameProgress(
     @Json(name = "Achievements") val achievements: RAWebAchievements = RAWebAchievements(),
     @Json(name = "HighestAwardKind") val highestAwardKind: String? = null,
     @Json(name = "HighestAwardDate") val highestAwardDate: String? = null
+)
+
+/**
+ * `API_GetGame` image subset. Each value is a path on the RetroAchievements media host.
+ */
+@JsonClass(generateAdapter = true)
+data class RAWebGame(
+    @Json(name = "ImageTitle") val imageTitle: String? = null,
+    @Json(name = "ImageIngame") val imageIngame: String? = null,
+    @Json(name = "ImageBoxArt") val imageBoxArt: String? = null
 )
 
 @JsonClass(generateAdapter = true)

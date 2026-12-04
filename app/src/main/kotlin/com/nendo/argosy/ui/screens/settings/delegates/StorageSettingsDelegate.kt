@@ -1033,8 +1033,13 @@ class StorageSettingsDelegate @Inject constructor(
     fun requestPurgeAll(scope: CoroutineScope) {
         scope.launch {
             val pendingUploads = saveCacheRepository.getPendingSyncCounts().pendingUploads
+            val localHistory = saveCacheRepository.getLocalHistoryCounts().total
             _state.update {
-                it.copy(showPurgeAllConfirm = true, purgeAllPendingUploads = pendingUploads)
+                it.copy(
+                    showPurgeAllConfirm = true,
+                    purgeAllPendingUploads = pendingUploads,
+                    purgeAllLocalHistory = localHistory
+                )
             }
         }
     }
@@ -1056,11 +1061,13 @@ class StorageSettingsDelegate @Inject constructor(
         if (_state.value.isHardResetting || _state.value.isPurgingAll) return
         scope.launch {
             val pendingUploads = saveCacheRepository.getPendingSyncCounts().pendingUploads
+            val localHistory = saveCacheRepository.getLocalHistoryCounts().total
             val preview = databaseAdminRepository.previewHardReset()
             _state.update {
                 it.copy(
                     showHardResetModal = true,
                     hardResetPendingUploads = pendingUploads,
+                    hardResetLocalHistory = localHistory,
                     hardResetPreview = preview
                 )
             }

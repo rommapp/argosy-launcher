@@ -51,11 +51,11 @@
         <item quantity="other">%d Plattformen</item>
     </plurals>
     <string name="settings_main_storage_title">Speicher</string>
-    <plurals name="settings_main_storage_subtitle_downloaded">
-        <item quantity="one">%d heruntergeladen</item>
-        <item quantity="other">%d heruntergeladen</item>
+    <plurals name="settings_main_storage_subtitle_on_device">
+        <item quantity="one">%d Spiel auf diesem Gerät</item>
+        <item quantity="other">%d Spiele auf diesem Gerät</item>
     </plurals>
-    <string name="settings_main_storage_subtitle_empty">Keine Downloads</string>
+    <string name="settings_main_storage_subtitle_empty">Keine Spiele auf diesem Gerät</string>
 
     <string name="settings_main_romm_subtitle_unconfigured">Server nicht konfiguriert</string>
     <string name="settings_main_romm_subtitle_checking">Verbindung wird geprüft…</string>
@@ -515,8 +515,6 @@
     <string name="settings_saves_secure_saves_title">Sichere Spielstände</string>
     <string name="settings_saves_secure_saves_subtitle_on">Argosy verwaltet und erzwingt Spielstanddateien</string>
     <string name="settings_saves_secure_saves_subtitle_off">Argosy versucht, außerhalb des Launchers verwaltete Spielstände zu synchronisieren</string>
-    <string name="settings_saves_secure_saves_locked_value">Nicht verfügbar</string>
-    <string name="settings_saves_secure_saves_locked_subtitle">Erfordert einen RomM-Server</string>
 
     <string name="settings_saves_cache_limit_title">Lokaler Spielstand-Cache</string>
     <plurals name="settings_saves_cache_limit_value">
@@ -654,6 +652,22 @@
     <string name="settings_bios_section_platforms">PLATTFORMEN</string>
     <string name="settings_bios_empty_notice">Noch keine BIOS-Dateien synchronisiert. Synchronisieren Sie Ihre Bibliothek, um verfügbare Firmware zu finden.</string>
     <string name="settings_bios_footer_note">BIOS-Dateien werden von Ihrem RomM-Server heruntergeladen und lokal gespeichert. Verwenden Sie \'Verteilen\', um sie in Emulator-Verzeichnisse zu kopieren.</string>
+    <string name="settings_bios_empty_notice_local">Lege BIOS-Dateien in einen Ordner namens bios in deinem Spieleordner oder in einem Plattformordner und wähle dann BIOS-Dateien auf diesem Gerät suchen.</string>
+    <string name="settings_bios_footer_note_local">Argosy kopiert BIOS-Dateien aus deinem Spieleordner für den integrierten Emulator. Externe Emulatoren lesen Firmware aus ihren eigenen BIOS-Ordnern.</string>
+    <string name="settings_bios_find_local_title">BIOS-Dateien auf diesem Gerät suchen</string>
+    <string name="settings_bios_find_local_subtitle">Durchsucht die bios-Ordner in deinem Spieleordner und seinen Plattformordnern</string>
+    <string name="settings_bios_find_local_searching">Spieleordner wird durchsucht...</string>
+    <string name="settings_bios_find_local_no_folder">Kein Spieleordner festgelegt. Wähle einen unter Einstellungen > Speicher und suche erneut.</string>
+    <string name="settings_bios_find_local_none_added">Keine neuen BIOS-Dateien gefunden</string>
+    <plurals name="settings_bios_find_local_added">
+        <item quantity="one">%d BIOS-Datei hinzugefügt</item>
+        <item quantity="other">%d BIOS-Dateien hinzugefügt</item>
+    </plurals>
+    <plurals name="settings_bios_find_local_wrong_version">
+        <item quantity="one">%1$d Datei ist eine andere Version, als der integrierte Emulator liest: %2$s</item>
+        <item quantity="other">%1$d Dateien sind eine andere Version, als der integrierte Emulator liest: %2$s</item>
+    </plurals>
+    <string name="settings_bios_firmware_from_device">Von diesem Gerät</string>
 
     <string name="settings_bios_firmware_downloaded">Heruntergeladen</string>
     <string name="settings_bios_firmware_downloading">Wird heruntergeladen…</string>
@@ -1055,8 +1069,8 @@
     <string name="settings_storage_local_only_tab_empty_message">Hier sind keine nur lokalen Spiele gespeichert.</string>
 
     <plurals name="settings_storage_games_totals_count">
-        <item quantity="one">%d heruntergeladen</item>
-        <item quantity="other">%d heruntergeladen</item>
+        <item quantity="one">%d Spiel auf diesem Gerät</item>
+        <item quantity="other">%d Spiele auf diesem Gerät</item>
     </plurals>
     <string name="settings_storage_games_totals_used">%1$s belegt</string>
 
@@ -1066,12 +1080,12 @@
 
     <string name="settings_storage_games_empty_computing_title">Speichernutzung wird berechnet…</string>
     <string name="settings_storage_games_empty_computing_message">Größen je Plattform erscheinen hier, sobald der Scan abgeschlossen ist.</string>
-    <string name="settings_storage_games_empty_title">Keine heruntergeladenen Spiele</string>
-    <string name="settings_storage_games_empty_message">Laden Sie Spiele aus Ihrer Bibliothek herunter, und die Nutzung je Plattform wird hier angezeigt.</string>
+    <string name="settings_storage_games_empty_title">Keine Spiele auf diesem Gerät</string>
+    <string name="settings_storage_games_empty_message">Spiele auf diesem Gerät erscheinen hier mit ihrer Nutzung je Plattform.</string>
 
     <plurals name="settings_storage_games_platform_count">
-        <item quantity="one">%d heruntergeladen</item>
-        <item quantity="other">%d heruntergeladen</item>
+        <item quantity="one">%d Spiel</item>
+        <item quantity="other">%d Spiele</item>
     </plurals>
 
     <!-- ===== Storage: media ===== -->
@@ -1125,8 +1139,8 @@
     <!-- ===== Storage: one console's games ===== -->
 
     <string name="settings_storage_platform_games_loading">Wird geladen…</string>
-    <string name="settings_storage_platform_games_empty_title">Keine heruntergeladenen Spiele</string>
-    <string name="settings_storage_platform_games_empty_message">Heruntergeladene Spiele für %1$s erscheinen hier mit einer Aufschlüsselung nach Kategorie.</string>
+    <string name="settings_storage_platform_games_empty_title">Keine Spiele auf diesem Gerät</string>
+    <string name="settings_storage_platform_games_empty_message">Spiele für %1$s auf diesem Gerät erscheinen hier mit einer Aufschlüsselung nach Kategorie.</string>
     <string name="settings_storage_platform_games_tab_empty_message">Hier sind keine Spiele für %1$s gespeichert.</string>
     <plurals name="settings_storage_platform_games_summary">
         <item quantity="one">%1$d Spiel, %2$s</item>
@@ -1797,6 +1811,9 @@
         <item quantity="other">%d Spiele</item>
     </plurals>
     <string name="settings_emulators_platform_no_games">Keine Spiele</string>
+    <string name="settings_emulators_platform_source_device">Auf diesem Gerät</string>
+    <string name="settings_emulators_platform_source_server">Von RomM</string>
+    <string name="settings_emulators_platform_subtitle_with_source">%1$s - %2$s</string>
     <string name="settings_emulators_platform_unconfigured">Nicht konfiguriert</string>
     <string name="settings_emulators_platform_update_badge">Update</string>
 
@@ -1901,7 +1918,7 @@
     <string name="settings_emulator_options_edit_failed_game_running">In diesem Emulator läuft ein Spiel. Schließe zuerst das Spiel</string>
 
     <string name="settings_platform_stat_total_games">Spiele in der Bibliothek</string>
-    <string name="settings_platform_stat_downloaded">Heruntergeladen</string>
+    <string name="settings_platform_stat_downloaded">Auf diesem Gerät</string>
     <string name="settings_platform_stat_favorites">Favoriten</string>
     <string name="settings_platform_stat_play_time">Spielzeit</string>
     <string name="settings_platform_stat_sync">Sync</string>
@@ -1950,6 +1967,9 @@
 
     <string name="settings_platform_sync_toggle_title">Sync aktiviert</string>
     <string name="settings_platform_sync_toggle_subtitle">Diese Plattform in den Bibliotheks-Sync einbeziehen</string>
+    <string name="settings_platform_library_visibility_title">In der Bibliothek anzeigen</string>
+    <string name="settings_platform_library_visibility_subtitle">Spiele dieser Plattform in Start und Bibliothek auflisten</string>
+    <string name="settings_platform_stat_source">Quelle</string>
     <string name="settings_platform_combine_content_title">Inhalte zusammenführen</string>
     <string name="settings_platform_combine_content_subtitle">Alle Spiele in einem Ordner, alle Updates und DLC in extcontent</string>
     <string name="settings_platform_skip_full_sync_title">Bei vollständiger Synchronisierung überspringen</string>
@@ -1957,6 +1977,7 @@
     <string name="settings_platform_sync_now_title">Jetzt synchronisieren</string>
     <string name="settings_platform_sync_now_busy">Sync läuft…</string>
     <string name="settings_platform_sync_now_subtitle">Diese Plattform mit RomM synchronisieren</string>
+    <string name="settings_platform_sync_now_offline">Nicht verfügbar, solange der Server offline ist</string>
 
     <string name="settings_platform_download_defaults_title">Download-Standards</string>
     <string name="settings_platform_download_defaults_subtitle">Vorausgewählte Dateitypen</string>
@@ -1978,8 +1999,8 @@
     </plurals>
     <string name="settings_platform_remove_confirm_title">Lokale Dateien entfernen</string>
     <plurals name="settings_platform_remove_confirm_message">
-        <item quantity="one">%1$d ROM-Datei für %2$s löschen? Spiele bleiben in Ihrer Bibliothek, müssen aber zum Spielen erneut heruntergeladen werden.</item>
-        <item quantity="other">%1$d ROM-Dateien für %2$s löschen? Spiele bleiben in Ihrer Bibliothek, müssen aber zum Spielen erneut heruntergeladen werden.</item>
+        <item quantity="one">%1$d ROM-Datei für %2$s löschen? Spiele bleiben in Ihrer Bibliothek, müssen aber zum Spielen erneut heruntergeladen werden. Dateien aus Ihrer lokalen Bibliothek bleiben erhalten.</item>
+        <item quantity="other">%1$d ROM-Dateien für %2$s löschen? Spiele bleiben in Ihrer Bibliothek, müssen aber zum Spielen erneut heruntergeladen werden. Dateien aus Ihrer lokalen Bibliothek bleiben erhalten.</item>
     </plurals>
     <string name="settings_platform_remove_confirm_action">Löschen</string>
 
@@ -2449,6 +2470,10 @@
     <plurals name="settings_hard_reset_pending_uploads">
         <item quantity="one">%1$d Spielstand wartet auf Upload</item>
         <item quantity="other">%1$d Spielstände warten auf Upload</item>
+    </plurals>
+    <plurals name="settings_hard_reset_local_history">
+        <item quantity="one">%1$d zwischengespeicherter Spielstand oder Savestate eines Spiels ohne Server hat keine andere Kopie und wird gelöscht</item>
+        <item quantity="other">%1$d zwischengespeicherte Spielstände und Savestates von Spielen ohne Server haben keine andere Kopie und werden gelöscht</item>
     </plurals>
     <string name="settings_hard_reset_sync_first_connected">Synchronisieren Sie diese zuerst - ein Zurücksetzen jetzt würde sie für immer verwerfen.</string>
     <string name="settings_hard_reset_sync_first_disconnected">Verbinden Sie sich erneut mit dem Server und synchronisieren Sie diese zuerst - ein Zurücksetzen jetzt würde sie für immer verwerfen.</string>

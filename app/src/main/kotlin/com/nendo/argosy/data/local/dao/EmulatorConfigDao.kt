@@ -5,7 +5,11 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import com.nendo.argosy.data.local.entity.EmulatorConfigEntity
+import com.nendo.argosy.data.platform.PlatformSettingsCandidate
+import com.nendo.argosy.data.platform.PlatformSystems
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
 
 data class PlatformDisplayTarget(
     val platformId: Long,
@@ -29,14 +33,27 @@ interface EmulatorConfigDao {
     @Query("SELECT * FROM emulator_configs WHERE platformId IS NOT NULL AND gameId IS NULL AND isDefault = 1")
     suspend fun getPlatformDefaults(): List<EmulatorConfigEntity>
 
+    @Query(PLATFORM_SETTINGS_CANDIDATES_SQL)
+    suspend fun getPlatformSettingsCandidates(platformId: Long): List<PlatformSettingsCandidate>
+
+    suspend fun getSettingsPlatformId(platformId: Long): Long =
+        PlatformSystems.settingsPlatformId(platformId, getPlatformSettingsCandidates(platformId))
+
     @Query("SELECT * FROM emulator_configs WHERE platformId = :platformId AND gameId IS NULL AND isDefault = 1 LIMIT 1")
-    suspend fun getDefaultForPlatform(platformId: Long): EmulatorConfigEntity?
+    suspend fun getDefaultForPlatformRow(platformId: Long): EmulatorConfigEntity?
+
+    suspend fun getDefaultForPlatform(platformId: Long): EmulatorConfigEntity? =
+        getDefaultForPlatformRow(getSettingsPlatformId(platformId))
 
     @Query("SELECT * FROM emulator_configs WHERE platformId IS NULL AND gameId IS NULL AND isDefault = 1 LIMIT 1")
     suspend fun getGlobalDefault(): EmulatorConfigEntity?
 
     @Query("SELECT * FROM emulator_configs WHERE platformId = :platformId AND gameId IS NULL")
-    fun observePlatformConfigs(platformId: Long): Flow<List<EmulatorConfigEntity>>
+    fun observePlatformConfigsRow(platformId: Long): Flow<List<EmulatorConfigEntity>>
+
+    fun observePlatformConfigs(platformId: Long): Flow<List<EmulatorConfigEntity>> = flow {
+        emitAll(observePlatformConfigsRow(getSettingsPlatformId(platformId)))
+    }
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(config: EmulatorConfigEntity): Long
@@ -44,7 +61,7 @@ interface EmulatorConfigDao {
     @Query("DELETE FROM emulator_configs WHERE gameId = :gameId")
     suspend fun deleteGameOverride(gameId: Long)
 
-    @Query("UPDATE emulator_configs SET isDefault = 0 WHERE platformId = :platformId AND gameId IS NULL")
+    @Query("UPDATE emulator_configs SET isDefault = 0 WHERE platformId IN ($SYSTEM_PLATFORM_IDS_SQL) AND gameId IS NULL")
     suspend fun clearPlatformDefaults(platformId: Long)
 
     @Query("UPDATE emulator_configs SET isDefault = 1 WHERE id = :configId")
@@ -57,25 +74,37 @@ interface EmulatorConfigDao {
     suspend fun updateCoreNameForGame(gameId: Long, coreName: String?)
 
     @Query("UPDATE emulator_configs SET coreName = :coreName WHERE platformId = :platformId AND gameId IS NULL AND isDefault = 1")
-    suspend fun updateCoreNameForPlatform(platformId: Long, coreName: String?)
+    suspend fun updateCoreNameForPlatformRow(platformId: Long, coreName: String?)
+
+    suspend fun updateCoreNameForPlatform(platformId: Long, coreName: String?) =
+        updateCoreNameForPlatformRow(getSettingsPlatformId(platformId), coreName)
 
     @Query("UPDATE emulator_configs SET coreName = NULL WHERE coreName = :coreName")
     suspend fun clearCoreName(coreName: String)
 
-    @Query("UPDATE emulator_configs SET platformId = :newPlatformId WHERE platformId = :oldPlatformId")
-    suspend fun migratePlatform(oldPlatformId: Long, newPlatformId: Long)
-
     @Query("SELECT preferredExtension FROM emulator_configs WHERE platformId = :platformId AND gameId IS NULL AND isDefault = 1")
-    suspend fun getPreferredExtension(platformId: Long): String?
+    suspend fun getPreferredExtensionRow(platformId: Long): String?
+
+    suspend fun getPreferredExtension(platformId: Long): String? =
+        getPreferredExtensionRow(getSettingsPlatformId(platformId))
 
     @Query("UPDATE emulator_configs SET preferredExtension = :extension WHERE platformId = :platformId AND gameId IS NULL AND isDefault = 1")
-    suspend fun updatePreferredExtension(platformId: Long, extension: String)
+    suspend fun updatePreferredExtensionRow(platformId: Long, extension: String)
+
+    suspend fun updatePreferredExtension(platformId: Long, extension: String) =
+        updatePreferredExtensionRow(getSettingsPlatformId(platformId), extension)
 
     @Query("UPDATE emulator_configs SET useFileUri = :useFileUri WHERE platformId = :platformId AND gameId IS NULL AND isDefault = 1")
-    suspend fun updateUseFileUriForPlatform(platformId: Long, useFileUri: Boolean)
+    suspend fun updateUseFileUriForPlatformRow(platformId: Long, useFileUri: Boolean)
+
+    suspend fun updateUseFileUriForPlatform(platformId: Long, useFileUri: Boolean) =
+        updateUseFileUriForPlatformRow(getSettingsPlatformId(platformId), useFileUri)
 
     @Query("SELECT displayTarget FROM emulator_configs WHERE platformId = :platformId AND gameId IS NULL AND isDefault = 1")
-    suspend fun getDisplayTargetForPlatform(platformId: Long): String?
+    suspend fun getDisplayTargetForPlatformRow(platformId: Long): String?
+
+    suspend fun getDisplayTargetForPlatform(platformId: Long): String? =
+        getDisplayTargetForPlatformRow(getSettingsPlatformId(platformId))
 
     @Query(
         "SELECT platformId, displayTarget FROM emulator_configs " +
@@ -96,17 +125,11 @@ interface EmulatorConfigDao {
     @Query("SELECT displayTarget FROM emulator_configs WHERE gameId = :gameId LIMIT 1")
     suspend fun getDisplayTargetForGame(gameId: Long): String?
 
-    @Query(
-        """
-        SELECT COALESCE(
-            (SELECT displayTarget FROM emulator_configs WHERE gameId = :gameId LIMIT 1),
-            (SELECT displayTarget FROM emulator_configs
-             WHERE platformId = (SELECT platformId FROM games WHERE id = :gameId)
-               AND gameId IS NULL AND isDefault = 1 LIMIT 1)
-        )
-        """
-    )
-    suspend fun getEffectiveDisplayTarget(gameId: Long): String?
+    @Query("SELECT platformId FROM games WHERE id = :gameId")
+    suspend fun getPlatformIdOfGame(gameId: Long): Long?
+
+    suspend fun getEffectiveDisplayTarget(gameId: Long): String? =
+        getDisplayTargetForGame(gameId) ?: getPlatformIdOfGame(gameId)?.let { getDisplayTargetForPlatform(it) }
 
     @Query("SELECT savePath FROM emulator_configs WHERE gameId = :gameId LIMIT 1")
     suspend fun getSavePathForGame(gameId: Long): String?
@@ -126,8 +149,25 @@ interface EmulatorConfigDao {
     @Query("UPDATE emulator_configs SET selectedMemcardPath = :memcardPath WHERE gameId = :gameId")
     suspend fun updateSelectedMemcardForGame(gameId: Long, memcardPath: String?)
 
+    @Query("""
+        UPDATE emulator_configs SET savePath = :newPrefix || SUBSTR(savePath, LENGTH(:oldPrefix) + 1)
+        WHERE gameId = :gameId
+            AND (savePath = :oldPrefix OR SUBSTR(savePath, 1, LENGTH(:oldPrefix) + 1) = :oldPrefix || '/')
+    """)
+    suspend fun relocateSavePathsForGame(gameId: Long, oldPrefix: String, newPrefix: String)
+
+    @Query("""
+        UPDATE emulator_configs SET selectedMemcardPath = :newPrefix || SUBSTR(selectedMemcardPath, LENGTH(:oldPrefix) + 1)
+        WHERE gameId = :gameId
+            AND (selectedMemcardPath = :oldPrefix OR SUBSTR(selectedMemcardPath, 1, LENGTH(:oldPrefix) + 1) = :oldPrefix || '/')
+    """)
+    suspend fun relocateMemcardPathsForGame(gameId: Long, oldPrefix: String, newPrefix: String)
+
     @Query("UPDATE emulator_configs SET displayTarget = :displayTarget WHERE platformId = :platformId AND gameId IS NULL AND isDefault = 1")
-    suspend fun updateDisplayTargetForPlatform(platformId: Long, displayTarget: String?)
+    suspend fun updateDisplayTargetForPlatformRow(platformId: Long, displayTarget: String?)
+
+    suspend fun updateDisplayTargetForPlatform(platformId: Long, displayTarget: String?) =
+        updateDisplayTargetForPlatformRow(getSettingsPlatformId(platformId), displayTarget)
 
     @Query("UPDATE emulator_configs SET displayTarget = :displayTarget WHERE gameId = :gameId")
     suspend fun updateDisplayTargetForGame(gameId: Long, displayTarget: String?)
@@ -148,13 +188,19 @@ interface EmulatorConfigDao {
     suspend fun getControllerTypesForGame(gameId: Long): String?
 
     @Query("SELECT controllerTypes FROM emulator_configs WHERE platformId = :platformId AND gameId IS NULL AND isDefault = 1")
-    suspend fun getControllerTypesForPlatform(platformId: Long): String?
+    suspend fun getControllerTypesForPlatformRow(platformId: Long): String?
+
+    suspend fun getControllerTypesForPlatform(platformId: Long): String? =
+        getControllerTypesForPlatformRow(getSettingsPlatformId(platformId))
 
     @Query("UPDATE emulator_configs SET controllerTypes = :controllerTypes WHERE gameId = :gameId")
     suspend fun updateControllerTypesForGame(gameId: Long, controllerTypes: String?)
 
     @Query("UPDATE emulator_configs SET controllerTypes = :controllerTypes WHERE platformId = :platformId AND gameId IS NULL AND isDefault = 1")
-    suspend fun updateControllerTypesForPlatform(platformId: Long, controllerTypes: String?)
+    suspend fun updateControllerTypesForPlatformRow(platformId: Long, controllerTypes: String?)
+
+    suspend fun updateControllerTypesForPlatform(platformId: Long, controllerTypes: String?) =
+        updateControllerTypesForPlatformRow(getSettingsPlatformId(platformId), controllerTypes)
 
     @Query("DELETE FROM emulator_configs WHERE packageName = :packageName AND gameId IS NULL")
     suspend fun clearPlatformConfigsByPackage(packageName: String)

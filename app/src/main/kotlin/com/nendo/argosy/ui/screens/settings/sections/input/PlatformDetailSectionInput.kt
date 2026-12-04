@@ -20,12 +20,8 @@ internal class PlatformDetailSectionInput(
         val state = viewModel.uiState.value
         val config = state.emulators.platforms.getOrNull(state.platformDetail.platformIndex)
             ?: return InputResult.UNHANDLED
-        val detail = state.platformDetail
         val storageConfig = state.storage.platformConfigs.find { it.platformId == config.platform.id }
-        val syncEnabled = storageConfig?.syncEnabled ?: true
-        val item = platformDetailItemAtFocusIndex(
-            state.focusedIndex, config, detail, syncEnabled, storageConfig?.folderMemcardCount ?: -1
-        )
+        val item = platformDetailItemAtFocusIndex(state.focusedIndex, state, config)
             ?: return InputResult.UNHANDLED
         return when (item) {
             PlatformDetailItem.RomPath -> {
@@ -89,11 +85,7 @@ internal class PlatformDetailSectionInput(
         val state = viewModel.uiState.value
         val config = state.emulators.platforms.getOrNull(state.platformDetail.platformIndex)
             ?: return InputResult.UNHANDLED
-        val storageConfig = state.storage.platformConfigs.find { it.platformId == config.platform.id }
-        val syncEnabled = storageConfig?.syncEnabled ?: true
-        val sections = platformDetailSections(
-            config, state.platformDetail, syncEnabled, storageConfig?.folderMemcardCount ?: -1
-        )
+        val sections = platformDetailSections(state, config)
         val currentFocus = state.focusedIndex
 
         val target = if (direction > 0) {
@@ -126,12 +118,7 @@ internal class PlatformDetailSectionInput(
         val state = viewModel.uiState.value
         val config = state.emulators.platforms.getOrNull(state.platformDetail.platformIndex)
             ?: return InputResult.UNHANDLED
-        val storageConfig = state.storage.platformConfigs.find { it.platformId == config.platform.id }
-        val syncEnabled = storageConfig?.syncEnabled ?: true
-        val item = platformDetailItemAtFocusIndex(
-            state.focusedIndex, config, state.platformDetail, syncEnabled,
-            storageConfig?.folderMemcardCount ?: -1
-        )
+        val item = platformDetailItemAtFocusIndex(state.focusedIndex, state, config)
             ?: return InputResult.UNHANDLED
 
         return when (item) {

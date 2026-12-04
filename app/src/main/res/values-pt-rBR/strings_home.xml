@@ -170,7 +170,8 @@
     <string name="home_empty_pinned_row">Nenhum jogo em %1$s</string>
     <string name="home_empty_title">Ainda não há jogos</string>
     <string name="home_empty_message_configured">Sincronize sua biblioteca para começar</string>
-    <string name="home_empty_message_unconfigured">Conecte-se a um servidor Rom Manager nas configurações para começar</string>
+    <string name="home_empty_message_offline">Seu servidor está offline. Sua biblioteca será sincronizada quando ele voltar</string>
+    <string name="home_empty_message_local">Adicione jogos à sua pasta de jogos e escaneie-a nas configurações</string>
     <string name="home_empty_sync_hint">Sincronizar biblioteca</string>
 
     <string name="home_quick_actions_heading">AÇÕES RÁPIDAS</string>
@@ -187,9 +188,12 @@
     <string name="home_quick_actions_active_variant">Variante ativa</string>
     <string name="home_quick_actions_refresh_data">Atualizar dados</string>
     <string name="home_quick_actions_resync_platform">Ressincronizar plataforma</string>
+    <string name="home_quick_actions_resync_platform_offline">Indisponível enquanto o servidor estiver offline</string>
     <string name="home_quick_actions_delete_download">Excluir download</string>
+    <string name="home_quick_actions_delete_local_game">Excluir jogo</string>
     <string name="home_quick_actions_remove_from_home">Remover do início</string>
     <string name="home_quick_actions_remove_from_library">Remover da biblioteca</string>
+    <string name="home_quick_actions_remove_original">Remover arquivo original</string>
     <string name="home_quick_actions_hide">Ocultar</string>
     <string name="home_quick_actions_move_to_display">Mover para a tela %1$d</string>
     <string name="home_quick_actions_close_game">Fechar jogo</string>
@@ -262,6 +266,7 @@
     <string name="home_notice_extraction_failed">Falha na extração. Abra os detalhes do jogo para tentar novamente.</string>
     <string name="home_notice_apk_install_failed">Não foi possível instalar o APK</string>
     <string name="home_notice_download_deleted">Download excluído</string>
+    <string name="home_notice_game_deleted">Jogo excluído</string>
 
     <string name="home_notice_recommendations_updated">Sugestões atualizadas</string>
     <string name="home_notice_recommendations_insufficient">Jogos insuficientes para gerar sugestões</string>

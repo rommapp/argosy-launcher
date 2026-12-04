@@ -1,6 +1,8 @@
 package com.nendo.argosy.data.sync.platform
 
 import android.content.Context
+import com.nendo.argosy.data.emulator.BananaNative
+import com.nendo.argosy.data.emulator.PeanutsNative
 import com.nendo.argosy.data.emulator.SavePathConfig
 import com.nendo.argosy.data.emulator.SavePathRegistry
 import com.nendo.argosy.data.emulator.SwitchProfileParser
@@ -39,6 +41,24 @@ class SwitchSaveHandler @Inject constructor(
         )
 
         val JKSV_EXCLUDE_FILES = setOf(".nx_save_meta.bin")
+
+        private val FLAT_LAYOUT_PACKAGES = setOf(PeanutsNative.PACKAGE, BananaNative.PACKAGE)
+        private const val FLAT_DEVICE_SUFFIX = "_device"
+
+        /**
+         * Whether [path] is a Peanuts or Banana Native save root, which keeps each game's account
+         * save at `<root>/<titleId>` and its device save at `<root>/<titleId>_device`, with no user
+         * or profile folders.
+         */
+        fun isFlatSaveRoot(path: String): Boolean {
+            val normalized = path.trimEnd('/')
+            return FLAT_LAYOUT_PACKAGES.any { normalized.endsWith("/Android/data/$it/files/saves") }
+        }
+
+        fun flatSaveFolderName(titleId: String): String {
+            val normalized = SwitchTitleIds.baseApplicationId(titleId).uppercase()
+            return if (normalized in DEVICE_SAVE_TITLE_IDS) "$normalized$FLAT_DEVICE_SUFFIX" else normalized
+        }
     }
 
     override suspend fun prepareForUpload(localPath: String, context: SaveContext): PreparedSave? =
@@ -115,6 +135,7 @@ class SwitchSaveHandler @Inject constructor(
 
     private fun resolveOverrideSaveBase(overridePath: String): String {
         val normalized = overridePath.trimEnd('/')
+        if (isFlatSaveRoot(normalized)) return normalized
         val suffixes = listOf("", "/user/save", "/nand/user/save")
         return suffixes
             .map { "$normalized$it" }
@@ -174,6 +195,11 @@ class SwitchSaveHandler @Inject constructor(
      * hex, the profile folder 16 or 32 hex, and the title id 16 hex beginning `01`.
      */
     override fun isValidCachedSavePath(path: String): Boolean {
+        val folder = File(path.trimEnd('/'))
+        if (folder.parent?.let(::isFlatSaveRoot) == true) {
+            val titleId = folder.name.removeSuffix(FLAT_DEVICE_SUFFIX)
+            return isValidTitleId(titleId) && flatSaveFolderName(titleId).equals(folder.name, ignoreCase = true)
+        }
         val parts = path.split("/")
         if (parts.size < 4) return false
 
@@ -216,6 +242,9 @@ class SwitchSaveHandler @Inject constructor(
         } ?: return null
 
         val normalizedTitleId = SwitchTitleIds.baseApplicationId(titleId).uppercase()
+        if (isFlatSaveRoot(basePath)) {
+            return "${basePath.trimEnd('/')}/${flatSaveFolderName(normalizedTitleId)}"
+        }
         val isDeviceSave = normalizedTitleId in DEVICE_SAVE_TITLE_IDS
 
         val profileFolder = if (isDeviceSave) {
@@ -303,6 +332,14 @@ class SwitchSaveHandler @Inject constructor(
         val normalizedSaveId = SwitchTitleIds.baseApplicationId(saveId).uppercase()
         Logger.debug(TAG, "findSaveFolderBySaveId: scanning | path=$basePath, saveId=$normalizedSaveId")
 
+        if (isFlatSaveRoot(basePath)) {
+            val wanted = flatSaveFolderName(normalizedSaveId)
+            val match = fal.listFiles(basePath)
+                ?.firstOrNull { it.isDirectory && it.name.equals(wanted, ignoreCase = true) }
+            Logger.debug(TAG, "findSaveFolderBySaveId: flat save root | wanted=$wanted, match=${match?.path}")
+            return match?.path
+        }
+
         if (isProfileLevel(basePath)) {
             val match = fal.listFiles(basePath)
                 ?.firstOrNull { it.isDirectory && it.name.equals(normalizedSaveId, ignoreCase = true) }
@@ -363,12 +400,16 @@ class SwitchSaveHandler @Inject constructor(
         return bestMatchPath
     }
 
+    override fun constructSavePath(baseDir: String, saveId: String): String? =
+        if (isFlatSaveRoot(baseDir)) constructSavePath(baseDir, saveId, null) else null
+
     fun constructSavePath(
         baseDir: String,
         saveId: String,
-        emulatorPackage: String? = null
+        emulatorPackage: String?
     ): String? {
         val normalizedSaveId = SwitchTitleIds.baseApplicationId(saveId).uppercase()
+        if (isFlatSaveRoot(baseDir)) return "${baseDir.trimEnd('/')}/${flatSaveFolderName(normalizedSaveId)}"
         val profileFolder = if (isDeviceSave(normalizedSaveId)) {
             findOrCreateZeroProfileFolder(baseDir)
         } else {

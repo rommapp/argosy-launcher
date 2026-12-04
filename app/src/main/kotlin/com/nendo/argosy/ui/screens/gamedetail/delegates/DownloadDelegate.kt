@@ -22,6 +22,7 @@ import com.nendo.argosy.core.notification.NotificationText
 import com.nendo.argosy.core.notification.showError
 import com.nendo.argosy.core.notification.showSuccess
 import com.nendo.argosy.ui.screens.common.GameActionsDelegate
+import com.nendo.argosy.ui.screens.common.GameDeletion
 import com.nendo.argosy.ui.screens.gamedetail.ExtractionFailedInfo
 import com.nendo.argosy.ui.screens.gamedetail.GameDownloadStatus
 import com.nendo.argosy.ui.screens.gamedetail.DownloadWaitStatus
@@ -383,11 +384,20 @@ class DownloadDelegate @Inject constructor(
 
     fun deleteLocalFile(scope: CoroutineScope, gameId: Long, withSoundtrack: Boolean, onGameDeleted: () -> Unit) {
         scope.launch {
-            gameActions.deleteLocalFile(gameId, withSoundtrack)
-            notificationManager.showSuccess(
-                NotificationText.Res(R.string.gamedetail_notice_download_deleted)
-            )
-            onGameDeleted()
+            when (gameActions.deleteLocalFile(gameId, withSoundtrack)) {
+                GameDeletion.LEFT_LIBRARY -> {
+                    notificationManager.showSuccess(
+                        NotificationText.Res(R.string.gamedetail_notice_game_deleted)
+                    )
+                    _launchEvents.emit(LaunchEvent.NavigateBack)
+                }
+                GameDeletion.FILES_DELETED -> {
+                    notificationManager.showSuccess(
+                        NotificationText.Res(R.string.gamedetail_notice_download_deleted)
+                    )
+                    onGameDeleted()
+                }
+            }
         }
     }
 

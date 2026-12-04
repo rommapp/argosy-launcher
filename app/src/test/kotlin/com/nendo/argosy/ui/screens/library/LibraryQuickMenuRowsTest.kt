@@ -116,6 +116,18 @@ class LibraryQuickMenuRowsTest {
     }
 
     @Test
+    fun `resync platform is not offered without a configured server`() {
+        val rows = libraryQuickMenuRows(
+            game(),
+            isCustomGridHome = false,
+            hasSiblingGroup = false,
+            serverConfigured = false
+        )
+
+        assertFalse(rows.contains(LibraryQuickMenuRow.RESYNC_PLATFORM))
+    }
+
+    @Test
     fun `a game that is not removable never offers remove from library`() {
         val rows = libraryQuickMenuRows(game(), isCustomGridHome = false, hasSiblingGroup = false)
 

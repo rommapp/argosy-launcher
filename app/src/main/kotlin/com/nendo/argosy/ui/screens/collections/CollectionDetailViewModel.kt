@@ -8,7 +8,6 @@ import com.nendo.argosy.data.local.entity.CollectionEntity
 import com.nendo.argosy.data.remote.romm.RomMRepository
 import com.nendo.argosy.domain.usecase.collection.IsPinnedUseCase
 import com.nendo.argosy.domain.usecase.collection.PinCollectionUseCase
-import com.nendo.argosy.domain.usecase.collection.RefreshAllCollectionsUseCase
 import com.nendo.argosy.domain.usecase.collection.UnpinCollectionUseCase
 import com.nendo.argosy.domain.usecase.download.DownloadGameUseCase
 import com.nendo.argosy.R
@@ -44,7 +43,6 @@ data class CollectionDetailUiState(
     val listing: GameSetListing = GameSetListing(),
     val layout: GameSetLayout = GameSetLayout(),
     val filter: GameSetFilterUi = GameSetFilterUi(),
-    val isRefreshing: Boolean = false,
     val focusedIndex: Int = 0,
     val scrollTrigger: Int = 0,
     val showOptionsModal: Boolean = false,
@@ -89,7 +87,6 @@ class CollectionDetailViewModel @Inject constructor(
     private val isPinnedUseCase: IsPinnedUseCase,
     private val pinCollectionUseCase: PinCollectionUseCase,
     private val unpinCollectionUseCase: UnpinCollectionUseCase,
-    private val refreshAllCollectionsUseCase: RefreshAllCollectionsUseCase,
     private val downloadGameUseCase: DownloadGameUseCase,
     private val notificationManager: NotificationManager,
     private val positions: VirtualBrowsePositions,
@@ -123,7 +120,6 @@ class CollectionDetailViewModel @Inject constructor(
         val showRemoveGameDialog: Boolean = false,
         val gameToRemove: LibraryGameUi? = null,
         val isPinned: Boolean = false,
-        val isRefreshing: Boolean = false,
         val optionsRunning: com.nendo.argosy.ui.common.RunningGameUi? = null,
         val optionsMoveTargets: List<com.nendo.argosy.ui.screens.running.RunningMoveTarget> = emptyList()
     )
@@ -132,12 +128,7 @@ class CollectionDetailViewModel @Inject constructor(
     private val _refreshTrigger = MutableStateFlow(0)
     private val _overlayLetter = MutableStateFlow("")
     private val _overlayVisible = MutableStateFlow(false)
-    private var lastRefreshTime = 0L
     private var overlayJob: Job? = null
-
-    companion object {
-        private const val REFRESH_DEBOUNCE_MS = 30_000L
-    }
 
     init {
         loadPinStatus()
@@ -170,7 +161,6 @@ class CollectionDetailViewModel @Inject constructor(
             listing = listing,
             layout = layout,
             filter = filter,
-            isRefreshing = modalState.isRefreshing,
             focusedIndex = clamped,
             scrollTrigger = modalState.scrollTrigger,
             showOptionsModal = modalState.showOptionsModal,
@@ -431,20 +421,6 @@ class CollectionDetailViewModel @Inject constructor(
         }
     }
 
-    fun refresh() {
-        val now = System.currentTimeMillis()
-        if (now - lastRefreshTime < REFRESH_DEBOUNCE_MS) return
-        if (_modalState.value.isRefreshing) return
-
-        lastRefreshTime = now
-        viewModelScope.launch {
-            _modalState.update { it.copy(isRefreshing = true) }
-            refreshAllCollectionsUseCase()
-            _modalState.update { it.copy(isRefreshing = false) }
-            _refreshTrigger.value++
-        }
-    }
-
     fun createInputHandler(
         onBack: () -> Unit,
         onGameClick: (Long) -> Unit
@@ -504,8 +480,7 @@ class CollectionDetailViewModel @Inject constructor(
         override fun onMenu(): InputResult {
             val state = uiState.value
             if (hasDialogOpen(state) || state.showOptionsModal) return InputResult.HANDLED
-            refresh()
-            return InputResult.HANDLED
+            return InputResult.UNHANDLED
         }
 
         override fun onPrevTrigger(): InputResult = sectionJump(-1)

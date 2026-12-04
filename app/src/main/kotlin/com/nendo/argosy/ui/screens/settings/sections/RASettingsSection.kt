@@ -285,13 +285,7 @@ private fun RALoggedInContent(
                 icon = Icons.Default.Key,
                 title = stringResource(RAItem.WebApiKey.labelRes),
                 subtitle = stringResource(R.string.settings_ra_web_api_key_subtitle),
-                trailingText = when {
-                    !raState.hasWebApiKey -> stringResource(R.string.settings_ra_web_api_key_value_not_set)
-                    raState.webApiKeyRejected -> stringResource(R.string.settings_ra_web_api_key_value_rejected)
-                    raState.webApiKeySuffix != null ->
-                        stringResource(R.string.settings_ra_web_api_key_value_saved, raState.webApiKeySuffix)
-                    else -> stringResource(R.string.settings_ra_web_api_key_value_saved_short)
-                },
+                trailingText = raWebApiKeyValue(raState),
                 isFocused = focusedIndex == webApiKeyIndex,
                 onClick = { viewModel.openRAWebApiKeyEditor() }
             )
@@ -352,6 +346,17 @@ private fun RALoggedInContent(
                 )
             }
         }
+    }
+}
+
+@Composable
+internal fun raWebApiKeyValue(ra: RASettingsState): String {
+    val suffix = ra.webApiKeySuffix
+    return when {
+        !ra.hasWebApiKey -> stringResource(R.string.settings_ra_web_api_key_value_not_set)
+        ra.webApiKeyRejected -> stringResource(R.string.settings_ra_web_api_key_value_rejected)
+        suffix != null -> stringResource(R.string.settings_ra_web_api_key_value_saved, suffix)
+        else -> stringResource(R.string.settings_ra_web_api_key_value_saved_short)
     }
 }
 

@@ -26,8 +26,33 @@ class ConfigureEmulatorUseCaseTest {
     @Before
     fun setup() {
         emulatorConfigDao = mockk(relaxed = true)
+        coEvery { emulatorConfigDao.getSettingsPlatformId(any()) } answers { firstArg() }
         saveSyncDao = mockk(relaxed = true)
         useCase = ConfigureEmulatorUseCase(emulatorConfigDao, saveSyncDao)
+    }
+
+    @Test
+    fun `setForPlatform writes the emulator to the system's settings row`() = runTest {
+        coEvery { emulatorConfigDao.getSettingsPlatformId(-1001L) } returns 2L
+        val configSlot = slot<EmulatorConfigEntity>()
+        coEvery { emulatorConfigDao.insert(capture(configSlot)) } returns 1L
+
+        useCase.setForPlatform(-1001L, "snes", createEmulator("com.snes9x", "Snes9x"))
+
+        coVerify { emulatorConfigDao.clearPlatformDefaults(2L) }
+        assertEquals(2L, configSlot.captured.platformId)
+    }
+
+    @Test
+    fun `setDisplayTargetForPlatform creates the default on the system's settings row`() = runTest {
+        coEvery { emulatorConfigDao.getSettingsPlatformId(-1001L) } returns 2L
+        coEvery { emulatorConfigDao.getDefaultForPlatform(2L) } returns null
+        val configSlot = slot<EmulatorConfigEntity>()
+        coEvery { emulatorConfigDao.insert(capture(configSlot)) } returns 1L
+
+        useCase.setDisplayTargetForPlatform(-1001L, "APP_SCREEN")
+
+        assertEquals(2L, configSlot.captured.platformId)
     }
 
     @Test

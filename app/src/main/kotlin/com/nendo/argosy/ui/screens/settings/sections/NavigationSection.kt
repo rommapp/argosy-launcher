@@ -34,7 +34,6 @@ import com.nendo.argosy.ui.components.SliderPreference
 import com.nendo.argosy.ui.components.SwitchPreference
 import com.nendo.argosy.ui.input.UiShortcut
 import com.nendo.argosy.ui.input.UiShortcutKeys
-import com.nendo.argosy.ui.navigation.NavRing
 import com.nendo.argosy.ui.screens.settings.ControlsState
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
@@ -423,8 +422,8 @@ fun NavigationSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                 isFocused = isFocused(item),
                 trailingText = stringResource(
                     R.string.settings_navigation_nav_bar_pages_count,
-                    controls.navRingRoutes.size,
-                    NavRing.PAGES.size
+                    controls.navRingVisible.size,
+                    controls.navRingRows.size
                 ),
                 onClick = { viewModel.showNavRingModal() }
             )
@@ -513,6 +512,7 @@ fun NavigationSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
     if (controls.showNavRingModal) {
         NavRingPopup(
             enabled = controls.navRingRoutes,
+            hidden = controls.navRingHidden,
             focusIndex = controls.navRingFocusIndex,
             heldToken = controls.navRingHeld,
             onFocus = { viewModel.focusNavRing(it) },

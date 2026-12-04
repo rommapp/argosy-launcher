@@ -62,8 +62,26 @@ object NavRing {
         return cleaned
     }
 
-    fun rows(enabled: List<String>): List<String> =
-        enabled + PAGES.map { token(it.route) }.filter { it !in enabled }
+    /**
+     * Editor rows: the enabled tokens in ring order, then every other page. Tokens in [hidden]
+     * name pages that do not exist right now and are left out of both parts.
+     */
+    fun rows(enabled: List<String>, hidden: Set<String> = emptySet()): List<String> {
+        val shown = visible(enabled, hidden)
+        return shown + PAGES.map { token(it.route) }.filter { it !in shown && it !in hidden }
+    }
+
+    fun visible(enabled: List<String>, hidden: Set<String>): List<String> = enabled.filter { it !in hidden }
+
+    /**
+     * The stored ring after an edit made on [visible]: hidden tokens that were enabled stay
+     * enabled, after the visible ones, so they come back when their page does.
+     */
+    fun merge(visible: List<String>, stored: List<String>, hidden: Set<String>): List<String> =
+        visible + stored.filter { it in hidden && it !in visible }
+
+    fun hiddenTokens(availability: NavAvailability): Set<String> =
+        PAGES.filterNot { availability.allows(it.route) }.map { token(it.route) }.toSet()
 
     fun toggle(enabled: List<String>, token: String): List<String> = when {
         token !in knownTokens || isPinned(token) -> enabled

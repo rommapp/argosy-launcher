@@ -4597,6 +4597,21 @@ object Migration_237_238 : Migration(237, 238) {
     }
 }
 
+/**
+ * Gives games a nullable local metadata state. Every existing row reads null, not a local game.
+ */
+object Migration_238_239 : Migration(238, 239) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `games` ADD COLUMN `metadataState` INTEGER")
+    }
+}
+
+object Migration_239_240 : Migration(239, 240) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `firmware` ADD COLUMN `isLocal` INTEGER NOT NULL DEFAULT 0")
+    }
+}
+
 object Migration_203_204 : Migration(203, 204) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL(

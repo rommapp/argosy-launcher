@@ -95,6 +95,58 @@ class FileNamesTest {
     }
 
     @Test
+    fun `a game folder takes the name peanuts gives its build folder`() {
+        assertEquals("Diablo III Eternal Collection", FileNames.gameFolderName("Diablo III: Eternal Collection"))
+    }
+
+    @Test
+    fun `a game folder drops every character peanuts refuses`() {
+        assertEquals("ACDC", FileNames.gameFolderName("AC/DC"))
+        assertEquals("ACDC", FileNames.gameFolderName("AC\\DC"))
+        assertEquals("Say Hi", FileNames.gameFolderName("Say \"Hi\""))
+        assertEquals("abcdef", FileNames.gameFolderName("a*b?c<d>e|f"))
+    }
+
+    @Test
+    fun `a game folder drops control characters`() {
+        assertEquals("TabName", FileNames.gameFolderName("Tab\u0009Name"))
+        assertEquals("Bell", FileNames.gameFolderName("\u0000Bell\u001f"))
+    }
+
+    @Test
+    fun `a game folder collapses whitespace runs and trims`() {
+        assertEquals("Super Mario World", FileNames.gameFolderName("  Super   Mario  World  "))
+        assertEquals("Vol. 1 Beginnings", FileNames.gameFolderName("Vol. 1 : Beginnings"))
+    }
+
+    @Test
+    fun `a game folder is cut to eighty characters and trimmed again`() {
+        val name = "A".repeat(79) + " " + "B".repeat(20)
+        assertEquals("A".repeat(79), FileNames.gameFolderName(name))
+        assertEquals("C".repeat(80), FileNames.gameFolderName("C".repeat(120)))
+    }
+
+    @Test
+    fun `a game folder with nothing left falls back`() {
+        assertEquals("file", FileNames.gameFolderName(""))
+        assertEquals("file", FileNames.gameFolderName("   "))
+        assertEquals("file", FileNames.gameFolderName(":?*"))
+        assertEquals("file", FileNames.gameFolderName(".."))
+    }
+
+    @Test
+    fun `a game folder name is stable when folded again`() {
+        val once = FileNames.gameFolderName("Pokemon Legends: Z-A " + "x".repeat(90))
+        assertEquals(once, FileNames.gameFolderName(once))
+    }
+
+    @Test
+    fun `the legacy folder rule still names folders made before the peanuts rule`() {
+        assertEquals("Diablo III_ Eternal Collection", FileNames.legacyGameFolderName("Diablo III: Eternal Collection"))
+        assertEquals("D".repeat(200), FileNames.legacyGameFolderName("D".repeat(250)))
+    }
+
+    @Test
     fun `matches a file placed with the older underscore convention`() {
         assertEquals(
             FileNames.normalizeForMatch("Pokémon Legends: Z-A.zip"),

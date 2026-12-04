@@ -98,7 +98,8 @@ fun libraryStackCardSize(tileWidth: Float, tileHeight: Float, aspect: Float, ins
 /**
  * The cards to draw around [focus]: earlier ones stacked in slivers to its left, later ones to its
  * right, and one transparent card past each visible end. The front card is centred while both sides
- * can fill their half, and flush against the tile's edge on the first and last card.
+ * can fill their half, and flush against the tile's edge on the first and last card. A stack short
+ * enough to show every card without reaching both edges is centred in the tile as one group.
  */
 fun libraryStackPlacements(
     focus: Int,
@@ -130,9 +131,25 @@ fun libraryStackPlacements(
         spec = spec
     )
     val frontCard = LibraryStackPlacement(front, frontCenter, scale = 1f, alpha = 1f, depth = 0)
-    return earlier.map { it.copy(index = front - it.depth) }.reversed() +
+    val placements = earlier.map { it.copy(index = front - it.depth) }.reversed() +
         frontCard +
         later.map { it.copy(index = front + it.depth) }
+    return centredWhenShort(placements, tileWidth, cardWidth, inset)
+}
+
+private fun centredWhenShort(
+    placements: List<LibraryStackPlacement>,
+    tileWidth: Float,
+    cardWidth: Float,
+    inset: Float
+): List<LibraryStackPlacement> {
+    if (placements.any { it.alpha <= 0f }) return placements
+    val contentLeft = placements.minOf { it.centerX } - cardWidth / 2f
+    val contentRight = placements.maxOf { it.centerX } + cardWidth / 2f
+    val room = (tileWidth - 2f * inset) - (contentRight - contentLeft)
+    if (room <= 0f) return placements
+    val shift = inset + room / 2f - contentLeft
+    return placements.map { it.copy(centerX = it.centerX + shift) }
 }
 
 private fun libraryStackFrontLeft(

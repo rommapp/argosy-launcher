@@ -67,6 +67,7 @@
 
     <string name="gamedetail_footer_saves_syncing">Синхронизация...</string>
     <string name="gamedetail_footer_saves_sync">Синхро</string>
+    <string name="gamedetail_footer_saves_manage">Управление</string>
 
     <string name="gamedetail_footer_menu_unfavorite">Убрать из избранного</string>
     <string name="gamedetail_footer_menu_favorite">В избранное</string>
@@ -213,7 +214,9 @@
     <string name="gamedetail_more_options_unlink_from_launcher">Отвязать от %1$s</string>
     <string name="gamedetail_more_options_unlink_launcher_fallback">Лаунчер</string>
     <string name="gamedetail_more_options_delete_download">Удалить загрузку</string>
+    <string name="gamedetail_more_options_delete_local_game">Удалить игру</string>
     <string name="gamedetail_more_options_remove_from_library">Удалить из библиотеки</string>
+    <string name="gamedetail_more_options_remove_original">Удалить исходный файл</string>
     <string name="gamedetail_more_options_show">Показать</string>
     <string name="gamedetail_more_options_hide">Скрыть</string>
 
@@ -493,6 +496,7 @@
     <string name="gamedetail_notice_redownload_started">Повторная загрузка началась</string>
     <string name="gamedetail_notice_apk_install_failed">Не удалось установить APK</string>
     <string name="gamedetail_notice_download_deleted">Загрузка удалена</string>
+    <string name="gamedetail_notice_game_deleted">Игра удалена</string>
     <string name="gamedetail_notice_removed_from_library">Удалено из библиотеки</string>
     <string name="gamedetail_notice_remove_failed">Не удалось удалить эту игру</string>
     <string name="gamedetail_notice_game_data_refreshed">Данные игры обновлены</string>

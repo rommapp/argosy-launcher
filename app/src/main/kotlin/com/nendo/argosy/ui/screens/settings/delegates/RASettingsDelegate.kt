@@ -271,7 +271,7 @@ class RASettingsDelegate @Inject constructor(
                     _state.update { it.copy(webApiKeyEditor = null).withStoredKey(draft) }
                     onSaved()
                 }
-                RAWebApiKeyCheck.REJECTED, RAWebApiKeyCheck.NOT_SIGNED_IN, RAWebApiKeyCheck.EMPTY ->
+                RAWebApiKeyCheck.REJECTED, RAWebApiKeyCheck.EMPTY ->
                     updateEditor { it.copy(status = RAWebApiKeyStatus.REJECTED) }
                 RAWebApiKeyCheck.UNREACHABLE ->
                     updateEditor { it.copy(status = RAWebApiKeyStatus.UNREACHABLE) }

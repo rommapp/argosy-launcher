@@ -83,6 +83,7 @@ class SaveSyncOrchestratorTest {
         saveCacheDao = mockk(relaxed = true)
         saveCacheManager = mockk(relaxed = true)
         saveOwnershipTracker = mockk(relaxed = true)
+        coEvery { saveOwnershipTracker.otherGameAt(any(), any(), any()) } returns null
         activeSaveRepository = mockk(relaxed = true)
         coEvery { activeSaveRepository.getActiveRow(any()) } returns null
         coEvery {
@@ -115,7 +116,7 @@ class SaveSyncOrchestratorTest {
             accountSwitchMarkerStore = mockk(relaxed = true),
             fileAccessLayer = fileAccessLayer,
             gameArtDao = mockk(relaxed = true),
-            diskJudge = ActiveSaveDiskJudge(saveCacheDao, saveSyncDao, saveOwnershipTracker),
+            diskJudge = ActiveSaveDiskJudge(saveCacheDao, saveSyncDao, saveOwnershipTracker, gameDao),
             liveSavePath = com.nendo.argosy.data.sync.LiveSavePath(emulatorResolver, gameDao)
         )
     }

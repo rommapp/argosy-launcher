@@ -83,6 +83,8 @@ internal fun DonePage(state: SetupUiState, viewModel: SetupViewModel) {
             romPath = state.folders.selectedRomPath,
             saveSyncOn = state.saveSyncOn,
             cores = state.cores,
+            localLibrary = state.offers.localLibrary,
+            scan = state.metadataScan,
         )
     }
 }

@@ -116,7 +116,7 @@ fun NotificationHost(
                     notification = notification,
                     visible = drawnTransient != null,
                     frame = hold?.takeIf { it.first == notification.id }?.second
-                        ?: NoticeHoldFrame(visible = false, remainingMs = 0L),
+                        ?: NoticeHoldFrame.Expired,
                     corner = corner
                 )
             }

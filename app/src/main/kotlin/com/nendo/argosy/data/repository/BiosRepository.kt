@@ -13,6 +13,7 @@ import com.nendo.argosy.data.local.dao.getDownloadedForPlatformFamily
 import com.nendo.argosy.data.platform.PlatformDefinitions
 import com.nendo.argosy.data.local.dao.PlatformDao
 import com.nendo.argosy.data.local.entity.FirmwareEntity
+import com.nendo.argosy.data.local.entity.PlatformEntity
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.remote.romm.RomMApi
 import com.nendo.argosy.data.remote.romm.RomMFirmware
@@ -221,15 +222,21 @@ class BiosRepository @Inject constructor(
             Logger.info(TAG, "Skipping ${missing.size} firmware files missing from the server for $platformSlug, keeping ${heldWhileMissing.size} already downloaded")
         }
         if (available.isEmpty() && heldWhileMissing.isEmpty()) {
-            Logger.info(TAG, "No firmware available for $platformSlug, clearing its entries")
-            firmwareDao.deleteByPlatform(platformId)
+            Logger.info(TAG, "No firmware available for $platformSlug, clearing its server entries")
+            firmwareDao.deleteServerFirmwareByPlatform(platformId)
             return
         }
 
         Logger.info(TAG, "Syncing ${available.size} firmware files for $platformSlug")
 
+        val localByName = firmwareDao.getLocalByPlatform(platformId).associateBy { it.fileName.lowercase() }
         val entities = available.mapNotNull { fw ->
-            val existing = firmwareDao.getByRommId(fw.id)
+            val local = localByName[fw.fileName.lowercase()]
+            if (local != null && !serverCopyWins(local, fw)) {
+                Logger.info(TAG, "${fw.fileName}: keeping the copy found on this device over the server's")
+                return@mapNotNull null
+            }
+            val existing = firmwareDao.getByRommId(fw.id) ?: local
             val replaced = existing?.localPath != null && serverCopyChanged(existing, fw)
             if (replaced) {
                 Logger.info(TAG, "${fw.fileName} changed on the server, its local copy needs downloading again")
@@ -252,8 +259,11 @@ class BiosRepository @Inject constructor(
         }
 
         if (entities.isNotEmpty()) firmwareDao.upsertAll(entities)
-        firmwareDao.deleteRemovedFirmware(platformId, available.map { it.id } + heldWhileMissing)
+        firmwareDao.deleteRemovedServerFirmware(platformId, available.map { it.id } + heldWhileMissing)
     }
+
+    private fun serverCopyWins(local: FirmwareEntity, offered: RomMFirmware): Boolean =
+        local.localPath == null || BiosPathRegistry.isUpstreamMd5(offered.fileName, offered.md5Hash)
 
     private fun serverCopyChanged(stored: FirmwareEntity, offered: RomMFirmware): Boolean {
         val md5 = offered.md5Hash
@@ -294,15 +304,16 @@ class BiosRepository @Inject constructor(
         firmwareId: Long,
         onProgress: ((BiosDownloadProgress) -> Unit)? = null
     ): BiosDownloadResult = withContext(Dispatchers.IO) {
-        val currentApi = api
-        if (currentApi == null) {
-            Logger.error(TAG, "Download failed: API not connected")
-            return@withContext BiosDownloadResult.Error("Not connected")
-        }
         val firmware = firmwareDao.getByRommId(firmwareId)
         if (firmware == null) {
             Logger.error(TAG, "Download failed: Firmware not found for rommId=$firmwareId")
             return@withContext BiosDownloadResult.Error("Firmware not found")
+        }
+        if (firmware.isLocal) return@withContext restoreLocalCopy(firmware)
+        val currentApi = api
+        if (currentApi == null) {
+            Logger.error(TAG, "Download failed: API not connected")
+            return@withContext BiosDownloadResult.Error("Not connected")
         }
 
         val platformDir = getActiveBiosPlatformDir(firmware.platformSlug)
@@ -543,6 +554,112 @@ class BiosRepository @Inject constructor(
             attributionRepository.markDirty(StorageCategory.BIOS)
         }
         pruned
+    }
+
+    /**
+     * Copies a firmware file found on the device into Argosy's BIOS folder as [fileName] on
+     * [platform] and returns whether a copy was added. A downloaded server copy, a server copy whose
+     * MD5 is the upstream one and differs from [md5], and a local row in [skipped] are kept as they are.
+     */
+    suspend fun adoptLocalFirmware(
+        platform: PlatformEntity,
+        fileName: String,
+        source: File,
+        md5: String,
+        skipped: Set<Long>
+    ): Boolean = withContext(Dispatchers.IO) {
+        val added = firmwareRowsLock.withLock {
+            val existing = firmwareDao.getByPlatformAndFileName(platform.id, fileName)
+            val existingOnDisk = existing?.localPath?.let { File(it).isFile } == true
+            val target = File(getActiveBiosPlatformDir(platform.slug), FileNames.sanitize(existing?.fileName ?: fileName))
+            when {
+                existing == null -> {
+                    placeFirmwareCopy(source, target)
+                    val id = firmwareDao.insert(localFirmwareRow(platform, fileName, source, md5, target))
+                    firmwareDao.updateRommId(id, -id)
+                    true
+                }
+                existing.isLocal -> when {
+                    existing.localPath == null && existing.rommId in skipped -> false
+                    existingOnDisk && existing.md5Hash.equals(md5, ignoreCase = true) -> false
+                    else -> {
+                        placeFirmwareCopy(source, target)
+                        firmwareDao.upsert(
+                            localFirmwareRow(platform, existing.fileName, source, md5, target)
+                                .copy(id = existing.id, rommId = existing.rommId)
+                        )
+                        true
+                    }
+                }
+                existingOnDisk -> false
+                BiosPathRegistry.isUpstreamMd5(existing.fileName, existing.md5Hash) -> {
+                    if (!existing.md5Hash.equals(md5, ignoreCase = true)) {
+                        false
+                    } else {
+                        placeFirmwareCopy(source, target)
+                        firmwareDao.updateLocalPath(existing.id, target.absolutePath, Instant.now())
+                        true
+                    }
+                }
+                else -> {
+                    placeFirmwareCopy(source, target)
+                    firmwareDao.upsert(
+                        localFirmwareRow(platform, existing.fileName, source, md5, target)
+                            .copy(id = existing.id, rommId = -existing.id)
+                    )
+                    true
+                }
+            }
+        }
+        if (added) attributionRepository.markDirty(StorageCategory.BIOS)
+        added
+    }
+
+    private fun localFirmwareRow(
+        platform: PlatformEntity,
+        fileName: String,
+        source: File,
+        md5: String,
+        target: File
+    ) = FirmwareEntity(
+        platformId = platform.id,
+        platformSlug = platform.slug,
+        rommId = 0,
+        fileName = fileName,
+        filePath = source.absolutePath,
+        fileSizeBytes = source.length(),
+        md5Hash = md5,
+        sha1Hash = null,
+        localPath = target.absolutePath,
+        downloadedAt = Instant.now(),
+        isLocal = true
+    )
+
+    private suspend fun restoreLocalCopy(firmware: FirmwareEntity): BiosDownloadResult {
+        val source = File(firmware.filePath)
+        if (!source.isFile) {
+            Logger.warn(TAG, "Local firmware source is gone | file=${firmware.fileName}, source=${firmware.filePath}")
+            return BiosDownloadResult.Error("Source file missing")
+        }
+        if (firmware.md5Hash != null && !calculateMd5(source).equals(firmware.md5Hash, ignoreCase = true)) {
+            Logger.warn(TAG, "Local firmware source changed since it was found | file=${firmware.fileName}")
+            return BiosDownloadResult.Error("Source file changed")
+        }
+        val target = File(getActiveBiosPlatformDir(firmware.platformSlug), FileNames.sanitize(firmware.fileName))
+        try {
+            firmwareRowsLock.withLock {
+                placeFirmwareCopy(source, target)
+                firmwareDao.updateLocalPath(firmware.id, target.absolutePath, Instant.now())
+            }
+        } catch (e: java.io.IOException) {
+            Logger.error(TAG, "Could not copy local firmware ${firmware.fileName}", e)
+            return BiosDownloadResult.Error(e.message ?: "Copy failed")
+        }
+        if (firmware.rommId in userPreferencesRepository.getSkippedFirmwareIds()) {
+            userPreferencesRepository.setFirmwareSkipped(firmware.rommId, skipped = false)
+        }
+        attributionRepository.markDirty(StorageCategory.BIOS)
+        return BiosDownloadResult.Success(target.absolutePath)
     }
 
     suspend fun redownloadAll(
@@ -1202,7 +1319,7 @@ class BiosRepository @Inject constructor(
             SwitchFirmwareFiles.newestFirmwareZip(switchFirmware) != null
     }
 
-    private fun calculateMd5(file: File): String {
+    internal fun calculateMd5(file: File): String {
         val md = MessageDigest.getInstance("MD5")
         file.inputStream().use { input ->
             val buffer = ByteArray(8192)

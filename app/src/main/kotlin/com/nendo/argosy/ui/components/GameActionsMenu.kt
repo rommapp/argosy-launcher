@@ -32,12 +32,15 @@ import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import com.nendo.argosy.ui.theme.focusLabelFor
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.util.clickableNoFocus
 
 data class GameActionEntry(
     val icon: ImageVector? = null,
     val label: String,
     val isDangerous: Boolean = false,
+    val isEnabled: Boolean = true,
+    val note: String? = null,
     val onClick: () -> Unit
 )
 
@@ -87,6 +90,8 @@ fun GameActionsMenu(
                         icon = entry.icon,
                         label = entry.label,
                         isFocused = focusIndex == index,
+                        isEnabled = entry.isEnabled,
+                        note = entry.note,
                         onClick = entry.onClick
                     )
                 }
@@ -104,6 +109,8 @@ fun GameActionsMenu(
                         label = entry.label,
                         isFocused = focusIndex == options.size + index,
                         isDangerous = entry.isDangerous,
+                        isEnabled = entry.isEnabled,
+                        note = entry.note,
                         onClick = entry.onClick
                     )
                 }
@@ -118,6 +125,8 @@ private fun GameActionItem(
     label: String,
     isFocused: Boolean = false,
     isDangerous: Boolean = false,
+    isEnabled: Boolean = true,
+    note: String? = null,
     onClick: () -> Unit
 ) {
     val theme = LocalArgosyTheme.current
@@ -126,18 +135,23 @@ private fun GameActionItem(
         isFocused -> theme.focusAccent.copy(alpha = 0.15f)
         else -> Color.Transparent
     }
-    val contentColor = when {
+    val baseColor = when {
         isDangerous && isFocused ->
             theme.focusLabelFor(theme.destructive, backgroundColor.compositeOver(MaterialTheme.colorScheme.surface))
         isDangerous -> theme.destructive
         isFocused -> theme.focusLabel
         else -> MaterialTheme.colorScheme.onSurface
     }
+    val contentColor = if (isEnabled) {
+        baseColor
+    } else {
+        baseColor.copy(alpha = ComponentDefaults.QuickPanel.disabledContentAlpha)
+    }
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickableNoFocus(onClick = onClick)
+            .clickableNoFocus(enabled = isEnabled, onClick = onClick)
             .background(backgroundColor, RoundedCornerShape(Dimens.radiusMd))
             .padding(horizontal = Dimens.radiusLg, vertical = Dimens.spacingSm + Dimens.borderMedium),
         verticalAlignment = Alignment.CenterVertically,
@@ -151,11 +165,19 @@ private fun GameActionItem(
                 modifier = Modifier.size(Dimens.iconSm)
             )
         }
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyMedium,
-            color = contentColor,
-            modifier = Modifier.weight(1f)
-        )
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodyMedium,
+                color = contentColor
+            )
+            if (note != null) {
+                Text(
+                    text = note,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
     }
 }

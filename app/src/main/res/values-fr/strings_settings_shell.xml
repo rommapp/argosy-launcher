@@ -218,10 +218,10 @@
 
     <string name="settings_shell_modal_purge_platform_title">Purger %1$s ?</string>
     <string name="settings_shell_modal_purge_platform_fallback">Plateforme</string>
-    <string name="settings_shell_modal_purge_platform_message">Cela supprimera les %1$d jeux et leurs fichiers ROM locaux. Cette action est irréversible.</string>
+    <string name="settings_shell_modal_purge_platform_message">Cela supprimera les %1$d jeux et leurs fichiers ROM téléchargés. Les fichiers de votre bibliothèque locale restent sur cet appareil. Cette action est irréversible.</string>
     <string name="settings_shell_modal_purge_platform_confirm">Purger</string>
     <string name="settings_shell_modal_purge_disabled_title">Retirer aussi %1$s de cet appareil ?</string>
-    <string name="settings_shell_modal_purge_disabled_message">Ses %1$d jeux sont maintenant masqués. Purger les supprime aussi, avec leurs fichiers ROM locaux. Cette action est irréversible.</string>
+    <string name="settings_shell_modal_purge_disabled_message">Ses %1$d jeux sont maintenant masqués. Purger les supprime aussi, avec leurs fichiers ROM téléchargés. Les fichiers de votre bibliothèque locale restent sur cet appareil. Cette action est irréversible.</string>
     <string name="settings_shell_modal_purge_disabled_keep">Garder les fichiers</string>
 
     <string name="settings_shell_modal_sync_first_title">Synchroniser les sauvegardes d\'abord</string>
@@ -232,6 +232,11 @@
     <string name="settings_shell_modal_reset_library_title">Réinitialiser la bibliothèque ?</string>
     <string name="settings_shell_modal_reset_library_message">Efface la base de données et le cache d\'images. Les fichiers téléchargés restent sur le disque. Perdus définitivement : le temps de jeu, les collections locales, l\'historique des téléchargements, l\'état de synchro des sauvegardes et les réglages par jeu. Vous devrez resynchroniser votre bibliothèque.</string>
     <string name="settings_shell_modal_reset_library_confirm">Réinitialiser</string>
+    <plurals name="settings_shell_modal_reset_library_local_history">
+        <item quantity="one">Supprime aussi %1$d sauvegarde ou état en cache d\'un jeu absent du serveur. Il n\'en existe aucune autre copie.</item>
+        <item quantity="many">Supprime aussi %1$d sauvegardes et états en cache de jeux absents du serveur. Il n\'en existe aucune autre copie.</item>
+        <item quantity="other">Supprime aussi %1$d sauvegardes et états en cache de jeux absents du serveur. Il n\'en existe aucune autre copie.</item>
+    </plurals>
 
     <plurals name="settings_shell_unsynced_saves_warning">
         <item quantity="one">%d sauvegarde non synchronisée sera perdue.</item>
@@ -241,12 +246,14 @@
 
     <string name="settings_shell_modal_delete_game_soundtrack_title">Supprimer %1$s ?</string>
     <string name="settings_shell_modal_delete_game_soundtrack_message">Supprime tous les fichiers téléchargés pour ce jeu.%1$s Choisissez si vous voulez aussi supprimer sa bande originale.</string>
+    <string name="settings_shell_modal_delete_game_soundtrack_message_local">Supprime le fichier de ce jeu de votre appareil et retire le jeu de votre bibliothèque.%1$s Choisissez si vous voulez aussi supprimer sa bande originale.</string>
     <string name="settings_shell_modal_delete_game_cancel">Annuler</string>
     <string name="settings_shell_modal_delete_game_only">Supprimer le jeu</string>
     <string name="settings_shell_modal_delete_game_with_soundtrack">Supprimer + bande originale</string>
 
     <string name="settings_shell_modal_delete_game_plain_title">Supprimer %1$s ?</string>
     <string name="settings_shell_modal_delete_game_plain_message">Supprime tous les fichiers téléchargés pour ce jeu.%1$s Cette action est irréversible.</string>
+    <string name="settings_shell_modal_delete_game_plain_message_local">Supprime le fichier de ce jeu de votre appareil et retire le jeu de votre bibliothèque.%1$s Cette action est irréversible.</string>
     <string name="settings_shell_modal_delete_game_plain_confirm">Supprimer le jeu</string>
 
     <string name="settings_shell_modal_romm_signout_title">Se déconnecter de RomM ?</string>
@@ -265,6 +272,11 @@
     <string name="settings_shell_modal_reset_save_cache_title">Réinitialiser le cache de sauvegardes ?</string>
     <string name="settings_shell_modal_reset_save_cache_message">Cela supprimera tous les instantanés de sauvegarde mis en cache localement et les opérations de synchro en attente. Vos fichiers de sauvegarde réels et les sauvegardes du serveur ne sont pas affectés.</string>
     <string name="settings_shell_modal_reset_save_cache_confirm">Réinitialiser</string>
+    <plurals name="settings_shell_modal_reset_save_cache_local_history">
+        <item quantity="one">%1$d sauvegarde ou état en cache appartient à un jeu absent du serveur. Il n\'en existe aucune autre copie et il sera supprimé.</item>
+        <item quantity="many">%1$d sauvegardes et états en cache appartiennent à des jeux absents du serveur. Il n\'en existe aucune autre copie et ils seront supprimés.</item>
+        <item quantity="other">%1$d sauvegardes et états en cache appartiennent à des jeux absents du serveur. Il n\'en existe aucune autre copie et ils seront supprimés.</item>
+    </plurals>
 
     <string name="settings_shell_modal_remove_frame_title">Supprimer le cadre ?</string>
     <string name="settings_shell_modal_remove_frame_message">Ce cadre importé sera supprimé. Les plateformes qui l\'utilisent reviendront à leur cadre par défaut.</string>
@@ -281,6 +293,11 @@
     <string name="settings_shell_modal_clear_state_cache_title">Vider le cache des états ?</string>
     <string name="settings_shell_modal_clear_state_cache_message">Cela supprimera tous les instantanés d\'état mis en cache localement et leurs opérations de synchro en attente. Les fichiers de sauvegarde et les copies serveur ne sont pas affectés.</string>
     <string name="settings_shell_modal_clear_state_cache_confirm">Vider</string>
+    <plurals name="settings_shell_modal_clear_state_cache_local_history">
+        <item quantity="one">%1$d état en cache appartient à un jeu absent du serveur. Il n\'en existe aucune autre copie et il sera supprimé.</item>
+        <item quantity="many">%1$d états en cache appartiennent à des jeux absents du serveur. Il n\'en existe aucune autre copie et ils seront supprimés.</item>
+        <item quantity="other">%1$d états en cache appartiennent à des jeux absents du serveur. Il n\'en existe aucune autre copie et ils seront supprimés.</item>
+    </plurals>
 
     <string name="settings_shell_modal_caches_clear_confirm">Vider</string>
 

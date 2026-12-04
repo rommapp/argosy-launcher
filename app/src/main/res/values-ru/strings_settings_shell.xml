@@ -220,10 +220,10 @@
 
     <string name="settings_shell_modal_purge_platform_title">Очистить %1$s?</string>
     <string name="settings_shell_modal_purge_platform_fallback">Платформа</string>
-    <string name="settings_shell_modal_purge_platform_message">Это удалит все %1$d игр и их локальные файлы ROM. Действие необратимо.</string>
+    <string name="settings_shell_modal_purge_platform_message">Это удалит все %1$d игр и их скачанные файлы ROM. Файлы из локальной библиотеки останутся на устройстве. Действие необратимо.</string>
     <string name="settings_shell_modal_purge_platform_confirm">Очистить</string>
     <string name="settings_shell_modal_purge_disabled_title">Также удалить %1$s с этого устройства?</string>
-    <string name="settings_shell_modal_purge_disabled_message">Игры этой платформы (%1$d) теперь скрыты. Очистка также удалит их и их локальные файлы ROM. Действие необратимо.</string>
+    <string name="settings_shell_modal_purge_disabled_message">Игры этой платформы (%1$d) теперь скрыты. Очистка также удалит их и их скачанные файлы ROM. Файлы из локальной библиотеки останутся на устройстве. Действие необратимо.</string>
     <string name="settings_shell_modal_purge_disabled_keep">Оставить файлы</string>
 
     <string name="settings_shell_modal_sync_first_title">Сначала синхронизируйте сохранения</string>
@@ -234,6 +234,12 @@
     <string name="settings_shell_modal_reset_library_title">Сбросить библиотеку?</string>
     <string name="settings_shell_modal_reset_library_message">Очищает базу данных и кэш изображений. Скачанные файлы останутся на диске. Будут безвозвратно потеряны: время игры, локальные коллекции, история загрузок, статус синхронизации сохранений и настройки отдельных игр. Библиотеку потребуется синхронизировать заново.</string>
     <string name="settings_shell_modal_reset_library_confirm">Сбросить</string>
+    <plurals name="settings_shell_modal_reset_library_local_history">
+        <item quantity="one">Также удаляет %1$d кэшированное сохранение или состояние игр, которых нет на сервере. Другой копии нет.</item>
+        <item quantity="few">Также удаляет %1$d кэшированных сохранения и состояния игр, которых нет на сервере. Другой копии нет.</item>
+        <item quantity="many">Также удаляет %1$d кэшированных сохранений и состояний игр, которых нет на сервере. Другой копии нет.</item>
+        <item quantity="other">Также удаляет %1$d кэшированного сохранения и состояния игр, которых нет на сервере. Другой копии нет.</item>
+    </plurals>
 
     <plurals name="settings_shell_unsynced_saves_warning">
         <item quantity="one">%d несинхронизированное сохранение будет потеряно.</item>
@@ -244,12 +250,14 @@
 
     <string name="settings_shell_modal_delete_game_soundtrack_title">Удалить %1$s?</string>
     <string name="settings_shell_modal_delete_game_soundtrack_message">Удаляет все скачанные файлы этой игры.%1$s Выберите, удалять ли также её саундтрек.</string>
+    <string name="settings_shell_modal_delete_game_soundtrack_message_local">Удаляет файл этой игры с устройства и убирает игру из библиотеки.%1$s Выберите, удалять ли также её саундтрек.</string>
     <string name="settings_shell_modal_delete_game_cancel">Отмена</string>
     <string name="settings_shell_modal_delete_game_only">Удалить игру</string>
     <string name="settings_shell_modal_delete_game_with_soundtrack">Удалить + саундтрек</string>
 
     <string name="settings_shell_modal_delete_game_plain_title">Удалить %1$s?</string>
     <string name="settings_shell_modal_delete_game_plain_message">Удаляет все скачанные файлы этой игры.%1$s Действие необратимо.</string>
+    <string name="settings_shell_modal_delete_game_plain_message_local">Удаляет файл этой игры с устройства и убирает игру из библиотеки.%1$s Действие необратимо.</string>
     <string name="settings_shell_modal_delete_game_plain_confirm">Удалить игру</string>
 
     <string name="settings_shell_modal_romm_signout_title">Выйти из RomM?</string>
@@ -269,6 +277,12 @@
     <string name="settings_shell_modal_reset_save_cache_title">Сбросить кэш сохранений?</string>
     <string name="settings_shell_modal_reset_save_cache_message">Это удалит все локально кэшированные снимки сохранений и незавершённые операции синхронизации. Сами файлы сохранений и сохранения на сервере не затрагиваются.</string>
     <string name="settings_shell_modal_reset_save_cache_confirm">Сбросить</string>
+    <plurals name="settings_shell_modal_reset_save_cache_local_history">
+        <item quantity="one">%1$d кэшированное сохранение или состояние относится к игре, которой нет на сервере. Другой копии нет, оно будет удалено.</item>
+        <item quantity="few">%1$d кэшированных сохранения и состояния относятся к играм, которых нет на сервере. Другой копии нет, они будут удалены.</item>
+        <item quantity="many">%1$d кэшированных сохранений и состояний относятся к играм, которых нет на сервере. Другой копии нет, они будут удалены.</item>
+        <item quantity="other">%1$d кэшированного сохранения и состояния относятся к играм, которых нет на сервере. Другой копии нет, они будут удалены.</item>
+    </plurals>
 
     <string name="settings_shell_modal_remove_frame_title">Удалить рамку?</string>
     <string name="settings_shell_modal_remove_frame_message">Эта импортированная рамка будет удалена. Платформы, использующие её, вернутся к своей рамке по умолчанию.</string>
@@ -285,6 +299,12 @@
     <string name="settings_shell_modal_clear_state_cache_title">Очистить кэш состояний?</string>
     <string name="settings_shell_modal_clear_state_cache_message">Это удалит все локально кэшированные снимки состояний и незавершённые операции их синхронизации. Файлы сохранений и копии на сервере не затрагиваются.</string>
     <string name="settings_shell_modal_clear_state_cache_confirm">Очистить</string>
+    <plurals name="settings_shell_modal_clear_state_cache_local_history">
+        <item quantity="one">%1$d кэшированное состояние относится к игре, которой нет на сервере. Другой копии нет, оно будет удалено.</item>
+        <item quantity="few">%1$d кэшированных состояния относятся к играм, которых нет на сервере. Другой копии нет, они будут удалены.</item>
+        <item quantity="many">%1$d кэшированных состояний относятся к играм, которых нет на сервере. Другой копии нет, они будут удалены.</item>
+        <item quantity="other">%1$d кэшированного состояния относятся к играм, которых нет на сервере. Другой копии нет, они будут удалены.</item>
+    </plurals>
 
     <string name="settings_shell_modal_caches_clear_confirm">Очистить</string>
 

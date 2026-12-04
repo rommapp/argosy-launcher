@@ -34,21 +34,37 @@ object FileNames {
     }
 
     /**
-     * A per-game folder name, folded the way every existing game folder already was: refused
-     * characters become `_` and trailing dots stay, so folders made by earlier versions keep
-     * resolving. A name that would be blank, `.` or `..` becomes [FALLBACK] instead, so a folder
-     * never resolves to its parent or to itself.
+     * A per-game folder name under Peanuts Native's build-folder rule: [INVALID_CHARS] dropped,
+     * whitespace runs collapsed to one space, cut to 80 characters, trimmed before and after the
+     * cut. A name that would be empty or made only of dots becomes [FALLBACK].
      */
     fun gameFolderName(name: String): String {
+        val folded = trimControlAndSpace(INVALID_CHARS.replace(name, "").replace(WHITESPACE_RUN, " "))
+        if (isUnusableFolderName(folded)) return FALLBACK
+        val cut = trimControlAndSpace(folded.take(MAX_FOLDER_NAME))
+        return if (isUnusableFolderName(cut)) FALLBACK else cut
+    }
+
+    /**
+     * The per-game folder name of releases before [gameFolderName]: refused characters replaced
+     * by `_`, cut to 200 characters. For recognising a folder already on disk, never for creating
+     * one.
+     */
+    fun legacyGameFolderName(name: String): String {
         val folded = LEGACY_FOLDER_CHARS.replace(name, "_")
             .replace(WHITESPACE_RUN, " ")
             .trim()
-            .take(MAX_FOLDER_NAME)
-        return if (folded.isBlank() || folded.all { it == '.' }) FALLBACK else folded
+            .take(LEGACY_MAX_FOLDER_NAME)
+        return if (isUnusableFolderName(folded)) FALLBACK else folded
     }
 
+    private fun trimControlAndSpace(value: String): String = value.trim { it <= ' ' }
+
+    private fun isUnusableFolderName(name: String): Boolean = name.isEmpty() || name.all { it == '.' }
+
     private val LEGACY_FOLDER_CHARS = Regex("[\\\\/:*?\"<>|]")
-    private const val MAX_FOLDER_NAME = 200
+    private const val MAX_FOLDER_NAME = 80
+    private const val LEGACY_MAX_FOLDER_NAME = 200
 
     /**
      * A platform slug folded as [sanitize] folds a name, with a blank slug returned unchanged.

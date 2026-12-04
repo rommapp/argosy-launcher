@@ -294,7 +294,7 @@ class RomMCollectionSyncService @Inject constructor(
                     if (ownerUserId != null) {
                         collectionMembershipDao.setMembership(ownerUserId, collectionId, true)
                     }
-                    collectionDao.setCollectionGames(
+                    collectionDao.setServerMembers(
                         collectionId,
                         remote.romIds.mapNotNull { rommIdToGameId[it] }.toSet()
                     )
@@ -470,6 +470,7 @@ class RomMCollectionSyncService @Inject constructor(
             CollectionGameEntity(collectionId = collectionId, gameId = gameId)
         )
 
+        if (gameDao.getById(gameId)?.rommId == null) return RomMResult.Success(Unit)
         val collection = collectionDao.getCollectionById(collectionId)
         val currentApi = api
         val rommId = collection?.rommId
@@ -493,6 +494,7 @@ class RomMCollectionSyncService @Inject constructor(
     suspend fun removeGameFromCollectionWithSync(gameId: Long, collectionId: Long): RomMResult<Unit> {
         collectionDao.removeGameFromCollection(collectionId, gameId)
 
+        if (gameDao.getById(gameId)?.rommId == null) return RomMResult.Success(Unit)
         val collection = collectionDao.getCollectionById(collectionId)
         val currentApi = api
         val rommId = collection?.rommId

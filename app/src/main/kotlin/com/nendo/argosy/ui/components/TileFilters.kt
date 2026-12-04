@@ -49,11 +49,25 @@ val RECENTLY_ADDED_DAYS: List<Int?> = listOf(null, 7, 30, 90)
  * A platform a tile can be limited to. The id is what gets stored; [label] names it in the row
  * that offers it and [shortLabel] on the tile, where several names share one cell.
  */
+/**
+ * A choice in a tile's setup. For a platform, [memberIds] are the platform rows the choice stands
+ * for, [id] among them.
+ */
 data class FeatureSetupOption(
     val id: Long,
     val label: String,
-    val shortLabel: String = label
+    val shortLabel: String = label,
+    val memberIds: Set<Long> = setOf(id)
 )
+
+/**
+ * [keys] with each stored platform id replaced by the id of the option standing for its row, so a
+ * tile saved against any row of a platform shows that platform ticked.
+ */
+fun List<FeatureSetupOption>.standingPlatformKeys(keys: Set<String>): Set<String> =
+    keys.mapTo(LinkedHashSet()) { key ->
+        key.toLongOrNull()?.let { id -> firstOrNull { id in it.memberIds }?.id?.toString() } ?: key
+    }
 
 data class FeatureFilterOptions(
     val platforms: List<FeatureSetupOption>,

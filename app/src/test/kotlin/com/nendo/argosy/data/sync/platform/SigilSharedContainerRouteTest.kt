@@ -263,7 +263,10 @@ class SigilSharedContainerRouteTest {
             conflictDetector = conflictDetector,
             saveCacheManager = { mockk<SaveCacheManager>(relaxed = true) },
             syncPreferencesRepository = mockk(relaxed = true),
-            emulatorSaveConfigRepository = mockk(relaxed = true)
+            emulatorSaveConfigRepository = mockk(relaxed = true),
+            saveOwnershipTracker = mockk<com.nendo.argosy.data.sync.SaveOwnershipTracker>(relaxed = true).also {
+                io.mockk.coEvery { it.otherGameAt(any(), any(), any()) } returns null
+            }
         )
     }
 

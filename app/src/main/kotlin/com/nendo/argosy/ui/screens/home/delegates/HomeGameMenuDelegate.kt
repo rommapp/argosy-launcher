@@ -44,6 +44,7 @@ sealed class GameMenuAction {
     data class Refresh(val gameId: Long, val isAndroidApp: Boolean) : GameMenuAction()
     data class ResyncPlatform(val platformId: Long, val platformName: String) : GameMenuAction()
     data class Delete(val gameId: Long) : GameMenuAction()
+    data class RemoveOriginal(val gameId: Long) : GameMenuAction()
     data class RemoveFromHome(val gameId: Long) : GameMenuAction()
     data class RemoveFromLibrary(val gameId: Long) : GameMenuAction()
     data class Hide(val gameId: Long) : GameMenuAction()
@@ -102,14 +103,15 @@ class HomeGameMenuDelegate @Inject constructor(
         isPlatformRow: Boolean,
         runningRows: GameMenuRunningRows = GameMenuRunningRows(),
         hasSiblingGroup: Boolean = false,
-        streamable: Boolean = false
+        streamable: Boolean = false,
+        serverConfigured: Boolean = true
     ) {
         _state.update {
             val isDownloaded = focusedGame?.isDownloaded == true
             val offersDelete = focusedGame?.hasLocalFile == true || focusedGame?.needsInstall == true
             val isRommGame = focusedGame?.isRommGame == true
             val isAndroidApp = focusedGame?.isAndroidApp == true
-            val isSyncable = isPlatformRow && focusedGame != null && focusedGame.platformId > 0
+            val isSyncable = isPlatformRow && serverConfigured && focusedGame != null && focusedGame.platformId > 0
             var maxIndex = if (offersDelete) MENU_INDEX_MAX_DOWNLOADED else MENU_INDEX_MAX_REMOTE
             if (runningRows.playDisplays.size > 1 && isDownloaded) maxIndex += runningRows.playDisplays.size
             maxIndex += runningRows.moveTargets.size
@@ -120,6 +122,7 @@ class HomeGameMenuDelegate @Inject constructor(
             if (isAndroidApp) maxIndex++
             if (isSyncable) maxIndex++
             if (focusedGame?.canRemoveFromLibrary == true) maxIndex++
+            if (focusedGame?.canRemoveOriginal == true) maxIndex++
             val newIndex = (it.gameMenuFocusIndex + delta).coerceIn(0, maxIndex)
             it.copy(gameMenuFocusIndex = newIndex)
         }
@@ -132,7 +135,8 @@ class HomeGameMenuDelegate @Inject constructor(
         runningRows: GameMenuRunningRows = GameMenuRunningRows(),
         hasSiblingGroup: Boolean = false,
         streamable: Boolean = false,
-        streamLeads: Boolean = false
+        streamLeads: Boolean = false,
+        serverConfigured: Boolean = true
     ): GameMenuAction {
         val playDisplays = runningRows.playDisplays
         var currentIdx = 0
@@ -165,8 +169,9 @@ class HomeGameMenuDelegate @Inject constructor(
         val addToCollectionIdx = currentIdx++
         val activeVariantIdx = if (hasSiblingGroup) currentIdx++ else -1
         val refreshIdx = if (game.isRommGame || game.isAndroidApp) currentIdx++ else -1
-        val resyncIdx = if (isPlatformRow && game.platformId > 0) currentIdx++ else -1
+        val resyncIdx = if (isPlatformRow && serverConfigured && game.platformId > 0) currentIdx++ else -1
         val deleteIdx = if (game.hasLocalFile || game.needsInstall) currentIdx++ else -1
+        val removeOriginalIdx = if (game.canRemoveOriginal) currentIdx++ else -1
         val removeFromHomeIdx = if (game.isAndroidApp) currentIdx++ else -1
         val removeFromLibraryIdx = if (game.canRemoveFromLibrary) currentIdx++ else -1
         val hideIdx = currentIdx++
@@ -183,6 +188,7 @@ class HomeGameMenuDelegate @Inject constructor(
             refreshIdx -> GameMenuAction.Refresh(game.id, game.isAndroidApp)
             resyncIdx -> GameMenuAction.ResyncPlatform(game.platformId, game.platformDisplayName)
             deleteIdx -> GameMenuAction.Delete(game.id)
+            removeOriginalIdx -> GameMenuAction.RemoveOriginal(game.id)
             removeFromHomeIdx -> GameMenuAction.RemoveFromHome(game.id)
             removeFromLibraryIdx -> GameMenuAction.RemoveFromLibrary(game.id)
             hideIdx -> GameMenuAction.Hide(game.id)

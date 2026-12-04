@@ -170,7 +170,8 @@
     <string name="home_empty_pinned_row">%1$s में कोई गेम नहीं</string>
     <string name="home_empty_title">अभी तक कोई गेम नहीं</string>
     <string name="home_empty_message_configured">शुरू करने के लिए अपनी लाइब्रेरी सिंक करें</string>
-    <string name="home_empty_message_unconfigured">शुरू करने के लिए सेटिंग्स में Rom Manager सर्वर से कनेक्ट करें</string>
+    <string name="home_empty_message_offline">आपका सर्वर ऑफ़लाइन है। दोबारा कनेक्ट होने पर आपकी लाइब्रेरी सिंक हो जाएगी</string>
+    <string name="home_empty_message_local">अपने गेम फ़ोल्डर में गेम जोड़ें, फिर सेटिंग्स में उसे स्कैन करें</string>
     <string name="home_empty_sync_hint">लाइब्रेरी सिंक करें</string>
 
     <string name="home_quick_actions_heading">क्विक एक्शन</string>
@@ -187,9 +188,12 @@
     <string name="home_quick_actions_active_variant">सक्रिय वैरिएंट</string>
     <string name="home_quick_actions_refresh_data">डेटा रीफ्रेश करें</string>
     <string name="home_quick_actions_resync_platform">प्लेटफ़ॉर्म रीसिंक करें</string>
+    <string name="home_quick_actions_resync_platform_offline">सर्वर ऑफ़लाइन रहने तक उपलब्ध नहीं</string>
     <string name="home_quick_actions_delete_download">डाउनलोड हटाएं</string>
+    <string name="home_quick_actions_delete_local_game">गेम हटाएं</string>
     <string name="home_quick_actions_remove_from_home">होम से हटाएं</string>
     <string name="home_quick_actions_remove_from_library">लाइब्रेरी से हटाएं</string>
+    <string name="home_quick_actions_remove_original">मूल फ़ाइल हटाएं</string>
     <string name="home_quick_actions_hide">छिपाएं</string>
     <string name="home_quick_actions_move_to_display">डिस्प्ले %1$d पर ले जाएँ</string>
     <string name="home_quick_actions_close_game">गेम बंद करें</string>
@@ -259,6 +263,7 @@
     <string name="home_notice_extraction_failed">एक्सट्रैक्शन विफल। फिर से कोशिश करने के लिए गेम विवरण खोलें।</string>
     <string name="home_notice_apk_install_failed">APK इंस्टॉल नहीं हो सका</string>
     <string name="home_notice_download_deleted">डाउनलोड हटाया गया</string>
+    <string name="home_notice_game_deleted">गेम हटाया गया</string>
 
     <string name="home_notice_recommendations_updated">सुझाव अपडेट हुए</string>
     <string name="home_notice_recommendations_insufficient">सुझाव बनाने के लिए पर्याप्त गेम नहीं हैं</string>

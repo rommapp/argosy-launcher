@@ -43,6 +43,12 @@ import com.nendo.argosy.ui.screens.settings.sections.AccountsItem
 import com.nendo.argosy.ui.screens.settings.sections.accountsItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.accountsMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.MainSettingsItem
+import com.nendo.argosy.ui.screens.settings.sections.MetadataProvidersItem
+import com.nendo.argosy.ui.screens.settings.sections.metadataProvidersItemAtFocusIndex
+import com.nendo.argosy.ui.screens.settings.sections.metadataProvidersMaxFocusIndex
+import com.nendo.argosy.ui.screens.settings.sections.MissingRomItem
+import com.nendo.argosy.ui.screens.settings.sections.missingRomItemAtFocusIndex
+import com.nendo.argosy.ui.screens.settings.sections.missingRomsMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.StorageItem
 import com.nendo.argosy.data.preferences.FontSlot
 import com.nendo.argosy.ui.screens.settings.sections.ThemeBackdropItem
@@ -191,6 +197,7 @@ internal fun routeConfirm(vm: SettingsViewModel): InputResult {
                     vm.navigateToSection(SettingsSection.MANAGED_INSTALLERS)
                 MainSettingsItem.DeviceSettings -> vm.viewModelScope.launch { vm._openDeviceSettingsEvent.emit(Unit) }
                 MainSettingsItem.RomM -> vm.navigateToSection(SettingsSection.ROMM)
+                MainSettingsItem.MetadataProviders -> vm.navigateToSection(SettingsSection.METADATA_PROVIDERS)
                 MainSettingsItem.Saves -> vm.navigateToSection(SettingsSection.SAVES)
                 MainSettingsItem.RetroAchievements -> vm.navigateToSection(SettingsSection.RETRO_ACHIEVEMENTS)
                 MainSettingsItem.Storage -> vm.navigateToSection(SettingsSection.STORAGE)
@@ -251,6 +258,8 @@ internal fun routeConfirm(vm: SettingsViewModel): InputResult {
             }
             InputResult.HANDLED
         }
+        SettingsSection.METADATA_PROVIDERS -> routeMetadataProvidersConfirm(vm, state)
+        SettingsSection.MISSING_ROMS -> routeMissingRomsConfirm(vm, state)
         SettingsSection.SYNC_SETTINGS -> {
             when (syncSettingsItemAtFocusIndex(state.focusedIndex)) {
                 SyncSettingsItem.PlatformFilters -> vm.showPlatformFiltersModal()
@@ -337,6 +346,74 @@ internal fun routeConfirm(vm: SettingsViewModel): InputResult {
         SettingsSection.CORE_OPTIONS -> InputResult.HANDLED
         SettingsSection.SOCIAL -> vm.handleSocialConfirm(state)
         SettingsSection.MANAGED_INSTALLERS -> routeInstallersConfirm(vm, state)
+    }
+}
+
+private fun routeMetadataProvidersConfirm(vm: SettingsViewModel, state: SettingsUiState): InputResult {
+    val providers = state.metadataProviders
+    return when (metadataProvidersItemAtFocusIndex(state.focusedIndex, state)) {
+        MetadataProvidersItem.IgdbClientId -> {
+            vm.openIgdbEditor(IgdbCredentialField.CLIENT_ID)
+            InputResult.handled(SoundType.OPEN_MODAL)
+        }
+        MetadataProvidersItem.IgdbSecret -> {
+            vm.openIgdbEditor(IgdbCredentialField.SECRET)
+            InputResult.handled(SoundType.OPEN_MODAL)
+        }
+        MetadataProvidersItem.IgdbStatus -> {
+            if (!providers.igdbConfigured || providers.igdbStatus == IgdbConnectionStatus.CHECKING) {
+                return InputResult.handled(SoundType.SILENT)
+            }
+            vm.verifyIgdbCredentials()
+            InputResult.HANDLED
+        }
+        MetadataProvidersItem.RaWebApiKey -> {
+            vm.openRAWebApiKeyEditor()
+            InputResult.handled(SoundType.OPEN_MODAL)
+        }
+        MetadataProvidersItem.Hasheous -> {
+            vm.setHasheousEnabled(!providers.hasheousEnabled)
+            InputResult.toggled(!providers.hasheousEnabled)
+        }
+        MetadataProvidersItem.LibretroThumbnails -> {
+            vm.setLibretroThumbnailsEnabled(!providers.libretroThumbnailsEnabled)
+            InputResult.toggled(!providers.libretroThumbnailsEnabled)
+        }
+        MetadataProvidersItem.Refresh -> {
+            if (providers.jobRunning) return InputResult.handled(SoundType.SILENT)
+            vm.refreshLocalMetadata()
+            InputResult.HANDLED
+        }
+        MetadataProvidersItem.ScanForGames -> {
+            if (providers.jobRunning || !providers.romFolderSet) return InputResult.handled(SoundType.SILENT)
+            vm.openScanChooser()
+            InputResult.handled(SoundType.OPEN_MODAL)
+        }
+        MetadataProvidersItem.MissingRoms -> {
+            vm.navigateToSection(SettingsSection.MISSING_ROMS)
+            InputResult.HANDLED
+        }
+        is MetadataProvidersItem.Header, null -> InputResult.HANDLED
+    }
+}
+
+private fun routeMissingRomsConfirm(vm: SettingsViewModel, state: SettingsUiState): InputResult {
+    val missing = state.missingRoms
+    if (missing.searching) return InputResult.handled(SoundType.SILENT)
+    return when (val item = missingRomItemAtFocusIndex(state.focusedIndex, missing)) {
+        MissingRomItem.FindAll -> {
+            vm.findAllMissingRoms()
+            InputResult.HANDLED
+        }
+        MissingRomItem.DeleteAll -> {
+            vm.requestDeleteAllMissingRoms()
+            InputResult.handled(SoundType.OPEN_MODAL)
+        }
+        is MissingRomItem.Game -> {
+            vm.openMissingRomActions(item.game.id)
+            InputResult.handled(SoundType.OPEN_MODAL)
+        }
+        MissingRomItem.Empty, null -> InputResult.handled(SoundType.SILENT)
     }
 }
 
@@ -1253,6 +1330,7 @@ private fun routeBiosConfirm(vm: SettingsViewModel, state: SettingsUiState): Inp
                 vm.distributeAllBios()
             }
         }
+        BiosItem.FindLocal -> vm.findLocalBios()
         BiosItem.BiosPath -> {
             if (!bios.isBiosMigrating) {
                 if (bios.biosPathActionIndex == 0) {
@@ -1389,6 +1467,7 @@ private fun routeDismissTopOverlay(vm: SettingsViewModel): Boolean {
         state.changelog.visible -> { vm.closeChangelog(); true }
         state.rootScriptDialog != null -> { vm.dismissRootScriptDialog(); true }
         state.storagePlatformGames.deleteConfirm != null -> { vm.dismissStoragePlatformGameDelete(); true }
+        state.storagePlatformGames.removeOriginalConfirm != null -> { vm.dismissStoragePlatformRemoveOriginal(); true }
         state.storagePlatformGames.categoryDeleteConfirm != null -> { vm.dismissStoragePlatformCategoryDelete(); true }
         state.playTime.deleteConfirm != null -> { vm.dismissPlayTimeGameDelete(); true }
         state.emulators.showSavePathModal -> { vm.dismissSavePathModal(); true }
@@ -1424,6 +1503,13 @@ private fun routeDismissTopOverlay(vm: SettingsViewModel): Boolean {
         state.navidrome.configuring -> { vm.cancelNavidromeConfig(); true }
         state.navidrome.showLoginForm -> { vm.hideNavidromeLoginForm(); true }
         state.retroAchievements.webApiKeyEditor != null -> { vm.closeRAWebApiKeyEditor(); true }
+        state.metadataProviders.igdbEditor != null -> { vm.closeIgdbEditor(); true }
+        state.metadataProviders.showScanChooser -> { vm.closeScanChooser(); true }
+        state.missingRoms.choices.isNotEmpty() -> { vm.skipMissingRomChoice(); true }
+        state.missingRoms.confirmDeleteId != null || state.missingRoms.confirmDeleteAll -> {
+            vm.dismissDeleteMissingRoms(); true
+        }
+        state.missingRoms.actionsFor != null -> { vm.closeMissingRomActions(); true }
         state.retroAchievements.showLoginForm -> { vm.hideRALoginForm(); true }
         state.currentSection == SettingsSection.PLATFORM_DETAIL && state.platformDetail.showRemoveConfirm -> {
             vm._uiState.update { it.copy(platformDetail = it.platformDetail.copy(showRemoveConfirm = false)) }; true
@@ -1544,6 +1630,8 @@ private fun computeMaxFocusIndex(
     } else {
         raMaxFocusIndex(RALayoutState.from(state))
     }
+    SettingsSection.METADATA_PROVIDERS -> metadataProvidersMaxFocusIndex(state)
+    SettingsSection.MISSING_ROMS -> missingRomsMaxFocusIndex(state.missingRoms)
     SettingsSection.STORAGE -> createStorageLayoutInfo(state).let { it.layout.maxFocusIndex(it.state) }
     SettingsSection.STORAGE_GAMES -> storageGamesMaxFocusIndex(createStorageGamesLayoutInfo(state))
     SettingsSection.STORAGE_MEDIA -> storageMediaMaxFocusIndex(createStorageMediaLayoutInfo(state))
@@ -1593,11 +1681,7 @@ private fun computeMaxFocusIndex(
 private fun routePlatformDetailConfirm(vm: SettingsViewModel, state: SettingsUiState): InputResult {
     val config = state.emulators.platforms.getOrNull(state.platformDetail.platformIndex) ?: return InputResult.HANDLED
     val storageConfig = state.storage.platformConfigs.find { it.platformId == config.platform.id }
-    val syncEnabled = storageConfig?.syncEnabled ?: true
-    val item = platformDetailItemAtFocusIndex(
-        state.focusedIndex, config, state.platformDetail, syncEnabled,
-        storageConfig?.folderMemcardCount ?: -1
-    ) ?: return InputResult.HANDLED
+    val item = platformDetailItemAtFocusIndex(state.focusedIndex, state, config) ?: return InputResult.HANDLED
     when (item) {
         PlatformDetailItem.Emulator -> {
             val hasInstallableKnown = config.availableEmulators.isNotEmpty() ||
@@ -1656,7 +1740,10 @@ private fun routePlatformDetailConfirm(vm: SettingsViewModel, state: SettingsUiS
             val current = storageConfig?.skipFullSync ?: false
             vm.togglePlatformSkipFullSync(config.platform.id, !current)
         }
-        PlatformDetailItem.SyncNow -> vm.syncPlatform(config.platform.id, config.platform.getDisplayName())
+        PlatformDetailItem.SyncNow -> {
+            if (state.server.connectionStatus != ConnectionStatus.ONLINE) return InputResult.handled(SoundType.SILENT)
+            vm.syncPlatform(config.platform.id, config.platform.getDisplayName())
+        }
         PlatformDetailItem.RemoveFiles -> vm.requestRemoveLocalFiles()
         PlatformDetailItem.BiosDownload -> vm.downloadBiosForPlatform(config.platform.slug)
         PlatformDetailItem.BiosInstall -> vm.distributeAllBios()

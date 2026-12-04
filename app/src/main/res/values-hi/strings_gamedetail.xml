@@ -70,6 +70,7 @@
 
     <string name="gamedetail_footer_saves_syncing">सिंक हो रहा है...</string>
     <string name="gamedetail_footer_saves_sync">सिंक</string>
+    <string name="gamedetail_footer_saves_manage">मैनेज करें</string>
 
     <string name="gamedetail_footer_menu_unfavorite">पसंदीदा हटाएं</string>
     <string name="gamedetail_footer_menu_favorite">पसंदीदा</string>
@@ -230,7 +231,9 @@
     <string name="gamedetail_more_options_unlink_from_launcher">%1$s से अनलिंक करें</string>
     <string name="gamedetail_more_options_unlink_launcher_fallback">लॉन्चर</string>
     <string name="gamedetail_more_options_delete_download">डाउनलोड हटाएं</string>
+    <string name="gamedetail_more_options_delete_local_game">गेम हटाएं</string>
     <string name="gamedetail_more_options_remove_from_library">लाइब्रेरी से हटाएं</string>
+    <string name="gamedetail_more_options_remove_original">मूल फ़ाइल हटाएं</string>
     <string name="gamedetail_more_options_show">दिखाएं</string>
     <string name="gamedetail_more_options_hide">छिपाएं</string>
 
@@ -522,6 +525,7 @@
     <string name="gamedetail_notice_redownload_started">फिर से डाउनलोड शुरू हुआ</string>
     <string name="gamedetail_notice_apk_install_failed">APK इंस्टॉल नहीं हो सका</string>
     <string name="gamedetail_notice_download_deleted">डाउनलोड हटाया गया</string>
+    <string name="gamedetail_notice_game_deleted">गेम हटाया गया</string>
     <string name="gamedetail_notice_removed_from_library">लाइब्रेरी से हटाया गया</string>
     <string name="gamedetail_notice_remove_failed">यह गेम हटाया नहीं जा सका</string>
     <string name="gamedetail_notice_game_data_refreshed">गेम डेटा रीफ्रेश हुआ</string>

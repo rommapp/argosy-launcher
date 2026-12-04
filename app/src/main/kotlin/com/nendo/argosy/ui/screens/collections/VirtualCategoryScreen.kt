@@ -152,11 +152,6 @@ fun VirtualCategoryScreen(
                 if (uiState.sectionLabels.size > 1) {
                     add(InputButton.LT_RT to stringResource(R.string.collections_category_hint_jump))
                 }
-                add(
-                    InputButton.START to stringResource(
-                        if (uiState.isRefreshing) R.string.collections_category_hint_refreshing else R.string.collections_category_hint_refresh
-                    )
-                )
                 when {
                     selectSwapsRoles ->
                         add(InputButton.SELECT to stringResource(R.string.collections_category_hint_swap_screens))
@@ -182,7 +177,6 @@ fun VirtualCategoryScreen(
                     } else {
                         inputHandler.onSelect()
                     }
-                    InputButton.START -> { inputHandler.onMenu() }
                     else -> Unit
                 }
             }

@@ -20,7 +20,8 @@ class SettingsBackupKeysTest {
         "jellyfin_server_url", "jellyfin_user_id", "jellyfin_user_name", "navidrome_server_url",
         "navidrome_username", "navidrome_password", "navidrome_server_version", "quaypass_credential",
         "quaypass_credential_expires_at", "quaypass_client_install_id",
-        "quaypass_install_key_alias", "quaypass_install_social_user_id"
+        "quaypass_install_key_alias", "quaypass_install_social_user_id", "igdb_client_id",
+        "igdb_client_secret"
     )
 
     private val presenceSharingAndServiceAccounts = setOf(
@@ -108,7 +109,7 @@ class SettingsBackupKeysTest {
     private val installPermissions = setOf("allow_remote_installs")
 
     private val setupConfirmations = setOf(
-        "romm_library_confirmed", "rom_storage_path_confirmed", "save_sync_answered",
+        "romm_library_confirmed", "local_library_confirmed", "rom_storage_path_confirmed", "save_sync_answered",
         "default_home_declined", "usage_access_declined", "legacy_setup_migrated", "setup_flow_finished",
         "setup_pages_seen"
     )

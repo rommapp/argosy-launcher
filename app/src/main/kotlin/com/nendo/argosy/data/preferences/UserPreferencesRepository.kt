@@ -37,7 +37,8 @@ class UserPreferencesRepository @Inject constructor(
     private val appPrefs: AppPreferencesRepository,
     private val builtinPrefs: BuiltinEmulatorPreferencesRepository,
     private val sessionPrefs: SessionPreferencesRepository,
-    private val jellyfinPrefs: JellyfinPreferencesRepository
+    private val jellyfinPrefs: JellyfinPreferencesRepository,
+    private val metadataProviderPrefs: MetadataProviderPreferencesRepository
 ) {
     private val shareScope = com.nendo.argosy.util.SafeCoroutineScope(Dispatchers.Default, "UserPreferences")
 
@@ -52,8 +53,9 @@ class UserPreferencesRepository @Inject constructor(
             PreferencesSources(display, sync, controls, storage, app)
         },
         builtinPrefs.isBuiltinLibretroEnabled(),
-        jellyfinPrefs.preferences
-    ) { sources, builtinEnabled, jellyfin ->
+        jellyfinPrefs.preferences,
+        metadataProviderPrefs.preferences
+    ) { sources, builtinEnabled, jellyfin, metadataProviders ->
         val (display, sync, controls, storage, app) = sources
         UserPreferences(
             rommBaseUrl = sync.rommBaseUrl,
@@ -295,7 +297,11 @@ class UserPreferencesRepository @Inject constructor(
             mediaSubtitleLanguage = jellyfin.subtitleLanguage,
             mediaBurnInImageSubtitles = jellyfin.burnInImageSubtitles,
             mediaConfirmPlayerExit = jellyfin.confirmPlayerExit,
-            shareMediaPresence = jellyfin.shareMediaPresence
+            shareMediaPresence = jellyfin.shareMediaPresence,
+            igdbClientId = metadataProviders.igdbClientId,
+            igdbClientSecret = metadataProviders.igdbClientSecret,
+            hasheousEnabled = metadataProviders.hasheousEnabled,
+            libretroThumbnailsEnabled = metadataProviders.libretroThumbnailsEnabled
         )
     }
 
@@ -1149,7 +1155,11 @@ data class UserPreferences(
     val mediaSubtitleLanguage: MediaSubtitleLanguage = MediaSubtitleLanguage.ENGLISH,
     val mediaBurnInImageSubtitles: Boolean = false,
     val mediaConfirmPlayerExit: Boolean = false,
-    val shareMediaPresence: Boolean = true
+    val shareMediaPresence: Boolean = true,
+    val igdbClientId: String? = null,
+    val igdbClientSecret: String? = null,
+    val hasheousEnabled: Boolean = true,
+    val libretroThumbnailsEnabled: Boolean = true
 ) {
     val isSocialLinked: Boolean get() = socialSessionToken != null
 

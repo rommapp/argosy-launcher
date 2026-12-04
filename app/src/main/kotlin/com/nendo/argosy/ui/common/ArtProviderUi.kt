@@ -10,4 +10,7 @@ val ArtProvider.labelRes: Int
         ArtProvider.ROMM -> R.string.gamedetail_art_picker_origin_romm
         ArtProvider.SCREENSCRAPER -> R.string.gamedetail_art_picker_origin_screenscraper
         ArtProvider.LAUNCHBOX -> R.string.gamedetail_art_picker_origin_launchbox
+        ArtProvider.IGDB -> R.string.gamedetail_art_picker_origin_igdb
+        ArtProvider.RETROACHIEVEMENTS -> R.string.gamedetail_art_picker_origin_retroachievements
+        ArtProvider.LIBRETRO_THUMBNAILS -> R.string.gamedetail_art_picker_origin_libretro_thumbnails
     }

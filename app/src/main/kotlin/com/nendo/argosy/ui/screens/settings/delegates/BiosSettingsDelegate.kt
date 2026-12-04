@@ -1,5 +1,11 @@
 package com.nendo.argosy.ui.screens.settings.delegates
 
+import com.nendo.argosy.R
+import com.nendo.argosy.core.notification.NotificationDuration
+import com.nendo.argosy.core.notification.NotificationManager
+import com.nendo.argosy.core.notification.NotificationText
+import com.nendo.argosy.core.notification.NotificationType
+import com.nendo.argosy.core.notification.showError
 import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.GpuDriverManager
 import com.nendo.argosy.data.local.dao.FirmwareDao
@@ -8,6 +14,8 @@ import com.nendo.argosy.data.repository.PlatformRepository
 import com.nendo.argosy.data.repository.BiosDownloadResult
 import com.nendo.argosy.data.repository.BiosRepository
 import com.nendo.argosy.data.repository.FirmwareBulkProgress
+import com.nendo.argosy.data.repository.LocalBiosImportResult
+import com.nendo.argosy.data.repository.LocalBiosImporter
 import com.nendo.argosy.ui.common.isNextStep
 import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.ui.screens.settings.BiosDownloadFailureItem
@@ -34,7 +42,9 @@ class BiosSettingsDelegate @Inject constructor(
     private val firmwareDao: FirmwareDao,
     private val platformRepository: PlatformRepository,
     private val preferencesRepository: UserPreferencesRepository,
-    private val gpuDriverManager: GpuDriverManager
+    private val gpuDriverManager: GpuDriverManager,
+    private val localBiosImporter: LocalBiosImporter,
+    private val notificationManager: NotificationManager
 ) {
     private val _state = MutableStateFlow(BiosState())
     val state: StateFlow<BiosState> = _state.asStateFlow()
@@ -77,7 +87,8 @@ class BiosSettingsDelegate @Inject constructor(
                             fileSizeBytes = entity.fileSizeBytes,
                             isDownloaded = entity.localPath != null,
                             localPath = entity.localPath,
-                            isSkipped = entity.localPath == null && entity.rommId in skipped
+                            isSkipped = entity.localPath == null && entity.rommId in skipped,
+                            isFromDevice = entity.isLocal
                         )
                     }
                     val wantedItems = items.filterNot { it.rommId in skipped }
@@ -166,6 +177,52 @@ class BiosSettingsDelegate @Inject constructor(
             }
 
             loadBiosState()
+        }
+    }
+
+    fun findLocalBios(scope: CoroutineScope) {
+        if (_state.value.isFindingLocal || _state.value.isDownloading) return
+        _state.update { it.copy(isFindingLocal = true) }
+        scope.launch {
+            val result = try {
+                localBiosImporter.importFromGameFolder()
+            } finally {
+                _state.update { it.copy(isFindingLocal = false) }
+            }
+            announceLocalImport(result)
+            loadBiosState()
+        }
+    }
+
+    private fun announceLocalImport(result: LocalBiosImportResult) {
+        when (result) {
+            LocalBiosImportResult.NoGameFolder -> notificationManager.showError(
+                NotificationText.Res(R.string.settings_bios_find_local_no_folder)
+            )
+            is LocalBiosImportResult.Completed -> {
+                val title = if (result.added > 0) {
+                    NotificationText.Plural(R.plurals.settings_bios_find_local_added, result.added, listOf(result.added))
+                } else {
+                    NotificationText.Res(R.string.settings_bios_find_local_none_added)
+                }
+                val wrong = result.wrongVersion
+                notificationManager.show(
+                    title = title,
+                    subtitle = wrong.takeIf { it.isNotEmpty() }?.let {
+                        NotificationText.Plural(
+                            R.plurals.settings_bios_find_local_wrong_version,
+                            it.size,
+                            listOf(it.size, it.joinToString(", "))
+                        )
+                    },
+                    type = when {
+                        wrong.isNotEmpty() -> NotificationType.WARNING
+                        result.added > 0 -> NotificationType.SUCCESS
+                        else -> NotificationType.INFO
+                    },
+                    duration = if (wrong.isNotEmpty()) NotificationDuration.LONG else NotificationDuration.SHORT
+                )
+            }
         }
     }
 

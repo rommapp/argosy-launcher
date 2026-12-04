@@ -8,6 +8,7 @@ import com.nendo.argosy.data.local.dao.GameFileDao
 import com.nendo.argosy.data.local.dao.PlatformDao
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.model.VariantCategory
+import com.nendo.argosy.util.FileNames
 import com.nendo.argosy.util.Logger
 import java.io.File
 import javax.inject.Inject
@@ -77,7 +78,7 @@ class ExtContentOrganizer @Inject constructor(
      * so a collision leaves the existing folder untouched instead of half-moved.
      */
     suspend fun enforceCombinedLayout(game: GameEntity, platformDir: File): File? {
-        if (game.isMultiDisc) return null
+        if (game.isMultiDisc || game.source.isUserLibrary) return null
         val romPath = game.localPath ?: return null
         val romFile = File(romPath)
         if (!romFile.isFile) return null
@@ -205,6 +206,7 @@ class ExtContentOrganizer @Inject constructor(
      * name are moved, so add-ons pooled by other games stay put. Returns files moved.
      */
     suspend fun restoreFromCombinedLayout(game: GameEntity, platformDir: File): Int {
+        if (game.source.isUserLibrary) return 0
         val basePath = game.localPath ?: return 0
         val baseFile = File(basePath)
         if (!baseFile.isFile || baseFile.parentFile?.absolutePath != platformDir.absolutePath) return 0
@@ -213,11 +215,7 @@ class ExtContentOrganizer @Inject constructor(
         val addons = pooledAddonsOf(game, shared)
         if (addons.isEmpty()) return 0
 
-        val folderName = (game.rommFileName?.takeIf { it.isNotBlank() } ?: game.title)
-            .replace(Regex("[\\\\/:*?\"<>|]"), "_")
-            .replace(Regex("\\s+"), " ")
-            .trim()
-            .take(200)
+        val folderName = FileNames.gameFolderName(game.rommFileName?.takeIf { it.isNotBlank() } ?: game.title)
         val gameFolder = File(platformDir, folderName)
         if (gameFolder.exists()) {
             Logger.warn(TAG, "restoreFromCombinedLayout: ${gameFolder.name} already exists; skipping ${game.title}")

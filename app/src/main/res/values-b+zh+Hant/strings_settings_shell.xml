@@ -214,10 +214,10 @@
 
     <string name="settings_shell_modal_purge_platform_title">要清除%1$s嗎？</string>
     <string name="settings_shell_modal_purge_platform_fallback">平台</string>
-    <string name="settings_shell_modal_purge_platform_message">這會刪除全部%1$d款遊戲及其本機ROM檔案，且無法復原。</string>
+    <string name="settings_shell_modal_purge_platform_message">這會刪除全部%1$d款遊戲及其已下載的ROM檔案，本機收藏庫中的檔案會保留在此裝置上。此操作無法復原。</string>
     <string name="settings_shell_modal_purge_platform_confirm">清除</string>
     <string name="settings_shell_modal_purge_disabled_title">同時從此裝置移除%1$s？</string>
-    <string name="settings_shell_modal_purge_disabled_message">其%1$d款遊戲現已隱藏。清除還會刪除這些遊戲及其本機ROM檔案，且無法復原。</string>
+    <string name="settings_shell_modal_purge_disabled_message">其%1$d款遊戲現已隱藏。清除還會刪除這些遊戲及其已下載的ROM檔案，本機收藏庫中的檔案會保留在此裝置上。此操作無法復原。</string>
     <string name="settings_shell_modal_purge_disabled_keep">保留檔案</string>
 
     <string name="settings_shell_modal_sync_first_title">請先同步存檔</string>
@@ -228,6 +228,9 @@
     <string name="settings_shell_modal_reset_library_title">要重設收藏庫嗎？</string>
     <string name="settings_shell_modal_reset_library_message">這會清除資料庫與圖片快取。已下載的檔案會保留在裝置上。將永久遺失：遊玩時間、本機合輯、下載紀錄、存檔同步狀態，以及各遊戲的個別設定。您之後需要重新同步收藏庫。</string>
     <string name="settings_shell_modal_reset_library_confirm">重設</string>
+    <plurals name="settings_shell_modal_reset_library_local_history">
+        <item quantity="other">也會刪除不在伺服器上的遊戲的 %1$d 個快取存檔與即時存檔。它們沒有其他副本。</item>
+    </plurals>
 
     <plurals name="settings_shell_unsynced_saves_warning">
         <item quantity="other">%d個未同步的存檔將遺失。</item>
@@ -235,12 +238,14 @@
 
     <string name="settings_shell_modal_delete_game_soundtrack_title">要刪除%1$s嗎？</string>
     <string name="settings_shell_modal_delete_game_soundtrack_message">這會移除此遊戲所有已下載的檔案。%1$s請選擇是否一併刪除其原聲帶。</string>
+    <string name="settings_shell_modal_delete_game_soundtrack_message_local">這會從裝置中刪除此遊戲的檔案，並將遊戲移出你的收藏庫。%1$s請選擇是否一併刪除其原聲帶。</string>
     <string name="settings_shell_modal_delete_game_cancel">取消</string>
     <string name="settings_shell_modal_delete_game_only">刪除遊戲</string>
     <string name="settings_shell_modal_delete_game_with_soundtrack">刪除＋原聲帶</string>
 
     <string name="settings_shell_modal_delete_game_plain_title">要刪除%1$s嗎？</string>
     <string name="settings_shell_modal_delete_game_plain_message">這會移除此遊戲所有已下載的檔案。%1$s此操作無法復原。</string>
+    <string name="settings_shell_modal_delete_game_plain_message_local">這會從裝置中刪除此遊戲的檔案，並將遊戲移出你的收藏庫。%1$s此操作無法復原。</string>
     <string name="settings_shell_modal_delete_game_plain_confirm">刪除遊戲</string>
 
     <string name="settings_shell_modal_romm_signout_title">要登出RomM嗎？</string>
@@ -257,6 +262,9 @@
     <string name="settings_shell_modal_reset_save_cache_title">要重設存檔快取嗎？</string>
     <string name="settings_shell_modal_reset_save_cache_message">這會刪除所有本機快取的存檔快照與待處理的同步作業，不會影響您實際的存檔檔案與伺服器上的存檔。</string>
     <string name="settings_shell_modal_reset_save_cache_confirm">重設</string>
+    <plurals name="settings_shell_modal_reset_save_cache_local_history">
+        <item quantity="other">有 %1$d 個快取存檔與即時存檔屬於不在伺服器上的遊戲。它們沒有其他副本，將會被刪除。</item>
+    </plurals>
 
     <string name="settings_shell_modal_remove_frame_title">移除邊框？</string>
     <string name="settings_shell_modal_remove_frame_message">將刪除此匯入的邊框。使用它的平台會回復為各自的預設邊框。</string>
@@ -273,6 +281,9 @@
     <string name="settings_shell_modal_clear_state_cache_title">要清除即時存檔快取嗎？</string>
     <string name="settings_shell_modal_clear_state_cache_message">這會刪除所有本機快取的即時存檔快照與待處理的同步作業，不會影響存檔檔案與伺服器上的副本。</string>
     <string name="settings_shell_modal_clear_state_cache_confirm">清除</string>
+    <plurals name="settings_shell_modal_clear_state_cache_local_history">
+        <item quantity="other">有 %1$d 個快取即時存檔屬於不在伺服器上的遊戲。它們沒有其他副本，將會被刪除。</item>
+    </plurals>
 
     <string name="settings_shell_modal_caches_clear_confirm">清除</string>
 

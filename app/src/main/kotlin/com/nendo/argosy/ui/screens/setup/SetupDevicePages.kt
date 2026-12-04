@@ -89,11 +89,12 @@ fun companionFor(state: SetupUiState, swaps: ButtonGlyphSwaps): SetupCompanionSt
     val focus = focusedTarget(state)
     val lead = leadFor(state)
     val body = when (state.page) {
-        SetupPage.LIBRARY -> if (state.signIn.view == LibraryView.CHOICE) {
+        SetupPage.LIBRARY -> if (state.signIn.view == LibraryView.CHOICE && state.libraryChoice == LibraryChoice.ROMM) {
             SetupCompanionBody.LibraryContext
         } else {
             SetupCompanionBody.Brand
         }
+        SetupPage.METADATA_PROVIDERS -> SetupCompanionBody.ProvidersContext
         SetupPage.PERMISSIONS -> {
             val permission = when (focus) {
                 is SetupTarget.Permission -> focus.permission
@@ -142,7 +143,9 @@ fun companionFor(state: SetupUiState, swaps: ButtonGlyphSwaps): SetupCompanionSt
             gameCount = state.signIn.gameCount,
             romPath = state.folders.selectedRomPath,
             saveSyncOn = state.saveSyncOn,
-            cores = state.cores
+            cores = state.cores,
+            localLibrary = state.offers.localLibrary,
+            scan = state.metadataScan
         )
         SetupPage.WELCOME, SetupPage.DEFAULT_HOME -> SetupCompanionBody.Brand
     }

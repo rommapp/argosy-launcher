@@ -71,6 +71,7 @@ class AccountSwitchArtifactService @Inject constructor(
             Logger.warn(TAG, "Game $gameId is gone; leaving its save bytes alone | path=${row.savePath}")
             return@withContext TeardownResult.NOTHING_TO_DO
         }
+        if (!game.isServerBacked) return@withContext keepOnDevice(row)
 
         if (!fal.exists(row.savePath)) {
             Logger.debug(TAG, "Nothing on disk for game $gameId; the slot is already free | path=${row.savePath}")
@@ -149,6 +150,7 @@ class AccountSwitchArtifactService @Inject constructor(
     ): TeardownResult = withContext(Dispatchers.IO) {
         val gameId = row.gameId ?: return@withContext TeardownResult.NOTHING_TO_DO
         val game = gameDao.getById(gameId) ?: return@withContext TeardownResult.NOTHING_TO_DO
+        if (!game.isServerBacked) return@withContext keepOnDevice(row)
         val archiveId = row.archivedCacheId
         if (archiveId == null || !saveCacheManager.verifyCachedArchive(archiveId)) {
             Logger.warn(TAG, "Resumed artifact has no verified archive; re-archiving | game=$gameId")
@@ -442,6 +444,19 @@ class AccountSwitchArtifactService @Inject constructor(
         }
         restoreStable(row, owner)
         Logger.info(TAG, "Returned abandoned ownership row for ${row.savePath} to user $owner")
+    }
+
+    private suspend fun keepOnDevice(row: SaveOwnershipEntity): TeardownResult {
+        persist(
+            row.copy(
+                ownerUserId = null,
+                transitionState = SaveOwnershipEntity.STATE_STABLE,
+                pendingOwnerUserId = null,
+                needsSync = false
+            )
+        )
+        Logger.info(TAG, "Game ${row.gameId} is not server-backed; its save stays on the device | path=${row.savePath}")
+        return TeardownResult.NOTHING_TO_DO
     }
 
     private suspend fun restoreStable(row: SaveOwnershipEntity, fromUserId: Long) {

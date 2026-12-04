@@ -119,7 +119,7 @@ fun InGameNoticeOverlay(
 
     LaunchedEffect(entry.id, entry.revision) {
         runNoticeHold(entry.notice.durationMs, snapshotFlow { gated.value }, onFrame = { frame = it })
-        frame = frame.copy(visible = false)
+        frame = NoticeHoldFrame.Expired
         delay(NOTICE_BAND_EXIT_MS)
         host.finish(entry.id)
     }

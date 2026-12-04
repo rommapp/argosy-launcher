@@ -22,6 +22,7 @@ import com.nendo.argosy.data.emulator.ExtensionOption
 import com.nendo.argosy.data.emulator.InstalledEmulator
 import com.nendo.argosy.data.emulator.RetroArchCore
 import com.nendo.argosy.data.local.entity.GameListItem
+import com.nendo.argosy.data.local.entity.MissingLocalGame
 import com.nendo.argosy.data.local.entity.PlatformEntity
 import com.nendo.argosy.data.local.entity.PlatformLibretroSettingsEntity
 import com.nendo.argosy.data.preferences.AppLanguage
@@ -105,6 +106,8 @@ enum class SettingsSection {
     NAVIDROME,
     NETWORK_BLUETOOTH,
     RETRO_ACHIEVEMENTS,
+    METADATA_PROVIDERS,
+    MISSING_ROMS,
     STORAGE,
     STORAGE_GAMES,
     STORAGE_MEDIA,
@@ -155,6 +158,12 @@ enum class ConnectionStatus {
     ONLINE,
     OFFLINE,
     NOT_CONFIGURED
+}
+
+fun com.nendo.argosy.data.remote.romm.ServerState.toConnectionStatus(): ConnectionStatus = when (this) {
+    com.nendo.argosy.data.remote.romm.ServerState.ONLINE -> ConnectionStatus.ONLINE
+    com.nendo.argosy.data.remote.romm.ServerState.CONFIGURED_OFFLINE -> ConnectionStatus.OFFLINE
+    com.nendo.argosy.data.remote.romm.ServerState.NOT_CONFIGURED -> ConnectionStatus.NOT_CONFIGURED
 }
 
 enum class RomMAuthMethod {
@@ -492,10 +501,17 @@ data class ControlsState(
     val showNavRingModal: Boolean = false,
     val navRingFocusIndex: Int = 0,
     val navRingReorder: com.nendo.argosy.ui.components.ListReorder<String>? = null,
-    val showButtonCheck: Boolean = false
+    val showButtonCheck: Boolean = false,
+    val navRingHidden: Set<String> = emptySet()
 ) {
+    val navRingVisible: List<String>
+        get() = com.nendo.argosy.ui.navigation.NavRing.visible(navRingRoutes, navRingHidden)
+
+    val navRingRows: List<String>
+        get() = com.nendo.argosy.ui.navigation.NavRing.rows(navRingRoutes, navRingHidden)
+
     val navRingHeld: String?
-        get() = navRingReorder?.let { navRingRoutes.getOrNull(it.heldIndex) }
+        get() = navRingReorder?.let { navRingVisible.getOrNull(it.heldIndex) }
 
     fun systemCombo(action: com.nendo.argosy.hardware.SystemHotkeyAction): List<Int> = when (action) {
         com.nendo.argosy.hardware.SystemHotkeyAction.HOME ->
@@ -771,6 +787,7 @@ data class PlatformDetailState(
     val combineRestoreCount: Int = 0,
     val totalGames: Int = 0,
     val downloadedGames: Int = 0,
+    val removableFiles: Int = 0,
     val favorites: Int = 0,
     val totalPlayTimeMs: Long = 0,
     val packagePathAccess: com.nendo.argosy.data.emulator.PackageDataAccess? = null,
@@ -1128,9 +1145,11 @@ data class StorageState(
     val isValidatingDownloads: Boolean = false,
     val showPurgeAllConfirm: Boolean = false,
     val purgeAllPendingUploads: Int = 0,
+    val purgeAllLocalHistory: Int = 0,
     val isPurgingAll: Boolean = false,
     val showHardResetModal: Boolean = false,
     val hardResetPendingUploads: Int = 0,
+    val hardResetLocalHistory: Int = 0,
     val hardResetPreview: HardResetPreview = HardResetPreview(),
     val isHardResetting: Boolean = false,
     val weeklyIntegrityCheckEnabled: Boolean = true,
@@ -1166,6 +1185,7 @@ data class StoragePlatformGamesState(
     val coverPaths: Map<Long, String?> = emptyMap(),
     val highlightedCategoryIndex: Int = 0,
     val deleteConfirm: com.nendo.argosy.ui.common.GameConfirm.DeleteDownload? = null,
+    val removeOriginalConfirm: com.nendo.argosy.ui.common.GameConfirm.RemoveOriginal? = null,
     val categoryDeleteConfirm: GameStorageCategoryDeleteConfirm? = null,
     val locationFilter: StorageLocationFilter = StorageLocationFilter.ALL,
     val sort: StorageGameSort = StorageGameSort.SIZE
@@ -1587,8 +1607,10 @@ data class SyncSettingsState(
     val imageCacheActionIndex: Int = 0,
     val isImageCacheMigrating: Boolean = false,
     val showResetSaveCacheConfirm: Boolean = false,
+    val resetSaveCacheLocalHistory: Int = 0,
     val isResettingSaveCache: Boolean = false,
     val showClearStateCacheConfirm: Boolean = false,
+    val clearStateCacheLocalHistory: Int = 0,
     val isClearingStateCache: Boolean = false,
     val stateCacheEnabled: Boolean = true,
     val showClearPathCacheConfirm: Boolean = false,
@@ -1794,6 +1816,89 @@ enum class RAWebApiKeyAction { PASTE, CLEAR, CANCEL, SAVE }
 
 enum class RAWebApiKeyStatus { IDLE, VALIDATING, REJECTED, UNREACHABLE, CLIPBOARD_EMPTY }
 
+enum class IgdbCredentialField { CLIENT_ID, SECRET }
+
+enum class IgdbEditorAction { PASTE, CLEAR, CANCEL, SAVE }
+
+enum class IgdbConnectionStatus { NOT_SET_UP, CHECKING, CONNECTED, INVALID, UNREACHABLE }
+
+/**
+ * The open IGDB credential editor for one [field]. [buttonIndex] points into [actions] while [row]
+ * is the button row.
+ */
+data class IgdbCredentialEditor(
+    val field: IgdbCredentialField,
+    val actions: List<IgdbEditorAction>,
+    val draft: String = "",
+    val row: TextEntryRow = TextEntryRow.FIELD,
+    val buttonIndex: Int = actions.indexOf(IgdbEditorAction.SAVE).coerceAtLeast(0),
+    val clipboardEmpty: Boolean = false,
+    val keyboardRequest: Int = 0
+) {
+    val focusedAction: IgdbEditorAction?
+        get() = if (row == TextEntryRow.BUTTONS) actions.getOrNull(buttonIndex) else null
+
+    companion object {
+        fun actionsFor(hasStoredValue: Boolean): List<IgdbEditorAction> = buildList {
+            add(IgdbEditorAction.PASTE)
+            if (hasStoredValue) add(IgdbEditorAction.CLEAR)
+            add(IgdbEditorAction.CANCEL)
+            add(IgdbEditorAction.SAVE)
+        }
+    }
+}
+
+enum class RescanNotice { NONE, NO_FOLDER, FOLDER_UNREACHABLE, ALL_MISSING }
+
+data class MetadataProvidersState(
+    val igdbClientId: String = "",
+    val hasIgdbSecret: Boolean = false,
+    val igdbSecretSuffix: String? = null,
+    val igdbStatus: IgdbConnectionStatus = IgdbConnectionStatus.NOT_SET_UP,
+    val hasheousEnabled: Boolean = true,
+    val libretroThumbnailsEnabled: Boolean = true,
+    val refreshRunning: Boolean = false,
+    val refreshEvaluated: Int = 0,
+    val refreshTotal: Int = 0,
+    val rescanRunning: Boolean = false,
+    val romFolderSet: Boolean = false,
+    val rescanNotice: RescanNotice = RescanNotice.NONE,
+    val showScanChooser: Boolean = false,
+    val scanChooserFocus: Int = 0,
+    val igdbEditor: IgdbCredentialEditor? = null
+) {
+    val igdbConfigured: Boolean get() = igdbClientId.isNotBlank() && hasIgdbSecret
+    val jobRunning: Boolean get() = refreshRunning || rescanRunning
+}
+
+/**
+ * The missing games page. [searchingGameId] names the one game being searched for, or is null
+ * while [searching] covers every game. [choices] queues the games whose file matched several
+ * places; the first is on screen.
+ */
+data class MissingRomsState(
+    val games: List<MissingLocalGame> = emptyList(),
+    val searching: Boolean = false,
+    val searchingGameId: Long? = null,
+    val scannedFiles: Int = 0,
+    val notFoundIds: Set<Long> = emptySet(),
+    val lastFound: Int? = null,
+    val lastSearched: Int = 0,
+    val actionsFor: Long? = null,
+    val actionsFocus: Int = 0,
+    val confirmDeleteId: Long? = null,
+    val confirmDeleteAll: Boolean = false,
+    val choices: List<MissingRomChoice> = emptyList(),
+    val choiceFocus: Int = 0
+) {
+    val actionsGame: MissingLocalGame? get() = actionsFor?.let { id -> games.firstOrNull { it.id == id } }
+    val confirmDeleteGame: MissingLocalGame? get() = confirmDeleteId?.let { id -> games.firstOrNull { it.id == id } }
+}
+
+data class MissingRomChoice(val gameId: Long, val title: String, val paths: List<String>)
+
+enum class MissingRomAction { FIND, DELETE }
+
 /**
  * The open web API key editor. [buttonIndex] points into [actions] while [row] is the button row.
  */
@@ -1847,7 +1952,8 @@ data class BiosFirmwareItem(
     val fileSizeBytes: Long,
     val isDownloaded: Boolean,
     val localPath: String? = null,
-    val isSkipped: Boolean = false
+    val isSkipped: Boolean = false,
+    val isFromDevice: Boolean = false
 )
 
 data class BiosPlatformGroup(
@@ -1914,7 +2020,8 @@ data class BiosState(
     val gpuDriverInfo: GpuDriverInfo? = null,
     val gpuDriverPromptFocusIndex: Int = 0,
     val hasGpuDriverInstalled: Boolean = false,
-    val deviceGpuName: String? = null
+    val deviceGpuName: String? = null,
+    val isFindingLocal: Boolean = false
 ) {
     val missingFiles: Int get() = totalFiles - downloadedFiles
     val isComplete: Boolean get() = totalFiles > 0 && downloadedFiles == totalFiles
@@ -2092,6 +2199,8 @@ data class SettingsUiState(
     val jellyfin: JellyfinState = JellyfinState(),
     val navidrome: NavidromeState = NavidromeState(),
     val retroAchievements: RASettingsState = RASettingsState(),
+    val metadataProviders: MetadataProvidersState = MetadataProvidersState(),
+    val missingRoms: MissingRomsState = MissingRomsState(),
     val clientCert: ClientCertState = ClientCertState(),
     val accounts: AccountsState = AccountsState(),
     val bios: BiosState = BiosState(),

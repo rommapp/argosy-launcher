@@ -22,6 +22,7 @@ import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.data.download.nsz.NszDecompressor
 import com.nendo.argosy.data.emulator.M3uManager
 import com.nendo.argosy.data.repository.CustomGridShapeStore
+import com.nendo.argosy.data.storage.RomPathOwners
 import com.nendo.argosy.data.storage.StorageAttributionRepository
 import com.nendo.argosy.data.storage.StorageCategory
 import com.nendo.argosy.DualScreenManagerHolder
@@ -970,51 +971,29 @@ class DownloadManager internal constructor(
         gameTitle: String
     ): String {
         val candidates = listOfNotNull(romFileFolderName(gameId), gameFolderName, gameTitle)
-            .map(::sanitizeFolderName)
-            .filter { it.isNotBlank() }
-        if (candidates.isEmpty()) return sanitizeFolderName(gameTitle)
-        return resolveGameFolder(platformDir, candidates)
+        return GameFolders.resolve(platformDir, candidates)
             .name
-            .removeSuffix(".m3u")
+            .removeSuffix(GameFolders.PLAYLIST_SUFFIX)
     }
 
     private suspend fun getGameFolder(
         gameId: Long, platformSlug: String, vararg names: String
     ): File {
         val platformDir = requireDownloadDir(gameId, platformSlug)
-        return resolveGameFolder(platformDir, names.map(::sanitizeFolderName)).apply { mkdirs() }
+        return GameFolders.resolve(platformDir, names.toList()).apply { mkdirs() }
     }
-
-    /**
-     * The folder a game's files belong in, preferring the server's own name and falling back to
-     * anything a previous release created, so a library downloaded under an older naming rule is
-     * added to rather than duplicated. A multi-disc folder conformed for ES-DE carries a `.m3u`
-     * suffix, so later downloads for the same game must land in it rather than recreating the
-     * unsuffixed folder beside it.
-     */
-    private fun resolveGameFolder(platformDir: File, names: List<String>): File {
-        names.forEach { name ->
-            File(platformDir, "$name.m3u").takeIf(File::isDirectory)?.let { return it }
-            File(platformDir, name).takeIf(File::isDirectory)?.let { return it }
-        }
-        return File(platformDir, names.first())
-    }
-
-    private fun sanitizeFolderName(name: String): String = FileNames.gameFolderName(name)
 
     private suspend fun separateFromOtherOwner(
         downloadDir: File,
         platformDir: File,
-        unstaged: Boolean,
         progress: DownloadProgress
     ): File {
-        if (!unstaged || downloadDir.absolutePath != platformDir.absolutePath) return downloadDir
+        if (downloadDir.absolutePath != platformDir.absolutePath) return downloadDir
         val shared = File(downloadDir, progress.fileName)
-        if (!shared.exists()) return downloadDir
-        val owner = gameDao.getByPath(shared.absolutePath) ?: return downloadDir
-        if (owner.id == progress.gameId) return downloadDir
-        val own = File(platformDir, sanitizeFolderName(progress.gameTitle)).also { it.mkdirs() }
-        Log.w(TAG, "${shared.name} belongs to game ${owner.id}; downloading game ${progress.gameId} into ${own.name}")
+        val others = RomPathOwners.load(gameDao).ownersOf(shared.absolutePath) - progress.gameId
+        if (others.isEmpty()) return downloadDir
+        val own = File(platformDir, FileNames.gameFolderName(progress.gameTitle)).also { it.mkdirs() }
+        Log.w(TAG, "${shared.name} belongs to game ${others.first()}; downloading game ${progress.gameId} into ${own.name}")
         return own
     }
 
@@ -1127,7 +1106,9 @@ class DownloadManager internal constructor(
         )
         val baseFile = basePath?.let { File(it) }
         if (baseFile != null && baseFile.isFile &&
-            baseFile.parentFile?.absolutePath == platformDir.absolutePath
+            baseFile.parentFile?.absolutePath == platformDir.absolutePath &&
+            game?.source?.isUserLibrary == false &&
+            !RomPathOwners.load(gameDao).isOwnedByOtherThan(baseFile.absolutePath, gameId)
         ) {
             val stash = if (gameFolder.absolutePath == baseFile.absolutePath) {
                 File(platformDir, ".${baseFile.name}.promoting")
@@ -1206,7 +1187,9 @@ class DownloadManager internal constructor(
                             gameId = progress.gameId,
                             gameTitle = progress.gameTitle,
                             fileName = progress.fileName,
-                            destinationDir = staged.destinationDir.absolutePath,
+                            destinationDir = separateFromOtherOwner(
+                                staged.destinationDir, platformDir, progress
+                            ).absolutePath,
                             phase = StagingPhase.DOWNLOADING
                         )
                     )
@@ -1227,7 +1210,7 @@ class DownloadManager internal constructor(
                     else -> platformDir
                 }
 
-                val fileDir = separateFromOtherOwner(downloadDir, platformDir, stagingArea == null, progress)
+                val fileDir = separateFromOtherOwner(downloadDir, platformDir, progress)
                 val legacyPart = persistedPart?.takeIf {
                     stagingArea == null && carriedTransfer == null && !romStagingManager.isStagingPath(it)
                 }
@@ -1919,7 +1902,7 @@ class DownloadManager internal constructor(
     }
 
     private fun organizeDiscFile(romFile: File, names: List<String>, platformDir: File): String {
-        val gameFolder = resolveGameFolder(platformDir, names.map(::sanitizeFolderName)).apply { mkdirs() }
+        val gameFolder = GameFolders.resolve(platformDir, names).apply { mkdirs() }
         val targetFile = File(gameFolder, romFile.name)
 
         if (romFile.absolutePath != targetFile.absolutePath) {
@@ -2372,8 +2355,9 @@ class DownloadManager internal constructor(
                     ?: getDownloadDir(retained.gameId, retained.platformSlug)
                         ?.let { File(it, "${retained.fileName}.tmp") }
                 val targetFile = files.target ?: tempFile?.parentFile?.let { File(it, retained.fileName) }
+                val owners = RomPathOwners.load(gameDao)
                 withContext(Dispatchers.IO) {
-                    targetFile?.takeIf { it.exists() }?.delete()
+                    targetFile?.takeIf { it.exists() && !owners.isOwnedByOtherThan(it.absolutePath, gameId) }?.delete()
                     tempFile?.takeIf { it.exists() }?.delete()
                 }
 

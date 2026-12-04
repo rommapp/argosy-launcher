@@ -47,11 +47,10 @@
     <string name="setup_library_romm_row_title">Sign in to RomM</string>
     <!-- Second line of that option. "saves" are game save data. -->
     <string name="setup_library_romm_row_subtitle">Your library, saves and play time, synced</string>
-    <!-- Option row for playing only games already stored on this device. This option cannot be
-         chosen. Verb phrase. -->
+    <!-- Option row for playing only games already stored on this device. Verb phrase. -->
     <string name="setup_library_local_row_title">Use games on this device</string>
-    <!-- Second line of that option, saying it cannot be chosen. Adjective. -->
-    <string name="setup_library_local_row_unavailable">Unavailable</string>
+    <!-- Second line of that option: Argosy scans a folder and looks up game details itself. -->
+    <string name="setup_library_local_row_subtitle">Scan a folder and fill in game details and box art</string>
     <!-- First of three lines describing what a RomM server gives. -->
     <string name="setup_library_context_downloads">Downloads games from your library</string>
     <!-- Second of three lines describing what a RomM server gives. "saves" are game save data. -->

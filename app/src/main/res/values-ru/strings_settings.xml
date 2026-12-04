@@ -42,13 +42,13 @@
         <item quantity="other">%d платформы</item>
     </plurals>
     <string name="settings_main_storage_title">Хранилище</string>
-    <plurals name="settings_main_storage_subtitle_downloaded">
-        <item quantity="one">%d скачано</item>
-        <item quantity="few">%d скачано</item>
-        <item quantity="many">%d скачано</item>
-        <item quantity="other">%d скачано</item>
+    <plurals name="settings_main_storage_subtitle_on_device">
+        <item quantity="one">%d игра на этом устройстве</item>
+        <item quantity="few">%d игры на этом устройстве</item>
+        <item quantity="many">%d игр на этом устройстве</item>
+        <item quantity="other">%d игры на этом устройстве</item>
     </plurals>
-    <string name="settings_main_storage_subtitle_empty">Нет загрузок</string>
+    <string name="settings_main_storage_subtitle_empty">На этом устройстве нет игр</string>
 
     <string name="settings_main_romm_subtitle_unconfigured">Сервер не настроен</string>
     <string name="settings_main_romm_subtitle_checking">Проверка подключения...</string>
@@ -520,8 +520,6 @@
     <string name="settings_saves_secure_saves_title">Защищённые сохранения</string>
     <string name="settings_saves_secure_saves_subtitle_on">Argosy управляет файлами сохранений и следит за ними</string>
     <string name="settings_saves_secure_saves_subtitle_off">Argosy пытается синхронизировать сохранения, управляемые вне лаунчера</string>
-    <string name="settings_saves_secure_saves_locked_value">Недоступно</string>
-    <string name="settings_saves_secure_saves_locked_subtitle">Требуется сервер RomM</string>
 
     <string name="settings_saves_cache_limit_title">Локальный кэш сохранений</string>
     <plurals name="settings_saves_cache_limit_value">
@@ -667,6 +665,26 @@
     <string name="settings_bios_section_platforms">ПЛАТФОРМЫ</string>
     <string name="settings_bios_empty_notice">Файлы BIOS ещё не синхронизированы. Синхронизируйте библиотеку, чтобы найти доступные прошивки.</string>
     <string name="settings_bios_footer_note">Файлы BIOS скачиваются с вашего сервера RomM и хранятся локально. Используйте «Распределить», чтобы скопировать их в папки эмуляторов.</string>
+    <string name="settings_bios_empty_notice_local">Положите файлы BIOS в папку с именем bios внутри папки с играми или папки платформы, затем выберите Найти файлы BIOS на этом устройстве.</string>
+    <string name="settings_bios_footer_note_local">Argosy копирует файлы BIOS из папки с играми для встроенного эмулятора. Внешние эмуляторы читают прошивку из собственных папок BIOS.</string>
+    <string name="settings_bios_find_local_title">Найти файлы BIOS на этом устройстве</string>
+    <string name="settings_bios_find_local_subtitle">Ищет в папках bios внутри папки с играми и её папок платформ</string>
+    <string name="settings_bios_find_local_searching">Поиск в папке с играми...</string>
+    <string name="settings_bios_find_local_no_folder">Папка с играми не выбрана. Выберите её в разделе Настройки > Хранилище и повторите поиск.</string>
+    <string name="settings_bios_find_local_none_added">Новых файлов BIOS не найдено</string>
+    <plurals name="settings_bios_find_local_added">
+        <item quantity="one">Добавлен %d файл BIOS</item>
+        <item quantity="few">Добавлено %d файла BIOS</item>
+        <item quantity="many">Добавлено %d файлов BIOS</item>
+        <item quantity="other">Добавлено %d файла BIOS</item>
+    </plurals>
+    <plurals name="settings_bios_find_local_wrong_version">
+        <item quantity="one">%1$d файл другой версии, чем читает встроенный эмулятор: %2$s</item>
+        <item quantity="few">%1$d файла другой версии, чем читает встроенный эмулятор: %2$s</item>
+        <item quantity="many">%1$d файлов другой версии, чем читает встроенный эмулятор: %2$s</item>
+        <item quantity="other">%1$d файла другой версии, чем читает встроенный эмулятор: %2$s</item>
+    </plurals>
+    <string name="settings_bios_firmware_from_device">С этого устройства</string>
 
     <string name="settings_bios_firmware_downloaded">Скачано</string>
     <string name="settings_bios_firmware_downloading">Загрузка...</string>
@@ -1084,10 +1102,10 @@
     <string name="settings_storage_local_only_tab_empty_message">Здесь нет игр, хранящихся только локально.</string>
 
     <plurals name="settings_storage_games_totals_count">
-        <item quantity="one">%d скачано</item>
-        <item quantity="few">%d скачано</item>
-        <item quantity="many">%d скачано</item>
-        <item quantity="other">%d скачано</item>
+        <item quantity="one">%d игра на этом устройстве</item>
+        <item quantity="few">%d игры на этом устройстве</item>
+        <item quantity="many">%d игр на этом устройстве</item>
+        <item quantity="other">%d игры на этом устройстве</item>
     </plurals>
     <string name="settings_storage_games_totals_used">Использовано: %1$s</string>
 
@@ -1097,14 +1115,14 @@
 
     <string name="settings_storage_games_empty_computing_title">Вычисление использования хранилища...</string>
     <string name="settings_storage_games_empty_computing_message">Размеры игр по платформам появятся здесь после завершения сканирования.</string>
-    <string name="settings_storage_games_empty_title">Нет скачанных игр</string>
-    <string name="settings_storage_games_empty_message">Скачайте игры из библиотеки, и здесь появится использование по платформам.</string>
+    <string name="settings_storage_games_empty_title">На этом устройстве нет игр</string>
+    <string name="settings_storage_games_empty_message">Игры на этом устройстве появятся здесь с использованием по платформам.</string>
 
     <plurals name="settings_storage_games_platform_count">
-        <item quantity="one">%d скачано</item>
-        <item quantity="few">%d скачано</item>
-        <item quantity="many">%d скачано</item>
-        <item quantity="other">%d скачано</item>
+        <item quantity="one">%d игра</item>
+        <item quantity="few">%d игры</item>
+        <item quantity="many">%d игр</item>
+        <item quantity="other">%d игры</item>
     </plurals>
 
     <!-- ===== Storage: media ===== -->
@@ -1172,8 +1190,8 @@
     <!-- ===== Storage: one console's games ===== -->
 
     <string name="settings_storage_platform_games_loading">Загрузка...</string>
-    <string name="settings_storage_platform_games_empty_title">Нет скачанных игр</string>
-    <string name="settings_storage_platform_games_empty_message">Скачанные игры для %1$s появятся здесь с разбивкой по категориям.</string>
+    <string name="settings_storage_platform_games_empty_title">На этом устройстве нет игр</string>
+    <string name="settings_storage_platform_games_empty_message">Игры для %1$s на этом устройстве появятся здесь с разбивкой по категориям.</string>
     <string name="settings_storage_platform_games_tab_empty_message">Здесь нет игр для %1$s.</string>
     <plurals name="settings_storage_platform_games_summary">
         <item quantity="one">%1$d игра, %2$s</item>
@@ -1884,6 +1902,9 @@
         <item quantity="other">%d игры</item>
     </plurals>
     <string name="settings_emulators_platform_no_games">Нет игр</string>
+    <string name="settings_emulators_platform_source_device">На этом устройстве</string>
+    <string name="settings_emulators_platform_source_server">Из RomM</string>
+    <string name="settings_emulators_platform_subtitle_with_source">%1$s - %2$s</string>
     <string name="settings_emulators_platform_unconfigured">Не настроено</string>
     <string name="settings_emulators_platform_update_badge">Обновление</string>
 
@@ -1990,7 +2011,7 @@
     <string name="settings_emulator_options_edit_failed_game_running">В этом эмуляторе запущена игра. Сначала закройте игру</string>
 
     <string name="settings_platform_stat_total_games">Игр в библиотеке</string>
-    <string name="settings_platform_stat_downloaded">Скачано</string>
+    <string name="settings_platform_stat_downloaded">На этом устройстве</string>
     <string name="settings_platform_stat_favorites">Избранное</string>
     <string name="settings_platform_stat_play_time">Время игры</string>
     <string name="settings_platform_stat_sync">Синхронизация</string>
@@ -2039,6 +2060,9 @@
 
     <string name="settings_platform_sync_toggle_title">Синхронизация включена</string>
     <string name="settings_platform_sync_toggle_subtitle">Включить эту платформу в синхронизацию библиотеки</string>
+    <string name="settings_platform_library_visibility_title">Показывать в библиотеке</string>
+    <string name="settings_platform_library_visibility_subtitle">Показывать игры этой платформы на главном экране и в библиотеке</string>
+    <string name="settings_platform_stat_source">Источник</string>
     <string name="settings_platform_combine_content_title">Объединить контент</string>
     <string name="settings_platform_combine_content_subtitle">Все игры в одной папке, все обновления и DLC в extcontent</string>
     <string name="settings_platform_skip_full_sync_title">Пропускать при полной синхронизации</string>
@@ -2046,6 +2070,7 @@
     <string name="settings_platform_sync_now_title">Синхронизировать сейчас</string>
     <string name="settings_platform_sync_now_busy">Синхронизация...</string>
     <string name="settings_platform_sync_now_subtitle">Синхронизировать эту платформу с RomM</string>
+    <string name="settings_platform_sync_now_offline">Недоступно, пока сервер не в сети</string>
 
     <string name="settings_platform_download_defaults_title">Загрузки по умолчанию</string>
     <string name="settings_platform_download_defaults_subtitle">Предвыбранные типы файлов</string>
@@ -2071,10 +2096,10 @@
     </plurals>
     <string name="settings_platform_remove_confirm_title">Удалить локальные файлы</string>
     <plurals name="settings_platform_remove_confirm_message">
-        <item quantity="one">Удалить %1$d файл ROM для %2$s? Игры останутся в библиотеке, но потребуют повторной загрузки для запуска.</item>
-        <item quantity="few">Удалить %1$d файла ROM для %2$s? Игры останутся в библиотеке, но потребуют повторной загрузки для запуска.</item>
-        <item quantity="many">Удалить %1$d файлов ROM для %2$s? Игры останутся в библиотеке, но потребуют повторной загрузки для запуска.</item>
-        <item quantity="other">Удалить %1$d файла ROM для %2$s? Игры останутся в библиотеке, но потребуют повторной загрузки для запуска.</item>
+        <item quantity="one">Удалить %1$d файл ROM для %2$s? Игры останутся в библиотеке, но потребуют повторной загрузки для запуска. Файлы из локальной библиотеки сохранятся.</item>
+        <item quantity="few">Удалить %1$d файла ROM для %2$s? Игры останутся в библиотеке, но потребуют повторной загрузки для запуска. Файлы из локальной библиотеки сохранятся.</item>
+        <item quantity="many">Удалить %1$d файлов ROM для %2$s? Игры останутся в библиотеке, но потребуют повторной загрузки для запуска. Файлы из локальной библиотеки сохранятся.</item>
+        <item quantity="other">Удалить %1$d файла ROM для %2$s? Игры останутся в библиотеке, но потребуют повторной загрузки для запуска. Файлы из локальной библиотеки сохранятся.</item>
     </plurals>
     <string name="settings_platform_remove_confirm_action">Удалить</string>
 
@@ -2562,6 +2587,12 @@
         <item quantity="few">%1$d сохранения ожидают выгрузки</item>
         <item quantity="many">%1$d сохранений ожидает выгрузки</item>
         <item quantity="other">%1$d сохранения ожидает выгрузки</item>
+    </plurals>
+    <plurals name="settings_hard_reset_local_history">
+        <item quantity="one">%1$d кэшированное сохранение или состояние игры без сервера не имеет другой копии и будет удалено</item>
+        <item quantity="few">%1$d кэшированных сохранения и состояния игр без сервера не имеют другой копии и будут удалены</item>
+        <item quantity="many">%1$d кэшированных сохранений и состояний игр без сервера не имеют другой копии и будут удалены</item>
+        <item quantity="other">%1$d кэшированного сохранения и состояния игр без сервера не имеют другой копии и будут удалены</item>
     </plurals>
     <string name="settings_hard_reset_sync_first_connected">Сначала синхронизируйте их - сброс сейчас удалит их безвозвратно.</string>
     <string name="settings_hard_reset_sync_first_disconnected">Сначала подключитесь к серверу и синхронизируйте их - сброс сейчас удалит их безвозвратно.</string>

@@ -368,6 +368,22 @@ class SaveSyncRepository @Inject constructor(
         contentHash: String? = null
     ) = entityManager.markRestored(gameId, rommId, emulatorId, channelName, localPath, rommSaveId, serverTimestamp, contentHash)
 
+    /**
+     * The server-free half of pre-launch: waits for save recovery, then holds the disk against the
+     * active version exactly as [preLaunchSyncForGame] does, so running both is idempotent.
+     */
+    suspend fun checkDiskBeforeLaunch(
+        gameId: Long,
+        emulatorId: String,
+        channelName: String?,
+        secureSaves: Boolean
+    ): SaveSyncOrchestrator.DiskCheck = withContext(Dispatchers.IO) {
+        val syncChannel = snapshotRouter.get().launchChannel(gameId, channelName)
+        val ownerUserId = syncPreferencesRepository.getRommUserId()
+        saveRecoveryGate.awaitSettled()
+        orchestrator.checkDiskAgainstActive(gameId, emulatorId, syncChannel, secureSaves, ownerUserId)
+    }
+
     suspend fun preLaunchSyncForGame(
         gameId: Long,
         rommId: Long,

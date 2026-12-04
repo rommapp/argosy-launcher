@@ -35,6 +35,7 @@ data class NoticeHold(
 data class NoticeHoldFrame(val visible: Boolean, val remainingMs: Long?) {
     companion object {
         val Hidden = NoticeHoldFrame(visible = false, remainingMs = null)
+        val Expired = NoticeHoldFrame(visible = false, remainingMs = 0L)
     }
 }
 

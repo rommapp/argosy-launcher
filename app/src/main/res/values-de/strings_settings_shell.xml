@@ -216,10 +216,10 @@
 
     <string name="settings_shell_modal_purge_platform_title">%1$s bereinigen?</string>
     <string name="settings_shell_modal_purge_platform_fallback">Plattform</string>
-    <string name="settings_shell_modal_purge_platform_message">Dadurch werden alle %1$d Spiele und ihre lokalen ROM-Dateien gelöscht. Dies kann nicht rückgängig gemacht werden.</string>
+    <string name="settings_shell_modal_purge_platform_message">Dadurch werden alle %1$d Spiele und ihre heruntergeladenen ROM-Dateien gelöscht. Dateien aus Ihrer lokalen Bibliothek bleiben auf diesem Gerät. Dies kann nicht rückgängig gemacht werden.</string>
     <string name="settings_shell_modal_purge_platform_confirm">Bereinigen</string>
     <string name="settings_shell_modal_purge_disabled_title">%1$s auch von diesem Gerät entfernen?</string>
-    <string name="settings_shell_modal_purge_disabled_message">Die %1$d Spiele sind jetzt ausgeblendet. Beim Bereinigen werden sie und ihre lokalen ROM-Dateien gelöscht. Dies kann nicht rückgängig gemacht werden.</string>
+    <string name="settings_shell_modal_purge_disabled_message">Die %1$d Spiele sind jetzt ausgeblendet. Beim Bereinigen werden sie und ihre heruntergeladenen ROM-Dateien gelöscht. Dateien aus Ihrer lokalen Bibliothek bleiben auf diesem Gerät. Dies kann nicht rückgängig gemacht werden.</string>
     <string name="settings_shell_modal_purge_disabled_keep">Dateien behalten</string>
 
     <string name="settings_shell_modal_sync_first_title">Zuerst Spielstände synchronisieren</string>
@@ -230,6 +230,10 @@
     <string name="settings_shell_modal_reset_library_title">Bibliothek zurücksetzen?</string>
     <string name="settings_shell_modal_reset_library_message">Löscht die Datenbank und den Bildercache. Heruntergeladene Dateien bleiben erhalten. Endgültig verloren: Spielzeit, lokale Sammlungen, Downloadverlauf, Sync-Status der Spielstände und spielspezifische Einstellungen. Sie müssen Ihre Bibliothek neu synchronisieren.</string>
     <string name="settings_shell_modal_reset_library_confirm">Zurücksetzen</string>
+    <plurals name="settings_shell_modal_reset_library_local_history">
+        <item quantity="one">Löscht außerdem %1$d zwischengespeicherten Spielstand oder Savestate von Spielen, die nicht auf einem Server liegen. Es gibt keine andere Kopie.</item>
+        <item quantity="other">Löscht außerdem %1$d zwischengespeicherte Spielstände und Savestates von Spielen, die nicht auf einem Server liegen. Es gibt keine andere Kopie.</item>
+    </plurals>
 
     <plurals name="settings_shell_unsynced_saves_warning">
         <item quantity="one">%d nicht synchronisierter Spielstand geht verloren.</item>
@@ -238,12 +242,14 @@
 
     <string name="settings_shell_modal_delete_game_soundtrack_title">%1$s löschen?</string>
     <string name="settings_shell_modal_delete_game_soundtrack_message">Entfernt alle heruntergeladenen Dateien für dieses Spiel.%1$s Wählen Sie, ob auch der Soundtrack gelöscht werden soll.</string>
+    <string name="settings_shell_modal_delete_game_soundtrack_message_local">Löscht die Datei dieses Spiels von Ihrem Gerät und entfernt das Spiel aus Ihrer Bibliothek.%1$s Wählen Sie, ob auch der Soundtrack gelöscht werden soll.</string>
     <string name="settings_shell_modal_delete_game_cancel">Abbrechen</string>
     <string name="settings_shell_modal_delete_game_only">Spiel löschen</string>
     <string name="settings_shell_modal_delete_game_with_soundtrack">Löschen + Soundtrack</string>
 
     <string name="settings_shell_modal_delete_game_plain_title">%1$s löschen?</string>
     <string name="settings_shell_modal_delete_game_plain_message">Entfernt alle heruntergeladenen Dateien für dieses Spiel.%1$s Dies kann nicht rückgängig gemacht werden.</string>
+    <string name="settings_shell_modal_delete_game_plain_message_local">Löscht die Datei dieses Spiels von Ihrem Gerät und entfernt das Spiel aus Ihrer Bibliothek.%1$s Dies kann nicht rückgängig gemacht werden.</string>
     <string name="settings_shell_modal_delete_game_plain_confirm">Spiel löschen</string>
 
     <string name="settings_shell_modal_romm_signout_title">Von RomM abmelden?</string>
@@ -261,6 +267,10 @@
     <string name="settings_shell_modal_reset_save_cache_title">Spielstand-Cache zurücksetzen?</string>
     <string name="settings_shell_modal_reset_save_cache_message">Dadurch werden alle lokal zwischengespeicherten Spielstand-Schnappschüsse und ausstehenden Sync-Vorgänge gelöscht. Ihre eigentlichen Spielstanddateien und Server-Spielstände sind davon nicht betroffen.</string>
     <string name="settings_shell_modal_reset_save_cache_confirm">Zurücksetzen</string>
+    <plurals name="settings_shell_modal_reset_save_cache_local_history">
+        <item quantity="one">%1$d zwischengespeicherter Spielstand oder Savestate gehört zu einem Spiel, das nicht auf einem Server liegt. Es gibt keine andere Kopie, er wird gelöscht.</item>
+        <item quantity="other">%1$d zwischengespeicherte Spielstände und Savestates gehören zu Spielen, die nicht auf einem Server liegen. Es gibt keine andere Kopie, sie werden gelöscht.</item>
+    </plurals>
 
     <string name="settings_shell_modal_remove_frame_title">Rahmen entfernen?</string>
     <string name="settings_shell_modal_remove_frame_message">Dieser importierte Rahmen wird gelöscht. Plattformen, die ihn verwenden, greifen wieder auf ihren Standardrahmen zurück.</string>
@@ -277,6 +287,10 @@
     <string name="settings_shell_modal_clear_state_cache_title">Savestate-Cache leeren?</string>
     <string name="settings_shell_modal_clear_state_cache_message">Dadurch werden alle lokal zwischengespeicherten Savestate-Schnappschüsse und deren ausstehende Sync-Vorgänge gelöscht. Spielstanddateien und Server-Kopien sind davon nicht betroffen.</string>
     <string name="settings_shell_modal_clear_state_cache_confirm">Leeren</string>
+    <plurals name="settings_shell_modal_clear_state_cache_local_history">
+        <item quantity="one">%1$d zwischengespeicherter Savestate gehört zu einem Spiel, das nicht auf einem Server liegt. Es gibt keine andere Kopie, er wird gelöscht.</item>
+        <item quantity="other">%1$d zwischengespeicherte Savestates gehören zu Spielen, die nicht auf einem Server liegen. Es gibt keine andere Kopie, sie werden gelöscht.</item>
+    </plurals>
 
     <string name="settings_shell_modal_caches_clear_confirm">Leeren</string>
 

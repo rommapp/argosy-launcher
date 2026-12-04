@@ -35,7 +35,7 @@
 
     <!-- DownloadGameUseCase / DownloadGameFailureReason -->
     <string name="error_download_game_not_found">गेम नहीं मिला</string>
-    <string name="error_download_game_not_synced">गेम RomM से सिंक नहीं है</string>
+    <string name="error_download_game_not_synced">यह गेम सिर्फ़ इस डिवाइस पर है, इसलिए डाउनलोड करने को कुछ नहीं है</string>
     <string name="error_download_invalid_file_type">अमान्य फ़ाइल प्रकार: .%1$s</string>
     <string name="error_download_rom_info_fetch_failed">ROM जानकारी प्राप्त करने में विफल: %1$s</string>
     <string name="error_download_no_discs_found">मल्टी-डिस्क गेम के लिए कोई डिस्क नहीं मिली</string>

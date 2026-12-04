@@ -25,6 +25,7 @@ import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Memory
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -49,12 +50,14 @@ import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.R
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.util.formatBytes
+import com.nendo.argosy.ui.components.ActionPreference
 import com.nendo.argosy.ui.components.ExpandedChildItem
 import com.nendo.argosy.ui.components.ImageCachePreference
 import com.nendo.argosy.ui.primitives.ArgosyConfirmModalHost
 import com.nendo.argosy.ui.screens.settings.BiosFirmwareItem
 import com.nendo.argosy.ui.screens.settings.BiosPlatformGroup
 import com.nendo.argosy.ui.screens.settings.BiosDownloadFailureItem
+import com.nendo.argosy.ui.screens.settings.ConnectionStatus
 import com.nendo.argosy.ui.screens.settings.DistributeResultItem
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
@@ -82,6 +85,7 @@ internal sealed class BiosItem(val key: String, val section: String) {
 
     data object Summary : Row("summary", "actions", R.string.settings_bios_summary_title)
     data object BiosPath : Row("biosPath", "actions", R.string.settings_bios_path_title)
+    data object FindLocal : Row("findLocal", "actions", R.string.settings_bios_find_local_title)
     data object PlatformsHeader : BiosItem("platformsHeader", "platforms")
     data object EmptyNotice : BiosItem("emptyNotice", "platforms")
     data class Platform(val group: BiosPlatformGroup, val index: Int) : BiosItem("platform_${group.platformSlug}", "platforms")
@@ -96,6 +100,7 @@ internal fun buildBiosItems(
 ): List<BiosItem> = buildList {
     add(BiosItem.Summary)
     add(BiosItem.BiosPath)
+    add(BiosItem.FindLocal)
     add(BiosItem.PlatformsHeader)
 
     if (platformGroups.isEmpty()) {
@@ -235,6 +240,19 @@ fun BiosSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                     )
                 }
 
+                is BiosItem.FindLocal -> ActionPreference(
+                    title = stringResource(item.labelRes),
+                    subtitle = if (bios.isFindingLocal) {
+                        stringResource(R.string.settings_bios_find_local_searching)
+                    } else {
+                        stringResource(R.string.settings_bios_find_local_subtitle)
+                    },
+                    isFocused = isFocused(item),
+                    icon = Icons.Default.Search,
+                    isEnabled = !bios.isFindingLocal,
+                    onClick = { viewModel.findLocalBios() }
+                )
+
                 BiosItem.PlatformsHeader -> {
                     Spacer(modifier = Modifier.height(Dimens.spacingMd))
                     Text(
@@ -253,7 +271,11 @@ fun BiosSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = stringResource(R.string.settings_bios_empty_notice),
+                            text = if (uiState.server.connectionStatus == ConnectionStatus.NOT_CONFIGURED) {
+                                stringResource(R.string.settings_bios_empty_notice_local)
+                            } else {
+                                stringResource(R.string.settings_bios_empty_notice)
+                            },
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -279,6 +301,8 @@ fun BiosSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                     ExpandedChildItem(
                         title = item.firmware.fileName,
                         value = when {
+                            item.firmware.isDownloaded && item.firmware.isFromDevice ->
+                                stringResource(R.string.settings_bios_firmware_from_device)
                             item.firmware.isDownloaded ->
                                 stringResource(R.string.settings_bios_firmware_downloaded)
                             isThisDownloading ->
@@ -300,7 +324,11 @@ fun BiosSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                 BiosItem.FooterNote -> {
                     Spacer(modifier = Modifier.height(Dimens.spacingMd))
                     Text(
-                        text = stringResource(R.string.settings_bios_footer_note),
+                        text = if (uiState.server.connectionStatus == ConnectionStatus.NOT_CONFIGURED) {
+                            stringResource(R.string.settings_bios_footer_note_local)
+                        } else {
+                            stringResource(R.string.settings_bios_footer_note)
+                        },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                         modifier = Modifier.padding(horizontal = Dimens.spacingSm)

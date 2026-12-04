@@ -100,6 +100,8 @@ class SetupStateRepository @Inject constructor(
 
     suspend fun confirmLibrarySource() = syncPreferences.confirmRommLibrary()
 
+    suspend fun confirmLocalLibrary() = syncPreferences.confirmLocalLibrary()
+
     suspend fun confirmRomFolder(path: String) = storagePreferences.confirmRomStoragePath(path)
 
     suspend fun declineDefaultHome() = appPreferences.declineDefaultHome()
@@ -160,6 +162,7 @@ class SetupStateRepository @Inject constructor(
         ) = SetupFacts(
             librarySignedIn = !sync.rommBaseUrl.isNullOrBlank() && !sync.rommToken.isNullOrBlank(),
             librarySourceConfirmed = sync.librarySourceConfirmed,
+            libraryLocal = sync.localLibraryConfirmed,
             allFilesAccess = access.allFiles,
             usageAccess = access.usageAccess,
             usageAccessGrantable = access.usageAccessGrantable,

@@ -81,7 +81,7 @@ fun filterLibraryGames(
     ids: LibraryFilterIds
 ): List<GameListItem> {
     val normalizedQuery = SearchNormalizer.normalize(filters.searchQuery)
-    val platformIds = filters.platforms.map { it.id }.toSet()
+    val platformIds = filters.platforms.flatMapTo(HashSet()) { it.memberIds }
     return games.filter { game ->
         val matchesSearch = filters.searchQuery.isEmpty() ||
             SearchNormalizer.normalize(game.title).contains(normalizedQuery)

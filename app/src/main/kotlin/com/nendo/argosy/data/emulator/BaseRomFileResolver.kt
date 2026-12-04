@@ -5,6 +5,7 @@ import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.model.VariantCategory
 import com.nendo.argosy.data.platform.PlatformFolderResolver
+import com.nendo.argosy.data.storage.RomPathOwners
 import com.nendo.argosy.util.Logger
 import java.io.File
 import javax.inject.Inject
@@ -25,7 +26,9 @@ class BaseRomFileResolver @Inject constructor(
     private val platformFolderResolver: PlatformFolderResolver
 ) {
     /**
-     * An update or DLC file is unbootable alone, so redirect to the base rom and persist it.
+     * The base rom to launch in place of an update or DLC file. The base is stored as the game's
+     * path except for a local-library game, whose path is never rewritten. A file another game
+     * references is never elected.
      *
      * Title id platforms always re-elect the base, other platforms only when the target is
      * provably update/dlc content, preferring an m3u so multi-disc folders keep their playlist.
@@ -40,9 +43,11 @@ class BaseRomFileResolver @Inject constructor(
         } else {
             parent
         }
-        if (isPlatformRoot(gameFolder, game)) return romFile
+        if (platformFolderResolver.isPlatformRoot(gameFolder, game.platformId, game.platformSlug)) return romFile
+        val owners = RomPathOwners.load(gameDao)
         val candidates = (gameFolder.listFiles()?.filter { it.isFile } ?: return romFile)
             .filterNot { isUpdateOrDlc(it.name) }
+            .filterNot { owners.isOwnedByOtherThan(it.absolutePath, game.id) }
         val base = if (excluded) {
             candidates.maxByOrNull { it.length() }
         } else {
@@ -50,6 +55,10 @@ class BaseRomFileResolver @Inject constructor(
                 ?: candidates.maxByOrNull { it.length() }
         } ?: return romFile
         if (base.absolutePath == romFile.absolutePath) return romFile
+        if (game.source.isUserLibrary) {
+            Logger.info(TAG, "launching ${base.name} for ${game.title}; its recorded ${romFile.name} stays as chosen")
+            return base
+        }
         Logger.info(TAG, "redirecting ${romFile.name} -> ${base.name} for ${game.title}")
         gameDao.updateLocalPath(game.id, base.absolutePath, game.source, game.fileOrigin)
         return base
@@ -58,21 +67,6 @@ class BaseRomFileResolver @Inject constructor(
     private fun isUpdateOrDlc(fileName: String): Boolean {
         val stem = fileName.substringBeforeLast('.')
         return UPDATE_DLC_TAG.containsMatchIn(stem) || UPDATE_DLC_SUFFIX.containsMatchIn(stem)
-    }
-
-    /**
-     * True when [dir] is a directory roms sit directly inside rather than a game's own folder.
-     *
-     * Checked against every root discovery is allowed to link from, not just the download
-     * destination: a rom found in one of the other roots would otherwise look like it lived in a
-     * game folder, and the folder logic would repoint the game at the platform directory's
-     * largest file.
-     */
-    private suspend fun isPlatformRoot(dir: File, game: GameEntity): Boolean {
-        val target = runCatching { dir.canonicalFile }.getOrDefault(dir.absoluteFile)
-        return platformFolderResolver.romRootsForPlatform(game.platformId, game.platformSlug).any { root ->
-            runCatching { root.canonicalFile }.getOrDefault(root.absoluteFile) == target
-        }
     }
 
     private companion object {

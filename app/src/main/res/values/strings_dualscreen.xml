@@ -571,9 +571,6 @@
     <string name="dual_library_grid_active_filters_label">Filters:</string>
     <!-- Heading in place of the library grid when it holds nothing. -->
     <string name="dual_library_grid_empty_title">No games yet</string>
-    <!-- Body under that heading when no filter is on. "Rom Manager" is the name of the server
-         product and stays untranslated; "Settings" names Argosy's own settings screen. -->
-    <string name="dual_library_grid_empty_body">Sync your library from Rom Manager in Settings</string>
     <!-- Body under that heading when filters emptied the grid. %1$s names the filters: one
          filter's own value such as "Playable" or a search term in quotes, or a count such as
          "3 filters", assembled elsewhere and not translated here. -->

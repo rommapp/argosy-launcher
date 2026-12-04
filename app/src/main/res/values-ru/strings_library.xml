@@ -49,6 +49,7 @@
 
     <string name="library_landing_empty_title">Пока нет платформ</string>
     <string name="library_landing_empty_body">Синхронизируйте библиотеку с Rom Manager в настройках</string>
+    <string name="library_landing_empty_body_local">Добавьте игры в папку игр, затем просканируйте её в настройках</string>
     <string name="library_landing_hint_reorder">Изменить порядок</string>
     <string name="library_landing_hint_move">Переместить</string>
     <string name="library_landing_hint_cancel">Отмена</string>
@@ -56,6 +57,7 @@
     <string name="library_empty_title_platform">Игры %1$s не найдены</string>
     <string name="library_empty_title_all">Пока нет игр</string>
     <string name="library_empty_body">Синхронизируйте библиотеку с Rom Manager в настройках</string>
+    <string name="library_empty_body_local">Добавьте игры в папку игр, затем просканируйте её в настройках</string>
     <string name="library_empty_filtered_body">Фильтрация: %1$s</string>
     <string name="library_empty_filtered_hint">Изменить фильтры</string>
 
@@ -111,16 +113,20 @@
     <string name="library_quickmenu_active_variant">Активный вариант</string>
     <string name="library_quickmenu_refresh_data">Обновить данные</string>
     <string name="library_quickmenu_resync_platform">Пересинхронизировать платформу</string>
+    <string name="library_quickmenu_resync_platform_offline">Недоступно, пока сервер не в сети</string>
     <string name="library_quickmenu_uninstall">Удалить приложение</string>
     <string name="library_quickmenu_delete_download">Удалить загрузку</string>
+    <string name="library_quickmenu_delete_local_game">Удалить игру</string>
     <string name="library_quickmenu_show">Показать</string>
     <string name="library_quickmenu_hide">Скрыть</string>
     <string name="library_quickmenu_remove_from_library">Удалить из библиотеки</string>
+    <string name="library_quickmenu_remove_original">Удалить исходный файл</string>
 
     <string name="library_notice_added_to_home_grid">Добавлено на главный экран</string>
     <string name="library_notice_game_data_refreshed">Данные игры обновлены</string>
     <string name="library_notice_android_data_refreshed">Данные игры обновлены</string>
     <string name="library_notice_download_deleted">Загрузка удалена</string>
+    <string name="library_notice_game_deleted">Игра удалена</string>
     <string name="library_notice_removed_from_library">Удалено из библиотеки</string>
     <string name="library_notice_remove_failed">Не удалось удалить эту игру</string>
     <string name="library_notice_already_downloaded">Игра уже загружена</string>

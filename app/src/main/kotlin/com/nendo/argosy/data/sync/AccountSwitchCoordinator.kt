@@ -63,7 +63,8 @@ class AccountSwitchCoordinator @Inject constructor(
     private val rommApiProvider: RomMApiProvider,
     private val rommAchievementService: Lazy<RomMAchievementService>,
     private val retroAchievementsRepository: Lazy<RetroAchievementsRepository>,
-    private val socialRepository: Lazy<SocialRepository>
+    private val socialRepository: Lazy<SocialRepository>,
+    private val localHistoryRepair: LocalHistoryRepair
 ) {
     private val switchMutex = Mutex()
 
@@ -163,6 +164,7 @@ class AccountSwitchCoordinator @Inject constructor(
             _progress.value = AccountSwitchProgress.Preparing
             socialRepository.get().suspendForAccountSwitch()
             bindQueuedWorkToOutgoing(fromUserId)
+            localHistoryRepair.run()
 
             val outgoing = collectOutgoing(fromUserId)
             val outgoingStates = stateService.outgoingRows(fromUserId)

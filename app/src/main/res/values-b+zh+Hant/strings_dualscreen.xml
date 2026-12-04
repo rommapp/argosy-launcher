@@ -253,7 +253,6 @@
     <string name="dual_library_grid_header">%1$s（%2$d）</string>
     <string name="dual_library_grid_active_filters_label">篩選：</string>
     <string name="dual_library_grid_empty_title">尚無遊戲</string>
-    <string name="dual_library_grid_empty_body">請在設定中從Rom Manager同步您的遊戲庫</string>
     <string name="dual_library_grid_empty_filtered_body">篩選條件：%1$s</string>
     <string name="dual_library_grid_empty_filtered_hint">變更篩選</string>
     <plurals name="dual_library_grid_filter_count">

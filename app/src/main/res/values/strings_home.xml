@@ -420,10 +420,11 @@
     <!-- Body under that heading when a game server is already connected. Verb phrase addressed to
          the user. -->
     <string name="home_empty_message_configured">Sync your library to get started</string>
-    <!-- Body under that heading when no game server has been connected. "Rom Manager" is the name
-         of the server software Argosy talks to; leave it untranslated. "Settings" names Argosy's
-         own settings screen. -->
-    <string name="home_empty_message_unconfigured">Connect to a Rom Manager server in Settings to get started</string>
+    <!-- Body under that heading when a game server is set up but cannot be reached right now. -->
+    <string name="home_empty_message_offline">Your server is offline. Your library syncs when it reconnects</string>
+    <!-- Body under that heading when no game server is set up. "Game folder" is the folder chosen
+         during setup; "Settings" names Argosy's own settings screen. -->
+    <string name="home_empty_message_local">Add games to your game folder, then scan it in Settings</string>
     <!-- Button hint under that heading. Verb phrase: fetches the whole library from the server. -->
     <string name="home_empty_sync_hint">Sync Library</string>
 
@@ -465,15 +466,23 @@
     <!-- Row in that menu. Verb phrase: fetches every game of this platform from the server
          again. -->
     <string name="home_quick_actions_resync_platform">Resync Platform</string>
+    <!-- Second line under that row while the game server cannot be reached; the row is
+         disabled. -->
+    <string name="home_quick_actions_resync_platform_offline">Unavailable while the server is offline</string>
     <!-- Row in that menu. Verb phrase: erases the copy of the game held on this device, keeping
          the library entry. -->
     <string name="home_quick_actions_delete_download">Delete Download</string>
+    <!-- Quick menu row for a game from the local library. Verb phrase: deletes its file and drops the game from the library. -->
+    <string name="home_quick_actions_delete_local_game">Delete Game</string>
     <!-- Row in that menu, for an installed Android app. Verb phrase: drops the app from Argosy's
          home screen without uninstalling it. -->
     <string name="home_quick_actions_remove_from_home">Remove from Home</string>
     <!-- Row in that menu, for a game the RomM server no longer has and no copy of on the device.
          Verb phrase: drops the game from Argosy's library. Files and saves stay on disk. -->
     <string name="home_quick_actions_remove_from_library">Remove from Library</string>
+    <!-- Row in that menu for a game that plays from its native build: deletes only the original
+         dump file and keeps the game and its build. Verb phrase. -->
+    <string name="home_quick_actions_remove_original">Remove Original File</string>
     <!-- Row in that menu. Verb: keeps the game in the library but stops showing it. -->
     <string name="home_quick_actions_hide">Hide</string>
     <!-- Row in that menu while the game is still running in the background, on a device with more
@@ -615,6 +624,8 @@
     <!-- Brief message after erasing the copy of a game held on this device. Past tense statement
          about the download, not a command. -->
     <string name="home_notice_download_deleted">Download deleted</string>
+    <!-- Notice after a local-library game was deleted from the device and the library. -->
+    <string name="home_notice_game_deleted">Game deleted</string>
 
     <!-- Brief message after rebuilding the row of suggested games. Past tense statement. -->
     <string name="home_notice_recommendations_updated">Recommendations updated</string>

@@ -48,7 +48,9 @@
 
     <!-- DownloadGameUseCase / DownloadGameFailureReason -->
     <string name="error_download_game_not_found">Game not found</string>
-    <string name="error_download_game_not_synced">Game is not synced from RomM</string>
+    <!-- Shown when a download is asked for a game that only exists on this device and has no
+         server copy. -->
+    <string name="error_download_game_not_synced">This game is only on this device, so there is nothing to download</string>
     <!-- %1$s is a file extension such as "png", shown without a leading dot in the arg. -->
     <string name="error_download_invalid_file_type">Invalid file type: .%1$s</string>
     <!-- %1$s is the server's own error message, not authored by this app. -->

@@ -40,13 +40,15 @@ class PageChooserEntrySource @Inject constructor(
 ) {
 
     /**
-     * [offersTileAudio] answers whether the Music chooser offers the page's video sound, and
+     * [offersTileAudio] answers whether the Music chooser offers the page's video sound,
+     * [sharedBackdropActions] the rows closing the backdrop chooser's first list, and
      * [canBrowseFiles] whether the surface can open the file browser.
      */
     suspend fun entriesFor(
         chooser: PageChooserState,
         focusedCollection: HomeTileTargetRef.Collection?,
         offersTileAudio: Boolean,
+        sharedBackdropActions: List<PageChooserAction>,
         canBrowseFiles: Boolean = true
     ): List<PageChooserEntry> = when {
         chooser.kind == PageChooserKind.FOCUS_GAME -> focusGameEntries(focusedCollection)
@@ -55,7 +57,7 @@ class PageChooserEntrySource @Inject constructor(
         chooser.gameId != null -> gameArtEntries(chooser.gameId)
         chooser.gameTitle != null -> gameArtSourceEntries(chooser.query)
         chooser.kind == PageChooserKind.DECOR -> decorRootEntries(canBrowseFiles)
-        else -> backdropRootEntries(canBrowseFiles)
+        else -> backdropRootEntries(canBrowseFiles, sharedBackdropActions)
     }
 
     private fun decorRootEntries(canBrowseFiles: Boolean): List<PageChooserEntry> = buildList {
@@ -124,7 +126,10 @@ class PageChooserEntrySource @Inject constructor(
         }
     }
 
-    private fun backdropRootEntries(canBrowseFiles: Boolean): List<PageChooserEntry> = buildList {
+    private fun backdropRootEntries(
+        canBrowseFiles: Boolean,
+        sharedActions: List<PageChooserAction>
+    ): List<PageChooserEntry> = buildList {
         add(
             PageChooserEntry(
                 label = context.getString(R.string.ui_page_chooser_source_game_art),
@@ -148,15 +153,33 @@ class PageChooserEntrySource @Inject constructor(
                 action = PageChooserAction.UseCoverGlow
             )
         )
-        add(
-            PageChooserEntry(
-                label = context.getString(R.string.ui_page_chooser_source_none),
-                subtitle = context.getString(R.string.ui_page_chooser_source_none_subtitle),
-                action = PageChooserAction.ClearBackdrop,
-                themeLabel = context.getString(R.string.ui_page_chooser_source_theme),
-                themeSubtitle = context.getString(R.string.ui_page_chooser_source_theme_subtitle)
-            )
+        sharedActions.mapNotNullTo(this, ::sharedBackdropEntry)
+    }
+
+    private fun sharedBackdropEntry(action: PageChooserAction): PageChooserEntry? = when (action) {
+        PageChooserAction.ClearBackdrop -> PageChooserEntry(
+            label = context.getString(R.string.ui_page_chooser_source_none),
+            subtitle = context.getString(R.string.ui_page_chooser_source_none_subtitle),
+            action = action,
+            themeLabel = context.getString(R.string.ui_page_chooser_source_theme),
+            themeSubtitle = context.getString(R.string.ui_page_chooser_source_theme_subtitle)
         )
+        PageChooserAction.UseBackdropForAllPages -> PageChooserEntry(
+            label = context.getString(R.string.ui_page_chooser_source_use_for_all),
+            subtitle = context.getString(R.string.ui_page_chooser_source_use_for_all_subtitle),
+            action = action
+        )
+        PageChooserAction.UseDefaultBackdrop -> PageChooserEntry(
+            label = context.getString(R.string.ui_page_chooser_source_use_default),
+            subtitle = context.getString(R.string.ui_page_chooser_source_use_default_subtitle),
+            action = action
+        )
+        PageChooserAction.ClearDefaultBackdrop -> PageChooserEntry(
+            label = context.getString(R.string.ui_page_chooser_source_remove_default),
+            subtitle = context.getString(R.string.ui_page_chooser_source_remove_default_subtitle),
+            action = action
+        )
+        else -> null
     }
 
     private suspend fun gameArtSourceEntries(query: String): List<PageChooserEntry> {

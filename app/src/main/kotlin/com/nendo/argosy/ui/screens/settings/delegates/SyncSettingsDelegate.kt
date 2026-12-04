@@ -817,9 +817,11 @@ class SyncSettingsDelegate @Inject constructor(
     fun requestResetSaveCache(scope: CoroutineScope) {
         scope.launch {
             val pendingUploads = saveCacheRepository.getPendingSyncCounts().pendingUploads
+            val localHistory = saveCacheRepository.getLocalHistoryCounts().total
             _state.update {
                 it.copy(
                     pendingUploadsCount = pendingUploads,
+                    resetSaveCacheLocalHistory = localHistory,
                     showResetSaveCacheConfirm = pendingUploads == 0
                 )
             }
@@ -855,9 +857,11 @@ class SyncSettingsDelegate @Inject constructor(
     fun requestClearStateCache(scope: CoroutineScope) {
         scope.launch {
             val pendingUploads = saveCacheRepository.getPendingSyncCounts().pendingUploads
+            val localStates = saveCacheRepository.getLocalHistoryCounts().states
             _state.update {
                 it.copy(
                     pendingUploadsCount = pendingUploads,
+                    clearStateCacheLocalHistory = localStates,
                     showClearStateCacheConfirm = pendingUploads == 0
                 )
             }

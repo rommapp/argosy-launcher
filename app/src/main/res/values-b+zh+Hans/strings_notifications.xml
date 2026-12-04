@@ -137,6 +137,7 @@
     <string name="notif_gamelaunch_busy_launching">另一款游戏仍在启动中</string>
     <string name="notif_gamelaunch_running_copy_not_closed">这款游戏仍在运行，无法关闭</string>
     <string name="notif_gamelaunch_no_rom_file">未找到ROM文件</string>
+    <string name="notif_gamelaunch_needs_original">此处只有该游戏的原生构建版本。此模拟器需要其原始文件。</string>
     <string name="notif_gamelaunch_no_steam_launcher">未安装Steam启动器</string>
     <string name="notif_gamelaunch_no_steam_launcher_installed">未安装 Steam 启动器。请前往设置 &gt; Steam 安装。</string>
     <string name="notif_steam_link_no_launcher_installed">未安装 Steam 启动器。请前往设置 &gt; Steam 安装。</string>
@@ -147,9 +148,10 @@
     <string name="notif_gamelaunch_missing_discs">缺少光盘：%1$s。请查看游戏详情以修复。</string>
     <string name="notif_gamelaunch_missing_bios_files">%1$s缺少BIOS无法启动：%2$s。Argosy在其BIOS文件夹中没有找到这些文件。请在“设置 > BIOS文件”中从RomM服务器下载%1$s的固件，然后重新启动。</string>
     <string name="notif_gamelaunch_missing_bios_folder">%1$s缺少BIOS转储无法启动。Argosy在其%2$s BIOS文件夹中没有找到文件。请在“设置 > BIOS文件”中从RomM服务器下载%1$s的固件，然后重新启动。</string>
+    <string name="notif_gamelaunch_missing_bios_files_local">%1$s缺少BIOS无法启动：%2$s。请将文件放入游戏文件夹中名为 bios 的文件夹，然后选择“设置 > BIOS文件 > 在此设备上查找BIOS文件”。</string>
+    <string name="notif_gamelaunch_missing_bios_folder_local">%1$s缺少BIOS转储无法启动。Argosy在其%2$s BIOS文件夹中没有找到文件。请将转储放入游戏文件夹中该平台文件夹内名为 bios 的文件夹，然后选择“设置 > BIOS文件 > 在此设备上查找BIOS文件”。</string>
     <string name="notif_gamelaunch_no_scummvm_id">缺少%1$s的.scummvm文件</string>
-    <string name="notif_gamelaunch_no_android_app">未安装Android应用：%1$s</string>
-    <string name="notif_gamelaunch_disc_launch_failed">启动光盘失败</string>
+    <string name="notif_gamelaunch_no_android_app">未安装Android应用：%1$s</string>    <string name="notif_gamelaunch_disc_launch_failed">启动光盘失败</string>
     <string name="notif_gamelaunch_launch_failed">启动失败</string>
 
     <string name="notif_social_share_screenshot_soon_quickaction">分享截图功能即将上线</string>

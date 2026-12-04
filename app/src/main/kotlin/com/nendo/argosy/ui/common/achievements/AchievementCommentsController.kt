@@ -22,7 +22,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-enum class CommentsKeyStatus { CHECKING, REJECTED, UNREACHABLE, NOT_SIGNED_IN }
+enum class CommentsKeyStatus { CHECKING, REJECTED, UNREACHABLE }
 
 @EntryPoint
 @InstallIn(SingletonComponent::class)
@@ -129,7 +129,6 @@ class AchievementCommentsController private constructor(
                 RAWebApiKeyCheck.SAVED -> null
                 RAWebApiKeyCheck.REJECTED, RAWebApiKeyCheck.EMPTY -> CommentsKeyStatus.REJECTED
                 RAWebApiKeyCheck.UNREACHABLE -> CommentsKeyStatus.UNREACHABLE
-                RAWebApiKeyCheck.NOT_SIGNED_IN -> CommentsKeyStatus.NOT_SIGNED_IN
             }
             if (status != null) {
                 _state.update { it?.copy(keyStatus = status) }

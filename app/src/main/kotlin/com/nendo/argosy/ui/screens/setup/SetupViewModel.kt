@@ -5,6 +5,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nendo.argosy.DualScreenManagerHolder
 import com.nendo.argosy.core.input.SoundType
+import com.nendo.argosy.data.metadata.LocalMetadataProgress
+import com.nendo.argosy.data.metadata.LocalMetadataService
 import com.nendo.argosy.data.permissions.PermissionGrant
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.setup.SetupCoreDownloads
@@ -67,6 +69,9 @@ private val BOUNDARY = InputResult(
 
 private val SILENT = InputResult.handled(SoundType.SILENT)
 
+private fun LocalMetadataProgress.toSetupScan(): SetupMetadataScan =
+    SetupMetadataScan(running = running, evaluated = evaluated, total = total)
+
 @HiltViewModel
 class SetupViewModel @Inject constructor(
     private val application: Application,
@@ -78,14 +83,22 @@ class SetupViewModel @Inject constructor(
     private val folders: SetupFoldersDelegate,
     private val platforms: SetupPlatformsDelegate,
     private val personalize: SetupPersonalizeDelegate,
+    private val providers: SetupProvidersDelegate,
+    private val metadataService: LocalMetadataService,
     private val handoff: SetupHandoff
 ) : ViewModel() {
 
     private val _core = MutableStateFlow(SetupUiState())
 
     val uiState: StateFlow<SetupUiState> = combine(
-        combine(_core, signIn.state, access.state) { core, signInState, accessState ->
-            core.copy(signIn = signInState, access = accessState)
+        combine(_core, signIn.state, access.state, providers.state, metadataService.progress) {
+                core, signInState, accessState, providersState, scan ->
+            core.copy(
+                signIn = signInState,
+                access = accessState,
+                providers = providersState,
+                metadataScan = scan.toSetupScan()
+            )
         },
         folders.state,
         platforms.state,
@@ -108,9 +121,12 @@ class SetupViewModel @Inject constructor(
         folders.bind(viewModelScope)
         platforms.bind(viewModelScope)
         personalize.bind(viewModelScope)
+        providers.bind(viewModelScope)
         viewModelScope.launch {
             setupStateRepository.facts.collect { facts ->
-                _core.update { it.copy(facts = facts, offers = it.offers.withDevice(facts)) }
+                _core.update {
+                    it.copy(facts = facts, offers = it.offers.withDevice(facts).copy(localLibrary = facts.libraryLocal))
+                }
             }
         }
         viewModelScope.launch {
@@ -150,6 +166,8 @@ class SetupViewModel @Inject constructor(
     fun currentState(): SetupUiState = _core.value.withPersonal(personalize.state.value).copy(
         signIn = signIn.state.value,
         access = access.state.value,
+        providers = providers.state.value,
+        metadataScan = metadataService.progress.value.toSetupScan(),
         folders = folders.state.value,
         platforms = platforms.state.value,
         cores = coreDownloads.progress.value
@@ -164,7 +182,11 @@ class SetupViewModel @Inject constructor(
         _core.update {
             it.copy(
                 facts = facts,
-                offers = it.offers.withDevice(facts).copy(buttonCheck = personalize.gamepadConnected)
+                offers = it.offers.withDevice(facts).copy(
+                    localLibrary = facts.libraryLocal,
+                    buttonCheck = personalize.gamepadConnected
+                ),
+                libraryChoice = if (facts.libraryLocal) LibraryChoice.LOCAL else LibraryChoice.ROMM
             )
         }
         val derived = SetupRouter.derive(facts)
@@ -191,6 +213,7 @@ class SetupViewModel @Inject constructor(
         _core.update { it.copy(page = page, direction = direction, focused = null, openField = null) }
         when (page) {
             SetupPage.LIBRARY -> if (signIn.state.value.view == LibraryView.SIGNED_IN) signIn.refreshSummary()
+            SetupPage.METADATA_PROVIDERS -> providers.enter()
             SetupPage.PERMISSIONS -> access.enterPermissions()
             SetupPage.ACCESSIBILITY -> access.enterAccessibility()
             SetupPage.FOLDERS -> folders.enter()
@@ -429,7 +452,9 @@ class SetupViewModel @Inject constructor(
     }
 
     private fun activate(state: SetupUiState, target: SetupTarget): InputResult = when (target) {
-        SetupTarget.RommSource -> SILENT
+        SetupTarget.RommSource -> chooseLibrary(LibraryChoice.ROMM)
+        SetupTarget.LocalSource -> chooseLibrary(LibraryChoice.LOCAL)
+        is SetupTarget.Provider -> openField(target.field.setupField)
         SetupTarget.ServerField -> openField(SetupField.SERVER_ADDRESS)
         SetupTarget.PairingField -> openField(SetupField.PAIRING_CODE)
         is SetupTarget.Permission -> activatePermission(state, target.permission)
@@ -503,6 +528,38 @@ class SetupViewModel @Inject constructor(
         return InputResult.HANDLED
     }
 
+    private fun chooseLibrary(choice: LibraryChoice): InputResult {
+        if (_core.value.libraryChoice == choice) return SILENT
+        _core.update { it.copy(libraryChoice = choice) }
+        return InputResult.HANDLED
+    }
+
+    private fun confirmLocalLibrary() {
+        viewModelScope.launch {
+            setupStateRepository.confirmLocalLibrary()
+            _core.update { it.copy(offers = it.offers.copy(localLibrary = true)) }
+            advance()
+        }
+    }
+
+    private fun leaveFolders(state: SetupUiState) {
+        viewModelScope.launch {
+            if (!folders.confirm()) {
+                _core.update { it.copy(focused = null) }
+                return@launch
+            }
+            val romPath = folders.state.value.selectedRomPath
+            if (state.offers.localLibrary && romPath != null) metadataService.scanAndEnrich(romPath)
+            advance()
+        }
+    }
+
+    private fun confirmProviders() {
+        viewModelScope.launch {
+            if (providers.confirm()) advance()
+        }
+    }
+
     private fun activatePermission(state: SetupUiState, permission: ArgosyPermission): InputResult {
         if (state.access.availabilityOf(permission) != PermissionAvailability.MISSING) return SILENT
         grant(permission)
@@ -564,9 +621,8 @@ class SetupViewModel @Inject constructor(
                     state.access.availabilityOf(missing) == PermissionAvailability.MISSING -> grant(missing)
                 }
             }
-            SetupPage.FOLDERS -> viewModelScope.launch {
-                if (folders.confirm()) advance() else _core.update { it.copy(focused = null) }
-            }
+            SetupPage.METADATA_PROVIDERS -> confirmProviders()
+            SetupPage.FOLDERS -> leaveFolders(state)
             SetupPage.SAVE_SYNC -> viewModelScope.launch {
                 if (setupStateRepository.answerSaveSync(state.saveSyncOn)) advance()
             }
@@ -583,7 +639,9 @@ class SetupViewModel @Inject constructor(
 
     private fun activateLibraryPrimary(state: SetupUiState) {
         when (state.signIn.view) {
-            LibraryView.CHOICE -> {
+            LibraryView.CHOICE -> if (state.libraryChoice == LibraryChoice.LOCAL) {
+                confirmLocalLibrary()
+            } else {
                 signIn.chooseRomm()
                 resetFocus()
             }
@@ -592,6 +650,7 @@ class SetupViewModel @Inject constructor(
             LibraryView.PAIRING -> signIn.connectWithPairingCode()
             LibraryView.SIGNED_IN -> viewModelScope.launch {
                 setupStateRepository.confirmLibrarySource()
+                _core.update { it.copy(offers = it.offers.copy(localLibrary = false)) }
                 requestPlatforms()
                 advance()
             }
@@ -639,6 +698,8 @@ class SetupViewModel @Inject constructor(
     fun closeField() {
         _core.update { it.copy(openField = null) }
     }
+
+    fun setProviderValue(field: ProviderField, text: String) = providers.setValue(field, text)
 
     private fun resetFocus() {
         _core.update { it.copy(focused = null, openField = null) }

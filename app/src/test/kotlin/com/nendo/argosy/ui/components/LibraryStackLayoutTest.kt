@@ -205,6 +205,31 @@ class LibraryStackLayoutTest {
     }
 
     @Test
+    fun `a short list sits centred in the tile wherever focus is`() {
+        listOf(4, 10).forEach { cards ->
+            (0 until cards).forEach { focus ->
+                val shown = wide(focus, cards = cards)
+                val left = shown.minOf { it.centerX } - CARD / 2f
+                val right = shown.maxOf { it.centerX } + CARD / 2f
+                assertEquals(left - INSET, WIDE_TILE - INSET - right, EPSILON)
+            }
+        }
+        assertTrue(wide(0, cards = 4).minOf { it.centerX } - CARD / 2f > INSET)
+    }
+
+    @Test
+    fun `the front card of a short list only ever moves right as focus moves right`() {
+        val centres = (0 until 10).map { wide(it, cards = 10).front().centerX }
+        centres.zipWithNext().forEach { (before, after) -> assertTrue(after >= before - EPSILON) }
+    }
+
+    @Test
+    fun `a list that fills the tile is not moved`() {
+        assertEquals(INSET + CARD / 2f, wide(0).front().centerX, EPSILON)
+        assertEquals(WIDE_TILE / 2f, wide(15).front().centerX, EPSILON)
+    }
+
+    @Test
     fun `a square tile centres the front card and tucks one card behind it on each side`() {
         val placements = square(5)
         assertEquals(SQUARE_TILE / 2f, placements.front().centerX, EPSILON)

@@ -1,5 +1,6 @@
 package com.nendo.argosy.data.sync
 
+import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.SaveOwnershipDao
 import com.nendo.argosy.data.local.entity.SaveOwnershipEntity
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
@@ -27,6 +28,7 @@ sealed interface SaveClaim {
 @Singleton
 class SaveOwnershipTracker @Inject constructor(
     private val saveOwnershipDao: SaveOwnershipDao,
+    private val gameDao: GameDao,
     private val userPreferencesRepository: UserPreferencesRepository
 ) {
     suspend fun signedInUserId(): Long? = userPreferencesRepository.preferences.first().rommUserId
@@ -39,20 +41,19 @@ class SaveOwnershipTracker @Inject constructor(
     }
 
     /**
-     * Records the signed-in account as the owner of the bytes now at [savePath].
-     *
-     * A row an account switch is part-way through is refreshed but never reset: the archive and
-     * placement steps both write live bytes and would otherwise stamp the row back to stable,
-     * erasing the only record of how far the switch had got.
+     * Records the signed-in account as the owner of the bytes now at [savePath], or no account
+     * when [deviceScoped] is set. A row an account switch is part-way through keeps its
+     * transition state and has only its hash, game and channel refreshed.
      */
     suspend fun record(
         savePath: String,
         emulatorId: String,
         contentHash: String?,
         gameId: Long? = null,
-        channelName: String? = null
+        channelName: String? = null,
+        deviceScoped: Boolean = false
     ) {
-        val ownerUserId = signedInUserId() ?: return
+        val ownerUserId = if (deviceScoped) null else signedInUserId() ?: return
         val existing = saveOwnershipDao.get(savePath, emulatorId)
         if (existing != null && existing.transitionState != SaveOwnershipEntity.STATE_STABLE) {
             saveOwnershipDao.upsert(
@@ -83,6 +84,14 @@ class SaveOwnershipTracker @Inject constructor(
             )
         )
     }
+
+    /**
+     * The library game other than [gameId] that last wrote the save at [savePath] for
+     * [emulatorId], or null when [gameId] wrote it, nothing is recorded, or that game is gone.
+     */
+    suspend fun otherGameAt(savePath: String, emulatorId: String, gameId: Long): Long? =
+        saveOwnershipDao.get(savePath, emulatorId)?.gameId
+            ?.takeIf { it != gameId && gameDao.getById(it) != null }
 
     suspend fun recordedHash(savePath: String, emulatorId: String): String? =
         saveOwnershipDao.get(savePath, emulatorId)?.contentHash

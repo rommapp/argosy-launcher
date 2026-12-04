@@ -64,6 +64,7 @@
 
     <string name="gamedetail_footer_saves_syncing">Sincronizando&#8230;</string>
     <string name="gamedetail_footer_saves_sync">Sincronizar</string>
+    <string name="gamedetail_footer_saves_manage">Gerenciar</string>
 
     <string name="gamedetail_footer_menu_unfavorite">Desfavoritar</string>
     <string name="gamedetail_footer_menu_favorite">Favoritar</string>
@@ -265,7 +266,9 @@
     <string name="gamedetail_more_options_unlink_from_launcher">Desvincular de %1$s</string>
     <string name="gamedetail_more_options_unlink_launcher_fallback">Launcher</string>
     <string name="gamedetail_more_options_delete_download">Excluir download</string>
+    <string name="gamedetail_more_options_delete_local_game">Excluir jogo</string>
     <string name="gamedetail_more_options_remove_from_library">Remover da biblioteca</string>
+    <string name="gamedetail_more_options_remove_original">Remover arquivo original</string>
     <string name="gamedetail_more_options_show">Mostrar</string>
     <string name="gamedetail_more_options_hide">Ocultar</string>
 
@@ -516,6 +519,7 @@
     <!-- Brief message after erasing the copy of a game held on this device. Past tense statement
          about the download. -->
     <string name="gamedetail_notice_download_deleted">Download excluído</string>
+    <string name="gamedetail_notice_game_deleted">Jogo excluído</string>
     <!-- Brief message after dropping a game from the library altogether. Past tense statement. -->
     <string name="gamedetail_notice_removed_from_library">Removido da biblioteca</string>
     <!-- Brief message when that removal did not work. -->

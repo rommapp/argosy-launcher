@@ -170,7 +170,8 @@
     <string name="home_empty_pinned_row">%1$s中没有游戏</string>
     <string name="home_empty_title">还没有游戏</string>
     <string name="home_empty_message_configured">同步你的游戏库以开始使用</string>
-    <string name="home_empty_message_unconfigured">在设置中连接Rom Manager服务器以开始使用</string>
+    <string name="home_empty_message_offline">你的服务器已离线。重新连接后游戏库会自动同步</string>
+    <string name="home_empty_message_local">将游戏放入你的游戏文件夹，然后在设置中扫描</string>
     <string name="home_empty_sync_hint">同步游戏库</string>
 
     <string name="home_quick_actions_heading">快捷操作</string>
@@ -187,9 +188,12 @@
     <string name="home_quick_actions_active_variant">当前变体</string>
     <string name="home_quick_actions_refresh_data">刷新数据</string>
     <string name="home_quick_actions_resync_platform">重新同步平台</string>
+    <string name="home_quick_actions_resync_platform_offline">服务器离线时不可用</string>
     <string name="home_quick_actions_delete_download">删除下载</string>
+    <string name="home_quick_actions_delete_local_game">删除游戏</string>
     <string name="home_quick_actions_remove_from_home">从主页移除</string>
     <string name="home_quick_actions_remove_from_library">从游戏库中移除</string>
+    <string name="home_quick_actions_remove_original">移除原始文件</string>
     <string name="home_quick_actions_hide">隐藏</string>
     <string name="home_quick_actions_move_to_display">移到显示器 %1$d</string>
     <string name="home_quick_actions_close_game">关闭游戏</string>
@@ -256,6 +260,7 @@
     <string name="home_notice_extraction_failed">解压失败。打开游戏详情以重试。</string>
     <string name="home_notice_apk_install_failed">无法安装APK</string>
     <string name="home_notice_download_deleted">下载已删除</string>
+    <string name="home_notice_game_deleted">游戏已删除</string>
 
     <string name="home_notice_recommendations_updated">推荐内容已更新</string>
     <string name="home_notice_recommendations_insufficient">游戏数量不足，无法生成推荐</string>

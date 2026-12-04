@@ -3,7 +3,7 @@ package com.nendo.argosy.ui.screens.home.delegates
 import android.util.Log
 import kotlinx.coroutines.CancellationException
 import com.nendo.argosy.data.local.entity.GameEntity
-import com.nendo.argosy.data.local.entity.PlatformEntity
+import com.nendo.argosy.data.model.PlatformSystem
 import com.nendo.argosy.data.local.entity.getDisplayName
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.repository.DownloadFileStatusRepository
@@ -163,7 +163,7 @@ class HomeColumnsDelegate @Inject constructor(
             } else {
                 combine(
                     gameRepository.observeRecentlyPlayed(HOME_COLUMN_MAX_GAMES),
-                    platformRepository.observePlatformsWithGames(),
+                    platformRepository.observePlatformSystemsWithGames(),
                     getPinnedCollectionsUseCase(),
                     refreshes
                 ) { recent, platforms, pinned, _ -> Triple(recent, platforms, pinned) }
@@ -300,13 +300,14 @@ class HomeColumnsDelegate @Inject constructor(
     private suspend fun loadGameSources(
         query: ColumnSourceQuery,
         recent: List<GameEntity>,
-        platforms: List<PlatformEntity>,
+        systems: List<PlatformSystem>,
         pinned: List<PinnedCollection>
     ): ColumnGameSources = withContext(Dispatchers.IO) {
         val reader = sourceReader()
         val limit = HOME_COLUMN_MAX_GAMES
         val (favorites, favoriteCount) = reader.favorites(limit)
         val orderedPins = pinned.sortedByDescending { it.displayOrder }
+        val platforms = systems.map { it.platform }
         val platformGames = if (!query.loadsPlatforms) {
             emptyList()
         } else {
@@ -335,7 +336,9 @@ class HomeColumnsDelegate @Inject constructor(
             ),
             pins = orderedPins,
             favoriteCount = favoriteCount,
-            platformCounts = platforms.associate { it.id to it.gameCount },
+            platformCounts = systems.flatMap { system ->
+                system.memberIds.map { it to system.platform.gameCount }
+            }.toMap(),
             collectionCounts = orderedPins.associate { it.displayName to it.gameCount }
         )
     }

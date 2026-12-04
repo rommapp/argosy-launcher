@@ -209,10 +209,10 @@
 
     <string name="settings_shell_modal_purge_platform_title">%1$s पर्ज करें?</string>
     <string name="settings_shell_modal_purge_platform_fallback">प्लेटफ़ॉर्म</string>
-    <string name="settings_shell_modal_purge_platform_message">इससे सभी %1$d गेम और उनकी लोकल ROM फ़ाइलें हट जाएँगी। यह पूर्ववत नहीं किया जा सकता।</string>
+    <string name="settings_shell_modal_purge_platform_message">इससे सभी %1$d गेम और उनकी डाउनलोड की गई ROM फ़ाइलें हट जाएँगी। आपकी लोकल लाइब्रेरी की फ़ाइलें इस डिवाइस पर बनी रहेंगी। यह पूर्ववत नहीं किया जा सकता।</string>
     <string name="settings_shell_modal_purge_platform_confirm">पर्ज करें</string>
     <string name="settings_shell_modal_purge_disabled_title">क्या %1$s को इस डिवाइस से भी हटाएँ?</string>
-    <string name="settings_shell_modal_purge_disabled_message">इसके %1$d गेम अब छिपे हुए हैं। पर्ज करने से वे और उनकी लोकल ROM फ़ाइलें भी हट जाएँगी। यह पूर्ववत नहीं किया जा सकता।</string>
+    <string name="settings_shell_modal_purge_disabled_message">इसके %1$d गेम अब छिपे हुए हैं। पर्ज करने से वे और उनकी डाउनलोड की गई ROM फ़ाइलें भी हट जाएँगी। आपकी लोकल लाइब्रेरी की फ़ाइलें इस डिवाइस पर बनी रहेंगी। यह पूर्ववत नहीं किया जा सकता।</string>
     <string name="settings_shell_modal_purge_disabled_keep">फ़ाइलें रखें</string>
 
     <string name="settings_shell_modal_sync_first_title">पहले सेव सिंक करें</string>
@@ -223,6 +223,10 @@
     <string name="settings_shell_modal_reset_library_title">लाइब्रेरी रीसेट करें?</string>
     <string name="settings_shell_modal_reset_library_message">इससे डेटाबेस और इमेज कैश साफ़ हो जाएँगे। डाउनलोड की गई फ़ाइलें डिस्क पर बनी रहेंगी। हमेशा के लिए खो जाएगा: खेलने का समय, लोकल कलेक्शन, डाउनलोड हिस्ट्री, सेव सिंक स्टेटस, और प्रति-गेम सेटिंग्स। आपको अपनी लाइब्रेरी फिर से सिंक करनी होगी।</string>
     <string name="settings_shell_modal_reset_library_confirm">रीसेट करें</string>
+    <plurals name="settings_shell_modal_reset_library_local_history">
+        <item quantity="one">उन गेम्स का %1$d कैश किया गया सेव या स्टेट भी हट जाएगा जो किसी सर्वर पर नहीं हैं। इसकी कोई दूसरी कॉपी नहीं है।</item>
+        <item quantity="other">उन गेम्स के %1$d कैश किए गए सेव और स्टेट भी हट जाएँगे जो किसी सर्वर पर नहीं हैं। इनकी कोई दूसरी कॉपी नहीं है।</item>
+    </plurals>
 
     <plurals name="settings_shell_unsynced_saves_warning">
         <item quantity="one">%d सिंक न हुआ सेव खो जाएगा।</item>
@@ -231,12 +235,14 @@
 
     <string name="settings_shell_modal_delete_game_soundtrack_title">%1$s हटाएँ?</string>
     <string name="settings_shell_modal_delete_game_soundtrack_message">यह गेम के लिए डाउनलोड की गई सभी फ़ाइलें हटा देगा।%1$s इसका साउंडट्रैक भी हटाना है या नहीं, चुनें।</string>
+    <string name="settings_shell_modal_delete_game_soundtrack_message_local">यह गेम की फ़ाइल को आपके डिवाइस से हटा देगा और गेम को आपकी लाइब्रेरी से निकाल देगा।%1$s इसका साउंडट्रैक भी हटाना है या नहीं, चुनें।</string>
     <string name="settings_shell_modal_delete_game_cancel">रद्द करें</string>
     <string name="settings_shell_modal_delete_game_only">गेम हटाएँ</string>
     <string name="settings_shell_modal_delete_game_with_soundtrack">हटाएँ + साउंडट्रैक</string>
 
     <string name="settings_shell_modal_delete_game_plain_title">%1$s हटाएँ?</string>
     <string name="settings_shell_modal_delete_game_plain_message">यह गेम के लिए डाउनलोड की गई सभी फ़ाइलें हटा देगा।%1$s यह पूर्ववत नहीं किया जा सकता।</string>
+    <string name="settings_shell_modal_delete_game_plain_message_local">यह गेम की फ़ाइल को आपके डिवाइस से हटा देगा और गेम को आपकी लाइब्रेरी से निकाल देगा।%1$s यह पूर्ववत नहीं किया जा सकता।</string>
     <string name="settings_shell_modal_delete_game_plain_confirm">गेम हटाएँ</string>
 
     <string name="settings_shell_modal_romm_signout_title">RomM से साइन आउट करें?</string>
@@ -254,6 +260,10 @@
     <string name="settings_shell_modal_reset_save_cache_title">सेव कैश रीसेट करें?</string>
     <string name="settings_shell_modal_reset_save_cache_message">इससे सभी लोकल रूप से कैश किए गए सेव स्नैपशॉट और लंबित सिंक ऑपरेशन हट जाएँगे। आपकी असली सेव फ़ाइलें और सर्वर सेव प्रभावित नहीं होंगी।</string>
     <string name="settings_shell_modal_reset_save_cache_confirm">रीसेट करें</string>
+    <plurals name="settings_shell_modal_reset_save_cache_local_history">
+        <item quantity="one">%1$d कैश किया गया सेव या स्टेट ऐसे गेम का है जो किसी सर्वर पर नहीं है। इसकी कोई दूसरी कॉपी नहीं है और यह हट जाएगा।</item>
+        <item quantity="other">%1$d कैश किए गए सेव और स्टेट ऐसे गेम्स के हैं जो किसी सर्वर पर नहीं हैं। इनकी कोई दूसरी कॉपी नहीं है और ये हट जाएँगे।</item>
+    </plurals>
 
     <string name="settings_shell_modal_remove_frame_title">फ़्रेम हटाएँ?</string>
     <string name="settings_shell_modal_remove_frame_message">यह आयातित फ़्रेम हटा दिया जाएगा। इसका उपयोग करने वाले प्लेटफ़ॉर्म अपने डिफ़ॉल्ट फ़्रेम पर लौट आएंगे।</string>
@@ -270,6 +280,10 @@
     <string name="settings_shell_modal_clear_state_cache_title">स्टेट कैश साफ़ करें?</string>
     <string name="settings_shell_modal_clear_state_cache_message">इससे सभी लोकल रूप से कैश किए गए सेव स्टेट स्नैपशॉट और उनके लंबित सिंक ऑपरेशन हट जाएँगे। सेव फ़ाइलें और सर्वर कॉपी प्रभावित नहीं होंगी।</string>
     <string name="settings_shell_modal_clear_state_cache_confirm">साफ़ करें</string>
+    <plurals name="settings_shell_modal_clear_state_cache_local_history">
+        <item quantity="one">%1$d कैश किया गया सेव स्टेट ऐसे गेम का है जो किसी सर्वर पर नहीं है। इसकी कोई दूसरी कॉपी नहीं है और यह हट जाएगा।</item>
+        <item quantity="other">%1$d कैश किए गए सेव स्टेट ऐसे गेम्स के हैं जो किसी सर्वर पर नहीं हैं। इनकी कोई दूसरी कॉपी नहीं है और ये हट जाएँगे।</item>
+    </plurals>
 
     <string name="settings_shell_modal_caches_clear_confirm">साफ़ करें</string>
 

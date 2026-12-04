@@ -81,8 +81,6 @@ class RomMLibrarySyncFirmwareTest {
             saveCacheDao = mockk(relaxed = true),
             localRomFiles = LocalRomFiles(gameFileDao, gameDiscDao),
             platformDao = platformDao,
-            emulatorConfigDao = mockk(relaxed = true),
-            platformLibretroSettingsDao = mockk(relaxed = true),
             playSessionDao = mockk(relaxed = true),
             firmwareDao = mockk(relaxed = true),
             controllerMappingDao = mockk(relaxed = true),

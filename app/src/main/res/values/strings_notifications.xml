@@ -348,6 +348,9 @@
     <string name="notif_gamelaunch_busy_launching">Another game is still starting</string>
     <string name="notif_gamelaunch_running_copy_not_closed">This game is still open and could not be closed</string>
     <string name="notif_gamelaunch_no_rom_file">ROM file not found</string>
+    <!-- Launch error: the game has only its native build (the converted copy a native app plays),
+         and the chosen emulator needs the original dump file. -->
+    <string name="notif_gamelaunch_needs_original">Only the native build of this game is here. This emulator needs its original file.</string>
     <string name="notif_gamelaunch_no_steam_launcher">Steam launcher not installed</string>
     <string name="notif_gamelaunch_no_steam_launcher_installed">No Steam launcher installed. Install one in Settings &gt; Steam.</string>
     <string name="notif_gamelaunch_steam_launcher_unavailable">Steam launcher unavailable. Choose a launcher in game details &gt; Change Launcher.</string>
@@ -363,11 +366,14 @@
     <string name="notif_gamelaunch_missing_bios_files">%1$s can\'t start without its BIOS: %2$s. Argosy found none of these in its BIOS folder. Download the firmware for %1$s from your RomM server in Settings > BIOS Files, then launch again.</string>
     <!-- %1$s is a platform name, %2$s a folder path inside Argosy\'s BIOS folder, such as pcsx2/bios -->
     <string name="notif_gamelaunch_missing_bios_folder">%1$s can\'t start without a BIOS dump. Argosy found no file in its %2$s BIOS folder. Download the firmware for %1$s from your RomM server in Settings > BIOS Files, then launch again.</string>
+    <!-- Same as notif_gamelaunch_missing_bios_files, shown when no game server is set up. %1$s is a platform name, %2$s one or more BIOS file names; files separated by " / " are alternatives, any one of them is enough. "bios" is the literal name of a folder on the device and stays untranslated and lower case. The final row name must match settings_bios_find_local_title. -->
+    <string name="notif_gamelaunch_missing_bios_files_local">%1$s can\'t start without its BIOS: %2$s. Put the file in a folder named bios inside your game folder, then select Settings > BIOS Files > Find BIOS files on this device.</string>
+    <!-- Same as notif_gamelaunch_missing_bios_folder, shown when no game server is set up. %1$s is a platform name, %2$s a folder path inside Argosy\'s BIOS folder, such as pcsx2/bios. "bios" is the literal name of a folder on the device and stays untranslated and lower case. The final row name must match settings_bios_find_local_title. -->
+    <string name="notif_gamelaunch_missing_bios_folder_local">%1$s can\'t start without a BIOS dump. Argosy found no file in its %2$s BIOS folder. Put the dump in a folder named bios inside the platform\'s folder in your game folder, then select Settings > BIOS Files > Find BIOS files on this device.</string>
     <!-- %1$s is the game's name (untranslated, user content). -->
     <string name="notif_gamelaunch_no_scummvm_id">Missing .scummvm file for %1$s</string>
     <!-- %1$s is the Android package name (untranslated, upstream identifier). -->
-    <string name="notif_gamelaunch_no_android_app">Android app not installed: %1$s</string>
-    <string name="notif_gamelaunch_disc_launch_failed">Failed to launch disc</string>
+    <string name="notif_gamelaunch_no_android_app">Android app not installed: %1$s</string>    <string name="notif_gamelaunch_disc_launch_failed">Failed to launch disc</string>
     <string name="notif_gamelaunch_launch_failed">Failed to launch</string>
 
     <!-- Social feed (SocialScreen). -->

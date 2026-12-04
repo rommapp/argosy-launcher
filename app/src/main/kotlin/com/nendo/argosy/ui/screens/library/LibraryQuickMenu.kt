@@ -12,6 +12,7 @@ enum class LibraryQuickMenuRow(val isDangerous: Boolean = false) {
     REFRESH,
     RESYNC_PLATFORM,
     DELETE(isDangerous = true),
+    REMOVE_ORIGINAL(isDangerous = true),
     REMOVE_FROM_LIBRARY(isDangerous = true),
     HIDE(isDangerous = true),
     CLOSE_GAME(isDangerous = true)
@@ -28,7 +29,8 @@ fun libraryQuickMenuRows(
     isRunning: Boolean = false,
     moveTargetCount: Int = 0,
     streamable: Boolean = false,
-    streamLeads: Boolean = false
+    streamLeads: Boolean = false,
+    serverConfigured: Boolean = true
 ): List<LibraryQuickMenuRow> = buildList {
     val leads = streamable && streamLeads
     if (leads) add(LibraryQuickMenuRow.STREAM)
@@ -41,8 +43,9 @@ fun libraryQuickMenuRows(
     if (isCustomGridHome) add(LibraryQuickMenuRow.ADD_TO_GRID)
     if (hasSiblingGroup) add(LibraryQuickMenuRow.ACTIVE_VARIANT)
     if (game.isRommGame || game.isAndroidApp) add(LibraryQuickMenuRow.REFRESH)
-    add(LibraryQuickMenuRow.RESYNC_PLATFORM)
+    if (serverConfigured) add(LibraryQuickMenuRow.RESYNC_PLATFORM)
     if (game.hasLocalFile || game.needsInstall) add(LibraryQuickMenuRow.DELETE)
+    if (game.canRemoveOriginal) add(LibraryQuickMenuRow.REMOVE_ORIGINAL)
     if (game.canRemoveFromLibrary) add(LibraryQuickMenuRow.REMOVE_FROM_LIBRARY)
     add(LibraryQuickMenuRow.HIDE)
     if (isRunning) add(LibraryQuickMenuRow.CLOSE_GAME)

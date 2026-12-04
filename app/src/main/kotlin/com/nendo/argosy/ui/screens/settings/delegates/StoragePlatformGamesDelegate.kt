@@ -81,6 +81,42 @@ class StoragePlatformGamesDelegate @Inject constructor(
 
     fun requestDeleteConfirm(gameId: Long) {
         val game = _state.value.games.find { it.gameId == gameId } ?: return
+        val appName = game.nativeAppName
+        if (game.canRemoveOriginal && appName != null) {
+            _state.update {
+                it.copy(
+                    removeOriginalConfirm = GameConfirm.RemoveOriginal(
+                        gameId = gameId,
+                        title = game.title,
+                        nativeAppName = appName,
+                        offersDeleteGame = true
+                    )
+                )
+            }
+            return
+        }
+        showDeleteGameConfirm(gameId)
+    }
+
+    fun dismissDeleteConfirm() = _state.update { it.copy(deleteConfirm = null) }
+
+    fun dismissRemoveOriginalConfirm() = _state.update { it.copy(removeOriginalConfirm = null) }
+
+    fun switchToDeleteGame(gameId: Long) {
+        _state.update { it.copy(removeOriginalConfirm = null) }
+        showDeleteGameConfirm(gameId)
+    }
+
+    fun confirmRemoveOriginal(gameId: Long, scope: CoroutineScope, onPlatformEmpty: () -> Unit) {
+        _state.update { it.copy(removeOriginalConfirm = null) }
+        scope.launch {
+            gameActions.removeOriginal(gameId)
+            reload(scope, onPlatformEmpty)
+        }
+    }
+
+    private fun showDeleteGameConfirm(gameId: Long) {
+        val game = _state.value.games.find { it.gameId == gameId } ?: return
         _state.update {
             it.copy(
                 deleteConfirm = GameConfirm.DeleteDownload(
@@ -88,13 +124,12 @@ class StoragePlatformGamesDelegate @Inject constructor(
                     title = game.title,
                     hasSoundtrack = game.hasSoundtrack,
                     unsyncedSaves = game.unsyncedSaves,
-                    playsInPeanutsAfterDelete = game.playableInPeanuts
+                    nativeAppName = game.nativeAppName,
+                    leavesLibrary = game.leavesLibraryOnDelete
                 )
             )
         }
     }
-
-    fun dismissDeleteConfirm() = _state.update { it.copy(deleteConfirm = null) }
 
     fun requestCategoryDeleteConfirm(gameId: Long, bucket: GameStorageBucket) {
         if (bucket == GameStorageBucket.BASE) return

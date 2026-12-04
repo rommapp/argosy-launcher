@@ -423,6 +423,43 @@ class LaunchWithSyncUseCaseTest {
     }
 
     @Test
+    fun `a local game gets the disk check and no server step at all`() = runTest {
+        coEvery { gameDao.getById(gameId) } returns game.copy(rommId = null, source = GameSource.LOCAL_ONLY)
+
+        val progress = useCase.invokeWithProgress(gameId).toList()
+
+        assertEquals(listOf(SyncProgress.Skipped), progress)
+        io.mockk.coVerify(exactly = 1) { saveSyncRepository.checkDiskBeforeLaunch(gameId, emulatorId, null, true) }
+        io.mockk.coVerify(exactly = 0) { romMRepository.awaitReachable(any()) }
+        io.mockk.coVerify(exactly = 0) { saveSyncRepository.preLaunchSyncForGame(any(), any(), any(), any(), any()) }
+    }
+
+    @Test
+    fun `the disk check runs with save sync off and before the server sync with it on`() = runTest {
+        every { preferencesRepository.userPreferences } returns MutableStateFlow(UserPreferences(saveSyncEnabled = false))
+        useCase.invokeWithProgress(gameId).toList()
+        io.mockk.coVerify(exactly = 1) { saveSyncRepository.checkDiskBeforeLaunch(gameId, emulatorId, null, true) }
+
+        every { preferencesRepository.userPreferences } returns MutableStateFlow(UserPreferences(saveSyncEnabled = true))
+        coEvery {
+            saveSyncRepository.preLaunchSyncForGame(gameId, rommId, emulatorId, channelName = null, secureSaves = true)
+        } returns PreLaunchSyncResult.LocalIsNewer
+        useCase.invokeWithProgress(gameId).toList()
+
+        io.mockk.coVerifyOrder {
+            saveSyncRepository.checkDiskBeforeLaunch(gameId, emulatorId, null, true)
+            saveSyncRepository.preLaunchSyncForGame(gameId, rommId, emulatorId, null, true)
+        }
+    }
+
+    @Test
+    fun `skipping the pre-launch sync skips the disk check too`() = runTest {
+        useCase.invokeWithProgress(gameId, skipPreLaunchSync = true).toList()
+
+        io.mockk.coVerify(exactly = 0) { saveSyncRepository.checkDiskBeforeLaunch(any(), any(), any(), any()) }
+    }
+
+    @Test
     fun `the cross-emulator migration runs before the pre-launch sync`() = runTest {
         coEvery {
             saveSyncRepository.preLaunchSyncForGame(gameId, rommId, emulatorId, channelName = null, secureSaves = true)

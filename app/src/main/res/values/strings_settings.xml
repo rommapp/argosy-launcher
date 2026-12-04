@@ -169,14 +169,14 @@
     </plurals>
     <!-- Row opening the disk space settings. Noun. -->
     <string name="settings_main_storage_title">Storage</string>
-    <!-- Second line of that row, counting the games held on this device. Adjective describing the
-         games, not a command. -->
-    <plurals name="settings_main_storage_subtitle_downloaded">
-        <item quantity="one">%d downloaded</item>
-        <item quantity="other">%d downloaded</item>
+    <!-- Second line of that row, counting every game whose files are on this device, downloaded
+         or added from a local folder. -->
+    <plurals name="settings_main_storage_subtitle_on_device">
+        <item quantity="one">%d game on this device</item>
+        <item quantity="other">%d games on this device</item>
     </plurals>
     <!-- Second line of that row when nothing is on the device. -->
-    <string name="settings_main_storage_subtitle_empty">No downloads</string>
+    <string name="settings_main_storage_subtitle_empty">No games on this device</string>
     <!-- Row opening the play-time hub. "Play" is the noun: time spent playing. -->
     <string name="settings_main_play_time_title">Play Time</string>
     <!-- Second line of that row, listing what the hub shows. -->
@@ -1025,10 +1025,6 @@
     <string name="settings_saves_secure_saves_subtitle_on">Argosy manages and enforces save files</string>
     <!-- Second line of that row while it is off. -->
     <string name="settings_saves_secure_saves_subtitle_off">Argosy attempts to sync saves managed outside the launcher</string>
-    <!-- Value shown in place of the switch when no game server is connected. Adjective. -->
-    <string name="settings_saves_secure_saves_locked_value">Unavailable</string>
-    <!-- Second line of that row when it is unavailable. "RomM" is the server software's name. -->
-    <string name="settings_saves_secure_saves_locked_subtitle">Requires a RomM server</string>
 
     <!-- Row title. Noun phrase: how many old saves are kept on the device. -->
     <string name="settings_saves_cache_limit_title">Local Save Cache</string>
@@ -1300,6 +1296,38 @@
     <string name="settings_bios_empty_notice">No BIOS files synced yet. Sync your library to discover available firmware.</string>
     <!-- Note under the list. The word in quotes must match settings_bios_summary_distribute. -->
     <string name="settings_bios_footer_note">BIOS files are downloaded from your RomM server and stored locally. Use \'Distribute\' to copy them to emulator directories.</string>
+    <!-- Shown in place of the BIOS list when no game server is set up. "bios" is the literal
+         name of a folder on the device and stays untranslated and lower case. The row name at
+         the end must match settings_bios_find_local_title. -->
+    <string name="settings_bios_empty_notice_local">Put BIOS files in a folder named bios inside your game folder or inside a platform folder, then select Find BIOS files on this device.</string>
+    <!-- Note under the BIOS list when no game server is set up. -->
+    <string name="settings_bios_footer_note_local">Argosy copies BIOS files from your game folder to the built-in emulator. External emulators read firmware from their own BIOS folders.</string>
+
+    <!-- Row that searches the game folder for BIOS files. Verb phrase. -->
+    <string name="settings_bios_find_local_title">Find BIOS files on this device</string>
+    <!-- Second line of that row. "bios" is the literal name of a folder on the device and stays
+         untranslated and lower case. -->
+    <string name="settings_bios_find_local_subtitle">Looks in bios folders in your game folder and its platform folders</string>
+    <!-- Second line of that row while the search runs. -->
+    <string name="settings_bios_find_local_searching">Searching your game folder...</string>
+    <!-- Notice when the search cannot start because no game folder has been chosen. -->
+    <string name="settings_bios_find_local_no_folder">No game folder is set. Choose one in Settings > Storage, then search again.</string>
+    <!-- Notice when the search finished without adding a file. -->
+    <string name="settings_bios_find_local_none_added">No new BIOS files found</string>
+    <!-- Notice when the search added files. %d is how many. -->
+    <plurals name="settings_bios_find_local_added">
+        <item quantity="one">Added %d BIOS file</item>
+        <item quantity="other">Added %d BIOS files</item>
+    </plurals>
+    <!-- Second line of that notice for files that have the right name but other content, so they
+         were not used. %1$d is how many, %2$s their file names separated by commas. -->
+    <plurals name="settings_bios_find_local_wrong_version">
+        <item quantity="one">%1$d file is a different version than the built-in emulator reads: %2$s</item>
+        <item quantity="other">%1$d files are a different version than the built-in emulator reads: %2$s</item>
+    </plurals>
+    <!-- Value beside one BIOS file that was copied from the device rather than downloaded.
+         Short phrase. -->
+    <string name="settings_bios_firmware_from_device">From this device</string>
 
     <!-- Value beside one file that is already on the device. Adjective. -->
     <string name="settings_bios_firmware_downloaded">Downloaded</string>
@@ -2058,10 +2086,11 @@
     <!-- Shown in the local-only game list when the selected location tab has no games. -->
     <string name="settings_storage_local_only_tab_empty_message">No local-only games are stored here.</string>
 
-    <!-- Total at the top, counting the games on the device. Adjective describing them. -->
+    <!-- Total at the top, counting every game whose files are on the device, downloaded or added
+         from a local folder. -->
     <plurals name="settings_storage_games_totals_count">
-        <item quantity="one">%d downloaded</item>
-        <item quantity="other">%d downloaded</item>
+        <item quantity="one">%d game on this device</item>
+        <item quantity="other">%d games on this device</item>
     </plurals>
     <!-- Line under that total. %1$s is an amount of space, already formatted. -->
     <string name="settings_storage_games_totals_used">%1$s used</string>
@@ -2078,14 +2107,15 @@
     <!-- Body under that heading. -->
     <string name="settings_storage_games_empty_computing_message">Per-platform game sizes will appear here once the scan finishes.</string>
     <!-- Heading shown when no game is on the device. -->
-    <string name="settings_storage_games_empty_title">No downloaded games</string>
+    <string name="settings_storage_games_empty_title">No games on this device</string>
     <!-- Body under that heading. -->
-    <string name="settings_storage_games_empty_message">Download games from your library and per-platform usage will show up here.</string>
+    <string name="settings_storage_games_empty_message">Games on this device show up here with their per-platform usage.</string>
 
-    <!-- Figure on one console's row, counting its games on the device. -->
+    <!-- Figure on one console's row, counting its games on the device, downloaded or added from
+         a local folder. -->
     <plurals name="settings_storage_games_platform_count">
-        <item quantity="one">%d downloaded</item>
-        <item quantity="other">%d downloaded</item>
+        <item quantity="one">%d game</item>
+        <item quantity="other">%d games</item>
     </plurals>
 
     <!-- ===== Storage: media ===== -->
@@ -2168,9 +2198,9 @@
     <!-- Shown while the per-game figures are being fetched. -->
     <string name="settings_storage_platform_games_loading">Loading...</string>
     <!-- Heading shown when this console has no games on the device. -->
-    <string name="settings_storage_platform_games_empty_title">No downloaded games</string>
+    <string name="settings_storage_platform_games_empty_title">No games on this device</string>
     <!-- Body under that heading. %1$s is the console's name. -->
-    <string name="settings_storage_platform_games_empty_message">Downloaded games for %1$s appear here with a per-category breakdown.</string>
+    <string name="settings_storage_platform_games_empty_message">%1$s games on this device appear here with a per-category breakdown.</string>
     <!-- Body shown when the selected location tab holds none of this console's games. %1$s is
          the console's name. -->
     <string name="settings_storage_platform_games_tab_empty_message">No %1$s games are stored here.</string>
@@ -3437,6 +3467,12 @@
     </plurals>
     <!-- Second line of a console's row when it has none. -->
     <string name="settings_emulators_platform_no_games">No games</string>
+    <!-- Source of a console's row when the same console is listed twice: games scanned from this device's storage. -->
+    <string name="settings_emulators_platform_source_device">On this device</string>
+    <!-- Source of a console's row when the same console is listed twice: games from the RomM server. RomM is a product name. -->
+    <string name="settings_emulators_platform_source_server">From RomM</string>
+    <!-- Second line of a console's row that names its source. %1$s is the source, %2$s the game count or state. -->
+    <string name="settings_emulators_platform_subtitle_with_source">%1$s - %2$s</string>
     <!-- Shown on the right of a console's row when no emulator has been chosen for it. -->
     <string name="settings_emulators_platform_unconfigured">Not configured</string>
     <!-- Small badge on a console's row when a newer emulator exists. Noun. -->
@@ -3638,8 +3674,9 @@
 
     <!-- Figure label: how many of this console's games the library holds. -->
     <string name="settings_platform_stat_total_games">Games in Library</string>
-    <!-- Figure label: how many are on this device. Adjective. -->
-    <string name="settings_platform_stat_downloaded">Downloaded</string>
+    <!-- Figure label: how many have files on this device, downloaded or added from a local
+         folder. Short phrase. -->
+    <string name="settings_platform_stat_downloaded">On this device</string>
     <!-- Figure label: how many the user marked as favourites. Noun, plural. -->
     <string name="settings_platform_stat_favorites">Favorites</string>
     <!-- Figure label: total time spent playing them. Noun phrase. -->
@@ -3737,6 +3774,12 @@
     <string name="settings_platform_sync_toggle_title">Sync Enabled</string>
     <!-- Second line of that row. -->
     <string name="settings_platform_sync_toggle_subtitle">Include this platform in library sync</string>
+    <!-- Row title for a console scanned from this device. Switch: the console appears in Home and Library. -->
+    <string name="settings_platform_library_visibility_title">Show in library</string>
+    <!-- Second line of that row. -->
+    <string name="settings_platform_library_visibility_subtitle">List this platform\'s games in Home and Library</string>
+    <!-- Label in a console's stats, beside "On this device" or "From RomM". Noun: where the games come from. -->
+    <string name="settings_platform_stat_source">Source</string>
     <!-- Row title. Verb phrase: keep every game in one folder. -->
     <string name="settings_platform_combine_content_title">Combine Content</string>
     <!-- Second line of that row. "DLC" is paid add-on content and "extcontent" a folder name;
@@ -3753,6 +3796,8 @@
     <string name="settings_platform_sync_now_busy">Sync in progress...</string>
     <!-- Second line of that row otherwise. "RomM" is the server software's name. -->
     <string name="settings_platform_sync_now_subtitle">Sync this platform with RomM</string>
+    <!-- Second line of that row while the RomM server cannot be reached; the row is disabled. -->
+    <string name="settings_platform_sync_now_offline">Unavailable while the server is offline</string>
 
     <!-- Row opening the per-console file-type choices. Noun phrase, plural. -->
     <string name="settings_platform_download_defaults_title">Download Defaults</string>
@@ -3788,8 +3833,8 @@
     <!-- Body of that prompt. %1$d is how many files go, %2$s the console's name. "ROM" is the
          usual term for a game file. -->
     <plurals name="settings_platform_remove_confirm_message">
-        <item quantity="one">Delete %1$d ROM file for %2$s? Games will remain in your library but must be re-downloaded to play.</item>
-        <item quantity="other">Delete %1$d ROM files for %2$s? Games will remain in your library but must be re-downloaded to play.</item>
+        <item quantity="one">Delete %1$d ROM file for %2$s? Games will remain in your library but must be re-downloaded to play. Files from your local library are kept.</item>
+        <item quantity="other">Delete %1$d ROM files for %2$s? Games will remain in your library but must be re-downloaded to play. Files from your local library are kept.</item>
     </plurals>
     <!-- Accepting button on that prompt. Verb. -->
     <string name="settings_platform_remove_confirm_action">Delete</string>
@@ -4723,6 +4768,13 @@
     <plurals name="settings_hard_reset_pending_uploads">
         <item quantity="one">%1$d save waiting to upload</item>
         <item quantity="other">%1$d saves waiting to upload</item>
+    </plurals>
+    <!-- Warning naming how many cached saves and states belong to games that are not on a
+         server; the reset deletes them and no other copy exists. "save" is a noun. %1$d is the
+         count. -->
+    <plurals name="settings_hard_reset_local_history">
+        <item quantity="one">%1$d cached save or state for a game not on a server has no other copy and will be deleted</item>
+        <item quantity="other">%1$d cached saves and states for games not on a server have no other copy and will be deleted</item>
     </plurals>
     <!-- Follow-up warning when the server connection is available. -->
     <string name="settings_hard_reset_sync_first_connected">Sync them first - resetting now would discard them forever.</string>

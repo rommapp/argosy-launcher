@@ -74,10 +74,37 @@ class SetupCompanionBodyTest {
                 gameCount = 12,
                 romPath = "/roms",
                 saveSyncOn = false,
-                cores = cores
+                cores = cores,
+                localLibrary = false,
+                scan = SetupMetadataScan()
             ),
             bodyOf(state)
         )
+    }
+
+    @Test
+    fun `done on the local path carries the library choice and the live scan`() {
+        val scan = SetupMetadataScan(running = true, evaluated = 3, total = 10)
+        val state = SetupUiState(
+            page = SetupPage.DONE,
+            offers = SetupOffers(localLibrary = true),
+            folders = FolderChoices(internalPath = "/roms", loaded = true),
+            metadataScan = scan
+        )
+        val body = bodyOf(state) as SetupCompanionBody.Done
+        assertEquals(true, body.localLibrary)
+        assertEquals(scan, body.scan)
+    }
+
+    @Test
+    fun `the providers page shows its context and a local library choice drops the RomM context`() {
+        assertEquals(SetupCompanionBody.ProvidersContext, bodyOf(SetupUiState(page = SetupPage.METADATA_PROVIDERS)))
+        val local = SetupUiState(
+            page = SetupPage.LIBRARY,
+            signIn = RommSignInState(view = LibraryView.CHOICE),
+            libraryChoice = LibraryChoice.LOCAL
+        )
+        assertEquals(SetupCompanionBody.Brand, bodyOf(local))
     }
 
     @Test

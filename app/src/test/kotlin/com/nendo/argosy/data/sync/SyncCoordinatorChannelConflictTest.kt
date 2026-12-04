@@ -20,6 +20,7 @@ import io.mockk.coVerifyOrder
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.Before
 import org.junit.Test
@@ -481,6 +482,94 @@ class SyncCoordinatorChannelConflictTest {
         coVerify(exactly = 0) { mockSyncRepo.uploadCacheEntry(any(), any(), any(), any(), any(), any(), any(), any(), any()) }
     }
 
+    @Test
+    fun `a snapshot game's dirty cache skips the legacy conflict check and goes to the snapshot push`() = runTest {
+        val cacheFile = File.createTempFile("test_cache", ".zip").apply {
+            writeBytes(byteArrayOf(1, 2, 3))
+            deleteOnExit()
+        }
+        val dirtyCache = makeDirtyChannelCache("autosave")
+        coEvery { saveCacheDao.getNeedingRemoteSync() } returns listOf(dirtyCache)
+        every { mockCacheManager.getCacheFile(dirtyCache) } returns cacheFile
+        coEvery { mockSyncRepo.checkForConflict(any(), any(), any()) } returns ConflictInfo(
+            gameId = 1L,
+            gameName = "Test Game",
+            channelName = "autosave",
+            localTimestamp = Instant.parse("2025-01-14T12:00:00Z"),
+            serverTimestamp = Instant.parse("2025-01-15T12:00:00Z"),
+            isHashConflict = false
+        )
+        coEvery {
+            mockSyncRepo.uploadCacheEntry(any(), any(), any(), any(), any(), any(), any(), any())
+        } returns SaveSyncResult.Success(rommSaveId = null, noOp = true)
+        val snapshotRouter = mockk<com.nendo.argosy.data.sync.snapshot.SnapshotSyncRouter>(relaxed = true) {
+            coEvery { handles(1L) } returns true
+        }
+
+        coordinatorWith(dagger.Lazy { snapshotRouter }).processQueue()
+
+        coVerify(exactly = 0) { mockSyncRepo.checkForConflict(any(), any(), any()) }
+        coVerify(exactly = 1) {
+            mockSyncRepo.uploadCacheEntry(1L, 100L, "retroarch", "autosave", cacheFile, "hash123", false, 10L)
+        }
+        coVerify(exactly = 0) { pendingConflictDao.upsert(any()) }
+        org.junit.Assert.assertTrue(syncQueueManager.pendingConflicts.value.isEmpty())
+
+        cacheFile.delete()
+    }
+
+    @Test
+    fun `the dirty-cache drain waits for a running session end before reading its rows`() = kotlinx.coroutines.runBlocking {
+        val read = kotlinx.coroutines.CompletableDeferred<Unit>()
+        coEvery { saveCacheDao.getNeedingRemoteSync() } answers { read.complete(Unit); emptyList() }
+        val gate = SaveRecoveryGate().apply { markComplete() }
+        org.junit.Assert.assertTrue(gate.tryClaimSessionEnd())
+
+        val drain = launch(kotlinx.coroutines.Dispatchers.Default) { coordinatorWith(legacyRouter(), gate).processQueue() }
+        org.junit.Assert.assertNull(kotlinx.coroutines.withTimeoutOrNull(SESSION_END_HOLD_MS) { read.await() })
+
+        gate.releaseSessionEnd()
+        kotlinx.coroutines.withTimeout(SESSION_END_HOLD_MS * 10) { read.await() }
+        drain.join()
+    }
+
+    private fun legacyRouter() = com.nendo.argosy.data.sync.fixtures.legacySnapshotRouter()
+
+    private fun coordinatorWith(
+        snapshotRouter: dagger.Lazy<com.nendo.argosy.data.sync.snapshot.SnapshotSyncRouter>,
+        gate: SaveRecoveryGate = mockk(relaxed = true)
+    ) =
+        SyncCoordinator(
+            pendingSyncQueueDao = pendingSyncQueueDao,
+            saveCacheDao = saveCacheDao,
+            saveSyncDao = mockk(relaxed = true),
+            emulatorSaveConfigDao = mockk(relaxed = true),
+            gameDao = gameDao,
+            activeSaveRepository = mockk<com.nendo.argosy.data.repository.ActiveSaveRepository>(relaxed = true),
+            romMRepository = romMRepository,
+            saveSyncRepository = saveSyncRepository,
+            saveCacheManager = saveCacheManager,
+            stateCacheManager = stateCacheManager,
+            syncQueueManager = syncQueueManager,
+            syncPreferencesRepository = mockk(relaxed = true) {
+                every { preferences } returns kotlinx.coroutines.flow.MutableStateFlow(SyncPreferences(saveSyncEnabled = true))
+            },
+            payloadCodec = SyncPayloadCodec(com.squareup.moshi.Moshi.Builder().build()),
+            savePathResolver = mockk(relaxed = true),
+            strategySelector = mockk(relaxed = true),
+            pendingConflictDao = pendingConflictDao,
+            reconcileEffectApplier = mockk(relaxed = true),
+            saveRecoveryGate = gate,
+            screenshotUploads = mockk(relaxed = true),
+            rommApiProvider = mockk(relaxed = true),
+            accountSwitchMarkerStore = mockk(relaxed = true),
+            syncStatesOnSessionEndUseCase = mockk(relaxed = true),
+            negotiateInventory = mockk(relaxed = true),
+            gameArtDao = mockk(relaxed = true),
+            snapshotRouter = snapshotRouter,
+            liveSavePath = com.nendo.argosy.data.sync.fixtures.cachedPathAsStored()
+        )
+
     private fun makeDirtyChannelCache(channelName: String) = SaveCacheEntity(
         id = 10L,
         gameId = 1L,
@@ -495,5 +584,6 @@ class SyncCoordinatorChannelConflictTest {
 
     private companion object {
         const val STORED_CONFLICT_ID = 77L
+        const val SESSION_END_HOLD_MS = 500L
     }
 }

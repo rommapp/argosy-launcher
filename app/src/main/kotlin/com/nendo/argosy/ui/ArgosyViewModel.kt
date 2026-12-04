@@ -36,6 +36,7 @@ import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.remote.romm.ConnectionState
 import com.nendo.argosy.data.remote.romm.RomMRepository
+import com.nendo.argosy.data.remote.romm.ServerState
 import com.nendo.argosy.hardware.BrightnessController
 import com.nendo.argosy.hardware.DisplayRefreshController
 import com.nendo.argosy.hardware.DevicePerformanceResolver
@@ -115,8 +116,7 @@ internal fun drawerFocusIndexOf(items: List<DrawerItem>, route: String): Int? {
 }
 
 data class DrawerState(
-    val rommConnected: Boolean = false,
-    val rommConnecting: Boolean = false,
+    val serverState: ServerState = ServerState.NOT_CONFIGURED,
     val localUser: SocialUser? = null,
     val localAvatarDoodle: String? = null,
     val rommUsername: String? = null,
@@ -163,19 +163,6 @@ data class NavRingState(
 ) {
     val footerYieldsToBar: Boolean get() = isBarVisible && !isAlwaysVisible
 }
-
-private fun isNavRouteAvailable(
-    route: String,
-    socialConnected: Boolean,
-    mediaSignedIn: Boolean,
-    hasMusicSources: Boolean
-): Boolean =
-    when (route) {
-        Screen.Social.route -> socialConnected
-        Screen.MediaLibrary.route -> mediaSignedIn
-        Screen.Music.route -> hasMusicSources
-        else -> true
-    }
 
 @HiltViewModel
 class ArgosyViewModel @Inject constructor(
@@ -231,14 +218,9 @@ class ArgosyViewModel @Inject constructor(
     private val syncQueueManager: com.nendo.argosy.data.sync.SyncQueueManager,
     private val activityHistory: com.nendo.argosy.core.notification.ActivityHistory,
     private val activeControllerProfiles: com.nendo.argosy.data.preferences.ActiveControllerProfiles,
-    musicLibrary: com.nendo.argosy.data.music.library.MusicLibrary,
+    private val navAvailability: com.nendo.argosy.ui.navigation.NavAvailabilitySource,
     private val homeEditorRequest: com.nendo.argosy.ui.home.grid.HomeEditorRequest
 ) : ViewModel() {
-
-    private val hasMusicSources: StateFlow<Boolean> = musicLibrary.configuredSources()
-        .map { it.isNotEmpty() }
-        .distinctUntilChanged()
-        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     val runningGamesUi: StateFlow<com.nendo.argosy.ui.common.RunningGamesUi> = runningGames.state
         .map { it.toRunningGamesUi() }
@@ -260,7 +242,7 @@ class ArgosyViewModel @Inject constructor(
         request: com.nendo.argosy.domain.model.DeepLinkRequest
     ): com.nendo.argosy.ui.deeplink.DeepLinkLaunch = deepLinkLaunchCoordinator.resolve(request)
 
-    suspend fun awaitDeepLinkSyncReady() = deepLinkLaunchCoordinator.awaitConnectionIfSyncing()
+    suspend fun awaitDeepLinkSyncReady(gameId: Long) = deepLinkLaunchCoordinator.awaitConnectionIfSyncing(gameId)
 
     val netplayJoinState: StateFlow<com.nendo.argosy.data.netplay.NetplayJoinState> get() = netplayJoinService.state
 
@@ -362,7 +344,6 @@ class ArgosyViewModel @Inject constructor(
         viewModelScope.launch {
             preferencesRepository.userPreferences.collect { prefs ->
                 applyFeedbackPreferences(prefs, hapticManager, soundManager)
-                _isMediaSignedIn = prefs.isJellyfinSignedIn
             }
         }
     }
@@ -426,7 +407,7 @@ class ArgosyViewModel @Inject constructor(
 
     val drawerUiState: StateFlow<DrawerState> = combine(
         listOf(
-            romMRepository.connectionState,
+            romMRepository.serverState,
             downloadManager.state,
             combine(
                 emulatorUpdateManager.assignedUpdateCount,
@@ -441,7 +422,7 @@ class ArgosyViewModel @Inject constructor(
             runningCount
         )
     ) { values ->
-        val connection = values[0] as ConnectionState
+        val serverState = values[0] as ServerState
         val downloads = values[1] as DownloadQueueState
         val pendingUpdateCount = values[2] as Int
         val navIndex = values[3] as Int
@@ -455,8 +436,7 @@ class ArgosyViewModel @Inject constructor(
         val downloadCount = downloads.activeDownloads.size + downloads.queue.size +
             (if (mediaActiveDownload != null) 1 else 0) + mediaQueue.size
         DrawerState(
-            rommConnected = connection is ConnectionState.Connected,
-            rommConnecting = connection is ConnectionState.Connecting,
+            serverState = serverState,
             localUser = (socialConnection as? SocialConnectionState.Connected)?.user,
             localAvatarDoodle = userPrefs.socialAvatarDoodle.takeIf { userPrefs.socialAvatarUseDoodle },
             rommUsername = userPrefs.rommUsername?.takeIf { it.isNotBlank() },
@@ -475,14 +455,10 @@ class ArgosyViewModel @Inject constructor(
 
     private val allDrawerItems = NavRing.PAGES
 
-    private var _isMediaSignedIn = false
-
     val drawerItems: List<DrawerItem>
         get() {
-            val socialConnected = socialRepository.connectionState.value is SocialConnectionState.Connected
-            val pages = allDrawerItems.filter {
-                isNavRouteAvailable(it.route, socialConnected, _isMediaSignedIn, hasMusicSources.value)
-            }
+            val availability = navAvailability.state.value
+            val pages = allDrawerItems.filter { availability.allows(it.route) }
             val customGrid = preferencesRepository.latest?.homeLayout?.selected ==
                 com.nendo.argosy.domain.model.HomeLayoutKind.CUSTOM_GRID
             if (!customGrid) return pages
@@ -498,16 +474,12 @@ class ArgosyViewModel @Inject constructor(
     private val navBarVisibility = NavBarVisibility(viewModelScope)
 
     val navRingState: StateFlow<NavRingState> = combine(
-        socialRepository.connectionState,
+        navAvailability.state,
         preferencesRepository.userPreferences,
         quickNavigationSource.enabled,
-        navBarVisibility.raised,
-        hasMusicSources
-    ) { social, prefs, quickNavigation, raised, musicSources ->
-        val socialConnected = social is SocialConnectionState.Connected
-        val pages = allDrawerItems.filter {
-            isNavRouteAvailable(it.route, socialConnected, prefs.isJellyfinSignedIn, musicSources)
-        }
+        navBarVisibility.raised
+    ) { availability, prefs, quickNavigation, raised ->
+        val pages = allDrawerItems.filter { availability.allows(it.route) }
         val ring = if (quickNavigation) {
             NavRing.resolve(prefs.navRingRoutes).mapNotNull { token ->
                 pages.firstOrNull { NavRing.token(it.route) == token }

@@ -20,7 +20,50 @@ import com.nendo.argosy.util.PlatformFilterLogic
 
 enum class LibraryView { CHOICE, ADDRESS, APPROVE, PAIRING, SIGNED_IN }
 
-enum class SetupField { SERVER_ADDRESS, PAIRING_CODE }
+enum class LibraryChoice { ROMM, LOCAL }
+
+enum class SetupField { SERVER_ADDRESS, PAIRING_CODE, IGDB_CLIENT_ID, IGDB_SECRET, RA_WEB_API_KEY }
+
+enum class ProviderField(val setupField: SetupField) {
+    IGDB_CLIENT_ID(SetupField.IGDB_CLIENT_ID),
+    IGDB_SECRET(SetupField.IGDB_SECRET),
+    RA_WEB_API_KEY(SetupField.RA_WEB_API_KEY)
+}
+
+enum class ProvidersError {
+    IGDB_INCOMPLETE,
+    IGDB_INVALID,
+    IGDB_UNREACHABLE,
+    RA_REJECTED,
+    RA_UNREACHABLE
+}
+
+/**
+ * The metadata providers page: credentials typed so far, whether Next is checking them, and the
+ * failure that kept the page open.
+ */
+data class SetupProvidersState(
+    val igdbClientId: String = "",
+    val igdbSecret: String = "",
+    val raWebApiKey: String = "",
+    val checking: Boolean = false,
+    val error: ProvidersError? = null
+) {
+    fun valueOf(field: ProviderField): String = when (field) {
+        ProviderField.IGDB_CLIENT_ID -> igdbClientId
+        ProviderField.IGDB_SECRET -> igdbSecret
+        ProviderField.RA_WEB_API_KEY -> raWebApiKey
+    }
+}
+
+/**
+ * The local metadata scan started when the folder page was left on the local path.
+ */
+data class SetupMetadataScan(
+    val running: Boolean = false,
+    val evaluated: Int = 0,
+    val total: Int = 0
+)
 
 /**
  * A sign-in failure to show on the library page. Either app-authored text, held as [textRes] plus
@@ -214,6 +257,9 @@ data class SetupUiState(
     val offers: SetupOffers = SetupOffers(),
     val focused: SetupTarget? = null,
     val openField: SetupField? = null,
+    val libraryChoice: LibraryChoice = LibraryChoice.ROMM,
+    val providers: SetupProvidersState = SetupProvidersState(),
+    val metadataScan: SetupMetadataScan = SetupMetadataScan(),
     val saveSyncOn: Boolean = true,
     val facts: SetupFacts = SetupFacts(),
     val loaded: Boolean = false,

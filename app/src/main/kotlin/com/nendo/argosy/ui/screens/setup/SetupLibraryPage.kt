@@ -60,7 +60,7 @@ internal fun LibraryPage(state: SetupUiState, viewModel: SetupViewModel) {
     SetupPageBody(
         state = state,
         viewModel = viewModel,
-        context = if (view == LibraryView.CHOICE) ({ RommContext() }) else null,
+        context = if (view == LibraryView.CHOICE && state.libraryChoice == LibraryChoice.ROMM) ({ RommContext() }) else null,
     ) {
         val reduced = reducedMotion()
         val ms = if (reduced) MotionTokens.Tween.fastMs else Motion.durationContent
@@ -98,18 +98,17 @@ private fun ChoiceView(state: SetupUiState, viewModel: SetupViewModel) {
             icon = Icons.Default.CloudSync,
             title = stringResource(R.string.setup_library_romm_row_title),
             subtitle = stringResource(R.string.setup_library_romm_row_subtitle),
-            selected = true,
+            selected = state.libraryChoice == LibraryChoice.ROMM,
             focused = focus == SetupTarget.RommSource,
             onClick = { viewModel.tap(SetupTarget.RommSource) },
         )
         SetupChoiceRow(
             icon = Icons.Default.PhoneAndroid,
             title = stringResource(R.string.setup_library_local_row_title),
-            subtitle = stringResource(R.string.setup_library_local_row_unavailable),
-            selected = false,
-            focused = false,
-            enabled = false,
-            onClick = {},
+            subtitle = stringResource(R.string.setup_library_local_row_subtitle),
+            selected = state.libraryChoice == LibraryChoice.LOCAL,
+            focused = focus == SetupTarget.LocalSource,
+            onClick = { viewModel.tap(SetupTarget.LocalSource) },
         )
     }
 }
@@ -258,4 +257,16 @@ internal fun SetupKeyboards(state: SetupUiState, viewModel: SetupViewModel) {
         error = error,
         canSubmit = !signIn.isConnecting
     )
+    ProviderField.entries.forEach { field ->
+        ControllerKeyboardSession(
+            open = state.page == SetupPage.METADATA_PROVIDERS && state.openField == field.setupField,
+            label = stringResource(field.labelRes),
+            text = state.providers.valueOf(field),
+            onTextChange = { viewModel.setProviderValue(field, it) },
+            onSubmit = viewModel::closeField,
+            onClose = viewModel::closeField,
+            submitLabel = stringResource(R.string.setup_metadata_keyboard_submit),
+            fieldType = if (field.masked) KeyboardFieldType.PASSWORD else KeyboardFieldType.TEXT
+        )
+    }
 }

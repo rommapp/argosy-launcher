@@ -3,6 +3,7 @@ package com.nendo.argosy.ui.screens.home.delegates
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.core.input.SoundType
+import com.nendo.argosy.data.remote.romm.ServerState
 import com.nendo.argosy.domain.model.GridDirection2D
 import com.nendo.argosy.domain.model.HomeLayoutKind
 import com.nendo.argosy.domain.model.stackSource
@@ -430,7 +431,7 @@ class HomeInputHandler(
             is HomeRowItem.Game -> actions.activateGame(item.game)
             is HomeRowItem.Media -> actions.confirmFocusedMedia()
             is HomeRowItem.ViewAll -> Unit
-            null -> if (state.isRommConfigured) actions.syncFromRomm()
+            null -> if (state.serverState == ServerState.ONLINE) actions.syncFromRomm()
         }
     }
 
@@ -741,7 +742,7 @@ class HomeInputHandler(
                         state.isMediaRow -> actions.refreshMediaRails()
                         state.currentRow is HomeRow.PinnedRegular ||
                             state.currentRow is HomeRow.PinnedVirtual -> Unit
-                        state.isRommConfigured -> actions.syncFromRomm()
+                        state.serverState == ServerState.ONLINE -> actions.syncFromRomm()
                         else -> Unit
                     }
                 }

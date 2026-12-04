@@ -45,6 +45,7 @@ data class SyncPreferences(
     val saveSyncEnabled: Boolean = false,
     val saveSyncAnswered: Boolean = false,
     val librarySourceConfirmed: Boolean = false,
+    val localLibraryConfirmed: Boolean = false,
     val notOnDeviceAction: NotOnDeviceAction = NotOnDeviceAction.DOWNLOAD,
     val secureSaves: Boolean = true,
     val stateCacheEnabled: Boolean = true,
@@ -119,6 +120,7 @@ class SyncPreferencesRepository @Inject constructor(
         val SAVE_SYNC_ENABLED = booleanPreferencesKey("save_sync_enabled")
         val SAVE_SYNC_ANSWERED = booleanPreferencesKey("save_sync_answered")
         val ROMM_LIBRARY_CONFIRMED = booleanPreferencesKey("romm_library_confirmed")
+        val LOCAL_LIBRARY_CONFIRMED = booleanPreferencesKey("local_library_confirmed")
         val ROMM_NOT_ON_DEVICE_ACTION = stringPreferencesKey("romm_not_on_device_action")
         val SECURE_SAVES = booleanPreferencesKey("secure_saves")
         val STATE_CACHE_ENABLED = booleanPreferencesKey("state_cache_enabled")
@@ -373,6 +375,7 @@ class SyncPreferencesRepository @Inject constructor(
             saveSyncEnabled = prefs[Keys.SAVE_SYNC_ENABLED] ?: false,
             saveSyncAnswered = prefs[Keys.SAVE_SYNC_ANSWERED] ?: false,
             librarySourceConfirmed = prefs[Keys.ROMM_LIBRARY_CONFIRMED] ?: false,
+            localLibraryConfirmed = prefs[Keys.LOCAL_LIBRARY_CONFIRMED] ?: false,
             notOnDeviceAction = NotOnDeviceAction.fromToken(prefs[Keys.ROMM_NOT_ON_DEVICE_ACTION]),
             secureSaves = prefs[Keys.SECURE_SAVES] ?: true,
             stateCacheEnabled = prefs[Keys.STATE_CACHE_ENABLED] ?: true,
@@ -710,7 +713,17 @@ class SyncPreferencesRepository @Inject constructor(
     }
 
     suspend fun confirmRommLibrary() {
-        dataStore.edit { it[Keys.ROMM_LIBRARY_CONFIRMED] = true }
+        dataStore.edit {
+            it[Keys.ROMM_LIBRARY_CONFIRMED] = true
+            it.remove(Keys.LOCAL_LIBRARY_CONFIRMED)
+        }
+    }
+
+    suspend fun confirmLocalLibrary() {
+        dataStore.edit {
+            it[Keys.LOCAL_LIBRARY_CONFIRMED] = true
+            it.remove(Keys.ROMM_LIBRARY_CONFIRMED)
+        }
     }
 
     suspend fun setNotOnDeviceAction(action: NotOnDeviceAction) {

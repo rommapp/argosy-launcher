@@ -64,6 +64,21 @@ class SwitchKeyManager @Inject constructor(
         }
     }
 
+    /**
+     * The first readable `prod.keys` held by Argosy or by any Switch-family emulator, for reads
+     * that are not tied to one emulator, such as the library scan.
+     */
+    fun findAnyProdKeysPath(): String? {
+        val packages = (EmulatorRegistry.getForPlatform(SWITCH_SLUG) + EmulatorRegistry.getForPlatform(SWITCH_2_SLUG))
+            .map { it.packageName }
+            .distinct()
+        val candidates = listOf("${context.filesDir.absolutePath}/bios/switch/prod.keys") +
+            packages.map { "${StoragePathUtils.primaryExternalRoot}/Android/data/$it/files/keys/prod.keys" }
+        return candidates.firstOrNull { fal.exists(it) && fal.canRead(it) }?.also {
+            Logger.debug(TAG, "Found prod.keys for a scan | path=$it")
+        }
+    }
+
     fun clearCache() {
         cachedHeaderKey = null
         cachedProdKeysPath = null
@@ -144,6 +159,8 @@ class SwitchKeyManager @Inject constructor(
     }
 
     companion object {
+        private const val SWITCH_SLUG = "switch"
+        private const val SWITCH_2_SLUG = "switch2"
         private const val NCA_HEADER_SIZE = 0xC00
         private const val NCA_MAGIC_OFFSET = 0x200
     }

@@ -1,6 +1,7 @@
 package com.nendo.argosy.ui.common
 
 import androidx.compose.ui.graphics.Color
+import com.nendo.argosy.data.emulator.hasRemovableOriginal
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.GameListItem
 import com.nendo.argosy.data.model.GameSource
@@ -68,7 +69,9 @@ suspend fun GameEntity.toHomeGameUi(
         isFavorite = isFavorite,
         isDownloaded = downloaded,
         playableWithoutFile = !localContent && playableInPeanuts,
+        canRemoveOriginal = localContent && hasRemovableOriginal(playableInPeanuts, localPath),
         isRommGame = isRommGame,
+        isUserLibrary = source.isUserLibrary,
         canRemoveFromLibrary = canRemoveFromLibrary,
         isSteamGame = isSteamGame,
         rating = rating,
@@ -128,6 +131,7 @@ suspend fun GameEntity.toLibraryGameUi(
         isFavorite = isFavorite,
         isDownloaded = localContent || playableInPeanuts,
         playableWithoutFile = !localContent && playableInPeanuts,
+        canRemoveOriginal = localContent && hasRemovableOriginal(playableInPeanuts, localPath),
         isRommGame = isRommGame,
         canRemoveFromLibrary = canRemoveFromLibrary,
         isAndroidApp = isAndroidApp,
@@ -162,7 +166,9 @@ suspend fun GameListItem.toHomeGameUi(
         isFavorite = isFavorite,
         isDownloaded = downloaded,
         playableWithoutFile = !localContent && playableInPeanuts,
+        canRemoveOriginal = localContent && hasRemovableOriginal(playableInPeanuts, localPath),
         isRommGame = rommId != null,
+        isUserLibrary = source.isUserLibrary,
         canRemoveFromLibrary = canRemoveFromLibrary,
         isSteamGame = steamAppId != null,
         rating = rating,
@@ -211,6 +217,7 @@ suspend fun GameListItem.toLibraryGameUi(
         isFavorite = isFavorite,
         isDownloaded = localContent || playableInPeanuts,
         playableWithoutFile = !localContent && playableInPeanuts,
+        canRemoveOriginal = localContent && hasRemovableOriginal(playableInPeanuts, localPath),
         isRommGame = isRommGame,
         canRemoveFromLibrary = canRemoveFromLibrary,
         isAndroidApp = isAndroidApp,

@@ -20,6 +20,18 @@ class TileFiltersTest {
     private val folder = HomeTileTargetRef.Folder(name = "A", rule = LibraryLinkFilters())
 
     @Test
+    fun `a stored local row id shows as its platform's option`() {
+        val options = listOf(
+            FeatureSetupOption(id = 7, label = "SNES", memberIds = setOf(7L, -1001L)),
+            FeatureSetupOption(id = 9, label = "NES")
+        )
+
+        assertEquals(setOf("7", "9"), options.standingPlatformKeys(setOf("-1001", "9")))
+        assertEquals(setOf("7"), options.standingPlatformKeys(setOf("-1001", "7")))
+        assertEquals(setOf("404"), options.standingPlatformKeys(setOf("404")))
+    }
+
+    @Test
     fun `a choice round-trips through its index on every single-choice row`() {
         listOf(
             TileFilterRow.SOURCE to SourceFilter.entries.size,

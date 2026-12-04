@@ -21,13 +21,13 @@ object SetupRouter {
         PERMISSION_ITEMS.all { isSatisfied(it, facts) }
 
     fun isSatisfied(item: SetupItem, facts: SetupFacts): Boolean = when (item) {
-        SetupItem.LIBRARY_SOURCE -> facts.librarySignedIn && facts.librarySourceConfirmed
+        SetupItem.LIBRARY_SOURCE -> facts.libraryLocal || (facts.librarySignedIn && facts.librarySourceConfirmed)
         SetupItem.ALL_FILES_ACCESS -> facts.allFilesAccess
         SetupItem.USAGE_ACCESS ->
             facts.usageAccess || !facts.usageAccessGrantable || facts.usageAccessDeclined
         SetupItem.NOTIFICATIONS -> facts.notifications
         SetupItem.ROM_FOLDER -> facts.romFolderPresent && facts.romFolderConfirmed
-        SetupItem.SAVE_SYNC -> facts.saveSyncAnswered
+        SetupItem.SAVE_SYNC -> facts.saveSyncAnswered || facts.libraryLocal
         SetupItem.DEFAULT_HOME ->
             !facts.dualScreenDevice || facts.defaultHome || facts.defaultHomeDeclined
     }

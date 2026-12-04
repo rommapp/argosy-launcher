@@ -17,7 +17,8 @@ class PlatformDetailAndroidLayoutTest {
             hasBios = true,
             biosMissing = true,
             biosDownloaded = true,
-            canDistribute = true
+            canDistribute = true,
+            serverConfigured = true
         )
         return PlatformDetailItem.ALL.filter { it.visibleWhen(visibility) }
     }

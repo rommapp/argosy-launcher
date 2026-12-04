@@ -71,6 +71,7 @@
 
     <string name="gamedetail_footer_saves_syncing">Synchronisation...</string>
     <string name="gamedetail_footer_saves_sync">Synchroniser</string>
+    <string name="gamedetail_footer_saves_manage">Gérer</string>
 
     <string name="gamedetail_footer_menu_unfavorite">Retirer des favoris</string>
     <string name="gamedetail_footer_menu_favorite">Favori</string>
@@ -234,7 +235,9 @@
     <string name="gamedetail_more_options_unlink_from_launcher">Dissocier de %1$s</string>
     <string name="gamedetail_more_options_unlink_launcher_fallback">Lanceur</string>
     <string name="gamedetail_more_options_delete_download">Supprimer le téléchargement</string>
+    <string name="gamedetail_more_options_delete_local_game">Supprimer le jeu</string>
     <string name="gamedetail_more_options_remove_from_library">Retirer de la bibliothèque</string>
+    <string name="gamedetail_more_options_remove_original">Retirer le fichier d\'origine</string>
     <string name="gamedetail_more_options_show">Afficher</string>
     <string name="gamedetail_more_options_hide">Masquer</string>
 
@@ -533,6 +536,7 @@
     <string name="gamedetail_notice_redownload_started">Nouveau téléchargement démarré</string>
     <string name="gamedetail_notice_apk_install_failed">Impossible d\'installer l\'APK</string>
     <string name="gamedetail_notice_download_deleted">Téléchargement supprimé</string>
+    <string name="gamedetail_notice_game_deleted">Jeu supprimé</string>
     <string name="gamedetail_notice_removed_from_library">Retiré de la bibliothèque</string>
     <string name="gamedetail_notice_remove_failed">Impossible de retirer ce jeu</string>
     <string name="gamedetail_notice_game_data_refreshed">Données du jeu actualisées</string>

@@ -1,6 +1,15 @@
 package com.nendo.argosy.ui.startup
 
 import com.nendo.argosy.core.notification.NotificationManager
+import com.nendo.argosy.data.download.GameFolderTriage
+import com.nendo.argosy.data.emulator.ActiveSession
+import com.nendo.argosy.data.emulator.PlaySessionTracker
+import com.nendo.argosy.data.emulator.background.BackgroundGame
+import com.nendo.argosy.data.emulator.background.BackgroundGameStore
+import com.nendo.argosy.data.emulator.background.BackgroundGames
+import com.nendo.argosy.data.emulator.background.RunningApp
+import kotlinx.coroutines.flow.MutableStateFlow
+import java.time.Instant
 import com.nendo.argosy.data.preferences.SyncFilterPreferences
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
@@ -31,6 +40,12 @@ class StartupMaintenanceCoordinatorTest {
     private lateinit var libretroMigrationUseCase: LibretroMigrationUseCase
     private lateinit var notificationManager: NotificationManager
     private lateinit var libraryPointerRepair: LibraryPointerRepair
+    private val gameFolderTriage = mockk<GameFolderTriage>(relaxed = true)
+    private val backgroundGames = mockk<BackgroundGames>(relaxed = true)
+    private val backgroundGameStore = mockk<BackgroundGameStore>(relaxed = true)
+    private val playSessionTracker = mockk<PlaySessionTracker>(relaxed = true) {
+        every { activeSession } returns MutableStateFlow(null)
+    }
 
     @Before
     fun setup() {
@@ -52,8 +67,33 @@ class StartupMaintenanceCoordinatorTest {
         libretroMigrationUseCase,
         notificationManager,
         libraryPointerRepair,
-        mockk(relaxed = true)
+        mockk(relaxed = true),
+        mockk(relaxed = true),
+        gameFolderTriage,
+        backgroundGames,
+        backgroundGameStore,
+        playSessionTracker
     )
+
+    @Test
+    fun `startup conforms game folders, leaving games still running`() = runBlocking {
+        coEvery { backgroundGames.refresh() } returns listOf(
+            RunningApp(taskId = 1, packageName = "pkg", displayId = 0, rssKb = null, game = backgroundGame(7L),
+                runStartedAtMillis = null, hardcore = false, slotIndex = null)
+        )
+        every { backgroundGameStore.all() } returns listOf(backgroundGame(8L))
+        every { playSessionTracker.activeSession } returns MutableStateFlow(
+            ActiveSession(gameId = 9L, startTime = Instant.EPOCH, emulatorPackage = "pkg")
+        )
+
+        coordinator().awaitPass()
+
+        coVerify(timeout = PASS_TIMEOUT_MS) { gameFolderTriage.conformAll(setOf(7L, 8L, 9L)) }
+    }
+
+    private fun backgroundGame(gameId: Long): BackgroundGame = mockk(relaxed = true) {
+        every { this@mockk.gameId } returns gameId
+    }
 
     @Test
     fun `the home does not wait on a hanging server call`() = runBlocking {

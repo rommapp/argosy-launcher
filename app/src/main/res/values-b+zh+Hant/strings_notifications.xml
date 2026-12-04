@@ -137,6 +137,7 @@
     <string name="notif_gamelaunch_busy_launching">另一款遊戲仍在啟動中</string>
     <string name="notif_gamelaunch_running_copy_not_closed">這款遊戲仍在執行，無法關閉</string>
     <string name="notif_gamelaunch_no_rom_file">找不到ROM檔案</string>
+    <string name="notif_gamelaunch_needs_original">這裡只有此遊戲的原生建置版本。此模擬器需要其原始檔案。</string>
     <string name="notif_gamelaunch_no_steam_launcher">尚未安裝Steam啟動程式</string>
     <string name="notif_gamelaunch_no_steam_launcher_installed">尚未安裝 Steam 啟動程式。請前往設定 &gt; Steam 安裝。</string>
     <string name="notif_steam_link_no_launcher_installed">尚未安裝 Steam 啟動程式。請前往設定 &gt; Steam 安裝。</string>
@@ -147,9 +148,10 @@
     <string name="notif_gamelaunch_missing_discs">缺少光碟：%1$s，請至遊戲詳情頁面修復。</string>
     <string name="notif_gamelaunch_missing_bios_files">%1$s缺少BIOS無法啟動：%2$s。Argosy在其BIOS資料夾中找不到這些檔案。請在「設定 > BIOS檔案」中從RomM伺服器下載%1$s的韌體，然後重新啟動。</string>
     <string name="notif_gamelaunch_missing_bios_folder">%1$s缺少BIOS傾印檔無法啟動。Argosy在其%2$s BIOS資料夾中找不到任何檔案。請在「設定 > BIOS檔案」中從RomM伺服器下載%1$s的韌體，然後重新啟動。</string>
+    <string name="notif_gamelaunch_missing_bios_files_local">%1$s缺少BIOS無法啟動：%2$s。請將檔案放入遊戲資料夾中名為 bios 的資料夾，然後選擇「設定 > BIOS檔案 > 在此裝置上尋找BIOS檔案」。</string>
+    <string name="notif_gamelaunch_missing_bios_folder_local">%1$s缺少BIOS傾印檔無法啟動。Argosy在其%2$s BIOS資料夾中找不到任何檔案。請將傾印檔放入遊戲資料夾中該平台資料夾內名為 bios 的資料夾，然後選擇「設定 > BIOS檔案 > 在此裝置上尋找BIOS檔案」。</string>
     <string name="notif_gamelaunch_no_scummvm_id">缺少%1$s的.scummvm檔案</string>
-    <string name="notif_gamelaunch_no_android_app">尚未安裝Android應用程式：%1$s</string>
-    <string name="notif_gamelaunch_disc_launch_failed">無法啟動光碟</string>
+    <string name="notif_gamelaunch_no_android_app">尚未安裝Android應用程式：%1$s</string>    <string name="notif_gamelaunch_disc_launch_failed">無法啟動光碟</string>
     <string name="notif_gamelaunch_launch_failed">啟動失敗</string>
 
     <string name="notif_social_share_screenshot_soon_quickaction">分享截圖功能即將推出</string>

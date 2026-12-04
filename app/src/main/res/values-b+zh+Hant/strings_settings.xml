@@ -37,10 +37,10 @@
         <item quantity="other">%d個平台</item>
     </plurals>
     <string name="settings_main_storage_title">儲存空間</string>
-    <plurals name="settings_main_storage_subtitle_downloaded">
-        <item quantity="other">已下載%d個</item>
+    <plurals name="settings_main_storage_subtitle_on_device">
+        <item quantity="other">本裝置上有%d個遊戲</item>
     </plurals>
-    <string name="settings_main_storage_subtitle_empty">沒有下載項目</string>
+    <string name="settings_main_storage_subtitle_empty">本裝置上沒有遊戲</string>
 
     <string name="settings_main_romm_subtitle_unconfigured">伺服器尚未設定</string>
     <string name="settings_main_romm_subtitle_checking">正在檢查連線&#8230;</string>
@@ -478,8 +478,6 @@
     <string name="settings_saves_secure_saves_title">安全存檔</string>
     <string name="settings_saves_secure_saves_subtitle_on">Argosy會管理並強制執行存檔規則</string>
     <string name="settings_saves_secure_saves_subtitle_off">Argosy會嘗試同步由啟動器以外管理的存檔</string>
-    <string name="settings_saves_secure_saves_locked_value">無法使用</string>
-    <string name="settings_saves_secure_saves_locked_subtitle">需要RomM伺服器</string>
 
     <string name="settings_saves_cache_limit_title">本機存檔快取</string>
     <plurals name="settings_saves_cache_limit_value">
@@ -607,6 +605,20 @@
     <string name="settings_bios_section_platforms">平台</string>
     <string name="settings_bios_empty_notice">尚未同步任何BIOS檔案。同步收藏庫即可探索可用的韌體。</string>
     <string name="settings_bios_footer_note">BIOS檔案會從您的RomM伺服器下載並儲存在本機。使用「分發」即可將其複製到各模擬器目錄。</string>
+    <string name="settings_bios_empty_notice_local">請將BIOS檔案放入遊戲資料夾或平台資料夾中名為 bios 的資料夾，然後選擇「在此裝置上尋找BIOS檔案」。</string>
+    <string name="settings_bios_footer_note_local">Argosy會將遊戲資料夾中的BIOS檔案複製給內建模擬器。外部模擬器會從各自的BIOS資料夾讀取韌體。</string>
+    <string name="settings_bios_find_local_title">在此裝置上尋找BIOS檔案</string>
+    <string name="settings_bios_find_local_subtitle">在遊戲資料夾及其平台資料夾的 bios 資料夾中尋找</string>
+    <string name="settings_bios_find_local_searching">正在搜尋遊戲資料夾...</string>
+    <string name="settings_bios_find_local_no_folder">尚未設定遊戲資料夾。請在「設定 > 儲存空間」中選擇一個，然後重新尋找。</string>
+    <string name="settings_bios_find_local_none_added">找不到新的BIOS檔案</string>
+    <plurals name="settings_bios_find_local_added">
+        <item quantity="other">已新增%d個BIOS檔案</item>
+    </plurals>
+    <plurals name="settings_bios_find_local_wrong_version">
+        <item quantity="other">%1$d個檔案的版本與內建模擬器讀取的版本不同：%2$s</item>
+    </plurals>
+    <string name="settings_bios_firmware_from_device">來自此裝置</string>
 
     <string name="settings_bios_firmware_downloaded">已下載</string>
     <string name="settings_bios_firmware_downloading">下載中&#8230;</string>
@@ -980,7 +992,7 @@
     <string name="settings_storage_local_only_tab_empty_message">這裡沒有僅存於本機的遊戲。</string>
 
     <plurals name="settings_storage_games_totals_count">
-        <item quantity="other">已下載%d個</item>
+        <item quantity="other">本裝置上有%d個遊戲</item>
     </plurals>
     <string name="settings_storage_games_totals_used">已使用%1$s</string>
 
@@ -990,11 +1002,11 @@
 
     <string name="settings_storage_games_empty_computing_title">正在計算儲存空間用量&#8230;</string>
     <string name="settings_storage_games_empty_computing_message">掃描完成後，這裡會顯示各平台的遊戲大小。</string>
-    <string name="settings_storage_games_empty_title">沒有已下載的遊戲</string>
-    <string name="settings_storage_games_empty_message">從收藏庫下載遊戲後，這裡會顯示各平台的用量。</string>
+    <string name="settings_storage_games_empty_title">本裝置上沒有遊戲</string>
+    <string name="settings_storage_games_empty_message">本裝置上的遊戲及各平台的用量會顯示在這裡。</string>
 
     <plurals name="settings_storage_games_platform_count">
-        <item quantity="other">已下載%d個</item>
+        <item quantity="other">%d個遊戲</item>
     </plurals>
 
     <string name="settings_storage_media_artwork_title">美術圖片快取</string>
@@ -1037,8 +1049,8 @@
     <string name="settings_storage_media_location_unavailable">無法使用</string>
 
     <string name="settings_storage_platform_games_loading">載入中&#8230;</string>
-    <string name="settings_storage_platform_games_empty_title">沒有已下載的遊戲</string>
-    <string name="settings_storage_platform_games_empty_message">%1$s已下載的遊戲會依類別顯示於此。</string>
+    <string name="settings_storage_platform_games_empty_title">本裝置上沒有遊戲</string>
+    <string name="settings_storage_platform_games_empty_message">本裝置上的%1$s遊戲會依類別顯示於此。</string>
     <string name="settings_storage_platform_games_tab_empty_message">此處沒有儲存%1$s遊戲。</string>
     <plurals name="settings_storage_platform_games_summary">
         <item quantity="other">%1$d 款遊戲，%2$s</item>
@@ -1669,6 +1681,9 @@
         <item quantity="other">%d款遊戲</item>
     </plurals>
     <string name="settings_emulators_platform_no_games">沒有遊戲</string>
+    <string name="settings_emulators_platform_source_device">本裝置</string>
+    <string name="settings_emulators_platform_source_server">來自 RomM</string>
+    <string name="settings_emulators_platform_subtitle_with_source">%1$s - %2$s</string>
     <string name="settings_emulators_platform_unconfigured">尚未設定</string>
     <string name="settings_emulators_platform_update_badge">更新</string>
 
@@ -1770,7 +1785,7 @@
     <string name="settings_emulator_options_edit_failed_game_running">此模擬器中有遊戲正在執行。請先關閉遊戲</string>
 
     <string name="settings_platform_stat_total_games">收藏庫中的遊戲</string>
-    <string name="settings_platform_stat_downloaded">已下載</string>
+    <string name="settings_platform_stat_downloaded">本裝置上</string>
     <string name="settings_platform_stat_favorites">最愛</string>
     <string name="settings_platform_stat_play_time">遊玩時間</string>
     <string name="settings_platform_stat_sync">同步</string>
@@ -1819,6 +1834,9 @@
 
     <string name="settings_platform_sync_toggle_title">已啟用同步</string>
     <string name="settings_platform_sync_toggle_subtitle">在收藏庫同步時包含此平台</string>
+    <string name="settings_platform_library_visibility_title">在收藏庫中顯示</string>
+    <string name="settings_platform_library_visibility_subtitle">在首頁和收藏庫中列出此平台的遊戲</string>
+    <string name="settings_platform_stat_source">來源</string>
     <string name="settings_platform_combine_content_title">合併內容</string>
     <string name="settings_platform_combine_content_subtitle">所有遊戲放在同一資料夾，所有更新與DLC放在extcontent</string>
     <string name="settings_platform_skip_full_sync_title">完整同步時略過</string>
@@ -1826,6 +1844,7 @@
     <string name="settings_platform_sync_now_title">立即同步</string>
     <string name="settings_platform_sync_now_busy">同步進行中&#8230;</string>
     <string name="settings_platform_sync_now_subtitle">將此平台與RomM同步</string>
+    <string name="settings_platform_sync_now_offline">伺服器離線時無法使用</string>
 
     <string name="settings_platform_download_defaults_title">下載預設值</string>
     <string name="settings_platform_download_defaults_subtitle">預先選取的檔案類型</string>
@@ -1845,7 +1864,7 @@
     </plurals>
     <string name="settings_platform_remove_confirm_title">移除本機檔案</string>
     <plurals name="settings_platform_remove_confirm_message">
-        <item quantity="other">要刪除%2$s的%1$d個ROM檔案嗎？遊戲仍會保留在收藏庫中，但需要重新下載才能遊玩。</item>
+        <item quantity="other">要刪除%2$s的%1$d個ROM檔案嗎？遊戲仍會保留在收藏庫中，但需要重新下載才能遊玩。本機收藏庫中的檔案會保留。</item>
     </plurals>
     <string name="settings_platform_remove_confirm_action">刪除</string>
 
@@ -2262,6 +2281,9 @@
     <string name="settings_hard_reset_keeps_music">您的音樂資料夾</string>
     <plurals name="settings_hard_reset_pending_uploads">
         <item quantity="other">%1$d個存檔等待上傳</item>
+    </plurals>
+    <plurals name="settings_hard_reset_local_history">
+        <item quantity="other">不在伺服器上的遊戲有 %1$d 個快取存檔與即時存檔沒有其他副本，將會被刪除</item>
     </plurals>
     <string name="settings_hard_reset_sync_first_connected">請先同步這些存檔，現在重設會永久捨棄它們。</string>
     <string name="settings_hard_reset_sync_first_disconnected">請先重新連線至伺服器並同步這些存檔，現在重設會永久捨棄它們。</string>

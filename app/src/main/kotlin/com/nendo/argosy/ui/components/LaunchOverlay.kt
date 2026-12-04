@@ -4,9 +4,8 @@ import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -14,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -23,6 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
@@ -42,11 +43,11 @@ import com.nendo.argosy.domain.model.RunningGameQuestion
 import com.nendo.argosy.domain.model.SnapshotConflictChoice
 import com.nendo.argosy.domain.model.SyncProgress
 import com.nendo.argosy.ui.components.launch.CalmLaunchContent
-import com.nendo.argosy.ui.components.launch.LaunchHeroBackdrop
-import com.nendo.argosy.ui.components.launch.LaunchHeroOrigin
 import com.nendo.argosy.ui.components.launch.LaunchHeroOrigins
 import com.nendo.argosy.ui.components.launch.LaunchHostSignal
 import com.nendo.argosy.ui.components.launch.heroOriginFor
+import com.nendo.argosy.ui.components.launch.launchContentRevealed
+import com.nendo.argosy.ui.components.launch.launchHeroTakeover
 import com.nendo.argosy.ui.components.launch.LaunchQuestionCard
 import com.nendo.argosy.ui.components.launch.LaunchQuestionChoice
 import com.nendo.argosy.ui.components.launch.LaunchStatusPhase
@@ -76,6 +77,7 @@ import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.delay
 
 @EntryPoint
 @InstallIn(SingletonComponent::class)
@@ -110,6 +112,14 @@ fun LaunchOverlay(
     val heroOrigins = remember(context) { launchProgressEntryPoint(context).launchHeroOrigins() }
     val offeredHero by heroOrigins.origin.collectAsState()
     val gameOpensHere = opensOnSurface(hasPresentationSurface, gameDisplayId, surfaceDisplayId)
+    val homeTakeover = launchHeroTakeover(
+        heroOriginFor(offeredHero, progress?.gameId, surfaceDisplayId, gameOpensHere),
+        progress
+    )
+    DisposableEffect(heroOrigins, homeTakeover, surfaceDisplayId) {
+        if (homeTakeover != null) heroOrigins.engage(homeTakeover) else heroOrigins.release(surfaceDisplayId)
+        onDispose { heroOrigins.release(surfaceDisplayId) }
+    }
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner, viewModel, context) {
         val activity = context.findActivity()
@@ -144,7 +154,7 @@ fun LaunchOverlay(
         recapCursor = recapCursor,
         surface = RecapSurface.CONTROL,
         gameOpensHere = gameOpensHere,
-        heroOrigin = heroOriginFor(offeredHero, progress?.gameId, surfaceDisplayId, gameOpensHere),
+        overTakeover = homeTakeover != null,
         onAnswer = viewModel::answer,
         onCancel = { viewModel.cancel() },
         onRecapCurrent = viewModel::recapCurrent,
@@ -168,7 +178,7 @@ fun LaunchOverlayMirror(modifier: Modifier = Modifier) {
         recapCursor = recapCursor,
         surface = RecapSurface.PRESENTATION,
         gameOpensHere = false,
-        heroOrigin = null,
+        overTakeover = false,
         onAnswer = tracker::answer,
         onCancel = { tracker.cancel() },
         onRecapCurrent = { index ->
@@ -251,7 +261,7 @@ private fun LaunchOverlayContent(
     recapCursor: RecapCursor,
     surface: RecapSurface,
     gameOpensHere: Boolean,
-    heroOrigin: LaunchHeroOrigin?,
+    overTakeover: Boolean,
     onAnswer: (LaunchPromptOption) -> Unit,
     onCancel: () -> Unit,
     onRecapCurrent: (Int) -> Unit,
@@ -260,11 +270,11 @@ private fun LaunchOverlayContent(
     modifier: Modifier = Modifier
 ) {
     var lastShown by remember { mutableStateOf<LaunchProgress?>(null) }
-    var lastHero by remember { mutableStateOf<LaunchHeroOrigin?>(null) }
+    var lastOverTakeover by remember { mutableStateOf(false) }
     SideEffect {
         progress?.let {
             lastShown = it
-            lastHero = heroOrigin
+            lastOverTakeover = overTakeover
         }
     }
 
@@ -278,15 +288,23 @@ private fun LaunchOverlayContent(
         modifier = modifier.fillMaxSize().focusProperties { canFocus = false }
     ) {
         val shown = progress ?: lastShown ?: return@AnimatedVisibility
-        val hero = if (progress != null) heroOrigin else lastHero
-        val expansion by transition.animateFloat(
-            transitionSpec = { tween(expandMs, easing = Motion.argosyEase) },
-            label = "launchHeroExpansion"
-        ) { state -> if (state == EnterExitState.Visible) 1f else 0f }
-        if (hero != null) LaunchHeroBackdrop(origin = hero, expansion = { expansion })
+        val takeover = if (progress != null) overTakeover else lastOverTakeover
+        var takeoverExpanded by remember { mutableStateOf(false) }
+        LaunchedEffect(takeover, expandMs) {
+            if (takeover) {
+                takeoverExpanded = false
+                delay(expandMs.toLong())
+                takeoverExpanded = true
+            }
+        }
+        val contentAlpha by animateFloatAsState(
+            targetValue = if (launchContentRevealed(takeover, takeoverExpanded, shown.step)) 1f else 0f,
+            animationSpec = tween(fadeMs),
+            label = "launchContentReveal"
+        )
         val scrimAlpha = when {
-            hero != null && LocalLauncherTheme.current.isDarkTheme -> ComponentDefaults.LaunchOverlay.heroScrimAlphaDark
-            hero != null -> ComponentDefaults.LaunchOverlay.heroScrimAlphaLight
+            takeover && LocalLauncherTheme.current.isDarkTheme -> ComponentDefaults.LaunchOverlay.heroScrimAlphaDark
+            takeover -> ComponentDefaults.LaunchOverlay.heroScrimAlphaLight
             LocalLauncherTheme.current.isDarkTheme -> ComponentDefaults.LaunchOverlay.scrimAlphaDark
             else -> ComponentDefaults.LaunchOverlay.scrimAlphaLight
         }
@@ -295,6 +313,7 @@ private fun LaunchOverlayContent(
             color = scrimColor,
             modifier = Modifier
                 .fillMaxSize()
+                .graphicsLayer { alpha = contentAlpha }
                 .clickableNoFocus { },
             contentAlignment = Alignment.Center
         ) {
@@ -346,11 +365,11 @@ private fun LaunchOverlayContent(
                     onCancel = onCancel
                 )
             }
-            LaunchVeil(
-                veiled = darkensForLaunch(shown, gameOpensHere),
-                veiledSinceMs = shown.stepStartedAtMs
-            )
         }
+        LaunchVeil(
+            veiled = darkensForLaunch(shown, gameOpensHere),
+            veiledSinceMs = shown.stepStartedAtMs
+        )
     }
 }
 

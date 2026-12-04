@@ -2,7 +2,7 @@ package com.nendo.argosy.data.repository
 
 import com.nendo.argosy.data.local.dao.CollectionDao
 import com.nendo.argosy.data.local.dao.GameDao
-import com.nendo.argosy.data.local.dao.getByIdsChunked
+import com.nendo.argosy.data.local.dao.getListedByIdsChunked
 import com.nendo.argosy.data.local.entity.CollectionEntity
 import com.nendo.argosy.data.local.entity.CollectionGameEntity
 import com.nendo.argosy.data.local.entity.CollectionType
@@ -22,7 +22,7 @@ class CollectionRepository @Inject constructor(
 
     fun observeGamesInCollection(collectionId: Long): Flow<List<GameEntity>> =
         collectionDao.observeGameIdsInCollection(collectionId).map { ids ->
-            val byId = gameDao.getByIdsChunked(ids).associateBy { it.id }
+            val byId = gameDao.getListedByIdsChunked(ids).associateBy { it.id }
             ids.mapNotNull { byId[it] }
         }
 
@@ -52,7 +52,7 @@ class CollectionRepository @Inject constructor(
 
     suspend fun getGamesInCollection(collectionId: Long): List<GameEntity> {
         val ids = collectionDao.getGameIdsInCollection(collectionId)
-        val byId = gameDao.getByIdsChunked(ids).associateBy { it.id }
+        val byId = gameDao.getListedByIdsChunked(ids).associateBy { it.id }
         return ids.mapNotNull { byId[it] }
     }
 

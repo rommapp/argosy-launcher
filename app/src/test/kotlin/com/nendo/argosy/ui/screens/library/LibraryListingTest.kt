@@ -156,7 +156,7 @@ class LibraryListingTest {
         every { gameRepository.observeAllList() } returns flowOf(games)
         every { mediaRepository.isSignedIn } returns flowOf(false)
         every { mediaRepository.observeLibraries() } returns flowOf(emptyList())
-        every { platformRepository.observeVisiblePlatforms() } returns MutableStateFlow(emptyList())
+        every { platformRepository.observePlatformSystemsWithGames() } returns MutableStateFlow(emptyList())
         every { preferences.userPreferences } returns flowOf(prefs)
         return LibraryViewModel(
             context = mockk(relaxed = true),

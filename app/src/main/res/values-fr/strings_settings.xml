@@ -42,12 +42,12 @@
         <item quantity="other">%d plateformes</item>
     </plurals>
     <string name="settings_main_storage_title">Stockage</string>
-    <plurals name="settings_main_storage_subtitle_downloaded">
-        <item quantity="one">%d téléchargé</item>
-        <item quantity="many">%d téléchargés</item>
-        <item quantity="other">%d téléchargés</item>
+    <plurals name="settings_main_storage_subtitle_on_device">
+        <item quantity="one">%d jeu sur cet appareil</item>
+        <item quantity="many">%d jeux sur cet appareil</item>
+        <item quantity="other">%d jeux sur cet appareil</item>
     </plurals>
-    <string name="settings_main_storage_subtitle_empty">Aucun téléchargement</string>
+    <string name="settings_main_storage_subtitle_empty">Aucun jeu sur cet appareil</string>
 
     <string name="settings_main_romm_subtitle_unconfigured">Serveur non configuré</string>
     <string name="settings_main_romm_subtitle_checking">Vérification de la connexion...</string>
@@ -513,8 +513,6 @@
     <string name="settings_saves_secure_saves_title">Sauvegardes sécurisées</string>
     <string name="settings_saves_secure_saves_subtitle_on">Argosy gère et applique les fichiers de sauvegarde</string>
     <string name="settings_saves_secure_saves_subtitle_off">Argosy tente de synchroniser les sauvegardes gérées hors du lanceur</string>
-    <string name="settings_saves_secure_saves_locked_value">Indisponible</string>
-    <string name="settings_saves_secure_saves_locked_subtitle">Nécessite un serveur RomM</string>
 
     <string name="settings_saves_cache_limit_title">Cache local des sauvegardes</string>
     <plurals name="settings_saves_cache_limit_value">
@@ -656,6 +654,24 @@
     <string name="settings_bios_section_platforms">PLATEFORMES</string>
     <string name="settings_bios_empty_notice">Aucun fichier BIOS synchronisé pour l\'instant. Synchronisez votre bibliothèque pour découvrir les firmwares disponibles.</string>
     <string name="settings_bios_footer_note">Les fichiers BIOS sont téléchargés depuis votre serveur RomM et stockés localement. Utilisez \'Distribuer\' pour les copier vers les dossiers des émulateurs.</string>
+    <string name="settings_bios_empty_notice_local">Placez les fichiers BIOS dans un dossier nommé bios dans votre dossier de jeux ou dans le dossier d\'une plateforme, puis sélectionnez Rechercher les fichiers BIOS sur cet appareil.</string>
+    <string name="settings_bios_footer_note_local">Argosy copie les fichiers BIOS de votre dossier de jeux pour l\'émulateur intégré. Les émulateurs externes lisent le firmware dans leurs propres dossiers BIOS.</string>
+    <string name="settings_bios_find_local_title">Rechercher les fichiers BIOS sur cet appareil</string>
+    <string name="settings_bios_find_local_subtitle">Parcourt les dossiers bios de votre dossier de jeux et de ses dossiers de plateforme</string>
+    <string name="settings_bios_find_local_searching">Recherche dans votre dossier de jeux...</string>
+    <string name="settings_bios_find_local_no_folder">Aucun dossier de jeux défini. Choisissez-en un dans Paramètres > Stockage, puis relancez la recherche.</string>
+    <string name="settings_bios_find_local_none_added">Aucun nouveau fichier BIOS trouvé</string>
+    <plurals name="settings_bios_find_local_added">
+        <item quantity="one">%d fichier BIOS ajouté</item>
+        <item quantity="many">%d fichiers BIOS ajoutés</item>
+        <item quantity="other">%d fichiers BIOS ajoutés</item>
+    </plurals>
+    <plurals name="settings_bios_find_local_wrong_version">
+        <item quantity="one">%1$d fichier est une autre version que celle lue par l\'émulateur intégré : %2$s</item>
+        <item quantity="many">%1$d fichiers sont une autre version que celle lue par l\'émulateur intégré : %2$s</item>
+        <item quantity="other">%1$d fichiers sont une autre version que celle lue par l\'émulateur intégré : %2$s</item>
+    </plurals>
+    <string name="settings_bios_firmware_from_device">De cet appareil</string>
 
     <string name="settings_bios_firmware_downloaded">Téléchargé</string>
     <string name="settings_bios_firmware_downloading">Téléchargement...</string>
@@ -1066,9 +1082,9 @@
     <string name="settings_storage_local_only_tab_empty_message">Aucun jeu uniquement local n\'est stocké ici.</string>
 
     <plurals name="settings_storage_games_totals_count">
-        <item quantity="one">%d téléchargé</item>
-        <item quantity="many">%d téléchargés</item>
-        <item quantity="other">%d téléchargés</item>
+        <item quantity="one">%d jeu sur cet appareil</item>
+        <item quantity="many">%d jeux sur cet appareil</item>
+        <item quantity="other">%d jeux sur cet appareil</item>
     </plurals>
     <string name="settings_storage_games_totals_used">%1$s utilisés</string>
 
@@ -1078,13 +1094,13 @@
 
     <string name="settings_storage_games_empty_computing_title">Calcul de l\'utilisation du stockage...</string>
     <string name="settings_storage_games_empty_computing_message">Les tailles par plateforme apparaîtront ici une fois l\'analyse terminée.</string>
-    <string name="settings_storage_games_empty_title">Aucun jeu téléchargé</string>
-    <string name="settings_storage_games_empty_message">Téléchargez des jeux depuis votre bibliothèque et l\'utilisation par plateforme apparaîtra ici.</string>
+    <string name="settings_storage_games_empty_title">Aucun jeu sur cet appareil</string>
+    <string name="settings_storage_games_empty_message">Les jeux présents sur cet appareil apparaissent ici avec leur utilisation par plateforme.</string>
 
     <plurals name="settings_storage_games_platform_count">
-        <item quantity="one">%d téléchargé</item>
-        <item quantity="many">%d téléchargés</item>
-        <item quantity="other">%d téléchargés</item>
+        <item quantity="one">%d jeu</item>
+        <item quantity="many">%d jeux</item>
+        <item quantity="other">%d jeux</item>
     </plurals>
 
     <!-- ===== Stockage : medias ===== -->
@@ -1145,8 +1161,8 @@
     <!-- ===== Stockage : jeux d'une plateforme ===== -->
 
     <string name="settings_storage_platform_games_loading">Chargement...</string>
-    <string name="settings_storage_platform_games_empty_title">Aucun jeu téléchargé</string>
-    <string name="settings_storage_platform_games_empty_message">Les jeux téléchargés pour %1$s apparaissent ici avec une répartition par catégorie.</string>
+    <string name="settings_storage_platform_games_empty_title">Aucun jeu sur cet appareil</string>
+    <string name="settings_storage_platform_games_empty_message">Les jeux %1$s présents sur cet appareil apparaissent ici avec une répartition par catégorie.</string>
     <string name="settings_storage_platform_games_tab_empty_message">Aucun jeu %1$s n\'est stocké ici.</string>
     <plurals name="settings_storage_platform_games_summary">
         <item quantity="one">%1$d jeu, %2$s</item>
@@ -1837,6 +1853,9 @@
         <item quantity="other">%d jeux</item>
     </plurals>
     <string name="settings_emulators_platform_no_games">Aucun jeu</string>
+    <string name="settings_emulators_platform_source_device">Sur cet appareil</string>
+    <string name="settings_emulators_platform_source_server">Depuis RomM</string>
+    <string name="settings_emulators_platform_subtitle_with_source">%1$s - %2$s</string>
     <string name="settings_emulators_platform_unconfigured">Non configuré</string>
     <string name="settings_emulators_platform_update_badge">Mise à jour</string>
 
@@ -1942,7 +1961,7 @@
     <string name="settings_emulator_options_edit_failed_game_running">Un jeu est en cours dans cet émulateur. Fermez d\'abord le jeu</string>
 
     <string name="settings_platform_stat_total_games">Jeux dans la bibliothèque</string>
-    <string name="settings_platform_stat_downloaded">Téléchargés</string>
+    <string name="settings_platform_stat_downloaded">Sur cet appareil</string>
     <string name="settings_platform_stat_favorites">Favoris</string>
     <string name="settings_platform_stat_play_time">Temps de jeu</string>
     <string name="settings_platform_stat_sync">Synchro</string>
@@ -1991,6 +2010,9 @@
 
     <string name="settings_platform_sync_toggle_title">Synchro activée</string>
     <string name="settings_platform_sync_toggle_subtitle">Inclure cette plateforme dans la synchro de la bibliothèque</string>
+    <string name="settings_platform_library_visibility_title">Afficher dans la bibliothèque</string>
+    <string name="settings_platform_library_visibility_subtitle">Lister les jeux de cette plateforme dans l\'accueil et la bibliothèque</string>
+    <string name="settings_platform_stat_source">Source</string>
     <string name="settings_platform_combine_content_title">Combiner le contenu</string>
     <string name="settings_platform_combine_content_subtitle">Tous les jeux dans un seul dossier, toutes les mises à jour et le DLC dans extcontent</string>
     <string name="settings_platform_skip_full_sync_title">Ignorer lors de la synchronisation complète</string>
@@ -1998,6 +2020,7 @@
     <string name="settings_platform_sync_now_title">Synchroniser maintenant</string>
     <string name="settings_platform_sync_now_busy">Synchro en cours...</string>
     <string name="settings_platform_sync_now_subtitle">Synchroniser cette plateforme avec RomM</string>
+    <string name="settings_platform_sync_now_offline">Indisponible tant que le serveur est hors ligne</string>
 
     <string name="settings_platform_download_defaults_title">Téléchargements par défaut</string>
     <string name="settings_platform_download_defaults_subtitle">Types de fichiers présélectionnés</string>
@@ -2021,9 +2044,9 @@
     </plurals>
     <string name="settings_platform_remove_confirm_title">Retirer les fichiers locaux</string>
     <plurals name="settings_platform_remove_confirm_message">
-        <item quantity="one">Supprimer %1$d fichier ROM pour %2$s ? Les jeux resteront dans votre bibliothèque mais devront être retéléchargés pour être joués.</item>
-        <item quantity="many">Supprimer %1$d fichiers ROM pour %2$s ? Les jeux resteront dans votre bibliothèque mais devront être retéléchargés pour être joués.</item>
-        <item quantity="other">Supprimer %1$d fichiers ROM pour %2$s ? Les jeux resteront dans votre bibliothèque mais devront être retéléchargés pour être joués.</item>
+        <item quantity="one">Supprimer %1$d fichier ROM pour %2$s ? Les jeux resteront dans votre bibliothèque mais devront être retéléchargés pour être joués. Les fichiers de votre bibliothèque locale sont conservés.</item>
+        <item quantity="many">Supprimer %1$d fichiers ROM pour %2$s ? Les jeux resteront dans votre bibliothèque mais devront être retéléchargés pour être joués. Les fichiers de votre bibliothèque locale sont conservés.</item>
+        <item quantity="other">Supprimer %1$d fichiers ROM pour %2$s ? Les jeux resteront dans votre bibliothèque mais devront être retéléchargés pour être joués. Les fichiers de votre bibliothèque locale sont conservés.</item>
     </plurals>
     <string name="settings_platform_remove_confirm_action">Supprimer</string>
 
@@ -2502,6 +2525,11 @@
         <item quantity="one">%1$d sauvegarde en attente d\'envoi</item>
         <item quantity="many">%1$d sauvegardes en attente d\'envoi</item>
         <item quantity="other">%1$d sauvegardes en attente d\'envoi</item>
+    </plurals>
+    <plurals name="settings_hard_reset_local_history">
+        <item quantity="one">%1$d sauvegarde ou état en cache d\'un jeu absent du serveur n\'a aucune autre copie et sera supprimé</item>
+        <item quantity="many">%1$d sauvegardes et états en cache de jeux absents du serveur n\'ont aucune autre copie et seront supprimés</item>
+        <item quantity="other">%1$d sauvegardes et états en cache de jeux absents du serveur n\'ont aucune autre copie et seront supprimés</item>
     </plurals>
     <string name="settings_hard_reset_sync_first_connected">Synchronisez-les d\'abord - réinitialiser maintenant les perdrait définitivement.</string>
     <string name="settings_hard_reset_sync_first_disconnected">Reconnectez-vous au serveur et synchronisez-les d\'abord - réinitialiser maintenant les perdrait définitivement.</string>

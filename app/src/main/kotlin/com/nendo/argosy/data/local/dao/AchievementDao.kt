@@ -7,6 +7,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import com.nendo.argosy.data.local.entity.AchievementEntity
+import com.nendo.argosy.data.local.entity.LOCAL_GAME_IDS_SQL
 
 /**
  * Every per-game read and write takes the owning RomM user id.
@@ -108,7 +109,7 @@ interface AchievementDao {
     @Query("DELETE FROM achievements WHERE gameId = :gameId AND ownerUserId = :ownerUserId")
     suspend fun deleteByGameId(gameId: Long, ownerUserId: Long)
 
-    @Query("DELETE FROM achievements WHERE ownerUserId = :ownerUserId")
+    @Query("DELETE FROM achievements WHERE ownerUserId = :ownerUserId AND gameId NOT IN ($LOCAL_GAME_IDS_SQL)")
     suspend fun deleteByOwner(ownerUserId: Long)
 
     @Query("SELECT COUNT(*) FROM achievements WHERE ownerUserId = :sentinel")

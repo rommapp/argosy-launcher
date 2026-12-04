@@ -141,8 +141,6 @@
     <string name="collections_detail_hint_options_hold_swap_screens">Options, hold to Swap Screens</string>
     <!-- Footer hint on dual-screen devices: holding Select swaps the two screens. Verb phrase. -->
     <string name="collections_detail_hint_hold_swap_screens">Hold to Swap Screens</string>
-    <string name="collections_detail_hint_refreshing">Refreshing&#8230;</string>
-    <string name="collections_detail_hint_refresh">Refresh</string>
     <!-- Footer hint. Verb: open the filter and sort panel for the collection's games. -->
     <string name="collections_detail_hint_filter">Filter</string>
     <!-- Label in front of the chips naming the filters in force on the collection. -->
@@ -219,8 +217,6 @@
     <string name="collections_category_hint_unpin">Unpin</string>
     <string name="collections_category_hint_pin">Pin</string>
     <string name="collections_category_hint_jump">Jump</string>
-    <string name="collections_category_hint_refreshing">Refreshing&#8230;</string>
-    <string name="collections_category_hint_refresh">Refresh</string>
     <!-- Footer hint. Verb: open the filter and sort panel for the category's games. -->
     <string name="collections_category_hint_filter">Filter</string>
     <!-- Label in front of the chips naming the filters in force on the category. -->

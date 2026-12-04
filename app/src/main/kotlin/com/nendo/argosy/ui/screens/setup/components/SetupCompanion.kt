@@ -55,7 +55,9 @@ import com.nendo.argosy.ui.screens.setup.AccessibilityContext
 import com.nendo.argosy.ui.screens.setup.AccessibilitySteps
 import com.nendo.argosy.ui.screens.setup.AccessibilityVariant
 import com.nendo.argosy.ui.screens.setup.PermissionContext
+import com.nendo.argosy.ui.screens.setup.ProvidersContext
 import com.nendo.argosy.ui.screens.setup.RommContext
+import com.nendo.argosy.ui.screens.setup.SetupMetadataScan
 import com.nendo.argosy.ui.screens.setup.SetupAccessState
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
@@ -69,6 +71,7 @@ import com.nendo.argosy.ui.theme.reducedMotion
 sealed interface SetupCompanionBody {
     data object Brand : SetupCompanionBody
     data object LibraryContext : SetupCompanionBody
+    data object ProvidersContext : SetupCompanionBody
     data class Permission(val permission: ArgosyPermission, val availability: PermissionAvailability) : SetupCompanionBody
     data class Accessibility(@StringRes val purpose: Int?, val access: SetupAccessState) : SetupCompanionBody
     data class Folder(val path: String, val freeBytes: Long?, val totalBytes: Long?, val exists: Boolean) : SetupCompanionBody
@@ -89,7 +92,9 @@ sealed interface SetupCompanionBody {
         val gameCount: Int,
         val romPath: String?,
         val saveSyncOn: Boolean,
-        val cores: CoreDownloadProgress
+        val cores: CoreDownloadProgress,
+        val localLibrary: Boolean,
+        val scan: SetupMetadataScan
     ) : SetupCompanionBody
 }
 
@@ -159,6 +164,7 @@ private fun CompanionBody(body: SetupCompanionBody) {
             )
         }
         SetupCompanionBody.LibraryContext -> CompanionContextText { RommContext() }
+        SetupCompanionBody.ProvidersContext -> CompanionContextText { ProvidersContext() }
         is SetupCompanionBody.Permission -> Column(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd),
@@ -226,6 +232,8 @@ private fun CompanionBody(body: SetupCompanionBody) {
             romPath = body.romPath,
             saveSyncOn = body.saveSyncOn,
             cores = body.cores,
+            localLibrary = body.localLibrary,
+            scan = body.scan,
         )
         is SetupCompanionBody.Screens -> Column(
             modifier = Modifier.fillMaxWidth(),

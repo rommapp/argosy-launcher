@@ -121,6 +121,16 @@ class RAWebClient internal constructor(
         }
     }
 
+    suspend fun game(apiKey: String, raGameId: Long): RAWebResult<RAWebGame> =
+        call { api.getGame(apiKey, raGameId) }
+
+    /**
+     * [raGameId]'s core achievement definitions from the key alone; no achievement carries an
+     * earned date.
+     */
+    suspend fun gameDefinitions(apiKey: String, raGameId: Long): RAWebResult<RAWebGameProgress> =
+        call { api.getGameExtended(apiKey, raGameId) }
+
     fun clearCache() {
         progressCache.clear()
         commentsCache.clear()

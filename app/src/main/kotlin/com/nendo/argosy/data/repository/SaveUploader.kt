@@ -52,7 +52,8 @@ class SaveUploader @Inject constructor(
     private val conflictDetector: ConflictDetector,
     private val saveCacheManager: dagger.Lazy<SaveCacheManager>,
     private val syncPreferencesRepository: SyncPreferencesRepository,
-    private val emulatorSaveConfigRepository: EmulatorSaveConfigRepository
+    private val emulatorSaveConfigRepository: EmulatorSaveConfigRepository,
+    private val saveOwnershipTracker: com.nendo.argosy.data.sync.SaveOwnershipTracker
 ) {
 
     suspend fun uploadSave(
@@ -149,6 +150,11 @@ class SaveUploader @Inject constructor(
 
         if (!fal.exists(localPath)) {
             Logger.debug(TAG, "[SaveSync] UPLOAD gameId=$gameId | Save file does not exist | path=$localPath")
+            return@withContext SaveSyncResult.NoSaveFound
+        }
+
+        saveOwnershipTracker.otherGameAt(localPath, resolvedEmulatorId, gameId)?.let { owner ->
+            Logger.warn(TAG, "[SaveSync] UPLOAD gameId=$gameId | Save at $localPath was last written by game $owner, not uploading it for this game")
             return@withContext SaveSyncResult.NoSaveFound
         }
 

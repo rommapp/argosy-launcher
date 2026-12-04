@@ -60,22 +60,25 @@ class HomeGridPageRepository @Inject constructor(
         pageDao.getAt(ownerUserId, HomeGridKind.PAGED.name, sortOrder, 0)
 
     private suspend fun ensurePage(ownerUserId: Long?, sortOrder: Int): HomeGridPageEntity =
-        ensureRow(ownerUserId, HomeGridKind.PAGED, sortOrder, 0)
+        ensureRow(ownerUserId, HomeGridKind.PAGED.name, sortOrder, 0)
 
     private suspend fun ensureSection(ownerUserId: Long?, startLine: Int): HomeGridPageEntity =
-        ensureRow(ownerUserId, HomeGridKind.SCROLL, 0, startLine)
+        ensureRow(ownerUserId, HomeGridKind.SCROLL.name, 0, startLine)
+
+    private suspend fun ensureDefaultBackdrop(ownerUserId: Long?): HomeGridPageEntity =
+        ensureRow(ownerUserId, DEFAULT_BACKDROP_KIND, 0, 0)
 
     private suspend fun ensureRow(
         ownerUserId: Long?,
-        kind: HomeGridKind,
+        gridKind: String,
         sortOrder: Int,
         startLine: Int
     ): HomeGridPageEntity {
-        pageDao.getAt(ownerUserId, kind.name, sortOrder, startLine)?.let { return it }
+        pageDao.getAt(ownerUserId, gridKind, sortOrder, startLine)?.let { return it }
         val created = HomeGridPageEntity(
             ownerUserId = ownerUserId,
             sortOrder = sortOrder,
-            gridKind = kind.name,
+            gridKind = gridKind,
             startLine = startLine
         )
         val id = pageDao.insert(created)
@@ -178,5 +181,46 @@ class HomeGridPageRepository @Inject constructor(
     suspend fun removePage(ownerUserId: Long?, sortOrder: Int) {
         pageAt(ownerUserId, sortOrder)?.let { pageDao.delete(it) }
         pageDao.closeGapAfter(ownerUserId, HomeGridKind.PAGED.name, sortOrder)
+    }
+
+    /**
+     * Makes the stored backdrop, blur and dim of the page at [sortOrder] the shared backdrop. A page
+     * following its game's background shares the following, not the image it resolves to today.
+     */
+    suspend fun copyPageBackdropToDefault(ownerUserId: Long?, sortOrder: Int) =
+        copyBackdropToDefault(ownerUserId, pageDao.getAt(ownerUserId, HomeGridKind.PAGED.name, sortOrder, 0))
+
+    suspend fun copySectionBackdropToDefault(ownerUserId: Long?, startLine: Int) =
+        copyBackdropToDefault(ownerUserId, pageDao.getAt(ownerUserId, HomeGridKind.SCROLL.name, 0, startLine))
+
+    private suspend fun copyBackdropToDefault(ownerUserId: Long?, source: HomeGridPageEntity?) {
+        if (source == null || source.backgroundKind == PageBackgroundKind.NONE.name) return
+        val target = ensureDefaultBackdrop(ownerUserId)
+        pageDao.update(
+            target.copy(
+                backgroundKind = source.backgroundKind,
+                backgroundPath = source.backgroundPath,
+                backgroundGameId = source.backgroundGameId,
+                blurPercent = source.blurPercent,
+                dimPercent = source.dimPercent
+            )
+        )
+    }
+
+    suspend fun setDefaultBackdropLook(ownerUserId: Long?, blurPercent: Int?, dimPercent: Int?) {
+        val target = pageDao.getAt(ownerUserId, DEFAULT_BACKDROP_KIND, 0, 0) ?: return
+        pageDao.update(target.copy(blurPercent = blurPercent, dimPercent = dimPercent))
+    }
+
+    suspend fun clearDefaultBackdrop(ownerUserId: Long?) {
+        pageDao.getAt(ownerUserId, DEFAULT_BACKDROP_KIND, 0, 0)?.let { pageDao.delete(it) }
+    }
+
+    companion object {
+        /**
+         * The [HomeGridPageEntity.gridKind] of the one row per account holding the backdrop shared by
+         * every page and section without its own. Never the name of a [HomeGridKind].
+         */
+        const val DEFAULT_BACKDROP_KIND = "DEFAULT_BACKDROP"
     }
 }

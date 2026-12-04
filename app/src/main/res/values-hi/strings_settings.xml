@@ -41,11 +41,11 @@
         <item quantity="other">%d प्लेटफ़ॉर्म</item>
     </plurals>
     <string name="settings_main_storage_title">स्टोरेज</string>
-    <plurals name="settings_main_storage_subtitle_downloaded">
-        <item quantity="one">%d डाउनलोड किया गया</item>
-        <item quantity="other">%d डाउनलोड किए गए</item>
+    <plurals name="settings_main_storage_subtitle_on_device">
+        <item quantity="one">इस डिवाइस पर %d गेम</item>
+        <item quantity="other">इस डिवाइस पर %d गेम</item>
     </plurals>
-    <string name="settings_main_storage_subtitle_empty">कोई डाउनलोड नहीं</string>
+    <string name="settings_main_storage_subtitle_empty">इस डिवाइस पर कोई गेम नहीं</string>
 
     <string name="settings_main_romm_subtitle_unconfigured">सर्वर कॉन्फ़िगर नहीं है</string>
     <string name="settings_main_romm_subtitle_checking">कनेक्शन जाँचा जा रहा है...</string>
@@ -505,8 +505,6 @@
     <string name="settings_saves_secure_saves_title">सिक्योर सेव</string>
     <string name="settings_saves_secure_saves_subtitle_on">Argosy सेव फ़ाइलों को मैनेज और लागू करता है</string>
     <string name="settings_saves_secure_saves_subtitle_off">Argosy लॉन्चर के बाहर मैनेज किए गए सेव सिंक करने की कोशिश करता है</string>
-    <string name="settings_saves_secure_saves_locked_value">अनुपलब्ध</string>
-    <string name="settings_saves_secure_saves_locked_subtitle">RomM सर्वर आवश्यक है</string>
 
     <string name="settings_saves_cache_limit_title">लोकल सेव कैश</string>
     <plurals name="settings_saves_cache_limit_value">
@@ -644,6 +642,22 @@
     <string name="settings_bios_section_platforms">प्लेटफ़ॉर्म</string>
     <string name="settings_bios_empty_notice">अभी तक कोई BIOS फ़ाइल सिंक नहीं हुई। उपलब्ध फ़र्मवेयर जानने के लिए अपनी लाइब्रेरी सिंक करें।</string>
     <string name="settings_bios_footer_note">BIOS फ़ाइलें आपके RomM सर्वर से डाउनलोड होकर लोकल स्टोर होती हैं। इन्हें एमुलेटर डायरेक्टरी में कॉपी करने के लिए \'Distribute\' का उपयोग करें।</string>
+    <string name="settings_bios_empty_notice_local">BIOS फ़ाइलें अपने गेम फ़ोल्डर में या किसी प्लेटफ़ॉर्म फ़ोल्डर में bios नाम के फ़ोल्डर में रखें, फिर इस डिवाइस पर BIOS फ़ाइलें खोजें चुनें।</string>
+    <string name="settings_bios_footer_note_local">Argosy आपके गेम फ़ोल्डर से BIOS फ़ाइलें बिल्ट-इन एमुलेटर के लिए कॉपी करता है। बाहरी एमुलेटर फ़र्मवेयर अपने खुद के BIOS फ़ोल्डर से पढ़ते हैं।</string>
+    <string name="settings_bios_find_local_title">इस डिवाइस पर BIOS फ़ाइलें खोजें</string>
+    <string name="settings_bios_find_local_subtitle">आपके गेम फ़ोल्डर और उसके प्लेटफ़ॉर्म फ़ोल्डरों के bios फ़ोल्डरों में खोजता है</string>
+    <string name="settings_bios_find_local_searching">आपके गेम फ़ोल्डर में खोजा जा रहा है...</string>
+    <string name="settings_bios_find_local_no_folder">कोई गेम फ़ोल्डर सेट नहीं है। सेटिंग्स > स्टोरेज में एक चुनें, फिर दोबारा खोजें।</string>
+    <string name="settings_bios_find_local_none_added">कोई नई BIOS फ़ाइल नहीं मिली</string>
+    <plurals name="settings_bios_find_local_added">
+        <item quantity="one">%d BIOS फ़ाइल जोड़ी गई</item>
+        <item quantity="other">%d BIOS फ़ाइलें जोड़ी गईं</item>
+    </plurals>
+    <plurals name="settings_bios_find_local_wrong_version">
+        <item quantity="one">%1$d फ़ाइल उस संस्करण से अलग है जो बिल्ट-इन एमुलेटर पढ़ता है: %2$s</item>
+        <item quantity="other">%1$d फ़ाइलें उस संस्करण से अलग हैं जो बिल्ट-इन एमुलेटर पढ़ता है: %2$s</item>
+    </plurals>
+    <string name="settings_bios_firmware_from_device">इस डिवाइस से</string>
 
     <string name="settings_bios_firmware_downloaded">डाउनलोड हो गया</string>
     <string name="settings_bios_firmware_downloading">डाउनलोड हो रहा है...</string>
@@ -1045,8 +1059,8 @@
     <string name="settings_storage_local_only_tab_empty_message">यहाँ कोई केवल-लोकल गेम सेव नहीं है।</string>
 
     <plurals name="settings_storage_games_totals_count">
-        <item quantity="one">%d डाउनलोड किया गया</item>
-        <item quantity="other">%d डाउनलोड किए गए</item>
+        <item quantity="one">इस डिवाइस पर %d गेम</item>
+        <item quantity="other">इस डिवाइस पर %d गेम</item>
     </plurals>
     <string name="settings_storage_games_totals_used">%1$s उपयोग हुआ</string>
 
@@ -1056,12 +1070,12 @@
 
     <string name="settings_storage_games_empty_computing_title">स्टोरेज उपयोग की गणना हो रही है...</string>
     <string name="settings_storage_games_empty_computing_message">स्कैन पूरा होते ही यहाँ प्रति-प्लेटफ़ॉर्म गेम आकार दिखेंगे।</string>
-    <string name="settings_storage_games_empty_title">कोई डाउनलोड किया गया गेम नहीं</string>
-    <string name="settings_storage_games_empty_message">अपनी लाइब्रेरी से गेम डाउनलोड करें और प्रति-प्लेटफ़ॉर्म उपयोग यहाँ दिखेगा।</string>
+    <string name="settings_storage_games_empty_title">इस डिवाइस पर कोई गेम नहीं</string>
+    <string name="settings_storage_games_empty_message">इस डिवाइस के गेम यहाँ प्रति-प्लेटफ़ॉर्म उपयोग के साथ दिखते हैं।</string>
 
     <plurals name="settings_storage_games_platform_count">
-        <item quantity="one">%d डाउनलोड किया गया</item>
-        <item quantity="other">%d डाउनलोड किए गए</item>
+        <item quantity="one">%d गेम</item>
+        <item quantity="other">%d गेम</item>
     </plurals>
 
     <!-- ===== Storage: media ===== -->
@@ -1115,8 +1129,8 @@
     <!-- ===== Storage: one console's games ===== -->
 
     <string name="settings_storage_platform_games_loading">लोड हो रहा है...</string>
-    <string name="settings_storage_platform_games_empty_title">कोई डाउनलोड किया गया गेम नहीं</string>
-    <string name="settings_storage_platform_games_empty_message">%1$s के लिए डाउनलोड किए गए गेम यहाँ प्रति-श्रेणी विवरण के साथ दिखेंगे।</string>
+    <string name="settings_storage_platform_games_empty_title">इस डिवाइस पर कोई गेम नहीं</string>
+    <string name="settings_storage_platform_games_empty_message">इस डिवाइस पर %1$s के गेम यहाँ प्रति-श्रेणी विवरण के साथ दिखेंगे।</string>
     <string name="settings_storage_platform_games_tab_empty_message">यहाँ %1$s का कोई गेम संग्रहीत नहीं है।</string>
     <plurals name="settings_storage_platform_games_summary">
         <item quantity="one">%1$d गेम, %2$s</item>
@@ -1787,6 +1801,9 @@
         <item quantity="other">%d गेम</item>
     </plurals>
     <string name="settings_emulators_platform_no_games">कोई गेम नहीं</string>
+    <string name="settings_emulators_platform_source_device">इस डिवाइस पर</string>
+    <string name="settings_emulators_platform_source_server">RomM से</string>
+    <string name="settings_emulators_platform_subtitle_with_source">%1$s - %2$s</string>
     <string name="settings_emulators_platform_unconfigured">कॉन्फ़िगर नहीं है</string>
     <string name="settings_emulators_platform_update_badge">अपडेट</string>
 
@@ -1891,7 +1908,7 @@
     <string name="settings_emulator_options_edit_failed_game_running">इस एमुलेटर में एक गेम चल रहा है। पहले गेम बंद करें</string>
 
     <string name="settings_platform_stat_total_games">लाइब्रेरी में गेम</string>
-    <string name="settings_platform_stat_downloaded">डाउनलोड किए गए</string>
+    <string name="settings_platform_stat_downloaded">इस डिवाइस पर</string>
     <string name="settings_platform_stat_favorites">फ़ेवरेट</string>
     <string name="settings_platform_stat_play_time">खेलने का समय</string>
     <string name="settings_platform_stat_sync">सिंक</string>
@@ -1940,6 +1957,9 @@
 
     <string name="settings_platform_sync_toggle_title">सिंक चालू है</string>
     <string name="settings_platform_sync_toggle_subtitle">इस प्लेटफ़ॉर्म को लाइब्रेरी सिंक में शामिल करें</string>
+    <string name="settings_platform_library_visibility_title">लाइब्रेरी में दिखाएँ</string>
+    <string name="settings_platform_library_visibility_subtitle">इस प्लेटफ़ॉर्म के गेम होम और लाइब्रेरी में दिखाएँ</string>
+    <string name="settings_platform_stat_source">स्रोत</string>
     <string name="settings_platform_combine_content_title">सामग्री मिलाएँ</string>
     <string name="settings_platform_combine_content_subtitle">सभी गेम एक फ़ोल्डर में, सभी अपडेट और DLC extcontent में</string>
     <string name="settings_platform_skip_full_sync_title">पूर्ण सिंक में छोड़ें</string>
@@ -1947,6 +1967,7 @@
     <string name="settings_platform_sync_now_title">अभी सिंक करें</string>
     <string name="settings_platform_sync_now_busy">सिंक चल रही है...</string>
     <string name="settings_platform_sync_now_subtitle">इस प्लेटफ़ॉर्म को RomM के साथ सिंक करें</string>
+    <string name="settings_platform_sync_now_offline">सर्वर ऑफ़लाइन रहने तक उपलब्ध नहीं</string>
 
     <string name="settings_platform_download_defaults_title">डाउनलोड डिफ़ॉल्ट</string>
     <string name="settings_platform_download_defaults_subtitle">पहले से चुनी गई फ़ाइल टाइप</string>
@@ -1968,8 +1989,8 @@
     </plurals>
     <string name="settings_platform_remove_confirm_title">लोकल फ़ाइलें हटाएँ</string>
     <plurals name="settings_platform_remove_confirm_message">
-        <item quantity="one">%2$s के लिए %1$d ROM फ़ाइल हटाएँ? गेम आपकी लाइब्रेरी में बने रहेंगे लेकिन खेलने के लिए फिर से डाउनलोड करने होंगे।</item>
-        <item quantity="other">%2$s के लिए %1$d ROM फ़ाइलें हटाएँ? गेम आपकी लाइब्रेरी में बने रहेंगे लेकिन खेलने के लिए फिर से डाउनलोड करने होंगे।</item>
+        <item quantity="one">%2$s के लिए %1$d ROM फ़ाइल हटाएँ? गेम आपकी लाइब्रेरी में बने रहेंगे लेकिन खेलने के लिए फिर से डाउनलोड करने होंगे। आपकी लोकल लाइब्रेरी की फ़ाइलें रखी जाएँगी।</item>
+        <item quantity="other">%2$s के लिए %1$d ROM फ़ाइलें हटाएँ? गेम आपकी लाइब्रेरी में बने रहेंगे लेकिन खेलने के लिए फिर से डाउनलोड करने होंगे। आपकी लोकल लाइब्रेरी की फ़ाइलें रखी जाएँगी।</item>
     </plurals>
     <string name="settings_platform_remove_confirm_action">हटाएँ</string>
 
@@ -2439,6 +2460,10 @@
     <plurals name="settings_hard_reset_pending_uploads">
         <item quantity="one">%1$d सेव अपलोड होने के लिए प्रतीक्षारत</item>
         <item quantity="other">%1$d सेव अपलोड होने के लिए प्रतीक्षारत</item>
+    </plurals>
+    <plurals name="settings_hard_reset_local_history">
+        <item quantity="one">बिना सर्वर वाले गेम का %1$d कैश किया गया सेव या स्टेट, जिसकी कोई दूसरी कॉपी नहीं है, हट जाएगा</item>
+        <item quantity="other">बिना सर्वर वाले गेम्स के %1$d कैश किए गए सेव और स्टेट, जिनकी कोई दूसरी कॉपी नहीं है, हट जाएँगे</item>
     </plurals>
     <string name="settings_hard_reset_sync_first_connected">पहले इन्हें सिंक करें - अभी रीसेट करने से ये हमेशा के लिए मिट जाएँगे।</string>
     <string name="settings_hard_reset_sync_first_disconnected">पहले सर्वर से फिर जुड़ें और इन्हें सिंक करें - अभी रीसेट करने से ये हमेशा के लिए मिट जाएँगे।</string>

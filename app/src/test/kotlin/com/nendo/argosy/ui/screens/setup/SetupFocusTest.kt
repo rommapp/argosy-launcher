@@ -226,9 +226,23 @@ class SetupFocusTest {
     }
 
     @Test
-    fun `the local library row is never a stop`() {
+    fun `the local library row is a stop below the RomM row and holds focus once chosen`() {
         val choice = SetupUiState(page = SetupPage.LIBRARY)
-        assertEquals(listOf(SetupTarget.RommSource), contentTargetsFor(choice))
+        assertEquals(listOf(SetupTarget.RommSource, SetupTarget.LocalSource), contentTargetsFor(choice))
+        assertEquals(SetupTarget.RommSource, focusedTarget(choice))
+        val local = choice.copy(libraryChoice = LibraryChoice.LOCAL)
+        assertEquals(SetupTarget.LocalSource, focusedTarget(local))
+        val confirmed = local.copy(facts = SetupFacts(libraryLocal = true))
+        assertEquals(primary, focusedTarget(confirmed))
+    }
+
+    @Test
+    fun `the providers page stops on each field and opens on the first until seen`() {
+        val unseen = SetupUiState(page = SetupPage.METADATA_PROVIDERS)
+        assertEquals(ProviderField.entries.map { SetupTarget.Provider(it) }, contentTargetsFor(unseen))
+        assertEquals(SetupTarget.Provider(ProviderField.IGDB_CLIENT_ID), focusedTarget(unseen))
+        val seen = unseen.copy(facts = SetupFacts(pagesSeen = setOf("metadata_providers")))
+        assertEquals(primary, focusedTarget(seen))
     }
 
     @Test

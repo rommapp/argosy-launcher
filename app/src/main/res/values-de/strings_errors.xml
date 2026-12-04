@@ -28,7 +28,7 @@
     <string name="error_restore_cached_save_restore_failed">Spielstand konnte nicht wiederhergestellt werden</string>
 
     <string name="error_download_game_not_found">Spiel nicht gefunden</string>
-    <string name="error_download_game_not_synced">Spiel ist nicht mit RomM synchronisiert</string>
+    <string name="error_download_game_not_synced">Dieses Spiel ist nur auf diesem Gerät, daher gibt es nichts herunterzuladen</string>
     <string name="error_download_invalid_file_type">Ungültiger Dateityp: .%1$s</string>
     <string name="error_download_rom_info_fetch_failed">ROM-Informationen konnten nicht abgerufen werden: %1$s</string>
     <string name="error_download_no_discs_found">Keine Discs für dieses Multi-Disc-Spiel gefunden</string>

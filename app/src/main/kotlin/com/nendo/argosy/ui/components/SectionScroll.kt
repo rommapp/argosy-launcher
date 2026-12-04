@@ -311,13 +311,14 @@ fun SectionHeaderLockScroll(
     sections: List<ListSection>,
     headerListIndexOf: (ListSection) -> Int,
     headerListIndices: Set<Int>,
-    isTouchMode: Boolean = false
+    isTouchMode: Boolean = false,
+    bottomInset: Dp = 0.dp
 ) {
     var previousSection by remember(listState) { mutableIntStateOf(Int.MIN_VALUE) }
     var isInitialPass by remember(listState) { mutableStateOf(true) }
     val touchMode by rememberUpdatedState(isTouchMode)
     val reduced by rememberUpdatedState(reducedMotion())
-    val footerPx = footerOverlapPx()
+    val footerPx = footerOverlapPx() + with(LocalDensity.current) { bottomInset.roundToPx() }
 
     LaunchedEffect(focusedIndex, sections, footerPx) {
         val sectionIndex = sections.indexOfLast { focusedIndex >= it.focusStartIndex }
@@ -448,13 +449,14 @@ fun SectionFocusedScroll(
     focusedIndex: Int,
     focusToListIndex: (Int) -> Int,
     sections: List<ListSection>,
-    isTouchMode: Boolean = false
+    isTouchMode: Boolean = false,
+    bottomInset: Dp = 0.dp
 ) {
     var previousFocusIndex by remember { mutableIntStateOf(focusedIndex) }
     var isInitialPass by remember(listState) { mutableStateOf(true) }
     val touchMode by rememberUpdatedState(isTouchMode)
     val reduced by rememberUpdatedState(reducedMotion())
-    val footerPx = footerOverlapPx()
+    val footerPx = footerOverlapPx() + with(LocalDensity.current) { bottomInset.roundToPx() }
 
     LaunchedEffect(focusedIndex, footerPx) {
         val jumped = abs(focusedIndex - previousFocusIndex) > 1

@@ -11,6 +11,7 @@ import com.nendo.argosy.ui.components.RECENTLY_ADDED_DAYS
 import com.nendo.argosy.ui.components.TileFilterRow
 import com.nendo.argosy.ui.components.filterChoiceIndex
 import com.nendo.argosy.ui.components.selectedFilterKeys
+import com.nendo.argosy.ui.components.standingPlatformKeys
 import com.nendo.argosy.ui.components.tileFilterRows
 import com.nendo.argosy.ui.components.withFilterChoice
 import com.nendo.argosy.ui.components.withFilterKeys
@@ -67,20 +68,26 @@ class TileFilterController(
             )
         }
         scope.launch {
-            val options = optionsFor(row)
+            val featureOptions = if (row == TileFilterRow.PLAY_STATUS) null else filterOptions?.invoke()
+            val options = optionsFor(row, featureOptions)
             write { state ->
                 val picker = state.filterPicker?.takeIf { it.tileId == tile.id && it.row == row }
                     ?: return@write state
-                state.copy(filterPicker = picker.copy(options = options, isLoading = false))
+                val selected = if (row == TileFilterRow.PLATFORMS && featureOptions != null) {
+                    featureOptions.platforms.standingPlatformKeys(picker.selected)
+                } else {
+                    picker.selected
+                }
+                state.copy(filterPicker = picker.copy(options = options, selected = selected, isLoading = false))
             }
         }
     }
 
-    private suspend fun optionsFor(row: TileFilterRow): List<FilterOption> {
+    private fun optionsFor(row: TileFilterRow, options: FeatureFilterOptions?): List<FilterOption> {
         if (row == TileFilterRow.PLAY_STATUS) {
             return CompletionStatus.entries.map { FilterOption(key = it.apiValue, labelRes = it.labelRes) }
         }
-        val options = filterOptions?.invoke() ?: return emptyList()
+        if (options == null) return emptyList()
         return when (row) {
             TileFilterRow.PLATFORMS -> options.platforms.map { FilterOption(key = it.id.toString(), label = it.label) }
             TileFilterRow.GENRES -> options.genres.map { FilterOption(key = it, label = it) }

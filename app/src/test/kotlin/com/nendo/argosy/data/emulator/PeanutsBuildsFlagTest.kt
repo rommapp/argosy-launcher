@@ -40,9 +40,11 @@ class PeanutsBuildsFlagTest {
         val prefs = mockk<UserPreferences> { every { peanutsBuildPath } returns buildFolder.root.absolutePath }
         coEvery { gameDao.getWithTitleIdOnPlatforms(listOf(switchPlatformId)) } returns listOf(switchGame())
         return PeanutsBuilds(
-            titleIdExtractor = mockk {
-                every { extractTitleIdWithSource(any(), any(), any()) } returns TitleIdResult(builtTitleId, fromBinary = true)
-            },
+            switchContentReader = SwitchContentReader(
+                mockk {
+                    every { extractTitleIdWithSource(any(), any(), any()) } returns TitleIdResult(builtTitleId, fromBinary = true)
+                }
+            ),
             gameDao = gameDao,
             platformDao = mockk<PlatformDao> { coEvery { getAllPlatforms() } returns listOf(switchPlatform()) },
             platformFolderResolver = mockk<PlatformFolderResolver> { coEvery { storageBase() } returns null },
@@ -52,7 +54,8 @@ class PeanutsBuildsFlagTest {
             },
             emulatorConfigDao = mockk<EmulatorConfigDao>(relaxed = true),
             preferencesRepository = mockk<UserPreferencesRepository> { every { userPreferences } returns flowOf(prefs) },
-            playSessionTracker = dagger.Lazy { mockk<PlaySessionTracker>(relaxed = true) }
+            playSessionTracker = dagger.Lazy { mockk<PlaySessionTracker>(relaxed = true) },
+            fileAccessLayer = mockk(relaxed = true)
         )
     }
 

@@ -71,6 +71,7 @@
 
     <string name="gamedetail_footer_saves_syncing">Sincronizando...</string>
     <string name="gamedetail_footer_saves_sync">Sincronizar</string>
+    <string name="gamedetail_footer_saves_manage">Gestionar</string>
 
     <string name="gamedetail_footer_menu_unfavorite">Quitar de favoritos</string>
     <string name="gamedetail_footer_menu_favorite">Favorito</string>
@@ -234,7 +235,9 @@
     <string name="gamedetail_more_options_unlink_from_launcher">Desvincular de %1$s</string>
     <string name="gamedetail_more_options_unlink_launcher_fallback">Launcher</string>
     <string name="gamedetail_more_options_delete_download">Eliminar descarga</string>
+    <string name="gamedetail_more_options_delete_local_game">Eliminar juego</string>
     <string name="gamedetail_more_options_remove_from_library">Quitar de la biblioteca</string>
+    <string name="gamedetail_more_options_remove_original">Quitar archivo original</string>
     <string name="gamedetail_more_options_show">Mostrar</string>
     <string name="gamedetail_more_options_hide">Ocultar</string>
 
@@ -533,6 +536,7 @@
     <string name="gamedetail_notice_redownload_started">Nueva descarga iniciada</string>
     <string name="gamedetail_notice_apk_install_failed">No se pudo instalar el APK</string>
     <string name="gamedetail_notice_download_deleted">Descarga eliminada</string>
+    <string name="gamedetail_notice_game_deleted">Juego eliminado</string>
     <string name="gamedetail_notice_removed_from_library">Quitado de la biblioteca</string>
     <string name="gamedetail_notice_remove_failed">No se pudo quitar este juego</string>
     <string name="gamedetail_notice_game_data_refreshed">Datos del juego actualizados</string>

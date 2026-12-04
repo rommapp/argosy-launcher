@@ -1,5 +1,6 @@
 package com.nendo.argosy.data.local.entity
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -22,6 +23,11 @@ import java.time.Instant
         )
     ]
 )
+/**
+ * A firmware file Argosy tracks. A server row carries the RomM [rommId] and server [filePath]. A
+ * row with [isLocal] was found on the device: [filePath] is the file it was copied from and
+ * [rommId] is the negated row id.
+ */
 data class FirmwareEntity(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
@@ -35,5 +41,7 @@ data class FirmwareEntity(
     val sha1Hash: String?,
     val localPath: String? = null,
     val downloadedAt: Instant? = null,
-    val lastVerifiedAt: Instant? = null
+    val lastVerifiedAt: Instant? = null,
+    @ColumnInfo(defaultValue = "0")
+    val isLocal: Boolean = false
 )

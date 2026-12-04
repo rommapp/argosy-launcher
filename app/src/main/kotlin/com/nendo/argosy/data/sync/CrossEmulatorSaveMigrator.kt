@@ -10,6 +10,7 @@ import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.SaveCacheDao
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.SaveCacheEntity
+import com.nendo.argosy.data.platform.PlatformDefinitions
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.repository.ActiveSaveRepository
 import com.nendo.argosy.data.repository.SaveCacheManager
@@ -178,6 +179,10 @@ class CrossEmulatorSaveMigrator @Inject constructor(
             Logger.info(TAG, "[SaveSync] MIGRATE gameId=$gameId | target save belongs to another account, leaving it | path=$path")
             return Outcome.Untouched
         }
+        saveOwnershipTracker.otherGameAt(path, migration.targetEmulatorId, gameId)?.let { owner ->
+            Logger.info(TAG, "[SaveSync] MIGRATE gameId=$gameId | target save was last written by game $owner, not adopting it | path=$path")
+            return Outcome.Untouched
+        }
         Logger.info(TAG, "[SaveSync] MIGRATE gameId=$gameId | target save changed outside Argosy, adopting it; active cache id=${migration.active.id} stays as history | path=$path")
         val cached = withContext(NonCancellable) {
             saveCacheManager.cacheCurrentSave(
@@ -212,7 +217,9 @@ class CrossEmulatorSaveMigrator @Inject constructor(
             is SigilCollect.Found -> prepared.data
             else -> {
                 Logger.warn(TAG, "[SaveSync] MIGRATE gameId=$gameId | cache id=${active.id} (format=${active.saveFormat}) gave no unit under ${migration.source.layout}: $prepared")
-                return placeSameShapeOrRefuse(migration)
+                switchTitleFolderUpload(migration.game.platformSlug, active)?.also {
+                    Logger.info(TAG, "[SaveSync] MIGRATE gameId=$gameId | cache id=${active.id} is a Switch title-folder upload, restoring it as it is")
+                } ?: return placeSameShapeOrRefuse(migration)
             }
         }
         return when (val restored = sigilSaveHandler.restoreInto(migration.target, gameId, unit)) {
@@ -235,6 +242,17 @@ class CrossEmulatorSaveMigrator @Inject constructor(
             ?: return refuse(migration.launch, Refusal.UNSUPPORTED_FORMAT)
         Logger.info(TAG, "[SaveSync] MIGRATE gameId=${migration.game.id} | Sigil cannot convert cache id=${migration.active.id}, placing the single .$extension file the way a launch always has")
         return placeLegacy(migration.launch, extension, onFailure = Refusal.UNSUPPORTED_FORMAT)
+    }
+
+    private suspend fun switchTitleFolderUpload(platformSlug: String, active: SaveCacheEntity): ByteArray? {
+        if (PlatformDefinitions.getCanonicalSlug(platformSlug) !in SWITCH_FAMILY) return null
+        if (active.saveFormat == SaveCacheEntity.FORMAT_NEUTRAL) return null
+        val names = saveCacheManager.nativeFiles(active)?.keys ?: return null
+        if (names.isEmpty() || names.any { '/' !in it }) return null
+        val root = names.map { it.substringBefore('/') }.distinct().singleOrNull() ?: return null
+        if (!TITLE_ID.matches(root)) return null
+        val file = saveCacheManager.getCacheFile(active)
+        return withContext(Dispatchers.IO) { file.takeIf { it.isFile }?.readBytes() }
     }
 
     private suspend fun singleNativeFileExtension(active: SaveCacheEntity): String? {
@@ -313,5 +331,7 @@ class CrossEmulatorSaveMigrator @Inject constructor(
 
     private companion object {
         const val TAG = "CrossEmulatorSaveMigrator"
+        val SWITCH_FAMILY = setOf("switch", "switch2")
+        val TITLE_ID = Regex("[0-9A-Fa-f]{16}")
     }
 }

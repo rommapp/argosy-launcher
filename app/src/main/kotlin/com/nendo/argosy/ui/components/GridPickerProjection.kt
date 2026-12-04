@@ -119,6 +119,9 @@ fun CustomGridState.isCurrentEntry(chooser: PageChooserState, entry: PageChooser
     return isCurrentChoice(action, chooserSettings(chooser), chooser.gameId, focusedCollection?.focusGameId)
 }
 
+fun CustomGridState.sharedBackdropActions(chooser: PageChooserState): List<PageChooserAction> =
+    sharedBackdropActions(chooserSettings(chooser), defaultBackdrop)
+
 fun CustomGridState.initialChooserFocus(chooser: PageChooserState, entries: List<PageChooserEntry>): Int =
     initialChoiceIndex(entries, isCurrent = { isCurrentEntry(chooser, it) }, isChoosable = { !it.isHeader })
 
@@ -157,6 +160,9 @@ fun isCurrentChoice(
         settings.backgroundPath == null && openedGameId != null && settings.backgroundGameId == openedGameId
     is PageChooserAction.UseFocusGame -> action.gameId == focusGameId
     is PageChooserAction.UseDecorArt -> false
+    PageChooserAction.UseBackdropForAllPages,
+    PageChooserAction.UseDefaultBackdrop,
+    PageChooserAction.ClearDefaultBackdrop -> false
 }
 
 private fun CustomGridState.folderChooserUi(chooser: FolderChooserState): FullScreenPickerUi =

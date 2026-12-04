@@ -35,6 +35,8 @@ import com.nendo.argosy.ui.screens.settings.sections.aboutLayout
 import com.nendo.argosy.ui.screens.settings.sections.jellyfinLayout
 import com.nendo.argosy.ui.screens.settings.sections.NavidromeLayoutState
 import com.nendo.argosy.ui.screens.settings.sections.navidromeLayout
+import com.nendo.argosy.ui.screens.settings.sections.MetadataProvidersLayoutState
+import com.nendo.argosy.ui.screens.settings.sections.metadataProvidersLayout
 import com.nendo.argosy.ui.screens.settings.sections.permissionsLayout
 import com.nendo.argosy.ui.screens.settings.sections.raLayout
 import com.nendo.argosy.ui.screens.settings.sections.rommFocusIndexOf
@@ -182,6 +184,15 @@ internal fun settingsSearchSource(section: SettingsSection): SettingsSearchSourc
         keyOf = { it.key },
         reachable = { !it.retroAchievements.showLoginForm },
         open = { it.navigateToSection(SettingsSection.RETRO_ACHIEVEMENTS) }
+    )
+    SettingsSection.METADATA_PROVIDERS -> SettingsSearchSource.Rows(
+        section = SettingsSection.METADATA_PROVIDERS,
+        path = listOf(R.string.settings_metadata_search_crumb),
+        layout = metadataProvidersLayout,
+        stateOf = { MetadataProvidersLayoutState.from(it) },
+        keyOf = { it.key },
+        reachable = { it.metadataProviders.igdbEditor == null },
+        open = { it.navigateToSection(SettingsSection.METADATA_PROVIDERS) }
     )
     SettingsSection.STORAGE -> SettingsSearchSource.Rows(
         section = SettingsSection.STORAGE,
@@ -458,6 +469,7 @@ internal fun settingsSearchSource(section: SettingsSection): SettingsSearchSourc
     )
     SettingsSection.DRIVERS -> SettingsSearchSource.NotSearchable(SettingsSection.DRIVERS)
     SettingsSection.MANAGED_INSTALLERS -> SettingsSearchSource.NotSearchable(SettingsSection.MANAGED_INSTALLERS)
+    SettingsSection.MISSING_ROMS -> SettingsSearchSource.NotSearchable(SettingsSection.MISSING_ROMS)
     SettingsSection.ABOUT -> SettingsSearchSource.Rows(
         section = SettingsSection.ABOUT,
         path = listOf(R.string.settings_search_crumb_about),

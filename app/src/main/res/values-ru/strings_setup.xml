@@ -12,7 +12,7 @@
     <string name="setup_library_romm_row_title">Войти в RomM</string>
     <string name="setup_library_romm_row_subtitle">Ваша библиотека, сохранения и игровое время с синхронизацией</string>
     <string name="setup_library_local_row_title">Использовать игры на этом устройстве</string>
-    <string name="setup_library_local_row_unavailable">Недоступно</string>
+    <string name="setup_library_local_row_subtitle">Просканировать папку и заполнить сведения и обложки игр</string>
     <string name="setup_library_context_downloads">Скачивает игры из вашей библиотеки</string>
     <string name="setup_library_context_saves">Синхронизирует сохранения до и после игры</string>
     <string name="setup_library_context_play_time">Сохраняет игровое время на всех устройствах</string>

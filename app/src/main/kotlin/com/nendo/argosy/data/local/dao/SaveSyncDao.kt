@@ -214,6 +214,12 @@ interface SaveSyncDao {
     suspend fun countWithPaths(): Int
 
     @Query("""
+        UPDATE save_sync SET localSavePath = :newPrefix || SUBSTR(localSavePath, LENGTH(:oldPrefix) + 1)
+        WHERE localSavePath = :oldPrefix OR SUBSTR(localSavePath, 1, LENGTH(:oldPrefix) + 1) = :oldPrefix || '/'
+    """)
+    suspend fun relocateLocalSavePaths(oldPrefix: String, newPrefix: String)
+
+    @Query("""
         SELECT * FROM save_sync
         WHERE ownerUserId IS NULL OR ownerUserId IS :ownerUserId
         ORDER BY lastSyncedAt DESC, gameId ASC

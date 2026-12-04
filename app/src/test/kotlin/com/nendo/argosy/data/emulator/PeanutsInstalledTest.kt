@@ -13,28 +13,45 @@ import org.junit.Test
 
 class PeanutsInstalledTest {
 
-    private val built = setOf("0100F2C0115B6000")
+    private val built = setOf("0100F2C0115B6000", "040074A01BF12000")
 
     @Test
     fun `a built game launched with Peanuts counts as installed`() {
-        assertTrue(PeanutsBuilds.isPlayableInPeanuts(built, "0100F2C0115B6000", "peanuts"))
+        assertTrue(PeanutsBuilds.isPlayableInNativeApp(built, "switch", "0100F2C0115B6000", "peanuts"))
     }
 
     @Test
     fun `a built game launched with Eden still needs its dump`() {
-        assertFalse(PeanutsBuilds.isPlayableInPeanuts(built, "0100F2C0115B6000", "eden"))
-        assertFalse(PeanutsBuilds.isPlayableInPeanuts(built, "0100F2C0115B6000", null))
+        assertFalse(PeanutsBuilds.isPlayableInNativeApp(built, "switch", "0100F2C0115B6000", "eden"))
+        assertFalse(PeanutsBuilds.isPlayableInNativeApp(built, "switch", "0100F2C0115B6000", null))
     }
 
     @Test
     fun `an unbuilt game launched with Peanuts is not installed`() {
-        assertFalse(PeanutsBuilds.isPlayableInPeanuts(built, "01007EF00011E000", "peanuts"))
-        assertFalse(PeanutsBuilds.isPlayableInPeanuts(built, null, "peanuts"))
+        assertFalse(PeanutsBuilds.isPlayableInNativeApp(built, "switch", "01007EF00011E000", "peanuts"))
+        assertFalse(PeanutsBuilds.isPlayableInNativeApp(built, "switch", null, "peanuts"))
     }
 
     @Test
     fun `a game whose stored id is its update matches the base build`() {
-        assertTrue(PeanutsBuilds.isPlayableInPeanuts(built, "0100f2c0115b6800", "peanuts"))
+        assertTrue(PeanutsBuilds.isPlayableInNativeApp(built, "switch", "0100f2c0115b6800", "peanuts"))
+    }
+
+    @Test
+    fun `a built Switch 2 game launched with Banana counts as installed`() {
+        assertTrue(PeanutsBuilds.isPlayableInNativeApp(built, "switch2", "040074A01BF12000", "banana_native"))
+    }
+
+    @Test
+    fun `a built Switch 2 game launched with Eden NX2 still needs its dump`() {
+        assertFalse(PeanutsBuilds.isPlayableInNativeApp(built, "switch2", "040074A01BF12000", "eden_nx2"))
+    }
+
+    @Test
+    fun `each platform only counts builds of its own native app`() {
+        assertFalse(PeanutsBuilds.isPlayableInNativeApp(built, "switch", "040074A01BF12000", "peanuts"))
+        assertFalse(PeanutsBuilds.isPlayableInNativeApp(built, "switch2", "0100F2C0115B6000", "banana_native"))
+        assertFalse(PeanutsBuilds.isPlayableInNativeApp(built, "switch2", "040074A01BF12000", "peanuts"))
     }
 
     @Test

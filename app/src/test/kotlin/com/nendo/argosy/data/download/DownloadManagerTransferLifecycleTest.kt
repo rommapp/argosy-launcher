@@ -7,6 +7,7 @@ import com.nendo.argosy.data.local.dao.GameDiscDao
 import com.nendo.argosy.data.local.dao.GameFileDao
 import com.nendo.argosy.data.local.entity.DownloadQueueEntity
 import com.nendo.argosy.data.local.entity.GameEntity
+import com.nendo.argosy.data.local.entity.RomPathOwnerRow
 import com.nendo.argosy.data.platform.PlatformFolderResolver
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
@@ -186,8 +187,8 @@ class DownloadManagerTransferLifecycleTest {
         coEvery { folders.storageBase() } returns destination
         coEvery { folders.downloadDirForGame(any(), any()) } returns destination
         coEvery { gameDao.getById(any()) } returns null
-        coEvery { gameDao.getByPath(any()) } answers {
-            existingOwner?.takeIf { firstArg<String>() == File(destination, "fixture.bin").absolutePath }
+        coEvery { gameDao.getAllRomPathOwners() } answers {
+            listOfNotNull(existingOwner?.let { RomPathOwnerRow(it.id, File(destination, "fixture.bin").absolutePath) })
         }
         coEvery { gameDao.updateLocalPath(any(), any(), any(), any(), any()) } answers {
             linkedPath = arg(1)

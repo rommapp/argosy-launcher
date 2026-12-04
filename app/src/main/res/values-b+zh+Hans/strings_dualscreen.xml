@@ -253,7 +253,6 @@
     <string name="dual_library_grid_header">%1$s（%2$d）</string>
     <string name="dual_library_grid_active_filters_label">筛选：</string>
     <string name="dual_library_grid_empty_title">还没有游戏</string>
-    <string name="dual_library_grid_empty_body">在设置中从Rom Manager同步你的游戏库</string>
     <string name="dual_library_grid_empty_filtered_body">筛选条件：%1$s</string>
     <string name="dual_library_grid_empty_filtered_hint">更改筛选</string>
     <plurals name="dual_library_grid_filter_count">

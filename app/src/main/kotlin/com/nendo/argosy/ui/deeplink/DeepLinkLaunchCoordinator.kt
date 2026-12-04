@@ -5,6 +5,7 @@ import com.nendo.argosy.R
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.remote.romm.ConnectionState
 import com.nendo.argosy.data.remote.romm.RomMRepository
+import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.domain.model.DeepLinkRequest
 import com.nendo.argosy.domain.usecase.game.DeepLinkResolution
 import com.nendo.argosy.domain.usecase.game.ResolveDeepLinkGameUseCase
@@ -25,14 +26,15 @@ sealed interface DeepLinkLaunch {
  * Resolves an external launch request, and gates it on RomM connectivity.
  *
  * [resolve] maps the request to a game id. [awaitConnectionIfSyncing] waits up to
- * [CONNECT_TIMEOUT_MS] for a connection when save sync is enabled, so a deep link arriving
+ * [CONNECT_TIMEOUT_MS] for a connection when save sync is enabled and the game is server-backed, so a deep link arriving
  * during a cold start does not launch before the pre-launch pull can run. On timeout it
  * returns anyway and logs a warning; the caller still launches.
  */
 class DeepLinkLaunchCoordinator @Inject constructor(
     private val resolveDeepLinkGame: ResolveDeepLinkGameUseCase,
     private val romMRepository: RomMRepository,
-    private val preferencesRepository: UserPreferencesRepository
+    private val preferencesRepository: UserPreferencesRepository,
+    private val gameRepository: GameRepository
 ) {
     suspend fun resolve(request: DeepLinkRequest): DeepLinkLaunch {
         val resolution = resolveDeepLinkGame(request)
@@ -52,9 +54,11 @@ class DeepLinkLaunchCoordinator @Inject constructor(
         }
     }
 
-    suspend fun awaitConnectionIfSyncing() {
+    suspend fun awaitConnectionIfSyncing(gameId: Long) {
         if (romMRepository.isConnected()) return
+        if (!romMRepository.serverState.value.isConfigured) return
         if (!preferencesRepository.userPreferences.first().saveSyncEnabled) return
+        if (gameRepository.getById(gameId)?.isServerBacked != true) return
 
         val connected = withTimeoutOrNull(CONNECT_TIMEOUT_MS) {
             romMRepository.connectionState.first { it is ConnectionState.Connected }

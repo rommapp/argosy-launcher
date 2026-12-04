@@ -4,6 +4,7 @@ import com.nendo.argosy.domain.model.GridCell
 import com.nendo.argosy.domain.model.HomeGridKind
 import com.nendo.argosy.domain.model.HomeTile
 import com.nendo.argosy.domain.model.RaTileContent
+import com.nendo.argosy.ui.components.GridBackdrop
 import com.nendo.argosy.ui.components.GridPageSettings
 import com.nendo.argosy.ui.components.RaTileStatus
 import com.nendo.argosy.ui.components.TileCollectionUi
@@ -44,6 +45,9 @@ class HomeFirstFrameCache @Inject constructor() {
 
     @Volatile
     var sectionSettings: Map<Int, GridPageSettings>? = null
+
+    @Volatile
+    var defaultBackdrop: GridBackdrop? = null
 
     @Volatile
     var focus: HomeFocusSnapshot? = null

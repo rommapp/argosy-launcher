@@ -1,12 +1,15 @@
 package com.nendo.argosy.data.repository
 
+import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.SaveCacheDao
 import com.nendo.argosy.data.local.dao.SaveSyncDao
+import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.SaveCacheEntity
 import com.nendo.argosy.data.local.entity.SaveSyncEntity
 import com.nendo.argosy.data.sync.SaveClaim
 import com.nendo.argosy.data.sync.SaveOwnershipTracker
 import io.mockk.coEvery
+import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -18,7 +21,12 @@ class ActiveSaveDiskJudgeTest {
     private val saveCacheDao: SaveCacheDao = mockk(relaxed = true)
     private val saveSyncDao: SaveSyncDao = mockk(relaxed = true)
     private val ownership: SaveOwnershipTracker = mockk(relaxed = true)
-    private val judge = ActiveSaveDiskJudge(saveCacheDao, saveSyncDao, ownership)
+    private val gameDao: GameDao = mockk(relaxed = true)
+    private val judge = ActiveSaveDiskJudge(saveCacheDao, saveSyncDao, ownership, gameDao)
+
+    private fun game(rommId: Long?): GameEntity = mockk {
+        every { isServerBacked } returns (rommId != null)
+    }
 
     private val target = SaveCacheEntity(
         id = 50L,
@@ -38,6 +46,8 @@ class ActiveSaveDiskJudgeTest {
         coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any()) } returns null
         coEvery { saveCacheDao.getAllByGameChannelAndHash(any(), any(), any(), any()) } returns emptyList()
         coEvery { ownership.claim(any(), any()) } returns SaveClaim.Unowned
+        coEvery { ownership.otherGameAt(any(), any(), any()) } returns null
+        coEvery { gameDao.getById(GAME_ID) } returns game(rommId = 100L)
     }
 
     private suspend fun verdict(diskHash: String, secureSaves: Boolean) =
@@ -94,6 +104,33 @@ class ActiveSaveDiskJudgeTest {
 
         assertEquals(DiskVerdict.Foreign, verdict("disk", secureSaves = false))
         assertEquals(DiskVerdict.ProtectThenRestore, verdict("disk", secureSaves = true))
+    }
+
+    @Test
+    fun `a newer flagless version is progress for a local game and not for a server-backed one`() = runTest {
+        val newer = target.copy(id = 71L, cachedAt = Instant.parse("2026-10-02T00:00:00Z"), contentHash = "disk", needsRemoteSync = false, rommSaveId = null)
+        coEvery { saveCacheDao.getAllByGameChannelAndHash(GAME_ID, OWNER, "autosave", "disk") } returns listOf(newer)
+
+        assertEquals(DiskVerdict.ProtectThenRestore, verdict("disk", secureSaves = true))
+
+        coEvery { gameDao.getById(GAME_ID) } returns game(rommId = null)
+        assertEquals(DiskVerdict.Progress(71L), verdict("disk", secureSaves = true))
+        assertEquals(DiskVerdict.Progress(71L), verdict("disk", secureSaves = false))
+    }
+
+    @Test
+    fun `a differing disk another game last wrote is never adopted and is protected then restored`() = runTest {
+        coEvery { ownership.otherGameAt(PATH, EMULATOR, GAME_ID) } returns 2L
+
+        assertEquals(DiskVerdict.ProtectThenRestore, verdict("disk", secureSaves = false))
+        assertEquals(DiskVerdict.ProtectThenRestore, verdict("disk", secureSaves = true))
+    }
+
+    @Test
+    fun `a disk this game last wrote is adopted with Secure Saves off as before`() = runTest {
+        coEvery { ownership.otherGameAt(PATH, EMULATOR, GAME_ID) } returns null
+
+        assertEquals(DiskVerdict.Adopt, verdict("disk", secureSaves = false))
     }
 
     private companion object {

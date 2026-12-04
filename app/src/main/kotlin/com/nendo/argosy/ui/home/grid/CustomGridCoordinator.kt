@@ -21,6 +21,7 @@ import com.nendo.argosy.domain.model.HomeTileTargetRef
 import com.nendo.argosy.domain.model.TileRect
 import com.nendo.argosy.domain.model.claimedRect
 import com.nendo.argosy.domain.model.customGridStep
+import com.nendo.argosy.domain.model.overflowPlacements
 import com.nendo.argosy.domain.model.settleAfterEdit
 import com.nendo.argosy.domain.model.tileLook
 import com.nendo.argosy.domain.model.withCustomCover
@@ -35,7 +36,10 @@ import com.nendo.argosy.ui.components.CustomTileMenuAction
 import com.nendo.argosy.ui.components.EditorArea
 import com.nendo.argosy.ui.components.EditorCardId
 import com.nendo.argosy.ui.components.EditorLevel
+import com.nendo.argosy.ui.components.GridBackdrop
 import com.nendo.argosy.ui.components.GridPageSettings
+import com.nendo.argosy.ui.components.toBackdrop
+import com.nendo.argosy.data.repository.HomeGridPageRepository
 import com.nendo.argosy.ui.components.PicturePurpose
 import com.nendo.argosy.ui.components.PageChooserAction
 import com.nendo.argosy.ui.components.PageChooserEntry
@@ -149,6 +153,14 @@ class CustomGridCoordinator(
     private var recuratingTileId: Long? = null
 
     private val sections = GridSectionController(
+        scope = scope,
+        pageRepository = pageRepository,
+        ownerUserId = ownerUserId,
+        read = read,
+        write = write
+    )
+
+    private val sharedBackdrop = GridDefaultBackdropController(
         scope = scope,
         pageRepository = pageRepository,
         ownerUserId = ownerUserId,
@@ -698,14 +710,10 @@ class CustomGridCoordinator(
     }
 
     /**
-     * Commits the arrangement, settling anything the edited tile came to rest on top of. Overlap is
-     * allowed while dragging so a full page can be rearranged at all; this is where the page is made
-     * consistent again.
-     *
-     * A tile the settle cannot find room for is left exactly where it is rather than deleted. The
-     * page tolerates an overlap - the schema no longer forbids one - and a curated tile is the
-     * user's work: losing one to a full page would be a far worse outcome than a page that still
-     * needs tidying.
+     * Commits the arrangement. Overlap is allowed while a tile is held; on drop the held tile keeps
+     * the spot it was dropped on and the tiles it covers settle around it. A covered tile with no room
+     * left on the page moves to the next page with a free spot for it ([overflowPlacements]). A
+     * scrolling grid has no pages and leaves such a tile where it is.
      */
     fun commitEdit() {
         when (folderController.dropHeldTile()) {
@@ -762,12 +770,28 @@ class CustomGridCoordinator(
             rows = current.layoutRows
         )
         val landed = settled.placed.firstOrNull { it.id == stored.id }?.rect ?: rect
+        val overflow = if (current.isScrolling) {
+            emptyList()
+        } else {
+            overflowPlacements(
+                dropped = settled.displaced,
+                tilesByPage = current.tiles
+                    .filter { it.kind == current.kind && it.id != stored.id && it.pageIndex != page }
+                    .groupBy { it.pageIndex } + (page to settled.placed),
+                startPage = page,
+                columns = columns,
+                rows = current.layoutRows
+            )
+        }
         scope.launch {
             if (fillRow != stored.fillRow) tiles.setFillRow(stored.id, fillRow)
             tiles.move(stored, landed, page)
             settled.placed.filter { it.id != stored.id }.forEach { moved ->
                 val was = others.firstOrNull { it.id == moved.id }
                 if (was != null && was.rect != moved.rect) tiles.move(was, moved.rect)
+            }
+            overflow.forEach { pushed ->
+                others.firstOrNull { it.id == pushed.id }?.let { tiles.move(it, pushed.rect, pushed.pageIndex) }
             }
         }
         return true
@@ -1568,6 +1592,21 @@ class CustomGridCoordinator(
                 closePageChooser()
             }
 
+            PageChooserAction.UseBackdropForAllPages -> {
+                sharedBackdrop.shareFrom(chooser)
+                closePageChooser()
+            }
+
+            PageChooserAction.UseDefaultBackdrop -> {
+                applyBackdrop(chooser, PageBackgroundKind.NONE, null, null)
+                closePageChooser()
+            }
+
+            PageChooserAction.ClearDefaultBackdrop -> {
+                sharedBackdrop.clear()
+                closePageChooser()
+            }
+
             is PageChooserAction.UseFocusGame -> {
                 setFocusGame(action.gameId)
                 closePageChooser()
@@ -1742,17 +1781,20 @@ class CustomGridCoordinator(
 
     /**
      * Sets the blur of the page shown, or of the section holding the cursor on a scrolling grid, as
-     * a percentage; null follows the launcher's background blur.
+     * a percentage; null follows the launcher's background blur. A page or section showing the shared
+     * backdrop sets the shared backdrop's blur.
      */
     fun setPageBlur(percent: Int?) = applyLook { it.copy(blurPercent = percent?.coerceIn(0, PAGE_LOOK_PERCENT_MAX)) }
 
     /**
      * Sets the dim of the page shown, or of the section holding the cursor on a scrolling grid, as a
-     * percentage; null draws no dim.
+     * percentage; null draws no dim. A page or section showing the shared backdrop sets the shared
+     * backdrop's dim.
      */
     fun setPageDim(percent: Int?) = applyLook { it.copy(dimPercent = percent?.coerceIn(0, PAGE_LOOK_PERCENT_MAX)) }
 
     private fun applyLook(transform: (GridPageSettings) -> GridPageSettings) {
+        if (sharedBackdrop.setLookIfShown(transform)) return
         val current = read()
         if (!current.isScrolling) {
             val page = current.page
@@ -1769,9 +1811,10 @@ class CustomGridCoordinator(
 
     fun setPageSettings(
         pages: Map<Int, GridPageSettings>,
-        sections: Map<Int, GridPageSettings>
+        sections: Map<Int, GridPageSettings>,
+        defaultBackdrop: GridBackdrop?
     ) = write {
-        it.copy(pageSettings = pages, sectionSettings = sections)
+        it.copy(pageSettings = pages, sectionSettings = sections, defaultBackdrop = defaultBackdrop)
     }
 
     /**
@@ -1789,7 +1832,12 @@ class CustomGridCoordinator(
                     pages = rows.filter { it.gridKind == HomeGridKind.PAGED.name }
                         .associate { it.sortOrder to it.toGridPageSettings() },
                     sections = rows.filter { it.gridKind == HomeGridKind.SCROLL.name }
-                        .associate { it.startLine to it.toGridPageSettings() }
+                        .associate { it.startLine to it.toGridPageSettings() },
+                    defaultBackdrop = rows
+                        .firstOrNull { it.gridKind == HomeGridPageRepository.DEFAULT_BACKDROP_KIND }
+                        ?.toGridPageSettings()
+                        ?.takeIf { it.backgroundKind != PageBackgroundKind.NONE }
+                        ?.toBackdrop()
                 )
                 onChanged()
             }

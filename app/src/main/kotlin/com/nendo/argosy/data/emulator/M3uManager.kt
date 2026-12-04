@@ -6,6 +6,7 @@ import com.nendo.argosy.data.local.dao.GameDiscDao
 import com.nendo.argosy.data.local.dao.GameFileDao
 import com.nendo.argosy.data.local.entity.GameDiscEntity
 import com.nendo.argosy.data.local.entity.GameEntity
+import com.nendo.argosy.util.FileNames
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -251,14 +252,9 @@ class M3uManager @Inject constructor(
         }
     }
 
-    /**
-     * The names this game's folder may legitimately carry, newest rule first. The downloader names
-     * a folder after the server's own file name and older releases named it after the title, so
-     * both have to be recognised as this game's own folder.
-     */
     private fun folderNamesFor(game: GameEntity): List<String> =
         listOfNotNull(game.rommFileName?.substringBeforeLast('.')?.takeIf { it.isNotBlank() }, game.title)
-            .map(::downloadFolderName)
+            .flatMap { listOf(FileNames.gameFolderName(it), FileNames.legacyGameFolderName(it)) }
             .distinct()
 
     /**
@@ -294,14 +290,8 @@ class M3uManager @Inject constructor(
         if (targetDir.name.endsWith(".m3u", ignoreCase = true)) {
             targetDir.name
         } else {
-            sanitizeFileName(folderName) + ".m3u"
+            FileNames.gameFolderName(folderName) + ".m3u"
         }
-
-    private fun downloadFolderName(title: String): String = title
-        .replace(Regex("[\\\\/:*?\"<>|]"), "_")
-        .replace(Regex("\\s+"), " ")
-        .trim()
-        .take(200)
 
     private fun rebase(file: File, from: File, to: File): File {
         if (from.absolutePath == to.absolutePath) return file
@@ -334,12 +324,5 @@ class M3uManager @Inject constructor(
         }
 
         return true
-    }
-
-    private fun sanitizeFileName(name: String): String {
-        return name
-            .replace(Regex("[<>:\"/\\\\|?*]"), "")
-            .replace(Regex("\\s+"), " ")
-            .trim()
     }
 }

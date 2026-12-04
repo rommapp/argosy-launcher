@@ -71,12 +71,12 @@ internal sealed class SavesItem(
         "saveSync", "policy", R.string.settings_saves_save_sync_title,
         visibleWhen = { it.isConnected }
     )
-    data object SecureSaves : Row(
-        "secureSaves", "policy", R.string.settings_saves_secure_saves_title,
-        visibleWhen = { it.isConnected && it.saveSyncEnabled }
-    )
+    data object SecureSaves : Row("secureSaves", "policy", R.string.settings_saves_secure_saves_title)
     data object SaveCacheLimit : Row("saveCacheLimit", "policy", R.string.settings_saves_cache_limit_title)
-    data object ManageSaveSync : Row("manageSaveSync", "manage", R.string.settings_saves_manage_sync_title)
+    data object ManageSaveSync : Row(
+        "manageSaveSync", "manage", R.string.settings_saves_manage_sync_title,
+        visibleWhen = { it.isConnected }
+    )
     data object SaveCaches : Row("saveCaches", "manage", R.string.settings_saves_caches_title)
 
     companion object {
@@ -90,12 +90,6 @@ internal sealed class SavesItem(
                     R.string.settings_saves_save_sync_locked_subtitle
                 ),
                 SaveSync,
-                Locked(
-                    "secureSavesLocked", "policy",
-                    R.string.settings_saves_secure_saves_title,
-                    R.string.settings_saves_secure_saves_locked_value,
-                    R.string.settings_saves_secure_saves_locked_subtitle
-                ),
                 SecureSaves, SaveCacheLimit,
                 Header("manageHeader", "manage", R.string.settings_saves_section_manage),
                 ManageSaveSync, SaveCaches

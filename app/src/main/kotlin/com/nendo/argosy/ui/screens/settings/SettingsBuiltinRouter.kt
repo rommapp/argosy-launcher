@@ -23,7 +23,6 @@ import com.nendo.argosy.R
 import com.nendo.argosy.ui.screens.settings.sections.BuiltinEmulatorItem
 import com.nendo.argosy.util.AppPaths
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -1024,11 +1023,7 @@ internal fun routeConfirmCustomFrameRemoval(vm: SettingsViewModel) {
     val id = vm._uiState.value.pendingCustomFrameRemovalId ?: return
     vm.viewModelScope.launch {
         val removed = withContext(Dispatchers.IO) { vm.frameRegistry.deleteCustomFrame(id) }
-        if (removed) {
-            vm.libretroSettingsRepo.observeAll().first()
-                .filter { it.frame == id }
-                .forEach { vm.libretroSettingsRepo.upsert(it.copy(frame = null)) }
-        }
+        if (removed) vm.libretroSettingsRepo.clearFrame(id)
         val maxIndex = com.nendo.argosy.ui.screens.settings.sections
             .framePickerMaxFocusIndex(vm.frameRegistry)
         vm._uiState.update {

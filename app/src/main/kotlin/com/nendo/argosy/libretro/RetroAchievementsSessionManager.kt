@@ -15,6 +15,8 @@ import com.nendo.argosy.data.repository.RA_BADGE_BASE_URL
 import com.nendo.argosy.data.repository.RAAwardResult
 import com.nendo.argosy.data.repository.RAPatchFetchResult
 import com.nendo.argosy.data.repository.RetroAchievementsRepository
+import com.nendo.argosy.data.repository.RetroAchievementsRepository.Companion.isArmable
+import com.nendo.argosy.data.repository.RetroAchievementsRepository.Companion.toAchievementDefinition
 import com.nendo.argosy.data.sync.AchievementSubmissionWorker
 import com.nendo.argosy.domain.usecase.achievement.VerifyRAGameIdUseCase
 import com.nendo.argosy.data.social.SocialRepository
@@ -187,18 +189,7 @@ class RetroAchievementsSessionManager(
         raRepository.syncAchievementsForGame(
             gameId = gameId,
             gameRaId = gameRaId,
-            definitions = armed.map { patch ->
-                RetroAchievementsRepository.AchievementDefinition(
-                    raId = patch.id,
-                    title = patch.title,
-                    description = patch.description,
-                    points = patch.points,
-                    type = patch.type,
-                    badgeId = patch.badgeName,
-                    badgeUrl = patch.badgeName?.let { "$RA_BADGE_BASE_URL$it.png" },
-                    badgeUrlLock = patch.badgeName?.let { "$RA_BADGE_BASE_URL${it}_lock.png" }
-                )
-            }
+            definitions = armed.map { it.toAchievementDefinition() }
         )
     }
 
@@ -209,11 +200,7 @@ class RetroAchievementsSessionManager(
         recordPreUnlocked: Boolean,
         announceConnection: Boolean
     ) {
-        val validAchievements = patchData.achievements?.filter { ach ->
-            !ach.title.contains("Unknown Emulator", ignoreCase = true) &&
-            !ach.title.contains("Emulator Warning", ignoreCase = true) &&
-            ach.memAddr.isNotBlank()
-        } ?: emptyList()
+        val validAchievements = patchData.achievements?.filter { it.isArmable() } ?: emptyList()
 
         validAchievements.forEach { patch ->
             achievementInfo[patch.id] = AchievementPatchInfo(

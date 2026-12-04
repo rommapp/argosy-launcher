@@ -5,13 +5,11 @@ import com.nendo.argosy.data.cache.ImageCacheManager
 import com.nendo.argosy.data.local.ALauncherDatabase
 import com.nendo.argosy.data.local.dao.CollectionDao
 import com.nendo.argosy.data.local.dao.ControllerMappingDao
-import com.nendo.argosy.data.local.dao.EmulatorConfigDao
 import com.nendo.argosy.data.local.dao.FirmwareDao
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.GameDiscDao
 import com.nendo.argosy.data.local.dao.GameFileDao
 import com.nendo.argosy.data.local.dao.PlatformDao
-import com.nendo.argosy.data.local.dao.PlatformLibretroSettingsDao
 import com.nendo.argosy.data.local.dao.PlaySessionDao
 import com.nendo.argosy.data.local.entity.CollectionType
 import com.nendo.argosy.data.local.entity.GameDiscEntity
@@ -79,8 +77,6 @@ class RomMLibrarySyncService @Inject constructor(
     private val saveCacheDao: com.nendo.argosy.data.local.dao.SaveCacheDao,
     private val localRomFiles: com.nendo.argosy.data.repository.LocalRomFiles,
     private val platformDao: PlatformDao,
-    private val emulatorConfigDao: EmulatorConfigDao,
-    private val platformLibretroSettingsDao: PlatformLibretroSettingsDao,
     private val playSessionDao: PlaySessionDao,
     private val firmwareDao: FirmwareDao,
     private val controllerMappingDao: ControllerMappingDao,
@@ -1068,39 +1064,10 @@ class RomMLibrarySyncService @Inject constructor(
             syncAndroidPlatformMetadata(remote)
             return
         }
-        val storedSlug = FileNames.sanitizeSlug(effectiveSlug)
         val existing = platformDao.getById(platformId)
-        val platformDef = PlatformDefinitions.getBySlug(effectiveSlug)
-        val romRules = PlatformDefinitions.definitionFor(effectiveSlug)
-        val isSubPlatform = !effectiveSlug.equals(remote.slug, ignoreCase = true)
-
         val logoUrl = apiClient.buildMediaUrl(remote.logoUrl)
-        val derivedNames = PlatformDefinitions.importDisplayNames(remote.slug, remote.fsSlug, effectiveSlug)
-        val normalizedName = if (isSubPlatform) {
-            remote.customName?.takeIf { it.isNotBlank() }
-                ?: derivedNames?.first ?: platformDef?.name ?: remote.name
-        } else {
-            remote.customName?.takeIf { it.isNotBlank() }
-                ?: remote.displayName ?: derivedNames?.first ?: remote.name
-        }
-        val resolvedShortName = derivedNames?.second ?: platformDef?.shortName ?: normalizedName
-        val entity = PlatformEntity(
-            id = platformId,
-            slug = storedSlug,
-            fsSlug = remote.fsSlug?.let(FileNames::sanitizeSlug),
-            name = normalizedName,
-            shortName = resolvedShortName,
-            romExtensions = romRules?.extensions?.joinToString(",") ?: "",
-            gameCount = remote.romCount,
-            isVisible = existing?.isVisible ?: true,
-            logoPath = logoUrl ?: existing?.logoPath,
-            sortOrder = existing?.sortOrder ?: romRules?.sortOrder ?: 999,
-            lastScanned = existing?.lastScanned,
-            syncEnabled = existing?.syncEnabled ?: true,
-            customRomPath = existing?.customRomPath,
-            combineContent = existing?.combineContent ?: false,
-            skipFullSync = existing?.skipFullSync ?: false
-        )
+        val entity = remote.toPlatformEntity(logoUrl = logoUrl, existing = existing)
+        val storedSlug = entity.slug
 
         if (existing == null) {
             platformDao.insert(entity)
@@ -1144,7 +1111,7 @@ class RomMLibrarySyncService @Inject constructor(
         database.withTransaction {
             val moved = gameDao.countByPlatform(legacy.id, owner)
             gameDao.migratePlatform(legacy.id, LocalPlatformIds.ANDROID, ANDROID_SLUG)
-            emulatorConfigDao.migratePlatform(legacy.id, LocalPlatformIds.ANDROID)
+            platformDao.rehomeSettings(legacy.id, LocalPlatformIds.ANDROID, fromWins = false)
             platformDao.getById(LocalPlatformIds.ANDROID)?.let { local ->
                 platformDao.update(local.copy(
                     isVisible = legacy.isVisible,
@@ -1872,16 +1839,8 @@ class RomMLibrarySyncService @Inject constructor(
             gameDao.migratePlatform(old.id, remote.id, remoteSlug)
             Logger.info(TAG, "migratePlatformData [$label]: moved $gameCount games")
 
-            emulatorConfigDao.migratePlatform(old.id, remote.id)
-
-            val oldHasOverrides = platformLibretroSettingsDao.hasOverrides(old.id)
-            val newHasOverrides = platformLibretroSettingsDao.hasOverrides(remote.id)
-            if (oldHasOverrides && !newHasOverrides) {
-                platformLibretroSettingsDao.migratePlatform(old.id, remote.id)
-                Logger.info(TAG, "migratePlatformData [$label]: transferred libretro overrides")
-            } else if (oldHasOverrides) {
-                Logger.info(TAG, "migratePlatformData [$label]: kept newer libretro overrides on target")
-            }
+            platformDao.rehomeSettings(old.id, remote.id, fromWins = false)
+            Logger.info(TAG, "migratePlatformData [$label]: moved emulator, launch args and libretro settings")
 
             val firmwareMigrated = migrateFirmware(old.id, remote.id)
             if (firmwareMigrated > 0) {

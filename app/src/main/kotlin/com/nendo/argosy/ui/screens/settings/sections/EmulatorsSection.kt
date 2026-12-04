@@ -17,7 +17,9 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.annotation.StringRes
 import com.nendo.argosy.R
+import com.nendo.argosy.ui.common.sourceLabelsWhereShared
 import com.nendo.argosy.ui.components.ActionPreference
 import com.nendo.argosy.ui.components.SwitchPreference
 import com.nendo.argosy.ui.screens.settings.PlatformEmulatorConfig
@@ -45,7 +47,11 @@ internal sealed class EmulatorsItem(
         key = key, section = section
     ) { override val isFocusable = false }
 
-    class PlatformItem(val config: PlatformEmulatorConfig, val index: Int) : EmulatorsItem(
+    class PlatformItem(
+        val config: PlatformEmulatorConfig,
+        val index: Int,
+        @StringRes val sourceLabelRes: Int? = null
+    ) : EmulatorsItem(
         key = "platform_${config.platform.id}",
         section = if (config.platform.syncEnabled) "platforms" else "disabled"
     )
@@ -54,18 +60,17 @@ internal sealed class EmulatorsItem(
         fun buildItems(platforms: List<PlatformEmulatorConfig>): List<EmulatorsItem> {
             val active = platforms.filter { it.platform.syncEnabled }
             val disabled = platforms.filter { !it.platform.syncEnabled }
+            val sourceLabels = platforms.map { it.platform }.sourceLabelsWhereShared()
+            fun item(config: PlatformEmulatorConfig) =
+                PlatformItem(config, platforms.indexOf(config), sourceLabels[config.platform.id])
             return buildList {
                 add(SectionHeader("header_active", "platforms", R.string.settings_emulators_section_active))
                 add(CloseOnSessionEnd)
                 add(CheckForUpdates)
-                active.forEach { config ->
-                    add(PlatformItem(config, platforms.indexOf(config)))
-                }
+                active.forEach { add(item(it)) }
                 if (disabled.isNotEmpty()) {
                     add(SectionHeader("header_disabled", "disabled", R.string.settings_emulators_section_disabled))
-                    disabled.forEach { config ->
-                        add(PlatformItem(config, platforms.indexOf(config)))
-                    }
+                    disabled.forEach { add(item(it)) }
                 }
             }
         }
@@ -194,7 +199,7 @@ fun EmulatorsSection(
                         val gameCount = config.platform.gameCount
                         val emulatorName = config.effectiveEmulatorName
                             ?: stringResource(R.string.settings_emulators_platform_unconfigured)
-                        val subtitle = if (isDisabled) {
+                        val status = if (isDisabled) {
                             stringResource(R.string.settings_emulators_platform_disabled)
                         } else if (gameCount > 0) {
                             pluralStringResource(
@@ -205,6 +210,13 @@ fun EmulatorsSection(
                         } else {
                             stringResource(R.string.settings_emulators_platform_no_games)
                         }
+                        val subtitle = item.sourceLabelRes?.let { source ->
+                            stringResource(
+                                R.string.settings_emulators_platform_subtitle_with_source,
+                                stringResource(source),
+                                status
+                            )
+                        } ?: status
                         val hasUpdate = !isDisabled && config.effectiveEmulatorId != null &&
                             config.effectiveEmulatorId in emulators.emulatorUpdateVersions
                         val platformId = config.platform.id

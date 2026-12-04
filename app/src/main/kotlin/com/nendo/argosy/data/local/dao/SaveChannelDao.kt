@@ -35,6 +35,9 @@ interface SaveChannelDao {
     )
     suspend fun delete(gameId: Long, channelName: String, ownerUserId: Long?)
 
+    @Query("DELETE FROM save_channels WHERE gameId = :gameId")
+    suspend fun deleteAllForGame(gameId: Long)
+
     @Query(
         "UPDATE save_channels SET isActive = 0 WHERE gameId = :gameId " +
             "AND (ownerUserId IS NULL OR ownerUserId IS :ownerUserId)"

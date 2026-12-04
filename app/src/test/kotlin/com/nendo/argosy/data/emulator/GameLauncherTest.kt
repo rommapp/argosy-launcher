@@ -70,6 +70,7 @@ class GameLauncherTest {
     private val launchProgressTracker = mockk<LaunchProgressTracker>(relaxed = true)
     private val steamInstallReports = mockk<com.nendo.argosy.data.launcher.SteamInstallReports>(relaxed = true)
     private val appsRepository = mockk<com.nendo.argosy.data.repository.AppsRepository>(relaxed = true)
+    private val peanutsBuilds = mockk<PeanutsBuilds>(relaxed = true)
 
     @Before
     fun setup() {
@@ -181,7 +182,8 @@ class GameLauncherTest {
             keepAlivePolicy = mockk {
                 coEvery { launchFlags(any(), any()) } answers { secondArg() }
             },
-            emulatorEditLocks = com.nendo.argosy.data.emulator.config.EmulatorEditLocks()
+            emulatorEditLocks = com.nendo.argosy.data.emulator.config.EmulatorEditLocks(),
+            peanutsBuilds = dagger.Lazy { peanutsBuilds }
         )
     }
 
@@ -1524,6 +1526,126 @@ class GameLauncherTest {
         assertTrue(
             "Multi-disc routing failed: ${result::class.simpleName}",
             result is LaunchResult.SelectDisc || result is LaunchResult.Error || result is LaunchResult.NoRomFile
+        )
+    }
+
+    private val peanutsTitleId = "01001B300B9BE000"
+
+    private fun peanutsGame(built: Boolean): GameEntity {
+        val game = createGame(platformSlug = PeanutsNative.PLATFORM_SLUG)
+            .copy(titleId = peanutsTitleId, playableInPeanuts = built)
+        coEvery { gameDao.getById(game.id) } returns game
+        val peanuts = EmulatorRegistry.getById(PeanutsNative.EMULATOR_ID)!!
+        coEvery { emulatorConfigDao.getByGameId(game.id) } returns createConfig(
+            gameId = game.id,
+            packageName = peanuts.packageName,
+            displayName = peanuts.displayName
+        )
+        stubDetectorWith(installedEmulator(peanuts))
+        every { emulatorDetector.getByPackage(peanuts.packageName) } returns peanuts
+        return game
+    }
+
+    private fun peanutsDump(): java.io.File =
+        java.io.File(tempFolder.newFolder("Diablo III_ Eternal Collection"), "Diablo III.nsp").apply { writeBytes(byteArrayOf(1)) }
+
+    private fun peanutsNup(): java.io.File =
+        java.io.File(tempFolder.newFolder("Diablo III Eternal Collection"), "Diablo III Eternal Collection.nup")
+            .apply { writeBytes(byteArrayOf(1)) }
+
+    private fun stubPeanutsBuilds(pack: Boolean, nups: List<java.io.File>) {
+        coEvery { peanutsBuilds.isBuiltForLaunch(any()) } returns pack
+        coEvery { peanutsBuilds.buildFilesFor(any()) } returns nups
+    }
+
+    @Test
+    fun `an unbuilt peanuts title with its dump launches the dump by path`() = runTest {
+        val dump = peanutsDump()
+        val game = peanutsGame(built = false).copy(localPath = dump.absolutePath)
+        stubPeanutsBuilds(pack = false, nups = emptyList())
+
+        assertEquals(dump.absolutePath, launcher.peanutsGamePath(game))
+    }
+
+    @Test
+    fun `a peanuts title built for launch starts by title id`() = runTest {
+        val game = peanutsGame(built = true).copy(localPath = peanutsDump().absolutePath)
+        stubPeanutsBuilds(pack = true, nups = listOf(peanutsNup()))
+
+        assertEquals(null, launcher.peanutsGamePath(game))
+    }
+
+    @Test
+    fun `a peanuts title with only a nup launches the nup by path`() = runTest {
+        val nup = peanutsNup()
+        val game = peanutsGame(built = true)
+        stubPeanutsBuilds(pack = false, nups = listOf(nup))
+
+        assertEquals(nup.absolutePath, launcher.peanutsGamePath(game))
+    }
+
+    @Test
+    fun `a peanuts title with no pack and no file launches by title id`() = runTest {
+        val game = peanutsGame(built = false)
+        stubPeanutsBuilds(pack = false, nups = emptyList())
+
+        assertEquals(null, launcher.peanutsGamePath(game))
+    }
+
+    @Test
+    fun `resuming a peanuts title never looks for a pack`() = runTest {
+        val game = peanutsGame(built = false).copy(localPath = peanutsDump().absolutePath)
+        coEvery { gameDao.getById(game.id) } returns game
+        stubPeanutsBuilds(pack = false, nups = emptyList())
+
+        launcher.launch(game.id, forResume = true)
+
+        coVerify(exactly = 0) { peanutsBuilds.isBuiltForLaunch(any()) }
+    }
+
+    @Test
+    fun `the peanuts command carries the path when given and the title id otherwise`() {
+        val peanuts = EmulatorRegistry.getById(PeanutsNative.EMULATOR_ID)!!
+
+        val byPath = peanutsLaunchCommand(peanuts, peanutsTitleId, "/storage/Games/switch/Diablo.nsp")!!
+        assertEquals(PeanutsNative.LAUNCH_ACTIVITY, byPath.activityClass)
+        assertEquals(
+            listOf(ResolvedExtra.StringExtra(PeanutsNative.EXTRA_GAME, "/storage/Games/switch/Diablo.nsp")),
+            byPath.extras
+        )
+
+        val byTitle = peanutsLaunchCommand(peanuts, peanutsTitleId)!!
+        assertEquals(listOf(ResolvedExtra.StringExtra(PeanutsNative.EXTRA_TITLE_ID, peanutsTitleId)), byTitle.extras)
+    }
+
+    @Test
+    fun `a direct-load build is looked for beside the dump and under the build folder`() {
+        assertEquals(
+            listOf(
+                "/storage/emulated/0/Games/switch/Diablo III Eternal Collection/direct/nsp-direct.tsv",
+                "/storage/emulated/0/Peanuts/$peanutsTitleId/direct/nsp-direct.tsv"
+            ),
+            peanutsDirectLoadFiles(
+                "/storage/emulated/0/Games/switch/Diablo III Eternal Collection/Diablo III_ Eternal Collection.nsp",
+                "/storage/emulated/0/Peanuts/",
+                peanutsTitleId
+            )
+        )
+        assertEquals(emptyList<String>(), peanutsDirectLoadFiles(null, null, peanutsTitleId))
+    }
+
+    @Test
+    fun `peanuts packs are looked for in its app storage and under the build folder`() {
+        assertEquals(
+            listOf(
+                "/storage/emulated/0/Android/data/dev.nxnative.android.peanuts/files/packs/$peanutsTitleId",
+                "/storage/emulated/0/Peanuts/$peanutsTitleId/pack"
+            ),
+            peanutsPackDirs("/storage/emulated/0", "/storage/emulated/0/Peanuts/", peanutsTitleId)
+        )
+        assertEquals(
+            listOf("/storage/emulated/0/Android/data/dev.nxnative.android.peanuts/files/packs/$peanutsTitleId"),
+            peanutsPackDirs("/storage/emulated/0/", null, peanutsTitleId)
         )
     }
 }

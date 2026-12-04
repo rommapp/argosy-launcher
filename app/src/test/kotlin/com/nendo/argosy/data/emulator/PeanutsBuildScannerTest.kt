@@ -23,21 +23,34 @@ class PeanutsBuildScannerTest {
             titleIdInside[absolutePath] = titleId
         }
 
+    private fun ids(roots: List<File>): Set<String> = scanner.scan(roots).keys
+
     @Test
     fun `the title id comes from inside the nup, not its name`() {
         val switch = temp.newFolder("switch")
         nup(switch, "Zelda/0100000000000000.nup", "01007EF00011E000")
 
-        assertEquals(setOf("01007EF00011E000"), scanner.scan(listOf(switch)))
+        assertEquals(setOf("01007EF00011E000"), ids(listOf(switch)))
     }
 
     @Test
-    fun `a Switch 2 build is ignored`() {
+    fun `Switch and Switch 2 builds are both found, each under its own id`() {
         val switch = temp.newFolder("switch")
-        nup(switch, "Mario/Mario.nup", "01007EF00011E000")
-        nup(switch, "Kart/Kart.nup", "0400000000000000")
+        val mario = nup(switch, "Mario/Mario.nup", "01007EF00011E000")
+        val kart = nup(switch, "Kart/Kart.nup", "0400000000000000")
 
-        assertEquals(setOf("01007EF00011E000"), scanner.scan(listOf(switch)))
+        assertEquals(
+            mapOf("01007EF00011E000" to listOf(mario), "0400000000000000" to listOf(kart)),
+            scanner.scan(listOf(switch))
+        )
+    }
+
+    @Test
+    fun `an id no native app plays is ignored`() {
+        val switch = temp.newFolder("switch")
+        nup(switch, "Odd/Odd.nup", "0500000000000000")
+
+        assertTrue(ids(listOf(switch)).isEmpty())
     }
 
     @Test
@@ -45,7 +58,7 @@ class PeanutsBuildScannerTest {
         val switch = temp.newFolder("switch")
         nup(switch, "Zelda/Zelda.nup", "01007ef00011e800")
 
-        assertEquals(setOf("01007EF00011E000"), scanner.scan(listOf(switch)))
+        assertEquals(setOf("01007EF00011E000"), ids(listOf(switch)))
     }
 
     @Test
@@ -55,7 +68,7 @@ class PeanutsBuildScannerTest {
         titleIdInside[File(switch, "Zelda.nsp").absolutePath] = "01007EF00011E000"
         File(switch, "Broken/Broken.nup").apply { parentFile?.mkdirs(); writeText("nup") }
 
-        assertTrue(scanner.scan(listOf(switch)).isEmpty())
+        assertTrue(ids(listOf(switch)).isEmpty())
     }
 
     @Test
@@ -71,7 +84,7 @@ class PeanutsBuildScannerTest {
 
         assertEquals(listOf(switch), unset)
         assertEquals(listOf(switch), blank)
-        assertEquals(setOf("01007EF00011E000"), scanner.scan(unset))
-        assertEquals(setOf("01007EF00011E000", "0100F2C0115B6000"), scanner.scan(set))
+        assertEquals(setOf("01007EF00011E000"), ids(unset))
+        assertEquals(setOf("01007EF00011E000", "0100F2C0115B6000"), ids(set))
     }
 }

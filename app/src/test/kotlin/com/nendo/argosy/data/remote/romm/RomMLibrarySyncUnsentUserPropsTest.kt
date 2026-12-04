@@ -145,8 +145,6 @@ class RomMLibrarySyncUnsentUserPropsTest {
             saveCacheDao = mockk(relaxed = true),
             localRomFiles = mockk(relaxed = true),
             platformDao = platformDao,
-            emulatorConfigDao = mockk(relaxed = true),
-            platformLibretroSettingsDao = mockk(relaxed = true),
             playSessionDao = mockk(relaxed = true),
             firmwareDao = mockk(relaxed = true),
             controllerMappingDao = mockk(relaxed = true),

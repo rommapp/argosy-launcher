@@ -31,6 +31,7 @@
 
     <string name="library_landing_empty_title">尚無平台</string>
     <string name="library_landing_empty_body">請在設定中從Rom Manager同步您的遊戲庫</string>
+    <string name="library_landing_empty_body_local">將遊戲放入您的遊戲資料夾，然後在設定中掃描</string>
     <string name="library_landing_hint_reorder">重新排序</string>
     <string name="library_landing_hint_move">移動</string>
     <string name="library_landing_hint_cancel">取消</string>
@@ -38,6 +39,7 @@
     <string name="library_empty_title_platform">找不到%1$s遊戲</string>
     <string name="library_empty_title_all">尚無遊戲</string>
     <string name="library_empty_body">請在設定中從Rom Manager同步您的遊戲庫</string>
+    <string name="library_empty_body_local">將遊戲放入您的遊戲資料夾，然後在設定中掃描</string>
     <string name="library_empty_filtered_body">篩選條件：%1$s</string>
     <string name="library_empty_filtered_hint">變更篩選</string>
 
@@ -93,16 +95,20 @@
     <string name="library_quickmenu_active_variant">目前版本</string>
     <string name="library_quickmenu_refresh_data">重新整理資料</string>
     <string name="library_quickmenu_resync_platform">重新同步平台</string>
+    <string name="library_quickmenu_resync_platform_offline">伺服器離線時無法使用</string>
     <string name="library_quickmenu_uninstall">解除安裝</string>
     <string name="library_quickmenu_delete_download">刪除下載</string>
+    <string name="library_quickmenu_delete_local_game">刪除遊戲</string>
     <string name="library_quickmenu_show">顯示</string>
     <string name="library_quickmenu_hide">隱藏</string>
     <string name="library_quickmenu_remove_from_library">從遊戲庫中移除</string>
+    <string name="library_quickmenu_remove_original">移除原始檔案</string>
 
     <string name="library_notice_added_to_home_grid">已加入主畫面網格</string>
     <string name="library_notice_game_data_refreshed">遊戲資料已重新整理</string>
     <string name="library_notice_android_data_refreshed">遊戲資料已重新整理</string>
     <string name="library_notice_download_deleted">下載已刪除</string>
+    <string name="library_notice_game_deleted">遊戲已刪除</string>
     <string name="library_notice_removed_from_library">已從遊戲庫移除</string>
     <string name="library_notice_remove_failed">無法移除此遊戲</string>
     <string name="library_notice_already_downloaded">遊戲已下載</string>

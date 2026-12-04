@@ -164,8 +164,9 @@ fun OverlayPlacement.bandEdgeInsets(): PaddingValues = if (corner.isTop) {
 /**
  * The notice band every host draws: a feathered scrim from the [corner]'s side edge, an image
  * stack or glyph disc on the inner side, two lines of text and a [bar] under them. Enters and
- * exits from the side edge when [visible] changes; a change of [text] or [art] while visible
- * crossfades the text and fans the stack again.
+ * exits from the side edge when [visible] changes. A new title while visible crossfades the
+ * text; a subtitle change under the same title redraws in place. A change of [art] fans the
+ * stack again.
  */
 @Composable
 fun NoticeBand(
@@ -676,6 +677,7 @@ private fun NoticeBandTextBlock(
                 )
             },
             contentAlignment = Alignment.CenterStart,
+            contentKey = { it.title },
             label = "noticeBandText"
         ) { shown ->
             NoticeBandLines(text = shown, palette = palette)

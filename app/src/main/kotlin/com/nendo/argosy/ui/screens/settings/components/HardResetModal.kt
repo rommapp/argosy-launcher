@@ -59,6 +59,7 @@ private const val FOCUS_ACTION = 1
 fun HardResetModal(
     preview: HardResetPreview,
     pendingUploads: Int,
+    localHistory: Int,
     isResetting: Boolean,
     canSyncNow: Boolean,
     onSyncNow: () -> Unit,
@@ -230,6 +231,18 @@ fun HardResetModal(
                         stringResource(R.string.settings_hard_reset_keeps_music)
                     ),
                     modifier = Modifier.weight(1f)
+                )
+            }
+            if (localHistory > 0) {
+                Spacer(modifier = Modifier.height(Dimens.spacingMd))
+                Text(
+                    text = pluralStringResource(
+                        R.plurals.settings_hard_reset_local_history,
+                        localHistory,
+                        localHistory
+                    ),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = semanticColors.warning
                 )
             }
             if (blocked) {

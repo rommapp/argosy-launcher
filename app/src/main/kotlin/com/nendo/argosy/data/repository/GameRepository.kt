@@ -9,9 +9,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeoutOrNull
 import com.nendo.argosy.data.download.ZipExtractor
 import com.nendo.argosy.data.emulator.M3uManager
+import com.nendo.argosy.data.emulator.NativeBuildApp
 import com.nendo.argosy.data.emulator.PeanutsBuilds
-import com.nendo.argosy.data.emulator.PeanutsNative
-import com.nendo.argosy.data.platform.PlatformDefinitions
 import com.nendo.argosy.util.DiscSheets
 import com.nendo.argosy.util.FileNames
 import com.nendo.argosy.util.deleteRomTree
@@ -29,6 +28,7 @@ import com.nendo.argosy.data.local.dao.coverPathsForGamesChunked
 import com.nendo.argosy.data.local.dao.firstWithCover
 import com.nendo.argosy.data.local.dao.forGames
 import com.nendo.argosy.data.local.dao.getByIdsChunked
+import com.nendo.argosy.data.local.dao.getListedByIdsChunked
 import com.nendo.argosy.data.local.dao.getByIgdbIdsChunked
 import com.nendo.argosy.data.local.dao.resolved
 import com.nendo.argosy.data.local.dao.resolvedFor
@@ -46,6 +46,7 @@ import com.nendo.argosy.data.model.VariantCategory
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.remote.romm.RomMRepository
 import com.nendo.argosy.data.remote.romm.RomMResult
+import com.nendo.argosy.data.storage.RomPathOwners
 import com.nendo.argosy.data.storage.StorageAttributionRepository
 import com.nendo.argosy.data.storage.StorageCategory
 import com.nendo.argosy.data.storage.StorageVolumeHealth
@@ -218,26 +219,23 @@ class GameRepository @Inject constructor(
     }
 
     private suspend fun resolveFileFallback(
+        game: GameEntity,
         originalPath: String,
-        platformId: Long,
-        platformSlug: String
+        owners: RomPathOwners
     ): String? {
         val fileName = File(originalPath).name
-        val candidateDirs = platformFolderResolver.romRootsForPlatform(platformId, platformSlug) +
-            File(legacyDownloadDir, platformSlug)
+        val candidateDirs = platformFolderResolver.romRootsForPlatform(game.platformId, game.platformSlug) +
+            File(legacyDownloadDir, game.platformSlug)
+        val folderName = File(originalPath).parentFile?.name
 
         for (dir in candidateDirs) {
             if (!dir.exists()) continue
-            val candidate = File(dir, fileName)
-            if (candidate.exists()) return candidate.absolutePath
-            val folderName = File(originalPath).parentFile?.name
-            if (folderName != null) {
-                val folderCandidate = File(dir, folderName)
-                if (folderCandidate.isDirectory) {
-                    val fileInFolder = File(folderCandidate, fileName)
-                    if (fileInFolder.exists()) return fileInFolder.absolutePath
-                }
-            }
+            val candidates = listOfNotNull(
+                File(dir, fileName),
+                folderName?.let { File(File(dir, it), fileName) }
+            )
+            val found = candidates.firstOrNull { it.exists() && !owners.isOwnedByOtherThan(it.absolutePath, game.id) }
+            if (found != null) return found.absolutePath
         }
         return null
     }
@@ -283,10 +281,8 @@ class GameRepository @Inject constructor(
 
         val targets = games.map { ClaimTarget(it.id, it.rommFileName, it.title) }
         val claims = claimLocalEntries(targets, entries.keys.toList())
-        val pathOwners = (
-            gameDao.getGamesWithLocalPathByPlatform(platform.id).mapNotNull { g -> g.localPath?.let { it to g.id } } +
-                gameFileDao.getFilesWithLocalPathByPlatform(platform.id).mapNotNull { f -> f.localPath?.let { it to f.gameId } }
-            ).groupBy({ it.first }, { it.second })
+        val owners = RomPathOwners.load(gameDao)
+        val claimedThisPass = mutableSetOf<String>()
         var discovered = 0
 
         for (game in games) {
@@ -297,10 +293,11 @@ class GameRepository @Inject constructor(
             } else {
                 entry
             } ?: continue
-            if (pathOwners[resolved.absolutePath].orEmpty().any { it != game.id }) {
+            if (owners.isOwnedByOtherThan(resolved.absolutePath, game.id) || resolved.absolutePath in claimedThisPass) {
                 Log.d(TAG, "Discovery skipped: ${game.title} -> ${entry.name} already belongs to another game")
                 continue
             }
+            claimedThisPass += resolved.absolutePath
             gameDao.updateLocalPath(game.id, resolved.absolutePath, GameSource.ROMM_SYNCED, FileOrigin.ADOPTED)
             discovered++
             Log.d(TAG, "Discovered: ${game.title} -> ${entry.name}")
@@ -334,8 +331,9 @@ class GameRepository @Inject constructor(
     }
 
     /**
-     * Clears the pointers of downloaded games whose file is gone. Returns the number cleared, or
-     * null when no pass walked the rows. [force] requests a pass of the caller's own.
+     * Clears the pointers of downloaded games whose file is gone, and flags `LOCAL_ONLY` games
+     * whose file is gone as missing. Returns the number cleared or flagged, or null when no pass
+     * walked the rows. [force] requests a pass of the caller's own.
      */
     suspend fun validateLocalFiles(force: Boolean = false): Int? {
         val requestedAt = validationPass.get()
@@ -368,6 +366,11 @@ class GameRepository @Inject constructor(
             if (isGamePathValid(path, info.platformSlug)) continue
             if (!probe.isGenuinelyAbsent(path)) {
                 withheld++
+                continue
+            }
+            if (info.source == GameSource.LOCAL_ONLY) {
+                gameDao.setLocalFilePresent(listOf(info.id), present = false)
+                invalidated++
                 continue
             }
             gameDao.clearLocalPath(info.id)
@@ -422,11 +425,12 @@ class GameRepository @Inject constructor(
 
         val startTime = System.currentTimeMillis()
         val gamesWithPaths = gameDao.getGamesWithLocalPathInfo()
+        val owners = RomPathOwners.load(gameDao)
         var repaired = 0
         for (info in gamesWithPaths) {
             val path = info.localPath ?: continue
             val rebased = rebaseToFolderBase(
-                info.id, info.platformId, info.platformSlug, info.source, info.fileOrigin, path
+                info.id, info.platformId, info.platformSlug, info.source, info.fileOrigin, path, owners
             ) ?: continue
             repaired++
             Log.i(TAG, "Repaired rom pointer for game ${info.id}: $path -> $rebased")
@@ -442,6 +446,7 @@ class GameRepository @Inject constructor(
             return@withContext 0
         }
 
+        val owners = RomPathOwners.load(gameDao)
         var repaired = 0
         for (info in gameDao.getGamesWithLocalPathInfo()) {
             val path = info.localPath ?: continue
@@ -455,10 +460,17 @@ class GameRepository @Inject constructor(
                 Log.w(TAG, "Unnecessary m3u for game ${info.id} ($path) but no launch target found")
                 continue
             }
+            if (owners.isOwnedByOtherThan(replacement.absolutePath, info.id)) {
+                Log.w(TAG, "Unnecessary m3u for game ${info.id} ($path) names a file another game uses")
+                continue
+            }
 
             gameDao.updateLocalPath(info.id, replacement.absolutePath, info.source, info.fileOrigin)
             gameDao.updateM3uPath(info.id, null)
-            if (m3u.absolutePath != replacement.absolutePath) m3u.delete()
+            val removesPlaylist = !info.source.isUserLibrary &&
+                m3u.absolutePath != replacement.absolutePath &&
+                !owners.isOwnedByOtherThan(m3u.absolutePath, info.id)
+            if (removesPlaylist) m3u.delete()
             repaired++
             Log.i(TAG, "Repaired unnecessary m3u for game ${info.id} (${info.platformSlug}): $path -> ${replacement.absolutePath}")
         }
@@ -472,7 +484,8 @@ class GameRepository @Inject constructor(
         platformSlug: String,
         source: GameSource,
         fileOrigin: FileOrigin,
-        localPath: String
+        localPath: String,
+        owners: RomPathOwners
     ): String? {
         val file = File(localPath)
         val gameFolder = when {
@@ -482,8 +495,13 @@ class GameRepository @Inject constructor(
                 file.parentFile?.parentFile
             else -> return null
         } ?: return null
+        if (platformFolderResolver.isPlatformRoot(gameFolder, platformId, platformSlug)) return null
         val base = findPrimaryRomInFolder(gameFolder, platformDao.getById(platformId)) ?: return null
         if (base.absolutePath == localPath) return null
+        if (owners.isOwnedByOtherThan(base.absolutePath, gameId)) {
+            Log.w(TAG, "Kept rom pointer for game $gameId: ${base.name} belongs to another game")
+            return null
+        }
         gameDao.updateLocalPath(gameId, base.absolutePath, source, fileOrigin)
         return base.absolutePath
     }
@@ -503,6 +521,7 @@ class GameRepository @Inject constructor(
                 "(query ${System.currentTimeMillis() - startTime}ms)"
         )
 
+        val owners = RomPathOwners.load(gameDao)
         var repaired = 0
         for ((platformId, entries) in missing.groupBy { it.platformId }) {
             val platformSlug = entries.first().platformSlug
@@ -526,6 +545,7 @@ class GameRepository @Inject constructor(
                     }
                 } ?: fileIndex[entry.fileName]
                 ?: continue
+                if (owners.isOwnedByOtherThan(found.absolutePath, entry.gameId)) continue
 
                 gameFileDao.updateLocalPath(entry.fileId, found.absolutePath, Instant.now())
                 repaired++
@@ -562,7 +582,8 @@ class GameRepository @Inject constructor(
             if (isGamePathValid(game.localPath, game.platformSlug)) {
                 if (!File(game.localPath).isDirectory) {
                     rebaseToFolderBase(
-                        game.id, game.platformId, game.platformSlug, game.source, game.fileOrigin, game.localPath
+                        game.id, game.platformId, game.platformSlug, game.source, game.fileOrigin, game.localPath,
+                        RomPathOwners.load(gameDao)
                     )
                 }
                 return@withContext true
@@ -570,6 +591,10 @@ class GameRepository @Inject constructor(
             if (!volumeHealth.newProbe().isGenuinelyAbsent(game.localPath)) {
                 Log.w(TAG, "Kept path for ${game.title}: volume could not be read")
                 return@withContext true
+            }
+            if (game.source == GameSource.LOCAL_ONLY) {
+                gameDao.setLocalFilePresent(listOf(gameId), present = false)
+                return@withContext false
             }
             gameDao.clearLocalPath(gameId)
             Log.d(TAG, "Cleared invalid path for: ${game.title}")
@@ -655,7 +680,8 @@ class GameRepository @Inject constructor(
     }
 
     /**
-     * Drops the pointer only when [path] is missing from a volume that can actually be read.
+     * Drops the pointer, or flags a `LOCAL_ONLY` game's file as missing, only when [path] is
+     * missing from a volume that can actually be read.
      * Returns whether it was dropped, so callers that count "missing" can tell a file the user
      * removed from one sitting on a card that is not answering.
      */
@@ -665,7 +691,11 @@ class GameRepository @Inject constructor(
                 Log.w(TAG, "Kept pointer for game $gameId: volume could not be read ($path)")
                 return@withContext false
             }
-            gameDao.clearLocalPath(gameId)
+            if (gameDao.getById(gameId)?.source == GameSource.LOCAL_ONLY) {
+                gameDao.setLocalFilePresent(listOf(gameId), present = false)
+            } else {
+                gameDao.clearLocalPath(gameId)
+            }
             true
         }
 
@@ -717,12 +747,13 @@ class GameRepository @Inject constructor(
 
         val probe = volumeHealth.newProbe()
         val games = gameDao.getGamesWithLocalPathByPlatform(platformId)
+        val owners = RomPathOwners.load(gameDao)
         var invalidated = 0
         var withheld = 0
         for (game in games) {
             val path = game.localPath ?: continue
             if (isGamePathValid(path, game.platformSlug)) continue
-            val resolved = resolveFileFallback(path, game.platformId, game.platformSlug)
+            val resolved = resolveFileFallback(game, path, owners)
             if (resolved != null) {
                 gameDao.updateLocalPath(game.id, resolved, game.source, game.fileOrigin)
                 Log.d(TAG, "Resolved (fallback): ${game.title} -> $resolved")
@@ -732,7 +763,11 @@ class GameRepository @Inject constructor(
                 withheld++
                 continue
             }
-            gameDao.clearLocalPath(game.id)
+            if (game.source == GameSource.LOCAL_ONLY) {
+                gameDao.setLocalFilePresent(listOf(game.id), present = false)
+            } else {
+                gameDao.clearLocalPath(game.id)
+            }
             invalidated++
             Log.d(TAG, "Invalidated (platform): ${game.title}")
         }
@@ -742,22 +777,58 @@ class GameRepository @Inject constructor(
         invalidated
     }
 
+    private enum class FileRemoval { REMOVE, NOT_REMOVABLE, OTHER_OWNER, HOLDS_PLATFORM_FOLDER }
+
+    private fun fileRemovalOf(game: GameEntity, owners: RomPathOwners, platformDir: java.io.File): FileRemoval {
+        val path = game.localPath ?: return FileRemoval.NOT_REMOVABLE
+        if (game.source.isUserLibrary) return FileRemoval.NOT_REMOVABLE
+        if (owners.isOwnedByOtherThan(path, game.id)) return FileRemoval.OTHER_OWNER
+        val file = java.io.File(path)
+        if (file.isDirectory && FileNames.isWithin(platformDir, file)) return FileRemoval.HOLDS_PLATFORM_FOLDER
+        return FileRemoval.REMOVE
+    }
+
+    /**
+     * How many files [deleteLocalFilesForPlatform] would remove, judged by the same rule it
+     * applies to each game.
+     */
+    suspend fun countRemovableFilesForPlatform(platformId: Long): Int = withContext(Dispatchers.IO) {
+        val platformDir = getDownloadDirForPlatformId(platformId) ?: return@withContext 0
+        val owners = RomPathOwners.load(gameDao)
+        gameDao.getDownloadedByPlatform(platformId).count {
+            fileRemovalOf(it, owners, platformDir) == FileRemoval.REMOVE
+        }
+    }
+
     suspend fun deleteLocalFilesForPlatform(platformId: Long): Int = withContext(Dispatchers.IO) {
         val platformDir = getDownloadDirForPlatformId(platformId) ?: run {
             Log.w(TAG, "deleteLocalFilesForPlatform: no game folder is set, nothing deleted")
             return@withContext 0
         }
         val games = gameDao.getDownloadedByPlatform(platformId)
+        val owners = RomPathOwners.load(gameDao)
         var deleted = 0
         for (game in games) {
-            val path = game.localPath ?: continue
             try {
-                val file = java.io.File(path)
-                if (file.isDirectory && FileNames.isWithin(platformDir, file)) {
-                    Log.w(TAG, "Refusing to delete folder $path: it holds the platform folder ${platformDir.path}")
-                    continue
+                when (fileRemovalOf(game, owners, platformDir)) {
+                    FileRemoval.NOT_REMOVABLE -> continue
+                    FileRemoval.OTHER_OWNER -> {
+                        Log.w(TAG, "Kept ${game.localPath}: another game uses it")
+                        continue
+                    }
+                    FileRemoval.HOLDS_PLATFORM_FOLDER -> {
+                        Log.w(
+                            TAG,
+                            "Refusing to delete folder ${game.localPath}: it holds the platform folder ${platformDir.path}"
+                        )
+                        continue
+                    }
+                    FileRemoval.REMOVE -> Unit
                 }
-                if (file.exists()) file.deleteRomTree(game.platformSlug)
+                val file = java.io.File(game.localPath ?: continue)
+                if (file.exists()) {
+                    file.deleteRomTree(game.platformSlug, peanutsBuilds.get().keepsBuildsOnDelete(game))
+                }
                 gameDao.clearLocalPath(game.id)
                 deleted++
             } catch (e: Exception) {
@@ -772,7 +843,7 @@ class GameRepository @Inject constructor(
     suspend fun discoverLocalFilesForPlatform(platformId: Long): Int =
         claimUnlinkedLocalFilesForPlatform(platformId).also {
             val slug = platformDao.getById(platformId)?.slug
-            if (slug != null && PlatformDefinitions.getCanonicalSlug(slug) == PeanutsNative.PLATFORM_SLUG) {
+            if (slug != null && NativeBuildApp.isSwitchFamily(slug)) {
                 peanutsBuilds.get().refresh()
             }
         }
@@ -972,6 +1043,11 @@ class GameRepository @Inject constructor(
     suspend fun getByIds(ids: List<Long>): List<GameEntity> = gameDao.getByIds(ids)
 
     suspend fun getByIdsBatched(ids: List<Long>): List<GameEntity> = gameDao.getByIdsChunked(ids)
+
+    /**
+     * The games of [ids] the library shows: a `LOCAL_ONLY` game whose file is missing is left out.
+     */
+    suspend fun getListedByIds(ids: List<Long>): List<GameEntity> = gameDao.getListedByIdsChunked(ids)
 
     private suspend fun hydrateByIds(ids: List<Long>): List<GameEntity> {
         if (ids.isEmpty()) return emptyList()

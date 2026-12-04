@@ -108,6 +108,9 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
     lateinit var activeSaveRepository: com.nendo.argosy.data.repository.ActiveSaveRepository
 
     @Inject
+    lateinit var localHistoryRepair: com.nendo.argosy.data.sync.LocalHistoryRepair
+
+    @Inject
     lateinit var libraryDefaultPlatformMigration: com.nendo.argosy.data.repository.LibraryDefaultPlatformMigration
 
     @Inject
@@ -318,7 +321,10 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
                 .distinctUntilChanged()
                 .collect(imageCacheManager::holdForPlay)
         }
-        appScope.launch { accountSwitchCoordinator.resumeIfInterrupted() }
+        appScope.launch {
+            accountSwitchCoordinator.resumeIfInterrupted()
+            localHistoryRepair.run()
+        }
         appScope.launch { activeSaveRepository.resetAllActiveSaveApplied() }
         appScope.launch { libraryDefaultPlatformMigration.run() }
         appScope.launch { deleteRetiredSteamDownloadDirs() }

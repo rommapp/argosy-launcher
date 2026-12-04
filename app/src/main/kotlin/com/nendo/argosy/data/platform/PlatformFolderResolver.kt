@@ -64,4 +64,11 @@ class PlatformFolderResolver @Inject constructor(
         if (platform == null) return listOf(File(base, fallbackSlug))
         return platformRomRoots(platform, base, platformDao.getAllPlatforms(), usesServerFolderNames())
     }
+
+    suspend fun isPlatformRoot(dir: File, platformId: Long, fallbackSlug: String): Boolean {
+        val target = runCatching { dir.canonicalFile }.getOrDefault(dir.absoluteFile)
+        return romRootsForPlatform(platformId, fallbackSlug).any { root ->
+            runCatching { root.canonicalFile }.getOrDefault(root.absoluteFile) == target
+        }
+    }
 }

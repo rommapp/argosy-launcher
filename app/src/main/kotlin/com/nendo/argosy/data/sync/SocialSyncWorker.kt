@@ -54,6 +54,10 @@ class SocialSyncWorker @AssistedInject constructor(
         Logger.info(TAG, "Starting social sync")
 
         return try {
+            if (!socialSyncCoordinator.discardQueueWithoutSocialAccount()) {
+                Logger.info(TAG, "No social account, queue discarded")
+                return Result.success()
+            }
             val result = socialSyncCoordinator.processQueue()
             when (result) {
                 is SocialSyncCoordinator.ProcessResult.NotConnected -> {

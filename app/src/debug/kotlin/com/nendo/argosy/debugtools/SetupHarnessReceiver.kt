@@ -54,6 +54,7 @@ class SetupHarnessReceiver : BroadcastReceiver() {
         const val TAG = "SetupHarness"
         val MARKERS = listOf(
             "romm_library_confirmed",
+            "local_library_confirmed",
             "rom_storage_path_confirmed",
             "save_sync_answered",
             "default_home_declined",

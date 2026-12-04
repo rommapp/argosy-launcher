@@ -4,6 +4,7 @@ import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.remote.ra.RAWebClient
 import com.nendo.argosy.data.remote.ra.RAWebCredentials
+import com.nendo.argosy.data.remote.ra.RAWebGame
 import com.nendo.argosy.data.remote.ra.RAWebResult
 import com.nendo.argosy.data.remote.ra.RAWebUserSummary
 import io.mockk.coEvery
@@ -61,10 +62,33 @@ class RAWebApiKeyRepositoryTest {
     }
 
     @Test
-    fun `without an RA user nothing is checked`() = runTest {
+    fun `without an RA user the key alone is checked and then stored`() = runTest {
         every { prefs.userPreferences } returns flowOf(UserPreferences())
-        assertEquals(RAWebApiKeyCheck.NOT_SIGNED_IN, repository.validateAndSave("abcd1234"))
+        coEvery { webClient.game("abcd1234", 1L) } returns RAWebResult.Success(RAWebGame())
+
+        assertEquals(RAWebApiKeyCheck.SAVED, repository.validateAndSave("abcd1234"))
+
         coVerify(exactly = 0) { webClient.userSummary(any()) }
+        coVerify(exactly = 1) { prefs.setRAWebApiKey("abcd1234") }
+    }
+
+    @Test
+    fun `without an RA user a rejected key is not stored`() = runTest {
+        every { prefs.userPreferences } returns flowOf(UserPreferences())
+        coEvery { webClient.game(any(), any()) } returns RAWebResult.Rejected
+
+        assertEquals(RAWebApiKeyCheck.REJECTED, repository.validateAndSave("abcd1234"))
+
+        coVerify(exactly = 0) { prefs.setRAWebApiKey(any()) }
+    }
+
+    @Test
+    fun `with an RA user the key-only check is never used`() = runTest {
+        coEvery { webClient.userSummary(any()) } returns RAWebResult.Success(RAWebUserSummary())
+
+        repository.validateAndSave("abcd1234")
+
+        coVerify(exactly = 0) { webClient.game(any(), any()) }
     }
 
     @Test

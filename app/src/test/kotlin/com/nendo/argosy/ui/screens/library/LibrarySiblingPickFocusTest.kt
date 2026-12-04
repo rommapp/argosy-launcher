@@ -65,7 +65,7 @@ class LibrarySiblingPickFocusTest {
         every { gameRepository.observeAllList() } returns games
         every { mediaRepository.isSignedIn } returns flowOf(false)
         every { mediaRepository.observeLibraries() } returns flowOf(emptyList())
-        every { platformRepository.observeVisiblePlatforms() } returns MutableStateFlow(emptyList())
+        every { platformRepository.observePlatformSystemsWithGames() } returns MutableStateFlow(emptyList())
         every { preferences.userPreferences } returns flowOf(UserPreferences())
         every { siblingChoice.openActiveVariant(any(), PICKED_FROM, capture(shownCallback)) } just runs
     }

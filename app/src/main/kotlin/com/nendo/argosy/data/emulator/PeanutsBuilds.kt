@@ -1,34 +1,37 @@
 package com.nendo.argosy.data.emulator
 
+import android.os.Environment
 import com.nendo.argosy.data.local.dao.EmulatorConfigDao
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.PlatformDao
-import com.nendo.argosy.data.platform.PlatformDefinitions
+import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.platform.PlatformFolderResolver
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.storage.FileAccessLayer
 import com.nendo.argosy.util.Logger
 import com.nendo.argosy.util.SafeCoroutineScope
+import com.nendo.argosy.util.keepsNativeBuilds
+import com.nendo.argosy.util.keepsNativeBuildsByDefault
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
 import javax.inject.Singleton
 
-private const val TAG = "PeanutsBuilds"
+private const val TAG = "NativeBuilds"
 
 @Singleton
 class PeanutsBuilds @Inject constructor(
-    private val titleIdExtractor: TitleIdExtractor,
+    private val switchContentReader: SwitchContentReader,
     private val gameDao: GameDao,
     private val platformDao: PlatformDao,
     private val platformFolderResolver: PlatformFolderResolver,
@@ -36,26 +39,26 @@ class PeanutsBuilds @Inject constructor(
     private val emulatorDetector: EmulatorDetector,
     private val emulatorConfigDao: EmulatorConfigDao,
     private val preferencesRepository: UserPreferencesRepository,
-    private val playSessionTracker: dagger.Lazy<PlaySessionTracker>
+    private val playSessionTracker: dagger.Lazy<PlaySessionTracker>,
+    private val fileAccessLayer: FileAccessLayer
 ) {
     private val scope = SafeCoroutineScope(Dispatchers.IO, TAG)
     private val refreshLock = Mutex()
     private val started = AtomicBoolean(false)
-    private val titleIdByNupStamp = ConcurrentHashMap<String, String>()
-    private val scanner = PeanutsBuildScanner(::readTitleId)
+    private val scanner = PeanutsBuildScanner { nup -> switchContentReader.read(nup)?.applicationId }
 
-    private val builtTitleIds = MutableStateFlow<Set<String>?>(null)
+    private val builds = MutableStateFlow<Map<String, List<File>>?>(null)
 
     fun start() {
         if (!started.compareAndSet(false, true)) return
         scope.launch { refresh() }
-        scope.launch { refreshWhenPeanutsSessionEnds() }
+        scope.launch { refreshWhenNativeSessionEnds() }
         scope.launch {
             emulatorConfigDao.observeEmulatorChoices().drop(1).collect { refreshChoices() }
         }
         scope.launch {
             emulatorDetector.installedEmulators
-                .map { installed -> installed.any { it.def.packageName == PeanutsNative.PACKAGE } }
+                .map { installed -> installedApps(installed.map { it.def.packageName }) }
                 .distinctUntilChanged()
                 .drop(1)
                 .collect { refresh() }
@@ -64,50 +67,101 @@ class PeanutsBuilds @Inject constructor(
 
     suspend fun refresh() = withContext(Dispatchers.IO) {
         refreshLock.withLock {
-            builtTitleIds.value = if (peanutsInstalled()) scanner.scan(scanRoots()) else emptySet()
+            val apps = installedApps(emulatorDetector.installedEmulators.value.map { it.def.packageName })
+            builds.value = if (apps.isEmpty()) {
+                emptyMap()
+            } else {
+                scanner.scan(scanRoots()).filterKeys { id -> NativeBuildApp.forTitleId(id) in apps }
+            }
             publish(resolvePlayable())
         }
     }
 
+    /**
+     * The `.nup` files built for [game]'s application id on its platform's native app, from the
+     * last scan. Empty for a game with no title id or no build.
+     */
+    suspend fun buildFilesFor(game: GameEntity): List<File> {
+        val app = NativeBuildApp.forPlatform(game.platformSlug) ?: return emptyList()
+        val applicationId = game.titleId?.let(app::applicationId) ?: return emptyList()
+        val known = builds.value ?: run { refresh(); builds.value }
+        return known.orEmpty()[applicationId].orEmpty().filter { it.isFile }
+    }
+
+    /**
+     * The build to hand an app that launches by file path, for a game resolved to
+     * [resolvedEmulatorId]; null unless that emulator is the platform's native app.
+     */
+    suspend fun launchBuildFor(game: GameEntity, resolvedEmulatorId: String?): File? {
+        val app = NativeBuildApp.forPlatform(game.platformSlug) ?: return null
+        if (resolvedEmulatorId != app.emulatorId) return null
+        return buildFilesFor(game).firstOrNull()
+    }
+
+    /**
+     * Whether Peanuts Native can start [game] from a finished build: a pack for its application id
+     * in its app storage or the build folder, and the build's input still present, either a `.nup`
+     * or a direct-load folder. Peanuts keeps a pack after its `.nup` is deleted, and a launch by
+     * title id then lands on the deleted file. A pack in Peanuts' private storage reads as absent.
+     */
+    suspend fun isBuiltForLaunch(game: GameEntity): Boolean = withContext(Dispatchers.IO) {
+        val applicationId = peanutsApplicationId(game.titleId) ?: return@withContext false
+        val buildFolder = preferencesRepository.userPreferences.first().peanutsBuildPath
+        val hasPack = peanutsPackDirs(Environment.getExternalStorageDirectory().absolutePath, buildFolder, applicationId)
+            .any(fileAccessLayer::isDirectory)
+        hasPack && (
+            buildFilesFor(game).isNotEmpty() ||
+                peanutsDirectLoadFiles(game.localPath, buildFolder, applicationId).any(fileAccessLayer::exists)
+            )
+    }
+
+    suspend fun keepsBuildsOnDelete(game: GameEntity): Boolean {
+        if (keepsNativeBuildsByDefault(game.platformSlug)) return true
+        if (!NativeBuildApp.isSwitchFamily(game.platformSlug)) return false
+        val resolved = emulatorResolver.resolveEmulatorForGame(game.id, game.platformId, game.platformSlug)
+        return keepsNativeBuilds(game.platformSlug, resolved?.id)
+    }
+
     private suspend fun refreshChoices() = withContext(Dispatchers.IO) {
         refreshLock.withLock {
-            if (builtTitleIds.value != null) publish(resolvePlayable())
+            if (builds.value != null) publish(resolvePlayable())
         }
     }
 
-    private suspend fun refreshWhenPeanutsSessionEnds() {
-        var peanutsRunning = false
+    private suspend fun refreshWhenNativeSessionEnds() {
+        val packages = NativeBuildApp.entries.map { it.packageName }.toSet()
+        var nativeRunning = false
         playSessionTracker.get().activeSession.collect { session ->
-            val running = session?.emulatorPackage == PeanutsNative.PACKAGE
-            if (peanutsRunning && !running) refresh()
-            peanutsRunning = running
+            val running = session?.emulatorPackage in packages
+            if (nativeRunning && !running) refresh()
+            nativeRunning = running
         }
     }
 
-    private fun peanutsInstalled(): Boolean =
-        emulatorDetector.installedEmulators.value.any { it.def.packageName == PeanutsNative.PACKAGE }
+    private fun installedApps(packages: List<String>): Set<NativeBuildApp> =
+        NativeBuildApp.entries.filter { it.packageName in packages }.toSet()
 
-    private suspend fun switchPlatforms() = platformDao.getAllPlatforms()
-        .filter { PlatformDefinitions.getCanonicalSlug(it.slug) == PeanutsNative.PLATFORM_SLUG }
+    private suspend fun switchFamilyPlatforms() = platformDao.getAllPlatforms()
+        .filter { NativeBuildApp.isSwitchFamily(it.slug) }
 
     private suspend fun scanRoots(): List<File> {
         val buildFolder = preferencesRepository.userPreferences.first().peanutsBuildPath
         val romRoots = if (platformFolderResolver.storageBase() == null) {
             emptyList()
         } else {
-            switchPlatforms().flatMap { platformFolderResolver.romRootsForPlatform(it.id, it.slug) }
+            switchFamilyPlatforms().flatMap { platformFolderResolver.romRootsForPlatform(it.id, it.slug) }
         }
         return PeanutsBuildScanner.roots(romRoots, buildFolder)
     }
 
     private suspend fun resolvePlayable(): Set<Long> {
-        val built = builtTitleIds.value.orEmpty()
+        val built = builds.value?.keys.orEmpty()
         if (built.isEmpty()) return emptySet()
-        return gameDao.getWithTitleIdOnPlatforms(switchPlatforms().map { it.id })
-            .filter { isBuilt(built, it.titleId) }
+        return gameDao.getWithTitleIdOnPlatforms(switchFamilyPlatforms().map { it.id })
+            .filter { isBuilt(built, it.platformSlug, it.titleId) }
             .filter { game ->
                 val resolved = emulatorResolver.resolveEmulatorForGame(game.id, game.platformId, game.platformSlug)
-                isPlayableInPeanuts(built, game.titleId, resolved?.id)
+                isPlayableInNativeApp(built, game.platformSlug, game.titleId, resolved?.id)
             }
             .map { it.id }
             .toSet()
@@ -120,32 +174,30 @@ class PeanutsBuilds @Inject constructor(
         if (dropped.isEmpty() && added.isEmpty()) return
         dropped.chunked(FLAG_CHUNK).forEach { gameDao.setPlayableInPeanuts(it, false) }
         added.chunked(FLAG_CHUNK).forEach { gameDao.setPlayableInPeanuts(it, true) }
-        Logger.info(TAG, "playable in Peanuts: ${playable.size} games, ${added.size} added, ${dropped.size} dropped")
-    }
-
-    private fun readTitleId(nup: File): String? {
-        val stamp = "${nup.absolutePath}|${nup.lastModified()}|${nup.length()}"
-        titleIdByNupStamp[stamp]?.let { return it.ifEmpty { null } }
-        val read = runCatching {
-            titleIdExtractor.extractTitleIdWithSource(nup, PeanutsNative.PLATFORM_SLUG)
-                ?.takeIf { it.fromBinary }
-                ?.titleId
-        }.onFailure { Logger.warn(TAG, "could not read ${nup.name}", it) }.getOrNull()
-        titleIdByNupStamp[stamp] = read.orEmpty()
-        return read
+        Logger.info(TAG, "playable in native apps: ${playable.size} games, ${added.size} added, ${dropped.size} dropped")
     }
 
     companion object {
         private const val FLAG_CHUNK = 500
 
-        fun isBuilt(builtTitleIds: Set<String>, titleId: String?): Boolean =
-            titleId?.let(PeanutsBuildScanner::switchOneApplicationId)?.let { it in builtTitleIds } == true
+        fun isBuilt(builtApplicationIds: Set<String>, platformSlug: String, titleId: String?): Boolean {
+            val app = NativeBuildApp.forPlatform(platformSlug) ?: return false
+            return titleId?.let(app::applicationId)?.let { it in builtApplicationIds } == true
+        }
 
         /**
-         * Whether a game counts as installed through Peanuts: its title is built and Peanuts is the
-         * emulator it resolves to. A built game resolved to any other emulator still needs its dump.
+         * Whether a game counts as installed through its native app: its title is built for the
+         * app that serves [platformSlug] and that app is the emulator it resolves to. A built game
+         * resolved to any other emulator still needs its dump.
          */
-        fun isPlayableInPeanuts(builtTitleIds: Set<String>, titleId: String?, resolvedEmulatorId: String?): Boolean =
-            resolvedEmulatorId == PeanutsNative.EMULATOR_ID && isBuilt(builtTitleIds, titleId)
+        fun isPlayableInNativeApp(
+            builtApplicationIds: Set<String>,
+            platformSlug: String,
+            titleId: String?,
+            resolvedEmulatorId: String?
+        ): Boolean {
+            val app = NativeBuildApp.forPlatform(platformSlug) ?: return false
+            return resolvedEmulatorId == app.emulatorId && isBuilt(builtApplicationIds, platformSlug, titleId)
+        }
     }
 }

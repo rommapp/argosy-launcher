@@ -56,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import coil.transition.Transition
 import com.nendo.argosy.R
 import com.nendo.argosy.data.social.FriendActivity
 import com.nendo.argosy.domain.model.HomeColumnLabel
@@ -88,7 +89,6 @@ import com.nendo.argosy.ui.util.clickableNoFocus
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
-import kotlin.math.sign
 
 private val ColumnsFocus = FocusIndicators(halo = true)
 
@@ -99,40 +99,54 @@ private val ColumnsFocus = FocusIndicators(halo = true)
 @Composable
 fun BoxScope.HomeColumnHero(item: HomeRowItem, frame: HomeHeroFrame) {
     BoxWithConstraints(Modifier.matchParentSize()) {
-        val density = LocalDensity.current
-        val heightPx = with(density) { maxHeight.roundToPx() }.coerceAtLeast(1)
-        val widthPx = heightPx
+        val heightPx = with(LocalDensity.current) { maxHeight.roundToPx() }
         val (path, isScreenshot) = rememberColumnHeroArt(item)
-        val context = LocalContext.current
-        val model = rememberFileImageModel(path)
-        val crossfade = alwaysCrossfade(ComponentDefaults.HomeColumns.heroCrossfadeMs)
-        val request = remember(model, isScreenshot, widthPx, heightPx, crossfade) {
-            ImageRequest.Builder(context)
-                .data(model)
-                .size(widthPx, heightPx)
-                .transitionFactory(crossfade)
-                .apply { if (isScreenshot) stackedScreenshotBackdrop() }
-                .build()
-        }
-        val focus = rememberHeroFocus(path, frame.spec)
-        val x = mixHero(focus.narrowX, focus.wideX, frame.widthProgress)
-        val zoom = mixHero(1f, focus.zoom, frame.widthProgress)
-        if (model != null) {
-            AsyncImage(
-                model = request,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                alignment = BiasAlignment(x, focus.y),
-                modifier = Modifier
-                    .fillMaxSize()
-                    .graphicsLayer {
-                        scaleX = zoom
-                        scaleY = zoom
-                        transformOrigin = TransformOrigin((1f + x) / 2f, (1f + focus.y) / 2f)
-                    }
-            )
-        }
+        HomeHeroArt(
+            path = path,
+            isScreenshot = isScreenshot,
+            requestSizePx = heightPx,
+            frame = frame,
+            transition = alwaysCrossfade(ComponentDefaults.HomeColumns.heroCrossfadeMs)
+        )
     }
+}
+
+@Composable
+internal fun HomeHeroArt(
+    path: String?,
+    isScreenshot: Boolean,
+    requestSizePx: Int,
+    frame: HomeHeroFrame,
+    transition: Transition.Factory
+) {
+    val sizePx = requestSizePx.coerceAtLeast(1)
+    val context = LocalContext.current
+    val model = rememberFileImageModel(path)
+    val request = remember(model, isScreenshot, sizePx, transition) {
+        ImageRequest.Builder(context)
+            .data(model)
+            .size(sizePx, sizePx)
+            .transitionFactory(transition)
+            .apply { if (isScreenshot) stackedScreenshotBackdrop() }
+            .build()
+    }
+    val focus = rememberHeroFocus(path, frame.spec)
+    val x = mixHero(focus.narrowX, focus.wideX, frame.widthProgress)
+    val zoom = mixHero(1f, focus.zoom, frame.widthProgress)
+    if (model == null) return
+    AsyncImage(
+        model = request,
+        contentDescription = null,
+        contentScale = ContentScale.Crop,
+        alignment = BiasAlignment(x, focus.y),
+        modifier = Modifier
+            .fillMaxSize()
+            .graphicsLayer {
+                scaleX = zoom
+                scaleY = zoom
+                transformOrigin = TransformOrigin((1f + x) / 2f, (1f + focus.y) / 2f)
+            }
+    )
 }
 
 @Composable
@@ -188,8 +202,7 @@ internal fun HomeColumnsStrip(
 ) {
     BoxWithConstraints(modifier.clipToBounds()) {
         val density = LocalDensity.current
-        val slideOutPx = constraints.maxWidth.toFloat() *
-            if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
+        val pushDirection = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
         val gap = Dimens.spacingSm
         val geometry = homeColumnsGeometry(maxWidth.value, slots, gap.value)
         val columnHeight = maxHeight
@@ -244,7 +257,8 @@ internal fun HomeColumnsStrip(
                     modifier = Modifier
                         .offset { IntOffset(x, 0) }
                         .graphicsLayer {
-                            translationX = slot.fromFocus.sign * takeoverProgress() * slideOutPx
+                            translationX = pushDirection * takeoverProgress() *
+                                geometry.pushTravel(slot.fromFocus, maxWidth.value).dp.toPx()
                         }
                 )
             }

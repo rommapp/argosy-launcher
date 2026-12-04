@@ -81,6 +81,12 @@ internal val LocalFooterHintTracker = staticCompositionLocalOf<FooterHostControl
  */
 val LocalNavBarClearance = compositionLocalOf { 0.dp }
 
+/**
+ * Bottom space an auto-hiding floating nav bar covers when it rises over content without holding
+ * space. The settings section shell pads its list end and its focus band by it.
+ */
+val LocalNavBarOverlayInset = compositionLocalOf { 0.dp }
+
 /** Registers gamepad hints on the app-root guide bar for the lifetime of the calling composable. */
 @Composable
 fun FooterHints(

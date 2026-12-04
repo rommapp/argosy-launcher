@@ -28,7 +28,7 @@
     <string name="error_restore_cached_save_restore_failed">Falha ao restaurar o save</string>
 
     <string name="error_download_game_not_found">Jogo não encontrado</string>
-    <string name="error_download_game_not_synced">O jogo não está sincronizado do RomM</string>
+    <string name="error_download_game_not_synced">Este jogo está só neste dispositivo, então não há nada para baixar</string>
     <string name="error_download_invalid_file_type">Tipo de arquivo inválido: .%1$s</string>
     <string name="error_download_rom_info_fetch_failed">Falha ao obter informações do ROM: %1$s</string>
     <string name="error_download_no_discs_found">Nenhum disco encontrado para jogo de múltiplos discos</string>

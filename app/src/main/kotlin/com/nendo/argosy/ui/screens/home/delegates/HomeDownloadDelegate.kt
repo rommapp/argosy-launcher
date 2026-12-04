@@ -98,10 +98,11 @@ class HomeDownloadDelegate @Inject constructor(
 
     fun deleteLocalFile(scope: CoroutineScope, gameId: Long, withSoundtrack: Boolean, onComplete: suspend () -> Unit) {
         scope.launch {
-            gameActions.deleteLocalFile(gameId, withSoundtrack)
-            notificationManager.showSuccess(
-                NotificationText.Res(R.string.home_notice_download_deleted)
-            )
+            val notice = when (gameActions.deleteLocalFile(gameId, withSoundtrack)) {
+                com.nendo.argosy.ui.screens.common.GameDeletion.LEFT_LIBRARY -> R.string.home_notice_game_deleted
+                com.nendo.argosy.ui.screens.common.GameDeletion.FILES_DELETED -> R.string.home_notice_download_deleted
+            }
+            notificationManager.showSuccess(NotificationText.Res(notice))
             onComplete()
         }
     }

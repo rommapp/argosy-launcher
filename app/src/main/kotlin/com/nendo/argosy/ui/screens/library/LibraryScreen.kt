@@ -45,6 +45,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
 import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.RemoveCircleOutline
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Favorite
@@ -106,6 +107,7 @@ import com.nendo.argosy.ui.theme.modalScrim
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.model.SourceFilter
+import com.nendo.argosy.data.remote.romm.ServerState
 import com.nendo.argosy.data.preferences.GridDensity
 import com.nendo.argosy.data.preferences.SelectSwapMode
 import com.nendo.argosy.ui.components.GameActionEntry
@@ -189,6 +191,7 @@ fun LibraryScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val quickNavigation by viewModel.quickNavigationEnabled.collectAsState()
+    val serverState by viewModel.serverState.collectAsState()
     val downloadIndicators = viewModel.downloadIndicators.collectAsState()
     com.nendo.argosy.ui.common.ReportCoverGlowFocus(
         gameId = uiState.focusedGame?.id,
@@ -389,7 +392,7 @@ fun LibraryScreen(
                         }
 
                         if (uiState.platformGridIsEmpty) {
-                            LibraryPlatformGridEmpty()
+                            LibraryPlatformGridEmpty(serverConfigured = serverState.isConfigured)
                         } else {
                             val haptics = LocalHapticFeedback.current
                             LibraryPlatformGrid(
@@ -418,7 +421,8 @@ fun LibraryScreen(
                     uiState.games.isEmpty() -> {
                         EmptyLibrary(
                             platformName = uiState.currentPlatform?.name,
-                            activeFilters = uiState.activeFilters
+                            activeFilters = uiState.activeFilters,
+                            serverConfigured = serverState.isConfigured
                         )
                     }
                     else -> {
@@ -624,8 +628,10 @@ fun LibraryScreen(
                         isRunning = uiState.quickMenuRunning != null,
                         moveTargetCount = uiState.quickMenuMoveTargets.size,
                         streamable = uiState.quickMenuStream != null,
-                        streamLeads = uiState.quickMenuStream?.leads == true
+                        streamLeads = uiState.quickMenuStream?.leads == true,
+                        serverConfigured = serverState.isConfigured
                     ),
+                    serverOnline = serverState == ServerState.ONLINE,
                     stream = uiState.quickMenuStream,
                     onStream = {
                         viewModel.toggleQuickMenu()
@@ -669,6 +675,10 @@ fun LibraryScreen(
                     onDelete = {
                         viewModel.toggleQuickMenu()
                         if (game.isAndroidApp) viewModel.uninstallAndroidApp(game.id) else viewModel.deleteLocalFile(game.id)
+                    },
+                    onRemoveOriginal = {
+                        viewModel.toggleQuickMenu()
+                        viewModel.removeOriginal(game.id)
                     },
                     onRemoveFromLibrary = {
                         viewModel.toggleQuickMenu()
@@ -1302,7 +1312,7 @@ internal fun SectionDivider(
 }
 
 @Composable
-private fun EmptyLibrary(platformName: String?, activeFilters: ActiveFilters) {
+private fun EmptyLibrary(platformName: String?, activeFilters: ActiveFilters, serverConfigured: Boolean) {
     val isFiltered = activeFilters.activeCount > 0
     FilteredEmptyState(
         title = if (platformName != null) {
@@ -1312,8 +1322,10 @@ private fun EmptyLibrary(platformName: String?, activeFilters: ActiveFilters) {
         },
         body = if (isFiltered) {
             stringResource(R.string.library_empty_filtered_body, activeFilters.summary(LocalContext.current))
-        } else {
+        } else if (serverConfigured) {
             stringResource(R.string.library_empty_body)
+        } else {
+            stringResource(R.string.library_empty_body_local)
         },
         filterHint = if (isFiltered) stringResource(R.string.library_empty_filtered_hint) else null
     )
@@ -1693,6 +1705,7 @@ private fun FilterOptionItem(
 private fun QuickMenuOverlay(
     game: LibraryGameUi,
     rows: List<LibraryQuickMenuRow>,
+    serverOnline: Boolean,
     stream: com.nendo.argosy.ui.screens.stream.StreamOffer?,
     onStream: () -> Unit,
     moveTargets: List<com.nendo.argosy.ui.screens.running.RunningMoveTarget>,
@@ -1708,6 +1721,7 @@ private fun QuickMenuOverlay(
     onRefresh: () -> Unit,
     onResyncPlatform: () -> Unit,
     onDelete: () -> Unit,
+    onRemoveOriginal: () -> Unit,
     onRemoveFromLibrary: () -> Unit,
     onHide: () -> Unit,
     onCloseGame: () -> Unit
@@ -1736,12 +1750,14 @@ private fun QuickMenuOverlay(
     val activeVariantLabel = stringResource(R.string.library_quickmenu_active_variant)
     val refreshLabel = stringResource(R.string.library_quickmenu_refresh_data)
     val resyncLabel = stringResource(R.string.library_quickmenu_resync_platform)
-    val deleteLabel = if (game.isAndroidApp && game.isDownloaded) {
-        stringResource(R.string.library_quickmenu_uninstall)
-    } else {
-        stringResource(R.string.library_quickmenu_delete_download)
+    val resyncOfflineNote = stringResource(R.string.library_quickmenu_resync_platform_offline)
+    val deleteLabel = when {
+        game.isAndroidApp && game.isDownloaded -> stringResource(R.string.library_quickmenu_uninstall)
+        game.source.isUserLibrary -> stringResource(R.string.library_quickmenu_delete_local_game)
+        else -> stringResource(R.string.library_quickmenu_delete_download)
     }
     val removeFromLibraryLabel = stringResource(R.string.library_quickmenu_remove_from_library)
+    val removeOriginalLabel = stringResource(R.string.library_quickmenu_remove_original)
     val closeGameLabel = stringResource(R.string.library_quickmenu_close_game)
     val streamLabel = when {
         stream == null -> ""
@@ -1785,12 +1801,24 @@ private fun QuickMenuOverlay(
             onClick = onActiveVariant
         )
         LibraryQuickMenuRow.REFRESH -> GameActionEntry(Icons.Default.Refresh, refreshLabel, onClick = onRefresh)
-        LibraryQuickMenuRow.RESYNC_PLATFORM -> GameActionEntry(Icons.Default.Refresh, resyncLabel, onClick = onResyncPlatform)
+        LibraryQuickMenuRow.RESYNC_PLATFORM -> GameActionEntry(
+            Icons.Default.Refresh,
+            resyncLabel,
+            isEnabled = serverOnline,
+            note = resyncOfflineNote.takeUnless { serverOnline },
+            onClick = onResyncPlatform
+        )
         LibraryQuickMenuRow.DELETE -> GameActionEntry(
             Icons.Default.DeleteOutline,
             deleteLabel,
             isDangerous = true,
             onClick = onDelete
+        )
+        LibraryQuickMenuRow.REMOVE_ORIGINAL -> GameActionEntry(
+            Icons.Default.DeleteSweep,
+            removeOriginalLabel,
+            isDangerous = true,
+            onClick = onRemoveOriginal
         )
         LibraryQuickMenuRow.REMOVE_FROM_LIBRARY -> GameActionEntry(
             Icons.Default.RemoveCircleOutline,

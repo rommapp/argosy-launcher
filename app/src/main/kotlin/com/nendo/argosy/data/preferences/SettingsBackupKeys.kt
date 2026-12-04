@@ -288,6 +288,11 @@ object SettingsBackupKeys {
         SettingsBackupKey("jellyfin_max_streaming_bitrate", SettingsBackupType.STRING)
     )
 
+    private val METADATA_PROVIDERS = listOf(
+        SettingsBackupKey("metadata_hasheous_enabled", SettingsBackupType.BOOLEAN),
+        SettingsBackupKey("metadata_libretro_thumbnails_enabled", SettingsBackupType.BOOLEAN)
+    )
+
     private val UPDATES = listOf(
         SettingsBackupKey("beta_updates_enabled", SettingsBackupType.BOOLEAN)
     )
@@ -317,7 +322,8 @@ object SettingsBackupKeys {
         APPEARANCE + BACKDROP + BOX_ART + BACKGROUND + HOME_AND_LIBRARY + APP_SHELVES +
             FEEDBACK + NAVIGATION + BUILTIN_GENERAL + BUILTIN_VIDEO + BUILTIN_AUDIO +
             BUILTIN_MOTION + BUILTIN_INPUT + BUILTIN_TOUCH + BUILTIN_HUD + BUILTIN_SPEEDRUN +
-            DOWNLOADS_AND_CACHES + SYNC_FILTERS + MEDIA_PLAYBACK + UPDATES + SESSIONS + NOTIFICATIONS +
+            DOWNLOADS_AND_CACHES + SYNC_FILTERS + MEDIA_PLAYBACK + METADATA_PROVIDERS + UPDATES + SESSIONS +
+            NOTIFICATIONS +
             NOW_PLAYING
 
     val BY_NAME: Map<String, SettingsBackupKey> = EXPORTED.associateBy { it.name }

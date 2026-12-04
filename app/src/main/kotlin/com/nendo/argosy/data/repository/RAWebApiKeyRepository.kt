@@ -8,12 +8,8 @@ import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 import javax.inject.Singleton
 
-enum class RAWebApiKeyCheck { SAVED, REJECTED, UNREACHABLE, NOT_SIGNED_IN, EMPTY }
+enum class RAWebApiKeyCheck { SAVED, REJECTED, UNREACHABLE, EMPTY }
 
-/**
- * The RetroAchievements web API key stored for the signed-in RA user. A key is saved only after
- * one read-only `API_GetUserSummary` call accepts it.
- */
 @Singleton
 class RAWebApiKeyRepository @Inject constructor(
     private val preferencesRepository: UserPreferencesRepository,
@@ -27,8 +23,11 @@ class RAWebApiKeyRepository @Inject constructor(
         val key = candidate.trim()
         if (key.isEmpty()) return RAWebApiKeyCheck.EMPTY
         val username = preferencesRepository.userPreferences.first().raUsername?.takeIf { it.isNotBlank() }
-            ?: return RAWebApiKeyCheck.NOT_SIGNED_IN
-        val result = webClient.userSummary(RAWebCredentials(username, key))
+        val result = if (username != null) {
+            webClient.userSummary(RAWebCredentials(username, key))
+        } else {
+            webClient.game(key, KEY_CHECK_GAME_ID)
+        }
         keyHealth.record(key, result)
         return when (result) {
             is RAWebResult.Success -> {
@@ -48,6 +47,7 @@ class RAWebApiKeyRepository @Inject constructor(
 
     companion object {
         const val VISIBLE_SUFFIX_LENGTH = 4
+        private const val KEY_CHECK_GAME_ID = 1L
 
         fun lastCharsOf(key: String?): String? =
             key?.trim()?.takeIf { it.length > VISIBLE_SUFFIX_LENGTH }?.takeLast(VISIBLE_SUFFIX_LENGTH)

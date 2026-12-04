@@ -26,13 +26,22 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -157,6 +166,22 @@ class RomMConnectionManager @Inject constructor(
     private val _connectionState = MutableStateFlow<ConnectionState>(ConnectionState.Disconnected)
     val connectionState: StateFlow<ConnectionState> = _connectionState.asStateFlow()
 
+    private val serverConfigured: Flow<Boolean> = combine(
+        userPreferencesRepository.preferences.map { !it.rommBaseUrl.isNullOrBlank() },
+        flow { emitAll(rommAccountRepository.get().observeActiveAccount()) }
+            .map { it?.addressCandidates().orEmpty().isNotEmpty() }
+            .onStart { emit(false) }
+    ) { legacyAddress, accountAddress -> legacyAddress || accountAddress }
+
+    /**
+     * The one source for whether a server is configured and reachable; configured follows the
+     * same stored addresses a connect tries.
+     */
+    val serverState: StateFlow<ServerState> =
+        combine(serverConfigured, _connectionState, ::serverStateOf)
+            .distinctUntilChanged()
+            .stateIn(scope, SharingStarted.Eagerly, ServerState.NOT_CONFIGURED)
+
     private val _capabilityRefreshes = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val capabilityRefreshes: SharedFlow<Unit> = _capabilityRefreshes.asSharedFlow()
 
@@ -173,10 +198,14 @@ class RomMConnectionManager @Inject constructor(
     }
 
     /**
-     * Whether RomM answers a heartbeat within [timeoutMs], probed once a second.
+     * Whether RomM answers a heartbeat within [timeoutMs], probed once a second. False at once
+     * when no server is stored, or when nothing is connected, connecting or due to reconnect.
      */
     suspend fun awaitReachable(timeoutMs: Long): Boolean = withContext(Dispatchers.IO) {
         if (isReachable()) return@withContext true
+        val connecting = isConnected() || reconnectPending || initializing?.isActive == true ||
+            _connectionState.value is ConnectionState.Connecting
+        if (!connecting || storedConnection().candidates.isEmpty()) return@withContext false
         withTimeoutOrNull(timeoutMs) {
             while (!(isConnected() && baseUrl.isNotEmpty() && apiFactory.reachability.probeNow(baseUrl))) {
                 delay(AWAIT_REACHABLE_INTERVAL_MS)
@@ -820,6 +849,7 @@ class RomMConnectionManager @Inject constructor(
                 disconnect()
                 userPreferencesRepository.clearRomMCredentials()
                 rememberedSnapshots = null
+                accountRemovalService.get().turnOffSaveSyncWithoutAccounts()
                 return AccountRemovalResult.UnknownAccount
             }
         val drained = syncCoordinator.get().processQueue()

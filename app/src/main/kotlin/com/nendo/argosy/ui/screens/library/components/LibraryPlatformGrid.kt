@@ -266,7 +266,7 @@ private fun PlatformCellIcon(
 }
 
 @Composable
-fun LibraryPlatformGridEmpty(modifier: Modifier = Modifier) {
+fun LibraryPlatformGridEmpty(serverConfigured: Boolean, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
@@ -279,7 +279,11 @@ fun LibraryPlatformGridEmpty(modifier: Modifier = Modifier) {
             )
             Spacer(modifier = Modifier.height(Dimens.spacingSm))
             Text(
-                text = stringResource(R.string.library_landing_empty_body),
+                text = if (serverConfigured) {
+                    stringResource(R.string.library_landing_empty_body)
+                } else {
+                    stringResource(R.string.library_landing_empty_body_local)
+                },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
                 textAlign = TextAlign.Center

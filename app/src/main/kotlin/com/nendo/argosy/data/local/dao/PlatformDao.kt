@@ -4,12 +4,22 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Update
 import com.nendo.argosy.data.local.entity.PlatformEntity
 import com.nendo.argosy.data.platform.LocalPlatformIds
+import com.nendo.argosy.data.platform.PlatformDef
+import com.nendo.argosy.data.platform.PlatformDefinitions
+import com.nendo.argosy.data.platform.PlatformSettingsCandidate
+import com.nendo.argosy.data.platform.PlatformSystemId
+import com.nendo.argosy.data.platform.PlatformSystems
+import com.nendo.argosy.data.platform.SystemSettingsCandidate
 import kotlinx.coroutines.flow.Flow
 
 internal const val PLATFORM_ENABLED_SQL = "isVisible = 1 AND syncEnabled = 1"
+
+private const val EMPTY_PLATFORM_SQL =
+    "id NOT IN (SELECT DISTINCT platformId FROM games) AND id != ${LocalPlatformIds.ANDROID}"
 
 @Dao
 interface PlatformDao {
@@ -43,6 +53,32 @@ interface PlatformDao {
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertAll(platforms: List<PlatformEntity>)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertReturningRowId(platform: PlatformEntity): Long
+
+    @Query(
+        "SELECT * FROM platforms WHERE slug = :slug AND id <= ${LocalPlatformIds.LOCAL_ROM_CEILING} " +
+            "ORDER BY id DESC LIMIT 1"
+    )
+    suspend fun getLocalRomPlatform(slug: String): PlatformEntity?
+
+    @Query("SELECT MIN(id) FROM platforms")
+    suspend fun getMinId(): Long?
+
+    @Transaction
+    suspend fun getOrCreateLocalRomPlatform(def: PlatformDef): PlatformEntity {
+        PlatformDefinitions.toLocalPlatformEntity(def)?.let { fixed ->
+            getById(fixed.id)?.let { return it }
+            insert(fixed)
+            return fixed
+        }
+        getLocalRomPlatform(def.slug)?.let { return it }
+        val nextId = (getMinId() ?: 0L).coerceAtMost(LocalPlatformIds.LOCAL_ROM_CEILING) - 1
+        val platform = PlatformDefinitions.toEntity(nextId, def)
+        check(insertReturningRowId(platform) != -1L) { "Local platform ${def.slug} was not stored at id $nextId" }
+        return platform
+    }
 
     @Update
     suspend fun update(platform: PlatformEntity)
@@ -87,20 +123,79 @@ interface PlatformDao {
     fun observeConfigurablePlatforms(): Flow<List<PlatformEntity>>
 
     @Query("DELETE FROM platforms WHERE id = :id")
-    suspend fun deleteById(id: Long)
+    suspend fun deleteRow(id: Long)
+
+    @Transaction
+    suspend fun deleteById(id: Long) {
+        rehomeSettingsWithinSystem(setOf(id))
+        deleteRow(id)
+    }
 
     /**
      * Android is exempt: it is the only platform whose own settings screen is how a user adds
      * games to it, so removing it when empty would take away the way to fill it.
      */
+    @Query("SELECT id FROM platforms WHERE $EMPTY_PLATFORM_SQL")
+    suspend fun getEmptyPlatformIds(): List<Long>
+
+    @Query("DELETE FROM platforms WHERE $EMPTY_PLATFORM_SQL")
+    suspend fun deleteEmptyPlatformRows()
+
+    @Transaction
+    suspend fun deleteEmptyPlatforms() {
+        rehomeSettingsWithinSystem(getEmptyPlatformIds().toSet())
+        deleteEmptyPlatformRows()
+    }
+
+    @Query(PLATFORM_SETTINGS_CANDIDATES_SQL)
+    suspend fun getPlatformSettingsCandidates(platformId: Long): List<PlatformSettingsCandidate>
+
+    @Query(ALL_PLATFORM_SETTINGS_CANDIDATES_SQL)
+    fun observeSystemSettingsCandidates(): Flow<List<SystemSettingsCandidate>>
+
+    suspend fun rehomeSettingsWithinSystem(leaving: Set<Long>) {
+        leaving.forEach { platformId ->
+            PlatformSystems.settingsRehome(platformId, getPlatformSettingsCandidates(platformId), leaving)
+                ?.let { rehomeSettings(it.from, it.to, it.fromWins) }
+        }
+    }
+
+    @Query("SELECT EXISTS(SELECT 1 FROM emulator_configs WHERE platformId = :platformId AND gameId IS NULL AND isDefault = 1)")
+    suspend fun hasPlatformDefault(platformId: Long): Boolean
+
+    @Query("UPDATE emulator_configs SET isDefault = 0 WHERE platformId = :platformId AND gameId IS NULL")
+    suspend fun clearPlatformDefaultsOn(platformId: Long)
+
     @Query(
-        """
-        DELETE FROM platforms
-        WHERE id NOT IN (SELECT DISTINCT platformId FROM games)
-        AND id != ${LocalPlatformIds.ANDROID}
-        """
+        "UPDATE emulator_configs SET platformId = :to, " +
+            "isDefault = CASE WHEN :keepDefault THEN isDefault ELSE 0 END WHERE platformId = :from"
     )
-    suspend fun deleteEmptyPlatforms()
+    suspend fun moveEmulatorConfigs(from: Long, to: Long, keepDefault: Boolean)
+
+    @Query("UPDATE OR REPLACE emulator_launch_args SET platformId = :to WHERE platformId = :from")
+    suspend fun moveLaunchArgsReplacing(from: Long, to: Long)
+
+    @Query("UPDATE OR IGNORE emulator_launch_args SET platformId = :to WHERE platformId = :from")
+    suspend fun moveLaunchArgsKeeping(from: Long, to: Long)
+
+    @Query("UPDATE OR REPLACE platform_libretro_settings SET platformId = :to WHERE platformId = :from")
+    suspend fun moveLibretroSettingsReplacing(from: Long, to: Long)
+
+    @Query("UPDATE OR IGNORE platform_libretro_settings SET platformId = :to WHERE platformId = :from")
+    suspend fun moveLibretroSettingsKeeping(from: Long, to: Long)
+
+    @Transaction
+    suspend fun rehomeSettings(from: Long, to: Long, fromWins: Boolean) {
+        if (fromWins) clearPlatformDefaultsOn(to)
+        moveEmulatorConfigs(from, to, keepDefault = fromWins || !hasPlatformDefault(to))
+        if (fromWins) {
+            moveLaunchArgsReplacing(from, to)
+            moveLibretroSettingsReplacing(from, to)
+        } else {
+            moveLaunchArgsKeeping(from, to)
+            moveLibretroSettingsKeeping(from, to)
+        }
+    }
 
     @Query("SELECT * FROM platforms")
     suspend fun getAllPlatforms(): List<PlatformEntity>
@@ -110,6 +205,12 @@ interface PlatformDao {
 
     @Query("SELECT COUNT(*) FROM platforms")
     suspend fun getTotalPlatformCount(): Int
+
+    @Query(PLATFORM_SYSTEM_IDS_SQL)
+    fun observeSystemIds(): Flow<List<PlatformSystemId>>
+
+    @Query(PLATFORM_SYSTEM_IDS_SQL)
+    suspend fun getSystemIds(): List<PlatformSystemId>
 
     @Query("SELECT slug FROM platforms GROUP BY slug HAVING COUNT(*) > 1")
     suspend fun getAmbiguousSlugs(): List<String>

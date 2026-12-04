@@ -55,6 +55,34 @@ class LibraryPeanutsBuiltTest {
         assertTrue(rows.contains(LibraryQuickMenuRow.DELETE))
     }
 
+    @Test
+    fun `a built game that still has its dump offers removing the original beside delete`() {
+        val rows = libraryQuickMenuRows(
+            ui(playableWithoutFile = false).copy(canRemoveOriginal = true),
+            isCustomGridHome = false,
+            hasSiblingGroup = false
+        )
+
+        assertTrue(rows.contains(LibraryQuickMenuRow.DELETE))
+        assertTrue(rows.contains(LibraryQuickMenuRow.REMOVE_ORIGINAL))
+    }
+
+    @Test
+    fun `a built game with no dump offers no original to remove`() {
+        val rows = libraryQuickMenuRows(ui(playableWithoutFile = true), isCustomGridHome = false, hasSiblingGroup = false)
+
+        assertFalse(rows.contains(LibraryQuickMenuRow.REMOVE_ORIGINAL))
+    }
+
+    @Test
+    fun `only a dump counts as a removable original`() {
+        assertTrue(com.nendo.argosy.data.emulator.hasRemovableOriginal(true, "/roms/switch/Zelda.nsz"))
+        assertTrue(com.nendo.argosy.data.emulator.hasRemovableOriginal(true, "/roms/switch/Zelda.xcz"))
+        assertFalse(com.nendo.argosy.data.emulator.hasRemovableOriginal(true, "/roms/switch/Zelda/Zelda.nup"))
+        assertFalse(com.nendo.argosy.data.emulator.hasRemovableOriginal(false, "/roms/switch/Zelda.nsp"))
+        assertFalse(com.nendo.argosy.data.emulator.hasRemovableOriginal(true, null))
+    }
+
     private fun ui(playableWithoutFile: Boolean) = LibraryGameUi(
         id = 1,
         title = "Game",

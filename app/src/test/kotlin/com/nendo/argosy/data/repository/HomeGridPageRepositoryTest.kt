@@ -16,6 +16,7 @@ import org.junit.Test
 private const val OWNER = 1L
 private const val PAGED = "PAGED"
 private const val SCROLL = "SCROLL"
+private const val DEFAULT = HomeGridPageRepository.DEFAULT_BACKDROP_KIND
 
 class HomeGridPageRepositoryTest {
 
@@ -110,6 +111,97 @@ class HomeGridPageRepositoryTest {
         assertEquals(PageBackgroundKind.COVER_GLOW.name, written[0].backgroundKind)
         assertEquals(PageAudioKind.THEME.name to "/t.ogg", written[1].audioKind to written[1].audioPath)
         coVerify(exactly = 0) { dao.getAt(any(), PAGED, any(), any()) }
+    }
+
+    @Test
+    fun `sharing a page's backdrop writes its backdrop and look to the default row and no sound`() = runTest {
+        val page = HomeGridPageEntity(
+            id = 2L,
+            ownerUserId = OWNER,
+            sortOrder = 1,
+            backgroundKind = "GAME_ART",
+            backgroundPath = null,
+            backgroundGameId = 8L,
+            audioKind = "THEME",
+            audioPath = "/t.ogg",
+            blurPercent = 15,
+            dimPercent = 45
+        )
+        coEvery { dao.getAt(OWNER, PAGED, 1, 0) } returns page
+        coEvery { dao.getAt(OWNER, DEFAULT, 0, 0) } returns null
+        val inserted = slot<HomeGridPageEntity>()
+        coEvery { dao.insert(capture(inserted)) } returns 11L
+        val written = slot<HomeGridPageEntity>()
+        coEvery { dao.update(capture(written)) } returns Unit
+
+        repository.copyPageBackdropToDefault(OWNER, 1)
+
+        assertEquals(DEFAULT, inserted.captured.gridKind)
+        assertEquals(0 to 0, inserted.captured.sortOrder to inserted.captured.startLine)
+        assertEquals(11L, written.captured.id)
+        assertEquals(DEFAULT, written.captured.gridKind)
+        assertEquals("GAME_ART", written.captured.backgroundKind)
+        assertEquals(null to 8L, written.captured.backgroundPath to written.captured.backgroundGameId)
+        assertEquals(15 to 45, written.captured.blurPercent to written.captured.dimPercent)
+        assertEquals(PageAudioKind.GLOBAL.name to null, written.captured.audioKind to written.captured.audioPath)
+    }
+
+    @Test
+    fun `sharing a section's backdrop reads its scroll row`() = runTest {
+        val section = HomeGridPageEntity(
+            id = 3L,
+            ownerUserId = OWNER,
+            sortOrder = 0,
+            gridKind = SCROLL,
+            startLine = 6,
+            backgroundKind = "COVER_GLOW"
+        )
+        val existing = HomeGridPageEntity(id = 12L, ownerUserId = OWNER, sortOrder = 0, gridKind = DEFAULT)
+        coEvery { dao.getAt(OWNER, SCROLL, 0, 6) } returns section
+        coEvery { dao.getAt(OWNER, DEFAULT, 0, 0) } returns existing
+        val written = slot<HomeGridPageEntity>()
+        coEvery { dao.update(capture(written)) } returns Unit
+
+        repository.copySectionBackdropToDefault(OWNER, 6)
+
+        assertEquals(12L to "COVER_GLOW", written.captured.id to written.captured.backgroundKind)
+        coVerify(exactly = 0) { dao.insert(any()) }
+    }
+
+    @Test
+    fun `a page with no backdrop shares nothing`() = runTest {
+        coEvery { dao.getAt(OWNER, PAGED, 0, 0) } returns HomeGridPageEntity(ownerUserId = OWNER, sortOrder = 0)
+
+        repository.copyPageBackdropToDefault(OWNER, 0)
+
+        coVerify(exactly = 0) { dao.insert(any()) }
+        coVerify(exactly = 0) { dao.update(any()) }
+    }
+
+    @Test
+    fun `the shared backdrop's look and removal touch only the default row`() = runTest {
+        val row = HomeGridPageEntity(id = 12L, ownerUserId = OWNER, sortOrder = 0, gridKind = DEFAULT, dimPercent = 5)
+        coEvery { dao.getAt(OWNER, DEFAULT, 0, 0) } returns row
+        val written = slot<HomeGridPageEntity>()
+        coEvery { dao.update(capture(written)) } returns Unit
+
+        repository.setDefaultBackdropLook(OWNER, 20, 50)
+        repository.clearDefaultBackdrop(OWNER)
+
+        assertEquals(row.copy(blurPercent = 20, dimPercent = 50), written.captured)
+        coVerify(exactly = 1) { dao.delete(row) }
+        coVerify(exactly = 0) { dao.getAt(any(), PAGED, any(), any()) }
+        coVerify(exactly = 0) { dao.closeGapAfter(any(), any(), any()) }
+    }
+
+    @Test
+    fun `the shared backdrop's look is not stored while nothing is shared`() = runTest {
+        coEvery { dao.getAt(OWNER, DEFAULT, 0, 0) } returns null
+
+        repository.setDefaultBackdropLook(OWNER, 20, 50)
+
+        coVerify(exactly = 0) { dao.insert(any()) }
+        coVerify(exactly = 0) { dao.update(any()) }
     }
 
     @Test

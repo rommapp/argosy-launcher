@@ -170,7 +170,8 @@
     <string name="home_empty_pinned_row">Aucun jeu dans %1$s</string>
     <string name="home_empty_title">Aucun jeu pour l\'instant</string>
     <string name="home_empty_message_configured">Synchronisez votre bibliothèque pour commencer</string>
-    <string name="home_empty_message_unconfigured">Connectez-vous à un serveur Rom Manager dans les paramètres pour commencer</string>
+    <string name="home_empty_message_offline">Votre serveur est hors ligne. Votre bibliothèque se synchronisera dès qu\'il sera de nouveau joignable</string>
+    <string name="home_empty_message_local">Ajoutez des jeux à votre dossier de jeux, puis analysez-le dans les paramètres</string>
     <string name="home_empty_sync_hint">Synchroniser la bibliothèque</string>
 
     <string name="home_quick_actions_heading">ACTIONS RAPIDES</string>
@@ -187,9 +188,12 @@
     <string name="home_quick_actions_active_variant">Variante active</string>
     <string name="home_quick_actions_refresh_data">Actualiser les données</string>
     <string name="home_quick_actions_resync_platform">Resynchroniser la plateforme</string>
+    <string name="home_quick_actions_resync_platform_offline">Indisponible tant que le serveur est hors ligne</string>
     <string name="home_quick_actions_delete_download">Supprimer le téléchargement</string>
+    <string name="home_quick_actions_delete_local_game">Supprimer le jeu</string>
     <string name="home_quick_actions_remove_from_home">Retirer de l\'accueil</string>
     <string name="home_quick_actions_remove_from_library">Retirer de la bibliothèque</string>
+    <string name="home_quick_actions_remove_original">Retirer le fichier d\'origine</string>
     <string name="home_quick_actions_hide">Masquer</string>
     <string name="home_quick_actions_move_to_display">Déplacer vers l\'écran %1$d</string>
     <string name="home_quick_actions_close_game">Fermer le jeu</string>
@@ -262,6 +266,7 @@
     <string name="home_notice_extraction_failed">Échec de l\'extraction. Ouvrez la fiche du jeu pour réessayer.</string>
     <string name="home_notice_apk_install_failed">Impossible d\'installer l\'APK</string>
     <string name="home_notice_download_deleted">Téléchargement supprimé</string>
+    <string name="home_notice_game_deleted">Jeu supprimé</string>
 
     <string name="home_notice_recommendations_updated">Sélection mise à jour</string>
     <string name="home_notice_recommendations_insufficient">Pas assez de jeux pour générer des suggestions</string>

@@ -31,6 +31,9 @@ interface DownloadQueueDao {
     @Query("DELETE FROM download_queue WHERE id = :id")
     suspend fun deleteById(id: Long)
 
+    @Query("DELETE FROM download_queue WHERE gameId = :gameId")
+    suspend fun deleteByGameId(gameId: Long)
+
     @Query("SELECT * FROM download_queue WHERE gameId = :gameId LIMIT 1")
     suspend fun getByGameId(gameId: Long): DownloadQueueEntity?
 
@@ -54,6 +57,12 @@ interface DownloadQueueDao {
 
     @Query("UPDATE download_queue SET tempFilePath = :tempFilePath, bytesDownloaded = :bytesDownloaded WHERE id = :id")
     suspend fun updateRetainedPart(id: Long, tempFilePath: String?, bytesDownloaded: Long)
+
+    @Query("""
+        UPDATE download_queue SET tempFilePath = :newPrefix || SUBSTR(tempFilePath, LENGTH(:oldPrefix) + 1)
+        WHERE tempFilePath = :oldPrefix OR SUBSTR(tempFilePath, 1, LENGTH(:oldPrefix) + 1) = :oldPrefix || '/'
+    """)
+    suspend fun relocateTempFilePaths(oldPrefix: String, newPrefix: String)
 
     @Query("UPDATE download_queue SET state = :state, errorReason = :errorReason WHERE id = :id")
     suspend fun updateState(id: Long, state: String, errorReason: String? = null)

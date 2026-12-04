@@ -126,8 +126,6 @@ class RomMLibrarySyncServerRemovedTest {
             saveCacheDao = saveCacheDao,
             localRomFiles = LocalRomFiles(gameFileDao, gameDiscDao),
             platformDao = platformDao,
-            emulatorConfigDao = mockk(relaxed = true),
-            platformLibretroSettingsDao = mockk(relaxed = true),
             playSessionDao = playSessionDao,
             firmwareDao = mockk(relaxed = true),
             controllerMappingDao = mockk(relaxed = true),

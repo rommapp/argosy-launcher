@@ -17,17 +17,33 @@ sealed interface GameConfirm {
     val gameId: Long
     val title: String
 
+    /**
+     * @property nativeAppName the native app the game is built for: it keeps playing there after a
+     * download is deleted, and its build goes too when [leavesLibrary].
+     */
     data class DeleteDownload(
         override val gameId: Long,
         override val title: String,
         val hasSoundtrack: Boolean,
         val unsyncedSaves: Int,
-        val playsInPeanutsAfterDelete: Boolean = false
+        val nativeAppName: String? = null,
+        val leavesLibrary: Boolean = false
     ) : GameConfirm
 
     data class Hide(
         override val gameId: Long,
         override val title: String
+    ) : GameConfirm
+
+    /**
+     * @property offersDeleteGame the dialog also offers deleting the whole game, for surfaces where
+     * the same control asks for both.
+     */
+    data class RemoveOriginal(
+        override val gameId: Long,
+        override val title: String,
+        val nativeAppName: String,
+        val offersDeleteGame: Boolean = false
     ) : GameConfirm
 }
 
@@ -38,7 +54,8 @@ sealed interface GameConfirm {
 class GameConfirmController(
     private val buildDelete: suspend (Long) -> GameConfirm.DeleteDownload?,
     private val buildHide: suspend (Long) -> GameConfirm.Hide?,
-    private val scope: CoroutineScope
+    private val scope: CoroutineScope,
+    private val buildRemoveOriginal: suspend (Long) -> GameConfirm.RemoveOriginal? = { null }
 ) {
     private val _pending = MutableStateFlow<GameConfirm?>(null)
     val pending: StateFlow<GameConfirm?> = _pending.asStateFlow()
@@ -50,6 +67,10 @@ class GameConfirmController(
 
     fun requestHide(gameId: Long, onConfirmed: () -> Unit) {
         scope.launch { show(buildHide(gameId) ?: return@launch) { onConfirmed() } }
+    }
+
+    fun requestRemoveOriginal(gameId: Long, onConfirmed: () -> Unit) {
+        scope.launch { show(buildRemoveOriginal(gameId) ?: return@launch) { onConfirmed() } }
     }
 
     fun confirm(withSoundtrack: Boolean) {
@@ -83,7 +104,8 @@ fun GameConfirmHost(controller: GameConfirmController) {
 fun GameConfirmModal(
     confirm: GameConfirm?,
     onConfirm: (withSoundtrack: Boolean) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    onDeleteGame: () -> Unit = {}
 ) {
     when (confirm) {
         null -> Unit
@@ -92,6 +114,21 @@ fun GameConfirmModal(
             title = stringResource(R.string.common_game_confirm_hide_title, confirm.title),
             message = stringResource(R.string.common_game_confirm_hide_message),
             confirmLabel = stringResource(R.string.common_game_confirm_hide_confirm),
+            onConfirm = { onConfirm(false) },
+            onDismiss = onDismiss
+        )
+        is GameConfirm.RemoveOriginal -> ArgosyConfirmModalHost(
+            visible = true,
+            title = stringResource(R.string.common_game_confirm_remove_original_title, confirm.title),
+            message = stringResource(R.string.common_game_confirm_remove_original_message, confirm.nativeAppName),
+            neutralLabel = if (confirm.offersDeleteGame) {
+                stringResource(R.string.common_game_confirm_remove_original_delete_game)
+            } else {
+                null
+            },
+            onNeutral = onDeleteGame,
+            confirmLabel = stringResource(R.string.common_game_confirm_remove_original_confirm),
+            destructive = true,
             onConfirm = { onConfirm(false) },
             onDismiss = onDismiss
         )
@@ -105,17 +142,26 @@ fun GameConfirmModal(
             } else {
                 ""
             }
-            val peanutsNote = if (confirm.playsInPeanutsAfterDelete) {
-                " " + stringResource(R.string.common_game_confirm_delete_peanuts_keeps_playing)
-            } else {
-                ""
+            val nativeNote = when {
+                confirm.nativeAppName == null -> ""
+                confirm.leavesLibrary ->
+                    " " + stringResource(R.string.common_game_confirm_delete_native_build_too, confirm.nativeAppName)
+                else ->
+                    " " + stringResource(R.string.common_game_confirm_delete_native_keeps_playing, confirm.nativeAppName)
             }
-            val saveWarning = unsyncedWarning + peanutsNote
+            val saveWarning = unsyncedWarning + nativeNote
             if (confirm.hasSoundtrack) {
                 ArgosyConfirmModalHost(
                     visible = true,
                     title = stringResource(R.string.settings_shell_modal_delete_game_soundtrack_title, confirm.title),
-                    message = stringResource(R.string.settings_shell_modal_delete_game_soundtrack_message, saveWarning),
+                    message = stringResource(
+                        if (confirm.leavesLibrary) {
+                            R.string.settings_shell_modal_delete_game_soundtrack_message_local
+                        } else {
+                            R.string.settings_shell_modal_delete_game_soundtrack_message
+                        },
+                        saveWarning
+                    ),
                     cancelLabel = stringResource(R.string.settings_shell_modal_delete_game_cancel),
                     neutralLabel = stringResource(R.string.settings_shell_modal_delete_game_only),
                     onNeutral = { onConfirm(false) },
@@ -128,7 +174,14 @@ fun GameConfirmModal(
                 ArgosyConfirmModalHost(
                     visible = true,
                     title = stringResource(R.string.settings_shell_modal_delete_game_plain_title, confirm.title),
-                    message = stringResource(R.string.settings_shell_modal_delete_game_plain_message, saveWarning),
+                    message = stringResource(
+                        if (confirm.leavesLibrary) {
+                            R.string.settings_shell_modal_delete_game_plain_message_local
+                        } else {
+                            R.string.settings_shell_modal_delete_game_plain_message
+                        },
+                        saveWarning
+                    ),
                     confirmLabel = stringResource(R.string.settings_shell_modal_delete_game_plain_confirm),
                     destructive = true,
                     onConfirm = { onConfirm(false) },

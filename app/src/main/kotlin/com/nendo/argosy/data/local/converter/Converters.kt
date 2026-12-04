@@ -5,6 +5,7 @@ import com.nendo.argosy.data.local.entity.SocialSyncStatus
 import com.nendo.argosy.data.local.entity.SocialSyncType
 import com.nendo.argosy.data.model.FileOrigin
 import com.nendo.argosy.data.model.GameSource
+import com.nendo.argosy.data.model.LocalMetadataState
 import java.time.Instant
 
 class Converters {
@@ -38,4 +39,10 @@ class Converters {
 
     @TypeConverter
     fun toSocialSyncStatus(value: String): SocialSyncStatus = SocialSyncStatus.valueOf(value)
+
+    @TypeConverter
+    fun fromLocalMetadataState(state: LocalMetadataState?): Int? = state?.code
+
+    @TypeConverter
+    fun toLocalMetadataState(code: Int?): LocalMetadataState? = code?.let(LocalMetadataState::fromCode)
 }

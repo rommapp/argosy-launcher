@@ -18,7 +18,7 @@ object DiagnosticsRedactor {
     private val SENSITIVE_NAME_PARTS = listOf(
         "token", "password", "passwd", "secret", "credential", "api_key", "apikey", "key_alias",
         "cookie", "auth", "url", "_uri", "address", "server", "host", "username", "user_name",
-        "user_id", "email", "e_mail", "device_id", "install_id", "display_name", "friend"
+        "user_id", "email", "e_mail", "device_id", "install_id", "display_name", "friend", "client_id"
     )
 
     private val URL = Regex("(?i)\\b[a-z][a-z0-9+.-]*://[^\\s\"'<>]+")

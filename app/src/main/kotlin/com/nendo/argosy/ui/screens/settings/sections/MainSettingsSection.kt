@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.DeveloperBoard
 import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.EmojiEvents
@@ -155,6 +156,12 @@ internal sealed class MainSettingsItem(
     )
     data object RomM :
         MainSettingsItem("romm", Icons.Default.Dns, R.string.settings_main_romm_title, "connections")
+    data object MetadataProviders : MainSettingsItem(
+        "metadataProviders",
+        Icons.Default.Category,
+        R.string.settings_main_metadata_title,
+        "connections"
+    )
     data object Steam : MainSettingsItem(
         "steam",
         Icons.Default.CloudQueue,
@@ -202,7 +209,7 @@ internal sealed class MainSettingsItem(
                 Header("libraryHeader", "library", R.string.settings_main_section_library),
                 Platforms, Storage, PlayTime,
                 Header("connectionsHeader", "connections", R.string.settings_main_section_connections),
-                NetworkBluetooth, RomM, Steam, Jellyfin, Navidrome, Social,
+                NetworkBluetooth, RomM, MetadataProviders, Steam, Jellyfin, Navidrome, Social,
                 Header("systemHeader", "system", R.string.settings_main_section_system),
                 Permissions, ManagedInstallers, DeviceSettings, About
             )
@@ -257,6 +264,7 @@ fun MainSettingsSection(uiState: SettingsUiState, viewModel: SettingsViewModel) 
                 } ?: context.getString(R.string.settings_main_romm_subtitle_never_synced)
             }
         }
+        MainSettingsItem.MetadataProviders -> context.getString(R.string.settings_main_metadata_subtitle)
         MainSettingsItem.Saves -> if (uiState.syncSettings.saveSyncEnabled) {
             context.getString(R.string.settings_main_saves_subtitle_on)
         } else {
@@ -272,7 +280,7 @@ fun MainSettingsSection(uiState: SettingsUiState, viewModel: SettingsViewModel) 
         }
         MainSettingsItem.Storage -> if (uiState.storage.downloadedGamesCount > 0) {
             context.resources.getQuantityString(
-                R.plurals.settings_main_storage_subtitle_downloaded,
+                R.plurals.settings_main_storage_subtitle_on_device,
                 uiState.storage.downloadedGamesCount,
                 uiState.storage.downloadedGamesCount
             )
@@ -349,6 +357,7 @@ fun MainSettingsSection(uiState: SettingsUiState, viewModel: SettingsViewModel) 
             MainSettingsItem.DeviceSettings -> context.startActivity(Intent(Settings.ACTION_SETTINGS))
             MainSettingsItem.NetworkBluetooth -> viewModel.navigateToSection(SettingsSection.NETWORK_BLUETOOTH)
             MainSettingsItem.RomM -> viewModel.navigateToSection(SettingsSection.ROMM)
+            MainSettingsItem.MetadataProviders -> viewModel.navigateToSection(SettingsSection.METADATA_PROVIDERS)
             MainSettingsItem.Saves -> viewModel.navigateToSection(SettingsSection.SAVES)
             MainSettingsItem.RetroAchievements -> viewModel.navigateToSection(SettingsSection.RETRO_ACHIEVEMENTS)
             MainSettingsItem.Storage -> viewModel.navigateToSection(SettingsSection.STORAGE)

@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Embedded
 import androidx.room.Insert
 import androidx.room.Query
+import com.nendo.argosy.data.local.entity.LOCAL_GAME_IDS_SQL
 import com.nendo.argosy.data.local.entity.PlaySessionEntity
 import kotlinx.coroutines.flow.Flow
 import java.time.Instant
@@ -176,7 +177,7 @@ interface PlaySessionDao {
     """)
     suspend fun markRemoteFolded(ownerUserId: Long, localDeviceId: String): Int
 
-    @Query("DELETE FROM play_sessions WHERE ownerUserId = :ownerUserId")
+    @Query("DELETE FROM play_sessions WHERE ownerUserId = :ownerUserId AND gameId NOT IN ($LOCAL_GAME_IDS_SQL)")
     suspend fun deleteByOwner(ownerUserId: Long)
 
     @Query("SELECT COUNT(*) FROM play_sessions WHERE ownerUserId IS NULL")

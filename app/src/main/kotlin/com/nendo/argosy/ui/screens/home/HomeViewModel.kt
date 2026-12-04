@@ -44,6 +44,7 @@ import com.nendo.argosy.domain.model.MediaTilePlayback
 import com.nendo.argosy.ui.components.AutoGridMove
 import com.nendo.argosy.ui.components.autoGridMove
 import com.nendo.argosy.ui.components.offersTileAudio
+import com.nendo.argosy.ui.components.sharedBackdropActions
 import com.nendo.argosy.ui.home.grid.runGridEditorCommand
 import com.nendo.argosy.ui.screens.home.delegates.GameMenuAction
 import com.nendo.argosy.ui.screens.home.delegates.GameMenuRunningRows
@@ -157,14 +158,15 @@ class HomeViewModel @Inject constructor(
     private val quickNavigationSource: com.nendo.argosy.data.preferences.QuickNavigationSource,
     private val firstFrameCache: HomeFirstFrameCache,
     private val monthlyRecap: com.nendo.argosy.ui.components.recap.MonthlyRecapController,
-    gameActions: com.nendo.argosy.ui.screens.common.GameActionsDelegate,
+    private val gameActions: com.nendo.argosy.ui.screens.common.GameActionsDelegate,
     runningGames: com.nendo.argosy.data.emulator.background.RunningGames,
     val runningGameMenu: com.nendo.argosy.ui.screens.running.RunningGameMenu,
     streamLaunch: com.nendo.argosy.ui.screens.stream.StreamLaunchController.Factory
 ) : ViewModel(), HomeInputActions {
 
     val gameConfirm = com.nendo.argosy.ui.common.GameConfirmController(
-        gameActions::deleteDownloadConfirm, gameActions::hideConfirm, viewModelScope
+        gameActions::deleteDownloadConfirm, gameActions::hideConfirm, viewModelScope,
+        gameActions::removeOriginalConfirm
     )
 
     val streamLauncher = streamLaunch.create(viewModelScope)
@@ -414,11 +416,13 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch {
             syncDelegate.state.collect { sync ->
                 _uiState.update {
-                    it.copy(
-                        isRommConfigured = sync.isRommConfigured,
-                        changelogEntry = sync.changelogEntry
-                    )
+                    it.copy(changelogEntry = sync.changelogEntry)
                 }
+            }
+        }
+        viewModelScope.launch {
+            romMRepository.serverState.collect { serverState ->
+                _uiState.update { it.copy(serverState = serverState) }
             }
         }
         viewModelScope.launch {
@@ -521,7 +525,8 @@ class HomeViewModel @Inject constructor(
                 storedPages = grid.pageCount,
                 scrollAxis = grid.scrollAxis,
                 pageSettings = firstFrameCache.pageSettings ?: base.customGrid.pageSettings,
-                sectionSettings = firstFrameCache.sectionSettings ?: base.customGrid.sectionSettings
+                sectionSettings = firstFrameCache.sectionSettings ?: base.customGrid.sectionSettings,
+                defaultBackdrop = firstFrameCache.defaultBackdrop
             )
         )
         val tiles = firstFrameCache.tiles?.takeIf { it.gridKind == grid.gridKind }
@@ -1217,7 +1222,8 @@ class HomeViewModel @Inject constructor(
         return pageChooserEntrySource.entriesFor(
             chooser = chooser,
             focusedCollection = grid.focusedCollection,
-            offersTileAudio = grid.offersTileAudio(chooser)
+            offersTileAudio = grid.offersTileAudio(chooser),
+            sharedBackdropActions = grid.sharedBackdropActions(chooser)
         )
     }
 
@@ -1265,6 +1271,7 @@ class HomeViewModel @Inject constructor(
             val grid = _uiState.value.customGrid
             firstFrameCache.pageSettings = grid.pageSettings
             firstFrameCache.sectionSettings = grid.sectionSettings
+            firstFrameCache.defaultBackdrop = grid.defaultBackdrop
             applyPageAudio()
         }
     }
@@ -1513,15 +1520,14 @@ class HomeViewModel @Inject constructor(
             tile.id to (target.libraryLink ?: com.nendo.argosy.domain.model.LibraryLinkFilters())
         }
         if (links.isEmpty()) return emptyMap()
-        val platformNames = libraryDelegate.platformOptionsForTiles()
-            .associate { it.id to it.shortLabel }
+        val platformNames = libraryDelegate.platformShortNamesByMember()
         return links.associate { (tileId, filters) ->
             val summary = resolutions.summary(filters)
             tileId to LibraryLinkTileUi(
                 gameCount = summary.gameCount,
                 coverGameId = summary.coverGameId,
                 gameIds = summary.gameIds,
-                platformNames = filters.platformIds.mapNotNull { platformNames[it] }.sorted(),
+                platformNames = filters.platformIds.mapNotNull { platformNames[it] }.distinct().sorted(),
                 genres = filters.genres.sorted(),
                 series = filters.series.sorted(),
                 source = filters.source,
@@ -2472,6 +2478,17 @@ class HomeViewModel @Inject constructor(
         gameMenuDelegate.refreshAndroidGameData(viewModelScope, gameId) { refreshCurrentRowInternal() }
     }
 
+    fun removeOriginal(gameId: Long) {
+        gameConfirm.requestRemoveOriginal(gameId) {
+            viewModelScope.launch {
+                if (gameActions.removeOriginal(gameId)) {
+                    libraryDelegate.invalidateRecentGamesCache()
+                    refreshCurrentRowInternal()
+                }
+            }
+        }
+    }
+
     fun deleteLocalFile(gameId: Long) {
         gameConfirm.requestDelete(gameId) { withSoundtrack ->
             downloadDelegate.deleteLocalFile(viewModelScope, gameId, withSoundtrack) {
@@ -2553,7 +2570,8 @@ class HomeViewModel @Inject constructor(
             isPlatformRow,
             state.gameMenuRunningRows(),
             state.gameMenuHasSiblingGroup,
-            state.gameMenuStream != null
+            state.gameMenuStream != null,
+            serverConfigured = state.serverState.isConfigured
         )
     }
 
@@ -2600,7 +2618,8 @@ class HomeViewModel @Inject constructor(
             state.gameMenuRunningRows(),
             state.gameMenuHasSiblingGroup,
             state.gameMenuStream != null,
-            state.gameMenuStream?.leads == true
+            state.gameMenuStream?.leads == true,
+            serverConfigured = state.serverState.isConfigured
         )
         when (action) {
             is GameMenuAction.Stream -> {
@@ -2645,12 +2664,17 @@ class HomeViewModel @Inject constructor(
                 else refreshGameData(action.gameId)
             }
             is GameMenuAction.ResyncPlatform -> {
+                if (state.serverState != com.nendo.argosy.data.remote.romm.ServerState.ONLINE) return
                 toggleGameMenu()
                 syncPlatform(action.platformId, action.platformName)
             }
             is GameMenuAction.Delete -> {
                 toggleGameMenu()
                 deleteLocalFile(action.gameId)
+            }
+            is GameMenuAction.RemoveOriginal -> {
+                toggleGameMenu()
+                removeOriginal(action.gameId)
             }
             is GameMenuAction.RemoveFromHome -> {
                 toggleGameMenu()

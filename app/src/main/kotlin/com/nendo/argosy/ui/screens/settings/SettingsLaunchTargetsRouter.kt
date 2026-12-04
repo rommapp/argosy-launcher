@@ -29,10 +29,9 @@ internal fun routeRefreshLaunchTargets(vm: SettingsViewModel) {
                 presentation = roles?.second?.let { numbers[it] },
                 appScreen = helper.appScreenDisplayId(rolesSwapped)?.let { numbers[it] }
             )
-            val listed = listedLaunchTargetPlatforms(vm).map { it.id }.toSet()
-            val platformsSet = vm.emulatorConfigRepo.getPlatformDisplayTargets().count {
-                it.platformId in listed &&
-                    EmulatorDisplayTarget.fromString(it.displayTarget) != EmulatorDisplayTarget.DEFAULT
+            val effective = effectivePlatformDisplayTargets(vm)
+            val platformsSet = listedLaunchTargetPlatforms(vm).count {
+                (effective[it.id] ?: EmulatorDisplayTarget.DEFAULT) != EmulatorDisplayTarget.DEFAULT
             }
             val appsSet = vm.preferencesRepository.userPreferences.first().appDisplayTargets.keys
                 .count { isLaunchTargetApp(vm, it) }
@@ -232,6 +231,14 @@ private suspend fun listedLaunchTargetPlatforms(vm: SettingsViewModel) = launchT
     showsDisplayTarget = EmulatorSettingScope.showsDisplayTarget(vm.displayAffinityHelper.hasSecondaryDisplay)
 )
 
+private suspend fun effectivePlatformDisplayTargets(vm: SettingsViewModel): Map<Long, EmulatorDisplayTarget> {
+    val stored = vm.emulatorConfigRepo.getPlatformDisplayTargets()
+        .associate { it.platformId to EmulatorDisplayTarget.fromString(it.displayTarget) }
+    return vm.platformRepository.observeSettingsPlatformIds().first()
+        .mapNotNull { (platformId, settingsRow) -> stored[settingsRow]?.let { platformId to it } }
+        .toMap()
+}
+
 private fun isLaunchTargetApp(vm: SettingsViewModel, packageName: String): Boolean =
     !EmulatorRegistry.isKnownPackage(packageName) && !vm.appsRepository.isArgosy(packageName)
 
@@ -239,8 +246,7 @@ private suspend fun platformEntries(
     vm: SettingsViewModel,
     inputs: LaunchTargetInputs
 ): List<LaunchTargetPlatformEntry> {
-    val stored = vm.emulatorConfigRepo.getPlatformDisplayTargets()
-        .associate { it.platformId to EmulatorDisplayTarget.fromString(it.displayTarget) }
+    val stored = effectivePlatformDisplayTargets(vm)
     val overrides = vm.emulatorConfigRepo.getGameDisplayTargetCounts()
         .associate { it.platformId to it.gameCount }
     return listedLaunchTargetPlatforms(vm).map { platform ->

@@ -210,6 +210,9 @@
     <!-- Footer hint while the saves row is selected. Verb: exchanges this game's saved progress
          with the server now. -->
     <string name="gamedetail_footer_saves_sync">Sync</string>
+    <!-- Footer hint while the saves row is selected for a game that has no server copy. Verb:
+         opens the list of this game's saves kept on the device. -->
+    <string name="gamedetail_footer_saves_manage">Manage</string>
 
     <!-- Footer hint while the favourite row is selected and the game is already a favourite. Verb:
          takes it back out. -->
@@ -644,8 +647,14 @@
     <!-- Row in the options menu. Verb phrase: erases the copy of the game held on this device,
          keeping the library entry. -->
     <string name="gamedetail_more_options_delete_download">Delete Download</string>
+    <!-- Row in the options menu for a game from the local library. Verb phrase: deletes the
+         game's file from this device and drops the game from the library. -->
+    <string name="gamedetail_more_options_delete_local_game">Delete Game</string>
     <!-- Row in the options menu. Verb phrase: drops the game from the library altogether. -->
     <string name="gamedetail_more_options_remove_from_library">Remove from Library</string>
+    <!-- Row in the options menu for a game that plays from its native build: deletes only the
+         original dump file and keeps the game and its build. Verb phrase. -->
+    <string name="gamedetail_more_options_remove_original">Remove Original File</string>
     <!-- Row in the options menu for a game that is currently hidden. Verb: brings it back into the
          library listings. -->
     <string name="gamedetail_more_options_show">Show</string>
@@ -914,6 +923,9 @@
     <string name="gamedetail_art_picker_origin_screenscraper" translatable="false">ScreenScraper</string>
     <string name="gamedetail_art_picker_origin_launchbox" translatable="false">LaunchBox</string>
     <string name="gamedetail_art_picker_origin_steamgriddb" translatable="false">SteamGridDB</string>
+    <string name="gamedetail_art_picker_origin_igdb" translatable="false">IGDB</string>
+    <string name="gamedetail_art_picker_origin_retroachievements" translatable="false">RetroAchievements</string>
+    <string name="gamedetail_art_picker_origin_libretro_thumbnails" translatable="false">libretro-thumbnails</string>
     <string name="gamedetail_art_picker_caption" translatable="false">%1$s · %2$s</string>
 
     <!-- ================================= File picker ================================== -->
@@ -1329,6 +1341,8 @@
     <!-- Brief message after erasing the copy of a game held on this device. Past tense statement
          about the download. -->
     <string name="gamedetail_notice_download_deleted">Download deleted</string>
+    <!-- Notice after a local-library game was deleted from the device and the library. -->
+    <string name="gamedetail_notice_game_deleted">Game deleted</string>
     <!-- Brief message after dropping a game from the library altogether. Past tense statement. -->
     <string name="gamedetail_notice_removed_from_library">Removed from library</string>
     <!-- Brief message when that removal did not work. -->

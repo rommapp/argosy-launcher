@@ -27,6 +27,8 @@ class RomMRepository @Inject constructor(
 
     val connectionState: StateFlow<ConnectionState> get() = connectionManager.connectionState
 
+    val serverState: StateFlow<ServerState> get() = connectionManager.serverState
+
     fun isConnected(): Boolean = connectionManager.isConnected()
 
     suspend fun isReachable(): Boolean = connectionManager.isReachable()

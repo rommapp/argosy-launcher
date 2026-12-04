@@ -51,6 +51,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import com.nendo.argosy.R
+import com.nendo.argosy.data.remote.romm.ServerState
 import com.nendo.argosy.data.social.SocialUser
 import com.nendo.argosy.ui.DRAWER_ACCOUNT_ROW_INDEX
 import com.nendo.argosy.ui.DRAWER_NAV_ITEM_OFFSET
@@ -85,7 +86,6 @@ fun MainDrawer(
                 .padding(vertical = Dimens.spacingLg)
         ) {
             DrawerStatusBar(
-                isRommConnected = drawerState.rommConnected,
                 localUser = drawerState.localUser,
                 localAvatarDoodle = drawerState.localAvatarDoodle,
                 rommUsername = drawerState.rommUsername,
@@ -105,7 +105,7 @@ fun MainDrawer(
                 currentRoute = currentRoute,
                 focusedIndex = drawerState.navFocusIndex - DRAWER_NAV_ITEM_OFFSET,
                 badgeFor = drawerState::badgeCountFor,
-                isRommConnected = drawerState.rommConnected,
+                serverState = drawerState.serverState,
                 onNavigate = onNavigate,
                 modifier = Modifier.weight(1f)
             )
@@ -123,7 +123,7 @@ private fun NavigationContent(
     currentRoute: String?,
     focusedIndex: Int,
     badgeFor: (String) -> Int?,
-    isRommConnected: Boolean,
+    serverState: ServerState,
     onNavigate: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -165,7 +165,7 @@ private fun NavigationContent(
             }
         }
 
-        DrawerDeviceStatus(isRommConnected = isRommConnected)
+        DrawerDeviceStatus(serverState = serverState)
     }
 }
 
@@ -176,7 +176,6 @@ private fun NavigationContent(
  */
 @Composable
 private fun DrawerStatusBar(
-    isRommConnected: Boolean,
     localUser: SocialUser?,
     localAvatarDoodle: String? = null,
     rommUsername: String? = null,
@@ -281,8 +280,9 @@ private fun AccountAvatar(
  * the account, so they sit away from the account row rather than competing with it.
  */
 @Composable
-private fun DrawerDeviceStatus(isRommConnected: Boolean) {
+private fun DrawerDeviceStatus(serverState: ServerState) {
     val mutedColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f)
+    val isOnline = serverState == ServerState.ONLINE
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -290,19 +290,23 @@ private fun DrawerDeviceStatus(isRommConnected: Boolean) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Icon(
-            painter = painterResource(
-                if (isRommConnected) R.drawable.ic_romm_connected
-                else R.drawable.ic_romm_disconnected
-            ),
-            contentDescription = if (isRommConnected) {
-                stringResource(R.string.ui_drawer_server_connected)
-            } else {
-                stringResource(R.string.ui_drawer_server_offline)
-            },
-            tint = if (isRommConnected) Color.Unspecified else mutedColor,
-            modifier = Modifier.size(Dimens.iconMd)
-        )
+        if (serverState.isConfigured) {
+            Icon(
+                painter = painterResource(
+                    if (isOnline) R.drawable.ic_romm_connected
+                    else R.drawable.ic_romm_disconnected
+                ),
+                contentDescription = if (isOnline) {
+                    stringResource(R.string.ui_drawer_server_connected)
+                } else {
+                    stringResource(R.string.ui_drawer_server_offline)
+                },
+                tint = if (isOnline) Color.Unspecified else mutedColor,
+                modifier = Modifier.size(Dimens.iconMd)
+            )
+        } else {
+            Spacer(modifier = Modifier.size(Dimens.iconMd))
+        }
         SystemStatusBar(
             contentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
             scrim = false,

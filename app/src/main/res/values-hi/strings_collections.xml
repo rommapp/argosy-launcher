@@ -72,8 +72,6 @@
     <string name="collections_detail_hint_options">विकल्प</string>
     <string name="collections_detail_hint_options_hold_swap_screens">विकल्प, स्क्रीन बदलने के लिए दबाए रखें</string>
     <string name="collections_detail_hint_hold_swap_screens">स्क्रीन बदलने के लिए दबाए रखें</string>
-    <string name="collections_detail_hint_refreshing">रीफ्रेश हो रहा है…</string>
-    <string name="collections_detail_hint_refresh">रीफ्रेश</string>
     <string name="collections_detail_hint_filter">फ़िल्टर</string>
     <string name="collections_detail_active_filters_label">फ़िल्टर:</string>
     <string name="collections_detail_empty_filtered_title">इन फ़िल्टर से कोई गेम मेल नहीं खाता</string>
@@ -126,8 +124,6 @@
     <string name="collections_category_hint_unpin">अनपिन</string>
     <string name="collections_category_hint_pin">पिन</string>
     <string name="collections_category_hint_jump">जंप</string>
-    <string name="collections_category_hint_refreshing">रीफ्रेश हो रहा है…</string>
-    <string name="collections_category_hint_refresh">रीफ्रेश</string>
     <string name="collections_category_hint_filter">फ़िल्टर</string>
     <string name="collections_category_active_filters_label">फ़िल्टर:</string>
     <string name="collections_category_empty_filtered_title">इन फ़िल्टर से कोई गेम मेल नहीं खाता</string>

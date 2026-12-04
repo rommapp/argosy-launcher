@@ -48,6 +48,9 @@ interface CollectionDao {
     @Query("DELETE FROM collections WHERE rommId IS NOT NULL")
     suspend fun deleteRomMSynced()
 
+    @Query("UPDATE collections SET rommId = NULL WHERE type = 'REGULAR' AND rommId IS NOT NULL")
+    suspend fun detachRegularFromServer(): Int
+
     @Query("DELETE FROM collections")
     suspend fun deleteAllCollections()
 
@@ -55,6 +58,7 @@ interface CollectionDao {
         SELECT g.* FROM games g
         INNER JOIN collection_games cg ON g.id = cg.gameId
         WHERE cg.collectionId = :collectionId
+        AND NOT $LOCAL_FILE_MISSING_SQL
         ORDER BY cg.addedAt DESC
     """)
     fun observeGamesInCollection(collectionId: Long): Flow<List<GameEntity>>
@@ -63,11 +67,15 @@ interface CollectionDao {
         SELECT g.* FROM games g
         INNER JOIN collection_games cg ON g.id = cg.gameId
         WHERE cg.collectionId = :collectionId
+        AND NOT $LOCAL_FILE_MISSING_SQL
         ORDER BY cg.addedAt DESC
     """)
     suspend fun getGamesInCollection(collectionId: Long): List<GameEntity>
 
-    @Query("SELECT COUNT(*) FROM collection_games WHERE collectionId = :collectionId")
+    @Query(
+        "SELECT COUNT(*) FROM collection_games WHERE collectionId = :collectionId " +
+            "AND gameId NOT IN (SELECT id FROM games WHERE $LOCAL_FILE_MISSING_SQL)"
+    )
     fun observeGameCountInCollection(collectionId: Long): Flow<Int>
 
     @Query("SELECT COUNT(*) FROM collection_games WHERE collectionId = :collectionId")
@@ -94,6 +102,28 @@ interface CollectionDao {
         }
         (current - gameIds).chunked(SQL_PARAM_CHUNK).forEach { removeGamesFromCollection(collectionId, it) }
     }
+
+    /**
+     * Applies a server's member list to a collection. Only members whose game has a rommId are
+     * added or removed; members without one stay untouched.
+     */
+    @Transaction
+    suspend fun setServerMembers(collectionId: Long, serverGameIds: Set<Long>) {
+        val current = getGameIdsInCollection(collectionId).toSet()
+        val added = serverGameIds - current
+        if (added.isNotEmpty()) {
+            addGamesToCollection(added.map { CollectionGameEntity(collectionId = collectionId, gameId = it) })
+        }
+        val dropped = getServerBackedGameIdsInCollection(collectionId).toSet() - serverGameIds
+        dropped.chunked(SQL_PARAM_CHUNK).forEach { removeGamesFromCollection(collectionId, it) }
+    }
+
+    @Query("""
+        SELECT cg.gameId FROM collection_games cg
+        INNER JOIN games g ON g.id = cg.gameId
+        WHERE cg.collectionId = :collectionId AND g.rommId IS NOT NULL
+    """)
+    suspend fun getServerBackedGameIdsInCollection(collectionId: Long): List<Long>
 
     @Transaction
     suspend fun replaceCollectionsOfType(type: CollectionType, gamesByName: Map<String, Set<Long>>) {
@@ -131,6 +161,7 @@ interface CollectionDao {
     @Query("""
         SELECT collectionId, COUNT(*) AS gameCount FROM collection_games
         WHERE collectionId IN (:collectionIds)
+        AND gameId NOT IN (SELECT id FROM games WHERE $LOCAL_FILE_MISSING_SQL)
         GROUP BY collectionId
     """)
     suspend fun getGameCountsInCollections(collectionIds: List<Long>): List<CollectionGameCount>
@@ -140,6 +171,7 @@ interface CollectionDao {
         FROM collection_games cg
         INNER JOIN game_art art ON art.gameId = cg.gameId AND art.slot = 'COVER'
         WHERE cg.collectionId = :collectionId AND $RESOLVED_ART_SQL IS NOT NULL
+        AND cg.gameId NOT IN (SELECT id FROM games WHERE $LOCAL_FILE_MISSING_SQL)
         ORDER BY cg.addedAt DESC
         LIMIT :limit
     """)
@@ -150,6 +182,7 @@ interface CollectionDao {
         INNER JOIN games g ON cg.gameId = g.id
         INNER JOIN platforms p ON g.platformId = p.id
         WHERE cg.collectionId = :collectionId AND p.syncEnabled = 1
+        AND NOT $LOCAL_FILE_MISSING_SQL
     """)
     fun observeLocalGameCountInCollection(collectionId: Long): Flow<Int>
 
@@ -164,6 +197,7 @@ interface CollectionDao {
         INNER JOIN games g ON cg.gameId = g.id
         INNER JOIN platforms p ON g.platformId = p.id
         WHERE p.syncEnabled = 1
+        AND NOT $LOCAL_FILE_MISSING_SQL
         GROUP BY cg.collectionId
     """)
     fun observeLocalCollectionStats(): Flow<List<CollectionStats>>
@@ -177,6 +211,7 @@ interface CollectionDao {
             INNER JOIN platforms p2 ON p2.id = g2.platformId
             WHERE cg2.collectionId = c.id
                 AND p2.syncEnabled = 1
+                AND NOT $LOCAL_FILE_MISSING_SQL
             ORDER BY cg2.addedAt DESC
             LIMIT :perCollection
         )
@@ -205,6 +240,7 @@ interface CollectionDao {
         INNER JOIN collections c ON cg.collectionId = c.id
         INNER JOIN platforms p ON g.platformId = p.id
         WHERE c.type = :type AND c.name = :name AND p.syncEnabled = 1
+        AND NOT $LOCAL_FILE_MISSING_SQL
         ORDER BY g.sortTitle ASC
     """)
     fun observeGamesByTypeAndName(type: CollectionType, name: String): Flow<List<GameEntity>>
@@ -215,6 +251,7 @@ interface CollectionDao {
         INNER JOIN collections c ON cg.collectionId = c.id
         INNER JOIN platforms p ON g.platformId = p.id
         WHERE c.type = :type AND c.name = :name AND p.syncEnabled = 1
+        AND NOT $LOCAL_FILE_MISSING_SQL
         ORDER BY g.sortTitle ASC
     """)
     fun observeGameIdsByTypeAndName(type: CollectionType, name: String): Flow<List<Long>>
@@ -225,6 +262,7 @@ interface CollectionDao {
         INNER JOIN collections c ON cg.collectionId = c.id
         INNER JOIN platforms p ON g.platformId = p.id
         WHERE c.type = :type AND c.name IN (:names) AND p.syncEnabled = 1
+        AND NOT $LOCAL_FILE_MISSING_SQL
     """)
     fun observeGameIdsByTypeAndNames(type: CollectionType, names: List<String>): Flow<List<Long>>
 
@@ -234,6 +272,7 @@ interface CollectionDao {
         INNER JOIN collections c ON cg.collectionId = c.id
         INNER JOIN platforms p ON g.platformId = p.id
         WHERE c.type = :type AND c.name = :name AND p.syncEnabled = 1
+        AND NOT $LOCAL_FILE_MISSING_SQL
     """)
     suspend fun virtualGameIds(type: CollectionType, name: String): List<Long>
 
@@ -243,6 +282,7 @@ interface CollectionDao {
         INNER JOIN games g ON cg.gameId = g.id
         INNER JOIN platforms p ON g.platformId = p.id
         WHERE c.type = :type AND p.syncEnabled = 1
+        AND NOT $LOCAL_FILE_MISSING_SQL
         ORDER BY c.name ASC
     """)
     suspend fun getNamesWithGamesByType(type: CollectionType): List<String>

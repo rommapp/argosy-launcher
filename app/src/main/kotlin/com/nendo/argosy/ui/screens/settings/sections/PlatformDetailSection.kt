@@ -27,6 +27,7 @@ import com.nendo.argosy.data.emulator.PeanutsNative
 import com.nendo.argosy.data.local.entity.getDisplayName
 import com.nendo.argosy.data.preferences.EmulatorDisplayTarget
 import com.nendo.argosy.ui.common.labelRes
+import com.nendo.argosy.ui.common.sourceLabelsWhereShared
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -44,6 +45,7 @@ import com.nendo.argosy.ui.components.CyclePreference
 import com.nendo.argosy.ui.components.InfoPreference
 import com.nendo.argosy.ui.components.NavigationPreference
 import com.nendo.argosy.ui.components.SwitchPreference
+import com.nendo.argosy.ui.screens.settings.ConnectionStatus
 import com.nendo.argosy.ui.screens.settings.PlatformEmulatorConfig
 import com.nendo.argosy.ui.screens.settings.PlatformDetailState
 import com.nendo.argosy.ui.screens.settings.RetroArchConfigStatus
@@ -142,12 +144,21 @@ internal sealed class PlatformDetailItem(
     data object StatePath :
         Row("state_path", "sync", R.string.settings_platform_state_path_title, { it.showStatePath && !it.isAndroid })
 
-    data object SyncToggle : Row("sync_toggle", "sync", R.string.settings_platform_sync_toggle_title)
+    data object SyncToggle : Row(
+        "sync_toggle", "sync", R.string.settings_platform_sync_toggle_title,
+        { it.showsSyncToggle }
+    )
     data object CombineContent :
         Row("combine_content", "sync", R.string.settings_platform_combine_content_title, { it.showCombineContent })
-    data object SyncNow : Row("sync_now", "sync", R.string.settings_platform_sync_now_title, { it.syncEnabled })
+    data object SyncNow : Row(
+        "sync_now", "sync", R.string.settings_platform_sync_now_title,
+        { it.syncEnabled && it.serverConfigured }
+    )
     data object SkipFullSync :
-        Row("skip_full_sync", "sync", R.string.settings_platform_skip_full_sync_title, { it.syncEnabled })
+        Row(
+            "skip_full_sync", "sync", R.string.settings_platform_skip_full_sync_title,
+            { it.syncEnabled && it.serverConfigured }
+        )
     data object DownloadDefaults :
         Row("download_defaults", "sync", R.string.settings_platform_download_defaults_title, { !it.isAndroid })
     data object PackagePath :
@@ -217,6 +228,9 @@ internal data class PlatformDetailVisibility(
     val showCombineContent: Boolean = false,
     val showEmulatorOptions: Boolean = false,
     val showPeanutsBuildFolder: Boolean = false,
+    val serverConfigured: Boolean = false,
+    val serverOnline: Boolean = false,
+    val isServerRow: Boolean = false,
     /**
      * Installed apps, not rom files. Nothing on this platform is downloaded, emulated or stored
      * by us, so the emulator, BIOS and storage rows have nothing to act on and an emulator
@@ -225,13 +239,19 @@ internal data class PlatformDetailVisibility(
      */
     val isAndroid: Boolean = false
 ) {
+    val showsSyncToggle: Boolean get() = serverConfigured || !isServerRow
+
     companion object {
         fun from(
             config: PlatformEmulatorConfig,
             detail: PlatformDetailState,
             syncEnabled: Boolean,
-            memcardCount: Int
+            memcardCount: Int,
+            serverStatus: ConnectionStatus
         ) = PlatformDetailVisibility(
+            serverConfigured = serverStatus != ConnectionStatus.NOT_CONFIGURED,
+            serverOnline = serverStatus == ConnectionStatus.ONLINE,
+            isServerRow = config.platform.id > 0,
             showCore = config.showCoreSelection,
             showExtension = config.showExtensionSelection,
             showDisplayTarget = config.showDisplayTargetOption,
@@ -240,7 +260,7 @@ internal data class PlatformDetailVisibility(
             isRetroArch = config.effectiveEmulatorIsRetroArch,
             showSavePath = config.showSavePath,
             showStatePath = detail.supportsStatePath,
-            hasDownloads = detail.downloadedGames > 0,
+            hasDownloads = detail.removableFiles > 0,
             syncEnabled = syncEnabled,
             hasBios = detail.hasBiosRequirements,
             biosMissing = detail.biosDownloaded < detail.biosTotal,
@@ -296,7 +316,11 @@ internal fun platformDetailVisibilityOf(
 ): PlatformDetailVisibility {
     val storageConfig = state.storage.platformConfigs.find { it.platformId == config.platform.id }
     return PlatformDetailVisibility.from(
-        config, detail, storageConfig?.syncEnabled ?: true, storageConfig?.folderMemcardCount ?: -1
+        config,
+        detail,
+        storageConfig?.syncEnabled ?: true,
+        storageConfig?.folderMemcardCount ?: -1,
+        state.server.connectionStatus
     )
 }
 
@@ -314,23 +338,19 @@ internal fun platformDetailFocusIndexOf(key: String, state: SettingsUiState): In
 
 internal fun platformDetailItemAtFocusIndex(
     focusIndex: Int,
-    config: PlatformEmulatorConfig,
-    detail: PlatformDetailState,
-    syncEnabled: Boolean,
-    memcardCount: Int
-): PlatformDetailItem? {
-    val visibility = PlatformDetailVisibility.from(config, detail, syncEnabled, memcardCount)
-    val layout = createPlatformDetailLayout()
-    return layout.itemAtFocusIndex(focusIndex, visibility)
-}
+    state: SettingsUiState,
+    config: PlatformEmulatorConfig
+): PlatformDetailItem? =
+    createPlatformDetailLayout().itemAtFocusIndex(
+        focusIndex,
+        platformDetailVisibilityOf(state, config, state.platformDetail)
+    )
 
 internal fun platformDetailSections(
-    config: PlatformEmulatorConfig,
-    detail: PlatformDetailState,
-    syncEnabled: Boolean,
-    memcardCount: Int
+    state: SettingsUiState,
+    config: PlatformEmulatorConfig
 ) = createPlatformDetailLayout().buildSections(
-    PlatformDetailVisibility.from(config, detail, syncEnabled, memcardCount)
+    platformDetailVisibilityOf(state, config, state.platformDetail)
 )
 
 // -- Composable --
@@ -358,8 +378,12 @@ fun PlatformDetailSection(
     val syncEnabled = storageConfig?.syncEnabled ?: true
 
     val memcardCount = storageConfig?.folderMemcardCount ?: -1
-    val visibility = remember(config, detail, syncEnabled, memcardCount) {
-        PlatformDetailVisibility.from(config, detail, syncEnabled, memcardCount)
+    val serverStatus = uiState.server.connectionStatus
+    val visibility = remember(config, detail, syncEnabled, memcardCount, serverStatus) {
+        PlatformDetailVisibility.from(config, detail, syncEnabled, memcardCount, serverStatus)
+    }
+    val sourceLabelRes = remember(emulators.platforms, config.platform.id) {
+        emulators.platforms.map { it.platform }.sourceLabelsWhereShared()[config.platform.id]
     }
     val layout = remember { createPlatformDetailLayout() }
     val visibleItems = remember(visibility) { layout.visibleItems(visibility) }
@@ -571,6 +595,15 @@ fun PlatformDetailSection(
                                     .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingXs),
                                 verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
                             ) {
+                                sourceLabelRes?.let { source ->
+                                    StatRow(
+                                        stringResource(R.string.settings_platform_stat_source),
+                                        stringResource(source),
+                                        textColor,
+                                        valueColor,
+                                        style
+                                    )
+                                }
                                 StatRow(
                                     stringResource(R.string.settings_platform_stat_total_games),
                                     "${detail.totalGames}",
@@ -794,8 +827,16 @@ fun PlatformDetailSection(
                 }
 
                 is PlatformDetailItem.SyncToggle -> SwitchPreference(
-                    title = stringResource(item.labelRes),
-                    subtitle = stringResource(R.string.settings_platform_sync_toggle_subtitle),
+                    title = if (visibility.isServerRow) {
+                        stringResource(item.labelRes)
+                    } else {
+                        stringResource(R.string.settings_platform_library_visibility_title)
+                    },
+                    subtitle = if (visibility.isServerRow) {
+                        stringResource(R.string.settings_platform_sync_toggle_subtitle)
+                    } else {
+                        stringResource(R.string.settings_platform_library_visibility_subtitle)
+                    },
                     isEnabled = storageConfig?.syncEnabled ?: true,
                     isFocused = isFocused(item),
                     onToggle = { viewModel.togglePlatformSync(config.platform.id, it) }
@@ -812,15 +853,15 @@ fun PlatformDetailSection(
                         uiState.storage.isLibrarySyncing
                     ActionPreference(
                         title = stringResource(item.labelRes),
-                        subtitle = if (isBusy) {
-                            stringResource(R.string.settings_platform_sync_now_busy)
-                        } else {
-                            stringResource(R.string.settings_platform_sync_now_subtitle)
+                        subtitle = when {
+                            !visibility.serverOnline -> stringResource(R.string.settings_platform_sync_now_offline)
+                            isBusy -> stringResource(R.string.settings_platform_sync_now_busy)
+                            else -> stringResource(R.string.settings_platform_sync_now_subtitle)
                         },
                         isFocused = isFocused(item),
                         icon = Icons.Default.Sync,
                         spinIcon = isBusy,
-                        isEnabled = !isBusy,
+                        isEnabled = !isBusy && visibility.serverOnline,
                         onClick = { viewModel.syncPlatform(config.platform.id, config.platform.getDisplayName()) }
                     )
                 }
@@ -850,8 +891,8 @@ fun PlatformDetailSection(
                     title = stringResource(item.labelRes),
                     subtitle = pluralStringResource(
                         R.plurals.settings_platform_remove_files_subtitle,
-                        detail.downloadedGames,
-                        detail.downloadedGames
+                        detail.removableFiles,
+                        detail.removableFiles
                     ),
                     isFocused = isFocused(item),
                     isDangerous = true,
@@ -908,8 +949,8 @@ fun PlatformDetailSection(
             title = stringResource(R.string.settings_platform_remove_confirm_title),
             message = pluralStringResource(
                 R.plurals.settings_platform_remove_confirm_message,
-                detail.downloadedGames,
-                detail.downloadedGames,
+                detail.removableFiles,
+                detail.removableFiles,
                 config.platform.name
             ),
             confirmLabel = stringResource(R.string.settings_platform_remove_confirm_action),

@@ -66,6 +66,7 @@
 
     <string name="gamedetail_footer_saves_syncing">同步中...</string>
     <string name="gamedetail_footer_saves_sync">同步</string>
+    <string name="gamedetail_footer_saves_manage">管理</string>
 
     <string name="gamedetail_footer_menu_unfavorite">取消最愛</string>
     <string name="gamedetail_footer_menu_favorite">加入最愛</string>
@@ -203,7 +204,9 @@
     <string name="gamedetail_more_options_unlink_from_launcher">取消與%1$s的連結</string>
     <string name="gamedetail_more_options_unlink_launcher_fallback">啟動程式</string>
     <string name="gamedetail_more_options_delete_download">刪除下載</string>
+    <string name="gamedetail_more_options_delete_local_game">刪除遊戲</string>
     <string name="gamedetail_more_options_remove_from_library">從遊戲庫中移除</string>
+    <string name="gamedetail_more_options_remove_original">移除原始檔案</string>
     <string name="gamedetail_more_options_show">顯示</string>
     <string name="gamedetail_more_options_hide">隱藏</string>
 
@@ -462,6 +465,7 @@
     <string name="gamedetail_notice_redownload_started">已開始重新下載</string>
     <string name="gamedetail_notice_apk_install_failed">無法安裝APK</string>
     <string name="gamedetail_notice_download_deleted">下載已刪除</string>
+    <string name="gamedetail_notice_game_deleted">遊戲已刪除</string>
     <string name="gamedetail_notice_removed_from_library">已從遊戲庫移除</string>
     <string name="gamedetail_notice_remove_failed">無法移除此遊戲</string>
     <string name="gamedetail_notice_game_data_refreshed">遊戲資料已重新整理</string>

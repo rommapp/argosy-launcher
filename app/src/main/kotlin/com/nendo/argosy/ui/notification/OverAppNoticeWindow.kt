@@ -211,7 +211,7 @@ private fun OverAppNoticeBand(
     var frame by remember { mutableStateOf(NoticeHoldFrame.Hidden) }
     LaunchedEffect(shown) {
         runNoticeHold(shown.duration.ms, gated, onFrame = { frame = it })
-        frame = frame.copy(visible = false)
+        frame = NoticeHoldFrame.Expired
         delay(NOTICE_BAND_EXIT_MS)
         onFinished()
     }

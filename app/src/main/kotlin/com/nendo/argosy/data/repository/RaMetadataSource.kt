@@ -177,6 +177,29 @@ class RaMetadataSource @Inject constructor(
     }
 
     /**
+     * [raGameId]'s definitions from the web API key, with the user's dated unlocks fresh through
+     * [through] when an RA username is stored and none without one. Null when no key is set or
+     * the call fails.
+     */
+    suspend fun webGameProgress(raGameId: Long, through: Instant): RAWebGameProgress? {
+        val prefs = preferencesRepository.userPreferences.first()
+        val apiKey = prefs.raWebApiKey?.takeIf { it.isNotBlank() } ?: return null
+        val username = prefs.raUsername?.takeIf { it.isNotBlank() }
+        val answer = if (username != null) {
+            webClient.gameProgress(RAWebCredentials(username, apiKey), raGameId, through)
+        } else {
+            webClient.gameDefinitions(apiKey, raGameId)
+        }
+        return when (val result = answer.recordedFor(apiKey)) {
+            is RAWebResult.Success -> result.value
+            else -> {
+                Logger.debug(TAG, "Web progress for $raGameId unavailable (${result.describe()})")
+                null
+            }
+        }
+    }
+
+    /**
      * True when neither the web API key nor RomM's cached progression can answer for [raGameId],
      * the only case a session takes unlock snapshots.
      */
@@ -199,8 +222,11 @@ class RaMetadataSource @Inject constructor(
         return RAWebCredentials(username, apiKey)
     }
 
-    private fun <T> RAWebResult<T>.recordedFor(credentials: RAWebCredentials): RAWebResult<T> {
-        keyHealth.record(credentials.apiKey, this)
+    private fun <T> RAWebResult<T>.recordedFor(credentials: RAWebCredentials): RAWebResult<T> =
+        recordedFor(credentials.apiKey)
+
+    private fun <T> RAWebResult<T>.recordedFor(apiKey: String): RAWebResult<T> {
+        keyHealth.record(apiKey, this)
         return this
     }
 

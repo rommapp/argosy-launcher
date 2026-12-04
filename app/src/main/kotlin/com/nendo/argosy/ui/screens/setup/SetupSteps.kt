@@ -17,6 +17,7 @@ import com.nendo.argosy.ui.screens.setup.components.SetupSegment
 enum class SetupPage(val seenToken: String? = null) {
     WELCOME,
     LIBRARY,
+    METADATA_PROVIDERS("metadata_providers"),
     PERMISSIONS,
     ACCESSIBILITY("accessibility"),
     FOLDERS,
@@ -40,11 +41,13 @@ private val CONTROLLER_PAGES: List<SetupPage> = listOf(SetupPage.CONTROLLER, Set
 
 /**
  * The optional pages one run offers. A page added to setup gets its flag here and its place in
- * [setupPlan]. [dualScreen] adds the default-home page unless Argosy already holds the home role
- * ([homeHeld]) and, unless the person declined home, the Screens page; [buttonCheck] holds while a
- * gamepad is connected.
+ * [setupPlan]. [localLibrary] is the library choice: games on this device, with no RomM sign-in,
+ * save sync or platform pages. [dualScreen] adds the default-home page unless Argosy already holds
+ * the home role ([homeHeld]) and, unless the person declined home, the Screens page; [buttonCheck]
+ * holds while a gamepad is connected.
  */
 data class SetupOffers(
+    val localLibrary: Boolean = false,
     val accessibility: Boolean = true,
     val platforms: Boolean = false,
     val dualScreen: Boolean = false,
@@ -72,11 +75,19 @@ internal fun offersPlatforms(platformCount: Int, missingCoreCount: Int): Boolean
 fun setupPlan(offers: SetupOffers): List<SetupPage> = buildList {
     add(SetupPage.WELCOME)
     add(SetupPage.LIBRARY)
-    add(SetupPage.PERMISSIONS)
-    if (offers.accessibility) add(SetupPage.ACCESSIBILITY)
-    add(SetupPage.FOLDERS)
-    add(SetupPage.SAVE_SYNC)
-    if (offers.platforms) add(SetupPage.PLATFORMS)
+    if (offers.localLibrary) {
+        add(SetupPage.PERMISSIONS)
+        add(SetupPage.METADATA_PROVIDERS)
+        add(SetupPage.FOLDERS)
+        if (offers.accessibility) add(SetupPage.ACCESSIBILITY)
+    } else {
+        add(SetupPage.PERMISSIONS)
+        if (offers.accessibility) add(SetupPage.ACCESSIBILITY)
+        add(SetupPage.FOLDERS)
+        add(SetupPage.SAVE_SYNC)
+        add(SetupPage.METADATA_PROVIDERS)
+        if (offers.platforms) add(SetupPage.PLATFORMS)
+    }
     if (offers.dualScreen) {
         if (!offers.homeHeld) add(SetupPage.DEFAULT_HOME)
         if (!offers.homeDeclined) add(SetupPage.SCREENS)
@@ -119,17 +130,27 @@ val CUSTOMIZATION_SEEN_TOKENS: Set<String> = CUSTOMIZATION_PAGES.mapNotNull { it
 
 /**
  * The page Next leads to. A required item on an earlier page that has become unsatisfied since
- * wins over the following page, so Next never carries the person past it. Pages compare in
- * declaration order, the order every plan keeps, so a page the plan dropped while it was open
- * still leads to the page after it.
+ * wins over the following page, so Next never carries the person past it. Pages compare by their
+ * place in [plan]; a page the plan dropped while it was open takes the place of the first planned
+ * page declared after it, so it still leads to the page after it.
  */
 fun nextPage(current: SetupPage, plan: List<SetupPage>, state: SetupState): SetupPage {
     earlierBlocker(current, plan, state)?.let { return it }
-    return plan.firstOrNull { it > current } ?: current
+    val rank = planRank(current, plan)
+    return plan.firstOrNull { planRank(it, plan) > rank } ?: current
 }
 
-fun previousPage(current: SetupPage, plan: List<SetupPage>): SetupPage =
-    plan.lastOrNull { it < current } ?: current
+fun previousPage(current: SetupPage, plan: List<SetupPage>): SetupPage {
+    val rank = planRank(current, plan)
+    return plan.lastOrNull { planRank(it, plan) < rank } ?: current
+}
+
+private fun planRank(page: SetupPage, plan: List<SetupPage>): Int {
+    val index = plan.indexOf(page)
+    if (index >= 0) return index * 2
+    val after = plan.indexOfFirst { it > page }.let { if (it < 0) plan.size else it }
+    return after * 2 - 1
+}
 
 /**
  * The page a setup composed again mid-run opens on: the [carried] page it stood on, unless that
@@ -143,7 +164,7 @@ fun resumePage(entry: SetupPage, carried: SetupPage?, plan: List<SetupPage>, sta
 
 private fun earlierBlocker(current: SetupPage, plan: List<SetupPage>, state: SetupState): SetupPage? {
     val blocker = (state as? SetupState.Incomplete)?.let { pageOwning(it.firstMissing) } ?: return null
-    return blocker.takeIf { it in plan && it < current }
+    return blocker.takeIf { it in plan && planRank(it, plan) < planRank(current, plan) }
 }
 
 /**

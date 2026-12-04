@@ -28,7 +28,7 @@
     <string name="error_restore_cached_save_restore_failed">Не удалось восстановить сохранение</string>
 
     <string name="error_download_game_not_found">Игра не найдена</string>
-    <string name="error_download_game_not_synced">Игра не синхронизирована из RomM</string>
+    <string name="error_download_game_not_synced">Эта игра есть только на этом устройстве, скачивать нечего</string>
     <string name="error_download_invalid_file_type">Недопустимый тип файла: .%1$s</string>
     <string name="error_download_rom_info_fetch_failed">Не удалось получить сведения о ROM: %1$s</string>
     <string name="error_download_no_discs_found">Не найдены диски для игры с несколькими дисками</string>

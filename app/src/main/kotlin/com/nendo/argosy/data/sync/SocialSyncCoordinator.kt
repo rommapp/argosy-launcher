@@ -36,18 +36,28 @@ class SocialSyncCoordinator @Inject constructor(
     private val mutex = Mutex()
 
     /**
-     * Drops queued rows for an account with no social login, which have no destination to drain
-     * into. Runs every start, so unlinking clears its rows too.
+     * Drops queued rows when there is no social login, since they have no destination to drain
+     * into: the live RomM account's rows, or the unowned rows when no RomM account exists. Runs
+     * every start, so unlinking clears its rows too. Returns whether a social login exists.
      */
-    suspend fun discardQueueWithoutSocialAccount() {
-        if (syncPreferencesRepository.preferences.first().socialUsername != null) return
+    suspend fun discardQueueWithoutSocialAccount(): Boolean = withContext(Dispatchers.IO) {
+        if (syncPreferencesRepository.preferences.first().socialUsername != null) return@withContext true
 
-        val ownerUserId = syncPreferencesRepository.getRommUserId() ?: return
+        val ownerUserId = syncPreferencesRepository.getRommUserId()
+        if (ownerUserId == null) {
+            val unowned = pendingSocialSyncDao.countUnowned()
+            if (unowned > 0) {
+                pendingSocialSyncDao.deleteUnowned()
+                Logger.debug(TAG, "Discarded $unowned unowned queued rows with no social login")
+            }
+            return@withContext false
+        }
         val queued = pendingSocialSyncDao.countPendingForOwner(ownerUserId)
-        if (queued == 0) return
-
-        pendingSocialSyncDao.deleteByOwner(ownerUserId)
-        Logger.debug(TAG, "Discarded $queued queued rows for account $ownerUserId with no social login")
+        if (queued > 0) {
+            pendingSocialSyncDao.deleteByOwner(ownerUserId)
+            Logger.debug(TAG, "Discarded $queued queued rows for account $ownerUserId with no social login")
+        }
+        false
     }
 
     sealed class ProcessResult {

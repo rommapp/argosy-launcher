@@ -37,6 +37,7 @@
 
     <string name="library_landing_empty_title">अभी तक कोई प्लेटफ़ॉर्म नहीं</string>
     <string name="library_landing_empty_body">सेटिंग्स में Rom Manager से अपनी लाइब्रेरी सिंक करें</string>
+    <string name="library_landing_empty_body_local">अपने गेम फ़ोल्डर में गेम जोड़ें, फिर सेटिंग्स में उसे स्कैन करें</string>
     <string name="library_landing_hint_reorder">फिर से व्यवस्थित करें</string>
     <string name="library_landing_hint_move">मूव</string>
     <string name="library_landing_hint_cancel">रद्द करें</string>
@@ -44,6 +45,7 @@
     <string name="library_empty_title_platform">कोई %1$s गेम नहीं मिला</string>
     <string name="library_empty_title_all">अभी तक कोई गेम नहीं</string>
     <string name="library_empty_body">सेटिंग्स में Rom Manager से अपनी लाइब्रेरी सिंक करें</string>
+    <string name="library_empty_body_local">अपने गेम फ़ोल्डर में गेम जोड़ें, फिर सेटिंग्स में उसे स्कैन करें</string>
     <string name="library_empty_filtered_body">%1$s द्वारा फ़िल्टर किया गया</string>
     <string name="library_empty_filtered_hint">फ़िल्टर बदलें</string>
 
@@ -99,16 +101,20 @@
     <string name="library_quickmenu_active_variant">सक्रिय वैरिएंट</string>
     <string name="library_quickmenu_refresh_data">डेटा रीफ्रेश करें</string>
     <string name="library_quickmenu_resync_platform">प्लेटफ़ॉर्म रीसिंक करें</string>
+    <string name="library_quickmenu_resync_platform_offline">सर्वर ऑफ़लाइन रहने तक उपलब्ध नहीं</string>
     <string name="library_quickmenu_uninstall">अनइंस्टॉल करें</string>
     <string name="library_quickmenu_delete_download">डाउनलोड हटाएं</string>
+    <string name="library_quickmenu_delete_local_game">गेम हटाएं</string>
     <string name="library_quickmenu_show">दिखाएं</string>
     <string name="library_quickmenu_hide">छिपाएं</string>
     <string name="library_quickmenu_remove_from_library">लाइब्रेरी से हटाएं</string>
+    <string name="library_quickmenu_remove_original">मूल फ़ाइल हटाएं</string>
 
     <string name="library_notice_added_to_home_grid">होम ग्रिड में जोड़ा गया</string>
     <string name="library_notice_game_data_refreshed">गेम डेटा रीफ्रेश हुआ</string>
     <string name="library_notice_android_data_refreshed">गेम डेटा रीफ्रेश हुआ</string>
     <string name="library_notice_download_deleted">डाउनलोड हटाया गया</string>
+    <string name="library_notice_game_deleted">गेम हटाया गया</string>
     <string name="library_notice_removed_from_library">लाइब्रेरी से हटाया गया</string>
     <string name="library_notice_remove_failed">यह गेम हटाया नहीं जा सका</string>
     <string name="library_notice_already_downloaded">गेम पहले से डाउनलोड हो चुका है</string>

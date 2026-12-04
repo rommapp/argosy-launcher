@@ -143,6 +143,50 @@ object BiosPathRegistry {
         return retroArchBiosNames[md5Hash.lowercase()]
     }
 
+    private val knownNamesByMd5: Map<String, String> by lazy {
+        val fromRequirements = platformBiosFiles.values.flatten().mapNotNull { req ->
+            req.md5Hash?.let { it.lowercase() to req.fileName }
+        }
+        val fromNames = retroArchBiosNames.map { (md5, path) -> md5 to path.substringAfterLast('/') }
+        (fromRequirements + fromNames).toMap()
+    }
+
+    private val knownMd5sByName: Map<String, Set<String>> by lazy {
+        knownNamesByMd5.entries.groupBy({ it.value.lowercase() }, { it.key }).mapValues { it.value.toSet() }
+    }
+
+    /**
+     * Every MD5 this registry lists for a firmware file of that name, matched without regard to
+     * case. Empty when no hash is listed.
+     */
+    fun knownMd5sFor(fileName: String): Set<String> = knownMd5sByName[fileName.lowercase()].orEmpty()
+
+    /**
+     * The file name a dump with this MD5 is known by, without the subfolder the built-in system
+     * directory may place it in.
+     */
+    fun knownNameForMd5(md5Hash: String?): String? = md5Hash?.lowercase()?.let { knownNamesByMd5[it] }
+
+    fun isUpstreamMd5(fileName: String, md5Hash: String?): Boolean =
+        md5Hash != null && md5Hash.lowercase() in knownMd5sFor(fileName)
+
+    private val builtinMandatoryBios: Map<String, List<List<String>>> = mapOf(
+        "saturn" to listOf(listOf("sega_101.bin", "mpr-17933.bin")),
+        "3do" to listOf(listOf("panafz10.bin", "panafz1.bin", "goldstar.bin")),
+        "tgcd" to listOf(listOf("syscard3.pce")),
+        "pcfx" to listOf(listOf("pcfx.rom")),
+        "cdi" to listOf(listOf("same_cdi/bios/cdimono1.zip")),
+        "scd" to listOf(listOf("bios_CD_U.bin", "bios_CD_E.bin", "bios_CD_J.bin"))
+    )
+
+    /**
+     * Firmware a platform cannot boot without on the built-in emulator, as paths relative to the
+     * libretro system directory and spelled exactly as the core looks them up. Each inner list is
+     * a set of alternatives, one of which must be present.
+     */
+    fun getBuiltinMandatoryBios(platformSlug: String): List<List<String>>? =
+        builtinMandatoryBios[PlatformDefinitions.getCanonicalSlug(platformSlug)]
+
     /**
      * Firmware that belongs in a subdirectory of the system directory rather than at its root,
      * keyed by file name because the content hash cannot identify it. A MAME romset is a zip of

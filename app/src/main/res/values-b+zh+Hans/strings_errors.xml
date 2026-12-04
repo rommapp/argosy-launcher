@@ -28,7 +28,7 @@
     <string name="error_restore_cached_save_restore_failed">恢复存档失败</string>
 
     <string name="error_download_game_not_found">未找到游戏</string>
-    <string name="error_download_game_not_synced">游戏未从RomM同步</string>
+    <string name="error_download_game_not_synced">此游戏仅存在于本设备上，没有可下载的内容</string>
     <string name="error_download_invalid_file_type">无效的文件类型：.%1$s</string>
     <string name="error_download_rom_info_fetch_failed">获取ROM信息失败：%1$s</string>
     <string name="error_download_no_discs_found">未找到多光盘游戏的光盘</string>

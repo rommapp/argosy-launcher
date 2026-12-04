@@ -1,5 +1,7 @@
 package com.nendo.argosy.data.repository
 
+import com.nendo.argosy.data.local.dao.GameDao
+import com.nendo.argosy.data.local.dao.isServerBacked
 import com.nendo.argosy.data.local.dao.SaveCacheDao
 import com.nendo.argosy.data.local.dao.SaveSyncDao
 import com.nendo.argosy.data.local.entity.SaveCacheEntity
@@ -28,7 +30,8 @@ data class DiskJudgement(val verdict: DiskVerdict, val syncRow: SaveSyncEntity?)
 class ActiveSaveDiskJudge @Inject constructor(
     private val saveCacheDao: SaveCacheDao,
     private val saveSyncDao: SaveSyncDao,
-    private val saveOwnershipTracker: SaveOwnershipTracker
+    private val saveOwnershipTracker: SaveOwnershipTracker,
+    private val gameDao: GameDao
 ) {
     suspend fun judge(
         gameId: Long,
@@ -49,10 +52,14 @@ class ActiveSaveDiskJudge @Inject constructor(
         )
         if (diskHash in knownForms) return DiskJudgement(DiskVerdict.Matches, syncRow)
 
+        val serverBacked = gameDao.isServerBacked(gameId)
         val newerUnsynced = saveCacheDao.getAllByGameChannelAndHash(gameId, ownerUserId, target.channelName, diskHash)
-            .firstOrNull { it.needsRemoteSync && !it.cachedAt.isBefore(target.cachedAt) }
+            .firstOrNull { (it.needsRemoteSync || !serverBacked) && !it.cachedAt.isBefore(target.cachedAt) }
         if (newerUnsynced != null) return DiskJudgement(DiskVerdict.Progress(newerUnsynced.id), syncRow)
 
+        if (saveOwnershipTracker.otherGameAt(savePath, emulatorId, gameId) != null) {
+            return DiskJudgement(DiskVerdict.ProtectThenRestore, syncRow)
+        }
         if (!secureSaves) {
             val verdict = if (saveOwnershipTracker.claim(savePath, emulatorId) is SaveClaim.Foreign) DiskVerdict.Foreign else DiskVerdict.Adopt
             return DiskJudgement(verdict, syncRow)

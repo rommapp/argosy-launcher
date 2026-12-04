@@ -293,10 +293,10 @@
 
     <string name="settings_shell_modal_purge_platform_title">Purge %1$s?</string>
     <string name="settings_shell_modal_purge_platform_fallback">Platform</string>
-    <string name="settings_shell_modal_purge_platform_message">This will delete all %1$d games and their local ROM files. This cannot be undone.</string>
+    <string name="settings_shell_modal_purge_platform_message">This will delete all %1$d games and their downloaded ROM files. Files from your local library stay on this device. This cannot be undone.</string>
     <string name="settings_shell_modal_purge_platform_confirm">Purge</string>
     <string name="settings_shell_modal_purge_disabled_title">Also remove %1$s from this device?</string>
-    <string name="settings_shell_modal_purge_disabled_message">Its %1$d games are now hidden. Purging also deletes them and their local ROM files. This cannot be undone.</string>
+    <string name="settings_shell_modal_purge_disabled_message">Its %1$d games are now hidden. Purging also deletes them and their downloaded ROM files. Files from your local library stay on this device. This cannot be undone.</string>
     <string name="settings_shell_modal_purge_disabled_keep">Keep files</string>
 
     <string name="settings_shell_modal_sync_first_title">Sync Saves First</string>
@@ -307,6 +307,12 @@
     <string name="settings_shell_modal_reset_library_title">Reset Library?</string>
     <string name="settings_shell_modal_reset_library_message">Clears the database and image cache. Downloaded files stay on disk. Permanently lost: play time, local collections, download history, save sync state, and per-game settings. You will need to re-sync your library.</string>
     <string name="settings_shell_modal_reset_library_confirm">Reset</string>
+    <!-- Second paragraph of the Reset Library confirm, shown when the device holds cached saves
+         or states for games that are not on a server. "save" is a noun. %1$d is the count. -->
+    <plurals name="settings_shell_modal_reset_library_local_history">
+        <item quantity="one">Also deletes %1$d cached save or state for games that are not on a server. It has no other copy.</item>
+        <item quantity="other">Also deletes %1$d cached saves and states for games that are not on a server. They have no other copy.</item>
+    </plurals>
 
     <!-- Appended to the delete-game confirm message when unsynced saves would be lost. The
          separating space is added by the code, so do not begin this string with one. "Save"
@@ -320,6 +326,8 @@
     <string name="settings_shell_modal_delete_game_soundtrack_title">Delete %1$s?</string>
     <!-- %1$s is the unsynced-saves warning above (or empty). -->
     <string name="settings_shell_modal_delete_game_soundtrack_message">Removes all downloaded files for this game.%1$s Choose whether to also delete its soundtrack.</string>
+    <!-- Shown instead of the message above for a game from the local library: its file is deleted and the game leaves the library. %1$s is the unsynced-saves warning (or empty). -->
+    <string name="settings_shell_modal_delete_game_soundtrack_message_local">Deletes this game\'s file from your device and removes the game from your library.%1$s Choose whether to also delete its soundtrack.</string>
     <string name="settings_shell_modal_delete_game_cancel">Cancel</string>
     <string name="settings_shell_modal_delete_game_only">Delete Game</string>
     <string name="settings_shell_modal_delete_game_with_soundtrack">Delete + Soundtrack</string>
@@ -327,6 +335,8 @@
     <!-- %1$s is the game's title. Separate usage site from the soundtrack variant above. -->
     <string name="settings_shell_modal_delete_game_plain_title">Delete %1$s?</string>
     <string name="settings_shell_modal_delete_game_plain_message">Removes all downloaded files for this game.%1$s This cannot be undone.</string>
+    <!-- Shown instead of the message above for a game from the local library: its file is deleted and the game leaves the library. %1$s is the unsynced-saves warning (or empty). -->
+    <string name="settings_shell_modal_delete_game_plain_message_local">Deletes this game\'s file from your device and removes the game from your library.%1$s This cannot be undone.</string>
     <string name="settings_shell_modal_delete_game_plain_confirm">Delete Game</string>
 
     <string name="settings_shell_modal_romm_signout_title">Sign Out of RomM?</string>
@@ -349,6 +359,12 @@
     <string name="settings_shell_modal_reset_save_cache_title">Reset Save Cache?</string>
     <string name="settings_shell_modal_reset_save_cache_message">This will delete all locally cached save snapshots and pending sync operations. Your actual save files and server saves are not affected.</string>
     <string name="settings_shell_modal_reset_save_cache_confirm">Reset</string>
+    <!-- Second paragraph of the Reset Save Cache confirm, shown when the cache holds saves or
+         states for games that are not on a server. "save" is a noun. %1$d is the count. -->
+    <plurals name="settings_shell_modal_reset_save_cache_local_history">
+        <item quantity="one">%1$d cached save or state belongs to a game that is not on a server. It has no other copy and will be deleted.</item>
+        <item quantity="other">%1$d cached saves and states belong to games that are not on a server. They have no other copy and will be deleted.</item>
+    </plurals>
 
     <string name="settings_shell_modal_remove_frame_title">Remove Frame?</string>
     <string name="settings_shell_modal_remove_frame_message">This imported frame will be deleted. Platforms using it fall back to their default.</string>
@@ -365,6 +381,12 @@
     <string name="settings_shell_modal_clear_state_cache_title">Clear State Cache?</string>
     <string name="settings_shell_modal_clear_state_cache_message">This will delete all locally cached save state snapshots and their pending sync operations. Save files and server copies are not affected.</string>
     <string name="settings_shell_modal_clear_state_cache_confirm">Clear</string>
+    <!-- Second paragraph of the Clear State Cache confirm, shown when the cache holds save states
+         for games that are not on a server. %1$d is the count. -->
+    <plurals name="settings_shell_modal_clear_state_cache_local_history">
+        <item quantity="one">%1$d cached save state belongs to a game that is not on a server. It has no other copy and will be deleted.</item>
+        <item quantity="other">%1$d cached save states belong to games that are not on a server. They have no other copy and will be deleted.</item>
+    </plurals>
 
     <!-- Confirm button shared by every "Clear ... ?" cache modal below. -->
     <string name="settings_shell_modal_caches_clear_confirm">Clear</string>

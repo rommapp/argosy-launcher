@@ -3,6 +3,7 @@ package com.nendo.argosy.ui.screens.settings.components
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import com.nendo.argosy.ui.components.ListSection
+import com.nendo.argosy.ui.components.LocalNavBarOverlayInset
 import com.nendo.argosy.ui.components.SectionFocusedScroll
 import com.nendo.argosy.ui.components.SectionHeaderLockScroll
 import com.nendo.argosy.ui.components.surfaceMaterial
@@ -59,6 +61,7 @@ fun <Item> SectionPaneLayout(
         focusIndexByItemKey(items, focusToListIndex, itemKey) { isHeader(it) || isNavItem(it) }
     }
     val rowFocusIndex: (Item) -> Int = { focusIndexByKey[itemKey(it)] ?: -1 }
+    val endPadding = PaddingValues(bottom = LocalNavBarOverlayInset.current)
 
     fun headerListIndexOf(section: ListSection): Int =
         (section.listStartIndex..section.listEndIndex).firstOrNull { it in headerListIndices } ?: section.listStartIndex
@@ -137,6 +140,7 @@ fun <Item> SectionPaneLayout(
                     .padding(start = Dimens.spacingMd)
                     .verticalEdgeFade(contentListState, fadeHeight = Dimens.spacingMd, top = !headerLock)
                     .stickyHeaderMaskViewport(headerMask),
+                contentPadding = endPadding,
                 verticalArrangement = verticalArrangement
             ) {
                 paneItems(filteredItems, itemKey, isHeader, rowFocusIndex, headerMask, itemContent)
@@ -162,6 +166,7 @@ fun <Item> SectionPaneLayout(
             modifier = modifier
                 .verticalEdgeFade(listState, fadeHeight = Dimens.spacingMd, top = false)
                 .stickyHeaderMaskViewport(headerMask),
+            contentPadding = endPadding,
             verticalArrangement = verticalArrangement
         ) {
             paneItems(items, itemKey, isHeader, rowFocusIndex, headerMask, itemContent)
@@ -195,6 +200,7 @@ private fun PaneScroll(
     headerListIndices: Set<Int>,
     isTouchMode: Boolean
 ) {
+    val navBarInset = LocalNavBarOverlayInset.current
     if (headerLock) {
         SectionHeaderLockScroll(
             listState = listState,
@@ -203,7 +209,8 @@ private fun PaneScroll(
             sections = sections,
             headerListIndexOf = headerListIndexOf,
             headerListIndices = headerListIndices,
-            isTouchMode = isTouchMode
+            isTouchMode = isTouchMode,
+            bottomInset = navBarInset
         )
     } else {
         SectionFocusedScroll(
@@ -211,7 +218,8 @@ private fun PaneScroll(
             focusedIndex = focusedIndex,
             focusToListIndex = focusToListIndex,
             sections = sections,
-            isTouchMode = isTouchMode
+            isTouchMode = isTouchMode,
+            bottomInset = navBarInset
         )
     }
 }

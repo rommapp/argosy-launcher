@@ -41,6 +41,7 @@ internal class ModalInputRouter(private val viewModel: SettingsViewModel) {
         interceptAddressEditor(state, method)?.let { return it }
         interceptAddressMenu(state, method)?.let { return it }
         interceptRAWebApiKeyEditor(state, method)?.let { return it }
+        interceptIgdbEditor(state, method)?.let { return it }
         interceptClientCertPassword(state, method)?.let { return it }
         interceptClientCertManager(state, method)?.let { return it }
         interceptUpdateModal(state, method)?.let { return it }
@@ -459,6 +460,19 @@ internal class ModalInputRouter(private val viewModel: SettingsViewModel) {
             InputMethod.RIGHT -> { viewModel.moveRAWebApiKeyButton(1); InputResult.HANDLED }
             InputMethod.CONFIRM -> { viewModel.confirmRAWebApiKeyEditor(); InputResult.HANDLED }
             InputMethod.BACK -> { viewModel.closeRAWebApiKeyEditor(); InputResult.handled(SoundType.CLOSE_MODAL) }
+            else -> InputResult.HANDLED
+        }
+    }
+
+    private fun interceptIgdbEditor(state: SettingsUiState, method: InputMethod): InputResult? {
+        if (state.metadataProviders.igdbEditor == null) return null
+        return when (method) {
+            InputMethod.UP -> { viewModel.moveIgdbEditorRow(TextEntryRow.FIELD); InputResult.HANDLED }
+            InputMethod.DOWN -> { viewModel.moveIgdbEditorRow(TextEntryRow.BUTTONS); InputResult.HANDLED }
+            InputMethod.LEFT -> { viewModel.moveIgdbEditorButton(-1); InputResult.HANDLED }
+            InputMethod.RIGHT -> { viewModel.moveIgdbEditorButton(1); InputResult.HANDLED }
+            InputMethod.CONFIRM -> { viewModel.confirmIgdbEditor(); InputResult.HANDLED }
+            InputMethod.BACK -> { viewModel.closeIgdbEditor(); InputResult.handled(SoundType.CLOSE_MODAL) }
             else -> InputResult.HANDLED
         }
     }

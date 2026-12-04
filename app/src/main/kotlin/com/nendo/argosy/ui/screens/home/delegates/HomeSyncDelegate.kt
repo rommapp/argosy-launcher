@@ -25,7 +25,6 @@ import javax.inject.Inject
 private const val AUTO_SYNC_DAYS = 7L
 
 data class SyncState(
-    val isRommConfigured: Boolean = false,
     val changelogEntry: ChangelogEntry? = null
 )
 
@@ -43,10 +42,7 @@ class HomeSyncDelegate @Inject constructor(
         scope.launch {
             romMRepository.initialize()
 
-            val isConfigured = romMRepository.isConnected()
-            _state.update { it.copy(isRommConfigured = isConfigured) }
-
-            if (isConfigured) {
+            if (romMRepository.isConnected()) {
                 val prefs = preferencesRepository.preferences.first()
                 val lastSync = prefs.lastRommSync
                 val oneWeekAgo = Instant.now().minus(AUTO_SYNC_DAYS, ChronoUnit.DAYS)

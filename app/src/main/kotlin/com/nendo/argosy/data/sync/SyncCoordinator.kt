@@ -76,6 +76,7 @@ class SyncCoordinator @Inject constructor(
         private const val RECONNECT_RECONCILE_COOLDOWN_MS = 2 * 60_000L
         private const val QUEUE_ITEM_SPACING_MS = 750L
         private const val ORPHAN_RECOVERY_TIMEOUT_MS = 10_000L
+        private const val SESSION_END_WAIT_MS = 60_000L
     }
 
     private val mutex = Mutex()
@@ -745,6 +746,8 @@ class SyncCoordinator @Inject constructor(
     private suspend fun processDirtySaveCaches(signedInUserId: Long?): Int {
         kotlinx.coroutines.withTimeoutOrNull(ORPHAN_RECOVERY_TIMEOUT_MS) { saveRecoveryGate.await() }
             ?: Logger.warn(TAG, "processDirtySaveCaches: orphan-recovery gate timed out, draining anyway")
+        kotlinx.coroutines.withTimeoutOrNull(SESSION_END_WAIT_MS) { saveRecoveryGate.awaitSettled() }
+            ?: Logger.warn(TAG, "processDirtySaveCaches: a session end is still syncing, draining anyway")
 
         val dirtySaves = saveCacheDao.getNeedingRemoteSync()
         if (dirtySaves.isEmpty()) return 0
@@ -770,8 +773,11 @@ class SyncCoordinator @Inject constructor(
         val resolutions = mutableMapOf<Long, ConflictResolution>()
 
         for (cache in nonChannelCaches) {
-            val game = gameDao.getById(cache.gameId) ?: continue
-            if (game.rommId == null) continue
+            val game = gameDao.getById(cache.gameId)
+            if (game == null || !game.isServerBacked) {
+                dropOffServerFlag(cache)
+                continue
+            }
             if (game.localPath == null) {
                 Logger.debug(TAG, "processDirtySaveCaches: skipping conflict-check for non-local game gameId=${cache.gameId}")
                 continue
@@ -811,8 +817,12 @@ class SyncCoordinator @Inject constructor(
         for (cache in channelCaches) {
             val chain = Triple(cache.gameId, cache.ownerUserId, cache.channelName)
             if (chain in conflictedChains) continue
-            val game = gameDao.getById(cache.gameId) ?: continue
-            if (game.rommId == null) continue
+            val game = gameDao.getById(cache.gameId)
+            val rommId = game?.rommId
+            if (game == null || rommId == null) {
+                dropOffServerFlag(cache)
+                continue
+            }
             if (game.localPath == null) {
                 Logger.debug(TAG, "processDirtySaveCaches: skipping channel cache for non-local game gameId=${cache.gameId}, cacheId=${cache.id}")
                 continue
@@ -832,7 +842,8 @@ class SyncCoordinator @Inject constructor(
                 continue
             }
 
-            if (ownerApi == null) {
+            val decidedBySnapshots = cache.gameId in snapshotGames && snapshotRouter.get().handles(cache.gameId)
+            if (ownerApi == null && !decidedBySnapshots) {
                 val conflictInfo = saveSyncRepository.get().checkForConflict(
                     gameId = cache.gameId,
                     emulatorId = cache.emulatorId,
@@ -872,7 +883,7 @@ class SyncCoordinator @Inject constructor(
 
             val result = saveSyncRepository.get().uploadCacheEntry(
                 gameId = cache.gameId,
-                rommId = game.rommId,
+                rommId = rommId,
                 emulatorId = cache.emulatorId,
                 channelName = cache.channelName ?: SaveSyncApiClient.AUTOSAVE_SLOT_NAME,
                 cacheFile = cacheFile,
@@ -940,8 +951,11 @@ class SyncCoordinator @Inject constructor(
         }
 
         for (cache in nonChannelCaches) {
-            val game = gameDao.getById(cache.gameId) ?: continue
-            if (game.rommId == null) continue
+            val game = gameDao.getById(cache.gameId)
+            if (game == null || !game.isServerBacked) {
+                dropOffServerFlag(cache)
+                continue
+            }
             if (game.localPath == null) {
                 Logger.debug(TAG, "processDirtySaveCaches: skipping non-channel cache for non-local game gameId=${cache.gameId}, cacheId=${cache.id}")
                 continue
@@ -1038,6 +1052,11 @@ class SyncCoordinator @Inject constructor(
         }
 
         return synced
+    }
+
+    private suspend fun dropOffServerFlag(cache: SaveCacheEntity) {
+        saveCacheDao.clearRemoteSyncFlag(cache.id)
+        Logger.debug(TAG, "processDirtySaveCaches: cache id=${cache.id} gameId=${cache.gameId} has no server game, cleared its upload flag")
     }
 
     /**

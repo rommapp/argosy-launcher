@@ -45,6 +45,9 @@ class LibretroSettingsRepository @Inject constructor(
     suspend fun deleteByPlatformId(platformId: Long) =
         platformLibretroSettingsDao.deleteByPlatformId(platformId)
 
+    suspend fun clearFrame(frameId: String) =
+        platformLibretroSettingsDao.clearFrame(frameId)
+
     // Built-in emulator runtime configuration
 
     fun getBuiltinEmulatorSettings(): Flow<BuiltinEmulatorSettings> =

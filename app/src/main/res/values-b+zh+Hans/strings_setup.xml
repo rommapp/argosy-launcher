@@ -12,7 +12,7 @@
     <string name="setup_library_romm_row_title">登录 RomM</string>
     <string name="setup_library_romm_row_subtitle">同步你的游戏库、存档和游戏时长</string>
     <string name="setup_library_local_row_title">使用本设备上的游戏</string>
-    <string name="setup_library_local_row_unavailable">不可用</string>
+    <string name="setup_library_local_row_subtitle">扫描文件夹并补全游戏信息和封面</string>
     <string name="setup_library_context_downloads">从你的游戏库下载游戏</string>
     <string name="setup_library_context_saves">在游玩前后同步存档</string>
     <string name="setup_library_context_play_time">在各设备间保留游戏时长</string>

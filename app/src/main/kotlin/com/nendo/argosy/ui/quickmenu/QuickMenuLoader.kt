@@ -70,7 +70,8 @@ class QuickMenuLoader @Inject constructor(
         defaultInstalledOnly(NetworkUtils.isOnline(context), NetworkUtils.isMetered(context))
 
     suspend fun randomPlatforms(): List<RandomPlatform> = withContext(Dispatchers.IO) {
-        platformRepository.getPlatformsWithGames().map { RandomPlatform(id = it.id, name = it.shortName) }
+        platformRepository.getPlatformSystemsWithGames()
+            .map { RandomPlatform(id = it.platform.id, name = it.platform.shortName) }
     }
 
     suspend fun roll(filters: RandomTileFilters, excludeGameId: Long?): QuickMenuGameUi? = withContext(Dispatchers.IO) {

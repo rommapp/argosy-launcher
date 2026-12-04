@@ -155,11 +155,6 @@ fun CollectionDetailScreen(
                 uiState.collection != null ->
                     add(InputButton.SELECT to stringResource(R.string.collections_detail_hint_options))
             }
-            add(
-                InputButton.START to stringResource(
-                    if (uiState.isRefreshing) R.string.collections_detail_hint_refreshing else R.string.collections_detail_hint_refresh
-                )
-            )
         }
         FooterHints(
             hints = hints,
@@ -175,7 +170,6 @@ fun CollectionDetailScreen(
                     } else {
                         inputHandler.onSelect()
                     }
-                    InputButton.START -> { inputHandler.onMenu() }
                     else -> Unit
                 }
             }

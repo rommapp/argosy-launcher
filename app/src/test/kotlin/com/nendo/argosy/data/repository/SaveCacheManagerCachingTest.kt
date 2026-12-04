@@ -38,6 +38,7 @@ class SaveCacheManagerCachingTest {
     private val saveCacheDao = mockk<SaveCacheDao>(relaxed = true)
     private val saveSyncDao = mockk<com.nendo.argosy.data.local.dao.SaveSyncDao>(relaxed = true)
     private val gameDao = mockk<GameDao>(relaxed = true)
+    private val ownershipTracker = mockk<com.nendo.argosy.data.sync.SaveOwnershipTracker>(relaxed = true)
     private val preferencesRepository = mockk<UserPreferencesRepository>(relaxed = true)
     private val syncPreferencesRepository = mockk<com.nendo.argosy.data.preferences.SyncPreferencesRepository>(relaxed = true)
     private val savePathResolver = mockk<com.nendo.argosy.data.sync.SavePathResolver>(relaxed = true)
@@ -56,6 +57,7 @@ class SaveCacheManagerCachingTest {
         coEvery { saveCacheDao.insert(any()) } returns 1L
 
         coEvery { syncPreferencesRepository.isSecureSaves() } returns true
+        coEvery { ownershipTracker.otherGameAt(any(), any(), any()) } returns null
 
         val archiver = SaveArchiver(mockk<AndroidDataAccessor>(relaxed = true), fal)
         manager = SaveCacheManager(
@@ -70,7 +72,7 @@ class SaveCacheManagerCachingTest {
             saveArchiver = archiver,
             fal = fal,
             saveHandlerRegistry = saveHandlerRegistry,
-            saveOwnershipTracker = mockk(relaxed = true),
+            saveOwnershipTracker = ownershipTracker,
             saveOwnershipDao = mockk(relaxed = true),
             saveUnitResolver = mockk(relaxed = true),
             gciSaveHandler = GciSaveHandler(context, fal, archiver),
@@ -231,6 +233,7 @@ class SaveCacheManagerCachingTest {
             row(6).copy(rommSaveId = 60L), row(4), row(5)
         )
         every { preferencesRepository.userPreferences } returns flowOf(UserPreferences(saveCacheLimit = 1))
+        coEvery { gameDao.getById(1L) } returns serverBackedGame()
         coEvery { saveCacheDao.getByGameAndOwner(1L, any()) } returns oldest + row(7) + row(8)
         coEvery { saveCacheDao.getOldestUnlockedForOwnerExcluding(1L, any(), any()) } returns oldest
         val deleted = io.mockk.slot<List<Long>>()
@@ -240,6 +243,54 @@ class SaveCacheManagerCachingTest {
 
         assertEquals(listOf(4L, 5L), deleted.captured)
     }
+
+    @Test
+    fun `pruning a game with no server copy keeps the newest version of each day past the limit`() = runTest {
+        val day = 86_400L
+        fun row(id: Long, at: Long) = SaveCacheEntity(
+            id = id, gameId = 2L, emulatorId = "retroarch", cachedAt = Instant.ofEpochSecond(at),
+            saveSize = 1, cachePath = "y/$id.srm"
+        )
+        val newest = (11L..15L).map { row(it, 10 * day + it) }
+        val dayOne = listOf(row(1, day + 10), row(2, day + 20), row(3, day + 30))
+        val dayTwo = listOf(row(4, 2 * day + 10), row(5, 2 * day + 20))
+        every { preferencesRepository.userPreferences } returns flowOf(UserPreferences(saveCacheLimit = 1))
+        coEvery { gameDao.getById(2L) } returns localGame()
+        coEvery { saveCacheDao.getByGameAndOwner(2L, any()) } returns dayOne + dayTwo + newest
+        coEvery { saveCacheDao.getOldestUnlockedForOwnerExcluding(2L, any(), any()) } returns dayOne + dayTwo
+        val deleted = io.mockk.slot<List<Long>>()
+        coEvery { saveCacheDao.deleteByIds(capture(deleted)) } returns Unit
+
+        manager.pruneOldCaches(2L, null)
+
+        assertEquals(listOf(1L, 2L, 4L), deleted.captured)
+    }
+
+    @Test
+    fun `thinning keeps the newest window and one version per day before it`() {
+        val zone = java.time.ZoneOffset.UTC
+        fun row(id: Long, iso: String) = SaveCacheEntity(
+            id = id, gameId = 3L, emulatorId = "retroarch", cachedAt = Instant.parse(iso),
+            saveSize = 1, cachePath = "z/$id.srm"
+        )
+        val caches = listOf(
+            row(1, "2026-11-01T08:00:00Z"),
+            row(2, "2026-11-01T22:00:00Z"),
+            row(3, "2026-11-02T09:00:00Z"),
+            row(4, "2026-11-03T09:00:00Z"),
+            row(5, "2026-11-03T10:00:00Z")
+        )
+
+        assertEquals(setOf(1L), SaveCacheManager.thinnedLocalVersionIds(caches, keepNewest = 2, zone = zone))
+        assertEquals(emptySet<Long>(), SaveCacheManager.thinnedLocalVersionIds(caches, keepNewest = 5, zone = zone))
+        assertEquals(setOf(1L, 4L), SaveCacheManager.thinnedLocalVersionIds(caches, keepNewest = 0, zone = zone))
+    }
+
+    private fun serverBackedGame(): com.nendo.argosy.data.local.entity.GameEntity =
+        mockk { every { isServerBacked } returns true }
+
+    private fun localGame(): com.nendo.argosy.data.local.entity.GameEntity =
+        mockk { every { isServerBacked } returns false }
 
     @Test
     fun `dedupe keeps the active version and moves its twin's server link and lock onto it`() = runTest {
@@ -560,6 +611,72 @@ class SaveCacheManagerCachingTest {
             "cacheAsRollback must Create a rollback row even when an identical hash sits in another channel (audit Bug A4): got $result",
             result is SaveCacheManager.CacheResult.Created
         )
+    }
+
+    private fun libraryGame(id: Long, rommId: Long?) {
+        coEvery { gameDao.getById(id) } returns com.nendo.argosy.data.local.entity.GameEntity(
+            id = id, title = "Game $id", sortTitle = "game $id", platformId = 1L, platformSlug = "snes",
+            rommId = rommId, igdbId = null, localPath = "/roms/game$id.sfc",
+            source = if (rommId == null) com.nendo.argosy.data.model.GameSource.LOCAL_ONLY else com.nendo.argosy.data.model.GameSource.ROMM_SYNCED
+        )
+    }
+
+    @Test
+    fun `a local game's save is cached for the device and never queued for upload`() = runTest {
+        libraryGame(1L, rommId = null)
+        coEvery { syncPreferencesRepository.getRommUserId() } returns 3L
+        val save = File(tempDir, "game.srm").apply { writeBytes(ByteArray(128) { 9 }) }
+        val captured = slot<SaveCacheEntity>()
+        coEvery { saveCacheDao.insert(capture(captured)) } returns 1L
+
+        manager.cacheCurrentSave(gameId = 1L, emulatorId = "retroarch", savePath = save.absolutePath, needsRemoteSync = true)
+
+        assertEquals(null, captured.captured.ownerUserId)
+        assertFalse(captured.captured.needsRemoteSync)
+        assertFalse(captured.captured.cachePath.startsWith("u3/"))
+        coVerify { ownershipTracker.record(save.absolutePath, "retroarch", any(), 1L, any(), deviceScoped = true) }
+    }
+
+    @Test
+    fun `a server-backed game's save keeps the account owner and its upload flag`() = runTest {
+        libraryGame(1L, rommId = 40L)
+        coEvery { syncPreferencesRepository.getRommUserId() } returns 3L
+        val save = File(tempDir, "game.srm").apply { writeBytes(ByteArray(128) { 9 }) }
+        val captured = slot<SaveCacheEntity>()
+        coEvery { saveCacheDao.insert(capture(captured)) } returns 1L
+
+        manager.cacheCurrentSave(gameId = 1L, emulatorId = "retroarch", savePath = save.absolutePath, needsRemoteSync = true)
+
+        assertEquals(3L, captured.captured.ownerUserId)
+        assertTrue(captured.captured.needsRemoteSync)
+        assertTrue(captured.captured.cachePath.startsWith("u3/"))
+        coVerify { ownershipTracker.record(save.absolutePath, "retroarch", any(), 1L, any(), deviceScoped = false) }
+    }
+
+    @Test
+    fun `a copied slot is queued for upload only for a server-backed game`() = runTest {
+        libraryGame(1L, rommId = null)
+        assertFalse(copyToChannelCapturing("speedrun").needsRemoteSync)
+
+        libraryGame(1L, rommId = 40L)
+        assertTrue(copyToChannelCapturing("speedrun2").needsRemoteSync)
+    }
+
+    @Test
+    fun `a rollback of a save another game last wrote is filed under that game`() = runTest {
+        libraryGame(1L, rommId = 40L)
+        libraryGame(2L, rommId = null)
+        val save = File(tempDir, "shared.srm").apply { writeBytes(ByteArray(64) { 4 }) }
+        coEvery { ownershipTracker.otherGameAt(save.absolutePath, "retroarch", 1L) } returns 2L
+        coEvery { syncPreferencesRepository.getRommUserId() } returns 3L
+        val captured = slot<SaveCacheEntity>()
+        coEvery { saveCacheDao.insert(capture(captured)) } returns 1L
+
+        manager.cacheAsRollback(gameId = 1L, emulatorId = "retroarch", savePath = save.absolutePath)
+
+        assertEquals(2L, captured.captured.gameId)
+        assertEquals(null, captured.captured.ownerUserId)
+        assertTrue(captured.captured.isRollback)
     }
 
     private fun gci(dir: File, name: String, gameCode: String, internal: String, fill: Byte): File =

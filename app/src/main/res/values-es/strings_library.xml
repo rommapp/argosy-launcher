@@ -43,6 +43,7 @@
 
     <string name="library_landing_empty_title">Aún no hay plataformas</string>
     <string name="library_landing_empty_body">Sincroniza tu biblioteca desde Rom Manager en Ajustes</string>
+    <string name="library_landing_empty_body_local">Añade juegos a tu carpeta de juegos y escanéala en Ajustes</string>
     <string name="library_landing_hint_reorder">Reordenar</string>
     <string name="library_landing_hint_move">Mover</string>
     <string name="library_landing_hint_cancel">Cancelar</string>
@@ -50,6 +51,7 @@
     <string name="library_empty_title_platform">No se encontraron juegos de %1$s</string>
     <string name="library_empty_title_all">Aún no hay juegos</string>
     <string name="library_empty_body">Sincroniza tu biblioteca desde Rom Manager en Ajustes</string>
+    <string name="library_empty_body_local">Añade juegos a tu carpeta de juegos y escanéala en Ajustes</string>
     <string name="library_empty_filtered_body">Filtrado por %1$s</string>
     <string name="library_empty_filtered_hint">Cambiar filtros</string>
 
@@ -105,16 +107,20 @@
     <string name="library_quickmenu_active_variant">Variante activa</string>
     <string name="library_quickmenu_refresh_data">Actualizar datos</string>
     <string name="library_quickmenu_resync_platform">Resincronizar plataforma</string>
+    <string name="library_quickmenu_resync_platform_offline">No disponible mientras el servidor esté sin conexión</string>
     <string name="library_quickmenu_uninstall">Desinstalar</string>
     <string name="library_quickmenu_delete_download">Eliminar descarga</string>
+    <string name="library_quickmenu_delete_local_game">Eliminar juego</string>
     <string name="library_quickmenu_show">Mostrar</string>
     <string name="library_quickmenu_hide">Ocultar</string>
     <string name="library_quickmenu_remove_from_library">Quitar de la biblioteca</string>
+    <string name="library_quickmenu_remove_original">Quitar archivo original</string>
 
     <string name="library_notice_added_to_home_grid">Agregado a la cuadrícula de inicio</string>
     <string name="library_notice_game_data_refreshed">Datos del juego actualizados</string>
     <string name="library_notice_android_data_refreshed">Datos del juego actualizados</string>
     <string name="library_notice_download_deleted">Descarga eliminada</string>
+    <string name="library_notice_game_deleted">Juego eliminado</string>
     <string name="library_notice_removed_from_library">Quitado de la biblioteca</string>
     <string name="library_notice_remove_failed">No se pudo quitar este juego</string>
     <string name="library_notice_already_downloaded">Juego ya descargado</string>

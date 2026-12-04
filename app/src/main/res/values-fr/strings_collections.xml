@@ -74,8 +74,6 @@
     <string name="collections_detail_hint_options">Options</string>
     <string name="collections_detail_hint_options_hold_swap_screens">Options, maintenir pour inverser les écrans</string>
     <string name="collections_detail_hint_hold_swap_screens">Maintenir pour inverser les écrans</string>
-    <string name="collections_detail_hint_refreshing">Actualisation…</string>
-    <string name="collections_detail_hint_refresh">Actualiser</string>
     <string name="collections_detail_hint_filter">Filtrer</string>
     <string name="collections_detail_active_filters_label">Filtres :</string>
     <string name="collections_detail_empty_filtered_title">Aucun jeu ne correspond à ces filtres</string>
@@ -131,8 +129,6 @@
     <string name="collections_category_hint_unpin">Désépingler</string>
     <string name="collections_category_hint_pin">Épingler</string>
     <string name="collections_category_hint_jump">Aller à</string>
-    <string name="collections_category_hint_refreshing">Actualisation…</string>
-    <string name="collections_category_hint_refresh">Actualiser</string>
     <string name="collections_category_hint_filter">Filtrer</string>
     <string name="collections_category_active_filters_label">Filtres :</string>
     <string name="collections_category_empty_filtered_title">Aucun jeu ne correspond à ces filtres</string>

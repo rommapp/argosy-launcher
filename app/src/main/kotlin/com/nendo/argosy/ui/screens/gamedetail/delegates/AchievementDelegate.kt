@@ -9,6 +9,7 @@ import com.nendo.argosy.data.remote.romm.RomMResult
 import com.nendo.argosy.data.repository.RetroAchievementsRepository
 import com.nendo.argosy.data.repository.RetroAchievementsRepository.Companion.toAchievementDefinition
 import com.nendo.argosy.data.repository.RetroAchievementsRepository.Companion.toRommEarnedByBadgeId
+import com.nendo.argosy.domain.usecase.achievement.FetchAchievementsUseCase
 import com.nendo.argosy.domain.usecase.achievement.VerifyRAGameIdUseCase
 import com.nendo.argosy.core.event.AchievementUpdateBus
 import com.nendo.argosy.core.game.AchievementUi
@@ -26,7 +27,8 @@ class AchievementDelegate @Inject constructor(
     private val romMRepository: RomMRepository,
     private val imageCacheManager: ImageCacheManager,
     private val achievementUpdateBus: AchievementUpdateBus,
-    private val verifyRAGameIdUseCase: VerifyRAGameIdUseCase
+    private val verifyRAGameIdUseCase: VerifyRAGameIdUseCase,
+    private val fetchAchievementsUseCase: FetchAchievementsUseCase
 ) {
     private val _achievements = MutableStateFlow<List<AchievementUi>>(emptyList())
     val achievements: StateFlow<List<AchievementUi>> = _achievements.asStateFlow()
@@ -56,10 +58,16 @@ class AchievementDelegate @Inject constructor(
 
     private suspend fun fetchAndCacheAchievements(rommId: Long?, gameId: Long): List<AchievementUi> {
         if (rommId != null) {
-            val rommResults = fetchAchievementsFromRomM(rommId, gameId)
-            if (rommResults.isNotEmpty()) return rommResults
+            return fetchAchievementsFromRomM(rommId, gameId)
         }
-        return emptyList()
+        return fetchAchievementsFromRetroAchievements(gameId)
+    }
+
+    private suspend fun fetchAchievementsFromRetroAchievements(gameId: Long): List<AchievementUi> {
+        val raId = gameRepository.getById(gameId)?.effectiveRaId ?: return emptyList()
+        val counts = fetchAchievementsUseCase(gameId = gameId, raId = raId) ?: return emptyList()
+        achievementUpdateBus.emit(AchievementUpdateBus.AchievementUpdate(gameId, counts.total, counts.earned))
+        return achievementDao.getByGameId(gameId, raRepository.activeOwnerUserId()).map { it.toAchievementUi() }
     }
 
     private suspend fun fetchAchievementsFromRomM(rommId: Long, gameId: Long): List<AchievementUi> {

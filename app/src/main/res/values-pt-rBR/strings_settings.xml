@@ -169,13 +169,13 @@
     <string name="settings_main_storage_title">Armazenamento</string>
     <!-- Second line of that row, counting the games held on this device. Adjective describing the
          games, not a command. -->
-    <plurals name="settings_main_storage_subtitle_downloaded">
-        <item quantity="one">%d baixado</item>
-        <item quantity="many">%d baixados</item>
-        <item quantity="other">%d baixados</item>
+    <plurals name="settings_main_storage_subtitle_on_device">
+        <item quantity="one">%d jogo neste dispositivo</item>
+        <item quantity="many">%d jogos neste dispositivo</item>
+        <item quantity="other">%d jogos neste dispositivo</item>
     </plurals>
     <!-- Second line of that row when nothing is on the device. -->
-    <string name="settings_main_storage_subtitle_empty">Nenhum download</string>
+    <string name="settings_main_storage_subtitle_empty">Nenhum jogo neste dispositivo</string>
     <!-- Row opening the play-time hub. "Play" is the noun: time spent playing. -->
     <string name="settings_main_play_time_title">Tempo de Jogo</string>
     <!-- Second line of that row, listing what the hub shows. -->
@@ -943,10 +943,6 @@
     <string name="settings_saves_secure_saves_subtitle_on">Argosy gerencia e impõe arquivos de save</string>
     <!-- Second line of that row while it is off. -->
     <string name="settings_saves_secure_saves_subtitle_off">Argosy tenta sincronizar saves gerenciados fora do launcher</string>
-    <!-- Value shown in place of the switch when no game server is connected. Adjective. -->
-    <string name="settings_saves_secure_saves_locked_value">Indisponível</string>
-    <!-- Second line of that row when it is unavailable. "RomM" is the server software's name. -->
-    <string name="settings_saves_secure_saves_locked_subtitle">Requer um servidor RomM</string>
 
     <!-- Row title. Noun phrase: how many old saves are kept on the device. -->
     <string name="settings_saves_cache_limit_title">Cache Local de Saves</string>
@@ -1217,6 +1213,24 @@
     <string name="settings_bios_empty_notice">Nenhum arquivo BIOS sincronizado ainda. Sincronize sua biblioteca para descobrir o firmware disponível.</string>
     <!-- Note under the list. The word in quotes must match settings_bios_summary_distribute. -->
     <string name="settings_bios_footer_note">Arquivos BIOS são baixados do seu servidor RomM e armazenados localmente. Use \'Distribuir\' para copiá-los para os diretórios do emulador.</string>
+    <string name="settings_bios_empty_notice_local">Coloque os arquivos de BIOS em uma pasta chamada bios dentro da sua pasta de jogos ou da pasta de uma plataforma e depois selecione Procurar arquivos de BIOS neste dispositivo.</string>
+    <string name="settings_bios_footer_note_local">O Argosy copia os arquivos de BIOS da sua pasta de jogos para o emulador integrado. Emuladores externos leem o firmware das próprias pastas de BIOS.</string>
+    <string name="settings_bios_find_local_title">Procurar arquivos de BIOS neste dispositivo</string>
+    <string name="settings_bios_find_local_subtitle">Procura nas pastas bios da sua pasta de jogos e das pastas de plataforma dela</string>
+    <string name="settings_bios_find_local_searching">Procurando na sua pasta de jogos...</string>
+    <string name="settings_bios_find_local_no_folder">Nenhuma pasta de jogos definida. Escolha uma em Configurações > Armazenamento e procure de novo.</string>
+    <string name="settings_bios_find_local_none_added">Nenhum arquivo de BIOS novo encontrado</string>
+    <plurals name="settings_bios_find_local_added">
+        <item quantity="one">%d arquivo de BIOS adicionado</item>
+        <item quantity="many">%d arquivos de BIOS adicionados</item>
+        <item quantity="other">%d arquivos de BIOS adicionados</item>
+    </plurals>
+    <plurals name="settings_bios_find_local_wrong_version">
+        <item quantity="one">%1$d arquivo é uma versão diferente da que o emulador integrado lê: %2$s</item>
+        <item quantity="many">%1$d arquivos são uma versão diferente da que o emulador integrado lê: %2$s</item>
+        <item quantity="other">%1$d arquivos são uma versão diferente da que o emulador integrado lê: %2$s</item>
+    </plurals>
+    <string name="settings_bios_firmware_from_device">Deste dispositivo</string>
 
     <!-- Value beside one file that is already on the device. Adjective. -->
     <string name="settings_bios_firmware_downloaded">Baixado</string>
@@ -1934,9 +1948,9 @@
 
     <!-- Total at the top, counting the games on the device. Adjective describing them. -->
     <plurals name="settings_storage_games_totals_count">
-        <item quantity="one">%d baixado</item>
-        <item quantity="many">%d baixados</item>
-        <item quantity="other">%d baixados</item>
+        <item quantity="one">%d jogo neste dispositivo</item>
+        <item quantity="many">%d jogos neste dispositivo</item>
+        <item quantity="other">%d jogos neste dispositivo</item>
     </plurals>
     <!-- Line under that total. %1$s is an amount of space, already formatted. -->
     <string name="settings_storage_games_totals_used">%1$s utilizado</string>
@@ -1953,15 +1967,15 @@
     <!-- Body under that heading. -->
     <string name="settings_storage_games_empty_computing_message">Os tamanhos por plataforma aparecerão aqui após a verificação.</string>
     <!-- Heading shown when no game is on the device. -->
-    <string name="settings_storage_games_empty_title">Nenhum jogo baixado</string>
+    <string name="settings_storage_games_empty_title">Nenhum jogo neste dispositivo</string>
     <!-- Body under that heading. -->
-    <string name="settings_storage_games_empty_message">Baixe jogos da sua biblioteca e o uso por plataforma aparecerá aqui.</string>
+    <string name="settings_storage_games_empty_message">Os jogos deste dispositivo aparecem aqui com o uso por plataforma.</string>
 
     <!-- Figure on one console's row, counting its games on the device. -->
     <plurals name="settings_storage_games_platform_count">
-        <item quantity="one">%d baixado</item>
-        <item quantity="many">%d baixados</item>
-        <item quantity="other">%d baixados</item>
+        <item quantity="one">%d jogo</item>
+        <item quantity="many">%d jogos</item>
+        <item quantity="other">%d jogos</item>
     </plurals>
 
     <!-- ===== Storage: media ===== -->
@@ -2051,9 +2065,9 @@
     <!-- Shown while the per-game figures are being fetched. -->
     <string name="settings_storage_platform_games_loading">Carregando...</string>
     <!-- Heading shown when this console has no games on the device. -->
-    <string name="settings_storage_platform_games_empty_title">Nenhum jogo baixado</string>
+    <string name="settings_storage_platform_games_empty_title">Nenhum jogo neste dispositivo</string>
     <!-- Body under that heading. %1$s is the console's name. -->
-    <string name="settings_storage_platform_games_empty_message">Jogos baixados para %1$s aparecem aqui com uma divisão por categoria.</string>
+    <string name="settings_storage_platform_games_empty_message">Jogos de %1$s neste dispositivo aparecem aqui com uma divisão por categoria.</string>
     <string name="settings_storage_platform_games_tab_empty_message">Nenhum jogo de %1$s está armazenado aqui.</string>
     <plurals name="settings_storage_platform_games_summary">
         <item quantity="one">%1$d jogo, %2$s</item>
@@ -3281,6 +3295,9 @@
     <string name="settings_emulators_check_updates_subtitle">Verificar atualizações de emuladores</string>
     <string name="settings_emulators_platform_disabled">Desativada</string>
     <string name="settings_emulators_platform_no_games">Nenhum jogo</string>
+    <string name="settings_emulators_platform_source_device">Neste dispositivo</string>
+    <string name="settings_emulators_platform_source_server">Do RomM</string>
+    <string name="settings_emulators_platform_subtitle_with_source">%1$s - %2$s</string>
     <string name="settings_emulators_platform_unconfigured">Não configurado</string>
     <string name="settings_emulators_platform_update_badge">Atualizar</string>
     <string name="settings_platform_section_emulator">Emulador</string>
@@ -3379,7 +3396,7 @@
     <string name="settings_emulator_options_edit_failed_changed_since">O emulador alterou esta configuração desde então</string>
     <string name="settings_emulator_options_edit_failed_game_running">Há um jogo em execução neste emulador. Feche o jogo primeiro</string>
     <string name="settings_platform_stat_total_games">Jogos na biblioteca</string>
-    <string name="settings_platform_stat_downloaded">Baixados</string>
+    <string name="settings_platform_stat_downloaded">Neste dispositivo</string>
     <string name="settings_platform_stat_favorites">Favoritos</string>
     <string name="settings_platform_stat_play_time">Tempo de jogo</string>
     <string name="settings_platform_stat_sync">Sincronização</string>
@@ -3422,6 +3439,9 @@
     <string name="settings_platform_memcard_unselected_subtitle">Vários cartões de memória encontrados. Escolha o que a sincronização de saves utiliza.</string>
     <string name="settings_platform_sync_toggle_title">Sincronização ativada</string>
     <string name="settings_platform_sync_toggle_subtitle">Incluir esta plataforma na sincronização da biblioteca</string>
+    <string name="settings_platform_library_visibility_title">Mostrar na biblioteca</string>
+    <string name="settings_platform_library_visibility_subtitle">Listar os jogos desta plataforma no Início e na Biblioteca</string>
+    <string name="settings_platform_stat_source">Origem</string>
     <string name="settings_platform_combine_content_title">Combinar conteúdo</string>
     <string name="settings_platform_combine_content_subtitle">Todos os jogos em uma pasta, todas as atualizações e DLCs em extcontent</string>
     <string name="settings_platform_skip_full_sync_title">Ignorar na sincronização completa</string>
@@ -3429,6 +3449,7 @@
     <string name="settings_platform_sync_now_title">Sincronizar agora</string>
     <string name="settings_platform_sync_now_busy">Sincronização em andamento...</string>
     <string name="settings_platform_sync_now_subtitle">Sincronizar esta plataforma com o RomM</string>
+    <string name="settings_platform_sync_now_offline">Indisponível enquanto o servidor estiver offline</string>
     <string name="settings_platform_download_defaults_title">Padrões de download</string>
     <string name="settings_platform_download_defaults_subtitle">Tipos de arquivo pré-selecionados</string>
     <string name="settings_platform_download_defaults_modal_title">PADRÕES DE DOWNLOAD</string>
@@ -3797,6 +3818,11 @@
     <string name="settings_hard_reset_keeps_synced_saves">Partidas salvas já sincronizadas no servidor</string>
     <string name="settings_hard_reset_keeps_emulator_apps">Aplicativos de emulador e seus próprios dados de save</string>
     <string name="settings_hard_reset_keeps_music">Sua pasta de músicas</string>
+    <plurals name="settings_hard_reset_local_history">
+        <item quantity="one">%1$d save ou state em cache de um jogo sem servidor não tem outra cópia e será excluído</item>
+        <item quantity="many">%1$d saves e states em cache de jogos sem servidor não têm outra cópia e serão excluídos</item>
+        <item quantity="other">%1$d saves e states em cache de jogos sem servidor não têm outra cópia e serão excluídos</item>
+    </plurals>
     <string name="settings_hard_reset_sync_first_connected">Sincronize-os primeiro; redefini-los agora os descartaria para sempre.</string>
     <string name="settings_hard_reset_sync_first_disconnected">Reconecte ao servidor e sincronize-os primeiro; redefini-los agora os descartaria para sempre.</string>
     <string name="settings_hard_reset_in_progress">Resetando...</string>
@@ -4144,9 +4170,9 @@
         <item quantity="other">%d arquivos baixados</item>
     </plurals>
     <plurals name="settings_platform_remove_confirm_message">
-        <item quantity="one">Excluir %1$d arquivo ROM de %2$s? Os jogos permanecerão na sua biblioteca, mas precisarão ser baixados novamente para jogar.</item>
-        <item quantity="many">Excluir %1$d arquivos ROM de %2$s? Os jogos permanecerão na sua biblioteca, mas precisarão ser baixados novamente para jogar.</item>
-        <item quantity="other">Excluir %1$d arquivos ROM de %2$s? Os jogos permanecerão na sua biblioteca, mas precisarão ser baixados novamente para jogar.</item>
+        <item quantity="one">Excluir %1$d arquivo ROM de %2$s? Os jogos permanecerão na sua biblioteca, mas precisarão ser baixados novamente para jogar. Os arquivos da sua biblioteca local são mantidos.</item>
+        <item quantity="many">Excluir %1$d arquivos ROM de %2$s? Os jogos permanecerão na sua biblioteca, mas precisarão ser baixados novamente para jogar. Os arquivos da sua biblioteca local são mantidos.</item>
+        <item quantity="other">Excluir %1$d arquivos ROM de %2$s? Os jogos permanecerão na sua biblioteca, mas precisarão ser baixados novamente para jogar. Os arquivos da sua biblioteca local são mantidos.</item>
     </plurals>
     <plurals name="settings_platform_combine_restore_message">
         <item quantity="one">Combinar Conteúdo está desativado. Mover %d jogo com atualizações ou DLC de volta para suas próprias pastas? Tudo o resto fica onde está.</item>

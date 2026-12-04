@@ -2,7 +2,11 @@ package com.nendo.argosy.data.repository
 
 import com.nendo.argosy.data.local.dao.PlatformDao
 import com.nendo.argosy.data.local.entity.PlatformEntity
+import com.nendo.argosy.data.model.PlatformSystem
+import com.nendo.argosy.data.platform.PlatformSystems
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -38,6 +42,17 @@ class PlatformRepository @Inject constructor(
 
     fun observePlatformsWithGames(): Flow<List<PlatformEntity>> =
         platformDao.observePlatformsWithGames()
+
+    fun observePlatformSystemsWithGames(): Flow<List<PlatformSystem>> =
+        combine(platformDao.observePlatformsWithGames(), platformDao.observeSystemIds()) { rows, systemIds ->
+            PlatformSystems.group(rows, systemIds)
+        }
+
+    suspend fun getPlatformSystemsWithGames(): List<PlatformSystem> =
+        PlatformSystems.group(platformDao.getPlatformsWithGames(), platformDao.getSystemIds())
+
+    fun observeSettingsPlatformIds(): Flow<Map<Long, Long>> =
+        platformDao.observeSystemSettingsCandidates().map(PlatformSystems::settingsPlatformIds)
 
     fun observeConfigurablePlatforms(): Flow<List<PlatformEntity>> =
         platformDao.observeConfigurablePlatforms()

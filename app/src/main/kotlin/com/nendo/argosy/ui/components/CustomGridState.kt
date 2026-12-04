@@ -133,6 +133,9 @@ sealed interface PageChooserAction {
     data object UseSilence : PageChooserAction
     data object ClearBackdrop : PageChooserAction
     data object UseCoverGlow : PageChooserAction
+    data object UseBackdropForAllPages : PageChooserAction
+    data object UseDefaultBackdrop : PageChooserAction
+    data object ClearDefaultBackdrop : PageChooserAction
     data class UseDecorArt(val slot: com.nendo.argosy.domain.model.TileArtSlot) : PageChooserAction
 }
 
@@ -225,6 +228,55 @@ data class GridPageSettings(
 }
 
 const val PAGE_LOOK_PERCENT_MAX = 100
+
+/**
+ * The backdrop every page and section without one of its own shows, with its blur and dim. One per
+ * account, shared by the paged and scrolling grids; it carries no sound.
+ */
+data class GridBackdrop(
+    val kind: PageBackgroundKind,
+    val path: String? = null,
+    val gameId: Long? = null,
+    val blurPercent: Int? = null,
+    val dimPercent: Int? = null
+)
+
+fun GridPageSettings.toBackdrop(): GridBackdrop = GridBackdrop(
+    kind = backgroundKind,
+    path = backgroundPath,
+    gameId = backgroundGameId,
+    blurPercent = blurPercent,
+    dimPercent = dimPercent
+)
+
+/**
+ * The look drawn for these settings. A page or section with a backdrop of its own keeps its own
+ * backdrop, blur and dim; one with none takes all three from [default]. Sound is never replaced.
+ */
+fun GridPageSettings.withDefaultBackdrop(default: GridBackdrop?): GridPageSettings {
+    if (backgroundKind != PageBackgroundKind.NONE || default == null) return this
+    return copy(
+        backgroundKind = default.kind,
+        backgroundPath = default.path,
+        backgroundGameId = default.gameId,
+        blurPercent = default.blurPercent,
+        dimPercent = default.dimPercent
+    )
+}
+
+/**
+ * The rows closing the backdrop chooser for a page or section holding [own], given the shared
+ * [default]: no backdrop while nothing is shared, sharing a backdrop the page owns that is not
+ * already the shared one, returning a page with its own backdrop to the shared one, and removing
+ * the shared one.
+ */
+fun sharedBackdropActions(own: GridPageSettings, default: GridBackdrop?): List<PageChooserAction> = buildList {
+    val ownsBackdrop = own.backgroundKind != PageBackgroundKind.NONE
+    if (default == null) add(PageChooserAction.ClearBackdrop)
+    if (ownsBackdrop && own.toBackdrop() != default) add(PageChooserAction.UseBackdropForAllPages)
+    if (ownsBackdrop && default != null) add(PageChooserAction.UseDefaultBackdrop)
+    if (default != null) add(PageChooserAction.ClearDefaultBackdrop)
+}
 
 /**
  * Editing a placed tile. Moving and resizing are the same activity with the d-pad meaning two
@@ -371,6 +423,11 @@ data class CustomGridState(
      * section starts on. A section runs to the next section's start.
      */
     val sectionSettings: Map<Int, GridPageSettings> = emptyMap(),
+    /**
+     * The backdrop shown by every page and section without one of its own, or null when none is
+     * shared.
+     */
+    val defaultBackdrop: GridBackdrop? = null,
     /**
      * The section whose music a scrolling grid is playing, which trails [currentSectionStart].
      */
@@ -819,12 +876,25 @@ data class CustomGridState(
             return (source as? TileImageSource.File)?.path
         }
 
-    val currentPageSettings: GridPageSettings
+    /**
+     * The settings stored for the page shown, or for the section holding the cursor on a scrolling
+     * grid, before [defaultBackdrop] fills a missing backdrop.
+     */
+    val ownPageSettings: GridPageSettings
         get() = if (isScrolling) {
             currentSectionStart?.let { sectionSettings[it] } ?: GridPageSettings()
         } else {
             pageSettings[page] ?: GridPageSettings()
         }
+
+    val currentPageSettings: GridPageSettings
+        get() = ownPageSettings.withDefaultBackdrop(defaultBackdrop)
+
+    /**
+     * Whether the page or section holding the cursor shows [defaultBackdrop] for want of its own.
+     */
+    val followsDefaultBackdrop: Boolean
+        get() = defaultBackdrop != null && ownPageSettings.backgroundKind == PageBackgroundKind.NONE
 
     /**
      * The settings whose music plays: the page shown, or the section in [heardSectionStart].
@@ -1049,25 +1119,29 @@ data class CustomGridState(
      */
     val shownPageSettings: GridPageSettings
         get() {
+            val own = ownPageSettings
             val stored = currentPageSettings
             val chooser = pageChooser?.takeIf { it.kind == PageChooserKind.BACKDROP } ?: return stored
             val entry = chooser.entries.getOrNull(chooser.focusIndex)?.takeIf { !chooser.searchFocused }
                 ?: return stored
-            return when (val action = entry.action) {
-                is PageChooserAction.UseArt -> stored.copy(
+            val previewed = when (val action = entry.action) {
+                is PageChooserAction.UseArt -> own.copy(
                     backgroundKind = PageBackgroundKind.GAME_ART,
                     backgroundPath = action.path
                 )
                 PageChooserAction.UseGameBackground -> entry.previewPath?.let {
-                    stored.copy(backgroundKind = PageBackgroundKind.GAME_ART, backgroundPath = it)
-                } ?: stored
-                PageChooserAction.UseCoverGlow -> stored.copy(backgroundKind = PageBackgroundKind.COVER_GLOW)
-                PageChooserAction.ClearBackdrop -> stored.copy(
+                    own.copy(backgroundKind = PageBackgroundKind.GAME_ART, backgroundPath = it)
+                } ?: own
+                PageChooserAction.UseCoverGlow -> own.copy(backgroundKind = PageBackgroundKind.COVER_GLOW)
+                PageChooserAction.ClearBackdrop, PageChooserAction.UseDefaultBackdrop -> own.copy(
                     backgroundKind = PageBackgroundKind.NONE,
-                    backgroundPath = null
+                    backgroundPath = null,
+                    backgroundGameId = null
                 )
-                else -> stored
+                PageChooserAction.ClearDefaultBackdrop -> return own
+                else -> own
             }
+            return previewed.withDefaultBackdrop(defaultBackdrop)
         }
 
     /**

@@ -13,6 +13,8 @@ import com.nendo.argosy.ui.screens.setup.components.SetupStepLead
 
 sealed interface SetupTarget {
     data object RommSource : SetupTarget
+    data object LocalSource : SetupTarget
+    data class Provider(val field: ProviderField) : SetupTarget
     data object ServerField : SetupTarget
     data object PairingField : SetupTarget
     data class Permission(val permission: ArgosyPermission) : SetupTarget
@@ -102,6 +104,9 @@ private fun allowLabelFor(permission: ArgosyPermission?): Int = when (permission
 fun actionsFor(state: SetupUiState): List<SetupActionSpec> = when (state.page) {
     SetupPage.WELCOME -> listOf(primary(R.string.setup_welcome_button_start))
     SetupPage.LIBRARY -> libraryActions(state)
+    SetupPage.METADATA_PROVIDERS -> listOf(
+        primary(if (state.providers.checking) R.string.setup_metadata_button_checking else R.string.setup_metadata_button_next)
+    )
     SetupPage.PERMISSIONS -> {
         val missing = firstUnmetRequired(state.access, state.facts)
         val usageMissing = missing == ArgosyPermission.USAGE_ACCESS
@@ -241,11 +246,12 @@ fun contentTargetsFor(state: SetupUiState): List<SetupTarget> = when (state.page
     SetupPage.HOME_LAYOUT -> listOf(SetupTarget.HomeLayout)
     SetupPage.LIBRARY_LOOK -> listOf(SetupTarget.LibraryLayout, SetupTarget.BoxArtShape)
     SetupPage.LIBRARY -> when (state.signIn.view) {
-        LibraryView.CHOICE -> listOf(SetupTarget.RommSource)
+        LibraryView.CHOICE -> listOf(SetupTarget.RommSource, SetupTarget.LocalSource)
         LibraryView.ADDRESS -> listOf(SetupTarget.ServerField)
         LibraryView.PAIRING -> listOf(SetupTarget.PairingField)
         LibraryView.APPROVE, LibraryView.SIGNED_IN -> emptyList()
     }
+    SetupPage.METADATA_PROVIDERS -> ProviderField.entries.map { SetupTarget.Provider(it) }
     SetupPage.PERMISSIONS -> buildList {
         if (state.access.showsUsageRestrictedStep) {
             add(SetupTarget.AccessibilityStep(AccessibilityStepKind.RESTRICTED_SETTINGS))
@@ -285,7 +291,9 @@ fun primaryTarget(state: SetupUiState): SetupTarget? =
  */
 fun pageSatisfied(state: SetupUiState): Boolean = when (state.page) {
     SetupPage.WELCOME, SetupPage.DONE -> true
-    SetupPage.LIBRARY -> state.signIn.view == LibraryView.SIGNED_IN
+    SetupPage.LIBRARY -> state.signIn.view == LibraryView.SIGNED_IN ||
+        (state.signIn.view == LibraryView.CHOICE && state.libraryChoice == LibraryChoice.LOCAL && state.facts.libraryLocal)
+    SetupPage.METADATA_PROVIDERS -> state.page.seenToken in state.facts.pagesSeen
     SetupPage.PERMISSIONS -> firstUnmetRequired(state.access, state.facts) == null
     SetupPage.ACCESSIBILITY -> firstIncompleteStep(state.access) == null
     SetupPage.FOLDERS -> SetupRouter.isSatisfied(SetupItem.ROM_FOLDER, state.facts) &&
@@ -309,6 +317,8 @@ private fun choiceFocus(state: SetupUiState): SetupTarget? {
         SetupPage.LIBRARY -> {
             val error = state.signIn.error
             when {
+                state.signIn.view == LibraryView.CHOICE ->
+                    if (state.libraryChoice == LibraryChoice.LOCAL) SetupTarget.LocalSource else SetupTarget.RommSource
                 state.signIn.view != LibraryView.ADDRESS -> content.firstOrNull()
                 error?.certificate == true -> SetupTarget.Action(SetupActionId.IMPORT_CERTIFICATE)
                 error?.clientCertificate == true -> SetupTarget.Action(SetupActionId.IMPORT_CLIENT_CERTIFICATE)
@@ -323,6 +333,7 @@ private fun choiceFocus(state: SetupUiState): SetupTarget? {
             }
         }
         SetupPage.ACCESSIBILITY -> firstIncompleteStep(state.access)?.let { SetupTarget.AccessibilityStep(it) }
+        SetupPage.METADATA_PROVIDERS -> content.firstOrNull()
         SetupPage.FOLDERS -> SetupTarget.RomFolder(state.folders.selectedRom)
         SetupPage.SAVE_SYNC -> SetupTarget.SaveSyncChoice(state.saveSyncOn)
         SetupPage.PLATFORMS -> content.firstOrNull { it is SetupTarget.Platform } ?: content.firstOrNull()
@@ -386,6 +397,7 @@ fun leadFor(state: SetupUiState): SetupStepLead = when (state.page) {
         LibraryView.PAIRING -> SetupStepLead(R.string.firstrun_pairing_code_title, R.string.firstrun_pairing_code_hint)
         LibraryView.SIGNED_IN -> SetupStepLead(R.string.setup_library_signed_in_title)
     }
+    SetupPage.METADATA_PROVIDERS -> SetupStepLead(R.string.setup_metadata_title, R.string.setup_metadata_purpose)
     SetupPage.PERMISSIONS -> SetupStepLead(R.string.setup_permissions_title, R.string.setup_permissions_purpose)
     SetupPage.ACCESSIBILITY -> SetupStepLead(R.string.setup_accessibility_title, R.string.setup_accessibility_purpose)
     SetupPage.FOLDERS -> SetupStepLead(R.string.setup_folders_title, R.string.setup_folders_purpose)

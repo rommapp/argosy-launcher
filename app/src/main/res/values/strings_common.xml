@@ -841,6 +841,20 @@
     <string name="ui_page_chooser_source_theme">Theme backdrop</string>
     <!-- Second line under that row. -->
     <string name="ui_page_chooser_source_theme_subtitle">The launcher\'s own backdrop</string>
+    <!-- Row of the backdrop chooser that makes this page's backdrop, with its blur and dim, the one
+         shown by every page that has none of its own. Verb phrase. -->
+    <string name="ui_page_chooser_source_use_for_all">Use for all pages</string>
+    <!-- Second line under that row. -->
+    <string name="ui_page_chooser_source_use_for_all_subtitle">Pages without a backdrop of their own show this one</string>
+    <!-- Row of the backdrop chooser that drops this page's own backdrop so it shows the backdrop
+         shared by all pages. Verb phrase. -->
+    <string name="ui_page_chooser_source_use_default">Use the default backdrop</string>
+    <!-- Second line under that row. -->
+    <string name="ui_page_chooser_source_use_default_subtitle">Show the backdrop shared by all pages</string>
+    <!-- Row of the backdrop chooser that stops sharing a backdrop across pages. Verb phrase. -->
+    <string name="ui_page_chooser_source_remove_default">Remove from all pages</string>
+    <!-- Second line under that row. -->
+    <string name="ui_page_chooser_source_remove_default_subtitle">Pages without a backdrop of their own stop showing the shared one</string>
     <!-- Name of one of a game's images: the wide art shown behind it. Noun phrase. -->
     <string name="ui_page_chooser_art_background">Background art</string>
     <!-- Name of one of a game's images: its box front. Noun. -->
@@ -2519,10 +2533,27 @@
     <string name="common_game_confirm_hide_message">Hidden games can be shown again in the Library by filtering Source to Hidden.</string>
     <!-- Confirm button of the hide dialog. Verb. -->
     <string name="common_game_confirm_hide_confirm">Hide</string>
-    <!-- Sentence added to the delete-game confirmation when the Switch game has a Peanuts Native
-         build. "Peanuts Native" is an emulator's name and is not translated. "build" is a noun:
-         the converted copy of the game Peanuts plays from. -->
-    <string name="common_game_confirm_delete_peanuts_keeps_playing">Peanuts Native keeps playing it from its build.</string>
+    <!-- Sentence added to the delete-download confirmation when the game has a native build.
+         %1$s is an emulator's name (Peanuts Native or Banana Native) and is not translated.
+         "build" is a noun: the converted copy of the game that emulator plays from. -->
+    <string name="common_game_confirm_delete_native_keeps_playing">%1$s keeps playing it from its build.</string>
+    <!-- Sentence added to the delete-game confirmation of a local game that has a native build.
+         %1$s is an emulator's name and is not translated. "build" is a noun, as above. -->
+    <string name="common_game_confirm_delete_native_build_too">Its %1$s build is deleted too.</string>
+    <!-- Title of the dialog confirming that a game's original dump file is removed while its
+         native build stays. %1$s is the game's title. -->
+    <string name="common_game_confirm_remove_original_title">Remove the original file of %1$s?</string>
+    <!-- Body of that dialog. %1$s is an emulator's name and is not translated. "build" is a noun:
+         the converted copy of the game that emulator plays from. -->
+    <string name="common_game_confirm_remove_original_message">%1$s keeps playing this game from its build. Download or copy the original file back to play it in other emulators.</string>
+    <!-- Confirm button of that dialog. Verb phrase. -->
+    <string name="common_game_confirm_remove_original_confirm">Remove Original</string>
+    <!-- Second button of that dialog in Storage settings: deletes the whole game instead. -->
+    <string name="common_game_confirm_remove_original_delete_game">Delete Game</string>
+    <!-- Notice after a game's original dump file was removed. -->
+    <string name="common_notice_original_removed">Original file removed</string>
+    <!-- Notice when a game's original dump file could not be removed. -->
+    <string name="common_notice_original_remove_failed">Could not remove the original file</string>
     <!-- Dialog title. Noun: the password protecting a .p12/.pfx certificate file. -->
     <string name="ui_client_cert_password_title">Certificate Password</string>
     <!-- Text field label. Noun. -->

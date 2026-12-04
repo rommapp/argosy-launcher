@@ -25,6 +25,17 @@ data class HomeColumnsGeometry(
 
     fun startOf(offset: Float): Float = centerOf(offset) - widthAt(offset) / 2f
 
+    /**
+     * How far a column [fromFocus] slots from the focused one moves while the focused column fills
+     * a strip [stripWidth] wide: far enough that the column beside the focused one ends just past
+     * the strip's edge. Negative before the focused column, zero for it.
+     */
+    fun pushTravel(fromFocus: Int, stripWidth: Float): Float = when {
+        fromFocus < 0 -> -startOf(0f)
+        fromFocus > 0 -> stripWidth - (startOf(0f) + widthAt(0f))
+        else -> 0f
+    }
+
     private fun centerOf(offset: Float): Float {
         val distance = abs(offset)
         val firstStep = columnWidth * focusScale / 2f + gap + columnWidth / 2f

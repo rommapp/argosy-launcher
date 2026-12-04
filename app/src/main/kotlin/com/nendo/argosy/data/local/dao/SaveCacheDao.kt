@@ -5,6 +5,9 @@ import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
+import com.nendo.argosy.data.local.entity.LOCAL_GAME_IDS_SQL
+import com.nendo.argosy.data.local.entity.SERVER_BACKED_GAME_IDS_SQL
+import com.nendo.argosy.data.local.entity.SERVER_BACKED_SQL
 import com.nendo.argosy.data.local.entity.SaveCacheEntity
 import kotlinx.coroutines.flow.Flow
 import java.time.Instant
@@ -246,20 +249,35 @@ interface SaveCacheDao {
     """)
     suspend fun renameChannel(gameId: Long, ownerUserId: Long?, oldName: String, newName: String)
 
-    @Query("DELETE FROM save_cache WHERE gameId IN (SELECT id FROM games WHERE platformId = :platformId)")
+    @Query("DELETE FROM save_cache WHERE gameId IN (SELECT id FROM games WHERE platformId = :platformId AND $SERVER_BACKED_SQL)")
     suspend fun deleteByPlatform(platformId: Long)
 
     @Query(
         "SELECT COUNT(*) FROM save_cache WHERE needsRemoteSync = 1 " +
-            "AND gameId IN (SELECT id FROM games WHERE platformId = :platformId)"
+            "AND gameId IN (SELECT id FROM games WHERE platformId = :platformId AND $SERVER_BACKED_SQL)"
     )
     suspend fun countNeedingRemoteSyncOnPlatform(platformId: Long): Int
 
-    @Query("DELETE FROM save_cache WHERE ownerUserId = :ownerUserId")
+    @Query("DELETE FROM save_cache WHERE ownerUserId = :ownerUserId AND gameId NOT IN ($LOCAL_GAME_IDS_SQL)")
     suspend fun deleteByOwner(ownerUserId: Long)
 
-    @Query("SELECT COUNT(*) FROM save_cache WHERE ownerUserId = :ownerUserId AND needsRemoteSync = 1")
+    @Query("SELECT COUNT(*) FROM save_cache WHERE ownerUserId = :ownerUserId AND needsRemoteSync = 1 AND gameId IN ($SERVER_BACKED_GAME_IDS_SQL)")
     suspend fun countNeedingRemoteSyncForOwner(ownerUserId: Long): Int
+
+    @Query("SELECT COUNT(*) FROM save_cache WHERE rommSaveId IS NULL AND gameId NOT IN ($SERVER_BACKED_GAME_IDS_SQL)")
+    suspend fun countLocalHistory(): Int
+
+    @Query("SELECT * FROM save_cache WHERE ownerUserId IS NOT NULL AND gameId IN ($LOCAL_GAME_IDS_SQL)")
+    suspend fun getOwnedLocalRows(): List<SaveCacheEntity>
+
+    @Query("SELECT COUNT(*) FROM save_cache WHERE cachePath LIKE :pathPattern")
+    suspend fun countReferencingPathPrefix(pathPattern: String): Int
+
+    @Query("UPDATE save_cache SET cachePath = :cachePath, ownerUserId = NULL WHERE id = :id")
+    suspend fun moveToDeviceScope(id: Long, cachePath: String): Int
+
+    @Query("UPDATE save_cache SET needsRemoteSync = 0 WHERE needsRemoteSync = 1 AND gameId NOT IN ($SERVER_BACKED_GAME_IDS_SQL)")
+    suspend fun clearDirtyFlagsOffServer(): Int
 
     @Query("DELETE FROM save_cache")
     suspend fun deleteAll()
@@ -370,18 +388,18 @@ interface SaveCacheDao {
     """)
     suspend fun markSyncError(id: Long, error: String?)
 
-    @Query("SELECT COUNT(*) FROM save_cache WHERE needsRemoteSync = 1")
+    @Query("SELECT COUNT(*) FROM save_cache WHERE needsRemoteSync = 1 AND gameId IN ($SERVER_BACKED_GAME_IDS_SQL)")
     suspend fun countNeedingRemoteSync(): Int
 
     @Query("""
         SELECT ownerUserId AS ownerUserId, COUNT(*) AS pendingCount FROM save_cache
-        WHERE needsRemoteSync = 1
+        WHERE needsRemoteSync = 1 AND gameId IN ($SERVER_BACKED_GAME_IDS_SQL)
         GROUP BY ownerUserId
         ORDER BY pendingCount DESC
     """)
     suspend fun countNeedingRemoteSyncByOwner(): List<OwnerPendingUploads>
 
-    @Query("SELECT COUNT(*) FROM save_cache WHERE gameId = :gameId AND needsRemoteSync = 1")
+    @Query("SELECT COUNT(*) FROM save_cache WHERE gameId = :gameId AND needsRemoteSync = 1 AND gameId IN ($SERVER_BACKED_GAME_IDS_SQL)")
     suspend fun countNeedingRemoteSyncForGame(gameId: Long): Int
 
     @Query("""
@@ -390,11 +408,12 @@ interface SaveCacheDao {
             WHERE gameId = :gameId
               AND needsRemoteSync = 1
               AND IFNULL(channelName, '') = IFNULL(:channelName, '')
+              AND gameId IN ($SERVER_BACKED_GAME_IDS_SQL)
         )
     """)
     suspend fun hasNeedingRemoteSync(gameId: Long, channelName: String?): Boolean
 
-    @Query("SELECT COUNT(*) FROM save_cache WHERE needsRemoteSync = 1")
+    @Query("SELECT COUNT(*) FROM save_cache WHERE needsRemoteSync = 1 AND gameId IN ($SERVER_BACKED_GAME_IDS_SQL)")
     fun observeNeedingRemoteSyncCount(): Flow<Int>
 
     @Query("""
@@ -528,7 +547,7 @@ interface SaveCacheDao {
     @Query("SELECT COUNT(*) FROM save_cache WHERE ownerUserId IS NULL")
     suspend fun countUnowned(): Int
 
-    @Query("UPDATE save_cache SET ownerUserId = :ownerUserId WHERE ownerUserId IS NULL")
+    @Query("UPDATE save_cache SET ownerUserId = :ownerUserId WHERE ownerUserId IS NULL AND gameId NOT IN ($LOCAL_GAME_IDS_SQL)")
     suspend fun adoptUnowned(ownerUserId: Long)
 
     @Query("SELECT * FROM save_cache WHERE channelName IS NOT NULL")

@@ -664,19 +664,10 @@ fun customGridStep(
 enum class GridDirection2D { LEFT, RIGHT, UP, DOWN }
 
 /**
- * Settles a page after a tile has been dropped somewhere it overlaps others.
- *
- * Editing is deliberately unconstrained: refusing a move mid-drag makes arranging a full page a
- * puzzle, so the collision is allowed to happen and resolved once. Displaced tiles are pushed clear
- * first, then shrunk, then relocated to the first free cell, in that order, because moving a tile
- * keeps it the size its owner chose while shrinking changes it, and relocating loses its place.
- *
- * [placed] holds the settled tiles including [editing]; [dropped] holds any that could not be fitted
- * anywhere and are reported rather than silently deleted.
- *
- * Fill-row tiles settle at their claimed size ([claimedRect]) and are measured afterwards
- * ([measureFillRows]): a tile placed or settling into a fill-row tile's stretch shrinks it. A fill-row
- * tile squeezed below its minimum span goes through push, shrink and relocate like any other tile.
+ * Settles a page after [editing] lands over other tiles. Each one it covers is pushed clear, then
+ * shrunk, then relocated to the first free cell; one with no room left comes back as displaced, at its
+ * old position, for the caller to move off the page ([overflowPlacements]). Fill-row tiles settle at
+ * their [claimedRect] and are measured afterwards ([measureFillRows]).
  */
 fun settleAfterEdit(
     editing: HomeTile,
@@ -767,6 +758,61 @@ private fun firstFreeCell(taken: List<HomeTile>, columns: Int, rows: Int): GridC
     for (row in 0 until rows) {
         for (column in 0 until columns) {
             if (fits(TileRect(column, row), taken, columns, rows)) return GridCell(column, row)
+        }
+    }
+    return null
+}
+
+/**
+ * Where each of [dropped] goes when page [startPage] has no room left for it, as copies carrying the
+ * new page and rectangle. A tile takes the first page after [startPage] in [tilesByPage] with a free
+ * spot at its own span, or failing that at its minimum span; with no such page it opens a new page
+ * after the last one, anchored at its first cell. Tiles go in reading order of their position on [startPage], each
+ * seeing the ones placed before it, and never on top of a tile already on a page.
+ */
+fun overflowPlacements(
+    dropped: List<HomeTile>,
+    tilesByPage: Map<Int, List<HomeTile>>,
+    startPage: Int,
+    columns: Int,
+    rows: Int
+): List<HomeTile> {
+    if (dropped.isEmpty() || columns <= 0 || rows <= 0) return emptyList()
+    val taken = tilesByPage.mapValuesTo(mutableMapOf<Int, MutableList<HomeTile>>()) { (_, tiles) ->
+        tiles.filterNot { it.isInFolder }.map { it.copy(rect = claimedRect(it, columns)) }.toMutableList()
+    }
+    var lastPage = maxOf(startPage, taken.keys.maxOrNull() ?: startPage)
+    val readingOrder = compareBy<HomeTile>({ it.rect.rowIndex }, { it.rect.columnIndex }, { it.id })
+    return dropped.sortedWith(readingOrder).map { tile ->
+        val own = tile.rect.atLeast(tile.minSpan)
+        val floorColumns = tile.minSpan.coerceAtMost(columns)
+        val floorRows = tile.minSpan.coerceAtMost(rows)
+        val landing = (startPage + 1..lastPage).firstNotNullOfOrNull { page ->
+            val onPage = taken[page].orEmpty()
+            val rect = firstFreeRect(onPage, own.columnSpan, own.rowSpan, columns, rows)
+                ?: firstFreeRect(onPage, floorColumns, floorRows, columns, rows)
+            rect?.let { page to it }
+        } ?: run {
+            lastPage += 1
+            lastPage to TileRect(0, 0, own.columnSpan.coerceAtMost(columns), own.rowSpan.coerceAtMost(rows))
+        }
+        val placed = tile.copy(pageIndex = landing.first, rect = landing.second)
+        taken.getOrPut(landing.first) { mutableListOf() } += placed
+        placed
+    }
+}
+
+private fun firstFreeRect(
+    taken: List<HomeTile>,
+    columnSpan: Int,
+    rowSpan: Int,
+    columns: Int,
+    rows: Int
+): TileRect? {
+    for (row in 0 until rows) {
+        for (column in 0 until columns) {
+            val candidate = TileRect(column, row, columnSpan, rowSpan)
+            if (fits(candidate, taken, columns, rows)) return candidate
         }
     }
     return null

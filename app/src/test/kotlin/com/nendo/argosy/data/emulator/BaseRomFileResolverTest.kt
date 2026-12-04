@@ -4,6 +4,7 @@ import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.PlatformDao
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.PlatformEntity
+import com.nendo.argosy.data.local.entity.RomPathOwnerRow
 import com.nendo.argosy.data.model.FileOrigin
 import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.platform.PlatformFolderResolver
@@ -70,6 +71,24 @@ class BaseRomFileResolverTest {
         val game = game(platformId = 1L)
 
         assertEquals(File(customRoot, "Other Game.pkg"), resolver.resolve(game, update))
+    }
+
+    @Test
+    fun `a base another game owns is never elected`() = runTest {
+        val game = game(platformId = 1L)
+        coEvery { gameDao.getAllRomPathOwners() } returns
+            listOf(RomPathOwnerRow(8L, File(customRoot, "Other Game.pkg").absolutePath))
+
+        assertEquals(update, resolver.resolve(game, update))
+        coVerify(exactly = 0) { gameDao.updateLocalPath(any(), any(), any(), any(), any()) }
+    }
+
+    @Test
+    fun `a local library path is launched through its base but never rewritten`() = runTest {
+        val game = game(platformId = 1L).copy(fileOrigin = FileOrigin.ADOPTED, source = GameSource.LOCAL_ONLY)
+
+        assertEquals(File(customRoot, "Other Game.pkg"), resolver.resolve(game, update))
+        coVerify(exactly = 0) { gameDao.updateLocalPath(any(), any(), any(), any(), any()) }
     }
 
     private fun platform(id: Long, slug: String, customRomPath: String?) = PlatformEntity(

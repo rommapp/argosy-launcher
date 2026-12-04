@@ -15,4 +15,7 @@ interface SnapshotChannelDao {
 
     @Upsert
     suspend fun upsert(entity: SnapshotChannelEntity)
+
+    @Query("DELETE FROM snapshot_channels WHERE gameId = :gameId")
+    suspend fun deleteAllForGame(gameId: Long)
 }

@@ -76,6 +76,9 @@
          product Argosy syncs from and stays untranslated. "Settings" names Argosy's own
          settings screen. -->
     <string name="library_landing_empty_body">Sync your library from Rom Manager in Settings</string>
+    <!-- Body text under the empty landing grid when no game server is set up. "Game folder" is
+         the folder chosen during setup; "Settings" names Argosy's own settings screen. -->
+    <string name="library_landing_empty_body_local">Add games to your game folder, then scan it in Settings</string>
     <!-- Footer hint on the library landing that picks up the focused platform to change its place in the platform order. Verb. -->
     <string name="library_landing_hint_reorder">Reorder</string>
     <!-- Footer hint beside the d-pad while a platform is picked up on the library landing. Verb. -->
@@ -92,6 +95,9 @@
     <!-- Body text under the empty game list. Same sentence as the empty landing grid,
          deliberately a separate key. -->
     <string name="library_empty_body">Sync your library from Rom Manager in Settings</string>
+    <!-- Body text under the empty game list when no game server is set up. Same sentence as the
+         empty landing grid's local variant, deliberately a separate key. -->
+    <string name="library_empty_body_local">Add games to your game folder, then scan it in Settings</string>
     <!-- Body text under the empty game list when filters emptied it. %1$s names the filters:
          one filter's own value such as "Playable" or a search term in quotes, or a count such
          as "3 filters", assembled elsewhere and not translated here. -->
@@ -240,12 +246,17 @@
     <string name="library_quickmenu_refresh_data">Refresh Data</string>
     <!-- Quick action menu entry. Verb phrase, syncs the whole platform the game belongs to. -->
     <string name="library_quickmenu_resync_platform">Resync Platform</string>
+    <!-- Second line under that entry while the game server cannot be reached; the entry is
+         disabled. -->
+    <string name="library_quickmenu_resync_platform_offline">Unavailable while the server is offline</string>
     <!-- Quick action menu entry for an installed Android app. Verb, removes the app from the
          device. -->
     <string name="library_quickmenu_uninstall">Uninstall</string>
     <!-- Quick action menu entry for a downloaded game. Verb phrase, deletes the local copy
          and leaves the game on the server. -->
     <string name="library_quickmenu_delete_download">Delete Download</string>
+    <!-- Quick menu row for a game from the local library. Verb phrase: deletes its file and drops the game from the library. -->
+    <string name="library_quickmenu_delete_local_game">Delete Game</string>
     <!-- Quick action menu entry when the game is hidden. Verb, puts it back into the normal
          list. Not the noun "show". -->
     <string name="library_quickmenu_show">Show</string>
@@ -255,6 +266,9 @@
     <!-- Quick action menu entry for a game the RomM server no longer has and no copy of on the
          device. Verb phrase: drops the game from the library. Files and saves stay on disk. -->
     <string name="library_quickmenu_remove_from_library">Remove from Library</string>
+    <!-- Quick action menu entry for a game that plays from its native build: deletes only the
+         original dump file and keeps the game and its build. Verb phrase. -->
+    <string name="library_quickmenu_remove_original">Remove Original File</string>
 
     <!-- Toast confirming a game was added to the curated home grid. -->
     <string name="library_notice_added_to_home_grid">Added to home grid</string>
@@ -266,6 +280,8 @@
     <!-- Toast confirming the local copy of a game was deleted. "Download" is a noun here,
          the downloaded file. -->
     <string name="library_notice_download_deleted">Download deleted</string>
+    <!-- Notice after a local-library game was deleted from the device and the library. -->
+    <string name="library_notice_game_deleted">Game deleted</string>
     <!-- Toast confirming a game was removed from the library. Past tense statement. -->
     <string name="library_notice_removed_from_library">Removed from library</string>
     <!-- Toast shown when removing a game from the library did not happen. -->

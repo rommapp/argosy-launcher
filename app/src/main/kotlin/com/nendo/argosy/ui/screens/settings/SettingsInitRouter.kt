@@ -18,6 +18,7 @@ import com.nendo.argosy.ui.screens.settings.sections.steamMaxFocusIndex
 import com.nendo.argosy.util.AppPaths
 import com.nendo.argosy.R
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
@@ -200,6 +201,14 @@ internal fun routeObserveDelegateStates(vm: SettingsViewModel) {
         vm._uiState.update { it.copy(retroAchievements = ra) }
     }.launchIn(vm.viewModelScope)
 
+    vm.metadataProvidersDelegate.state.onEach { providers ->
+        vm._uiState.update { it.copy(metadataProviders = providers) }
+    }.launchIn(vm.viewModelScope)
+
+    vm.missingRomsDelegate.state.onEach { missing ->
+        vm._uiState.update { it.copy(missingRoms = missing) }
+    }.launchIn(vm.viewModelScope)
+
     vm.clientCertDelegate.state.onEach { clientCert ->
         vm._uiState.update { it.copy(clientCert = clientCert) }
     }.launchIn(vm.viewModelScope)
@@ -298,15 +307,8 @@ internal fun routeObserveDelegateEvents(vm: SettingsViewModel) {
 }
 
 internal fun routeObserveConnectionState(vm: SettingsViewModel) {
-    vm.romMRepository.connectionState.onEach { connectionState ->
-        val status = when (connectionState) {
-            is ConnectionState.Connected -> ConnectionStatus.ONLINE
-            else -> {
-                val prefs = vm.preferencesRepository.userPreferences.first()
-                if (prefs.rommBaseUrl.isNullOrBlank()) ConnectionStatus.NOT_CONFIGURED
-                else ConnectionStatus.OFFLINE
-            }
-        }
+    combine(vm.romMRepository.connectionState, vm.romMRepository.serverState, ::Pair).onEach { (connectionState, serverState) ->
+        val status = serverState.toConnectionStatus()
         val connected = connectionState as? ConnectionState.Connected
         val version = connected?.version
         val capabilities = connected?.capabilities
@@ -337,8 +339,13 @@ internal fun routeObserveConnectionState(vm: SettingsViewModel) {
 }
 
 internal fun routeObservePlatformLibretroSettings(vm: SettingsViewModel) {
-    vm.libretroSettingsRepo.observeAll().onEach { settingsList ->
-        val settingsMap = settingsList.associateBy { it.platformId }
+    combine(
+        vm.libretroSettingsRepo.observeAll(),
+        vm.platformRepository.observeSettingsPlatformIds()
+    ) { settingsList, settingsRows ->
+        val byRow = settingsList.associateBy { it.platformId }
+        settingsRows.mapNotNull { (platformId, settingsRow) -> byRow[settingsRow]?.let { platformId to it } }.toMap()
+    }.onEach { settingsMap ->
         vm._uiState.update { current ->
             val platformContext = current.builtinVideo.currentPlatformContext
             val hasControlOverrides = platformContext?.let {
@@ -568,11 +575,7 @@ internal fun routeLoadSettings(vm: SettingsViewModel) {
         }
 
         val connectionState = vm.romMRepository.connectionState.value
-        val connectionStatus = when {
-            prefs.rommBaseUrl.isNullOrBlank() -> ConnectionStatus.NOT_CONFIGURED
-            connectionState is ConnectionState.Connected -> ConnectionStatus.ONLINE
-            else -> ConnectionStatus.OFFLINE
-        }
+        val connectionStatus = vm.romMRepository.serverState.value.toConnectionStatus()
         val rommVersion = (connectionState as? ConnectionState.Connected)?.version
         val rommCapabilities = (connectionState as? ConnectionState.Connected)?.capabilities
 
@@ -735,6 +738,7 @@ internal fun routeLoadSettings(vm: SettingsViewModel) {
             openNavigationKey = prefs.openNavigationKey,
             openQuickPanelKey = prefs.openQuickPanelKey,
             navRingRoutes = com.nendo.argosy.ui.navigation.NavRing.resolve(prefs.navRingRoutes),
+            navRingHidden = vm.controlsDelegate.navRingHiddenNow(),
             quickNavigation = prefs.quickNavigation,
             navBarAutoHide = prefs.navBarAutoHide,
             ignoreControllerTouchpad = prefs.ignoreControllerTouchpad,

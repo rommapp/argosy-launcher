@@ -91,6 +91,8 @@ data class GameDetailUi(
     val completion: Int,
     val status: String?,
     val isRommGame: Boolean,
+    val isServerBacked: Boolean = false,
+    val isLocalOnly: Boolean,
     val isRemovedFromRomm: Boolean = false,
     val canRemoveFromLibrary: Boolean = false,
     val isFavorite: Boolean,
@@ -208,6 +210,7 @@ data class MoreOptionsContext(
     val isDownloaded: Boolean = false,
     val playableWithoutFile: Boolean = false,
     val isRommGame: Boolean = false,
+    val isLocalOnly: Boolean = false,
     val isAndroidApp: Boolean = false,
     val isSteamGame: Boolean = false,
     val canRemoveFromLibrary: Boolean = false,
@@ -221,7 +224,8 @@ data class MoreOptionsContext(
     val platformSlug: String? = null,
     val launchDisplayCount: Int = 0,
     val offersDownload: Boolean = false,
-    val hasMusic: Boolean = false
+    val hasMusic: Boolean = false,
+    val canRemoveOriginal: Boolean = false
 ) {
     val hasLocalFile: Boolean get() = isDownloaded && !playableWithoutFile
 }
@@ -248,9 +252,11 @@ fun buildMoreOptions(ctx: MoreOptionsContext): List<MoreOptionAction> = buildLis
     if (ctx.hasSiblingGroup) add(MoreOptionAction.ActiveVariant)
     if ((ctx.hasManageableFiles || ctx.hasUpdates) && ctx.isDownloaded) add(MoreOptionAction.Files)
     if (canTrackProgress) add(MoreOptionAction.RefreshData)
+    if (ctx.isLocalOnly) add(MoreOptionAction.MatchGame)
     add(MoreOptionAction.AddToCollection)
     add(MoreOptionAction.Artwork)
     if (ctx.hasLocalFile || ctx.isAndroidApp) add(MoreOptionAction.Delete)
+    if (ctx.canRemoveOriginal) add(MoreOptionAction.RemoveOriginal)
     if (ctx.isSteamGame || ctx.canRemoveFromLibrary) add(MoreOptionAction.RemoveFromLibrary)
     add(MoreOptionAction.ToggleHide)
 }
@@ -276,9 +282,11 @@ sealed class MoreOptionAction {
     data object RefreshData : MoreOptionAction()
     data object AddToCollection : MoreOptionAction()
     data object RefreshTitleId : MoreOptionAction()
+    data object MatchGame : MoreOptionAction()
     data object SpeedrunSplits : MoreOptionAction()
     data object Artwork : MoreOptionAction()
     data object Delete : MoreOptionAction()
+    data object RemoveOriginal : MoreOptionAction()
     data object RemoveFromLibrary : MoreOptionAction()
     data object ToggleHide : MoreOptionAction()
 }
@@ -311,6 +319,7 @@ data class GameDetailUiState(
     val isRefreshingGameData: Boolean = false,
     val downloadStatus: GameDownloadStatus = GameDownloadStatus.NOT_DOWNLOADED,
     val playableWithoutFile: Boolean = false,
+    val canRemoveOriginal: Boolean = false,
     val hasManageableFiles: Boolean = false,
     val downloadWaitStatus: DownloadWaitStatus? = null,
     val downloadSizeBytes: Long? = null,

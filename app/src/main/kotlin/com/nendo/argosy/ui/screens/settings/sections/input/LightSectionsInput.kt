@@ -78,6 +78,9 @@ import com.nendo.argosy.ui.screens.settings.sections.libraryPlatformTokens
 import com.nendo.argosy.ui.screens.settings.sections.libraryItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.LibraryLayoutState
 import com.nendo.argosy.ui.screens.settings.sections.LibraryItem
+import com.nendo.argosy.ui.screens.settings.sections.MetadataProvidersItem
+import com.nendo.argosy.ui.screens.settings.sections.metadataProvidersItemAtFocusIndex
+import com.nendo.argosy.ui.screens.settings.sections.metadataProvidersSections
 
 internal class LightSectionsInput(
     private val viewModel: SettingsViewModel
@@ -152,6 +155,7 @@ internal class LightSectionsInput(
             SettingsSection.SYNC_SETTINGS -> handleSyncSettingsLeftRight(direction)
             SettingsSection.STEAM_SETTINGS -> handleSteamLeftRight(direction)
             SettingsSection.JELLYFIN -> handleJellyfinLeftRight(direction)
+            SettingsSection.METADATA_PROVIDERS -> handleMetadataProvidersLeftRight(direction)
             SettingsSection.ABOUT -> handleAboutLeftRight(direction)
             SettingsSection.BUILTIN_EMULATOR -> handleBuiltinEmulatorLeftRight(direction)
             SettingsSection.CORE_MANAGEMENT -> handleCoreManagementLeftRight(direction)
@@ -447,6 +451,18 @@ internal class LightSectionsInput(
         return InputResult.HANDLED
     }
 
+    private fun handleMetadataProvidersLeftRight(direction: Int): InputResult {
+        val providers = viewModel.uiState.value.metadataProviders
+        val state = viewModel.uiState.value
+        return when (metadataProvidersItemAtFocusIndex(state.focusedIndex, state)) {
+            MetadataProvidersItem.Hasheous ->
+                toggleLeftRight(direction, providers.hasheousEnabled) { viewModel.setHasheousEnabled(it) }
+            MetadataProvidersItem.LibretroThumbnails ->
+                toggleLeftRight(direction, providers.libretroThumbnailsEnabled) { viewModel.setLibretroThumbnailsEnabled(it) }
+            else -> InputResult.UNHANDLED
+        }
+    }
+
     private fun handleAboutLeftRight(direction: Int): InputResult {
         val state = viewModel.uiState.value
         val hasLogPath = state.fileLoggingPath != null
@@ -543,6 +559,7 @@ internal class LightSectionsInput(
                 jellyfinSections(JellyfinLayoutState.from(state))
             }
             SettingsSection.SOCIAL -> socialSections(hasAvatarDoodle = state.social.avatarDoodle != null)
+            SettingsSection.METADATA_PROVIDERS -> metadataProvidersSections(state)
             SettingsSection.NAVIGATION -> navigationSections(state.controls)
             SettingsSection.AUDIO -> audioSections()
             SettingsSection.ABOUT -> aboutSections(state.fileLoggingPath != null, aboutHasChangelog(state.updateCheck))

@@ -29,10 +29,10 @@ import com.nendo.argosy.data.local.entity.CollectionType
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.GameListItem
 import com.nendo.argosy.data.local.entity.MediaLibraryEntity
-import com.nendo.argosy.data.local.entity.PlatformEntity
 import com.nendo.argosy.data.local.entity.getDisplayName
 import com.nendo.argosy.data.model.ActiveSort
 import com.nendo.argosy.data.model.GameSource
+import com.nendo.argosy.data.model.PlatformSystem
 import com.nendo.argosy.data.model.SortOption
 import com.nendo.argosy.data.preferences.BoxArtBorderStyle
 import com.nendo.argosy.data.preferences.GridDensity
@@ -45,6 +45,7 @@ import com.nendo.argosy.data.social.SocialRepository
 import com.nendo.argosy.domain.model.SaveListState
 import com.nendo.argosy.data.remote.romm.RomMRepository
 import com.nendo.argosy.data.remote.romm.RomMResult
+import com.nendo.argosy.data.remote.romm.ServerState
 import com.nendo.argosy.data.model.SourceFilter
 import com.nendo.argosy.domain.model.LibraryLinkFilters
 import com.nendo.argosy.domain.model.PlayerCountBucket
@@ -144,10 +145,13 @@ data class ActiveFilterEntry(
 )
 
 /**
- * A platform a filter is limited to. [id] is what a game is matched against; [label] is carried
- * alongside only so a chip can name it without a lookup, and is never compared.
+ * A platform a filter is limited to. A game matches when its platform is one of [memberIds], the
+ * rows of [id]'s system; [label] is carried alongside only so a chip can name it without a lookup,
+ * and is never compared.
  */
-data class PlatformRef(val id: Long, val label: String)
+data class PlatformRef(val id: Long, val label: String, val memberIds: Set<Long> = setOf(id))
+
+private fun PlatformSystem.toPlatformRef() = PlatformRef(platform.id, platform.getDisplayName(), memberIds.toSet())
 
 data class ActiveFilters(
     val searchQuery: String = "",
@@ -246,6 +250,7 @@ data class LibraryGameUi(
     val isFavorite: Boolean,
     val isDownloaded: Boolean,
     val playableWithoutFile: Boolean = false,
+    val canRemoveOriginal: Boolean = false,
     val isRommGame: Boolean,
     val canRemoveFromLibrary: Boolean = false,
     val isAndroidApp: Boolean,
@@ -449,7 +454,8 @@ class LibraryViewModel @Inject constructor(
     val siblingChoiceState = siblingChoice.state
 
     val gameConfirm = com.nendo.argosy.ui.common.GameConfirmController(
-        gameActions::deleteDownloadConfirm, gameActions::hideConfirm, viewModelScope
+        gameActions::deleteDownloadConfirm, gameActions::hideConfirm, viewModelScope,
+        gameActions::removeOriginalConfirm
     )
 
     val streamLauncher = streamLaunch.create(viewModelScope)
@@ -460,6 +466,8 @@ class LibraryViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow(LibraryUiState())
     val uiState: StateFlow<LibraryUiState> = _uiState.asStateFlow()
+
+    val serverState: StateFlow<ServerState> get() = romMRepository.serverState
 
     val downloadIndicators: StateFlow<Map<Long, com.nendo.argosy.ui.screens.home.GameDownloadIndicator>> =
         downloadIndicatorSource.indicators
@@ -479,7 +487,7 @@ class LibraryViewModel @Inject constructor(
     private var explicitDestinationRequested = false
     private var cachedPlatformDisplayNames: Map<Long, String> = emptyMap()
     internal var listDispatcher: CoroutineDispatcher = Dispatchers.Default
-    private var cachedPlatformEntities: List<PlatformEntity> = emptyList()
+    private var cachedPlatformSystems: List<PlatformSystem> = emptyList()
     private var platformStatsCache: Map<Long, PlatformShowcaseStats>? = null
     private var cachedMediaLibraries: List<MediaLibraryEntity> = emptyList()
     private var pendingSiblingFocus: PendingSiblingFocus? = null
@@ -644,8 +652,9 @@ class LibraryViewModel @Inject constructor(
         } else {
             mediaRepository.countsByLibrary()
         }
-        val cells = listOf(allGamesCell(cachedPlatformEntities.sumOf { counts[it.id] ?: 0 })) +
-            cachedPlatformEntities.map { it.toLibraryCellUi(counts[it.id] ?: 0) } +
+        val systemCounts = cachedPlatformSystems.map { system -> system.memberIds.sumOf { counts[it] ?: 0 } }
+        val cells = listOf(allGamesCell(systemCounts.sum())) +
+            cachedPlatformSystems.zip(systemCounts) { system, count -> system.platform.toLibraryCellUi(count) } +
             cachedMediaLibraries.mapNotNull { library ->
                 mediaCounts[library.libraryId]?.let { library.toLibraryCellUi(it) }
             }
@@ -885,7 +894,7 @@ class LibraryViewModel @Inject constructor(
             )
             is LibraryCellTarget.Platform -> gameShowcaseFor(
                 cell,
-                platformStats()[target.platformId],
+                systemStats(target.platformId),
                 gameRepository.showcaseCovers(target.platformId, oneEntryPerGroup = true)
             )
             is LibraryCellTarget.Media -> mediaShowcaseFor(
@@ -900,6 +909,13 @@ class LibraryViewModel @Inject constructor(
 
     private suspend fun platformStats(): Map<Long, PlatformShowcaseStats> =
         platformStatsCache ?: gameRepository.statsByPlatform().also { platformStatsCache = it }
+
+    private suspend fun systemStats(platformId: Long): PlatformShowcaseStats? {
+        val memberIds = cachedPlatformSystems.firstOrNull { it.platform.id == platformId }?.memberIds
+            ?: listOf(platformId)
+        val stats = platformStats()
+        return memberIds.mapNotNull { stats[it] }.reduceOrNull(::combineStats)
+    }
 
     private fun combineStats(a: PlatformShowcaseStats, b: PlatformShowcaseStats) = a.copy(
         gameCount = a.gameCount + b.gameCount,
@@ -1004,14 +1020,16 @@ class LibraryViewModel @Inject constructor(
     private fun loadPlatforms() {
         viewModelScope.launch {
             Log.d(TAG, "loadPlatforms: starting observation")
-            platformRepository.observeVisiblePlatforms().collect { platforms ->
-                Log.d(TAG, "loadPlatforms: received ${platforms.size} platforms")
-                cachedPlatformDisplayNames = platforms.associate { it.id to it.getDisplayName() }
-                cachedPlatformEntities = platforms
-                val platformUis = platforms.map { it.toHomePlatformUi(emulatorDetector) }
+            platformRepository.observePlatformSystemsWithGames().collect { systems ->
+                Log.d(TAG, "loadPlatforms: received ${systems.size} platforms")
+                cachedPlatformDisplayNames = systems.flatMap { system ->
+                    system.memberIds.map { it to system.platform.getDisplayName() }
+                }.toMap()
+                cachedPlatformSystems = systems
+                val platformUis = systems.map { it.platform.toHomePlatformUi(emulatorDetector) }
 
                 val pendingPlatformIndex = pendingInitialPlatformId?.let { platformId ->
-                    platformUis.indexOfFirst { it.id == platformId }.takeIf { it >= 0 }
+                    platformIndexOf(platformId).takeIf { it >= 0 }
                 }
 
                 _uiState.update { state ->
@@ -1038,9 +1056,7 @@ class LibraryViewModel @Inject constructor(
                         focusedIndex = newGameIndex,
                         isLoading = false,
                         filterOptions = state.filterOptions.copy(
-                            platforms = platforms
-                                .map { PlatformRef(it.id, it.getDisplayName()) }
-                                .sortedBy { it.label }
+                            platforms = systems.map { it.toPlatformRef() }.sortedBy { it.label }
                         )
                     )
                 }
@@ -1365,8 +1381,11 @@ class LibraryViewModel @Inject constructor(
         }
     }
 
+    private fun platformIndexOf(platformId: Long): Int =
+        cachedPlatformSystems.indexOfFirst { platformId in it.memberIds }
+
     private fun openOnPlatform(platformId: Long) {
-        val index = _uiState.value.platforms.indexOfFirst { it.id == platformId }
+        val index = platformIndexOf(platformId)
         if (index < 0) {
             pendingInitialPlatformId = platformId
             return
@@ -1383,7 +1402,7 @@ class LibraryViewModel @Inject constructor(
             pendingInitialPlatformId = platformId
             return
         }
-        val index = state.platforms.indexOfFirst { it.id == platformId }
+        val index = platformIndexOf(platformId)
         if (index >= 0 && index != state.currentPlatformIndex) {
             Log.d(TAG, "setInitialPlatform: setting platform to $platformId (index $index)")
             _uiState.update { it.copy(currentPlatformIndex = index) }
@@ -1415,7 +1434,7 @@ class LibraryViewModel @Inject constructor(
     private fun applyTileFilters(filters: LibraryLinkFilters): Boolean {
         if (filters.platformIds.isNotEmpty() && cachedPlatformDisplayNames.isEmpty()) return false
         val platforms = filters.platformIds
-            .mapNotNull { id -> cachedPlatformDisplayNames[id]?.let { PlatformRef(id, it) } }
+            .mapNotNull { id -> cachedPlatformSystems.firstOrNull { id in it.memberIds }?.toPlatformRef() }
             .toSet()
         _uiState.update {
             it.copy(
@@ -1845,7 +1864,8 @@ class LibraryViewModel @Inject constructor(
             isRunning = state.quickMenuRunning != null,
             moveTargetCount = state.quickMenuMoveTargets.size,
             streamable = state.quickMenuStream != null,
-            streamLeads = state.quickMenuStream?.leads == true
+            streamLeads = state.quickMenuStream?.leads == true,
+            serverConfigured = serverState.value.isConfigured
         )
     }
 
@@ -1928,12 +1948,18 @@ class LibraryViewModel @Inject constructor(
                 InputResult.HANDLED
             }
             LibraryQuickMenuRow.RESYNC_PLATFORM -> {
+                if (serverState.value != ServerState.ONLINE) return InputResult.handled(SoundType.SILENT)
                 syncCurrentPlatform()
                 toggleQuickMenu()
                 InputResult.HANDLED
             }
             LibraryQuickMenuRow.DELETE -> {
                 if (game.isAndroidApp) uninstallAndroidApp(game.id) else deleteLocalFile(game.id)
+                toggleQuickMenu()
+                InputResult.HANDLED
+            }
+            LibraryQuickMenuRow.REMOVE_ORIGINAL -> {
+                removeOriginal(game.id)
                 toggleQuickMenu()
                 InputResult.HANDLED
             }
@@ -2014,13 +2040,22 @@ class LibraryViewModel @Inject constructor(
         }
     }
 
+    fun removeOriginal(gameId: Long) {
+        gameConfirm.requestRemoveOriginal(gameId) {
+            viewModelScope.launch {
+                if (gameActions.removeOriginal(gameId)) loadGames()
+            }
+        }
+    }
+
     fun deleteLocalFile(gameId: Long) {
         gameConfirm.requestDelete(gameId) { withSoundtrack ->
             viewModelScope.launch {
-                gameActions.deleteLocalFile(gameId, withSoundtrack)
-                notificationManager.showSuccess(
-                    NotificationText.Res(R.string.library_notice_download_deleted)
-                )
+                val notice = when (gameActions.deleteLocalFile(gameId, withSoundtrack)) {
+                    com.nendo.argosy.ui.screens.common.GameDeletion.LEFT_LIBRARY -> R.string.library_notice_game_deleted
+                    com.nendo.argosy.ui.screens.common.GameDeletion.FILES_DELETED -> R.string.library_notice_download_deleted
+                }
+                notificationManager.showSuccess(NotificationText.Res(notice))
             }
         }
     }

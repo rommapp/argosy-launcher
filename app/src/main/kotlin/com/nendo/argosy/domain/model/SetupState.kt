@@ -17,6 +17,7 @@ enum class SetupItem {
 data class SetupFacts(
     val librarySignedIn: Boolean = false,
     val librarySourceConfirmed: Boolean = false,
+    val libraryLocal: Boolean = false,
     val allFilesAccess: Boolean = false,
     val usageAccess: Boolean = false,
     val usageAccessGrantable: Boolean = true,
@@ -32,7 +33,7 @@ data class SetupFacts(
     val pagesSeen: Set<String> = emptySet()
 ) {
     val anyConfirmed: Boolean
-        get() = librarySourceConfirmed || romFolderConfirmed || saveSyncAnswered
+        get() = librarySourceConfirmed || libraryLocal || romFolderConfirmed || saveSyncAnswered
 }
 
 sealed interface SetupState {

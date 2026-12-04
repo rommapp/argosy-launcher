@@ -43,6 +43,7 @@
 
     <string name="library_landing_empty_title">Aucune plateforme pour l\'instant</string>
     <string name="library_landing_empty_body">Synchronisez votre bibliothèque depuis Rom Manager dans les paramètres</string>
+    <string name="library_landing_empty_body_local">Ajoutez des jeux à votre dossier de jeux, puis analysez-le dans les paramètres</string>
     <string name="library_landing_hint_reorder">Réorganiser</string>
     <string name="library_landing_hint_move">Déplacer</string>
     <string name="library_landing_hint_cancel">Annuler</string>
@@ -50,6 +51,7 @@
     <string name="library_empty_title_platform">Aucun jeu %1$s trouvé</string>
     <string name="library_empty_title_all">Aucun jeu pour l\'instant</string>
     <string name="library_empty_body">Synchronisez votre bibliothèque depuis Rom Manager dans les paramètres</string>
+    <string name="library_empty_body_local">Ajoutez des jeux à votre dossier de jeux, puis analysez-le dans les paramètres</string>
     <string name="library_empty_filtered_body">Filtré par %1$s</string>
     <string name="library_empty_filtered_hint">Modifier les filtres</string>
 
@@ -105,16 +107,20 @@
     <string name="library_quickmenu_active_variant">Variante active</string>
     <string name="library_quickmenu_refresh_data">Actualiser les données</string>
     <string name="library_quickmenu_resync_platform">Resynchroniser la plateforme</string>
+    <string name="library_quickmenu_resync_platform_offline">Indisponible tant que le serveur est hors ligne</string>
     <string name="library_quickmenu_uninstall">Désinstaller</string>
     <string name="library_quickmenu_delete_download">Supprimer le téléchargement</string>
+    <string name="library_quickmenu_delete_local_game">Supprimer le jeu</string>
     <string name="library_quickmenu_show">Afficher</string>
     <string name="library_quickmenu_hide">Masquer</string>
     <string name="library_quickmenu_remove_from_library">Retirer de la bibliothèque</string>
+    <string name="library_quickmenu_remove_original">Retirer le fichier d\'origine</string>
 
     <string name="library_notice_added_to_home_grid">Ajouté à la grille d\'accueil</string>
     <string name="library_notice_game_data_refreshed">Données du jeu actualisées</string>
     <string name="library_notice_android_data_refreshed">Données du jeu actualisées</string>
     <string name="library_notice_download_deleted">Téléchargement supprimé</string>
+    <string name="library_notice_game_deleted">Jeu supprimé</string>
     <string name="library_notice_removed_from_library">Retiré de la bibliothèque</string>
     <string name="library_notice_remove_failed">Impossible de retirer ce jeu</string>
     <string name="library_notice_already_downloaded">Jeu déjà téléchargé</string>

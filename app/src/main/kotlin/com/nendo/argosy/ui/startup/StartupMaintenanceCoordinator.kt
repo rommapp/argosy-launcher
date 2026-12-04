@@ -6,11 +6,16 @@ import com.nendo.argosy.core.notification.NotificationDuration
 import com.nendo.argosy.core.notification.NotificationManager
 import com.nendo.argosy.core.notification.NotificationText
 import com.nendo.argosy.core.notification.NotificationType
+import com.nendo.argosy.data.download.GameFolderTriage
 import com.nendo.argosy.data.emulator.PeanutsBuilds
+import com.nendo.argosy.data.emulator.PlaySessionTracker
+import com.nendo.argosy.data.emulator.background.BackgroundGameStore
+import com.nendo.argosy.data.emulator.background.BackgroundGames
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.remote.romm.RomMRepository
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.data.repository.LibraryPointerRepair
+import com.nendo.argosy.data.scanner.SwitchLibraryOrganizer
 import com.nendo.argosy.domain.usecase.libretro.LibretroMigrationUseCase
 import com.nendo.argosy.domain.usecase.libretro.MigrationResult
 import com.nendo.argosy.util.Logger
@@ -45,7 +50,12 @@ class StartupMaintenanceCoordinator @Inject constructor(
     private val libretroMigrationUseCase: LibretroMigrationUseCase,
     private val notificationManager: NotificationManager,
     private val libraryPointerRepair: LibraryPointerRepair,
-    private val peanutsBuilds: PeanutsBuilds
+    private val peanutsBuilds: PeanutsBuilds,
+    private val switchLibraryOrganizer: SwitchLibraryOrganizer,
+    private val gameFolderTriage: GameFolderTriage,
+    private val backgroundGames: BackgroundGames,
+    private val backgroundGameStore: BackgroundGameStore,
+    private val playSessionTracker: PlaySessionTracker
 ) {
     private class Step(
         val key: String,
@@ -102,6 +112,22 @@ class StartupMaintenanceCoordinator @Inject constructor(
             label = R.string.ui_startup_status_scanning_roms
         ) {
             peanutsBuilds.start()
+        },
+        Step(
+            key = "switch_library",
+            label = R.string.ui_startup_status_scanning_roms
+        ) {
+            switchLibraryOrganizer.repairLibrary()
+        },
+        Step(
+            key = "game_folders",
+            label = R.string.ui_startup_status_scanning_roms
+        ) {
+            val running = backgroundGames.refresh().mapNotNull { it.game?.gameId }.toSet() +
+                backgroundGameStore.all().map { it.gameId } +
+                setOfNotNull(playSessionTracker.activeSession.value?.gameId)
+            val conformed = gameFolderTriage.conformAll(running)
+            if (conformed > 0) peanutsBuilds.refresh()
         },
         Step(
             key = "integrity",

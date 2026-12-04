@@ -3,6 +3,7 @@ package com.nendo.argosy.domain.usecase.collection
 import com.nendo.argosy.data.local.dao.CollectionDao
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.getByIdsChunked
+import com.nendo.argosy.data.local.dao.getListedByIdsChunked
 import com.nendo.argosy.data.local.entity.CollectionType
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
@@ -32,7 +33,7 @@ class GetGamesForPinnedCollectionUseCase @Inject constructor(
             is PinnedCollection.Regular -> {
                 collectionDao.observeGameIdsInCollection(pinned.collectionId).map { all ->
                     val ids = all.take(limit)
-                    val byId = gameDao.getByIdsChunked(ids).associateBy { it.id }
+                    val byId = gameDao.getListedByIdsChunked(ids).associateBy { it.id }
                     ids.mapNotNull { byId[it] }
                 }
             }

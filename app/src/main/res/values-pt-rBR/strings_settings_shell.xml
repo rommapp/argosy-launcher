@@ -246,10 +246,10 @@
     <string name="settings_shell_modal_folder_names_confirm">Mover</string>
     <string name="settings_shell_modal_purge_platform_title">Purgar %1$s?</string>
     <string name="settings_shell_modal_purge_platform_fallback">Plataforma</string>
-    <string name="settings_shell_modal_purge_platform_message">Isso excluirá todos os %1$d jogos e seus arquivos ROM locais. Isso não pode ser desfeito.</string>
+    <string name="settings_shell_modal_purge_platform_message">Isso excluirá todos os %1$d jogos e seus arquivos ROM baixados. Os arquivos da sua biblioteca local permanecem neste dispositivo. Isso não pode ser desfeito.</string>
     <string name="settings_shell_modal_purge_platform_confirm">Purgar</string>
     <string name="settings_shell_modal_purge_disabled_title">Também remover %1$s deste dispositivo?</string>
-    <string name="settings_shell_modal_purge_disabled_message">Seus %1$d jogos estão ocultos. A purga também os exclui, junto com seus arquivos ROM locais. Isso não pode ser desfeito.</string>
+    <string name="settings_shell_modal_purge_disabled_message">Seus %1$d jogos estão ocultos. A purga também os exclui, junto com seus arquivos ROM baixados. Os arquivos da sua biblioteca local permanecem neste dispositivo. Isso não pode ser desfeito.</string>
     <string name="settings_shell_modal_purge_disabled_keep">Manter arquivos</string>
     <string name="settings_shell_modal_sync_first_title">Sincronizar saves primeiro</string>
     <string name="settings_shell_modal_sync_first_message">Sincronizar saves primeiro - %1$d pendentes. Redefinir a biblioteca agora descarta permanentemente os saves não enviados.</string>
@@ -258,13 +258,20 @@
     <string name="settings_shell_modal_reset_library_title">Redefinir biblioteca?</string>
     <string name="settings_shell_modal_reset_library_message">Limpa o banco de dados e o cache de imagens. Os arquivos baixados permanecem no disco. Perdidos permanentemente: tempo de jogo, coleções locais, histórico de downloads, state de sincronização de saves e configurações por jogo. Você precisará sincronizar sua biblioteca novamente.</string>
     <string name="settings_shell_modal_reset_library_confirm">Redefinir</string>
+    <plurals name="settings_shell_modal_reset_library_local_history">
+        <item quantity="one">Também exclui %1$d save ou state em cache de jogos que não estão em um servidor. Não existe outra cópia.</item>
+        <item quantity="many">Também exclui %1$d saves e states em cache de jogos que não estão em um servidor. Não existe outra cópia.</item>
+        <item quantity="other">Também exclui %1$d saves e states em cache de jogos que não estão em um servidor. Não existe outra cópia.</item>
+    </plurals>
     <string name="settings_shell_modal_delete_game_soundtrack_title">Excluir %1$s?</string>
     <string name="settings_shell_modal_delete_game_soundtrack_message">Remove todos os arquivos baixados deste jogo.%1$s Escolha se deseja excluir também sua trilha sonora.</string>
+    <string name="settings_shell_modal_delete_game_soundtrack_message_local">Exclui o arquivo deste jogo do seu dispositivo e remove o jogo da sua biblioteca.%1$s Escolha se deseja excluir também sua trilha sonora.</string>
     <string name="settings_shell_modal_delete_game_cancel">Cancelar</string>
     <string name="settings_shell_modal_delete_game_only">Excluir jogo</string>
     <string name="settings_shell_modal_delete_game_with_soundtrack">Excluir + Trilha sonora</string>
     <string name="settings_shell_modal_delete_game_plain_title">Excluir %1$s?</string>
     <string name="settings_shell_modal_delete_game_plain_message">Remove todos os arquivos baixados deste jogo.%1$s Isso não pode ser desfeito.</string>
+    <string name="settings_shell_modal_delete_game_plain_message_local">Exclui o arquivo deste jogo do seu dispositivo e remove o jogo da sua biblioteca.%1$s Isso não pode ser desfeito.</string>
     <string name="settings_shell_modal_delete_game_plain_confirm">Excluir jogo</string>
     <string name="settings_shell_modal_romm_signout_title">Sair do RomM?</string>
     <string name="settings_shell_romm_signout_message">Os saves, states e configurações em cache desta conta são removidos deste dispositivo, e tudo já enviado permanece no seu servidor. Seus jogos baixados permanecem.</string>
@@ -276,6 +283,11 @@
     <string name="settings_shell_modal_reset_save_cache_title">Redefinir o cache de saves?</string>
     <string name="settings_shell_modal_reset_save_cache_message">Isso excluirá todos os instantâneos de save em cache local e as operações de sincronização pendentes. Seus arquivos de save e os saves no servidor não serão afetados.</string>
     <string name="settings_shell_modal_reset_save_cache_confirm">Redefinir</string>
+    <plurals name="settings_shell_modal_reset_save_cache_local_history">
+        <item quantity="one">%1$d save ou state em cache pertence a um jogo que não está em um servidor. Não existe outra cópia e ele será excluído.</item>
+        <item quantity="many">%1$d saves e states em cache pertencem a jogos que não estão em um servidor. Não existe outra cópia e eles serão excluídos.</item>
+        <item quantity="other">%1$d saves e states em cache pertencem a jogos que não estão em um servidor. Não existe outra cópia e eles serão excluídos.</item>
+    </plurals>
     <string name="settings_shell_modal_remove_frame_title">Remover moldura?</string>
     <string name="settings_shell_modal_remove_frame_message">Esta moldura importada será excluída. As plataformas que a utilizam voltarão ao padrão.</string>
     <string name="settings_shell_modal_remove_frame_confirm">Remover</string>
@@ -288,6 +300,11 @@
     <string name="settings_shell_modal_clear_state_cache_title">Limpar o cache de states?</string>
     <string name="settings_shell_modal_clear_state_cache_message">Isso excluirá todos os snapshots de save state em cache local e suas operações de sincronização pendentes. Os arquivos de save e as cópias no servidor não serão afetados.</string>
     <string name="settings_shell_modal_clear_state_cache_confirm">Limpar</string>
+    <plurals name="settings_shell_modal_clear_state_cache_local_history">
+        <item quantity="one">%1$d save state em cache pertence a um jogo que não está em um servidor. Não existe outra cópia e ele será excluído.</item>
+        <item quantity="many">%1$d save states em cache pertencem a jogos que não estão em um servidor. Não existe outra cópia e eles serão excluídos.</item>
+        <item quantity="other">%1$d save states em cache pertencem a jogos que não estão em um servidor. Não existe outra cópia e eles serão excluídos.</item>
+    </plurals>
     <string name="settings_shell_modal_caches_clear_confirm">Limpar</string>
     <string name="settings_shell_modal_delete_core_title">Excluir core?</string>
     <string name="settings_shell_modal_delete_core_message">O core será removido deste dispositivo. Os jogos configurados para usá-lo precisarão baixá-lo novamente antes de serem executados.</string>

@@ -56,11 +56,23 @@ interface FirmwareDao {
     @Query("UPDATE firmware SET lastVerifiedAt = :verifiedAt WHERE id = :id")
     suspend fun updateVerifiedAt(id: Long, verifiedAt: Instant)
 
-    @Query("DELETE FROM firmware WHERE platformId = :platformId AND rommId NOT IN (:keepRommIds)")
-    suspend fun deleteRemovedFirmware(platformId: Long, keepRommIds: List<Long>)
+    @Query("DELETE FROM firmware WHERE platformId = :platformId AND isLocal = 0 AND rommId NOT IN (:keepRommIds)")
+    suspend fun deleteRemovedServerFirmware(platformId: Long, keepRommIds: List<Long>)
 
-    @Query("DELETE FROM firmware WHERE platformId = :platformId")
-    suspend fun deleteByPlatform(platformId: Long)
+    @Query("DELETE FROM firmware WHERE platformId = :platformId AND isLocal = 0")
+    suspend fun deleteServerFirmwareByPlatform(platformId: Long)
+
+    @Query("SELECT * FROM firmware WHERE platformId = :platformId AND isLocal = 1")
+    suspend fun getLocalByPlatform(platformId: Long): List<FirmwareEntity>
+
+    @Query("SELECT * FROM firmware WHERE platformId = :platformId AND fileName = :fileName COLLATE NOCASE LIMIT 1")
+    suspend fun getByPlatformAndFileName(platformId: Long, fileName: String): FirmwareEntity?
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insert(firmware: FirmwareEntity): Long
+
+    @Query("UPDATE firmware SET rommId = :rommId WHERE id = :id")
+    suspend fun updateRommId(id: Long, rommId: Long)
 
     @Query("DELETE FROM firmware WHERE id IN (:ids)")
     suspend fun deleteByIds(ids: List<Long>)
@@ -90,7 +102,7 @@ interface FirmwareDao {
     @Query("""
         SELECT f.* FROM firmware f
         INNER JOIN platforms p ON f.platformId = p.id
-        WHERE p.syncEnabled = 0 AND f.localPath IS NOT NULL
+        WHERE p.syncEnabled = 0 AND f.localPath IS NOT NULL AND f.isLocal = 0
         ORDER BY f.platformSlug, f.fileName
     """)
     suspend fun getDownloadedForDisabledPlatforms(): List<FirmwareEntity>

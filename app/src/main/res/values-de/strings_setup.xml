@@ -12,7 +12,7 @@
     <string name="setup_library_romm_row_title">Bei RomM anmelden</string>
     <string name="setup_library_romm_row_subtitle">Deine Bibliothek, Spielstände und Spielzeit, synchronisiert</string>
     <string name="setup_library_local_row_title">Spiele auf diesem Gerät verwenden</string>
-    <string name="setup_library_local_row_unavailable">Nicht verfügbar</string>
+    <string name="setup_library_local_row_subtitle">Einen Ordner scannen und Spieldetails und Cover ergänzen</string>
     <string name="setup_library_context_downloads">Lädt Spiele aus deiner Bibliothek herunter</string>
     <string name="setup_library_context_saves">Synchronisiert Spielstände vor und nach dem Spielen</string>
     <string name="setup_library_context_play_time">Behält die Spielzeit auf allen Geräten</string>

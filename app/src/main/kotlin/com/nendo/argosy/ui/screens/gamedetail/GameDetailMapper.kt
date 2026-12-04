@@ -63,6 +63,8 @@ fun GameEntity.toGameDetailUi(
         completion = completion,
         status = status,
         isRommGame = isRommGame,
+        isServerBacked = isServerBacked,
+        isLocalOnly = source == GameSource.LOCAL_ONLY,
         isRemovedFromRomm = isRemovedFromRomm,
         canRemoveFromLibrary = canRemoveFromLibrary,
         isFavorite = isFavorite,

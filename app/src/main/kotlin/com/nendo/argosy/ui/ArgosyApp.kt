@@ -321,7 +321,7 @@ fun ArgosyApp(
                                     ) {
                                         launchSingleTop = true
                                     }
-                                    viewModel.awaitDeepLinkSyncReady()
+                                    viewModel.awaitDeepLinkSyncReady(outcome.gameId)
                                     viewModel.initiateGameLaunch(
                                         outcome.gameId,
                                         outcome.channelName,
@@ -1355,6 +1355,10 @@ fun ArgosyApp(
                     val navBarHoldsSpace = navRingState.isAlwaysVisible && onRingDestination &&
                         !homeAppBarOwnsBottom && !setupActive && navBarHeight > 0.dp
                     val navBarClearance = if (navBarHoldsSpace) navBarHeight + Dimens.spacingSm else 0.dp
+                    val navBarOverlays = !navRingState.isAlwaysVisible && onRingDestination &&
+                        navRingState.destinations.size > 1 && !homeAppBarOwnsBottom && !setupActive &&
+                        navBarHeight > 0.dp
+                    val navBarOverlayInset = if (navBarOverlays) navBarHeight + Dimens.spacingSm else 0.dp
                     val navBarLift by androidx.compose.animation.core.animateDpAsState(
                         targetValue = if (
                             navRingState.isAlwaysVisible && !presentationShowsHints && footerHostController.isBarVisible
@@ -1373,6 +1377,7 @@ fun ArgosyApp(
                             ),
                         LocalFrostedBackdrop provides screenFrostedBackdrop,
                         LocalNavBarClearance provides navBarClearance,
+                        com.nendo.argosy.ui.components.LocalNavBarOverlayInset provides navBarOverlayInset,
                         LocalStatusPillCovered provides (isDrawerOpen || isQuickSettingsOpen)
                     ) {
                         NavGraph(

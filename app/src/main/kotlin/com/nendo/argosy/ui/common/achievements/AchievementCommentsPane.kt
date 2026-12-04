@@ -318,5 +318,4 @@ private fun keyStatusRes(status: CommentsKeyStatus): Int? = when (status) {
     CommentsKeyStatus.CHECKING -> R.string.achievement_comments_key_checking
     CommentsKeyStatus.REJECTED -> R.string.achievement_comments_key_status_rejected
     CommentsKeyStatus.UNREACHABLE -> R.string.achievement_comments_key_status_unreachable
-    CommentsKeyStatus.NOT_SIGNED_IN -> R.string.achievement_comments_not_signed_in
 }

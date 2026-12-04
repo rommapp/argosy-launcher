@@ -14,6 +14,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.nendo.argosy.ui.ArgosyViewModel
 import com.nendo.argosy.ui.common.settingsSection
+import com.nendo.argosy.ui.components.OwnFrostedBackdrop
 import com.nendo.argosy.ui.screens.apps.AppsScreen
 import com.nendo.argosy.ui.screens.collections.CollectionDetailScreen
 import com.nendo.argosy.ui.screens.collections.CollectionsScreen
@@ -82,7 +83,7 @@ fun NavGraph(
             )
         }
 
-        composable(Screen.Home.route) {
+        composable(Screen.Home.route) { OwnFrostedBackdrop {
             HomeScreen(
                 isDefaultView = true,
                 videoPreviewBlocked = videoPreviewBlocked,
@@ -120,7 +121,7 @@ fun NavGraph(
                     navController.navigate(Screen.MediaDetail.createRoute(itemId))
                 }
             )
-        }
+        } }
 
         composable(
             route = Screen.Library.route,
@@ -285,7 +286,7 @@ fun NavGraph(
             val section = backStackEntry.arguments?.getString("section")
             val action = backStackEntry.arguments?.getString("action")
             val platformId = backStackEntry.arguments?.getLong("platformId")?.takeIf { it >= 0 }
-            SettingsScreen(
+            OwnFrostedBackdrop { SettingsScreen(
                 onBack = {
                     if (platformId != null) navController.popBackStack() else navigateToDefault()
                 },
@@ -299,7 +300,7 @@ fun NavGraph(
                 onOpenHome = {
                     if (!navController.popBackStack(Screen.Home.route, inclusive = false)) navigateToDefault()
                 }
-            )
+            ) }
         }
 
         composable(
@@ -375,7 +376,7 @@ fun NavGraph(
             )
         }
 
-        composable(Screen.Music.route) {
+        composable(Screen.Music.route) { OwnFrostedBackdrop {
             MusicScreen(
                 onBack = navigateToDefault,
                 onOpenNowPlaying = { navController.navigate(Screen.NowPlaying.route) },
@@ -387,14 +388,14 @@ fun NavGraph(
                     navController.navigate(Screen.Settings.createRoute(section = SettingsSection.ROMM.name))
                 }
             )
-        }
+        } }
 
-        composable(Screen.MusicStats.route) {
+        composable(Screen.MusicStats.route) { OwnFrostedBackdrop {
             MusicStatsScreen(
                 onBack = { if (!navController.popBackStack()) navigateToDefault() },
                 onOpenNowPlaying = { navController.navigate(Screen.NowPlaying.route) }
             )
-        }
+        } }
 
         composable(
             route = Screen.Search.ROUTE_WITH_ARGS,
@@ -547,14 +548,14 @@ fun NavGraph(
             QuayPassCheckInScreen(onBack = navigateToDefault)
         }
 
-        composable(Screen.NowPlaying.route) {
+        composable(Screen.NowPlaying.route) { OwnFrostedBackdrop {
             NowPlayingScreen(
                 onBack = { if (!navController.popBackStack()) navigateToDefault() },
                 onOpenRommSettings = {
                     navController.navigate(Screen.Settings.createRoute(section = SettingsSection.ROMM.name))
                 }
             )
-        }
+        } }
     }
     }
 }

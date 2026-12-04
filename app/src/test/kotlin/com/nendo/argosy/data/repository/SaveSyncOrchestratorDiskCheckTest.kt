@@ -58,7 +58,7 @@ class SaveSyncOrchestratorDiskCheckTest {
         accountSwitchMarkerStore = mockk(relaxed = true),
         fileAccessLayer = mockk(relaxed = true),
         gameArtDao = mockk(relaxed = true),
-        diskJudge = ActiveSaveDiskJudge(saveCacheDao, saveSyncDao, ownership),
+        diskJudge = ActiveSaveDiskJudge(saveCacheDao, saveSyncDao, ownership, gameDao),
         liveSavePath = com.nendo.argosy.data.sync.fixtures.cachedPathAsStored()
     )
 
@@ -99,6 +99,7 @@ class SaveSyncOrchestratorDiskCheckTest {
         coEvery { apiClient.clearSavesBeforeRestore(any(), any(), any(), any()) } returns true
         coEvery { saveCacheDao.getAllByGameChannelAndHash(any(), any(), any(), any()) } returns emptyList()
         coEvery { ownership.claim(any(), any()) } returns SaveClaim.Unowned
+        coEvery { ownership.otherGameAt(any(), any(), any()) } returns null
     }
 
     private suspend fun check(secureSaves: Boolean) =

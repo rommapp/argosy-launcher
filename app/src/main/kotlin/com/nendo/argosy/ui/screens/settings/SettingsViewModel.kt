@@ -154,6 +154,8 @@ class SettingsViewModel @Inject constructor(
     val jellyfinDelegate: com.nendo.argosy.ui.screens.settings.delegates.JellyfinSettingsDelegate,
     val navidromeDelegate: com.nendo.argosy.ui.screens.settings.delegates.NavidromeSettingsDelegate,
     val raDelegate: RASettingsDelegate,
+    val metadataProvidersDelegate: com.nendo.argosy.ui.screens.settings.delegates.MetadataProvidersSettingsDelegate,
+    val missingRomsDelegate: com.nendo.argosy.ui.screens.settings.delegates.MissingRomsSettingsDelegate,
     val clientCertDelegate: ClientCertDelegate,
     val permissionsDelegate: PermissionsSettingsDelegate,
     val biosDelegate: BiosSettingsDelegate,
@@ -344,12 +346,15 @@ class SettingsViewModel @Inject constructor(
         loadSettings()
         driversDelegate.loadGpuInfo()
         raDelegate.initialize(viewModelScope)
+        metadataProvidersDelegate.initialize(viewModelScope)
+        missingRomsDelegate.initialize(viewModelScope)
         displayDelegate.loadPreviewGame(viewModelScope)
         displayDelegate.observeScreenCapturePermission(viewModelScope)
         permissionsDelegate.observeLockScreenArt(viewModelScope)
         permissionsDelegate.observePrivilegedAccess(viewModelScope)
         routeStartControllerDetectionPolling(this)
         controlsDelegate.observeActiveControllerProfile(viewModelScope)
+        controlsDelegate.observeNavAvailability(viewModelScope)
         installerDelegate.observeJobs(viewModelScope)
         viewModelScope.launch {
             appsRepository.packageChanges.collect { packageName ->
@@ -502,6 +507,7 @@ class SettingsViewModel @Inject constructor(
             val platformId = config.platform.id
             val platformSlug = config.platform.slug
             val downloaded = gameRepository.countDownloadedByPlatform(platformId)
+            val removable = gameRepository.countRemovableFilesForPlatform(platformId)
             val favorites = gameRepository.countFavoritesByPlatform(platformId)
             val totalPlayTimeMs = playStatsRepo.getTotalActivePlayMsByPlatform(platformSlug)
             val allBiosStatus = biosRepository.getStatusByPlatform()
@@ -522,6 +528,7 @@ class SettingsViewModel @Inject constructor(
                 platformDetail = it.platformDetail.copy(
                     totalGames = config.platform.gameCount,
                     downloadedGames = downloaded,
+                    removableFiles = removable,
                     favorites = favorites,
                     totalPlayTimeMs = totalPlayTimeMs,
                     packagePathAccess = packagePathAccess,
@@ -1512,6 +1519,15 @@ class SettingsViewModel @Inject constructor(
 
     fun dismissStoragePlatformGameDelete() = storagePlatformGamesDelegate.dismissDeleteConfirm()
 
+    fun dismissStoragePlatformRemoveOriginal() = storagePlatformGamesDelegate.dismissRemoveOriginalConfirm()
+
+    fun switchStoragePlatformToDeleteGame(gameId: Long) = storagePlatformGamesDelegate.switchToDeleteGame(gameId)
+
+    fun confirmStoragePlatformRemoveOriginal(gameId: Long) =
+        storagePlatformGamesDelegate.confirmRemoveOriginal(gameId, viewModelScope) {
+            backToStorageGamesFromPlatform()
+        }
+
     fun confirmStoragePlatformGameDelete(gameId: Long, withSoundtrack: Boolean) =
         storagePlatformGamesDelegate.confirmDeleteGame(gameId, withSoundtrack, viewModelScope) {
             backToStorageGamesFromPlatform()
@@ -2435,10 +2451,45 @@ class SettingsViewModel @Inject constructor(
     fun setRAProxyEnabled(enabled: Boolean) = routeSetRAProxyEnabled(this, enabled)
     fun setRAProxyAddress(address: String) = raDelegate.setProxyAddress(viewModelScope, address)
 
+    fun openIgdbEditor(field: IgdbCredentialField) = metadataProvidersDelegate.openEditor(field)
+    fun closeIgdbEditor() = metadataProvidersDelegate.closeEditor()
+    fun setIgdbDraft(text: String) = metadataProvidersDelegate.setDraft(text)
+    fun moveIgdbEditorRow(row: TextEntryRow) = metadataProvidersDelegate.moveEditorRow(row)
+    fun moveIgdbEditorButton(delta: Int) = metadataProvidersDelegate.moveEditorButton(delta)
+    fun confirmIgdbEditor() = metadataProvidersDelegate.confirmEditor(viewModelScope)
+    fun runIgdbEditorAction(action: IgdbEditorAction) = metadataProvidersDelegate.runEditorAction(viewModelScope, action)
+    fun verifyIgdbCredentials() = metadataProvidersDelegate.verifyStored(viewModelScope)
+    fun setHasheousEnabled(enabled: Boolean) = metadataProvidersDelegate.setHasheousEnabled(viewModelScope, enabled)
+    fun setLibretroThumbnailsEnabled(enabled: Boolean) =
+        metadataProvidersDelegate.setLibretroThumbnailsEnabled(viewModelScope, enabled)
+    fun refreshLocalMetadata() = metadataProvidersDelegate.refresh()
+    fun openScanChooser() = metadataProvidersDelegate.openScanChooser()
+    fun closeScanChooser() = metadataProvidersDelegate.closeScanChooser()
+    fun moveScanChooser(delta: Int) = metadataProvidersDelegate.moveScanChooser(delta)
+    fun confirmScanChooser() = metadataProvidersDelegate.confirmScanChooser()
+    fun chooseScanMode(mode: com.nendo.argosy.data.metadata.LocalRescanMode) =
+        metadataProvidersDelegate.chooseScanMode(mode)
+
+    fun findAllMissingRoms() = missingRomsDelegate.findAll()
+    fun requestDeleteAllMissingRoms() = missingRomsDelegate.requestDeleteAll()
+    fun openMissingRomActions(gameId: Long) = missingRomsDelegate.openActions(gameId)
+    fun closeMissingRomActions() = missingRomsDelegate.closeActions()
+    fun moveMissingRomActions(delta: Int) = missingRomsDelegate.moveActions(delta)
+    fun confirmMissingRomActions() = missingRomsDelegate.confirmActions()
+    fun runMissingRomAction(action: com.nendo.argosy.ui.screens.settings.MissingRomAction) =
+        missingRomsDelegate.runAction(action)
+    fun confirmDeleteMissingRoms() = missingRomsDelegate.confirmDelete(viewModelScope)
+    fun dismissDeleteMissingRoms() = missingRomsDelegate.dismissDelete()
+    fun moveMissingRomChoice(delta: Int) = missingRomsDelegate.moveChoice(delta)
+    fun confirmMissingRomChoice() = missingRomsDelegate.confirmChoice()
+    fun pickMissingRomChoice(index: Int) = missingRomsDelegate.pickChoice(index)
+    fun skipMissingRomChoice() = missingRomsDelegate.skipChoice()
+
     fun handleConfirm(): InputResult = routeConfirm(this)
 
     fun downloadAllBios() = biosDelegate.downloadAllBios(viewModelScope)
     fun distributeAllBios() = biosDelegate.distributeAllBios(viewModelScope)
+    fun findLocalBios() = biosDelegate.findLocalBios(viewModelScope)
 
     fun openBiosFolderPicker() = biosDelegate.openFolderPicker(viewModelScope)
     fun toggleBiosPlatformExpanded(index: Int) = biosDelegate.togglePlatformExpanded(index)

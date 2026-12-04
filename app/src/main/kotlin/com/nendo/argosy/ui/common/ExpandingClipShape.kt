@@ -21,7 +21,12 @@ class ExpandingClipShape(
     private val radiusPx: Float
 ) : Shape {
     override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
-        val rect = lerp(from, Rect(Offset.Zero, size), progress)
+        val rect = expandingRect(from, size, progress)
         return Outline.Rounded(RoundRect(rect, CornerRadius(radiusPx * (1f - progress))))
     }
 }
+
+/**
+ * The rectangle that sits at [from] at [progress] 0 and fills a layout of [size] at 1.
+ */
+fun expandingRect(from: Rect, size: Size, progress: Float): Rect = lerp(from, Rect(Offset.Zero, size), progress)

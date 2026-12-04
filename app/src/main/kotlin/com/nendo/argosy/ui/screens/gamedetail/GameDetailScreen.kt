@@ -838,6 +838,7 @@ private fun GameDetailContent(
                 val playFallbackHint = stringResource(R.string.gamedetail_footer_play_fallback)
                 val savesSyncingHint = stringResource(R.string.gamedetail_footer_saves_syncing)
                 val savesSyncHint = stringResource(R.string.gamedetail_footer_saves_sync)
+                val savesManageHint = stringResource(R.string.gamedetail_footer_saves_manage)
                 val menuUnfavoriteHint = stringResource(R.string.gamedetail_footer_menu_unfavorite)
                 val menuFavoriteHint = stringResource(R.string.gamedetail_footer_menu_favorite)
                 val menuMakePublicHint = stringResource(R.string.gamedetail_footer_menu_make_public)
@@ -885,7 +886,13 @@ private fun GameDetailContent(
                                 uiState.downloadStatus == GameDownloadStatus.FAILED -> playRetryFailedHint
                                 else -> playFallbackHint
                             })
-                            MenuItem.Saves -> add(InputButton.A to if (uiState.isSyncingSaves) savesSyncingHint else savesSyncHint)
+                            MenuItem.Saves -> add(
+                                InputButton.A to when {
+                                    !game.isServerBacked -> savesManageHint
+                                    uiState.isSyncingSaves -> savesSyncingHint
+                                    else -> savesSyncHint
+                                }
+                            )
                             MenuItem.Favorite -> add(InputButton.A to if (game.isFavorite) menuUnfavoriteHint else menuFavoriteHint)
                             MenuItem.Privacy -> add(InputButton.A to if (uiState.isPrivate) menuMakePublicHint else menuMakePrivateHint)
                             MenuItem.PerGameSettings -> add(InputButton.A to configureHint)
@@ -1007,6 +1014,7 @@ private fun GameDetailModals(
             launchDisplayIndex = uiState.launchDisplayIndex,
             offersDownload = uiState.stream?.leads == true,
             hasMusic = uiState.hasGameMusic,
+            canRemoveOriginal = uiState.canRemoveOriginal,
             onAction = { action -> viewModel.handleMoreOptionAction(action, onBack, onNavigateToPlatformSettings) },
             onDismiss = viewModel::toggleMoreOptions
         )
@@ -1065,6 +1073,15 @@ private fun GameDetailModals(
             gameTitle = game.title,
             state = speedrunSplitsState,
             delegate = viewModel.speedrunSplitsDelegate
+        )
+    }
+
+    val metadataMatchState by viewModel.metadataMatchDelegate.state.collectAsState()
+    if (metadataMatchState.visible) {
+        com.nendo.argosy.ui.screens.gamedetail.modals.MetadataMatchModal(
+            gameTitle = game.title,
+            state = metadataMatchState,
+            delegate = viewModel.metadataMatchDelegate
         )
     }
 

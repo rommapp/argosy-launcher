@@ -5,6 +5,9 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
+import com.nendo.argosy.data.local.entity.LOCAL_GAME_IDS_SQL
+import com.nendo.argosy.data.local.entity.SERVER_BACKED_GAME_IDS_SQL
+import com.nendo.argosy.data.local.entity.SERVER_BACKED_SQL
 import com.nendo.argosy.data.local.entity.StateCacheEntity
 import kotlinx.coroutines.flow.Flow
 
@@ -215,11 +218,46 @@ interface StateCacheDao {
     @Query("UPDATE state_cache SET syncStatus = :syncStatus WHERE id = :id")
     suspend fun updateSyncStatus(id: Long, syncStatus: String?)
 
-    @Query("DELETE FROM state_cache WHERE gameId IN (SELECT id FROM games WHERE platformId = :platformId)")
+    @Query("DELETE FROM state_cache WHERE gameId IN (SELECT id FROM games WHERE platformId = :platformId AND $SERVER_BACKED_SQL)")
     suspend fun deleteByPlatform(platformId: Long)
 
-    @Query("DELETE FROM state_cache WHERE ownerUserId = :ownerUserId")
+    @Query("DELETE FROM state_cache WHERE ownerUserId = :ownerUserId AND gameId NOT IN ($LOCAL_GAME_IDS_SQL)")
     suspend fun deleteByOwner(ownerUserId: Long)
+
+    @Query("SELECT COUNT(*) FROM state_cache WHERE rommSaveId IS NULL AND gameId NOT IN ($SERVER_BACKED_GAME_IDS_SQL)")
+    suspend fun countLocalHistory(): Int
+
+    @Query("SELECT * FROM state_cache WHERE ownerUserId IS NOT NULL AND gameId IN ($LOCAL_GAME_IDS_SQL)")
+    suspend fun getOwnedLocalRows(): List<StateCacheEntity>
+
+    @Query("""
+        SELECT * FROM state_cache
+        WHERE gameId = :gameId AND emulatorId = :emulatorId AND slotNumber = :slotNumber
+        AND (channelName = :channelName OR (channelName IS NULL AND :channelName IS NULL))
+        AND (coreId = :coreId OR (coreId IS NULL AND :coreId IS NULL))
+        AND ownerUserId IS NULL
+        AND id != :excludeId
+    """)
+    suspend fun getDeviceScopedSlotRows(
+        gameId: Long,
+        emulatorId: String,
+        slotNumber: Int,
+        channelName: String?,
+        coreId: String?,
+        excludeId: Long
+    ): List<StateCacheEntity>
+
+    @Query("SELECT COUNT(*) FROM state_cache WHERE cachePath LIKE :pathPattern OR screenshotPath LIKE :pathPattern")
+    suspend fun countReferencingPathPrefix(pathPattern: String): Int
+
+    @Query("UPDATE state_cache SET cachePath = :cachePath, screenshotPath = :screenshotPath, ownerUserId = NULL WHERE id = :id")
+    suspend fun moveToDeviceScope(id: Long, cachePath: String, screenshotPath: String?): Int
+
+    @Query("""
+        UPDATE state_cache SET syncStatus = NULL
+        WHERE syncStatus IN ('PENDING_UPLOAD', 'LOCAL_NEWER') AND gameId NOT IN ($SERVER_BACKED_GAME_IDS_SQL)
+    """)
+    suspend fun clearPendingOffServer(): Int
 
     /**
      * Attributes a row to [ownerUserId], and only a row that is either unattributed or already
@@ -261,7 +299,7 @@ interface StateCacheDao {
     @Query("SELECT COUNT(*) FROM state_cache WHERE ownerUserId IS NULL")
     suspend fun countUnowned(): Int
 
-    @Query("UPDATE state_cache SET ownerUserId = :ownerUserId WHERE ownerUserId IS NULL")
+    @Query("UPDATE state_cache SET ownerUserId = :ownerUserId WHERE ownerUserId IS NULL AND gameId NOT IN ($LOCAL_GAME_IDS_SQL)")
     suspend fun adoptUnowned(ownerUserId: Long)
 
     @Query("SELECT * FROM state_cache WHERE channelName IS NOT NULL")

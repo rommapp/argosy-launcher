@@ -53,7 +53,7 @@ class StorageBiosSearchLayoutTest {
 
         listOf(-1, 0).forEach { expanded ->
             val live = createBiosLayoutInfo(groups, expanded)
-            listOf(BiosItem.Summary, BiosItem.BiosPath).forEach { row ->
+            listOf(BiosItem.Summary, BiosItem.BiosPath, BiosItem.FindLocal).forEach { row ->
                 assertEquals(
                     biosSettingsLayout.focusIndexOf(row, Unit),
                     live.layout.focusIndexOf(row, Unit)
@@ -65,7 +65,7 @@ class StorageBiosSearchLayoutTest {
     @Test
     fun `the bios search layout holds only labelled rows`() {
         assertEquals(
-            listOf<BiosItem>(BiosItem.Summary, BiosItem.BiosPath),
+            listOf<BiosItem>(BiosItem.Summary, BiosItem.BiosPath, BiosItem.FindLocal),
             biosSettingsLayout.focusableItems(Unit)
         )
     }

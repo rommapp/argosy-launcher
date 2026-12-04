@@ -199,6 +199,7 @@ private fun SetupPageContent(state: SetupUiState, viewModel: SetupViewModel) {
     when (state.page) {
         SetupPage.WELCOME -> WelcomePage(state = state, onStart = { viewModel.tap(SetupTarget.Action(SetupActionId.PRIMARY)) })
         SetupPage.LIBRARY -> LibraryPage(state = state, viewModel = viewModel)
+        SetupPage.METADATA_PROVIDERS -> MetadataProvidersPage(state = state, viewModel = viewModel)
         SetupPage.PERMISSIONS -> PermissionsPage(state = state, viewModel = viewModel)
         SetupPage.ACCESSIBILITY -> AccessibilityPage(state = state, viewModel = viewModel)
         SetupPage.FOLDERS -> FoldersPage(state = state, viewModel = viewModel)

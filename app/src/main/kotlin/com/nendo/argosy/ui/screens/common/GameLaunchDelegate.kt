@@ -132,7 +132,8 @@ class GameLaunchDelegate @Inject constructor(
     private val connectedControllerTracker: com.nendo.argosy.core.input.ConnectedControllerTracker,
     private val preLaunchRecapStep: PreLaunchRecapStep,
     private val backgroundGameLaunch: BackgroundGameLaunch,
-    private val permissionWatch: com.nendo.argosy.data.permissions.PermissionWatch
+    private val permissionWatch: com.nendo.argosy.data.permissions.PermissionWatch,
+    private val romMRepository: com.nendo.argosy.data.remote.romm.RomMRepository
 ) {
     companion object {
         private const val EMULATOR_KILL_DELAY_MS = 500L
@@ -412,10 +413,8 @@ class GameLaunchDelegate @Inject constructor(
                     return@launch
                 }
                 val prefs = preferencesRepository.preferences.first()
-                val canSync = resolvedVariantId == null && emulatorId != null && SavePathRegistry.canSyncWithSettings(
-                    emulatorId,
-                    prefs.saveSyncEnabled
-                )
+                val canSync = resolvedVariantId == null && game.isServerBacked && emulatorId != null &&
+                    SavePathRegistry.canSyncWithSettings(emulatorId, prefs.saveSyncEnabled)
                 android.util.Log.d("GameLaunchDelegate", "launchGame: emulatorPackage=$emulatorPackage, emulatorId=$emulatorId, canSync=$canSync")
 
                 if (canSync) {
@@ -631,7 +630,13 @@ class GameLaunchDelegate @Inject constructor(
                 NotificationText.Res(R.string.notif_gamelaunch_no_emulator)
             )
             is LaunchResult.NoRomFile -> notificationManager.showError(
-                NotificationText.Res(R.string.notif_gamelaunch_no_rom_file)
+                NotificationText.Res(
+                    if (result.needsOriginal) {
+                        R.string.notif_gamelaunch_needs_original
+                    } else {
+                        R.string.notif_gamelaunch_no_rom_file
+                    }
+                )
             )
             is LaunchResult.NoSteamLauncher -> notificationManager.showError(
                 NotificationText.Res(when (result.reason) {
@@ -653,22 +658,33 @@ class GameLaunchDelegate @Inject constructor(
                     NotificationText.Res(R.string.notif_gamelaunch_missing_discs, listOf(discText))
                 )
             }
-            is LaunchResult.MissingBios -> notificationManager.showError(
-                if (result.missingFileGroups.isNotEmpty()) {
-                    NotificationText.Res(
-                        R.string.notif_gamelaunch_missing_bios_files,
-                        listOf(
-                            result.platformName,
-                            result.missingFileGroups.joinToString(", ") { it.joinToString(" / ") }
+            is LaunchResult.MissingBios -> {
+                val serverConfigured = romMRepository.serverState.value.isConfigured
+                notificationManager.showError(
+                    if (result.missingFileGroups.isNotEmpty()) {
+                        NotificationText.Res(
+                            if (serverConfigured) {
+                                R.string.notif_gamelaunch_missing_bios_files
+                            } else {
+                                R.string.notif_gamelaunch_missing_bios_files_local
+                            },
+                            listOf(
+                                result.platformName,
+                                result.missingFileGroups.joinToString(", ") { it.joinToString(" / ") }
+                            )
                         )
-                    )
-                } else {
-                    NotificationText.Res(
-                        R.string.notif_gamelaunch_missing_bios_folder,
-                        listOf(result.platformName, result.missingFolder.orEmpty())
-                    )
-                }
-            )
+                    } else {
+                        NotificationText.Res(
+                            if (serverConfigured) {
+                                R.string.notif_gamelaunch_missing_bios_folder
+                            } else {
+                                R.string.notif_gamelaunch_missing_bios_folder_local
+                            },
+                            listOf(result.platformName, result.missingFolder.orEmpty())
+                        )
+                    }
+                )
+            }
             is LaunchResult.NoScummVMGameId -> notificationManager.showError(
                 NotificationText.Res(R.string.notif_gamelaunch_no_scummvm_id, listOf(result.gameName))
             )

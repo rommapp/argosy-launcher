@@ -12,7 +12,7 @@
     <string name="setup_library_romm_row_title">RomM में साइन इन करें</string>
     <string name="setup_library_romm_row_subtitle">आपकी लाइब्रेरी, सेव और खेलने का समय, सिंक किए हुए</string>
     <string name="setup_library_local_row_title">इस डिवाइस के गेम इस्तेमाल करें</string>
-    <string name="setup_library_local_row_unavailable">उपलब्ध नहीं</string>
+    <string name="setup_library_local_row_subtitle">एक फ़ोल्डर स्कैन करें और गेम की जानकारी और बॉक्स आर्ट भरें</string>
     <string name="setup_library_context_downloads">आपकी लाइब्रेरी से गेम डाउनलोड करता है</string>
     <string name="setup_library_context_saves">खेलने से पहले और बाद में सेव सिंक करता है</string>
     <string name="setup_library_context_play_time">सभी डिवाइस पर खेलने का समय रखता है</string>

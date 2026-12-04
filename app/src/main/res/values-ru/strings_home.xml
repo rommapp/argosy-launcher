@@ -170,7 +170,8 @@
     <string name="home_empty_pinned_row">Нет игр в %1$s</string>
     <string name="home_empty_title">Пока нет игр</string>
     <string name="home_empty_message_configured">Синхронизируйте библиотеку, чтобы начать</string>
-    <string name="home_empty_message_unconfigured">Подключитесь к серверу Rom Manager в настройках, чтобы начать</string>
+    <string name="home_empty_message_offline">Ваш сервер не в сети. Библиотека синхронизируется, когда он снова станет доступен</string>
+    <string name="home_empty_message_local">Добавьте игры в папку игр, затем просканируйте её в настройках</string>
     <string name="home_empty_sync_hint">Синхронизировать библиотеку</string>
 
     <string name="home_quick_actions_heading">БЫСТРЫЕ ДЕЙСТВИЯ</string>
@@ -187,9 +188,12 @@
     <string name="home_quick_actions_active_variant">Активный вариант</string>
     <string name="home_quick_actions_refresh_data">Обновить данные</string>
     <string name="home_quick_actions_resync_platform">Пересинхронизировать платформу</string>
+    <string name="home_quick_actions_resync_platform_offline">Недоступно, пока сервер не в сети</string>
     <string name="home_quick_actions_delete_download">Удалить загрузку</string>
+    <string name="home_quick_actions_delete_local_game">Удалить игру</string>
     <string name="home_quick_actions_remove_from_home">Убрать с главного экрана</string>
     <string name="home_quick_actions_remove_from_library">Удалить из библиотеки</string>
+    <string name="home_quick_actions_remove_original">Удалить исходный файл</string>
     <string name="home_quick_actions_hide">Скрыть</string>
     <string name="home_quick_actions_move_to_display">Перенести на дисплей %1$d</string>
     <string name="home_quick_actions_close_game">Закрыть игру</string>
@@ -265,6 +269,7 @@
     <string name="home_notice_extraction_failed">Не удалось распаковать. Откройте страницу игры, чтобы повторить.</string>
     <string name="home_notice_apk_install_failed">Не удалось установить APK</string>
     <string name="home_notice_download_deleted">Загрузка удалена</string>
+    <string name="home_notice_game_deleted">Игра удалена</string>
 
     <string name="home_notice_recommendations_updated">Подборка обновлена</string>
     <string name="home_notice_recommendations_insufficient">Недостаточно игр для формирования рекомендаций</string>

@@ -1,6 +1,8 @@
 package com.nendo.argosy.domain.usecase.storage
 
 import com.nendo.argosy.core.storage.StorageVolumeType
+import com.nendo.argosy.data.emulator.NativeBuildApp
+import com.nendo.argosy.data.emulator.hasRemovableOriginal
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.GameDiscDao
 import com.nendo.argosy.data.local.dao.GameFileDao
@@ -88,7 +90,9 @@ data class GameStorageBreakdown(
     val platformName: String? = null,
     val lastPlayed: Instant? = null,
     val playTimeMinutes: Int = 0,
-    val playableInPeanuts: Boolean = false
+    val nativeAppName: String? = null,
+    val leavesLibraryOnDelete: Boolean = false,
+    val canRemoveOriginal: Boolean = false
 ) {
     val hasSoundtrack: Boolean get() = buckets.any { it.bucket == GameStorageBucket.SOUNDTRACK }
     val isLocalOnly: Boolean get() = source == GameSource.LOCAL_ONLY
@@ -111,8 +115,16 @@ data class GameDeleteSummary(
     val title: String,
     val hasSoundtrack: Boolean,
     val unsyncedSaves: Int,
-    val playableInPeanuts: Boolean = false
+    val nativeAppName: String? = null,
+    val leavesLibraryOnDelete: Boolean = false
 )
+
+/**
+ * The display name of the native app [game] plays in from its build, or null when it is not
+ * built for one.
+ */
+fun nativeAppNameOf(game: GameEntity): String? =
+    if (game.playableInPeanuts) NativeBuildApp.forPlatform(game.platformSlug)?.displayName else null
 
 private val BUCKET_ORDER = listOf(
     GameStorageBucket.BASE, GameStorageBucket.UPDATES, GameStorageBucket.DLC,
@@ -155,7 +167,8 @@ class GameStorageBreakdownUseCase @Inject constructor(
             title = game.title,
             hasSoundtrack = breakdown?.hasSoundtrack == true,
             unsyncedSaves = saveCacheDao.countNeedingRemoteSyncForGame(gameId),
-            playableInPeanuts = game.playableInPeanuts
+            nativeAppName = nativeAppNameOf(game),
+            leavesLibraryOnDelete = game.source.isUserLibrary
         )
     }
 
@@ -248,7 +261,9 @@ class GameStorageBreakdownUseCase @Inject constructor(
             files = entries,
             lastPlayed = game.lastPlayed,
             playTimeMinutes = game.playTimeMinutes,
-            playableInPeanuts = game.playableInPeanuts
+            nativeAppName = nativeAppNameOf(game),
+            leavesLibraryOnDelete = game.source.isUserLibrary,
+            canRemoveOriginal = hasRemovableOriginal(game.playableInPeanuts, game.localPath)
         )
     }
 

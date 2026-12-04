@@ -38,12 +38,13 @@ class ConfigureEmulatorUseCase @Inject constructor(
     }
 
     suspend fun setForPlatform(platformId: Long, platformSlug: String, emulator: InstalledEmulator?) {
-        val existing = emulatorConfigDao.getDefaultForPlatform(platformId)
-        emulatorConfigDao.clearPlatformDefaults(platformId)
+        val target = emulatorConfigDao.getSettingsPlatformId(platformId)
+        val existing = emulatorConfigDao.getDefaultForPlatform(target)
+        emulatorConfigDao.clearPlatformDefaults(target)
 
         if (emulator != null) {
             val config = EmulatorConfigEntity(
-                platformId = platformId,
+                platformId = target,
                 gameId = null,
                 packageName = emulator.def.packageName,
                 displayName = emulator.def.displayName,
@@ -70,10 +71,11 @@ class ConfigureEmulatorUseCase @Inject constructor(
     }
 
     suspend fun setAdHocForPlatform(platformId: Long, packageName: String, displayName: String) {
-        val existing = emulatorConfigDao.getDefaultForPlatform(platformId)
-        emulatorConfigDao.clearPlatformDefaults(platformId)
+        val target = emulatorConfigDao.getSettingsPlatformId(platformId)
+        val existing = emulatorConfigDao.getDefaultForPlatform(target)
+        emulatorConfigDao.clearPlatformDefaults(target)
         val config = EmulatorConfigEntity(
-            platformId = platformId,
+            platformId = target,
             gameId = null,
             packageName = packageName,
             displayName = displayName,
@@ -120,12 +122,13 @@ class ConfigureEmulatorUseCase @Inject constructor(
     }
 
     suspend fun setCoreForPlatform(platformId: Long, coreId: String?) {
-        val existing = emulatorConfigDao.getDefaultForPlatform(platformId)
+        val target = emulatorConfigDao.getSettingsPlatformId(platformId)
+        val existing = emulatorConfigDao.getDefaultForPlatform(target)
         if (existing != null) {
-            emulatorConfigDao.updateCoreNameForPlatform(platformId, coreId)
+            emulatorConfigDao.updateCoreNameForPlatform(target, coreId)
         } else {
             val config = EmulatorConfigEntity(
-                platformId = platformId,
+                platformId = target,
                 gameId = null,
                 packageName = null,
                 displayName = null,
@@ -137,12 +140,13 @@ class ConfigureEmulatorUseCase @Inject constructor(
     }
 
     suspend fun setExtensionForPlatform(platformId: Long, extension: String?) {
-        val existing = emulatorConfigDao.getDefaultForPlatform(platformId)
+        val target = emulatorConfigDao.getSettingsPlatformId(platformId)
+        val existing = emulatorConfigDao.getDefaultForPlatform(target)
         if (existing != null) {
-            emulatorConfigDao.updatePreferredExtension(platformId, extension ?: "")
+            emulatorConfigDao.updatePreferredExtension(target, extension ?: "")
         } else {
             val config = EmulatorConfigEntity(
-                platformId = platformId,
+                platformId = target,
                 gameId = null,
                 packageName = null,
                 displayName = null,
@@ -197,13 +201,14 @@ class ConfigureEmulatorUseCase @Inject constructor(
     }
 
     suspend fun setControllerTypesForPlatform(platformId: Long, encoded: String?) {
-        val existing = emulatorConfigDao.getDefaultForPlatform(platformId)
+        val target = emulatorConfigDao.getSettingsPlatformId(platformId)
+        val existing = emulatorConfigDao.getDefaultForPlatform(target)
         if (existing != null) {
-            emulatorConfigDao.updateControllerTypesForPlatform(platformId, encoded)
+            emulatorConfigDao.updateControllerTypesForPlatform(target, encoded)
         } else if (encoded != null) {
             emulatorConfigDao.insert(
                 EmulatorConfigEntity(
-                    platformId = platformId,
+                    platformId = target,
                     gameId = null,
                     packageName = null,
                     displayName = null,
@@ -276,13 +281,14 @@ class ConfigureEmulatorUseCase @Inject constructor(
     }
 
     suspend fun setUseFileUriForPlatform(platformId: Long, useFileUri: Boolean) {
-        val existing = emulatorConfigDao.getDefaultForPlatform(platformId)
+        val target = emulatorConfigDao.getSettingsPlatformId(platformId)
+        val existing = emulatorConfigDao.getDefaultForPlatform(target)
         if (existing != null) {
-            emulatorConfigDao.updateUseFileUriForPlatform(platformId, useFileUri)
+            emulatorConfigDao.updateUseFileUriForPlatform(target, useFileUri)
         } else {
             emulatorConfigDao.insert(
                 EmulatorConfigEntity(
-                    platformId = platformId,
+                    platformId = target,
                     gameId = null,
                     packageName = null,
                     displayName = null,
@@ -295,13 +301,14 @@ class ConfigureEmulatorUseCase @Inject constructor(
     }
 
     suspend fun setDisplayTargetForPlatform(platformId: Long, displayTarget: String?) {
-        val existing = emulatorConfigDao.getDefaultForPlatform(platformId)
+        val target = emulatorConfigDao.getSettingsPlatformId(platformId)
+        val existing = emulatorConfigDao.getDefaultForPlatform(target)
         if (existing != null) {
-            emulatorConfigDao.updateDisplayTargetForPlatform(platformId, displayTarget)
+            emulatorConfigDao.updateDisplayTargetForPlatform(target, displayTarget)
         } else {
             emulatorConfigDao.insert(
                 EmulatorConfigEntity(
-                    platformId = platformId,
+                    platformId = target,
                     gameId = null,
                     packageName = null,
                     displayName = null,

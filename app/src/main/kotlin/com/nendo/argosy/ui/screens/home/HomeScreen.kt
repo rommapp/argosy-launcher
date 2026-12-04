@@ -50,6 +50,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.RemoveCircleOutline
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Favorite
@@ -78,6 +79,7 @@ import com.nendo.argosy.ui.icons.InputIcons
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -508,7 +510,8 @@ fun HomeScreen(
         dsmForFocus?.focusPickerOpen
             ?: remember { kotlinx.coroutines.flow.MutableStateFlow(false) }
         ).collectAsState()
-    val previewBlocked = videoPreviewBlocked || focusPickerOpen || uiState.showGameMenu ||
+    val launchTakeover = columnsLaunchTakeover(enabled = isColumns)
+    val previewBlocked = videoPreviewBlocked || launchTakeover != null || focusPickerOpen || uiState.showGameMenu ||
         uiState.appBarMenu != null ||
         uiState.showAddToCollectionModal || uiState.showCreateCollectionDialog ||
         uiState.discPickerState != null || uiState.memcardPickerState != null ||
@@ -595,12 +598,12 @@ fun HomeScreen(
         label = "railOffsetX"
     )
 
-    val columnsTakeoverProgress by animateFloatAsState(
-        targetValue = if (isColumns && uiState.videoPreviewPhase.isExpanded) 1f else 0f,
-        animationSpec = motionSpec(tween(Motion.durationMedium, easing = Motion.argosyEase)),
-        label = "columnsTakeover"
+    val columnsTakeover = rememberColumnsTakeoverProgress(
+        videoExpanded = isColumns && uiState.videoPreviewPhase.isExpanded,
+        launch = launchTakeover
     )
     var focusedColumnBounds by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
+    var focusedHeroSpec by remember { mutableStateOf<com.nendo.argosy.data.model.HeroFocusSpec?>(null) }
     OfferColumnsLaunchHero(
         enabled = isColumns && !uiState.videoPreviewPhase.isExpanded,
         item = uiState.columns.focusedItem,
@@ -1078,7 +1081,7 @@ fun HomeScreen(
                         }
                         isColumns && !uiState.columns.isLoaded -> LoadingState()
                         isColumns && uiState.columns.columns.isEmpty() -> EmptyState(
-                            isRommConfigured = uiState.isRommConfigured,
+                            serverState = uiState.serverState,
                             currentRow = HomeRow.Continue,
                             isPinnedLoading = false,
                             onSync = { viewModel.syncFromRomm() }
@@ -1110,8 +1113,9 @@ fun HomeScreen(
                                 }
                             },
                             modifier = Modifier.fillMaxSize(),
-                            takeoverProgress = { columnsTakeoverProgress },
+                            takeoverProgress = { columnsTakeover.push },
                             focusedBackground = { item, frame ->
+                                SideEffect { focusedHeroSpec = frame.spec }
                                 HomeColumnHero(item, frame)
                                 Box(
                                     Modifier
@@ -1138,7 +1142,7 @@ fun HomeScreen(
                                 else -> null
                             }
                             EmptyState(
-                                isRommConfigured = uiState.isRommConfigured,
+                                serverState = uiState.serverState,
                                 currentRow = uiState.currentRow,
                                 isPinnedLoading = pinId != null && pinId in uiState.pinnedGamesLoading,
                                 onSync = { viewModel.syncFromRomm() }
@@ -1587,7 +1591,7 @@ fun HomeScreen(
             HomeColumnsTakeover(
                 uiState = uiState,
                 columnBounds = { focusedColumnBounds },
-                progress = { columnsTakeoverProgress },
+                progress = { columnsTakeover.box },
                 onReady = { videoId ->
                     viewModel.activateVideoPreview(
                         videoId,
@@ -1613,14 +1617,16 @@ fun HomeScreen(
                 onCoverLoaded = viewModel::extractGradientForGame
             )
         }
+        ColumnsLaunchTakeoverArt(takeover = launchTakeover, heroSpec = focusedHeroSpec, progress = columnsTakeover)
 
         Box(
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .fillMaxWidth()
                 .graphicsLayer {
-                    translationY = -columnsTakeoverProgress * size.height
-                    alpha = 1f - columnsTakeoverProgress
+                    val push = columnsTakeover.push
+                    translationY = -push * size.height
+                    alpha = 1f - push
                 }
                 .then(swipeGestureModifier)
                 .onSizeChanged { size ->
@@ -1719,6 +1725,7 @@ fun HomeScreen(
                     game = focusedGame,
                     isDownloadPaused = downloadIndicators.value[focusedGame.id]?.isPaused == true,
                     isPlatformRow = uiState.currentRow is HomeRow.Platform,
+                    serverState = uiState.serverState,
                     focusIndex = uiState.gameMenuFocusIndex,
                     onDismiss = { viewModel.toggleGameMenu() },
                     onPrimaryAction = {
@@ -1768,6 +1775,10 @@ fun HomeScreen(
                     onDelete = {
                         viewModel.toggleGameMenu()
                         viewModel.deleteLocalFile(focusedGame.id)
+                    },
+                    onRemoveOriginal = {
+                        viewModel.toggleGameMenu()
+                        viewModel.removeOriginal(focusedGame.id)
                     },
                     onRemoveFromHome = {
                         viewModel.toggleGameMenu()
@@ -2258,7 +2269,7 @@ private fun LoadingState() {
 
 @Composable
 private fun EmptyState(
-    isRommConfigured: Boolean,
+    serverState: com.nendo.argosy.data.remote.romm.ServerState,
     currentRow: HomeRow,
     isPinnedLoading: Boolean,
     onSync: () -> Unit
@@ -2312,17 +2323,21 @@ private fun EmptyState(
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(modifier = Modifier.height(Dimens.spacingSm))
+                val isOnline = serverState == com.nendo.argosy.data.remote.romm.ServerState.ONLINE
                 Text(
-                    text = if (isRommConfigured) {
-                        stringResource(R.string.home_empty_message_configured)
-                    } else {
-                        stringResource(R.string.home_empty_message_unconfigured)
+                    text = when (serverState) {
+                        com.nendo.argosy.data.remote.romm.ServerState.ONLINE ->
+                            stringResource(R.string.home_empty_message_configured)
+                        com.nendo.argosy.data.remote.romm.ServerState.CONFIGURED_OFFLINE ->
+                            stringResource(R.string.home_empty_message_offline)
+                        com.nendo.argosy.data.remote.romm.ServerState.NOT_CONFIGURED ->
+                            stringResource(R.string.home_empty_message_local)
                     },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center
                 )
-                if (isRommConfigured) {
+                if (isOnline) {
                     Spacer(modifier = Modifier.height(Dimens.spacingMd))
                     FooterHint(
                         button = InputButton.A,
@@ -2339,6 +2354,7 @@ private fun GameSelectOverlay(
     game: HomeGameUi,
     isDownloadPaused: Boolean,
     isPlatformRow: Boolean,
+    serverState: com.nendo.argosy.data.remote.romm.ServerState,
     focusIndex: Int,
     onDismiss: () -> Unit,
     onPrimaryAction: () -> Unit,
@@ -2358,6 +2374,7 @@ private fun GameSelectOverlay(
     onRefresh: () -> Unit,
     onResyncPlatform: () -> Unit,
     onDelete: () -> Unit,
+    onRemoveOriginal: () -> Unit,
     onRemoveFromHome: () -> Unit,
     onRemoveFromLibrary: () -> Unit,
     onHide: () -> Unit
@@ -2385,7 +2402,13 @@ private fun GameSelectOverlay(
     val activeVariantLabel = stringResource(R.string.home_quick_actions_active_variant)
     val refreshDataLabel = stringResource(R.string.home_quick_actions_refresh_data)
     val resyncPlatformLabel = stringResource(R.string.home_quick_actions_resync_platform)
-    val deleteDownloadLabel = stringResource(R.string.home_quick_actions_delete_download)
+    val resyncPlatformOfflineNote = stringResource(R.string.home_quick_actions_resync_platform_offline)
+    val deleteDownloadLabel = if (game.isUserLibrary) {
+        stringResource(R.string.home_quick_actions_delete_local_game)
+    } else {
+        stringResource(R.string.home_quick_actions_delete_download)
+    }
+    val removeOriginalLabel = stringResource(R.string.home_quick_actions_remove_original)
     val removeFromHomeLabel = stringResource(R.string.home_quick_actions_remove_from_home)
     val removeFromLibraryLabel = stringResource(R.string.home_quick_actions_remove_from_library)
     val hideLabel = stringResource(R.string.home_quick_actions_hide)
@@ -2396,6 +2419,8 @@ private fun GameSelectOverlay(
         val icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
         val label: String,
         val isDangerous: Boolean = false,
+        val isEnabled: Boolean = true,
+        val note: String? = null,
         val onClick: () -> Unit
     )
 
@@ -2447,8 +2472,17 @@ private fun GameSelectOverlay(
         if (game.isRommGame || game.isAndroidApp) {
             add(MenuEntry(Icons.Default.Refresh, refreshDataLabel, onClick = onRefresh))
         }
-        if (isPlatformRow && game.platformId > 0) {
-            add(MenuEntry(Icons.Default.Refresh, resyncPlatformLabel, onClick = onResyncPlatform))
+        if (isPlatformRow && serverState.isConfigured && game.platformId > 0) {
+            val online = serverState == com.nendo.argosy.data.remote.romm.ServerState.ONLINE
+            add(
+                MenuEntry(
+                    Icons.Default.Refresh,
+                    resyncPlatformLabel,
+                    isEnabled = online,
+                    note = resyncPlatformOfflineNote.takeUnless { online },
+                    onClick = onResyncPlatform
+                )
+            )
         }
     }
     val dangerousOptions = buildList {
@@ -2459,6 +2493,16 @@ private fun GameSelectOverlay(
                     deleteDownloadLabel,
                     isDangerous = true,
                     onClick = onDelete
+                )
+            )
+        }
+        if (game.canRemoveOriginal) {
+            add(
+                MenuEntry(
+                    Icons.Default.DeleteSweep,
+                    removeOriginalLabel,
+                    isDangerous = true,
+                    onClick = onRemoveOriginal
                 )
             )
         }
@@ -2520,6 +2564,8 @@ private fun GameSelectOverlay(
                         icon = entry.icon,
                         label = entry.label,
                         isFocused = focusIndex == index,
+                        isEnabled = entry.isEnabled,
+                        note = entry.note,
                         onClick = entry.onClick
                     )
                 }
@@ -2549,6 +2595,8 @@ private fun MenuOption(
     label: String,
     isFocused: Boolean = false,
     isDangerous: Boolean = false,
+    isEnabled: Boolean = true,
+    note: String? = null,
     onClick: () -> Unit
 ) {
     val theme = LocalArgosyTheme.current
@@ -2557,18 +2605,23 @@ private fun MenuOption(
         isFocused -> theme.focusAccent.copy(alpha = 0.15f)
         else -> Color.Transparent
     }
-    val contentColor = when {
+    val baseColor = when {
         isDangerous && isFocused ->
             theme.focusLabelFor(theme.destructive, backgroundColor.compositeOver(theme.surfaceElevated))
         isDangerous -> theme.destructive
         isFocused -> theme.focusLabel
         else -> MaterialTheme.colorScheme.onSurface
     }
+    val contentColor = if (isEnabled) {
+        baseColor
+    } else {
+        baseColor.copy(alpha = com.nendo.argosy.ui.theme.generated.ComponentDefaults.QuickPanel.disabledContentAlpha)
+    }
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickableNoFocus(onClick = onClick)
+            .clickableNoFocus(enabled = isEnabled, onClick = onClick)
             .background(backgroundColor, RoundedCornerShape(Dimens.radiusMd))
             .padding(horizontal = Dimens.radiusLg, vertical = Dimens.spacingSm + Dimens.borderMedium),
         verticalAlignment = Alignment.CenterVertically,
@@ -2582,10 +2635,19 @@ private fun MenuOption(
                 modifier = Modifier.size(Dimens.iconSm)
             )
         }
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyMedium,
-            color = contentColor
-        )
+        Column {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodyMedium,
+                color = contentColor
+            )
+            if (note != null) {
+                Text(
+                    text = note,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
     }
 }

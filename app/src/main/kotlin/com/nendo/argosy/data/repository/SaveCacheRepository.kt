@@ -33,6 +33,13 @@ data class PendingSyncCounts(
     val total: Int get() = pendingUploads + pendingDownloads
 }
 
+data class LocalHistoryCounts(
+    val saves: Int,
+    val states: Int
+) {
+    val total: Int get() = saves + states
+}
+
 @Singleton
 class SaveCacheRepository @Inject constructor(
     @ApplicationContext private val context: Context,
@@ -59,6 +66,16 @@ class SaveCacheRepository @Inject constructor(
         PendingSyncCounts(
             pendingUploads = saveCacheDao.countNeedingRemoteSync(),
             pendingDownloads = saveSyncDao.countByStatus(SaveSyncEntity.STATUS_SERVER_NEWER)
+        )
+    }
+
+    /**
+     * Cached saves and states of games without a server copy, including rows whose game is gone.
+     */
+    suspend fun getLocalHistoryCounts(): LocalHistoryCounts = withContext(Dispatchers.IO) {
+        LocalHistoryCounts(
+            saves = saveCacheDao.countLocalHistory(),
+            states = stateCacheDao.countLocalHistory()
         )
     }
 

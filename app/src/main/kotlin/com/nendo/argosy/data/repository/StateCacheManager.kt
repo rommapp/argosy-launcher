@@ -18,6 +18,7 @@ import com.nendo.argosy.data.local.dao.SaveCacheDao
 import com.nendo.argosy.data.local.dao.SaveSyncDao
 import com.nendo.argosy.data.local.dao.StateCacheDao
 import com.nendo.argosy.data.local.dao.StateTombstoneDao
+import com.nendo.argosy.data.local.dao.isServerBacked
 import com.nendo.argosy.data.local.entity.StateTombstoneEntity
 import com.nendo.argosy.data.local.entity.PendingSyncQueueEntity
 import com.nendo.argosy.data.local.entity.StateCacheEntity
@@ -232,7 +233,7 @@ class StateCacheManager @Inject constructor(
         }
 
         val now = Instant.now()
-        val ownerUserId = ownerUserIdOverride ?: syncPreferencesRepository.getRommUserId()
+        val ownerUserId = ownerUserIdOverride ?: historyOwner(gameId)
         val relativeDir = stateRelativeDir(ownerUserId, gameId, platformSlug, channelName, coreId)
         val coreDir = File(cacheBaseDir, relativeDir)
 
@@ -522,7 +523,8 @@ class StateCacheManager @Inject constructor(
         if (source.slotNumber == targetSlot) return@withContext false
         val sourceFile = getCacheFile(source) ?: return@withContext false
 
-        val ownerUserId = source.ownerUserId ?: syncPreferencesRepository.getRommUserId()
+        val serverBacked = isServerBacked(source.gameId)
+        val ownerUserId = source.ownerUserId ?: historyOwner(source.gameId)
         val occupant = stateCacheDao.getBySlotAndCore(
             gameId = source.gameId,
             emulatorId = source.emulatorId,
@@ -562,7 +564,7 @@ class StateCacheManager @Inject constructor(
                     cachePath = "$relativeDir/$targetName",
                     screenshotPath = targetScreenshotPath,
                     rommSaveId = null,
-                    syncStatus = StateCacheEntity.STATUS_PENDING_UPLOAD,
+                    syncStatus = StateCacheEntity.STATUS_PENDING_UPLOAD.takeIf { serverBacked },
                     serverUpdatedAt = null,
                     lastUploadedHash = null,
                     ownerUserId = ownerUserId
@@ -684,11 +686,11 @@ class StateCacheManager @Inject constructor(
     }
 
     /**
-     * Trims one account's state history for a game. The budget is per account, so an account
-     * filling its slots cannot evict another's states for the same rom, and the rows selected for
-     * deletion are named by id rather than re-derived so the delete cannot widen past them.
+     * Trims one account's state history for a game against that account's own budget, deleting
+     * only the rows it selected by id. A game that is not server-backed is never trimmed.
      */
     suspend fun pruneOldCaches(gameId: Long, ownerUserId: Long?) = withContext(Dispatchers.IO) {
+        if (!isServerBacked(gameId)) return@withContext
         val prefs = preferencesRepository.userPreferences.first()
         val limit = prefs.saveCacheLimit
 
@@ -1495,8 +1497,15 @@ class StateCacheManager @Inject constructor(
     }
 
     suspend fun markForUpload(stateId: Long) {
+        val state = stateCacheDao.getById(stateId) ?: return
+        if (!isServerBacked(state.gameId)) return
         stateCacheDao.updateSyncStatus(stateId, StateCacheEntity.STATUS_PENDING_UPLOAD)
     }
+
+    private suspend fun isServerBacked(gameId: Long): Boolean = gameDao.isServerBacked(gameId)
+
+    private suspend fun historyOwner(gameId: Long): Long? =
+        if (isServerBacked(gameId)) syncPreferencesRepository.getRommUserId() else null
 
     suspend fun getByRommSaveId(rommSaveId: Long): StateCacheEntity? =
         stateCacheDao.getByRommSaveId(rommSaveId, syncPreferencesRepository.getRommUserId())

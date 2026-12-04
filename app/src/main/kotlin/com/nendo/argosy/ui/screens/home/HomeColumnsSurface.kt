@@ -110,7 +110,7 @@ internal fun HomeColumnsSurface(
                     .weight(tier.stripWeight)
             )
             if (config.showInfoBand) {
-                val bandDrop = Dimens.spacingXxl
+                val bandGap = Dimens.spacingMd
                 HomeColumnsBand(
                     uiState = uiState,
                     tier = tier,
@@ -120,9 +120,7 @@ internal fun HomeColumnsSurface(
                         .fillMaxWidth()
                         .weight(tier.bandWeight)
                         .graphicsLayer {
-                            val progress = takeoverProgress()
-                            alpha = 1f - progress
-                            translationY = progress * bandDrop.toPx()
+                            translationY = takeoverProgress() * (size.height + bandGap.toPx())
                         }
                         .padding(horizontal = tier.bandPadding)
                 )

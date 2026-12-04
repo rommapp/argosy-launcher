@@ -1,6 +1,8 @@
 package com.nendo.argosy.ui.screens.home
 
 import android.graphics.Bitmap
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
@@ -18,11 +20,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -42,14 +47,17 @@ import com.nendo.argosy.ui.common.ExpandingClipShape
 import com.nendo.argosy.ui.common.rememberFileImageModel
 import com.nendo.argosy.ui.components.GameTitle
 import com.nendo.argosy.ui.components.GameVideoPlayer
+import com.nendo.argosy.ui.components.launch.LaunchHeroTakeover
 import com.nendo.argosy.ui.screens.home.delegates.VideoPreviewPhase
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.Motion
+import com.nendo.argosy.ui.theme.motionSpec
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.util.clickableNoFocus
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 
 @Composable
 internal fun HomeColumnsTakeover(
@@ -159,6 +167,49 @@ internal fun HomeColumnsTakeover(
             )
         }
     }
+}
+
+internal data class ColumnsTakeoverMove(val target: Float, val snaps: Boolean)
+
+internal fun columnsTakeoverMove(
+    videoExpanded: Boolean,
+    launch: LaunchHeroTakeover?,
+    previousLaunch: LaunchHeroTakeover?
+): ColumnsTakeoverMove {
+    val expanded = videoExpanded || launch != null
+    return ColumnsTakeoverMove(
+        target = if (expanded) 1f else 0f,
+        snaps = !expanded && previousLaunch?.handedOff == true
+    )
+}
+
+internal fun columnsTakeoverBox(fraction: Float): Float = Motion.argosyEase.transform(fraction)
+
+internal fun columnsTakeoverPush(fraction: Float): Float = Motion.emphasizedDecelerate.transform(fraction)
+
+@Stable
+internal class ColumnsTakeoverProgress(private val linear: State<Float>) {
+    val fraction: Float get() = linear.value
+    val box: Float get() = columnsTakeoverBox(linear.value)
+    val push: Float get() = columnsTakeoverPush(linear.value)
+}
+
+@Composable
+internal fun rememberColumnsTakeoverProgress(videoExpanded: Boolean, launch: LaunchHeroTakeover?): ColumnsTakeoverProgress {
+    val progress = remember { Animatable(0f) }
+    val spec by rememberUpdatedState(motionSpec(tween<Float>(Motion.durationMedium, easing = LinearEasing)))
+    val currentVideoExpanded by rememberUpdatedState(videoExpanded)
+    val currentLaunch by rememberUpdatedState(launch)
+    LaunchedEffect(progress) {
+        var previousLaunch: LaunchHeroTakeover? = null
+        snapshotFlow { currentVideoExpanded to currentLaunch }.collectLatest { (video, launchNow) ->
+            val move = columnsTakeoverMove(video, launchNow, previousLaunch)
+            previousLaunch = launchNow
+            if (move.snaps) progress.snapTo(move.target) else progress.animateTo(move.target, spec)
+        }
+    }
+    val linear = progress.asState()
+    return remember(linear) { ColumnsTakeoverProgress(linear) }
 }
 
 @Composable

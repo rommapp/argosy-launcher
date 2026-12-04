@@ -7,7 +7,6 @@ import com.nendo.argosy.domain.usecase.collection.CategoryType
 import com.nendo.argosy.domain.usecase.collection.GetGamesByCategoryUseCase
 import com.nendo.argosy.domain.usecase.collection.IsPinnedUseCase
 import com.nendo.argosy.domain.usecase.collection.PinCollectionUseCase
-import com.nendo.argosy.domain.usecase.collection.RefreshAllCollectionsUseCase
 import com.nendo.argosy.domain.usecase.collection.UnpinCollectionUseCase
 import com.nendo.argosy.domain.usecase.download.DownloadGameUseCase
 import com.nendo.argosy.R
@@ -56,7 +55,6 @@ data class VirtualCategoryUiState(
     val listing: GameSetListing = GameSetListing(),
     val layout: GameSetLayout = GameSetLayout(),
     val filter: GameSetFilterUi = GameSetFilterUi(),
-    val isRefreshing: Boolean = false,
     val focusedIndex: Int = 0,
     val scrollTrigger: Int = 0,
     val isPinned: Boolean = false,
@@ -114,7 +112,6 @@ private data class CategoryFocus(
 
 private data class CategoryFlags(
     val isPinned: Boolean,
-    val isRefreshing: Boolean,
     val downloadProgress: DownloadAllProgress,
     val overlayLetter: String,
     val overlayVisible: Boolean
@@ -127,7 +124,6 @@ class VirtualCategoryViewModel @Inject constructor(
     private val isPinnedUseCase: IsPinnedUseCase,
     private val pinCollectionUseCase: PinCollectionUseCase,
     private val unpinCollectionUseCase: UnpinCollectionUseCase,
-    private val refreshAllCollectionsUseCase: RefreshAllCollectionsUseCase,
     private val downloadGameUseCase: DownloadGameUseCase,
     private val notificationManager: NotificationManager,
     private val positions: VirtualBrowsePositions,
@@ -154,17 +150,14 @@ class VirtualCategoryViewModel @Inject constructor(
 
     private val _focus = MutableStateFlow(CategoryFocus(index = positions.get(stickyKey)))
     private val _isPinned = MutableStateFlow(false)
-    private val _isRefreshing = MutableStateFlow(false)
     private val _downloadAllProgress = MutableStateFlow(DownloadAllProgress())
     private val _options = MutableStateFlow(CategoryOptionsState())
     private var optionsOpenJob: Job? = null
     private val _overlayLetter = MutableStateFlow("")
     private val _overlayVisible = MutableStateFlow(false)
-    private var lastRefreshTime = 0L
     private var overlayJob: Job? = null
 
     companion object {
-        private const val REFRESH_DEBOUNCE_MS = 30_000L
         private const val DOWNLOAD_ALL_COOLDOWN_MS = 180_000L
     }
 
@@ -187,12 +180,11 @@ class VirtualCategoryViewModel @Inject constructor(
 
     private val flags = combine(
         _isPinned,
-        _isRefreshing,
         _downloadAllProgress,
         _overlayLetter,
         _overlayVisible
-    ) { isPinned, isRefreshing, progress, letter, visible ->
-        CategoryFlags(isPinned, isRefreshing, progress, letter, visible)
+    ) { isPinned, progress, letter, visible ->
+        CategoryFlags(isPinned, progress, letter, visible)
     }
 
     private val core = combine(
@@ -209,7 +201,6 @@ class VirtualCategoryViewModel @Inject constructor(
             listing = listing,
             layout = layout,
             filter = filter,
-            isRefreshing = flags.isRefreshing,
             focusedIndex = clamped,
             scrollTrigger = focus.scrollTrigger,
             isPinned = flags.isPinned,
@@ -318,19 +309,6 @@ class VirtualCategoryViewModel @Inject constructor(
                 pinCollectionUseCase.pinVirtual(categoryType, category)
             }
             _isPinned.value = !isPinned
-        }
-    }
-
-    fun refresh() {
-        val now = System.currentTimeMillis()
-        if (now - lastRefreshTime < REFRESH_DEBOUNCE_MS) return
-        if (_isRefreshing.value) return
-
-        lastRefreshTime = now
-        viewModelScope.launch {
-            _isRefreshing.value = true
-            refreshAllCollectionsUseCase()
-            _isRefreshing.value = false
         }
     }
 
@@ -538,8 +516,7 @@ class VirtualCategoryViewModel @Inject constructor(
 
         override fun onMenu(): InputResult {
             if (isBlocked(uiState.value)) return InputResult.HANDLED
-            refresh()
-            return InputResult.HANDLED
+            return InputResult.UNHANDLED
         }
 
         override fun onPrevTrigger(): InputResult = sectionJump(-1)

@@ -28,6 +28,7 @@ import com.nendo.argosy.ui.util.verticalEdgeFade
 @Composable
 fun NavRingPopup(
     enabled: List<String>,
+    hidden: Set<String>,
     focusIndex: Int,
     heldToken: String?,
     onFocus: (Int) -> Unit,
@@ -40,11 +41,12 @@ fun NavRingPopup(
 ) {
     val listState = rememberLazyListState()
     val haptics = LocalHapticFeedback.current
-    val rows = remember(enabled) { NavRing.rows(enabled) }
+    val rows = remember(enabled, hidden) { NavRing.rows(enabled, hidden) }
+    val shown = remember(enabled, hidden) { NavRing.visible(enabled, hidden) }
 
     val dragState = rememberDragReorderState(
         listState = listState,
-        canDrag = { key -> key is String && key in enabled },
+        canDrag = { key -> key is String && key in shown },
         onLift = { key ->
             haptics.performHapticFeedback(HapticFeedbackType.LongPress)
             onLiftAt(key as String)
@@ -73,7 +75,7 @@ fun NavRingPopup(
         ) {
             itemsIndexed(rows, key = { _, token -> token }) { index, token ->
                 val page = NavRing.page(token)
-                val isEnabled = token in enabled
+                val isEnabled = token in shown
                 RegionPickerItem(
                     name = page?.let { stringResource(it.labelRes) }.orEmpty(),
                     rank = if (isEnabled) index else null,

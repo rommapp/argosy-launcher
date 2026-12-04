@@ -16,6 +16,14 @@ object LocalPlatformIds {
     const val BATTLENET = -11L
     const val ITCH = -12L
     const val GAMEJOLT = -13L
+
+    /**
+     * Highest id a platform row created by the local ROM scan can hold. Every id at or below it
+     * names a scanned ROM platform; the fixed ids above sit between it and RomM's positive ids.
+     */
+    const val LOCAL_ROM_CEILING = -1000L
+
+    fun isLocalRomPlatform(platformId: Long): Boolean = platformId <= LOCAL_ROM_CEILING
 }
 
 /**
@@ -447,7 +455,7 @@ object PlatformDefinitions {
         PlatformDef("wii", "Wii", "Wii", setOf("wbfs", "iso", "rvz", "gcz", "ciso", "wia", "wad", "zip", "7z"), 120),
         PlatformDef("wiiu", "Wii U", "Wii U", setOf("wud", "wux", "rpx", "wua", "zip", "7z"), 125),
         PlatformDef("switch", "Switch", "Switch", setOf("nsp", "xci", "nsz", "xcz", "zip", "7z"), 130),
-        PlatformDef("switch2", "Switch 2", "Switch 2", setOf("nup"), 131),
+        PlatformDef("switch2", "Switch 2", "Switch 2", setOf("nsp", "xci", "nsz", "xcz", "nup"), 131),
 
         // =====================================================================
         // NINTENDO HANDHELDS (150-199) - Chronological order

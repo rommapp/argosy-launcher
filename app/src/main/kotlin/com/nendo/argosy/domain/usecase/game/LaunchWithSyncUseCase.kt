@@ -20,6 +20,7 @@ import com.nendo.argosy.domain.model.SyncState
 import com.nendo.argosy.domain.usecase.state.PreLaunchStateSyncUseCase
 import com.nendo.argosy.util.Logger
 import com.nendo.argosy.util.SafeCoroutineScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -146,6 +147,19 @@ class LaunchWithSyncUseCase @Inject constructor(
         }
     }
 
+    private suspend fun checkDiskLocally(game: GameEntity, channelName: String?, secureSaves: Boolean) {
+        val emulatorPackage = emulatorResolver.getEmulatorPackageForGame(game.id, game.platformId, game.platformSlug) ?: return
+        val emulatorId = emulatorResolver.resolveEmulatorId(emulatorPackage) ?: return
+        try {
+            val disk = saveSyncRepository.checkDiskBeforeLaunch(game.id, emulatorId, channelName, secureSaves)
+            Logger.debug(TAG, "[SaveSync] PRE_LAUNCH gameId=${game.id} | local disk check=${disk::class.simpleName}")
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Logger.error(TAG, "Local disk check failed for gameId=${game.id}", e)
+        }
+    }
+
     private suspend fun syncStatesQuietly(gameId: Long, emulatorPackage: String, channelName: String?) {
         runCatching { syncStatesOnSessionEndUseCase.adoptOffSessionStates(gameId, emulatorPackage, queueUploads = false) }
             .onFailure { Logger.error(TAG, "Off-session state adoption failed for gameId=$gameId", it) }
@@ -209,14 +223,16 @@ class LaunchWithSyncUseCase @Inject constructor(
         }
 
         val prefs = preferencesRepository.userPreferences.first()
-        if (!prefs.saveSyncEnabled) {
+        val game = gameDao.getById(gameId)
+        if (game != null) checkDiskLocally(game, channelName, prefs.secureSaves)
+
+        if (!prefs.saveSyncEnabled || game?.isServerBacked == false) {
             emit(SyncProgress.Skipped)
             return@flow
         }
 
         emit(SyncProgress.PreLaunch.CheckingSave(channelName))
 
-        val game = gameDao.getById(gameId)
         if (game == null || game.rommId == null) {
             emit(SyncProgress.PreLaunch.CheckingSave(channelName, found = false))
             emit(SyncProgress.Skipped)

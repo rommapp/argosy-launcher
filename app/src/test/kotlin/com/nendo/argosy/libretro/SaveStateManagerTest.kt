@@ -2,8 +2,10 @@ package com.nendo.argosy.libretro
 
 import android.util.Log
 import com.nendo.argosy.data.emulator.EmulatorRegistry
+import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.SaveCacheDao
 import com.nendo.argosy.data.local.dao.SaveSyncDao
+import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.SaveCacheEntity
 import com.nendo.argosy.data.repository.ActiveSaveDiskJudge
 import com.nendo.argosy.data.repository.ActiveSaveRepository
@@ -41,13 +43,16 @@ class SaveStateManagerTest {
     private val saveCacheDao: SaveCacheDao = mockk(relaxed = true)
     private val saveSyncDao: SaveSyncDao = mockk(relaxed = true)
     private val ownership: SaveOwnershipTracker = mockk(relaxed = true)
-    private val judge = ActiveSaveDiskJudge(saveCacheDao, saveSyncDao, ownership)
+    private val gameDao: GameDao = mockk(relaxed = true)
+    private val judge = ActiveSaveDiskJudge(saveCacheDao, saveSyncDao, ownership, gameDao)
 
     @Before
     fun stubJudgeInputs() {
         coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any()) } returns null
         coEvery { saveCacheDao.getAllByGameChannelAndHash(any(), any(), any(), any()) } returns emptyList()
         coEvery { ownership.claim(any(), any()) } returns SaveClaim.Unowned
+        coEvery { ownership.otherGameAt(any(), any(), any()) } returns null
+        coEvery { gameDao.getById(any()) } returns mockk<GameEntity> { every { isServerBacked } returns true }
     }
 
     private fun manager(

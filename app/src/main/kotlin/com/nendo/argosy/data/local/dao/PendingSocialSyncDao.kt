@@ -72,6 +72,9 @@ interface PendingSocialSyncDao {
     @Query("SELECT COUNT(*) FROM pending_social_sync WHERE ownerUserId IS NULL")
     suspend fun countUnowned(): Int
 
+    @Query("DELETE FROM pending_social_sync WHERE ownerUserId IS NULL")
+    suspend fun deleteUnowned()
+
     @Query("UPDATE pending_social_sync SET ownerUserId = :ownerUserId WHERE ownerUserId IS NULL")
     suspend fun adoptUnowned(ownerUserId: Long)
 }

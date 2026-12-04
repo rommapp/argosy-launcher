@@ -153,6 +153,7 @@
     <string name="notif_gamelaunch_busy_launching">Un autre jeu est encore en cours de lancement</string>
     <string name="notif_gamelaunch_running_copy_not_closed">Ce jeu est toujours ouvert et n\'a pas pu être fermé</string>
     <string name="notif_gamelaunch_no_rom_file">Fichier ROM introuvable</string>
+    <string name="notif_gamelaunch_needs_original">Seule la compilation native de ce jeu est présente. Cet émulateur a besoin de son fichier d\'origine.</string>
     <string name="notif_gamelaunch_no_steam_launcher">Lanceur Steam non installé</string>
     <string name="notif_gamelaunch_no_steam_launcher_installed">Aucun lanceur Steam installé. Installez-en un dans Réglages &gt; Steam.</string>
     <string name="notif_steam_link_no_launcher_installed">Aucun lanceur Steam installé. Installez-en un dans Réglages &gt; Steam.</string>
@@ -163,9 +164,10 @@
     <string name="notif_gamelaunch_missing_discs">Disques manquants : %1$s. Consultez la fiche du jeu pour réparer.</string>
     <string name="notif_gamelaunch_missing_bios_files">%1$s ne peut pas démarrer sans son BIOS : %2$s. Argosy n\'a trouvé aucun de ces fichiers dans son dossier BIOS. Téléchargez le firmware de %1$s depuis votre serveur RomM dans Paramètres > Fichiers BIOS, puis relancez.</string>
     <string name="notif_gamelaunch_missing_bios_folder">%1$s ne peut pas démarrer sans dump de BIOS. Argosy n\'a trouvé aucun fichier dans son dossier BIOS %2$s. Téléchargez le firmware de %1$s depuis votre serveur RomM dans Paramètres > Fichiers BIOS, puis relancez.</string>
+    <string name="notif_gamelaunch_missing_bios_files_local">%1$s ne peut pas démarrer sans son BIOS : %2$s. Placez le fichier dans un dossier nommé bios dans votre dossier de jeux, puis sélectionnez Paramètres > Fichiers BIOS > Rechercher les fichiers BIOS sur cet appareil.</string>
+    <string name="notif_gamelaunch_missing_bios_folder_local">%1$s ne peut pas démarrer sans dump de BIOS. Argosy n\'a trouvé aucun fichier dans son dossier BIOS %2$s. Placez le dump dans un dossier nommé bios dans le dossier de la plateforme de votre dossier de jeux, puis sélectionnez Paramètres > Fichiers BIOS > Rechercher les fichiers BIOS sur cet appareil.</string>
     <string name="notif_gamelaunch_no_scummvm_id">Fichier .scummvm manquant pour %1$s</string>
-    <string name="notif_gamelaunch_no_android_app">Application Android non installée : %1$s</string>
-    <string name="notif_gamelaunch_disc_launch_failed">Échec du lancement du disque</string>
+    <string name="notif_gamelaunch_no_android_app">Application Android non installée : %1$s</string>    <string name="notif_gamelaunch_disc_launch_failed">Échec du lancement du disque</string>
     <string name="notif_gamelaunch_launch_failed">Échec du lancement</string>
 
     <string name="notif_social_share_screenshot_soon_quickaction">Le partage de capture d\'écran arrive bientôt</string>

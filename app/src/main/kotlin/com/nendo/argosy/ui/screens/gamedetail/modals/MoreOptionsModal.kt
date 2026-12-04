@@ -10,12 +10,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Album
 import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.FolderSpecial
 import androidx.compose.material.icons.filled.RemoveCircleOutline
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.LibraryMusic
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Star
@@ -131,6 +133,11 @@ private fun MoreOptionAction.toMenuEntry(
         context.getString(R.string.gamedetail_more_options_refresh_data),
         action = this
     )
+    MoreOptionAction.MatchGame -> MoreMenuEntry.Option(
+        Icons.Default.Search,
+        context.getString(R.string.gamedetail_more_options_match_game),
+        action = this
+    )
     MoreOptionAction.AddToCollection -> MoreMenuEntry.Option(
         Icons.Default.FolderSpecial,
         context.getString(R.string.gamedetail_more_options_add_to_collection),
@@ -151,9 +158,16 @@ private fun MoreOptionAction.toMenuEntry(
                     R.string.gamedetail_more_options_unlink_launcher_fallback
                 )
             )
+            game.isLocalOnly -> context.getString(R.string.gamedetail_more_options_delete_local_game)
             else -> context.getString(R.string.gamedetail_more_options_delete_download)
         },
         isDangerous = !game.isExternallyManaged,
+        action = this
+    )
+    MoreOptionAction.RemoveOriginal -> MoreMenuEntry.Option(
+        icon = Icons.Default.DeleteSweep,
+        label = context.getString(R.string.gamedetail_more_options_remove_original),
+        isDangerous = true,
         action = this
     )
     MoreOptionAction.RemoveFromLibrary -> MoreMenuEntry.Option(
@@ -189,6 +203,7 @@ fun MoreOptionsModal(
     launchDisplayIndex: Int = 0,
     offersDownload: Boolean = false,
     hasMusic: Boolean = false,
+    canRemoveOriginal: Boolean = false,
     onAction: (MoreOptionAction) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -197,6 +212,7 @@ fun MoreOptionsModal(
             isDownloaded = isDownloaded,
             playableWithoutFile = playableWithoutFile,
             isRommGame = game.isRommGame,
+            isLocalOnly = game.isLocalOnly,
             isAndroidApp = game.isAndroidApp,
             isSteamGame = game.isSteamGame,
             canRemoveFromLibrary = game.canRemoveFromLibrary,
@@ -210,7 +226,8 @@ fun MoreOptionsModal(
             platformSlug = game.platformSlug,
             launchDisplayCount = launchDisplayNumbers.size,
             offersDownload = offersDownload,
-            hasMusic = hasMusic
+            hasMusic = hasMusic,
+            canRemoveOriginal = canRemoveOriginal
         )
     )
 
@@ -219,6 +236,7 @@ fun MoreOptionsModal(
         var dividerAdded = false
         actions.forEach { action ->
             val isTailAction = action is MoreOptionAction.Delete ||
+                action is MoreOptionAction.RemoveOriginal ||
                 action is MoreOptionAction.RemoveFromLibrary ||
                 action is MoreOptionAction.ToggleHide
             if (isTailAction && !dividerAdded) {

@@ -144,7 +144,8 @@ class GameLaunchDelegateTest {
         connectedControllerTracker = connectedControllerTracker,
         preLaunchRecapStep = preLaunchRecapStep,
         backgroundGameLaunch = background,
-        permissionWatch = permissionWatch
+        permissionWatch = permissionWatch,
+        romMRepository = mockk(relaxed = true)
     )
 
     @Test

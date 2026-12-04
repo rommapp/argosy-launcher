@@ -113,6 +113,7 @@ class GameDetailViewModel @Inject constructor(
     private val gameNavigationContext: GameNavigationContext,
     private val configureEmulatorUseCase: ConfigureEmulatorUseCase,
     private val romMRepository: RomMRepository,
+    private val providerArtSource: com.nendo.argosy.data.metadata.ProviderArtSource,
     private val soundManager: SoundFeedbackManager,
     private val gameActions: GameActionsDelegate,
     private val gameLaunchDelegate: GameLaunchDelegate,
@@ -137,6 +138,7 @@ class GameDetailViewModel @Inject constructor(
     private val moreOptionsDelegate: MoreOptionsDelegate,
     private val perGameSettingsDelegate: PerGameSettingsDelegate,
     val speedrunSplitsDelegate: com.nendo.argosy.ui.screens.gamedetail.delegates.SpeedrunSplitsDelegate,
+    val metadataMatchDelegate: com.nendo.argosy.ui.screens.gamedetail.delegates.MetadataMatchDelegate,
     private val socialRepository: com.nendo.argosy.data.social.SocialRepository,
     private val steamLauncherLinkController: com.nendo.argosy.data.steam.SteamLauncherLinkController,
     private val variantScanner: com.nendo.argosy.data.scanner.VariantScanner,
@@ -169,7 +171,8 @@ class GameDetailViewModel @Inject constructor(
     private val sessionStateStore by lazy { com.nendo.argosy.data.preferences.SessionStateStore(context) }
 
     val gameConfirm = com.nendo.argosy.ui.common.GameConfirmController(
-        gameActions::deleteDownloadConfirm, gameActions::hideConfirm, viewModelScope
+        gameActions::deleteDownloadConfirm, gameActions::hideConfirm, viewModelScope,
+        gameActions::removeOriginalConfirm
     )
 
     private val _uiState = MutableStateFlow(GameDetailUiState())
@@ -716,6 +719,8 @@ class GameDetailViewModel @Inject constructor(
             }
             val playableWithoutFile = playableInPeanuts && localStatus != GameDownloadStatus.DOWNLOADED
             val downloadStatus = if (playableWithoutFile) GameDownloadStatus.DOWNLOADED else localStatus
+            val canRemoveOriginal = localStatus == GameDownloadStatus.DOWNLOADED &&
+                com.nendo.argosy.data.emulator.hasRemovableOriginal(playableInPeanuts, game.localPath)
 
             var siblingIds = gameNavigationContext.getGameIds()
             if (siblingIds.isEmpty() || !siblingIds.contains(gameId)) {
@@ -729,13 +734,14 @@ class GameDetailViewModel @Inject constructor(
             val cachedAchievements = achievementDelegate.achievements.value
 
             val emulatorId = emulatorResolver.getEmulatorIdForGame(gameId, game.platformId, game.platformSlug)
-            val canManageSaves = prefs.saveSyncEnabled &&
+            val serverBacked = game.isServerBacked
+            val historyManageable = prefs.saveSyncEnabled || !serverBacked
+            val canManageSaves = historyManageable &&
                 downloadStatus == GameDownloadStatus.DOWNLOADED &&
-                game.rommId != null &&
                 emulatorId != null &&
                 SavePathRegistry.getConfig(emulatorId) != null
 
-            val canManageStates = prefs.saveSyncEnabled &&
+            val canManageStates = historyManageable &&
                 downloadStatus == GameDownloadStatus.DOWNLOADED &&
                 emulatorId != null &&
                 stateSupportResolver.supportsStates(
@@ -753,7 +759,7 @@ class GameDetailViewModel @Inject constructor(
                     emulatorId!!,
                     activeSaveChannel,
                     activeSave?.cachedAt?.toEpochMilli(),
-                    includeServer = com.nendo.argosy.util.NetworkUtils.isOnline(context)
+                    includeServer = serverBacked && com.nendo.argosy.util.NetworkUtils.isOnline(context)
                 )
             } else null
 
@@ -812,6 +818,7 @@ class GameDetailViewModel @Inject constructor(
                     dlcFiles = dlcFilesUi,
                     hasManageableFiles = manageableFileCount > 0,
                     playableWithoutFile = playableWithoutFile,
+                    canRemoveOriginal = canRemoveOriginal,
                     hasVariants = hasVariants,
                     hasSiblingGroup = hasSiblingGroup,
                     siblingGameIds = siblingIds,
@@ -1423,6 +1430,7 @@ class GameDetailViewModel @Inject constructor(
             isDownloaded = state.downloadStatus == GameDownloadStatus.DOWNLOADED,
             playableWithoutFile = state.playableWithoutFile,
             isRommGame = state.game?.isRommGame == true,
+            isLocalOnly = state.game?.isLocalOnly == true,
             isAndroidApp = state.game?.isAndroidApp == true,
             isSteamGame = state.game?.isSteamGame == true,
             canRemoveFromLibrary = state.game?.canRemoveFromLibrary == true,
@@ -1436,7 +1444,8 @@ class GameDetailViewModel @Inject constructor(
             platformSlug = state.game?.platformSlug,
             launchDisplayCount = state.launchDisplayNumbers.size,
             offersDownload = state.stream?.leads == true,
-            hasMusic = state.hasGameMusic
+            hasMusic = state.hasGameMusic,
+            canRemoveOriginal = state.canRemoveOriginal
         )
     }
 
@@ -1532,6 +1541,13 @@ class GameDetailViewModel @Inject constructor(
             MoreOptionAction.Files -> showFilesPicker()
             MoreOptionAction.RefreshData -> refreshAndroidOrRommData()
             MoreOptionAction.RefreshTitleId -> refreshTitleId()
+            MoreOptionAction.MatchGame -> {
+                toggleMoreOptions()
+                val gameId = currentGameId
+                metadataMatchDelegate.open(viewModelScope, gameId, _uiState.value.game?.title.orEmpty()) {
+                    viewModelScope.launch { loadGame(gameId) }
+                }
+            }
             MoreOptionAction.SpeedrunSplits -> {
                 toggleMoreOptions()
                 speedrunSplitsDelegate.open(viewModelScope, currentGameId, _uiState.value.game?.title ?: "")
@@ -1555,6 +1571,15 @@ class GameDetailViewModel @Inject constructor(
                         gameConfirm.requestDelete(gameId) { withSoundtrack ->
                             downloadDelegate.deleteLocalFile(viewModelScope, gameId, withSoundtrack) { loadGame(gameId) }
                         }
+                    }
+                }
+            }
+            MoreOptionAction.RemoveOriginal -> {
+                toggleMoreOptions()
+                val gameId = currentGameId
+                gameConfirm.requestRemoveOriginal(gameId) {
+                    viewModelScope.launch {
+                        if (gameActions.removeOriginal(gameId)) loadGame(gameId)
                     }
                 }
             }
@@ -1762,15 +1787,21 @@ class GameDetailViewModel @Inject constructor(
     fun syncSavesNow() {
         if (_uiState.value.isSyncingSaves) return
         val game = _uiState.value.game ?: return
-        saveManagement.syncCurrentChannel(
-            scope = viewModelScope,
-            gameId = currentGameId,
-            platformId = game.platformId,
-            platformSlug = game.platformSlug,
-            channelName = _uiState.value.saveChannel.activeChannel,
-            onLoadingChange = { syncing -> _uiState.update { it.copy(isSyncingSaves = syncing) } },
-            onSyncStatusChanged = ::handleSaveStatusChanged
-        )
+        viewModelScope.launch {
+            if (gameRepository.getById(currentGameId)?.isServerBacked != true) {
+                showSaveCacheDialog()
+                return@launch
+            }
+            saveManagement.syncCurrentChannel(
+                scope = viewModelScope,
+                gameId = currentGameId,
+                platformId = game.platformId,
+                platformSlug = game.platformSlug,
+                channelName = _uiState.value.saveChannel.activeChannel,
+                onLoadingChange = { syncing -> _uiState.update { it.copy(isSyncingSaves = syncing) } },
+                onSyncStatusChanged = ::handleSaveStatusChanged
+            )
+        }
     }
 
     fun dismissDeleteLegacyConfirmation() = saveManagement.saveChannelDelegate.dismissDeleteLegacyConfirmation()
@@ -1806,10 +1837,11 @@ class GameDetailViewModel @Inject constructor(
             val game = state.game ?: return@launch
             val emulatorId = emulatorResolver.getEmulatorIdForGame(currentGameId, game.platformId, game.platformSlug)
                 ?: return@launch
+            val serverBacked = gameRepository.getById(currentGameId)?.isServerBacked == true
             val fresh = saveManagement.loadSaveStatusInfo(
                 currentGameId, emulatorId, event.channelName,
                 event.timestamp ?: state.saveStatusInfo?.activeSaveTimestamp,
-                includeServer = com.nendo.argosy.util.NetworkUtils.isOnline(context)
+                includeServer = serverBacked && com.nendo.argosy.util.NetworkUtils.isOnline(context)
             )
             if (fresh != null) {
                 _uiState.update { it.copy(saveStatusInfo = fresh) }
@@ -2046,13 +2078,15 @@ class GameDetailViewModel @Inject constructor(
         pickerModalDelegate.setArtCandidates(withRevertTile(slot, overriddenArtSlots(), candidates), error)
 
     private suspend fun loadServerArt(slot: ArtSlot): List<ArtCandidate> {
-        val rommId = gameRepository.getById(currentGameId)?.rommId ?: return emptyList()
-        return when (val result = romMRepository.getServerArt(rommId, slot)) {
-            is RomMResult.Success -> result.data.map { art ->
-                ArtCandidate(source = art.url, originRes = art.provider.labelRes)
-            }
-            is RomMResult.Error -> emptyList()
+        val gameId = currentGameId
+        val rommId = gameRepository.getById(gameId)?.rommId
+        val romMArt = when (val result = rommId?.let { romMRepository.getServerArt(it, slot) }) {
+            is RomMResult.Success -> result.data
+            is RomMResult.Error, null -> emptyList()
         }
+        return (romMArt + providerArtSource.artFor(gameId, slot))
+            .distinctBy { it.url }
+            .map { art -> ArtCandidate(source = art.url, originRes = art.provider.labelRes) }
     }
 
     private fun offlineArtCandidates(slot: ArtSlot): List<ArtCandidate> =

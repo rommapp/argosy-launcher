@@ -54,6 +54,7 @@ class SaveUploaderTest {
     private val romMApi = mockk<RomMApi>(relaxed = true)
     private val platformHandler = mockk<PlatformSaveHandler>(relaxed = true)
     private val apiClient = mockk<SaveSyncApiClient>(relaxed = true)
+    private val ownershipTracker = mockk<com.nendo.argosy.data.sync.SaveOwnershipTracker>(relaxed = true)
 
     private lateinit var uploader: SaveUploader
 
@@ -90,6 +91,7 @@ class SaveUploaderTest {
         coEvery { apiClient.checkSavesForGame(any(), any()) } returns emptyList()
 
         coEvery { gameDao.getById(gameId) } returns game
+        coEvery { ownershipTracker.otherGameAt(any(), any(), any()) } returns null
         coEvery { emulatorResolver.getEmulatorPackageForGame(any(), any(), any()) } returns null
 
         every { fal.exists(any()) } answers { File(firstArg<String>()).exists() }
@@ -121,7 +123,8 @@ class SaveUploaderTest {
             conflictDetector = conflictDetector,
             saveCacheManager = dagger.Lazy { saveCacheManager },
             syncPreferencesRepository = mockk(relaxed = true),
-            emulatorSaveConfigRepository = mockk(relaxed = true)
+            emulatorSaveConfigRepository = mockk(relaxed = true),
+            saveOwnershipTracker = ownershipTracker
         )
     }
 
@@ -166,6 +169,23 @@ class SaveUploaderTest {
         val result = uploader.uploadSave(gameId, "default", channelName = null)
 
         assertTrue("expected NotConfigured but got $result", result is SaveSyncResult.NotConfigured)
+        coVerify(exactly = 0) { romMApi.uploadSaveWithDevice(any(), any(), any(), any(), any(), any(), any(), any<MultipartBody.Part>(), any()) }
+    }
+
+    @Test
+    fun `a save another game last wrote at the shared path is never uploaded for this game`() = runTest {
+        coEvery {
+            saveSyncDao.getByGameEmulatorAndChannel(gameId, emulatorId, SaveSyncApiClient.AUTOSAVE_SLOT_NAME, any())
+        } returns SaveSyncEntity(
+            id = 11L, gameId = gameId, rommId = rommId, emulatorId = emulatorId,
+            localSavePath = preparedFile.absolutePath, syncStatus = SaveSyncEntity.STATUS_PENDING_UPLOAD
+        )
+        coEvery { ownershipTracker.otherGameAt(preparedFile.absolutePath, emulatorId, gameId) } returns 8L
+
+        val result = uploader.uploadSave(gameId, emulatorId, channelName = null)
+
+        assertTrue("expected NoSaveFound but got $result", result is SaveSyncResult.NoSaveFound)
+        coVerify(exactly = 0) { romMApi.uploadSave(any(), any(), any(), any(), any(), any<MultipartBody.Part>(), any()) }
         coVerify(exactly = 0) { romMApi.uploadSaveWithDevice(any(), any(), any(), any(), any(), any(), any(), any<MultipartBody.Part>(), any()) }
     }
 

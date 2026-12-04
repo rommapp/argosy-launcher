@@ -280,8 +280,6 @@ class HomeTileRepository @Inject constructor(
         return lastPage + 1 to TileRect(0, 0).atLeast(span)
     }
 
-    suspend fun pruneMissingGames() = homeTileDao.deleteTilesForMissingGames()
-
     /**
      * Places [target] on the grid [layout] describes. A paged grid takes the first free spot of its
      * last page, reading left to right then down, or the top-left of a new page when that page is

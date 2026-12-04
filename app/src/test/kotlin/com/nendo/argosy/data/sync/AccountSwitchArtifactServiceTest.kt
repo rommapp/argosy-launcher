@@ -104,4 +104,45 @@ class AccountSwitchArtifactServiceTest {
         coVerify(exactly = 0) { saveSyncRepository.clearSavesForTitle(any(), any(), any()) }
         coVerify(exactly = 0) { saveSyncRepository.clearSaveAtPath(any()) }
     }
+
+    private fun localGame() {
+        coEvery { gameDao.getById(gameId) } returns GameEntity(
+            id = gameId, title = "Burnout 3", sortTitle = "burnout 3", platformId = 1L, platformSlug = "ps2",
+            rommId = null, igdbId = null, localPath = "/roms/ps2/burnout3.iso", source = GameSource.LOCAL_ONLY,
+            saveId = "BASLUS-21050"
+        )
+    }
+
+    @Test
+    fun `a local game's save is never archived or removed and becomes the device's`() = runTest {
+        localGame()
+
+        val result = service.tearDown(row, fromUser, toUser)
+
+        assertEquals(AccountSwitchArtifactService.TeardownResult.NOTHING_TO_DO, result)
+        val last = persisted.last()
+        assertEquals(SaveOwnershipEntity.STATE_STABLE, last.transitionState)
+        assertNull(last.ownerUserId)
+        assertNull(last.pendingOwnerUserId)
+        coVerify(exactly = 0) {
+            saveCacheManager.cacheCurrentSave(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
+        }
+        coVerify(exactly = 0) { saveSyncRepository.clearSavesForTitle(any(), any(), any()) }
+        coVerify(exactly = 0) { saveSyncRepository.clearSaveAtPath(any()) }
+    }
+
+    @Test
+    fun `an interrupted removal of a local game's save is settled on the device instead of finished`() = runTest {
+        localGame()
+
+        val result = service.resumeRemoval(
+            row.copy(transitionState = SaveOwnershipEntity.STATE_RECLAIMED, archivedCacheId = 44L),
+            fromUser
+        )
+
+        assertEquals(AccountSwitchArtifactService.TeardownResult.NOTHING_TO_DO, result)
+        assertEquals(SaveOwnershipEntity.STATE_STABLE, persisted.last().transitionState)
+        assertNull(persisted.last().ownerUserId)
+        coVerify(exactly = 0) { saveSyncRepository.clearSaveAtPath(any()) }
+    }
 }

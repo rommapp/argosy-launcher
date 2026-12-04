@@ -167,6 +167,7 @@ private fun routeApplySectionEntry(vm: SettingsViewModel, section: SettingsSecti
             vm.refreshJellyfinConnection()
         }
         SettingsSection.NAVIDROME -> vm.checkNavidromeConnection()
+        SettingsSection.METADATA_PROVIDERS -> vm.verifyIgdbCredentials()
         SettingsSection.PERMISSIONS -> vm.permissionsDelegate.refreshPermissions()
         SettingsSection.SHADER_STACK -> vm.shaderChainManager.loadChain(
             routeResolveShaderChainSettingsScope(vm._uiState.value).chainJson

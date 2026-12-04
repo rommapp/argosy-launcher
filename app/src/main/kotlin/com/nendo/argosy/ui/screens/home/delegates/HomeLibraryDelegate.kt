@@ -3,8 +3,8 @@ package com.nendo.argosy.ui.screens.home.delegates
 import android.content.Context
 import com.nendo.argosy.R
 import com.nendo.argosy.data.local.entity.GameEntity
-import com.nendo.argosy.data.local.entity.PlatformEntity
 import com.nendo.argosy.data.local.entity.getDisplayName
+import com.nendo.argosy.data.model.PlatformSystem
 import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.model.ResolvedGameArt
 import com.nendo.argosy.data.model.tieredByOwnership
@@ -174,9 +174,9 @@ class HomeLibraryDelegate @Inject constructor(
         val prefs = preferencesRepository.userPreferences.first()
         val installedOnly = prefs.installedOnlyHome
 
-        val allPlatforms = platformRepository.getPlatformsWithGames()
-        val platforms = allPlatforms.withoutOwnRowPlatforms()
-        cachePlatformNames(allPlatforms)
+        val systems = platformRepository.getPlatformSystemsWithGames()
+        val platforms = systems.map { it.platform }.withoutOwnRowPlatforms()
+        cachePlatformNames(systems)
         var favorites = gameRepository.getFavorites()
         val androidGames = gameRepository.getByPlatformSorted(LocalPlatformIds.ANDROID, limit = PLATFORM_ROW_LIMIT)
             .let { if (installedOnly) filterPlayable(it) else it }
@@ -242,10 +242,11 @@ class HomeLibraryDelegate @Inject constructor(
 
     fun observePlatformChanges(scope: CoroutineScope, onPlatformsChanged: (List<HomePlatformUi>, List<HomePlatformUi>) -> Unit) {
         scope.launch {
-            platformRepository.observePlatformsWithGames().collect { platforms ->
-                cachePlatformNames(platforms)
+            platformRepository.observePlatformSystemsWithGames().collect { systems ->
+                cachePlatformNames(systems)
                 val currentPlatforms = _state.value.platforms
-                val newPlatformUis = platforms.withoutOwnRowPlatforms().map { it.toHomePlatformUi(emulatorDetector) }
+                val newPlatformUis = systems.map { it.platform }.withoutOwnRowPlatforms()
+                    .map { it.toHomePlatformUi(emulatorDetector) }
                 onPlatformsChanged(currentPlatforms, newPlatformUis)
                 _state.update { it.copy(platforms = newPlatformUis) }
             }
@@ -345,7 +346,7 @@ class HomeLibraryDelegate @Inject constructor(
         val storedIds = prefs.recommendedGameIds
 
         if (storedIds.isNotEmpty()) {
-            val games = gameRepository.getByIds(storedIds)
+            val games = gameRepository.getListedByIds(storedIds)
             val orderedGames = storedIds.mapNotNull { id -> games.find { it.id == id } }
 
             val displayedGames = orderedGames
@@ -363,7 +364,7 @@ class HomeLibraryDelegate @Inject constructor(
         scope.launch {
             val ids = generateRecommendationsUseCase(forceRegenerate = true)
             if (ids.isNotEmpty()) {
-                val games = gameRepository.getByIds(ids)
+                val games = gameRepository.getListedByIds(ids)
                 val orderedGames = ids.mapNotNull { id -> games.find { it.id == id } }
 
                 val displayedGames = orderedGames
@@ -404,7 +405,7 @@ class HomeLibraryDelegate @Inject constructor(
         if (shouldGenerate) {
             val ids = generateRecommendationsUseCase()
             if (ids.isNotEmpty()) {
-                val games = gameRepository.getByIds(ids)
+                val games = gameRepository.getListedByIds(ids)
                 val orderedGames = ids.mapNotNull { id -> games.find { it.id == id } }
                 _state.update { it.copy(recommendedGames = orderedGames.toUis()) }
             }
@@ -413,9 +414,9 @@ class HomeLibraryDelegate @Inject constructor(
 
     suspend fun loadPlatforms() {
         val installedOnly = preferencesRepository.userPreferences.first().installedOnlyHome
-        val allPlatforms = platformRepository.getPlatformsWithGames()
-        val platforms = allPlatforms.withoutOwnRowPlatforms()
-        cachePlatformNames(allPlatforms)
+        val systems = platformRepository.getPlatformSystemsWithGames()
+        val platforms = systems.map { it.platform }.withoutOwnRowPlatforms()
+        cachePlatformNames(systems)
         val platformUis = platforms.map { it.toHomePlatformUi(emulatorDetector) }
         val androidGames = gameRepository.getByPlatformSorted(LocalPlatformIds.ANDROID, limit = PLATFORM_ROW_LIMIT)
             .let { if (installedOnly) filterPlayable(it) else it }
@@ -871,17 +872,23 @@ class HomeLibraryDelegate @Inject constructor(
      */
     suspend fun resolveTileGames(gameIds: List<Long>): Map<Long, HomeGameUi> {
         if (gameIds.isEmpty()) return emptyMap()
-        return gameRepository.getByIds(gameIds).toUis().associateBy { it.id }
+        return gameRepository.getListedByIds(gameIds).toUis().associateBy { it.id }
     }
 
+    suspend fun platformShortNamesByMember(): Map<Long, String> =
+        platformRepository.getPlatformSystemsWithGames().flatMap { system ->
+            system.memberIds.map { it to system.platform.shortName }
+        }.toMap()
+
     suspend fun platformOptionsForTiles(): List<com.nendo.argosy.ui.components.FeatureSetupOption> =
-        platformRepository.getPlatformsWithGames()
-            .withoutOwnRowPlatforms()
-            .map {
+        platformRepository.getPlatformSystemsWithGames()
+            .filterNot { it.platform.hasOwnRow() }
+            .map { system ->
                 com.nendo.argosy.ui.components.FeatureSetupOption(
-                    id = it.id,
-                    label = it.getDisplayName(),
-                    shortLabel = it.shortName
+                    id = system.platform.id,
+                    label = system.platform.getDisplayName(),
+                    shortLabel = system.platform.shortName,
+                    memberIds = system.memberIds.toSet()
                 )
             }
             .sortedBy { it.label }
@@ -895,9 +902,13 @@ class HomeLibraryDelegate @Inject constructor(
         platformShortName = cachedPlatformShortNames[platformId]
     )
 
-    private fun cachePlatformNames(platforms: List<PlatformEntity>) {
-        cachedPlatformDisplayNames = platforms.associate { it.id to it.getDisplayName() }
-        cachedPlatformShortNames = platforms.associate { it.id to it.shortName }
+    private fun cachePlatformNames(systems: List<PlatformSystem>) {
+        cachedPlatformDisplayNames = systems.flatMap { system ->
+            system.memberIds.map { it to system.platform.getDisplayName() }
+        }.toMap()
+        cachedPlatformShortNames = systems.flatMap { system ->
+            system.memberIds.map { it to system.platform.shortName }
+        }.toMap()
     }
 
     private suspend fun List<GameEntity>.toUis(): List<HomeGameUi> {
@@ -922,5 +933,8 @@ data class RefreshResult(
     val isEmpty: Boolean = false
 )
 
+private fun com.nendo.argosy.data.local.entity.PlatformEntity.hasOwnRow() =
+    id == LocalPlatformIds.STEAM || id == LocalPlatformIds.ANDROID
+
 private fun List<com.nendo.argosy.data.local.entity.PlatformEntity>.withoutOwnRowPlatforms() =
-    filter { it.id != LocalPlatformIds.STEAM && it.id != LocalPlatformIds.ANDROID }
+    filterNot { it.hasOwnRow() }

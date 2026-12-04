@@ -76,8 +76,6 @@
     <string name="collections_detail_hint_options">Параметры</string>
     <string name="collections_detail_hint_options_hold_swap_screens">Параметры, удерживайте, чтобы поменять экраны</string>
     <string name="collections_detail_hint_hold_swap_screens">Удерживайте, чтобы поменять экраны</string>
-    <string name="collections_detail_hint_refreshing">Обновление…</string>
-    <string name="collections_detail_hint_refresh">Обновить</string>
     <string name="collections_detail_hint_filter">Фильтр</string>
     <string name="collections_detail_active_filters_label">Фильтры:</string>
     <string name="collections_detail_empty_filtered_title">Нет игр, подходящих под эти фильтры</string>
@@ -136,8 +134,6 @@
     <string name="collections_category_hint_unpin">Открепить</string>
     <string name="collections_category_hint_pin">Закрепить</string>
     <string name="collections_category_hint_jump">Переход</string>
-    <string name="collections_category_hint_refreshing">Обновление…</string>
-    <string name="collections_category_hint_refresh">Обновить</string>
     <string name="collections_category_hint_filter">Фильтр</string>
     <string name="collections_category_active_filters_label">Фильтры:</string>
     <string name="collections_category_empty_filtered_title">Нет игр, подходящих под эти фильтры</string>

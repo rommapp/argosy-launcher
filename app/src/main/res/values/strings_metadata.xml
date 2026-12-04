@@ -1,0 +1,259 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings home row for the services that identify games and supply their details and art.
+         Noun phrase; same term as setup_metadata_title. -->
+    <string name="settings_main_metadata_title">Metadata providers</string>
+    <!-- Second line of that row. -->
+    <string name="settings_main_metadata_subtitle">Where game details and box art come from</string>
+    <!-- Screen title of the metadata providers page, shown in capitals like every settings title. -->
+    <string name="settings_shell_header_metadata">METADATA PROVIDERS</string>
+    <!-- Breadcrumb for search results inside the metadata providers page. -->
+    <string name="settings_metadata_search_crumb">Metadata providers</string>
+
+    <!-- Group heading for the IGDB game database rows. Product name, never translated. -->
+    <string name="settings_metadata_section_igdb" translatable="false">IGDB</string>
+    <!-- Group heading for the RetroAchievements row. Product name, never translated. -->
+    <string name="settings_metadata_section_ra" translatable="false">RetroAchievements</string>
+    <!-- Group heading for sources that work without any account. -->
+    <string name="settings_metadata_section_free">No account needed</string>
+    <!-- Group heading for the rows that look up, scan for and clean up games. "Library" is the
+         person's games. -->
+    <string name="settings_metadata_section_library">Library</string>
+
+    <!-- Row for the IGDB client ID, a credential from a Twitch developer application. -->
+    <string name="settings_metadata_igdb_client_id_title">Client ID</string>
+    <!-- Second line of that row. Twitch is a product name. -->
+    <string name="settings_metadata_igdb_client_id_subtitle">From your Twitch developer application</string>
+    <!-- Row for the IGDB client secret, the password half of the Twitch credentials. -->
+    <string name="settings_metadata_igdb_secret_title">Client secret</string>
+    <!-- Second line of that row. -->
+    <string name="settings_metadata_igdb_secret_subtitle">Kept on this device only</string>
+    <!-- Row showing whether the stored IGDB credentials work. Noun. -->
+    <string name="settings_metadata_igdb_status_title">Status</string>
+    <!-- Second line of that row: selecting it checks the credentials with Twitch again. -->
+    <string name="settings_metadata_igdb_status_subtitle">Select to check the credentials again</string>
+    <!-- Status value: no IGDB credentials are stored. -->
+    <string name="settings_metadata_igdb_status_not_set_up">Not set up</string>
+    <!-- Status value while Twitch is asked whether the credentials work. -->
+    <string name="settings_metadata_igdb_status_checking">Checking...</string>
+    <!-- Status value: Twitch accepted the credentials. -->
+    <string name="settings_metadata_igdb_status_connected">Connected</string>
+    <!-- Status value: Twitch refused the credentials. -->
+    <string name="settings_metadata_igdb_status_invalid">Invalid credentials</string>
+    <!-- Status value: Twitch could not be contacted. Twitch is a product name. -->
+    <string name="settings_metadata_igdb_status_unreachable">Can\'t reach Twitch</string>
+    <!-- Value of a credential row with nothing stored. -->
+    <string name="settings_metadata_value_not_set">Not set</string>
+    <!-- Value of the secret row once stored. %1$s is the last few characters of the secret. -->
+    <string name="settings_metadata_value_saved">Saved (ends %1$s)</string>
+    <!-- Value of the secret row once stored, when the secret is too short to show its end. -->
+    <string name="settings_metadata_value_saved_short">Saved</string>
+
+    <!-- Row for the RetroAchievements Web API key on the metadata providers page. "Web API key" is
+         the name RetroAchievements gives this key. -->
+    <string name="settings_metadata_ra_key_title">Web API key</string>
+    <!-- Second line of that row. -->
+    <string name="settings_metadata_ra_key_subtitle">Finds games and art by RetroAchievements hash</string>
+
+    <!-- Toggle row for the Hasheous lookup service. Product name, never translated. -->
+    <string name="settings_metadata_hasheous_title" translatable="false">Hasheous</string>
+    <!-- Second line of that toggle. -->
+    <string name="settings_metadata_hasheous_subtitle">Identifies games by their file hash</string>
+    <!-- Toggle row for the libretro-thumbnails art collection. Product name, never translated. -->
+    <string name="settings_metadata_thumbnails_title" translatable="false">libretro-thumbnails</string>
+    <!-- Second line of that toggle. -->
+    <string name="settings_metadata_thumbnails_subtitle">Box art found by game name</string>
+
+    <!-- Action row that looks up games on this device again. Verb phrase. -->
+    <string name="settings_metadata_refresh_title">Refresh metadata</string>
+    <!-- Second line of that row when nothing is running. -->
+    <string name="settings_metadata_refresh_subtitle">Look up games on this device that have no match yet</string>
+    <!-- Second line of that row while the lookup runs. %1$d is how many games were checked, %2$d
+         how many there are; the plural form follows the total. -->
+    <plurals name="settings_metadata_refresh_progress">
+        <item quantity="one">Checked %1$d of %2$d game</item>
+        <item quantity="other">Checked %1$d of %2$d games</item>
+    </plurals>
+
+    <!-- Action row that looks through the game folder for game files not in the library yet.
+         Verb phrase. -->
+    <string name="settings_metadata_scan_title">Scan for games</string>
+    <!-- Second line of that row when nothing is running. -->
+    <string name="settings_metadata_scan_subtitle">Add new game files from your game folder</string>
+    <!-- Second line of that row when no game folder has been chosen. The row does nothing then. -->
+    <string name="settings_metadata_scan_no_folder">No game folder is set</string>
+    <!-- Second line of that row while the folder is being read, before any game is looked up. -->
+    <string name="settings_metadata_scan_looking">Looking for new files...</string>
+    <!-- Second line of that row while games are looked up. %1$d is how many were checked, %2$d how
+         many there are; the plural form follows the total. -->
+    <plurals name="settings_metadata_scan_progress">
+        <item quantity="one">Checked %1$d of %2$d game</item>
+        <item quantity="other">Checked %1$d of %2$d games</item>
+    </plurals>
+    <!-- Second line of that row after a scan that could not read the game folder, for example an
+         SD card that was not mounted. -->
+    <string name="settings_metadata_scan_unreachable">The game folder could not be read, so no games were marked missing</string>
+    <!-- Second line of that row after a scan that found none of the games' files. Argosy then
+         assumes storage was not ready rather than that every file was deleted. -->
+    <string name="settings_metadata_scan_all_missing">None of your games\' files were found, so none were marked missing</string>
+    <!-- Title of the window that asks how far a scan should go. -->
+    <string name="settings_metadata_scan_modal_title">Scan for games</string>
+    <!-- Choice in that window: only add files that are new. Verb phrase. -->
+    <string name="settings_metadata_scan_mode_new_title">Find new games</string>
+    <!-- Line under that choice. -->
+    <string name="settings_metadata_scan_mode_new_subtitle">Adds files that are not in your library yet</string>
+    <!-- Choice in that window: add new files and look up every game on this device again.
+         Verb phrase. -->
+    <string name="settings_metadata_scan_mode_update_title">Find new games and update matched games</string>
+    <!-- Line under that choice. "Matched by hand" means games the person picked a match for. -->
+    <string name="settings_metadata_scan_mode_update_subtitle">Also looks up every game on this device again and replaces its details. Games you matched by hand stay as they are.</string>
+
+    <!-- Row that opens the list of games whose file is no longer on this device. "ROMs" are game
+         files. -->
+    <string name="settings_metadata_missing_title">Missing ROMs</string>
+    <!-- Second line of that row. %d is how many games are missing their file. -->
+    <plurals name="settings_metadata_missing_subtitle">
+        <item quantity="one">%d game whose file is gone</item>
+        <item quantity="other">%d games whose files are gone</item>
+    </plurals>
+    <!-- Screen title of the missing ROMs page, shown in capitals like every settings title. -->
+    <string name="settings_shell_header_missing_roms">MISSING ROMS</string>
+    <!-- Row shown on that page when no game is missing its file. -->
+    <string name="settings_missing_empty_title">No missing games</string>
+    <!-- Second line of that row. -->
+    <string name="settings_missing_empty_subtitle">Every game on this device still has its file</string>
+    <!-- Action row that searches this device's storage for the files of every listed game. -->
+    <string name="settings_missing_find_all_title">Find all on this device</string>
+    <!-- Second line of that row when nothing is running. -->
+    <string name="settings_missing_find_all_subtitle">Looks for these files in this device\'s storage</string>
+    <!-- Second line of a row while the search runs. %d is how many files were looked at so far. -->
+    <plurals name="settings_missing_searching">
+        <item quantity="one">Searched %d file...</item>
+        <item quantity="other">Searched %d files...</item>
+    </plurals>
+    <!-- Second line of the find-all row after a search. %1$d is how many games got their file back,
+         %2$d how many were searched for; the plural form follows the total. -->
+    <plurals name="settings_missing_find_result">
+        <item quantity="one">Found %1$d of %2$d game</item>
+        <item quantity="other">Found %1$d of %2$d games</item>
+    </plurals>
+    <!-- Action row that removes every listed game from the library. Verb phrase. -->
+    <string name="settings_missing_delete_all_title">Delete all</string>
+    <!-- Second line of that row. -->
+    <string name="settings_missing_delete_all_subtitle">Removes these games from your library</string>
+    <!-- Second line of a game row after a search that did not find its file. -->
+    <string name="settings_missing_not_found">Not found on this device</string>
+    <!-- Second line of a game row when Argosy never knew where its file was. -->
+    <string name="settings_missing_no_path">No known location</string>
+    <!-- Choice in the window opened from a game row. Verb phrase. -->
+    <string name="settings_missing_action_find">Find on this device</string>
+    <!-- Choice in the window opened from a game row. Verb phrase. -->
+    <string name="settings_missing_action_delete">Delete from library</string>
+    <!-- Title of the confirmation before one game is removed from the library. -->
+    <string name="settings_missing_delete_title">Delete this game?</string>
+    <!-- Message of that confirmation. %1$s is the game title. -->
+    <string name="settings_missing_delete_message">%1$s leaves your library, along with its achievements, collection places and per-game settings. Save files on this device are kept.</string>
+    <!-- Confirm button of that confirmation. Verb. -->
+    <string name="settings_missing_delete_confirm">Delete</string>
+    <!-- Title of the confirmation before every listed game is removed from the library. -->
+    <string name="settings_missing_delete_all_confirm_title">Delete all missing games?</string>
+    <!-- Message of that confirmation. %d is how many games are removed. -->
+    <plurals name="settings_missing_delete_all_message">
+        <item quantity="one">%d game leaves your library, along with its achievements, collection places and per-game settings. Save files on this device are kept.</item>
+        <item quantity="other">%d games leave your library, along with their achievements, collection places and per-game settings. Save files on this device are kept.</item>
+    </plurals>
+    <!-- Confirm button of that confirmation. Verb phrase. -->
+    <string name="settings_missing_delete_all_confirm">Delete all</string>
+    <!-- Title of the window listing several files that could be a game's file. %1$s is the game
+         title. -->
+    <string name="settings_missing_choice_title">Which file is %1$s?</string>
+
+    <!-- Title of the editor for the IGDB client ID. IGDB is a product name. -->
+    <string name="settings_metadata_igdb_editor_title_client_id">IGDB client ID</string>
+    <!-- Title of the editor for the IGDB client secret. IGDB is a product name. -->
+    <string name="settings_metadata_igdb_editor_title_secret">IGDB client secret</string>
+    <!-- Label of the text field in the client ID editor. -->
+    <string name="settings_metadata_igdb_editor_field_client_id">Client ID</string>
+    <!-- Label of the text field in the client secret editor. -->
+    <string name="settings_metadata_igdb_editor_field_secret">Client secret</string>
+    <!-- Explanation in both IGDB editors. dev.twitch.tv is a web address, never translated. -->
+    <string name="settings_metadata_igdb_editor_message">Register an application at dev.twitch.tv to get a client ID and secret. Argosy keeps them on this device.</string>
+    <!-- Editor button that fills the field from the clipboard. Verb. -->
+    <string name="settings_metadata_igdb_editor_paste">Paste</string>
+    <!-- Editor button that removes the stored value. Verb. -->
+    <string name="settings_metadata_igdb_editor_clear">Clear</string>
+    <!-- Editor button that closes without saving. Verb. -->
+    <string name="settings_metadata_igdb_editor_cancel">Cancel</string>
+    <!-- Editor button that stores the value. Verb. -->
+    <string name="settings_metadata_igdb_editor_save">Save</string>
+    <!-- Message when Paste found no text on the clipboard. -->
+    <string name="settings_metadata_igdb_editor_clipboard_empty">Nothing to paste</string>
+
+    <!-- Title of the setup page for the optional sources of game metadata (descriptions, box art). -->
+    <string name="setup_metadata_title">Metadata providers</string>
+    <!-- Line under that title. Hasheous and libretro-thumbnails are product names. -->
+    <string name="setup_metadata_purpose">Everything here is optional. Without it, Argosy still identifies games with Hasheous and finds box art with libretro-thumbnails.</string>
+    <!-- Field label on that page. IGDB is a product name. -->
+    <string name="setup_metadata_igdb_id_label">IGDB client ID</string>
+    <!-- Field label on that page. IGDB is a product name. -->
+    <string name="setup_metadata_igdb_secret_label">IGDB client secret</string>
+    <!-- Field label on that page. RetroAchievements is a product name; "Web API key" is the name it
+         gives this key. -->
+    <string name="setup_metadata_ra_key_label">RetroAchievements Web API key</string>
+    <!-- Placeholder shown in an empty field on that page. Adjective. -->
+    <string name="setup_metadata_field_placeholder">Optional</string>
+    <!-- Keyboard button that closes the keyboard after typing a credential. -->
+    <string name="setup_metadata_keyboard_submit">Done</string>
+    <!-- Forward button on that page. -->
+    <string name="setup_metadata_button_next">Next</string>
+    <!-- Forward button label while the credentials are checked. -->
+    <string name="setup_metadata_button_checking">Checking...</string>
+    <!-- Error when only one of the two IGDB fields was filled in. -->
+    <string name="setup_metadata_error_igdb_incomplete">Enter both the client ID and the secret, or leave both empty</string>
+    <!-- Error when Twitch refused the IGDB credentials. -->
+    <string name="setup_metadata_error_igdb_invalid">Twitch did not accept these credentials</string>
+    <!-- Error when Twitch could not be contacted. -->
+    <string name="setup_metadata_error_igdb_unreachable">Can\'t reach Twitch. Check the connection, or leave the IGDB fields empty.</string>
+    <!-- Error when RetroAchievements refused the key. -->
+    <string name="setup_metadata_error_ra_rejected">RetroAchievements did not accept this key</string>
+    <!-- Error when RetroAchievements could not be contacted. -->
+    <string name="setup_metadata_error_ra_unreachable">Can\'t reach RetroAchievements</string>
+    <!-- First of three lines describing the sources. Product names, never translated. -->
+    <string name="setup_metadata_context_free">Hasheous and libretro-thumbnails need no account.</string>
+    <!-- Second of three lines describing the sources. -->
+    <string name="setup_metadata_context_igdb">IGDB adds descriptions, genres, release years and screenshots.</string>
+    <!-- Third of three lines describing the sources. -->
+    <string name="setup_metadata_context_ra">A RetroAchievements key finds games by their achievement hash.</string>
+    <!-- Value of the library row on the final setup page when games come from this device. -->
+    <string name="setup_done_library_local">Games on this device</string>
+    <!-- Label of the summary row for the game detail lookup on the final setup page. -->
+    <string name="setup_done_summary_metadata">Metadata</string>
+    <!-- Value of that row while the lookup runs. %1$d is how many games were checked, %2$d how many
+         there are; the plural form follows the total. -->
+    <plurals name="setup_done_metadata_progress">
+        <item quantity="one">Checked %1$d of %2$d</item>
+        <item quantity="other">Checked %1$d of %2$d</item>
+    </plurals>
+    <!-- Value of that row once the lookup has finished. -->
+    <string name="setup_done_metadata_done">Up to date</string>
+
+    <!-- Game details menu row for a game on this device: pick the right game from IGDB search. -->
+    <string name="gamedetail_more_options_match_game">Match a different game</string>
+    <!-- Title of the search window opened by that row. -->
+    <string name="gamedetail_match_title">Match a different game</string>
+    <!-- Placeholder of the search field in that window. -->
+    <string name="gamedetail_match_search_placeholder">Game name</string>
+    <!-- Status line while the search runs. -->
+    <string name="gamedetail_match_loading">Searching...</string>
+    <!-- Status line when the search found nothing. -->
+    <string name="gamedetail_match_empty">No games found. Try a different name.</string>
+    <!-- Status line when the search failed. -->
+    <string name="gamedetail_match_error">The search failed. Check the connection and try again.</string>
+    <!-- Status line when no IGDB credentials are stored. Settings and Metadata providers are the
+         names of screens. IGDB is a product name. -->
+    <string name="gamedetail_match_needs_igdb">Searching needs IGDB credentials. Add them in Settings, under Metadata providers.</string>
+    <!-- Status line while the chosen game is written. -->
+    <string name="gamedetail_match_applying">Saving the match...</string>
+    <!-- Status line when the chosen game could not be written. -->
+    <string name="gamedetail_match_apply_error">The match could not be saved. Try again.</string>
+</resources>

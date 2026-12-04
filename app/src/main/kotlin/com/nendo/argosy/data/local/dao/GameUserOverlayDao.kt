@@ -5,6 +5,7 @@ import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Upsert
 import com.nendo.argosy.data.local.entity.GameUserOverlayEntity
+import com.nendo.argosy.data.local.entity.LOCAL_GAME_IDS_SQL
 import java.time.Instant
 
 data class MirroredPlayTotals(
@@ -496,6 +497,6 @@ interface GameUserOverlayDao {
         applyOverlayToGames(ownerUserId)
     }
 
-    @Query("DELETE FROM game_user_overlay WHERE ownerUserId = :ownerUserId")
+    @Query("DELETE FROM game_user_overlay WHERE ownerUserId = :ownerUserId AND gameId NOT IN ($LOCAL_GAME_IDS_SQL)")
     suspend fun deleteForOwner(ownerUserId: Long)
 }

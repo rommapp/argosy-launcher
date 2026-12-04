@@ -143,6 +143,9 @@ import com.nendo.argosy.ui.screens.settings.sections.MainSettingsSection
 import com.nendo.argosy.ui.screens.settings.sections.PermissionsSection
 import com.nendo.argosy.ui.screens.settings.sections.RASettingsSection
 import com.nendo.argosy.ui.screens.settings.sections.RAWebApiKeyModal
+import com.nendo.argosy.ui.screens.settings.sections.IgdbCredentialModal
+import com.nendo.argosy.ui.screens.settings.sections.MetadataProvidersSection
+import com.nendo.argosy.ui.screens.settings.sections.MissingRomsSection
 import com.nendo.argosy.ui.screens.settings.sections.ShaderStackSection
 import com.nendo.argosy.ui.screens.settings.sections.SocialSection
 import com.nendo.argosy.ui.screens.settings.sections.SteamSection
@@ -718,6 +721,8 @@ fun SettingsScreen(
                         SettingsSection.NAVIDROME -> NavidromeSection(uiState, viewModel)
                         SettingsSection.NETWORK_BLUETOOTH -> NetworkSection(viewModel)
                         SettingsSection.RETRO_ACHIEVEMENTS -> RASettingsSection(uiState, viewModel)
+                        SettingsSection.METADATA_PROVIDERS -> MetadataProvidersSection(uiState, viewModel)
+                        SettingsSection.MISSING_ROMS -> MissingRomsSection(uiState, viewModel)
                         SettingsSection.STORAGE -> StorageSection(uiState, viewModel)
                         SettingsSection.STORAGE_GAMES -> StorageGamesSection(uiState, viewModel)
                         SettingsSection.STORAGE_MEDIA -> StorageMediaSection(uiState, viewModel)
@@ -1121,7 +1126,11 @@ fun SettingsScreen(
         ArgosyConfirmModalHost(
             visible = uiState.storage.showPurgeAllConfirm,
             title = stringResource(R.string.settings_shell_modal_reset_library_title),
-            message = stringResource(R.string.settings_shell_modal_reset_library_message),
+            message = withLocalHistoryWarning(
+                stringResource(R.string.settings_shell_modal_reset_library_message),
+                R.plurals.settings_shell_modal_reset_library_local_history,
+                uiState.storage.purgeAllLocalHistory
+            ),
             confirmLabel = stringResource(R.string.settings_shell_modal_reset_library_confirm),
             destructive = true,
             onConfirm = { viewModel.confirmPurgeAll() },
@@ -1133,6 +1142,7 @@ fun SettingsScreen(
         HardResetModal(
             preview = uiState.storage.hardResetPreview,
             pendingUploads = uiState.storage.hardResetPendingUploads,
+            localHistory = uiState.storage.hardResetLocalHistory,
             isResetting = uiState.storage.isHardResetting,
             canSyncNow = uiState.server.connectionStatus == ConnectionStatus.ONLINE &&
                 !uiState.syncSettings.isSyncing,
@@ -1151,6 +1161,16 @@ fun SettingsScreen(
                 viewModel.confirmStoragePlatformGameDelete(platformGameDelete.gameId, withSoundtrack)
             },
             onDismiss = { viewModel.dismissStoragePlatformGameDelete() }
+        )
+    }
+
+    val platformRemoveOriginal = uiState.storagePlatformGames.removeOriginalConfirm
+    if (platformRemoveOriginal != null) {
+        com.nendo.argosy.ui.common.GameConfirmModal(
+            confirm = platformRemoveOriginal,
+            onConfirm = { viewModel.confirmStoragePlatformRemoveOriginal(platformRemoveOriginal.gameId) },
+            onDismiss = { viewModel.dismissStoragePlatformRemoveOriginal() },
+            onDeleteGame = { viewModel.switchStoragePlatformToDeleteGame(platformRemoveOriginal.gameId) }
         )
     }
 
@@ -1233,7 +1253,11 @@ fun SettingsScreen(
     ArgosyConfirmModalHost(
         visible = uiState.syncSettings.showResetSaveCacheConfirm,
         title = stringResource(R.string.settings_shell_modal_reset_save_cache_title),
-        message = stringResource(R.string.settings_shell_modal_reset_save_cache_message),
+        message = withLocalHistoryWarning(
+            stringResource(R.string.settings_shell_modal_reset_save_cache_message),
+            R.plurals.settings_shell_modal_reset_save_cache_local_history,
+            uiState.syncSettings.resetSaveCacheLocalHistory
+        ),
         confirmLabel = stringResource(R.string.settings_shell_modal_reset_save_cache_confirm),
         destructive = true,
         onConfirm = { viewModel.confirmResetSaveCache() },
@@ -1273,7 +1297,11 @@ fun SettingsScreen(
     ArgosyConfirmModalHost(
         visible = uiState.syncSettings.showClearStateCacheConfirm,
         title = stringResource(R.string.settings_shell_modal_clear_state_cache_title),
-        message = stringResource(R.string.settings_shell_modal_clear_state_cache_message),
+        message = withLocalHistoryWarning(
+            stringResource(R.string.settings_shell_modal_clear_state_cache_message),
+            R.plurals.settings_shell_modal_clear_state_cache_local_history,
+            uiState.syncSettings.clearStateCacheLocalHistory
+        ),
         confirmLabel = stringResource(R.string.settings_shell_modal_clear_state_cache_confirm),
         destructive = true,
         onConfirm = { viewModel.confirmClearStateCache() },
@@ -1398,6 +1426,15 @@ fun SettingsScreen(
             onDraftChange = { viewModel.setRAWebApiKeyDraft(it) },
             onAction = { viewModel.runRAWebApiKeyAction(it) },
             onDismiss = { viewModel.closeRAWebApiKeyEditor() }
+        )
+    }
+
+    uiState.metadataProviders.igdbEditor?.let { editor ->
+        IgdbCredentialModal(
+            editor = editor,
+            onDraftChange = { viewModel.setIgdbDraft(it) },
+            onAction = { viewModel.runIgdbEditorAction(it) },
+            onDismiss = { viewModel.closeIgdbEditor() }
         )
     }
 
@@ -1660,6 +1697,8 @@ private fun settingsSectionTitle(uiState: SettingsUiState): String = when (uiSta
     SettingsSection.NAVIDROME -> stringResource(R.string.settings_navidrome_header)
     SettingsSection.NETWORK_BLUETOOTH -> stringResource(R.string.settings_shell_header_network)
     SettingsSection.RETRO_ACHIEVEMENTS -> stringResource(R.string.settings_shell_header_retroachievements)
+    SettingsSection.METADATA_PROVIDERS -> stringResource(R.string.settings_shell_header_metadata)
+    SettingsSection.MISSING_ROMS -> stringResource(R.string.settings_shell_header_missing_roms)
     SettingsSection.STORAGE -> stringResource(R.string.settings_shell_header_storage)
     SettingsSection.STORAGE_GAMES -> stringResource(R.string.settings_shell_header_storage_games)
     SettingsSection.STORAGE_MEDIA -> stringResource(R.string.settings_shell_header_storage_media)
@@ -2232,16 +2271,11 @@ private fun SettingsFooter(
         }
         if (uiState.currentSection == SettingsSection.PLATFORM_DETAIL) {
             val config = uiState.emulators.platforms.getOrNull(uiState.platformDetail.platformIndex)
-            val detail = uiState.platformDetail
             val storageConfig = config?.let { c ->
                 uiState.storage.platformConfigs.find { it.platformId == c.platform.id }
             }
-            val syncEnabled = storageConfig?.syncEnabled ?: true
             val focusedItem = config?.let {
-                platformDetailItemAtFocusIndex(
-                    uiState.focusedIndex, it, detail, syncEnabled,
-                    storageConfig?.folderMemcardCount ?: -1
-                )
+                platformDetailItemAtFocusIndex(uiState.focusedIndex, uiState, it)
             }
             if (focusedItem is PlatformDetailItem.Core ||
                 focusedItem is PlatformDetailItem.Extension ||
@@ -2372,6 +2406,18 @@ private fun cachesClearConfirmTitle(target: CachesClearTarget?): String = when (
     CachesClearTarget.FRAMES -> stringResource(R.string.settings_shell_caches_frames_title)
     null -> ""
 }
+
+@Composable
+private fun withLocalHistoryWarning(
+    message: String,
+    @androidx.annotation.PluralsRes warningRes: Int,
+    localHistory: Int
+): String =
+    if (localHistory > 0) {
+        message + "\n\n" + pluralStringResource(warningRes, localHistory, localHistory)
+    } else {
+        message
+    }
 
 @Composable
 private fun cachesClearConfirmMessage(target: CachesClearTarget?): String = when (target) {

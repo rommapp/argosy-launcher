@@ -90,6 +90,16 @@ fun rememberFrostedBackdrop(): FrostedBackdrop {
 }
 
 /**
+ * Gives [content] a frosted backdrop of its own. Every navigation destination that records its
+ * backdrop needs one: two destinations drawn together during a transition must not record into
+ * one layer, or one screen draws the other's content as its background.
+ */
+@Composable
+fun OwnFrostedBackdrop(content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalFrostedBackdrop provides rememberFrostedBackdrop(), content = content)
+}
+
+/**
  * Records this content as the backdrop that frosted surfaces under [LocalFrostedBackdrop] blur,
  * sampled at [ComponentDefaults.SurfaceMaterial.glassSampleDownscale] times fewer pixels per side.
  * The content must not contain a surface reading the same [backdrop]. Inert below Android 12,

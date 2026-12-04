@@ -1,6 +1,6 @@
 - New RomM-less mode with metadata providers and ROM scanning (experimental)
 - New BIOS import from files on the device
-- New default backdrop for the custom grid
+- New shared backdrop for all custom grid pages
 - Peanuts Native and Banana Native detect finished builds
 - Game folders now match Peanuts Native's naming
 - Redesigned columns Home launch animation

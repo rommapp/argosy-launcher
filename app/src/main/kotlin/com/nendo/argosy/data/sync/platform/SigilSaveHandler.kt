@@ -321,6 +321,18 @@ class SigilSaveHandler @Inject constructor(
                 unit.artifact
             }
 
+        /**
+         * The slug Sigil is handed for [platformSlug]. RomM names Switch 2 `switch-2`, which Sigil
+         * only knows as `switch2`. Every other slug passes through unchanged, since it is part of
+         * the identity of saves already stored.
+         */
+        fun sigilPlatformSlug(platformSlug: String): String =
+            if (PlatformDefinitions.getCanonicalSlug(platformSlug) == BananaNative.PLATFORM_SLUG) {
+                BananaNative.PLATFORM_SLUG
+            } else {
+                platformSlug
+            }
+
         fun layoutFor(emulatorId: String, platformSlug: String): String? {
             val canonical = PlatformDefinitions.getCanonicalSlug(platformSlug)
             val platform = if (canonical == "n3ds") "3ds" else canonical
@@ -922,7 +934,7 @@ class SigilSaveHandler @Inject constructor(
     private suspend fun stateKey(route: SigilRoute, game: GameEntity): StateKey =
         StateKey(
             ownerUserId = syncPreferencesRepository.getRommUserId() ?: SigilSyncStateEntity.NO_OWNER,
-            platformSlug = Sigil.platformSlug(game.platformSlug),
+            platformSlug = Sigil.platformSlug(sigilPlatformSlug(game.platformSlug)),
             layout = route.layout,
             root = route.root
         )
@@ -954,7 +966,7 @@ class SigilSaveHandler @Inject constructor(
 
     private suspend fun identity(game: GameEntity, candidates: List<String>): SigilResult =
         SigilResult.persisted(
-            game.platformSlug,
+            sigilPlatformSlug(game.platformSlug),
             game.titleId?.takeIf { it.isNotBlank() } ?: candidates.firstOrNull().orEmpty(),
             game.saveId ?: "",
             cartFeatureScanner.featuresFor(game)

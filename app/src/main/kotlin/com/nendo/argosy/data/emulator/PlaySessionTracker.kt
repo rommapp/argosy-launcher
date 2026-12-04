@@ -30,12 +30,14 @@ import com.nendo.argosy.domain.usecase.state.SyncStatesOnSessionEndUseCase
 import com.nendo.argosy.DualScreenManagerHolder
 import com.nendo.argosy.core.event.GameUpdateBus
 import com.nendo.argosy.util.PermissionHelper
+import com.nendo.argosy.util.ProcessUptime
 import com.nendo.argosy.util.SafeCoroutineScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -116,7 +118,8 @@ class PlaySessionTracker @Inject constructor(
     private val snapshotRouter: dagger.Lazy<com.nendo.argosy.data.sync.snapshot.SnapshotSyncRouter>,
     private val sessionRecapFactsRecorder: SessionRecapFactsRecorder,
     private val sessionScreenshotScanner: SessionScreenshotScanner,
-    private val streamClaimReleaser: dagger.Lazy<StreamClaimReleaser>
+    private val streamClaimReleaser: dagger.Lazy<StreamClaimReleaser>,
+    private val processUptime: ProcessUptime
 ) {
     companion object {
         private const val TAG = "PlaySessionTracker"
@@ -129,6 +132,7 @@ class PlaySessionTracker @Inject constructor(
     private val saveObserved = AtomicBoolean(false)
     private val sessionServiceMutex = Mutex()
     private val sessionServiceStarted = AtomicBoolean(false)
+    private var orphanRecheck: Job? = null
 
     private fun broadcastSessionChanged(gameId: Long?, channelName: String?, isHardcore: Boolean) {
         if (gameId != null && gameId > 0) {
@@ -333,9 +337,18 @@ class PlaySessionTracker @Inject constructor(
                 GameSessionService.stop(application)
                 return
             }
-            if (!orphaned.isStream && isSessionStillOnScreen(orphaned)) {
-                resumePersistedSession(orphaned)
-                return
+            val msSinceStart = processUptime.sinceStartMs()
+            val verdict = if (orphaned.isStream) OrphanVerdict.END else orphanVerdictFor(orphaned, msSinceStart)
+            when (verdict) {
+                OrphanVerdict.RESUME -> {
+                    resumePersistedSession(orphaned)
+                    return
+                }
+                OrphanVerdict.RECHECK -> {
+                    scheduleOrphanRecheck(orphaned, msSinceStart)
+                    return
+                }
+                OrphanVerdict.END -> Unit
             }
             Logger.warn(TAG, "[SaveSync] ORPHAN gameId=${orphaned.gameId} | Detected orphaned session from ${orphaned.startTime}")
             recoverOrphanedPlaySession(stopService = false)
@@ -345,7 +358,7 @@ class PlaySessionTracker @Inject constructor(
         }
     }
 
-    private fun isSessionStillOnScreen(persisted: PersistedSession): Boolean {
+    private fun orphanVerdictFor(persisted: PersistedSession, msSinceStart: Long): OrphanVerdict {
         val onScreen = permissionHelper.isPackageOnScreenOrRecent(application, persisted.emulatorPackage)
         if (onScreen == null) {
             Logger.info(
@@ -353,7 +366,21 @@ class PlaySessionTracker @Inject constructor(
                 "[SaveSync] ORPHAN gameId=${persisted.gameId} | Usage stats unavailable, keeping the session open until the launcher takes focus"
             )
         }
-        return onScreen ?: true
+        return orphanVerdict(onScreen, msSinceStart)
+    }
+
+    private fun scheduleOrphanRecheck(persisted: PersistedSession, msSinceStart: Long) {
+        val waitMs = (ProcessUptime.VERDICT_GRACE_MS - msSinceStart).coerceAtLeast(0L)
+        Logger.info(
+            TAG,
+            "[SaveSync] ORPHAN gameId=${persisted.gameId} | Emulator not seen on screen ${msSinceStart}ms after process start, " +
+                "keeping the session and checking again in ${waitMs}ms"
+        )
+        if (orphanRecheck?.isActive == true) return
+        orphanRecheck = scope.launch {
+            delay(waitMs)
+            checkOrphanedSession()
+        }
     }
 
     /**

@@ -67,6 +67,9 @@ class SecondaryHomeActivity :
     @javax.inject.Inject
     lateinit var connectedControllerTracker: com.nendo.argosy.core.input.ConnectedControllerTracker
 
+    @javax.inject.Inject
+    lateinit var processUptime: com.nendo.argosy.util.ProcessUptime
+
     private var languageTag: String = com.nendo.argosy.core.locale.LocaleHelper.SYSTEM_LANGUAGE_TAG
 
     override fun attachBaseContext(newBase: android.content.Context) {
@@ -141,7 +144,7 @@ class SecondaryHomeActivity :
             CompanionGuardService.stop(this)
             finish()
             return
-        } else if (sessionHoldsRecoveryDisplays()) {
+        } else if (respawnAtCreate() == RespawnAction.WAIT) {
             android.util.Log.i(
                 "SecondaryHome",
                 "Respawned during a running session, waiting for it to end"
@@ -816,26 +819,60 @@ class SecondaryHomeActivity :
         isInitialized = true
     }
 
-    private fun sessionHoldsRecoveryDisplays(): Boolean {
-        val store = SessionStateStore(applicationContext)
-        if (!store.hasActiveSession()) return false
-        val emulatorPackage = store.getEmulatorPackage() ?: return false
-        val emulatorDisplay = store.getEmulatorDisplayId()
+    private fun gameOnUncoveredDisplay(store: SessionStateStore): Boolean {
+        val emulatorDisplay = store.getEmulatorDisplayId() ?: return false
         val ownDisplay = try {
             window.decorView.display?.displayId ?: windowManager.defaultDisplay.displayId
         } catch (_: Exception) { null }
-        val coveredDisplays = setOfNotNull(ownDisplay, android.view.Display.DEFAULT_DISPLAY)
-        if (emulatorDisplay != null && emulatorDisplay !in coveredDisplays) return false
-        return PermissionHelper().isPackageOnScreenOrRecent(this, emulatorPackage) ?: true
+        return emulatorDisplay !in setOfNotNull(ownDisplay, android.view.Display.DEFAULT_DISPLAY)
+    }
+
+    private fun respawnAtCreate(): RespawnAction {
+        val store = SessionStateStore(applicationContext)
+        return CompanionRespawn.atCreate(store.hasActiveSession(), gameOnUncoveredDisplay(store))
+    }
+
+    private suspend fun respawnAfterPoll(): RespawnAction {
+        val store = SessionStateStore(applicationContext)
+        val emulatorPackage = store.getEmulatorPackage()
+        val msSinceStart = processUptime.sinceStartMs()
+        return CompanionRespawn.afterPoll(
+            managerExists = DualScreenManagerHolder.instance != null,
+            hasSession = store.hasActiveSession(),
+            gameOnUncoveredDisplay = gameOnUncoveredDisplay(store),
+            msSinceProcessStart = msSinceStart
+        ) {
+            emulatorPackage?.let { pkg ->
+                withContext(Dispatchers.IO) { PermissionHelper().isPackageOnScreenOrRecent(applicationContext, pkg) }
+            }
+        }
     }
 
     private fun awaitSessionEnd() {
         lifecycleScope.launch {
-            while (sessionHoldsRecoveryDisplays()) {
+            while (true) {
                 kotlinx.coroutines.delay(SESSION_END_POLL_MS)
+                when (respawnAfterPoll()) {
+                    RespawnAction.WAIT -> Unit
+                    RespawnAction.RECOVER -> {
+                        recoverThroughArgosyActivity()
+                        return@launch
+                    }
+                    RespawnAction.ATTACH -> DualScreenManagerHolder.instance?.let { manager ->
+                        android.util.Log.i("SecondaryHome", "Dual-screen manager appeared while waiting, attaching")
+                        attachTo(manager)
+                        return@launch
+                    }
+                }
             }
-            recoverThroughArgosyActivity()
         }
+    }
+
+    private fun attachTo(manager: DualScreenManager) {
+        dsm = manager
+        initializeCompanion()
+        syncFromSessionStore()
+        dsm.onCompanionResumed()
     }
 
     /**
@@ -865,10 +902,7 @@ class SecondaryHomeActivity :
                 finish()
                 return@launch
             }
-            dsm = holder
-            initializeCompanion()
-            syncFromSessionStore()
-            dsm.onCompanionResumed()
+            attachTo(holder)
         }
     }
 

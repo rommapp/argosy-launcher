@@ -86,6 +86,17 @@ class SessionStateStore(context: Context) {
 
     fun isArgosyForeground(): Boolean = prefs.getBoolean(KEY_ARGOSY_FOREGROUND, false)
 
+    fun clearForegroundFromEarlierProcess(processStartedAtMillis: Long): Boolean {
+        val stale = foregroundPredatesProcess(
+            hasSession = hasActiveSession(),
+            isForeground = isArgosyForeground(),
+            sessionStartMillis = getSessionStartTimeMillis(),
+            processStartedAtMillis = processStartedAtMillis
+        )
+        if (stale) setArgosyForeground(false)
+        return stale
+    }
+
     fun setForeignAppOnSecondary(active: Boolean) {
         prefs.edit().putBoolean(KEY_FOREIGN_APP_ON_SECONDARY, active).commit()
     }
@@ -199,6 +210,13 @@ class SessionStateStore(context: Context) {
     )
 
     companion object {
+        fun foregroundPredatesProcess(
+            hasSession: Boolean,
+            isForeground: Boolean,
+            sessionStartMillis: Long,
+            processStartedAtMillis: Long
+        ): Boolean = hasSession && isForeground && sessionStartMillis < processStartedAtMillis
+
         private const val NO_USER_ID = -1L
         private const val PREFS_NAME = "argosy_session_state"
         private const val KEY_HAS_SESSION = "has_session"

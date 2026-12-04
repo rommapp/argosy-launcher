@@ -85,7 +85,8 @@ class PlaySessionTrackerStreamTest {
         snapshotRouter = lazyMock(),
         sessionRecapFactsRecorder = mockk(relaxed = true),
         sessionScreenshotScanner = mockk(relaxed = true),
-        streamClaimReleaser = dagger.Lazy { releaser }
+        streamClaimReleaser = dagger.Lazy { releaser },
+        processUptime = mockk { every { sinceStartMs() } returns 0L }
     )
 
     private fun assertNoLocalSessionWork() {

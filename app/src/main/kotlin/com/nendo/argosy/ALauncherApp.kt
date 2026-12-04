@@ -135,6 +135,9 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
     lateinit var playSessionTracker: PlaySessionTracker
 
     @Inject
+    lateinit var processUptime: com.nendo.argosy.util.ProcessUptime
+
+    @Inject
     lateinit var imageCacheManager: com.nendo.argosy.data.cache.ImageCacheManager
 
     @Inject
@@ -255,6 +258,7 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
             appScope.launch { applyStoredAbiOverride() }
             return
         }
+        clearForegroundFromEarlierProcess()
         appScope.launch { com.nendo.argosy.util.RootShell.isAvailable }
         appScope.launch { socialSyncCoordinator.discardQueueWithoutSocialAccount() }
         appScope.launch { variantFileCleanup.runOnce() }
@@ -330,6 +334,13 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
         appScope.launch { deleteRetiredSteamDownloadDirs() }
         appScope.launch { biosRepository.purgeRetiredFirmware() }
         syncPlatformSortOrders()
+    }
+
+    private fun clearForegroundFromEarlierProcess() {
+        val processStartedAt = processUptime.startedAtWallClockMs()
+        if (com.nendo.argosy.data.preferences.SessionStateStore(this).clearForegroundFromEarlierProcess(processStartedAt)) {
+            Logger.info("ArgosyApp", "Cleared the launcher-foreground flag left by the process that started the running session")
+        }
     }
 
     private suspend fun applyStoredAbiOverride() {

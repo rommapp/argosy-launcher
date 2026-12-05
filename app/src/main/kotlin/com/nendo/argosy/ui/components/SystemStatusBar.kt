@@ -138,7 +138,8 @@ val LocalOpenNowPlaying = androidx.compose.runtime.staticCompositionLocalOf<(() 
 data class StatusBarItems(
     val clock: Boolean = true,
     val battery: Boolean = true,
-    val network: Boolean = false
+    val network: Boolean = false,
+    val compact: Boolean = false
 )
 
 enum class NetworkLink { OFFLINE, WIFI, ETHERNET, CELLULAR }
@@ -193,9 +194,10 @@ val LocalTransientHomeStatusVisible = androidx.compose.runtime.compositionLocalO
 val LocalStatusPillCovered = androidx.compose.runtime.compositionLocalOf { false }
 
 fun statusBarItemsOf(prefs: com.nendo.argosy.data.preferences.UserPreferences) = StatusBarItems(
-    clock = prefs.showStatusClock,
-    battery = prefs.showStatusBattery,
-    network = prefs.showStatusNetwork
+    clock = prefs.statusBar.showClock,
+    battery = prefs.statusBar.showBattery,
+    network = prefs.statusBar.showNetwork,
+    compact = prefs.statusBar.compact
 )
 
 /**
@@ -289,7 +291,7 @@ fun SystemStatusBar(
                         ComponentDefaults.FrostedSurface.statusBatteryFontSizeRatio
                 ),
                 modifier = segmentModifier,
-                showsLabel = showsNowPlayingLabel
+                showsLabel = showsNowPlayingLabel && !shown.compact
             )
         }
 
@@ -336,7 +338,8 @@ fun SystemStatusBar(
                     BatteryIndicator(
                         level = batteryState.level,
                         isCharging = batteryState.isCharging,
-                        color = effectiveColor
+                        color = effectiveColor,
+                        showsPercent = !shown.compact
                     )
                 }
             }
@@ -524,6 +527,7 @@ private fun BatteryIndicator(
     level: Int,
     isCharging: Boolean,
     color: Color,
+    showsPercent: Boolean,
     modifier: Modifier = Modifier
 ) {
     Row(
@@ -537,18 +541,20 @@ private fun BatteryIndicator(
             color = color,
             modifier = Modifier.size(width = Dimens.iconMd, height = Dimens.radiusLg)
         )
-        Text(
-            text = "$level%",
-            style = chromeTextStyle(
-                MaterialTheme.typography.titleMedium,
-                TypographyTokens.titleMedium,
-                ComponentDefaults.FrostedSurface.chromeFontSizeSp.sp *
-                    ComponentDefaults.FrostedSurface.statusBatteryFontSizeRatio
-            ),
-            color = color,
-            maxLines = 1,
-            softWrap = false
-        )
+        if (showsPercent) {
+            Text(
+                text = "$level%",
+                style = chromeTextStyle(
+                    MaterialTheme.typography.titleMedium,
+                    TypographyTokens.titleMedium,
+                    ComponentDefaults.FrostedSurface.chromeFontSizeSp.sp *
+                        ComponentDefaults.FrostedSurface.statusBatteryFontSizeRatio
+                ),
+                color = color,
+                maxLines = 1,
+                softWrap = false
+            )
+        }
     }
 }
 

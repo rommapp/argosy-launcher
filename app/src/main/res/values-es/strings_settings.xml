@@ -438,6 +438,8 @@
     <string name="settings_interface_status_battery_subtitle">Mostrar el nivel de batería en la barra de estado</string>
     <string name="settings_interface_status_network_title">Red</string>
     <string name="settings_interface_status_network_subtitle">Mostrar la conexión actual en la barra de estado</string>
+    <string name="settings_interface_compact_status_bar_title">Barra de estado compacta</string>
+    <string name="settings_interface_compact_status_bar_subtitle">Mostrar solo iconos y el reloj en la barra de estado</string>
     <string name="settings_interface_pre_launch_recaps_title">Resúmenes previos al inicio</string>
     <string name="settings_interface_pre_launch_recaps_subtitle">Antes de un juego de RetroAchievements que no has jugado en una semana, muestra dónde lo dejaste</string>
     <string name="settings_interface_monthly_recap_title">Resumen mensual</string>

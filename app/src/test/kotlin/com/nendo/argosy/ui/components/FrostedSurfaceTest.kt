@@ -18,6 +18,16 @@ class FrostedSurfaceTest {
     }
 
     @Test
+    fun `compact status bar follows its preference and adds no content of its own`() {
+        val compact = com.nendo.argosy.data.preferences.StatusBarPreferences(compact = true)
+        val prefs = com.nendo.argosy.data.preferences.UserPreferences(statusBar = compact)
+        assertTrue(statusBarItemsOf(prefs).compact)
+        assertFalse(statusBarItemsOf(prefs.copy(statusBar = compact.copy(compact = false))).compact)
+        val hidden = StatusBarItems(clock = false, battery = false, network = false, compact = true)
+        assertFalse(hasStatusBarContent(hidden, scrapingArtwork = false))
+    }
+
+    @Test
     fun `accent footer chooses readable foreground at both contrast extremes`() {
         assertEquals(Color.White, contrastingFrostedContent(Color.Black))
         assertEquals(Color.Black, contrastingFrostedContent(Color.White))

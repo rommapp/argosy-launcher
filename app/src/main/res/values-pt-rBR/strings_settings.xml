@@ -363,6 +363,8 @@
     <string name="settings_interface_status_network_title">Rede</string>
     <!-- Second line of that row. Wi-Fi, Ethernet and mobile data each get their own icon. -->
     <string name="settings_interface_status_network_subtitle">Mostrar a conexão atual na barra de status</string>
+    <string name="settings_interface_compact_status_bar_title">Barra de Status Compacta</string>
+    <string name="settings_interface_compact_status_bar_subtitle">Mostrar apenas ícones e o relógio na barra de status</string>
     <!-- Row title. Noun phrase: a short summary of the last play session, shown just before a
          game starts. -->
     <string name="settings_interface_pre_launch_recaps_title">Resumos Pré-Inicialização</string>

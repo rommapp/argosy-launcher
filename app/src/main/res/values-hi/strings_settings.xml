@@ -422,6 +422,8 @@
     <string name="settings_interface_status_battery_subtitle">स्टेटस बार में बैटरी स्तर दिखाएँ</string>
     <string name="settings_interface_status_network_title">नेटवर्क</string>
     <string name="settings_interface_status_network_subtitle">स्टेटस बार में वर्तमान कनेक्शन दिखाएँ</string>
+    <string name="settings_interface_compact_status_bar_title">कॉम्पैक्ट स्टेटस बार</string>
+    <string name="settings_interface_compact_status_bar_subtitle">स्टेटस बार में केवल आइकन और घड़ी दिखाएँ</string>
     <string name="settings_interface_pre_launch_recaps_title">लॉन्च से पहले रीकैप</string>
     <string name="settings_interface_pre_launch_recaps_subtitle">जिस RetroAchievements गेम को आपने एक हफ़्ते से नहीं खेला, उसे शुरू करने से पहले दिखाएँ कि आपने कहाँ छोड़ा था</string>
     <string name="settings_interface_monthly_recap_title">मासिक रीकैप</string>

@@ -1627,6 +1627,8 @@ class SettingsViewModel @Inject constructor(
 
     fun setShowStatusNetwork(show: Boolean) = displayDelegate.setShowStatusNetwork(viewModelScope, show)
 
+    fun setCompactStatusBar(compact: Boolean) = displayDelegate.setCompactStatusBar(viewModelScope, compact)
+
     fun loadPreviewGames() = routeLoadPreviewGames(this)
     fun cyclePrevPreviewGame() = routeCyclePrevPreviewGame(this)
     fun cycleNextPreviewGame() = routeCycleNextPreviewGame(this)

@@ -26,6 +26,7 @@ data class DisplayPreferences(
     val showStatusClock: Boolean = true,
     val showStatusBattery: Boolean = true,
     val showStatusNetwork: Boolean = false,
+    val compactStatusBar: Boolean = false,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val primaryColor: Int? = null,
     val secondaryColor: Int? = null,
@@ -156,6 +157,7 @@ class DisplayPreferencesRepository @Inject constructor(
         val SHOW_STATUS_CLOCK = booleanPreferencesKey("show_status_clock")
         val SHOW_STATUS_BATTERY = booleanPreferencesKey("show_status_battery")
         val SHOW_STATUS_NETWORK = booleanPreferencesKey("show_status_network")
+        val COMPACT_STATUS_BAR = booleanPreferencesKey("compact_status_bar")
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val PRIMARY_COLOR = intPreferencesKey("primary_color")
         val SECONDARY_COLOR = intPreferencesKey("secondary_color")
@@ -273,6 +275,7 @@ class DisplayPreferencesRepository @Inject constructor(
             showStatusClock = prefs[Keys.SHOW_STATUS_CLOCK] ?: true,
             showStatusBattery = prefs[Keys.SHOW_STATUS_BATTERY] ?: true,
             showStatusNetwork = prefs[Keys.SHOW_STATUS_NETWORK] ?: false,
+            compactStatusBar = prefs[Keys.COMPACT_STATUS_BAR] ?: false,
             themeMode = ThemeMode.fromString(prefs[Keys.THEME_MODE]),
             primaryColor = prefs[Keys.PRIMARY_COLOR],
             secondaryColor = prefs[Keys.SECONDARY_COLOR],
@@ -412,6 +415,10 @@ class DisplayPreferencesRepository @Inject constructor(
 
     suspend fun setShowStatusNetwork(show: Boolean) {
         dataStore.edit { it[Keys.SHOW_STATUS_NETWORK] = show }
+    }
+
+    suspend fun setCompactStatusBar(compact: Boolean) {
+        dataStore.edit { it[Keys.COMPACT_STATUS_BAR] = compact }
     }
 
     suspend fun setCustomColors(primary: Int?, secondary: Int?, tertiary: Int?) {

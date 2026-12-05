@@ -399,6 +399,8 @@
     <string name="settings_interface_status_battery_subtitle">在狀態列顯示電池電量</string>
     <string name="settings_interface_status_network_title">網路</string>
     <string name="settings_interface_status_network_subtitle">在狀態列顯示目前連線</string>
+    <string name="settings_interface_compact_status_bar_title">精簡狀態列</string>
+    <string name="settings_interface_compact_status_bar_subtitle">狀態列僅顯示圖示和時鐘</string>
     <string name="settings_interface_pre_launch_recaps_title">啟動前回顧</string>
     <string name="settings_interface_pre_launch_recaps_subtitle">啟動一週未玩的 RetroAchievements 遊戲前，顯示上次停在哪裡</string>
     <string name="settings_interface_monthly_recap_title">每月回顧</string>

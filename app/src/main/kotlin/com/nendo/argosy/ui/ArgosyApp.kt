@@ -1151,7 +1151,8 @@ fun ArgosyApp(
             com.nendo.argosy.ui.components.StatusBarItems(
                 clock = uiState.showStatusClock,
                 battery = uiState.showStatusBattery,
-                network = uiState.showStatusNetwork
+                network = uiState.showStatusNetwork,
+                compact = uiState.compactStatusBar
             ),
         com.nendo.argosy.ui.components.friends.LocalUserAvatarState provides localAvatarInfo,
         com.nendo.argosy.ui.common.LocalRunningGames provides runningGamesUi,

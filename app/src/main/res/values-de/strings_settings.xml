@@ -432,6 +432,8 @@
     <string name="settings_interface_status_battery_subtitle">Akkustand in der Statusleiste anzeigen</string>
     <string name="settings_interface_status_network_title">Netzwerk</string>
     <string name="settings_interface_status_network_subtitle">Aktuelle Verbindung in der Statusleiste anzeigen</string>
+    <string name="settings_interface_compact_status_bar_title">Kompakte Statusleiste</string>
+    <string name="settings_interface_compact_status_bar_subtitle">Nur Symbole und die Uhr in der Statusleiste anzeigen</string>
     <string name="settings_interface_pre_launch_recaps_title">Rückblick vor dem Start</string>
     <string name="settings_interface_pre_launch_recaps_subtitle">Vor einem RetroAchievements-Spiel, das du eine Woche nicht gespielt hast, zeigen, wo du aufgehört hast</string>
     <string name="settings_interface_monthly_recap_title">Monatsrückblick</string>

@@ -389,6 +389,11 @@
     <string name="settings_interface_status_network_title">Network</string>
     <!-- Second line of that row. Wi-Fi, Ethernet and mobile data each get their own icon. -->
     <string name="settings_interface_status_network_subtitle">Show the current connection in the status bar</string>
+    <!-- Row title. Adjective + noun: a status bar that drops its text and keeps only icons and
+         the clock. -->
+    <string name="settings_interface_compact_status_bar_title">Compact Status Bar</string>
+    <!-- Second line of that row. Hides the song title and the battery percentage. -->
+    <string name="settings_interface_compact_status_bar_subtitle">Show only icons and the clock in the status bar</string>
     <!-- Row title. Noun phrase: a short summary of the last play session, shown just before a
          game starts. -->
     <string name="settings_interface_pre_launch_recaps_title">Pre-launch Recaps</string>

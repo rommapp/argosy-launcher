@@ -1143,6 +1143,13 @@ class DisplaySettingsDelegate @Inject constructor(
         }
     }
 
+    fun setCompactStatusBar(scope: CoroutineScope, compact: Boolean) {
+        scope.launch {
+            preferencesRepository.setCompactStatusBar(compact)
+            _state.update { it.copy(compactStatusBar = compact) }
+        }
+    }
+
     fun hasScreenCapturePermission(): Boolean = screenCaptureManager.hasPermission.value
 
     fun observeScreenCapturePermission(scope: CoroutineScope) {

@@ -706,9 +706,10 @@ internal fun routeLoadSettings(vm: SettingsViewModel) {
             installedOnlyHome = prefs.installedOnlyHome,
             recentNewGamesLimit = prefs.recentNewGamesLimit,
             newBadgePlacement = prefs.newBadgePlacement,
-            showStatusClock = prefs.showStatusClock,
-            showStatusBattery = prefs.showStatusBattery,
-            showStatusNetwork = prefs.showStatusNetwork
+            showStatusClock = prefs.statusBar.showClock,
+            showStatusBattery = prefs.statusBar.showBattery,
+            showStatusNetwork = prefs.statusBar.showNetwork,
+            compactStatusBar = prefs.statusBar.compact
         ))
         routeRefreshLaunchTargets(vm)
         routeRefreshScreenPins(vm)

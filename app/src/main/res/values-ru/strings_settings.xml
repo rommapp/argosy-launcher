@@ -433,6 +433,8 @@
     <string name="settings_interface_status_battery_subtitle">Показывать уровень заряда в строке состояния</string>
     <string name="settings_interface_status_network_title">Сеть</string>
     <string name="settings_interface_status_network_subtitle">Показывать текущее подключение в строке состояния</string>
+    <string name="settings_interface_compact_status_bar_title">Компактная строка состояния</string>
+    <string name="settings_interface_compact_status_bar_subtitle">Показывать в строке состояния только значки и часы</string>
     <string name="settings_interface_pre_launch_recaps_title">Итоги перед запуском</string>
     <string name="settings_interface_pre_launch_recaps_subtitle">Перед игрой RetroAchievements, в которую вы не играли неделю, показывать, на чём вы остановились</string>
     <string name="settings_interface_monthly_recap_title">Итоги месяца</string>

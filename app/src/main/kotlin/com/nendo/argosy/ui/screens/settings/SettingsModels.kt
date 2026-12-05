@@ -392,7 +392,8 @@ data class DisplayState(
     val newBadgePlacement: NewBadgePlacement = NewBadgePlacement.RIGHT,
     val showStatusClock: Boolean = true,
     val showStatusBattery: Boolean = true,
-    val showStatusNetwork: Boolean = false
+    val showStatusNetwork: Boolean = false,
+    val compactStatusBar: Boolean = false
 ) {
     val secondaryDisplayUnsupported: Boolean
         get() = dualScreenEnabled && hasPhysicalSecondaryDisplay && !hasSecondaryDisplay

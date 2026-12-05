@@ -108,6 +108,8 @@ internal sealed class InterfaceItem(
         Row("statusBattery", SECTION_STATUS_BAR, R.string.settings_interface_status_battery_title)
     data object StatusNetwork :
         Row("statusNetwork", SECTION_STATUS_BAR, R.string.settings_interface_status_network_title)
+    data object CompactStatusBar :
+        Row("compactStatusBar", SECTION_STATUS_BAR, R.string.settings_interface_compact_status_bar_title)
     data object PreLaunchRecaps :
         Row("preLaunchRecaps", SECTION_RECAPS, R.string.settings_interface_pre_launch_recaps_title)
     data object MonthlyRecap :
@@ -153,7 +155,7 @@ internal sealed class InterfaceItem(
                 HomeScreen, LibraryView, BoxArt, Presentation, LockScreenArt,
                 HomeApp, HomeAppLocked,
                 Header("statusBarHeader", SECTION_STATUS_BAR, R.string.settings_interface_section_status_bar),
-                StatusClock, StatusBattery, StatusNetwork,
+                StatusClock, StatusBattery, StatusNetwork, CompactStatusBar,
                 Header("recapsHeader", SECTION_RECAPS, R.string.settings_interface_section_recaps),
                 PreLaunchRecaps, MonthlyRecap,
                 Header("notificationsHeader", SECTION_NOTIFICATIONS, R.string.settings_interface_section_notifications),
@@ -385,6 +387,14 @@ fun InterfaceSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                     isEnabled = display.showStatusNetwork,
                     isFocused = isFocused(item),
                     onToggle = { viewModel.setShowStatusNetwork(it) }
+                )
+
+                is InterfaceItem.CompactStatusBar -> SwitchPreference(
+                    title = stringResource(item.labelRes),
+                    subtitle = stringResource(R.string.settings_interface_compact_status_bar_subtitle),
+                    isEnabled = display.compactStatusBar,
+                    isFocused = isFocused(item),
+                    onToggle = { viewModel.setCompactStatusBar(it) }
                 )
 
                 is InterfaceItem.PreLaunchRecaps -> SwitchPreference(

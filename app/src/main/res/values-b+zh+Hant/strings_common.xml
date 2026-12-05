@@ -816,6 +816,11 @@
     <string name="ui_quick_menu_random_action_download">下載</string>
     <string name="ui_quick_menu_random_action_install">安裝</string>
     <string name="ui_quick_menu_random_action_details">詳情</string>
+    <string name="ui_quick_menu_random_hint_play">遊玩</string>
+    <string name="ui_quick_menu_random_hint_resume_game">繼續遊戲</string>
+    <string name="ui_quick_menu_random_hint_download">下載</string>
+    <string name="ui_quick_menu_random_hint_install">安裝</string>
+    <string name="ui_quick_menu_random_hint_details">詳情</string>
     <string name="ui_quick_menu_random_action_favorite">最愛</string>
     <string name="ui_quick_menu_random_action_favorited">已加入最愛</string>
     <string name="ui_quick_menu_random_eyebrow">隨機推薦</string>

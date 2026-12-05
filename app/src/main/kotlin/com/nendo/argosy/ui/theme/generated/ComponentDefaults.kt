@@ -862,6 +862,7 @@ object ComponentDefaults {
         const val dragHandleWidthDp = 36
         const val dragHandleHeightDp = 4
         const val groupLabelHeightDp = 24
+        const val miniMaxWidthDp = 720
     }
 
     object FrostedSurface {

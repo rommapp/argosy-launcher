@@ -256,7 +256,11 @@ class QuickMenuInputHandler(
 
     override fun onNextTrigger(): InputResult = whenVisible { InputResult.HANDLED }
 
-    override fun onMenu(): InputResult = whenVisible { InputResult.HANDLED }
+    override fun onMenu(): InputResult = whenVisible { state ->
+        outsideActionsMenu(state) {
+            if (state.selectedOrb == QuickMenuOrb.RANDOM) confirmRandom(state, RandomStop.PLAY) else InputResult.HANDLED
+        }
+    }
 
     override fun onSelect(): InputResult = whenVisible { InputResult.HANDLED }
 }

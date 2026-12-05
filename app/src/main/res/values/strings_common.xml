@@ -1955,6 +1955,16 @@
     <string name="ui_quick_menu_random_action_install">Install</string>
     <!-- Action on the random game card that opens the game's detail page. Noun, plural. -->
     <string name="ui_quick_menu_random_action_details">Details</string>
+    <!-- Footer hint on the Random tab when its buttons do not fit: starts the random game. Verb. -->
+    <string name="ui_quick_menu_random_hint_play">Play</string>
+    <!-- Footer hint on the Random tab: returns to the random game, which is already running. Verb. -->
+    <string name="ui_quick_menu_random_hint_resume_game">Resume</string>
+    <!-- Footer hint on the Random tab: downloads the random game to the device. Verb. -->
+    <string name="ui_quick_menu_random_hint_download">Download</string>
+    <!-- Footer hint on the Random tab: installs the random game's app. Verb. -->
+    <string name="ui_quick_menu_random_hint_install">Install</string>
+    <!-- Footer hint on the Random tab: opens the random game's detail page. Noun, plural. -->
+    <string name="ui_quick_menu_random_hint_details">Details</string>
     <!-- Action on the random game card that marks the game as a favourite. Verb. -->
     <string name="ui_quick_menu_random_action_favorite">Favorite</string>
     <!-- Label on the random game card's favorite button once the game is a favourite. Adjective,

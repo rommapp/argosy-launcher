@@ -75,6 +75,8 @@ private val RANDOM_BUTTONS = listOf(RandomStop.PLAY, RandomStop.ROLL, RandomStop
 
 private val RANDOM_SECONDARY_BUTTONS = listOf(RandomStop.ROLL, RandomStop.DETAILS, RandomStop.FAVORITE)
 
+private val RANDOM_MINI_BUTTONS = listOf(RandomStop.ROLL)
+
 val RandomStop.isButton: Boolean get() = this in RANDOM_BUTTONS
 
 const val RANDOM_HISTORY_LIMIT = 5
@@ -84,7 +86,9 @@ const val RANDOM_HISTORY_LIMIT = 5
  * current pick; [rollCount] counts every roll made, including those that fell off the history.
  * [platformId] null rolls across every platform. [poolSize] is how many games the pool holds, null
  * until counted. [historyFocus] indexes [rolls] while [focus] is [RandomStop.HISTORY], and
- * [lastButton] is the button Up from the history row returns to.
+ * [lastButton] is the button Up from the history row returns to. [mini] is the small-screen quick
+ * menu: Roll is the only button, Play, Details and Favorite live in the footer, and the history row
+ * is not shown, so none of those is ever focused.
  */
 data class RandomState(
     val rolls: List<QuickMenuGameUi> = emptyList(),
@@ -98,9 +102,21 @@ data class RandomState(
     val lastButton: RandomStop = RandomStop.PLAY,
     val historyFocus: Int = 0,
     val isResolved: Boolean = false,
-    val isPoolEmpty: Boolean = false
+    val isPoolEmpty: Boolean = false,
+    val mini: Boolean = false
 ) {
     val current: QuickMenuGameUi? get() = rolls.getOrNull(rollIndex)
+
+    private val buttons: List<RandomStop> get() = if (mini) RANDOM_MINI_BUTTONS else RANDOM_BUTTONS
+
+    fun isFocusable(stop: RandomStop): Boolean = isEnabled(stop) && when {
+        stop.isButton -> stop in buttons
+        stop == RandomStop.HISTORY -> !mini
+        else -> true
+    }
+
+    fun withMini(on: Boolean): RandomState =
+        if (on == mini) this else copy(mini = on).withFocusClamped()
 
     val filters: RandomTileFilters
         get() = RandomTileFilters(downloadedOnly = installedOnly, platformIds = setOfNotNull(platformId))
@@ -148,7 +164,7 @@ data class RandomState(
     fun picking(index: Int): RandomState {
         if (index !in rolls.indices) return this
         val picked = copy(rollIndex = index)
-        return picked.focusing(if (picked.isEnabled(RandomStop.PLAY)) RandomStop.PLAY else picked.firstEnabledStop())
+        return picked.focusing(if (picked.isFocusable(RandomStop.PLAY)) RandomStop.PLAY else picked.firstEnabledStop())
     }
 
     fun withPlatforms(next: List<RandomPlatform>): RandomState =
@@ -178,7 +194,7 @@ data class RandomState(
         if (index !in rolls.indices) this else focusing(RandomStop.HISTORY).copy(historyFocus = index)
 
     fun firstEnabledStop(): RandomStop =
-        (RANDOM_BUTTONS + RandomStop.PLATFORM).first { isEnabled(it) }
+        (buttons + RandomStop.PLATFORM).first { isFocusable(it) }
 
     fun entered(): RandomState = focusing(firstEnabledStop())
 
@@ -195,7 +211,7 @@ data class RandomState(
             FocusStep.RIGHT -> (historyFocus + 1).takeIf { it <= rolls.lastIndex }?.let { copy(historyFocus = it) }
         }
         RandomStop.PLATFORM -> when (direction) {
-            FocusStep.UP -> if (isEnabled(RandomStop.HISTORY)) focusing(RandomStop.HISTORY) else buttonAbove()?.let { focusing(it) }
+            FocusStep.UP -> if (isFocusable(RandomStop.HISTORY)) focusing(RandomStop.HISTORY) else buttonAbove()?.let { focusing(it) }
             FocusStep.DOWN -> focusing(RandomStop.INSTALLED)
             FocusStep.LEFT, FocusStep.RIGHT -> null
         }
@@ -206,30 +222,35 @@ data class RandomState(
     }
 
     private fun steppedFromButton(direction: FocusStep, portrait: Boolean): RandomState? {
-        val onPlayRow = portrait && focus == RandomStop.PLAY
+        val playOwnRow = portrait && !mini
+        val onPlayRow = playOwnRow && focus == RandomStop.PLAY
         return when (direction) {
-            FocusStep.UP -> if (portrait && !onPlayRow && isEnabled(RandomStop.PLAY)) focusing(RandomStop.PLAY) else null
+            FocusStep.UP -> if (playOwnRow && !onPlayRow && isFocusable(RandomStop.PLAY)) focusing(RandomStop.PLAY) else null
             FocusStep.DOWN -> {
-                val secondRow = if (onPlayRow) RANDOM_SECONDARY_BUTTONS.firstOrNull { isEnabled(it) } else null
-                focusing(secondRow ?: if (isEnabled(RandomStop.HISTORY)) RandomStop.HISTORY else RandomStop.PLATFORM)
+                val secondRow = if (onPlayRow) RANDOM_SECONDARY_BUTTONS.firstOrNull { isFocusable(it) } else null
+                focusing(secondRow ?: if (isFocusable(RandomStop.HISTORY)) RandomStop.HISTORY else RandomStop.PLATFORM)
             }
             FocusStep.LEFT, FocusStep.RIGHT -> {
                 if (onPlayRow) return null
-                val row = if (portrait) RANDOM_SECONDARY_BUTTONS else RANDOM_BUTTONS
+                val row = when {
+                    mini -> RANDOM_MINI_BUTTONS
+                    portrait -> RANDOM_SECONDARY_BUTTONS
+                    else -> RANDOM_BUTTONS
+                }
                 val step = if (direction == FocusStep.LEFT) -1 else 1
                 generateSequence(row.indexOf(focus) + step) { it + step }
                     .takeWhile { it in row.indices }
                     .map { row[it] }
-                    .firstOrNull { isEnabled(it) }
+                    .firstOrNull { isFocusable(it) }
                     ?.let { focusing(it) }
             }
         }
     }
 
     private fun buttonAbove(): RandomStop? =
-        lastButton.takeIf { isEnabled(it) } ?: RANDOM_BUTTONS.firstOrNull { isEnabled(it) }
+        lastButton.takeIf { isFocusable(it) } ?: buttons.firstOrNull { isFocusable(it) }
 
-    private fun withFocusClamped(): RandomState = if (isEnabled(focus)) this else focusing(firstEnabledStop())
+    private fun withFocusClamped(): RandomState = if (isFocusable(focus)) this else focusing(firstEnabledStop())
 
     fun replacingGame(gameId: Long, transform: (QuickMenuGameUi) -> QuickMenuGameUi): RandomState =
         copy(rolls = rolls.map { if (it.id == gameId) transform(it) else it })
@@ -530,6 +551,8 @@ data class QuickMenuUiState(
     val isHeaderFocused: Boolean get() = selectedOrb in headerFocused
 
     val showsCursor: Boolean get() = !isTouchMode
+
+    val mini: Boolean get() = random.mini
 
     fun gamesOf(orb: QuickMenuOrb): List<QuickMenuGameUi> = when (orb) {
         QuickMenuOrb.SEARCH -> if (search.showsRecentlyAdded) search.recentlyAdded else emptyList()

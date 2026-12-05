@@ -155,7 +155,14 @@ class QuickMenuViewModel @Inject constructor(
 
     fun focusRandom(stop: RandomStop) {
         _uiState.update { state ->
-            if (!state.random.isEnabled(stop)) state else state.copy(random = state.random.focusing(stop))
+            if (!state.random.isFocusable(stop)) state else state.copy(random = state.random.focusing(stop))
+        }
+    }
+
+    fun setMini(mini: Boolean) {
+        _uiState.update { state ->
+            val next = state.random.withMini(mini)
+            if (next === state.random) state else state.copy(random = next)
         }
     }
 

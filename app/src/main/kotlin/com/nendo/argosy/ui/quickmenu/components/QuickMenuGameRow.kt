@@ -36,10 +36,6 @@ import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.util.clickableNoFocus
 
-/**
- * One game in a quick menu list: a 52 dp row with a 3:4 thumbnail and two lines. [fraction] draws
- * the hours bar on line two; [trailingText] sits at the end of the title line.
- */
 @Composable
 fun QuickMenuGameRow(
     game: QuickMenuGameUi,
@@ -89,7 +85,7 @@ fun QuickMenuGameRow(
         )
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs, Alignment.CenterVertically)
+            verticalArrangement = Arrangement.Center
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -119,8 +115,12 @@ fun QuickMenuGameRow(
                 horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                QuickMenuChip(
-                    text = game.platformName ?: stringResource(R.string.ui_quick_menu_row_platform_unknown)
+                Text(
+                    text = game.platformName ?: stringResource(R.string.ui_quick_menu_row_platform_unknown),
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = FontWeight.Medium,
+                    color = theme.textDim,
+                    maxLines = 1
                 )
                 if (fraction != null) {
                     ArgosyProgressBar(progress = fraction, modifier = Modifier.weight(1f))
@@ -130,7 +130,8 @@ fun QuickMenuGameRow(
                         style = MaterialTheme.typography.bodySmall,
                         color = theme.textDim,
                         maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false)
                     )
                 }
             }

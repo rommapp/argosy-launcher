@@ -863,6 +863,11 @@
     <string name="ui_quick_menu_random_action_download">Скачать</string>
     <string name="ui_quick_menu_random_action_install">Установить</string>
     <string name="ui_quick_menu_random_action_details">Детали</string>
+    <string name="ui_quick_menu_random_hint_play">Играть</string>
+    <string name="ui_quick_menu_random_hint_resume_game">Продолжить</string>
+    <string name="ui_quick_menu_random_hint_download">Скачать</string>
+    <string name="ui_quick_menu_random_hint_install">Установить</string>
+    <string name="ui_quick_menu_random_hint_details">Детали</string>
     <string name="ui_quick_menu_random_action_favorite">В избранное</string>
     <string name="ui_quick_menu_random_action_favorited">В избранном</string>
     <string name="ui_quick_menu_random_eyebrow">Случайный выбор</string>

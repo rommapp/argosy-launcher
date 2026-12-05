@@ -222,6 +222,38 @@ class QuickMenuStateTest {
     }
 
     @Test
+    fun `mini random goes from roll straight to the pool controls`() {
+        val mini = rolled(1, 2, 3).entered().withMini(true)
+        assertEquals(RandomStop.ROLL, mini.focus)
+        for (portrait in listOf(false, true)) {
+            assertNull(mini.stepped(FocusStep.LEFT, portrait))
+            assertNull(mini.stepped(FocusStep.RIGHT, portrait))
+            assertNull(mini.stepped(FocusStep.UP, portrait))
+            val platform = mini.stepped(FocusStep.DOWN, portrait)!!
+            assertEquals(RandomStop.PLATFORM, platform.focus)
+            assertEquals(RandomStop.ROLL, platform.stepped(FocusStep.UP, portrait)?.focus)
+        }
+        assertFalse(mini.isFocusable(RandomStop.PLAY))
+        assertFalse(mini.isFocusable(RandomStop.DETAILS))
+        assertFalse(mini.isFocusable(RandomStop.FAVORITE))
+        assertFalse(mini.isFocusable(RandomStop.HISTORY))
+        assertTrue(mini.isEnabled(RandomStop.PLAY))
+        assertTrue(mini.isEnabled(RandomStop.HISTORY))
+    }
+
+    @Test
+    fun `mini random moves focus off hidden stops and full mode gets them back`() {
+        val onFavorite = rolled(1, 2, 3).entered().focusing(RandomStop.FAVORITE)
+        assertEquals(RandomStop.ROLL, onFavorite.withMini(true).focus)
+        assertEquals(RandomStop.ROLL, rolled(1, 2, 3).entered().focusing(RandomStop.HISTORY).withMini(true).focus)
+        assertEquals(RandomStop.ROLL, rolled(1, 2, 3).withMini(true).picking(0).focus)
+        val full = rolled(1, 2, 3).withMini(true).withMini(false)
+        assertEquals(RandomStop.PLAY, full.picking(0).focus)
+        assertEquals(RandomStop.HISTORY, full.focusing(RandomStop.PLATFORM).stepped(FocusStep.UP, portrait = false)?.focus)
+        assertEquals(RandomStop.PLATFORM, rolled(1).withMini(true).withRoll(null).focus)
+    }
+
+    @Test
     fun `portrait random puts play above the other buttons`() {
         val play = rolled(1).entered()
         assertNull(play.stepped(FocusStep.LEFT, portrait = true))

@@ -73,8 +73,6 @@ fun MonthlyRecapCard(
             actions = { DoneButton(onClick = onClose) }
         ) {
             when (state) {
-                is MonthlyRecapCardState.Loading ->
-                    StatusLine(stringResource(R.string.ui_monthly_recap_loading, formatMonthName(state.month)))
                 is MonthlyRecapCardState.Empty ->
                     StatusLine(stringResource(R.string.ui_monthly_recap_empty, formatMonthName(state.month)))
                 is MonthlyRecapCardState.Failed ->

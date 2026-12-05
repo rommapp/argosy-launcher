@@ -30,7 +30,6 @@ import javax.inject.Singleton
 sealed interface MonthlyRecapCardState {
     val month: YearMonth
 
-    data class Loading(override val month: YearMonth) : MonthlyRecapCardState
     data class Ready(override val month: YearMonth, val digest: MonthlyDigest) : MonthlyRecapCardState
     data class Empty(override val month: YearMonth) : MonthlyRecapCardState
     data class Failed(override val month: YearMonth) : MonthlyRecapCardState
@@ -39,7 +38,9 @@ sealed interface MonthlyRecapCardState {
 /**
  * The monthly recap card shared by every surface: what it shows, its unlock spotlight, and the
  * input it takes while open. Home asks for the automatic card once per render; reopening shows
- * last month's card whatever the setting and the shown-once rule say.
+ * last month's card whatever the setting and the shown-once rule say. A card appears only once its
+ * month has loaded: the automatic one only when it has play to show, a reopened one whatever the
+ * load found.
  */
 @Singleton
 class MonthlyRecapController internal constructor(
@@ -69,6 +70,7 @@ class MonthlyRecapController internal constructor(
 
     private var dueCheck: Job? = null
     private var load: Job? = null
+    private var loadingMonth: YearMonth? = null
 
     fun onHomeShown() {
         if (_state.value != null || dueCheck?.isActive == true) return
@@ -80,7 +82,10 @@ class MonthlyRecapController internal constructor(
                     return@launch
                 }
                 val due = withContext(ioDispatcher) { gate.monthlyDigestDue() } ?: return@launch
-                open(due, markShownWhenReady = true)
+                val loaded = loaded(due) as? MonthlyRecapCardState.Ready ?: return@launch
+                if (_state.value != null || load?.isActive == true) return@launch
+                markShown(due)
+                show(loaded)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -101,6 +106,7 @@ class MonthlyRecapController internal constructor(
     fun close() {
         load?.cancel()
         load = null
+        loadingMonth = null
         _state.value = null
     }
 
@@ -125,23 +131,30 @@ class MonthlyRecapController internal constructor(
 
     private fun unlockCount(): Int? = (_state.value as? MonthlyRecapCardState.Ready)?.digest?.unlocks?.size
 
-    private fun open(month: YearMonth, markShownWhenReady: Boolean = false) {
+    private fun open(month: YearMonth) {
+        if (loadingMonth == month && load?.isActive == true) return
         load?.cancel()
-        _cursor.value = RecapCursor()
-        _state.value = MonthlyRecapCardState.Loading(month)
+        loadingMonth = month
         load = scope.launch {
-            val loaded = try {
-                val digest = withContext(ioDispatcher) { getMonthlyRecap(month) }
-                if (digest.isEmpty) MonthlyRecapCardState.Empty(month) else MonthlyRecapCardState.Ready(month, digest)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Logger.error(TAG, "Monthly recap for $month failed to load", e)
-                MonthlyRecapCardState.Failed(month)
-            }
-            if (markShownWhenReady && loaded is MonthlyRecapCardState.Ready) markShown(month)
-            _state.update { current -> if (current == MonthlyRecapCardState.Loading(month)) loaded else current }
+            val loaded = loaded(month)
+            loadingMonth = null
+            show(loaded)
         }
+    }
+
+    private suspend fun loaded(month: YearMonth): MonthlyRecapCardState = try {
+        val digest = withContext(ioDispatcher) { getMonthlyRecap(month) }
+        if (digest.isEmpty) MonthlyRecapCardState.Empty(month) else MonthlyRecapCardState.Ready(month, digest)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Logger.error(TAG, "Monthly recap for $month failed to load", e)
+        MonthlyRecapCardState.Failed(month)
+    }
+
+    private fun show(card: MonthlyRecapCardState) {
+        _cursor.value = RecapCursor()
+        _state.value = card
     }
 
     private suspend fun markShown(month: YearMonth) {

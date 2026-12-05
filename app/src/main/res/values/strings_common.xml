@@ -1797,9 +1797,6 @@
     <string name="ui_launch_recap_type_win_condition">Win Condition</string>
     <!-- Small label above the month name on the card that sums up the player's previous month. -->
     <string name="ui_monthly_recap_eyebrow">Monthly recap</string>
-    <!-- Shown on that card while the month's numbers load. %1$s is the month's name, such as
-         "September". -->
-    <string name="ui_monthly_recap_loading">Gathering %1$s\'s play</string>
     <!-- Shown on that card when the player did not play at all that month. %1$s is the month's
          name, such as "September". -->
     <string name="ui_monthly_recap_empty">No games played in %1$s</string>

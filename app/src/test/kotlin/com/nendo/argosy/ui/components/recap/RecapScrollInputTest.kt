@@ -123,7 +123,7 @@ class RecapScrollInputTest {
 
     @Test
     fun `dpad and right stick vertical scroll the monthly recap body`() {
-        val controller = openMonthlyRecap()
+        val controller = readyMonthlyRecap()
         val input = controller.inputHandler
 
         input.onDown()
@@ -139,7 +139,7 @@ class RecapScrollInputTest {
 
     @Test
     fun `horizontal input never scrolls the monthly recap body`() {
-        val controller = openMonthlyRecap()
+        val controller = readyMonthlyRecap()
         val input = controller.inputHandler
 
         input.onLeft()
@@ -220,7 +220,7 @@ class RecapScrollInputTest {
     }
 
     @Test
-    fun `dpad left and right on a loading monthly recap move nothing`() {
+    fun `dpad left and right while the monthly recap loads move nothing`() {
         val controller = openMonthlyRecap()
         val input = controller.inputHandler
 

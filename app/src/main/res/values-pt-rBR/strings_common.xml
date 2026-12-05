@@ -827,7 +827,6 @@
     <string name="ui_launch_recap_type_progression">Progressão</string>
     <string name="ui_launch_recap_type_win_condition">Condição de vitória</string>
     <string name="ui_monthly_recap_eyebrow">Resumo mensal</string>
-    <string name="ui_monthly_recap_loading">Recolhendo as jogadas de %1$s</string>
     <string name="ui_monthly_recap_empty">Nenhum jogo jogado em %1$s</string>
     <string name="ui_monthly_recap_failed">Não foi possível carregar o resumo de %1$s</string>
     <string name="ui_monthly_recap_hero_caption">jogado em %1$s</string>

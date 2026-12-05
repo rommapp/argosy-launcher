@@ -730,7 +730,6 @@
     <string name="ui_launch_recap_type_progression">进度</string>
     <string name="ui_launch_recap_type_win_condition">通关条件</string>
     <string name="ui_monthly_recap_eyebrow">月度回顾</string>
-    <string name="ui_monthly_recap_loading">正在汇总%1$s的游戏记录</string>
     <string name="ui_monthly_recap_empty">%1$s没有玩过游戏</string>
     <string name="ui_monthly_recap_failed">无法加载%1$s的回顾</string>
     <string name="ui_monthly_recap_hero_caption">%1$s游戏时长</string>

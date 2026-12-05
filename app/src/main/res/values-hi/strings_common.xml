@@ -763,7 +763,6 @@
     <string name="ui_launch_recap_type_progression">प्रगति</string>
     <string name="ui_launch_recap_type_win_condition">जीत की शर्त</string>
     <string name="ui_monthly_recap_eyebrow">मासिक रीकैप</string>
-    <string name="ui_monthly_recap_loading">%1$s का खेल जुटाया जा रहा है</string>
     <string name="ui_monthly_recap_empty">%1$s में कोई गेम नहीं खेला</string>
     <string name="ui_monthly_recap_failed">%1$s का रीकैप लोड नहीं हो सका</string>
     <string name="ui_monthly_recap_hero_caption">%1$s में खेला</string>

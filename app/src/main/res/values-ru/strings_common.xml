@@ -787,7 +787,6 @@
     <string name="ui_launch_recap_type_progression">Прогресс</string>
     <string name="ui_launch_recap_type_win_condition">Условие победы</string>
     <string name="ui_monthly_recap_eyebrow">Итоги месяца</string>
-    <string name="ui_monthly_recap_loading">Собираем итоги за %1$s</string>
     <string name="ui_monthly_recap_empty">За %1$s игр не было</string>
     <string name="ui_monthly_recap_failed">Не удалось загрузить итоги за %1$s</string>
     <string name="ui_monthly_recap_hero_caption">в игре за %1$s</string>

@@ -241,6 +241,9 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
     @Inject
     lateinit var steamSaveBackupTriggers: dagger.Lazy<com.nendo.argosy.data.sync.steam.SteamSaveBackupTriggers>
 
+    @Inject
+    lateinit var playSessionSyncTriggers: dagger.Lazy<com.nendo.argosy.data.social.uploader.PlaySessionSyncTriggers>
+
     private val lastForegroundSteamRefreshAt = AtomicLong(NEVER_REFRESHED)
 
     private val foregroundObserver = object : androidx.lifecycle.DefaultLifecycleObserver {
@@ -288,6 +291,7 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
         ProcessLifecycleOwner.get().lifecycle.addObserver(foregroundObserver)
         setupStateRepository.start()
         permissionWatch.start()
+        playSessionSyncTriggers.get().start()
         appScope.launch { observeSteamPackageChanges() }
         saveSyncDownloadObserver.start()
         cheatsDownloadObserver.start()

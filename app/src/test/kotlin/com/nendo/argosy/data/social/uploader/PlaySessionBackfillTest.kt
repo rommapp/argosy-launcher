@@ -175,7 +175,7 @@ class PlaySessionBackfillTest {
     fun `first connect runs the backfill and records the user and device it ran for`() = runTest {
         coEvery { playSessionDao.getPendingForRomM(7L, 0L, 100) } returns emptyList()
 
-        backfill.runOnceAfterConnect()
+        backfill.onConnected()
 
         coVerify(exactly = 1) { syncPreferencesRepository.setRommPlaySessionBackfillDone("7:dev-1") }
     }
@@ -184,20 +184,34 @@ class PlaySessionBackfillTest {
     fun `first connect pulls the other devices' sessions once the backfill is recorded`() = runTest {
         coEvery { playSessionDao.getPendingForRomM(7L, 0L, 100) } returns emptyList()
 
-        backfill.runOnceAfterConnect()
+        backfill.onConnected()
 
         coVerify(exactly = 1) { pull.run() }
     }
 
     @Test
-    fun `a recorded run for the same user and device is not repeated`() = runTest {
+    fun `a later connect uploads what is still pending without redoing the first pull`() = runTest {
         coEvery { syncPreferencesRepository.getRommPlaySessionBackfillDone() } returns "7:dev-1"
+        val batch = listOf(pending(1L))
+        coEvery { playSessionDao.getPendingForRomM(7L, 0L, 100) } returns batch
+        coEvery { playSessionDao.getPendingForRomM(7L, 1L, 100) } returns emptyList()
+        coEvery { uploader.upload(batch) } returns RomMPlaySessionUploader.UploadResult.Success(1, 0, 0)
 
-        backfill.runOnceAfterConnect()
+        backfill.onConnected()
 
-        coVerify(exactly = 0) { playSessionDao.getPendingForRomM(any(), any(), any()) }
+        coVerify(exactly = 1) { uploader.upload(batch) }
         coVerify(exactly = 0) { syncPreferencesRepository.setRommPlaySessionBackfillDone(any()) }
         coVerify(exactly = 0) { pull.run() }
+    }
+
+    @Test
+    fun `a connect without the session ingest uploads nothing`() = runTest {
+        coEvery { syncPreferencesRepository.getRommPlaySessionBackfillDone() } returns "7:dev-1"
+        every { uploader.canUpload } returns false
+
+        backfill.onConnected()
+
+        coVerify(exactly = 0) { playSessionDao.getPendingForRomM(any(), any(), any()) }
     }
 
     @Test
@@ -205,7 +219,7 @@ class PlaySessionBackfillTest {
         coEvery { syncPreferencesRepository.getRommPlaySessionBackfillDone() } returns "7:dev-0"
         coEvery { playSessionDao.getPendingForRomM(7L, 0L, 100) } returns emptyList()
 
-        backfill.runOnceAfterConnect()
+        backfill.onConnected()
 
         coVerify(exactly = 1) { syncPreferencesRepository.setRommPlaySessionBackfillDone("7:dev-1") }
     }
@@ -216,7 +230,7 @@ class PlaySessionBackfillTest {
         coEvery { playSessionDao.getPendingForRomM(7L, 0L, 100) } returns batch
         coEvery { uploader.upload(batch) } returns RomMPlaySessionUploader.UploadResult.Error("offline")
 
-        backfill.runOnceAfterConnect()
+        backfill.onConnected()
 
         coVerify(exactly = 0) { syncPreferencesRepository.setRommPlaySessionBackfillDone(any()) }
         coVerify(exactly = 0) { pull.run() }
@@ -265,7 +279,7 @@ class PlaySessionBackfillTest {
     fun `no device id yet defers the run without recording it`() = runTest {
         every { connectionManager.getDeviceId() } returns null
 
-        backfill.runOnceAfterConnect()
+        backfill.onConnected()
 
         coVerify(exactly = 0) { playSessionDao.getPendingForRomM(any(), any(), any()) }
         coVerify(exactly = 0) { syncPreferencesRepository.setRommPlaySessionBackfillDone(any()) }

@@ -118,6 +118,7 @@ class DocumentReaderController(
     private var body: String? = null
     private var bodyLines: List<String> = emptyList()
     private var linesPerPage: Int = TEXT_LINES_PER_PAGE
+    private var readingPosition: Float = 0f
     private var progressJob: Job? = null
 
     fun open(document: GameDocument, romId: Long?) {
@@ -125,12 +126,14 @@ class DocumentReaderController(
         this.romId = romId
         body = null
         bodyLines = emptyList()
+        readingPosition = 0f
         progressJob?.cancel()
         _state.value = DocumentReaderState(title = document.title, linesPerPage = linesPerPage)
         scope.launch {
             val resume = async { resumeFraction(document, romId) }
             val content = load(remote.fetched(document))
             val fraction = resume.await()
+            if (this@DocumentReaderController.document == document) readingPosition = fraction
             val highlights = if (content is DocumentContent.Text) {
                 documentKey(document.rommFileId, document.remoteUrl)?.let { highlightStore.load(it) }.orEmpty()
             } else {
@@ -176,7 +179,7 @@ class DocumentReaderController(
             val pages = paginateText(text, linesPerPage)
             reader.copy(
                 textPages = pages,
-                pageIndex = pageAt(reader.fraction, pages.size),
+                pageIndex = pageAt(readingPosition, pages.size),
                 linesPerPage = linesPerPage
             )
         }
@@ -216,6 +219,7 @@ class DocumentReaderController(
         val target = pages.firstOrNull { it > reader.pageIndex } ?: pages.first()
         if (target == reader.pageIndex) return
         _state.update { it?.copy(pageIndex = target.coerceIn(0, (it.pageCount - 1).coerceAtLeast(0))) }
+        readingPosition = _state.value?.fraction ?: readingPosition
         scheduleProgressSave()
     }
 
@@ -247,6 +251,7 @@ class DocumentReaderController(
         }
         if (next == reader.pageIndex) return
         _state.update { it?.copy(pageIndex = next) }
+        readingPosition = _state.value?.fraction ?: readingPosition
         scheduleProgressSave()
     }
 

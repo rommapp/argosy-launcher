@@ -23,6 +23,7 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 import retrofit2.Response
 import java.time.Instant
+import java.time.ZoneOffset
 
 class PlaySessionPullTest {
 
@@ -56,13 +57,17 @@ class PlaySessionPullTest {
     private val remotePlayTimeFolder: RemotePlayTimeFolder = mockk {
         coEvery { fold(any()) } returns 0
     }
+    private val now = Instant.parse("2026-12-05T12:00:00Z")
+    private val startupFloor = Instant.parse("2026-11-01T00:00:00Z")
     private val pull = PlaySessionPull(
         playSessionDao,
         playRecordDeletionDao,
         gameDao,
         syncPreferencesRepository,
         connectionManager,
-        remotePlayTimeFolder
+        remotePlayTimeFolder,
+        { now },
+        { ZoneOffset.UTC }
     )
 
     private val otherDevice = RomMDevice(
@@ -209,7 +214,7 @@ class PlaySessionPullTest {
     }
 
     @Test
-    fun `run asks only for sessions newer than the latest one held for that device`() = runTest {
+    fun `a device idle since before the window is read from its newest held session`() = runTest {
         val since = Instant.parse("2026-05-01T00:00:00Z")
         coEvery { api.getDevices() } returns Response.success(listOf(otherDevice))
         coEvery { playSessionDao.getLatestRommStartForDevice("dev-other", 7L) } returns since
@@ -218,7 +223,65 @@ class PlaySessionPullTest {
         val summary = pull.run()
 
         assertEquals(PlaySessionPull.Summary(added = 0, devices = 1), summary)
-        coVerify(exactly = 1) { syncPreferencesRepository.setRommPlaySessionLastPull(any()) }
+        coVerify(exactly = 1) { syncPreferencesRepository.setRommPlaySessionLastPull(now) }
+    }
+
+    @Test
+    fun `the first pull after startup reaches back to the start of last month whatever the last pull was`() = runTest {
+        coEvery { syncPreferencesRepository.getRommPlaySessionLastPull() } returns Instant.parse("2026-12-05T10:00:00Z")
+        coEvery { api.getDevices() } returns Response.success(listOf(otherDevice))
+        coEvery { playSessionDao.getLatestRommStartForDevice("dev-other", 7L) } returns Instant.parse("2026-12-04T20:00:00Z")
+        coEvery { api.getPlaySessions(null, "dev-other", startupFloor.toString(), null, 200, 0) } returns Response.success(emptyList())
+
+        pull.run()
+
+        coVerify(exactly = 1) { api.getPlaySessions(null, "dev-other", startupFloor.toString(), null, 200, 0) }
+    }
+
+    @Test
+    fun `later pulls reach back seven days before the previous pull`() = runTest {
+        val previousPull = Instant.parse("2026-12-05T10:00:00Z")
+        val overlapFloor = Instant.parse("2026-11-28T10:00:00Z")
+        coEvery { api.getDevices() } returns Response.success(listOf(otherDevice))
+        coEvery { playSessionDao.getLatestRommStartForDevice("dev-other", 7L) } returns Instant.parse("2026-12-04T20:00:00Z")
+        coEvery { api.getPlaySessions(null, "dev-other", any(), null, 200, 0) } returns Response.success(emptyList())
+        pull.run()
+        coEvery { syncPreferencesRepository.getRommPlaySessionLastPull() } returns previousPull
+
+        pull.run()
+
+        coVerify(exactly = 1) { api.getPlaySessions(null, "dev-other", startupFloor.toString(), null, 200, 0) }
+        coVerify(exactly = 1) { api.getPlaySessions(null, "dev-other", overlapFloor.toString(), null, 200, 0) }
+    }
+
+    @Test
+    fun `a startup pull that stops early leaves the next pull reaching back as far`() = runTest {
+        coEvery { api.getDevices() } returns Response.success(listOf(otherDevice))
+        coEvery { playSessionDao.getLatestRommStartForDevice("dev-other", 7L) } returns Instant.parse("2026-12-04T20:00:00Z")
+        coEvery { api.getPlaySessions(null, "dev-other", any(), null, 200, 0) } returns
+            Response.error(500, okhttp3.ResponseBody.create(null, ""))
+        pull.run()
+        coEvery { syncPreferencesRepository.getRommPlaySessionLastPull() } returns Instant.parse("2026-12-05T10:00:00Z")
+
+        pull.run()
+
+        coVerify(exactly = 2) { api.getPlaySessions(null, "dev-other", startupFloor.toString(), null, 200, 0) }
+    }
+
+    @Test
+    fun `the startup window is the earlier of thirty days back and the start of last month`() {
+        assertEquals(
+            Instant.parse("2026-11-01T00:00:00Z"),
+            PlaySessionPull.pullFloor(null, Instant.parse("2026-12-05T12:00:00Z"), ZoneOffset.UTC)
+        )
+        assertEquals(
+            Instant.parse("2026-01-30T12:00:00Z"),
+            PlaySessionPull.pullFloor(null, Instant.parse("2026-03-01T12:00:00Z"), ZoneOffset.UTC)
+        )
+        assertEquals(
+            Instant.parse("2026-11-28T10:00:00Z"),
+            PlaySessionPull.pullFloor(Instant.parse("2026-12-05T10:00:00Z"), Instant.parse("2026-12-05T12:00:00Z"), ZoneOffset.UTC)
+        )
     }
 
     @Test
@@ -323,31 +386,29 @@ class PlaySessionPullTest {
     }
 
     @Test
-    fun `with no streamed session held the pass starts a day before the previous pull`() = runTest {
-        val lastPull = Instant.parse("2026-11-12T10:00:00Z")
-        val floor = Instant.parse("2026-11-11T10:00:00Z")
-        coEvery { syncPreferencesRepository.getRommPlaySessionLastPull() } returns lastPull
+    fun `with no streamed session held the pass starts at the pull window`() = runTest {
+        coEvery { syncPreferencesRepository.getRommPlaySessionLastPull() } returns Instant.parse("2026-12-05T10:00:00Z")
         coEvery { api.getDevices() } returns Response.success(emptyList())
-        coEvery { api.getPlaySessions(null, null, floor.toString(), null, 200, 0) } returns Response.success(emptyList())
+        coEvery { api.getPlaySessions(null, null, startupFloor.toString(), null, 200, 0) } returns Response.success(emptyList())
 
         pull.run()
 
-        coVerify(exactly = 1) { api.getPlaySessions(null, null, floor.toString(), null, 200, 0) }
+        coVerify(exactly = 1) { api.getPlaySessions(null, null, startupFloor.toString(), null, 200, 0) }
         coVerify(exactly = 0) { api.getPlaySessions(null, null, null, any(), any(), any()) }
     }
 
     @Test
-    fun `the streaming floor takes the later of the newest stream and a day before the last pull`() {
-        val lastPull = Instant.parse("2026-11-12T10:00:00Z")
-        val dayBefore = Instant.parse("2026-11-11T10:00:00Z")
+    fun `the streaming floor takes the earlier of the newest stream and the pull window`() {
+        val window = Instant.parse("2026-11-28T10:00:00Z")
         val older = Instant.parse("2026-11-01T00:00:00Z")
-        val newer = Instant.parse("2026-11-12T09:00:00Z")
+        val newer = Instant.parse("2026-12-04T09:00:00Z")
+        val lastPull = Instant.parse("2026-12-05T10:00:00Z")
 
-        assertNull(PlaySessionPull.streamingFloor(null, null))
-        assertEquals(older, PlaySessionPull.streamingFloor(older, null))
-        assertEquals(dayBefore, PlaySessionPull.streamingFloor(null, lastPull))
-        assertEquals(dayBefore, PlaySessionPull.streamingFloor(older, lastPull))
-        assertEquals(newer, PlaySessionPull.streamingFloor(newer, lastPull))
+        assertNull(PlaySessionPull.streamingFloor(null, null, window))
+        assertEquals(older, PlaySessionPull.streamingFloor(older, null, window))
+        assertEquals(window, PlaySessionPull.streamingFloor(null, lastPull, window))
+        assertEquals(older, PlaySessionPull.streamingFloor(older, lastPull, window))
+        assertEquals(window, PlaySessionPull.streamingFloor(newer, lastPull, window))
     }
 
     @Test

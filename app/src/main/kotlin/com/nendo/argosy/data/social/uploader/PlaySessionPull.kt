@@ -15,21 +15,56 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.time.Duration
 import java.time.Instant
+import java.time.YearMonth
+import java.time.ZoneId
 import javax.inject.Inject
 import javax.inject.Singleton
 
 private const val TAG = "PlaySessionPull"
 private const val PAGE_SIZE = 200
 
+/**
+ * Copies the other devices' play sessions, and RomM's streamed sessions, from the server. A device
+ * may upload a session long after it ended, so each pull reaches back past the newest session it
+ * already holds: the first pull after Argosy starts covers [STARTUP_LOOKBACK] or back to the start
+ * of last month, whichever is earlier, and later pulls cover [PULL_OVERLAP] before the previous
+ * pull. A device with nothing held yet is read from its first session.
+ */
 @Singleton
-class PlaySessionPull @Inject constructor(
+class PlaySessionPull internal constructor(
     private val playSessionDao: PlaySessionDao,
     private val playRecordDeletionDao: PlayRecordDeletionDao,
     private val gameDao: GameDao,
     private val syncPreferencesRepository: SyncPreferencesRepository,
     private val connectionManager: RomMConnectionManager,
-    private val remotePlayTimeFolder: RemotePlayTimeFolder
+    private val remotePlayTimeFolder: RemotePlayTimeFolder,
+    private val clock: () -> Instant,
+    private val zone: () -> ZoneId
 ) {
+    @Inject constructor(
+        playSessionDao: PlaySessionDao,
+        playRecordDeletionDao: PlayRecordDeletionDao,
+        gameDao: GameDao,
+        syncPreferencesRepository: SyncPreferencesRepository,
+        connectionManager: RomMConnectionManager,
+        remotePlayTimeFolder: RemotePlayTimeFolder
+    ) : this(
+        playSessionDao,
+        playRecordDeletionDao,
+        gameDao,
+        syncPreferencesRepository,
+        connectionManager,
+        remotePlayTimeFolder,
+        { Instant.now() },
+        { ZoneId.systemDefault() }
+    )
+
+    @Volatile
+    private var startupPullDone = false
+
+    val awaitsStartupPull: Boolean
+        get() = !startupPullDone
+
     data class Summary(
         val added: Int,
         val devices: Int,
@@ -57,6 +92,7 @@ class PlaySessionPull @Inject constructor(
         val thisDeviceId = connectionManager.getDeviceId()
         val cutoffs = playRecordDeletionDao.cutoffsFor(ownerUserId)
         val previousPull = syncPreferencesRepository.getRommPlaySessionLastPull()
+        val floor = pullFloor(previousPull.takeIf { startupPullDone }, clock(), zone())
 
         val devices = try {
             val response = api.getDevices()
@@ -73,6 +109,7 @@ class PlaySessionPull @Inject constructor(
         for (device in devices) {
             if (device.id == thisDeviceId) continue
             val since = playSessionDao.getLatestRommStartForDevice(device.id, ownerUserId)
+                ?.let { newestHeld -> minOf(newestHeld, floor) }
             var offset = 0
             while (true) {
                 val page = try {
@@ -101,7 +138,8 @@ class PlaySessionPull @Inject constructor(
         }
         val streamingSince = streamingFloor(
             newestStream = playSessionDao.getLatestRommStartForDevice(ROMM_STREAMING_DEVICE_ID, ownerUserId),
-            lastPull = previousPull
+            lastPull = previousPull,
+            floor = floor
         )
         var streamingOffset = 0
         val pullsStreams = connectionManager.getCapabilities().supportsStreaming
@@ -131,8 +169,9 @@ class PlaySessionPull @Inject constructor(
             if (page.size < PAGE_SIZE) break
             streamingOffset += page.size
         }
-        syncPreferencesRepository.setRommPlaySessionLastPull(Instant.now())
-        Logger.info(TAG, "run: added=$added devices=$devicesDone")
+        syncPreferencesRepository.setRommPlaySessionLastPull(clock())
+        startupPullDone = true
+        Logger.info(TAG, "run: added=$added devices=$devicesDone floor=$floor")
         return Summary(added, devicesDone)
     }
 
@@ -205,11 +244,19 @@ class PlaySessionPull @Inject constructor(
     }
 
     companion object {
-        internal val STREAM_PULL_OVERLAP: Duration = Duration.ofDays(1)
+        internal val STARTUP_LOOKBACK: Duration = Duration.ofDays(30)
+        internal val PULL_OVERLAP: Duration = Duration.ofDays(7)
 
-        internal fun streamingFloor(newestStream: Instant?, lastPull: Instant?): Instant? {
-            val pullFloor = lastPull?.minus(STREAM_PULL_OVERLAP)
-            return listOfNotNull(newestStream, pullFloor).maxOrNull()
+        internal fun pullFloor(previousPullThisProcess: Instant?, now: Instant, zone: ZoneId): Instant {
+            if (previousPullThisProcess != null) return previousPullThisProcess.minus(PULL_OVERLAP)
+            val startOfLastMonth = YearMonth.from(now.atZone(zone)).minusMonths(1)
+                .atDay(1).atStartOfDay(zone).toInstant()
+            return minOf(now.minus(STARTUP_LOOKBACK), startOfLastMonth)
+        }
+
+        internal fun streamingFloor(newestStream: Instant?, lastPull: Instant?, floor: Instant): Instant? {
+            if (newestStream == null && lastPull == null) return null
+            return listOfNotNull(newestStream, floor).min()
         }
 
         /**

@@ -31,6 +31,7 @@ class PlaySessionPullSchedulerTest {
 
     private val pull: PlaySessionPull = mockk {
         every { canPull } returns true
+        every { awaitsStartupPull } returns false
         coEvery { run() } returns pulled
     }
     private val syncPreferencesRepository: SyncPreferencesRepository = mockk {
@@ -73,7 +74,8 @@ class PlaySessionPullSchedulerTest {
 
     @Test
     fun `a stale last pull runs the pull`() = runTest {
-        coEvery { syncPreferencesRepository.getRommPlaySessionLastPull() } returns now.minus(Duration.ofHours(1))
+        coEvery { syncPreferencesRepository.getRommPlaySessionLastPull() } returns
+            now.minus(PLAY_SESSION_PULL_INTERVAL).minus(Duration.ofMinutes(1))
 
         val summary = schedulerInBackground().pullIfDue()
 
@@ -89,6 +91,17 @@ class PlaySessionPullSchedulerTest {
 
         assertNull(summary)
         coVerify(exactly = 0) { pull.run() }
+    }
+
+    @Test
+    fun `the first pull after startup runs however recent the last pull was`() = runTest {
+        every { pull.awaitsStartupPull } returns true
+        coEvery { syncPreferencesRepository.getRommPlaySessionLastPull() } returns now.minus(Duration.ofMinutes(1))
+
+        val summary = schedulerInBackground().pullIfDue()
+
+        assertEquals(pulled, summary)
+        coVerify(exactly = 1) { pull.run() }
     }
 
     @Test

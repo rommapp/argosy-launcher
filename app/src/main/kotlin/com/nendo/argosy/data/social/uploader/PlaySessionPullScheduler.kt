@@ -19,7 +19,7 @@ import javax.inject.Singleton
 
 private const val TAG = "PlaySessionPullScheduler"
 
-internal val PLAY_SESSION_PULL_INTERVAL: Duration = Duration.ofMinutes(15)
+internal val PLAY_SESSION_PULL_INTERVAL: Duration = Duration.ofHours(2)
 
 internal val RECAP_PULL_REUSE: Duration = Duration.ofMinutes(2)
 
@@ -81,8 +81,10 @@ class PlaySessionPullScheduler internal constructor(
 
     internal suspend fun pullIfDue(): PlaySessionPull.Summary? {
         if (!pull.canPull) return null
-        val lastPull = syncPreferencesRepository.getRommPlaySessionLastPull()
-        if (!isPlaySessionPullDue(lastPull, clock())) return null
+        if (!pull.awaitsStartupPull) {
+            val lastPull = syncPreferencesRepository.getRommPlaySessionLastPull()
+            if (!isPlaySessionPullDue(lastPull, clock())) return null
+        }
         return awaitSharedPull()
     }
 

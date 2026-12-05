@@ -29,11 +29,11 @@ class PlaySessionPullSchedulerTest {
     private val now = Instant.parse("2026-10-13T12:00:00Z")
     private val pulled = PlaySessionPull.Summary(added = 3, devices = 1)
 
-    private val pull: PlaySessionPull = mockk {
+    private val pull: PlaySessionPull = mockk<PlaySessionPull> {
         every { canPull } returns true
         every { awaitsStartupPull } returns false
-        coEvery { run() } returns pulled
-    }
+        every { lastFullPullAt } returns null
+    }.also { coEvery { it.run(any()) } returns pulled }
     private val syncPreferencesRepository: SyncPreferencesRepository = mockk {
         coEvery { getRommPlaySessionLastPull() } returns null
     }
@@ -80,7 +80,7 @@ class PlaySessionPullSchedulerTest {
         val summary = schedulerInBackground().pullIfDue()
 
         assertEquals(pulled, summary)
-        coVerify(exactly = 1) { pull.run() }
+        coVerify(exactly = 1) { pull.run(any()) }
     }
 
     @Test
@@ -90,7 +90,7 @@ class PlaySessionPullSchedulerTest {
         val summary = schedulerInBackground().pullIfDue()
 
         assertNull(summary)
-        coVerify(exactly = 0) { pull.run() }
+        coVerify(exactly = 0) { pull.run(any()) }
     }
 
     @Test
@@ -101,7 +101,7 @@ class PlaySessionPullSchedulerTest {
         val summary = schedulerInBackground().pullIfDue()
 
         assertEquals(pulled, summary)
-        coVerify(exactly = 1) { pull.run() }
+        coVerify(exactly = 1) { pull.run(any()) }
     }
 
     @Test
@@ -111,58 +111,59 @@ class PlaySessionPullSchedulerTest {
         assertNull(schedulerInBackground().pullIfDue())
 
         coVerify(exactly = 0) { syncPreferencesRepository.getRommPlaySessionLastPull() }
-        coVerify(exactly = 0) { pull.run() }
+        coVerify(exactly = 0) { pull.run(any()) }
     }
 
     @Test
     fun `connecting to RomM runs a due pull`() = runTest {
         schedulerInBackground()
         runCurrent()
-        coVerify(exactly = 0) { pull.run() }
+        coVerify(exactly = 0) { pull.run(any()) }
 
         connectionState.value = ConnectionState.Connected("4.0.0", mockk(relaxed = true))
         runCurrent()
 
-        coVerify(exactly = 1) { pull.run() }
+        coVerify(exactly = 1) { pull.run(any()) }
     }
 
     @Test
     fun `a recap pull waits past the old four second window for a long pull to finish`() = runTest {
-        coEvery { pull.run() } coAnswers {
+        coEvery { pull.run(any()) } coAnswers {
             delay(12_000)
             pulled
         }
 
         assertTrue(schedulerInBackground().pullForRecap())
-        coVerify(exactly = 1) { pull.run() }
+        coVerify(exactly = 1) { pull.run(any()) }
     }
 
     @Test
-    fun `a recap pull ignores the cadence throttle`() = runTest {
-        coEvery { syncPreferencesRepository.getRommPlaySessionLastPull() } returns now.minus(Duration.ofMinutes(5))
-
-        assertTrue(schedulerInBackground().pullForRecap())
-        coVerify(exactly = 1) { pull.run() }
-    }
-
-    @Test
-    fun `a recap pull reuses a pull that completed moments ago`() = runTest {
+    fun `a recap pull ignores the cadence throttle and runs a full pull`() = runTest {
         coEvery { syncPreferencesRepository.getRommPlaySessionLastPull() } returns now.minusSeconds(30)
+        every { pull.lastFullPullAt } returns now.minus(Duration.ofMinutes(5))
 
         assertTrue(schedulerInBackground().pullForRecap())
-        coVerify(exactly = 0) { pull.run() }
+        coVerify(exactly = 1) { pull.run(true) }
+    }
+
+    @Test
+    fun `a recap pull reuses a full pull that completed moments ago`() = runTest {
+        every { pull.lastFullPullAt } returns now.minusSeconds(30)
+
+        assertTrue(schedulerInBackground().pullForRecap())
+        coVerify(exactly = 0) { pull.run(any()) }
     }
 
     @Test
     fun `a recap pull reports a pull that stopped early as incomplete`() = runTest {
-        coEvery { pull.run() } returns PlaySessionPull.Summary(added = 1, devices = 2, stoppedBy = "Network failure")
+        coEvery { pull.run(any()) } returns PlaySessionPull.Summary(added = 1, devices = 2, stoppedBy = "Network failure")
 
         assertFalse(schedulerInBackground().pullForRecap())
     }
 
     @Test
     fun `a recap wait that runs out answers false and leaves the pull running for the next reader`() = runTest {
-        coEvery { pull.run() } coAnswers {
+        coEvery { pull.run(any()) } coAnswers {
             delay(PlaySessionPullScheduler.RECAP_PULL_TIMEOUT_MS + 10_000)
             pulled
         }
@@ -171,12 +172,12 @@ class PlaySessionPullSchedulerTest {
         assertFalse(scheduler.pullForRecap())
 
         assertTrue(scheduler.pullForRecap())
-        coVerify(exactly = 1) { pull.run() }
+        coVerify(exactly = 1) { pull.run(any()) }
     }
 
     @Test
     fun `a pull that throws answers false to the waiting reader`() = runTest {
-        coEvery { pull.run() } throws IllegalStateException("database closed")
+        coEvery { pull.run(any()) } throws IllegalStateException("database closed")
 
         assertFalse(schedulerInBackground().pullForRecap())
     }
@@ -187,12 +188,13 @@ class PlaySessionPullSchedulerTest {
 
         assertFalse(schedulerInBackground().pullForRecap())
 
-        coVerify(exactly = 0) { pull.run() }
+        coVerify(exactly = 0) { pull.run(any()) }
     }
 
     @Test
-    fun `requests made while a pull runs join it instead of starting another`() = runTest {
-        coEvery { pull.run() } coAnswers {
+    fun `a recap made while a full pull runs joins it instead of starting another`() = runTest {
+        every { pull.awaitsStartupPull } returns true
+        coEvery { pull.run(any()) } coAnswers {
             delay(2_000)
             pulled
         }
@@ -203,6 +205,39 @@ class PlaySessionPullSchedulerTest {
         advanceTimeBy(500)
         assertTrue(scheduler.pullForRecap())
 
-        coVerify(exactly = 1) { pull.run() }
+        coVerify(exactly = 1) { pull.run(true) }
+    }
+
+    @Test
+    fun `a recap made while a routine pull runs starts a full one`() = runTest {
+        coEvery { syncPreferencesRepository.getRommPlaySessionLastPull() } returns
+            now.minus(PLAY_SESSION_PULL_INTERVAL).minus(Duration.ofMinutes(1))
+        coEvery { pull.run(any()) } coAnswers {
+            delay(2_000)
+            pulled
+        }
+        val scheduler = schedulerInBackground()
+
+        scheduler.requestIfDue()
+        runCurrent()
+        advanceTimeBy(500)
+        assertTrue(scheduler.pullForRecap())
+
+        coVerify(exactly = 1) { pull.run(false) }
+        coVerify(exactly = 1) { pull.run(true) }
+    }
+
+    @Test
+    fun `the startup pull is a full one and later due pulls are routine`() = runTest {
+        every { pull.awaitsStartupPull } returns true
+        schedulerInBackground().pullIfDue()
+        every { pull.awaitsStartupPull } returns false
+        coEvery { syncPreferencesRepository.getRommPlaySessionLastPull() } returns
+            now.minus(PLAY_SESSION_PULL_INTERVAL).minus(Duration.ofMinutes(1))
+
+        schedulerInBackground().pullIfDue()
+
+        coVerify(exactly = 1) { pull.run(true) }
+        coVerify(exactly = 1) { pull.run(false) }
     }
 }

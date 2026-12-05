@@ -11,12 +11,13 @@ import com.nendo.argosy.data.remote.romm.RomMConnectionManager
 import com.nendo.argosy.data.remote.romm.RomMDevice
 import com.nendo.argosy.data.remote.romm.RomMPlaySession
 import com.nendo.argosy.util.Logger
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import java.time.Duration
 import java.time.Instant
 import java.time.YearMonth
 import java.time.ZoneId
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -24,11 +25,15 @@ private const val TAG = "PlaySessionPull"
 private const val PAGE_SIZE = 200
 
 /**
- * Copies the other devices' play sessions, and RomM's streamed sessions, from the server. A device
- * may upload a session long after it ended, so each pull reaches back past the newest session it
- * already holds: the first pull after Argosy starts covers [STARTUP_LOOKBACK] or back to the start
- * of last month, whichever is earlier, and later pulls cover [PULL_OVERLAP] before the previous
- * pull. A device with nothing held yet is read from its first session.
+ * Copies the other devices' play sessions, and RomM's streamed sessions, from the server, never
+ * reaching further back than the start of last month except for a device seen for the first time,
+ * which is read from its first session.
+ *
+ * A full pull, the first after Argosy starts and every one asked for with `full`, reads every
+ * session from the start of last month in one listing, the only listing a device's client token
+ * can see other devices through, and notes which devices it found. Other pulls ask each of those
+ * devices for what started after the newest session held for it, and leave streamed sessions and
+ * newly appeared devices to the next full pull.
  */
 @Singleton
 class PlaySessionPull internal constructor(
@@ -62,6 +67,12 @@ class PlaySessionPull internal constructor(
     @Volatile
     private var startupPullDone = false
 
+    @Volatile
+    var lastFullPullAt: Instant? = null
+        private set
+
+    private val knownDevices: MutableSet<String> = ConcurrentHashMap.newKeySet()
+
     val awaitsStartupPull: Boolean
         get() = !startupPullDone
 
@@ -77,102 +88,131 @@ class PlaySessionPull internal constructor(
         get() = connectionManager.getCapabilities().supportsPlaySessionIngest &&
             connectionManager.isConnected()
 
-    suspend fun run(): Summary = runMutex.withLock {
+    suspend fun run(full: Boolean = false): Summary = runMutex.withLock {
         val ownerUserId = syncPreferencesRepository.getRommUserId() ?: return Summary(0, 0, "No account")
         try {
-            pullFor(ownerUserId)
+            pullFor(ownerUserId, full || !startupPullDone)
         } finally {
             remotePlayTimeFolder.fold(ownerUserId)
         }
     }
 
-    private suspend fun pullFor(ownerUserId: Long): Summary {
+    private class Stopped(val reason: String) : Exception(reason)
+
+    private suspend fun pullFor(ownerUserId: Long, full: Boolean): Summary {
         if (!canPull) return Summary(0, 0, "Capability or connection unavailable")
         val api = connectionManager.getApi() ?: return Summary(0, 0, "No api")
         val thisDeviceId = connectionManager.getDeviceId()
         val cutoffs = playRecordDeletionDao.cutoffsFor(ownerUserId)
-        val previousPull = syncPreferencesRepository.getRommPlaySessionLastPull()
-        val floor = pullFloor(previousPull.takeIf { startupPullDone }, clock(), zone())
-
-        val devices = try {
-            val response = api.getDevices()
-            if (!response.isSuccessful) return Summary(0, 0, "Devices returned ${response.code()}")
-            response.body().orEmpty()
-        } catch (e: Exception) {
-            Logger.error(TAG, "run: devices failed", e)
-            return Summary(0, 0, e.message ?: "Network failure")
-        }
+        val floor = startOfLastMonth(clock(), zone())
 
         val romCache = HashMap<Long, PulledGameRef>()
-        var added = 0
-        var devicesDone = 0
-        for (device in devices) {
-            if (device.id == thisDeviceId) continue
-            val since = playSessionDao.getLatestRommStartForDevice(device.id, ownerUserId)
-                ?.let { newestHeld -> minOf(newestHeld, floor) }
-            var offset = 0
-            while (true) {
-                val page = try {
-                    val response = api.getPlaySessions(
-                        deviceId = device.id,
-                        startAfter = since?.toString(),
-                        limit = PAGE_SIZE,
-                        offset = offset
-                    )
-                    if (!response.isSuccessful) {
-                        return Summary(added, devicesDone, "Play sessions returned ${response.code()}")
-                    }
-                    response.body().orEmpty()
-                } catch (e: Exception) {
-                    Logger.error(TAG, "run: page failed | device=${device.id} offset=$offset", e)
-                    return Summary(added, devicesDone, e.message ?: "Network failure")
-                }
-                if (page.isEmpty()) break
-                added += insertMissing(page, device, ownerUserId, cutoffs) { romId ->
-                    romCache.getOrPut(romId) { resolveGame(api, romId) }
-                }
-                if (page.size < PAGE_SIZE) break
-                offset += page.size
+        val resolve: suspend (Long) -> PulledGameRef = { romId -> romCache.getOrPut(romId) { resolveGame(api, romId) } }
+        val tally = Tally()
+        try {
+            if (full) {
+                pullEverything(api, thisDeviceId, ownerUserId, cutoffs, floor, resolve, tally)
+            } else {
+                pullKnownDevices(api, ownerUserId, cutoffs, floor, resolve, tally)
             }
-            devicesDone++
-        }
-        val streamingSince = streamingFloor(
-            newestStream = playSessionDao.getLatestRommStartForDevice(ROMM_STREAMING_DEVICE_ID, ownerUserId),
-            lastPull = previousPull,
-            floor = floor
-        )
-        var streamingOffset = 0
-        val pullsStreams = connectionManager.getCapabilities().supportsStreaming
-        while (pullsStreams) {
-            val page = try {
-                val response = api.getPlaySessions(
-                    deviceId = null,
-                    startAfter = streamingSince?.toString(),
-                    limit = PAGE_SIZE,
-                    offset = streamingOffset
-                )
-                if (!response.isSuccessful) {
-                    return Summary(added, devicesDone, "Play sessions returned ${response.code()}")
-                }
-                response.body().orEmpty()
-            } catch (e: Exception) {
-                Logger.error(TAG, "run: streaming page failed | offset=$streamingOffset", e)
-                return Summary(added, devicesDone, e.message ?: "Network failure")
-            }
-            if (page.isEmpty()) break
-            val deviceless = page.filter { it.deviceId == null }
-            if (deviceless.isNotEmpty()) {
-                added += insertMissing(deviceless, STREAMING_DEVICE, ownerUserId, cutoffs) { romId ->
-                    romCache.getOrPut(romId) { resolveGame(api, romId) }
-                }
-            }
-            if (page.size < PAGE_SIZE) break
-            streamingOffset += page.size
+        } catch (e: Stopped) {
+            return Summary(tally.added, tally.devices, e.reason)
         }
         syncPreferencesRepository.setRommPlaySessionLastPull(clock())
-        startupPullDone = true
-        Logger.info(TAG, "run: added=$added devices=$devicesDone floor=$floor")
-        return Summary(added, devicesDone)
+        if (full) {
+            startupPullDone = true
+            lastFullPullAt = clock()
+        }
+        Logger.info(TAG, "run: full=$full added=${tally.added} devices=${tally.devices} floor=$floor")
+        return Summary(tally.added, tally.devices)
+    }
+
+    private class Tally(var added: Int = 0, var devices: Int = 0)
+
+    private suspend fun pullEverything(
+        api: RomMApi,
+        thisDeviceId: String?,
+        ownerUserId: Long,
+        cutoffs: PlayRecordCutoffs,
+        floor: Instant,
+        resolve: suspend (Long) -> PulledGameRef,
+        tally: Tally
+    ) {
+        val keepsStreams = connectionManager.getCapabilities().supportsStreaming
+        val found = LinkedHashSet<String>()
+        val firstSeen = mutableListOf<String>()
+        readPages(api, deviceId = null, since = floor) { page ->
+            page.filter { it.deviceId != thisDeviceId }.groupBy { it.deviceId }.forEach { (deviceId, rows) ->
+                if (deviceId == null) {
+                    if (keepsStreams) tally.added += insertMissing(rows, STREAMING_DEVICE, ownerUserId, cutoffs, resolve)
+                    return@forEach
+                }
+                if (found.add(deviceId) &&
+                    playSessionDao.getLatestRommStartForDevice(deviceId, ownerUserId) == null
+                ) {
+                    firstSeen += deviceId
+                }
+                tally.added += insertMissing(rows, deviceNamed(deviceId), ownerUserId, cutoffs, resolve)
+            }
+        }
+        for (deviceId in firstSeen) {
+            readPages(api, deviceId = deviceId, since = null) { page ->
+                tally.added += insertMissing(page, deviceNamed(deviceId), ownerUserId, cutoffs, resolve)
+            }
+        }
+        knownDevices.addAll(found)
+        tally.devices = found.size
+    }
+
+    private suspend fun pullKnownDevices(
+        api: RomMApi,
+        ownerUserId: Long,
+        cutoffs: PlayRecordCutoffs,
+        floor: Instant,
+        resolve: suspend (Long) -> PulledGameRef,
+        tally: Tally
+    ) {
+        for (deviceId in knownDevices.toList()) {
+            val since = playSessionDao.getLatestRommStartForDevice(deviceId, ownerUserId)
+                ?.let { newestHeld -> maxOf(newestHeld, floor) }
+                ?: floor
+            readPages(api, deviceId = deviceId, since = since) { page ->
+                tally.added += insertMissing(page, deviceNamed(deviceId), ownerUserId, cutoffs, resolve)
+            }
+            tally.devices++
+        }
+    }
+
+    private suspend fun readPages(
+        api: RomMApi,
+        deviceId: String?,
+        since: Instant?,
+        onPage: suspend (List<RomMPlaySession>) -> Unit
+    ) {
+        var offset = 0
+        while (true) {
+            val page = try {
+                val response = api.getPlaySessions(
+                    deviceId = deviceId,
+                    startAfter = since?.toString(),
+                    limit = PAGE_SIZE,
+                    offset = offset
+                )
+                if (!response.isSuccessful) throw Stopped("Play sessions returned ${response.code()}")
+                response.body().orEmpty()
+            } catch (e: Stopped) {
+                throw e
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Logger.error(TAG, "run: page failed | device=$deviceId offset=$offset", e)
+                throw Stopped(e.message ?: "Network failure")
+            }
+            if (page.isEmpty()) return
+            onPage(page)
+            if (page.size < PAGE_SIZE) return
+            offset += page.size
+        }
     }
 
     internal suspend fun insertMissing(
@@ -244,20 +284,16 @@ class PlaySessionPull internal constructor(
     }
 
     companion object {
-        internal val STARTUP_LOOKBACK: Duration = Duration.ofDays(30)
-        internal val PULL_OVERLAP: Duration = Duration.ofDays(7)
+        internal fun startOfLastMonth(now: Instant, zone: ZoneId): Instant =
+            YearMonth.from(now.atZone(zone)).minusMonths(1).atDay(1).atStartOfDay(zone).toInstant()
 
-        internal fun pullFloor(previousPullThisProcess: Instant?, now: Instant, zone: ZoneId): Instant {
-            if (previousPullThisProcess != null) return previousPullThisProcess.minus(PULL_OVERLAP)
-            val startOfLastMonth = YearMonth.from(now.atZone(zone)).minusMonths(1)
-                .atDay(1).atStartOfDay(zone).toInstant()
-            return minOf(now.minus(STARTUP_LOOKBACK), startOfLastMonth)
-        }
-
-        internal fun streamingFloor(newestStream: Instant?, lastPull: Instant?, floor: Instant): Instant? {
-            if (newestStream == null && lastPull == null) return null
-            return listOfNotNull(newestStream, floor).min()
-        }
+        private fun deviceNamed(id: String) = RomMDevice(
+            id = id,
+            name = null,
+            platform = null,
+            client = null,
+            clientVersion = null
+        )
 
         /**
          * The device id stored on sessions RomM records without a device, which is how it logs

@@ -197,7 +197,7 @@ class GameDetailViewModel @Inject constructor(
         com.nendo.argosy.ui.screens.gamedetail.components.DocumentReaderController(
             scope = viewModelScope,
             loader = gameDocumentLoader,
-            romMRepository = romMRepository,
+            remote = com.nendo.argosy.ui.screens.gamedetail.components.RomMDocumentRemote(gameRepository, romMRepository),
             highlightStore = documentHighlightStore
         )
     val documentReader = documentReaderController.state

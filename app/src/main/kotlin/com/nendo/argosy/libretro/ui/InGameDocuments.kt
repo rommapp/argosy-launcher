@@ -1,13 +1,12 @@
 package com.nendo.argosy.libretro.ui
 
 import com.nendo.argosy.data.model.VariantCategory
-import com.nendo.argosy.data.remote.romm.RomMRepository
 import com.nendo.argosy.data.repository.DocumentHighlightStore
 import com.nendo.argosy.data.repository.GameDocumentLoader
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.ui.screens.gamedetail.GameDocument
 import com.nendo.argosy.ui.screens.gamedetail.components.DocumentReaderController
-import com.nendo.argosy.ui.screens.gamedetail.components.gameDocuments
+import com.nendo.argosy.ui.screens.gamedetail.components.DocumentRemote
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import kotlinx.coroutines.CoroutineScope
@@ -30,7 +29,7 @@ enum class InGameDocumentKind(val categoryKey: String) {
 class InGameDocuments(
     private val scope: CoroutineScope,
     private val gameRepository: GameRepository,
-    private val romMRepository: RomMRepository,
+    private val remote: DocumentRemote,
     loader: GameDocumentLoader,
     highlightStore: DocumentHighlightStore
 ) {
@@ -38,18 +37,15 @@ class InGameDocuments(
     val available: StateFlow<Map<InGameDocumentKind, GameDocument>> = _available.asStateFlow()
 
     private val readers = InGameDocumentKind.entries.associateWith {
-        DocumentReaderController(scope, loader, romMRepository, highlightStore)
+        DocumentReaderController(scope, loader, remote, highlightStore)
     }
     private var romId: Long? = null
 
     fun load(gameId: Long) {
         if (gameId <= 0L) return
         scope.launch {
-            val found = withContext(Dispatchers.IO) {
-                val game = gameRepository.getById(gameId)
-                romId = game?.rommId
-                gameDocuments(game, gameRepository.getGameFilesForGame(gameId), romMRepository)
-            }
+            romId = withContext(Dispatchers.IO) { gameRepository.getById(gameId)?.rommId }
+            val found = remote.documents(gameId)
             _available.value = InGameDocumentKind.entries.mapNotNull { kind ->
                 found.firstOrNull { it.category == kind.categoryKey }?.let { kind to it }
             }.toMap()

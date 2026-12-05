@@ -14,7 +14,12 @@ import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.LaunchOrigin
 import com.nendo.argosy.data.emulator.PlaySessionTracker
 import com.nendo.argosy.data.emulator.background.TaskSnapshots
+import com.nendo.argosy.data.remote.romm.RomMRepository
+import com.nendo.argosy.data.repository.GameDocumentLoader
+import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.libretro.slot.SlotProtocol.optionalLong
+import com.nendo.argosy.ui.screens.gamedetail.GameDocument
+import com.nendo.argosy.ui.screens.gamedetail.components.RomMDocumentRemote
 import com.nendo.argosy.ui.screens.running.ResumeOverlay
 import com.nendo.argosy.util.Logger
 import dagger.hilt.android.AndroidEntryPoint
@@ -36,6 +41,11 @@ class SlotHostService : Service() {
     @Inject lateinit var tracker: PlaySessionTracker
     @Inject lateinit var registry: SlotRegistry
     @Inject lateinit var resumeOverlay: ResumeOverlay
+    @Inject lateinit var gameRepository: GameRepository
+    @Inject lateinit var romMRepository: RomMRepository
+    @Inject lateinit var documentLoader: GameDocumentLoader
+
+    private val documentRemote by lazy { RomMDocumentRemote(gameRepository, romMRepository) }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val messenger = Messenger(Handler(Looper.getMainLooper()) { message -> receive(message) })
@@ -88,12 +98,32 @@ class SlotHostService : Service() {
                 tracker.updateSessionHardcore(data.getLong(SlotProtocol.KEY_GAME_ID), hardcore)
             }
             SlotProtocol.SAVE_WRITTEN -> if (owns(slotIndex)) tracker.reportSaveWritten()
-            SlotProtocol.CACHE_FOR_QUIT -> {
-                val requestId = data.getInt(SlotProtocol.KEY_REQUEST_ID)
-                scope.launch {
-                    if (owns(slotIndex)) cacheSessionForQuit(tracker)
-                    send(slotIndex, SlotProtocol.CACHE_DONE, bundleOf(SlotProtocol.KEY_REQUEST_ID to requestId))
-                }
+            SlotProtocol.CACHE_FOR_QUIT -> scope.launch {
+                if (owns(slotIndex)) cacheSessionForQuit(tracker)
+                reply(slotIndex, data, Bundle())
+            }
+            SlotProtocol.DOCUMENTS -> scope.launch {
+                val documents = documentRemote.documents(data.getLong(SlotProtocol.KEY_GAME_ID))
+                reply(slotIndex, data, documentsToBundle(documents))
+            }
+            SlotProtocol.DOCUMENT_FETCH -> scope.launch {
+                val path = data.getBundle(SlotProtocol.KEY_DOCUMENT)?.toGameDocument()?.let { cachedPath(it) }
+                reply(slotIndex, data, bundleOf(SlotProtocol.KEY_PATH to path))
+            }
+            SlotProtocol.DOCUMENT_PROGRESS -> scope.launch {
+                val progress = documentRemote.readingProgress(
+                    data.getLong(SlotProtocol.KEY_ROM_ID),
+                    data.getLong(SlotProtocol.KEY_FILE_ID)
+                )
+                reply(slotIndex, data, progress?.let { bundleOf(SlotProtocol.KEY_PROGRESS to it) } ?: Bundle())
+            }
+            SlotProtocol.DOCUMENT_PROGRESS_SAVE -> scope.launch {
+                documentRemote.saveReadingProgress(
+                    romId = data.getLong(SlotProtocol.KEY_ROM_ID),
+                    fileId = data.getLong(SlotProtocol.KEY_FILE_ID),
+                    progress = data.getFloat(SlotProtocol.KEY_PROGRESS),
+                    lastPage = data.getInt(SlotProtocol.KEY_LAST_PAGE, NO_PAGE).takeIf { it != NO_PAGE }
+                )
             }
             SlotProtocol.END_SESSION -> {
                 endBuiltInSessionIfOwned(
@@ -206,6 +236,17 @@ class SlotHostService : Service() {
             val start = if (slotIndex == owner) session?.startTime?.toEpochMilli() else null
             send(slotIndex, SlotProtocol.SESSION_STATE, bundleOf(SlotProtocol.KEY_SESSION_START to (start ?: SlotProtocol.NONE)))
         }
+    }
+
+    private suspend fun cachedPath(document: GameDocument): String? {
+        document.localPath?.takeIf { java.io.File(it).isFile }?.let { return it }
+        if (!romMRepository.isConnected()) romMRepository.initialize()
+        return documentLoader.cacheDocument(document.rommFileId, document.remoteUrl, document.fileName)?.path
+    }
+
+    private fun reply(slotIndex: Int, request: Bundle, payload: Bundle) {
+        payload.putInt(SlotProtocol.KEY_REQUEST_ID, request.getInt(SlotProtocol.KEY_REQUEST_ID))
+        send(slotIndex, SlotProtocol.REPLY, payload)
     }
 
     private fun send(slotIndex: Int, what: Int, data: Bundle) {

@@ -41,7 +41,7 @@ class RemoteGameSessionLink(
     private val handler = Handler(Looper.getMainLooper()) { message -> receive(message) }
     private val replyTo = Messenger(handler)
     private val pending = ArrayDeque<Message>()
-    private val awaitingCache = ConcurrentHashMap<Int, CompletableDeferred<Unit>>()
+    private val awaitingReplies = ConcurrentHashMap<Int, CompletableDeferred<Bundle>>()
     private val requestIds = AtomicInteger()
     private var host: Messenger? = null
     private var bound = false
@@ -127,15 +127,25 @@ class RemoteGameSessionLink(
     override fun reportSaveWritten() = send(SlotProtocol.SAVE_WRITTEN, Bundle())
 
     override suspend fun cacheForQuit() {
-        val requestId = requestIds.incrementAndGet()
-        val done = CompletableDeferred<Unit>()
-        awaitingCache[requestId] = done
-        send(SlotProtocol.CACHE_FOR_QUIT, bundleOf(SlotProtocol.KEY_REQUEST_ID to requestId))
-        if (withTimeoutOrNull(CACHE_TIMEOUT_MS) { done.await() } == null) {
+        if (request(SlotProtocol.CACHE_FOR_QUIT, Bundle(), CACHE_TIMEOUT_MS) == null) {
             Logger.warn(TAG, "slot $slotIndex quit cache timed out")
         }
-        awaitingCache.remove(requestId)
     }
+
+    internal suspend fun request(what: Int, data: Bundle, timeoutMs: Long): Bundle? {
+        val requestId = requestIds.incrementAndGet()
+        val reply = CompletableDeferred<Bundle>()
+        awaitingReplies[requestId] = reply
+        data.putInt(SlotProtocol.KEY_REQUEST_ID, requestId)
+        send(what, data)
+        return try {
+            withTimeoutOrNull(timeoutMs) { reply.await() }
+        } finally {
+            awaitingReplies.remove(requestId)
+        }
+    }
+
+    internal fun post(what: Int, data: Bundle) = send(what, data)
 
     override fun endSessionIfOwned(gameId: Long, skipSaveSync: Boolean) = send(
         SlotProtocol.END_SESSION,
@@ -193,7 +203,7 @@ class RemoteGameSessionLink(
             SlotProtocol.SESSION_STATE ->
                 _sessionStart.value = data.optionalLong(SlotProtocol.KEY_SESSION_START)?.let(Instant::ofEpochMilli)
             SlotProtocol.SAVE_WRITTEN_PUSH -> _saveWrites.tryEmit(Unit)
-            SlotProtocol.CACHE_DONE -> awaitingCache[data.getInt(SlotProtocol.KEY_REQUEST_ID)]?.complete(Unit)
+            SlotProtocol.REPLY -> awaitingReplies[data.getInt(SlotProtocol.KEY_REQUEST_ID)]?.complete(data)
             SlotProtocol.SAVE_AND_CLOSE -> onCloseRequested()
             SlotProtocol.GUIDE_KEY -> onGuideKey(data.getBoolean(SlotProtocol.KEY_PRESSED))
             SlotProtocol.NOTICE -> ResolvedNotice.fromBundle(data)?.let(onNotice)

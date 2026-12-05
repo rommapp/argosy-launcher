@@ -261,7 +261,9 @@ open class LibretroActivity : ComponentActivity() {
         com.nendo.argosy.libretro.ui.InGameDocuments(
             scope = lifecycleScope,
             gameRepository = gameRepository,
-            romMRepository = romMRepository,
+            remote = (sessionLink as? com.nendo.argosy.libretro.slot.RemoteGameSessionLink)
+                ?.let { com.nendo.argosy.libretro.slot.SlotDocumentRemote(it) }
+                ?: com.nendo.argosy.ui.screens.gamedetail.components.RomMDocumentRemote(gameRepository, romMRepository),
             loader = gameDocumentLoader,
             highlightStore = documentHighlightStore
         )

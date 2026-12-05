@@ -70,7 +70,7 @@ private fun providerManual(game: GameEntity?, romMRepository: RomMRepository): L
 class DocumentReaderController(
     private val scope: CoroutineScope,
     private val loader: GameDocumentLoader,
-    private val romMRepository: RomMRepository,
+    private val remote: DocumentRemote,
     private val highlightStore: DocumentHighlightStore
 ) {
     private val _state = MutableStateFlow<DocumentReaderState?>(null)
@@ -129,7 +129,7 @@ class DocumentReaderController(
         _state.value = DocumentReaderState(title = document.title, linesPerPage = linesPerPage)
         scope.launch {
             val resume = async { resumeFraction(document, romId) }
-            val content = load(document)
+            val content = load(remote.fetched(document))
             val fraction = resume.await()
             val highlights = if (content is DocumentContent.Text) {
                 documentKey(document.rommFileId, document.remoteUrl)?.let { highlightStore.load(it) }.orEmpty()
@@ -291,7 +291,7 @@ class DocumentReaderController(
     private suspend fun resumeFraction(document: GameDocument, romId: Long?): Float {
         val fileId = document.rommFileId ?: return 0f
         if (romId == null) return 0f
-        return romMRepository.getDocumentProgress(romId, fileId)?.progress?.coerceIn(0f, 1f) ?: 0f
+        return remote.readingProgress(romId, fileId)?.coerceIn(0f, 1f) ?: 0f
     }
 
     private suspend fun saveProgress() {
@@ -299,7 +299,7 @@ class DocumentReaderController(
         val open = document ?: return
         val fileId = open.rommFileId ?: return
         val rom = romId ?: return
-        romMRepository.updateDocumentProgress(
+        remote.saveReadingProgress(
             romId = rom,
             fileId = fileId,
             progress = reader.fraction,

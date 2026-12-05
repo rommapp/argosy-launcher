@@ -16,8 +16,9 @@ import java.security.MessageDigest
 /**
  * Debug-only proof harness for root-tier save backup and restore. Trigger with
  * `adb shell am broadcast -n com.nendo.argosy.debug/com.nendo.argosy.debugtools.RootFileHarnessReceiver`
- * and `--es op stat|backup|restore|regroup|mode|delete|stacks` plus `--es path`, `--es name`, `--es group`.
- * `stacks` writes this process's native thread stacks to the harness result file.
+ * and `--es op stat|backup|restore|regroup|mode|delete|stacks|exec` plus `--es path`, `--es name`, `--es group`.
+ * `stacks` writes this process's native thread stacks to the harness result file. `exec` runs the
+ * `--es cmd` shell script as root and logs its output.
  */
 class RootFileHarnessReceiver : BroadcastReceiver() {
 
@@ -62,6 +63,7 @@ class RootFileHarnessReceiver : BroadcastReceiver() {
                             "*) echo refused; exit 1 ;; esac"
                     )
                     "stacks" -> runRoot(work, "debuggerd -b ${android.os.Process.myPid()}", echoOutput = false)
+                    "exec" -> runRoot(work, intent.getStringExtra("cmd") ?: return@launch)
                     "paddriver" -> {
                         val started = PadDriverLauncher.restart(context)
                         Thread.sleep(PAD_DRIVER_SETTLE_MS)

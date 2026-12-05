@@ -6,6 +6,7 @@ import com.nendo.argosy.data.local.dao.SaveCacheDao
 import com.nendo.argosy.data.local.dao.SaveOwnershipDao
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.SaveOwnershipEntity
+import com.nendo.argosy.data.model.FileOrigin
 import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.repository.SaveCacheManager
 import com.nendo.argosy.data.repository.SaveSyncRepository
@@ -78,7 +79,7 @@ class AccountSwitchArtifactServiceTest {
     fun `a game with no save at its location tears down with nothing to archive`() = runTest {
         cacheReturns(SaveCacheManager.CacheResult.Absent)
 
-        val result = service.tearDown(row, fromUser, toUser)
+        val result = service.tearDown(row, fromUser, toUser, leavingRomM = false)
 
         assertEquals(AccountSwitchArtifactService.TeardownResult.NOTHING_TO_DO, result)
         val last = persisted.last()
@@ -95,7 +96,7 @@ class AccountSwitchArtifactServiceTest {
     fun `a save that could not be archived aborts and stays with its owner`() = runTest {
         cacheReturns(SaveCacheManager.CacheResult.Failed)
 
-        val result = service.tearDown(row, fromUser, toUser)
+        val result = service.tearDown(row, fromUser, toUser, leavingRomM = false)
 
         assertEquals(AccountSwitchArtifactService.TeardownResult.ABORTED, result)
         val last = persisted.last()
@@ -117,7 +118,7 @@ class AccountSwitchArtifactServiceTest {
     fun `a local game's save is never archived or removed and becomes the device's`() = runTest {
         localGame()
 
-        val result = service.tearDown(row, fromUser, toUser)
+        val result = service.tearDown(row, fromUser, toUser, leavingRomM = false)
 
         assertEquals(AccountSwitchArtifactService.TeardownResult.NOTHING_TO_DO, result)
         val last = persisted.last()
@@ -137,12 +138,72 @@ class AccountSwitchArtifactServiceTest {
 
         val result = service.resumeRemoval(
             row.copy(transitionState = SaveOwnershipEntity.STATE_RECLAIMED, archivedCacheId = 44L),
-            fromUser
+            fromUser,
+            leavingRomM = false
         )
 
         assertEquals(AccountSwitchArtifactService.TeardownResult.NOTHING_TO_DO, result)
         assertEquals(SaveOwnershipEntity.STATE_STABLE, persisted.last().transitionState)
         assertNull(persisted.last().ownerUserId)
         coVerify(exactly = 0) { saveSyncRepository.clearSaveAtPath(any()) }
+    }
+
+    private fun serverGameOnDisk(origin: FileOrigin) {
+        coEvery { gameDao.getById(gameId) } returns GameEntity(
+            id = gameId, title = "Burnout 3", sortTitle = "burnout 3", platformId = 1L, platformSlug = "ps2",
+            rommId = 100L, igdbId = null, localPath = "/roms/ps2/burnout3.iso", fileOrigin = origin,
+            source = GameSource.ROMM_SYNCED, saveId = "BASLUS-21050"
+        )
+    }
+
+    @Test
+    fun `removing the last account leaves a user-supplied rom's save on the device`() = runTest {
+        serverGameOnDisk(FileOrigin.ADOPTED)
+
+        val result = service.tearDown(row, fromUser, fromUser, leavingRomM = true)
+
+        assertEquals(AccountSwitchArtifactService.TeardownResult.NOTHING_TO_DO, result)
+        assertEquals(SaveOwnershipEntity.STATE_STABLE, persisted.last().transitionState)
+        assertNull(persisted.last().ownerUserId)
+        coVerify(exactly = 0) {
+            saveCacheManager.cacheCurrentSave(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
+        }
+        coVerify(exactly = 0) { saveSyncRepository.clearSaveAtPath(any()) }
+    }
+
+    @Test
+    fun `an interrupted last-account removal settles a user-supplied rom's save on the device`() = runTest {
+        serverGameOnDisk(FileOrigin.ADOPTED)
+
+        val result = service.resumeRemoval(
+            row.copy(transitionState = SaveOwnershipEntity.STATE_RECLAIMED, archivedCacheId = 44L),
+            fromUser,
+            leavingRomM = true
+        )
+
+        assertEquals(AccountSwitchArtifactService.TeardownResult.NOTHING_TO_DO, result)
+        assertEquals(SaveOwnershipEntity.STATE_STABLE, persisted.last().transitionState)
+        coVerify(exactly = 0) { saveSyncRepository.clearSaveAtPath(any()) }
+    }
+
+    @Test
+    fun `switching accounts still reclaims a user-supplied rom's save from the outgoing account`() = runTest {
+        serverGameOnDisk(FileOrigin.ADOPTED)
+        cacheReturns(SaveCacheManager.CacheResult.Absent)
+
+        service.tearDown(row, fromUser, toUser, leavingRomM = false)
+
+        assertEquals(SaveOwnershipEntity.STATE_CLEARED, persisted.last().transitionState)
+        assertEquals(toUser, persisted.last().pendingOwnerUserId)
+    }
+
+    @Test
+    fun `removing the last account still reclaims a downloaded rom's save`() = runTest {
+        serverGameOnDisk(FileOrigin.ROMM_DOWNLOAD)
+        cacheReturns(SaveCacheManager.CacheResult.Absent)
+
+        service.tearDown(row, fromUser, fromUser, leavingRomM = true)
+
+        assertEquals(SaveOwnershipEntity.STATE_CLEARED, persisted.last().transitionState)
     }
 }

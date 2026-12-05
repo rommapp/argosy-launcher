@@ -3,11 +3,13 @@ package com.nendo.argosy.data.remote.romm
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.GameDiscDao
 import com.nendo.argosy.data.local.dao.GameFileDao
+import com.nendo.argosy.data.local.dao.PlatformDao
 import com.nendo.argosy.data.local.dao.PlaySessionDao
 import com.nendo.argosy.data.local.dao.SaveCacheDao
 import com.nendo.argosy.data.local.dao.ServerBackedGameRef
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.PlatformEntity
+import com.nendo.argosy.data.model.FileOrigin
 import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.preferences.SyncFilterPreferences
 import com.nendo.argosy.data.preferences.UserPreferences
@@ -24,6 +26,7 @@ import io.mockk.verify
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -49,6 +52,7 @@ class RomMLibrarySyncServerRemovedTest {
     private lateinit var playSessionDao: PlaySessionDao
     private lateinit var gameRepository: GameRepository
     private lateinit var visibilityService: RomMVisibilityService
+    private lateinit var platformDao: PlatformDao
     private lateinit var service: RomMLibrarySyncService
 
     private var dirty: List<GameEntity> = emptyList()
@@ -57,7 +61,8 @@ class RomMLibrarySyncServerRemovedTest {
         id: Long = 9L,
         rommId: Long? = 42L,
         localPath: String? = null,
-        source: GameSource = GameSource.ROMM_REMOTE
+        source: GameSource = GameSource.ROMM_REMOTE,
+        fileOrigin: FileOrigin = FileOrigin.ROMM_DOWNLOAD
     ) = GameEntity(
         id = id,
         platformId = 1L,
@@ -65,6 +70,7 @@ class RomMLibrarySyncServerRemovedTest {
         title = "Rockman X4",
         sortTitle = "rockman x4",
         localPath = localPath,
+        fileOrigin = fileOrigin,
         rommId = rommId,
         igdbId = null,
         source = source,
@@ -82,7 +88,7 @@ class RomMLibrarySyncServerRemovedTest {
         playSessionDao = mockk(relaxed = true)
         gameRepository = mockk(relaxed = true)
         visibilityService = mockk(relaxed = true)
-        val platformDao = mockk<com.nendo.argosy.data.local.dao.PlatformDao>(relaxed = true)
+        platformDao = mockk(relaxed = true)
         val connectionManager = mockk<RomMConnectionManager>(relaxed = true)
         val overlayWriter = mockk<GameUserOverlayWriter>(relaxed = true)
         val preferencesRepository = mockk<UserPreferencesRepository>(relaxed = true)
@@ -177,6 +183,27 @@ class RomMLibrarySyncServerRemovedTest {
         coVerify(exactly = 0) { gameDao.delete(9L) }
         assertEquals(-9L, kept.captured.rommId)
         assertTrue(kept.captured.isRemovedFromRomm)
+    }
+
+    @Test
+    fun `a server-deleted rom the user supplied returns to the local library on a local platform`() = runTest {
+        dirty = listOf(
+            game(localPath = "/roms/snes/x4.sfc", source = GameSource.ROMM_SYNCED, fileOrigin = FileOrigin.ADOPTED)
+        )
+        val localPlatform = PlatformEntity(id = -1001L, slug = "snes", name = "SNES", shortName = "SNES", romExtensions = "sfc")
+        coEvery { platformDao.getOrCreateLocalRomPlatform(any()) } returns localPlatform
+        val kept = slot<GameEntity>()
+        coEvery { gameDao.insert(capture(kept)) } returns 9L
+
+        val result = service.syncPlatform(1L)
+
+        assertEquals(0, result.gamesDeleted)
+        coVerify(exactly = 0) { gameDao.delete(9L) }
+        assertEquals(GameSource.LOCAL_ONLY, kept.captured.source)
+        assertNull(kept.captured.rommId)
+        assertEquals(-1001L, kept.captured.platformId)
+        assertEquals("/roms/snes/x4.sfc", kept.captured.localPath)
+        coVerify(exactly = 1) { saveCacheDao.clearRemoteLinkage(9L, null) }
     }
 
     @Test

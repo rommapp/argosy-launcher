@@ -10,8 +10,6 @@
     <string name="home_footer_grid_engaged_pause">Pause</string>
     <string name="home_footer_grid_engaged_seek">Spulen</string>
     <string name="home_footer_grid_engaged_fullscreen">Vollbild</string>
-    <string name="home_footer_grid_engaged_browse">Durchsehen</string>
-    <string name="home_footer_grid_engaged_details">Details</string>
     <string name="home_footer_grid_engaged_back">Zurück zum Raster</string>
     <string name="home_footer_grid_stack_play">Spielen</string>
     <string name="home_footer_grid_stack_view_all">Alle anzeigen</string>

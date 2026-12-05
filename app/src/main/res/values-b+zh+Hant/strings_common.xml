@@ -427,6 +427,7 @@
     <string name="ui_custom_grid_confirm_add">新增</string>
     <string name="ui_custom_grid_confirm_browse">瀏覽</string>
     <string name="ui_custom_grid_confirm_sign_in">登入</string>
+    <string name="ui_custom_grid_confirm_achievements">成就</string>
     <string name="ui_custom_grid_confirm_library">遊戲庫</string>
 
     <string name="ui_quick_friends_my_code">我的好友代碼</string>

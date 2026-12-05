@@ -143,6 +143,7 @@ fun GameDetailScreen(
     onNavigateToGame: (gameId: Long) -> Unit = {},
     onOpenSaveTimeline: (gameId: Long) -> Unit = {},
     onOpenRAWebApiKeySettings: () -> Unit = {},
+    initialAchievementRaId: Long? = null,
     viewModel: GameDetailViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -159,6 +160,7 @@ fun GameDetailScreen(
 
     LaunchedEffect(gameId) {
         viewModel.loadGame(gameId)
+        initialAchievementRaId?.let(viewModel::openAchievementsOnEntry)
     }
 
     val pendingLaunch by argosyViewModel.pendingLaunch.collectAsState()

@@ -56,14 +56,6 @@ class RaTileShelfTest {
     }
 
     @Test
-    fun `the shelf count never exceeds the entries or goes below zero`() {
-        assertEquals(1, raShelfCount(RaTileSize.LARGE, followsGame = true, entryCount = 1))
-        assertEquals(5, raShelfCount(RaTileSize.LARGE, followsGame = true, entryCount = 9))
-        assertEquals(0, raShelfCount(RaTileSize.SMALL, followsGame = false, entryCount = 8))
-        assertEquals(0, raShelfCount(RaTileSize.WIDE, followsGame = false, entryCount = 0))
-    }
-
-    @Test
     fun `the large tile draws a rail up to the segment limit and a bar past it`() {
         val limit = ComponentDefaults.RaTile.railMaxSegments
         assertTrue(raProgressUsesRail(1))

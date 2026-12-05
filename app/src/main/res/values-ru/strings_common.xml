@@ -468,6 +468,7 @@
     <string name="ui_custom_grid_confirm_add">Добавить</string>
     <string name="ui_custom_grid_confirm_browse">Просмотр</string>
     <string name="ui_custom_grid_confirm_sign_in">Войти</string>
+    <string name="ui_custom_grid_confirm_achievements">Достижения</string>
     <string name="ui_custom_grid_confirm_library">Библиотека</string>
 
     <string name="ui_quick_friends_my_code">Мой код друга</string>

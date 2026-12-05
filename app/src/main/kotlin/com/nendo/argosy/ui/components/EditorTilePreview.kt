@@ -63,7 +63,6 @@ fun EditorTilePreview(tile: HomeTile, content: CustomGridTileContent, modifier: 
             engagedTileId = null,
             engagedPaused = false,
             engagedSeekTicks = 0,
-            engagedIndex = 0,
             onBadgeTap = null,
             onBandTap = null,
             playbackPositions = emptyMap(),

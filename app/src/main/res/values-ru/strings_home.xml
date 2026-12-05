@@ -10,8 +10,6 @@
     <string name="home_footer_grid_engaged_pause">Пауза</string>
     <string name="home_footer_grid_engaged_seek">Перемотка</string>
     <string name="home_footer_grid_engaged_fullscreen">Во весь экран</string>
-    <string name="home_footer_grid_engaged_browse">Обзор</string>
-    <string name="home_footer_grid_engaged_details">Подробности</string>
     <string name="home_footer_grid_engaged_back">Назад к сетке</string>
     <string name="home_footer_grid_stack_play">Играть</string>
     <string name="home_footer_grid_stack_view_all">Показать все</string>

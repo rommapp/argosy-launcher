@@ -10,8 +10,6 @@
     <string name="home_footer_grid_engaged_pause">Pausar</string>
     <string name="home_footer_grid_engaged_seek">Avançar</string>
     <string name="home_footer_grid_engaged_fullscreen">Tela cheia</string>
-    <string name="home_footer_grid_engaged_browse">Explorar</string>
-    <string name="home_footer_grid_engaged_details">Detalhes</string>
     <string name="home_footer_grid_engaged_back">Voltar à grade</string>
     <string name="home_footer_grid_stack_play">Jogar</string>
     <string name="home_footer_grid_stack_view_all">Ver tudo</string>

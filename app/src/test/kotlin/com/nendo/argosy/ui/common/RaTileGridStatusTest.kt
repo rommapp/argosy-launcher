@@ -4,7 +4,6 @@ import com.nendo.argosy.domain.model.RaFeaturedMode
 import com.nendo.argosy.domain.model.RaLockedAchievement
 import com.nendo.argosy.domain.model.RaTileContent
 import com.nendo.argosy.domain.model.RaUnlock
-import com.nendo.argosy.ui.components.RaTileSize
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -12,59 +11,36 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 private const val GAME_ID = 5L
+private const val OTHER_GAME_ID = 6L
 private const val GAME_TOTAL = 10
 
 class RaTileGridStatusTest {
 
     @Test
-    fun `signed out has nothing to browse at any size`() {
+    fun `signed out is neither signed in nor following a game`() {
         val signedOut: RaTileContent? = null
 
         val status = signedOut.toGridStatus()
 
         assertFalse(status.signedIn)
         assertFalse(status.tracksGame)
-        RaTileSize.entries.forEach { assertEquals(0, status.browseCount(it)) }
+        assertNull(status.latestUnlockGame)
     }
 
     @Test
-    fun `an account browses as many recent unlocks as its shelf shows`() {
+    fun `an account is signed in and follows no game`() {
         val status = account(recent = (1L..8L).map { unlock(it) }).toGridStatus()
 
         assertTrue(status.signedIn)
         assertFalse(status.tracksGame)
-        assertEquals(0, status.browseCount(RaTileSize.SMALL))
-        assertEquals(2, status.browseCount(RaTileSize.WIDE))
-        assertEquals(6, status.browseCount(RaTileSize.TALL))
-        assertEquals(8, status.browseCount(RaTileSize.LARGE))
     }
 
     @Test
-    fun `an account with fewer unlocks than slots browses only what it has`() {
-        val status = account(recent = listOf(unlock(1L), unlock(2L), unlock(3L))).toGridStatus()
-
-        assertEquals(2, status.browseCount(RaTileSize.WIDE))
-        assertEquals(3, status.browseCount(RaTileSize.TALL))
-        assertEquals(3, status.browseCount(RaTileSize.LARGE))
-    }
-
-    @Test
-    fun `a followed game browses its latest unlock and the locked ones its shelf shows`() {
+    fun `a followed game is signed in and follows its game`() {
         val status = tracked(nextLocked = (5L..8L).map { locked(it) }).toGridStatus()
 
         assertTrue(status.signedIn)
         assertTrue(status.tracksGame)
-        assertEquals(2, status.browseCount(RaTileSize.SMALL))
-        assertEquals(3, status.browseCount(RaTileSize.WIDE))
-        assertEquals(4, status.browseCount(RaTileSize.TALL))
-        assertEquals(5, status.browseCount(RaTileSize.LARGE))
-    }
-
-    @Test
-    fun `a mastered game browses only its latest unlock`() {
-        val status = tracked(nextLocked = emptyList(), mastered = true).toGridStatus()
-
-        RaTileSize.entries.forEach { assertEquals(1, status.browseCount(it)) }
     }
 
     @Test
@@ -85,6 +61,54 @@ class RaTileGridStatusTest {
         assertEquals("Metroid", status.latestUnlockGame)
     }
 
+    @Test
+    fun `the account tile opens the newest unlock's game on that unlock`() {
+        val newest = unlock(3L, gameId = OTHER_GAME_ID)
+        val content = account(recent = listOf(newest, unlock(2L), unlock(1L)))
+
+        assertEquals(RaAchievementTarget(OTHER_GAME_ID, 3L), content.achievementsTarget)
+    }
+
+    @Test
+    fun `an account with no unlocks has no achievements to open`() {
+        assertNull(account(recent = emptyList()).achievementsTarget)
+    }
+
+    @Test
+    fun `a followed game opens on its latest unlock`() {
+        val content = tracked(nextLocked = listOf(locked(5L)))
+
+        assertEquals(RaAchievementTarget(GAME_ID, 1L), content.achievementsTarget)
+    }
+
+    @Test
+    fun `a followed game with no unlock opens on the first row`() {
+        val content = tracked(nextLocked = listOf(locked(5L)), latestUnlock = null)
+
+        assertEquals(RaAchievementTarget(GAME_ID, null), content.achievementsTarget)
+    }
+
+    @Test
+    fun `a tapped account badge opens its own game on that badge`() {
+        val content = account(recent = listOf(unlock(3L), unlock(2L, gameId = OTHER_GAME_ID), unlock(1L)))
+
+        assertEquals(RaAchievementTarget(OTHER_GAME_ID, 2L), content.badgeTarget(1))
+    }
+
+    @Test
+    fun `a tapped locked badge on a followed game opens that game on the locked achievement`() {
+        val content = tracked(nextLocked = listOf(locked(5L), locked(6L)))
+
+        assertEquals(RaAchievementTarget(GAME_ID, 1L), content.badgeTarget(0))
+        assertEquals(RaAchievementTarget(GAME_ID, 6L), content.badgeTarget(2))
+    }
+
+    @Test
+    fun `a tap past the shelf opens nothing`() {
+        assertNull(account(recent = listOf(unlock(1L))).badgeTarget(4))
+        assertNull(tracked(nextLocked = emptyList()).badgeTarget(-1))
+    }
+
     private fun account(recent: List<RaUnlock>) = RaTileContent.Account(
         username = "nendo",
         featuredMode = RaFeaturedMode.SOFTCORE,
@@ -96,12 +120,16 @@ class RaTileGridStatusTest {
         latestGameTotal = 10
     )
 
-    private fun tracked(nextLocked: List<RaLockedAchievement>, mastered: Boolean = false) = RaTileContent.TrackedGame(
+    private fun tracked(
+        nextLocked: List<RaLockedAchievement>,
+        mastered: Boolean = false,
+        latestUnlock: RaUnlock? = unlock(1L)
+    ) = RaTileContent.TrackedGame(
         username = "nendo",
         featuredMode = RaFeaturedMode.HARDCORE,
         points = 40,
         unlocks = if (mastered) GAME_TOTAL else 1,
-        latestUnlock = unlock(1L),
+        latestUnlock = latestUnlock,
         gameId = GAME_ID,
         gameTitle = "Metroid",
         gameCoverPath = null,
@@ -110,7 +138,7 @@ class RaTileGridStatusTest {
         mastered = mastered
     )
 
-    private fun unlock(raId: Long) = RaUnlock(
+    private fun unlock(raId: Long, gameId: Long = GAME_ID) = RaUnlock(
         raId = raId,
         title = "Achievement $raId",
         description = null,
@@ -118,7 +146,7 @@ class RaTileGridStatusTest {
         badgePath = null,
         unlockedAt = 1_000L + raId,
         hardcore = false,
-        gameId = GAME_ID,
+        gameId = gameId,
         gameTitle = "Metroid",
         gameCoverPath = null
     )

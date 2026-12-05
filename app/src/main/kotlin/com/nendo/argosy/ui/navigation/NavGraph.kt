@@ -99,6 +99,9 @@ fun NavGraph(
                 onGameSelect = { gameId ->
                     navController.navigate(Screen.GameDetail.createRoute(gameId))
                 },
+                onOpenGameAchievements = { gameId, achievementRaId ->
+                    navController.navigate(Screen.GameDetail.achievementsRoute(gameId, achievementRaId))
+                },
                 onNavigateToLibrary = { platformId, sourceFilter, filters ->
                     navController.navigate(
                         Screen.Library.createRoute(platformId, sourceFilter, filters)
@@ -304,12 +307,22 @@ fun NavGraph(
         }
 
         composable(
-            route = Screen.GameDetail.route,
-            arguments = listOf(navArgument("gameId") { type = NavType.LongType })
+            route = Screen.GameDetail.ROUTE_WITH_ARGS,
+            arguments = listOf(
+                navArgument("gameId") { type = NavType.LongType },
+                navArgument(Screen.GameDetail.ARG_ACHIEVEMENT) {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                }
+            )
         ) { backStackEntry ->
             val gameId = backStackEntry.arguments?.getLong("gameId") ?: return@composable
             GameDetailScreen(
                 gameId = gameId,
+                initialAchievementRaId = backStackEntry.arguments
+                    ?.getString(Screen.GameDetail.ARG_ACHIEVEMENT)
+                    ?.toLongOrNull(),
                 argosyViewModel = argosyViewModel,
                 onBack = { navController.popBackStack() },
                 onNavigateToPlatformSettings = { platformId ->

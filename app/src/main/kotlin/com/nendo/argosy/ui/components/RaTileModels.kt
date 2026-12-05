@@ -28,8 +28,8 @@ data class RaTileLabels(
 )
 
 /**
- * One badge in the tile's browse list. Unlocks come first and carry the time they were earned;
- * locked achievements follow with the art the site shows for them, dimmed by the badge itself.
+ * One badge on the tile's shelf. Unlocks come first and carry the time they were earned; locked
+ * achievements follow with the art the site shows for them, dimmed by the badge itself.
  */
 sealed interface RaBrowseEntry {
     val raId: Long

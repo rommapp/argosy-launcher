@@ -10,8 +10,6 @@
     <string name="home_footer_grid_engaged_pause">暂停</string>
     <string name="home_footer_grid_engaged_seek">快进/快退</string>
     <string name="home_footer_grid_engaged_fullscreen">全屏</string>
-    <string name="home_footer_grid_engaged_browse">浏览</string>
-    <string name="home_footer_grid_engaged_details">详情</string>
     <string name="home_footer_grid_engaged_back">返回网格</string>
     <string name="home_footer_grid_stack_play">游玩</string>
     <string name="home_footer_grid_stack_view_all">查看全部</string>

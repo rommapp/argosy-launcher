@@ -442,6 +442,7 @@
     <string name="ui_custom_grid_confirm_add">जोड़ें</string>
     <string name="ui_custom_grid_confirm_browse">ब्राउज़ करें</string>
     <string name="ui_custom_grid_confirm_sign_in">साइन इन करें</string>
+    <string name="ui_custom_grid_confirm_achievements">उपलब्धियाँ</string>
     <string name="ui_custom_grid_confirm_library">लाइब्रेरी</string>
 
     <string name="ui_quick_friends_my_code">मेरा फ्रेंड कोड</string>

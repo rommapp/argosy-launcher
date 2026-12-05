@@ -117,7 +117,7 @@ fun featureTileContentFor(
             content = raSummary,
             groundGame = raSummary?.groundGameId?.let { tileGames[it] },
             labels = strings.ra,
-            entries = raSummary.browseEntries,
+            entries = raSummary.shelfEntries,
             newSince = now - RA_NEW_UNLOCK_WINDOW_MS
         )
     )

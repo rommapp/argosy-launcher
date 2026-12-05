@@ -34,7 +34,6 @@ internal fun RaGameShelf(
     ra: RaTileUi,
     shelf: List<RaBrowseEntry>,
     size: RaTileSize,
-    selectedIndex: Int?,
     band: Modifier,
     onBadgeTap: ((Int) -> Unit)?
 ) {
@@ -56,8 +55,6 @@ internal fun RaGameShelf(
                 slots = ComponentDefaults.RaTile.gameShelfSmall,
                 badgeSize = raTokenDp(ComponentDefaults.RaTile.smallBadgeDp),
                 ra = ra,
-                mode = mode,
-                selectedIndex = selectedIndex,
                 ledge = ledge,
                 onBadgeTap = onBadgeTap
             )
@@ -111,8 +108,6 @@ internal fun RaGameShelf(
                     slots = ComponentDefaults.RaTile.gameShelfWide,
                     badgeSize = raTokenDp(ComponentDefaults.RaTile.wideGameBadgeDp),
                     ra = ra,
-                    mode = mode,
-                    selectedIndex = selectedIndex,
                     ledge = ledge,
                     onBadgeTap = onBadgeTap,
                     modifier = Modifier.weight(1f)
@@ -135,8 +130,6 @@ internal fun RaGameShelf(
                 badgeCap = raTokenDp(ComponentDefaults.RaTile.tallBadgeDp),
                 rowGap = Dimens.spacingXs,
                 ra = ra,
-                mode = mode,
-                selectedIndex = selectedIndex,
                 ledge = ledge,
                 onBadgeTap = onBadgeTap,
                 modifier = Modifier.weight(1f)
@@ -188,15 +181,13 @@ internal fun RaGameShelf(
                 slots = size.shelfCapacity(followsGame = true),
                 badgeSize = raTokenDp(ComponentDefaults.RaTile.largeBadgeDp),
                 ra = ra,
-                mode = mode,
-                selectedIndex = selectedIndex,
                 ledge = ledge,
                 onBadgeTap = onBadgeTap,
                 dividerAfterFirst = leadsWithUnlock
             )
-            shelf.getOrNull(selectedIndex ?: 0)?.let { focused ->
-                RaFocusDescription(
-                    entry = focused,
+            shelf.firstOrNull()?.let { latest ->
+                RaEntryDescription(
+                    entry = latest,
                     labels = ra.labels,
                     ink = ink,
                     showGame = false,

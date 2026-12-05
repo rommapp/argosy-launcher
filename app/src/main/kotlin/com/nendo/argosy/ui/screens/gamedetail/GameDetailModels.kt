@@ -9,6 +9,7 @@ import com.nendo.argosy.domain.model.SyncState
 import com.nendo.argosy.ui.common.savechannel.SaveChannelState
 import com.nendo.argosy.ui.screens.common.SyncOverlayState
 import com.nendo.argosy.ui.screens.gamedetail.components.SaveStatusInfo
+import com.nendo.argosy.ui.screens.gamedetail.components.unlockedFirst
 
 /**
  * One entry of the game page's screenshot strip and viewer. A video entry is the game's RomM
@@ -371,6 +372,11 @@ data class GameDetailUiState(
     val showCreateCollectionDialog: Boolean = false,
     val showAchievementList: Boolean = false,
     val achievementListFocusIndex: Int = 0,
+    /**
+     * The achievement the list was opened on from outside game details, held until the game's
+     * achievements arrive and the row can be found. Zero focuses the first row.
+     */
+    val achievementEntryFocusRaId: Long? = null,
     val reviewSummary: com.nendo.argosy.data.social.ReviewSummary? = null,
     val friendsActivity: List<com.nendo.argosy.data.social.FriendActivity> = emptyList(),
     val reviewPage: com.nendo.argosy.data.social.GameReviewsPage? = null,
@@ -426,4 +432,16 @@ data class GameDetailUiState(
                 stream = stream
             )
         }
+}
+
+/**
+ * Moves the achievement list's focus onto [GameDetailUiState.achievementEntryFocusRaId] once
+ * [achievements] has rows, in the list's own unlocked-first order, and drops the request. An
+ * achievement the list does not hold focuses the first row.
+ */
+fun GameDetailUiState.withAchievementEntryFocus(achievements: List<AchievementUi>): GameDetailUiState {
+    val raId = achievementEntryFocusRaId ?: return this
+    if (achievements.isEmpty()) return this
+    val index = achievements.unlockedFirst().indexOfFirst { it.raId == raId }.coerceAtLeast(0)
+    return copy(achievementListFocusIndex = index, achievementEntryFocusRaId = null)
 }

@@ -10,8 +10,6 @@
     <string name="home_footer_grid_engaged_pause">पॉज़</string>
     <string name="home_footer_grid_engaged_seek">सीक</string>
     <string name="home_footer_grid_engaged_fullscreen">फुलस्क्रीन</string>
-    <string name="home_footer_grid_engaged_browse">देखें</string>
-    <string name="home_footer_grid_engaged_details">विवरण</string>
     <string name="home_footer_grid_engaged_back">ग्रिड पर वापस</string>
     <string name="home_footer_grid_stack_play">खेलें</string>
     <string name="home_footer_grid_stack_view_all">सभी देखें</string>

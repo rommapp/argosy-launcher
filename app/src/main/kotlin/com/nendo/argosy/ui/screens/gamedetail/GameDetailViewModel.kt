@@ -191,6 +191,7 @@ class GameDetailViewModel @Inject constructor(
     val launchEvents: SharedFlow<LaunchEvent> = _launchEvents.asSharedFlow()
 
     private var currentGameId: Long = 0
+    private var achievementEntryHandled = false
     private var steamLauncherRefreshVersion = 0L
     private val documentReaderController =
         com.nendo.argosy.ui.screens.gamedetail.components.DocumentReaderController(
@@ -490,8 +491,9 @@ class GameDetailViewModel @Inject constructor(
         viewModelScope.launch {
             achievementDelegate.achievements.collect { achievements ->
                 _uiState.update { state ->
-                    if (state.game?.achievements == achievements) state
-                    else state.copy(game = state.game?.copy(achievements = achievements))
+                    val focused = state.withAchievementEntryFocus(achievements)
+                    if (focused.game?.achievements == achievements) focused
+                    else focused.copy(game = focused.game?.copy(achievements = achievements))
                 }
             }
         }
@@ -2643,12 +2645,34 @@ class GameDetailViewModel @Inject constructor(
     }
 
     fun showAchievementList() {
-        _uiState.update { it.copy(showAchievementList = true, achievementListFocusIndex = 0) }
+        _uiState.update {
+            it.copy(showAchievementList = true, achievementListFocusIndex = 0, achievementEntryFocusRaId = null)
+        }
+    }
+
+    /**
+     * Opens the achievement list on arrival from another screen, focused on [achievementRaId] once
+     * the game's achievements are known, or on the first row when it is zero. Runs once per screen,
+     * so returning to it later leaves the list as the user left it. Comments stay closed until a row
+     * is chosen.
+     */
+    fun openAchievementsOnEntry(achievementRaId: Long) {
+        if (achievementEntryHandled) return
+        achievementEntryHandled = true
+        _uiState.update {
+            it.copy(
+                showAchievementList = true,
+                achievementListFocusIndex = 0,
+                achievementEntryFocusRaId = achievementRaId
+            ).withAchievementEntryFocus(achievementDelegate.achievements.value)
+        }
     }
 
     fun hideAchievementList() {
         achievementComments.close()
-        _uiState.update { it.copy(showAchievementList = false, achievementListFocusIndex = 0) }
+        _uiState.update {
+            it.copy(showAchievementList = false, achievementListFocusIndex = 0, achievementEntryFocusRaId = null)
+        }
     }
 
     fun openAchievementComments(index: Int = _uiState.value.achievementListFocusIndex) {
@@ -2760,6 +2784,7 @@ class GameDetailViewModel @Inject constructor(
                 showAddToCollectionModal = false,
                 showCreateCollectionDialog = false,
                 showAchievementList = false,
+                achievementEntryFocusRaId = null,
                 saveChannel = it.saveChannel.copy(
                     isVisible = false,
                     showRestoreConfirmation = false,

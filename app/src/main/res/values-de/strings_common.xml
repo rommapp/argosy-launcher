@@ -442,6 +442,7 @@
     <string name="ui_custom_grid_confirm_add">Hinzufügen</string>
     <string name="ui_custom_grid_confirm_browse">Durchsuchen</string>
     <string name="ui_custom_grid_confirm_sign_in">Anmelden</string>
+    <string name="ui_custom_grid_confirm_achievements">Erfolge</string>
     <string name="ui_custom_grid_confirm_library">Bibliothek</string>
 
     <string name="ui_quick_friends_my_code">Mein Freundescode</string>

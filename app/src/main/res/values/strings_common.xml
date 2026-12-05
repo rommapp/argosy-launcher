@@ -899,14 +899,18 @@
     <!-- Confirm-button label when the focused cell is empty and confirming places a new tile
          there. Verb. -->
     <string name="ui_custom_grid_confirm_add">Add</string>
-    <!-- Confirm-button label on the RetroAchievements tile when confirming steps through the
-         badges already earned. Verb. -->
+    <!-- Confirm-button label on a stack tile when confirming steps through the games in the
+         stack. Verb. -->
     <string name="ui_custom_grid_confirm_browse">Browse</string>
     <!-- Confirm-button label on the RetroAchievements tile before the user has signed in. Verb
          phrase. -->
     <string name="ui_custom_grid_confirm_sign_in">Sign In</string>
+    <!-- Confirm-button label on the RetroAchievements account tile when confirming opens the
+         achievement list of the game the newest unlock was earned in. Noun: the RetroAchievements
+         achievements, not a list of accomplishments in general. -->
+    <string name="ui_custom_grid_confirm_achievements">Achievements</string>
     <!-- Confirm-button label on the RetroAchievements tile when confirming opens the game
-         library rather than playing or browsing badges. Noun. -->
+         library, because there is no unlock yet to open. Noun. -->
     <string name="ui_custom_grid_confirm_library">Library</string>
 
     <!-- Row of the quick panel's Friends page. Noun phrase: opens this device's own friend code. -->

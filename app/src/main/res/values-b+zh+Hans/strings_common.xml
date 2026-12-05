@@ -423,6 +423,7 @@
     <string name="ui_custom_grid_confirm_add">添加</string>
     <string name="ui_custom_grid_confirm_browse">浏览</string>
     <string name="ui_custom_grid_confirm_sign_in">登录</string>
+    <string name="ui_custom_grid_confirm_achievements">成就</string>
     <string name="ui_custom_grid_confirm_library">游戏库</string>
 
     <string name="ui_quick_friends_my_code">我的好友码</string>

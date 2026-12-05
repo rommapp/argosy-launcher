@@ -75,7 +75,8 @@ fun TransportIconButton(
     size: Dp,
     isFocused: Boolean,
     onClick: () -> Unit,
-    showDot: Boolean = false
+    showDot: Boolean = false,
+    iconSize: Dp = Dimens.iconMd
 ) {
     val theme = LocalArgosyTheme.current
     Box(
@@ -90,7 +91,7 @@ fun TransportIconButton(
             imageVector = icon,
             contentDescription = description,
             tint = if (isFocused || showDot) theme.accentInk else theme.textPrimary,
-            modifier = Modifier.size(Dimens.iconMd)
+            modifier = Modifier.size(iconSize)
         )
         if (showDot) {
             Box(

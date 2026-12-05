@@ -1,6 +1,7 @@
 package com.nendo.argosy.ui.components.nowplaying
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
@@ -15,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
@@ -32,10 +34,6 @@ private val MusicRepeatMode.descriptionRes: Int
         MusicRepeatMode.OFF -> R.string.ui_quick_settings_music_repeat_off
     }
 
-/**
- * Spreads the buttons edge to edge with gaps between [minGap] and [maxGap], and centres the row
- * once every gap reaches [maxGap]. Buttons never shrink; below [minGap] the row overflows its end.
- */
 @Composable
 fun rememberTransportArrangement(
     minGap: Dp = Dimens.spacingSm,
@@ -67,6 +65,12 @@ internal fun transportGapPx(totalPx: Int, contentPx: Int, count: Int, minGapPx: 
     return ((totalPx - contentPx) / (count - 1)).coerceIn(minGapPx, maxGapPx)
 }
 
+internal fun transportScale(availablePx: Float, contentPx: Float, count: Int, gapPx: Float): Float {
+    if (contentPx <= 0f) return 1f
+    val room = availablePx - gapPx * (count - 1).coerceAtLeast(0)
+    return (room / contentPx).coerceIn(0f, 1f)
+}
+
 @Composable
 fun PlaybackTransportRow(
     isAudible: Boolean,
@@ -83,8 +87,48 @@ fun PlaybackTransportRow(
     buttons: List<MusicTransportButton> = transportButtons(withPlaylist),
     playIconSize: Dp = Dimens.iconMd
 ) {
+    BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
+        val density = LocalDensity.current
+        val scale = with(density) {
+            val content = buttons.sumOf { button ->
+                (if (button == MusicTransportButton.PLAY_PAUSE) playButtonSize else buttonSize).toPx().toDouble()
+            }.toFloat()
+            transportScale(maxWidth.toPx(), content, buttons.size, horizontalArrangement.spacing.toPx())
+        }
+        ScaledTransportRow(
+            isAudible = isAudible,
+            shuffle = shuffle,
+            repeat = repeat,
+            playInBackground = playInBackground,
+            focusedButton = focusedButton,
+            buttonSize = buttonSize * scale,
+            playButtonSize = playButtonSize * scale,
+            iconSize = Dimens.iconMd * scale,
+            playIconSize = playIconSize * scale,
+            onButton = onButton,
+            horizontalArrangement = horizontalArrangement,
+            buttons = buttons
+        )
+    }
+}
+
+@Composable
+private fun ScaledTransportRow(
+    isAudible: Boolean,
+    shuffle: Boolean,
+    repeat: MusicRepeatMode,
+    playInBackground: Boolean,
+    focusedButton: MusicTransportButton?,
+    buttonSize: Dp,
+    playButtonSize: Dp,
+    iconSize: Dp,
+    playIconSize: Dp,
+    onButton: (MusicTransportButton) -> Unit,
+    horizontalArrangement: Arrangement.Horizontal,
+    buttons: List<MusicTransportButton>
+) {
     Row(
-        modifier = modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = horizontalArrangement,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -105,6 +149,7 @@ fun PlaybackTransportRow(
                     icon = Icons.AutoMirrored.Filled.PlaylistAdd,
                     description = stringResource(R.string.now_playing_add_to_playlist),
                     size = buttonSize,
+                    iconSize = iconSize,
                     isFocused = focused,
                     onClick = click
                 )
@@ -112,6 +157,7 @@ fun PlaybackTransportRow(
                     icon = Icons.Default.Shuffle,
                     description = stringResource(R.string.ui_quick_settings_music_shuffle),
                     size = buttonSize,
+                    iconSize = iconSize,
                     isFocused = focused,
                     showDot = shuffle,
                     onClick = click
@@ -120,6 +166,7 @@ fun PlaybackTransportRow(
                     icon = Icons.Default.SkipPrevious,
                     description = stringResource(R.string.ui_quick_settings_music_previous),
                     size = buttonSize,
+                    iconSize = iconSize,
                     isFocused = focused,
                     onClick = click
                 )
@@ -127,6 +174,7 @@ fun PlaybackTransportRow(
                     icon = Icons.Default.SkipNext,
                     description = stringResource(R.string.ui_quick_settings_music_next),
                     size = buttonSize,
+                    iconSize = iconSize,
                     isFocused = focused,
                     onClick = click
                 )
@@ -134,6 +182,7 @@ fun PlaybackTransportRow(
                     icon = if (repeat == MusicRepeatMode.ONE) Icons.Default.RepeatOne else Icons.Default.Repeat,
                     description = stringResource(repeat.descriptionRes),
                     size = buttonSize,
+                    iconSize = iconSize,
                     isFocused = focused,
                     showDot = repeat != MusicRepeatMode.OFF,
                     onClick = click
@@ -142,6 +191,7 @@ fun PlaybackTransportRow(
                     icon = Icons.Default.Bedtime,
                     description = stringResource(R.string.ui_quick_settings_music_play_in_background),
                     size = buttonSize,
+                    iconSize = iconSize,
                     isFocused = focused,
                     showDot = playInBackground,
                     onClick = click

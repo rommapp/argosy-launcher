@@ -238,6 +238,9 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
     @Inject
     lateinit var gameSessionAudioCoordinator: dagger.Lazy<com.nendo.argosy.ui.audio.GameSessionAudioCoordinator>
 
+    @Inject
+    lateinit var steamSaveBackupTriggers: dagger.Lazy<com.nendo.argosy.data.sync.steam.SteamSaveBackupTriggers>
+
     private val lastForegroundSteamRefreshAt = AtomicLong(NEVER_REFRESHED)
 
     private val foregroundObserver = object : androidx.lifecycle.DefaultLifecycleObserver {
@@ -297,6 +300,7 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
         controllerNoticePoster.get().start()
         savedPadSeatsPublisher.get().start()
         gameSessionAudioCoordinator.get().start()
+        steamSaveBackupTriggers.get().start()
         clientCertCoordinator.start()
         siblingGroupRepository.start()
         lidSleepGuard.start()

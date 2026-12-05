@@ -115,6 +115,51 @@ class SaveCacheManagerCachingTest {
         )
     }
 
+    @Test
+    fun `an archive is cached as a device-local version that is never active or queued`() = runTest {
+        val archive = cloudZip()
+        coEvery { gameDao.getById(9L) } returns null
+        val inserted = slot<SaveCacheEntity>()
+        coEvery { saveCacheDao.insert(capture(inserted)) } returns 7L
+
+        val result = manager.cacheArchive(9L, "steam-cloud", archive, "steam-cloud-400.zip")
+
+        assertEquals(7L, (result as SaveCacheManager.CacheResult.Created).cacheId)
+        val row = inserted.captured
+        assertEquals("steam-cloud", row.emulatorId)
+        assertEquals(null, row.ownerUserId)
+        assertFalse(row.needsRemoteSync)
+        assertFalse(row.isActive)
+        assertEquals(SaveCacheEntity.FORMAT_NATIVE, row.saveFormat)
+        assertTrue(row.cachePath.endsWith("/steam-cloud-400.zip"))
+        assertTrue(manager.getCacheFile(row).isFile)
+        coVerify(exactly = 0) { saveCacheDao.setActiveRow(any(), any(), any()) }
+    }
+
+    @Test
+    fun `an archive whose content the game already holds is not cached again`() = runTest {
+        val archive = cloudZip()
+        val existing = SaveCacheEntity(
+            id = 3L, gameId = 9L, emulatorId = "steam-cloud", cachedAt = Instant.EPOCH, saveSize = 1L, cachePath = "9/x/a.zip"
+        )
+        coEvery { saveCacheDao.getByGameAndHash(9L, any(), any()) } returns existing
+
+        val result = manager.cacheArchive(9L, "steam-cloud", archive, "steam-cloud-400.zip")
+
+        assertEquals(3L, (result as SaveCacheManager.CacheResult.Duplicate).cacheId)
+        coVerify(exactly = 0) { saveCacheDao.insert(any()) }
+    }
+
+    private fun cloudZip(): File {
+        val zip = File(tempDir, "cache/cloud.zip")
+        java.util.zip.ZipOutputStream(zip.outputStream()).use { out ->
+            out.putNextEntry(java.util.zip.ZipEntry("%GameInstall%save/slot1.sav"))
+            out.write(byteArrayOf(1, 2, 3))
+            out.closeEntry()
+        }
+        return zip
+    }
+
     @After
     fun tearDown() {
         tempDir.deleteRecursively()

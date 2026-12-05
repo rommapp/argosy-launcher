@@ -52,7 +52,8 @@ data class RomMChannel(
     @Json(name = "current_snapshot_id") val currentSnapshotId: Long? = null,
     @Json(name = "rom_file_id") val romFileId: Long? = null,
     @Json(name = "current") val current: RomMSnapshot? = null,
-    @Json(name = "snapshot_count") val snapshotCount: Int = 0
+    @Json(name = "snapshot_count") val snapshotCount: Int = 0,
+    @Json(name = "rom_id") val romId: Long? = null
 )
 
 @JsonClass(generateAdapter = true)
@@ -104,12 +105,27 @@ data class RomMSnapshotRef(
     @Json(name = "digest") val digest: String? = null
 )
 
+/**
+ * Names the channel's game by exactly one key: [romFileId] for a game with files, or [romId] for
+ * a physical game, which has none. A server older than physical-game channels refuses [romId]
+ * with a 422 naming `rom_file_id`.
+ */
 @JsonClass(generateAdapter = true)
 data class RomMChannelCreate(
-    @Json(name = "rom_file_id") val romFileId: Long,
+    @Json(name = "rom_file_id") val romFileId: Long?,
     @Json(name = "label") val label: String,
-    @Json(name = "id") val id: String? = null
-)
+    @Json(name = "id") val id: String? = null,
+    @Json(name = "rom_id") val romId: Long? = null
+) {
+    init {
+        require((romFileId == null) != (romId == null)) { "A channel names exactly one of rom_file_id and rom_id" }
+    }
+
+    companion object {
+        fun forPhysicalGame(romId: Long, label: String, id: String? = null): RomMChannelCreate =
+            RomMChannelCreate(romFileId = null, label = label, id = id, romId = romId)
+    }
+}
 
 @JsonClass(generateAdapter = true)
 data class RomMChannelUpdate(

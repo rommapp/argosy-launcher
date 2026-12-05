@@ -116,7 +116,8 @@ class DroidDeckStoreReconcileTest {
             steamLibraryRepair = mockk(relaxed = true),
             gameArtDao = mockk(relaxed = true),
             gameScreenshotDao = mockk(relaxed = true),
-            storeMetadataSource = metadata
+            storeMetadataSource = metadata,
+            steamRecords = dagger.Lazy { mockk(relaxed = true) }
         ).scan()
     }
 

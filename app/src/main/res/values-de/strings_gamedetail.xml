@@ -618,4 +618,21 @@
     <string name="gamedetail_footer_play_resume_game">Fortsetzen</string>
     <string name="gamedetail_footer_play_closing_game">Speichert</string>
     <string name="gamedetail_footer_close_game">Spiel schließen</string>
+    <string name="gamedetail_more_options_steam_backups">Steam-Cloud-Sicherungen</string>
+    <string name="gamedetail_steam_backups_title">Steam-Cloud-Sicherungen</string>
+    <string name="gamedetail_steam_backups_back_up_now">Jetzt sichern</string>
+    <string name="gamedetail_steam_backups_backing_up">Wird gesichert&#8230;</string>
+    <string name="gamedetail_steam_backups_empty">Keine Sicherungen auf diesem Gerät</string>
+    <string name="gamedetail_steam_backups_load_failed">Die Sicherungen auf diesem Gerät konnten nicht gelesen werden</string>
+    <string name="gamedetail_steam_backups_result_backed_up">Gesichert</string>
+    <string name="gamedetail_steam_backups_result_current">Bereits aktuell</string>
+    <string name="gamedetail_steam_backups_result_no_cloud_files">Steam Cloud enthält keine Dateien für dieses Spiel</string>
+    <string name="gamedetail_steam_backups_result_in_progress">Eine Sicherung läuft bereits</string>
+    <string name="gamedetail_steam_backups_result_not_connected">Steam ist nicht verbunden</string>
+    <string name="gamedetail_steam_backups_result_failed">Sicherung fehlgeschlagen</string>
+    <string name="gamedetail_steam_backups_delete_title">Sicherung löschen</string>
+    <string name="gamedetail_steam_backups_delete_message">Löscht die Sicherung vom %1$s von diesem Gerät.</string>
+    <string name="gamedetail_steam_backups_delete_confirm">Löschen</string>
+    <string name="gamedetail_steam_backups_delete_cancel">Abbrechen</string>
+    <string name="gamedetail_steam_backups_delete_failed">Die Sicherung konnte nicht gelöscht werden</string>
 </resources>

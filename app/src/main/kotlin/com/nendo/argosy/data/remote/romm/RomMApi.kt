@@ -83,6 +83,23 @@ interface RomMApi {
         @Path("id") romId: Long
     ): Response<RomMRom>
 
+    @GET("api/roms/by-metadata-provider")
+    suspend fun getRomBySteamId(
+        @Query("steam_id") steamAppId: Long
+    ): Response<RomMRom>
+
+    @POST("api/roms/physical")
+    suspend fun createPhysicalRom(
+        @Body body: RomMPhysicalRomCreate
+    ): Response<RomMRom>
+
+    @Multipart
+    @PUT("api/roms/{id}")
+    suspend fun setRomSteamId(
+        @Path("id") romId: Long,
+        @Part("steam_id") steamAppId: RequestBody
+    ): Response<RomMRom>
+
     @Streaming
     @GET("api/roms/{id}/content/{fileName}")
     suspend fun downloadRom(
@@ -298,6 +315,11 @@ interface RomMApi {
     @GET("api/channels")
     suspend fun listChannels(
         @Query("rom_file_id") romFileIds: List<Long>
+    ): Response<List<RomMChannel>>
+
+    @GET("api/channels")
+    suspend fun listPhysicalGameChannels(
+        @Query("rom_id") romIds: List<Long>
     ): Response<List<RomMChannel>>
 
     @POST("api/channels")

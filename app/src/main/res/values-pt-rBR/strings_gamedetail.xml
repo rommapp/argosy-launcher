@@ -953,4 +953,21 @@
     <string name="gamedetail_footer_close_game">Fechar jogo</string>
     <string name="gamedetail_menu_play_button_retrying">Tentando novamente&#8230;</string>
     <string name="gamedetail_menu_play_button_waiting_for_network">Aguardando rede&#8230;</string>
+    <string name="gamedetail_more_options_steam_backups">Backups do Steam Cloud</string>
+    <string name="gamedetail_steam_backups_title">Backups do Steam Cloud</string>
+    <string name="gamedetail_steam_backups_back_up_now">Fazer backup agora</string>
+    <string name="gamedetail_steam_backups_backing_up">Fazendo backup&#8230;</string>
+    <string name="gamedetail_steam_backups_empty">Nenhum backup neste dispositivo</string>
+    <string name="gamedetail_steam_backups_load_failed">Não foi possível ler os backups deste dispositivo</string>
+    <string name="gamedetail_steam_backups_result_backed_up">Backup feito</string>
+    <string name="gamedetail_steam_backups_result_current">Já está atualizado</string>
+    <string name="gamedetail_steam_backups_result_no_cloud_files">O Steam Cloud não tem arquivos deste jogo</string>
+    <string name="gamedetail_steam_backups_result_in_progress">Um backup já está em andamento</string>
+    <string name="gamedetail_steam_backups_result_not_connected">O Steam não está conectado</string>
+    <string name="gamedetail_steam_backups_result_failed">Falha no backup</string>
+    <string name="gamedetail_steam_backups_delete_title">Excluir backup</string>
+    <string name="gamedetail_steam_backups_delete_message">Exclui o backup de %1$s deste dispositivo.</string>
+    <string name="gamedetail_steam_backups_delete_confirm">Excluir</string>
+    <string name="gamedetail_steam_backups_delete_cancel">Cancelar</string>
+    <string name="gamedetail_steam_backups_delete_failed">Não foi possível excluir o backup</string>
 </resources>

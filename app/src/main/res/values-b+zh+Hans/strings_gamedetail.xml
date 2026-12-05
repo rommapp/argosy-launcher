@@ -553,4 +553,21 @@
     <string name="gamedetail_footer_play_resume_game">继续游戏</string>
     <string name="gamedetail_footer_play_closing_game">正在保存</string>
     <string name="gamedetail_footer_close_game">关闭游戏</string>
+    <string name="gamedetail_more_options_steam_backups">Steam 云备份</string>
+    <string name="gamedetail_steam_backups_title">Steam 云备份</string>
+    <string name="gamedetail_steam_backups_back_up_now">立即备份</string>
+    <string name="gamedetail_steam_backups_backing_up">正在备份&#8230;</string>
+    <string name="gamedetail_steam_backups_empty">此设备上没有备份</string>
+    <string name="gamedetail_steam_backups_load_failed">无法读取此设备上的备份</string>
+    <string name="gamedetail_steam_backups_result_backed_up">已备份</string>
+    <string name="gamedetail_steam_backups_result_current">已是最新</string>
+    <string name="gamedetail_steam_backups_result_no_cloud_files">Steam 云中没有此游戏的文件</string>
+    <string name="gamedetail_steam_backups_result_in_progress">已有备份正在进行</string>
+    <string name="gamedetail_steam_backups_result_not_connected">Steam 未连接</string>
+    <string name="gamedetail_steam_backups_result_failed">备份失败</string>
+    <string name="gamedetail_steam_backups_delete_title">删除备份</string>
+    <string name="gamedetail_steam_backups_delete_message">从此设备删除 %1$s 的备份。</string>
+    <string name="gamedetail_steam_backups_delete_confirm">删除</string>
+    <string name="gamedetail_steam_backups_delete_cancel">取消</string>
+    <string name="gamedetail_steam_backups_delete_failed">无法删除备份</string>
 </resources>

@@ -632,4 +632,21 @@
     <string name="gamedetail_footer_play_resume_game">Reprendre</string>
     <string name="gamedetail_footer_play_closing_game">Sauvegarde en cours</string>
     <string name="gamedetail_footer_close_game">Fermer le jeu</string>
+    <string name="gamedetail_more_options_steam_backups">Sauvegardes Steam Cloud</string>
+    <string name="gamedetail_steam_backups_title">Sauvegardes Steam Cloud</string>
+    <string name="gamedetail_steam_backups_back_up_now">Sauvegarder maintenant</string>
+    <string name="gamedetail_steam_backups_backing_up">Sauvegarde en cours&#8230;</string>
+    <string name="gamedetail_steam_backups_empty">Aucune sauvegarde sur cet appareil</string>
+    <string name="gamedetail_steam_backups_load_failed">Impossible de lire les sauvegardes de cet appareil</string>
+    <string name="gamedetail_steam_backups_result_backed_up">Sauvegarde effectuée</string>
+    <string name="gamedetail_steam_backups_result_current">Déjà à jour</string>
+    <string name="gamedetail_steam_backups_result_no_cloud_files">Steam Cloud ne contient aucun fichier pour ce jeu</string>
+    <string name="gamedetail_steam_backups_result_in_progress">Une sauvegarde est déjà en cours</string>
+    <string name="gamedetail_steam_backups_result_not_connected">Steam n\'est pas connecté</string>
+    <string name="gamedetail_steam_backups_result_failed">Échec de la sauvegarde</string>
+    <string name="gamedetail_steam_backups_delete_title">Supprimer la sauvegarde</string>
+    <string name="gamedetail_steam_backups_delete_message">Supprime la sauvegarde du %1$s de cet appareil.</string>
+    <string name="gamedetail_steam_backups_delete_confirm">Supprimer</string>
+    <string name="gamedetail_steam_backups_delete_cancel">Annuler</string>
+    <string name="gamedetail_steam_backups_delete_failed">Impossible de supprimer la sauvegarde</string>
 </resources>

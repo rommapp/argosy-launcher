@@ -101,7 +101,8 @@ class RomMLibrarySyncService @Inject constructor(
     private val siblingGroupRepository: com.nendo.argosy.data.repository.SiblingGroupRepository,
     private val variantFileCleanup: com.nendo.argosy.data.emulator.VariantFileCleanup,
     private val gameArtDao: com.nendo.argosy.data.local.dao.GameArtDao,
-    private val gameScreenshotDao: com.nendo.argosy.data.local.dao.GameScreenshotDao
+    private val gameScreenshotDao: com.nendo.argosy.data.local.dao.GameScreenshotDao,
+    private val steamLibrarySync: RomMSteamLibrarySync
 ) {
     private val api: RomMApi? get() = connectionManager.getApi()
     private val syncMutex = Mutex()
@@ -237,6 +238,7 @@ class RomMLibrarySyncService @Inject constructor(
             }
 
             consolidateMultiDiscGames(currentApi, batch.multiDiscGroups, scope)
+            syncSteamRecords(currentApi, scope.ownerUserId)
 
             val gamesDeleted = if (filters.deleteOrphans) reconcileDeletedRoms(scope) else 0
 
@@ -311,6 +313,9 @@ class RomMLibrarySyncService @Inject constructor(
             val rom = when (val fetched = apiClient.getRom(romId)) {
                 is RomMResult.Success -> fetched.data
                 is RomMResult.Error -> return@withContext fetched
+            }
+            if (rom.isPhysical) {
+                return@withContext RomMResult.Error("Rom ${rom.id} is a physical game and has no library row")
             }
             syncMutex.withLock {
                 val prefs = userPreferencesRepository.preferences.first()
@@ -703,6 +708,7 @@ class RomMLibrarySyncService @Inject constructor(
             }
 
             gameDao.clearAllSyncDirtyForOwner(scope.ownerUserId)
+            syncSteamRecords(currentApi, scope.ownerUserId)
 
             if (filters.deleteOrphans && errors.isEmpty()) {
                 gamesDeleted += reconcileDeletedRoms(scope)
@@ -1044,6 +1050,33 @@ class RomMLibrarySyncService @Inject constructor(
         }
         if (gone.isNotEmpty()) {
             Logger.info(TAG, "reconcileDeletedRoms: ${gone.size} installed Android apps unbound from RomM")
+        }
+    }
+
+    private suspend fun syncSteamRecords(api: RomMApi, ownerUserId: Long?) {
+        try {
+            steamLibrarySync.pull(api)?.let { dropPhysicalRomRows(it, ownerUserId) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Logger.warn(TAG, "syncSteamRecords: Steam records left as they were: ${e.message}")
+        }
+    }
+
+    private suspend fun dropPhysicalRomRows(rommIds: Collection<Long>, ownerUserId: Long?) {
+        var removed = 0
+        for (rommId in rommIds) {
+            val game = gameDao.getByRommId(rommId)?.takeIf { it.source in ROMM_SOURCES } ?: continue
+            if (localRomFiles.anyFor(game)) {
+                preserveOrphanedGame(game, ownerUserId)
+            } else {
+                gameDao.delete(game.id)
+                removed++
+            }
+        }
+        if (removed > 0) {
+            homeTileDao.deleteTilesForMissingGames()
+            Logger.info(TAG, "dropPhysicalRomRows: $removed rows of physical games removed")
         }
     }
 
@@ -1446,6 +1479,11 @@ class RomMLibrarySyncService @Inject constructor(
         paths: PagePaths
     ) {
         batch.decidedRomIds.add(rom.id)
+
+        if (rom.isPhysical) {
+            dropPhysicalRomRows(listOf(rom.id), scope.ownerUserId)
+            return
+        }
 
         if (!RomMSyncFilter.shouldSyncRom(rom, filters)) {
             if (gameDao.keepDownloadedRomLinked(rom.id) > 0) {

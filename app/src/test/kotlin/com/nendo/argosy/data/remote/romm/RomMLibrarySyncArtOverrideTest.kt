@@ -133,7 +133,8 @@ class RomMLibrarySyncArtOverrideTest {
             siblingGroupRepository = mockk(relaxed = true),
             variantFileCleanup = mockk(relaxed = true),
             gameArtDao = gameArtDao,
-            gameScreenshotDao = mockk(relaxed = true)
+            gameScreenshotDao = mockk(relaxed = true),
+            steamLibrarySync = mockk(relaxed = true)
         )
     }
 

@@ -596,4 +596,21 @@
     <string name="gamedetail_footer_play_resume_game">Продолжить</string>
     <string name="gamedetail_footer_play_closing_game">Сохранение</string>
     <string name="gamedetail_footer_close_game">Закрыть игру</string>
+    <string name="gamedetail_more_options_steam_backups">Резервные копии Steam Cloud</string>
+    <string name="gamedetail_steam_backups_title">Резервные копии Steam Cloud</string>
+    <string name="gamedetail_steam_backups_back_up_now">Создать копию сейчас</string>
+    <string name="gamedetail_steam_backups_backing_up">Создание копии&#8230;</string>
+    <string name="gamedetail_steam_backups_empty">На этом устройстве нет резервных копий</string>
+    <string name="gamedetail_steam_backups_load_failed">Не удалось прочитать резервные копии на этом устройстве</string>
+    <string name="gamedetail_steam_backups_result_backed_up">Копия создана</string>
+    <string name="gamedetail_steam_backups_result_current">Уже актуально</string>
+    <string name="gamedetail_steam_backups_result_no_cloud_files">В Steam Cloud нет файлов этой игры</string>
+    <string name="gamedetail_steam_backups_result_in_progress">Резервное копирование уже выполняется</string>
+    <string name="gamedetail_steam_backups_result_not_connected">Steam не подключён</string>
+    <string name="gamedetail_steam_backups_result_failed">Не удалось создать копию</string>
+    <string name="gamedetail_steam_backups_delete_title">Удалить копию</string>
+    <string name="gamedetail_steam_backups_delete_message">Удаляет копию от %1$s с этого устройства.</string>
+    <string name="gamedetail_steam_backups_delete_confirm">Удалить</string>
+    <string name="gamedetail_steam_backups_delete_cancel">Отмена</string>
+    <string name="gamedetail_steam_backups_delete_failed">Не удалось удалить копию</string>
 </resources>

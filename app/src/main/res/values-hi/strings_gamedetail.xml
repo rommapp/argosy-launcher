@@ -617,4 +617,21 @@
     <string name="gamedetail_footer_play_resume_game">फिर से खेलें</string>
     <string name="gamedetail_footer_play_closing_game">सेव हो रहा है</string>
     <string name="gamedetail_footer_close_game">गेम बंद करें</string>
+    <string name="gamedetail_more_options_steam_backups">Steam Cloud बैकअप</string>
+    <string name="gamedetail_steam_backups_title">Steam Cloud बैकअप</string>
+    <string name="gamedetail_steam_backups_back_up_now">अभी बैकअप लें</string>
+    <string name="gamedetail_steam_backups_backing_up">बैकअप हो रहा है&#8230;</string>
+    <string name="gamedetail_steam_backups_empty">इस डिवाइस पर कोई बैकअप नहीं है</string>
+    <string name="gamedetail_steam_backups_load_failed">इस डिवाइस के बैकअप पढ़े नहीं जा सके</string>
+    <string name="gamedetail_steam_backups_result_backed_up">बैकअप हो गया</string>
+    <string name="gamedetail_steam_backups_result_current">पहले से अद्यतन है</string>
+    <string name="gamedetail_steam_backups_result_no_cloud_files">Steam Cloud में इस गेम की कोई फ़ाइल नहीं है</string>
+    <string name="gamedetail_steam_backups_result_in_progress">एक बैकअप पहले से चल रहा है</string>
+    <string name="gamedetail_steam_backups_result_not_connected">Steam कनेक्ट नहीं है</string>
+    <string name="gamedetail_steam_backups_result_failed">बैकअप विफल रहा</string>
+    <string name="gamedetail_steam_backups_delete_title">बैकअप हटाएँ</string>
+    <string name="gamedetail_steam_backups_delete_message">%1$s का बैकअप इस डिवाइस से हटाता है।</string>
+    <string name="gamedetail_steam_backups_delete_confirm">हटाएँ</string>
+    <string name="gamedetail_steam_backups_delete_cancel">रद्द करें</string>
+    <string name="gamedetail_steam_backups_delete_failed">बैकअप हटाया नहीं जा सका</string>
 </resources>

@@ -27,6 +27,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -386,8 +387,8 @@ class SteamAuthManager @Inject constructor(
 
     /**
      * Revokes the saved refresh token with Steam when a session is live, then disconnects and
-     * deletes the local account. A failed or slow revoke never stops the local sign-out, and
-     * the local sign-out completes even if the caller is cancelled.
+     * deletes the local account. A failed or slow revoke never stops the local sign-out, and the
+     * local sign-out completes even if the caller is cancelled.
      */
     suspend fun logout() {
         val wasLoggedIn = _isLoggedIn.value
@@ -424,6 +425,8 @@ class SteamAuthManager @Inject constructor(
     suspend fun getActiveAccount(): SteamAccountEntity? {
         return steamAccountDao.getAnyAccount()
     }
+
+    fun observeActiveAccount(): Flow<SteamAccountEntity?> = steamAccountDao.observeAnyAccount()
 
     suspend fun deleteAccount(accountId: Long) {
         steamAccountDao.delete(accountId)

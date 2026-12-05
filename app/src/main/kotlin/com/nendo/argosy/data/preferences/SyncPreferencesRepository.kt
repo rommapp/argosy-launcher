@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -93,6 +94,7 @@ class SyncPreferencesRepository @Inject constructor(
         val ROMM_DEVICE_CLIENT_VERSION = stringPreferencesKey("romm_device_client_version")
         val ROMM_SNAPSHOTS_SERVER = stringPreferencesKey("romm_snapshots_server")
         val ROMM_SNAPSHOTS_SUPPORTED = booleanPreferencesKey("romm_snapshots_supported")
+        val ROMM_PHYSICAL_CHANNELS_REJECTED_SERVERS = stringSetPreferencesKey("romm_physical_channels_rejected_servers")
         val RA_USERNAME = stringPreferencesKey("ra_username")
         val RA_TOKEN = stringPreferencesKey("ra_token")
         val RA_WEB_API_KEY = stringPreferencesKey("ra_web_api_key")
@@ -215,6 +217,16 @@ class SyncPreferencesRepository @Inject constructor(
         dataStore.edit {
             it[Keys.ROMM_SNAPSHOTS_SERVER] = serverKey
             it[Keys.ROMM_SNAPSHOTS_SUPPORTED] = supported
+        }
+    }
+
+    suspend fun getRommPhysicalChannelsRejected(serverKey: String): Boolean =
+        dataStore.data.map { serverKey in it[Keys.ROMM_PHYSICAL_CHANNELS_REJECTED_SERVERS].orEmpty() }.first()
+
+    suspend fun setRommPhysicalChannelsRejected(serverKey: String, rejected: Boolean) {
+        dataStore.edit {
+            val servers = it[Keys.ROMM_PHYSICAL_CHANNELS_REJECTED_SERVERS].orEmpty()
+            it[Keys.ROMM_PHYSICAL_CHANNELS_REJECTED_SERVERS] = if (rejected) servers + serverKey else servers - serverKey
         }
     }
 

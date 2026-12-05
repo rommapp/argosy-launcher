@@ -485,6 +485,10 @@ class UserPreferencesRepository @Inject constructor(
     suspend fun getRommSnapshotSupport(serverKey: String): Boolean? = syncPrefs.getRommSnapshotSupport(serverKey)
     suspend fun setRommSnapshotSupport(serverKey: String, supported: Boolean) =
         syncPrefs.setRommSnapshotSupport(serverKey, supported)
+    suspend fun getRommPhysicalChannelsRejected(serverKey: String): Boolean =
+        syncPrefs.getRommPhysicalChannelsRejected(serverKey)
+    suspend fun setRommPhysicalChannelsRejected(serverKey: String, rejected: Boolean) =
+        syncPrefs.setRommPhysicalChannelsRejected(serverKey, rejected)
     suspend fun setRACredentials(username: String, token: String) = syncPrefs.setRACredentials(username, token)
     suspend fun clearRACredentials() = syncPrefs.clearRACredentials()
     suspend fun setRAWebApiKey(key: String?) = syncPrefs.setRAWebApiKey(key)

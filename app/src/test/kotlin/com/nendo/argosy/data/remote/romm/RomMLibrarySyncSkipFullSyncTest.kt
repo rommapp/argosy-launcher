@@ -180,7 +180,8 @@ class RomMLibrarySyncSkipFullSyncTest {
             siblingGroupRepository = siblingGroupRepository,
             variantFileCleanup = mockk(relaxed = true),
             gameArtDao = mockk(relaxed = true),
-            gameScreenshotDao = mockk(relaxed = true)
+            gameScreenshotDao = mockk(relaxed = true),
+            steamLibrarySync = mockk(relaxed = true)
         )
     }
 

@@ -462,6 +462,7 @@ private fun GameDetailContent(
         uiState.showSaveCacheDialog || uiState.showRenameDialog || uiState.showScreenshotViewer ||
         uiState.showExtractionFailedPrompt || uiState.showAchievementList ||
         uiState.showReviewList || uiState.reviewEditor != null || uiState.perGameSettings.visible ||
+        viewModel.steamBackupsDelegate.state.collectAsState().value.visible ||
         viewModel.documentReader.collectAsState().value != null ||
         viewModel.siblingChoiceState.collectAsState().value != null
     val modalBlur by animateModalBlur(showAnyOverlay)
@@ -995,6 +996,7 @@ private fun GameDetailModals(
     onBack: () -> Unit
 ) {
     val pickerState by viewModel.pickerModalDelegate.state.collectAsState()
+    val steamBackupsState by viewModel.steamBackupsDelegate.state.collectAsState()
 
     AnimatedVisibility(
         visible = uiState.showMoreOptions,
@@ -1015,8 +1017,17 @@ private fun GameDetailModals(
             offersDownload = uiState.stream?.leads == true,
             hasMusic = uiState.hasGameMusic,
             canRemoveOriginal = uiState.canRemoveOriginal,
+            hasSteamBackups = steamBackupsState.isAvailable,
             onAction = { action -> viewModel.handleMoreOptionAction(action, onBack, onNavigateToPlatformSettings) },
             onDismiss = viewModel::toggleMoreOptions
+        )
+    }
+
+    if (steamBackupsState.visible) {
+        com.nendo.argosy.ui.screens.gamedetail.modals.SteamBackupsModal(
+            gameTitle = game.title,
+            state = steamBackupsState,
+            delegate = viewModel.steamBackupsDelegate
         )
     }
 

@@ -1361,4 +1361,40 @@
     <!-- Stands in for the platform's name in the game header when the library has no platform row
          for this game. Adjective describing the platform, not a command. -->
     <string name="gamedetail_header_platform_unknown">Unknown</string>
+
+    <!-- More options entry that opens the list of Steam Cloud save backups kept for a Steam game.
+         Steam Cloud is a product name and stays as is. -->
+    <string name="gamedetail_more_options_steam_backups">Steam Cloud Backups</string>
+    <!-- Title of the panel listing a Steam game's Steam Cloud save backups. -->
+    <string name="gamedetail_steam_backups_title">Steam Cloud Backups</string>
+    <!-- Row that takes a backup of the game's Steam Cloud saves right away. Command. -->
+    <string name="gamedetail_steam_backups_back_up_now">Back Up Now</string>
+    <!-- Shown beside that row while the backup runs. -->
+    <string name="gamedetail_steam_backups_backing_up">Backing up&#8230;</string>
+    <!-- Shown in place of the backup list when this device holds none for the game. -->
+    <string name="gamedetail_steam_backups_empty">No backups on this device</string>
+    <!-- Shown in place of the backup list when the stored backups could not be read. -->
+    <string name="gamedetail_steam_backups_load_failed">Could not read the backups on this device</string>
+    <!-- Result of a manual backup: a new backup was taken. Past tense statement. -->
+    <string name="gamedetail_steam_backups_result_backed_up">Backed up</string>
+    <!-- Result of a manual backup: Steam Cloud has not changed since the last backup. -->
+    <string name="gamedetail_steam_backups_result_current">Already up to date</string>
+    <!-- Result of a manual backup: Steam Cloud holds no save files for this game. -->
+    <string name="gamedetail_steam_backups_result_no_cloud_files">Steam Cloud has no files for this game</string>
+    <!-- Result of a manual backup: another backup of this game was already running. -->
+    <string name="gamedetail_steam_backups_result_in_progress">A backup is already running</string>
+    <!-- Result of a manual backup: no Steam account is signed in for this game. -->
+    <string name="gamedetail_steam_backups_result_not_connected">Steam is not connected</string>
+    <!-- Result of a manual backup: reading Steam Cloud or sending the backup did not work. -->
+    <string name="gamedetail_steam_backups_result_failed">Backup failed</string>
+    <!-- Title of the confirmation before deleting one backup. -->
+    <string name="gamedetail_steam_backups_delete_title">Delete Backup</string>
+    <!-- Confirmation body. %1$s is when the backup was taken, already formatted for display. -->
+    <string name="gamedetail_steam_backups_delete_message">Deletes the backup from %1$s from this device.</string>
+    <!-- Button that deletes the backup. Command. -->
+    <string name="gamedetail_steam_backups_delete_confirm">Delete</string>
+    <!-- Button that closes the confirmation without deleting. Command. -->
+    <string name="gamedetail_steam_backups_delete_cancel">Cancel</string>
+    <!-- Brief message when deleting a backup did not work. -->
+    <string name="gamedetail_steam_backups_delete_failed">Could not delete the backup</string>
 </resources>

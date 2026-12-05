@@ -216,6 +216,7 @@ data class MoreOptionsContext(
     val canRemoveFromLibrary: Boolean = false,
     val canManageSaves: Boolean = false,
     val canManageStates: Boolean = false,
+    val hasSteamBackups: Boolean = false,
     val isMultiDisc: Boolean = false,
     val hasVariants: Boolean = false,
     val hasSiblingGroup: Boolean = false,
@@ -242,6 +243,7 @@ fun buildMoreOptions(ctx: MoreOptionsContext): List<MoreOptionAction> = buildLis
     if (ctx.offersDownload) add(MoreOptionAction.Download)
     if (ctx.isDownloaded && ctx.launchDisplayCount > 1) add(MoreOptionAction.LaunchOnDisplay)
     if (ctx.canManageSaves || ctx.canManageStates) add(MoreOptionAction.ManageSaves)
+    if (ctx.hasSteamBackups) add(MoreOptionAction.SteamBackups)
     if (canTrackProgress) add(MoreOptionAction.RatingsStatus)
     if (ctx.hasMusic) add(MoreOptionAction.PlayMusic)
     if (ctx.isSteamGame) add(MoreOptionAction.ChangeSteamLauncher)
@@ -265,6 +267,7 @@ sealed class MoreOptionAction {
     data object Download : MoreOptionAction()
     data object LaunchOnDisplay : MoreOptionAction()
     data object ManageSaves : MoreOptionAction()
+    data object SteamBackups : MoreOptionAction()
     data object RatingsStatus : MoreOptionAction()
     data object PlayMusic : MoreOptionAction()
     data object RateGame : MoreOptionAction()

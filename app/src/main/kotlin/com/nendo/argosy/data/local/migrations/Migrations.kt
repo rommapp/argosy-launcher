@@ -4612,6 +4612,21 @@ object Migration_239_240 : Migration(239, 240) {
     }
 }
 
+object Migration_240_241 : Migration(240, 241) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `romm_steam_games` (" +
+                "`rommId` INTEGER NOT NULL, `steamAppId` INTEGER NOT NULL, `name` TEXT NOT NULL, " +
+                "`rommPlatformId` INTEGER NOT NULL, `lastBackupChangeNumber` INTEGER, " +
+                "PRIMARY KEY(`rommId`))"
+        )
+        db.execSQL(
+            "CREATE UNIQUE INDEX IF NOT EXISTS `index_romm_steam_games_steamAppId` " +
+                "ON `romm_steam_games` (`steamAppId`)"
+        )
+    }
+}
+
 object Migration_203_204 : Migration(203, 204) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL(

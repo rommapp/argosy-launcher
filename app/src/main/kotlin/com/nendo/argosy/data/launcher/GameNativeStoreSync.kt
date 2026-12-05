@@ -92,7 +92,8 @@ class GameNativeStoreSync @Inject constructor(
     private val steamLibraryRepair: com.nendo.argosy.data.steam.SteamLibraryRepair,
     private val gameArtDao: com.nendo.argosy.data.local.dao.GameArtDao,
     private val gameScreenshotDao: GameScreenshotDao,
-    private val storeMetadataSource: StoreMetadataSource
+    private val storeMetadataSource: StoreMetadataSource,
+    private val steamRecords: dagger.Lazy<com.nendo.argosy.data.remote.romm.RomMSteamRecords>
 ) {
     suspend fun scan(): ScanSummary = withContext(Dispatchers.IO) {
         storagePrefs.migrateLegacyGameNativeSyncDir()
@@ -230,6 +231,10 @@ class GameNativeStoreSync @Inject constructor(
                 game = gameDao.getById(game.id) ?: continue@gameLoop
             }
         }
+        val installedAppIds = markerIds.filterKeys { it.launcherPackage in installed }.values.flatten().toSet()
+        steamRecords.get().request(
+            steamGames.filter { game -> game.steamAppId?.let { it in installedAppIds } == true }
+        )
         return results
     }
 

@@ -632,4 +632,21 @@
     <string name="gamedetail_footer_play_resume_game">Reanudar</string>
     <string name="gamedetail_footer_play_closing_game">Guardando</string>
     <string name="gamedetail_footer_close_game">Cerrar juego</string>
+    <string name="gamedetail_more_options_steam_backups">Copias de Steam Cloud</string>
+    <string name="gamedetail_steam_backups_title">Copias de Steam Cloud</string>
+    <string name="gamedetail_steam_backups_back_up_now">Hacer copia ahora</string>
+    <string name="gamedetail_steam_backups_backing_up">Haciendo copia&#8230;</string>
+    <string name="gamedetail_steam_backups_empty">No hay copias en este dispositivo</string>
+    <string name="gamedetail_steam_backups_load_failed">No se pudieron leer las copias de este dispositivo</string>
+    <string name="gamedetail_steam_backups_result_backed_up">Copia creada</string>
+    <string name="gamedetail_steam_backups_result_current">Ya está al día</string>
+    <string name="gamedetail_steam_backups_result_no_cloud_files">Steam Cloud no tiene archivos de este juego</string>
+    <string name="gamedetail_steam_backups_result_in_progress">Ya hay una copia en curso</string>
+    <string name="gamedetail_steam_backups_result_not_connected">Steam no está conectado</string>
+    <string name="gamedetail_steam_backups_result_failed">La copia falló</string>
+    <string name="gamedetail_steam_backups_delete_title">Eliminar copia</string>
+    <string name="gamedetail_steam_backups_delete_message">Elimina la copia del %1$s de este dispositivo.</string>
+    <string name="gamedetail_steam_backups_delete_confirm">Eliminar</string>
+    <string name="gamedetail_steam_backups_delete_cancel">Cancelar</string>
+    <string name="gamedetail_steam_backups_delete_failed">No se pudo eliminar la copia</string>
 </resources>

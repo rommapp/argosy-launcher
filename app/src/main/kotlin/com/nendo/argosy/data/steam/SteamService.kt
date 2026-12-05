@@ -9,6 +9,7 @@ import android.util.Log
 import androidx.annotation.StringRes
 import com.nendo.argosy.R
 import com.nendo.argosy.core.service.ServiceNotificationIds
+import com.nendo.argosy.data.steam.cloud.SteamCloudReader
 import dagger.hilt.android.AndroidEntryPoint
 import `in`.dragonbra.javasteam.enums.EResult
 import `in`.dragonbra.javasteam.networking.steam3.ProtocolTypes
@@ -18,6 +19,7 @@ import `in`.dragonbra.javasteam.steam.steamclient.callbacks.ConnectedCallback
 import `in`.dragonbra.javasteam.steam.steamclient.callbacks.DisconnectedCallback
 import `in`.dragonbra.javasteam.steam.steamclient.configuration.SteamConfiguration
 import `in`.dragonbra.javasteam.steam.handlers.steamapps.SteamApps
+import `in`.dragonbra.javasteam.steam.handlers.steamcloud.SteamCloud
 import `in`.dragonbra.javasteam.steam.handlers.steamuser.SteamUser
 import `in`.dragonbra.javasteam.steam.handlers.steamuser.callback.LoggedOnCallback
 import `in`.dragonbra.javasteam.steam.handlers.steamuser.callback.LoggedOffCallback
@@ -69,6 +71,9 @@ class SteamService : Service() {
 
     @Inject
     lateinit var steamLibraryManager: SteamLibraryManager
+
+    @Inject
+    lateinit var steamCloudReader: SteamCloudReader
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var callbackJob: Job? = null
@@ -223,6 +228,7 @@ class SteamService : Service() {
         super.onDestroy()
         Log.d(TAG, "SteamService destroyed")
         steamLibraryManager.cleanup()
+        steamCloudReader.detach()
         disconnect()
         scope.cancel()
     }
@@ -253,9 +259,15 @@ class SteamService : Service() {
         callbackManager = CallbackManager(client)
         steamUser = client.getHandler(SteamUser::class.java)
         steamApps = client.getHandler(SteamApps::class.java)
+        val cloud = client.getHandler(SteamCloud::class.java)
 
         val cm = callbackManager!!
         steamLibraryManager.initialize(steamApps!!, cm)
+        if (cloud != null) {
+            steamCloudReader.attach(client, cloud, httpClient)
+        } else {
+            steamCloudReader.detach()
+        }
 
         registerCallbacks()
     }

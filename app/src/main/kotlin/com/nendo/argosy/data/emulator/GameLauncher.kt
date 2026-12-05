@@ -160,7 +160,8 @@ class GameLauncher @Inject constructor(
     private val emulatorResolver: EmulatorResolver,
     private val keepAlivePolicy: com.nendo.argosy.data.emulator.background.KeepAlivePolicy,
     private val emulatorEditLocks: com.nendo.argosy.data.emulator.config.EmulatorEditLocks,
-    private val peanutsBuilds: dagger.Lazy<PeanutsBuilds>
+    private val peanutsBuilds: dagger.Lazy<PeanutsBuilds>,
+    private val steamSaveBackups: dagger.Lazy<com.nendo.argosy.data.sync.steam.SteamSaveBackupTriggers>
 ) {
     private val shellAmAvailable: Boolean by lazy {
         try {
@@ -725,6 +726,7 @@ class GameLauncher @Inject constructor(
             val intent = launcher.createLaunchIntent(steamAppId)
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             overlayWriter.recordPlayStart(game.id, Instant.now())
+            steamSaveBackups.get().onLaunch(game)
             Logger.info(TAG, "Launching Steam: appId=$steamAppId via ${launcher.displayName}")
             return LaunchResult.Success(intent)
         }

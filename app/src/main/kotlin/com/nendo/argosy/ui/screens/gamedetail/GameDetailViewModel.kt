@@ -139,6 +139,7 @@ class GameDetailViewModel @Inject constructor(
     private val perGameSettingsDelegate: PerGameSettingsDelegate,
     val speedrunSplitsDelegate: com.nendo.argosy.ui.screens.gamedetail.delegates.SpeedrunSplitsDelegate,
     val metadataMatchDelegate: com.nendo.argosy.ui.screens.gamedetail.delegates.MetadataMatchDelegate,
+    val steamBackupsDelegate: com.nendo.argosy.ui.screens.gamedetail.delegates.SteamBackupsDelegate,
     private val socialRepository: com.nendo.argosy.data.social.SocialRepository,
     private val steamLauncherLinkController: com.nendo.argosy.data.steam.SteamLauncherLinkController,
     private val variantScanner: com.nendo.argosy.data.scanner.VariantScanner,
@@ -640,6 +641,7 @@ class GameDetailViewModel @Inject constructor(
         pageLoadTime = System.currentTimeMillis()
         imageCacheManager.pauseBackgroundCaching()
         gameThemeAudio.enter(gameId)
+        steamBackupsDelegate.bind(viewModelScope, gameId)
         viewModelScope.launch { prefetchGameSaveDataUseCase(gameId) }
         viewModelScope.launch {
             if (emulatorDetector.installedEmulators.value.isEmpty()) {
@@ -1436,6 +1438,7 @@ class GameDetailViewModel @Inject constructor(
             canRemoveFromLibrary = state.game?.canRemoveFromLibrary == true,
             canManageSaves = state.game?.canManageSaves == true,
             canManageStates = state.game?.canManageStates == true,
+            hasSteamBackups = steamBackupsDelegate.state.value.isAvailable,
             isMultiDisc = state.game?.isMultiDisc == true,
             hasVariants = state.hasVariants,
             hasSiblingGroup = state.hasSiblingGroup,
@@ -1522,6 +1525,10 @@ class GameDetailViewModel @Inject constructor(
             }
             MoreOptionAction.LaunchOnDisplay -> launchOnSelectedDisplay()
             MoreOptionAction.ManageSaves -> showSaveCacheDialog()
+            MoreOptionAction.SteamBackups -> {
+                moreOptionsDelegate.reset()
+                steamBackupsDelegate.open()
+            }
             MoreOptionAction.PlatformSettings -> {
                 toggleMoreOptions()
                 _uiState.value.game?.platformId?.let(onNavigateToPlatformSettings)
@@ -2741,6 +2748,7 @@ class GameDetailViewModel @Inject constructor(
         pickerModalDelegate.reset()
         moreOptionsDelegate.reset()
         perGameSettingsDelegate.reset()
+        steamBackupsDelegate.reset()
         ratingsStatus.reset()
         playOptionsDelegate.reset()
         screenshotDelegate.reset()

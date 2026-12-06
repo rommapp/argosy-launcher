@@ -156,7 +156,6 @@ class QuickSettingsController(
         refreshDisplayLevels()
         pollHardwareWhileShown()
         whileShown(QuickSettingsPage.POWER) { power.watchOpenGames() }
-        whileShown(QuickSettingsPage.ACTIVITY) { activity.markSeenWhileShown() }
         power.refreshRoute()
     }
 

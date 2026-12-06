@@ -1,7 +1,6 @@
 package com.nendo.argosy.core.notification
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -26,14 +25,14 @@ class ActivityHistoryRulesTest {
         }
 
     @Test
-    fun `warnings and errors are kept one by one and unseen`() {
+    fun `warnings and errors are kept one by one`() {
         val entries = recordAll(
             notice(NotificationType.WARNING, NotificationCategory.GENERAL),
             notice(NotificationType.ERROR, NotificationCategory.SAVE)
         )
 
         assertEquals(2, entries.size)
-        assertTrue(entries.all { it.kind == ActivityEntryKind.NOTICE && it.unseen })
+        assertTrue(entries.all { it.kind == ActivityEntryKind.NOTICE })
         assertEquals(NotificationType.ERROR, entries.first().latest.type)
     }
 
@@ -60,7 +59,7 @@ class ActivityHistoryRulesTest {
     }
 
     @Test
-    fun `successful saves fold into one line with the latest title and light nothing`() {
+    fun `successful saves fold into one line with the latest title`() {
         val entries = recordAll(
             notice(NotificationType.SUCCESS, NotificationCategory.SAVE, key = "sync-1", subtitle = "Zelda"),
             notice(NotificationType.SUCCESS, NotificationCategory.SAVE, key = "sync-2", subtitle = "Metroid")
@@ -71,7 +70,6 @@ class ActivityHistoryRulesTest {
         assertEquals(2, line.count)
         assertEquals(NotificationText.Raw("Metroid"), line.latest.subtitle)
         assertEquals(1L, line.atMillis)
-        assertFalse(line.unseen)
     }
 
     @Test
@@ -141,28 +139,5 @@ class ActivityHistoryRulesTest {
         assertEquals(ActivityHistoryRules.CAP, entries.size)
         assertEquals("n${ActivityHistoryRules.CAP + 4}", entries.first().lastKey)
         assertEquals("n5", entries.last().lastKey)
-    }
-
-    @Test
-    fun `marking seen clears every unseen entry and keeps the list otherwise`() {
-        val entries = recordAll(
-            notice(NotificationType.WARNING, NotificationCategory.GENERAL),
-            notice(NotificationType.SUCCESS, NotificationCategory.SAVE)
-        )
-
-        val seen = ActivityHistoryRules.markSeen(entries)
-
-        assertFalse(ActivityLog(seen).hasUnseen)
-        assertEquals(entries.map { it.id }, seen.map { it.id })
-        assertTrue(ActivityLog(entries).hasUnseen)
-    }
-
-    @Test
-    fun `only a kept notice lights the unseen dot`() {
-        val folded = recordAll(notice(NotificationType.SUCCESS, NotificationCategory.DOWNLOAD))
-        val kept = recordAll(notice(NotificationType.INFO, NotificationCategory.CONTROLLER))
-
-        assertFalse(ActivityLog(folded).hasUnseen)
-        assertTrue(ActivityLog(kept).hasUnseen)
     }
 }

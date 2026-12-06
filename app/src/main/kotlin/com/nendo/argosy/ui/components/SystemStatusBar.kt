@@ -125,11 +125,6 @@ fun rememberBatteryState(): State<BatteryState> {
 val LocalArtworkScraping = androidx.compose.runtime.compositionLocalOf { false }
 
 /**
- * Whether the Activity page holds entries the player has not opened it to see.
- */
-val LocalActivityUnseen = androidx.compose.runtime.compositionLocalOf { false }
-
-/**
  * Opens Now Playing from the status bar's now-playing segment. Each surface's host provides it;
  * null hides the segment, which a host does while its control screen already shows Now Playing.
  */
@@ -317,17 +312,13 @@ fun SystemStatusBar(
 
     }
     val running = LocalRunningGames.current.takeIf { showsRunningSlots } ?: RunningGamesUi()
-    val activityUnseen = LocalActivityUnseen.current
     val indicators: @Composable (Modifier) -> Unit = { itemModifier ->
-        if (shown.network || shown.battery || running.isAnyRunning || activityUnseen) {
+        if (shown.network || shown.battery || running.isAnyRunning) {
             Row(
                 modifier = itemModifier,
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
             ) {
-                if (activityUnseen) {
-                    ActivityUnseenDot()
-                }
                 if (running.isAnyRunning) {
                     RunningSlotStrip(running = running, onOpen = LocalOpenRunningGames.current)
                 }
@@ -422,18 +413,6 @@ private fun RunningSlotStrip(running: RunningGamesUi, onOpen: () -> Unit) {
             )
         }
     }
-}
-
-@Composable
-private fun ActivityUnseenDot() {
-    val description = stringResource(R.string.ui_status_bar_activity_unseen_desc)
-    Box(
-        modifier = Modifier
-            .size(Dimens.dotSm)
-            .clip(androidx.compose.foundation.shape.CircleShape)
-            .background(LocalArgosyTheme.current.focusAccent)
-            .semantics { contentDescription = description }
-    )
 }
 
 @Composable

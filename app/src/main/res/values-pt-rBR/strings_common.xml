@@ -1326,7 +1326,6 @@
         <item quantity="many">%d downloads concluídos</item>
         <item quantity="other">%d downloads concluídos</item>
     </plurals>
-    <string name="ui_status_bar_activity_unseen_desc">Nova atividade</string>
     <string name="ui_status_bar_now_playing_desc">Tocando agora</string>
     <string name="ui_folder_default_name">Pasta</string>
     <string name="ui_folder_overlay_hint_remove">Tirar da pasta</string>

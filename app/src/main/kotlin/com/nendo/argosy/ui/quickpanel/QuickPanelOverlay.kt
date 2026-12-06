@@ -68,7 +68,6 @@ import com.nendo.argosy.data.sync.SyncQueueManager
 import com.nendo.argosy.hardware.PowerActions
 import com.nendo.argosy.ui.components.FooterHost
 import com.nendo.argosy.ui.components.FooterHostController
-import com.nendo.argosy.ui.components.LocalActivityUnseen
 import com.nendo.argosy.ui.components.LocalFooterHost
 import com.nendo.argosy.ui.components.activity.QuickActivityController
 import com.nendo.argosy.ui.components.power.QuickPowerController
@@ -358,7 +357,6 @@ class QuickPanelOverlay @Inject constructor(
             val friendsState by friends.state.collectAsState()
             val connectionsState by connections.state.collectAsState()
             val isShown by shown.collectAsState()
-            val activityUnseen by settings.activity.hasUnseen.collectAsState()
             val musicVisible = page == QuickSettingsPage.MUSIC
             LaunchedEffect(musicVisible) { if (!musicVisible) music.onPageHidden() }
             var warmed by remember { mutableStateOf(false) }
@@ -378,8 +376,7 @@ class QuickPanelOverlay @Inject constructor(
                     LocalXYIconsSwapped provides swaps.xy,
                     LocalSwapStartSelect provides swaps.startSelect,
                     LocalFooterHost provides footerHost,
-                    LocalActivityResultRegistryOwner provides resultOwner,
-                    LocalActivityUnseen provides activityUnseen
+                    LocalActivityResultRegistryOwner provides resultOwner
                 ) {
                     com.nendo.argosy.ui.components.ProvideArtworkScraping(
                         DualScreenManagerHolder.instance?.imageCacheManager?.progress

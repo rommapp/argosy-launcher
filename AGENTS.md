@@ -178,6 +178,12 @@ folder resolution); "tidying" them breaks resolution.
 ## Routing (touching X -> read Y first)
 
 - Any new feature request -> the investigate skill (scoped plan before code).
+- Generic skills (planning:investigate, design:design-direction, design:ui-smells,
+  review:security-audit, writing:plain-prose and the rest) come from the
+  rommapp-skills marketplace (rommapp/agent-skills) that .claude/settings.json
+  registers. Install once per checkout:
+  `for p in review writing design planning; do claude plugin install "$p@rommapp-skills" --scope project; done`.
+  The local investigate and ui-design-direction skills are Argosy's overlays on them.
 - Coupled-change axes -> .claude/skills/investigate/coupling-map.md.
 - Writing any code -> code-quality skill. Settings/modals -> menu-patterns.
 - Dimensions/colors -> design-tokens. Dual-screen -> dual-screen skill.

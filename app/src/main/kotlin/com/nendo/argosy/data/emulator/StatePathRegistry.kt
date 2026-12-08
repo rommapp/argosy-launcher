@@ -148,6 +148,35 @@ sealed class StateSlotPattern {
             File(stateFile.parentFile, "${stateFile.nameWithoutExtension}.$SCREENSHOT_EXTENSION")
     }
 
+    /**
+     * Generic serial/title-id keyed flat state file: `<serial><separator><slot>.<extension>`.
+     */
+    data class SerialAndSlot(
+        val separator: String,
+        override val extension: String,
+        val slotMinDigits: Int = 1
+    ) : SerialKeyed() {
+        private val pattern = Regex(
+            """^(.+)${Regex.escape(separator)}(\d+)\.${Regex.escape(extension)}$""",
+            RegexOption.IGNORE_CASE
+        )
+
+        override fun serialOf(fileName: String): String? =
+            pattern.matchEntire(fileName)?.groupValues?.get(1)
+
+        override fun slotOf(fileName: String): Int? =
+            pattern.matchEntire(fileName)?.groupValues?.get(2)?.toIntOrNull()
+
+        override fun withSlot(fileName: String, slotNumber: Int): String? =
+            serialOf(fileName)?.let { fromSerial(it, slotNumber) }
+
+        override fun fromSerial(serial: String, slotNumber: Int): String? {
+            if (slotNumber < 0) return null
+            val formattedSlot = slotNumber.toString().padStart(slotMinDigits, '0')
+            return "$serial$separator$formattedSlot.$extension"
+        }
+    }
+
     data class SuffixNumber(
         override val extension: String,
         val autoSlotSuffix: String? = null
@@ -445,13 +474,27 @@ object StatePathRegistry {
         )
     )
 
+    @Volatile
+    private var userConfigs: Map<String, StatePathConfig> = emptyMap()
+
+    fun setUserOverlay(configs: Map<String, StatePathConfig>) {
+        userConfigs = configs
+    }
+
+    fun clearUserOverlay() {
+        userConfigs = emptyMap()
+    }
+
+    private fun lookupConfig(emulatorId: String): StatePathConfig? =
+        userConfigs[emulatorId] ?: configs[emulatorId]
+
     fun getConfig(emulatorId: String): StatePathConfig? {
-        val config = configs[emulatorId] ?: familyFallbackConfig(emulatorId) ?: return null
+        val config = lookupConfig(emulatorId) ?: familyFallbackConfig(emulatorId) ?: return null
         return if (config.supported) config else null
     }
 
     fun getConfigIncludingUnsupported(emulatorId: String): StatePathConfig? =
-        configs[emulatorId] ?: familyFallbackConfig(emulatorId)
+        lookupConfig(emulatorId) ?: familyFallbackConfig(emulatorId)
 
     /**
      * Family-variant ids are `<baseId>_<package>` (EmulatorRegistry.createDefFromFamily);
@@ -461,9 +504,10 @@ object StatePathRegistry {
         EmulatorRegistry.getEmulatorFamilies()
             .filter { emulatorId.length > it.baseId.length + 1 && emulatorId.startsWith(it.baseId + "_") }
             .maxByOrNull { it.baseId.length }
-            ?.let { configs[it.baseId] }
+            ?.let { lookupConfig(it.baseId) }
 
-    fun getAllConfigs(): Map<String, StatePathConfig> = configs.filterValues { it.supported }
+    fun getAllConfigs(): Map<String, StatePathConfig> =
+        (configs + userConfigs).filterValues { it.supported }
 
     fun getRetroArchCore(platformId: String): String? {
         val canonical = PlatformDefinitions.getCanonicalSlug(platformId)
@@ -475,11 +519,14 @@ object StatePathRegistry {
         return Environment.getExternalStorageDirectory().absolutePath
     }
 
-    private fun expandPath(path: String, core: String? = null): String {
+    private fun expandPath(
+        path: String,
+        core: String? = null,
+        packageName: String? = null
+    ): String {
         var result = path.replace("{extStorage}", getExternalStoragePath())
-        if (core != null) {
-            result = result.replace("{core}", core)
-        }
+        if (core != null) result = result.replace("{core}", core)
+        if (packageName != null) result = result.replace("{package}", packageName)
         return result
     }
 
@@ -493,14 +540,15 @@ object StatePathRegistry {
         } else {
             null
         }
+        val packageName = EmulatorRegistry.getById(config.emulatorId)?.packageName
 
         val paths = config.defaultPaths.map { path ->
-            expandPath(path, core)
+            expandPath(path, core, packageName)
         }.filterNot { UNRESOLVED_TOKEN.containsMatchIn(it) }
 
         if (core != null) {
             val withoutCore = config.defaultPaths.map { path ->
-                expandPath(path.replace("/{core}", "").replace("{core}", ""))
+                expandPath(path.replace("/{core}", "").replace("{core}", ""), null, packageName)
             }.filterNot { UNRESOLVED_TOKEN.containsMatchIn(it) }
             return paths + withoutCore
         }

@@ -218,7 +218,12 @@ fun EmulatorPickerPopup(
                                     val versionSuffix = item.emulator.versionName?.let {
                                         " - ${VersionFormatter.formatForDisplay(it)}"
                                     } ?: ""
-                                    stringResource(R.string.settings_emulator_picker_installed_label) + versionSuffix
+                                    val baseLabel = if (EmulatorRegistry.isCustom(item.emulator.def.id)) {
+                                        stringResource(R.string.settings_emulator_picker_custom_label)
+                                    } else {
+                                        stringResource(R.string.settings_emulator_picker_installed_label)
+                                    }
+                                    baseLabel + versionSuffix
                                 }
                             }
 

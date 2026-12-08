@@ -2474,6 +2474,37 @@
     <string name="settings_app_picker_title">Sélectionner une application - %1$s</string>
     <string name="settings_app_picker_intro">Argosy n\'a aucun émulateur connu installé pour cette plateforme. Choisissez une application pour lancer les jeux ; vous pourrez ensuite ajuster la façon dont Argosy l\'appelle via les Arguments de lancement.</string>
     <string name="settings_app_picker_empty">Aucune application lançable trouvée.</string>
+    <string name="settings_emulator_picker_custom_label">Personnalisé</string>
+    <string name="settings_app_picker_create_profile_title">Enregistrer comme profil d\'émulateur personnalisé</string>
+    <string name="settings_app_picker_create_profile_subtitle">Crée un profil JSON dans Argosy/emulators/ pour activer le dossier de sauvegardes et la synchro</string>
+    <string name="settings_app_picker_profile_created_title">Profil d\'émulateur personnalisé créé</string>
+    <string name="settings_app_picker_profile_exists_title">Profil d\'émulateur personnalisé chargé</string>
+    <string name="settings_app_picker_profile_error_title">Impossible de créer le profil personnalisé</string>
+    <string name="settings_app_picker_profile_err_create_dir">Impossible de créer le dossier : %1$s</string>
+    <string name="settings_app_picker_profile_err_write_file">Impossible d\'écrire le fichier : %1$s</string>
+    <string name="settings_app_picker_profile_err_builtin_conflict">%1$s est déjà un émulateur intégré</string>
+    <string name="settings_app_picker_profile_err_validation">Échec de validation du profil : %1$s</string>
+    <string name="settings_custom_emulator_err_unreadable_dir">%1$s : dossier illisible</string>
+    <string name="settings_custom_emulator_err_unreadable_file">%1$s : fichier illisible</string>
+    <string name="settings_custom_emulator_err_invalid_json">%1$s : syntaxe JSON invalide</string>
+    <string name="settings_custom_emulator_err_schema_version">%1$s : schemaVersion non pris en charge (attendu %2$s)</string>
+    <string name="settings_custom_emulator_err_structure">%1$s : entrée JSON invalide (%2$s)</string>
+    <string name="settings_custom_emulator_err_invalid_id">%1$s : id manquant ou invalide</string>
+    <string name="settings_custom_emulator_err_display_name">%1$s : displayName manquant</string>
+    <string name="settings_custom_emulator_err_platforms">%1$s : platforms manquant</string>
+    <string name="settings_custom_emulator_err_unknown_platform">%1$s : plateforme inconnue (%2$s)</string>
+    <string name="settings_custom_emulator_err_package_name">%1$s : packageName manquant ou invalide</string>
+    <string name="settings_custom_emulator_err_builtin_conflict">%1$s : le paquet %2$s appartient à un émulateur intégré ; utilisez son id pour le remplacer</string>
+    <string name="settings_custom_emulator_err_launch">%1$s : paramètre de lancement invalide (%2$s)</string>
+    <string name="settings_custom_emulator_err_saves">%1$s : paramètre de sauvegarde invalide (%2$s)</string>
+    <string name="settings_custom_emulator_err_states">%1$s : paramètre d\'état invalide (%2$s)</string>
+    <string name="settings_custom_emulator_err_release_source">%1$s : releaseSource invalide (%2$s)</string>
+    <string name="settings_platform_custom_emulator_warning_title">Erreur de configuration d\'émulateur personnalisé</string>
+    <plurals name="settings_platform_custom_emulator_warning_count">
+        <item quantity="one">%1$d problème</item>
+        <item quantity="many">%1$d problèmes</item>
+        <item quantity="other">%1$d problèmes</item>
+    </plurals>
 
     <!-- ===== Fenetre d'ordre des manettes ===== -->
 

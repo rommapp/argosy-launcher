@@ -105,14 +105,23 @@ class SavePathValidator @Inject constructor(
         }
     }
 
-    fun packageDataAccess(emulatorId: String, emulatorPackage: String? = null): PackageDataAccess {
+    fun packageDataAccess(
+        emulatorId: String,
+        emulatorPackage: String? = null,
+        platformSlug: String? = null
+    ): PackageDataAccess {
         if (!hasFileAccessPermission()) return PackageDataAccess.BLOCKED
 
-        val config = SavePathRegistry.getConfigIncludingUnsupported(emulatorId) ?: return PackageDataAccess.BLOCKED
+        val config = platformSlug?.let { slug ->
+            SavePathRegistry.getConfigForPlatform(emulatorId, slug)
+                ?: emulatorPackage?.let { SavePathRegistry.getConfigForPlatformByPackage(it, slug) }
+        } ?: SavePathRegistry.getConfigIncludingUnsupported(emulatorId)
+            ?: return PackageDataAccess.BLOCKED
         if (config.requiresRoot && !RootShell.isAvailable) return PackageDataAccess.BLOCKED
         val resolvedPaths = SavePathRegistry.resolvePathWithPackage(config, emulatorPackage, context.filesDir.absolutePath)
         if (config.requiresRoot && resolvedPaths.any { it.startsWith(PRIVATE_APP_DATA) }) return PackageDataAccess.ROOT
         val roots = resolvedPaths.mapNotNull { packageDataRoot(it) }.distinct()
+        if (roots.isEmpty()) return PackageDataAccess.DIRECT
 
         val reachable = roots.firstOrNull { root ->
             try {

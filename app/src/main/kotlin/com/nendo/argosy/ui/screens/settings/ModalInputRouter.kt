@@ -209,9 +209,22 @@ internal class ModalInputRouter(private val viewModel: SettingsViewModel) {
 
     private fun interceptAppPickerModal(state: SettingsUiState, method: InputMethod): InputResult? {
         if (!state.emulators.showAppPickerModal) return null
+        val modal = state.emulators.appPickerModalState
         return when (method) {
             InputMethod.UP -> { viewModel.moveAppPickerFocus(-1); InputResult.HANDLED }
             InputMethod.DOWN -> { viewModel.moveAppPickerFocus(1); InputResult.HANDLED }
+            InputMethod.LEFT -> {
+                if (modal?.focusIndex == 0 && modal.createCustomProfile) {
+                    viewModel.toggleAppPickerCreateProfile()
+                }
+                InputResult.HANDLED
+            }
+            InputMethod.RIGHT -> {
+                if (modal?.focusIndex == 0 && !modal.createCustomProfile) {
+                    viewModel.toggleAppPickerCreateProfile()
+                }
+                InputResult.HANDLED
+            }
             InputMethod.PREV_SECTION -> { viewModel.moveAppPickerFocus(-5); InputResult.HANDLED }
             InputMethod.NEXT_SECTION -> { viewModel.moveAppPickerFocus(5); InputResult.HANDLED }
             InputMethod.CONFIRM -> { viewModel.confirmAppPickerSelection(); InputResult.HANDLED }

@@ -2354,6 +2354,35 @@
     <string name="settings_app_picker_title">选择应用 - %1$s</string>
     <string name="settings_app_picker_intro">Argosy未检测到此平台已安装的已知模拟器。请选择任意应用用于启动游戏；之后你可以通过"启动参数"调整Argosy调用它的方式。</string>
     <string name="settings_app_picker_empty">未找到可启动的应用。</string>
+    <string name="settings_emulator_picker_custom_label">自定义</string>
+    <string name="settings_app_picker_create_profile_title">保存为自定义模拟器配置</string>
+    <string name="settings_app_picker_create_profile_subtitle">在 Argosy/emulators/ 中生成 JSON 配置以启用存档路径和同步</string>
+    <string name="settings_app_picker_profile_created_title">已创建自定义模拟器配置</string>
+    <string name="settings_app_picker_profile_exists_title">已加载自定义模拟器配置</string>
+    <string name="settings_app_picker_profile_error_title">无法创建自定义配置</string>
+    <string name="settings_app_picker_profile_err_create_dir">无法创建文件夹：%1$s</string>
+    <string name="settings_app_picker_profile_err_write_file">无法写入文件：%1$s</string>
+    <string name="settings_app_picker_profile_err_builtin_conflict">%1$s 已是内置模拟器</string>
+    <string name="settings_app_picker_profile_err_validation">配置校验失败：%1$s</string>
+    <string name="settings_custom_emulator_err_unreadable_dir">%1$s：无法读取文件夹</string>
+    <string name="settings_custom_emulator_err_unreadable_file">%1$s：无法读取文件</string>
+    <string name="settings_custom_emulator_err_invalid_json">%1$s：JSON 语法无效</string>
+    <string name="settings_custom_emulator_err_schema_version">%1$s：不支持的 schemaVersion（应为 %2$s）</string>
+    <string name="settings_custom_emulator_err_structure">%1$s：JSON 结构无效（%2$s）</string>
+    <string name="settings_custom_emulator_err_invalid_id">%1$s：id 缺失或无效</string>
+    <string name="settings_custom_emulator_err_display_name">%1$s：缺少 displayName</string>
+    <string name="settings_custom_emulator_err_platforms">%1$s：缺少 platforms</string>
+    <string name="settings_custom_emulator_err_unknown_platform">%1$s：未知平台（%2$s）</string>
+    <string name="settings_custom_emulator_err_package_name">%1$s：packageName 缺失或无效</string>
+    <string name="settings_custom_emulator_err_builtin_conflict">%1$s：包名 %2$s 属于内置模拟器；请使用相同 id 以覆盖</string>
+    <string name="settings_custom_emulator_err_launch">%1$s：启动设置无效（%2$s）</string>
+    <string name="settings_custom_emulator_err_saves">%1$s：存档设置无效（%2$s）</string>
+    <string name="settings_custom_emulator_err_states">%1$s：即时存档设置无效（%2$s）</string>
+    <string name="settings_custom_emulator_err_release_source">%1$s：releaseSource 无效（%2$s）</string>
+    <string name="settings_platform_custom_emulator_warning_title">自定义模拟器配置错误</string>
+    <plurals name="settings_platform_custom_emulator_warning_count">
+        <item quantity="other">%1$d 个问题</item>
+    </plurals>
 
     <!-- ===== Controller order modal ===== -->
 

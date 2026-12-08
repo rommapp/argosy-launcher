@@ -70,6 +70,20 @@ class WiiUFolderHandlerTest {
     }
 
     @Test
+    fun `parent directories above category resolve down to the category folder`() {
+        val title = cemuSave(File(base, lowId))
+        val saveRoot = base.parentFile!!
+        val mlcRoot = File(tempDir, "mlc01")
+
+        assertEquals(title.path, handler.constructSavePath(saveRoot.path, splitId))
+        assertEquals(title.path, handler.constructSavePath(mlcRoot.path, splitId))
+        assertEquals(title.path, handler.constructSavePath(tempDir.path, splitId))
+        assertEquals(title.path, handler.findSaveFolderBySaveId(saveRoot.path, splitId))
+        assertEquals(title.path, handler.findSaveFolderBySaveId(mlcRoot.path, splitId))
+        assertEquals(title.path, handler.findSaveFolderBySaveId(tempDir.path, splitId))
+    }
+
+    @Test
     fun `a demo id resolves under its own category beside the base`() {
         val demo = cemuSave(File(base.parentFile, "00050002/$lowId"))
 

@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.util.Log
+import com.nendo.argosy.data.emulator.definitions.CustomEmulatorRepository
 import com.nendo.argosy.data.platform.PlatformDefinitions
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
@@ -37,15 +38,26 @@ data class InstalledEmulator(
 )
 
 @Singleton
-class EmulatorDetector @Inject constructor(
-    @ApplicationContext private val context: Context
+class EmulatorDetector private constructor(
+    private val context: Context,
+    private val customEmulatorRepository: CustomEmulatorRepository?,
+    @Suppress("UNUSED_PARAMETER") marker: Unit
 ) {
+    @Inject
+    constructor(
+        @ApplicationContext context: Context,
+        customEmulatorRepository: CustomEmulatorRepository
+    ) : this(context, customEmulatorRepository, Unit)
+
+    internal constructor(context: Context) : this(context, null, Unit)
+
     private val _installedEmulators = MutableStateFlow<List<InstalledEmulator>>(emptyList())
     val installedEmulators: StateFlow<List<InstalledEmulator>> = _installedEmulators.asStateFlow()
 
     private val packageManager: PackageManager = context.packageManager
 
     suspend fun detectEmulators(): List<InstalledEmulator> = withContext(Dispatchers.IO) {
+        customEmulatorRepository?.reload()
         val installed = mutableListOf<InstalledEmulator>()
         val detectedPackages = mutableSetOf<String>()
 

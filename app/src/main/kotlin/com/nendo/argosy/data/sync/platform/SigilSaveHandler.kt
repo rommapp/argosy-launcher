@@ -333,10 +333,21 @@ class SigilSaveHandler @Inject constructor(
                 platformSlug
             }
 
+        @Volatile
+        private var customLayouts: Map<Pair<String, String>, String> = emptyMap()
+
+        fun setCustomLayouts(layouts: Map<Pair<String, String>, String>) {
+            customLayouts = layouts
+        }
+
+        fun clearCustomLayouts() {
+            customLayouts = emptyMap()
+        }
+
         fun layoutFor(emulatorId: String, platformSlug: String): String? {
             val canonical = PlatformDefinitions.getCanonicalSlug(platformSlug)
             val platform = if (canonical == "n3ds") "3ds" else canonical
-            return LAYOUTS[platform]?.get(emulatorId)
+            return customLayouts[platform to emulatorId] ?: LAYOUTS[platform]?.get(emulatorId)
         }
 
         /**

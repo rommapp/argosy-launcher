@@ -1005,8 +1005,46 @@ object SavePathRegistry {
         "come.nanodata.armsx2" to "armsx2"
     )
 
+    private data class UserOverlay(
+        val configs: Map<String, SavePathConfig>,
+        val packageToConfigId: Map<String, String>,
+        val packagePatterns: List<Pair<Regex, String>>,
+        val configIdToPackage: Map<String, String>
+    )
+
+    @Volatile
+    private var overlay: UserOverlay? = null
+
+    fun setUserOverlay(
+        configs: Map<String, SavePathConfig>,
+        packageToConfigId: Map<String, String>,
+        packagePatterns: List<Pair<String, String>> = emptyList(),
+        configIdToPackage: Map<String, String> = emptyMap()
+    ) {
+        if (configs.isEmpty() && packageToConfigId.isEmpty() && packagePatterns.isEmpty()) {
+            overlay = null
+            return
+        }
+        overlay = UserOverlay(
+            configs = configs,
+            packageToConfigId = packageToConfigId,
+            packagePatterns = packagePatterns.map { (pattern, configId) ->
+                val regex = pattern.split("*").joinToString(".*") { Regex.escape(it) }
+                Regex(regex) to configId
+            },
+            configIdToPackage = configIdToPackage
+        )
+    }
+
+    fun clearUserOverlay() {
+        overlay = null
+    }
+
+    private fun lookupConfig(key: String): SavePathConfig? =
+        overlay?.configs?.get(key) ?: configs[key]
+
     fun getConfig(emulatorId: String): SavePathConfig? {
-        val config = configs[emulatorId] ?: familyFallbackConfig(emulatorId) ?: return null
+        val config = lookupConfig(emulatorId) ?: familyFallbackConfig(emulatorId) ?: return null
         return if (config.isUsable) config else null
     }
 
@@ -1016,8 +1054,11 @@ object SavePathRegistry {
     }
 
     fun resolveConfigIdForPackage(packageName: String): String? {
-        return packageToConfigId[packageName]
+        val current = overlay
+        return current?.packageToConfigId?.get(packageName)
+            ?: packageToConfigId[packageName]
             ?: packagePrefixToConfigId.entries.firstOrNull { packageName.startsWith(it.key) }?.value
+            ?: current?.packagePatterns?.firstOrNull { (regex, _) -> regex.matches(packageName) }?.second
     }
 
     /**
@@ -1038,7 +1079,7 @@ object SavePathRegistry {
     private val ANDROID_DATA_PACKAGE = Regex("/Android/data/([^/]+)")
 
     fun getConfigIncludingUnsupported(emulatorId: String): SavePathConfig? =
-        configs[emulatorId] ?: familyFallbackConfig(emulatorId)
+        lookupConfig(emulatorId) ?: familyFallbackConfig(emulatorId)
 
     fun getConfigIncludingUnsupportedByPackage(packageName: String): SavePathConfig? {
         val configId = resolveConfigIdForPackage(packageName) ?: return null
@@ -1058,15 +1099,15 @@ object SavePathRegistry {
             ?.baseId
 
     private fun familyFallbackConfig(emulatorId: String): SavePathConfig? =
-        familyBaseIdFor(emulatorId)?.let { configs[it] }
+        familyBaseIdFor(emulatorId)?.let { lookupConfig(it) }
 
     fun getConfigForPlatform(emulatorId: String, platformSlug: String): SavePathConfig? {
         val canonicalSlug = PlatformDefinitions.getCanonicalSlug(platformSlug)
-        val config = configs["${emulatorId}_$canonicalSlug"]
-            ?: configs["${emulatorId}_$platformSlug"]
-            ?: configs[emulatorId]
+        val config = lookupConfig("${emulatorId}_$canonicalSlug")
+            ?: lookupConfig("${emulatorId}_$platformSlug")
+            ?: lookupConfig(emulatorId)
             ?: familyBaseIdFor(emulatorId)?.let { base ->
-                configs["${base}_$canonicalSlug"] ?: configs["${base}_$platformSlug"] ?: configs[base]
+                lookupConfig("${base}_$canonicalSlug") ?: lookupConfig("${base}_$platformSlug") ?: lookupConfig(base)
             }
         return config?.takeIf { it.isUsable }
     }
@@ -1085,7 +1126,8 @@ object SavePathRegistry {
             !config.usesSharedMemoryCard &&
             PlatformDefinitions.getCanonicalSlug(platformSlug) != "psx"
 
-    fun getAllConfigs(): Map<String, SavePathConfig> = configs.filterValues { it.isUsable }
+    fun getAllConfigs(): Map<String, SavePathConfig> =
+        (configs + overlay?.configs.orEmpty()).filterValues { it.isUsable }
 
     fun canSyncWithSettings(
         emulatorId: String,
@@ -1159,6 +1201,7 @@ object SavePathRegistry {
 
         val packageName = if (config.usesPackageTemplate) {
             EmulatorRegistry.getById(config.emulatorId)?.packageName
+                ?: overlay?.configIdToPackage?.get(config.emulatorId)
         } else null
 
         val paths = config.defaultPaths.flatMap { path ->
@@ -1196,7 +1239,9 @@ object SavePathRegistry {
         builtinSavesDir: String? = null
     ): List<String> {
         val packageName = if (config.usesPackageTemplate) {
-            emulatorPackage ?: EmulatorRegistry.getById(config.emulatorId)?.packageName
+            emulatorPackage
+                ?: EmulatorRegistry.getById(config.emulatorId)?.packageName
+                ?: overlay?.configIdToPackage?.get(config.emulatorId)
         } else null
 
         return config.defaultPaths.flatMap { path ->

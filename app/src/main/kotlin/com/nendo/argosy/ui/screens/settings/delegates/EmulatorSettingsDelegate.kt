@@ -700,9 +700,16 @@ class EmulatorSettingsDelegate @Inject constructor(
     fun moveAppPickerFocus(delta: Int) {
         _state.update { state ->
             val modal = state.appPickerModalState ?: return@update state
-            if (modal.apps.isEmpty()) return@update state
-            val newIndex = (modal.focusIndex + delta).coerceIn(0, modal.apps.size - 1)
+            val maxIndex = modal.apps.size
+            val newIndex = (modal.focusIndex + delta).coerceIn(0, maxIndex)
             state.copy(appPickerModalState = modal.copy(focusIndex = newIndex))
+        }
+    }
+
+    fun toggleAppPickerCreateProfile() {
+        _state.update { state ->
+            val modal = state.appPickerModalState ?: return@update state
+            state.copy(appPickerModalState = modal.copy(createCustomProfile = !modal.createCustomProfile))
         }
     }
 

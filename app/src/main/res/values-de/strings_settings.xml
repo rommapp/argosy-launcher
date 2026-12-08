@@ -2422,6 +2422,36 @@
     <string name="settings_app_picker_title">App auswählen - %1$s</string>
     <string name="settings_app_picker_intro">Für diese Plattform ist kein bekannter Emulator installiert. Wählen Sie eine beliebige App zum Starten von Spielen; wie Argosy sie aufruft, können Sie danach über Startparameter anpassen.</string>
     <string name="settings_app_picker_empty">Keine startfähigen Apps gefunden.</string>
+    <string name="settings_emulator_picker_custom_label">Benutzerdefiniert</string>
+    <string name="settings_app_picker_create_profile_title">Als benutzerdefiniertes Emulator-Profil speichern</string>
+    <string name="settings_app_picker_create_profile_subtitle">Erstellt ein JSON-Profil in Argosy/emulators/ für Speicherpfad &amp; Sync</string>
+    <string name="settings_app_picker_profile_created_title">Benutzerdefiniertes Emulator-Profil erstellt</string>
+    <string name="settings_app_picker_profile_exists_title">Benutzerdefiniertes Emulator-Profil geladen</string>
+    <string name="settings_app_picker_profile_error_title">Benutzerdefiniertes Profil konnte nicht erstellt werden</string>
+    <string name="settings_app_picker_profile_err_create_dir">Ordner konnte nicht erstellt werden: %1$s</string>
+    <string name="settings_app_picker_profile_err_write_file">Datei konnte nicht geschrieben werden: %1$s</string>
+    <string name="settings_app_picker_profile_err_builtin_conflict">%1$s ist bereits ein integrierter Emulator</string>
+    <string name="settings_app_picker_profile_err_validation">Profilprüfung fehlgeschlagen: %1$s</string>
+    <string name="settings_custom_emulator_err_unreadable_dir">%1$s: Ordner kann nicht gelesen werden</string>
+    <string name="settings_custom_emulator_err_unreadable_file">%1$s: Datei kann nicht gelesen werden</string>
+    <string name="settings_custom_emulator_err_invalid_json">%1$s: ungültige JSON-Syntax</string>
+    <string name="settings_custom_emulator_err_schema_version">%1$s: nicht unterstützte schemaVersion (erwartet %2$s)</string>
+    <string name="settings_custom_emulator_err_structure">%1$s: ungültiger JSON-Eintrag (%2$s)</string>
+    <string name="settings_custom_emulator_err_invalid_id">%1$s: ungültige oder fehlende id</string>
+    <string name="settings_custom_emulator_err_display_name">%1$s: fehlender displayName</string>
+    <string name="settings_custom_emulator_err_platforms">%1$s: fehlende platforms</string>
+    <string name="settings_custom_emulator_err_unknown_platform">%1$s: unbekannte Plattform (%2$s)</string>
+    <string name="settings_custom_emulator_err_package_name">%1$s: ungültiger oder fehlender packageName</string>
+    <string name="settings_custom_emulator_err_builtin_conflict">%1$s: Paket %2$s gehört zu einem integrierten Emulator; verwende dieselbe id zum Überschreiben</string>
+    <string name="settings_custom_emulator_err_launch">%1$s: ungültige Starteinstellung (%2$s)</string>
+    <string name="settings_custom_emulator_err_saves">%1$s: ungültige Spielstand-Einstellung (%2$s)</string>
+    <string name="settings_custom_emulator_err_states">%1$s: ungültige Speicherzustand-Einstellung (%2$s)</string>
+    <string name="settings_custom_emulator_err_release_source">%1$s: ungültige releaseSource (%2$s)</string>
+    <string name="settings_platform_custom_emulator_warning_title">Fehler in Emulator-Konfiguration</string>
+    <plurals name="settings_platform_custom_emulator_warning_count">
+        <item quantity="one">%1$d Problem</item>
+        <item quantity="other">%1$d Probleme</item>
+    </plurals>
 
     <!-- ===== Controller order modal (Settings > components > ControllerOrderModal) ===== -->
 

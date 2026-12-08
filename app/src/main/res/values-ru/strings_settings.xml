@@ -2533,6 +2533,38 @@
     <string name="settings_app_picker_title">Выбор приложения - %1$s</string>
     <string name="settings_app_picker_intro">У Argosy нет известного эмулятора для этой платформы. Выберите любое приложение для запуска игр; позже вы сможете настроить, как Argosy его вызывает, через параметры запуска.</string>
     <string name="settings_app_picker_empty">Приложения для запуска не найдены.</string>
+    <string name="settings_emulator_picker_custom_label">Пользовательский</string>
+    <string name="settings_app_picker_create_profile_title">Сохранить как пользовательский профиль эмулятора</string>
+    <string name="settings_app_picker_create_profile_subtitle">Создаёт JSON-профиль в Argosy/emulators/ для пути сохранений и синхронизации</string>
+    <string name="settings_app_picker_profile_created_title">Пользовательский профиль эмулятора создан</string>
+    <string name="settings_app_picker_profile_exists_title">Пользовательский профиль эмулятора загружен</string>
+    <string name="settings_app_picker_profile_error_title">Не удалось создать пользовательский профиль</string>
+    <string name="settings_app_picker_profile_err_create_dir">Не удалось создать папку: %1$s</string>
+    <string name="settings_app_picker_profile_err_write_file">Не удалось записать файл: %1$s</string>
+    <string name="settings_app_picker_profile_err_builtin_conflict">%1$s уже является встроенным эмулятором</string>
+    <string name="settings_app_picker_profile_err_validation">Ошибка проверки профиля: %1$s</string>
+    <string name="settings_custom_emulator_err_unreadable_dir">%1$s: не удаётся прочитать папку</string>
+    <string name="settings_custom_emulator_err_unreadable_file">%1$s: не удаётся прочитать файл</string>
+    <string name="settings_custom_emulator_err_invalid_json">%1$s: неверный синтаксис JSON</string>
+    <string name="settings_custom_emulator_err_schema_version">%1$s: неподдерживаемая schemaVersion (ожидается %2$s)</string>
+    <string name="settings_custom_emulator_err_structure">%1$s: неверная запись JSON (%2$s)</string>
+    <string name="settings_custom_emulator_err_invalid_id">%1$s: неверный или отсутствующий id</string>
+    <string name="settings_custom_emulator_err_display_name">%1$s: отсутствует displayName</string>
+    <string name="settings_custom_emulator_err_platforms">%1$s: отсутствует platforms</string>
+    <string name="settings_custom_emulator_err_unknown_platform">%1$s: неизвестная платформа (%2$s)</string>
+    <string name="settings_custom_emulator_err_package_name">%1$s: неверный или отсутствующий packageName</string>
+    <string name="settings_custom_emulator_err_builtin_conflict">%1$s: пакет %2$s принадлежит встроенному эмулятору; укажите его id для переопределения</string>
+    <string name="settings_custom_emulator_err_launch">%1$s: неверная настройка запуска (%2$s)</string>
+    <string name="settings_custom_emulator_err_saves">%1$s: неверная настройка сохранений (%2$s)</string>
+    <string name="settings_custom_emulator_err_states">%1$s: неверная настройка состояний (%2$s)</string>
+    <string name="settings_custom_emulator_err_release_source">%1$s: неверный releaseSource (%2$s)</string>
+    <string name="settings_platform_custom_emulator_warning_title">Ошибка конфигурации пользовательского эмулятора</string>
+    <plurals name="settings_platform_custom_emulator_warning_count">
+        <item quantity="one">%1$d ошибка</item>
+        <item quantity="few">%1$d ошибки</item>
+        <item quantity="many">%1$d ошибок</item>
+        <item quantity="other">%1$d ошибки</item>
+    </plurals>
 
     <!-- ===== Controller order modal (Settings > components > ControllerOrderModal) ===== -->
 

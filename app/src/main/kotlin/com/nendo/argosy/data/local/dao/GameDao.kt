@@ -5,6 +5,7 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Upsert
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Update
 import com.nendo.argosy.data.local.entity.GameCategoryInfo
 import com.nendo.argosy.data.local.entity.GameEntity
@@ -66,6 +67,70 @@ private const val LOCAL_METADATA_FIELD_SQL =
         "ELSE COALESCE(:alternativeNames, alternativeNames) END, " +
         "rating = CASE WHEN :replace THEN :rating ELSE COALESCE(:rating, rating) END, " +
         "isIdentified = 1"
+
+private const val TWIN_GAME_SQL = "FROM games f WHERE f.id = :fromGameId"
+
+private const val TWIN_OVERLAY_SQL =
+    "FROM game_user_overlay f WHERE f.gameId = :fromGameId AND f.ownerUserId = game_user_overlay.ownerUserId"
+
+private const val TWIN_ACHIEVEMENT_SQL =
+    "FROM achievements f WHERE f.gameId = :fromGameId " +
+        "AND f.raId = achievements.raId AND f.ownerUserId = achievements.ownerUserId"
+
+private const val TWIN_USER_COLUMNS_MERGE_SQL =
+    "isFavorite = MAX(isFavorite, (SELECT f.isFavorite $TWIN_GAME_SQL)), " +
+        "backlogged = MAX(backlogged, (SELECT f.backlogged $TWIN_GAME_SQL)), " +
+        "nowPlaying = MAX(nowPlaying, (SELECT f.nowPlaying $TWIN_GAME_SQL)), " +
+        "perGameSettingsEnabled = MAX(perGameSettingsEnabled, (SELECT f.perGameSettingsEnabled $TWIN_GAME_SQL)), " +
+        "perGameControlsEnabled = MAX(perGameControlsEnabled, (SELECT f.perGameControlsEnabled $TWIN_GAME_SQL)), " +
+        "userRating = CASE WHEN userRating > 0 THEN userRating ELSE (SELECT f.userRating $TWIN_GAME_SQL) END, " +
+        "userDifficulty = CASE WHEN userDifficulty > 0 THEN userDifficulty " +
+        "ELSE (SELECT f.userDifficulty $TWIN_GAME_SQL) END, " +
+        "completion = CASE WHEN completion > 0 THEN completion ELSE (SELECT f.completion $TWIN_GAME_SQL) END, " +
+        "status = COALESCE(status, (SELECT f.status $TWIN_GAME_SQL)), " +
+        "playCount = MAX(playCount, (SELECT f.playCount $TWIN_GAME_SQL)), " +
+        "playTimeMinutes = MAX(playTimeMinutes, (SELECT f.playTimeMinutes $TWIN_GAME_SQL)), " +
+        "earnedAchievementCount = MAX(earnedAchievementCount, (SELECT f.earnedAchievementCount $TWIN_GAME_SQL)), " +
+        "lastPlayed = MAX(COALESCE(lastPlayed, (SELECT f.lastPlayed $TWIN_GAME_SQL)), " +
+        "COALESCE((SELECT f.lastPlayed $TWIN_GAME_SQL), lastPlayed))"
+
+private const val TWIN_OVERLAY_MERGE_SQL =
+    "isFavorite = MAX(isFavorite, (SELECT f.isFavorite $TWIN_OVERLAY_SQL)), " +
+        "backlogged = MAX(backlogged, (SELECT f.backlogged $TWIN_OVERLAY_SQL)), " +
+        "nowPlaying = MAX(nowPlaying, (SELECT f.nowPlaying $TWIN_OVERLAY_SQL)), " +
+        "userRating = CASE WHEN userRating > 0 THEN userRating ELSE (SELECT f.userRating $TWIN_OVERLAY_SQL) END, " +
+        "userDifficulty = CASE WHEN userDifficulty > 0 THEN userDifficulty " +
+        "ELSE (SELECT f.userDifficulty $TWIN_OVERLAY_SQL) END, " +
+        "completion = CASE WHEN completion > 0 THEN completion ELSE (SELECT f.completion $TWIN_OVERLAY_SQL) END, " +
+        "status = COALESCE(status, (SELECT f.status $TWIN_OVERLAY_SQL)), " +
+        "playCount = MAX(playCount, (SELECT f.playCount $TWIN_OVERLAY_SQL)), " +
+        "playTimeMinutes = MAX(playTimeMinutes, (SELECT f.playTimeMinutes $TWIN_OVERLAY_SQL)), " +
+        "earnedAchievementCount = MAX(earnedAchievementCount, (SELECT f.earnedAchievementCount $TWIN_OVERLAY_SQL)), " +
+        "lastPlayed = MAX(COALESCE(lastPlayed, (SELECT f.lastPlayed $TWIN_OVERLAY_SQL)), " +
+        "COALESCE((SELECT f.lastPlayed $TWIN_OVERLAY_SQL), lastPlayed))"
+
+private const val TWIN_ACHIEVEMENT_MERGE_SQL =
+    "unlockedAt = MIN(COALESCE(unlockedAt, (SELECT f.unlockedAt $TWIN_ACHIEVEMENT_SQL)), " +
+        "COALESCE((SELECT f.unlockedAt $TWIN_ACHIEVEMENT_SQL), unlockedAt)), " +
+        "unlockedHardcoreAt = MIN(COALESCE(unlockedHardcoreAt, (SELECT f.unlockedHardcoreAt $TWIN_ACHIEVEMENT_SQL)), " +
+        "COALESCE((SELECT f.unlockedHardcoreAt $TWIN_ACHIEVEMENT_SQL), unlockedHardcoreAt)), " +
+        "socialSharedAt = MIN(COALESCE(socialSharedAt, (SELECT f.socialSharedAt $TWIN_ACHIEVEMENT_SQL)), " +
+        "COALESCE((SELECT f.socialSharedAt $TWIN_ACHIEVEMENT_SQL), socialSharedAt))"
+
+private const val HOLDS_UNMOVED_ROWS_SQL =
+    "SELECT EXISTS(SELECT 1 FROM download_queue WHERE gameId = :gameId " +
+        "AND state NOT IN ('COMPLETED', 'FAILED', 'CANCELLED')) " +
+        "OR EXISTS(SELECT 1 FROM pending_sync_queue WHERE gameId = :gameId " +
+        "AND syncType IN ('SAVE_FILE', 'SAVE_STATE')) " +
+        "OR EXISTS(SELECT 1 FROM save_cache WHERE gameId = :gameId) " +
+        "OR EXISTS(SELECT 1 FROM save_sync WHERE gameId = :gameId) " +
+        "OR EXISTS(SELECT 1 FROM save_channels WHERE gameId = :gameId) " +
+        "OR EXISTS(SELECT 1 FROM snapshot_channels WHERE gameId = :gameId) " +
+        "OR EXISTS(SELECT 1 FROM pending_conflicts WHERE gameId = :gameId) " +
+        "OR EXISTS(SELECT 1 FROM save_ownership WHERE gameId = :gameId) " +
+        "OR EXISTS(SELECT 1 FROM state_cache WHERE gameId = :gameId) " +
+        "OR EXISTS(SELECT 1 FROM state_ownership WHERE gameId = :gameId) " +
+        "OR EXISTS(SELECT 1 FROM state_tombstones WHERE gameId = :gameId)"
 
 internal const val PLAYABLE_SOURCE_SQL =
     "(((source = 'LOCAL_ONLY' OR source = 'ROMM_SYNCED' OR source = 'STEAM' OR source = 'ANDROID_APP') " +
@@ -560,6 +625,9 @@ interface GameDao {
     @Query("SELECT * FROM games WHERE steamAppId = :steamAppId")
     suspend fun getBySteamAppId(steamAppId: Long): GameEntity?
 
+    @Query("SELECT * FROM games WHERE source = 'STEAM' AND steamAppId = :steamAppId ORDER BY id LIMIT 1")
+    suspend fun getSteamGameByAppId(steamAppId: Long): GameEntity?
+
     @Query(
         """
         UPDATE games SET source = 'STEAM'
@@ -805,6 +873,177 @@ interface GameDao {
 
     @Query("DELETE FROM games WHERE id = :gameId")
     suspend fun delete(gameId: Long)
+
+    /**
+     * Moves [fromGameId]'s rows onto [toGameId]. Its games-row user columns, overlays and
+     * achievement unlocks merge into [toGameId]'s; in every other keyed table [toGameId]'s row
+     * wins. Finished downloads are dropped; discs, art, hidden flags and the rows
+     * [holdsUnmovedRows] reports are not moved.
+     */
+    @Transaction
+    suspend fun moveChildRows(fromGameId: Long, toGameId: Long) {
+        mergeUserColumns(fromGameId, toGameId)
+        mergeUserOverlays(fromGameId, toGameId)
+        mergeAchievementUnlocks(fromGameId, toGameId)
+        moveCollectionGames(fromGameId, toGameId)
+        movePlaySessions(fromGameId, toGameId)
+        movePlayRecordDeletions(fromGameId, toGameId)
+        dropMovedPlayRecordDeletions(fromGameId)
+        moveMusicGameContexts(fromGameId, toGameId)
+        movePendingSyncRows(fromGameId, toGameId)
+        dropFinishedDownloads(fromGameId)
+        moveUserOverlays(fromGameId, toGameId)
+        moveEmulatorConfig(fromGameId, toGameId)
+        moveCoreOptionOverrides(fromGameId, toGameId)
+        moveControllerMappings(fromGameId, toGameId)
+        moveGroupPicks(fromGameId, toGameId)
+        moveSpeedrunCategories(fromGameId, toGameId)
+        moveAchievements(fromGameId, toGameId)
+        moveScreenshots(fromGameId, toGameId)
+        moveGameFiles(fromGameId, toGameId)
+        moveUserCheats(fromGameId, toGameId)
+        if (countServerCheats(toGameId) == 0) moveServerCheats(fromGameId, toGameId)
+        moveHomeTiles(fromGameId, toGameId)
+        movePageBackgrounds(fromGameId, toGameId)
+        moveProfileAssignment(fromGameId, toGameId)
+    }
+
+    @Query(
+        "UPDATE games SET $TWIN_USER_COLUMNS_MERGE_SQL " +
+            "WHERE id = :toGameId AND EXISTS(SELECT 1 FROM games WHERE id = :fromGameId)"
+    )
+    suspend fun mergeUserColumns(fromGameId: Long, toGameId: Long)
+
+    @Query(
+        "UPDATE game_user_overlay SET $TWIN_OVERLAY_MERGE_SQL " +
+            "WHERE gameId = :toGameId AND EXISTS(SELECT 1 $TWIN_OVERLAY_SQL)"
+    )
+    suspend fun mergeUserOverlays(fromGameId: Long, toGameId: Long)
+
+    @Query(
+        "UPDATE achievements SET $TWIN_ACHIEVEMENT_MERGE_SQL " +
+            "WHERE gameId = :toGameId AND EXISTS(SELECT 1 $TWIN_ACHIEVEMENT_SQL)"
+    )
+    suspend fun mergeAchievementUnlocks(fromGameId: Long, toGameId: Long)
+
+    @Query("UPDATE home_tiles SET gameId = :toGameId WHERE targetType = 'GAME' AND gameId = :fromGameId")
+    suspend fun moveHomeTiles(fromGameId: Long, toGameId: Long)
+
+    @Query("UPDATE home_grid_pages SET backgroundGameId = :toGameId WHERE backgroundGameId = :fromGameId")
+    suspend fun movePageBackgrounds(fromGameId: Long, toGameId: Long)
+
+    @Query("UPDATE play_sessions SET gameId = :toGameId WHERE gameId = :fromGameId")
+    suspend fun movePlaySessions(fromGameId: Long, toGameId: Long)
+
+    @Query("UPDATE OR IGNORE play_record_deletions SET gameId = :toGameId WHERE gameId = :fromGameId")
+    suspend fun movePlayRecordDeletions(fromGameId: Long, toGameId: Long)
+
+    @Query("DELETE FROM play_record_deletions WHERE gameId = :fromGameId")
+    suspend fun dropMovedPlayRecordDeletions(fromGameId: Long)
+
+    @Query("UPDATE music_game_contexts SET gameId = :toGameId WHERE gameId = :fromGameId")
+    suspend fun moveMusicGameContexts(fromGameId: Long, toGameId: Long)
+
+    @Query(
+        "UPDATE pending_sync_queue SET gameId = :toGameId " +
+            "WHERE gameId = :fromGameId AND syncType NOT IN ('SAVE_FILE', 'SAVE_STATE')"
+    )
+    suspend fun movePendingSyncRows(fromGameId: Long, toGameId: Long)
+
+    @Query(
+        "DELETE FROM download_queue WHERE gameId = :fromGameId " +
+            "AND state IN ('COMPLETED', 'FAILED', 'CANCELLED')"
+    )
+    suspend fun dropFinishedDownloads(fromGameId: Long)
+
+    @Query(
+        "UPDATE OR IGNORE performance_profile_assignments SET scopeKey = CAST(:toGameId AS TEXT) " +
+            "WHERE tier = 'game' AND scopeKey = CAST(:fromGameId AS TEXT)"
+    )
+    suspend fun moveProfileAssignment(fromGameId: Long, toGameId: Long)
+
+    @Query("UPDATE OR IGNORE collection_games SET gameId = :toGameId WHERE gameId = :fromGameId")
+    suspend fun moveCollectionGames(fromGameId: Long, toGameId: Long)
+
+    @Query("UPDATE OR IGNORE game_user_overlay SET gameId = :toGameId WHERE gameId = :fromGameId")
+    suspend fun moveUserOverlays(fromGameId: Long, toGameId: Long)
+
+    @Query("UPDATE OR IGNORE emulator_configs SET gameId = :toGameId WHERE gameId = :fromGameId")
+    suspend fun moveEmulatorConfig(fromGameId: Long, toGameId: Long)
+
+    @Query("UPDATE OR IGNORE game_core_option_overrides SET gameId = :toGameId WHERE gameId = :fromGameId")
+    suspend fun moveCoreOptionOverrides(fromGameId: Long, toGameId: Long)
+
+    @Query("UPDATE OR IGNORE game_controller_mappings SET gameId = :toGameId WHERE gameId = :fromGameId")
+    suspend fun moveControllerMappings(fromGameId: Long, toGameId: Long)
+
+    @Query("UPDATE OR IGNORE game_group_picks SET gameId = :toGameId WHERE gameId = :fromGameId")
+    suspend fun moveGroupPicks(fromGameId: Long, toGameId: Long)
+
+    @Query("UPDATE speedrun_categories SET gameId = :toGameId WHERE gameId = :fromGameId")
+    suspend fun moveSpeedrunCategories(fromGameId: Long, toGameId: Long)
+
+    @Query("UPDATE OR IGNORE achievements SET gameId = :toGameId WHERE gameId = :fromGameId")
+    suspend fun moveAchievements(fromGameId: Long, toGameId: Long)
+
+    @Query("UPDATE OR IGNORE game_screenshots SET gameId = :toGameId WHERE gameId = :fromGameId")
+    suspend fun moveScreenshots(fromGameId: Long, toGameId: Long)
+
+    @Query("UPDATE game_files SET gameId = :toGameId WHERE gameId = :fromGameId")
+    suspend fun moveGameFiles(fromGameId: Long, toGameId: Long)
+
+    @Query("UPDATE cheats SET gameId = :toGameId WHERE gameId = :fromGameId AND isUserCreated = 1")
+    suspend fun moveUserCheats(fromGameId: Long, toGameId: Long)
+
+    @Query("UPDATE cheats SET gameId = :toGameId WHERE gameId = :fromGameId AND isUserCreated = 0")
+    suspend fun moveServerCheats(fromGameId: Long, toGameId: Long)
+
+    @Query("SELECT COUNT(*) FROM cheats WHERE gameId = :gameId AND isUserCreated = 0")
+    suspend fun countServerCheats(gameId: Long): Int
+
+    @Query(
+        """
+        SELECT EXISTS(
+            SELECT 1 FROM games WHERE id = :gameId AND (
+                isFavorite = 1 OR userRating > 0 OR userDifficulty > 0 OR completion > 0
+                OR status IS NOT NULL OR backlogged = 1 OR nowPlaying = 1
+                OR playCount > 0 OR playTimeMinutes > 0 OR lastPlayed IS NOT NULL
+            )
+        ) OR EXISTS(
+            SELECT 1 FROM game_user_overlay WHERE gameId = :gameId AND (
+                isFavorite = 1 OR userRating > 0 OR userDifficulty > 0 OR completion > 0
+                OR status IS NOT NULL OR backlogged = 1 OR nowPlaying = 1
+                OR playCount > 0 OR playTimeMinutes > 0 OR lastPlayed IS NOT NULL
+            )
+        ) OR EXISTS(
+            SELECT 1 FROM collection_games cg JOIN collections c ON c.id = cg.collectionId
+            WHERE cg.gameId = :gameId AND c.type = 'REGULAR'
+        ) OR EXISTS(
+            SELECT 1 FROM achievements
+            WHERE gameId = :gameId AND (unlockedAt IS NOT NULL OR unlockedHardcoreAt IS NOT NULL)
+        )
+        OR EXISTS(SELECT 1 FROM game_controller_mappings WHERE gameId = :gameId)
+        OR EXISTS(SELECT 1 FROM game_core_option_overrides WHERE gameId = :gameId)
+        OR EXISTS(SELECT 1 FROM emulator_configs WHERE gameId = :gameId)
+        OR EXISTS(SELECT 1 FROM game_group_picks WHERE gameId = :gameId)
+        OR EXISTS(SELECT 1 FROM game_art WHERE gameId = :gameId AND overridePath IS NOT NULL)
+        OR EXISTS(SELECT 1 FROM cheats WHERE gameId = :gameId AND isUserCreated = 1)
+        OR EXISTS(SELECT 1 FROM home_tiles WHERE targetType = 'GAME' AND gameId = :gameId)
+        OR EXISTS(SELECT 1 FROM home_grid_pages WHERE backgroundGameId = :gameId)
+        OR EXISTS(
+            SELECT 1 FROM performance_profile_assignments
+            WHERE tier = 'game' AND scopeKey = CAST(:gameId AS TEXT)
+        )
+        """
+    )
+    suspend fun ownsUserRows(gameId: Long): Boolean
+
+    /**
+     * Whether [gameId] holds rows [moveChildRows] never carries: an unfinished download, a queued
+     * save or state sync, or any save, state, channel, conflict, ownership or tombstone row.
+     */
+    @Query(HOLDS_UNMOVED_ROWS_SQL)
+    suspend fun holdsUnmovedRows(gameId: Long): Boolean
 
     @Query("DELETE FROM games WHERE platformId = :platformId")
     suspend fun deleteByPlatform(platformId: Long)

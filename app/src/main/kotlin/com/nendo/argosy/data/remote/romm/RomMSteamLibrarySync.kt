@@ -16,19 +16,24 @@ class RomMSteamLibrarySync @Inject constructor(
     private val steamGameDao: RommSteamGameDao
 ) {
     /**
-     * Mirrors the server's Steam records into `romm_steam_games`, one per Steam app id, and
-     * returns the rom id of every physical game the listing held. Returns null and changes
-     * nothing when any page of the listing fails.
+     * Mirrors the server's Steam records into [ownerUserId]'s `romm_steam_games` rows, one per
+     * Steam app id, and returns every physical game the listing held. Returns null and changes
+     * nothing when the server lacks physical games or any page of the listing fails.
      */
-    suspend fun pull(api: RomMApi): Set<Long>? {
+    suspend fun pull(api: RomMApi, ownerUserId: Long): List<RomMRom>? {
+        if (!apiClient.getCapabilities().supportsPhysicalGames) {
+            Logger.debug(TAG, "pull: server has no physical games; skipped")
+            return null
+        }
         val listed = fetchAll(api) ?: return null
         val records = listed.filter { it.steamId != null }.distinctBy { it.steamId }
-        val stored = steamGameDao.getAll().associateBy { it.rommId }
+        val stored = steamGameDao.getAll(ownerUserId).associateBy { it.rommId }
         for (rom in records) {
             val appId = rom.steamId ?: continue
             val kept = stored[rom.id]?.takeIf { it.steamAppId == appId }
             steamGameDao.put(
                 RommSteamGameEntity(
+                    ownerUserId = ownerUserId,
                     rommId = rom.id,
                     steamAppId = appId,
                     name = rom.name,
@@ -38,9 +43,9 @@ class RomMSteamLibrarySync @Inject constructor(
             )
         }
         val gone = stored.keys - records.map { it.id }.toSet()
-        if (gone.isNotEmpty()) steamGameDao.deleteByRommIds(gone)
+        if (gone.isNotEmpty()) steamGameDao.deleteByRommIds(ownerUserId, gone)
         Logger.info(TAG, "pull: ${records.size} Steam records, ${gone.size} removed")
-        return listed.map { it.id }.toSet()
+        return listed
     }
 
     private suspend fun fetchAll(api: RomMApi): List<RomMRom>? {

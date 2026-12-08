@@ -16,6 +16,18 @@ class LaunchCoverTest {
     private val gameNative = LaunchCoverProfiles.forPackage("app.gamenative")!!
 
     @Test
+    fun `the cover holds for the game only with a profile, root, one display and the default panel`() {
+        val flags = listOf(true, false)
+        for (profile in flags) for (rooted in flags) for (single in flags) for (default in flags) {
+            assertEquals(
+                "profile=$profile rooted=$rooted single=$single default=$default",
+                profile && rooted && single && default,
+                holdsUntilGameDraws(profile, rooted, single, default)
+            )
+        }
+    }
+
+    @Test
     fun `GameNative's game start line names the executable, spaces and apostrophes included`() {
         assertEquals(
             "MonsterHunterWorld.exe",

@@ -70,6 +70,9 @@ import com.nendo.argosy.R
 import com.nendo.argosy.data.preferences.ScreenOrientationMode
 import com.nendo.argosy.data.preferences.ThemeMode
 import com.nendo.argosy.hardware.FanController
+import com.nendo.argosy.ui.components.tuning.ClockLimitStrings
+import com.nendo.argosy.ui.components.tuning.clockLimitLabel
+import com.nendo.argosy.ui.components.tuning.clockLimitValue
 import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.InputGlyph
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
@@ -564,30 +567,16 @@ private fun QuickSettingsItemRow(
             )
         }
 
-        is QuickSettingsItem.CpuLimit -> state.tuning?.cpuLimits?.getOrNull(item.groupIndex)?.let { limit ->
-            QuickSliderRow(
-                icon = Icons.Default.Memory,
-                label = limitLabel(limit),
-                valueText = limitValue(limit),
-                fraction = limit.fraction,
-                isFocused = isFocused,
-                onFocus = focus,
-                onFractionChange = { controller.setLimitFraction(item, it) },
-                enabled = enabled
-            )
+        is QuickSettingsItem.CpuLimit -> state.tuning?.limitAt(item)?.let { limit ->
+            QuickLimitRow(Icons.Default.Memory, limit, isFocused, enabled, focus) {
+                controller.setLimitFraction(item, it)
+            }
         }
 
-        QuickSettingsItem.GpuLimit -> state.tuning?.gpuLimit?.let { limit ->
-            QuickSliderRow(
-                icon = Icons.Default.ViewInAr,
-                label = limitLabel(limit),
-                valueText = limitValue(limit),
-                fraction = limit.fraction,
-                isFocused = isFocused,
-                onFocus = focus,
-                onFractionChange = { controller.setLimitFraction(item, it) },
-                enabled = enabled
-            )
+        QuickSettingsItem.GpuLimit -> state.tuning?.limitAt(item)?.let { limit ->
+            QuickLimitRow(Icons.Default.ViewInAr, limit, isFocused, enabled, focus) {
+                controller.setLimitFraction(item, it)
+            }
         }
 
         QuickSettingsItem.Performance -> QuickSegmentedRow(
@@ -660,28 +649,36 @@ private fun QuickSettingsItemRow(
     }
 }
 
-@Composable
-private fun limitLabel(limit: QuickLimitUi): String = when {
-    limit.isGpu -> stringResource(R.string.ui_quick_settings_limit_gpu)
-    limit.cpus.size == 1 -> stringResource(R.string.ui_quick_settings_limit_core, limit.cpus.first())
-    else -> stringResource(R.string.ui_quick_settings_limit_cores, limit.cpus.first(), limit.cpus.last())
-}
+private val QUICK_LIMIT_STRINGS = ClockLimitStrings(
+    gpu = R.string.ui_quick_settings_limit_gpu,
+    core = R.string.ui_quick_settings_limit_core,
+    cores = R.string.ui_quick_settings_limit_cores,
+    stock = R.string.ui_quick_settings_limit_stock,
+    mhz = R.string.ui_quick_settings_limit_mhz,
+    ghz = R.string.ui_quick_settings_limit_ghz
+)
 
 @Composable
-private fun limitValue(limit: QuickLimitUi): String {
-    val step = limit.steps[limit.index]
-    return when {
-        limit.isStock -> stringResource(R.string.ui_quick_settings_limit_stock)
-        limit.isGpu -> stringResource(R.string.ui_quick_settings_limit_mhz, step / HZ_PER_MHZ)
-        else -> stringResource(
-            R.string.ui_quick_settings_limit_ghz,
-            String.format(java.util.Locale.getDefault(), "%.2f", step / KHZ_PER_GHZ)
-        )
-    }
+private fun QuickLimitRow(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    limit: com.nendo.argosy.ui.components.tuning.ClockLimitRow,
+    isFocused: Boolean,
+    enabled: Boolean,
+    onFocus: () -> Unit,
+    onFractionChange: (Float) -> Unit
+) {
+    QuickSliderRow(
+        icon = icon,
+        label = clockLimitLabel(limit, QUICK_LIMIT_STRINGS),
+        valueText = clockLimitValue(limit, QUICK_LIMIT_STRINGS),
+        fraction = limit.fraction,
+        isFocused = isFocused,
+        onFocus = onFocus,
+        onFractionChange = onFractionChange,
+        enabled = enabled,
+        locked = limit.steps.size <= 1
+    )
 }
-
-private const val HZ_PER_MHZ = 1_000_000
-private const val KHZ_PER_GHZ = 1_000_000.0
 
 @Composable
 private fun brightnessLabel(state: QuickSettingsState, physicalPrimary: Boolean): String {

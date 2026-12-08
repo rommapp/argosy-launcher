@@ -338,6 +338,7 @@
 
     <string name="gamedetail_core_picker_title">SÉLECTIONNER UN CORE</string>
     <string name="gamedetail_core_picker_subtitle">Les cores doivent d\'abord être installés dans RetroArch</string>
+    <string name="gamedetail_core_picker_no_save_sync_desc">Pas de synchro des sauvegardes</string>
     <string name="gamedetail_core_picker_platform_default">Utiliser la valeur par défaut de la plateforme</string>
 
     <string name="gamedetail_emulator_picker_title">SÉLECTIONNER UN ÉMULATEUR</string>
@@ -637,16 +638,23 @@
     <string name="gamedetail_steam_backups_back_up_now">Sauvegarder maintenant</string>
     <string name="gamedetail_steam_backups_backing_up">Sauvegarde en cours&#8230;</string>
     <string name="gamedetail_steam_backups_empty">Aucune sauvegarde sur cet appareil</string>
-    <string name="gamedetail_steam_backups_load_failed">Impossible de lire les sauvegardes de cet appareil</string>
+    <string name="gamedetail_steam_backups_load_failed">Impossible de lire les sauvegardes de cet appareil. Rouvrez la liste.</string>
     <string name="gamedetail_steam_backups_result_backed_up">Sauvegarde effectuée</string>
     <string name="gamedetail_steam_backups_result_current">Déjà à jour</string>
     <string name="gamedetail_steam_backups_result_no_cloud_files">Steam Cloud ne contient aucun fichier pour ce jeu</string>
     <string name="gamedetail_steam_backups_result_in_progress">Une sauvegarde est déjà en cours</string>
-    <string name="gamedetail_steam_backups_result_not_connected">Steam n\'est pas connecté</string>
-    <string name="gamedetail_steam_backups_result_failed">Échec de la sauvegarde</string>
-    <string name="gamedetail_steam_backups_delete_title">Supprimer la sauvegarde</string>
+    <string name="gamedetail_steam_backups_result_not_connected">Steam n\'est pas connecté. Connectez-vous à Steam et réessayez.</string>
+    <string name="gamedetail_steam_backups_result_romm_signed_out">Aucun compte RomM connecté. Connectez-vous à RomM et réessayez.</string>
+    <string name="gamedetail_steam_backups_result_not_on_server">Ce jeu n\'est pas encore sur RomM. Synchronisez la bibliothèque et réessayez.</string>
+    <string name="gamedetail_steam_backups_result_cloud_failed">Impossible de lire Steam Cloud. Vérifiez la connexion et réessayez.</string>
+    <string name="gamedetail_steam_backups_result_cache_failed">Impossible d\'enregistrer la sauvegarde sur cet appareil. Vérifiez l\'espace libre et réessayez.</string>
+    <string name="gamedetail_steam_backups_result_upload_failed">Conservée sur cet appareil, non envoyée à RomM. Vérifiez la connexion à RomM et réessayez.</string>
+    <string name="gamedetail_steam_backups_result_failed">Échec de la sauvegarde. Vérifiez les connexions à Steam et à RomM, puis réessayez.</string>
+    <string name="gamedetail_steam_backups_delete_title">Supprimer la sauvegarde ?</string>
     <string name="gamedetail_steam_backups_delete_message">Supprime la sauvegarde du %1$s de cet appareil.</string>
     <string name="gamedetail_steam_backups_delete_confirm">Supprimer</string>
     <string name="gamedetail_steam_backups_delete_cancel">Annuler</string>
-    <string name="gamedetail_steam_backups_delete_failed">Impossible de supprimer la sauvegarde</string>
+    <string name="gamedetail_steam_backups_delete_failed">Impossible de supprimer la sauvegarde. Réessayez.</string>
+    <string name="gamedetail_steam_backups_hint_delete">Supprimer</string>
+    <string name="gamedetail_steam_backups_delete_description">Supprimer la sauvegarde</string>
 </resources>

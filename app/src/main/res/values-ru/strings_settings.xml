@@ -1968,6 +1968,7 @@
     <string name="settings_platform_core_title">Ядро</string>
     <string name="settings_platform_core_default">По умолчанию</string>
     <string name="settings_platform_core_netplay_tag">Netplay</string>
+    <string name="settings_platform_core_no_save_sync_desc">Без синхронизации сохранений</string>
     <string name="settings_platform_extension_title">Расширение файла</string>
     <string name="settings_platform_extension_default">По умолчанию</string>
     <string name="settings_platform_display_target_title">Целевой экран</string>

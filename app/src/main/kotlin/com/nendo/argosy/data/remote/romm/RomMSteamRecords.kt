@@ -4,6 +4,7 @@ import com.nendo.argosy.data.local.dao.RommSteamGameDao
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.RommSteamGameEntity
 import com.nendo.argosy.data.model.GameSource
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.steam.SteamAuthManager
 import com.nendo.argosy.util.Logger
 import kotlinx.coroutines.CancellationException
@@ -19,18 +20,18 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Gives each installed Steam game that has no `romm_steam_games` record a physical RomM record on
- * the `win` platform keyed by its Steam app id, and stores that record. A physical game on `win`
- * with the Steam game's exact name and no Steam id is claimed. The record is stored once the
- * server holds the game, before its Steam id is set. Runs only while RomM is connected and a Steam
- * account is signed in; a request made while one is running is dropped.
+ * Gives each installed Steam game without a `romm_steam_games` record for the signed-in RomM
+ * account a physical RomM record on `win` keyed by its Steam app id, and stores it for that account.
+ * Needs a connected server with physical games and a signed-in Steam account; a request made while
+ * one runs is dropped.
  */
 @Singleton
 class RomMSteamRecords @Inject constructor(
     private val connectionManager: RomMConnectionManager,
     private val apiClient: RomMApiClient,
     private val steamGameDao: RommSteamGameDao,
-    private val steamAuthManager: SteamAuthManager
+    private val steamAuthManager: SteamAuthManager,
+    private val syncPreferencesRepository: SyncPreferencesRepository
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val running = Mutex()
@@ -44,15 +45,20 @@ class RomMSteamRecords @Inject constructor(
         if (!running.tryLock()) return@withContext
         try {
             val api = connectionManager.getApi()
-                ?.takeIf { connectionManager.isConnected() && steamAuthManager.getActiveAccount() != null }
+                ?.takeIf {
+                    connectionManager.isConnected() &&
+                        connectionManager.getCapabilities().supportsPhysicalGames &&
+                        steamAuthManager.getActiveAccount() != null
+                }
                 ?: return@withContext
+            val ownerUserId = syncPreferencesRepository.getRommUserId() ?: return@withContext
             val winPlatform = WinPlatform(api)
             for (game in games) {
                 if (game.source != GameSource.STEAM) continue
                 val appId = game.steamAppId ?: continue
-                if (steamGameDao.getBySteamAppId(appId) != null) continue
+                if (steamGameDao.getBySteamAppId(ownerUserId, appId) != null) continue
                 try {
-                    ensureOne(api, appId, game.title, winPlatform)
+                    ensureOne(api, ownerUserId, appId, game.title, winPlatform)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -64,18 +70,24 @@ class RomMSteamRecords @Inject constructor(
         }
     }
 
-    private suspend fun ensureOne(api: RomMApi, appId: Long, title: String, winPlatform: WinPlatform) {
+    private suspend fun ensureOne(
+        api: RomMApi,
+        ownerUserId: Long,
+        appId: Long,
+        title: String,
+        winPlatform: WinPlatform
+    ) {
         when (val found = lookup(api, appId)) {
             Lookup.Failed -> Unit
             is Lookup.Found -> if (found.rom.isPhysical) {
-                record(found.rom, appId)
+                record(ownerUserId, found.rom, appId)
             } else {
                 Logger.warn(TAG, "ensure: rom ${found.rom.id} carries Steam app $appId but is not a physical game")
             }
             Lookup.Missing -> {
                 val platformId = winPlatform.id() ?: return
                 val rom = findByName(api, platformId, title) ?: create(api, platformId, appId, title) ?: return
-                claim(api, rom, appId)
+                claim(api, ownerUserId, rom, appId)
             }
         }
     }
@@ -122,12 +134,12 @@ class RomMSteamRecords @Inject constructor(
         return page.items.firstOrNull { it.isPhysical && it.platformId == platformId && it.name == title }
     }
 
-    private suspend fun claim(api: RomMApi, rom: RomMRom, appId: Long) {
+    private suspend fun claim(api: RomMApi, ownerUserId: Long, rom: RomMRom, appId: Long) {
         when (rom.steamId) {
-            appId -> record(rom, appId)
+            appId -> record(ownerUserId, rom, appId)
             null -> {
-                record(rom, appId)
-                setSteamId(api, rom.id, appId)?.let { record(it, appId) }
+                record(ownerUserId, rom, appId)
+                setSteamId(api, rom.id, appId)?.let { record(ownerUserId, it, appId) }
             }
             else -> Logger.warn(TAG, "claim: rom ${rom.id} (${rom.name}) already carries Steam app ${rom.steamId}, not $appId")
         }
@@ -141,14 +153,15 @@ class RomMSteamRecords @Inject constructor(
         }
     }
 
-    private suspend fun record(rom: RomMRom, appId: Long) {
+    private suspend fun record(ownerUserId: Long, rom: RomMRom, appId: Long) {
         steamGameDao.put(
             RommSteamGameEntity(
+                ownerUserId = ownerUserId,
                 rommId = rom.id,
                 steamAppId = appId,
                 name = rom.name,
                 rommPlatformId = rom.platformId,
-                lastBackupChangeNumber = steamGameDao.getBySteamAppId(appId)
+                lastBackupChangeNumber = steamGameDao.getBySteamAppId(ownerUserId, appId)
                     ?.takeIf { it.rommId == rom.id }?.lastBackupChangeNumber
             )
         )

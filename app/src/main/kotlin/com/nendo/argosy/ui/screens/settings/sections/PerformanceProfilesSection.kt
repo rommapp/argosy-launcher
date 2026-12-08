@@ -5,8 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -21,6 +19,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.R
 import com.nendo.argosy.data.model.PerformanceProfile
@@ -29,12 +29,17 @@ import com.nendo.argosy.ui.components.CustomTileMenuModal
 import com.nendo.argosy.ui.components.CyclePreference
 import com.nendo.argosy.ui.components.SwitchPreference
 import com.nendo.argosy.ui.components.TextEntryModal
+import com.nendo.argosy.ui.components.TrackSliderPreference
 import com.nendo.argosy.ui.components.preferenceContentColor
 import com.nendo.argosy.ui.components.preferenceModifier
 import com.nendo.argosy.ui.components.preferenceSecondaryColor
+import com.nendo.argosy.ui.components.tuning.ClockLimitRow
+import com.nendo.argosy.ui.components.tuning.ClockLimitStrings
+import com.nendo.argosy.ui.components.tuning.clockLimitLabel
+import com.nendo.argosy.ui.components.tuning.clockLimitValue
+import com.nendo.argosy.ui.components.tuning.gpuMhz
+import com.nendo.argosy.ui.components.tuning.joinCpuGhz
 import com.nendo.argosy.ui.primitives.ArgosyConfirmModalHost
-import com.nendo.argosy.ui.primitives.ArgosyTrackSlider
-import com.nendo.argosy.ui.screens.settings.PerformanceLimitRow
 import com.nendo.argosy.ui.screens.settings.PerformanceProfileAction
 import com.nendo.argosy.ui.screens.settings.PerformanceProfileEditorState
 import com.nendo.argosy.ui.screens.settings.PerformanceProfileRow
@@ -43,52 +48,76 @@ import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.components.SectionHeader
 import com.nendo.argosy.ui.screens.settings.components.SectionPaneLayout
-import com.nendo.argosy.ui.screens.settings.delegates.formatGhz
-import com.nendo.argosy.ui.screens.settings.delegates.gpuMhz
+import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.util.clickableNoFocus
 import java.util.Locale
 import kotlin.math.roundToInt
 
-internal sealed class PerformanceProfilesItem(val key: String, val isFocusable: Boolean = true) {
+private const val PROFILES_SECTION = "profiles"
+
+internal sealed class PerformanceProfilesItem(
+    val key: String,
+    val section: String? = null,
+    val isFocusable: Boolean = true
+) {
     data object Tuning : PerformanceProfilesItem("tuning")
     data object DefaultProfile : PerformanceProfilesItem("defaultProfile")
-    data object ProfilesHeader : PerformanceProfilesItem("profilesHeader", isFocusable = false)
-    data class Profile(val row: PerformanceProfileRow) : PerformanceProfilesItem("profile-${row.id}")
-    data object Empty : PerformanceProfilesItem("empty", isFocusable = false)
-    data object NewProfile : PerformanceProfilesItem("newProfile")
-}
+    data object ProfilesHeader : PerformanceProfilesItem("profilesHeader", PROFILES_SECTION, isFocusable = false)
+    data class Profile(val row: PerformanceProfileRow) : PerformanceProfilesItem("profile-${row.id}", PROFILES_SECTION)
+    data object Empty : PerformanceProfilesItem("empty", PROFILES_SECTION, isFocusable = false)
+    data object NewProfile : PerformanceProfilesItem("newProfile", PROFILES_SECTION)
 
-internal fun performanceProfilesItems(state: PerformanceProfilesState): List<PerformanceProfilesItem> = buildList {
-    add(PerformanceProfilesItem.Tuning)
-    if (!state.tuningEnabled) return@buildList
-    add(PerformanceProfilesItem.DefaultProfile)
-    add(PerformanceProfilesItem.ProfilesHeader)
-    if (state.profiles.isEmpty()) {
-        add(PerformanceProfilesItem.Empty)
-    } else {
-        state.profiles.forEach { add(PerformanceProfilesItem.Profile(it)) }
+    companion object {
+        fun buildItems(profiles: List<PerformanceProfileRow>): List<PerformanceProfilesItem> = buildList {
+            add(Tuning)
+            add(DefaultProfile)
+            add(ProfilesHeader)
+            if (profiles.isEmpty()) add(Empty) else profiles.forEach { add(Profile(it)) }
+            add(NewProfile)
+        }
     }
-    add(PerformanceProfilesItem.NewProfile)
 }
 
-private fun performanceProfilesFocusable(state: PerformanceProfilesState): List<PerformanceProfilesItem> =
-    performanceProfilesItems(state).filter { it.isFocusable }
+internal data class PerformanceProfilesLayoutState(val tuningEnabled: Boolean) {
+    companion object {
+        fun from(state: PerformanceProfilesState) = PerformanceProfilesLayoutState(state.tuningEnabled)
+    }
+}
+
+internal fun createPerformanceProfilesLayout(profiles: List<PerformanceProfileRow>) =
+    SettingsLayout<PerformanceProfilesItem, PerformanceProfilesLayoutState>(
+        allItems = PerformanceProfilesItem.buildItems(profiles),
+        isFocusable = { it.isFocusable },
+        visibleWhen = { item, state -> item == PerformanceProfilesItem.Tuning || state.tuningEnabled },
+        sectionOf = { it.section }
+    )
+
+internal data class PerformanceProfilesLayoutInfo(
+    val layout: SettingsLayout<PerformanceProfilesItem, PerformanceProfilesLayoutState>,
+    val state: PerformanceProfilesLayoutState
+)
+
+internal fun createPerformanceProfilesLayoutInfo(state: PerformanceProfilesState) = PerformanceProfilesLayoutInfo(
+    createPerformanceProfilesLayout(state.profiles),
+    PerformanceProfilesLayoutState.from(state)
+)
 
 internal fun performanceProfilesMaxFocusIndex(state: PerformanceProfilesState): Int =
-    (performanceProfilesFocusable(state).size - 1).coerceAtLeast(0)
+    createPerformanceProfilesLayoutInfo(state).let { it.layout.maxFocusIndex(it.state) }
 
 internal fun performanceProfilesItemAtFocusIndex(index: Int, state: PerformanceProfilesState): PerformanceProfilesItem? =
-    performanceProfilesFocusable(state).getOrNull(index)
+    createPerformanceProfilesLayoutInfo(state).let { it.layout.itemAtFocusIndex(index, it.state) }
 
-internal fun performanceProfilesFocusIndexOfProfile(profileId: String, state: PerformanceProfilesState): Int? =
-    performanceProfilesFocusable(state)
-        .indexOfFirst { it is PerformanceProfilesItem.Profile && it.row.id == profileId }
-        .takeIf { it >= 0 }
+internal fun performanceProfilesFocusIndexOfProfile(profileId: String, state: PerformanceProfilesState): Int? {
+    val info = createPerformanceProfilesLayoutInfo(state)
+    val item = state.profile(profileId)?.let { PerformanceProfilesItem.Profile(it) } ?: return null
+    return info.layout.focusIndexOf(item, info.state).takeIf { it >= 0 }
+}
 
 internal sealed class PerformanceEditorItem(val key: String) {
-    data class Limit(val row: Int, val limit: PerformanceLimitRow) : PerformanceEditorItem("limit-$row")
+    data class Limit(val row: Int, val limit: ClockLimitRow) : PerformanceEditorItem("limit-$row")
     data object Save : PerformanceEditorItem("save")
 }
 
@@ -97,25 +126,34 @@ internal fun performanceEditorItems(editor: PerformanceProfileEditorState?): Lis
     return editor.limits.mapIndexed { i, limit -> PerformanceEditorItem.Limit(i, limit) } + PerformanceEditorItem.Save
 }
 
+internal fun createPerformanceEditorLayout(editor: PerformanceProfileEditorState?) =
+    SettingsLayout<PerformanceEditorItem, Unit>(
+        allItems = performanceEditorItems(editor),
+        isFocusable = { true },
+        visibleWhen = { _, _ -> true }
+    )
+
 internal fun performanceEditorMaxFocusIndex(editor: PerformanceProfileEditorState?): Int =
-    (performanceEditorItems(editor).size - 1).coerceAtLeast(0)
+    createPerformanceEditorLayout(editor).maxFocusIndex(Unit)
 
 internal fun performanceEditorItemAtFocusIndex(index: Int, editor: PerformanceProfileEditorState?): PerformanceEditorItem? =
-    performanceEditorItems(editor).getOrNull(index)
+    createPerformanceEditorLayout(editor).itemAtFocusIndex(index, Unit)
 
 @Composable
 fun PerformanceProfilesSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
     val state = uiState.performanceProfiles
-    val items = remember(state.tuningEnabled, state.profiles) { performanceProfilesItems(state) }
-    val focusable = remember(items) { items.filter { it.isFocusable } }
+    val layout = remember(state.profiles) { createPerformanceProfilesLayout(state.profiles) }
+    val layoutState = PerformanceProfilesLayoutState.from(state)
+    val visibleItems = remember(layout, layoutState) { layout.visibleItems(layoutState) }
 
-    fun isFocused(item: PerformanceProfilesItem): Boolean = focusable.getOrNull(uiState.focusedIndex) == item
+    fun isFocused(item: PerformanceProfilesItem): Boolean =
+        uiState.focusedIndex == layout.focusIndexOf(item, layoutState)
 
     SectionPaneLayout(
-        items = items,
+        items = visibleItems,
         sections = emptyList(),
         focusedIndex = uiState.focusedIndex,
-        focusToListIndex = { index -> focusable.getOrNull(index)?.let { items.indexOf(it) } ?: 0 },
+        focusToListIndex = { layout.focusToListIndex(it, layoutState) },
         itemKey = { it.key },
         isNavItem = { false },
         isHeader = { it == PerformanceProfilesItem.ProfilesHeader },
@@ -133,15 +171,20 @@ fun PerformanceProfilesSection(uiState: SettingsUiState, viewModel: SettingsView
             )
 
             PerformanceProfilesItem.DefaultProfile -> {
-                val choices = state.defaultChoices
+                val noneLabel = stringResource(R.string.settings_perf_profiles_default_none)
+                val stockLabel = stringResource(R.string.settings_perf_profiles_default_stock)
+                val choices = remember(state.profiles) { state.defaultChoices }
+                val choiceLabels = remember(choices, state.profiles, noneLabel, stockLabel) {
+                    choices.map { defaultChoiceLabel(it, state, noneLabel, stockLabel) }
+                }
                 CyclePreference(
                     title = stringResource(R.string.settings_perf_profiles_default_title),
                     subtitle = stringResource(R.string.settings_perf_profiles_default_subtitle),
-                    value = defaultChoiceLabel(state.defaultProfileId, state),
+                    value = defaultChoiceLabel(state.defaultProfileId, state, noneLabel, stockLabel),
                     isFocused = isFocused(item),
                     onClick = { viewModel.cyclePerformanceDefault(1) },
                     onPrev = { viewModel.cyclePerformanceDefault(-1) },
-                    options = choices.map { defaultChoiceLabel(it, state) },
+                    options = choiceLabels,
                     onSelect = { viewModel.selectPerformanceDefault(it) },
                     selectedIndex = choices.indexOf(state.defaultProfileId),
                     pickerRequestToken = if (uiState.enumPickerKey == item.key) uiState.enumPickerToken else 0
@@ -184,11 +227,15 @@ fun PerformanceProfilesSection(uiState: SettingsUiState, viewModel: SettingsView
     PerformanceProfilesModals(state, viewModel)
 }
 
-@Composable
-private fun defaultChoiceLabel(profileId: String?, state: PerformanceProfilesState): String = when (profileId) {
-    null -> stringResource(R.string.settings_perf_profiles_default_none)
-    PerformanceProfile.STOCK_ID -> stringResource(R.string.settings_perf_profiles_default_stock)
-    else -> state.profile(profileId)?.name ?: stringResource(R.string.settings_perf_profiles_default_none)
+private fun defaultChoiceLabel(
+    profileId: String?,
+    state: PerformanceProfilesState,
+    noneLabel: String,
+    stockLabel: String
+): String = when (profileId) {
+    null -> noneLabel
+    PerformanceProfile.STOCK_ID -> stockLabel
+    else -> state.profile(profileId)?.name ?: noneLabel
 }
 
 @Composable
@@ -238,22 +285,26 @@ private fun ProfileRow(
 
 @Composable
 private fun limitsSummary(cpuMaxKhz: List<Int>, gpuMaxHz: Int): String {
-    val locale = Locale.getDefault()
-    val separator = stringResource(R.string.settings_perf_profiles_summary_separator)
+    val resources = LocalContext.current.resources
     return stringResource(
         R.string.settings_perf_profiles_summary,
-        cpuMaxKhz.joinToString(separator) { formatGhz(it, locale) },
+        joinCpuGhz(resources, cpuMaxKhz, Locale.getDefault()),
         gpuMhz(gpuMaxHz)
     )
 }
 
 @Composable
 private fun PerformanceProfilesModals(state: PerformanceProfilesState, viewModel: SettingsViewModel) {
+    val resources = LocalContext.current.resources
+    val configuration = LocalConfiguration.current
+    val actionLabels = remember(resources, configuration) {
+        PerformanceProfileAction.entries.map { resources.getString(it.labelRes) }
+    }
     state.profile(state.optionsFor)?.let { profile ->
         CustomTileMenuModal(
             header = stringResource(R.string.settings_perf_profiles_options_header),
             title = profile.name,
-            entries = PerformanceProfileAction.entries.map { stringResource(it.labelRes) },
+            entries = actionLabels,
             focusIndex = state.optionsFocusIndex,
             onSelect = { viewModel.selectPerformanceProfileOptionAt(it) },
             onDismiss = { viewModel.closePerformanceProfileOptions() },
@@ -293,27 +344,30 @@ private fun PerformanceProfilesModals(state: PerformanceProfilesState, viewModel
 @Composable
 fun PerformanceProfileEditorSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
     val editor = uiState.performanceProfiles.editor ?: return
-    val items = remember(editor.limits) { performanceEditorItems(editor) }
+    val layout = remember(editor.limits) { createPerformanceEditorLayout(editor) }
+    val visibleItems = remember(layout) { layout.visibleItems(Unit) }
 
     SectionPaneLayout(
-        items = items,
+        items = visibleItems,
         sections = emptyList(),
         focusedIndex = uiState.focusedIndex,
-        focusToListIndex = { it },
+        focusToListIndex = { layout.focusToListIndex(it, Unit) },
         itemKey = { it.key },
         isNavItem = { false },
         onSectionTap = {},
         modifier = Modifier.fillMaxSize().padding(Dimens.spacingMd),
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
     ) { item ->
-        val isFocused = uiState.focusedIndex == items.indexOf(item)
+        val isFocused = uiState.focusedIndex == layout.focusIndexOf(item, Unit)
         when (item) {
-            is PerformanceEditorItem.Limit -> LimitSliderRow(
-                label = limitLabel(item.limit),
-                value = limitValue(item.limit),
-                limit = item.limit,
+            is PerformanceEditorItem.Limit -> TrackSliderPreference(
+                title = clockLimitLabel(item.limit, EDITOR_LIMIT_STRINGS),
+                value = item.limit.index.toFloat(),
+                maxValue = item.limit.steps.lastIndex.toFloat(),
                 isFocused = isFocused,
-                onIndexChange = { viewModel.setPerformanceLimitIndex(item.row, it) }
+                valueLabel = clockLimitValue(item.limit, EDITOR_LIMIT_STRINGS),
+                locked = item.limit.steps.size <= 1,
+                onValueChange = { viewModel.setPerformanceLimitIndex(item.row, it.roundToInt()) }
             )
 
             PerformanceEditorItem.Save -> ActionPreference(
@@ -342,54 +396,11 @@ fun PerformanceProfileEditorSection(uiState: SettingsUiState, viewModel: Setting
     )
 }
 
-@Composable
-private fun LimitSliderRow(
-    label: String,
-    value: String,
-    limit: PerformanceLimitRow,
-    isFocused: Boolean,
-    onIndexChange: (Int) -> Unit
-) {
-    Column(modifier = preferenceModifier(isFocused)) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.titleMedium,
-                color = preferenceContentColor(isFocused)
-            )
-            Text(
-                text = value,
-                style = MaterialTheme.typography.bodyMedium,
-                color = preferenceContentColor(isFocused)
-            )
-        }
-        if (limit.steps.size > 1) {
-            Spacer(modifier = Modifier.height(Dimens.spacingXs))
-            ArgosyTrackSlider(
-                value = limit.index.toFloat(),
-                onValueChange = { onIndexChange(it.roundToInt()) },
-                minValue = 0f,
-                maxValue = limit.steps.lastIndex.toFloat(),
-                focused = isFocused
-            )
-        }
-    }
-}
-
-@Composable
-private fun limitLabel(limit: PerformanceLimitRow): String = when {
-    limit.isGpu -> stringResource(R.string.settings_perf_editor_limit_gpu)
-    limit.cpus.size == 1 -> stringResource(R.string.settings_perf_editor_limit_core, limit.cpus.first())
-    else -> stringResource(R.string.settings_perf_editor_limit_cores, limit.cpus.first(), limit.cpus.last())
-}
-
-@Composable
-private fun limitValue(limit: PerformanceLimitRow): String = when {
-    limit.isStock -> stringResource(R.string.settings_perf_editor_limit_stock)
-    limit.isGpu -> stringResource(R.string.settings_perf_editor_limit_mhz, gpuMhz(limit.value))
-    else -> stringResource(R.string.settings_perf_editor_limit_ghz, formatGhz(limit.value, Locale.getDefault()))
-}
+private val EDITOR_LIMIT_STRINGS = ClockLimitStrings(
+    gpu = R.string.settings_perf_editor_limit_gpu,
+    core = R.string.settings_perf_editor_limit_core,
+    cores = R.string.settings_perf_editor_limit_cores,
+    stock = R.string.settings_perf_editor_limit_stock,
+    mhz = R.string.settings_perf_editor_limit_mhz,
+    ghz = R.string.settings_perf_editor_limit_ghz
+)

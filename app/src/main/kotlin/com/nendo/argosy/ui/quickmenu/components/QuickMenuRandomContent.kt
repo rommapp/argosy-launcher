@@ -27,15 +27,23 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.InstallMobile
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -82,6 +90,13 @@ private val RandomPrimaryAction.buttonLabelRes: Int
         RandomPrimaryAction.DOWNLOAD -> R.string.ui_quick_menu_random_action_download
     }
 
+private val RandomPrimaryAction.icon: ImageVector
+    get() = when (this) {
+        RandomPrimaryAction.RESUME, RandomPrimaryAction.PLAY -> Icons.Default.PlayArrow
+        RandomPrimaryAction.INSTALL -> Icons.Default.InstallMobile
+        RandomPrimaryAction.DOWNLOAD -> Icons.Default.Download
+    }
+
 val RandomPrimaryAction.hintLabelRes: Int
     get() = when (this) {
         RandomPrimaryAction.RESUME -> R.string.ui_quick_menu_random_hint_resume_game
@@ -91,10 +106,10 @@ val RandomPrimaryAction.hintLabelRes: Int
     }
 
 /**
- * The Random section. On [QuickMenuFormFactor.DUAL_SCREEN] the presentation screen carries the
- * cover, so the panel holds the controls alone. [showCursor] draws focus and [showGlyphs] the
- * button glyphs; both are off in touch mode. When [RandomState.mini] is set the section drops the
- * history strip and the roll counts, and Roll is the only button.
+ * The Random section. On [QuickMenuFormFactor.DUAL_SCREEN] the panel holds the controls alone and
+ * the presentation screen carries the cover. [showCursor] draws focus and [showGlyphs] the button
+ * glyphs; both are off in touch mode. With [RandomState.mini] set it drops the history strip and the
+ * roll counts and draws the buttons in [RandomState.miniRow].
  */
 @Composable
 fun QuickMenuRandomContent(
@@ -185,22 +200,46 @@ private class RandomControls(
 
     @Composable
     fun Actions(stacked: Boolean) {
-        if (random.mini) RollIconButton() else FullActions(stacked)
+        if (random.mini) MiniActions() else FullActions(stacked)
     }
 
     @Composable
-    private fun RollIconButton() {
-        val enabled = random.isEnabled(RandomStop.ROLL)
-        val focused = focused(RandomStop.ROLL)
+    private fun MiniActions() {
+        val game = random.current
+        val isRunning = game != null && LocalRunningGames.current.isRunning(game.id)
+        val primaryAction = randomPrimaryAction(game, isRunning)
+        val isFavorite = game?.isFavorite == true
+        Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {
+            random.miniRow(touchMode = !showCursor).forEach { stop ->
+                val (icon, labelRes) = when (stop) {
+                    RandomStop.PLAY -> primaryAction.icon to primaryAction.buttonLabelRes
+                    RandomStop.ROLL -> Icons.Default.Shuffle to R.string.ui_quick_menu_random_action_reroll
+                    RandomStop.DETAILS -> Icons.Default.Info to R.string.ui_quick_menu_random_action_details
+                    RandomStop.FAVORITE ->
+                        if (isFavorite) Icons.Default.Favorite to R.string.ui_quick_menu_random_action_favorited
+                        else Icons.Default.FavoriteBorder to R.string.ui_quick_menu_random_action_favorite
+                    RandomStop.HISTORY, RandomStop.PLATFORM, RandomStop.INSTALLED -> return@forEach
+                }
+                key(stop) { MiniIconButton(stop = stop, icon = icon, labelRes = labelRes) }
+            }
+        }
+    }
+
+    @Composable
+    private fun MiniIconButton(stop: RandomStop, icon: ImageVector, labelRes: Int) {
+        val enabled = random.isEnabled(stop)
+        val focused = focused(stop)
+        val primary = stop == RandomStop.PLAY
         ActionButton(
-            onClick = { onStop(RandomStop.ROLL) },
+            onClick = { onStop(stop) },
             focused = focused,
+            primary = primary,
             enabled = enabled
         ) {
             Icon(
-                imageVector = Icons.Default.Shuffle,
-                contentDescription = stringResource(R.string.ui_quick_menu_random_action_reroll),
-                tint = actionButtonLabelColor(focused = focused, enabled = enabled),
+                imageVector = icon,
+                contentDescription = stringResource(labelRes),
+                tint = actionButtonLabelColor(focused = focused, primary = primary, enabled = enabled),
                 modifier = Modifier.size(Dimens.iconMd)
             )
         }

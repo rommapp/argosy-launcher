@@ -79,15 +79,9 @@ object ArchiveExpansion {
     }
 
     /**
-     * Whether this download is expected to unpack into something larger than itself. Staging only
-     * pays for itself when there is an unpack step, so a bare rom or an arcade zip - which stays a
-     * zip - is left to write straight to its destination instead of being copied twice.
-     *
-     * A server-built multi-file archive always unpacks, whatever its name ends in: the folder name
-     * it is built from often carries a version number, which leaves the filename with a plausible
-     * extension that is nothing of the kind.
-     *
-     * An NSZ or XCZ expands only when [decompressNsw] is set; otherwise it is kept as downloaded.
+     * Whether this download unpacks on disk: always for a server-built multi-file archive whatever
+     * its name ends in, never for a bare rom or for a zip or 7z on a platform that runs zips as
+     * roms, and for an NSZ or XCZ only when [decompressNsw] is set.
      */
     fun expandsOnDisk(
         fileName: String,

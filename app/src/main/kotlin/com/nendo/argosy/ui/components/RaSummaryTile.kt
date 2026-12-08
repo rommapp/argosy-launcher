@@ -98,7 +98,7 @@ internal fun RaTileBox(
                     ra = ra,
                     size = size,
                     onBadgeTap = onBadgeTap,
-                    onBandTap = onBandTap
+                    onBandTap = raBandTap(isFocused = isFocused, onBandTap = onBandTap, onTileTap = onClick)
                 )
             }
         }
@@ -130,6 +130,12 @@ private fun RaCoverGround(ra: RaTileUi, wash: Color, onCoverLoaded: ((Long, Bitm
     )
 }
 
+internal fun raBandTap(isFocused: Boolean, onBandTap: (() -> Unit)?, onTileTap: () -> Unit): (() -> Unit)? = when {
+    onBandTap == null -> null
+    isFocused -> onBandTap
+    else -> onTileTap
+}
+
 internal fun raCoverWashAlpha(isDark: Boolean): Float =
     if (isDark) {
         ComponentDefaults.RaTile.coverWashAlpha
@@ -158,8 +164,7 @@ private fun RaTileBody(
             ra = ra,
             shelf = shelf,
             size = size,
-            band = band,
-            onBadgeTap = onBadgeTap
+            band = band
         )
         content is RaTileContent.TrackedGame -> RaGameShelf(
             content = content,
@@ -178,8 +183,7 @@ private fun RaAccountShelf(
     ra: RaTileUi,
     shelf: List<RaBrowseEntry>,
     size: RaTileSize,
-    band: Modifier,
-    onBadgeTap: ((Int) -> Unit)?
+    band: Modifier
 ) {
     val theme = LocalArgosyTheme.current
     val mode = content.featuredMode
@@ -222,7 +226,7 @@ private fun RaAccountShelf(
                     badgeSize = raTokenDp(ComponentDefaults.RaTile.wideAccountBadgeDp),
                     ra = ra,
                     ledge = ledge,
-                    onBadgeTap = onBadgeTap
+                    onBadgeTap = null
                 )
                 content.latestUnlock?.let { latest ->
                     Text(
@@ -248,7 +252,7 @@ private fun RaAccountShelf(
                 rowGap = Dimens.spacingSm,
                 ra = ra,
                 ledge = ledge,
-                onBadgeTap = onBadgeTap,
+                onBadgeTap = null,
                 modifier = Modifier.weight(1f)
             )
         }
@@ -290,7 +294,7 @@ private fun RaAccountShelf(
                 badgeSize = raTokenDp(ComponentDefaults.RaTile.largeBadgeDp),
                 ra = ra,
                 ledge = ledge,
-                onBadgeTap = onBadgeTap
+                onBadgeTap = null
             )
             shelf.firstOrNull()?.let { latest ->
                 RaEntryDescription(

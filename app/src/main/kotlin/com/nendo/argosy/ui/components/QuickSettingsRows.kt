@@ -362,7 +362,8 @@ internal fun QuickSliderRow(
     isFocused: Boolean,
     onFocus: () -> Unit,
     onFractionChange: (Float) -> Unit,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    locked: Boolean = false
 ) {
     QuickRowFrame(isFocused = isFocused, onClick = onFocus, enabled = enabled, twoLine = true) {
         QuickLabelLine(
@@ -378,7 +379,8 @@ internal fun QuickSliderRow(
                     onFocus()
                     onFractionChange(value)
                 },
-                focused = isFocused
+                focused = isFocused,
+                locked = locked
             )
         }
     }

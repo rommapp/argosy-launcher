@@ -4,14 +4,13 @@ import com.nendo.argosy.util.RootShell
 
 enum class CoverDrop { PICTURE, EXITED, INPUT, CAP, LEFT }
 
-/**
- * Why a cover held over a starting game comes down, or null to keep holding: the emulator left
- * the foreground, the game drew a picture at [minLitPoints] or more sampled points after the
- * screen beneath had gone dark ([darkSeen]; the emulator's own loading screen is still lit when
- * the cover goes up), its executable left the process list after being seen in it
- * ([executableSeen]; the log names it before the process exists), the player pressed something
- * after the cover went up, or [capMs] passed.
- */
+fun holdsUntilGameDraws(
+    hasProfile: Boolean,
+    rooted: Boolean,
+    singleDisplay: Boolean,
+    onDefaultDisplay: Boolean
+): Boolean = hasProfile && rooted && singleDisplay && onDefaultDisplay
+
 fun coverDrop(
     emulatorInFront: Boolean,
     litPoints: Int,

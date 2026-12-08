@@ -1361,6 +1361,17 @@ class GameRepository @Inject constructor(
 
     suspend fun getArt(gameId: Long): ResolvedGameArt = gameArtDao.resolved(gameId)
 
+    suspend fun coverPath(gameId: Long): String? = withContext(Dispatchers.IO) {
+        try {
+            gameArtDao.resolved(gameId).coverPath
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "coverPath: art for game $gameId could not be read", e)
+            null
+        }
+    }
+
     suspend fun getArt(gameIds: Collection<Long>): Map<Long, ResolvedGameArt> =
         gameArtDao.resolvedFor(gameIds)
 

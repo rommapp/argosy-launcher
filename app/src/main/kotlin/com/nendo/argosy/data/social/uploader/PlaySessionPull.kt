@@ -25,15 +25,10 @@ private const val TAG = "PlaySessionPull"
 private const val PAGE_SIZE = 200
 
 /**
- * Copies the other devices' play sessions, and RomM's streamed sessions, from the server, never
- * reaching further back than the start of last month except for a device seen for the first time,
- * which is read from its first session.
- *
- * A full pull, the first after Argosy starts and every one asked for with `full`, reads every
- * session from the start of last month in one listing, the only listing a device's client token
- * can see other devices through, and notes which devices it found. Other pulls ask each of those
- * devices for what started after the newest session held for it, and leave streamed sessions and
- * newly appeared devices to the next full pull.
+ * Copies other devices' play sessions and RomM's streamed sessions from the server back to the
+ * start of last month, reading a device seen for the first time from its first session. A full
+ * pull, the first after Argosy starts or one asked for with `full`, lists every device; other
+ * pulls ask each known device only for sessions after the newest one held for it.
  */
 @Singleton
 class PlaySessionPull internal constructor(

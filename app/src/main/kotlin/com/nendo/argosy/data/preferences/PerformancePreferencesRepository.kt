@@ -39,8 +39,8 @@ class PerformancePreferencesRepository @Inject constructor(
     }
 
     /**
-     * The device state a profile replaced, present from the moment a profile is applied until it
-     * is restored, so a process that dies mid-session can still restore it.
+     * The device state a profile replaced, held from apply until restore. Null when nothing is
+     * held.
      */
     suspend fun getTuningRestorePoint(): TuningRestorePoint? {
         val prefs = dataStore.data.first()

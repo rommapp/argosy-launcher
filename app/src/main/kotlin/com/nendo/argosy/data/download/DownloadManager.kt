@@ -1764,7 +1764,7 @@ class DownloadManager internal constructor(
         }
     }
 
-    private suspend fun processDownloadedFile(
+    internal suspend fun processDownloadedFile(
         targetFile: File,
         platformDir: File,
         platformSlug: String,

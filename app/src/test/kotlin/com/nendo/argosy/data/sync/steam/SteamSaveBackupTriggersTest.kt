@@ -29,7 +29,7 @@ class SteamSaveBackupTriggersTest {
     }
     private val binding = mockk<RomMSteamBinding>().also { binding ->
         coEvery { binding.recordFor(steamGame) } returns
-            RommSteamGameEntity(rommId = 70L, steamAppId = 400L, name = "Portal", rommPlatformId = 12L)
+            RommSteamGameEntity(ownerUserId = 5L, rommId = 70L, steamAppId = 400L, name = "Portal", rommPlatformId = 12L)
         coEvery { binding.recordFor(otherGame) } returns null
     }
     private val backupService = mockk<SteamSaveBackupService>().also { service ->
@@ -60,40 +60,60 @@ class SteamSaveBackupTriggersTest {
     }
 
     @Test
-    fun `a session that outlives two minutes gets one mid-session backup`() = runTest {
-        watching()
-        sessions.value = session(STEAM_GAME_ID, startedAt = 1L)
+    fun `a launch backs up fifteen seconds later and not before`() = runTest {
+        backgroundScope.launch { triggers.backUpAfterLaunch(STEAM_GAME_ID) }
         runCurrent()
 
-        advanceTimeBy(SteamSaveBackupTriggers.MID_SESSION_DELAY_MS - 1)
+        advanceTimeBy(SteamSaveBackupTriggers.LAUNCH_DELAY_MS - 1)
         runCurrent()
-        coVerify(exactly = 0) { backupService.backup(STEAM_GAME_ID, SteamBackupTrigger.MID_SESSION) }
+        coVerify(exactly = 0) { backupService.backup(any(), any()) }
 
         advanceTimeBy(2)
         runCurrent()
-        coVerify(exactly = 1) { backupService.backup(STEAM_GAME_ID, SteamBackupTrigger.MID_SESSION) }
+        coVerify(exactly = 1) { backupService.backup(STEAM_GAME_ID, SteamBackupTrigger.LAUNCH) }
     }
 
     @Test
-    fun `a session that ends early cancels the mid-session backup and backs up at end and five minutes later`() = runTest {
+    fun `a session end backs up at once and nothing follows`() = runTest {
         watching()
         sessions.value = session(STEAM_GAME_ID, startedAt = 1L)
         runCurrent()
-        advanceTimeBy(SteamSaveBackupTriggers.MID_SESSION_DELAY_MS / 2)
+        coVerify(exactly = 0) { backupService.backup(any(), any()) }
 
         sessions.value = null
         runCurrent()
         coVerify(exactly = 1) { backupService.backup(STEAM_GAME_ID, SteamBackupTrigger.SESSION_END) }
-        coVerify(exactly = 0) { backupService.backup(STEAM_GAME_ID, SteamBackupTrigger.AFTER_SESSION) }
 
-        advanceTimeBy(SteamSaveBackupTriggers.AFTER_SESSION_DELAY_MS + 1)
+        advanceTimeBy(LONG_AFTER_MS)
         runCurrent()
-        coVerify(exactly = 1) { backupService.backup(STEAM_GAME_ID, SteamBackupTrigger.AFTER_SESSION) }
-        coVerify(exactly = 0) { backupService.backup(STEAM_GAME_ID, SteamBackupTrigger.MID_SESSION) }
+        coVerify(exactly = 1) { backupService.backup(any(), any()) }
     }
 
     @Test
-    fun `an update to the same session schedules nothing new`() = runTest {
+    fun `a long session backs up nothing until it ends`() = runTest {
+        watching()
+        sessions.value = session(STEAM_GAME_ID, startedAt = 1L)
+        runCurrent()
+
+        advanceTimeBy(LONG_AFTER_MS)
+        runCurrent()
+
+        coVerify(exactly = 0) { backupService.backup(any(), any()) }
+    }
+
+    @Test
+    fun `a session replaced by another ends the first with a backup`() = runTest {
+        watching()
+        sessions.value = session(STEAM_GAME_ID, startedAt = 1L)
+        runCurrent()
+        sessions.value = session(OTHER_GAME_ID, startedAt = 2L)
+        runCurrent()
+
+        coVerify(exactly = 1) { backupService.backup(STEAM_GAME_ID, SteamBackupTrigger.SESSION_END) }
+    }
+
+    @Test
+    fun `an update to the same session backs up nothing`() = runTest {
         watching()
         val started = session(STEAM_GAME_ID, startedAt = 1L)
         sessions.value = started
@@ -101,22 +121,20 @@ class SteamSaveBackupTriggersTest {
         sessions.value = started.copy(channelName = "slot")
         runCurrent()
 
-        advanceTimeBy(SteamSaveBackupTriggers.MID_SESSION_DELAY_MS + 1)
+        advanceTimeBy(LONG_AFTER_MS)
         runCurrent()
 
-        coVerify(exactly = 1) { backupService.backup(STEAM_GAME_ID, SteamBackupTrigger.MID_SESSION) }
-        coVerify(exactly = 0) { backupService.backup(any(), SteamBackupTrigger.SESSION_END) }
+        coVerify(exactly = 0) { backupService.backup(any(), any()) }
     }
 
     @Test
-    fun `a session of a game without a record schedules nothing`() = runTest {
+    fun `a session of a game without a record backs up nothing`() = runTest {
         watching()
         sessions.value = session(OTHER_GAME_ID, startedAt = 1L)
         runCurrent()
-        advanceTimeBy(SteamSaveBackupTriggers.MID_SESSION_DELAY_MS + 1)
         sessions.value = null
         runCurrent()
-        advanceTimeBy(SteamSaveBackupTriggers.AFTER_SESSION_DELAY_MS + 1)
+        advanceTimeBy(LONG_AFTER_MS)
         runCurrent()
 
         coVerify(exactly = 0) { backupService.backup(any(), any()) }
@@ -125,5 +143,6 @@ class SteamSaveBackupTriggersTest {
     private companion object {
         const val STEAM_GAME_ID = 1L
         const val OTHER_GAME_ID = 2L
+        const val LONG_AFTER_MS = 60 * 60 * 1000L
     }
 }

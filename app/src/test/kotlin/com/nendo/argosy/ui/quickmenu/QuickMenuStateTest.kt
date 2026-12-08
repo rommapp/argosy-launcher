@@ -242,6 +242,18 @@ class QuickMenuStateTest {
     }
 
     @Test
+    fun `mini random draws play details and favorite beside roll in touch mode and roll alone for a controller`() {
+        val mini = rolled(1, 2, 3).entered().withMini(true)
+        assertEquals(
+            listOf(RandomStop.PLAY, RandomStop.ROLL, RandomStop.DETAILS, RandomStop.FAVORITE),
+            mini.miniRow(touchMode = true)
+        )
+        assertEquals(listOf(RandomStop.ROLL), mini.miniRow(touchMode = false))
+        mini.miniRow(touchMode = true).forEach { assertTrue(mini.isEnabled(it)) }
+        mini.miniRow(touchMode = false).forEach { assertTrue(mini.isFocusable(it)) }
+    }
+
+    @Test
     fun `mini random moves focus off hidden stops and full mode gets them back`() {
         val onFavorite = rolled(1, 2, 3).entered().focusing(RandomStop.FAVORITE)
         assertEquals(RandomStop.ROLL, onFavorite.withMini(true).focus)

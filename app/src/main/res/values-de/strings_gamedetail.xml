@@ -334,6 +334,7 @@
 
     <string name="gamedetail_core_picker_title">CORE AUSWÄHLEN</string>
     <string name="gamedetail_core_picker_subtitle">Cores müssen zuerst in RetroArch installiert werden</string>
+    <string name="gamedetail_core_picker_no_save_sync_desc">Kein Spielstand-Sync</string>
     <string name="gamedetail_core_picker_platform_default">Plattformstandard verwenden</string>
 
     <string name="gamedetail_emulator_picker_title">EMULATOR AUSWÄHLEN</string>
@@ -623,16 +624,23 @@
     <string name="gamedetail_steam_backups_back_up_now">Jetzt sichern</string>
     <string name="gamedetail_steam_backups_backing_up">Wird gesichert&#8230;</string>
     <string name="gamedetail_steam_backups_empty">Keine Sicherungen auf diesem Gerät</string>
-    <string name="gamedetail_steam_backups_load_failed">Die Sicherungen auf diesem Gerät konnten nicht gelesen werden</string>
+    <string name="gamedetail_steam_backups_load_failed">Die Sicherungen auf diesem Gerät konnten nicht gelesen werden. Öffne die Liste erneut.</string>
     <string name="gamedetail_steam_backups_result_backed_up">Gesichert</string>
     <string name="gamedetail_steam_backups_result_current">Bereits aktuell</string>
     <string name="gamedetail_steam_backups_result_no_cloud_files">Steam Cloud enthält keine Dateien für dieses Spiel</string>
     <string name="gamedetail_steam_backups_result_in_progress">Eine Sicherung läuft bereits</string>
-    <string name="gamedetail_steam_backups_result_not_connected">Steam ist nicht verbunden</string>
-    <string name="gamedetail_steam_backups_result_failed">Sicherung fehlgeschlagen</string>
-    <string name="gamedetail_steam_backups_delete_title">Sicherung löschen</string>
+    <string name="gamedetail_steam_backups_result_not_connected">Steam ist nicht verbunden. Melde dich bei Steam an und versuche es erneut.</string>
+    <string name="gamedetail_steam_backups_result_romm_signed_out">Kein RomM-Konto angemeldet. Melde dich bei RomM an und versuche es erneut.</string>
+    <string name="gamedetail_steam_backups_result_not_on_server">Dieses Spiel ist noch nicht in RomM. Synchronisiere die Bibliothek und versuche es erneut.</string>
+    <string name="gamedetail_steam_backups_result_cloud_failed">Steam Cloud konnte nicht gelesen werden. Prüfe die Verbindung und versuche es erneut.</string>
+    <string name="gamedetail_steam_backups_result_cache_failed">Die Sicherung konnte nicht auf diesem Gerät gespeichert werden. Prüfe den freien Speicher und versuche es erneut.</string>
+    <string name="gamedetail_steam_backups_result_upload_failed">Auf diesem Gerät behalten, nicht an RomM gesendet. Prüfe die RomM-Verbindung und versuche es erneut.</string>
+    <string name="gamedetail_steam_backups_result_failed">Sicherung fehlgeschlagen. Prüfe die Steam- und RomM-Verbindung und versuche es erneut.</string>
+    <string name="gamedetail_steam_backups_delete_title">Sicherung löschen?</string>
     <string name="gamedetail_steam_backups_delete_message">Löscht die Sicherung vom %1$s von diesem Gerät.</string>
     <string name="gamedetail_steam_backups_delete_confirm">Löschen</string>
     <string name="gamedetail_steam_backups_delete_cancel">Abbrechen</string>
-    <string name="gamedetail_steam_backups_delete_failed">Die Sicherung konnte nicht gelöscht werden</string>
+    <string name="gamedetail_steam_backups_delete_failed">Die Sicherung konnte nicht gelöscht werden. Versuche es erneut.</string>
+    <string name="gamedetail_steam_backups_hint_delete">Löschen</string>
+    <string name="gamedetail_steam_backups_delete_description">Sicherung löschen</string>
 </resources>

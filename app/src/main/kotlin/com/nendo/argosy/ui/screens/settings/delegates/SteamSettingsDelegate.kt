@@ -1,10 +1,8 @@
 package com.nendo.argosy.ui.screens.settings.delegates
 
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.content.ServiceConnection
-import android.os.IBinder
+import androidx.annotation.StringRes
 import com.nendo.argosy.data.emulator.EmulatorDownloadManager
 import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.launcher.GameNativeStoreSync
@@ -19,6 +17,7 @@ import com.nendo.argosy.data.repository.SteamResult
 import com.nendo.argosy.data.steam.LibrarySyncState
 import com.nendo.argosy.data.steam.QrAuthState
 import com.nendo.argosy.data.steam.SteamAuthManager
+import com.nendo.argosy.data.steam.SteamConnectionManager
 import com.nendo.argosy.data.steam.SteamConnectionState
 import com.nendo.argosy.data.steam.SteamLibraryManager
 import com.nendo.argosy.data.steam.SteamPathResolver
@@ -64,7 +63,8 @@ class SteamSettingsDelegate @Inject constructor(
     private val steamIgdbResolver: SteamIgdbResolver,
     private val steamPathResolver: SteamPathResolver,
     private val storagePrefs: com.nendo.argosy.data.preferences.StoragePreferencesRepository,
-    private val gameNativeStoreSync: GameNativeStoreSync
+    private val gameNativeStoreSync: GameNativeStoreSync,
+    private val steamConnection: SteamConnectionManager
 ) {
     private val _state = MutableStateFlow(SteamSettingsState())
     val state: StateFlow<SteamSettingsState> = _state.asStateFlow()
@@ -233,36 +233,20 @@ class SteamSettingsDelegate @Inject constructor(
         }
     val downloadProgress = flowOf<com.nendo.argosy.data.emulator.EmulatorDownloadProgress?>(null)
 
-    private var serviceRef: SteamService? = null
-    private var observingService = false
-    private var bound = false
+    private var observingConnection = false
     private var bindScope: CoroutineScope? = null
     private var pendingSync = false
-
-    private val serviceConnection = object : ServiceConnection {
-        override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
-            val service = (binder as? SteamService.LocalBinder)?.getService() ?: return
-            bindService(service, bindScope ?: return)
-        }
-
-        override fun onServiceDisconnected(name: ComponentName?) {
-            serviceRef = null
-            observingService = false
-        }
-    }
 
     fun updateState(newState: SteamSettingsState) {
         _state.value = newState
     }
 
-    fun bindService(service: SteamService, scope: CoroutineScope) {
-        serviceRef = service
-        if (!observingService) {
-            observingService = true
-            observeServiceState(scope)
-            observeAuthState(scope)
-            observeSyncState(scope)
-        }
+    fun observeConnection(scope: CoroutineScope) {
+        if (observingConnection) return
+        observingConnection = true
+        observeConnectionState(scope)
+        observeAuthState(scope)
+        observeSyncState(scope)
     }
 
     suspend fun refreshLauncherAvailability(context: Context) = withContext(Dispatchers.IO) {
@@ -331,9 +315,7 @@ class SteamSettingsDelegate @Inject constructor(
                 }
             }
 
-            if (!bound) {
-                tryBindService(context)
-            }
+            observeConnection(scope)
         }
     }
 
@@ -463,25 +445,12 @@ class SteamSettingsDelegate @Inject constructor(
                 error = null
             )
         }
+        observeConnection(scope)
+        steamLibraryManager.syncOnNextSignIn()
         val intent = Intent(context, SteamService::class.java).apply {
             putExtra(SteamService.EXTRA_CONNECT_FOR_AUTH, true)
         }
         context.startService(intent)
-        tryBindService(context)
-    }
-
-    private fun tryBindService(context: Context) {
-        if (bound) return
-        val intent = Intent(context, SteamService::class.java)
-        context.startService(intent)
-        bound = context.bindService(intent, serviceConnection, Context.BIND_AUTO_CREATE)
-    }
-
-    fun unbindService(context: Context) {
-        if (bound) {
-            context.unbindService(serviceConnection)
-            bound = false
-        }
     }
 
     fun startQrAuth() {
@@ -492,96 +461,54 @@ class SteamSettingsDelegate @Inject constructor(
     fun cancelQrAuth() {
         pendingQrAuth = false
         qrConnectWatchdog?.cancel()
+        steamLibraryManager.cancelSyncOnNextSignIn()
         steamAuthManager.cancelQrAuth()
     }
 
     fun syncLibrary(context: Context, scope: CoroutineScope) {
+        observeConnection(scope)
         scope.launch {
             _state.update { it.copy(syncState = LibrarySyncState.SyncingLicenses) }
-
-            val service = serviceRef
-            val isConnected = service?.state?.value?.connectionState == SteamConnectionState.LOGGED_IN
-
-            if (!isConnected) {
-                pendingSync = true
-                val intent = Intent(context, SteamService::class.java).apply {
-                    putExtra(SteamService.EXTRA_FORCE_CONNECT, true)
-                }
-                context.startService(intent)
-                if (!bound) tryBindService(context)
-
-                val deadline = System.currentTimeMillis() + 30_000L
-                while (System.currentTimeMillis() < deadline) {
-                    val current = serviceRef?.state?.value?.connectionState
-                    if (current == SteamConnectionState.LOGGED_IN) break
-                    kotlinx.coroutines.delay(500)
-                }
-                pendingSync = false
-
-                val finalState = serviceRef?.state?.value?.connectionState
-                if (finalState != SteamConnectionState.LOGGED_IN) {
-                    _state.update {
-                        it.copy(
-                            syncState = LibrarySyncState.Error(
-                                messageRes = R.string.notif_steam_sync_error_could_not_connect_sync,
-                                message = context.getString(R.string.notif_steam_sync_error_could_not_connect_sync)
-                            )
-                        )
-                    }
-                    return@launch
-                }
-            }
-
+            if (!connectForSync(context, R.string.notif_steam_sync_error_could_not_connect_sync)) return@launch
             steamLibraryManager.forceSync()
         }
     }
 
     fun forceSyncLibraryWithOverwrite(context: Context, scope: CoroutineScope) {
+        observeConnection(scope)
         scope.launch {
             _state.update { it.copy(syncState = LibrarySyncState.SyncingLicenses) }
-
-            val service = serviceRef
-            val isConnected = service?.state?.value?.connectionState == SteamConnectionState.LOGGED_IN
-
-            if (!isConnected) {
-                pendingSync = true
-                val intent = Intent(context, SteamService::class.java).apply {
-                    putExtra(SteamService.EXTRA_FORCE_CONNECT, true)
-                }
-                context.startService(intent)
-                if (!bound) tryBindService(context)
-
-                val deadline = System.currentTimeMillis() + 30_000L
-                while (System.currentTimeMillis() < deadline) {
-                    val current = serviceRef?.state?.value?.connectionState
-                    if (current == SteamConnectionState.LOGGED_IN) break
-                    kotlinx.coroutines.delay(500)
-                }
-                pendingSync = false
-
-                val finalState = serviceRef?.state?.value?.connectionState
-                if (finalState != SteamConnectionState.LOGGED_IN) {
-                    _state.update {
-                        it.copy(
-                            syncState = LibrarySyncState.Error(
-                                messageRes = R.string.notif_steam_sync_error_could_not_connect_overwrite,
-                                message = context.getString(R.string.notif_steam_sync_error_could_not_connect_overwrite)
-                            )
-                        )
-                    }
-                    return@launch
-                }
-            }
-
+            if (!connectForSync(context, R.string.notif_steam_sync_error_could_not_connect_overwrite)) return@launch
             steamLibraryManager.forceSyncWithOverwrite()
         }
+    }
+
+    private suspend fun connectForSync(context: Context, @StringRes failureRes: Int): Boolean {
+        if (steamConnection.status.value.connectionState == SteamConnectionState.LOGGED_IN) return true
+        pendingSync = true
+        val intent = Intent(context, SteamService::class.java).apply {
+            putExtra(SteamService.EXTRA_FORCE_CONNECT, true)
+        }
+        context.startService(intent)
+        val connected = steamConnection.acquire(SteamService.FORCE_CONNECT_TIMEOUT_MS)
+        pendingSync = false
+        if (!connected) {
+            _state.update {
+                it.copy(
+                    syncState = LibrarySyncState.Error(
+                        messageRes = failureRes,
+                        message = context.getString(failureRes)
+                    )
+                )
+            }
+        }
+        return connected
     }
 
     fun disconnectSteam(context: Context, scope: CoroutineScope) {
         scope.launch {
             steamAuthManager.logout()
-            serviceRef?.disconnect()
-            unbindService(context)
+            withContext(Dispatchers.IO) { steamConnection.disconnect() }
             context.stopService(Intent(context, SteamService::class.java))
             _state.update {
                 it.copy(
@@ -670,6 +597,7 @@ class SteamSettingsDelegate @Inject constructor(
     private fun failQrConnect() {
         pendingQrAuth = false
         qrConnectWatchdog?.cancel()
+        steamLibraryManager.cancelSyncOnNextSignIn()
         qrConnectFailure = qrConnectFailureMessage
         _state.update {
             it.copy(
@@ -679,18 +607,17 @@ class SteamSettingsDelegate @Inject constructor(
                 authPolling = false
             )
         }
-        val service = serviceRef ?: return
-        bindScope?.launch(Dispatchers.IO) { service.disconnect() }
+        bindScope?.launch(Dispatchers.IO) { steamConnection.disconnect() }
     }
 
-    private fun observeServiceState(scope: CoroutineScope) {
+    private fun observeConnectionState(scope: CoroutineScope) {
         scope.launch {
-            serviceRef?.state?.collect { serviceState ->
+            steamConnection.status.collect { connection ->
                 if (pendingQrAuth) {
-                    when (serviceState.connectionState) {
+                    when (connection.connectionState) {
                         SteamConnectionState.CONNECTING -> sawQrConnectAttempt = true
                         SteamConnectionState.DISCONNECTED ->
-                            if (sawQrConnectAttempt && serviceState.error != null) failQrConnect()
+                            if (sawQrConnectAttempt && connection.error != null) failQrConnect()
                         else -> Unit
                     }
                 }
@@ -702,26 +629,25 @@ class SteamSettingsDelegate @Inject constructor(
                 }
                 _state.update {
                     val suppressState = pendingQrAuth || pendingSync ||
-                        (serviceState.connectionState == SteamConnectionState.DISCONNECTED &&
+                        (connection.connectionState == SteamConnectionState.DISCONNECTED &&
                             it.connectionState == SteamConnectionState.LOGGED_IN)
 
                     val effectiveConnection = if (suppressState)
                         it.connectionState
                     else
-                        serviceState.connectionState
+                        connection.connectionState
 
                     val showError = !suppressState &&
-                        serviceState.error != null &&
+                        connection.error != null &&
                         (it.authPolling || it.qrUrl != null)
 
                     it.copy(
                         connectionState = effectiveConnection,
-                        username = serviceState.username ?: it.username,
-                        error = if (showError) serviceState.error else null
+                        error = if (showError) connection.error else null
                     )
                 }
 
-                if (serviceState.connectionState == SteamConnectionState.CONNECTED && pendingQrAuth) {
+                if (connection.connectionState == SteamConnectionState.CONNECTED && pendingQrAuth) {
                     pendingQrAuth = false
                     qrConnectWatchdog?.cancel()
                     steamAuthManager.startQrAuth()

@@ -7,7 +7,7 @@ data class SamplePoint(val x: Int, val y: Int)
 
 /**
  * The points a cover leaves open to see the screen beneath it: a grid every [spacingPx] pixels,
- * centred so the margins on opposite edges match.
+ * centred with equal margins on opposite edges.
  */
 fun coverSampleGrid(widthPx: Int, heightPx: Int, spacingPx: Int): List<SamplePoint> {
     if (widthPx <= 0 || heightPx <= 0 || spacingPx <= 0) return emptyList()

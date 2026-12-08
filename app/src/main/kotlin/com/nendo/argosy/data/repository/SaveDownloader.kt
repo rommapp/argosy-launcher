@@ -1,7 +1,9 @@
 package com.nendo.argosy.data.repository
 
 import android.content.Context
+import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.EmulatorResolver
+import com.nendo.argosy.data.emulator.RetroArchPathResolver
 import com.nendo.argosy.data.emulator.GameCubeHeaderParser
 import com.nendo.argosy.data.emulator.SavePathConfig
 import com.nendo.argosy.data.emulator.SavePathRegistry
@@ -204,6 +206,10 @@ class SaveDownloader @Inject constructor(
         val emulatorPackage = emulatorResolver.getEmulatorPackageForGame(gameId, game.platformId, game.platformSlug)
         val cachedLocalPath = LiveSavePath.forPackage(syncEntity, emulatorPackage)
         val preferredCore = client.resolveCoreForGame(game, resolvedEmulatorId)
+        if (!RetroArchPathResolver.syncsSaves(resolvedEmulatorId, preferredCore, game.platformSlug)) {
+            Logger.info(TAG, "[SaveSync] DOWNLOAD gameId=$gameId | RetroArch core $preferredCore has no save sync; skipped")
+            return@withContext SaveSyncResult.NoSaveFound
+        }
 
         val saveInfoResponse = try {
             if (deviceId != null) api.getSaveWithDevice(saveId, deviceId) else api.getSave(saveId)

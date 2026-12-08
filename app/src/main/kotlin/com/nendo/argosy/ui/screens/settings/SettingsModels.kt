@@ -11,6 +11,9 @@ import com.nendo.argosy.ui.common.DisplayText
 import com.nendo.argosy.ui.components.TextEntryFocus
 import com.nendo.argosy.ui.screens.settings.search.SettingsSearchState
 import com.nendo.argosy.ui.components.TextEntryRow
+import com.nendo.argosy.hardware.ClockLimits
+import com.nendo.argosy.ui.components.tuning.ClockLimitRow
+import com.nendo.argosy.ui.components.tuning.toClockLimits
 import com.nendo.argosy.core.emulator.EmulatorDownloadState
 import com.nendo.argosy.data.cache.GradientExtractionConfig
 import com.nendo.argosy.ui.common.GradientExtractionResult
@@ -580,27 +583,16 @@ data class PerformanceProfileRow(
     val usable: Boolean
 )
 
-data class PerformanceLimitRow(
-    val cpus: List<Int>,
-    val isGpu: Boolean,
-    val steps: List<Int>,
-    val index: Int
-) {
-    val value: Int get() = steps[index]
-    val isStock: Boolean get() = index == steps.lastIndex
-}
-
 data class PerformanceProfileEditorState(
     val profileId: String,
     val name: String,
-    val limits: List<PerformanceLimitRow>,
+    val limits: List<ClockLimitRow>,
     val savedIndices: List<Int>,
     val saving: Boolean = false,
     val showDiscardPrompt: Boolean = false
 ) {
     val dirty: Boolean get() = limits.map { it.index } != savedIndices
-    val cpuMaxKhz: List<Int> get() = limits.filterNot { it.isGpu }.map { it.value }
-    val gpuMaxHz: Int get() = limits.first { it.isGpu }.value
+    val clockLimits: ClockLimits get() = limits.toClockLimits()
 }
 
 enum class PerformanceProfileAction(@StringRes val labelRes: Int) {

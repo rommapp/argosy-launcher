@@ -34,7 +34,8 @@ class SteamAddGameLauncherTest {
         steamIgdbResolver = mockk(relaxed = true),
         steamPathResolver = mockk(relaxed = true),
         storagePrefs = mockk(relaxed = true),
-        gameNativeStoreSync = mockk(relaxed = true)
+        gameNativeStoreSync = mockk(relaxed = true),
+        steamConnection = mockk(relaxed = true)
     )
 
     private fun addFrom(launcherPackage: String?) {

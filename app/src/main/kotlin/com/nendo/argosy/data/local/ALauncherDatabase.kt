@@ -204,7 +204,7 @@ import com.nendo.argosy.data.local.entity.SteamLicenseEntity
         com.nendo.argosy.data.local.entity.PerformanceProfileEntity::class,
         com.nendo.argosy.data.local.entity.PerformanceProfileAssignmentEntity::class
     ],
-    version = 243,
+    version = 244,
     exportSchema = true
 )
 @TypeConverters(Converters::class)

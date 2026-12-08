@@ -21,12 +21,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /**
- * Debug-only seam for performance profiles before their UI exists, logged under `ProfileHarness`.
- *
- * `am broadcast -n com.nendo.argosy.debug/com.nendo.argosy.debugtools.PerformanceProfileHarnessReceiver`
- * with `--es op tuning --ez on <bool>`, `--es op save --es id <id> --es cpu <kHz,...> --ei gpu <Hz>
- * [--es mode <MODE>] [--ei fan <value>] [--ei duty <value>]`, `--es op assign --es tier <token>
- * --es key <scope> [--es id <id>]` (no id unassigns), or `--es op state`.
+ * Debug broadcast receiver for performance profiles, logged under `ProfileHarness`.
  */
 class PerformanceProfileHarnessReceiver : BroadcastReceiver() {
 

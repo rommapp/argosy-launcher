@@ -9,14 +9,15 @@ import coil.imageLoader
 import coil.request.ImageRequest
 import com.nendo.argosy.data.emulator.PresenceEventKind
 import com.nendo.argosy.ui.common.fileImageModel
-import com.nendo.argosy.data.local.dao.GameArtDao
-import com.nendo.argosy.data.local.dao.resolved
+import com.nendo.argosy.data.repository.GameRepository
+import coil.request.ErrorResult
 import com.nendo.argosy.data.emulator.cover.CoverDrop
 import com.nendo.argosy.data.emulator.cover.CoverTick
 import com.nendo.argosy.data.emulator.cover.LaunchCoverProfile
 import com.nendo.argosy.data.emulator.cover.LaunchCoverProfiles
 import com.nendo.argosy.data.emulator.cover.RawScreenCapture
 import com.nendo.argosy.data.emulator.cover.coverDrop
+import com.nendo.argosy.data.emulator.cover.holdsUntilGameDraws
 import com.nendo.argosy.domain.model.LaunchProgress
 import com.nendo.argosy.domain.model.LaunchStep
 import com.nendo.argosy.ui.components.launch.LaunchStatusPhase
@@ -38,18 +39,16 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Covers an external emulator's start with the launch content. The cover goes up as the
- * emulator's window is requested and stays [STATIC_COVER_MS]. On a rooted device, for an emulator
- * with a [LaunchCoverProfile], it stays over the emulator's own screens until the log shows the
- * game's screen (falling back to them after [GAME_SCREEN_LIMIT_MS], when one may be waiting on the
- * player), then from the started executable until [coverDrop] gives a reason to come down.
+ * Covers an external emulator's start with the launch content for [STATIC_COVER_MS]. On a rooted
+ * single-display device, for an emulator with a [LaunchCoverProfile], it covers until the log
+ * shows the game's screen, then from the started executable until [coverDrop] gives a reason.
  */
 @Singleton
 class ExternalLaunchCover @Inject constructor(
     @ApplicationContext private val context: Context,
     private val window: LaunchCoverWindow,
     private val permissionHelper: PermissionHelper,
-    private val gameArtDao: GameArtDao
+    private val gameRepository: GameRepository
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var job: Job? = null
@@ -83,15 +82,19 @@ class ExternalLaunchCover @Inject constructor(
     ) {
         val displayId = DualScreenManagerHolder.instance?.emulatorDisplayId ?: Display.DEFAULT_DISPLAY
         val art = CoverArt(
-            coverPath = progress.gameId?.let { gameId ->
-                withContext(Dispatchers.IO) { runCatching { gameArtDao.resolved(gameId).coverPath }.getOrNull() }
-            },
+            coverPath = progress.gameId?.let { gameRepository.coverPath(it) },
             backdropPath = backdropPath
         )
         preload(listOfNotNull(art.backdropPath, art.coverPath))
         if (!window.show(displayId, progress, art, sampling = false, status = LaunchStatusPhase.STARTING)) return
         val profile = LaunchCoverProfiles.forPackage(emulatorPackage)
-        if (profile == null || !RootShell.isAvailable) {
+        val holds = holdsUntilGameDraws(
+            hasProfile = profile != null,
+            rooted = RootShell.isAvailable,
+            singleDisplay = DualScreenManagerHolder.instance?.isDualScreenDevice?.value != true,
+            onDefaultDisplay = displayId == Display.DEFAULT_DISPLAY
+        )
+        if (profile == null || !holds) {
             delay(STATIC_COVER_MS)
             window.fade()
             return
@@ -176,7 +179,8 @@ class ExternalLaunchCover @Inject constructor(
         withTimeoutOrNull(PRELOAD_LIMIT_MS) {
             paths.forEach { path ->
                 val request = ImageRequest.Builder(context).data(fileImageModel(path)).build()
-                runCatching { context.imageLoader.execute(request) }
+                val result = context.imageLoader.execute(request)
+                if (result is ErrorResult) Logger.warn(TAG, "preload: $path could not be decoded", result.throwable)
             }
         }
     }

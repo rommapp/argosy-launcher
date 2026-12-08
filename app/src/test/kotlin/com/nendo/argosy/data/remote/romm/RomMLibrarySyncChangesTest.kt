@@ -165,6 +165,7 @@ class RomMLibrarySyncChangesTest {
 
     @Test
     fun `a full pass runs the steam pass even when every platform has sync turned off`() = runTest {
+        coEvery { overlayWriter.activeOwnerId() } returns OWNER
         coEvery { preferencesRepository.getSyncResumeGeneration() } returns null
         coEvery { platformDao.getById(1L) } returns mockk<PlatformEntity>(relaxed = true) {
             every { syncEnabled } returns false
@@ -172,22 +173,34 @@ class RomMLibrarySyncChangesTest {
 
         service.syncLibrary()
 
-        coVerify(exactly = 1) { steamLibrarySync.pull(api) }
+        coVerify(exactly = 1) { steamLibrarySync.pull(api, OWNER) }
     }
 
     @Test
     fun `the changes pass runs the steam pass too`() = runTest {
+        coEvery { overlayWriter.activeOwnerId() } returns OWNER
         coEvery { api.getRoms(any()) } returns Response.success(RomMRomPage(items = emptyList(), total = 0))
 
         service.syncLibraryChanges(since)
 
-        coVerify(exactly = 1) { steamLibrarySync.pull(api) }
+        coVerify(exactly = 1) { steamLibrarySync.pull(api, OWNER) }
+    }
+
+    @Test
+    fun `the steam pass never runs without a signed-in account`() = runTest {
+        coEvery { api.getRoms(any()) } returns Response.success(RomMRomPage(items = emptyList(), total = 0))
+
+        service.syncLibraryChanges(since)
+
+        coVerify(exactly = 0) { steamLibrarySync.pull(any(), any()) }
     }
 
     @Test
     fun `the steam pass removes rows synced from the physical roms it lists and never a steam row`() = runTest {
+        coEvery { overlayWriter.activeOwnerId() } returns OWNER
         coEvery { api.getRoms(any()) } returns Response.success(RomMRomPage(items = emptyList(), total = 0))
-        coEvery { steamLibrarySync.pull(api) } returns setOf(50L, 51L)
+        coEvery { steamLibrarySync.pull(api, OWNER) } returns
+            listOf(rom(id = 50L).copy(isPhysical = true), rom(id = 51L).copy(isPhysical = true))
         coEvery { gameDao.getByRommId(50L) } returns row(id = 8L, rommId = 50L, source = GameSource.ROMM_REMOTE)
         coEvery { gameDao.getByRommId(51L) } returns
             row(id = 9L, rommId = 51L, source = GameSource.STEAM, steamAppId = 620L)
@@ -200,8 +213,9 @@ class RomMLibrarySyncChangesTest {
 
     @Test
     fun `a failed steam listing removes nothing`() = runTest {
+        coEvery { overlayWriter.activeOwnerId() } returns OWNER
         coEvery { api.getRoms(any()) } returns Response.success(RomMRomPage(items = emptyList(), total = 0))
-        coEvery { steamLibrarySync.pull(api) } returns null
+        coEvery { steamLibrarySync.pull(api, OWNER) } returns null
 
         service.syncLibraryChanges(since)
 
@@ -211,8 +225,9 @@ class RomMLibrarySyncChangesTest {
     @Test
     fun `the steam pass never writes a rom id onto a steam row`() = runTest {
         val steamRow = row(id = 9L, rommId = 0L, source = GameSource.STEAM, steamAppId = 620L).copy(rommId = null)
+        coEvery { overlayWriter.activeOwnerId() } returns OWNER
         coEvery { api.getRoms(any()) } returns Response.success(RomMRomPage(items = emptyList(), total = 0))
-        coEvery { steamLibrarySync.pull(api) } returns setOf(51L)
+        coEvery { steamLibrarySync.pull(api, OWNER) } returns listOf(rom(id = 51L).copy(isPhysical = true))
         coEvery { gameDao.getById(9L) } returns steamRow
         coEvery { gameDao.getBySteamAppId(620L) } returns steamRow
 

@@ -30,11 +30,10 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Sends one Steam Cloud backup to RomM for a `romm_steam_games` record. A server that takes
- * snapshots and has not refused a `rom_id` channel gets a snapshot on the physical game's default
- * channel. Every other server gets a legacy save whose file name carries the backup time, one save
- * per backup. A refusal naming `rom_file_id` is remembered for the server and the same backup goes
- * out as a legacy save.
+ * Sends one Steam Cloud backup to RomM for a `romm_steam_games` record: a snapshot on the
+ * physical game's default channel when the server takes snapshots and accepts `rom_id` channels,
+ * a legacy save named with the backup time on any other server. Returns true once the server
+ * holds it.
  */
 @Singleton
 class SteamSaveBackupUploader @Inject constructor(
@@ -126,8 +125,12 @@ class SteamSaveBackupUploader @Inject constructor(
         }
 
     private suspend fun channelFor(api: RomMApi, romId: Long): ChannelLookup {
-        val listed = runCatching { api.listPhysicalGameChannels(listOf(romId)) }.getOrElse {
-            Logger.warn(TAG, "channel: listing for rom $romId failed: ${it.message}")
+        val listed = try {
+            api.listPhysicalGameChannels(listOf(romId))
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Logger.warn(TAG, "channel: listing for rom $romId failed: ${e.message}")
             return ChannelLookup.Failed
         }
         val channels = listed.body()?.takeIf { listed.isSuccessful } ?: run {
@@ -140,10 +143,12 @@ class SteamSaveBackupUploader @Inject constructor(
         }
         channels.firstOrNull { it.isOwn && it.romId == romId && SnapshotChannels.isDefaultLabel(it.label) }
             ?.let { return ChannelLookup.Found(it) }
-        val created = runCatching {
+        val created = try {
             api.postChannel(RomMChannelCreate.forPhysicalGame(romId, SnapshotChannels.DEFAULT_LABEL))
-        }.getOrElse {
-            Logger.warn(TAG, "channel: creating for rom $romId failed: ${it.message}")
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Logger.warn(TAG, "channel: creating for rom $romId failed: ${e.message}")
             return ChannelLookup.Failed
         }
         created.body()?.takeIf { created.isSuccessful }?.let { return ChannelLookup.Found(it) }

@@ -32,12 +32,10 @@ val ArrivalAlpha = SemanticsPropertyKey<Float>("ArrivalAlpha")
 private var SemanticsPropertyReceiver.arrivalAlpha by ArrivalAlpha
 
 /**
- * A full-size cover over the game carrying the launch content, [gameTitle] and [coverPath] (or the
- * cover art of [gameId]) on the theme backdrop, as the launcher's overlay last showed them. Opaque until
- * [revealed], then fading off over [ComponentDefaults.LaunchOverlay.arrivalMs] at an even rate per
- * frame. The game's SurfaceView ignores View alpha, so the game fades in by this cover fading out.
- * Reduced motion reveals at once. It takes no input and draws nothing once clear, or before
- * [contentReady].
+ * A full-size cover over the game with the launch content: [gameTitle] and [coverPath] or the cover
+ * art of [gameId], over [backdropPath] or the theme backdrop. Opaque until [revealed], then fades
+ * out linearly over [ComponentDefaults.LaunchOverlay.arrivalMs], or at once under reduced motion.
+ * Takes no input and draws nothing before [contentReady] or once clear.
  */
 @Composable
 fun GameArrival(

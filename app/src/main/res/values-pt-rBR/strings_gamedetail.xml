@@ -319,6 +319,7 @@
     <!-- Second line under that heading. "RetroArch" is the name of another app; leave it
          untranslated. -->
     <string name="gamedetail_core_picker_subtitle">Os núcleos devem ser instalados no RetroArch primeiro</string>
+    <string name="gamedetail_core_picker_no_save_sync_desc">Sem sincronização de saves</string>
     <!-- First row of the core picker. Verb phrase: falls back to whatever core the platform is set
          to use. -->
     <string name="gamedetail_core_picker_platform_default">Usar o padrão da plataforma</string>
@@ -958,16 +959,23 @@
     <string name="gamedetail_steam_backups_back_up_now">Fazer backup agora</string>
     <string name="gamedetail_steam_backups_backing_up">Fazendo backup&#8230;</string>
     <string name="gamedetail_steam_backups_empty">Nenhum backup neste dispositivo</string>
-    <string name="gamedetail_steam_backups_load_failed">Não foi possível ler os backups deste dispositivo</string>
+    <string name="gamedetail_steam_backups_load_failed">Não foi possível ler os backups deste dispositivo. Abra a lista novamente.</string>
     <string name="gamedetail_steam_backups_result_backed_up">Backup feito</string>
     <string name="gamedetail_steam_backups_result_current">Já está atualizado</string>
     <string name="gamedetail_steam_backups_result_no_cloud_files">O Steam Cloud não tem arquivos deste jogo</string>
     <string name="gamedetail_steam_backups_result_in_progress">Um backup já está em andamento</string>
-    <string name="gamedetail_steam_backups_result_not_connected">O Steam não está conectado</string>
-    <string name="gamedetail_steam_backups_result_failed">Falha no backup</string>
-    <string name="gamedetail_steam_backups_delete_title">Excluir backup</string>
+    <string name="gamedetail_steam_backups_result_not_connected">O Steam não está conectado. Entre na Steam e tente novamente.</string>
+    <string name="gamedetail_steam_backups_result_romm_signed_out">Nenhuma conta do RomM conectada. Entre no RomM e tente novamente.</string>
+    <string name="gamedetail_steam_backups_result_not_on_server">Este jogo ainda não está no RomM. Sincronize a biblioteca e tente novamente.</string>
+    <string name="gamedetail_steam_backups_result_cloud_failed">Não foi possível ler o Steam Cloud. Verifique a conexão e tente novamente.</string>
+    <string name="gamedetail_steam_backups_result_cache_failed">Não foi possível salvar o backup neste dispositivo. Verifique o espaço livre e tente novamente.</string>
+    <string name="gamedetail_steam_backups_result_upload_failed">Mantido neste dispositivo, não enviado ao RomM. Verifique a conexão com o RomM e tente novamente.</string>
+    <string name="gamedetail_steam_backups_result_failed">Falha no backup. Verifique as conexões com o Steam e o RomM e tente novamente.</string>
+    <string name="gamedetail_steam_backups_delete_title">Excluir backup?</string>
     <string name="gamedetail_steam_backups_delete_message">Exclui o backup de %1$s deste dispositivo.</string>
     <string name="gamedetail_steam_backups_delete_confirm">Excluir</string>
     <string name="gamedetail_steam_backups_delete_cancel">Cancelar</string>
-    <string name="gamedetail_steam_backups_delete_failed">Não foi possível excluir o backup</string>
+    <string name="gamedetail_steam_backups_delete_failed">Não foi possível excluir o backup. Tente novamente.</string>
+    <string name="gamedetail_steam_backups_hint_delete">Excluir</string>
+    <string name="gamedetail_steam_backups_delete_description">Excluir backup</string>
 </resources>

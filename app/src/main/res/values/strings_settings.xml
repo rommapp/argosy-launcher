@@ -163,13 +163,16 @@
     <string name="settings_main_performance_profiles_title">Performance Profiles</string>
     <!-- Subtitle of that row while Performance Tuning is off: the device runs its own power modes. -->
     <string name="settings_main_performance_profiles_subtitle_off">Uses the device\'s own modes</string>
+    <!-- "core" is the emulation core a game runs on, not a CPU core. "saved" means stored performance limits, not a game save. -->
     <string name="settings_main_performance_profiles_subtitle_on">CPU and GPU limits, saved as profiles per game, core or platform</string>
 
     <!-- ===== Performance Profiles section ===== -->
     <string name="settings_perf_profiles_tuning_title">Performance Tuning</string>
+    <!-- "saved" means stored performance limits, not a game save. -->
     <string name="settings_perf_profiles_tuning_subtitle">Apply saved CPU and GPU limits while a game runs</string>
     <!-- Row choosing the profile used when no game, core or platform has one assigned. -->
     <string name="settings_perf_profiles_default_title">Default Profile</string>
+    <!-- "core" is the emulation core a game runs on, not a CPU core. -->
     <string name="settings_perf_profiles_default_subtitle">Used when no game, core or platform has its own</string>
     <!-- Default Profile choice: no profile, the device keeps its own settings. -->
     <string name="settings_perf_profiles_default_none">None</string>
@@ -183,6 +186,7 @@
     <string name="settings_perf_profiles_summary_separator" translatable="false">" &#183; "</string>
     <!-- Shown instead of the limits for a profile saved on other hardware. %1$s is that device's model name. -->
     <string name="settings_perf_profiles_made_on">Made on %1$s</string>
+    <!-- "save" is a verb: store the edited performance limits, not a game save. -->
     <string name="settings_perf_profiles_empty">Move a limit in the editor or the quick panel and save to make your own profile.</string>
     <string name="settings_perf_profiles_new_title">New Profile</string>
     <string name="settings_perf_profiles_new_subtitle">Start from the limits the device holds now</string>
@@ -195,31 +199,34 @@
     <string name="settings_perf_profiles_action_rename">Rename</string>
     <string name="settings_perf_profiles_action_duplicate">Duplicate</string>
     <string name="settings_perf_profiles_action_delete">Delete</string>
-    <string name="settings_perf_profiles_rename_title">Rename Profile</string>
+    <string name="settings_perf_profiles_rename_title">Rename profile</string>
     <string name="settings_perf_profiles_rename_label">Name</string>
-    <!-- Confirm button of the rename dialog. Verb. -->
+    <!-- Confirm button of the rename dialog. Verb: stores the new profile name, not a game save. -->
     <string name="settings_perf_profiles_rename_confirm">Save</string>
     <string name="settings_perf_profiles_rename_cancel">Cancel</string>
-    <string name="settings_perf_profiles_delete_title">Delete Profile?</string>
-    <!-- %1$s is the profile name. -->
+    <string name="settings_perf_profiles_delete_title">Delete profile?</string>
+    <!-- %1$s is the profile name. "cores" are emulation cores, not CPU cores. -->
     <string name="settings_perf_profiles_delete_message">%1$s will be deleted. Games, cores and platforms that use it fall back to the next profile in line.</string>
     <string name="settings_perf_profiles_delete_confirm">Delete</string>
 
     <!-- ===== Performance profile editor ===== -->
-    <!-- Label of a CPU limit row covering several cores, e.g. "Cores 0-2". -->
+    <!-- Label of a CPU limit row covering several CPU cores of the device, not emulation cores,
+         e.g. "Cores 0-2". -->
     <string name="settings_perf_editor_limit_cores">Cores %1$d-%2$d</string>
+    <!-- Label of a CPU limit row covering one CPU core of the device, not an emulation core, e.g. "Core 3". %1$d is the core number. -->
     <string name="settings_perf_editor_limit_core">Core %1$d</string>
     <string name="settings_perf_editor_limit_gpu">GPU</string>
     <string name="settings_perf_editor_limit_ghz">%1$s GHz</string>
     <string name="settings_perf_editor_limit_mhz">%1$d MHz</string>
     <!-- A clock limit left at the factory maximum. Adjective. -->
     <string name="settings_perf_editor_limit_stock">Stock</string>
-    <!-- Row that writes the edited limits into the profile. Verb. -->
+    <!-- Row that writes the edited limits into the profile. Verb, not a game save. -->
     <string name="settings_perf_editor_save_title">Save</string>
     <string name="settings_perf_editor_save_subtitle_dirty">Write these limits into the profile</string>
+    <!-- "unsaved" refers to edited performance limits, not a game save. -->
     <string name="settings_perf_editor_save_subtitle_clean">No unsaved changes</string>
     <string name="settings_perf_editor_discard_title">Discard changes?</string>
-    <!-- %1$s is the profile name. -->
+    <!-- %1$s is the profile name. "saved" means the profile's stored limits, not a game save. -->
     <string name="settings_perf_editor_discard_message">The limits you changed on %1$s go back to what was saved.</string>
     <string name="settings_perf_editor_discard_confirm">Discard</string>
     <string name="settings_perf_editor_discard_keep">Keep editing</string>
@@ -3579,6 +3586,8 @@
     <string name="settings_platform_core_default">Default</string>
     <!-- Small tag beside that row saying the engine supports online play. Noun. -->
     <string name="settings_platform_core_netplay_tag">Netplay</string>
+    <!-- Accessibility description of the icon shown when the selected RetroArch core's saves are not synced to the server. -->
+    <string name="settings_platform_core_no_save_sync_desc">No save sync</string>
     <!-- Row title. Noun phrase: which file ending is preferred for this console. -->
     <string name="settings_platform_extension_title">File Extension</string>
     <!-- Value of that row when none is preferred. Adjective used as a noun. -->

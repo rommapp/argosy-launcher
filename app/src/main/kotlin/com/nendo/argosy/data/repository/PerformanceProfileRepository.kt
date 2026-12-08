@@ -83,8 +83,7 @@ class PerformanceProfileRepository internal constructor(
             performanceMode = performanceMode,
             fanMode = fanMode,
             fanDuty = fanDuty,
-            refreshRateHz = refreshRateHz,
-            targetFps = targetFps
+            refreshRateHz = refreshRateHz
         )
 
         private fun PerformanceProfile.toEntity(createdAt: Long) = PerformanceProfileEntity(
@@ -98,7 +97,6 @@ class PerformanceProfileRepository internal constructor(
             fanMode = fanMode,
             fanDuty = fanDuty,
             refreshRateHz = refreshRateHz,
-            targetFps = targetFps,
             createdAt = createdAt
         )
     }

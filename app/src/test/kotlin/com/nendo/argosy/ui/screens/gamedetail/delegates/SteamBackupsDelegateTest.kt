@@ -7,10 +7,14 @@ import com.nendo.argosy.data.local.entity.SaveCacheEntity
 import com.nendo.argosy.data.local.entity.SteamAccountEntity
 import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.platform.LocalPlatformIds
+import com.nendo.argosy.data.preferences.SyncPreferences
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.remote.romm.RomMSteamBinding
+import com.nendo.argosy.data.remote.romm.SteamBindingGap
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.data.repository.SaveCacheManager
 import com.nendo.argosy.data.steam.SteamAuthManager
+import com.nendo.argosy.data.steam.SteamConnectionManager
 import com.nendo.argosy.data.sync.steam.SteamBackupOutcome
 import com.nendo.argosy.data.sync.steam.SteamBackupTrigger
 import com.nendo.argosy.data.sync.steam.SteamSaveBackupService
@@ -22,7 +26,9 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
@@ -43,11 +49,17 @@ class SteamBackupsDelegateTest {
     private val caches = MutableStateFlow<List<SaveCacheEntity>>(emptyList())
 
     private val steamGameDao = mockk<RommSteamGameDao>().also { dao ->
-        coEvery { dao.getBySteamAppId(any()) } answers { records.value.firstOrNull { it.steamAppId == firstArg<Long>() } }
-        every { dao.observeBySteamAppId(any()) } answers {
-            val appId = firstArg<Long>()
+        coEvery { dao.getBySteamAppId(OWNER, any()) } answers {
+            records.value.firstOrNull { it.steamAppId == secondArg<Long>() }
+        }
+        every { dao.observeBySteamAppId(OWNER, any()) } answers {
+            val appId = secondArg<Long>()
             records.map { all -> all.firstOrNull { it.steamAppId == appId } }
         }
+    }
+    private val syncPreferences = mockk<SyncPreferencesRepository>().also { prefs ->
+        coEvery { prefs.getRommUserId() } returns OWNER
+        every { prefs.preferences } returns flowOf(SyncPreferences(rommUserId = OWNER))
     }
     private val auth = mockk<SteamAuthManager>().also { manager ->
         coEvery { manager.getActiveAccount() } answers { account.takeIf { signedIn.value } }
@@ -60,12 +72,16 @@ class SteamBackupsDelegateTest {
         every { manager.getCachesForGame(any()) } returns caches
     }
     private val backupService = mockk<SteamSaveBackupService>()
+    private val steamConnection = mockk<SteamConnectionManager>().also { connection ->
+        every { connection.warm() } returns Unit
+    }
 
     private val delegate = SteamBackupsDelegate(
         gameRepository = gameRepository,
-        binding = RomMSteamBinding(steamGameDao, auth),
+        binding = RomMSteamBinding(steamGameDao, auth, syncPreferences),
         saveCacheManager = saveCacheManager,
         backupService = backupService,
+        steamConnection = steamConnection,
         notificationManager = mockk(relaxed = true),
         soundManager = mockk(relaxed = true)
     )
@@ -84,7 +100,13 @@ class SteamBackupsDelegateTest {
     ).also { games[id] = it }
 
     private fun record(appId: Long = APP_ID) {
-        records.value = records.value + RommSteamGameEntity(rommId = 50L, steamAppId = appId, name = "Portal", rommPlatformId = 9L)
+        records.value = records.value + RommSteamGameEntity(
+            ownerUserId = OWNER,
+            rommId = 50L,
+            steamAppId = appId,
+            name = "Portal",
+            rommPlatformId = 9L
+        )
     }
 
     private fun cache(id: Long, cachedAt: Long, emulatorId: String = STEAM_CLOUD, size: Long = 1024L) = SaveCacheEntity(
@@ -162,6 +184,21 @@ class SteamBackupsDelegateTest {
         runCurrent()
 
         assertFalse(delegate.state.value.visible)
+        verify(exactly = 0) { steamConnection.warm() }
+    }
+
+    @Test
+    fun `opening the list warms the steam connection`() = runTest {
+        game(STEAM_GAME_ID, GameSource.STEAM)
+        record()
+        bound(STEAM_GAME_ID)
+        verify(exactly = 0) { steamConnection.warm() }
+
+        delegate.open()
+        runCurrent()
+
+        assertTrue(delegate.state.value.visible)
+        verify(exactly = 1) { steamConnection.warm() }
     }
 
     @Test
@@ -203,7 +240,8 @@ class SteamBackupsDelegateTest {
         delegate.open()
         runCurrent()
 
-        delegate.confirmAt(2)
+        delegate.moveFocus(2)
+        assertTrue(delegate.requestDeleteFocused())
         runCurrent()
         assertEquals(1L, delegate.state.value.pendingDelete?.cacheId)
         coVerify(exactly = 0) { saveCacheManager.deleteCachedSave(any()) }
@@ -218,6 +256,54 @@ class SteamBackupsDelegateTest {
     }
 
     @Test
+    fun `confirming a backup row only focuses it and never starts a delete`() = runTest {
+        game(STEAM_GAME_ID, GameSource.STEAM)
+        record()
+        caches.value = listOf(cache(id = 1, cachedAt = 1_000), cache(id = 2, cachedAt = 2_000))
+        bound(STEAM_GAME_ID)
+        delegate.open()
+        runCurrent()
+
+        delegate.confirmAt(2)
+        assertFalse(delegate.confirmFocused())
+        runCurrent()
+
+        assertEquals(2, delegate.state.value.focusIndex)
+        assertNull(delegate.state.value.pendingDelete)
+        coVerify(exactly = 0) { saveCacheManager.deleteCachedSave(any()) }
+        coVerify(exactly = 0) { backupService.backup(any(), any()) }
+    }
+
+    @Test
+    fun `the row delete affordance asks about that row`() = runTest {
+        game(STEAM_GAME_ID, GameSource.STEAM)
+        record()
+        caches.value = listOf(cache(id = 1, cachedAt = 1_000), cache(id = 2, cachedAt = 2_000))
+        bound(STEAM_GAME_ID)
+        delegate.open()
+        runCurrent()
+
+        delegate.requestDeleteAt(1)
+
+        assertEquals(1, delegate.state.value.focusIndex)
+        assertEquals(2L, delegate.state.value.pendingDelete?.cacheId)
+        coVerify(exactly = 0) { saveCacheManager.deleteCachedSave(any()) }
+    }
+
+    @Test
+    fun `delete is refused on the back up now row`() = runTest {
+        game(STEAM_GAME_ID, GameSource.STEAM)
+        record()
+        caches.value = listOf(cache(id = 1, cachedAt = 1_000))
+        bound(STEAM_GAME_ID)
+        delegate.open()
+        runCurrent()
+
+        assertFalse(delegate.requestDeleteFocused())
+        assertNull(delegate.state.value.pendingDelete)
+    }
+
+    @Test
     fun `backing out of the confirmation deletes nothing and keeps the list open`() = runTest {
         game(STEAM_GAME_ID, GameSource.STEAM)
         record()
@@ -225,7 +311,7 @@ class SteamBackupsDelegateTest {
         bound(STEAM_GAME_ID)
         delegate.open()
         runCurrent()
-        delegate.confirmAt(1)
+        delegate.requestDeleteAt(1)
 
         delegate.dismiss()
         runCurrent()
@@ -270,6 +356,41 @@ class SteamBackupsDelegateTest {
     }
 
     @Test
+    fun `a backup that finds no binding names what is missing`() = runTest {
+        game(STEAM_GAME_ID, GameSource.STEAM)
+        record()
+        coEvery { backupService.backup(STEAM_GAME_ID, SteamBackupTrigger.MANUAL) } returns SteamBackupOutcome.NOT_BOUND
+        bound(STEAM_GAME_ID)
+        delegate.open()
+        runCurrent()
+
+        records.value = emptyList()
+        runCurrent()
+        delegate.backUpNow()
+        runCurrent()
+        assertEquals(SteamBackupResult.NOT_ON_SERVER, delegate.state.value.lastResult)
+
+        signedIn.value = false
+        delegate.backUpNow()
+        runCurrent()
+        assertEquals(SteamBackupResult.STEAM_NOT_CONNECTED, delegate.state.value.lastResult)
+    }
+
+    @Test
+    fun `every binding gap maps to a result with its own next step`() {
+        val expected = mapOf(
+            SteamBindingGap.STEAM_SIGNED_OUT to SteamBackupResult.STEAM_NOT_CONNECTED,
+            SteamBindingGap.ROMM_SIGNED_OUT to SteamBackupResult.ROMM_SIGNED_OUT,
+            SteamBindingGap.NO_SERVER_RECORD to SteamBackupResult.NOT_ON_SERVER,
+            SteamBindingGap.NOT_A_STEAM_GAME to SteamBackupResult.STEAM_NOT_CONNECTED
+        )
+
+        assertEquals(SteamBindingGap.entries.toSet(), expected.keys)
+        expected.forEach { (gap, result) -> assertEquals(gap.name, result, gap.toResult()) }
+        assertEquals(SteamBackupResult.STEAM_NOT_CONNECTED, (null as SteamBindingGap?).toResult())
+    }
+
+    @Test
     fun `every backup outcome maps to the result the user reads`() {
         val expected = mapOf(
             SteamBackupOutcome.BACKED_UP to SteamBackupResult.BACKED_UP,
@@ -277,7 +398,9 @@ class SteamBackupsDelegateTest {
             SteamBackupOutcome.NOTHING_TO_BACK_UP to SteamBackupResult.NO_CLOUD_FILES,
             SteamBackupOutcome.BUSY to SteamBackupResult.IN_PROGRESS,
             SteamBackupOutcome.NOT_BOUND to SteamBackupResult.STEAM_NOT_CONNECTED,
-            SteamBackupOutcome.FAILED to SteamBackupResult.FAILED
+            SteamBackupOutcome.CLOUD_READ_FAILED to SteamBackupResult.CLOUD_READ_FAILED,
+            SteamBackupOutcome.CACHE_FAILED to SteamBackupResult.CACHE_FAILED,
+            SteamBackupOutcome.UPLOAD_FAILED to SteamBackupResult.UPLOAD_FAILED
         )
 
         assertEquals(SteamBackupOutcome.entries.toSet(), expected.keys)
@@ -289,6 +412,7 @@ class SteamBackupsDelegateTest {
         const val GOG_GAME_ID = 2L
         const val APP_ID = 620L
         const val OTHER_APP_ID = 730L
+        const val OWNER = 5L
         const val STEAM_CLOUD = SteamSaveBackupUploader.STEAM_CLOUD_EMULATOR
     }
 }

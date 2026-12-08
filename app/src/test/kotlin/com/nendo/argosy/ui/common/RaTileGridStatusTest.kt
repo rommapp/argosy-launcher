@@ -89,10 +89,11 @@ class RaTileGridStatusTest {
     }
 
     @Test
-    fun `a tapped account badge opens its own game on that badge`() {
+    fun `an account badge has no target of its own`() {
         val content = account(recent = listOf(unlock(3L), unlock(2L, gameId = OTHER_GAME_ID), unlock(1L)))
 
-        assertEquals(RaAchievementTarget(OTHER_GAME_ID, 2L), content.badgeTarget(1))
+        assertNull(content.badgeTarget(0))
+        assertNull(content.badgeTarget(1))
     }
 
     @Test

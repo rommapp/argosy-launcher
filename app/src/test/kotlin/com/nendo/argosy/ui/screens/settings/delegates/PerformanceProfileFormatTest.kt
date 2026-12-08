@@ -2,6 +2,10 @@ package com.nendo.argosy.ui.screens.settings.delegates
 
 import com.nendo.argosy.hardware.ClockSteps
 import com.nendo.argosy.hardware.CpuGroupSteps
+import com.nendo.argosy.hardware.stepIndexAtOrBelow
+import com.nendo.argosy.ui.components.tuning.clockLimitRows
+import com.nendo.argosy.ui.components.tuning.formatGhz
+import com.nendo.argosy.ui.components.tuning.gpuMhz
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.util.Locale
@@ -55,7 +59,7 @@ class PerformanceProfileFormatTest {
             gpuHz = listOf(220_000_000, 401_000_000, 680_000_000)
         )
 
-        val rows = performanceLimitRows(listOf(1_459_200, 3_187_200), 401_000_000, steps)
+        val rows = clockLimitRows(listOf(1_459_200, 3_187_200), 401_000_000, steps)
 
         assertEquals(listOf(false, false, true), rows.map { it.isGpu })
         assertEquals(listOf(1, 1, 1), rows.map { it.index })
@@ -72,7 +76,7 @@ class PerformanceProfileFormatTest {
             gpuHz = listOf(100_000_000)
         )
 
-        val rows = performanceLimitRows(listOf(300_000), 100_000_000, steps)
+        val rows = clockLimitRows(listOf(300_000), 100_000_000, steps)
 
         assertEquals(listOf(0, 1, 0), rows.map { it.index })
     }

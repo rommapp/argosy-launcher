@@ -18,8 +18,7 @@ data class PerformanceProfile(
     val performanceMode: String? = null,
     val fanMode: Int? = null,
     val fanDuty: Int? = null,
-    val refreshRateHz: Int? = null,
-    val targetFps: Int? = null
+    val refreshRateHz: Int? = null
 ) {
     companion object {
         const val STOCK_ID = "builtin:stock"

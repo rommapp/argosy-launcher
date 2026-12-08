@@ -64,10 +64,7 @@ class Ps2StandalonePinTest {
     @Test
     fun `the built-in core leads the ps2 recommendations and the standalone order is unchanged`() {
         assertEquals(
-            listOf(
-                EmulatorRegistry.BUILTIN_ID, "nethersx2", "armsx2_refresh", "armsx2", "psx2", "pcsx2",
-                "retroarch", "retroarch_64"
-            ),
+            listOf(EmulatorRegistry.BUILTIN_ID, "nethersx2", "armsx2_refresh", "armsx2", "psx2", "pcsx2"),
             EmulatorRegistry.getRecommendedEmulators()["ps2"]
         )
     }

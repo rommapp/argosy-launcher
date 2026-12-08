@@ -1482,21 +1482,33 @@
     <!-- Section heading on the Performance page over the fan rows. Noun. Shown in
          capitals. -->
     <string name="ui_quick_settings_group_fan">Fan</string>
+    <!-- Section heading on the Performance page over the CPU and GPU clock limit rows. Noun,
+         plural. Shown in capitals. -->
     <string name="ui_quick_settings_group_limits">Limits</string>
+    <!-- Row label on the Performance page: the performance profile in use. Noun. -->
     <string name="ui_quick_settings_profile">Profile</string>
     <!-- The built-in performance profile that leaves every clock at the device's factory maximum. -->
     <string name="ui_quick_settings_profile_stock">Stock</string>
+    <!-- Detail under the profile name: the live limits differ from the profile's stored ones. Adjective. -->
     <string name="ui_quick_settings_profile_edited">Edited</string>
+    <!-- Detail under the profile name: the profile is assigned to this game. -->
     <string name="ui_quick_settings_profile_source_game">This game</string>
-    <!-- "Core" is the emulation core the game runs on. -->
+    <!-- Detail under the profile name: assigned to the emulation core the game runs on, not a
+         CPU core. -->
     <string name="ui_quick_settings_profile_source_core">From core</string>
+    <!-- Detail under the profile name: assigned to the emulator the game runs on. -->
     <string name="ui_quick_settings_profile_source_emulator">From emulator</string>
+    <!-- Detail under the profile name: assigned to the game's platform. -->
     <string name="ui_quick_settings_profile_source_platform">From platform</string>
+    <!-- Detail under the profile name: the default profile from Settings. Noun. -->
     <string name="ui_quick_settings_profile_source_default">Default</string>
+    <!-- Detail under the profile name: chosen in this panel, not assigned to anything. -->
     <string name="ui_quick_settings_profile_source_picked">Picked here</string>
+    <!-- Detail under the profile name: no profile is in effect. -->
     <string name="ui_quick_settings_profile_source_none">Nothing applied</string>
     <!-- CPU cores, e.g. "Cores 0-2". -->
     <string name="ui_quick_settings_limit_cores">Cores %1$d-%2$d</string>
+    <!-- One CPU core of the device, not an emulation core, e.g. "Core 3". %1$d is the core number. -->
     <string name="ui_quick_settings_limit_core">Core %1$d</string>
     <string name="ui_quick_settings_limit_gpu">GPU</string>
     <string name="ui_quick_settings_limit_ghz">%1$s GHz</string>
@@ -1504,12 +1516,15 @@
     <!-- A clock limit left at the factory maximum. -->
     <string name="ui_quick_settings_limit_stock">Stock</string>
     <string name="ui_quick_settings_tuning_chooser_title">Choose a profile</string>
-    <!-- CPU limits joined by middots, then the GPU limit, e.g. "1.46 · 2.05 · 2.34 GHz · GPU 401 MHz". -->
-    <string name="ui_quick_settings_tuning_summary">%1$s GHz · GPU %2$d MHz</string>
+    <!-- CPU limits joined by middots, then the GPU limit, e.g. "1.46 &#183; 2.05 &#183; 2.34 GHz &#183; GPU 401 MHz". -->
+    <string name="ui_quick_settings_tuning_summary">%1$s GHz &#183; GPU %2$d MHz</string>
+    <!-- Summary of the built-in Stock profile in the profile chooser: no clock is limited. -->
     <string name="ui_quick_settings_tuning_stock_summary">Every limit at its top</string>
+    <!-- Title. "Save" is a verb: keep the edited performance limits, not a game save. -->
     <string name="ui_quick_settings_tuning_save_title">Save changes</string>
     <!-- %1$s is the profile's name. -->
     <string name="ui_quick_settings_tuning_save_update">Update %1$s</string>
+    <!-- "Save" is a verb: stores the edited performance limits as a new profile, not a game save. -->
     <string name="ui_quick_settings_tuning_save_new">Save as new profile</string>
     <!-- Verb: saves the edited performance limits. -->
     <string name="ui_quick_settings_tuning_save_chip">Save</string>
@@ -1520,6 +1535,7 @@
     <string name="ui_quick_settings_tuning_name_cancel">Cancel</string>
     <string name="ui_quick_settings_tuning_assign_title">Use it for</string>
     <string name="ui_quick_settings_tuning_assign_game">This game</string>
+    <!-- Option under "Use it for": the emulation core that runs this game, not a CPU core. %1$s is the core's name, e.g. "Core: mGBA". -->
     <string name="ui_quick_settings_tuning_assign_core">Core: %1$s</string>
     <string name="ui_quick_settings_tuning_assign_emulator">Emulator: %1$s</string>
     <string name="ui_quick_settings_tuning_assign_platform">Platform: %1$s</string>
@@ -2728,7 +2744,6 @@
         <item quantity="one">%d download finished</item>
         <item quantity="other">%d downloads finished</item>
     </plurals>
-    <!-- Accessibility description of the dot in the status bar that marks new activity. -->
     <!-- Accessibility description of the status bar icon shown while music plays; "playing" means music playback, not a game. -->
     <string name="ui_status_bar_now_playing_desc">Now playing</string>
     <string name="ui_status_bar_now_playing_label" translatable="false">%1$s &#183; %2$s</string>

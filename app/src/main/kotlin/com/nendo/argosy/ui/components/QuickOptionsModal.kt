@@ -1,12 +1,15 @@
 package com.nendo.argosy.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.ui.input.InputHandler
@@ -16,20 +19,22 @@ import com.nendo.argosy.ui.screens.gamedetail.components.OptionItem
 import com.nendo.argosy.ui.theme.Dimens
 
 /**
- * One row of [QuickOptionsModal]; a null [onSelect] shows it disabled.
+ * One row of [QuickOptionsModal]; a null [onSelect] shows it disabled. [key] identifies the row in
+ * a list the user can grow; a null key falls back to the row's position.
  */
 class QuickOption(
     val label: String,
     val icon: ImageVector?,
     val onSelect: (() -> Unit)?,
     val subtext: String? = null,
-    val selected: Boolean = false
+    val selected: Boolean = false,
+    val key: String? = null
 ) {
     val enabled: Boolean get() = onSelect != null
 }
 
 /**
- * A short list of actions that runs inside the quick panel's window, including the overlay window
+ * A scrolling list of actions that runs inside the quick panel's window, including the overlay window
  * over games. Focus starts on the selected option, else the first enabled one.
  */
 @Composable
@@ -91,8 +96,14 @@ fun QuickOptionsModal(title: String, options: List<QuickOption>, onDismiss: () -
     ModalInputEffect(active = true, handler = inputHandler)
 
     NestedModal(title = title, onDismiss = onDismiss) {
-        Column(verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)) {
-            options.forEachIndexed { index, option ->
+        val listState = rememberLazyListState()
+        FocusedScroll(listState = listState, focusedIndex = focusIndex.intValue)
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.weight(1f, fill = false),
+            verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
+        ) {
+            itemsIndexed(options, key = { index, option -> option.key ?: index }) { index, option ->
                 OptionItem(
                     label = option.label,
                     subtext = option.subtext,

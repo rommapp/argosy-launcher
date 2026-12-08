@@ -16,7 +16,6 @@ data class PerformanceProfileEntity(
     val fanMode: Int? = null,
     val fanDuty: Int? = null,
     val refreshRateHz: Int? = null,
-    val targetFps: Int? = null,
     val createdAt: Long
 )
 

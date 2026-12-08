@@ -1919,6 +1919,7 @@
     <string name="settings_platform_core_title">Core</string>
     <string name="settings_platform_core_default">Par défaut</string>
     <string name="settings_platform_core_netplay_tag">Netplay</string>
+    <string name="settings_platform_core_no_save_sync_desc">Pas de synchro des sauvegardes</string>
     <string name="settings_platform_extension_title">Extension de fichier</string>
     <string name="settings_platform_extension_default">Par défaut</string>
     <string name="settings_platform_display_target_title">Écran cible</string>

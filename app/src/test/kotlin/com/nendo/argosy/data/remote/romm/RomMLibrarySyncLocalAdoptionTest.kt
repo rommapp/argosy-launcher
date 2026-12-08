@@ -18,6 +18,7 @@ import io.mockk.slot
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
@@ -147,6 +148,17 @@ class RomMLibrarySyncLocalAdoptionTest {
     }
 
     @Test
+    fun `a physical rom synced on its own is refused and writes no library row`() = runTest {
+        coEvery { apiClient.getRom(romId) } returns RomMResult.Success(rom().copy(isPhysical = true))
+        localLibrary(localGame())
+
+        val result = service.syncSingleRom(romId)
+
+        assertTrue("expected Error but got $result", result is RomMResult.Error)
+        coVerify(exactly = 0) { gameDao.insert(any()) }
+    }
+
+    @Test
     fun `a rom matching a local game by hash becomes that game, keeping its id, file and history`() = runTest {
         localLibrary(localGame())
 
@@ -168,6 +180,7 @@ class RomMLibrarySyncLocalAdoptionTest {
     fun `a bare remote listing of the same rom is removed before the local game takes the rom`() = runTest {
         localLibrary(localGame())
         coEvery { gameDao.getByRommId(romId) } returns twin()
+        coEvery { gameDao.holdsUnmovedRows(twinId) } returns false
 
         service.syncSingleRom(romId)
 
@@ -175,6 +188,54 @@ class RomMLibrarySyncLocalAdoptionTest {
             gameDao.delete(twinId)
             gameDao.insert(match { it.id == localId && it.rommId == romId })
         }
+    }
+
+    @Test
+    fun `the remote listing hands its collections, overlays and settings to the local game before it is removed`() = runTest {
+        localLibrary(localGame())
+        coEvery { gameDao.getByRommId(romId) } returns twin()
+        coEvery { gameDao.holdsUnmovedRows(twinId) } returns false
+
+        service.syncSingleRom(romId)
+
+        coVerifyOrder {
+            gameDao.moveChildRows(twinId, localId)
+            gameDao.delete(twinId)
+        }
+    }
+
+    @Test
+    fun `a bare remote listing holding sessions, saves or queued work stays and the local game is left alone`() = runTest {
+        localLibrary(localGame())
+        coEvery { gameDao.getByRommId(romId) } returns twin()
+        coEvery { gameDao.holdsUnmovedRows(twinId) } returns true
+
+        service.syncSingleRom(romId)
+
+        assertEquals(twinId, inserted.captured.id)
+        coVerify(exactly = 0) { gameDao.delete(twinId) }
+        coVerify(exactly = 0) { gameDao.moveChildRows(any(), any()) }
+        coVerify(exactly = 0) { gameDao.insert(match { it.id == localId }) }
+    }
+
+    @Test
+    fun `the linked local game is written with the user values merged in from the retired listing`() = runTest {
+        localLibrary(localGame())
+        coEvery { gameDao.getByRommId(romId) } returns twin()
+        coEvery { gameDao.holdsUnmovedRows(twinId) } returns false
+        var merged = false
+        coEvery { gameDao.moveChildRows(twinId, localId) } answers { merged = true }
+        coEvery { gameDao.getById(localId) } answers {
+            if (merged) localGame().copy(userRating = 7, status = "PLAYING") else localGame()
+        }
+
+        service.syncSingleRom(romId)
+
+        val game = inserted.captured
+        assertEquals(localId, game.id)
+        assertEquals(7, game.userRating)
+        assertEquals("PLAYING", game.status)
+        assertEquals(310, game.playTimeMinutes)
     }
 
     @Test
@@ -186,6 +247,7 @@ class RomMLibrarySyncLocalAdoptionTest {
 
         assertEquals(twinId, inserted.captured.id)
         coVerify(exactly = 0) { gameDao.delete(any<Long>()) }
+        coVerify(exactly = 0) { gameDao.moveChildRows(any(), any()) }
         coVerify(exactly = 0) { gameDao.insert(match { it.id == localId }) }
     }
 

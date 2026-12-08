@@ -244,6 +244,13 @@ internal fun mainSettingsMaxFocusIndex(state: SettingsUiState): Int =
 internal fun mainSettingsItemAtFocusIndex(index: Int, state: SettingsUiState): MainSettingsItem? =
     mainSettingsLayout.itemAtFocusIndex(index, MainSettingsLayoutState.from(state))
 
+internal fun mainSettingsFocusCarriedOver(previous: SettingsUiState, updated: SettingsUiState): Int {
+    val focused = mainSettingsItemAtFocusIndex(previous.focusedIndex, previous)
+    val carried = focused?.let { mainSettingsLayout.focusIndexOf(it, MainSettingsLayoutState.from(updated)) }
+    return carried?.takeIf { it >= 0 }
+        ?: previous.focusedIndex.coerceIn(0, mainSettingsMaxFocusIndex(updated))
+}
+
 internal fun mainSettingsSections(state: SettingsUiState) =
     mainSettingsLayout.buildSections(MainSettingsLayoutState.from(state))
 

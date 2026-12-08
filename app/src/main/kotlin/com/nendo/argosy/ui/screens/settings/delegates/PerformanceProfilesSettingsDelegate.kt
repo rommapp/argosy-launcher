@@ -6,16 +6,18 @@ import com.nendo.argosy.data.model.PerformanceProfile
 import com.nendo.argosy.data.model.ProfileTier
 import com.nendo.argosy.data.preferences.PerformancePreferencesRepository
 import com.nendo.argosy.data.repository.PerformanceProfileRepository
-import com.nendo.argosy.hardware.ClockLimitControl
 import com.nendo.argosy.hardware.ClockLimits
-import com.nendo.argosy.hardware.ClockSteps
 import com.nendo.argosy.hardware.DeviceTuning
 import com.nendo.argosy.hardware.PerformanceProfileSession
 import com.nendo.argosy.ui.components.TEXT_ENTRY_CANCEL_BUTTON
 import com.nendo.argosy.ui.components.TEXT_ENTRY_CONFIRM_BUTTON
 import com.nendo.argosy.ui.components.TextEntryFocus
 import com.nendo.argosy.ui.components.TextEntryRow
-import com.nendo.argosy.ui.screens.settings.PerformanceLimitRow
+import com.nendo.argosy.ui.components.tuning.ClockLimitRow
+import com.nendo.argosy.ui.components.tuning.clockLimitRows
+import com.nendo.argosy.ui.components.tuning.toClockLimits
+import com.nendo.argosy.ui.components.tuning.withLimitIndex
+import com.nendo.argosy.ui.components.tuning.withLimitStepped
 import com.nendo.argosy.ui.screens.settings.PerformanceProfileAction
 import com.nendo.argosy.ui.screens.settings.PerformanceProfileEditorState
 import com.nendo.argosy.ui.screens.settings.PerformanceProfileRow
@@ -31,7 +33,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.util.Locale
 import java.util.UUID
 import javax.inject.Inject
 
@@ -40,15 +41,14 @@ class PerformanceProfilesSettingsDelegate @Inject constructor(
     private val repository: PerformanceProfileRepository,
     private val preferences: PerformancePreferencesRepository,
     private val session: PerformanceProfileSession,
-    private val device: DeviceTuning,
-    private val clockLimits: ClockLimitControl
+    private val device: DeviceTuning
 ) {
     private val _state = MutableStateFlow(PerformanceProfilesState())
     val state: StateFlow<PerformanceProfilesState> = _state.asStateFlow()
 
     fun start(scope: CoroutineScope) {
         scope.launch {
-            val available = withContext(Dispatchers.IO) { clockLimits.isAvailable }
+            val available = withContext(Dispatchers.IO) { device.canTune }
             _state.update { it.copy(available = available) }
             if (!available) return@launch
             launch {
@@ -200,8 +200,8 @@ class PerformanceProfilesSettingsDelegate @Inject constructor(
     }
 
     /**
-     * Loads [profileId] into the editor and applies it live. False when the profile is gone, was
-     * made on other hardware, or the device cannot write limits.
+     * Loads [profileId] into the editor and applies it live. False when the profile is gone or was
+     * made on other hardware, the device cannot write limits, or the write fails.
      */
     suspend fun openEditor(profileId: String): Boolean {
         val loaded = withContext(Dispatchers.IO) {
@@ -212,7 +212,7 @@ class PerformanceProfilesSettingsDelegate @Inject constructor(
         } ?: return false
         val (profile, steps) = loaded
         if (!session.pick(profileId)) return false
-        val rows = performanceLimitRows(profile.cpuMaxKhz, profile.gpuMaxHz, steps)
+        val rows = clockLimitRows(profile.cpuMaxKhz, profile.gpuMaxHz, steps)
         _state.update {
             it.copy(editor = PerformanceProfileEditorState(profile.id, profile.name, rows, rows.map { row -> row.index }))
         }
@@ -220,32 +220,33 @@ class PerformanceProfilesSettingsDelegate @Inject constructor(
     }
 
     /**
-     * Moves limit [row] by [delta] steps and writes it live. False when the limit already sits at
-     * that end of its steps.
+     * Moves limit [row] by [delta] steps and writes it live. False when no editor is open, [row] is
+     * out of range, or the limit already sits at that end of its steps.
      */
-    fun stepLimit(scope: CoroutineScope, row: Int, delta: Int): Boolean {
-        val limit = _state.value.editor?.limits?.getOrNull(row) ?: return false
-        val next = limit.index + delta
-        if (next !in limit.steps.indices) return false
-        setLimitIndex(scope, row, next)
-        return true
-    }
+    fun stepLimit(scope: CoroutineScope, row: Int, delta: Int): Boolean =
+        changeLimits(scope) { it.withLimitStepped(row, delta) }
 
     fun setLimitIndex(scope: CoroutineScope, row: Int, index: Int) {
-        val before = _state.value.editor ?: return
+        changeLimits(scope) { it.withLimitIndex(row, index) }
+    }
+
+    private fun changeLimits(
+        scope: CoroutineScope,
+        change: (List<ClockLimitRow>) -> List<ClockLimitRow>?
+    ): Boolean {
+        var moved = false
+        var written: ClockLimits? = null
         _state.update { state ->
+            moved = false
+            written = null
             val editor = state.editor ?: return@update state
-            state.copy(
-                editor = editor.copy(
-                    limits = editor.limits.mapIndexed { i, limit ->
-                        if (i == row) limit.copy(index = index.coerceIn(limit.steps.indices)) else limit
-                    }
-                )
-            )
+            val limits = change(editor.limits) ?: return@update state
+            moved = true
+            if (limits != editor.limits) written = limits.toClockLimits()
+            state.copy(editor = editor.copy(limits = limits))
         }
-        val after = _state.value.editor ?: return
-        if (after.limits == before.limits) return
-        scope.launch { session.setLimits(ClockLimits(after.cpuMaxKhz, after.gpuMaxHz)) }
+        written?.let { scope.launch { session.setLimits(it) } }
+        return moved
     }
 
     fun saveEditor(scope: CoroutineScope) {
@@ -253,10 +254,11 @@ class PerformanceProfilesSettingsDelegate @Inject constructor(
         if (editor.saving) return
         _state.update { it.copy(editor = it.editor?.copy(saving = true)) }
         val indices = editor.limits.map { it.index }
+        val limits = editor.clockLimits
         scope.launch {
             withContext(Dispatchers.IO) {
                 repository.getProfile(editor.profileId)?.let {
-                    repository.saveProfile(it.copy(cpuMaxKhz = editor.cpuMaxKhz, gpuMaxHz = editor.gpuMaxHz))
+                    repository.saveProfile(it.copy(cpuMaxKhz = limits.cpuMaxKhz, gpuMaxHz = limits.gpuMaxHz))
                 }
             }
             if (_state.value.editor?.limits?.map { it.index } == indices) session.pick(editor.profileId)
@@ -300,24 +302,5 @@ class PerformanceProfilesSettingsDelegate @Inject constructor(
     }
 }
 
-private const val KHZ_PER_GHZ = 1_000_000.0
-private const val HZ_PER_MHZ = 1_000_000
-
-internal fun formatGhz(khz: Int, locale: Locale): String = String.format(locale, "%.2f", khz / KHZ_PER_GHZ)
-
-internal fun gpuMhz(hz: Int): Int = hz / HZ_PER_MHZ
-
 internal fun firstFreeProfileName(taken: Set<String>, start: Int, nameFor: (Int) -> String): String =
     generateSequence(start) { it + 1 }.map(nameFor).first { it !in taken }
-
-internal fun stepIndexAtOrBelow(ascending: List<Int>, value: Int): Int =
-    ascending.indexOfLast { it <= value }.coerceAtLeast(0)
-
-internal fun performanceLimitRows(cpuMaxKhz: List<Int>, gpuMaxHz: Int, steps: ClockSteps): List<PerformanceLimitRow> {
-    val cpu = steps.cpuGroups.mapIndexed { i, group ->
-        val value = cpuMaxKhz.getOrNull(i) ?: group.stepsKhz.last()
-        PerformanceLimitRow(group.cpus, isGpu = false, steps = group.stepsKhz, index = stepIndexAtOrBelow(group.stepsKhz, value))
-    }
-    val gpu = PerformanceLimitRow(emptyList(), isGpu = true, steps = steps.gpuHz, index = stepIndexAtOrBelow(steps.gpuHz, gpuMaxHz))
-    return cpu + gpu
-}

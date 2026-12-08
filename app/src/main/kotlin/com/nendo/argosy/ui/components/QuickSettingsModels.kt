@@ -19,6 +19,7 @@ import com.nendo.argosy.hardware.PerformanceMode
 import com.nendo.argosy.hardware.PowerRoute
 import com.nendo.argosy.ui.components.activity.QuickActivityState
 import com.nendo.argosy.ui.components.power.QuickOpenGame
+import com.nendo.argosy.ui.components.tuning.ClockLimitRow
 
 enum class FanMode(val value: Int, @StringRes val labelRes: Int) {
     QUIET(1, R.string.ui_quick_settings_fan_quiet),
@@ -113,16 +114,6 @@ enum class QuickTuningSource(@StringRes val labelRes: Int) {
 }
 
 /**
- * One limit row: the steps it moves along, ascending, in kHz for a CPU group and Hz for the GPU.
- * [cpus] is empty for the GPU row.
- */
-data class QuickLimitUi(val cpus: List<Int>, val steps: List<Int>, val index: Int) {
-    val isGpu: Boolean get() = cpus.isEmpty()
-    val isStock: Boolean get() = index == steps.lastIndex
-    val fraction: Float get() = if (steps.size > 1) index.toFloat() / steps.lastIndex else 1f
-}
-
-/**
  * A profile the chooser offers; [name] is null for Stock.
  */
 data class QuickProfileChoice(val id: String, val name: String?, val cpuMaxKhz: List<Int>, val gpuMaxHz: Int)
@@ -137,12 +128,28 @@ data class QuickTuningUi(
     val profileName: String?,
     val source: QuickTuningSource,
     val edited: Boolean,
-    val cpuLimits: List<QuickLimitUi>,
-    val gpuLimit: QuickLimitUi,
+    val cpuLimits: List<ClockLimitRow>,
+    val gpuLimit: ClockLimitRow,
     val choices: List<QuickProfileChoice>,
     val canUpdate: Boolean
 ) {
     val pickOrder: List<String> get() = choices.map { it.id }
+
+    val limits: List<ClockLimitRow> get() = cpuLimits + gpuLimit
+
+    fun hasCpuGroup(groupIndex: Int): Boolean = groupIndex in cpuLimits.indices
+
+    /**
+     * The index in [limits] of the row [item] controls, or null when [item] is not a limit row this
+     * device has.
+     */
+    fun limitRowOf(item: QuickSettingsItem): Int? = when (item) {
+        is QuickSettingsItem.CpuLimit -> item.groupIndex.takeIf(::hasCpuGroup)
+        QuickSettingsItem.GpuLimit -> cpuLimits.size
+        else -> null
+    }
+
+    fun limitAt(item: QuickSettingsItem): ClockLimitRow? = limitRowOf(item)?.let { limits[it] }
 }
 
 enum class QuickSettingsPage(val icon: ImageVector, @StringRes val titleRes: Int) {
@@ -236,7 +243,7 @@ sealed class QuickSettingsItem(
 
     class CpuLimit(val groupIndex: Int) : QuickSettingsItem(
         "cpuLimit$groupIndex", QuickSettingsPage.PERFORMANCE, QuickSettingsGroup.LIMITS,
-        visibleWhen = { (it.tuning?.cpuLimits?.size ?: 0) > groupIndex && it.deviceSettingsSupported },
+        visibleWhen = { it.tuning?.hasCpuGroup(groupIndex) == true && it.deviceSettingsSupported },
         needsDeviceAccess = true
     )
 

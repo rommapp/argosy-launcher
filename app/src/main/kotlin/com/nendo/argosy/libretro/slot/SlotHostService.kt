@@ -28,6 +28,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 /**
@@ -238,10 +239,10 @@ class SlotHostService : Service() {
         }
     }
 
-    private suspend fun cachedPath(document: GameDocument): String? {
-        document.localPath?.takeIf { java.io.File(it).isFile }?.let { return it }
+    private suspend fun cachedPath(document: GameDocument): String? = withContext(Dispatchers.IO) {
+        document.localPath?.takeIf { java.io.File(it).isFile }?.let { return@withContext it }
         if (!romMRepository.isConnected()) romMRepository.initialize()
-        return documentLoader.cacheDocument(document.rommFileId, document.remoteUrl, document.fileName)?.path
+        documentLoader.cacheDocument(document.rommFileId, document.remoteUrl, document.fileName)?.path
     }
 
     private fun reply(slotIndex: Int, request: Bundle, payload: Bundle) {

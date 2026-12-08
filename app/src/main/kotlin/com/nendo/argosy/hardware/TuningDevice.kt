@@ -9,7 +9,7 @@ import javax.inject.Singleton
 
 /**
  * The device writes a performance profile makes. Every call blocks on sysfs, settings or
- * root-shell I/O, so callers run them off the main thread.
+ * root-shell I/O and runs off the main thread.
  */
 interface TuningDevice {
     val canTune: Boolean
@@ -78,7 +78,7 @@ class DeviceTuning @Inject constructor(
     override suspend fun applyProfile(profile: PerformanceProfile): Boolean {
         writeBase(profile.performanceMode, profile.fanMode, profile.fanDuty)
         if (backend?.controlsRefreshRate == true) profile.refreshRateHz?.let { refreshController.setRateHz(it) }
-        return clockLimits.apply(ClockLimits(profile.cpuMaxKhz, profile.gpuMaxHz))
+        return clockLimits.apply(profile.limits)
     }
 
     override suspend fun restore(point: TuningRestorePoint): Boolean {

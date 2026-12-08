@@ -1,19 +1,27 @@
 package com.nendo.argosy.ui.screens.gamedetail.modals
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CloudUpload
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.R
@@ -33,6 +41,7 @@ import com.nendo.argosy.ui.screens.gamedetail.delegates.SteamBackupRowUi
 import com.nendo.argosy.ui.screens.gamedetail.delegates.SteamBackupsDelegate
 import com.nendo.argosy.ui.screens.gamedetail.delegates.SteamBackupsState
 import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.util.clickableNoFocus
 import com.nendo.argosy.util.formatSaveSize
 import com.nendo.argosy.util.formatSaveTimestamp
 
@@ -57,10 +66,8 @@ fun SteamBackupsModal(
                 return InputResult.HANDLED
             }
 
-            override fun onConfirm(): InputResult {
-                delegate.confirmFocused()
-                return InputResult.HANDLED
-            }
+            override fun onConfirm(): InputResult =
+                if (delegate.confirmFocused()) InputResult.HANDLED else InputResult.handled(SoundType.SILENT)
 
             override fun onBack(): InputResult {
                 val closingConfirm = currentState.value.pendingDelete != null
@@ -68,10 +75,12 @@ fun SteamBackupsModal(
                 return InputResult.handled(if (closingConfirm) SoundType.BACK else SoundType.SILENT)
             }
 
+            override fun onSecondaryAction(): InputResult =
+                if (delegate.requestDeleteFocused()) InputResult.HANDLED else InputResult.handled(SoundType.SILENT)
+
             override fun onLeft(): InputResult = InputResult.HANDLED
             override fun onRight(): InputResult = InputResult.HANDLED
             override fun onMenu(): InputResult = InputResult.HANDLED
-            override fun onSecondaryAction(): InputResult = InputResult.HANDLED
             override fun onContextMenu(): InputResult = InputResult.HANDLED
             override fun onPrevSection(): InputResult = InputResult.HANDLED
             override fun onNextSection(): InputResult = InputResult.HANDLED
@@ -91,10 +100,17 @@ fun SteamBackupsModal(
         focusedIndex = (state.focusIndex - SteamBackupsState.BACKUP_ROW_OFFSET).coerceAtLeast(0)
     )
 
+    val deleteHint = stringResource(R.string.gamedetail_steam_backups_hint_delete)
+    val backupFocused = state.focusedBackup != null && state.pendingDelete == null
+
     Modal(
         title = stringResource(R.string.gamedetail_steam_backups_title),
         subtitle = gameTitle,
-        onDismiss = { delegate.dismiss() }
+        onDismiss = { delegate.dismiss() },
+        footerHints = if (backupFocused) listOf(InputButton.Y to deleteHint) else null,
+        onFooterHintClick = { button ->
+            if (button == InputButton.Y) delegate.requestDeleteFocused()
+        }
     ) {
         OptionItem(
             icon = Icons.Default.CloudUpload,
@@ -130,7 +146,8 @@ fun SteamBackupsModal(
                     BackupRow(
                         row = row,
                         isFocused = state.focusIndex == rowIndex,
-                        onClick = { delegate.confirmAt(rowIndex) }
+                        onClick = { delegate.confirmAt(rowIndex) },
+                        onDelete = { delegate.requestDeleteAt(rowIndex) }
                     )
                 }
             }
@@ -166,13 +183,32 @@ fun SteamBackupsModal(
 }
 
 @Composable
-private fun BackupRow(row: SteamBackupRowUi, isFocused: Boolean, onClick: () -> Unit) {
-    OptionItem(
-        label = formatSaveTimestamp(LocalContext.current, row.cachedAtMillis),
-        value = formatSaveSize(row.sizeBytes),
-        isFocused = isFocused,
-        onClick = onClick
-    )
+private fun BackupRow(
+    row: SteamBackupRowUi,
+    isFocused: Boolean,
+    onClick: () -> Unit,
+    onDelete: () -> Unit
+) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(modifier = Modifier.weight(1f)) {
+            OptionItem(
+                label = formatSaveTimestamp(LocalContext.current, row.cachedAtMillis),
+                value = formatSaveSize(row.sizeBytes),
+                isFocused = isFocused,
+                onClick = onClick
+            )
+        }
+        Icon(
+            imageVector = Icons.Default.Delete,
+            contentDescription = stringResource(R.string.gamedetail_steam_backups_delete_description),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier
+                .clip(RoundedCornerShape(Dimens.radiusMd))
+                .clickableNoFocus(onClick = onDelete)
+                .padding(Dimens.spacingSm)
+                .size(Dimens.iconSm)
+        )
+    }
 }
 
 @Composable

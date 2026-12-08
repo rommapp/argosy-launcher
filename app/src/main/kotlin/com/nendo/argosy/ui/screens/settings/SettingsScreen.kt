@@ -2105,6 +2105,14 @@ private fun SettingsFooter(
     val emulatorOptionsSectionCount = remember(uiState.emulatorOptions) {
         emulatorOptionsSections(uiState.emulatorOptions).size
     }
+    val inPerformanceProfiles = uiState.currentSection == SettingsSection.PERFORMANCE_PROFILES
+    val focusedPerformanceItem = remember(inPerformanceProfiles, uiState.focusedIndex, uiState.performanceProfiles) {
+        if (inPerformanceProfiles) {
+            performanceProfilesItemAtFocusIndex(uiState.focusedIndex, uiState.performanceProfiles)
+        } else {
+            null
+        }
+    }
 
     val hints = buildList {
         if (uiState.currentSection != SettingsSection.BOX_ART &&
@@ -2237,9 +2245,8 @@ private fun SettingsFooter(
         if (uiState.currentSection == SettingsSection.STORAGE_GAMES) {
             add(InputButton.X to sortHint)
         }
-        if (uiState.currentSection == SettingsSection.PERFORMANCE_PROFILES) {
+        if (inPerformanceProfiles) {
             val performance = uiState.performanceProfiles
-            val focusedPerformanceItem = performanceProfilesItemAtFocusIndex(uiState.focusedIndex, performance)
             val modalOpen = performance.optionsFor != null || performance.renameFor != null || performance.deleteFor != null
             if (!modalOpen && focusedPerformanceItem is PerformanceProfilesItem.Profile) {
                 add(InputButton.X to performanceProfileOptionsHint)

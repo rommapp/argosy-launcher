@@ -8,8 +8,10 @@ import com.nendo.argosy.core.notification.NotificationText
 import com.nendo.argosy.core.notification.showError
 import com.nendo.argosy.data.local.entity.SaveCacheEntity
 import com.nendo.argosy.data.remote.romm.RomMSteamBinding
+import com.nendo.argosy.data.remote.romm.SteamBindingGap
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.data.repository.SaveCacheManager
+import com.nendo.argosy.data.steam.SteamConnectionManager
 import com.nendo.argosy.data.sync.steam.SteamBackupOutcome
 import com.nendo.argosy.data.sync.steam.SteamBackupTrigger
 import com.nendo.argosy.data.sync.steam.SteamSaveBackupService
@@ -41,6 +43,11 @@ enum class SteamBackupResult(@StringRes val messageRes: Int) {
     NO_CLOUD_FILES(R.string.gamedetail_steam_backups_result_no_cloud_files),
     IN_PROGRESS(R.string.gamedetail_steam_backups_result_in_progress),
     STEAM_NOT_CONNECTED(R.string.gamedetail_steam_backups_result_not_connected),
+    ROMM_SIGNED_OUT(R.string.gamedetail_steam_backups_result_romm_signed_out),
+    NOT_ON_SERVER(R.string.gamedetail_steam_backups_result_not_on_server),
+    CLOUD_READ_FAILED(R.string.gamedetail_steam_backups_result_cloud_failed),
+    CACHE_FAILED(R.string.gamedetail_steam_backups_result_cache_failed),
+    UPLOAD_FAILED(R.string.gamedetail_steam_backups_result_upload_failed),
     FAILED(R.string.gamedetail_steam_backups_result_failed)
 }
 
@@ -50,7 +57,15 @@ fun SteamBackupOutcome.toResult(): SteamBackupResult = when (this) {
     SteamBackupOutcome.NOTHING_TO_BACK_UP -> SteamBackupResult.NO_CLOUD_FILES
     SteamBackupOutcome.BUSY -> SteamBackupResult.IN_PROGRESS
     SteamBackupOutcome.NOT_BOUND -> SteamBackupResult.STEAM_NOT_CONNECTED
-    SteamBackupOutcome.FAILED -> SteamBackupResult.FAILED
+    SteamBackupOutcome.CLOUD_READ_FAILED -> SteamBackupResult.CLOUD_READ_FAILED
+    SteamBackupOutcome.CACHE_FAILED -> SteamBackupResult.CACHE_FAILED
+    SteamBackupOutcome.UPLOAD_FAILED -> SteamBackupResult.UPLOAD_FAILED
+}
+
+fun SteamBindingGap?.toResult(): SteamBackupResult = when (this) {
+    SteamBindingGap.ROMM_SIGNED_OUT -> SteamBackupResult.ROMM_SIGNED_OUT
+    SteamBindingGap.NO_SERVER_RECORD -> SteamBackupResult.NOT_ON_SERVER
+    SteamBindingGap.STEAM_SIGNED_OUT, SteamBindingGap.NOT_A_STEAM_GAME, null -> SteamBackupResult.STEAM_NOT_CONNECTED
 }
 
 fun steamBackupRows(caches: List<SaveCacheEntity>): List<SteamBackupRowUi> =
@@ -89,6 +104,7 @@ class SteamBackupsDelegate @Inject constructor(
     private val binding: RomMSteamBinding,
     private val saveCacheManager: SaveCacheManager,
     private val backupService: SteamSaveBackupService,
+    private val steamConnection: SteamConnectionManager,
     private val notificationManager: NotificationManager,
     private val soundManager: SoundFeedbackManager
 ) {
@@ -143,6 +159,7 @@ class SteamBackupsDelegate @Inject constructor(
             )
         }
         soundManager.play(SoundType.OPEN_MODAL)
+        steamConnection.warm()
         rowsJob?.cancel()
         rowsJob = currentScope.launch {
             saveCacheManager.getCachesForGame(target)
@@ -198,19 +215,43 @@ class SteamBackupsDelegate @Inject constructor(
     }
 
     fun confirmAt(index: Int) {
-        if (_state.value.pendingDelete != null) return
-        if (index !in 0 until _state.value.rowCount) return
-        _state.update { it.copy(focusIndex = index) }
+        if (!focusAt(index)) return
         confirmFocused()
     }
 
-    fun confirmFocused() {
+    fun confirmFocused(): Boolean {
         val s = _state.value
-        when {
-            s.pendingDelete != null -> confirmDelete()
-            s.focusIndex == SteamBackupsState.BACK_UP_NOW_INDEX -> backUpNow()
-            else -> s.focusedBackup?.let { row -> _state.update { it.copy(pendingDelete = row) } }
+        return when {
+            s.pendingDelete != null -> {
+                confirmDelete()
+                true
+            }
+            s.focusIndex == SteamBackupsState.BACK_UP_NOW_INDEX -> {
+                backUpNow()
+                true
+            }
+            else -> false
         }
+    }
+
+    fun requestDeleteAt(index: Int) {
+        if (!focusAt(index)) return
+        requestDeleteFocused()
+    }
+
+    fun requestDeleteFocused(): Boolean {
+        val s = _state.value
+        if (s.pendingDelete != null) return false
+        val row = s.focusedBackup ?: return false
+        _state.update { it.copy(pendingDelete = row) }
+        return true
+    }
+
+    private fun focusAt(index: Int): Boolean {
+        if (_state.value.pendingDelete != null) return false
+        if (index !in 0 until _state.value.rowCount) return false
+        _state.update { it.copy(focusIndex = index) }
+        return true
     }
 
     fun cancelDelete() {
@@ -224,7 +265,11 @@ class SteamBackupsDelegate @Inject constructor(
         _state.update { it.copy(isBackingUp = true, lastResult = null) }
         currentScope.launch {
             val result = try {
-                backupService.backup(target, SteamBackupTrigger.MANUAL).toResult()
+                when (val outcome = backupService.backup(target, SteamBackupTrigger.MANUAL)) {
+                    SteamBackupOutcome.NOT_BOUND ->
+                        gameRepository.getById(target)?.let { binding.gapFor(it) }.toResult()
+                    else -> outcome.toResult()
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

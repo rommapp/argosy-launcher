@@ -864,6 +864,8 @@
     <!-- Second line under that heading. "RetroArch" is the name of another app; leave it
          untranslated. -->
     <string name="gamedetail_core_picker_subtitle">Cores must be installed in RetroArch first</string>
+    <!-- Accessibility description of the icon beside a RetroArch core whose saves are not synced to the server. -->
+    <string name="gamedetail_core_picker_no_save_sync_desc">No save sync</string>
     <!-- First row of the core picker. Verb phrase: falls back to whatever core the platform is set
          to use. -->
     <string name="gamedetail_core_picker_platform_default">Use Platform Default</string>
@@ -1373,8 +1375,8 @@
     <string name="gamedetail_steam_backups_backing_up">Backing up&#8230;</string>
     <!-- Shown in place of the backup list when this device holds none for the game. -->
     <string name="gamedetail_steam_backups_empty">No backups on this device</string>
-    <!-- Shown in place of the backup list when the stored backups could not be read. -->
-    <string name="gamedetail_steam_backups_load_failed">Could not read the backups on this device</string>
+    <!-- Shown in place of the backup list when the stored backups could not be read. The second sentence is the next step. -->
+    <string name="gamedetail_steam_backups_load_failed">Could not read the backups on this device. Reopen the list to try again.</string>
     <!-- Result of a manual backup: a new backup was taken. Past tense statement. -->
     <string name="gamedetail_steam_backups_result_backed_up">Backed up</string>
     <!-- Result of a manual backup: Steam Cloud has not changed since the last backup. -->
@@ -1383,18 +1385,32 @@
     <string name="gamedetail_steam_backups_result_no_cloud_files">Steam Cloud has no files for this game</string>
     <!-- Result of a manual backup: another backup of this game was already running. -->
     <string name="gamedetail_steam_backups_result_in_progress">A backup is already running</string>
-    <!-- Result of a manual backup: no Steam account is signed in for this game. -->
-    <string name="gamedetail_steam_backups_result_not_connected">Steam is not connected</string>
-    <!-- Result of a manual backup: reading Steam Cloud or sending the backup did not work. -->
-    <string name="gamedetail_steam_backups_result_failed">Backup failed</string>
+    <!-- Result of a manual backup: no Steam account is signed in for this game. The second sentence is the next step. -->
+    <string name="gamedetail_steam_backups_result_not_connected">Steam is not connected. Log in to Steam and try again.</string>
+    <!-- Backup result when no RomM account is signed in. The second sentence is the next step. -->
+    <string name="gamedetail_steam_backups_result_romm_signed_out">No RomM account is signed in. Sign in to RomM and try again.</string>
+    <!-- Backup result when the RomM server has no record of this Steam game yet. The second sentence is the next step. -->
+    <string name="gamedetail_steam_backups_result_not_on_server">This game is not on RomM yet. Sync the library and try again.</string>
+    <!-- Result of a manual backup: Steam Cloud could not be read. The second sentence is the next step. -->
+    <string name="gamedetail_steam_backups_result_cloud_failed">Could not read Steam Cloud. Check the connection and try again.</string>
+    <!-- Result of a manual backup: the backup could not be stored on this device, so nothing was sent. -->
+    <string name="gamedetail_steam_backups_result_cache_failed">Could not store the backup on this device. Check free space and try again.</string>
+    <!-- Result of a manual backup: the backup is stored on this device but could not be sent to the RomM server. RomM is a product name. -->
+    <string name="gamedetail_steam_backups_result_upload_failed">Kept on this device, not sent to RomM. Check the RomM connection and try again.</string>
+    <!-- Result of a manual backup that stopped for an unknown reason, either reading Steam Cloud or sending to RomM. -->
+    <string name="gamedetail_steam_backups_result_failed">Backup failed. Check the Steam and RomM connections and try again.</string>
     <!-- Title of the confirmation before deleting one backup. -->
-    <string name="gamedetail_steam_backups_delete_title">Delete Backup</string>
+    <string name="gamedetail_steam_backups_delete_title">Delete backup?</string>
     <!-- Confirmation body. %1$s is when the backup was taken, already formatted for display. -->
     <string name="gamedetail_steam_backups_delete_message">Deletes the backup from %1$s from this device.</string>
     <!-- Button that deletes the backup. Command. -->
     <string name="gamedetail_steam_backups_delete_confirm">Delete</string>
     <!-- Button that closes the confirmation without deleting. Command. -->
     <string name="gamedetail_steam_backups_delete_cancel">Cancel</string>
-    <!-- Brief message when deleting a backup did not work. -->
-    <string name="gamedetail_steam_backups_delete_failed">Could not delete the backup</string>
+    <!-- Brief message when deleting a backup did not work. The second sentence is the next step. -->
+    <string name="gamedetail_steam_backups_delete_failed">Could not delete the backup. Try again.</string>
+    <!-- Footer hint shown while a backup row is focused; the button deletes that backup. Command. -->
+    <string name="gamedetail_steam_backups_hint_delete">Delete</string>
+    <!-- Accessibility label of the delete icon at the end of each backup row. -->
+    <string name="gamedetail_steam_backups_delete_description">Delete backup</string>
 </resources>

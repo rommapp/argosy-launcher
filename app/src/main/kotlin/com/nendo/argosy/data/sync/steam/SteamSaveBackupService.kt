@@ -5,6 +5,7 @@ import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.RommSteamGameDao
 import com.nendo.argosy.data.remote.romm.RomMSteamBinding
 import com.nendo.argosy.data.repository.SaveCacheManager
+import com.nendo.argosy.data.steam.SteamConnectionManager
 import com.nendo.argosy.data.steam.cloud.SteamCloudArchiveResult
 import com.nendo.argosy.data.steam.cloud.SteamCloudChangeNumberResult
 import com.nendo.argosy.data.steam.cloud.SteamCloudFailure
@@ -19,15 +20,24 @@ import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 
-enum class SteamBackupTrigger { PRELAUNCH, MID_SESSION, SESSION_END, AFTER_SESSION, MANUAL }
+enum class SteamBackupTrigger { LAUNCH, SESSION_END, MANUAL }
 
-enum class SteamBackupOutcome { NOT_BOUND, BUSY, UNCHANGED, NOTHING_TO_BACK_UP, BACKED_UP, FAILED }
+enum class SteamBackupOutcome {
+    NOT_BOUND,
+    BUSY,
+    UNCHANGED,
+    NOTHING_TO_BACK_UP,
+    BACKED_UP,
+    CLOUD_READ_FAILED,
+    CACHE_FAILED,
+    UPLOAD_FAILED
+}
 
 /**
  * Backs up a Steam game's Steam Cloud files when its change number moved since the last backup:
- * the zip goes into the local save cache first, then to RomM, and the change number is stored
- * only once the upload succeeds. One backup runs per game at a time; a call made while one runs
- * returns [SteamBackupOutcome.BUSY] without doing anything.
+ * the zip goes into the local save cache, then to RomM. The change number is stored after the
+ * upload succeeds, or at once when the cloud holds no files. One backup runs per game at a time;
+ * a call made while one runs returns [SteamBackupOutcome.BUSY].
  */
 @Singleton
 class SteamSaveBackupService @Inject constructor(
@@ -36,6 +46,7 @@ class SteamSaveBackupService @Inject constructor(
     private val binding: RomMSteamBinding,
     private val steamGameDao: RommSteamGameDao,
     private val cloudReader: SteamCloudReader,
+    private val connection: SteamConnectionManager,
     private val saveCacheManager: SaveCacheManager,
     private val uploader: SteamSaveBackupUploader
 ) {
@@ -58,11 +69,15 @@ class SteamSaveBackupService @Inject constructor(
         val game = gameDao.getById(gameId) ?: return SteamBackupOutcome.NOT_BOUND
         val record = binding.recordFor(game) ?: return SteamBackupOutcome.NOT_BOUND
         val appId = record.steamAppId.toInt()
+        if (!connection.acquire(CONNECT_TIMEOUT_MS)) {
+            Logger.warn(TAG, "backup: ${record.name} has no Steam connection ($trigger)")
+            return SteamBackupOutcome.CLOUD_READ_FAILED
+        }
         val current = when (val probed = cloudReader.changeNumber(appId)) {
             is SteamCloudChangeNumberResult.Current -> probed.changeNumber
             is SteamCloudFailure -> {
                 Logger.warn(TAG, "backup: ${record.name} change number unavailable ($trigger): $probed")
-                return SteamBackupOutcome.FAILED
+                return SteamBackupOutcome.CLOUD_READ_FAILED
             }
         }
         if (current == record.lastBackupChangeNumber) return SteamBackupOutcome.UNCHANGED
@@ -73,12 +88,12 @@ class SteamSaveBackupService @Inject constructor(
             val archived = when (val result = cloudReader.archive(appId, archive)) {
                 is SteamCloudArchiveResult.Archived -> result
                 is SteamCloudArchiveResult.NothingToBackUp -> {
-                    steamGameDao.setLastBackupChangeNumber(record.rommId, result.changeNumber)
+                    steamGameDao.setLastBackupChangeNumber(record.ownerUserId, record.rommId, result.changeNumber)
                     return SteamBackupOutcome.NOTHING_TO_BACK_UP
                 }
                 is SteamCloudFailure -> {
                     Logger.warn(TAG, "backup: ${record.name} archive failed ($trigger): $result")
-                    return SteamBackupOutcome.FAILED
+                    return SteamBackupOutcome.CLOUD_READ_FAILED
                 }
             }
             val cacheId = when (val cached = saveCacheManager.cacheArchive(
@@ -88,14 +103,15 @@ class SteamSaveBackupService @Inject constructor(
                 is SaveCacheManager.CacheResult.Duplicate -> cached.cacheId
                 SaveCacheManager.CacheResult.Absent, SaveCacheManager.CacheResult.Failed -> {
                     Logger.warn(TAG, "backup: ${record.name} could not be cached; nothing uploaded")
-                    return SteamBackupOutcome.FAILED
+                    return SteamBackupOutcome.CACHE_FAILED
                 }
             }
-            val entity = saveCacheManager.getCacheById(cacheId) ?: return SteamBackupOutcome.FAILED
+            val entity = saveCacheManager.getCacheById(cacheId) ?: return SteamBackupOutcome.CACHE_FAILED
             if (!uploader.upload(record, saveCacheManager.getCacheFile(entity), entity.cachedAt)) {
-                return SteamBackupOutcome.FAILED
+                return SteamBackupOutcome.UPLOAD_FAILED
             }
-            steamGameDao.setLastBackupChangeNumber(record.rommId, archived.changeNumber)
+            steamGameDao.setLastBackupChangeNumber(record.ownerUserId, record.rommId, archived.changeNumber)
+            Logger.info(TAG, "backup: ${record.name} sent ${archived.fileCount} files, ${archived.totalBytes} bytes")
             return SteamBackupOutcome.BACKED_UP
         } finally {
             workDir.deleteRecursively()
@@ -107,5 +123,6 @@ class SteamSaveBackupService @Inject constructor(
     private companion object {
         const val TAG = "SteamSaveBackupService"
         const val WORK_DIR_PREFIX = "steam_backup_"
+        const val CONNECT_TIMEOUT_MS = 30_000L
     }
 }

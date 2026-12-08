@@ -12,7 +12,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Gamepad
@@ -28,8 +30,10 @@ import com.nendo.argosy.data.local.entity.getDisplayName
 import com.nendo.argosy.data.preferences.EmulatorDisplayTarget
 import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.ui.common.sourceLabelsWhereShared
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.ui.Alignment
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -473,6 +477,9 @@ fun PlatformDetailSection(
                     val currentCoreIndex = config.availableCores
                         .indexOfFirst { it.id == config.selectedCore }
                         .takeIf { it >= 0 } ?: 0
+                    val coreSkipsSaveSync = config.effectiveEmulatorIsRetroArch &&
+                        (config.selectedCore ?: config.availableCores.firstOrNull()?.id)
+                            ?.let { !EmulatorRegistry.retroArchCoreSyncsSaves(it) } == true
                     CyclePreference(
                         title = stringResource(item.labelRes),
                         value = config.availableCores
@@ -484,16 +491,31 @@ fun PlatformDetailSection(
                         options = remember(config.availableCores) { config.availableCores.map { it.displayName } },
                         onSelect = { viewModel.cycleCoreForPlatform(config, it - currentCoreIndex) },
                         pickerRequestToken = pickerToken(item),
-                        valueFooter = if (platformHasNetplay) {
+                        valueFooter = if (platformHasNetplay || coreSkipsSaveSync) {
                             {
-                                CoreTag(
-                                    text = stringResource(R.string.settings_platform_core_netplay_tag),
-                                    color = if (activeNetplay) {
-                                        LocalLauncherTheme.current.semanticColors.success
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    if (coreSkipsSaveSync) {
+                                        Icon(
+                                            imageVector = Icons.Default.CloudOff,
+                                            contentDescription = stringResource(R.string.settings_platform_core_no_save_sync_desc),
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.size(Dimens.iconSm)
+                                        )
                                     }
-                                )
+                                    if (platformHasNetplay) {
+                                        CoreTag(
+                                            text = stringResource(R.string.settings_platform_core_netplay_tag),
+                                            color = if (activeNetplay) {
+                                                LocalLauncherTheme.current.semanticColors.success
+                                            } else {
+                                                MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
+                                            }
+                                        )
+                                    }
+                                }
                             }
                         } else null
                     )

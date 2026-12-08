@@ -1349,11 +1349,11 @@ object EmulatorRegistry {
 
     private val recommendedEmulators: Map<String, List<String>> = mapOf(
         "psx" to listOf(BUILTIN_ID, "duckstation", "armsx1", "retroarch", "retroarch_64", "retroarch_32"),
-        "ps2" to listOf(BUILTIN_ID, "nethersx2", "armsx2_refresh", "armsx2", "psx2", "pcsx2", "retroarch", "retroarch_64"),
+        "ps2" to listOf(BUILTIN_ID, "nethersx2", "armsx2_refresh", "armsx2", "psx2", "pcsx2"),
         "psp" to listOf(
             BUILTIN_ID, "ppsspp", "ppsspp_gold", "ppsspp_legacy", "retroarch", "retroarch_64", "retroarch_32"
         ),
-        "vita" to listOf("vita3k-zx", "vita3k", "vita3k-plus", "retroarch", "retroarch_64"),
+        "vita" to listOf("vita3k-zx", "vita3k", "vita3k-plus"),
         "n64" to listOf(
             BUILTIN_ID, "mupen64plus_fz", "mupen64plus_fz_pro", "retroarch", "retroarch_64", "retroarch_32"
         ),
@@ -1364,7 +1364,7 @@ object EmulatorRegistry {
         ),
         "gc" to listOf(BUILTIN_ID, "dolphin", "dolphin_handheld", "dolphin_cs", "retroarch", "retroarch_64", "retroarch_32"),
         "wii" to listOf(BUILTIN_ID, "dolphin", "dolphin_handheld", "dolphin_cs", "retroarch", "retroarch_64", "retroarch_32"),
-        "wiiu" to listOf("cemu", "cemu_dualscreen", "retroarch", "retroarch_64"),
+        "wiiu" to listOf("cemu", "cemu_dualscreen"),
         "switch" to listOf("eden", "eden_duo", PeanutsNative.EMULATOR_ID, "lemon", "citron", "sudachi", "ryujinx", "yuzu", "strato", "skyline"),
         "switch2" to listOf("eden_nx2", BananaNative.EMULATOR_ID),
         "gba" to listOf(BUILTIN_ID, "pizza_boy_gba_pro", "pizza_boy_gba", "linkboy", "retroarch", "retroarch_64", "retroarch_32", "pokedaisy"),
@@ -1393,7 +1393,7 @@ object EmulatorRegistry {
         "neogeo" to listOf(BUILTIN_ID, "fbalpha", "retroarch", "retroarch_64", "retroarch_32"),
         "dos" to listOf(BUILTIN_ID, "magic_dosbox", "dosbox_turbo"),
         "scummvm" to listOf(BUILTIN_ID, "scummvm", "retroarch", "retroarch_64", "retroarch_32"),
-        "ps3" to listOf("armsx3", "armsx3_play", "aps3e", "retroarch", "retroarch_64"),
+        "ps3" to listOf("armsx3", "armsx3_play", "aps3e"),
         "atari2600" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
         "lynx" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
         "tg16" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
@@ -1409,7 +1409,7 @@ object EmulatorRegistry {
         "pokemini" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
         "gameandwatch" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
         "xbox" to listOf("hakux"),
-        "xbox360" to listOf("xendroid", "ax360e", "ax360e_free", "xendroid-plus", "retroarch", "retroarch_64"),
+        "xbox360" to listOf("xendroid", "ax360e", "ax360e_free", "xendroid-plus"),
         "steam" to listOf("gamehub", "gamehub_lite", "gamenative"),
         "windows" to listOf("gamenative"),
         "pc" to listOf("gamenative"),
@@ -1978,9 +1978,21 @@ object EmulatorRegistry {
      * On-disk save/state folder name RetroArch uses for a core when sort-into-folders is on: the
      * libretro `corename`, which is decoupled from the core id used for config/server identity.
      * Falls back to the id for cores whose folder differs by no more than case (case-insensitive FS).
+     * Upstream sources for each entry: docs/save-id-to-path.md.
      */
     fun getRetroArchSaveDirName(coreId: String): String =
         retroArchSaveDirByCore[coreId] ?: coreId
+
+    private val retroArchCoresWithoutSaveSync = setOf(
+        "mesen2", "skyemu", "noods", "panda3ds", "citra2018", "ymir", "geolith",
+        "pcsx2", "play", "armsx2", "rpcs3", "vita3k", "cemu", "xenia_edge"
+    )
+
+    /**
+     * Whether Argosy syncs saves for a RetroArch core. False for cores whose save location is not
+     * verified (docs/save-id-to-path.md).
+     */
+    fun retroArchCoreSyncsSaves(coreId: String): Boolean = coreId !in retroArchCoresWithoutSaveSync
 
     private val libretroHostEmulators = setOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32")
 

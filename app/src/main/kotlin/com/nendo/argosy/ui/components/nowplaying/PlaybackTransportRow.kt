@@ -89,10 +89,14 @@ fun PlaybackTransportRow(
 ) {
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
         val density = LocalDensity.current
+        val content = remember(buttons, buttonSize, playButtonSize, density) {
+            with(density) {
+                buttons.sumOf { button ->
+                    (if (button == MusicTransportButton.PLAY_PAUSE) playButtonSize else buttonSize).toPx().toDouble()
+                }.toFloat()
+            }
+        }
         val scale = with(density) {
-            val content = buttons.sumOf { button ->
-                (if (button == MusicTransportButton.PLAY_PAUSE) playButtonSize else buttonSize).toPx().toDouble()
-            }.toFloat()
             transportScale(maxWidth.toPx(), content, buttons.size, horizontalArrangement.spacing.toPx())
         }
         ScaledTransportRow(

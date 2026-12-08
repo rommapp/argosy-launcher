@@ -227,6 +227,7 @@ class AccountRemovalService @Inject constructor(
             database.achievementDao().deleteByOwner(ownerUserId)
             database.raPatchCacheDao().deleteByOwner(ownerUserId)
             database.rommMusicIndexDao().deleteByOwner(ownerUserId)
+            database.rommSteamGameDao().deleteByOwner(ownerUserId)
             database.musicListenDao().deleteByOwner(ownerUserId)
             database.musicGameContextDao().deleteByOwner(ownerUserId)
             database.musicPlaylistOrderDao().deleteByOwner(ownerUserId)

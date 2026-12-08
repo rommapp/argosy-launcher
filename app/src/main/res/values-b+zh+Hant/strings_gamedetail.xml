@@ -289,6 +289,7 @@
 
     <string name="gamedetail_core_picker_title">選擇核心</string>
     <string name="gamedetail_core_picker_subtitle">核心必須先安裝在RetroArch中</string>
+    <string name="gamedetail_core_picker_no_save_sync_desc">不同步存檔</string>
     <string name="gamedetail_core_picker_platform_default">使用平台預設</string>
 
     <string name="gamedetail_emulator_picker_title">選擇模擬器</string>
@@ -558,16 +559,23 @@
     <string name="gamedetail_steam_backups_back_up_now">立即備份</string>
     <string name="gamedetail_steam_backups_backing_up">正在備份&#8230;</string>
     <string name="gamedetail_steam_backups_empty">此裝置上沒有備份</string>
-    <string name="gamedetail_steam_backups_load_failed">無法讀取此裝置上的備份</string>
+    <string name="gamedetail_steam_backups_load_failed">無法讀取此裝置上的備份。請重新開啟清單。</string>
     <string name="gamedetail_steam_backups_result_backed_up">已備份</string>
     <string name="gamedetail_steam_backups_result_current">已是最新</string>
     <string name="gamedetail_steam_backups_result_no_cloud_files">Steam 雲端中沒有此遊戲的檔案</string>
     <string name="gamedetail_steam_backups_result_in_progress">已有備份正在進行</string>
-    <string name="gamedetail_steam_backups_result_not_connected">Steam 未連線</string>
-    <string name="gamedetail_steam_backups_result_failed">備份失敗</string>
-    <string name="gamedetail_steam_backups_delete_title">刪除備份</string>
+    <string name="gamedetail_steam_backups_result_not_connected">Steam 未連線。請登入 Steam 後再試一次。</string>
+    <string name="gamedetail_steam_backups_result_romm_signed_out">未登入 RomM 帳戶。請登入 RomM 後再試一次。</string>
+    <string name="gamedetail_steam_backups_result_not_on_server">此遊戲尚未加入 RomM。請同步遊戲庫後再試一次。</string>
+    <string name="gamedetail_steam_backups_result_cloud_failed">無法讀取 Steam Cloud。請檢查網路連線後再試一次。</string>
+    <string name="gamedetail_steam_backups_result_cache_failed">無法在此裝置上儲存備份。請檢查可用空間後再試一次。</string>
+    <string name="gamedetail_steam_backups_result_upload_failed">已保留在此裝置上，未傳送至 RomM。請檢查 RomM 連線後再試一次。</string>
+    <string name="gamedetail_steam_backups_result_failed">備份失敗。請檢查 Steam 與 RomM 的連線後再試一次。</string>
+    <string name="gamedetail_steam_backups_delete_title">刪除備份？</string>
     <string name="gamedetail_steam_backups_delete_message">從此裝置刪除 %1$s 的備份。</string>
     <string name="gamedetail_steam_backups_delete_confirm">刪除</string>
     <string name="gamedetail_steam_backups_delete_cancel">取消</string>
-    <string name="gamedetail_steam_backups_delete_failed">無法刪除備份</string>
+    <string name="gamedetail_steam_backups_delete_failed">無法刪除備份。請再試一次。</string>
+    <string name="gamedetail_steam_backups_hint_delete">刪除</string>
+    <string name="gamedetail_steam_backups_delete_description">刪除備份</string>
 </resources>

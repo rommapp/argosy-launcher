@@ -1070,8 +1070,12 @@ class RomMLibrarySyncService @Inject constructor(
     }
 
     private suspend fun syncSteamRecords(api: RomMApi, ownerUserId: Long?) {
+        if (ownerUserId == null) {
+            Logger.warn(TAG, "syncSteamRecords: no signed-in account; Steam records left as they were")
+            return
+        }
         try {
-            steamLibrarySync.pull(api)?.let { dropPhysicalRomRows(it, ownerUserId) }
+            steamLibrarySync.pull(api, ownerUserId)?.let { dropPhysicalRomRows(it, ownerUserId) }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -1079,20 +1083,31 @@ class RomMLibrarySyncService @Inject constructor(
         }
     }
 
-    private suspend fun dropPhysicalRomRows(rommIds: Collection<Long>, ownerUserId: Long?) {
+    private suspend fun dropPhysicalRomRows(roms: Collection<RomMRom>, ownerUserId: Long?) {
         var removed = 0
-        for (rommId in rommIds) {
-            val game = gameDao.getByRommId(rommId)?.takeIf { it.source in ROMM_SOURCES } ?: continue
-            if (localRomFiles.anyFor(game)) {
-                preserveOrphanedGame(game, ownerUserId)
-            } else {
-                gameDao.delete(game.id)
-                removed++
+        var carried = 0
+        for (rom in roms) {
+            val game = gameDao.getByRommId(rom.id)?.takeIf { it.source in ROMM_SOURCES } ?: continue
+            val steamGame = rom.steamId?.let { gameDao.getSteamGameByAppId(it) }
+            when {
+                localRomFiles.anyFor(game) -> preserveOrphanedGame(game, ownerUserId)
+                gameDao.holdsUnmovedRows(game.id) -> preserveOrphanedGame(game, ownerUserId)
+                steamGame != null -> {
+                    retireRemoteTwin(game, steamGame.id)
+                    carried++
+                }
+                gameDao.ownsUserRows(game.id) -> preserveOrphanedGame(game, ownerUserId)
+                else -> {
+                    gameDao.delete(game.id)
+                    removed++
+                }
             }
         }
-        if (removed > 0) {
-            homeTileDao.deleteTilesForMissingGames()
-            Logger.info(TAG, "dropPhysicalRomRows: $removed rows of physical games removed")
+        if (removed + carried > 0) {
+            Logger.info(
+                TAG,
+                "dropPhysicalRomRows: $carried rows of physical games carried to their Steam games, $removed bare rows removed"
+            )
         }
     }
 
@@ -1223,11 +1238,13 @@ class RomMLibrarySyncService @Inject constructor(
             findUnlistedMigrationSources(rom, platformId, scope)
         } else emptyList()
 
-        val adoptee = if (migrationSources.isEmpty() && (listed == null || listed.isBareRemoteTwin)) {
+        val retirable = listed == null || (listed.isBareRemoteTwin && !gameDao.holdsUnmovedRows(listed.id))
+        val adoptee = if (migrationSources.isEmpty() && retirable) {
             adoptableLocalGame(rom, platformSlug, scope)
         } else null
         val twin = listed?.takeIf { adoptee != null }
-        val existing = adoptee ?: listed
+        if (adoptee != null && twin != null) retireRemoteTwin(twin, adoptee.id)
+        val existing = adoptee?.let { gameDao.getById(it.id) ?: it } ?: listed
 
         if (migrationSources.isNotEmpty()) {
             Logger.info(TAG, "syncRom: detected migration for ${rom.name} (igdbId=${rom.igdbId}): ${migrationSources.size} old entries -> new rommId=${rom.id}")
@@ -1331,7 +1348,6 @@ class RomMLibrarySyncService @Inject constructor(
         ).withRomMetadata(rom)
 
         val isNew = existing == null
-        if (adoptee != null && twin != null) retireRemoteTwin(twin, adoptee.id)
         gameDao.insert(game)
 
         if (migrationSources.isNotEmpty()) {
@@ -1416,10 +1432,13 @@ class RomMLibrarySyncService @Inject constructor(
         }
 
     private suspend fun retireRemoteTwin(twin: GameEntity, adopteeId: Long) {
-        userRomsHiddenDao.inheritWhenAllHidden(adopteeId, listOf(twin.id), 1)
-        carryArtOverrides(adopteeId, listOf(twin.id))
-        gameDao.delete(twin.id)
-        Logger.info(TAG, "syncRom: removed remote listing ${twin.id} (${twin.title}); local game $adopteeId carries rom ${twin.rommId}")
+        database.withTransaction {
+            userRomsHiddenDao.inheritWhenAllHidden(adopteeId, listOf(twin.id), 1)
+            carryArtOverrides(adopteeId, listOf(twin.id))
+            gameDao.moveChildRows(twin.id, adopteeId)
+            gameDao.delete(twin.id)
+        }
+        Logger.info(TAG, "retireRemoteTwin: removed listing ${twin.id} (${twin.title}) of rom ${twin.rommId}; game $adopteeId carries its rows")
     }
 
     private suspend fun findUnlistedMigrationSources(
@@ -1534,7 +1553,7 @@ class RomMLibrarySyncService @Inject constructor(
         batch.decidedRomIds.add(rom.id)
 
         if (rom.isPhysical) {
-            dropPhysicalRomRows(listOf(rom.id), scope.ownerUserId)
+            dropPhysicalRomRows(listOf(rom), scope.ownerUserId)
             return
         }
 
@@ -1845,12 +1864,6 @@ class RomMLibrarySyncService @Inject constructor(
         }
     }
 
-    /**
-     * Keeps a game whose rom left the server, under a synthetic id so nothing downstream
-     * mistakes it for a synced one. Its sync rows go: they address a rom that no longer
-     * answers, and leaving them is what makes a device retry an upload against a dead id
-     * for as long as the game exists. The cached saves themselves are never touched.
-     */
     private suspend fun preserveOrphanedGame(game: GameEntity, ownerUserId: Long?) {
         if (game.source == GameSource.ROMM_SYNCED && game.isUserSuppliedRom && returnToLocalLibrary(game, ownerUserId)) {
             return

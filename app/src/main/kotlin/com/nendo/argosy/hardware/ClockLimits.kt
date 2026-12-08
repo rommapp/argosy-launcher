@@ -1,8 +1,17 @@
 package com.nendo.argosy.hardware
 
+import com.nendo.argosy.data.model.PerformanceProfile
 import java.io.File
 
 data class ClockLimits(val cpuMaxKhz: List<Int>, val gpuMaxHz: Int)
+
+val PerformanceProfile.limits: ClockLimits get() = ClockLimits(cpuMaxKhz, gpuMaxHz)
+
+/**
+ * The index of the highest step in [ascending] at or below [value], or 0 when every step is above it.
+ */
+fun stepIndexAtOrBelow(ascending: List<Int>, value: Int): Int =
+    ascending.indexOfLast { it <= value }.coerceAtLeast(0)
 
 /**
  * The steps each limit can sit on, ascending. [cpuGroups] holds one entry per cpufreq policy with
@@ -76,10 +85,10 @@ internal class ClockLimitWriter(
         }
 
         internal fun stepsBelowTop(steps: List<Int>, capKhz: Int): Int =
-            steps.lastIndex - steps.indexOf(snapDown(steps, capKhz))
+            steps.lastIndex - stepIndexAtOrBelow(steps, capKhz)
 
         internal fun snapDown(ascending: List<Int>, cap: Int): Int =
-            ascending.lastOrNull { it <= cap } ?: ascending.first()
+            ascending[stepIndexAtOrBelow(ascending, cap)]
 
         private fun coolingDevices(root: File, tables: QualcommClockTables): CpuCeilingRoute.CoolingDevices? {
             val byCpu = File(root, THERMAL)

@@ -181,11 +181,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import com.nendo.argosy.data.local.dao.GameArtDao
-import com.nendo.argosy.data.local.dao.resolved
+import com.nendo.argosy.libretro.ui.GameArrivalController
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.isActive
@@ -228,7 +226,6 @@ open class LibretroActivity : ComponentActivity() {
     @Inject lateinit var connectedControllerTracker: ConnectedControllerTracker
     @Inject lateinit var cheatDao: CheatDao
     @Inject lateinit var gameDao: GameDao
-    @Inject lateinit var gameArtDao: GameArtDao
     @Inject lateinit var gameOverlayWriter: com.nendo.argosy.data.repository.GameUserOverlayWriter
     @Inject lateinit var achievementDao: AchievementDao
     @Inject lateinit var cheatsRepository: CheatsRepository
@@ -389,11 +386,8 @@ open class LibretroActivity : ComponentActivity() {
     private var dualScreenMatchSize = false
     private var matchedScreens: MatchedScreens? = null
     private var firstFrameRendered = false
-    private var arrivalRevealed by mutableStateOf(false)
+    private val arrival by lazy { GameArrivalController(this, lifecycleScope, gameRepository) }
     private var launchStatus by mutableStateOf<LaunchStatusPhase?>(LaunchStatusPhase.STARTING)
-    private var arrivalCoverPath by mutableStateOf<String?>(null)
-    private var arrivalBackdropPath by mutableStateOf<String?>(null)
-    private var arrivalReady by mutableStateOf(false)
     private var framesSinceSample = 0
     private var measuredFps by mutableIntStateOf(0)
     private lateinit var audioController: LibretroAudioController
@@ -780,9 +774,8 @@ open class LibretroActivity : ComponentActivity() {
             gyroAim = gyroAim
         )
 
-        loadArrivalCover()
+        arrival.start(gameId, intent.getStringExtra(EXTRA_LAUNCH_BACKDROP))
         buildContentView()
-        becomeOpaqueAfterFirstDraw()
         setUpSecondScreen()
 
         if (gameId != -1L) {
@@ -1294,7 +1287,7 @@ open class LibretroActivity : ComponentActivity() {
                 Log.e(TAG, "GLRetroView error: code=$errorCode, message=${getString(errorRes)}")
                 Log.e(TAG, "Context: gameId=$gameId, core=$coreName, rom=$romPath")
                 gameLoadFailed = true
-                arrivalRevealed = true
+                arrival.revealed = true
                 launchStatus = null
                 coreLoadedSuccessfully = false
                 showNotice(NotificationSeverity.ERROR, errorRes)
@@ -1321,7 +1314,7 @@ open class LibretroActivity : ComponentActivity() {
                     is GLRetroView.GLRetroEvents.FrameRendered -> {
                         if (!firstFrameRendered) {
                             firstFrameRendered = true
-                            arrivalRevealed = true
+                            arrival.revealed = true
                             audioController.riseFromFirstFrame(lifecycleScope)
                             if (seatPromptVisible) retroView.pauseEmulation()
                             Log.i(TAG, "[Startup] First frame rendered - emulation running successfully")
@@ -1580,47 +1573,6 @@ open class LibretroActivity : ComponentActivity() {
         }
     }
 
-    private fun loadArrivalCover() {
-        val backdrop = intent.getStringExtra(EXTRA_LAUNCH_BACKDROP)
-        if (gameId <= 0 && backdrop == null) {
-            arrivalReady = true
-            return
-        }
-        lifecycleScope.launch {
-            val path = if (gameId > 0) {
-                withContext(Dispatchers.IO) { runCatching { gameArtDao.resolved(gameId).coverPath }.getOrNull() }
-            } else {
-                null
-            }
-            listOfNotNull(path, backdrop).forEach { image ->
-                val request = coil.request.ImageRequest.Builder(this@LibretroActivity)
-                    .data(com.nendo.argosy.ui.common.fileImageModel(image))
-                    .build()
-                runCatching { coil.Coil.imageLoader(this@LibretroActivity).execute(request) }
-            }
-            arrivalCoverPath = path
-            arrivalBackdropPath = backdrop
-            arrivalReady = true
-        }
-    }
-
-    private fun becomeOpaqueAfterFirstDraw() {
-        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.R) return
-        lifecycleScope.launch {
-            withTimeoutOrNull(ARRIVAL_READY_LIMIT_MS) {
-                snapshotFlow { arrivalReady || arrivalRevealed }.first { it }
-            }
-            val decor = window.decorView
-            androidx.core.view.OneShotPreDrawListener.add(decor) {
-                decor.post {
-                    window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.BLACK))
-                    setTranslucent(false)
-                }
-            }
-            decor.invalidate()
-        }
-    }
-
     private fun buildContentView() {
         val splitColumn = android.widget.LinearLayout(this).apply {
             orientation = android.widget.LinearLayout.VERTICAL
@@ -1826,12 +1778,12 @@ open class LibretroActivity : ComponentActivity() {
                 LocalSwapStartSelect provides swapStartSelect
             ) {
                 com.nendo.argosy.libretro.ui.GameArrival(
-                    revealed = arrivalRevealed,
+                    revealed = arrival.revealed,
                     gameId = gameId.takeIf { it > 0 },
                     gameTitle = gameName.ifBlank { null },
-                    coverPath = arrivalCoverPath,
-                    backdropPath = arrivalBackdropPath,
-                    contentReady = arrivalReady
+                    coverPath = arrival.coverPath,
+                    backdropPath = arrival.backdropPath,
+                    contentReady = arrival.ready
                 )
                 com.nendo.argosy.libretro.touch.OnScreenControlsHost(
                     retroView = retroView,
@@ -4239,7 +4191,7 @@ open class LibretroActivity : ComponentActivity() {
         val presentation = SecondScreenPresentation(
             context = this,
             display = display,
-            arrivesCovered = !arrivalRevealed,
+            arrivesCovered = !arrival.revealed,
             pictureHeightPx = matchedScreens?.secondary?.height,
             onSurfaceChanged = { surface ->
                 if (::retroView.isInitialized) retroView.setSecondaryOutput(surface)
@@ -4259,9 +4211,9 @@ open class LibretroActivity : ComponentActivity() {
             .isSuccess
         secondScreen = presentation.takeIf { shown }
         Log.i(TAG, "Second screen: show on display ${display.displayId} shown=$shown")
-        if (shown && !arrivalRevealed) {
+        if (shown && !arrival.revealed) {
             lifecycleScope.launch {
-                snapshotFlow { arrivalRevealed }.first { it }
+                snapshotFlow { arrival.revealed }.first { it }
                 if (secondScreen === presentation) presentation.reveal()
             }
         }
@@ -4802,7 +4754,6 @@ open class LibretroActivity : ComponentActivity() {
         private const val CORE_INPUT_PULSE_MS = 50L
         private const val SUN_LEVEL_NOTICE_KEY = "sun-level"
         private const val DOLPHIN_WAIT_FOR_SHADERS = "dolphin_wait_for_shaders"
-        private const val ARRIVAL_READY_LIMIT_MS = 1_500L
         private const val ENABLED_VALUE = "enabled"
 
         private const val ROLLING_SAVE_INTERVAL_MS = 30_000L

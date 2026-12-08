@@ -40,16 +40,13 @@ val RaTileContent.achievementsTarget: RaAchievementTarget?
     }
 
 /**
- * Where a tap on the [index]th shelf badge leads: that badge's game, focused on that badge.
+ * Where a tap on the [index]th shelf badge of a followed game leads: that game, focused on that
+ * badge. Null on the account tile, whose badges open nothing of their own.
  */
 fun RaTileContent.badgeTarget(index: Int): RaAchievementTarget? {
+    if (this !is RaTileContent.TrackedGame) return null
     val entry = shelfEntries.getOrNull(index) ?: return null
-    return when (this) {
-        is RaTileContent.Account -> (entry as? RaBrowseEntry.Unlocked)?.let {
-            RaAchievementTarget(it.unlock.gameId, it.raId)
-        }
-        is RaTileContent.TrackedGame -> RaAchievementTarget(gameId, entry.raId)
-    }
+    return RaAchievementTarget(gameId, entry.raId)
 }
 
 fun RaTileContent?.toGridStatus(): RaTileStatus = when (this) {

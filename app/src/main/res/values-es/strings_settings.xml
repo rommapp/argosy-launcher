@@ -1929,6 +1929,7 @@
     <string name="settings_platform_core_title">Core</string>
     <string name="settings_platform_core_default">Predeterminado</string>
     <string name="settings_platform_core_netplay_tag">Netplay</string>
+    <string name="settings_platform_core_no_save_sync_desc">Sin sincronización de guardados</string>
     <string name="settings_platform_extension_title">Extensión de archivo</string>
     <string name="settings_platform_extension_default">Predeterminada</string>
     <string name="settings_platform_display_target_title">Pantalla de destino</string>

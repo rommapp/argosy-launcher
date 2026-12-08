@@ -68,7 +68,7 @@ data class TuningPanel(
     val profiles: List<PerformanceProfile>
 ) {
     val activeLimits: ClockLimits
-        get() = active?.profile?.let { ClockLimits(it.cpuMaxKhz, it.gpuMaxHz) } ?: stock
+        get() = active?.profile?.limits ?: stock
 
     val edited: Boolean get() = live != activeLimits
 }

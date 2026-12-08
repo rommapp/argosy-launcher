@@ -122,8 +122,8 @@ data class RomMChannelCreate(
     }
 
     companion object {
-        fun forPhysicalGame(romId: Long, label: String, id: String? = null): RomMChannelCreate =
-            RomMChannelCreate(romFileId = null, label = label, id = id, romId = romId)
+        fun forPhysicalGame(romId: Long, label: String): RomMChannelCreate =
+            RomMChannelCreate(romFileId = null, label = label, romId = romId)
     }
 }
 

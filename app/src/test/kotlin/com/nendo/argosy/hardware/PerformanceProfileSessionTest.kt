@@ -14,7 +14,9 @@ import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
@@ -47,9 +49,12 @@ class PerformanceProfileSessionTest {
     )
     private val before = TuningRestorePoint("HIGH", 0, 25_000, 120)
 
-    private class FakeDevice(var live: TuningRestorePoint, var restores: Boolean = true) : TuningDevice {
+    private class FakeDevice(
+        var live: TuningRestorePoint,
+        var restores: Boolean = true,
+        override val canTune: Boolean = true
+    ) : TuningDevice {
         val writes = mutableListOf<String>()
-        override val canTune = true
         override val board = "kalama"
         override val deviceModel = "Retroid Pocket 6"
         override val steps: ClockSteps? = null
@@ -279,6 +284,75 @@ class PerformanceProfileSessionTest {
         io.mockk.coVerify { f.profiles.assign(ProfileTier.CORE, "swanstation", "user:new") }
         assertEquals(ResolvedProfile(ProfileTier.CORE, "user:new", saved.captured), f.session.active.value)
         assertEquals(false, f.session.assignActive(ProfileTier.EMULATOR))
+    }
+
+    @Test
+    fun `a pick made while an assignment saves keeps the new pick`() = runTest {
+        val f = fixture()
+        f.sessions.value = game()
+        runCurrent()
+        assertEquals("quiet", f.session.active.value?.profileId)
+        val saving = CompletableDeferred<Unit>()
+        coEvery { f.profiles.assign(any(), any(), any()) } coAnswers { saving.await() }
+
+        val assigning = async { f.session.assignActive(ProfileTier.PLATFORM) }
+        runCurrent()
+        assertEquals(true, f.session.pick(PerformanceProfile.STOCK_ID))
+        saving.complete(Unit)
+
+        assertEquals(true, assigning.await())
+        assertEquals(ResolvedProfile(null, PerformanceProfile.STOCK_ID, null), f.session.active.value)
+    }
+
+    @Test
+    fun `a pick made while an update saves keeps the new pick`() = runTest {
+        val f = fixture()
+        f.sessions.value = game()
+        runCurrent()
+        assertEquals("quiet", f.session.active.value?.profileId)
+        val saving = CompletableDeferred<Unit>()
+        coEvery { f.profiles.saveProfile(any()) } coAnswers { saving.await() }
+
+        val updating = async { f.session.updateActive() }
+        runCurrent()
+        assertEquals(true, f.session.pick(PerformanceProfile.STOCK_ID))
+        saving.complete(Unit)
+
+        assertEquals(true, updating.await())
+        assertEquals(ResolvedProfile(null, PerformanceProfile.STOCK_ID, null), f.session.active.value)
+    }
+
+    @Test
+    fun `a session that ends while a new profile saves leaves nothing active`() = runTest {
+        val f = fixture()
+        f.sessions.value = game()
+        runCurrent()
+        val saving = CompletableDeferred<Unit>()
+        coEvery { f.profiles.saveProfile(any()) } coAnswers { saving.await() }
+
+        val saved = async { f.session.saveAsNew("Late") }
+        runCurrent()
+        f.sessions.value = null
+        runCurrent()
+        assertEquals(null, f.session.active.value)
+        saving.complete(Unit)
+
+        assertEquals(true, saved.await())
+        assertEquals(null, f.session.active.value)
+    }
+
+    @Test
+    fun `a device that cannot tune saves nothing as new`() = runTest {
+        val f = fixture(resolved = null, device = FakeDevice(before, canTune = false))
+        coEvery { f.profiles.saveProfile(any()) } returns Unit
+        f.sessions.value = game()
+        runCurrent()
+        val activeBefore = f.session.active.value
+
+        assertEquals(false, f.session.saveAsNew("x"))
+
+        io.mockk.coVerify(exactly = 0) { f.profiles.saveProfile(any()) }
+        assertEquals(activeBefore, f.session.active.value)
     }
 
     @Test

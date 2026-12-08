@@ -2652,9 +2652,8 @@ class GameDetailViewModel @Inject constructor(
 
     /**
      * Opens the achievement list on arrival from another screen, focused on [achievementRaId] once
-     * the game's achievements are known, or on the first row when it is zero. Runs once per screen,
-     * so returning to it later leaves the list as the user left it. Comments stay closed until a row
-     * is chosen.
+     * the game's achievements are known, or on the first row when it is zero. Runs once per screen.
+     * Comments stay closed until a row is chosen.
      */
     fun openAchievementsOnEntry(achievementRaId: Long) {
         if (achievementEntryHandled) return

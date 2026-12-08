@@ -458,9 +458,11 @@ fun TrackSliderPreference(
     steps: Int = 0,
     isFocused: Boolean,
     suffix: String = "%",
+    valueLabel: String? = null,
+    locked: Boolean = false,
     onValueChange: (Float) -> Unit
 ) {
-    val displayValue = (value * 100).toInt()
+    val display = valueLabel ?: "${(value * 100).toInt()}$suffix"
     val aspectRatioClass = LocalUiScale.current.aspectRatioClass
     val isWideDisplay = aspectRatioClass == AspectRatioClass.ULTRA_WIDE ||
                         aspectRatioClass == AspectRatioClass.WIDE
@@ -487,10 +489,11 @@ fun TrackSliderPreference(
                     minValue = minValue,
                     maxValue = maxValue,
                     focused = isFocused,
+                    locked = locked,
                     modifier = Modifier.weight(1f)
                 )
                 Text(
-                    text = "$displayValue$suffix",
+                    text = display,
                     style = MaterialTheme.typography.bodyMedium,
                     color = preferenceContentColor(isFocused)
                 )
@@ -511,7 +514,7 @@ fun TrackSliderPreference(
                     color = preferenceContentColor(isFocused)
                 )
                 Text(
-                    text = "$displayValue$suffix",
+                    text = display,
                     style = MaterialTheme.typography.bodyMedium,
                     color = preferenceContentColor(isFocused)
                 )
@@ -522,7 +525,8 @@ fun TrackSliderPreference(
                 onValueChange = onValueChange,
                 minValue = minValue,
                 maxValue = maxValue,
-                focused = isFocused
+                focused = isFocused,
+                locked = locked
             )
         }
     }

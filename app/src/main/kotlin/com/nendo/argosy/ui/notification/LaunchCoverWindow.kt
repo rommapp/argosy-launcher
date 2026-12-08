@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
@@ -64,11 +65,9 @@ import javax.inject.Singleton
 data class CoverArt(val coverPath: String?, val backdropPath: String?)
 
 /**
- * A full-screen window over an external emulator carrying the launch content the launcher's
- * overlay showed: cover art, title and the status line on the theme backdrop. It never takes
- * focus or touches. While [sampling] holds it leaves a 1-pixel gap every [SAMPLE_SPACING_PX]
- * pixels, published in screen coordinates by [samplePoints], for a screen capture to read the
- * emulator beneath. Needs the draw-over-apps permission.
+ * A full-screen window over an external emulator with the launch content: cover art, title and
+ * status line on the theme backdrop. It takes no focus or touches. While [sampling] holds,
+ * [samplePoints] lists the screen points it leaves uncovered. Needs the draw-over-apps permission.
  */
 @Singleton
 class LaunchCoverWindow @Inject constructor(
@@ -211,9 +210,9 @@ class LaunchCoverWindow @Inject constructor(
             animationSpec = tween(launchOverlayFadeMs()),
             label = "launchCoverFade"
         )
-        val placement = placeOverlays(
-            listOf(OverlayRequest(OverlayKind.LAUNCH_STATUS, NoticeCorner.BOTTOM_START))
-        )[OverlayKind.LAUNCH_STATUS]
+        val placement = remember {
+            placeOverlays(listOf(OverlayRequest(OverlayKind.LAUNCH_STATUS, NoticeCorner.BOTTOM_START)))
+        }[OverlayKind.LAUNCH_STATUS]
         LaunchedEffect(shown.sampling) { if (!shown.sampling) onSamplePoints(emptyList()) }
         Box(
             modifier = Modifier

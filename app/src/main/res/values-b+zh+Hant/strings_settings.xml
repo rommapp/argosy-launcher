@@ -1745,6 +1745,7 @@
     <string name="settings_platform_core_title">核心</string>
     <string name="settings_platform_core_default">預設</string>
     <string name="settings_platform_core_netplay_tag">Netplay</string>
+    <string name="settings_platform_core_no_save_sync_desc">不同步存檔</string>
     <string name="settings_platform_extension_title">副檔名</string>
     <string name="settings_platform_extension_default">預設</string>
     <string name="settings_platform_display_target_title">顯示目標</string>

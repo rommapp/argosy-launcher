@@ -6,6 +6,7 @@ import com.nendo.argosy.data.local.entity.RommSteamGameEntity
 import com.nendo.argosy.data.local.entity.SteamAccountEntity
 import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.platform.LocalPlatformIds
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.steam.SteamAuthManager
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -27,28 +28,34 @@ class RomMSteamRecordsTest {
     private val api = mockk<RomMApi>()
     private var connected = true
     private var signedIn = true
+    private var serverVersion = "5.3.0"
     private val connectionManager = mockk<RomMConnectionManager>().also { manager ->
         every { manager.getApi() } returns api
         every { manager.isConnected() } answers { connected }
+        every { manager.getCapabilities() } answers { RomMCapabilities.from(serverVersion) }
     }
     private val apiClient = mockk<RomMApiClient>().also { client ->
         every { client.buildPhysicalSearchQueryParams(any(), any()) } answers {
             mapOf("platform_ids" to firstArg<Long>().toString(), "search_term" to secondArg<String>())
         }
     }
+    private var rommOwner: Long? = OWNER
     private val stored = linkedMapOf<Long, RommSteamGameEntity>()
     private val steamGameDao = mockk<RommSteamGameDao>().also { dao ->
         coEvery { dao.put(any()) } answers {
             val record = firstArg<RommSteamGameEntity>()
             stored[record.steamAppId] = record
         }
-        coEvery { dao.getBySteamAppId(any()) } answers { stored[firstArg()] }
+        coEvery { dao.getBySteamAppId(OWNER, any()) } answers { stored[secondArg()] }
     }
     private val account = mockk<SteamAccountEntity>()
     private val auth = mockk<SteamAuthManager>().also { manager ->
         coEvery { manager.getActiveAccount() } answers { account.takeIf { signedIn } }
     }
-    private val records = RomMSteamRecords(connectionManager, apiClient, steamGameDao, auth)
+    private val syncPreferences = mockk<SyncPreferencesRepository>().also { prefs ->
+        coEvery { prefs.getRommUserId() } answers { rommOwner }
+    }
+    private val records = RomMSteamRecords(connectionManager, apiClient, steamGameDao, auth, syncPreferences)
 
     private val game = GameEntity(
         id = 1L,
@@ -98,6 +105,7 @@ class RomMSteamRecordsTest {
         coVerify(exactly = 0) { api.createPhysicalRom(any()) }
         coVerify(exactly = 0) { api.setRomSteamId(any(), any()) }
         assertEquals(listOf(70L to 400L), stored.values.map { it.rommId to it.steamAppId })
+        assertEquals(listOf(OWNER), stored.values.map { it.ownerUserId })
     }
 
     @Test
@@ -246,7 +254,13 @@ class RomMSteamRecordsTest {
 
     @Test
     fun `a game that already has a record asks nothing of the server`() = runTest {
-        stored[400L] = RommSteamGameEntity(rommId = 70L, steamAppId = 400L, name = "Portal", rommPlatformId = WIN_ID)
+        stored[400L] = RommSteamGameEntity(
+            ownerUserId = OWNER,
+            rommId = 70L,
+            steamAppId = 400L,
+            name = "Portal",
+            rommPlatformId = WIN_ID
+        )
 
         records.ensure(listOf(game))
 
@@ -272,7 +286,30 @@ class RomMSteamRecordsTest {
         coVerify(exactly = 0) { api.getRomBySteamId(any()) }
     }
 
+    @Test
+    fun `nothing is asked of the server without a signed-in romm account`() = runTest {
+        rommOwner = null
+
+        records.ensure(listOf(game))
+
+        coVerify(exactly = 0) { api.getRomBySteamId(any()) }
+        assertTrue(stored.isEmpty())
+    }
+
+    @Test
+    fun `nothing is asked of a server without physical games`() = runTest {
+        serverVersion = "5.2.0"
+
+        records.ensure(listOf(game))
+
+        coVerify(exactly = 0) { api.getRomBySteamId(any()) }
+        coVerify(exactly = 0) { api.createPhysicalRom(any()) }
+        coVerify(exactly = 0) { api.setRomSteamId(any(), any()) }
+        assertTrue(stored.isEmpty())
+    }
+
     private companion object {
         const val WIN_ID = 12L
+        const val OWNER = 5L
     }
 }

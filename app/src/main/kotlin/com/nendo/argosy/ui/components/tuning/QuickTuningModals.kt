@@ -1,5 +1,6 @@
 package com.nendo.argosy.ui.components.tuning
 
+import android.content.res.Resources
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Block
@@ -12,6 +13,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.R
 import com.nendo.argosy.core.input.SoundType
@@ -30,9 +33,6 @@ import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.ModalInputEffect
 import java.util.Locale
 
-private const val KHZ_PER_GHZ = 1_000_000.0
-private const val HZ_PER_MHZ = 1_000_000
-
 @Composable
 fun QuickTuningModals(controller: QuickTuningController, tuning: QuickTuningUi?) {
     val sheet by controller.sheet.collectAsState()
@@ -40,19 +40,28 @@ fun QuickTuningModals(controller: QuickTuningController, tuning: QuickTuningUi?)
     if (tuning == null) return
     when (val current = sheet) {
         null -> Unit
-        QuickTuningSheet.Chooser -> QuickOptionsModal(
-            title = stringResource(R.string.ui_quick_settings_tuning_chooser_title),
-            options = tuning.choices.map { choice ->
-                QuickOption(
-                    label = choice.name ?: stringResource(R.string.ui_quick_settings_profile_stock),
-                    icon = Icons.Default.Tune,
-                    onSelect = { controller.choose(choice.id) },
-                    subtext = choiceSummary(choice),
-                    selected = choice.id == (tuning.profileId ?: PerformanceProfile.STOCK_ID)
-                )
-            },
-            onDismiss = controller::dismiss
-        )
+        QuickTuningSheet.Chooser -> {
+            val resources = LocalContext.current.resources
+            val configuration = LocalConfiguration.current
+            val options = remember(tuning.choices, tuning.profileId, controller, resources, configuration) {
+                val selectedId = tuning.profileId ?: PerformanceProfile.STOCK_ID
+                tuning.choices.map { choice ->
+                    QuickOption(
+                        label = choice.name ?: resources.getString(R.string.ui_quick_settings_profile_stock),
+                        icon = Icons.Default.Tune,
+                        onSelect = { controller.choose(choice.id) },
+                        subtext = choiceSummary(resources, choice),
+                        selected = choice.id == selectedId,
+                        key = choice.id
+                    )
+                }
+            }
+            QuickOptionsModal(
+                title = stringResource(R.string.ui_quick_settings_tuning_chooser_title),
+                options = options,
+                onDismiss = controller::dismiss
+            )
+        }
 
         QuickTuningSheet.SaveChoice -> QuickOptionsModal(
             title = stringResource(R.string.ui_quick_settings_tuning_save_title),
@@ -123,12 +132,10 @@ fun QuickTuningModals(controller: QuickTuningController, tuning: QuickTuningUi?)
     }
 }
 
-@Composable
-private fun choiceSummary(choice: QuickProfileChoice): String {
-    if (choice.name == null) return stringResource(R.string.ui_quick_settings_tuning_stock_summary)
-    val locale = Locale.getDefault()
-    val cpu = choice.cpuMaxKhz.joinToString(" · ") { String.format(locale, "%.2f", it / KHZ_PER_GHZ) }
-    return stringResource(R.string.ui_quick_settings_tuning_summary, cpu, choice.gpuMaxHz / HZ_PER_MHZ)
+private fun choiceSummary(resources: Resources, choice: QuickProfileChoice): String {
+    if (choice.name == null) return resources.getString(R.string.ui_quick_settings_tuning_stock_summary)
+    val cpu = joinCpuGhz(resources, choice.cpuMaxKhz, Locale.getDefault())
+    return resources.getString(R.string.ui_quick_settings_tuning_summary, cpu, gpuMhz(choice.gpuMaxHz))
 }
 
 private class NamingInputHandler(private val controller: QuickTuningController) : InputHandler {

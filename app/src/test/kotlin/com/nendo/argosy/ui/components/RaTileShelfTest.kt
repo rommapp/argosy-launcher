@@ -6,6 +6,8 @@ import com.nendo.argosy.domain.model.TileRect
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -16,6 +18,17 @@ class RaTileShelfTest {
         assertEquals(ComponentDefaults.RaTile.coverWashAlpha, raCoverWashAlpha(isDark = true))
         assertTrue(raCoverWashAlpha(isDark = false) >= ComponentDefaults.SurfaceMaterial.lightGroundFloorAlpha)
         assertTrue(raCoverWashAlpha(isDark = false) >= ComponentDefaults.RaTile.coverWashAlpha)
+    }
+
+    @Test
+    fun `a band tap on an unfocused tile taps the tile and never confirms the focused one`() {
+        val confirm: () -> Unit = {}
+        val tileTap: () -> Unit = {}
+
+        assertSame(tileTap, raBandTap(isFocused = false, onBandTap = confirm, onTileTap = tileTap))
+        assertSame(confirm, raBandTap(isFocused = true, onBandTap = confirm, onTileTap = tileTap))
+        assertNull(raBandTap(isFocused = true, onBandTap = null, onTileTap = tileTap))
+        assertNull(raBandTap(isFocused = false, onBandTap = null, onTileTap = tileTap))
     }
 
     @Test

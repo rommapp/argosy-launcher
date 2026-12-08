@@ -8,7 +8,7 @@ import javax.inject.Singleton
 
 /**
  * CPU and GPU ceilings on chip families Argosy has tested. Every call blocks on sysfs or
- * root-shell I/O, so callers run them off the main thread.
+ * root-shell I/O and runs off the main thread.
  */
 @Singleton
 class ClockLimitControl internal constructor(

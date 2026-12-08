@@ -23,10 +23,9 @@ import com.nendo.argosy.hardware.PerformanceMode
 import com.nendo.argosy.hardware.PerformanceModeStore
 import com.nendo.argosy.hardware.PerformanceTuningControls
 import com.nendo.argosy.ui.components.tuning.QuickTuningController
+import com.nendo.argosy.ui.components.tuning.toQuickUi
 import com.nendo.argosy.hardware.TuningPanel
-import com.nendo.argosy.hardware.ClockLimits
 import com.nendo.argosy.data.model.PerformanceProfile
-import com.nendo.argosy.data.model.ProfileTier
 import com.nendo.argosy.hardware.VolumeController
 import com.nendo.argosy.ui.components.activity.QuickActivityController
 import com.nendo.argosy.ui.components.activity.QuickActivityState
@@ -108,37 +107,6 @@ private data class PageReadings(
     val activity: QuickActivityState,
     val tuning: TuningPanel?
 )
-
-private fun TuningPanel.toQuickUi(): QuickTuningUi {
-    fun indexOf(steps: List<Int>, value: Int) = steps.indexOfLast { it <= value }.coerceAtLeast(0)
-    val activeProfile = active
-    return QuickTuningUi(
-        profileId = activeProfile?.profileId,
-        profileName = activeProfile?.profile?.name,
-        source = when {
-            activeProfile == null -> QuickTuningSource.NONE
-            else -> when (activeProfile.tier) {
-                ProfileTier.GAME -> QuickTuningSource.GAME
-                ProfileTier.CORE -> QuickTuningSource.CORE
-                ProfileTier.EMULATOR -> QuickTuningSource.EMULATOR
-                ProfileTier.PLATFORM -> QuickTuningSource.PLATFORM
-                ProfileTier.DEFAULT -> QuickTuningSource.DEFAULT
-                null -> QuickTuningSource.PICKED
-            }
-        },
-        edited = edited,
-        cpuLimits = steps.cpuGroups.mapIndexed { i, group ->
-            QuickLimitUi(group.cpus, group.stepsKhz, indexOf(group.stepsKhz, live.cpuMaxKhz[i]))
-        },
-        gpuLimit = QuickLimitUi(emptyList(), steps.gpuHz, indexOf(steps.gpuHz, live.gpuMaxHz)),
-        choices = listOf(QuickProfileChoice(PerformanceProfile.STOCK_ID, null, stock.cpuMaxKhz, stock.gpuMaxHz)) +
-            profiles.map { QuickProfileChoice(it.id, it.name, it.cpuMaxKhz, it.gpuMaxHz) },
-        canUpdate = activeProfile?.profile != null
-    )
-}
-
-private fun QuickTuningUi.limits(): ClockLimits =
-    ClockLimits(cpuLimits.map { it.steps[it.index] }, gpuLimit.steps[gpuLimit.index])
 
 /**
  * State, actions and gamepad input of the quick settings panel. [state] is the single source the
@@ -647,49 +615,22 @@ class QuickSettingsController(
      * Moves [item]'s limit to the step nearest [fraction] of its track and writes it live.
      */
     fun setLimitFraction(item: QuickSettingsItem, fraction: Float) {
-        val limit = limitFor(state.value.tuning ?: return, item) ?: return
-        setLimitIndex(item, (fraction.coerceIn(0f, 1f) * limit.steps.lastIndex).roundToInt())
-    }
-
-    private fun limitFor(tuning: QuickTuningUi, item: QuickSettingsItem?): QuickLimitUi? = when (item) {
-        is QuickSettingsItem.CpuLimit -> tuning.cpuLimits.getOrNull(item.groupIndex)
-        QuickSettingsItem.GpuLimit -> tuning.gpuLimit
-        else -> null
-    }
-
-    private fun stepLimit(snapshot: QuickSettingsState, item: QuickSettingsItem?, delta: Int): InputResult {
-        val limit = limitFor(snapshot.tuning ?: return InputResult.UNHANDLED, item) ?: return InputResult.UNHANDLED
-        val next = limit.index + delta
-        if (next !in limit.steps.indices) return InputResult.handled(SoundType.BOUNDARY)
-        setLimitIndex(item ?: return InputResult.UNHANDLED, next)
-        return InputResult.HANDLED
-    }
-
-    private fun setLimitIndex(item: QuickSettingsItem, index: Int) {
         val snapshot = state.value
         if (!snapshot.deviceSettingsEnabled) return
         val tuning = snapshot.tuning ?: return
-        val current = tuning.limits()
-        val next = when (item) {
-            is QuickSettingsItem.CpuLimit -> {
-                val steps = tuning.cpuLimits.getOrNull(item.groupIndex)?.steps ?: return
-                current.copy(
-                    cpuMaxKhz = current.cpuMaxKhz.toMutableList().also {
-                        it[item.groupIndex] = steps[index.coerceIn(steps.indices)]
-                    }
-                )
-            }
-            QuickSettingsItem.GpuLimit -> current.copy(
-                gpuMaxHz = tuning.gpuLimit.steps[index.coerceIn(tuning.gpuLimit.steps.indices)]
-            )
-            else -> return
-        }
-        if (next != current) scope.launch { tuningControls.setLimits(next) }
+        tuningSheets.setLimitFraction(tuning, tuning.limitRowOf(item) ?: return, fraction)
+    }
+
+    private fun stepLimit(snapshot: QuickSettingsState, item: QuickSettingsItem?, delta: Int): InputResult {
+        val tuning = snapshot.tuning ?: return InputResult.UNHANDLED
+        val row = item?.let(tuning::limitRowOf) ?: return InputResult.UNHANDLED
+        val moved = snapshot.deviceSettingsEnabled && tuningSheets.stepLimit(tuning, row, delta)
+        return if (moved) InputResult.HANDLED else InputResult.handled(SoundType.BOUNDARY)
     }
 
     private fun adjust(delta: Int): InputResult {
         val snapshot = state.value
-        return when (focusedItem(snapshot)) {
+        return when (val item = focusedItem(snapshot)) {
             QuickSettingsItem.Theme ->
                 stepOption(QUICK_THEME_ORDER, snapshot.themeMode, delta, ::setThemeMode)
             QuickSettingsItem.Accent -> stepAccent(snapshot, delta)
@@ -731,7 +672,7 @@ class QuickSettingsController(
             QuickSettingsItem.Profile -> snapshot.tuning?.let { tuning ->
                 stepOption(tuning.pickOrder, tuning.profileId ?: PerformanceProfile.STOCK_ID, delta, ::pickProfile)
             } ?: InputResult.UNHANDLED
-            is QuickSettingsItem.CpuLimit, QuickSettingsItem.GpuLimit -> stepLimit(snapshot, focusedItem(snapshot), delta)
+            is QuickSettingsItem.CpuLimit, QuickSettingsItem.GpuLimit -> stepLimit(snapshot, item, delta)
             QuickSettingsItem.HudOverlay ->
                 toggleLeftRight(delta, snapshot.hudEnabled, ::setHudEnabled)
             else -> InputResult.UNHANDLED

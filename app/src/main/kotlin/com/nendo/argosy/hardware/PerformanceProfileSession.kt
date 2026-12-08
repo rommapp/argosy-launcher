@@ -34,8 +34,8 @@ import javax.inject.Singleton
 
 /**
  * Applies the profile a play session resolves to when the session starts and puts the device back
- * when it ends. The state a profile replaced is kept in preferences until it is restored, so a
- * process that dies mid-session restores it at the next start.
+ * when it ends. Holds the replaced device state in preferences from apply until restore, and
+ * restores a held state at the next start.
  */
 @Singleton
 class PerformanceProfileSession internal constructor(
@@ -83,10 +83,7 @@ class PerformanceProfileSession internal constructor(
 
     private val _live = MutableStateFlow<ClockLimits?>(null)
 
-    /**
-     * The limits Argosy last wrote, or null while every limit is at stock.
-     */
-    val live: StateFlow<ClockLimits?> = _live.asStateFlow()
+    internal val live: StateFlow<ClockLimits?> = _live.asStateFlow()
 
     override val panel: Flow<TuningPanel?> = combine(
         preferences.performanceTuning,
@@ -143,10 +140,12 @@ class PerformanceProfileSession internal constructor(
     }
 
     override suspend fun saveAsNew(name: String): Boolean = withContext(dispatcher) {
+        if (!device.canTune) return@withContext false
         val limits = _live.value ?: device.stock ?: return@withContext false
+        val before = _active.value
         val profile = captured(newId(), name, limits)
         profiles.saveProfile(profile)
-        _active.value = ResolvedProfile(null, profile.id, profile)
+        _active.update { now -> if (now == before) ResolvedProfile(null, profile.id, profile) else now }
         true
     }
 
@@ -155,7 +154,7 @@ class PerformanceProfileSession internal constructor(
         val limits = _live.value ?: device.stock ?: return@withContext false
         val profile = captured(current.id, current.name, limits)
         profiles.saveProfile(profile)
-        _active.update { it?.copy(profile = profile) }
+        _active.update { now -> now?.takeIf { it.profileId == current.id }?.copy(profile = profile) ?: now }
         true
     }
 
@@ -170,7 +169,7 @@ class PerformanceProfileSession internal constructor(
             ProfileTier.DEFAULT -> PerformanceProfileRepository.DEFAULT_SCOPE_KEY
         } ?: return@withContext false
         profiles.assign(tier, key, active.profileId)
-        _active.value = active.copy(tier = tier)
+        _active.update { current -> current?.takeIf { it.profileId == active.profileId }?.copy(tier = tier) ?: current }
         true
     }
 
@@ -191,8 +190,8 @@ class PerformanceProfileSession internal constructor(
     }
 
     /**
-     * Applies [profileId] picked by hand. False when the profile is gone, made on other hardware,
-     * or the device cannot write limits.
+     * Applies [profileId] picked by hand. False when the profile is gone or made on other hardware,
+     * the device cannot write limits, or the write fails.
      */
     override suspend fun pick(profileId: String): Boolean = withContext(dispatcher) {
         if (!device.canTune) return@withContext false
@@ -206,7 +205,7 @@ class PerformanceProfileSession internal constructor(
     }
 
     /**
-     * Writes [limits] live without changing the active profile, so the difference reads as an edit.
+     * Writes [limits] live without changing the active profile.
      */
     override suspend fun setLimits(limits: ClockLimits): Boolean = withContext(dispatcher) {
         if (!device.canTune) return@withContext false
@@ -221,7 +220,7 @@ class PerformanceProfileSession internal constructor(
         val profile = resolved.profile
         val applied = if (profile != null) device.applyProfile(profile) else device.clearLimits()
         _active.value = resolved
-        _live.value = profile?.let { ClockLimits(it.cpuMaxKhz, it.gpuMaxHz) } ?: device.stock
+        _live.value = profile?.limits ?: device.stock
         return applied
     }
 

@@ -1,6 +1,7 @@
 package com.nendo.argosy.data.steam.cloud
 
 import com.nendo.argosy.data.steam.SteamAuthManager
+import com.nendo.argosy.data.steam.SteamConnectionManager
 import `in`.dragonbra.javasteam.steam.handlers.steamcloud.SteamCloud
 import `in`.dragonbra.javasteam.steam.steamclient.SteamClient
 import kotlinx.coroutines.Dispatchers
@@ -17,7 +18,8 @@ import javax.inject.Singleton
  */
 @Singleton
 class SteamCloudReader @Inject constructor(
-    private val steamAuthManager: SteamAuthManager
+    private val steamAuthManager: SteamAuthManager,
+    private val steamConnection: dagger.Lazy<SteamConnectionManager>
 ) {
     private class Connection(val client: SteamClient, val archiver: SteamCloudArchiver)
 
@@ -33,13 +35,17 @@ class SteamCloudReader @Inject constructor(
     }
 
     suspend fun changeNumber(appId: Int): SteamCloudChangeNumberResult = withContext(Dispatchers.IO) {
-        val current = connection ?: return@withContext SteamCloudFailure.NotConnected
-        unavailable(current) ?: current.archiver.changeNumber(appId)
+        steamConnection.get().hold().use {
+            val current = connection ?: return@withContext SteamCloudFailure.NotConnected
+            unavailable(current) ?: current.archiver.changeNumber(appId)
+        }
     }
 
     suspend fun archive(appId: Int, target: File): SteamCloudArchiveResult = withContext(Dispatchers.IO) {
-        val current = connection ?: return@withContext SteamCloudFailure.NotConnected
-        unavailable(current) ?: current.archiver.archive(appId, target)
+        steamConnection.get().hold().use {
+            val current = connection ?: return@withContext SteamCloudFailure.NotConnected
+            unavailable(current) ?: current.archiver.archive(appId, target)
+        }
     }
 
     private fun unavailable(current: Connection): SteamCloudFailure? = when {

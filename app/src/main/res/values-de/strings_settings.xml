@@ -1877,6 +1877,7 @@
     <string name="settings_platform_core_title">Core</string>
     <string name="settings_platform_core_default">Standard</string>
     <string name="settings_platform_core_netplay_tag">Netplay</string>
+    <string name="settings_platform_core_no_save_sync_desc">Kein Spielstand-Sync</string>
     <string name="settings_platform_extension_title">Dateiendung</string>
     <string name="settings_platform_extension_default">Standard</string>
     <string name="settings_platform_display_target_title">Zielbildschirm</string>

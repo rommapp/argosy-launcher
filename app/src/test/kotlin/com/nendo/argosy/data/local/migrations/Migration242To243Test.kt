@@ -25,8 +25,8 @@ class Migration242To243Test {
     }
 
     @Test
-    fun `the migration is registered and ends the chain`() {
+    fun `the migration is registered and leaves no gap`() {
         assertEquals(Migration_242_243, MigrationRegistry.byKey(242, 243))
-        MigrationRegistry.assertContiguous(243)
+        MigrationRegistry.assertContiguous(MigrationRegistry.ALL.last().endVersion)
     }
 }

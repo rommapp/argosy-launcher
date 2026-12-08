@@ -82,13 +82,10 @@ val RandomStop.isButton: Boolean get() = this in RANDOM_BUTTONS
 const val RANDOM_HISTORY_LIMIT = 5
 
 /**
- * The rolls of this session, oldest first, capped at [RANDOM_HISTORY_LIMIT]. [rollIndex] is the
- * current pick; [rollCount] counts every roll made, including those that fell off the history.
- * [platformId] null rolls across every platform. [poolSize] is how many games the pool holds, null
- * until counted. [historyFocus] indexes [rolls] while [focus] is [RandomStop.HISTORY], and
- * [lastButton] is the button Up from the history row returns to. [mini] is the small-screen quick
- * menu: Roll is the only button, Play, Details and Favorite live in the footer, and the history row
- * is not shown, so none of those is ever focused.
+ * The rolls of this session, oldest first, capped at [RANDOM_HISTORY_LIMIT]; [rollIndex] is the
+ * current pick and [rollCount] counts every roll made. A null [platformId] rolls across every
+ * platform and a null [poolSize] is not counted yet. [historyFocus] indexes [rolls] on the history
+ * row. With [mini] set, Roll is the only focusable button and the history row takes no focus.
  */
 data class RandomState(
     val rolls: List<QuickMenuGameUi> = emptyList(),
@@ -114,6 +111,8 @@ data class RandomState(
         stop == RandomStop.HISTORY -> !mini
         else -> true
     }
+
+    fun miniRow(touchMode: Boolean): List<RandomStop> = if (touchMode) RANDOM_BUTTONS else RANDOM_MINI_BUTTONS
 
     fun withMini(on: Boolean): RandomState =
         if (on == mini) this else copy(mini = on).withFocusClamped()

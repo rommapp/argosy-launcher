@@ -1,8 +1,12 @@
 package com.nendo.argosy.ui.components.tuning
 
+import com.nendo.argosy.data.model.PerformanceProfile
 import com.nendo.argosy.data.model.ProfileTier
 import com.nendo.argosy.hardware.PerformanceTuningControls
 import com.nendo.argosy.hardware.SaveTargets
+import com.nendo.argosy.hardware.TuningPanel
+import com.nendo.argosy.ui.components.QuickProfileChoice
+import com.nendo.argosy.ui.components.QuickTuningSource
 import com.nendo.argosy.ui.components.QuickTuningUi
 import com.nendo.argosy.ui.components.TEXT_ENTRY_CANCEL_BUTTON
 import com.nendo.argosy.ui.components.TextEntryFocus
@@ -24,9 +28,34 @@ sealed interface QuickTuningSheet {
     data object Assign : QuickTuningSheet
 }
 
+internal fun TuningPanel.toQuickUi(): QuickTuningUi {
+    val activeProfile = active
+    return QuickTuningUi(
+        profileId = activeProfile?.profileId,
+        profileName = activeProfile?.profile?.name,
+        source = when {
+            activeProfile == null -> QuickTuningSource.NONE
+            else -> when (activeProfile.tier) {
+                ProfileTier.GAME -> QuickTuningSource.GAME
+                ProfileTier.CORE -> QuickTuningSource.CORE
+                ProfileTier.EMULATOR -> QuickTuningSource.EMULATOR
+                ProfileTier.PLATFORM -> QuickTuningSource.PLATFORM
+                ProfileTier.DEFAULT -> QuickTuningSource.DEFAULT
+                null -> QuickTuningSource.PICKED
+            }
+        },
+        edited = edited,
+        cpuLimits = cpuLimitRows(live.cpuMaxKhz, steps),
+        gpuLimit = gpuLimitRow(live.gpuMaxHz, steps),
+        choices = listOf(QuickProfileChoice(PerformanceProfile.STOCK_ID, null, stock.cpuMaxKhz, stock.gpuMaxHz)) +
+            profiles.map { QuickProfileChoice(it.id, it.name, it.cpuMaxKhz, it.gpuMaxHz) },
+        canUpdate = activeProfile?.profile != null
+    )
+}
+
 /**
- * The quick panel's profile chooser and two-step Save: update or save as new, then which tier of
- * the running session to assign it to.
+ * The quick panel's profile chooser, two-step Save (update or save as new, then which tier of the
+ * running session to assign it to) and live limit writes.
  */
 class QuickTuningController(
     private val controls: PerformanceTuningControls,
@@ -74,7 +103,9 @@ class QuickTuningController(
     fun confirmNamingFocus() {
         val naming = _sheet.value as? QuickTuningSheet.Naming ?: return
         when {
-            naming.focus.row == TextEntryRow.FIELD -> _sheet.value = naming.copy(focus = naming.focus.requestKeyboard())
+            naming.focus.row == TextEntryRow.FIELD -> _sheet.update { sheet ->
+                (sheet as? QuickTuningSheet.Naming)?.let { it.copy(focus = it.focus.requestKeyboard()) } ?: sheet
+            }
             naming.focus.buttonIndex == TEXT_ENTRY_CANCEL_BUTTON -> dismiss()
             else -> submitName()
         }
@@ -94,6 +125,24 @@ class QuickTuningController(
 
     fun dismiss() {
         _sheet.value = null
+    }
+
+    /**
+     * Moves limit [row] of [tuning] by [delta] steps and writes it live. False when [row] is out of
+     * range or the limit already sits at that end of its steps.
+     */
+    fun stepLimit(tuning: QuickTuningUi, row: Int, delta: Int): Boolean {
+        val limits = tuning.limits.withLimitStepped(row, delta) ?: return false
+        writeLimits(tuning, limits)
+        return true
+    }
+
+    fun setLimitFraction(tuning: QuickTuningUi, row: Int, fraction: Float) {
+        writeLimits(tuning, tuning.limits.withLimitFraction(row, fraction))
+    }
+
+    private fun writeLimits(tuning: QuickTuningUi, limits: List<ClockLimitRow>) {
+        if (limits != tuning.limits) scope.launch { controls.setLimits(limits.toClockLimits()) }
     }
 
     private fun naming(tuning: QuickTuningUi) =

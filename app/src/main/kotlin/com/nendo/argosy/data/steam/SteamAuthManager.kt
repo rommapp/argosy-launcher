@@ -65,7 +65,8 @@ sealed class SteamAuthEvent {
 class SteamAuthManager @Inject constructor(
     private val steamAccountDao: SteamAccountDao,
     private val notificationManager: NotificationManager,
-    @dagger.hilt.android.qualifiers.ApplicationContext private val context: android.content.Context
+    @dagger.hilt.android.qualifiers.ApplicationContext private val context: android.content.Context,
+    private val steamConnection: dagger.Lazy<SteamConnectionManager>
 ) {
     private val loginID: Int by lazy {
         val androidId = android.provider.Settings.Secure.getString(
@@ -280,32 +281,34 @@ class SteamAuthManager @Inject constructor(
     private fun startAuthPolling(session: QrAuthSession) {
         authPollJob?.cancel()
         authPollJob = scope.launch {
-            Log.d(TAG, "Starting auth poll loop")
-            while (isActive) {
-                try {
-                    val result = session.pollAuthSessionStatus().await()
-                    if (result != null) {
-                        Log.d(TAG, "Auth poll success: ${result.accountName}")
-                        pendingAuthResult = result
-                        loginWithAuthResult(result)
+            steamConnection.get().hold().use {
+                Log.d(TAG, "Starting auth poll loop")
+                while (isActive) {
+                    try {
+                        val result = session.pollAuthSessionStatus().await()
+                        if (result != null) {
+                            Log.d(TAG, "Auth poll success: ${result.accountName}")
+                            pendingAuthResult = result
+                            loginWithAuthResult(result)
+                            break
+                        }
+
+                        val currentState = _qrAuthState.value
+                        if (currentState is QrAuthState.WaitingForScan &&
+                            session.challengeUrl != currentState.challengeUrl
+                        ) {
+                            Log.d(TAG, "QR challenge URL refreshed")
+                            _qrAuthState.value = QrAuthState.WaitingForScan(session.challengeUrl)
+                        }
+
+                        delay(maxOf(session.pollingInterval.toLong(), 5) * 1000)
+                    } catch (e: Exception) {
+                        Log.e(TAG, "Auth poll error", e)
+                        _qrAuthState.value = QrAuthState.Error(
+                            e.message ?: context.getString(R.string.sync_steam_qr_polling_failed)
+                        )
                         break
                     }
-
-                    val currentState = _qrAuthState.value
-                    if (currentState is QrAuthState.WaitingForScan &&
-                        session.challengeUrl != currentState.challengeUrl
-                    ) {
-                        Log.d(TAG, "QR challenge URL refreshed")
-                        _qrAuthState.value = QrAuthState.WaitingForScan(session.challengeUrl)
-                    }
-
-                    delay(maxOf(session.pollingInterval.toLong(), 5) * 1000)
-                } catch (e: Exception) {
-                    Log.e(TAG, "Auth poll error", e)
-                    _qrAuthState.value = QrAuthState.Error(
-                        e.message ?: context.getString(R.string.sync_steam_qr_polling_failed)
-                    )
-                    break
                 }
             }
         }

@@ -10,6 +10,7 @@ import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.platform.LocalPlatformIds
 import com.nendo.argosy.data.remote.romm.RomMSteamBinding
 import com.nendo.argosy.data.repository.SaveCacheManager
+import com.nendo.argosy.data.steam.SteamConnectionManager
 import com.nendo.argosy.data.steam.cloud.SteamCloudArchiveResult
 import com.nendo.argosy.data.steam.cloud.SteamCloudChangeNumberResult
 import com.nendo.argosy.data.steam.cloud.SteamCloudFailure
@@ -47,6 +48,7 @@ class SteamSaveBackupServiceTest {
         source = GameSource.STEAM
     )
     private val record = RommSteamGameEntity(
+        ownerUserId = OWNER,
         rommId = ROMM_ID,
         steamAppId = APP_ID.toLong(),
         name = "Portal",
@@ -57,6 +59,7 @@ class SteamSaveBackupServiceTest {
     private val binding = mockk<RomMSteamBinding>().also { coEvery { it.recordFor(game) } returns record }
     private val steamGameDao = mockk<RommSteamGameDao>(relaxed = true)
     private val cloudReader = mockk<SteamCloudReader>()
+    private val connection = mockk<SteamConnectionManager>()
     private val saveCacheManager = mockk<SaveCacheManager>()
     private val uploader = mockk<SteamSaveBackupUploader>()
     private val cached = SaveCacheEntity(
@@ -76,6 +79,7 @@ class SteamSaveBackupServiceTest {
         tempDir = createTempDirectory("steam_backup").toFile()
         cacheFile = File(tempDir, "cached.zip").apply { writeBytes(byteArrayOf(1)) }
         every { context.cacheDir } returns File(tempDir, "cache").apply { mkdirs() }
+        coEvery { connection.acquire(any()) } returns true
         coEvery { cloudReader.changeNumber(APP_ID) } returns SteamCloudChangeNumberResult.Current(11L)
         coEvery { cloudReader.archive(APP_ID, any()) } answers {
             secondArg<File>().writeBytes(byteArrayOf(1, 2, 3))
@@ -86,7 +90,9 @@ class SteamSaveBackupServiceTest {
         coEvery { saveCacheManager.getCacheById(CACHE_ID) } returns cached
         every { saveCacheManager.getCacheFile(cached) } returns cacheFile
         coEvery { uploader.upload(record, cacheFile, cached.cachedAt) } returns true
-        service = SteamSaveBackupService(context, gameDao, binding, steamGameDao, cloudReader, saveCacheManager, uploader)
+        service = SteamSaveBackupService(
+            context, gameDao, binding, steamGameDao, cloudReader, connection, saveCacheManager, uploader
+        )
     }
 
     @After
@@ -102,16 +108,16 @@ class SteamSaveBackupServiceTest {
 
         coVerify(exactly = 0) { cloudReader.archive(any(), any()) }
         coVerify(exactly = 0) { saveCacheManager.cacheArchive(any(), any(), any(), any()) }
-        coVerify(exactly = 0) { steamGameDao.setLastBackupChangeNumber(any(), any()) }
+        coVerify(exactly = 0) { steamGameDao.setLastBackupChangeNumber(any(), any(), any()) }
     }
 
     @Test
     fun `an app with no cloud files stores the change number and caches nothing`() = runTest {
         coEvery { cloudReader.archive(APP_ID, any()) } returns SteamCloudArchiveResult.NothingToBackUp(11L)
 
-        assertEquals(SteamBackupOutcome.NOTHING_TO_BACK_UP, service.backup(GAME_ID, SteamBackupTrigger.PRELAUNCH))
+        assertEquals(SteamBackupOutcome.NOTHING_TO_BACK_UP, service.backup(GAME_ID, SteamBackupTrigger.LAUNCH))
 
-        coVerify(exactly = 1) { steamGameDao.setLastBackupChangeNumber(ROMM_ID, 11L) }
+        coVerify(exactly = 1) { steamGameDao.setLastBackupChangeNumber(OWNER, ROMM_ID, 11L) }
         coVerify(exactly = 0) { saveCacheManager.cacheArchive(any(), any(), any(), any()) }
         coVerify(exactly = 0) { uploader.upload(any(), any(), any()) }
     }
@@ -124,7 +130,7 @@ class SteamSaveBackupServiceTest {
             cloudReader.archive(APP_ID, any())
             saveCacheManager.cacheArchive(GAME_ID, SteamSaveBackupUploader.STEAM_CLOUD_EMULATOR, any(), "steam-cloud-400.zip")
             uploader.upload(record, cacheFile, cached.cachedAt)
-            steamGameDao.setLastBackupChangeNumber(ROMM_ID, 12L)
+            steamGameDao.setLastBackupChangeNumber(OWNER, ROMM_ID, 12L)
         }
     }
 
@@ -132,40 +138,66 @@ class SteamSaveBackupServiceTest {
     fun `a failed upload keeps the cached backup and leaves the change number for the next check`() = runTest {
         coEvery { uploader.upload(any(), any(), any()) } returns false
 
-        assertEquals(SteamBackupOutcome.FAILED, service.backup(GAME_ID, SteamBackupTrigger.MID_SESSION))
+        assertEquals(SteamBackupOutcome.UPLOAD_FAILED, service.backup(GAME_ID, SteamBackupTrigger.MANUAL))
 
         coVerify(exactly = 1) { saveCacheManager.cacheArchive(any(), any(), any(), any()) }
         coVerify(exactly = 0) { saveCacheManager.deleteCachedSave(any()) }
-        coVerify(exactly = 0) { steamGameDao.setLastBackupChangeNumber(any(), any()) }
+        coVerify(exactly = 0) { steamGameDao.setLastBackupChangeNumber(any(), any(), any()) }
     }
 
     @Test
     fun `a backup the cache refuses is never uploaded`() = runTest {
         coEvery { saveCacheManager.cacheArchive(any(), any(), any(), any()) } returns SaveCacheManager.CacheResult.Failed
 
-        assertEquals(SteamBackupOutcome.FAILED, service.backup(GAME_ID, SteamBackupTrigger.SESSION_END))
+        assertEquals(SteamBackupOutcome.CACHE_FAILED,service.backup(GAME_ID, SteamBackupTrigger.SESSION_END))
 
         coVerify(exactly = 0) { uploader.upload(any(), any(), any()) }
-        coVerify(exactly = 0) { steamGameDao.setLastBackupChangeNumber(any(), any()) }
+        coVerify(exactly = 0) { steamGameDao.setLastBackupChangeNumber(any(), any(), any()) }
     }
 
     @Test
     fun `a failed steam cloud read stores nothing`() = runTest {
         coEvery { cloudReader.archive(APP_ID, any()) } returns SteamCloudFailure.NotConnected
 
-        assertEquals(SteamBackupOutcome.FAILED, service.backup(GAME_ID, SteamBackupTrigger.SESSION_END))
+        assertEquals(SteamBackupOutcome.CLOUD_READ_FAILED,service.backup(GAME_ID, SteamBackupTrigger.SESSION_END))
 
         coVerify(exactly = 0) { saveCacheManager.cacheArchive(any(), any(), any(), any()) }
-        coVerify(exactly = 0) { steamGameDao.setLastBackupChangeNumber(any(), any()) }
+        coVerify(exactly = 0) { steamGameDao.setLastBackupChangeNumber(any(), any(), any()) }
     }
 
     @Test
     fun `a game without a record asks nothing of steam`() = runTest {
         coEvery { binding.recordFor(game) } returns null
 
-        assertEquals(SteamBackupOutcome.NOT_BOUND, service.backup(GAME_ID, SteamBackupTrigger.PRELAUNCH))
+        assertEquals(SteamBackupOutcome.NOT_BOUND, service.backup(GAME_ID, SteamBackupTrigger.LAUNCH))
 
+        coVerify(exactly = 0) { connection.acquire(any()) }
         coVerify(exactly = 0) { cloudReader.changeNumber(any()) }
+    }
+
+    @Test
+    fun `no steam connection fails the read before asking steam cloud`() = runTest {
+        coEvery { connection.acquire(any()) } returns false
+
+        assertEquals(SteamBackupOutcome.CLOUD_READ_FAILED, service.backup(GAME_ID, SteamBackupTrigger.LAUNCH))
+
+        coVerify(exactly = 1) { connection.acquire(any()) }
+        coVerify(exactly = 0) { cloudReader.changeNumber(any()) }
+        coVerify(exactly = 0) { cloudReader.archive(any(), any()) }
+        coVerify(exactly = 0) { steamGameDao.setLastBackupChangeNumber(any(), any(), any()) }
+    }
+
+    @Test
+    fun `a steam connection is acquired before steam cloud is read`() = runTest {
+        coEvery { connection.acquire(any()) } returns true
+
+        assertEquals(SteamBackupOutcome.BACKED_UP, service.backup(GAME_ID, SteamBackupTrigger.LAUNCH))
+
+        coVerifyOrder {
+            connection.acquire(any())
+            cloudReader.changeNumber(APP_ID)
+            cloudReader.archive(APP_ID, any())
+        }
     }
 
     @Test
@@ -180,7 +212,7 @@ class SteamSaveBackupServiceTest {
 
         val first = async { service.backup(GAME_ID, SteamBackupTrigger.SESSION_END) }
         started.await()
-        val second = service.backup(GAME_ID, SteamBackupTrigger.AFTER_SESSION)
+        val second = service.backup(GAME_ID, SteamBackupTrigger.MANUAL)
         release.complete(Unit)
 
         assertEquals(SteamBackupOutcome.BUSY, second)
@@ -191,6 +223,7 @@ class SteamSaveBackupServiceTest {
     private companion object {
         const val GAME_ID = 1L
         const val ROMM_ID = 70L
+        const val OWNER = 5L
         const val APP_ID = 400
         const val CACHE_ID = 5L
     }

@@ -1867,6 +1867,7 @@
     <string name="settings_platform_core_title">कोर</string>
     <string name="settings_platform_core_default">डिफ़ॉल्ट</string>
     <string name="settings_platform_core_netplay_tag">Netplay</string>
+    <string name="settings_platform_core_no_save_sync_desc">सेव सिंक नहीं</string>
     <string name="settings_platform_extension_title">फ़ाइल एक्सटेंशन</string>
     <string name="settings_platform_extension_default">डिफ़ॉल्ट</string>
     <string name="settings_platform_display_target_title">डिस्प्ले टार्गेट</string>

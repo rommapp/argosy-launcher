@@ -3355,6 +3355,7 @@
     <string name="settings_platform_core_title">Core</string>
     <string name="settings_platform_core_default">Padrão</string>
     <string name="settings_platform_core_netplay_tag">Netplay</string>
+    <string name="settings_platform_core_no_save_sync_desc">Sem sincronização de saves</string>
     <string name="settings_platform_extension_title">Extensão do arquivo</string>
     <string name="settings_platform_extension_default">Padrão</string>
     <string name="settings_platform_display_target_title">Destino da tela</string>

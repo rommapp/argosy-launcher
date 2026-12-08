@@ -19,6 +19,7 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
 import okhttp3.MultipartBody
 import okhttp3.ResponseBody.Companion.toResponseBody
@@ -55,7 +56,13 @@ class SteamSaveBackupUploaderTest {
         pusher,
         SaveArchiver(mockk<AndroidDataAccessor>(relaxed = true), realFsFal())
     )
-    private val record = RommSteamGameEntity(rommId = ROM_ID, steamAppId = 400L, name = "Portal", rommPlatformId = 12L)
+    private val record = RommSteamGameEntity(
+        ownerUserId = 5L,
+        rommId = ROM_ID,
+        steamAppId = 400L,
+        name = "Portal",
+        rommPlatformId = 12L
+    )
     private val cachedAt = Instant.parse("2026-12-05T10:15:30Z")
     private val manifest = slot<JSONObject>()
     private val legacyPart = slot<MultipartBody.Part>()
@@ -120,6 +127,17 @@ class SteamSaveBackupUploaderTest {
         assertEquals(RomMChannelCreate.forPhysicalGame(ROM_ID, "default"), created.captured)
         assertEquals("c2", manifest.captured.getString("channel_id"))
         assertTrue(manifest.captured.isNull("expected_current_id"))
+    }
+
+    @Test
+    fun `a cancelled channel listing cancels the upload instead of falling back`() = runTest {
+        coEvery { api.listPhysicalGameChannels(listOf(ROM_ID)) } throws CancellationException("left")
+
+        val thrown = runCatching { uploader.upload(record, backup, cachedAt) }.exceptionOrNull()
+
+        assertTrue(thrown is CancellationException)
+        coVerify(exactly = 0) { api.postChannel(any()) }
+        coVerify(exactly = 0) { api.uploadSave(any(), any(), any(), any(), any(), any(), any()) }
     }
 
     @Test

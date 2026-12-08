@@ -44,9 +44,9 @@ sealed class Screen(val route: String) {
         }
     }
     /**
-     * A game's details. [route] stays the bare path so transitions and input subscriptions compare
-     * by it; [ROUTE_WITH_ARGS] is what the graph declares. Its optional achievement argument opens
-     * the achievement list on arrival, focused on that achievement, or on the first row for
+     * A game's details. [route] is the bare path that transitions and input subscriptions compare
+     * by; [ROUTE_WITH_ARGS] is what the graph declares. Its optional achievement argument opens the
+     * achievement list on arrival, focused on that achievement, or on the first row for
      * [ACHIEVEMENTS_FIRST_ROW].
      */
     data object GameDetail : Screen("game/{gameId}") {

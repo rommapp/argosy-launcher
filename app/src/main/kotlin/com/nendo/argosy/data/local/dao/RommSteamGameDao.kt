@@ -10,24 +10,31 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface RommSteamGameDao {
 
-    @Query("SELECT * FROM romm_steam_games")
-    suspend fun getAll(): List<RommSteamGameEntity>
+    @Query("SELECT * FROM romm_steam_games WHERE ownerUserId = :ownerUserId")
+    suspend fun getAll(ownerUserId: Long): List<RommSteamGameEntity>
 
-    @Query("SELECT * FROM romm_steam_games WHERE steamAppId = :steamAppId")
-    suspend fun getBySteamAppId(steamAppId: Long): RommSteamGameEntity?
+    @Query("SELECT * FROM romm_steam_games WHERE ownerUserId = :ownerUserId AND steamAppId = :steamAppId")
+    suspend fun getBySteamAppId(ownerUserId: Long, steamAppId: Long): RommSteamGameEntity?
 
-    @Query("SELECT * FROM romm_steam_games WHERE steamAppId = :steamAppId")
-    fun observeBySteamAppId(steamAppId: Long): Flow<RommSteamGameEntity?>
+    @Query("SELECT * FROM romm_steam_games WHERE ownerUserId = :ownerUserId AND steamAppId = :steamAppId")
+    fun observeBySteamAppId(ownerUserId: Long, steamAppId: Long): Flow<RommSteamGameEntity?>
 
     /**
-     * Writes [game], first dropping any row that holds its rommId or its steamAppId.
+     * Writes [game], first dropping any row of the same owner that holds its rommId or its
+     * steamAppId.
      */
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun put(game: RommSteamGameEntity)
 
-    @Query("UPDATE romm_steam_games SET lastBackupChangeNumber = :changeNumber WHERE rommId = :rommId")
-    suspend fun setLastBackupChangeNumber(rommId: Long, changeNumber: Long)
+    @Query(
+        "UPDATE romm_steam_games SET lastBackupChangeNumber = :changeNumber " +
+            "WHERE ownerUserId = :ownerUserId AND rommId = :rommId"
+    )
+    suspend fun setLastBackupChangeNumber(ownerUserId: Long, rommId: Long, changeNumber: Long)
 
-    @Query("DELETE FROM romm_steam_games WHERE rommId IN (:rommIds)")
-    suspend fun deleteByRommIds(rommIds: Collection<Long>)
+    @Query("DELETE FROM romm_steam_games WHERE ownerUserId = :ownerUserId AND rommId IN (:rommIds)")
+    suspend fun deleteByRommIds(ownerUserId: Long, rommIds: Collection<Long>)
+
+    @Query("DELETE FROM romm_steam_games WHERE ownerUserId = :ownerUserId")
+    suspend fun deleteByOwner(ownerUserId: Long)
 }

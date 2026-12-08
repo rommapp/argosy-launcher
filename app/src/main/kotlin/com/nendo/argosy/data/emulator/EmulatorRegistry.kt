@@ -404,6 +404,7 @@ object EmulatorRegistry {
                 "nes", "snes", "n64", "gc", "wii", "gb", "gbc", "gba", "nds", "3ds",
                 "genesis", "sms", "sg1000", "gg", "scd", "32x",
                 "psx", "psp", "saturn", "dreamcast",
+                "ps2", "ps3", "vita", "wiiu", "xbox360",
                 "tg16", "tgcd", "pcfx", "3do",
                 "atari2600", "atari5200", "atari7800", "atari8bit", "lynx", "jaguar",
                 "ngp", "ngpc", "neogeo", "neogeocd",
@@ -426,6 +427,7 @@ object EmulatorRegistry {
                 "nes", "snes", "n64", "gc", "wii", "gb", "gbc", "gba", "nds", "3ds",
                 "genesis", "sms", "sg1000", "gg", "scd", "32x",
                 "psx", "psp", "saturn", "dreamcast",
+                "ps2", "ps3", "vita", "wiiu", "xbox360",
                 "tg16", "tgcd", "pcfx", "3do",
                 "atari2600", "atari5200", "atari7800", "atari8bit", "lynx", "jaguar",
                 "ngp", "ngpc", "neogeo", "neogeocd",
@@ -1347,11 +1349,11 @@ object EmulatorRegistry {
 
     private val recommendedEmulators: Map<String, List<String>> = mapOf(
         "psx" to listOf(BUILTIN_ID, "duckstation", "armsx1", "retroarch", "retroarch_64", "retroarch_32"),
-        "ps2" to listOf(BUILTIN_ID, "nethersx2", "armsx2_refresh", "armsx2", "psx2", "pcsx2"),
+        "ps2" to listOf(BUILTIN_ID, "nethersx2", "armsx2_refresh", "armsx2", "psx2", "pcsx2", "retroarch", "retroarch_64"),
         "psp" to listOf(
             BUILTIN_ID, "ppsspp", "ppsspp_gold", "ppsspp_legacy", "retroarch", "retroarch_64", "retroarch_32"
         ),
-        "vita" to listOf("vita3k-zx", "vita3k", "vita3k-plus"),
+        "vita" to listOf("vita3k-zx", "vita3k", "vita3k-plus", "retroarch", "retroarch_64"),
         "n64" to listOf(
             BUILTIN_ID, "mupen64plus_fz", "mupen64plus_fz_pro", "retroarch", "retroarch_64", "retroarch_32"
         ),
@@ -1362,7 +1364,7 @@ object EmulatorRegistry {
         ),
         "gc" to listOf(BUILTIN_ID, "dolphin", "dolphin_handheld", "dolphin_cs", "retroarch", "retroarch_64", "retroarch_32"),
         "wii" to listOf(BUILTIN_ID, "dolphin", "dolphin_handheld", "dolphin_cs", "retroarch", "retroarch_64", "retroarch_32"),
-        "wiiu" to listOf("cemu", "cemu_dualscreen"),
+        "wiiu" to listOf("cemu", "cemu_dualscreen", "retroarch", "retroarch_64"),
         "switch" to listOf("eden", "eden_duo", PeanutsNative.EMULATOR_ID, "lemon", "citron", "sudachi", "ryujinx", "yuzu", "strato", "skyline"),
         "switch2" to listOf("eden_nx2", BananaNative.EMULATOR_ID),
         "gba" to listOf(BUILTIN_ID, "pizza_boy_gba_pro", "pizza_boy_gba", "linkboy", "retroarch", "retroarch_64", "retroarch_32", "pokedaisy"),
@@ -1391,7 +1393,7 @@ object EmulatorRegistry {
         "neogeo" to listOf(BUILTIN_ID, "fbalpha", "retroarch", "retroarch_64", "retroarch_32"),
         "dos" to listOf(BUILTIN_ID, "magic_dosbox", "dosbox_turbo"),
         "scummvm" to listOf(BUILTIN_ID, "scummvm", "retroarch", "retroarch_64", "retroarch_32"),
-        "ps3" to listOf("armsx3", "armsx3_play", "aps3e"),
+        "ps3" to listOf("armsx3", "armsx3_play", "aps3e", "retroarch", "retroarch_64"),
         "atari2600" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
         "lynx" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
         "tg16" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
@@ -1407,7 +1409,7 @@ object EmulatorRegistry {
         "pokemini" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
         "gameandwatch" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
         "xbox" to listOf("hakux"),
-        "xbox360" to listOf("xendroid", "ax360e", "ax360e_free", "xendroid-plus"),
+        "xbox360" to listOf("xendroid", "ax360e", "ax360e_free", "xendroid-plus", "retroarch", "retroarch_64"),
         "steam" to listOf("gamehub", "gamehub_lite", "gamenative"),
         "windows" to listOf("gamenative"),
         "pc" to listOf("gamenative"),
@@ -1482,42 +1484,47 @@ object EmulatorRegistry {
     fun getRetroArchCorePatterns(): Map<String, List<String>> = retroArchCorePatterns
 
     private val retroArchCorePatterns: Map<String, List<String>> = mapOf(
-        "nes" to listOf("fceumm", "nestopia", "quicknes", "mesen"),
-        "snes" to listOf("snes9x", "bsnes", "mesen"),
+        "nes" to listOf("fceumm", "nestopia", "quicknes", "mesen", "mesen2"),
+        "snes" to listOf("snes9x", "bsnes", "mesen", "mesen2"),
         "n64" to listOf("mupen64plus_next_gles3", "mupen64plus_next_gles2", "parallel_n64"),
         "gc" to listOf("dolphin"),
         "ngc" to listOf("dolphin"),
         "wii" to listOf("dolphin"),
-        "gb" to listOf("gambatte", "mgba", "sameboy", "gearboy", "tgbdual", "armgba"),
-        "gbc" to listOf("gambatte", "mgba", "sameboy", "gearboy", "tgbdual", "armgba"),
-        "gba" to listOf("mgba", "vbam", "gpsp", "armgba"),
-        "nds" to listOf("melondsds", "melonds", "desmume"),
-        "3ds" to listOf("citra"),
+        "gb" to listOf("gambatte", "mgba", "sameboy", "gearboy", "tgbdual", "armgba", "mesen2"),
+        "gbc" to listOf("gambatte", "mgba", "sameboy", "gearboy", "tgbdual", "armgba", "mesen2"),
+        "gba" to listOf("mgba", "vbam", "gpsp", "armgba", "mesen2", "skyemu"),
+        "nds" to listOf("melondsds", "melonds", "desmume", "noods", "skyemu"),
+        "3ds" to listOf("citra", "panda3ds", "citra2018"),
+        "ps2" to listOf("pcsx2", "play", "armsx2"),
+        "ps3" to listOf("rpcs3"),
+        "vita" to listOf("vita3k"),
+        "wiiu" to listOf("cemu"),
+        "xbox360" to listOf("xenia_edge"),
         "genesis" to listOf("genesis_plus_gx", "picodrive"),
-        "sms" to listOf("genesis_plus_gx", "picodrive", "gearsystem"),
+        "sms" to listOf("genesis_plus_gx", "picodrive", "gearsystem", "mesen2"),
         "sg1000" to listOf("genesis_plus_gx", "gearsystem", "bluemsx"),
-        "gg" to listOf("genesis_plus_gx", "gearsystem"),
+        "gg" to listOf("genesis_plus_gx", "gearsystem", "mesen2"),
         "scd" to listOf("genesis_plus_gx", "picodrive"),
         "32x" to listOf("picodrive"),
         "psx" to listOf("pcsx_rearmed", "swanstation", "mednafen_psx"),
         "psp" to listOf("ppsspp"),
-        "saturn" to listOf("yabasanshiro", "yabause", "mednafen_saturn"),
+        "saturn" to listOf("yabasanshiro", "yabause", "mednafen_saturn", "ymir"),
         "dreamcast" to listOf("flycast"),
         "dc" to listOf("flycast"),
-        "tg16" to listOf("mednafen_pce"),
-        "tgcd" to listOf("mednafen_pce"),
+        "tg16" to listOf("mednafen_pce", "geargrafx", "mesen2"),
+        "tgcd" to listOf("mednafen_pce", "geargrafx", "mesen2"),
         "pcfx" to listOf("mednafen_pcfx"),
         "3do" to listOf("opera"),
         "atari2600" to listOf("stella"),
         "atari5200" to listOf("atari800", "a5200"),
         "atari7800" to listOf("prosystem"),
         "jaguar" to listOf("virtualjaguar"),
-        "lynx" to listOf("handy", "mednafen_lynx"),
+        "lynx" to listOf("handy", "mednafen_lynx", "gearlynx"),
         "ngp" to listOf("mednafen_ngp"),
         "ngpc" to listOf("mednafen_ngp"),
-        "neogeo" to listOf("fbneo", "fbalpha"),
-        "neogeocd" to listOf("neocd", "fbneo"),
-        "supergrafx" to listOf("mednafen_supergrafx"),
+        "neogeo" to listOf("fbneo", "fbalpha", "geolith"),
+        "neogeocd" to listOf("neocd", "fbneo", "geolith"),
+        "supergrafx" to listOf("mednafen_supergrafx", "geargrafx"),
         "arcade" to listOf("fbneo", "mame", "mamearcade", "mame2003_plus", "mame2010", "fbalpha", "fbalpha2012"),
         "fbneo" to listOf("fbneo", "fbalpha"),
         "mame" to listOf("mame", "mamearcade", "mame2003_plus", "mame2010", "fbneo"),
@@ -1542,8 +1549,8 @@ object EmulatorRegistry {
         "pc8800" to listOf("quasi88"),
         "msx" to listOf("bluemsx", "fmsx"),
         "msx2" to listOf("bluemsx", "fmsx"),
-        "wonderswan" to listOf("mednafen_wswan"),
-        "wsc" to listOf("mednafen_wswan"),
+        "wonderswan" to listOf("mednafen_wswan", "mesen2"),
+        "wsc" to listOf("mednafen_wswan", "mesen2"),
         "pokemini" to listOf("pokemini"),
         "gameandwatch" to listOf("gw", "mamemess"),
         "pico8" to listOf("retro8"),
@@ -1559,14 +1566,16 @@ object EmulatorRegistry {
             RetroArchCore("fceumm", "FCEUmm"),
             RetroArchCore("nestopia", "Nestopia"),
             RetroArchCore("mesen", "Mesen"),
-            RetroArchCore("quicknes", "QuickNES")
+            RetroArchCore("quicknes", "QuickNES"),
+            RetroArchCore("mesen2", "MesenCE")
         ),
         "snes" to listOf(
             RetroArchCore("snes9x", "Snes9x"),
             RetroArchCore("snes9x2010", "Snes9x 2010"),
             RetroArchCore("bsnes", "bsnes"),
             RetroArchCore("bsnes2014_accuracy", "bsnes 2014 Accuracy"),
-            RetroArchCore("mesen-s", "Mesen-S")
+            RetroArchCore("mesen-s", "Mesen-S"),
+            RetroArchCore("mesen2", "MesenCE")
         ),
         "n64" to listOf(
             RetroArchCore("mupen64plus_next_gles3", "Mupen64Plus-Next (GLES3)"),
@@ -1579,7 +1588,8 @@ object EmulatorRegistry {
             RetroArchCore("sameboy", "SameBoy"),
             RetroArchCore("gearboy", "Gearboy"),
             RetroArchCore("tgbdual", "TGB Dual"),
-            RetroArchCore("armgba", "armGBA")
+            RetroArchCore("armgba", "armGBA"),
+            RetroArchCore("mesen2", "MesenCE")
         ),
         "gbc" to listOf(
             RetroArchCore("gambatte", "Gambatte"),
@@ -1587,23 +1597,47 @@ object EmulatorRegistry {
             RetroArchCore("sameboy", "SameBoy"),
             RetroArchCore("gearboy", "Gearboy"),
             RetroArchCore("tgbdual", "TGB Dual"),
-            RetroArchCore("armgba", "armGBA")
+            RetroArchCore("armgba", "armGBA"),
+            RetroArchCore("mesen2", "MesenCE")
         ),
         "gba" to listOf(
             RetroArchCore("mgba", "mGBA"),
             RetroArchCore("vba_next", "VBA Next"),
             RetroArchCore("vbam", "VBA-M"),
             RetroArchCore("gpsp", "gpSP"),
-            RetroArchCore("armgba", "armGBA")
+            RetroArchCore("armgba", "armGBA"),
+            RetroArchCore("mesen2", "MesenCE"),
+            RetroArchCore("skyemu", "SkyEmu")
         ),
         "nds" to listOf(
             RetroArchCore("melondsds", "melonDS DS"),
             RetroArchCore("melonds", "melonDS"),
             RetroArchCore("desmume", "DeSmuME"),
             RetroArchCore("desmume2015", "DeSmuME 2015"),
+            RetroArchCore("noods", "NooDS"),
+            RetroArchCore("skyemu", "SkyEmu")
         ),
         "3ds" to listOf(
-            RetroArchCore("citra", "Citra")
+            RetroArchCore("citra", "Citra"),
+            RetroArchCore("panda3ds", "Panda3DS"),
+            RetroArchCore("citra2018", "Citra 2018")
+        ),
+        "ps2" to listOf(
+            RetroArchCore("pcsx2", "LRPS2"),
+            RetroArchCore("play", "Play!"),
+            RetroArchCore("armsx2", "ARMSX2")
+        ),
+        "ps3" to listOf(
+            RetroArchCore("rpcs3", "RPCS3")
+        ),
+        "vita" to listOf(
+            RetroArchCore("vita3k", "Vita3K")
+        ),
+        "wiiu" to listOf(
+            RetroArchCore("cemu", "Cemu")
+        ),
+        "xbox360" to listOf(
+            RetroArchCore("xenia_edge", "Xenia Edge")
         ),
         "gc" to listOf(
             RetroArchCore("dolphin", "Dolphin")
@@ -1618,7 +1652,8 @@ object EmulatorRegistry {
         "sms" to listOf(
             RetroArchCore("genesis_plus_gx", "Genesis Plus GX"),
             RetroArchCore("picodrive", "PicoDrive"),
-            RetroArchCore("gearsystem", "Gearsystem")
+            RetroArchCore("gearsystem", "Gearsystem"),
+            RetroArchCore("mesen2", "MesenCE")
         ),
         "sg1000" to listOf(
             RetroArchCore("genesis_plus_gx", "Genesis Plus GX"),
@@ -1627,7 +1662,8 @@ object EmulatorRegistry {
         ),
         "gg" to listOf(
             RetroArchCore("genesis_plus_gx", "Genesis Plus GX"),
-            RetroArchCore("gearsystem", "Gearsystem")
+            RetroArchCore("gearsystem", "Gearsystem"),
+            RetroArchCore("mesen2", "MesenCE")
         ),
         "scd" to listOf(
             RetroArchCore("genesis_plus_gx", "Genesis Plus GX"),
@@ -1648,7 +1684,8 @@ object EmulatorRegistry {
         "saturn" to listOf(
             RetroArchCore("yabasanshiro", "YabaSanshiro"),
             RetroArchCore("yabause", "Yabause"),
-            RetroArchCore("mednafen_saturn", "Beetle Saturn")
+            RetroArchCore("mednafen_saturn", "Beetle Saturn"),
+            RetroArchCore("ymir", "Emir")
         ),
         "dreamcast" to listOf(
             RetroArchCore("flycast", "Flycast")
@@ -1658,11 +1695,15 @@ object EmulatorRegistry {
         ),
         "tg16" to listOf(
             RetroArchCore("mednafen_pce_fast", "Beetle PCE Fast"),
-            RetroArchCore("mednafen_pce", "Beetle PCE")
+            RetroArchCore("mednafen_pce", "Beetle PCE"),
+            RetroArchCore("geargrafx", "Geargrafx"),
+            RetroArchCore("mesen2", "MesenCE")
         ),
         "tgcd" to listOf(
             RetroArchCore("mednafen_pce_fast", "Beetle PCE Fast"),
-            RetroArchCore("mednafen_pce", "Beetle PCE")
+            RetroArchCore("mednafen_pce", "Beetle PCE"),
+            RetroArchCore("geargrafx", "Geargrafx"),
+            RetroArchCore("mesen2", "MesenCE")
         ),
         "pcfx" to listOf(
             RetroArchCore("mednafen_pcfx", "Beetle PC-FX")
@@ -1688,7 +1729,8 @@ object EmulatorRegistry {
         ),
         "lynx" to listOf(
             RetroArchCore("handy", "Handy"),
-            RetroArchCore("mednafen_lynx", "Beetle Lynx")
+            RetroArchCore("mednafen_lynx", "Beetle Lynx"),
+            RetroArchCore("gearlynx", "Gearlynx")
         ),
         "ngp" to listOf(
             RetroArchCore("mednafen_ngp", "Beetle NeoPop")
@@ -1698,14 +1740,17 @@ object EmulatorRegistry {
         ),
         "neogeo" to listOf(
             RetroArchCore("fbneo", "FinalBurn Neo"),
-            RetroArchCore("fbalpha2012_neogeo", "FB Alpha 2012 Neo Geo")
+            RetroArchCore("fbalpha2012_neogeo", "FB Alpha 2012 Neo Geo"),
+            RetroArchCore("geolith", "Geolith")
         ),
         "neogeocd" to listOf(
             RetroArchCore("neocd", "NeoCD"),
-            RetroArchCore("fbneo", "FinalBurn Neo")
+            RetroArchCore("fbneo", "FinalBurn Neo"),
+            RetroArchCore("geolith", "Geolith")
         ),
         "supergrafx" to listOf(
-            RetroArchCore("mednafen_supergrafx", "Beetle SuperGrafx")
+            RetroArchCore("mednafen_supergrafx", "Beetle SuperGrafx"),
+            RetroArchCore("geargrafx", "Geargrafx")
         ),
         "amstradcpc" to listOf(
             RetroArchCore("cap32", "Caprice32"),
@@ -1792,10 +1837,12 @@ object EmulatorRegistry {
             RetroArchCore("fmsx", "fMSX")
         ),
         "wonderswan" to listOf(
-            RetroArchCore("mednafen_wswan", "Beetle WonderSwan")
+            RetroArchCore("mednafen_wswan", "Beetle WonderSwan"),
+            RetroArchCore("mesen2", "MesenCE")
         ),
         "wsc" to listOf(
-            RetroArchCore("mednafen_wswan", "Beetle WonderSwan")
+            RetroArchCore("mednafen_wswan", "Beetle WonderSwan"),
+            RetroArchCore("mesen2", "MesenCE")
         ),
         "pokemini" to listOf(
             RetroArchCore("pokemini", "PokeMini")
@@ -1918,7 +1965,13 @@ object EmulatorRegistry {
         "vice_x64sc" to "VICE x64sc",
         "vice_xvic" to "VICE xvic",
         "virtualjaguar" to "Virtual Jaguar",
-        "np2kai" to "Neko Project II Kai"
+        "np2kai" to "Neko Project II Kai",
+        "mesen2" to "MesenCE",
+        "citra2018" to "Citra 2018",
+        "ymir" to "Emir",
+        "pcsx2" to "LRPS2",
+        "play" to "Play!",
+        "xenia_edge" to "Xenia Edge"
     )
 
     /**

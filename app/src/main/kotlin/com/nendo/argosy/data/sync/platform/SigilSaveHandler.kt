@@ -165,7 +165,7 @@ class SigilSaveHandler @Inject constructor(
         private val LAYOUTS: Map<String, Map<String, String>> = mapOf(
             "gc" to mapOf("dolphin" to "dolphin_standalone", "dolphin_mmjr" to "dolphin_standalone"),
             "wii" to mapOf("dolphin_wii" to "dolphin_standalone", "dolphin_mmjr_wii" to "dolphin_standalone"),
-            "psx" to mapOf("duckstation" to "duckstation"),
+            "psx" to mapOf("duckstation" to "duckstation", "armsx1" to "armsx1"),
             "ps2" to listOf("nethersx2", "aethersx2", "pcsx2", "armsx2_refresh", "armsx2")
                 .associateWith { "pcsx2_standalone" },
             "psp" to mapOf("ppsspp" to "ppsspp_standalone", "ppsspp_gold" to "ppsspp_standalone"),
@@ -187,6 +187,7 @@ class SigilSaveHandler @Inject constructor(
         private val ROOT_ANCHORS: Map<String, List<String>> = mapOf(
             "dolphin_standalone" to listOf("GC", "Wii"),
             "duckstation" to listOf("memcards"),
+            "armsx1" to listOf("psxlab/cards"),
             "pcsx2_standalone" to listOf("memcards"),
             "ppsspp_standalone" to listOf("PSP"),
             "vita3k" to listOf("ux0"),

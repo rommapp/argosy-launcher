@@ -58,6 +58,20 @@ class ArchiveExpansionTest {
     }
 
     @Test
+    fun `compressed switch containers expand only while conversion is on`() {
+        assertTrue(ArchiveExpansion.expandsOnDisk("Game.nsz", "switch", false, decompressNsw = true))
+        assertTrue(ArchiveExpansion.expandsOnDisk("Game.xcz", "switch", false, decompressNsw = true))
+        assertFalse(ArchiveExpansion.expandsOnDisk("Game.nsz", "switch", false, decompressNsw = false))
+        assertFalse(ArchiveExpansion.expandsOnDisk("Game.xcz", "switch", false, decompressNsw = false))
+    }
+
+    @Test
+    fun `keeping switch containers compressed still unpacks a zip around them`() {
+        assertTrue(ArchiveExpansion.expandsOnDisk("Game.zip", "switch", false, decompressNsw = false))
+        assertTrue(ArchiveExpansion.expandsOnDisk("Game.nsz", "switch", true, decompressNsw = false))
+    }
+
+    @Test
     fun `platform aliases resolve to the same answer as the canonical slug`() {
         assertTrue(ArchiveExpansion.isAlreadyPacked("Game.zip", "nintendoswitch"))
         assertTrue(ArchiveExpansion.isAlreadyPacked("Game.zip", "SWITCH"))

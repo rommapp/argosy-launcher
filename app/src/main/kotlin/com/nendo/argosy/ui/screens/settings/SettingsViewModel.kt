@@ -2128,6 +2128,10 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    fun togglePlatformDecompressNsw(platformId: Long, enabled: Boolean) {
+        storageDelegate.togglePlatformDecompressNsw(viewModelScope, platformId, enabled)
+    }
+
     fun togglePlatformCombineContent(platformId: Long, enabled: Boolean) {
         storageDelegate.togglePlatformCombineContent(viewModelScope, platformId, enabled)
         if (!enabled) offerCombineRestore(platformId)

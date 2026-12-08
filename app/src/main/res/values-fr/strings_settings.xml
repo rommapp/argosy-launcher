@@ -2057,6 +2057,8 @@
     <string name="settings_platform_stat_source">Source</string>
     <string name="settings_platform_combine_content_title">Combiner le contenu</string>
     <string name="settings_platform_combine_content_subtitle">Tous les jeux dans un seul dossier, toutes les mises à jour et le DLC dans extcontent</string>
+    <string name="settings_platform_decompress_nsw_title">Convertir NSZ et XCZ</string>
+    <string name="settings_platform_decompress_nsw_subtitle">Les téléchargements sont décompressés en NSP et XCI</string>
     <string name="settings_platform_skip_full_sync_title">Ignorer lors de la synchronisation complète</string>
     <string name="settings_platform_skip_full_sync_subtitle">La synchronisation incrémentielle vérifie toujours les changements</string>
     <string name="settings_platform_sync_now_title">Synchroniser maintenant</string>

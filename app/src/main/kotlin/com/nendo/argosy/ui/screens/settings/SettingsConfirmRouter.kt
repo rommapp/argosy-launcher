@@ -1795,6 +1795,10 @@ private fun routePlatformDetailConfirm(vm: SettingsViewModel, state: SettingsUiS
                 ?.combineContent ?: false
             vm.togglePlatformCombineContent(config.platform.id, !current)
         }
+        PlatformDetailItem.DecompressNsw -> {
+            val current = storageConfig?.decompressNsw ?: true
+            vm.togglePlatformDecompressNsw(config.platform.id, !current)
+        }
         PlatformDetailItem.SkipFullSync -> {
             val current = storageConfig?.skipFullSync ?: false
             vm.togglePlatformSkipFullSync(config.platform.id, !current)

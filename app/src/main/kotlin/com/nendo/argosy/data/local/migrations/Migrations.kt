@@ -4648,6 +4648,12 @@ object Migration_241_242 : Migration(241, 242) {
     }
 }
 
+object Migration_242_243 : Migration(242, 243) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE platforms ADD COLUMN decompressNsw INTEGER NOT NULL DEFAULT 1")
+    }
+}
+
 object Migration_203_204 : Migration(203, 204) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL(

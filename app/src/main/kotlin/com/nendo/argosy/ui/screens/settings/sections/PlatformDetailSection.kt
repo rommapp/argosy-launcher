@@ -150,6 +150,8 @@ internal sealed class PlatformDetailItem(
     )
     data object CombineContent :
         Row("combine_content", "sync", R.string.settings_platform_combine_content_title, { it.showCombineContent })
+    data object DecompressNsw :
+        Row("decompress_nsw", "sync", R.string.settings_platform_decompress_nsw_title, { it.showDecompressNsw })
     data object SyncNow : Row(
         "sync_now", "sync", R.string.settings_platform_sync_now_title,
         { it.syncEnabled && it.serverConfigured }
@@ -199,7 +201,7 @@ internal sealed class PlatformDetailItem(
                 Header("header_bios", "bios", R.string.settings_platform_section_bios, { it.hasBios && !it.isAndroid }),
                 InfoItem("info_bios_status", "bios", { it.hasBios && !it.isAndroid }), BiosDownload, BiosInstall, BiosCopy,
                 Header("header_sync", "sync", R.string.settings_platform_section_sync),
-                SyncToggle, SyncNow, SkipFullSync, DownloadDefaults, CombineContent,
+                SyncToggle, SyncNow, SkipFullSync, DownloadDefaults, CombineContent, DecompressNsw,
                 InfoItem("info_package_path", "sync", { it.showSavePath && !it.isBuiltin && !it.isRetroArch }),
                 RomPath, SavePath, MemoryCard, StatePath,
                 RemoveFiles
@@ -226,6 +228,7 @@ internal data class PlatformDetailVisibility(
     val canDistribute: Boolean = false,
     val showMemoryCard: Boolean = false,
     val showCombineContent: Boolean = false,
+    val showDecompressNsw: Boolean = false,
     val showEmulatorOptions: Boolean = false,
     val showPeanutsBuildFolder: Boolean = false,
     val serverConfigured: Boolean = false,
@@ -276,6 +279,8 @@ internal data class PlatformDetailVisibility(
                 .isNswPlatform(config.platform.slug) &&
                 com.nendo.argosy.data.emulator.EmulatorRegistry
                     .familyBaseIdFor(config.effectiveEmulatorId ?: "") == "eden",
+            showDecompressNsw = com.nendo.argosy.data.download.ZipExtractor
+                .isNswPlatform(config.platform.slug),
             showEmulatorOptions = config.effectiveEmulatorPackage != null &&
                 !config.effectiveEmulatorIsRetroArch &&
                 config.effectiveEmulatorId
@@ -847,6 +852,13 @@ fun PlatformDetailSection(
                     isEnabled = storageConfig?.combineContent ?: false,
                     isFocused = isFocused(item),
                     onToggle = { viewModel.togglePlatformCombineContent(config.platform.id, it) }
+                )
+                is PlatformDetailItem.DecompressNsw -> SwitchPreference(
+                    title = stringResource(item.labelRes),
+                    subtitle = stringResource(R.string.settings_platform_decompress_nsw_subtitle),
+                    isEnabled = storageConfig?.decompressNsw ?: true,
+                    isFocused = isFocused(item),
+                    onToggle = { viewModel.togglePlatformDecompressNsw(config.platform.id, it) }
                 )
                 is PlatformDetailItem.SyncNow -> {
                     val isBusy = config.platform.id in uiState.storage.busyPlatformIds ||

@@ -113,6 +113,12 @@ interface PlatformDao {
     @Query("SELECT combineContent FROM platforms WHERE id = :platformId")
     suspend fun getCombineContent(platformId: Long): Boolean?
 
+    @Query("UPDATE platforms SET decompressNsw = :enabled WHERE id = :platformId")
+    suspend fun updateDecompressNsw(platformId: Long, enabled: Boolean)
+
+    @Query("SELECT decompressNsw FROM platforms WHERE id = :platformId")
+    suspend fun getDecompressNsw(platformId: Long): Boolean?
+
     @Query("UPDATE platforms SET skipFullSync = :skip WHERE id = :platformId")
     suspend fun updateSkipFullSync(platformId: Long, skip: Boolean)
 

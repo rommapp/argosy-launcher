@@ -2004,6 +2004,8 @@
     <string name="settings_platform_stat_source">स्रोत</string>
     <string name="settings_platform_combine_content_title">सामग्री मिलाएँ</string>
     <string name="settings_platform_combine_content_subtitle">सभी गेम एक फ़ोल्डर में, सभी अपडेट और DLC extcontent में</string>
+    <string name="settings_platform_decompress_nsw_title">NSZ और XCZ बदलें</string>
+    <string name="settings_platform_decompress_nsw_subtitle">डाउनलोड NSP और XCI में अनपैक होते हैं</string>
     <string name="settings_platform_skip_full_sync_title">पूर्ण सिंक में छोड़ें</string>
     <string name="settings_platform_skip_full_sync_subtitle">इंक्रीमेंटल सिंक अब भी बदलावों की जाँच करता है</string>
     <string name="settings_platform_sync_now_title">अभी सिंक करें</string>

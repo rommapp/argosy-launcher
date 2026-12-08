@@ -2014,6 +2014,8 @@
     <string name="settings_platform_stat_source">Quelle</string>
     <string name="settings_platform_combine_content_title">Inhalte zusammenführen</string>
     <string name="settings_platform_combine_content_subtitle">Alle Spiele in einem Ordner, alle Updates und DLC in extcontent</string>
+    <string name="settings_platform_decompress_nsw_title">NSZ und XCZ umwandeln</string>
+    <string name="settings_platform_decompress_nsw_subtitle">Downloads werden zu NSP und XCI entpackt</string>
     <string name="settings_platform_skip_full_sync_title">Bei vollständiger Synchronisierung überspringen</string>
     <string name="settings_platform_skip_full_sync_subtitle">Die inkrementelle Synchronisierung prüft weiterhin auf Änderungen</string>
     <string name="settings_platform_sync_now_title">Jetzt synchronisieren</string>

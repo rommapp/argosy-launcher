@@ -93,6 +93,9 @@ class PlatformRepository @Inject constructor(
     suspend fun isCombineContentEnabled(platformId: Long): Boolean =
         platformDao.getCombineContent(platformId) == true
 
+    suspend fun updateDecompressNsw(platformId: Long, enabled: Boolean) =
+        platformDao.updateDecompressNsw(platformId, enabled)
+
     suspend fun updateSkipFullSync(platformId: Long, skip: Boolean) =
         platformDao.updateSkipFullSync(platformId, skip)
 }

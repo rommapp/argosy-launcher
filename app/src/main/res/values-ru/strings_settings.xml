@@ -2107,6 +2107,8 @@
     <string name="settings_platform_stat_source">Источник</string>
     <string name="settings_platform_combine_content_title">Объединить контент</string>
     <string name="settings_platform_combine_content_subtitle">Все игры в одной папке, все обновления и DLC в extcontent</string>
+    <string name="settings_platform_decompress_nsw_title">Конвертировать NSZ и XCZ</string>
+    <string name="settings_platform_decompress_nsw_subtitle">Загрузки распаковываются в NSP и XCI</string>
     <string name="settings_platform_skip_full_sync_title">Пропускать при полной синхронизации</string>
     <string name="settings_platform_skip_full_sync_subtitle">Инкрементная синхронизация по-прежнему проверяет изменения</string>
     <string name="settings_platform_sync_now_title">Синхронизировать сейчас</string>

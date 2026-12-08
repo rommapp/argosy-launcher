@@ -86,12 +86,19 @@ object ArchiveExpansion {
      * A server-built multi-file archive always unpacks, whatever its name ends in: the folder name
      * it is built from often carries a version number, which leaves the filename with a plausible
      * extension that is nothing of the kind.
+     *
+     * An NSZ or XCZ expands only when [decompressNsw] is set; otherwise it is kept as downloaded.
      */
-    fun expandsOnDisk(fileName: String, platformSlug: String, isMultiFileRom: Boolean): Boolean {
+    fun expandsOnDisk(
+        fileName: String,
+        platformSlug: String,
+        isMultiFileRom: Boolean,
+        decompressNsw: Boolean
+    ): Boolean {
         if (isMultiFileRom) return true
         val extension = fileName.substringAfterLast('.', "").lowercase()
         if (extension !in EXPANDING_EXTENSIONS) return false
-        if (extension == "nsz" || extension == "xcz") return true
+        if (extension in COMPRESSED_NSW_EXTENSIONS) return decompressNsw
         return !ZipExtractor.usesZipAsRomFormat(platformSlug)
     }
 

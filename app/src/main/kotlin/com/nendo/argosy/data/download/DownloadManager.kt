@@ -414,7 +414,10 @@ class DownloadManager internal constructor(
             val remainingArchive = (total - (row?.bytesDownloaded ?: 0)).coerceAtLeast(0L)
             val expands = !progress.isGameFileDownload &&
                 ArchiveExpansion.expandsOnDisk(
-                    progress.fileName, progress.platformSlug, progress.isMultiFileRom
+                    progress.fileName,
+                    progress.platformSlug,
+                    progress.isMultiFileRom,
+                    decompressesNsw(progress.gameId)
                 )
             val unpackedBytes = if (expands) {
                 ArchiveExpansion.estimate(
@@ -1540,7 +1543,13 @@ class DownloadManager internal constructor(
         stagingArea: StagingArea?
     ): DownloadResult? = withContext(Dispatchers.IO) {
         if (progress.isGameFileDownload) return@withContext null
-        if (!ArchiveExpansion.expandsOnDisk(progress.fileName, progress.platformSlug, progress.isMultiFileRom)) {
+        val expands = ArchiveExpansion.expandsOnDisk(
+            progress.fileName,
+            progress.platformSlug,
+            progress.isMultiFileRom,
+            decompressesNsw(progress.gameId)
+        )
+        if (!expands) {
             return@withContext null
         }
         val expandedBytes = ArchiveExpansion.measure(archive) ?: return@withContext null
@@ -1859,8 +1868,14 @@ class DownloadManager internal constructor(
         }
 
         if (!ZipExtractor.isNswPlatform(platformSlug)) return resultPath
+        if (!decompressesNsw(gameId)) return resultPath
 
         return decompressNswContainers(File(resultPath), onExtractionProgress)
+    }
+
+    private suspend fun decompressesNsw(gameId: Long): Boolean {
+        val platformId = gameDao.getById(gameId)?.platformId ?: return true
+        return platformDao.getDecompressNsw(platformId) ?: true
     }
 
     /**

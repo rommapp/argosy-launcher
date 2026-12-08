@@ -1881,6 +1881,8 @@
     <string name="settings_platform_stat_source">來源</string>
     <string name="settings_platform_combine_content_title">合併內容</string>
     <string name="settings_platform_combine_content_subtitle">所有遊戲放在同一資料夾，所有更新與DLC放在extcontent</string>
+    <string name="settings_platform_decompress_nsw_title">轉換 NSZ 與 XCZ</string>
+    <string name="settings_platform_decompress_nsw_subtitle">下載內容解壓為 NSP 與 XCI</string>
     <string name="settings_platform_skip_full_sync_title">完整同步時略過</string>
     <string name="settings_platform_skip_full_sync_subtitle">增量同步仍會檢查其變更</string>
     <string name="settings_platform_sync_now_title">立即同步</string>

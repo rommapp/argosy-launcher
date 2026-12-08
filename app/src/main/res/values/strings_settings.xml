@@ -3854,6 +3854,11 @@
     <!-- Second line of that row. "DLC" is paid add-on content and "extcontent" a folder name;
          leave both as they are. -->
     <string name="settings_platform_combine_content_subtitle">All games in one folder, all updates and DLC in extcontent</string>
+    <!-- Row title. Switch: when on, compressed Switch dumps are unpacked after download. NSZ and
+         XCZ are file formats; leave them as they are. -->
+    <string name="settings_platform_decompress_nsw_title">Convert NSZ and XCZ</string>
+    <!-- Second line of that row. NSP and XCI are file formats; leave them as they are. -->
+    <string name="settings_platform_decompress_nsw_subtitle">Downloads are unpacked to NSP and XCI</string>
     <!-- Row title. Switch: when on, the full library sync passes over this console. -->
     <string name="settings_platform_skip_full_sync_title">Skip in Full Sync</string>
     <!-- Second line of that row. "Incremental sync" is the quick sync that fetches only games

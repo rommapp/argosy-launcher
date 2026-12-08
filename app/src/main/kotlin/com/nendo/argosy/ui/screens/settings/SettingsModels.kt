@@ -1156,6 +1156,7 @@ data class PlatformStorageConfig(
     val downloadedCount: Int = 0,
     val syncEnabled: Boolean,
     val combineContent: Boolean = false,
+    val decompressNsw: Boolean = true,
     val skipFullSync: Boolean = false,
     val customRomPath: String?,
     val effectivePath: String,

@@ -7,7 +7,8 @@ import com.nendo.argosy.domain.model.SyncProgress
 
 /**
  * What the launch status line says. The launcher maps its launch steps here; a built-in game adds
- * [STARTING] until its first frame and [RESTORING_STATE] while it loads a state.
+ * [STARTING] until its first frame, [COMPILING_SHADERS] in its place while the core builds its
+ * shaders before that frame, and [RESTORING_STATE] while it loads a state.
  */
 enum class LaunchStatusPhase(@StringRes val labelRes: Int) {
     FINISHING_PREVIOUS(R.string.ui_launch_status_finishing_previous),
@@ -19,6 +20,7 @@ enum class LaunchStatusPhase(@StringRes val labelRes: Int) {
     PREPARING(R.string.ui_launch_status_preparing),
     EMULATOR_SETTINGS(R.string.ui_launch_status_emulator_settings),
     STARTING(R.string.ui_launch_status_starting),
+    COMPILING_SHADERS(R.string.ui_launch_status_compiling_shaders),
     RESTORING_STATE(R.string.ui_launch_status_restoring_state)
 }
 

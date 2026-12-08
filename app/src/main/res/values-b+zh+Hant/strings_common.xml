@@ -758,6 +758,7 @@
     <string name="ui_launch_status_emulator_settings">正在套用模擬器設定</string>
     <string name="ui_launch_status_starting">正在啟動</string>
     <string name="ui_launch_status_restoring_state">正在還原即時存檔</string>
+    <string name="ui_launch_status_compiling_shaders">正在編譯著色器</string>
     <string name="ui_launch_overlay_hint_cancel">取消</string>
     <string name="ui_launch_overlay_launcher_choice_title">選擇啟動程式</string>
     <string name="ui_launch_overlay_launcher_choice_message">%1$s已安裝在多個啟動程式中。在遊戲頁面透過「變更啟動程式」固定一個，即可不再詢問。</string>

@@ -7,6 +7,9 @@ import com.nendo.argosy.data.emulator.ExternalSessionStart
 import com.nendo.argosy.data.emulator.LaunchProgressTracker
 import com.nendo.argosy.data.emulator.PlaySessionTracker
 import com.nendo.argosy.data.emulator.startExternal
+import com.nendo.argosy.libretro.LibretroActivity
+import com.nendo.argosy.ui.components.launch.LaunchHeroOrigins
+import com.nendo.argosy.ui.notification.ExternalLaunchCover
 import com.nendo.argosy.ui.input.SoundFeedbackManager
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import kotlinx.coroutines.CancellationException
@@ -23,6 +26,8 @@ class LaunchHandoff internal constructor(
     private val soundManager: SoundFeedbackManager,
     private val startRouter: GameStartRouter,
     private val playSessionTracker: PlaySessionTracker,
+    private val externalCover: ExternalLaunchCover,
+    private val heroOrigins: LaunchHeroOrigins,
     private val holdMs: Long
 ) {
 
@@ -30,12 +35,16 @@ class LaunchHandoff internal constructor(
         tracker: LaunchProgressTracker,
         soundManager: SoundFeedbackManager,
         startRouter: GameStartRouter,
-        playSessionTracker: PlaySessionTracker
+        playSessionTracker: PlaySessionTracker,
+        externalCover: ExternalLaunchCover,
+        heroOrigins: LaunchHeroOrigins
     ) : this(
         tracker,
         soundManager,
         startRouter,
         playSessionTracker,
+        externalCover,
+        heroOrigins,
         ComponentDefaults.LaunchOverlay.veilMs.toLong()
     )
 
@@ -55,9 +64,12 @@ class LaunchHandoff internal constructor(
         if (ticket.isCancelled) return
         tracker.holdForWindow(ticket)
         val placed = request.getOrElse { return fail(ticket, it, start) }
-        tracker.finish(ticket, launched = true)
+        val alreadyLaunched = intent.getBooleanExtra(EXTRA_ALREADY_LAUNCHED, false)
+        val builtIn = !alreadyLaunched && opensBuiltInGame(intent)
+        val covered = !alreadyLaunched && !builtIn && session != null && externalCover.canCover()
+        tracker.finish(ticket, launched = true, heldByGame = builtIn || covered)
         soundManager.play(SoundType.LAUNCH_GAME)
-        if (!intent.getBooleanExtra(EXTRA_ALREADY_LAUNCHED, false)) {
+        if (!alreadyLaunched) {
             try {
                 delay(holdMs)
             } catch (cancelled: CancellationException) {
@@ -65,13 +77,26 @@ class LaunchHandoff internal constructor(
                 throw cancelled
             }
         }
+        val backdropPath = heroOrigins.takeover.value?.origin?.takeIf { it.gameId == start.gameId }?.artPath
+        if (builtIn && backdropPath != null) intent.putExtra(LibretroActivity.EXTRA_LAUNCH_BACKDROP, backdropPath)
+        if (covered && session != null) {
+            externalCover.begin(start.gameId, ticket.gameTitle, session.emulatorPackage, backdropPath)
+        }
         val failure = startRouter.startPlaced(placed).exceptionOrNull()
         if (failure == null) {
             session?.let(playSessionTracker::startExternal)
             tracker.windowRequested(ticket)
             return
         }
+        if (covered) externalCover.cancel()
         fail(ticket, failure, start)
+    }
+
+    private fun opensBuiltInGame(intent: Intent): Boolean {
+        val className = intent.component?.className ?: return false
+        val builtIn = LibretroActivity::class.java
+        return runCatching { builtIn.isAssignableFrom(Class.forName(className, false, builtIn.classLoader)) }
+            .getOrDefault(false)
     }
 
     private fun fail(ticket: LaunchProgressTracker.Ticket, failure: Throwable, start: GameStart) {

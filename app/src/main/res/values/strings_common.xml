@@ -1768,6 +1768,8 @@
     <string name="ui_launch_status_starting">Starting</string>
     <!-- Launch status pill: loading the save state the game was left in. "State" means a save state (a snapshot of the running game), not a status. -->
     <string name="ui_launch_status_restoring_state">Restoring state</string>
+    <!-- Launch status pill: the emulator is building the game's graphics shaders before the first frame. Verb, progressive. -->
+    <string name="ui_launch_status_compiling_shaders">Compiling shaders</string>
     <!-- Footer hint beside the cancel button glyph while a game launches. -->
     <string name="ui_launch_overlay_hint_cancel">Cancel</string>
     <!-- Title of the question shown when two installed Steam launchers both have this game installed. -->

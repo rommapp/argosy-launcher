@@ -803,6 +803,7 @@
     <string name="ui_launch_status_emulator_settings">Application des réglages de l\'émulateur</string>
     <string name="ui_launch_status_starting">Démarrage</string>
     <string name="ui_launch_status_restoring_state">Restauration de l\'état</string>
+    <string name="ui_launch_status_compiling_shaders">Compilation des shaders</string>
     <string name="ui_launch_overlay_hint_cancel">Annuler</string>
     <string name="ui_launch_overlay_launcher_choice_title">Choisir un lanceur</string>
     <string name="ui_launch_overlay_launcher_choice_message">%1$s est installé dans plusieurs lanceurs. Épinglez-en un avec \"Changer de lanceur\" sur la page du jeu pour ne plus voir cette question.</string>

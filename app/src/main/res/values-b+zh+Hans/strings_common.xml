@@ -744,6 +744,7 @@
     <string name="ui_launch_status_emulator_settings">正在应用模拟器设置</string>
     <string name="ui_launch_status_starting">正在启动</string>
     <string name="ui_launch_status_restoring_state">正在恢复即时存档</string>
+    <string name="ui_launch_status_compiling_shaders">正在编译着色器</string>
     <string name="ui_launch_overlay_hint_cancel">取消</string>
     <string name="ui_launch_overlay_launcher_choice_title">选择启动器</string>
     <string name="ui_launch_overlay_launcher_choice_message">%1$s已安装在多个启动器中。在游戏页面通过“更改启动器”固定一个，即可不再询问。</string>

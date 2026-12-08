@@ -775,6 +775,7 @@
     <string name="ui_launch_status_emulator_settings">एम्युलेटर सेटिंग्स लागू हो रही हैं</string>
     <string name="ui_launch_status_starting">शुरू हो रहा है</string>
     <string name="ui_launch_status_restoring_state">स्टेट रीस्टोर हो रहा है</string>
+    <string name="ui_launch_status_compiling_shaders">शेडर कंपाइल हो रहे हैं</string>
     <string name="ui_launch_overlay_hint_cancel">रद्द करें</string>
     <string name="ui_launch_overlay_launcher_choice_title">लॉन्चर चुनें</string>
     <string name="ui_launch_overlay_launcher_choice_message">%1$s एक से अधिक लॉन्चर में इंस्टॉल है। यह सवाल बंद करने के लिए गेम के पेज पर \"लॉन्चर बदलें\" से एक लॉन्चर पिन करें।</string>

@@ -139,7 +139,10 @@ class GameLaunchDelegateTest {
         retroAchievementsRepository = mockk(relaxed = true),
         getUnifiedSavesUseCase = mockk(relaxed = true),
         launchProgressTracker = tracker,
-        launchHandoff = LaunchHandoff(tracker, mockk(relaxed = true), router, playSessionTracker, holdMs),
+        launchHandoff = LaunchHandoff(
+            tracker, mockk(relaxed = true), router, playSessionTracker, mockk(relaxed = true),
+            com.nendo.argosy.ui.components.launch.LaunchHeroOrigins(), holdMs
+        ),
         resolveSnapshotConflict = mockk(relaxed = true),
         connectedControllerTracker = connectedControllerTracker,
         preLaunchRecapStep = preLaunchRecapStep,

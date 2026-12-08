@@ -12,7 +12,14 @@ import com.nendo.argosy.data.emulator.ExternalSessionStart
 import com.nendo.argosy.data.emulator.LaunchOrigin
 import com.nendo.argosy.data.emulator.LaunchProgressTracker
 import com.nendo.argosy.data.emulator.PlaySessionTracker
+import com.nendo.argosy.domain.model.LaunchProgress
 import com.nendo.argosy.domain.model.LaunchStep
+import com.nendo.argosy.libretro.LibretroActivity
+import com.nendo.argosy.libretro.slot.LibretroSlot1Activity
+import com.nendo.argosy.ui.components.launch.LaunchHeroOrigin
+import com.nendo.argosy.ui.components.launch.LaunchHeroOrigins
+import com.nendo.argosy.ui.components.launch.LaunchHeroTakeover
+import com.nendo.argosy.ui.notification.ExternalLaunchCover
 import com.nendo.argosy.ui.input.SoundFeedbackManager
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import io.mockk.coEvery
@@ -74,8 +81,11 @@ class LaunchHandoffTest {
 
     private fun router(scope: CoroutineScope) = GameStartRouter(mockk<Context>(relaxed = true), resolver, playSessionTracker, scope)
 
+    private val cover: ExternalLaunchCover = mockk(relaxed = true)
+    private val heroOrigins = LaunchHeroOrigins()
+
     private fun handoff(tracker: LaunchProgressTracker, router: GameStartRouter) =
-        LaunchHandoff(tracker, soundManager, router, playSessionTracker, holdMs)
+        LaunchHandoff(tracker, soundManager, router, playSessionTracker, cover, heroOrigins, holdMs)
 
     private fun verifyNoSessionStarted() {
         verify(exactly = 0) {
@@ -103,6 +113,144 @@ class LaunchHandoffTest {
         advanceTimeBy(1)
         runCurrent()
         verify(exactly = 1) { manager.startGame(GameLaunchRequest(intent, options)) }
+    }
+
+    private fun intentFor(activity: String, alreadyLaunched: Boolean = false): Intent = mockk(relaxed = true) {
+        every { component } returns mockk<android.content.ComponentName>(relaxed = true) {
+            every { className } returns activity
+        }
+        every { getBooleanExtra(EXTRA_ALREADY_LAUNCHED, false) } returns alreadyLaunched
+    }
+
+    private suspend fun kotlinx.coroutines.test.TestScope.launchingFor(target: Intent): LaunchProgress? {
+        val tracker = LaunchProgressTracker(backgroundScope)
+        val ticket = tracker.begin(gameId, "Game")!!
+        launch { handoff(tracker, router(backgroundScope)).handOff(ticket, target, GameStart(gameId), null) }
+        runCurrent()
+        return tracker.progress.value
+    }
+
+    @Test
+    fun `a built-in game holds the launch content`() = runTest {
+        assertTrue(launchingFor(intentFor(LibretroActivity::class.java.name))!!.heldByGame)
+    }
+
+    @Test
+    fun `a built-in game slot holds the launch content`() = runTest {
+        assertTrue(launchingFor(intentFor(LibretroSlot1Activity::class.java.name))!!.heldByGame)
+    }
+
+    @Test
+    fun `an external emulator does not hold the launch content`() = runTest {
+        assertFalse(launchingFor(intentFor("org.citra.emu.ui.EmulationActivity"))!!.heldByGame)
+    }
+
+    @Test
+    fun `an external emulator the cover can reach holds the launch content and covers its start`() = runTest {
+        every { cover.canCover() } returns true
+        val tracker = LaunchProgressTracker(backgroundScope)
+        val ticket = tracker.begin(gameId, "Game")!!
+        val target = intentFor("org.citra.emu.ui.EmulationActivity")
+
+        launch { handoff(tracker, router(backgroundScope)).handOff(ticket, target, GameStart(gameId), session) }
+        runCurrent()
+        assertTrue(tracker.progress.value!!.heldByGame)
+        verify(exactly = 0) { cover.begin(any(), any(), any(), any()) }
+
+        advanceTimeBy(holdMs)
+        runCurrent()
+        verifyOrder {
+            cover.begin(gameId, "Game", session.emulatorPackage, null)
+            manager.startGame(any())
+        }
+    }
+
+    @Test
+    fun `the art a Home launch grew carries to the cover`() = runTest {
+        every { cover.canCover() } returns true
+        heroOrigins.engage(LaunchHeroTakeover(heroOrigin(gameId), handedOff = true))
+        val tracker = LaunchProgressTracker(backgroundScope)
+        val ticket = tracker.begin(gameId, "Game")!!
+
+        launch {
+            handoff(tracker, router(backgroundScope))
+                .handOff(ticket, intentFor("org.citra.emu.ui.EmulationActivity"), GameStart(gameId), session)
+        }
+        advanceTimeBy(holdMs)
+        runCurrent()
+
+        verify(exactly = 1) { cover.begin(gameId, "Game", session.emulatorPackage, "/art/hero.webp") }
+    }
+
+    @Test
+    fun `art grown for another game stays behind`() = runTest {
+        every { cover.canCover() } returns true
+        heroOrigins.engage(LaunchHeroTakeover(heroOrigin(gameId + 1), handedOff = true))
+        val tracker = LaunchProgressTracker(backgroundScope)
+        val ticket = tracker.begin(gameId, "Game")!!
+
+        launch {
+            handoff(tracker, router(backgroundScope))
+                .handOff(ticket, intentFor("org.citra.emu.ui.EmulationActivity"), GameStart(gameId), session)
+        }
+        advanceTimeBy(holdMs)
+        runCurrent()
+
+        verify(exactly = 1) { cover.begin(gameId, "Game", session.emulatorPackage, null) }
+    }
+
+    @Test
+    fun `a built-in game screen receives the grown art`() = runTest {
+        heroOrigins.engage(LaunchHeroTakeover(heroOrigin(gameId), handedOff = true))
+        val target = intentFor(LibretroActivity::class.java.name)
+        val tracker = LaunchProgressTracker(backgroundScope)
+        val ticket = tracker.begin(gameId, "Game")!!
+
+        launch { handoff(tracker, router(backgroundScope)).handOff(ticket, target, GameStart(gameId), null) }
+        advanceTimeBy(holdMs)
+        runCurrent()
+
+        verify(exactly = 1) { target.putExtra(LibretroActivity.EXTRA_LAUNCH_BACKDROP, "/art/hero.webp") }
+    }
+
+    private fun heroOrigin(forGame: Long) = LaunchHeroOrigin(
+        gameId = forGame,
+        displayId = 0,
+        bounds = androidx.compose.ui.geometry.Rect.Zero,
+        artPath = "/art/hero.webp",
+        artIsScreenshot = false
+    )
+
+    @Test
+    fun `an external emulator without a session is not covered`() = runTest {
+        every { cover.canCover() } returns true
+        assertFalse(launchingFor(intentFor("org.citra.emu.ui.EmulationActivity"))!!.heldByGame)
+        advanceTimeBy(holdMs)
+        runCurrent()
+        verify(exactly = 0) { cover.begin(any(), any(), any(), any()) }
+    }
+
+    @Test
+    fun `a covered start that fails takes the cover down`() = runTest {
+        every { cover.canCover() } returns true
+        every { manager.startGame(any()) } returns Result.failure(IllegalStateException("refused"))
+        val tracker = LaunchProgressTracker(backgroundScope)
+        val ticket = tracker.begin(gameId, "Game")!!
+
+        launch {
+            handoff(tracker, router(backgroundScope))
+                .handOff(ticket, intentFor("org.citra.emu.ui.EmulationActivity"), GameStart(gameId), session)
+        }
+        advanceTimeBy(holdMs)
+        runCurrent()
+
+        verify(exactly = 1) { cover.cancel() }
+    }
+
+    @Test
+    fun `a built-in game that is already open does not hold the launch content`() = runTest {
+        val progress = launchingFor(intentFor(LibretroActivity::class.java.name, alreadyLaunched = true))
+        assertFalse(progress!!.heldByGame)
     }
 
     @Test

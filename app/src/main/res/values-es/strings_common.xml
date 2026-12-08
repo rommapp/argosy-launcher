@@ -792,6 +792,7 @@
     <string name="ui_launch_status_emulator_settings">Aplicando ajustes del emulador</string>
     <string name="ui_launch_status_starting">Iniciando</string>
     <string name="ui_launch_status_restoring_state">Restaurando estado</string>
+    <string name="ui_launch_status_compiling_shaders">Compilando sombreadores</string>
     <string name="ui_launch_overlay_hint_cancel">Cancelar</string>
     <string name="ui_launch_overlay_launcher_choice_title">Elegir launcher</string>
     <string name="ui_launch_overlay_launcher_choice_message">%1$s está instalado en más de un launcher. Fija uno con \"Cambiar launcher\" en la página del juego para no volver a ver esta pregunta.</string>

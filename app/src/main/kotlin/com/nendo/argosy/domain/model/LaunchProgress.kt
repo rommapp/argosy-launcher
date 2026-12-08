@@ -1,11 +1,17 @@
 package com.nendo.argosy.domain.model
 
+/**
+ * The launch in progress. [heldByGame] marks a Launching step whose launch content carries on
+ * past the launcher: drawn by the built-in game screen until its first frame, or by the cover
+ * window over an external emulator.
+ */
 data class LaunchProgress(
     val gameTitle: String?,
     val step: LaunchStep,
     val gameId: Long? = null,
     val stepStartedAtMs: Long = 0L,
-    val failure: LaunchFailure? = null
+    val failure: LaunchFailure? = null,
+    val heldByGame: Boolean = false
 )
 
 sealed interface LaunchStep {

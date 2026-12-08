@@ -795,6 +795,7 @@
     <string name="ui_launch_status_emulator_settings">Применение настроек эмулятора</string>
     <string name="ui_launch_status_starting">Запуск</string>
     <string name="ui_launch_status_restoring_state">Восстановление состояния</string>
+    <string name="ui_launch_status_compiling_shaders">Компиляция шейдеров</string>
     <string name="ui_launch_overlay_hint_cancel">Отмена</string>
     <string name="ui_launch_overlay_launcher_choice_title">Выберите лаунчер</string>
     <string name="ui_launch_overlay_launcher_choice_message">%1$s установлена в нескольких лаунчерах. Закрепите один через \"Сменить лаунчер\" на странице игры, чтобы этот вопрос больше не появлялся.</string>

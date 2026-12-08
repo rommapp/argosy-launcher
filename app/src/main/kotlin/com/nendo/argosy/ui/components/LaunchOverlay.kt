@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.ContextWrapper
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -54,6 +55,7 @@ import com.nendo.argosy.ui.components.launch.LaunchStatusPhase
 import com.nendo.argosy.ui.components.launch.LaunchVeil
 import com.nendo.argosy.ui.components.launch.MakeRoomContent
 import com.nendo.argosy.ui.components.launch.darkensForLaunch
+import com.nendo.argosy.ui.components.launch.solidForLaunch
 import com.nendo.argosy.ui.components.launch.mirrorsToPresentation
 import com.nendo.argosy.ui.components.launch.opensOnSurface
 import com.nendo.argosy.ui.components.launch.showsCancelHint
@@ -308,7 +310,15 @@ private fun LaunchOverlayContent(
             LocalLauncherTheme.current.isDarkTheme -> ComponentDefaults.LaunchOverlay.scrimAlphaDark
             else -> ComponentDefaults.LaunchOverlay.scrimAlphaLight
         }
-        val scrimColor = MaterialTheme.colorScheme.background.copy(alpha = scrimAlpha)
+        val shownScrimAlpha by animateFloatAsState(
+            targetValue = if (solidForLaunch(shown, gameOpensHere) && !takeover) 1f else scrimAlpha,
+            animationSpec = tween(
+                durationMillis = motionDuration(ComponentDefaults.LaunchOverlay.veilMs),
+                easing = LinearEasing
+            ),
+            label = "launchScrimSolid"
+        )
+        val scrimColor = MaterialTheme.colorScheme.background.copy(alpha = shownScrimAlpha)
         Scrim(
             color = scrimColor,
             modifier = Modifier

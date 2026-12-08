@@ -242,6 +242,20 @@ class LaunchProgressTrackerTest {
     }
 
     @Test
+    fun `launching carries whether the game screen holds the launch content`() = runTest {
+        val tracker = tracker()
+
+        val held = tracker.begin(1L, "Held")!!
+        tracker.finish(held, launched = true, heldByGame = true)
+        assertTrue(tracker.progress.value!!.heldByGame)
+        tracker.hostStopped()
+
+        val plain = tracker.begin(2L, "Plain")!!
+        tracker.finish(plain, launched = true)
+        assertFalse(tracker.progress.value!!.heldByGame)
+    }
+
+    @Test
     fun `a launched game's screen taking over ends the launching hold`() = runTest {
         val tracker = tracker()
         val ticket = tracker.begin(1L, "Game")!!

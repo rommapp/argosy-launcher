@@ -775,6 +775,7 @@
     <string name="ui_launch_status_emulator_settings">Emulator-Einstellungen werden angewendet</string>
     <string name="ui_launch_status_starting">Wird gestartet</string>
     <string name="ui_launch_status_restoring_state">Savestate wird wiederhergestellt</string>
+    <string name="ui_launch_status_compiling_shaders">Shader werden kompiliert</string>
     <string name="ui_launch_overlay_hint_cancel">Abbrechen</string>
     <string name="ui_launch_overlay_launcher_choice_title">Launcher wählen</string>
     <string name="ui_launch_overlay_launcher_choice_message">%1$s ist in mehr als einem Launcher installiert. Lege mit \"Launcher ändern\" auf der Spielseite einen fest, damit diese Frage nicht mehr erscheint.</string>

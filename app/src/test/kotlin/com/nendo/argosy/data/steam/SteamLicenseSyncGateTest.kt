@@ -7,7 +7,12 @@ import io.mockk.mockk
 import io.mockk.mockkStatic
 import io.mockk.unmockkAll
 import io.mockk.verify
+import `in`.dragonbra.javasteam.steam.handlers.steamapps.License
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -60,6 +65,31 @@ class SteamLicenseSyncGateTest {
         verify(exactly = 1) { connection.hold() }
 
         manager.onLicenseList(emptyList())
+        verify(exactly = 1) { connection.hold() }
+    }
+
+    @Test
+    fun `a cached license list is not a settled sync run and a requested one is`() = runTest {
+        manager.onLicenseList(emptyList())
+        org.junit.Assert.assertEquals(0L, manager.settledSyncRuns.value)
+
+        manager.syncOnNextSignIn()
+        manager.onLicenseList(emptyList())
+        org.junit.Assert.assertEquals(1L, manager.settledSyncRuns.value)
+    }
+
+    @Test
+    fun `a forced sync from cached licenses starts no second sync when the sign-in license list arrives`() = runTest {
+        val license = mockk<License>(relaxed = true)
+        manager.onLicenseList(listOf(license))
+
+        manager.forceSync()
+        withContext(Dispatchers.Default) {
+            withTimeout(10_000) { manager.settledSyncRuns.first { it >= 1 } }
+        }
+        verify(exactly = 1) { connection.hold() }
+
+        manager.onLicenseList(listOf(license))
         verify(exactly = 1) { connection.hold() }
     }
 

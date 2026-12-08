@@ -221,19 +221,17 @@ class SteamLibraryManager @Inject constructor(
     }
 
     internal suspend fun onLicenseList(licenses: List<License>) {
+        cachedLicenses = licenses.toList()
+        persistLicensesToDb(licenses)
+        if (!syncOnSignInRequested && !forceSyncRequested) {
+            Log.d(TAG, "License list cached; no library sync was requested for this sign-in")
+            return
+        }
+        syncOnSignInRequested = false
         try {
-            cachedLicenses = licenses.toList()
-            persistLicensesToDb(licenses)
-
-            if (!syncOnSignInRequested && !forceSyncRequested) {
-                Log.d(TAG, "License list cached; no library sync was requested for this sign-in")
-                return
-            }
-            syncOnSignInRequested = false
             if (shouldSkipSync()) {
                 return
             }
-
             startSyncFromLicenses(licenses)
         } finally {
             _settledSyncRuns.update { it + 1 }
@@ -243,6 +241,7 @@ class SteamLibraryManager @Inject constructor(
     private suspend fun startSyncFromLicenses(licenses: List<License>) {
         wasForceSync = forceSyncRequested
         wasForceOverwrite = forceOverwriteRequested
+        forceSyncRequested = false
         forceOverwriteRequested = false
         steamConnection.get().hold().use { processLicenses(licenses) }
     }

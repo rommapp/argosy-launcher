@@ -35,6 +35,9 @@ import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.Lightbulb
+import androidx.compose.material.icons.filled.Memory
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.ViewInAr
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.ScreenRotation
 import androidx.compose.material.icons.filled.SettingsBrightness
@@ -541,6 +544,52 @@ private fun QuickSettingsItemRow(
             }
         )
 
+        QuickSettingsItem.Profile -> state.tuning?.let { tuning ->
+            QuickProfileRow(
+                icon = Icons.Default.Tune,
+                label = stringResource(R.string.ui_quick_settings_profile),
+                valueText = tuning.profileName ?: stringResource(R.string.ui_quick_settings_profile_stock),
+                detail = stringResource(
+                    if (tuning.edited) R.string.ui_quick_settings_profile_edited else tuning.source.labelRes
+                ),
+                detailAccent = tuning.edited,
+                isFocused = isFocused,
+                onClick = {
+                    focus()
+                    controller.openProfileChooser()
+                },
+                enabled = enabled,
+                saveLabel = if (tuning.edited) stringResource(R.string.ui_quick_settings_tuning_save_chip) else null,
+                onSave = controller::openProfileSave
+            )
+        }
+
+        is QuickSettingsItem.CpuLimit -> state.tuning?.cpuLimits?.getOrNull(item.groupIndex)?.let { limit ->
+            QuickSliderRow(
+                icon = Icons.Default.Memory,
+                label = limitLabel(limit),
+                valueText = limitValue(limit),
+                fraction = limit.fraction,
+                isFocused = isFocused,
+                onFocus = focus,
+                onFractionChange = { controller.setLimitFraction(item, it) },
+                enabled = enabled
+            )
+        }
+
+        QuickSettingsItem.GpuLimit -> state.tuning?.gpuLimit?.let { limit ->
+            QuickSliderRow(
+                icon = Icons.Default.ViewInAr,
+                label = limitLabel(limit),
+                valueText = limitValue(limit),
+                fraction = limit.fraction,
+                isFocused = isFocused,
+                onFocus = focus,
+                onFractionChange = { controller.setLimitFraction(item, it) },
+                enabled = enabled
+            )
+        }
+
         QuickSettingsItem.Performance -> QuickSegmentedRow(
             icon = Icons.Default.Speed,
             label = stringResource(R.string.ui_quick_settings_performance_mode),
@@ -610,6 +659,29 @@ private fun QuickSettingsItemRow(
         QuickSettingsItem.FriendsPage, QuickSettingsItem.ConnectionsPage, QuickSettingsItem.MusicPlayer -> Unit
     }
 }
+
+@Composable
+private fun limitLabel(limit: QuickLimitUi): String = when {
+    limit.isGpu -> stringResource(R.string.ui_quick_settings_limit_gpu)
+    limit.cpus.size == 1 -> stringResource(R.string.ui_quick_settings_limit_core, limit.cpus.first())
+    else -> stringResource(R.string.ui_quick_settings_limit_cores, limit.cpus.first(), limit.cpus.last())
+}
+
+@Composable
+private fun limitValue(limit: QuickLimitUi): String {
+    val step = limit.steps[limit.index]
+    return when {
+        limit.isStock -> stringResource(R.string.ui_quick_settings_limit_stock)
+        limit.isGpu -> stringResource(R.string.ui_quick_settings_limit_mhz, step / HZ_PER_MHZ)
+        else -> stringResource(
+            R.string.ui_quick_settings_limit_ghz,
+            String.format(java.util.Locale.getDefault(), "%.2f", step / KHZ_PER_GHZ)
+        )
+    }
+}
+
+private const val HZ_PER_MHZ = 1_000_000
+private const val KHZ_PER_GHZ = 1_000_000.0
 
 @Composable
 private fun brightnessLabel(state: QuickSettingsState, physicalPrimary: Boolean): String {

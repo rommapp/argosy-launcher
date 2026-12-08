@@ -95,10 +95,54 @@ data class QuickSettingsState(
     val powerRoute: PowerRoute = PowerRoute.NONE,
     val powerSleepAvailable: Boolean = false,
     val openGames: List<QuickOpenGame> = emptyList(),
-    val activity: QuickActivityState = QuickActivityState()
+    val activity: QuickActivityState = QuickActivityState(),
+    val tuning: QuickTuningUi? = null
 ) {
     val deviceControlsLocked: Boolean get() = deviceSettingsSupported && !deviceSettingsEnabled
     val activityIdle: Boolean get() = activity.downloads.isEmpty() && activity.sync == null
+}
+
+enum class QuickTuningSource(@StringRes val labelRes: Int) {
+    GAME(R.string.ui_quick_settings_profile_source_game),
+    CORE(R.string.ui_quick_settings_profile_source_core),
+    EMULATOR(R.string.ui_quick_settings_profile_source_emulator),
+    PLATFORM(R.string.ui_quick_settings_profile_source_platform),
+    DEFAULT(R.string.ui_quick_settings_profile_source_default),
+    PICKED(R.string.ui_quick_settings_profile_source_picked),
+    NONE(R.string.ui_quick_settings_profile_source_none)
+}
+
+/**
+ * One limit row: the steps it moves along, ascending, in kHz for a CPU group and Hz for the GPU.
+ * [cpus] is empty for the GPU row.
+ */
+data class QuickLimitUi(val cpus: List<Int>, val steps: List<Int>, val index: Int) {
+    val isGpu: Boolean get() = cpus.isEmpty()
+    val isStock: Boolean get() = index == steps.lastIndex
+    val fraction: Float get() = if (steps.size > 1) index.toFloat() / steps.lastIndex else 1f
+}
+
+/**
+ * A profile the chooser offers; [name] is null for Stock.
+ */
+data class QuickProfileChoice(val id: String, val name: String?, val cpuMaxKhz: List<Int>, val gpuMaxHz: Int)
+
+/**
+ * [profileName] is null for Stock. [profileId] is null when nothing was applied this session.
+ * [choices] lists what Left, Right and the chooser offer, Stock first. [canUpdate] is true when the
+ * active profile is a saved one the edits can be written back to.
+ */
+data class QuickTuningUi(
+    val profileId: String?,
+    val profileName: String?,
+    val source: QuickTuningSource,
+    val edited: Boolean,
+    val cpuLimits: List<QuickLimitUi>,
+    val gpuLimit: QuickLimitUi,
+    val choices: List<QuickProfileChoice>,
+    val canUpdate: Boolean
+) {
+    val pickOrder: List<String> get() = choices.map { it.id }
 }
 
 enum class QuickSettingsPage(val icon: ImageVector, @StringRes val titleRes: Int) {
@@ -118,6 +162,7 @@ enum class QuickSettingsGroup(val page: QuickSettingsPage, @StringRes val titleR
     ACTIVITY_NOW(QuickSettingsPage.ACTIVITY, R.string.ui_quick_settings_group_activity_now),
     ACTIVITY_RECENT(QuickSettingsPage.ACTIVITY, R.string.ui_quick_settings_group_activity_recent),
     PERFORMANCE(QuickSettingsPage.PERFORMANCE, R.string.ui_quick_settings_group_performance),
+    LIMITS(QuickSettingsPage.PERFORMANCE, R.string.ui_quick_settings_group_limits),
     FAN(QuickSettingsPage.PERFORMANCE, R.string.ui_quick_settings_group_fan),
     OVERLAY(QuickSettingsPage.PERFORMANCE, R.string.ui_quick_settings_group_overlay),
     POWER_ACTIONS(QuickSettingsPage.POWER, R.string.ui_quick_settings_group_power_actions),
@@ -183,6 +228,24 @@ sealed class QuickSettingsItem(
         "rootAccess", QuickSettingsPage.PERFORMANCE,
         visibleWhen = { it.deviceControlsLocked && it.deviceAccessNeedsRoot }
     )
+    data object Profile : QuickSettingsItem(
+        "profile", QuickSettingsPage.PERFORMANCE, QuickSettingsGroup.PERFORMANCE,
+        visibleWhen = { it.deviceSettingsSupported && it.tuning != null },
+        needsDeviceAccess = true
+    )
+
+    class CpuLimit(val groupIndex: Int) : QuickSettingsItem(
+        "cpuLimit$groupIndex", QuickSettingsPage.PERFORMANCE, QuickSettingsGroup.LIMITS,
+        visibleWhen = { (it.tuning?.cpuLimits?.size ?: 0) > groupIndex && it.deviceSettingsSupported },
+        needsDeviceAccess = true
+    )
+
+    data object GpuLimit : QuickSettingsItem(
+        "gpuLimit", QuickSettingsPage.PERFORMANCE, QuickSettingsGroup.LIMITS,
+        visibleWhen = { it.deviceSettingsSupported && it.tuning != null },
+        needsDeviceAccess = true
+    )
+
     data object Performance : QuickSettingsItem(
         "performance", QuickSettingsPage.PERFORMANCE, QuickSettingsGroup.PERFORMANCE,
         visibleWhen = { it.deviceSettingsSupported },
@@ -268,6 +331,9 @@ sealed class QuickSettingsItem(
         private val ActivityNowHeader = Header(QuickSettingsGroup.ACTIVITY_NOW)
         private val ActivityRecentHeader = Header(QuickSettingsGroup.ACTIVITY_RECENT)
         private val PerformanceHeader = Header(QuickSettingsGroup.PERFORMANCE)
+        private val LimitsHeader = Header(QuickSettingsGroup.LIMITS)
+        private const val MAX_CPU_GROUPS = 4
+        val CpuLimits: List<CpuLimit> = List(MAX_CPU_GROUPS) { CpuLimit(it) }
         private val FanHeader = Header(QuickSettingsGroup.FAN)
         private val OverlayHeader = Header(QuickSettingsGroup.OVERLAY)
         private val PowerActionsHeader = Header(QuickSettingsGroup.POWER_ACTIONS)
@@ -284,7 +350,8 @@ sealed class QuickSettingsItem(
                 HardwareStats,
                 DeviceAccess,
                 RootAccess,
-                PerformanceHeader, Performance, Refresh,
+                PerformanceHeader, Profile, Performance, Refresh,
+                LimitsHeader, *CpuLimits.toTypedArray(), GpuLimit,
                 FanHeader, Fan, FanSpeed,
                 OverlayHeader, HudOverlay,
                 ConnectionsPage,

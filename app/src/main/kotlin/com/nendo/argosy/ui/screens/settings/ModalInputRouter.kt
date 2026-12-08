@@ -56,8 +56,40 @@ internal class ModalInputRouter(private val viewModel: SettingsViewModel) {
         interceptScreenRoleModal(state, method)?.let { return it }
         interceptInstallerVariantPicker(state, method)?.let { return it }
         interceptInstallerAddModal(state, method)?.let { return it }
+        interceptPerformanceProfileRename(state, method)?.let { return it }
+        interceptPerformanceProfileOptions(state, method)?.let { return it }
 
         return null
+    }
+
+    private fun interceptPerformanceProfileRename(state: SettingsUiState, method: InputMethod): InputResult? {
+        if (state.performanceProfiles.renameFor == null) return null
+        return when (method) {
+            InputMethod.UP -> { viewModel.movePerformanceProfileRenameRow(TextEntryRow.FIELD); InputResult.HANDLED }
+            InputMethod.DOWN -> { viewModel.movePerformanceProfileRenameRow(TextEntryRow.BUTTONS); InputResult.HANDLED }
+            InputMethod.LEFT -> { viewModel.movePerformanceProfileRenameButton(-1); InputResult.HANDLED }
+            InputMethod.RIGHT -> { viewModel.movePerformanceProfileRenameButton(1); InputResult.HANDLED }
+            InputMethod.CONFIRM -> { viewModel.confirmPerformanceProfileRename(); InputResult.HANDLED }
+            InputMethod.BACK -> {
+                viewModel.dismissPerformanceProfileRename()
+                InputResult.handled(SoundType.CLOSE_MODAL)
+            }
+            else -> InputResult.HANDLED
+        }
+    }
+
+    private fun interceptPerformanceProfileOptions(state: SettingsUiState, method: InputMethod): InputResult? {
+        if (state.performanceProfiles.optionsFor == null) return null
+        return when (method) {
+            InputMethod.UP -> { viewModel.movePerformanceProfileOptionsFocus(-1); InputResult.HANDLED }
+            InputMethod.DOWN -> { viewModel.movePerformanceProfileOptionsFocus(1); InputResult.HANDLED }
+            InputMethod.CONFIRM -> { viewModel.selectPerformanceProfileOption(); InputResult.HANDLED }
+            InputMethod.BACK -> {
+                viewModel.closePerformanceProfileOptions()
+                InputResult.handled(SoundType.CLOSE_MODAL)
+            }
+            else -> InputResult.HANDLED
+        }
     }
 
     private fun interceptButtonCheck(state: SettingsUiState, method: InputMethod): InputResult? {

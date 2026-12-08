@@ -136,6 +136,9 @@
     <string name="settings_shell_header_frame_picker">RAHMEN AUSWÄHLEN</string>
     <string name="settings_shell_header_permissions">BERECHTIGUNGEN</string>
     <string name="settings_shell_header_drivers">GPU-TREIBER</string>
+    <string name="settings_shell_header_performance_profiles">LEISTUNGSPROFILE</string>
+    <string name="settings_shell_header_performance_profile_fallback">PROFIL</string>
+    <string name="settings_shell_footer_performance_profile_options">Optionen</string>
     <string name="settings_shell_header_about">ÜBER</string>
     <string name="settings_shell_header_social">SOZIAL</string>
     <string name="settings_shell_header_network">NETZWERK UND BLUETOOTH</string>

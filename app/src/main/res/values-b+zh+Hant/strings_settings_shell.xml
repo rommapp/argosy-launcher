@@ -134,6 +134,9 @@
     <string name="settings_shell_header_frame_picker">選擇邊框</string>
     <string name="settings_shell_header_permissions">權限</string>
     <string name="settings_shell_header_drivers">GPU驅動程式</string>
+    <string name="settings_shell_header_performance_profiles">效能設定檔</string>
+    <string name="settings_shell_header_performance_profile_fallback">設定檔</string>
+    <string name="settings_shell_footer_performance_profile_options">選項</string>
     <string name="settings_shell_header_about">關於</string>
     <string name="settings_shell_header_social">社群</string>
     <string name="settings_shell_header_network">網路和藍牙</string>

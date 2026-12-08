@@ -1568,6 +1568,11 @@ fun ArgosyApp(
 
             com.nendo.argosy.ui.components.power.QuickPowerModals(controller = viewModel.quickSettings.power)
 
+            com.nendo.argosy.ui.components.tuning.QuickTuningModals(
+                controller = viewModel.quickSettings.tuningSheets,
+                tuning = quickSettingsState.tuning
+            )
+
             saveConflictInfo?.let { info ->
                 SaveConflictModal(
                     info = info,

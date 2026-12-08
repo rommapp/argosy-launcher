@@ -4627,6 +4627,27 @@ object Migration_240_241 : Migration(240, 241) {
     }
 }
 
+object Migration_241_242 : Migration(241, 242) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `performance_profiles` (" +
+                "`id` TEXT NOT NULL, `name` TEXT NOT NULL, `board` TEXT NOT NULL, `deviceModel` TEXT NOT NULL, " +
+                "`cpuMaxKhz` TEXT NOT NULL, `gpuMaxHz` INTEGER NOT NULL, `performanceMode` TEXT, " +
+                "`fanMode` INTEGER, `fanDuty` INTEGER, `refreshRateHz` INTEGER, `targetFps` INTEGER, " +
+                "`createdAt` INTEGER NOT NULL, PRIMARY KEY(`id`))"
+        )
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `performance_profile_assignments` (" +
+                "`tier` TEXT NOT NULL, `scopeKey` TEXT NOT NULL, `profileId` TEXT NOT NULL, " +
+                "PRIMARY KEY(`tier`, `scopeKey`))"
+        )
+        db.execSQL(
+            "CREATE INDEX IF NOT EXISTS `index_performance_profile_assignments_profileId` " +
+                "ON `performance_profile_assignments` (`profileId`)"
+        )
+    }
+}
+
 object Migration_203_204 : Migration(203, 204) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL(

@@ -159,6 +159,70 @@
     <string name="settings_main_bios_title">BIOS Files</string>
     <!-- Row opening the graphics driver settings. "GPU" is the graphics chip. -->
     <string name="settings_main_drivers_title">GPU Drivers</string>
+    <!-- Top-level settings row for CPU and GPU clock limits saved as named profiles. -->
+    <string name="settings_main_performance_profiles_title">Performance Profiles</string>
+    <!-- Subtitle of that row while Performance Tuning is off: the device runs its own power modes. -->
+    <string name="settings_main_performance_profiles_subtitle_off">Uses the device\'s own modes</string>
+    <string name="settings_main_performance_profiles_subtitle_on">CPU and GPU limits, saved as profiles per game, core or platform</string>
+
+    <!-- ===== Performance Profiles section ===== -->
+    <string name="settings_perf_profiles_tuning_title">Performance Tuning</string>
+    <string name="settings_perf_profiles_tuning_subtitle">Apply saved CPU and GPU limits while a game runs</string>
+    <!-- Row choosing the profile used when no game, core or platform has one assigned. -->
+    <string name="settings_perf_profiles_default_title">Default Profile</string>
+    <string name="settings_perf_profiles_default_subtitle">Used when no game, core or platform has its own</string>
+    <!-- Default Profile choice: no profile, the device keeps its own settings. -->
+    <string name="settings_perf_profiles_default_none">None</string>
+    <!-- Default Profile choice: every limit at the factory maximum. Adjective. -->
+    <string name="settings_perf_profiles_default_stock">Stock</string>
+    <!-- Heading over the list of saved profiles. Shown in capitals. -->
+    <string name="settings_perf_profiles_header">Profiles</string>
+    <!-- Limits on a profile row: %1$s is one clock per CPU group joined by the separator below,
+         %2$d is the GPU limit in MHz. -->
+    <string name="settings_perf_profiles_summary">%1$s GHz &#183; GPU %2$d MHz</string>
+    <string name="settings_perf_profiles_summary_separator" translatable="false">" &#183; "</string>
+    <!-- Shown instead of the limits for a profile saved on other hardware. %1$s is that device's model name. -->
+    <string name="settings_perf_profiles_made_on">Made on %1$s</string>
+    <string name="settings_perf_profiles_empty">Move a limit in the editor or the quick panel and save to make your own profile.</string>
+    <string name="settings_perf_profiles_new_title">New Profile</string>
+    <string name="settings_perf_profiles_new_subtitle">Start from the limits the device holds now</string>
+    <!-- Name given to a new profile. %1$d is a number that keeps the name unique. -->
+    <string name="settings_perf_profiles_new_name">Profile %1$d</string>
+    <!-- Name given to a duplicated profile: %1$s is the original name, %2$d a number that keeps it unique. -->
+    <string name="settings_perf_profiles_duplicate_name" translatable="false">%1$s %2$d</string>
+    <!-- Heading of the options menu opened on a saved profile. Noun. -->
+    <string name="settings_perf_profiles_options_header">Profile</string>
+    <string name="settings_perf_profiles_action_rename">Rename</string>
+    <string name="settings_perf_profiles_action_duplicate">Duplicate</string>
+    <string name="settings_perf_profiles_action_delete">Delete</string>
+    <string name="settings_perf_profiles_rename_title">Rename Profile</string>
+    <string name="settings_perf_profiles_rename_label">Name</string>
+    <!-- Confirm button of the rename dialog. Verb. -->
+    <string name="settings_perf_profiles_rename_confirm">Save</string>
+    <string name="settings_perf_profiles_rename_cancel">Cancel</string>
+    <string name="settings_perf_profiles_delete_title">Delete Profile?</string>
+    <!-- %1$s is the profile name. -->
+    <string name="settings_perf_profiles_delete_message">%1$s will be deleted. Games, cores and platforms that use it fall back to the next profile in line.</string>
+    <string name="settings_perf_profiles_delete_confirm">Delete</string>
+
+    <!-- ===== Performance profile editor ===== -->
+    <!-- Label of a CPU limit row covering several cores, e.g. "Cores 0-2". -->
+    <string name="settings_perf_editor_limit_cores">Cores %1$d-%2$d</string>
+    <string name="settings_perf_editor_limit_core">Core %1$d</string>
+    <string name="settings_perf_editor_limit_gpu">GPU</string>
+    <string name="settings_perf_editor_limit_ghz">%1$s GHz</string>
+    <string name="settings_perf_editor_limit_mhz">%1$d MHz</string>
+    <!-- A clock limit left at the factory maximum. Adjective. -->
+    <string name="settings_perf_editor_limit_stock">Stock</string>
+    <!-- Row that writes the edited limits into the profile. Verb. -->
+    <string name="settings_perf_editor_save_title">Save</string>
+    <string name="settings_perf_editor_save_subtitle_dirty">Write these limits into the profile</string>
+    <string name="settings_perf_editor_save_subtitle_clean">No unsaved changes</string>
+    <string name="settings_perf_editor_discard_title">Discard changes?</string>
+    <!-- %1$s is the profile name. -->
+    <string name="settings_perf_editor_discard_message">The limits you changed on %1$s go back to what was saved.</string>
+    <string name="settings_perf_editor_discard_confirm">Discard</string>
+    <string name="settings_perf_editor_discard_keep">Keep editing</string>
 
     <!-- Row opening the per-console settings. Noun, plural: the consoles Argosy knows about. -->
     <string name="settings_main_platforms_title">Platforms</string>

@@ -149,6 +149,8 @@ enum class SettingsSection {
     SOCIAL,
     PERMISSIONS,
     DRIVERS,
+    PERFORMANCE_PROFILES,
+    PERFORMANCE_PROFILE_EDITOR,
     MANAGED_INSTALLERS,
     ABOUT
 }
@@ -568,6 +570,69 @@ data class ManagedInstallersState(
     val confirmRemoveId: Long? = null,
     val confirmRemoveName: String = ""
 )
+
+data class PerformanceProfileRow(
+    val id: String,
+    val name: String,
+    val deviceModel: String,
+    val cpuMaxKhz: List<Int>,
+    val gpuMaxHz: Int,
+    val usable: Boolean
+)
+
+data class PerformanceLimitRow(
+    val cpus: List<Int>,
+    val isGpu: Boolean,
+    val steps: List<Int>,
+    val index: Int
+) {
+    val value: Int get() = steps[index]
+    val isStock: Boolean get() = index == steps.lastIndex
+}
+
+data class PerformanceProfileEditorState(
+    val profileId: String,
+    val name: String,
+    val limits: List<PerformanceLimitRow>,
+    val savedIndices: List<Int>,
+    val saving: Boolean = false,
+    val showDiscardPrompt: Boolean = false
+) {
+    val dirty: Boolean get() = limits.map { it.index } != savedIndices
+    val cpuMaxKhz: List<Int> get() = limits.filterNot { it.isGpu }.map { it.value }
+    val gpuMaxHz: Int get() = limits.first { it.isGpu }.value
+}
+
+enum class PerformanceProfileAction(@StringRes val labelRes: Int) {
+    RENAME(R.string.settings_perf_profiles_action_rename),
+    DUPLICATE(R.string.settings_perf_profiles_action_duplicate),
+    DELETE(R.string.settings_perf_profiles_action_delete)
+}
+
+data class PerformanceProfilesState(
+    val available: Boolean = false,
+    val tuningEnabled: Boolean = false,
+    val profiles: List<PerformanceProfileRow> = emptyList(),
+    val defaultProfileId: String? = null,
+    val optionsFor: String? = null,
+    val optionsFocusIndex: Int = 0,
+    val renameFor: String? = null,
+    val renameText: String = "",
+    val renameFocus: TextEntryFocus = TextEntryFocus(),
+    val deleteFor: String? = null,
+    val editor: PerformanceProfileEditorState? = null
+) {
+    val usableProfiles: List<PerformanceProfileRow> get() = profiles.filter { it.usable }
+
+    /**
+     * Picker choices for the Default tier in display order: null for none, the built-in Stock id,
+     * then every profile usable on this device.
+     */
+    val defaultChoices: List<String?>
+        get() = listOf(null, com.nendo.argosy.data.model.PerformanceProfile.STOCK_ID) + usableProfiles.map { it.id }
+
+    fun profile(id: String?): PerformanceProfileRow? = profiles.firstOrNull { it.id == id }
+}
 
 data class SoundValueLabel(
     val primary: DisplayText,
@@ -2179,6 +2244,7 @@ data class SettingsUiState(
     val launchTargets: LaunchTargetsState = LaunchTargetsState(),
     val controls: ControlsState = ControlsState(),
     val managedInstallers: ManagedInstallersState = ManagedInstallersState(),
+    val performanceProfiles: PerformanceProfilesState = PerformanceProfilesState(),
     val sounds: SoundState = SoundState(),
     val ambientAudio: AmbientAudioState = AmbientAudioState(),
     val emulators: EmulatorState = EmulatorState(),

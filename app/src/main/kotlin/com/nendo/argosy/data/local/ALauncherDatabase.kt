@@ -200,9 +200,11 @@ import com.nendo.argosy.data.local.entity.SteamLicenseEntity
         com.nendo.argosy.data.local.entity.MusicListenEntity::class,
         com.nendo.argosy.data.local.entity.MusicListenArtistEntity::class,
         com.nendo.argosy.data.local.entity.MusicPlaylistOrderEntity::class,
-        com.nendo.argosy.data.local.entity.RommSteamGameEntity::class
+        com.nendo.argosy.data.local.entity.RommSteamGameEntity::class,
+        com.nendo.argosy.data.local.entity.PerformanceProfileEntity::class,
+        com.nendo.argosy.data.local.entity.PerformanceProfileAssignmentEntity::class
     ],
-    version = 241,
+    version = 242,
     exportSchema = true
 )
 @TypeConverters(Converters::class)
@@ -284,5 +286,6 @@ abstract class ALauncherDatabase : RoomDatabase() {
     abstract fun musicStatsDao(): com.nendo.argosy.data.local.dao.MusicStatsDao
     abstract fun musicPlaylistOrderDao(): com.nendo.argosy.data.local.dao.MusicPlaylistOrderDao
     abstract fun rommSteamGameDao(): com.nendo.argosy.data.local.dao.RommSteamGameDao
+    abstract fun performanceProfileDao(): com.nendo.argosy.data.local.dao.PerformanceProfileDao
 
 }

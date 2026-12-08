@@ -148,6 +148,7 @@ class QuickPanelOverlay @Inject constructor(
     private val volumeController: VolumeController,
     private val performanceResolver: DevicePerformanceResolver,
     private val performanceStore: PerformanceModeStore,
+    private val tuningSession: com.nendo.argosy.hardware.PerformanceProfileSession,
     private val refreshController: DisplayRefreshController,
     private val hardwareStatsReader: HardwareStatsReader,
     private val ledController: LEDController,
@@ -252,6 +253,7 @@ class QuickPanelOverlay @Inject constructor(
             volumeController = volumeController,
             performanceResolver = performanceResolver,
             performanceStore = performanceStore,
+            tuningControls = tuningSession,
             refreshController = refreshController,
             hardwareStatsReader = hardwareStatsReader,
             ledController = ledController,
@@ -429,6 +431,10 @@ class QuickPanelOverlay @Inject constructor(
                         )
                         QuickConnectionsModals(state = connectionsState, controller = connections)
                         QuickPowerModals(controller = settings.power)
+                        com.nendo.argosy.ui.components.tuning.QuickTuningModals(
+                            controller = settings.tuningSheets,
+                            tuning = state.tuning
+                        )
                         if (isShown) {
                             FooterHost(controller = footerHost, modifier = Modifier.align(Alignment.BottomCenter))
                         }

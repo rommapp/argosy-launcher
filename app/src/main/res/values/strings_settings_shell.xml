@@ -190,6 +190,11 @@
     <string name="settings_shell_header_permissions">PERMISSIONS</string>
     <!-- "GPU" is the graphics chip. -->
     <string name="settings_shell_header_drivers">GPU DRIVERS</string>
+    <string name="settings_shell_header_performance_profiles">PERFORMANCE PROFILES</string>
+    <!-- Fallback heading for the profile editor when the profile's own name is unknown. -->
+    <string name="settings_shell_header_performance_profile_fallback">PROFILE</string>
+    <!-- X-button hint on a saved performance profile: opens Rename, Duplicate and Delete. Noun, plural. -->
+    <string name="settings_shell_footer_performance_profile_options">Options</string>
     <string name="settings_shell_header_about">ABOUT</string>
     <string name="settings_shell_header_social">SOCIAL</string>
     <!-- Heading of the Wi-Fi and Bluetooth settings screen. Shown in capitals. -->

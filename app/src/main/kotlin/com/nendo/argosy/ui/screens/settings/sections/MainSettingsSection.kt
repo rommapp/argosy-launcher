@@ -32,6 +32,7 @@ import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Security
+import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.TouchApp
@@ -48,7 +49,6 @@ import com.nendo.argosy.ui.common.resolve
 import com.nendo.argosy.ui.components.FocusedScroll
 import com.nendo.argosy.ui.components.NavigationPreference
 import com.nendo.argosy.ui.screens.settings.ConnectionStatus
-import com.nendo.argosy.ui.screens.settings.ControlsState
 import com.nendo.argosy.ui.screens.settings.EmulatorState
 import com.nendo.argosy.ui.screens.settings.SettingsSection
 import com.nendo.argosy.ui.screens.settings.SocialAuthStatus
@@ -65,12 +65,20 @@ import com.nendo.argosy.ui.components.keyboard.ControllerKeyboardSession
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.util.formatClockDateTime
 
+internal data class MainSettingsLayoutState(val performanceProfilesAvailable: Boolean) {
+    companion object {
+        fun from(state: SettingsUiState) = MainSettingsLayoutState(
+            performanceProfilesAvailable = state.performanceProfiles.available
+        )
+    }
+}
+
 internal sealed class MainSettingsItem(
     val key: String,
     val icon: ImageVector,
     @StringRes val titleRes: Int,
     val section: String,
-    val visibleWhen: (ControlsState) -> Boolean = { true }
+    val visibleWhen: (MainSettingsLayoutState) -> Boolean = { true }
 ) {
     val isFocusable: Boolean get() = this !is Header
 
@@ -131,6 +139,13 @@ internal sealed class MainSettingsItem(
         Icons.Default.DeveloperBoard,
         R.string.settings_main_drivers_title,
         "gameplay"
+    )
+    data object PerformanceProfiles : MainSettingsItem(
+        "performanceProfiles",
+        Icons.Default.Speed,
+        R.string.settings_main_performance_profiles_title,
+        "gameplay",
+        visibleWhen = { it.performanceProfilesAvailable }
     )
 
     data object Platforms : MainSettingsItem(
@@ -205,7 +220,7 @@ internal sealed class MainSettingsItem(
                 Header("launcherHeader", "launcher", R.string.settings_main_section_launcher),
                 Theme, Interface, Navigation, Audio, Displays,
                 Header("gameplayHeader", "gameplay", R.string.settings_main_section_gameplay),
-                BuiltinEmulator, Saves, RetroAchievements, Bios, Drivers,
+                BuiltinEmulator, Saves, RetroAchievements, Bios, Drivers, PerformanceProfiles,
                 Header("libraryHeader", "library", R.string.settings_main_section_library),
                 Platforms, Storage, PlayTime,
                 Header("connectionsHeader", "connections", R.string.settings_main_section_connections),
@@ -216,20 +231,21 @@ internal sealed class MainSettingsItem(
     }
 }
 
-private val mainSettingsLayout = SettingsLayout<MainSettingsItem, ControlsState>(
+private val mainSettingsLayout = SettingsLayout<MainSettingsItem, MainSettingsLayoutState>(
     allItems = MainSettingsItem.ALL,
     isFocusable = { it.isFocusable },
     visibleWhen = { item, state -> item.visibleWhen(state) },
     sectionOf = { it.section }
 )
 
-internal fun mainSettingsMaxFocusIndex(controls: ControlsState): Int =
-    mainSettingsLayout.maxFocusIndex(controls)
+internal fun mainSettingsMaxFocusIndex(state: SettingsUiState): Int =
+    mainSettingsLayout.maxFocusIndex(MainSettingsLayoutState.from(state))
 
-internal fun mainSettingsItemAtFocusIndex(index: Int, controls: ControlsState): MainSettingsItem? =
-    mainSettingsLayout.itemAtFocusIndex(index, controls)
+internal fun mainSettingsItemAtFocusIndex(index: Int, state: SettingsUiState): MainSettingsItem? =
+    mainSettingsLayout.itemAtFocusIndex(index, MainSettingsLayoutState.from(state))
 
-internal fun mainSettingsSections(controls: ControlsState) = mainSettingsLayout.buildSections(controls)
+internal fun mainSettingsSections(state: SettingsUiState) =
+    mainSettingsLayout.buildSections(MainSettingsLayoutState.from(state))
 
 
 @Composable
@@ -237,12 +253,12 @@ fun MainSettingsSection(uiState: SettingsUiState, viewModel: SettingsViewModel) 
     val context = LocalContext.current
     val listState = rememberLazyListState()
 
-    val controls = uiState.controls
+    val layoutState = MainSettingsLayoutState.from(uiState)
 
-    val visibleItems = remember { mainSettingsLayout.visibleItems(controls) }
+    val visibleItems = remember(layoutState) { mainSettingsLayout.visibleItems(layoutState) }
 
     fun isFocused(item: MainSettingsItem): Boolean =
-        uiState.focusedIndex == mainSettingsLayout.focusIndexOf(item, controls)
+        uiState.focusedIndex == mainSettingsLayout.focusIndexOf(item, layoutState)
 
     fun getSubtitle(item: MainSettingsItem): String = when (item) {
         is MainSettingsItem.Header, MainSettingsItem.Search -> ""
@@ -305,6 +321,11 @@ fun MainSettingsSection(uiState: SettingsUiState, viewModel: SettingsViewModel) 
         }
         MainSettingsItem.Bios -> uiState.bios.summaryText.resolve(context)
         MainSettingsItem.Drivers -> uiState.drivers.summary.resolve(context)
+        MainSettingsItem.PerformanceProfiles -> if (uiState.performanceProfiles.tuningEnabled) {
+            context.getString(R.string.settings_main_performance_profiles_subtitle_on)
+        } else {
+            context.getString(R.string.settings_main_performance_profiles_subtitle_off)
+        }
         MainSettingsItem.Steam -> if (uiState.steam.username != null) {
             uiState.steam.username
         } else {
@@ -347,7 +368,7 @@ fun MainSettingsSection(uiState: SettingsUiState, viewModel: SettingsViewModel) 
 
     fun handleClick(item: MainSettingsItem) {
         if (item !is MainSettingsItem.Header) {
-            viewModel.setFocusIndex(mainSettingsLayout.focusIndexOf(item, controls))
+            viewModel.setFocusIndex(mainSettingsLayout.focusIndexOf(item, layoutState))
         }
         when (item) {
             is MainSettingsItem.Header -> Unit
@@ -371,6 +392,7 @@ fun MainSettingsSection(uiState: SettingsUiState, viewModel: SettingsViewModel) 
             MainSettingsItem.BuiltinEmulator -> viewModel.navigateToSection(SettingsSection.BUILTIN_EMULATOR)
             MainSettingsItem.Bios -> viewModel.navigateToSection(SettingsSection.BIOS)
             MainSettingsItem.Drivers -> viewModel.navigateToSection(SettingsSection.DRIVERS)
+            MainSettingsItem.PerformanceProfiles -> viewModel.navigateToSection(SettingsSection.PERFORMANCE_PROFILES)
             MainSettingsItem.Steam -> viewModel.navigateToSection(SettingsSection.STEAM_SETTINGS)
             MainSettingsItem.Jellyfin -> viewModel.navigateToSection(SettingsSection.JELLYFIN)
             MainSettingsItem.Navidrome -> viewModel.navigateToSection(SettingsSection.NAVIDROME)
@@ -404,7 +426,7 @@ fun MainSettingsSection(uiState: SettingsUiState, viewModel: SettingsViewModel) 
 
     FocusedScroll(
         listState = listState,
-        focusedIndex = mainSettingsLayout.focusToListIndex(uiState.focusedIndex, controls),
+        focusedIndex = mainSettingsLayout.focusToListIndex(uiState.focusedIndex, layoutState),
         isTouchMode = LocalSettingsTouchFocus.current.isTouchMode
     )
 

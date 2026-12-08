@@ -156,6 +156,46 @@
     <string name="settings_main_bios_title">Arquivos BIOS</string>
     <!-- Row opening the graphics driver settings. "GPU" is the graphics chip. -->
     <string name="settings_main_drivers_title">Drivers de GPU</string>
+    <string name="settings_main_performance_profiles_title">Perfis de desempenho</string>
+    <string name="settings_main_performance_profiles_subtitle_off">Usa os modos do próprio dispositivo</string>
+    <string name="settings_main_performance_profiles_subtitle_on">Limites de CPU e GPU, salvos como perfis por jogo, núcleo ou plataforma</string>
+    <string name="settings_perf_profiles_tuning_title">Ajuste de desempenho</string>
+    <string name="settings_perf_profiles_tuning_subtitle">Aplica os limites de CPU e GPU salvos enquanto um jogo roda</string>
+    <string name="settings_perf_profiles_default_title">Perfil padrão</string>
+    <string name="settings_perf_profiles_default_subtitle">Usado quando nenhum jogo, núcleo ou plataforma tem o próprio</string>
+    <string name="settings_perf_profiles_default_none">Nenhum</string>
+    <string name="settings_perf_profiles_default_stock">Original</string>
+    <string name="settings_perf_profiles_header">Perfis</string>
+    <string name="settings_perf_profiles_summary">%1$s GHz &#183; GPU %2$d MHz</string>
+    <string name="settings_perf_profiles_made_on">Criado em %1$s</string>
+    <string name="settings_perf_profiles_empty">Mova um limite no editor ou no painel rápido e salve para criar seu próprio perfil.</string>
+    <string name="settings_perf_profiles_new_title">Novo perfil</string>
+    <string name="settings_perf_profiles_new_subtitle">Começa com os limites atuais do dispositivo</string>
+    <string name="settings_perf_profiles_new_name">Perfil %1$d</string>
+    <string name="settings_perf_profiles_options_header">Perfil</string>
+    <string name="settings_perf_profiles_action_rename">Renomear</string>
+    <string name="settings_perf_profiles_action_duplicate">Duplicar</string>
+    <string name="settings_perf_profiles_action_delete">Excluir</string>
+    <string name="settings_perf_profiles_rename_title">Renomear perfil</string>
+    <string name="settings_perf_profiles_rename_label">Nome</string>
+    <string name="settings_perf_profiles_rename_confirm">Salvar</string>
+    <string name="settings_perf_profiles_rename_cancel">Cancelar</string>
+    <string name="settings_perf_profiles_delete_title">Excluir perfil?</string>
+    <string name="settings_perf_profiles_delete_message">%1$s será excluído. Jogos, núcleos e plataformas que o usam passam para o próximo perfil da ordem.</string>
+    <string name="settings_perf_profiles_delete_confirm">Excluir</string>
+    <string name="settings_perf_editor_limit_cores">Núcleos %1$d-%2$d</string>
+    <string name="settings_perf_editor_limit_core">Núcleo %1$d</string>
+    <string name="settings_perf_editor_limit_gpu">GPU</string>
+    <string name="settings_perf_editor_limit_ghz">%1$s GHz</string>
+    <string name="settings_perf_editor_limit_mhz">%1$d MHz</string>
+    <string name="settings_perf_editor_limit_stock">Original</string>
+    <string name="settings_perf_editor_save_title">Salvar</string>
+    <string name="settings_perf_editor_save_subtitle_dirty">Grava estes limites no perfil</string>
+    <string name="settings_perf_editor_save_subtitle_clean">Nenhuma alteração não salva</string>
+    <string name="settings_perf_editor_discard_title">Descartar alterações?</string>
+    <string name="settings_perf_editor_discard_message">Os limites alterados em %1$s voltam ao que estava salvo.</string>
+    <string name="settings_perf_editor_discard_confirm">Descartar</string>
+    <string name="settings_perf_editor_discard_keep">Continuar editando</string>
 
     <!-- Row opening the per-console settings. Noun, plural: the consoles Argosy knows about. -->
     <string name="settings_main_platforms_title">Plataformas</string>

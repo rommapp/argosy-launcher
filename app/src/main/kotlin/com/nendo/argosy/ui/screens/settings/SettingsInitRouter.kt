@@ -57,6 +57,17 @@ internal fun routeObserveDelegateStates(vm: SettingsViewModel) {
         vm._uiState.update { it.copy(managedInstallers = installers) }
     }.launchIn(vm.viewModelScope)
 
+    vm.performanceProfilesDelegate.state.onEach { performance ->
+        vm._uiState.update { state ->
+            val updated = state.copy(performanceProfiles = performance)
+            if (state.currentSection == SettingsSection.PERFORMANCE_PROFILES) {
+                updated.copy(focusedIndex = updated.focusedIndex.coerceIn(0, routeMaxFocusIndexOf(vm, updated)))
+            } else {
+                updated
+            }
+        }
+    }.launchIn(vm.viewModelScope)
+
     vm.soundsDelegate.state.onEach { sounds ->
         vm._uiState.update { it.copy(sounds = sounds) }
     }.launchIn(vm.viewModelScope)

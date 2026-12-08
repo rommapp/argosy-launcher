@@ -129,6 +129,9 @@
     <string name="settings_shell_header_frame_picker">फ़्रेम चुनें</string>
     <string name="settings_shell_header_permissions">अनुमतियाँ</string>
     <string name="settings_shell_header_drivers">GPU ड्राइवर</string>
+    <string name="settings_shell_header_performance_profiles">परफ़ॉर्मेंस प्रोफ़ाइल</string>
+    <string name="settings_shell_header_performance_profile_fallback">प्रोफ़ाइल</string>
+    <string name="settings_shell_footer_performance_profile_options">विकल्प</string>
     <string name="settings_shell_header_about">परिचय</string>
     <string name="settings_shell_header_social">सोशल</string>
     <string name="settings_shell_header_network">नेटवर्क और ब्लूटूथ</string>

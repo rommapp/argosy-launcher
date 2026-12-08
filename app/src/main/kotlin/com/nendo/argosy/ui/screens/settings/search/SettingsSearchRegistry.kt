@@ -469,6 +469,9 @@ internal fun settingsSearchSource(section: SettingsSection): SettingsSearchSourc
     )
     SettingsSection.DRIVERS -> SettingsSearchSource.NotSearchable(SettingsSection.DRIVERS)
     SettingsSection.MANAGED_INSTALLERS -> SettingsSearchSource.NotSearchable(SettingsSection.MANAGED_INSTALLERS)
+    SettingsSection.PERFORMANCE_PROFILES -> SettingsSearchSource.NotSearchable(SettingsSection.PERFORMANCE_PROFILES)
+    SettingsSection.PERFORMANCE_PROFILE_EDITOR ->
+        SettingsSearchSource.NotSearchable(SettingsSection.PERFORMANCE_PROFILE_EDITOR)
     SettingsSection.MISSING_ROMS -> SettingsSearchSource.NotSearchable(SettingsSection.MISSING_ROMS)
     SettingsSection.ABOUT -> SettingsSearchSource.Rows(
         section = SettingsSection.ABOUT,

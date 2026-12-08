@@ -224,6 +224,9 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
     lateinit var performanceModeStore: com.nendo.argosy.hardware.PerformanceModeStore
 
     @Inject
+    lateinit var performanceProfileSession: com.nendo.argosy.hardware.PerformanceProfileSession
+
+    @Inject
     lateinit var privilegedAccess: com.nendo.argosy.data.access.PrivilegedAccess
 
     @Inject
@@ -273,6 +276,7 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
             privilegedAccess.start(appScope)
             performanceModeStore.restoreSavedMode()
         }
+        performanceProfileSession.start(appScope)
         appScope.launch {
             com.nendo.argosy.hardware.pad.PadDriverLauncher.ensureRunning(this@ArgosyApp)
             privilegedAccess.state

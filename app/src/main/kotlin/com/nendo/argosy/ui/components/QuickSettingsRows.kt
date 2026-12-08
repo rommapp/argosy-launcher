@@ -50,6 +50,7 @@ import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
+import com.nendo.argosy.ui.primitives.InputGlyph
 import com.nendo.argosy.ui.util.clickableNoFocus
 import kotlin.math.roundToInt
 
@@ -204,6 +205,56 @@ internal fun QuickToggleRow(
                     overflow = TextOverflow.Ellipsis
                 )
             }
+        }
+    }
+}
+
+@Composable
+internal fun QuickProfileRow(
+    icon: ImageVector,
+    label: String,
+    valueText: String,
+    detail: String,
+    detailAccent: Boolean,
+    isFocused: Boolean,
+    onClick: () -> Unit,
+    enabled: Boolean,
+    saveLabel: String?,
+    onSave: () -> Unit
+) {
+    val theme = LocalArgosyTheme.current
+    QuickRowFrame(isFocused = isFocused, onClick = onClick, enabled = enabled, twoLine = true) {
+        QuickLabelLine(
+            label = label,
+            leading = { QuickRowIcon(icon, isFocused) }
+        ) {
+            Spacer(modifier = Modifier.width(Dimens.spacingSm))
+            if (saveLabel != null) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.clickableNoFocus(enabled = enabled, onClick = onSave)
+                ) {
+                    InputGlyph(button = InputButton.Y)
+                    Spacer(modifier = Modifier.width(Dimens.spacingXs))
+                    Text(
+                        text = saveLabel,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = theme.focusAccent,
+                        maxLines = 1
+                    )
+                }
+            } else {
+                QuickValueText(valueText, isFocused)
+            }
+        }
+        SecondLine {
+            Text(
+                text = detail,
+                style = MaterialTheme.typography.bodySmall,
+                color = if (detailAccent) theme.focusAccent else theme.textDim,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }

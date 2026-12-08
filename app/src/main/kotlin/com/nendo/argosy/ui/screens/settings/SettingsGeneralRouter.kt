@@ -38,6 +38,7 @@ import com.nendo.argosy.ui.screens.settings.sections.steamItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.storageFocusIndexOf
 import com.nendo.argosy.ui.screens.settings.sections.storageMediaVisibleLive
 import com.nendo.argosy.ui.screens.settings.sections.storageSteamVisibleLive
+import com.nendo.argosy.ui.screens.settings.sections.performanceProfilesFocusIndexOfProfile
 import kotlinx.coroutines.flow.update
 import com.nendo.argosy.data.local.entity.PlatformLibretroSettingsEntity
 import com.nendo.argosy.util.AppPaths
@@ -105,6 +106,11 @@ private fun routeReresolveParentFocus(
                 createStorageGamesLayoutInfo(state)
             ).coerceAtLeast(0)
         }
+    state.currentSection == SettingsSection.PERFORMANCE_PROFILE_EDITOR &&
+        parent.section == SettingsSection.PERFORMANCE_PROFILES ->
+        state.performanceProfiles.editor?.let {
+            performanceProfilesFocusIndexOfProfile(it.profileId, state.performanceProfiles)
+        }
     else -> null
 }
 
@@ -123,6 +129,7 @@ private fun routeApplySectionExit(vm: SettingsViewModel, section: SettingsSectio
         }
         SettingsSection.LAUNCH_TARGETS -> routeLeaveLaunchTargets(vm)
         SettingsSection.EMULATOR_OPTIONS -> vm.emulatorOptionsDelegate.close()
+        SettingsSection.PERFORMANCE_PROFILE_EDITOR -> vm.performanceProfilesDelegate.closeEditor(vm.viewModelScope)
         else -> {}
     }
 }

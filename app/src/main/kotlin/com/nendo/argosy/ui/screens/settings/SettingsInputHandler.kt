@@ -9,6 +9,7 @@ import com.nendo.argosy.ui.screens.settings.sections.input.BuiltinSavesSectionIn
 import com.nendo.argosy.ui.screens.settings.sections.input.BuiltinVideoSectionInput
 import com.nendo.argosy.ui.screens.settings.sections.input.EmulatorsSectionInput
 import com.nendo.argosy.ui.screens.settings.sections.input.FrameSectionInput
+import com.nendo.argosy.ui.screens.settings.sections.input.PerformanceProfilesSectionInput
 import com.nendo.argosy.ui.screens.settings.sections.input.PlatformDetailSectionInput
 import com.nendo.argosy.ui.screens.settings.sections.input.AmbientLedSectionInput
 import com.nendo.argosy.ui.screens.settings.sections.input.CoreOptionsSectionInput
@@ -82,6 +83,9 @@ class SettingsInputHandler(
             NetworkSectionInput(viewModel.networkConnectionsInput, viewModel.networkConnections)
         )
         put(SettingsSection.FRAME_PICKER, FrameSectionInput(viewModel))
+        val performanceInput = PerformanceProfilesSectionInput(viewModel)
+        put(SettingsSection.PERFORMANCE_PROFILES, performanceInput)
+        put(SettingsSection.PERFORMANCE_PROFILE_EDITOR, performanceInput)
         for (s in listOf(
             SettingsSection.MAIN,
             SettingsSection.ACCOUNTS,

@@ -1,0 +1,10 @@
+- Steam Cloud save backups to RomM (experimental)
+- Performance profiles for rooted Qualcomm devices (experimental)
+- ARMSX1 PSX save sync
+- Newer RetroArch cores for PS2, PS3, Vita, Wii U and Xbox 360 (experimental)
+- Keep NSZ and XCZ downloads compressed for Switch
+- Compact status bar
+- Launch screen holds until your game is ready to play
+- RomM library sync links matching local games
+- Fix manuals not opening from the in-game menu for some games
+- Fix monthly recap opening blank

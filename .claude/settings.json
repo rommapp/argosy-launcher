@@ -51,5 +51,20 @@
         ]
       }
     ]
+  },
+  "extraKnownMarketplaces": {
+    "rommapp-skills": {
+      "source": {
+        "source": "github",
+        "repo": "rommapp/agent-skills"
+      },
+      "autoUpdate": true
+    }
+  },
+  "enabledPlugins": {
+    "review@rommapp-skills": true,
+    "writing@rommapp-skills": true,
+    "design@rommapp-skills": true,
+    "planning@rommapp-skills": true
   }
 }

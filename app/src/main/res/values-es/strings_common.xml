@@ -853,6 +853,9 @@
     <string name="ui_sync_overlay_restore_failed_message">Argosy no pudo restaurar la partida seleccionada de \"%1$s\".</string>
     <string name="ui_sync_overlay_restore_failed_launch">Iniciar sin sincronizar</string>
     <string name="ui_sync_overlay_restore_failed_launch_subtitle">Juega con la partida de este dispositivo. No se sube nada ahora.</string>
+    <string name="ui_sync_overlay_no_emulator_user_title">El emulador aún no tiene usuario</string>
+    <string name="ui_sync_overlay_no_emulator_user_message">La partida de \"%1$s\" va en un usuario del emulador, y el emulador aún no tiene ninguno.</string>
+    <string name="ui_sync_overlay_no_emulator_user_launch_subtitle">El emulador crea su usuario en este inicio. Vuelve a iniciar después para restaurar tu partida.</string>
     <string name="ui_sync_overlay_local_modified_title">Partida guardada local modificada</string>
     <string name="ui_sync_overlay_local_modified_message">Tu partida guardada local de \"%1$s\" tiene cambios que no se han respaldado.</string>
     <string name="ui_sync_overlay_local_modified_question">¿Quieres conservar tu progreso local o restaurar la partida guardada seleccionada anteriormente?</string>

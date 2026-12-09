@@ -310,6 +310,7 @@ class LaunchWithSyncUseCase @Inject constructor(
                     SyncProgress.LocalModified(
                         gameId, syncResult.localSavePath, syncResult.channelName, syncResult.serverSaveId,
                         restoreFailed = syncResult.restoreFailed,
+                        noEmulatorUser = syncResult.noEmulatorUser,
                         snapshotConflict = syncResult.snapshotConflict
                     )
                 )

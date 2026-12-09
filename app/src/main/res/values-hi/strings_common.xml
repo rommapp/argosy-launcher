@@ -832,6 +832,9 @@
     <string name="ui_sync_overlay_restore_failed_message">Argosy \"%1$s\" के चुने हुए सेव को वापस नहीं रख सका।</string>
     <string name="ui_sync_overlay_restore_failed_launch">बिना सिंक किए लॉन्च करें</string>
     <string name="ui_sync_overlay_restore_failed_launch_subtitle">इस डिवाइस के सेव से खेलें। अभी कुछ भी अपलोड नहीं होगा।</string>
+    <string name="ui_sync_overlay_no_emulator_user_title">एमुलेटर में अभी कोई यूज़र नहीं</string>
+    <string name="ui_sync_overlay_no_emulator_user_message">\"%1$s\" का सेव एमुलेटर के किसी यूज़र के अंदर जाता है, और एमुलेटर में अभी कोई यूज़र नहीं है।</string>
+    <string name="ui_sync_overlay_no_emulator_user_launch_subtitle">इस बार शुरू होने पर एमुलेटर अपना यूज़र बना लेगा। अपना सेव वापस पाने के लिए बाद में फिर से लॉन्च करें।</string>
     <string name="ui_sync_overlay_local_modified_title">लोकल सेव में बदलाव</string>
     <string name="ui_sync_overlay_local_modified_message">\"%1$s\" के लिए आपकी लोकल सेव में ऐसे बदलाव हैं जिनका बैकअप नहीं लिया गया है।</string>
     <string name="ui_sync_overlay_local_modified_question">क्या आप अपनी लोकल प्रगति रखना चाहेंगे या पहले चुनी गई सेव रीस्टोर करना चाहेंगे?</string>

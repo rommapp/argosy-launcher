@@ -54,6 +54,7 @@ sealed class SyncProgress {
         val channelName: String?,
         val serverSaveId: Long? = null,
         val restoreFailed: Boolean = false,
+        val noEmulatorUser: Boolean = false,
         val snapshotConflict: Boolean = false
     ) : SyncProgress()
 

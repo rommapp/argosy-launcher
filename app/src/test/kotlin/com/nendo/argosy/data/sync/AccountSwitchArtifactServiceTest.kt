@@ -88,8 +88,8 @@ class AccountSwitchArtifactServiceTest {
         assertEquals(toUser, last.pendingOwnerUserId)
         coVerify(exactly = 0) { saveCacheManager.verifyCachedArchive(any()) }
         coVerify(exactly = 0) { saveCacheManager.reassignCacheOwner(any(), any()) }
-        coVerify(exactly = 0) { saveSyncRepository.clearSavesForTitle(any(), any(), any()) }
-        coVerify(exactly = 0) { saveSyncRepository.clearSaveAtPath(any()) }
+        coVerify(exactly = 0) { saveSyncRepository.clearSavesForTitle(any(), any(), any(), any(), any()) }
+        coVerify(exactly = 0) { saveSyncRepository.clearSaveAtPath(any(), any(), any()) }
     }
 
     @Test
@@ -102,8 +102,8 @@ class AccountSwitchArtifactServiceTest {
         val last = persisted.last()
         assertEquals(SaveOwnershipEntity.STATE_STABLE, last.transitionState)
         assertEquals(fromUser, last.ownerUserId)
-        coVerify(exactly = 0) { saveSyncRepository.clearSavesForTitle(any(), any(), any()) }
-        coVerify(exactly = 0) { saveSyncRepository.clearSaveAtPath(any()) }
+        coVerify(exactly = 0) { saveSyncRepository.clearSavesForTitle(any(), any(), any(), any(), any()) }
+        coVerify(exactly = 0) { saveSyncRepository.clearSaveAtPath(any(), any(), any()) }
     }
 
     private fun localGame() {
@@ -128,8 +128,8 @@ class AccountSwitchArtifactServiceTest {
         coVerify(exactly = 0) {
             saveCacheManager.cacheCurrentSave(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
         }
-        coVerify(exactly = 0) { saveSyncRepository.clearSavesForTitle(any(), any(), any()) }
-        coVerify(exactly = 0) { saveSyncRepository.clearSaveAtPath(any()) }
+        coVerify(exactly = 0) { saveSyncRepository.clearSavesForTitle(any(), any(), any(), any(), any()) }
+        coVerify(exactly = 0) { saveSyncRepository.clearSaveAtPath(any(), any(), any()) }
     }
 
     @Test
@@ -145,7 +145,7 @@ class AccountSwitchArtifactServiceTest {
         assertEquals(AccountSwitchArtifactService.TeardownResult.NOTHING_TO_DO, result)
         assertEquals(SaveOwnershipEntity.STATE_STABLE, persisted.last().transitionState)
         assertNull(persisted.last().ownerUserId)
-        coVerify(exactly = 0) { saveSyncRepository.clearSaveAtPath(any()) }
+        coVerify(exactly = 0) { saveSyncRepository.clearSaveAtPath(any(), any(), any()) }
     }
 
     private fun serverGameOnDisk(origin: FileOrigin) {
@@ -168,7 +168,7 @@ class AccountSwitchArtifactServiceTest {
         coVerify(exactly = 0) {
             saveCacheManager.cacheCurrentSave(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
         }
-        coVerify(exactly = 0) { saveSyncRepository.clearSaveAtPath(any()) }
+        coVerify(exactly = 0) { saveSyncRepository.clearSaveAtPath(any(), any(), any()) }
     }
 
     @Test
@@ -183,7 +183,7 @@ class AccountSwitchArtifactServiceTest {
 
         assertEquals(AccountSwitchArtifactService.TeardownResult.NOTHING_TO_DO, result)
         assertEquals(SaveOwnershipEntity.STATE_STABLE, persisted.last().transitionState)
-        coVerify(exactly = 0) { saveSyncRepository.clearSaveAtPath(any()) }
+        coVerify(exactly = 0) { saveSyncRepository.clearSaveAtPath(any(), any(), any()) }
     }
 
     @Test

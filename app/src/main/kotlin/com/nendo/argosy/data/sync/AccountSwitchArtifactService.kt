@@ -325,7 +325,7 @@ class AccountSwitchArtifactService @Inject constructor(
         val saveId = game.saveId ?: game.titleId
         val folderHandler = saveHandlerRegistry.getFolderHandler(game.platformSlug)
         if (folderHandler != null) {
-            val ok = saveSyncRepository.clearSavesForTitle(row.savePath, game.platformSlug, saveId)
+            val ok = saveSyncRepository.clearSavesForTitle(row.savePath, game.platformSlug, saveId, game.id, row.emulatorId)
             if (!ok) {
                 Logger.error(
                     TAG,
@@ -342,7 +342,7 @@ class AccountSwitchArtifactService @Inject constructor(
         }
         var allOk = true
         for (path in paths) {
-            if (!saveSyncRepository.clearSaveAtPath(path)) allOk = false
+            if (!saveSyncRepository.clearSaveAtPath(path, game.id, row.emulatorId)) allOk = false
         }
         return allOk
     }

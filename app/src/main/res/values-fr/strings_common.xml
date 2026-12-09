@@ -864,6 +864,9 @@
     <string name="ui_sync_overlay_restore_failed_message">Argosy n\'a pas pu remettre en place la sauvegarde choisie pour « %1$s ».</string>
     <string name="ui_sync_overlay_restore_failed_launch">Lancer sans synchroniser</string>
     <string name="ui_sync_overlay_restore_failed_launch_subtitle">Jouer avec la sauvegarde de cet appareil. Rien n\'est envoyé pour l\'instant.</string>
+    <string name="ui_sync_overlay_no_emulator_user_title">Pas encore d\'utilisateur dans l\'émulateur</string>
+    <string name="ui_sync_overlay_no_emulator_user_message">La sauvegarde de « %1$s » se range sous un utilisateur de l\'émulateur, et l\'émulateur n\'en a pas encore.</string>
+    <string name="ui_sync_overlay_no_emulator_user_launch_subtitle">L\'émulateur crée son utilisateur à ce démarrage. Relancez ensuite pour restaurer votre sauvegarde.</string>
     <string name="ui_sync_overlay_local_modified_title">Sauvegarde locale modifiée</string>
     <string name="ui_sync_overlay_local_modified_message">Votre sauvegarde locale pour \"%1$s\" contient des modifications qui n\'ont pas été sauvegardées.</string>
     <string name="ui_sync_overlay_local_modified_question">Voulez-vous conserver votre progression locale ou restaurer la sauvegarde précédemment sélectionnée ?</string>

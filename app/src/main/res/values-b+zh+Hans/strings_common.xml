@@ -797,6 +797,9 @@
     <string name="ui_sync_overlay_restore_failed_message">Argosy 无法恢复“%1$s”的所选存档。</string>
     <string name="ui_sync_overlay_restore_failed_launch">不同步直接启动</string>
     <string name="ui_sync_overlay_restore_failed_launch_subtitle">使用此设备上的存档游玩，现在不会上传任何内容。</string>
+    <string name="ui_sync_overlay_no_emulator_user_title">模拟器还没有用户</string>
+    <string name="ui_sync_overlay_no_emulator_user_message">“%1$s”的存档需要放在模拟器用户下，但模拟器还没有用户。</string>
+    <string name="ui_sync_overlay_no_emulator_user_launch_subtitle">模拟器会在这次启动时创建用户。之后再次启动即可恢复存档。</string>
     <string name="ui_sync_overlay_local_modified_title">本地存档已修改</string>
     <string name="ui_sync_overlay_local_modified_message">“%1$s”的本地存档有尚未备份的更改。</string>
     <string name="ui_sync_overlay_local_modified_question">你想保留本地进度，还是恢复之前选择的存档？</string>

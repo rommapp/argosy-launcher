@@ -898,6 +898,9 @@
     <string name="ui_sync_overlay_restore_failed_message">O Argosy não pôde recolocar o save selecionado de \"%1$s\".</string>
     <string name="ui_sync_overlay_restore_failed_launch">Iniciar sem sincronizar</string>
     <string name="ui_sync_overlay_restore_failed_launch_subtitle">Jogar com o save neste dispositivo. Nada é enviado agora.</string>
+    <string name="ui_sync_overlay_no_emulator_user_title">O emulador ainda não tem usuário</string>
+    <string name="ui_sync_overlay_no_emulator_user_message">O save de \"%1$s\" fica em um usuário do emulador, e o emulador ainda não tem nenhum.</string>
+    <string name="ui_sync_overlay_no_emulator_user_launch_subtitle">O emulador cria o usuário nesta inicialização. Inicie de novo depois para restaurar seu save.</string>
     <string name="ui_sync_overlay_local_modified_title">Save local modificado</string>
     <string name="ui_sync_overlay_local_modified_message">O seu save local de \"%1$s\" tem alterações que não possuem backup.</string>
     <string name="ui_sync_overlay_local_modified_question">Deseja manter o seu progresso local ou restaurar o save anteriormente selecionado?</string>

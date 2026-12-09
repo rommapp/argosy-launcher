@@ -36,6 +36,9 @@ class SaveSyncOrchestratorDiskCheckTest {
     private val savePathResolver: SavePathResolver = mockk(relaxed = true)
     private val apiClient: SaveSyncApiClient = mockk(relaxed = true)
     private val ownership: SaveOwnershipTracker = mockk(relaxed = true)
+    private val sigil: com.nendo.argosy.data.sync.platform.SigilSaveHandler = mockk(relaxed = true)
+    private val saveHandlerRegistry: com.nendo.argosy.data.sync.platform.PlatformSaveHandlerRegistry =
+        mockk(relaxed = true) { io.mockk.every { sigil } returns this@SaveSyncOrchestratorDiskCheckTest.sigil }
 
     private val orchestrator = SaveSyncOrchestrator(
         saveSyncDao = saveSyncDao,
@@ -52,7 +55,7 @@ class SaveSyncOrchestratorDiskCheckTest {
         syncQueueManager = SyncQueueManager(),
         apiClient = { apiClient },
         payloadCodec = com.nendo.argosy.data.sync.SyncPayloadCodec(com.squareup.moshi.Moshi.Builder().build()),
-        saveHandlerRegistry = mockk(relaxed = true),
+        saveHandlerRegistry = saveHandlerRegistry,
         saveAccessNotices = com.nendo.argosy.data.sync.SaveAccessNotices(),
         saveOwnershipTracker = ownership,
         accountSwitchMarkerStore = mockk(relaxed = true),
@@ -96,7 +99,7 @@ class SaveSyncOrchestratorDiskCheckTest {
         coEvery { saveCacheManager.calculateLocalSaveHash(savePath, gameId, emulatorId) } returns "disk"
         coEvery { saveCacheManager.cacheAsRollback(any(), any(), any()) } returns SaveCacheManager.CacheResult.Created(0L, ROLLBACK_ID)
         coEvery { saveCacheManager.restoreSave(any(), any(), any()) } returns true
-        coEvery { apiClient.clearSavesBeforeRestore(any(), any(), any(), any()) } returns true
+        coEvery { apiClient.clearSavesBeforeRestore(any(), any(), any(), any(), any(), any()) } returns true
         coEvery { saveCacheDao.getAllByGameChannelAndHash(any(), any(), any(), any()) } returns emptyList()
         coEvery { ownership.claim(any(), any()) } returns SaveClaim.Unowned
         coEvery { ownership.otherGameAt(any(), any(), any()) } returns null
@@ -110,7 +113,7 @@ class SaveSyncOrchestratorDiskCheckTest {
         assertEquals(SaveSyncOrchestrator.DiskCheck.Restored, check(secureSaves = true))
         coVerifyOrder {
             saveCacheManager.cacheAsRollback(gameId, emulatorId, savePath)
-            apiClient.clearSavesBeforeRestore(savePath, "snes", any(), any())
+            apiClient.clearSavesBeforeRestore(savePath, "snes", any(), any(), gameId, emulatorId)
             saveCacheManager.restoreSave(active.id, savePath, emulatorId)
         }
     }
@@ -121,7 +124,7 @@ class SaveSyncOrchestratorDiskCheckTest {
 
         assertEquals(SaveSyncOrchestrator.DiskCheck.Failed, check(secureSaves = true))
         coVerify(exactly = 0) { saveCacheManager.restoreSave(any(), any(), any()) }
-        coVerify(exactly = 0) { apiClient.clearSavesBeforeRestore(any(), any(), any(), any()) }
+        coVerify(exactly = 0) { apiClient.clearSavesBeforeRestore(any(), any(), any(), any(), any(), any()) }
     }
 
     @Test
@@ -134,7 +137,7 @@ class SaveSyncOrchestratorDiskCheckTest {
 
     @Test
     fun `a failed clear puts the disk save back from its backup`() = runTest {
-        coEvery { apiClient.clearSavesBeforeRestore(any(), any(), any(), any()) } returns false
+        coEvery { apiClient.clearSavesBeforeRestore(any(), any(), any(), any(), any(), any()) } returns false
 
         assertEquals(SaveSyncOrchestrator.DiskCheck.Failed, check(secureSaves = true))
         coVerify(exactly = 0) { saveCacheManager.restoreSave(active.id, any(), any()) }
@@ -183,6 +186,19 @@ class SaveSyncOrchestratorDiskCheckTest {
         assertEquals(SaveSyncOrchestrator.DiskCheck.Restored, check(secureSaves = false))
         coVerify(exactly = 1) { saveCacheManager.restoreSave(active.id, constructed, emulatorId) }
         coVerify(exactly = 0) { saveCacheManager.restoreSave(active.id, match { "{" in it }, any()) }
+    }
+
+    @Test
+    fun `no save on disk and no emulator user places nothing and says why`() = runTest {
+        coEvery {
+            savePathResolver.discoverSavePathChecked(any(), any(), any(), any(), any(), any(), any(), any())
+        } returns SaveLookup.Absent
+        coEvery { savePathResolver.constructSavePath(any(), any(), any(), any(), any(), any(), any(), any(), any()) } returns
+            "/storage/emulated/0/Android/data/dev.eden.eden_emulator/files"
+        coEvery { sigil.lacksEmulatorUser(gameId, emulatorId) } returns true
+
+        assertEquals(SaveSyncOrchestrator.DiskCheck.NoEmulatorUser, check(secureSaves = true))
+        coVerify(exactly = 0) { saveCacheManager.restoreSave(any(), any(), any()) }
     }
 
     @Test

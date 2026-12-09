@@ -17,13 +17,13 @@ import com.nendo.argosy.data.remote.romm.RomMCapabilities
 import com.nendo.argosy.data.remote.romm.RomMDeleteSavesRequest
 import com.nendo.argosy.data.remote.romm.RomMSave
 import com.nendo.argosy.data.storage.FileAccessLayer
+import com.nendo.argosy.data.sync.SaveClearGuard
 import com.nendo.argosy.data.sync.SavePathResolver
 import com.nendo.argosy.data.sync.platform.FolderSaveHandler
 import com.nendo.argosy.data.sync.platform.GciSaveHandler
 import com.nendo.argosy.data.sync.platform.PlatformSaveHandler
 import com.nendo.argosy.data.sync.platform.PlatformSaveHandlerRegistry
 import com.nendo.argosy.data.sync.platform.SaveContext
-import com.nendo.argosy.data.sync.platform.SigilSaveHandler
 import com.nendo.argosy.data.sync.platform.SwitchSaveHandler
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.util.Logger
@@ -402,10 +402,11 @@ class SaveSyncApiClient @Inject constructor(
 
     suspend fun flushPendingDeviceSync(gameId: Long) = saveDownloader.get().flushPendingDeviceSync(gameId)
 
-    suspend fun clearSaveAtPath(targetPath: String): Boolean = withContext(Dispatchers.IO) {
+    suspend fun clearSaveAtPath(targetPath: String, gameId: Long?, emulatorId: String?): Boolean = withContext(Dispatchers.IO) {
         if (!fal.exists(targetPath)) return@withContext true
-        if (SigilSaveHandler.isProtectedSavePath(targetPath)) {
-            Logger.warn(TAG, "clearSaveAtPath: leaving $targetPath in place; it holds other games' saves and Sigil writes this game's itself")
+        val sigilRoot = gameId?.let { saveHandlerRegistry.sigil.saveRootFor(it, emulatorId) }
+        if (SaveClearGuard.refuses(targetPath, sigilRoot, fal::isDirectory)) {
+            Logger.warn(TAG, "clearSaveAtPath: leaving $targetPath in place; it holds more than this game's save | game=$gameId, sigilRoot=$sigilRoot")
             return@withContext true
         }
         val deleted = if (fal.isDirectory(targetPath)) {
@@ -428,8 +429,10 @@ class SaveSyncApiClient @Inject constructor(
     suspend fun clearSavesForTitle(
         targetPath: String,
         platformSlug: String,
-        titleId: String?
-    ): Boolean = clearMatchedSaves(targetPath, platformSlug, titleId) { { matches -> matches } }
+        titleId: String?,
+        gameId: Long?,
+        emulatorId: String?
+    ): Boolean = clearMatchedSaves(targetPath, platformSlug, titleId, gameId, emulatorId) { { matches -> matches } }
 
     /**
      * The clear that precedes a restore. Unlike [clearSavesForTitle] it removes only what the
@@ -441,8 +444,10 @@ class SaveSyncApiClient @Inject constructor(
         targetPath: String,
         platformSlug: String,
         titleId: String?,
-        archiveRoots: Set<String>?
-    ): Boolean = clearMatchedSaves(targetPath, platformSlug, titleId) { handler ->
+        archiveRoots: Set<String>?,
+        gameId: Long?,
+        emulatorId: String?
+    ): Boolean = clearMatchedSaves(targetPath, platformSlug, titleId, gameId, emulatorId) { handler ->
         { matches -> handler.pathsClearedBeforeRestore(matches, archiveRoots) }
     }
 
@@ -450,11 +455,13 @@ class SaveSyncApiClient @Inject constructor(
         targetPath: String,
         platformSlug: String,
         titleId: String?,
+        gameId: Long?,
+        emulatorId: String?,
         selectFor: (FolderSaveHandler) -> (List<String>) -> List<String>
     ): Boolean = withContext(Dispatchers.IO) {
         val handler = saveHandlerRegistry.getFolderHandler(platformSlug)
         if (handler == null) {
-            return@withContext clearSaveAtPath(targetPath)
+            return@withContext clearSaveAtPath(targetPath, gameId, emulatorId)
         }
         if (titleId.isNullOrBlank()) {
             Logger.warn(TAG, "clearSavesForTitle: refusing to clear $targetPath -- folder-based platform=$platformSlug requires a titleId to scope the delete")
@@ -482,7 +489,7 @@ class SaveSyncApiClient @Inject constructor(
         Logger.debug(TAG, "clearSavesForTitle: deleting ${selected.size} folder(s) | titleId=$titleId, parent=$parentPath")
         var allOk = true
         for (path in selected) {
-            if (!clearSaveAtPath(path)) allOk = false
+            if (!clearSaveAtPath(path, gameId, emulatorId)) allOk = false
         }
         allOk
     }

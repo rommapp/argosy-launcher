@@ -832,6 +832,9 @@
     <string name="ui_sync_overlay_restore_failed_message">Argosy konnte den ausgewählten Spielstand für „%1$s“ nicht zurückspielen.</string>
     <string name="ui_sync_overlay_restore_failed_launch">Ohne Synchronisierung starten</string>
     <string name="ui_sync_overlay_restore_failed_launch_subtitle">Mit dem Spielstand auf diesem Gerät spielen. Jetzt wird nichts hochgeladen.</string>
+    <string name="ui_sync_overlay_no_emulator_user_title">Noch kein Emulator-Benutzer</string>
+    <string name="ui_sync_overlay_no_emulator_user_message">Der Spielstand für „%1$s“ gehört zu einem Emulator-Benutzer, und der Emulator hat noch keinen.</string>
+    <string name="ui_sync_overlay_no_emulator_user_launch_subtitle">Der Emulator legt bei diesem Start seinen Benutzer an. Starte danach erneut, um deinen Spielstand wiederherzustellen.</string>
     <string name="ui_sync_overlay_local_modified_title">Lokaler Spielstand geändert</string>
     <string name="ui_sync_overlay_local_modified_message">Ihr lokaler Spielstand für \"%1$s\" enthält Änderungen, die noch nicht gesichert wurden.</string>
     <string name="ui_sync_overlay_local_modified_question">Möchten Sie Ihren lokalen Fortschritt behalten oder den zuvor gewählten Spielstand wiederherstellen?</string>

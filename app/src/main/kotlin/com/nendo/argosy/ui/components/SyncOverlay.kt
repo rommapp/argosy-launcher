@@ -466,6 +466,28 @@ internal fun SnapshotConflictContent(
 }
 
 @Composable
+internal fun NoEmulatorUserContent(
+    gameTitle: String,
+    focusIndex: Int,
+    onLaunchWithoutSync: () -> Unit,
+    onCancelLaunch: () -> Unit
+) {
+    LaunchQuestionCard(
+        title = stringResource(R.string.ui_sync_overlay_no_emulator_user_title),
+        message = stringResource(R.string.ui_sync_overlay_no_emulator_user_message, gameTitle),
+        choices = listOf(
+            LaunchQuestionChoice(
+                label = stringResource(R.string.ui_sync_overlay_restore_failed_launch),
+                description = stringResource(R.string.ui_sync_overlay_no_emulator_user_launch_subtitle),
+                onClick = onLaunchWithoutSync
+            )
+        ),
+        focusIndex = focusIndex,
+        onCancel = onCancelLaunch
+    )
+}
+
+@Composable
 internal fun RestoreFailedContent(
     gameTitle: String,
     focusIndex: Int,

@@ -77,6 +77,7 @@ sealed class PreLaunchSyncResult {
         val channelName: String?,
         val serverSaveId: Long? = null,
         val restoreFailed: Boolean = false,
+        val noEmulatorUser: Boolean = false,
         val snapshotConflict: Boolean = false
     ) : PreLaunchSyncResult()
 }
@@ -414,18 +415,20 @@ class SaveSyncRepository @Inject constructor(
             ownerUserId
         )
         val livePath = liveSavePath.currentLocalSavePath(existing)
-        if (disk is SaveSyncOrchestrator.DiskCheck.Failed) {
+        if (disk is SaveSyncOrchestrator.DiskCheck.Failed || disk is SaveSyncOrchestrator.DiskCheck.NoEmulatorUser) {
+            val noEmulatorUser = disk is SaveSyncOrchestrator.DiskCheck.NoEmulatorUser
             if (existing == null || livePath == null) {
-                Logger.warn(PRE_LAUNCH_TAG, "[SaveSync] PRE_LAUNCH gameId=$gameId | active save could not be restored and no local path is known | decision=LocalIsNewer")
+                Logger.warn(PRE_LAUNCH_TAG, "[SaveSync] PRE_LAUNCH gameId=$gameId | active save could not be restored and no local path is known | noEmulatorUser=$noEmulatorUser, decision=LocalIsNewer")
                 return@withContext PreLaunchSyncResult.LocalIsNewer
             }
-            Logger.warn(PRE_LAUNCH_TAG, "[SaveSync] PRE_LAUNCH gameId=$gameId | active save could not be restored; asking how to launch | decision=LocalModified(restoreFailed)")
+            Logger.warn(PRE_LAUNCH_TAG, "[SaveSync] PRE_LAUNCH gameId=$gameId | active save could not be restored; asking how to launch | noEmulatorUser=$noEmulatorUser, decision=LocalModified(restoreFailed)")
             return@withContext PreLaunchSyncResult.LocalModified(
                 localSavePath = livePath,
                 serverTimestamp = Instant.now(),
                 channelName = effectiveChannel,
                 serverSaveId = existing.rommSaveId,
-                restoreFailed = true
+                restoreFailed = true,
+                noEmulatorUser = noEmulatorUser
             )
         }
         if (existing?.userSelectedRestorePoint == true) {
@@ -619,21 +622,25 @@ class SaveSyncRepository @Inject constructor(
     suspend fun syncSavesForNewDownload(gameId: Long, rommId: Long, emulatorId: String) =
         orchestrator.syncSavesForNewDownload(gameId, rommId, emulatorId)
 
-    suspend fun clearSaveAtPath(targetPath: String): Boolean =
-        apiClient.clearSaveAtPath(targetPath)
+    suspend fun clearSaveAtPath(targetPath: String, gameId: Long?, emulatorId: String?): Boolean =
+        apiClient.clearSaveAtPath(targetPath, gameId, emulatorId)
 
     suspend fun clearSavesForTitle(
         targetPath: String,
         platformSlug: String,
-        titleId: String?
-    ): Boolean = apiClient.clearSavesForTitle(targetPath, platformSlug, titleId)
+        titleId: String?,
+        gameId: Long?,
+        emulatorId: String?
+    ): Boolean = apiClient.clearSavesForTitle(targetPath, platformSlug, titleId, gameId, emulatorId)
 
     suspend fun clearSavesBeforeRestore(
         targetPath: String,
         platformSlug: String,
         titleId: String?,
-        archiveRoots: Set<String>?
-    ): Boolean = apiClient.clearSavesBeforeRestore(targetPath, platformSlug, titleId, archiveRoots)
+        archiveRoots: Set<String>?,
+        gameId: Long?,
+        emulatorId: String?
+    ): Boolean = apiClient.clearSavesBeforeRestore(targetPath, platformSlug, titleId, archiveRoots, gameId, emulatorId)
 
     suspend fun flushPendingDeviceSync(gameId: Long) =
         apiClient.flushPendingDeviceSync(gameId)

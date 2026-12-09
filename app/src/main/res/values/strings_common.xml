@@ -1928,6 +1928,13 @@
     <string name="ui_sync_overlay_restore_failed_launch">Launch Without Syncing</string>
     <!-- Second line of that choice. "save" is the noun: the save data already on this device. -->
     <string name="ui_sync_overlay_restore_failed_launch_subtitle">Play with the save on this device. Nothing is uploaded now.</string>
+    <!-- Title of the launch prompt shown when the emulator (such as Eden) has no user profile yet, so the
+         synced save has no user folder to go in. "User" is the emulator's player profile, not the Argosy account. -->
+    <string name="ui_sync_overlay_no_emulator_user_title">No Emulator User Yet</string>
+    <!-- Body of that prompt. "save" is the noun: the game's save data. %1$s is the game's title. -->
+    <string name="ui_sync_overlay_no_emulator_user_message">The save for \"%1$s\" goes under an emulator user, and the emulator has none yet.</string>
+    <!-- Second line of the "Launch Without Syncing" choice in that prompt. "save" is the noun. -->
+    <string name="ui_sync_overlay_no_emulator_user_launch_subtitle">The emulator creates its user on this start. Launch again afterwards to restore your save.</string>
     <!-- Heading when the save on this device has changes that were never backed up. -->
     <string name="ui_sync_overlay_local_modified_title">Local Save Modified</string>
     <!-- Body under that heading. %1$s is the game's title. -->

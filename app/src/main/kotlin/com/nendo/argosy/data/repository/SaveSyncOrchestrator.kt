@@ -343,6 +343,7 @@ class SaveSyncOrchestrator @Inject constructor(
         data object Restored : DiskCheck
         data object Untouched : DiskCheck
         data object Failed : DiskCheck
+        data object NoEmulatorUser : DiskCheck
         data class Unreadable(val dirPath: String) : DiskCheck
     }
 
@@ -412,6 +413,7 @@ class SaveSyncOrchestrator @Inject constructor(
                     emulatorPackage = emulatorResolver.getEmulatorPackageForGame(game.id, game.platformId, game.platformSlug)
                 ) ?: return@withContext DiskCheck.Untouched
                 if (!hasExtension(target, expectedExtension)) return@withContext DiskCheck.Failed
+                if (saveHandlerRegistry.sigil.lacksEmulatorUser(game.id, emulatorId)) return@withContext DiskCheck.NoEmulatorUser
                 Logger.info(TAG, "[SaveSync] DISK gameId=${game.id} | no save on disk for emulator=$emulatorId, placing active cache id=${active.id} | path=$target")
                 return@withContext if (cacheManager.restoreSave(active.id, target, emulatorId)) DiskCheck.Restored else DiskCheck.Failed
             }
@@ -458,7 +460,7 @@ class SaveSyncOrchestrator @Inject constructor(
                 SaveCacheManager.CacheResult.Absent, SaveCacheManager.CacheResult.Failed -> return@withContext DiskCheck.Failed
             }
             val roots = cacheManager.archiveRootNames(active.id)
-            val placed = client.clearSavesBeforeRestore(savePath, game.platformSlug, game.saveId ?: game.titleId, roots) &&
+            val placed = client.clearSavesBeforeRestore(savePath, game.platformSlug, game.saveId ?: game.titleId, roots, game.id, emulatorId) &&
                 cacheManager.restoreSave(active.id, savePath, emulatorId)
             if (!placed) {
                 val putBack = cacheManager.restoreSave(rollbackId, savePath, emulatorId)

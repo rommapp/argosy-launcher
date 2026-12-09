@@ -860,6 +860,9 @@
     <string name="ui_sync_overlay_restore_failed_message">Argosy не удалось вернуть выбранное сохранение для «%1$s».</string>
     <string name="ui_sync_overlay_restore_failed_launch">Запустить без синхронизации</string>
     <string name="ui_sync_overlay_restore_failed_launch_subtitle">Играть с сохранением на этом устройстве. Сейчас ничего не загружается.</string>
+    <string name="ui_sync_overlay_no_emulator_user_title">В эмуляторе ещё нет пользователя</string>
+    <string name="ui_sync_overlay_no_emulator_user_message">Сохранение «%1$s» хранится у пользователя эмулятора, а в эмуляторе его ещё нет.</string>
+    <string name="ui_sync_overlay_no_emulator_user_launch_subtitle">Эмулятор создаст пользователя при этом запуске. Запустите снова, чтобы восстановить сохранение.</string>
     <string name="ui_sync_overlay_local_modified_title">Локальное сохранение изменено</string>
     <string name="ui_sync_overlay_local_modified_message">Ваше локальное сохранение для \"%1$s\" содержит изменения, которые не были сохранены в резервную копию.</string>
     <string name="ui_sync_overlay_local_modified_question">Оставить локальный прогресс или восстановить ранее выбранное сохранение?</string>

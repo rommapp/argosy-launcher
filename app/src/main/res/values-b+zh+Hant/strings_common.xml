@@ -811,6 +811,9 @@
     <string name="ui_sync_overlay_restore_failed_message">Argosy 無法還原「%1$s」的所選存檔。</string>
     <string name="ui_sync_overlay_restore_failed_launch">不同步直接啟動</string>
     <string name="ui_sync_overlay_restore_failed_launch_subtitle">使用此裝置上的存檔遊玩，現在不會上傳任何內容。</string>
+    <string name="ui_sync_overlay_no_emulator_user_title">模擬器還沒有使用者</string>
+    <string name="ui_sync_overlay_no_emulator_user_message">「%1$s」的存檔需要放在模擬器使用者底下，但模擬器還沒有使用者。</string>
+    <string name="ui_sync_overlay_no_emulator_user_launch_subtitle">模擬器會在這次啟動時建立使用者。之後再次啟動即可還原存檔。</string>
     <string name="ui_sync_overlay_local_modified_title">本機存檔已變更</string>
     <string name="ui_sync_overlay_local_modified_message">「%1$s」的本機存檔有尚未備份的變更。</string>
     <string name="ui_sync_overlay_local_modified_question">您要保留本機進度，還是還原先前選擇的存檔？</string>

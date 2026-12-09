@@ -425,6 +425,13 @@ private fun PromptContent(
                 },
                 onCancelLaunch = onCancel
             )
+        } else if (conflict.noEmulatorUser) {
+            NoEmulatorUserContent(
+                gameTitle = gameTitle ?: stringResource(R.string.ui_sync_overlay_unknown_game),
+                focusIndex = focusIndex,
+                onLaunchWithoutSync = { onAnswer(LaunchPromptOption.LAUNCH_WITHOUT_SYNC) },
+                onCancelLaunch = onCancel
+            )
         } else if (conflict.restoreFailed) {
             RestoreFailedContent(
                 gameTitle = gameTitle ?: stringResource(R.string.ui_sync_overlay_unknown_game),

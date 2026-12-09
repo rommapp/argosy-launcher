@@ -79,7 +79,7 @@ class RestoreCachedSaveServerCachingTest {
         coEvery {
             saveSyncRepository.discoverSavePath(any(), any(), any(), any(), any(), any(), any(), any())
         } returns targetPath
-        coEvery { saveSyncRepository.clearSavesBeforeRestore(any(), any(), any(), any()) } returns true
+        coEvery { saveSyncRepository.clearSavesBeforeRestore(any(), any(), any(), any(), any(), any()) } returns true
         coEvery { saveSyncRepository.downloadToCache(serverSaveId, gameId, null) } returns downloadedCacheId
         coEvery { saveCacheManager.protectBeforeOverwrite(any(), any(), any()) } returns true
         coEvery { saveCacheManager.restoreSave(any(), any(), any()) } returns true
@@ -93,7 +93,7 @@ class RestoreCachedSaveServerCachingTest {
         coVerifyOrder {
             saveSyncRepository.downloadToCache(serverSaveId, gameId, null)
             saveCacheManager.protectBeforeOverwrite(gameId, "vbam", targetPath)
-            saveSyncRepository.clearSavesBeforeRestore(targetPath, any(), any(), any())
+            saveSyncRepository.clearSavesBeforeRestore(targetPath, any(), any(), any(), gameId, "vbam")
             saveCacheManager.restoreSave(downloadedCacheId, targetPath, "vbam")
             activeSaveRepository.activateCache(gameId, downloadedCacheId)
         }
@@ -110,7 +110,7 @@ class RestoreCachedSaveServerCachingTest {
             result
         )
         coVerify(exactly = 0) { saveCacheManager.protectBeforeOverwrite(any(), any(), any()) }
-        coVerify(exactly = 0) { saveSyncRepository.clearSavesBeforeRestore(any(), any(), any(), any()) }
+        coVerify(exactly = 0) { saveSyncRepository.clearSavesBeforeRestore(any(), any(), any(), any(), any(), any()) }
         coVerify(exactly = 0) { saveCacheManager.restoreSave(any(), any(), any()) }
     }
 
@@ -124,7 +124,7 @@ class RestoreCachedSaveServerCachingTest {
             RestoreCachedSaveUseCase.Result.Error(RestoreCachedSaveFailureReason.ClearExistingSaveFailed),
             result
         )
-        coVerify(exactly = 0) { saveSyncRepository.clearSavesBeforeRestore(any(), any(), any(), any()) }
+        coVerify(exactly = 0) { saveSyncRepository.clearSavesBeforeRestore(any(), any(), any(), any(), any(), any()) }
         coVerify(exactly = 0) { saveCacheManager.restoreSave(any(), any(), any()) }
     }
 

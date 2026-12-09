@@ -72,7 +72,7 @@ class LaunchWithSyncUseCaseTest {
     @Before
     fun setUp() {
         mockkObject(SavePathRegistry)
-        every { SavePathRegistry.canSyncWithSettings(emulatorId, any()) } returns true
+        every { SavePathRegistry.canSyncWithSettings(emulatorId, any(), any()) } returns true
 
         useCase = LaunchWithSyncUseCase(
             gameDao,
@@ -197,7 +197,7 @@ class LaunchWithSyncUseCaseTest {
 
     private fun builtinDownloads(result: SaveSyncResult) {
         every { emulatorResolver.resolveEmulatorId(emulatorPackage) } returns builtinId
-        every { SavePathRegistry.canSyncWithSettings(builtinId, any()) } returns true
+        every { SavePathRegistry.canSyncWithSettings(builtinId, any(), any()) } returns true
         coEvery {
             saveSyncRepository.preLaunchSyncForGame(gameId, rommId, builtinId, channelName = null, secureSaves = true)
         } returns PreLaunchSyncResult.ServerIsNewer(serverSaveTime, "autosave", 42L)

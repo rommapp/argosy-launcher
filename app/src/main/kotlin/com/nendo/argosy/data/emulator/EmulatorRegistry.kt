@@ -1332,7 +1332,9 @@ object EmulatorRegistry {
 
     fun isCustom(id: String): Boolean {
         val current = overlay ?: return false
-        return id in current.userDefinedIds || familyBaseIdFor(id) in current.userDefinedIds
+        if (id in current.userDefinedIds) return true
+        if (isBuiltinId(id)) return false
+        return familyBaseIdFor(id) in current.userDefinedIds
     }
 
     fun setUserOverlay(

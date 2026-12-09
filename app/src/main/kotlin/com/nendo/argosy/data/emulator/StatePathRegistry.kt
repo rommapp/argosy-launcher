@@ -499,6 +499,7 @@ object StatePathRegistry {
 
     private fun isOverridden(emulatorId: String, current: UserOverlay): Boolean {
         if (emulatorId in current.overriddenIds) return true
+        if (EmulatorRegistry.isBuiltinId(emulatorId)) return false
         val base = familyBaseIdFor(emulatorId)
         return base != null && base in current.overriddenIds
     }

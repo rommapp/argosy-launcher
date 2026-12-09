@@ -438,8 +438,33 @@ class EmulatorDefinitionLoaderTest {
         assertNull(SigilSaveHandler.layoutFor("dolphin_wii", "wii"))
 
         assertNotNull(StatePathRegistry.getConfig("ppsspp"))
+        assertNotNull(SavePathRegistry.getConfig("ppsspp_gold"))
+        assertNotNull(StatePathRegistry.getConfig("ppsspp_gold"))
+        assertNotNull(SigilSaveHandler.layoutFor("ppsspp_gold", "psp"))
+
+        EmulatorRegistry.setUserOverlay(
+            listOf(
+                EmulatorDefinition(
+                    id = "ppsspp",
+                    displayName = "PPSSPP Custom",
+                    platforms = setOf("psp"),
+                    packageName = "org.ppsspp.ppsspp"
+                ).toEmulatorDef()
+            )
+        )
+        SavePathRegistry.setUserOverlay(emptyMap(), emptyMap(), overriddenIds = setOf("ppsspp"))
         StatePathRegistry.setUserOverlay(emptyMap(), overriddenIds = setOf("ppsspp"))
+        SigilSaveHandler.setCustomLayouts(emptyMap(), overriddenIds = setOf("ppsspp"))
+
+        assertNull(SavePathRegistry.getConfig("ppsspp"))
         assertNull(StatePathRegistry.getConfig("ppsspp"))
+        assertNull(SigilSaveHandler.layoutFor("ppsspp", "psp"))
+        assertTrue(EmulatorRegistry.isCustom("ppsspp"))
+
+        assertNotNull(SavePathRegistry.getConfig("ppsspp_gold"))
+        assertNotNull(StatePathRegistry.getConfig("ppsspp_gold"))
+        assertNotNull(SigilSaveHandler.layoutFor("ppsspp_gold", "psp"))
+        assertFalse(EmulatorRegistry.isCustom("ppsspp_gold"))
 
         val genericJson = """
             {

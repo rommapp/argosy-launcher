@@ -359,6 +359,7 @@ class SigilSaveHandler @Inject constructor(
 
         private fun isOverridden(emulatorId: String, canonicalPlatform: String, current: CustomLayoutOverlay): Boolean {
             if (emulatorId in current.overriddenIds) return true
+            if (EmulatorRegistry.isBuiltinId(emulatorId)) return false
             if (EmulatorRegistry.familyBaseIdFor(emulatorId) in current.overriddenIds) return true
             val suffix = "_$canonicalPlatform"
             if (emulatorId.endsWith(suffix) && emulatorId.removeSuffix(suffix) in current.overriddenIds) return true

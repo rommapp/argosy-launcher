@@ -3,6 +3,7 @@ package com.nendo.argosy.data.sync.platform
 import android.content.Context
 import com.nendo.argosy.data.emulator.BuiltinSaveBase
 import com.nendo.argosy.data.emulator.CartFeatureScanner
+import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.EmulatorResolver
 import com.nendo.argosy.data.emulator.BananaNative
 import com.nendo.argosy.data.emulator.PeanutsNative
@@ -333,21 +334,45 @@ class SigilSaveHandler @Inject constructor(
                 platformSlug
             }
 
-        @Volatile
-        private var customLayouts: Map<Pair<String, String>, String> = emptyMap()
+        private data class CustomLayoutOverlay(
+            val layouts: Map<Pair<String, String>, String>,
+            val overriddenIds: Set<String>
+        )
 
-        fun setCustomLayouts(layouts: Map<Pair<String, String>, String>) {
-            customLayouts = layouts
+        @Volatile
+        private var customLayoutOverlay: CustomLayoutOverlay? = null
+
+        fun setCustomLayouts(
+            layouts: Map<Pair<String, String>, String>,
+            overriddenIds: Set<String> = emptySet()
+        ) {
+            customLayoutOverlay = if (layouts.isEmpty() && overriddenIds.isEmpty()) {
+                null
+            } else {
+                CustomLayoutOverlay(layouts, overriddenIds)
+            }
         }
 
         fun clearCustomLayouts() {
-            customLayouts = emptyMap()
+            customLayoutOverlay = null
+        }
+
+        private fun isOverridden(emulatorId: String, canonicalPlatform: String, current: CustomLayoutOverlay): Boolean {
+            if (emulatorId in current.overriddenIds) return true
+            if (EmulatorRegistry.familyBaseIdFor(emulatorId) in current.overriddenIds) return true
+            val suffix = "_$canonicalPlatform"
+            if (emulatorId.endsWith(suffix) && emulatorId.removeSuffix(suffix) in current.overriddenIds) return true
+            return false
         }
 
         fun layoutFor(emulatorId: String, platformSlug: String): String? {
             val canonical = PlatformDefinitions.getCanonicalSlug(platformSlug)
             val platform = if (canonical == "n3ds") "3ds" else canonical
-            return customLayouts[platform to emulatorId] ?: LAYOUTS[platform]?.get(emulatorId)
+            val current = customLayoutOverlay
+            if (current != null && isOverridden(emulatorId, canonical, current)) {
+                return current.layouts[platform to emulatorId]
+            }
+            return current?.layouts?.get(platform to emulatorId) ?: LAYOUTS[platform]?.get(emulatorId)
         }
 
         /**

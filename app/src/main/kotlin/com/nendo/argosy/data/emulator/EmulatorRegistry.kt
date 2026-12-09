@@ -1316,6 +1316,16 @@ object EmulatorRegistry {
     @Volatile
     private var overlay: UserOverlay? = null
 
+    @Volatile
+    private var detectedVariantPackages: Map<String, String> = emptyMap()
+
+    fun setDetectedVariantPackages(packages: Map<String, String>) {
+        detectedVariantPackages = packages
+    }
+
+    fun getPackageForId(id: String): String? =
+        getById(id)?.packageName ?: detectedVariantPackages[id]
+
     fun isBuiltinId(id: String): Boolean = emulatorMap.containsKey(id)
 
     fun isBuiltinPackage(packageName: String): Boolean = packageMap.containsKey(packageName)

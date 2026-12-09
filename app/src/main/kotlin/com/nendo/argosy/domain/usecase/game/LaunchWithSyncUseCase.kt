@@ -86,7 +86,7 @@ class LaunchWithSyncUseCase @Inject constructor(
             return@flow
         }
 
-        if (!SavePathRegistry.canSyncWithSettings(emulatorId, prefs.saveSyncEnabled)) {
+        if (!SavePathRegistry.canSyncWithSettings(emulatorId, prefs.saveSyncEnabled, game.platformSlug)) {
             emit(SyncState.Skipped)
             return@flow
         }
@@ -253,7 +253,7 @@ class LaunchWithSyncUseCase @Inject constructor(
             return@flow
         }
 
-        if (!SavePathRegistry.canSyncWithSettings(emulatorId, prefs.saveSyncEnabled)) {
+        if (!SavePathRegistry.canSyncWithSettings(emulatorId, prefs.saveSyncEnabled, game.platformSlug)) {
             if (romMRepository.isReachable()) {
                 refreshMainSiblingInBackground(gameId)
                 withinConnectionBudget(gameId) { syncStatesQuietly(gameId, emulatorPackage, channelName) }

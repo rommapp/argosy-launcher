@@ -24,6 +24,7 @@ class EmulatorDefinitionLoaderTest {
     @After
     fun tearDown() {
         EmulatorRegistry.clearUserOverlay()
+        EmulatorRegistry.setDetectedVariantPackages(emptyMap())
         SavePathRegistry.clearUserOverlay()
         StatePathRegistry.clearUserOverlay()
         SigilSaveHandler.clearCustomLayouts()
@@ -159,6 +160,8 @@ class EmulatorDefinitionLoaderTest {
             listOf("/data/emulated/Android/data/org.example.multiemu/files/Wii/title/00010000"),
             resolved
         )
+        assertTrue(SavePathRegistry.canSyncWithSettings(def.id, saveSyncEnabled = true, platformSlug = "wii"))
+        assertFalse(SavePathRegistry.canSyncWithSettings(def.id, saveSyncEnabled = true, platformSlug = "gc"))
     }
 
     @Test
@@ -408,6 +411,93 @@ class EmulatorDefinitionLoaderTest {
         )
         assertTrue(errors.isEmpty())
         assertEquals("Fractal Local", accepted.single().displayName)
+    }
+
+    @Test
+    fun `builtin id override replaces saves, platformSaves, states, and sigil layouts as a whole`() {
+        val disabledJson = """
+            {
+              "schemaVersion": 1,
+              "id": "dolphin",
+              "displayName": "Dolphin Disabled",
+              "platforms": ["gc", "wii"],
+              "packageName": "org.dolphinemu.dolphinemu",
+              "saves": { "handler": "none" }
+            }
+        """.trimIndent()
+        val disabledDef = EmulatorDefinitionLoader.parseFile("dolphin-off.json", disabledJson).emulators.single()
+        val overriddenIds = setOf(disabledDef.id)
+        SavePathRegistry.setUserOverlay(emptyMap(), emptyMap(), overriddenIds = overriddenIds)
+        StatePathRegistry.setUserOverlay(emptyMap(), overriddenIds = overriddenIds)
+        SigilSaveHandler.setCustomLayouts(emptyMap(), overriddenIds = overriddenIds)
+
+        assertNull(SavePathRegistry.getConfig("dolphin"))
+        assertNull(SavePathRegistry.getConfigForPlatform("dolphin", "wii"))
+        assertNull(SavePathRegistry.getConfigByPackage("org.dolphinemu.dolphinemu"))
+        assertNull(SigilSaveHandler.layoutFor("dolphin", "gc"))
+        assertNull(SigilSaveHandler.layoutFor("dolphin_wii", "wii"))
+
+        assertNotNull(StatePathRegistry.getConfig("ppsspp"))
+        StatePathRegistry.setUserOverlay(emptyMap(), overriddenIds = setOf("ppsspp"))
+        assertNull(StatePathRegistry.getConfig("ppsspp"))
+
+        val genericJson = """
+            {
+              "schemaVersion": 1,
+              "id": "dolphin",
+              "displayName": "Dolphin Generic",
+              "platforms": ["gc", "wii"],
+              "packageName": "org.dolphinemu.dolphinemu",
+              "saves": {
+                "handler": "sram_file",
+                "defaultPaths": ["/custom/dolphin/saves"]
+              }
+            }
+        """.trimIndent()
+        val genericDef = EmulatorDefinitionLoader.parseFile("dolphin-generic.json", genericJson).emulators.single()
+        val mappings = genericDef.toSaveMappings()
+        SavePathRegistry.setUserOverlay(
+            configs = mappings.associate { it.configKey to it.config },
+            packageToConfigId = mapOf(genericDef.packageName to genericDef.id),
+            overriddenIds = setOf(genericDef.id)
+        )
+        val wiiResolved = SavePathRegistry.getConfigForPlatform("dolphin", "wii")
+        assertNotNull(wiiResolved)
+        assertEquals(listOf("/custom/dolphin/saves"), wiiResolved!!.defaultPaths)
+    }
+
+    @Test
+    fun `fork state paths expand package using selected variant package`() {
+        val json = """
+            {
+              "schemaVersion": 1,
+              "id": "custom-3ds-azahar",
+              "displayName": "Azahar Custom",
+              "platforms": ["3ds"],
+              "packageName": "io.example.azahar",
+              "packagePatterns": ["io.example.azahar.*"],
+              "states": {
+                "handler": "azahar_cst",
+                "defaultPaths": ["/storage/emulated/0/Android/data/{package}/files/states"]
+              }
+            }
+        """.trimIndent()
+        val def = EmulatorDefinitionLoader.parseFile("azahar.json", json).emulators.single()
+        val stateConfig = def.toStatePathConfig()!!
+        val family = def.toEmulatorFamilyOrNull()!!
+        val variantDef = EmulatorRegistry.createDefFromFamily(family, "io.example.azahar.fork")
+        EmulatorRegistry.setUserOverlay(listOf(def.toEmulatorDef()), listOf(family))
+        EmulatorRegistry.setDetectedVariantPackages(mapOf(variantDef.id to variantDef.packageName))
+        StatePathRegistry.setUserOverlay(mapOf(def.id to stateConfig), setOf(def.id))
+
+        assertEquals(
+            listOf("/storage/emulated/0/Android/data/io.example.azahar.fork/files/states"),
+            StatePathRegistry.resolvePath(stateConfig, "3ds", emulatorPackage = variantDef.packageName)
+        )
+        assertEquals(
+            listOf("/storage/emulated/0/Android/data/io.example.azahar.fork/files/states"),
+            StatePathRegistry.resolvePath(stateConfig, "3ds", emulatorId = variantDef.id)
+        )
     }
 
     @Test

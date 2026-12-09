@@ -4,6 +4,7 @@ import android.content.Intent
 import com.nendo.argosy.data.platform.PlatformDefinitions
 import org.json.JSONArray
 import org.json.JSONObject
+import java.security.MessageDigest
 
 data class GeneratedEmulatorTemplate(
     val id: String,
@@ -14,6 +15,8 @@ data class GeneratedEmulatorTemplate(
 object EmulatorTemplateGenerator {
 
     private const val MAX_ID_LENGTH = 50
+    private const val PACKAGE_HASH_LENGTH = 6
+    private const val HEX_DIGITS = "0123456789abcdef"
     private val NON_ALNUM = Regex("[^a-z0-9]+")
 
     /**
@@ -73,8 +76,22 @@ object EmulatorTemplateGenerator {
             .ifEmpty { sanitizeToken(packageName.substringAfterLast('.')) }
             .ifEmpty { "app" }
         val prefix = "custom-$platformPart-"
-        val maxAppLen = (MAX_ID_LENGTH - prefix.length).coerceAtLeast(1)
-        return (prefix + appPart.take(maxAppLen)).trimEnd('-', '_')
+        val suffix = "-${packageHash(packageName)}"
+        val maxAppLen = (MAX_ID_LENGTH - prefix.length - suffix.length).coerceAtLeast(1)
+        val trimmedApp = appPart.take(maxAppLen).trimEnd('-', '_').ifEmpty { "app" }
+        return "$prefix$trimmedApp$suffix"
+    }
+
+    private fun packageHash(packageName: String): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+            .digest(packageName.lowercase().toByteArray(Charsets.UTF_8))
+        return buildString(PACKAGE_HASH_LENGTH) {
+            for (i in 0 until PACKAGE_HASH_LENGTH / 2) {
+                val b = digest[i].toInt() and 0xFF
+                append(HEX_DIGITS[b ushr 4])
+                append(HEX_DIGITS[b and 0x0F])
+            }
+        }
     }
 
     private fun sanitizeToken(raw: String): String =

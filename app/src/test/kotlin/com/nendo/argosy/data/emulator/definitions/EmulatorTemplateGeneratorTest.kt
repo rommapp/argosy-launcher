@@ -75,4 +75,26 @@ class EmulatorTemplateGeneratorTest {
         val parsed = EmulatorDefinitionLoader.parseFile(generated.fileName, generated.json)
         assertTrue("Errors: ${parsed.errors}", parsed.errors.isEmpty())
     }
+
+    @Test
+    fun `distinct packages with identical display names produce distinct stable ids`() {
+        val first = EmulatorTemplateGenerator.generate(
+            platformSlug = "wiiu",
+            packageName = "dev.alpha.fractal",
+            displayName = "Fractal"
+        )
+        val second = EmulatorTemplateGenerator.generate(
+            platformSlug = "wiiu",
+            packageName = "dev.beta.fractal",
+            displayName = "Fractal"
+        )
+        val firstRepeat = EmulatorTemplateGenerator.generate(
+            platformSlug = "wiiu",
+            packageName = "dev.alpha.fractal",
+            displayName = "Fractal"
+        )
+        assertFalse(first.id == second.id)
+        assertFalse(first.fileName == second.fileName)
+        assertEquals(first.id, firstRepeat.id)
+    }
 }

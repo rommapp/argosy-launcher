@@ -531,4 +531,91 @@ class EmulatorDefinitionLoaderTest {
         assertEquals("cemu", SigilSaveHandler.layoutFor("custom-wiiu-fractal", "wiiu"))
         assertEquals("cemu", SigilSaveHandler.layoutFor("cemu", "wiiu"))
     }
+
+    @Test
+    fun `platformSaves with handler none blocks fallback to generic saves config`() {
+        val json = """
+            {
+              "schemaVersion": 1,
+              "id": "custom-dolphin-gc-only",
+              "displayName": "Dolphin GC Only",
+              "platforms": ["gc", "wii"],
+              "packageName": "org.example.dolphin.gconly",
+              "saves": {
+                "handler": "gc_gci",
+                "defaultPaths": ["/storage/emulated/0/Android/data/{package}/files/GC"]
+              },
+              "platformSaves": {
+                "wii": { "handler": "none" }
+              }
+            }
+        """.trimIndent()
+        val def = EmulatorDefinitionLoader.parseFile("gconly.json", json).emulators.single()
+        val configs = def.toSaveMappings().associate { it.configKey to it.config }
+        SavePathRegistry.setUserOverlay(configs, mapOf(def.packageName to def.id))
+
+        assertNotNull(SavePathRegistry.getConfigForPlatform(def.id, "gc"))
+        assertNull(SavePathRegistry.getConfigForPlatform(def.id, "wii"))
+        assertTrue(SavePathRegistry.canSyncWithSettings(def.id, saveSyncEnabled = true, platformSlug = "gc"))
+        assertFalse(SavePathRegistry.canSyncWithSettings(def.id, saveSyncEnabled = true, platformSlug = "wii"))
+    }
+
+    @Test
+    fun `custom family takes priority over overlapping builtin family`() {
+        val json = """
+            {
+              "schemaVersion": 1,
+              "id": "custom-dolphin-myfork",
+              "displayName": "Dolphin MyFork",
+              "platforms": ["gc", "wii"],
+              "packageName": "org.dolphinemu.myfork",
+              "packagePatterns": ["org.dolphinemu.myfork.*"]
+            }
+        """.trimIndent()
+        val def = EmulatorDefinitionLoader.parseFile("myfork.json", json).emulators.single()
+        val family = def.toEmulatorFamilyOrNull()!!
+        EmulatorRegistry.setUserOverlay(listOf(def.toEmulatorDef()), listOf(family))
+
+        assertEquals("custom-dolphin-myfork", EmulatorRegistry.findFamilyForPackage("org.dolphinemu.myfork.nightly")?.baseId)
+        assertEquals("dolphin", EmulatorRegistry.findFamilyForPackage("org.dolphinemu.mmjr")?.baseId)
+    }
+
+    @Test
+    fun `addPlatformToJson extends existing profile platforms and adds platformSaves when handler differs`() {
+        val gbaTemplate = EmulatorTemplateGenerator.generate("gba", "org.example.multi", "MultiEmu")
+        val withSnes = EmulatorTemplateGenerator.addPlatformToJson(gbaTemplate.json, gbaTemplate.id, "snes")
+        assertNotNull(withSnes)
+        val parsedSnes = EmulatorDefinitionLoader.parseFile("multi.json", withSnes!!).emulators.single()
+        assertEquals(setOf("gba", "snes"), parsedSnes.platforms)
+        assertTrue(parsedSnes.platformSaves.isEmpty())
+
+        val withWii = EmulatorTemplateGenerator.addPlatformToJson(withSnes, gbaTemplate.id, "wii")
+        assertNotNull(withWii)
+        val parsedWii = EmulatorDefinitionLoader.parseFile("multi.json", withWii!!).emulators.single()
+        assertEquals(setOf("gba", "snes", "wii"), parsedWii.platforms)
+        assertEquals(CustomSaveHandler.WII_NAND, parsedWii.platformSaves["wii"]?.handler)
+
+        val bundleJson = """
+            {
+              "schemaVersion": 1,
+              "emulators": [
+                {
+                  "id": "pack-gc",
+                  "displayName": "Pack GC",
+                  "platforms": ["gc"],
+                  "packageName": "org.example.packgc",
+                  "saves": {
+                    "handler": "gc_gci",
+                    "defaultPaths": ["{extStorage}/Android/data/{package}/files/GC"]
+                  }
+                }
+              ]
+            }
+        """.trimIndent()
+        val updatedBundle = EmulatorTemplateGenerator.addPlatformToJson(bundleJson, "pack-gc", "wii")
+        assertNotNull(updatedBundle)
+        val parsedBundle = EmulatorDefinitionLoader.parseFile("pack.json", updatedBundle!!).emulators.single()
+        assertEquals(setOf("gc", "wii"), parsedBundle.platforms)
+        assertEquals(CustomSaveHandler.WII_NAND, parsedBundle.platformSaves["wii"]?.handler)
+    }
 }

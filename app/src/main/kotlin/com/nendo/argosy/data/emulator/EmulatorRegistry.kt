@@ -1364,8 +1364,8 @@ object EmulatorRegistry {
             }
         }
         val familyByBase = customFamilies.associateBy { it.baseId }
-        val mergedFamilies = emulatorFamilies.map { familyByBase[it.baseId] ?: it } +
-            customFamilies.filterNot { fam -> emulatorFamilies.any { it.baseId == fam.baseId } }
+        val mergedFamilies = customFamilies +
+            emulatorFamilies.filterNot { it.baseId in familyByBase }
         overlay = UserOverlay(
             allEmulators = mergedList,
             emulatorMap = mergedIdMap,

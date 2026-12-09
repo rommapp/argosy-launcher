@@ -156,12 +156,59 @@ class CustomEmulatorRepository @Inject constructor(
         val canonicalPlatform = PlatformDefinitions.getCanonicalSlug(platformSlug)
         reload()
         val existingForPackage = EmulatorRegistry.getByPackage(packageName)
-            ?.takeIf { EmulatorRegistry.isCustom(it.id) && canonicalPlatform in it.supportedPlatforms }
+            ?.takeIf { EmulatorRegistry.isCustom(it.id) }
         if (existingForPackage != null) {
             val existingFile = definitionSources[existingForPackage.id] ?: "${existingForPackage.id}.json"
+            val existingPath = "$dir/$existingFile"
+            if (canonicalPlatform in existingForPackage.supportedPlatforms) {
+                return@withContext CreateTemplateOutcome.Success(
+                    filePath = existingPath,
+                    emulatorDef = existingForPackage,
+                    alreadyExisted = true
+                )
+            }
+            val existingBytes = runCatching { fal.readBytes(existingPath) }
+                .onFailure { e ->
+                    Logger.warn(TAG, "Failed to read custom emulator definition $existingPath", e)
+                }
+                .getOrNull()
+                ?: return@withContext CreateTemplateOutcome.Failure(
+                    CreateTemplateFailure.CANNOT_WRITE_FILE,
+                    existingPath
+                )
+            val updatedJson = EmulatorTemplateGenerator.addPlatformToJson(
+                existingJson = existingBytes.toString(Charsets.UTF_8),
+                emulatorId = existingForPackage.id,
+                platformSlug = canonicalPlatform
+            ) ?: return@withContext CreateTemplateOutcome.Failure(
+                CreateTemplateFailure.VALIDATION_FAILED,
+                existingFile
+            )
+            val wrote = fal.writeBytes(existingPath, updatedJson.toByteArray(Charsets.UTF_8))
+            if (!wrote) {
+                return@withContext CreateTemplateOutcome.Failure(
+                    CreateTemplateFailure.CANNOT_WRITE_FILE,
+                    existingPath
+                )
+            }
+            reload()
+            val updatedDef = EmulatorRegistry.getById(existingForPackage.id)
+                ?.takeIf {
+                    EmulatorRegistry.isCustom(it.id) &&
+                        it.packageName == packageName &&
+                        canonicalPlatform in it.supportedPlatforms
+                }
+                ?: run {
+                    fal.writeBytes(existingPath, existingBytes)
+                    reload()
+                    return@withContext CreateTemplateOutcome.Failure(
+                        CreateTemplateFailure.VALIDATION_FAILED,
+                        existingFile
+                    )
+                }
             return@withContext CreateTemplateOutcome.Success(
-                filePath = "$dir/$existingFile",
-                emulatorDef = existingForPackage,
+                filePath = existingPath,
+                emulatorDef = updatedDef,
                 alreadyExisted = true
             )
         }

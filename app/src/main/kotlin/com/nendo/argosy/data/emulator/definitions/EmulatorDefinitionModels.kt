@@ -422,16 +422,20 @@ data class EmulatorDefinition(
         }
         platformSaves.forEach { (platformSlug, spec) ->
             val key = "${id}_$platformSlug"
-            spec.toSavePathConfig(key)?.let { config ->
-                add(
-                    ResolvedSaveMapping(
-                        configKey = key,
-                        config = config,
-                        platformSlugs = setOf(platformSlug),
-                        sigilLayout = spec.handler.sigilLayout
-                    )
+            val config = spec.toSavePathConfig(key) ?: SavePathConfig(
+                emulatorId = key,
+                defaultPaths = emptyList(),
+                saveExtensions = emptyList(),
+                supported = false
+            )
+            add(
+                ResolvedSaveMapping(
+                    configKey = key,
+                    config = config,
+                    platformSlugs = setOf(platformSlug),
+                    sigilLayout = spec.handler.sigilLayout
                 )
-            }
+            )
         }
     }
 

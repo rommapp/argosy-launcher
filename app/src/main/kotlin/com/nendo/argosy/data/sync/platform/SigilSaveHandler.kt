@@ -58,7 +58,7 @@ data class SigilRestoreTarget(val route: SigilRoute, val anchored: Boolean)
 sealed class SigilCollect {
     data object NotRouted : SigilCollect()
     data object Absent : SigilCollect()
-    data class Unreadable(val reason: String) : SigilCollect()
+    data class Unreadable(val reason: String, val damagedFile: String? = null) : SigilCollect()
     /**
      * [root] is the save root the unit was collected from. [pending] is the Sigil sync state this
      * collect produced; it is stored through [SigilSaveHandler.commit] once the unit reached RomM.
@@ -761,7 +761,10 @@ class SigilSaveHandler @Inject constructor(
         } catch (e: SigilException) {
             when (e.code) {
                 SigilException.NOT_FOUND -> SigilCollect.Absent
-                else -> SigilCollect.Unreadable(describe(e))
+                else -> SigilCollect.Unreadable(
+                    describe(e),
+                    damagedFile = e.problem.takeIf { e.code == SigilException.DAMAGED && it.isNotEmpty() }
+                )
             }
         }
     }

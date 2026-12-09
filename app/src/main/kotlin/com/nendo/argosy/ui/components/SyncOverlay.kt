@@ -236,7 +236,8 @@ private fun BlockedSyncContent(
 
     val showGrantPermission = isPermissionIssue && onGrantPermission != null
     val showOpenSettings = isAccessDenied && onOpenSettings != null
-    val showDisableSync = !showOpenSettings && onDisableSync != null
+    val showDisableSync = !showOpenSettings && onDisableSync != null &&
+        syncProgress !is SyncProgress.BlockedReason.SaveDamaged
 
     var nextIndex = 0
     val grantIndex = if (showGrantPermission) nextIndex++ else -1

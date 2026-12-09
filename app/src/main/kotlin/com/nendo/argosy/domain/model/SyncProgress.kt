@@ -70,6 +70,11 @@ sealed class SyncProgress {
             val path: String? = null,
             val platformSlug: String? = null
         ) : BlockedReason()
+
+        data class SaveDamaged(
+            override val emulatorName: String? = null,
+            val file: String
+        ) : BlockedReason()
     }
 
     val displayChannelName: String?

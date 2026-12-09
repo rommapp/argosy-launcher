@@ -231,6 +231,19 @@ class SessionEndCoordinatorTest {
         assertFalse(coordinator.sessionEndRunning.value)
     }
 
+    @Test
+    fun `a save Sigil found damaged names the file instead of blaming access`() = runTest {
+        val coordinator = coordinator()
+        coEvery { playSessionTracker.endSession() } returns
+            SessionEndResult.SaveUnreadable("/saves/test", emulatorId, damagedFile = "memcards/mcd001.ps2")
+
+        coordinator.endClosedSession().join()
+
+        val reason = coordinator.syncOverlayState.value?.syncProgress
+        assertTrue(reason is SyncProgress.BlockedReason.SaveDamaged)
+        assertEquals("memcards/mcd001.ps2", (reason as SyncProgress.BlockedReason.SaveDamaged).file)
+    }
+
     private fun endingClearsTheLiveSession(result: SessionEndResult) {
         every { EmulatorRegistry.getById(emulatorId) } returns mockk(relaxed = true)
         coEvery { playSessionTracker.endSession() } coAnswers {

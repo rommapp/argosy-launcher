@@ -235,7 +235,7 @@ class SaveSyncOrchestrator @Inject constructor(
             SaveLookup.Absent -> return@withContext RefreshOutcome.Unchanged
             is SaveLookup.Unreadable -> {
                 Logger.debug(TAG, "[SaveSync] REFRESH gameId=${game.id} | save location unreadable, leaving cache untouched | dir=${lookup.dirPath}")
-                saveAccessNotices.record(lookup.dirPath, emulatorId)
+                if (lookup.damagedFile == null) saveAccessNotices.record(lookup.dirPath, emulatorId)
                 return@withContext RefreshOutcome.Unreadable(lookup.dirPath)
             }
         }
@@ -418,7 +418,7 @@ class SaveSyncOrchestrator @Inject constructor(
                 return@withContext if (cacheManager.restoreSave(active.id, target, emulatorId)) DiskCheck.Restored else DiskCheck.Failed
             }
             is SaveLookup.Unreadable -> {
-                saveAccessNotices.record(lookup.dirPath, emulatorId)
+                if (lookup.damagedFile == null) saveAccessNotices.record(lookup.dirPath, emulatorId)
                 return@withContext DiskCheck.Unreadable(lookup.dirPath)
             }
         }

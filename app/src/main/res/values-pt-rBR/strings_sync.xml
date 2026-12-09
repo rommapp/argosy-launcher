@@ -28,6 +28,8 @@
     <string name="sync_blocked_access_denied_title">Acesso à pasta de saves bloqueado</string>
     <string name="sync_blocked_access_denied_detail">Seu dispositivo está bloqueando o acesso aos dados de save de %1$s. Isso pode ser devido a restrições do fabricante (Samsung, Xiaomi, etc.) ou a políticas de segurança.</string>
     <string name="sync_blocked_access_denied_switch_detail">Seu dispositivo está bloqueando o acesso aos dados de save de %1$s. Configure um caminho de saves externo em %2$s (fora de Android/data) e depois defina o mesmo caminho no Argosy.</string>
+    <string name="sync_blocked_save_damaged_title">Não foi possível ler o save</string>
+    <string name="sync_blocked_save_damaged_detail">O Argosy não consegue ler o conteúdo de %1$s, então o save desta sessão não foi sincronizado.</string>
     <string name="sync_blocked_access_denied_emulator_fallback">emulador</string>
     <string name="sync_blocked_access_denied_configure_fallback">o emulador</string>
 

@@ -943,6 +943,29 @@ class SavePathResolverDiscoveryTest {
         assertEquals(SaveLookup.Unreadable(root), lookup)
     }
 
+    @Test
+    fun `a save Sigil found damaged is reported unreadable with the damaged file`() = runTest {
+        val root = File(tempDir, "Android/data/com.armsx2/files").apply { mkdirs() }.absolutePath
+        val sigil = mockk<com.nendo.argosy.data.sync.platform.SigilSaveHandler>()
+        coEvery { saveHandlerRegistry.isSigilRoutedFor(1L, any(), "ps2", "armsx2_refresh") } returns true
+        every { saveHandlerRegistry.sigil } returns sigil
+        coEvery { sigil.route(1L, any()) } returns
+            com.nendo.argosy.data.sync.platform.SigilRoute("pcsx2_standalone", root, null, null)
+        coEvery { sigil.sharedLibretroRoot(any(), any()) } returns null
+        coEvery { sigil.collect(1L, any(), any()) } returns
+            com.nendo.argosy.data.sync.platform.SigilCollect.Unreadable(
+                "a save structure is damaged: memcards/mcd001.ps2",
+                damagedFile = "memcards/mcd001.ps2"
+            )
+
+        val lookup = resolver.discoverSavePathChecked(
+            emulatorId = "armsx2_refresh", gameTitle = "Ridge Racer V", platformSlug = "ps2",
+            romPath = "/roms/rrv.chd", gameId = 1L,
+        )
+
+        assertEquals(SaveLookup.Unreadable(root, "memcards/mcd001.ps2"), lookup)
+    }
+
     private fun storePspGame(): GameEntity = rommGame().copy(
         platformSlug = "psp", localPath = "/roms/masou.chd",
         titleId = "NPJH50804", saveId = "NPJH50804", titleIdLocked = true

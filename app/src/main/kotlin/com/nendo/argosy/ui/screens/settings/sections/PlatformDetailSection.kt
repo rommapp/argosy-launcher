@@ -959,7 +959,7 @@ fun PlatformDetailSection(
                             ?: stringResource(R.string.settings_platform_bios_install_fallback)
                     ),
                     isFocused = isFocused(item),
-                    onClick = { viewModel.distributeAllBios() }
+                    onClick = { viewModel.installBiosForPlatform(config.platform.slug, config.effectiveEmulatorId) }
                 )
                 is PlatformDetailItem.BiosCopy -> ActionPreference(
                     title = stringResource(item.labelRes),
@@ -969,13 +969,6 @@ fun PlatformDetailSection(
                     onClick = { viewModel.launchBiosCopyPicker(config.platform.slug) }
                 )
             }
-        }
-
-        if (uiState.bios.showDistributeResultModal) {
-            DistributeResultModal(
-                results = uiState.bios.distributeResults,
-                onDismiss = { viewModel.dismissDistributeResultModal() }
-            )
         }
 
         com.nendo.argosy.ui.primitives.ArgosyConfirmModalHost(

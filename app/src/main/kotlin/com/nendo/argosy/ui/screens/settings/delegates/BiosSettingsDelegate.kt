@@ -7,6 +7,7 @@ import com.nendo.argosy.core.notification.NotificationText
 import com.nendo.argosy.core.notification.NotificationType
 import com.nendo.argosy.core.notification.showError
 import com.nendo.argosy.data.emulator.EmulatorRegistry
+import com.nendo.argosy.data.platform.PlatformDefinitions
 import com.nendo.argosy.data.emulator.GpuDriverManager
 import com.nendo.argosy.data.local.dao.FirmwareDao
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
@@ -384,6 +385,40 @@ class BiosSettingsDelegate @Inject constructor(
                     deviceGpuName = if (shouldPromptGpuDriver) gpuDriverManager.getDeviceGpu() else null,
                     gpuDriverInfo = recommendedDriver?.let { driver -> GpuDriverInfo(name = driver.name) },
                     gpuDriverPromptFocusIndex = if (recommendedDriver == null) 1 else 0
+                )
+            }
+        }
+    }
+
+    fun installBiosForPlatform(scope: CoroutineScope, platformSlug: String, emulatorId: String?) {
+        if (_state.value.isDistributing) return
+        if (emulatorId == null || PlatformDefinitions.getCanonicalSlug(platformSlug) == "switch") {
+            distributeAllBios(scope)
+            return
+        }
+        scope.launch {
+            _state.update { it.copy(isDistributing = true) }
+            val copied = biosRepository.installBiosForPlatform(platformSlug, emulatorId)
+            val platformName = platformRepository.getAllPlatforms().find { it.slug == platformSlug }?.name ?: platformSlug
+            val failure = BiosRepository.DistributeFailure.INSTALL_FAILED.takeIf { copied == 0 }
+            val item = DistributeResultItem(
+                emulatorId = emulatorId,
+                emulatorName = EmulatorRegistry.getById(emulatorId)?.displayName ?: emulatorId,
+                platformResults = listOf(
+                    PlatformDistributeResult(
+                        platformSlug = platformSlug,
+                        platformName = platformName,
+                        filesCopied = copied,
+                        failureRes = failure?.labelRes,
+                        isNextStep = failure?.isNextStep ?: false
+                    )
+                )
+            )
+            _state.update {
+                it.copy(
+                    isDistributing = false,
+                    distributeResults = listOf(item),
+                    showDistributeResultModal = true
                 )
             }
         }

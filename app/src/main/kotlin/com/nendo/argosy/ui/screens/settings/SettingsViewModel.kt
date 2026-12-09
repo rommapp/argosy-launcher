@@ -2553,6 +2553,9 @@ class SettingsViewModel @Inject constructor(
 
     fun downloadAllBios() = biosDelegate.downloadAllBios(viewModelScope)
     fun distributeAllBios() = biosDelegate.distributeAllBios(viewModelScope)
+
+    fun installBiosForPlatform(platformSlug: String, emulatorId: String?) =
+        biosDelegate.installBiosForPlatform(viewModelScope, platformSlug, emulatorId)
     fun findLocalBios() = biosDelegate.findLocalBios(viewModelScope)
 
     fun openBiosFolderPicker() = biosDelegate.openFolderPicker(viewModelScope)

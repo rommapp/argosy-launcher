@@ -26,6 +26,7 @@ class NegotiateInventoryTest {
     private val saveCacheDao: SaveCacheDao = mockk(relaxed = true)
     private val gameDao: GameDao = mockk(relaxed = true)
     private val activeSaveRepository: ActiveSaveRepository = mockk(relaxed = true)
+    private val emulatorConfigDao: com.nendo.argosy.data.local.dao.EmulatorConfigDao = mockk(relaxed = true)
 
     private val inventory = NegotiateInventory(
         saveSyncDao = saveSyncDao,
@@ -35,8 +36,25 @@ class NegotiateInventoryTest {
         syncPreferencesRepository = mockk(relaxed = true),
         savePathResolver = mockk(relaxed = true),
         fal = mockk(relaxed = true) { every { exists(any()) } returns true },
-        liveSavePath = com.nendo.argosy.data.sync.fixtures.cachedPathAsStored()
+        liveSavePath = com.nendo.argosy.data.sync.fixtures.cachedPathAsStored(),
+        emulatorConfigDao = emulatorConfigDao
     )
+
+    private fun coreConfig(core: String) = com.nendo.argosy.data.local.entity.EmulatorConfigEntity(
+        platformId = 1L, gameId = gameId, packageName = "com.retroarch", displayName = "RetroArch",
+        coreName = core, isDefault = false
+    )
+
+    @Test
+    fun `a retroarch game on a core without save sync is left out and a synced core stays in`() = runTest {
+        coEvery { activeSaveRepository.getActiveRow(gameId) } returns active("local-hash")
+
+        coEvery { emulatorConfigDao.getByGameId(gameId) } returns coreConfig("mesen2")
+        assertEquals(emptyList<Any>(), inventory.build(secureSaves = true))
+
+        coEvery { emulatorConfigDao.getByGameId(gameId) } returns coreConfig("snes9x")
+        assertEquals(1, inventory.build(secureSaves = true).size)
+    }
 
     private val row = SaveSyncEntity(
         id = 1L, gameId = gameId, rommId = 100L, emulatorId = "retroarch", channelName = "autosave",
@@ -140,7 +158,8 @@ class NegotiateInventoryTest {
             syncPreferencesRepository = mockk(relaxed = true),
             savePathResolver = mockk(relaxed = true),
             fal = fal,
-            liveSavePath = com.nendo.argosy.data.sync.fixtures.launchingPackage("dev.eden.eden_emulator.nightly")
+            liveSavePath = com.nendo.argosy.data.sync.fixtures.launchingPackage("dev.eden.eden_emulator.nightly"),
+            emulatorConfigDao = emulatorConfigDao
         )
 
         val state = nightlyInventory.build(secureSaves = true).single()

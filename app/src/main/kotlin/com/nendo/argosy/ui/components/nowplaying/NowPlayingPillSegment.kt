@@ -73,7 +73,7 @@ data class NowPlayingPillUi(
 )
 
 fun nowPlayingPill(playback: AmbientPlaybackState, suppressed: Boolean): NowPlayingPillUi? {
-    if (suppressed || !playback.hasQueue) return null
+    if (suppressed || playback.userPaused || !playback.hasQueue) return null
     val title = playback.displayTitle?.takeIf { it.isNotBlank() } ?: return null
     return NowPlayingPillUi(
         title = title,

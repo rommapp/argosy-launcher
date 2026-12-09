@@ -79,19 +79,20 @@ object ArchiveExpansion {
     }
 
     /**
-     * Whether this download is expected to unpack into something larger than itself. Staging only
-     * pays for itself when there is an unpack step, so a bare rom or an arcade zip - which stays a
-     * zip - is left to write straight to its destination instead of being copied twice.
-     *
-     * A server-built multi-file archive always unpacks, whatever its name ends in: the folder name
-     * it is built from often carries a version number, which leaves the filename with a plausible
-     * extension that is nothing of the kind.
+     * Whether this download unpacks on disk: always for a server-built multi-file archive whatever
+     * its name ends in, never for a bare rom or for a zip or 7z on a platform that runs zips as
+     * roms, and for an NSZ or XCZ only when [decompressNsw] is set.
      */
-    fun expandsOnDisk(fileName: String, platformSlug: String, isMultiFileRom: Boolean): Boolean {
+    fun expandsOnDisk(
+        fileName: String,
+        platformSlug: String,
+        isMultiFileRom: Boolean,
+        decompressNsw: Boolean
+    ): Boolean {
         if (isMultiFileRom) return true
         val extension = fileName.substringAfterLast('.', "").lowercase()
         if (extension !in EXPANDING_EXTENSIONS) return false
-        if (extension == "nsz" || extension == "xcz") return true
+        if (extension in COMPRESSED_NSW_EXTENSIONS) return decompressNsw
         return !ZipExtractor.usesZipAsRomFormat(platformSlug)
     }
 

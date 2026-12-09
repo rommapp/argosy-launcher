@@ -160,7 +160,9 @@ class GameLauncher @Inject constructor(
     private val emulatorResolver: EmulatorResolver,
     private val keepAlivePolicy: com.nendo.argosy.data.emulator.background.KeepAlivePolicy,
     private val emulatorEditLocks: com.nendo.argosy.data.emulator.config.EmulatorEditLocks,
-    private val peanutsBuilds: dagger.Lazy<PeanutsBuilds>
+    private val peanutsBuilds: dagger.Lazy<PeanutsBuilds>,
+    private val steamSaveBackups: dagger.Lazy<com.nendo.argosy.data.sync.steam.SteamSaveBackupTriggers>,
+    private val retroArchConfigParser: RetroArchConfigParser
 ) {
     private val shellAmAvailable: Boolean by lazy {
         try {
@@ -351,6 +353,7 @@ class GameLauncher @Inject constructor(
         ps2MemcardGate(gameId, game, emulator)?.let { return it }
 
         biosGate(game, emulator)?.let { return it }
+        if (!emulator.launchConfig.isInProcess) placeMissingBios(game, emulator)
 
         consolidateExtContent(game, emulator)?.let { romFile = it }
 
@@ -725,6 +728,7 @@ class GameLauncher @Inject constructor(
             val intent = launcher.createLaunchIntent(steamAppId)
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             overlayWriter.recordPlayStart(game.id, Instant.now())
+            steamSaveBackups.get().onLaunch(game)
             Logger.info(TAG, "Launching Steam: appId=$steamAppId via ${launcher.displayName}")
             return LaunchResult.Success(intent)
         }
@@ -949,6 +953,17 @@ class GameLauncher @Inject constructor(
             platformName = game.platformSlug,
             cards = cards
         )
+    }
+
+    private suspend fun placeMissingBios(game: GameEntity, emulator: EmulatorDef) {
+        if (BiosPathRegistry.getEmulatorBiosPaths(emulator.id) == null) return
+        val configuredDir = if (emulator.id.startsWith(RETROARCH_ID_PREFIX)) {
+            retroArchConfigParser.parse(emulator.packageName)?.systemDirectory
+        } else {
+            null
+        }
+        runCatching { biosRepository.placeMissingBiosForLaunch(game.platformSlug, emulator.id, configuredDir) }
+            .onFailure { Logger.warn(TAG, "Could not place missing BIOS for ${emulator.id}: ${it.message}") }
     }
 
     private suspend fun biosGate(game: GameEntity, emulator: EmulatorDef): LaunchResult? {
@@ -2248,6 +2263,7 @@ class GameLauncher @Inject constructor(
 
     private companion object {
         const val PRIMARY_CACHE_KEY = "base"
+        const val RETROARCH_ID_PREFIX = "retroarch"
         fun variantCacheKey(fileId: Long) = "v$fileId"
         val UPDATE_DLC_SUFFIX = Regex("(?i)[ _-]+(update|dlc)([ _-]?\\d+)?$")
         val UPDATE_DLC_TAG = Regex("(?i)\\[(upd|update|dlc)]")

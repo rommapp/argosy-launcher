@@ -14,6 +14,8 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.YearMonth
 
@@ -58,13 +60,13 @@ class MonthlyRecapControllerTest {
     }
 
     @Test
-    fun `the card shows loading while the recap waits and the month is not marked until it is ready`() {
+    fun `nothing shows while the recap waits, and the card appears once it is ready`() {
         val pending = CompletableDeferred<MonthlyDigest>()
         coEvery { useCase(month, any()) } coAnswers { pending.await() }
 
         controller.onHomeShown()
 
-        assertEquals(MonthlyRecapCardState.Loading(month), controller.state.value)
+        assertNull(controller.state.value)
         coVerify(exactly = 0) { gate.markDigestShown(any()) }
 
         pending.complete(digest(sessionCount = 1))
@@ -74,15 +76,14 @@ class MonthlyRecapControllerTest {
     }
 
     @Test
-    fun `a failed load leaves the month eligible for the next home resume`() {
+    fun `a failed automatic load shows nothing and leaves the month eligible for the next home resume`() {
         coEvery { useCase(month, any()) } throws IllegalStateException("pull failed")
 
         controller.onHomeShown()
 
-        assertEquals(MonthlyRecapCardState.Failed(month), controller.state.value)
+        assertNull(controller.state.value)
         coVerify(exactly = 0) { gate.markDigestShown(any()) }
 
-        controller.close()
         coEvery { useCase(month, any()) } returns digest(sessionCount = 2)
         controller.onHomeShown()
 
@@ -91,13 +92,53 @@ class MonthlyRecapControllerTest {
     }
 
     @Test
-    fun `an empty load leaves the month eligible`() {
+    fun `an empty automatic load shows nothing and leaves the month eligible`() {
         coEvery { useCase(month, any()) } returns digest(sessionCount = 0)
 
         controller.onHomeShown()
 
-        assertEquals(MonthlyRecapCardState.Empty(month), controller.state.value)
+        assertNull(controller.state.value)
         coVerify(exactly = 0) { gate.markDigestShown(any()) }
+    }
+
+    @Test
+    fun `leaving home while the automatic recap loads never shows it`() {
+        val pending = CompletableDeferred<MonthlyDigest>()
+        coEvery { useCase(month, any()) } coAnswers { pending.await() }
+
+        controller.onHomeShown()
+        controller.onHomeHidden()
+        pending.complete(digest(sessionCount = 1))
+
+        assertNull(controller.state.value)
+        coVerify(exactly = 0) { gate.markDigestShown(any()) }
+    }
+
+    @Test
+    fun `a reopened month shows only once loaded, and says so when it is empty`() {
+        val pending = CompletableDeferred<MonthlyDigest>()
+        coEvery { useCase(any(), any()) } coAnswers { pending.await() }
+
+        controller.openLastMonth()
+
+        assertNull(controller.state.value)
+
+        pending.complete(digest(sessionCount = 0))
+
+        assertTrue(controller.state.value is MonthlyRecapCardState.Empty)
+    }
+
+    @Test
+    fun `reopening while the same month loads keeps the one load`() {
+        val pending = CompletableDeferred<MonthlyDigest>()
+        coEvery { useCase(any(), any()) } coAnswers { pending.await() }
+
+        controller.openLastMonth()
+        controller.openLastMonth()
+        pending.complete(digest(sessionCount = 2))
+
+        coVerify(exactly = 1) { useCase(any(), any()) }
+        assertTrue(controller.state.value is MonthlyRecapCardState.Ready)
     }
 
     @Test

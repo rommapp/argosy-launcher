@@ -289,6 +289,7 @@
 
     <string name="gamedetail_core_picker_title">选择核心</string>
     <string name="gamedetail_core_picker_subtitle">核心必须先在RetroArch中安装</string>
+    <string name="gamedetail_core_picker_no_save_sync_desc">不同步存档</string>
     <string name="gamedetail_core_picker_platform_default">使用平台默认值</string>
 
     <string name="gamedetail_emulator_picker_title">选择模拟器</string>
@@ -553,4 +554,28 @@
     <string name="gamedetail_footer_play_resume_game">继续游戏</string>
     <string name="gamedetail_footer_play_closing_game">正在保存</string>
     <string name="gamedetail_footer_close_game">关闭游戏</string>
+    <string name="gamedetail_more_options_steam_backups">Steam 云备份</string>
+    <string name="gamedetail_steam_backups_title">Steam 云备份</string>
+    <string name="gamedetail_steam_backups_back_up_now">立即备份</string>
+    <string name="gamedetail_steam_backups_backing_up">正在备份&#8230;</string>
+    <string name="gamedetail_steam_backups_empty">此设备上没有备份</string>
+    <string name="gamedetail_steam_backups_load_failed">无法读取此设备上的备份。请重新打开列表。</string>
+    <string name="gamedetail_steam_backups_result_backed_up">已备份</string>
+    <string name="gamedetail_steam_backups_result_current">已是最新</string>
+    <string name="gamedetail_steam_backups_result_no_cloud_files">Steam 云中没有此游戏的文件</string>
+    <string name="gamedetail_steam_backups_result_in_progress">已有备份正在进行</string>
+    <string name="gamedetail_steam_backups_result_not_connected">Steam 未连接。请登录 Steam 后重试。</string>
+    <string name="gamedetail_steam_backups_result_romm_signed_out">未登录 RomM 账户。请登录 RomM 后重试。</string>
+    <string name="gamedetail_steam_backups_result_not_on_server">此游戏尚未加入 RomM。请同步游戏库后重试。</string>
+    <string name="gamedetail_steam_backups_result_cloud_failed">无法读取 Steam Cloud。请检查网络连接后重试。</string>
+    <string name="gamedetail_steam_backups_result_cache_failed">无法在此设备上保存备份。请检查可用空间后重试。</string>
+    <string name="gamedetail_steam_backups_result_upload_failed">已保存在此设备上，未发送到 RomM。请检查 RomM 连接后重试。</string>
+    <string name="gamedetail_steam_backups_result_failed">备份失败。请检查 Steam 和 RomM 的连接后重试。</string>
+    <string name="gamedetail_steam_backups_delete_title">删除备份？</string>
+    <string name="gamedetail_steam_backups_delete_message">从此设备删除 %1$s 的备份。</string>
+    <string name="gamedetail_steam_backups_delete_confirm">删除</string>
+    <string name="gamedetail_steam_backups_delete_cancel">取消</string>
+    <string name="gamedetail_steam_backups_delete_failed">无法删除备份。请重试。</string>
+    <string name="gamedetail_steam_backups_hint_delete">删除</string>
+    <string name="gamedetail_steam_backups_delete_description">删除备份</string>
 </resources>

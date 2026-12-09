@@ -333,6 +333,7 @@
 
     <string name="gamedetail_core_picker_title">कोर चुनें</string>
     <string name="gamedetail_core_picker_subtitle">कोर पहले RetroArch में इंस्टॉल्ड होने चाहिए</string>
+    <string name="gamedetail_core_picker_no_save_sync_desc">सेव सिंक नहीं</string>
     <string name="gamedetail_core_picker_platform_default">प्लेटफ़ॉर्म डिफ़ॉल्ट इस्तेमाल करें</string>
 
     <string name="gamedetail_emulator_picker_title">एमुलेटर चुनें</string>
@@ -617,4 +618,28 @@
     <string name="gamedetail_footer_play_resume_game">फिर से खेलें</string>
     <string name="gamedetail_footer_play_closing_game">सेव हो रहा है</string>
     <string name="gamedetail_footer_close_game">गेम बंद करें</string>
+    <string name="gamedetail_more_options_steam_backups">Steam Cloud बैकअप</string>
+    <string name="gamedetail_steam_backups_title">Steam Cloud बैकअप</string>
+    <string name="gamedetail_steam_backups_back_up_now">अभी बैकअप लें</string>
+    <string name="gamedetail_steam_backups_backing_up">बैकअप हो रहा है&#8230;</string>
+    <string name="gamedetail_steam_backups_empty">इस डिवाइस पर कोई बैकअप नहीं है</string>
+    <string name="gamedetail_steam_backups_load_failed">इस डिवाइस के बैकअप पढ़े नहीं जा सके। सूची को फिर से खोलें।</string>
+    <string name="gamedetail_steam_backups_result_backed_up">बैकअप हो गया</string>
+    <string name="gamedetail_steam_backups_result_current">पहले से अद्यतन है</string>
+    <string name="gamedetail_steam_backups_result_no_cloud_files">Steam Cloud में इस गेम की कोई फ़ाइल नहीं है</string>
+    <string name="gamedetail_steam_backups_result_in_progress">एक बैकअप पहले से चल रहा है</string>
+    <string name="gamedetail_steam_backups_result_not_connected">Steam कनेक्ट नहीं है। Steam में लॉग इन करें और फिर से कोशिश करें।</string>
+    <string name="gamedetail_steam_backups_result_romm_signed_out">कोई RomM खाता साइन इन नहीं है। RomM में साइन इन करें और फिर से कोशिश करें।</string>
+    <string name="gamedetail_steam_backups_result_not_on_server">यह गेम अभी RomM पर नहीं है। लाइब्रेरी सिंक करें और फिर से कोशिश करें।</string>
+    <string name="gamedetail_steam_backups_result_cloud_failed">Steam Cloud पढ़ा नहीं जा सका। कनेक्शन जाँचें और फिर से कोशिश करें।</string>
+    <string name="gamedetail_steam_backups_result_cache_failed">बैकअप इस डिवाइस पर सहेजा नहीं जा सका। खाली जगह जाँचें और फिर से कोशिश करें।</string>
+    <string name="gamedetail_steam_backups_result_upload_failed">इस डिवाइस पर रखा गया, RomM को नहीं भेजा गया। RomM कनेक्शन जाँचें और फिर से कोशिश करें।</string>
+    <string name="gamedetail_steam_backups_result_failed">बैकअप विफल रहा। Steam और RomM कनेक्शन जाँचें और फिर से कोशिश करें।</string>
+    <string name="gamedetail_steam_backups_delete_title">बैकअप हटाएँ?</string>
+    <string name="gamedetail_steam_backups_delete_message">%1$s का बैकअप इस डिवाइस से हटाता है।</string>
+    <string name="gamedetail_steam_backups_delete_confirm">हटाएँ</string>
+    <string name="gamedetail_steam_backups_delete_cancel">रद्द करें</string>
+    <string name="gamedetail_steam_backups_delete_failed">बैकअप हटाया नहीं जा सका। फिर से कोशिश करें।</string>
+    <string name="gamedetail_steam_backups_hint_delete">हटाएँ</string>
+    <string name="gamedetail_steam_backups_delete_description">बैकअप हटाएँ</string>
 </resources>

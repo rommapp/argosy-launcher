@@ -216,6 +216,7 @@ fun HomeScreen(
     onNavigateToApps: () -> Unit = {},
     onPlayMedia: (itemId: String, startOver: Boolean) -> Unit = { _, _ -> },
     onMediaSelect: (String) -> Unit = {},
+    onOpenGameAchievements: (gameId: Long, achievementRaId: Long?) -> Unit = { _, _ -> },
     videoPreviewBlocked: Boolean = false,
     viewModel: HomeViewModel = hiltViewModel()
 ) {
@@ -363,6 +364,7 @@ fun HomeScreen(
                 HomeEvent.NavigateToApps -> onNavigateToApps()
                 is HomeEvent.PlayMedia -> onPlayMedia(event.itemId, event.startOver)
                 is HomeEvent.NavigateToMediaDetail -> onMediaSelect(event.itemId)
+                is HomeEvent.OpenGameAchievements -> onOpenGameAchievements(event.gameId, event.achievementRaId)
             }
         }
     }
@@ -1054,9 +1056,9 @@ fun HomeScreen(
                                         viewModel.holdGridCell()
                                     }
                                 },
-                                onBadgeTap = { index ->
+                                onBadgeTap = { tileId, index ->
                                     viewModel.releaseAppBar()
-                                    viewModel.engageRaTileAt(index)
+                                    viewModel.openRaTileBadge(tileId, index)
                                 },
                                 onBandTap = {
                                     viewModel.releaseAppBar()
@@ -1296,14 +1298,6 @@ fun HomeScreen(
                                 InputButton.LB_RB to stringResource(R.string.home_footer_grid_stack_jump),
                                 InputButton.B to stringResource(R.string.home_footer_grid_stack_leave)
                             )
-                            grid.engagedRaTile -> listOf(
-                                InputButton.DPAD_HORIZONTAL to
-                                    stringResource(R.string.home_footer_grid_engaged_browse),
-                                InputButton.A to
-                                    stringResource(R.string.home_footer_grid_engaged_details),
-                                InputButton.B to
-                                    stringResource(R.string.home_footer_grid_engaged_back)
-                            )
                             grid.engagedTileId != null -> listOfNotNull(
                                 InputButton.A to if (grid.engagedPaused) {
                                     stringResource(R.string.home_footer_grid_engaged_play)
@@ -1355,7 +1349,7 @@ fun HomeScreen(
                                 if (feature?.kind == com.nendo.argosy.domain.model.FeatureTileKind.RANDOM_GAME) {
                                     add(InputButton.Y to gridRerollLabel)
                                 }
-                                if (grid.browsesFocusedRaTileOnSecondary) {
+                                if (grid.opensRaAchievementsOnSecondary) {
                                     add(InputButton.Y to gridRaBrowseLabel)
                                 }
                                 if (grid.focusedGameId != null) {

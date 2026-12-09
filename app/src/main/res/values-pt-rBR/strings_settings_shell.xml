@@ -181,6 +181,9 @@
     <string name="settings_shell_header_frame_picker">SELECIONAR FRAME</string>
     <string name="settings_shell_header_permissions">Permissões</string>
     <string name="settings_shell_header_drivers">Drivers de GPU</string>
+    <string name="settings_shell_header_performance_profiles">PERFIS DE DESEMPENHO</string>
+    <string name="settings_shell_header_performance_profile_fallback">PERFIL</string>
+    <string name="settings_shell_footer_performance_profile_options">Opções</string>
     <string name="settings_shell_header_about">Sobre</string>
     <string name="settings_shell_header_social">Redes sociais</string>
     <string name="settings_shell_header_network">Rede e Bluetooth</string>

@@ -38,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -60,7 +61,9 @@ import com.nendo.argosy.ui.quickmenu.components.QuickMenuContentActions
 import com.nendo.argosy.ui.quickmenu.components.QuickMenuTabStrip
 import com.nendo.argosy.ui.quickmenu.components.TabStripPlacement
 import com.nendo.argosy.ui.quickmenu.components.dismissOnSwipeDown
+import com.nendo.argosy.ui.quickmenu.components.hintLabelRes
 import com.nendo.argosy.ui.quickmenu.components.labelRes
+import com.nendo.argosy.ui.quickmenu.components.randomPrimaryAction
 import com.nendo.argosy.ui.quickmenu.components.sectionSwipe
 import com.nendo.argosy.ui.screens.search.searchUsesPresentation
 import com.nendo.argosy.ui.theme.AspectRatioClass
@@ -104,6 +107,8 @@ fun QuickMenuOverlay(
         else -> QuickMenuFormFactor.LANDSCAPE
     }
     LaunchedEffect(formFactor) { viewModel.setFormFactor(formFactor) }
+    val mini = LocalConfiguration.current.screenWidthDp < QuickMenuTokens.miniMaxWidthDp
+    LaunchedEffect(mini) { viewModel.setMini(mini) }
     val downloadIndicators by viewModel.downloadIndicators.collectAsState()
 
     val handler = remember(viewModel, onGameSelect, onGamePlay, onOpenSearch, closeQuickMenu) {
@@ -121,6 +126,7 @@ fun QuickMenuOverlay(
         when (button) {
             InputButton.X -> handler.onContextMenu()
             InputButton.Y -> handler.onSecondaryAction()
+            InputButton.START -> handler.onMenu()
             else -> Unit
         }
     }
@@ -448,13 +454,23 @@ private fun quickMenuHints(uiState: QuickMenuUiState): List<Pair<InputButton, St
     val removeHint = stringResource(R.string.ui_quick_menu_favorites_hint_remove)
     val restoreFavoriteHint = stringResource(R.string.ui_quick_menu_favorites_hint_restore)
     val detailsHint = stringResource(R.string.ui_quick_menu_recent_hint_details)
+    val randomDetailsHint = stringResource(R.string.ui_quick_menu_random_hint_details)
+    val randomPick = uiState.random.current
+    val randomPrimaryHint = stringResource(
+        randomPrimaryAction(randomPick, randomPick != null && LocalRunningGames.current.isRunning(randomPick.id)).hintLabelRes
+    )
 
     return buildList {
         if (uiState.isTouchMode || uiState.picker != null || uiState.actionsMenu != null) return@buildList
         val game = uiState.actionGame() ?: return@buildList
         val favorite = InputButton.Y to if (game.isFavorite) unfavoriteHint else favoriteHint
         when (uiState.selectedOrb) {
-            QuickMenuOrb.SEARCH, QuickMenuOrb.RANDOM -> Unit
+            QuickMenuOrb.SEARCH -> Unit
+            QuickMenuOrb.RANDOM -> if (uiState.mini) {
+                if (uiState.random.isEnabled(RandomStop.PLAY)) add(InputButton.START to randomPrimaryHint)
+                add(InputButton.X to randomDetailsHint)
+                add(favorite)
+            }
             QuickMenuOrb.MOST_PLAYED -> add(favorite)
             QuickMenuOrb.TOP_UNPLAYED -> {
                 add(favorite)

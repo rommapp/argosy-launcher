@@ -272,7 +272,8 @@ class CrossEmulatorSaveMigrator @Inject constructor(
             SaveSyncOrchestrator.DiskCheck.Matches -> Outcome.AlreadyPlaced
             SaveSyncOrchestrator.DiskCheck.Adopted -> Outcome.Adopted
             SaveSyncOrchestrator.DiskCheck.Untouched -> Outcome.Untouched
-            SaveSyncOrchestrator.DiskCheck.Failed -> refuse(launch, onFailure)
+            SaveSyncOrchestrator.DiskCheck.Failed,
+            SaveSyncOrchestrator.DiskCheck.NoEmulatorUser -> refuse(launch, onFailure)
             is SaveSyncOrchestrator.DiskCheck.Unreadable -> refuse(launch, Refusal.UNREADABLE)
         }
     }

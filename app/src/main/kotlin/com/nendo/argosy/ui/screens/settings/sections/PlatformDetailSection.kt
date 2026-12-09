@@ -12,7 +12,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Gamepad
@@ -29,8 +31,10 @@ import com.nendo.argosy.data.preferences.EmulatorDisplayTarget
 import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.ui.common.resolve
 import com.nendo.argosy.ui.common.sourceLabelsWhereShared
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.ui.Alignment
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -151,6 +155,8 @@ internal sealed class PlatformDetailItem(
     )
     data object CombineContent :
         Row("combine_content", "sync", R.string.settings_platform_combine_content_title, { it.showCombineContent })
+    data object DecompressNsw :
+        Row("decompress_nsw", "sync", R.string.settings_platform_decompress_nsw_title, { it.showDecompressNsw })
     data object SyncNow : Row(
         "sync_now", "sync", R.string.settings_platform_sync_now_title,
         { it.syncEnabled && it.serverConfigured }
@@ -200,7 +206,7 @@ internal sealed class PlatformDetailItem(
                 Header("header_bios", "bios", R.string.settings_platform_section_bios, { it.hasBios && !it.isAndroid }),
                 InfoItem("info_bios_status", "bios", { it.hasBios && !it.isAndroid }), BiosDownload, BiosInstall, BiosCopy,
                 Header("header_sync", "sync", R.string.settings_platform_section_sync),
-                SyncToggle, SyncNow, SkipFullSync, DownloadDefaults, CombineContent,
+                SyncToggle, SyncNow, SkipFullSync, DownloadDefaults, CombineContent, DecompressNsw,
                 InfoItem("info_custom_emulator_warnings", "sync", { it.hasCustomEmulatorWarnings && !it.isAndroid }),
                 InfoItem("info_package_path", "sync", { it.showSavePath && !it.isBuiltin && !it.isRetroArch }),
                 RomPath, SavePath, MemoryCard, StatePath,
@@ -228,6 +234,7 @@ internal data class PlatformDetailVisibility(
     val canDistribute: Boolean = false,
     val showMemoryCard: Boolean = false,
     val showCombineContent: Boolean = false,
+    val showDecompressNsw: Boolean = false,
     val showEmulatorOptions: Boolean = false,
     val showPeanutsBuildFolder: Boolean = false,
     val serverConfigured: Boolean = false,
@@ -281,6 +288,8 @@ internal data class PlatformDetailVisibility(
                 .isNswPlatform(config.platform.slug) &&
                 com.nendo.argosy.data.emulator.EmulatorRegistry
                     .familyBaseIdFor(config.effectiveEmulatorId ?: "") == "eden",
+            showDecompressNsw = com.nendo.argosy.data.download.ZipExtractor
+                .isNswPlatform(config.platform.slug),
             showEmulatorOptions = config.effectiveEmulatorPackage != null &&
                 !config.effectiveEmulatorIsRetroArch &&
                 config.effectiveEmulatorId
@@ -491,6 +500,9 @@ fun PlatformDetailSection(
                     val currentCoreIndex = config.availableCores
                         .indexOfFirst { it.id == config.selectedCore }
                         .takeIf { it >= 0 } ?: 0
+                    val coreSkipsSaveSync = config.effectiveEmulatorIsRetroArch &&
+                        (config.selectedCore ?: config.availableCores.firstOrNull()?.id)
+                            ?.let { !EmulatorRegistry.retroArchCoreSyncsSaves(it) } == true
                     CyclePreference(
                         title = stringResource(item.labelRes),
                         value = config.availableCores
@@ -502,16 +514,31 @@ fun PlatformDetailSection(
                         options = remember(config.availableCores) { config.availableCores.map { it.displayName } },
                         onSelect = { viewModel.cycleCoreForPlatform(config, it - currentCoreIndex) },
                         pickerRequestToken = pickerToken(item),
-                        valueFooter = if (platformHasNetplay) {
+                        valueFooter = if (platformHasNetplay || coreSkipsSaveSync) {
                             {
-                                CoreTag(
-                                    text = stringResource(R.string.settings_platform_core_netplay_tag),
-                                    color = if (activeNetplay) {
-                                        LocalLauncherTheme.current.semanticColors.success
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    if (coreSkipsSaveSync) {
+                                        Icon(
+                                            imageVector = Icons.Default.CloudOff,
+                                            contentDescription = stringResource(R.string.settings_platform_core_no_save_sync_desc),
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.size(Dimens.iconSm)
+                                        )
                                     }
-                                )
+                                    if (platformHasNetplay) {
+                                        CoreTag(
+                                            text = stringResource(R.string.settings_platform_core_netplay_tag),
+                                            color = if (activeNetplay) {
+                                                LocalLauncherTheme.current.semanticColors.success
+                                            } else {
+                                                MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
+                                            }
+                                        )
+                                    }
+                                }
                             }
                         } else null
                     )
@@ -887,6 +914,13 @@ fun PlatformDetailSection(
                     isFocused = isFocused(item),
                     onToggle = { viewModel.togglePlatformCombineContent(config.platform.id, it) }
                 )
+                is PlatformDetailItem.DecompressNsw -> SwitchPreference(
+                    title = stringResource(item.labelRes),
+                    subtitle = stringResource(R.string.settings_platform_decompress_nsw_subtitle),
+                    isEnabled = storageConfig?.decompressNsw ?: true,
+                    isFocused = isFocused(item),
+                    onToggle = { viewModel.togglePlatformDecompressNsw(config.platform.id, it) }
+                )
                 is PlatformDetailItem.SyncNow -> {
                     val isBusy = config.platform.id in uiState.storage.busyPlatformIds ||
                         uiState.storage.isLibrarySyncing
@@ -964,7 +998,7 @@ fun PlatformDetailSection(
                             ?: stringResource(R.string.settings_platform_bios_install_fallback)
                     ),
                     isFocused = isFocused(item),
-                    onClick = { viewModel.distributeAllBios() }
+                    onClick = { viewModel.installBiosForPlatform(config.platform.slug, config.effectiveEmulatorId) }
                 )
                 is PlatformDetailItem.BiosCopy -> ActionPreference(
                     title = stringResource(item.labelRes),
@@ -974,13 +1008,6 @@ fun PlatformDetailSection(
                     onClick = { viewModel.launchBiosCopyPicker(config.platform.slug) }
                 )
             }
-        }
-
-        if (uiState.bios.showDistributeResultModal) {
-            DistributeResultModal(
-                results = uiState.bios.distributeResults,
-                onDismiss = { viewModel.dismissDistributeResultModal() }
-            )
         }
 
         com.nendo.argosy.ui.primitives.ArgosyConfirmModalHost(

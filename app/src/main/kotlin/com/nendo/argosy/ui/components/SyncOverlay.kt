@@ -236,7 +236,8 @@ private fun BlockedSyncContent(
 
     val showGrantPermission = isPermissionIssue && onGrantPermission != null
     val showOpenSettings = isAccessDenied && onOpenSettings != null
-    val showDisableSync = !showOpenSettings && onDisableSync != null
+    val showDisableSync = !showOpenSettings && onDisableSync != null &&
+        syncProgress !is SyncProgress.BlockedReason.SaveDamaged
 
     var nextIndex = 0
     val grantIndex = if (showGrantPermission) nextIndex++ else -1
@@ -460,6 +461,28 @@ internal fun SnapshotConflictContent(
                 onClick = { onChoice(choice) }
             )
         },
+        focusIndex = focusIndex,
+        onCancel = onCancelLaunch
+    )
+}
+
+@Composable
+internal fun NoEmulatorUserContent(
+    gameTitle: String,
+    focusIndex: Int,
+    onLaunchWithoutSync: () -> Unit,
+    onCancelLaunch: () -> Unit
+) {
+    LaunchQuestionCard(
+        title = stringResource(R.string.ui_sync_overlay_no_emulator_user_title),
+        message = stringResource(R.string.ui_sync_overlay_no_emulator_user_message, gameTitle),
+        choices = listOf(
+            LaunchQuestionChoice(
+                label = stringResource(R.string.ui_sync_overlay_restore_failed_launch),
+                description = stringResource(R.string.ui_sync_overlay_no_emulator_user_launch_subtitle),
+                onClick = onLaunchWithoutSync
+            )
+        ),
         focusIndex = focusIndex,
         onCancel = onCancelLaunch
     )

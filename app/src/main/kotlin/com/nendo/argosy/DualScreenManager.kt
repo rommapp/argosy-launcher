@@ -989,7 +989,7 @@ class DualScreenManager(
     val dashboardReader = com.nendo.argosy.ui.screens.gamedetail.components.DocumentReaderController(
         scope = dashboardScope,
         loader = gameDocumentLoader,
-        romMRepository = romMRepository,
+        remote = com.nendo.argosy.ui.screens.gamedetail.components.RomMDocumentRemote(gameRepository, romMRepository),
         highlightStore = documentHighlightStore
     ).also { reader ->
         dashboardScope.launch {

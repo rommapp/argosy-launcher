@@ -43,7 +43,7 @@ private const val BUILTIN_GC_SUBDIR = "User/GC"
 sealed interface SaveLookup {
     data class Found(val path: String) : SaveLookup
     data object Absent : SaveLookup
-    data class Unreadable(val dirPath: String) : SaveLookup
+    data class Unreadable(val dirPath: String, val damagedFile: String? = null) : SaveLookup
 }
 
 @Singleton
@@ -100,6 +100,7 @@ class SavePathResolver @Inject constructor(
         var selectedMemcardForLog: String? = null
         var savePathOverrideForLog: String? = null
         var unreadableSigilRoot: String? = null
+        var damagedSigilFile: String? = null
         val sharedRoot = gameId
             ?.takeIf { emulatorId in PlatformSaveHandlerRegistry.UNIT_EMULATOR_IDS }
             ?.let { saveHandlerRegistry.sigil.sharedLibretroRoot(it, emulatorId) }
@@ -112,7 +113,10 @@ class SavePathResolver @Inject constructor(
                 selectedMemcardForLog = selectedCard
                 savePathOverrideForLog = override
             },
-            onSigilUnreadable = { unreadableSigilRoot = it }
+            onSigilUnreadable = { root, damaged ->
+                unreadableSigilRoot = root
+                damagedSigilFile = damaged
+            }
         ) ?: libretroSigilRoot(gameId, emulatorId)?.also { decision = "sigil-volume" }
         if (gameId != null) {
             SaveDebugLogger.logDiscoverPath(
@@ -131,7 +135,7 @@ class SavePathResolver @Inject constructor(
         val unreadable = unreadableSigilRoot
         return when {
             result != null -> SaveLookup.Found(result)
-            unreadable != null -> SaveLookup.Unreadable(unreadable)
+            unreadable != null -> SaveLookup.Unreadable(unreadable, damagedSigilFile)
             else -> SaveLookup.Absent
         }
     }
@@ -240,7 +244,7 @@ class SavePathResolver @Inject constructor(
         emulatorPackage: String? = null,
         gameId: Long? = null,
         onDecision: (String, String?, String?) -> Unit = { _, _, _ -> },
-        onSigilUnreadable: (String) -> Unit = {}
+        onSigilUnreadable: (String, String?) -> Unit = { _, _ -> }
     ): String? = withContext(Dispatchers.IO) {
         if (emulatorId == "default" || emulatorId.isBlank()) {
             Logger.warn(TAG, "[SaveSync] DISCOVER | Invalid emulatorId='$emulatorId' | game=$gameTitle, platform=$platformSlug")
@@ -262,7 +266,7 @@ class SavePathResolver @Inject constructor(
             val collected = if (root != null) sigil.collect(gameId, config.emulatorId) else SigilCollect.NotRouted
             if (root != null && collected is SigilCollect.Unreadable) {
                 Logger.warn(TAG, "[SaveSync] DISCOVER | Sigil could not read the save root | root=$root, reason=${collected.reason}")
-                onSigilUnreadable(root)
+                onSigilUnreadable(root, collected.damagedFile)
             }
             val decision = when (collected) {
                 is SigilCollect.Found -> "sigil"

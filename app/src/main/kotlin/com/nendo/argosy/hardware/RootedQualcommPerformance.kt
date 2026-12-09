@@ -146,12 +146,9 @@ internal class RootedQualcommPerformance(
             "[ -e $samsungMin ] && echo ${profile.gpuMinHz / HZ_PER_MHZ} > $samsungMin"
         )
         val devfreqMin = path("$GPU/devfreq/min_freq")
-        val kgsl = listOf(
-            "echo ${tables.gpuHz.first()} > $devfreqMin",
-            "echo ${profile.gpuMaxHz} > ${path("$GPU/devfreq/max_freq")}",
-            "echo ${profile.gpuMaxHz} > ${path("$GPU/max_gpuclk")}",
+        val kgsl = listOf("echo ${tables.gpuHz.first()} > $devfreqMin") +
+            GpuCeiling.commands(path(GPU), profile.gpuMaxHz) +
             "echo ${profile.gpuMinHz} > $devfreqMin"
-        )
         return cpu + samsung + kgsl
     }
 
@@ -183,7 +180,7 @@ internal class RootedQualcommPerformance(
             return RootedQualcommPerformance(root, runner, tables)
         }
 
-        private fun readTables(root: File): QualcommClockTables? {
+        internal fun readTables(root: File): QualcommClockTables? {
             val policyIds = File(root, CPUFREQ).listFiles()
                 ?.mapNotNull { POLICY.matchEntire(it.name)?.groupValues?.get(1)?.toIntOrNull() }
                 ?.sorted()
@@ -197,13 +194,15 @@ internal class RootedQualcommPerformance(
 
         private fun readPolicyTable(root: File, id: Int): CpuPolicyTable? {
             val dir = File(root, "$CPUFREQ/policy$id")
-            val min = readNumbers(File(dir, "cpuinfo_min_freq")).firstOrNull() ?: return null
-            val max = readNumbers(File(dir, "cpuinfo_max_freq")).firstOrNull() ?: return null
-            val steps = (readNumbers(File(dir, "scaling_available_frequencies")) + min + max)
-                .filter { it in min..max }
+            val min = readNumbers(File(dir, "cpuinfo_min_freq")).firstOrNull()
+            val max = readNumbers(File(dir, "cpuinfo_max_freq")).firstOrNull()
+            val listed = readNumbers(File(dir, "scaling_available_frequencies")) +
+                readNumbers(File(dir, "scaling_boost_frequencies"))
+            val steps = (listed + listOfNotNull(min, max))
+                .filter { (min == null || it >= min) && (max == null || it <= max) }
                 .distinct()
                 .sorted()
-            return CpuPolicyTable(id, steps)
+            return steps.takeIf { it.isNotEmpty() }?.let { CpuPolicyTable(id, it) }
         }
 
         private fun readNumbers(file: File): List<Int> =

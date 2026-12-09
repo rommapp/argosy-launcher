@@ -378,6 +378,7 @@ object ComponentDefaults {
         const val coverThumbWidthDp = 44
         const val coverThumbHeightDp = 60
         const val coverWashAlpha = 0.78f
+        const val panelAlpha = 0.45f
         const val railHeightDp = 6
         const val railGapDp = 1
         const val railMaxSegments = 120
@@ -861,6 +862,7 @@ object ComponentDefaults {
         const val dragHandleWidthDp = 36
         const val dragHandleHeightDp = 4
         const val groupLabelHeightDp = 24
+        const val miniMaxWidthDp = 720
     }
 
     object FrostedSurface {

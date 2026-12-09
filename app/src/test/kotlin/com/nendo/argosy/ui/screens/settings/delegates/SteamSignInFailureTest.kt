@@ -5,10 +5,10 @@ import com.nendo.argosy.R
 import com.nendo.argosy.data.steam.LibrarySyncState
 import com.nendo.argosy.data.steam.QrAuthState
 import com.nendo.argosy.data.steam.SteamAuthManager
+import com.nendo.argosy.data.steam.SteamConnectionManager
 import com.nendo.argosy.data.steam.SteamConnectionState
+import com.nendo.argosy.data.steam.SteamConnectionStatus
 import com.nendo.argosy.data.steam.SteamLibraryManager
-import com.nendo.argosy.data.steam.SteamService
-import com.nendo.argosy.data.steam.SteamServiceState
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -26,9 +26,9 @@ import org.junit.Test
 class SteamSignInFailureTest {
 
     private val scope = TestScope(StandardTestDispatcher())
-    private val serviceState = MutableStateFlow(SteamServiceState())
-    private val service: SteamService = mockk(relaxed = true) {
-        every { state } returns serviceState
+    private val connectionStatus = MutableStateFlow(SteamConnectionStatus())
+    private val connection: SteamConnectionManager = mockk(relaxed = true) {
+        every { status } returns connectionStatus
     }
     private val authManager: SteamAuthManager = mockk(relaxed = true) {
         every { qrAuthState } returns MutableStateFlow<QrAuthState>(QrAuthState.Idle)
@@ -52,22 +52,23 @@ class SteamSignInFailureTest {
         steamIgdbResolver = mockk(relaxed = true),
         steamPathResolver = mockk(relaxed = true),
         storagePrefs = mockk(relaxed = true),
-        gameNativeStoreSync = mockk(relaxed = true)
+        gameNativeStoreSync = mockk(relaxed = true),
+        steamConnection = connection
     )
 
     private fun startSignIn() {
-        delegate.bindService(service, scope)
+        delegate.observeConnection(scope)
         delegate.connectToSteam(context, scope)
         scope.runCurrent()
     }
 
     @Test
-    fun `a drop the service gives up on ends in an error`() {
+    fun `a drop the connection gives up on ends in an error`() {
         startSignIn()
 
-        serviceState.value = SteamServiceState(connectionState = SteamConnectionState.CONNECTING)
+        connectionStatus.value = SteamConnectionStatus(connectionState = SteamConnectionState.CONNECTING)
         scope.runCurrent()
-        serviceState.value = SteamServiceState(
+        connectionStatus.value = SteamConnectionStatus(
             connectionState = SteamConnectionState.DISCONNECTED,
             error = "Connection lost"
         )
@@ -78,16 +79,16 @@ class SteamSignInFailureTest {
     }
 
     @Test
-    fun `a drop the service reconnects from still reaches the QR`() {
+    fun `a drop the connection reconnects from still reaches the QR`() {
         startSignIn()
 
-        serviceState.value = SteamServiceState(connectionState = SteamConnectionState.CONNECTING)
+        connectionStatus.value = SteamConnectionStatus(connectionState = SteamConnectionState.CONNECTING)
         scope.runCurrent()
-        serviceState.value = SteamServiceState(connectionState = SteamConnectionState.DISCONNECTED)
+        connectionStatus.value = SteamConnectionStatus(connectionState = SteamConnectionState.DISCONNECTED)
         scope.runCurrent()
-        serviceState.value = SteamServiceState(connectionState = SteamConnectionState.CONNECTING)
+        connectionStatus.value = SteamConnectionStatus(connectionState = SteamConnectionState.CONNECTING)
         scope.runCurrent()
-        serviceState.value = SteamServiceState(connectionState = SteamConnectionState.CONNECTED)
+        connectionStatus.value = SteamConnectionStatus(connectionState = SteamConnectionState.CONNECTED)
         scope.runCurrent()
 
         verify(exactly = 1) { authManager.startQrAuth() }
@@ -96,7 +97,7 @@ class SteamSignInFailureTest {
 
     @Test
     fun `an error left from before the attempt does not fail it`() {
-        serviceState.value = SteamServiceState(
+        connectionStatus.value = SteamConnectionStatus(
             connectionState = SteamConnectionState.DISCONNECTED,
             error = "Connection lost"
         )
@@ -109,7 +110,7 @@ class SteamSignInFailureTest {
     @Test
     fun `no connection within the timeout ends in an error`() {
         startSignIn()
-        serviceState.value = SteamServiceState(connectionState = SteamConnectionState.CONNECTING)
+        connectionStatus.value = SteamConnectionStatus(connectionState = SteamConnectionState.CONNECTING)
         scope.runCurrent()
 
         scope.advanceTimeBy(TIMEOUT_MS + 1)
@@ -122,7 +123,7 @@ class SteamSignInFailureTest {
     @Test
     fun `a connection in time starts the QR and the timeout never fires`() {
         startSignIn()
-        serviceState.value = SteamServiceState(connectionState = SteamConnectionState.CONNECTED)
+        connectionStatus.value = SteamConnectionStatus(connectionState = SteamConnectionState.CONNECTED)
         scope.runCurrent()
 
         scope.advanceTimeBy(TIMEOUT_MS + 1)

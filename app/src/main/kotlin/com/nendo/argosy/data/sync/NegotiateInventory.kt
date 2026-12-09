@@ -1,5 +1,7 @@
 package com.nendo.argosy.data.sync
 
+import com.nendo.argosy.data.emulator.RetroArchPathResolver
+import com.nendo.argosy.data.local.dao.EmulatorConfigDao
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.SaveCacheDao
 import com.nendo.argosy.data.local.dao.SaveSyncDao
@@ -25,7 +27,8 @@ class NegotiateInventory @Inject constructor(
     private val syncPreferencesRepository: SyncPreferencesRepository,
     private val savePathResolver: SavePathResolver,
     private val fal: FileAccessLayer,
-    private val liveSavePath: LiveSavePath
+    private val liveSavePath: LiveSavePath,
+    private val emulatorConfigDao: EmulatorConfigDao
 ) {
     suspend fun build(secureSaves: Boolean, gameId: Long? = null): List<LocalSaveState> {
         val ownerUserId = syncPreferencesRepository.getRommUserId()
@@ -40,6 +43,11 @@ class NegotiateInventory @Inject constructor(
             if (channel != null && STATE_SLOT.containsMatchIn(channel)) return@mapNotNull null
             val game = gameDao.getById(row.gameId) ?: return@mapNotNull null
             val romPath = game.localPath ?: return@mapNotNull null
+            if (RetroArchPathResolver.isRetroArch(row.emulatorId)) {
+                val core = emulatorConfigDao.getByGameId(game.id)?.coreName
+                    ?: emulatorConfigDao.getDefaultForPlatform(game.platformId)?.coreName
+                if (!RetroArchPathResolver.syncsSaves(row.emulatorId, core, game.platformSlug)) return@mapNotNull null
+            }
             val path = livePaths.currentLocalSavePath(row, game) ?: return@mapNotNull null
             val slot = SaveSyncApiClient.syncKeyOf(channel)
             val fileName = SaveSyncApiClient.computeUploadFileName(

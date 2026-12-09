@@ -138,6 +138,9 @@
     <string name="settings_shell_header_frame_picker">SELECCIONAR MARCO</string>
     <string name="settings_shell_header_permissions">PERMISOS</string>
     <string name="settings_shell_header_drivers">CONTROLADORES GPU</string>
+    <string name="settings_shell_header_performance_profiles">PERFILES DE RENDIMIENTO</string>
+    <string name="settings_shell_header_performance_profile_fallback">PERFIL</string>
+    <string name="settings_shell_footer_performance_profile_options">Opciones</string>
     <string name="settings_shell_header_about">ACERCA DE</string>
     <string name="settings_shell_header_social">SOCIAL</string>
     <string name="settings_shell_header_network">RED Y BLUETOOTH</string>

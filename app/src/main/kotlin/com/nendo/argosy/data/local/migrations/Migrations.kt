@@ -4612,6 +4612,95 @@ object Migration_239_240 : Migration(239, 240) {
     }
 }
 
+object Migration_240_241 : Migration(240, 241) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `romm_steam_games` (" +
+                "`rommId` INTEGER NOT NULL, `steamAppId` INTEGER NOT NULL, `name` TEXT NOT NULL, " +
+                "`rommPlatformId` INTEGER NOT NULL, `lastBackupChangeNumber` INTEGER, " +
+                "PRIMARY KEY(`rommId`))"
+        )
+        db.execSQL(
+            "CREATE UNIQUE INDEX IF NOT EXISTS `index_romm_steam_games_steamAppId` " +
+                "ON `romm_steam_games` (`steamAppId`)"
+        )
+    }
+}
+
+object Migration_241_242 : Migration(241, 242) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `performance_profiles` (" +
+                "`id` TEXT NOT NULL, `name` TEXT NOT NULL, `board` TEXT NOT NULL, `deviceModel` TEXT NOT NULL, " +
+                "`cpuMaxKhz` TEXT NOT NULL, `gpuMaxHz` INTEGER NOT NULL, `performanceMode` TEXT, " +
+                "`fanMode` INTEGER, `fanDuty` INTEGER, `refreshRateHz` INTEGER, `targetFps` INTEGER, " +
+                "`createdAt` INTEGER NOT NULL, PRIMARY KEY(`id`))"
+        )
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `performance_profile_assignments` (" +
+                "`tier` TEXT NOT NULL, `scopeKey` TEXT NOT NULL, `profileId` TEXT NOT NULL, " +
+                "PRIMARY KEY(`tier`, `scopeKey`))"
+        )
+        db.execSQL(
+            "CREATE INDEX IF NOT EXISTS `index_performance_profile_assignments_profileId` " +
+                "ON `performance_profile_assignments` (`profileId`)"
+        )
+    }
+}
+
+object Migration_242_243 : Migration(242, 243) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE platforms ADD COLUMN decompressNsw INTEGER NOT NULL DEFAULT 1")
+    }
+}
+
+/**
+ * Keys `romm_steam_games` by owner. Existing rows move to the active RomM account, or to the
+ * only account when none is active; with no account, or several and none active, they are
+ * dropped. Drops `performance_profiles.targetFps`, keeping every row.
+ */
+object Migration_243_244 : Migration(243, 244) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `romm_steam_games_new` (" +
+                "`ownerUserId` INTEGER NOT NULL, `rommId` INTEGER NOT NULL, `steamAppId` INTEGER NOT NULL, " +
+                "`name` TEXT NOT NULL, `rommPlatformId` INTEGER NOT NULL, `lastBackupChangeNumber` INTEGER, " +
+                "PRIMARY KEY(`ownerUserId`, `rommId`))"
+        )
+        db.execSQL(
+            "INSERT INTO `romm_steam_games_new` " +
+                "(`ownerUserId`, `rommId`, `steamAppId`, `name`, `rommPlatformId`, `lastBackupChangeNumber`) " +
+                "SELECT a.`rommUserId`, g.`rommId`, g.`steamAppId`, g.`name`, g.`rommPlatformId`, " +
+                "g.`lastBackupChangeNumber` FROM `romm_steam_games` g " +
+                "JOIN (SELECT `rommUserId` FROM `romm_accounts` " +
+                "WHERE `isActive` = 1 OR (SELECT COUNT(*) FROM `romm_accounts`) = 1 " +
+                "ORDER BY `isActive` DESC LIMIT 1) a"
+        )
+        db.execSQL("DROP TABLE `romm_steam_games`")
+        db.execSQL("ALTER TABLE `romm_steam_games_new` RENAME TO `romm_steam_games`")
+        db.execSQL(
+            "CREATE UNIQUE INDEX IF NOT EXISTS `index_romm_steam_games_ownerUserId_steamAppId` " +
+                "ON `romm_steam_games` (`ownerUserId`, `steamAppId`)"
+        )
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `performance_profiles_new` (" +
+                "`id` TEXT NOT NULL, `name` TEXT NOT NULL, `board` TEXT NOT NULL, `deviceModel` TEXT NOT NULL, " +
+                "`cpuMaxKhz` TEXT NOT NULL, `gpuMaxHz` INTEGER NOT NULL, `performanceMode` TEXT, " +
+                "`fanMode` INTEGER, `fanDuty` INTEGER, `refreshRateHz` INTEGER, " +
+                "`createdAt` INTEGER NOT NULL, PRIMARY KEY(`id`))"
+        )
+        db.execSQL(
+            "INSERT INTO `performance_profiles_new` " +
+                "(`id`, `name`, `board`, `deviceModel`, `cpuMaxKhz`, `gpuMaxHz`, `performanceMode`, " +
+                "`fanMode`, `fanDuty`, `refreshRateHz`, `createdAt`) " +
+                "SELECT `id`, `name`, `board`, `deviceModel`, `cpuMaxKhz`, `gpuMaxHz`, `performanceMode`, " +
+                "`fanMode`, `fanDuty`, `refreshRateHz`, `createdAt` FROM `performance_profiles`"
+        )
+        db.execSQL("DROP TABLE `performance_profiles`")
+        db.execSQL("ALTER TABLE `performance_profiles_new` RENAME TO `performance_profiles`")
+    }
+}
+
 object Migration_203_204 : Migration(203, 204) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL(

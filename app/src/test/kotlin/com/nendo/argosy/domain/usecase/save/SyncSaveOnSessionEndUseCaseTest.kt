@@ -185,6 +185,23 @@ class SyncSaveOnSessionEndUseCaseTest {
     }
 
     @Test
+    fun `a steam game, which never carries a rom id, skips save sync at session end`() = runTest {
+        coEvery { gameDao.getById(GAME_ID) } returns game.copy(
+            platformSlug = "steam",
+            rommId = null,
+            localPath = null,
+            steamAppId = 400L,
+            source = GameSource.STEAM
+        )
+
+        val result = useCase(GAME_ID, "app.gamenative")
+
+        assertEquals(SyncSaveOnSessionEndUseCase.Result.NotConfigured, result)
+        coVerify(exactly = 0) { saveSyncRepository.uploadSave(any(), any(), any(), any(), any(), any()) }
+        coVerify(exactly = 0) { saveSyncRepository.queueUpload(any(), any(), any(), any()) }
+    }
+
+    @Test
     fun `canSync answers for the emulator that actually ran`() = runTest {
         mockkObject(SavePathRegistry)
         try {

@@ -183,7 +183,9 @@ class GameLauncherTest {
                 coEvery { launchFlags(any(), any()) } answers { secondArg() }
             },
             emulatorEditLocks = com.nendo.argosy.data.emulator.config.EmulatorEditLocks(),
-            peanutsBuilds = dagger.Lazy { peanutsBuilds }
+            peanutsBuilds = dagger.Lazy { peanutsBuilds },
+            steamSaveBackups = dagger.Lazy { mockk(relaxed = true) },
+            retroArchConfigParser = mockk(relaxed = true)
         )
     }
 

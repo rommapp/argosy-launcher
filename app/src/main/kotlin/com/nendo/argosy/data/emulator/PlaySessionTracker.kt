@@ -78,7 +78,7 @@ sealed class SessionEndResult {
     data object Success : SessionEndResult()
     data object Duplicate : SessionEndResult()
     data object Skipped : SessionEndResult()
-    data class SaveUnreadable(val dirPath: String, val emulatorId: String) : SessionEndResult()
+    data class SaveUnreadable(val dirPath: String, val emulatorId: String, val damagedFile: String? = null) : SessionEndResult()
     data class Error(val message: String) : SessionEndResult()
 }
 
@@ -933,7 +933,9 @@ class PlaySessionTracker @Inject constructor(
                         else -> SessionEndResult.Success
                     }
                     SessionSaveOutcome.CacheFailed -> SessionEndResult.Error("Failed to cache save")
-                    is SessionSaveOutcome.Unreadable -> SessionEndResult.SaveUnreadable(saveOutcome.dirPath, saveOutcome.emulatorId)
+                    is SessionSaveOutcome.Unreadable -> SessionEndResult.SaveUnreadable(
+                        saveOutcome.dirPath, saveOutcome.emulatorId, saveOutcome.damagedFile
+                    )
                     SessionSaveOutcome.Exempt, SessionSaveOutcome.NothingToSave -> SessionEndResult.Skipped
                 }
             } catch (e: CancellationException) {

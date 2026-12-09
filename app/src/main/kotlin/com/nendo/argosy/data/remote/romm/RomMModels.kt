@@ -512,6 +512,13 @@ data class RomMRomPage(
 )
 
 @JsonClass(generateAdapter = true)
+data class RomMPhysicalRomCreate(
+    @Json(name = "platform_id") val platformId: Long,
+    @Json(name = "name") val name: String,
+    @Json(name = "metadata_sources") val metadataSources: List<String>
+)
+
+@JsonClass(generateAdapter = true)
 data class RomMCollection(
     @Json(name = "id") val id: Long,
     @Json(name = "name") val name: String,

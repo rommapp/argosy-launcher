@@ -6,7 +6,10 @@ import android.content.Intent
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import androidx.compose.ui.graphics.toArgb
+import com.nendo.argosy.R
 import com.nendo.argosy.core.notification.NoticeImage
+import com.nendo.argosy.core.notification.NotificationCategory
 import com.nendo.argosy.core.notification.NotificationDuration
 import com.nendo.argosy.core.notification.NotificationManager
 import com.nendo.argosy.core.notification.NotificationProgress
@@ -15,6 +18,7 @@ import com.nendo.argosy.core.notification.NotificationType
 import com.nendo.argosy.data.social.Friend
 import com.nendo.argosy.data.social.FriendPresenceNotices
 import com.nendo.argosy.data.social.PresenceGameInfo
+import com.nendo.argosy.ui.theme.generated.ColorTokens
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
@@ -26,7 +30,9 @@ import dagger.hilt.components.SingletonComponent
  * grouping (`game` sets the title, `igdb` its IGDB id); `sync` posts a synced-saves notice with one
  * cover per comma-separated path in `covers`; `progress` shows, advances or ends a persistent
  * notice by `step` (`start`, a percentage, or `done`); `hold` keeps a synced-save notice with
- * `covers` on screen until sent again with `step` `done`.
+ * `covers` on screen until sent again with `step` `done`; `unlock` reposts an achievement unlock
+ * notice (`hardcore` `1` for the hardcore tier, `points`, `game` as the achievement name, `badge`
+ * as its art) until sent again with `step` `done`.
  */
 class NoticeHarnessReceiver : BroadcastReceiver() {
 
@@ -55,6 +61,7 @@ class NoticeHarnessReceiver : BroadcastReceiver() {
             OP_SYNC -> sync(intent, entryPoint.notificationManager())
             OP_PROGRESS -> progress(intent, entryPoint.notificationManager())
             OP_HOLD -> hold(intent, entryPoint.notificationManager())
+            OP_UNLOCK -> unlock(intent, entryPoint.notificationManager())
             else -> Log.w(TAG, "unknown op $op")
         }
     }
@@ -87,6 +94,39 @@ class NoticeHarnessReceiver : BroadcastReceiver() {
                     duration = NotificationDuration.LONG
                 )
                 holdHandler.postDelayed(this, HOLD_REPOST_MS)
+            }
+        }
+        post.run()
+    }
+
+    private fun unlock(intent: Intent, notifications: NotificationManager) {
+        holdHandler.removeCallbacksAndMessages(null)
+        if (intent.getStringExtra(EXTRA_STEP) == STEP_DONE) return
+        val hardcore = intent.getStringExtra(EXTRA_HARDCORE) == "1"
+        val points = intent.getStringExtra(EXTRA_POINTS)?.toIntOrNull() ?: DEFAULT_POINTS
+        val badge = intent.getStringExtra(EXTRA_BADGE)
+        val tier = if (hardcore) ColorTokens.Domain.AchievementTier.hardcore else ColorTokens.Domain.AchievementTier.softcore
+        val post = object : Runnable {
+            override fun run() {
+                notifications.show(
+                    title = NotificationText.Plural(
+                        id = if (hardcore) {
+                            R.plurals.ingame_achievement_notice_hardcore_title
+                        } else {
+                            R.plurals.ingame_achievement_notice_unlocked_title
+                        },
+                        count = points,
+                        args = listOf(points)
+                    ),
+                    subtitle = NotificationText.Raw(intent.getStringExtra(EXTRA_GAME) ?: DEFAULT_ACHIEVEMENT),
+                    type = NotificationType.SUCCESS,
+                    images = listOfNotNull(badge?.let { NoticeImage.Cover(it) }),
+                    immediate = true,
+                    duration = NotificationDuration.MEDIUM,
+                    accentColor = tier.toArgb(),
+                    category = NotificationCategory.SOCIAL
+                )
+                holdHandler.postDelayed(this, UNLOCK_REPOST_MS)
             }
         }
         post.run()
@@ -136,6 +176,13 @@ class NoticeHarnessReceiver : BroadcastReceiver() {
         const val OP_SYNC = "sync"
         const val OP_PROGRESS = "progress"
         const val OP_HOLD = "hold"
+        const val OP_UNLOCK = "unlock"
+        const val EXTRA_HARDCORE = "hardcore"
+        const val EXTRA_POINTS = "points"
+        const val EXTRA_BADGE = "badge"
+        const val DEFAULT_POINTS = 10
+        const val DEFAULT_ACHIEVEMENT = "First Steps"
+        const val UNLOCK_REPOST_MS = 7000L
         const val HOLD_KEY = "harness-hold"
         const val HOLD_REPOST_MS = 4000L
         val holdHandler = Handler(Looper.getMainLooper())

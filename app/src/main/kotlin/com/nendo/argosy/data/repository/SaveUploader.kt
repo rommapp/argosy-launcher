@@ -107,6 +107,10 @@ class SaveUploader @Inject constructor(
 
         val emulatorPackage = emulatorResolver.getEmulatorPackageForGame(gameId, game.platformId, game.platformSlug)
         val preferredCore = client.resolveCoreForGame(game, resolvedEmulatorId)
+        if (!com.nendo.argosy.data.emulator.RetroArchPathResolver.syncsSaves(resolvedEmulatorId, preferredCore, game.platformSlug)) {
+            Logger.info(TAG, "[SaveSync] UPLOAD gameId=$gameId | RetroArch core $preferredCore has no save sync; skipped")
+            return@withContext SaveSyncResult.NoSaveFound
+        }
         val serverEmulator = EmulatorRegistry.toServerEmulator(resolvedEmulatorId, preferredCore)
 
         val cachedPath = LiveSavePath.forPackage(syncEntity, emulatorPackage)?.takeIf { path ->

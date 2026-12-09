@@ -135,7 +135,7 @@ internal class LightSectionsInput(
         val state = viewModel.uiState.value
         if (state.currentSection != SettingsSection.MAIN) return InputResult.UNHANDLED
         if (state.settingsSearch.isActive) return InputResult.HANDLED
-        val sections = mainSettingsSections(state.controls)
+        val sections = mainSettingsSections(state)
         if (direction < 0) viewModel.jumpToPrevSection(sections) else viewModel.jumpToNextSection(sections)
         return InputResult.HANDLED
     }

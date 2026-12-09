@@ -10,6 +10,7 @@ import com.nendo.argosy.data.preferences.ThemeMode
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.social.SocialConnectionState
 import com.nendo.argosy.data.social.SocialRepository
+import com.nendo.argosy.hardware.AynFanSettings
 import com.nendo.argosy.hardware.BrightnessController
 import com.nendo.argosy.hardware.DevicePerformance
 import com.nendo.argosy.hardware.DevicePerformanceResolver
@@ -20,6 +21,11 @@ import com.nendo.argosy.hardware.LEDController
 import com.nendo.argosy.hardware.LedBrightnessSteps
 import com.nendo.argosy.hardware.PerformanceMode
 import com.nendo.argosy.hardware.PerformanceModeStore
+import com.nendo.argosy.hardware.PerformanceTuningControls
+import com.nendo.argosy.ui.components.tuning.QuickTuningController
+import com.nendo.argosy.ui.components.tuning.toQuickUi
+import com.nendo.argosy.hardware.TuningPanel
+import com.nendo.argosy.data.model.PerformanceProfile
 import com.nendo.argosy.hardware.VolumeController
 import com.nendo.argosy.ui.components.activity.QuickActivityController
 import com.nendo.argosy.ui.components.activity.QuickActivityState
@@ -37,7 +43,6 @@ import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.SoundFeedbackManager
 import com.nendo.argosy.ui.input.stepOption
 import com.nendo.argosy.ui.screens.settings.sections.input.toggleLeftRight
-import com.nendo.argosy.util.PServerExecutor
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -64,10 +69,7 @@ private const val LEVEL_STEP = 0.05f
 private const val DEFAULT_BRIGHTNESS = 0.5f
 private const val VOLUME_ECHO_GUARD_MS = 250L
 private const val BRIGHTNESS_ECHO_GUARD_MS = 750L
-private const val DEVICE_SETTLE_MS = 100L
 private const val HARDWARE_POLL_MS = 1000L
-private const val SETTING_FAN_MODE = "fan_mode"
-private const val SETTING_FAN_SPEED = "fan_speed"
 
 private data class DeviceSettings(
     val fanMode: FanMode = FanMode.SMART,
@@ -102,7 +104,8 @@ private data class DeviceReadings(
 
 private data class PageReadings(
     val power: QuickPowerState,
-    val activity: QuickActivityState
+    val activity: QuickActivityState,
+    val tuning: TuningPanel?
 )
 
 /**
@@ -116,6 +119,7 @@ class QuickSettingsController(
     private val volumeController: VolumeController,
     private val performanceResolver: DevicePerformanceResolver,
     private val performanceStore: PerformanceModeStore,
+    private val tuningControls: PerformanceTuningControls,
     private val refreshController: DisplayRefreshController,
     private val hardwareStatsReader: HardwareStatsReader,
     private val ledController: LEDController,
@@ -156,7 +160,6 @@ class QuickSettingsController(
         refreshDisplayLevels()
         pollHardwareWhileShown()
         whileShown(QuickSettingsPage.POWER) { power.watchOpenGames() }
-        whileShown(QuickSettingsPage.ACTIVITY) { activity.markSeenWhileShown() }
         power.refreshRoute()
     }
 
@@ -195,8 +198,8 @@ class QuickSettingsController(
         hudEnabled,
         socialRepository.connectionState,
         combine(device, levels, dualScreen, hardware, ::DeviceReadings),
-        combine(power.state, activityWhileOpen, ::PageReadings)
-    ) { (prefs, activeController), hud, social, (deviceSettings, displayLevels, screens, hardwareStats), (powerState, activityState) ->
+        combine(power.state, activityWhileOpen, tuningControls.panel, ::PageReadings)
+    ) { (prefs, activeController), hud, social, (deviceSettings, displayLevels, screens, hardwareStats), (powerState, activityState, tuningPanel) ->
         val controllerProfile = activeController.profile
         QuickSettingsState(
             themeMode = prefs.themeMode,
@@ -234,7 +237,8 @@ class QuickSettingsController(
             powerRoute = powerState.route,
             powerSleepAvailable = powerState.sleepAvailable,
             openGames = powerState.openGames,
-            activity = activityState
+            activity = activityState,
+            tuning = tuningPanel?.toQuickUi()
         )
     }.stateIn(
         scope = scope,
@@ -435,9 +439,9 @@ class QuickSettingsController(
             val applied = backend.applyMode(mode)
             if (applied) performanceStore.remember(backend, mode)
             if (applied && backend.controlsFan) {
-                delay(DEVICE_SETTLE_MS)
-                fanModeFor(mode)?.let { PServerExecutor.setSystemSetting(SETTING_FAN_MODE, it.value) }
-                delay(DEVICE_SETTLE_MS)
+                delay(AynFanSettings.MODE_SETTLE_MS)
+                fanModeFor(mode)?.let { AynFanSettings.setMode(it.value) }
+                delay(AynFanSettings.MODE_SETTLE_MS)
             }
             readDeviceSettings()
         }
@@ -455,7 +459,7 @@ class QuickSettingsController(
         if (!state.value.deviceSettingsEnabled) return
         device.update { it.copy(fanMode = mode) }
         scope.launch(deviceDispatcher) {
-            if (!PServerExecutor.setSystemSetting(SETTING_FAN_MODE, mode.value)) readDeviceSettings()
+            if (!AynFanSettings.setMode(mode.value)) readDeviceSettings()
         }
     }
 
@@ -464,7 +468,7 @@ class QuickSettingsController(
         val clamped = clampFanDuty(duty)
         device.update { it.copy(fanSpeed = clamped) }
         scope.launch(deviceDispatcher) {
-            if (!PServerExecutor.setSystemSetting(SETTING_FAN_SPEED, clamped)) readDeviceSettings()
+            if (!AynFanSettings.setDuty(clamped)) readDeviceSettings()
         }
     }
 
@@ -499,8 +503,7 @@ class QuickSettingsController(
     private fun readDeviceSettings() {
         val backend = performance ?: return
         val fan = if (backend.controlsFan) {
-            FanMode.fromValue(PServerExecutor.getSystemSetting(SETTING_FAN_MODE, 0)) to
-                clampFanDuty(PServerExecutor.getSystemSetting(SETTING_FAN_SPEED, FanController.SPORT_DUTY))
+            FanMode.fromValue(AynFanSettings.mode()) to clampFanDuty(AynFanSettings.duty())
         } else {
             null
         }
@@ -581,9 +584,53 @@ class QuickSettingsController(
         return InputResult.HANDLED
     }
 
+    val tuningSheets = QuickTuningController(tuningControls, ::pickProfile, scope)
+
+    fun openProfileChooser() {
+        if (state.value.deviceSettingsEnabled && state.value.tuning != null) tuningSheets.openChooser()
+    }
+
+    fun openProfileSave() {
+        val snapshot = state.value
+        val tuning = snapshot.tuning?.takeIf { it.edited } ?: return
+        if (snapshot.deviceSettingsEnabled) tuningSheets.openSave(tuning)
+    }
+
+    private fun saveFromPage(): InputResult {
+        if (_page.value != QuickSettingsPage.PERFORMANCE || state.value.tuning?.edited != true) {
+            return InputResult.UNHANDLED
+        }
+        openProfileSave()
+        return InputResult.handled(SoundType.OPEN_MODAL)
+    }
+
+    fun pickProfile(profileId: String) {
+        if (!state.value.deviceSettingsEnabled) return
+        scope.launch {
+            if (tuningControls.pick(profileId)) withContext(deviceDispatcher) { readDeviceSettings() }
+        }
+    }
+
+    /**
+     * Moves [item]'s limit to the step nearest [fraction] of its track and writes it live.
+     */
+    fun setLimitFraction(item: QuickSettingsItem, fraction: Float) {
+        val snapshot = state.value
+        if (!snapshot.deviceSettingsEnabled) return
+        val tuning = snapshot.tuning ?: return
+        tuningSheets.setLimitFraction(tuning, tuning.limitRowOf(item) ?: return, fraction)
+    }
+
+    private fun stepLimit(snapshot: QuickSettingsState, item: QuickSettingsItem?, delta: Int): InputResult {
+        val tuning = snapshot.tuning ?: return InputResult.UNHANDLED
+        val row = item?.let(tuning::limitRowOf) ?: return InputResult.UNHANDLED
+        val moved = snapshot.deviceSettingsEnabled && tuningSheets.stepLimit(tuning, row, delta)
+        return if (moved) InputResult.HANDLED else InputResult.handled(SoundType.BOUNDARY)
+    }
+
     private fun adjust(delta: Int): InputResult {
         val snapshot = state.value
-        return when (focusedItem(snapshot)) {
+        return when (val item = focusedItem(snapshot)) {
             QuickSettingsItem.Theme ->
                 stepOption(QUICK_THEME_ORDER, snapshot.themeMode, delta, ::setThemeMode)
             QuickSettingsItem.Accent -> stepAccent(snapshot, delta)
@@ -622,6 +669,10 @@ class QuickSettingsController(
             QuickSettingsItem.Fan ->
                 stepOption(FanMode.entries, snapshot.fanMode, delta, ::setFanMode)
             QuickSettingsItem.FanSpeed -> stepFanSpeed(snapshot, delta)
+            QuickSettingsItem.Profile -> snapshot.tuning?.let { tuning ->
+                stepOption(tuning.pickOrder, tuning.profileId ?: PerformanceProfile.STOCK_ID, delta, ::pickProfile)
+            } ?: InputResult.UNHANDLED
+            is QuickSettingsItem.CpuLimit, QuickSettingsItem.GpuLimit -> stepLimit(snapshot, item, delta)
             QuickSettingsItem.HudOverlay ->
                 toggleLeftRight(delta, snapshot.hudEnabled, ::setHudEnabled)
             else -> InputResult.UNHANDLED
@@ -710,6 +761,10 @@ class QuickSettingsController(
                 requestRootAccess()
                 InputResult.HANDLED
             }
+            QuickSettingsItem.Profile -> {
+                openProfileChooser()
+                InputResult.handled(SoundType.OPEN_MODAL)
+            }
             else -> InputResult.handled(SoundType.SILENT)
         }
     }
@@ -742,6 +797,8 @@ class QuickSettingsController(
         override fun onNextSection(): InputResult = cyclePage(1)
 
         override fun onConfirm(): InputResult = confirm(onDismiss, onOpenDeviceAccess, onOpenRoute)
+
+        override fun onSecondaryAction(): InputResult = saveFromPage()
 
         override fun onBack(): InputResult {
             onDismiss()

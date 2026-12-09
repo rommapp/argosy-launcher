@@ -54,13 +54,14 @@ private val Defaults = ComponentDefaults.LaunchOverlay
 /**
  * The quiet launch column: cover art, title and Cancel at equal spacing. A failure line fades in
  * once [LaunchOverlayState] reports one. Cancel's slot is always held, empty once the launch
- * cannot be cancelled.
+ * cannot be cancelled. [coverPath] stands in for the game's art where no image cache resolves it.
  */
 @Composable
 fun CalmLaunchContent(
     progress: LaunchProgress,
     onCancel: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    coverPath: String? = null
 ) {
     val ui = LaunchOverlayState.from(
         progress = progress,
@@ -70,8 +71,8 @@ fun CalmLaunchContent(
         statusFadeDelayMs = Defaults.statusFadeDelayMs
     )
 
-    val coverPath = progress.gameId?.let { rememberResolvedCoverPath(it, null) }
-    val cover = rememberFileImageModel(coverPath)
+    val resolvedCover = progress.gameId?.let { rememberResolvedCoverPath(it, coverPath) } ?: coverPath
+    val cover = rememberFileImageModel(resolvedCover)
     val hasArt = cover != null
     val shownCover = rememberLastShown(cover, hasArt)
     var artBitmap by remember(progress.gameId) { mutableStateOf<Bitmap?>(null) }

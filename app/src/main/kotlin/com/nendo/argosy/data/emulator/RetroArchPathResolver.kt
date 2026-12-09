@@ -70,6 +70,7 @@ class RetroArchPathResolver @Inject constructor(
     }
 
     suspend fun resolveSaveDirectories(req: Request): List<String> {
+        if (req.coreName != null && !EmulatorRegistry.retroArchCoreSyncsSaves(req.coreName)) return emptyList()
         val override = userSaveOverride(req.emulatorId)
         return parser.resolveSavePaths(
             packageName = packageForEmulatorId(req.emulatorId),
@@ -99,8 +100,10 @@ class RetroArchPathResolver @Inject constructor(
         val contentDirName = contentDirName(req.romPath)
         val contentDirectory = contentDirectory(req.romPath)
         val corePatterns = EmulatorRegistry.getRetroArchCorePatterns()[platformSlug].orEmpty()
+        val syncedCores = corePatterns.filter(EmulatorRegistry::retroArchCoreSyncsSaves)
+        if (corePatterns.isNotEmpty() && syncedCores.isEmpty()) return emptyList()
 
-        val fanOut = corePatterns.flatMap { core ->
+        val fanOut = syncedCores.flatMap { core ->
             parser.resolveSavePaths(packageName, contentDirName, core, contentDirectory, override)
         }
         val noCore = parser.resolveSavePaths(packageName, contentDirName, null, contentDirectory, override)
@@ -152,6 +155,17 @@ class RetroArchPathResolver @Inject constructor(
         }
 
         fun isRetroArch(emulatorId: String): Boolean = emulatorId in EMULATOR_IDS
+
+        /**
+         * Whether saves sync for [emulatorId] running [coreId], or [platformSlug]'s default RetroArch
+         * core when none is set. False only for RetroArch on a core with an unverified save location.
+         */
+        fun syncsSaves(emulatorId: String, coreId: String?, platformSlug: String): Boolean {
+            if (!isRetroArch(emulatorId)) return true
+            val core = coreId ?: EmulatorRegistry.getDefaultSelectableCore(platformSlug, isBuiltIn = false)?.id
+                ?: return true
+            return EmulatorRegistry.retroArchCoreSyncsSaves(core)
+        }
 
         /**
          * The RetroArch emulator id a platform save config such as `retroarch_64_wii` belongs to,

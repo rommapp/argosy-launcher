@@ -224,6 +224,9 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
     lateinit var performanceModeStore: com.nendo.argosy.hardware.PerformanceModeStore
 
     @Inject
+    lateinit var performanceProfileSession: com.nendo.argosy.hardware.PerformanceProfileSession
+
+    @Inject
     lateinit var privilegedAccess: com.nendo.argosy.data.access.PrivilegedAccess
 
     @Inject
@@ -237,6 +240,12 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
 
     @Inject
     lateinit var gameSessionAudioCoordinator: dagger.Lazy<com.nendo.argosy.ui.audio.GameSessionAudioCoordinator>
+
+    @Inject
+    lateinit var steamSaveBackupTriggers: dagger.Lazy<com.nendo.argosy.data.sync.steam.SteamSaveBackupTriggers>
+
+    @Inject
+    lateinit var playSessionSyncTriggers: dagger.Lazy<com.nendo.argosy.data.social.uploader.PlaySessionSyncTriggers>
 
     private val lastForegroundSteamRefreshAt = AtomicLong(NEVER_REFRESHED)
 
@@ -267,6 +276,7 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
             privilegedAccess.start(appScope)
             performanceModeStore.restoreSavedMode()
         }
+        performanceProfileSession.start(appScope)
         appScope.launch {
             com.nendo.argosy.hardware.pad.PadDriverLauncher.ensureRunning(this@ArgosyApp)
             privilegedAccess.state
@@ -285,6 +295,7 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
         ProcessLifecycleOwner.get().lifecycle.addObserver(foregroundObserver)
         setupStateRepository.start()
         permissionWatch.start()
+        playSessionSyncTriggers.get().start()
         appScope.launch { observeSteamPackageChanges() }
         saveSyncDownloadObserver.start()
         cheatsDownloadObserver.start()
@@ -297,6 +308,7 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
         controllerNoticePoster.get().start()
         savedPadSeatsPublisher.get().start()
         gameSessionAudioCoordinator.get().start()
+        steamSaveBackupTriggers.get().start()
         clientCertCoordinator.start()
         siblingGroupRepository.start()
         lidSleepGuard.start()

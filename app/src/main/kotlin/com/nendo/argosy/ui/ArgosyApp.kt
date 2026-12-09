@@ -160,7 +160,6 @@ fun ArgosyApp(
     val quickSettingsFocusIndex by viewModel.quickSettings.focusIndex.collectAsState()
     val quickSettingsPage by viewModel.quickSettings.page.collectAsState()
     val quickSettingsState by viewModel.quickSettings.state.collectAsState()
-    val activityUnseen by viewModel.quickSettings.activity.hasUnseen.collectAsState()
     val quickFriendsState by viewModel.quickFriends.state.collectAsState()
     val quickConnectionsState by viewModel.quickConnections.state.collectAsState()
     val musicPlayerUiState by musicPlayerViewModel.uiState.collectAsState()
@@ -1146,12 +1145,12 @@ fun ArgosyApp(
         com.nendo.argosy.ui.common.LocalLauncherChrome provides launcherChrome,
         com.nendo.argosy.ui.common.LocalImageCacheManager provides viewModel.imageCacheManager,
         com.nendo.argosy.ui.components.LocalArtworkScraping provides isScrapingArtwork,
-        com.nendo.argosy.ui.components.LocalActivityUnseen provides activityUnseen,
         com.nendo.argosy.ui.components.LocalStatusBarItems provides
             com.nendo.argosy.ui.components.StatusBarItems(
                 clock = uiState.showStatusClock,
                 battery = uiState.showStatusBattery,
-                network = uiState.showStatusNetwork
+                network = uiState.showStatusNetwork,
+                compact = uiState.compactStatusBar
             ),
         com.nendo.argosy.ui.components.friends.LocalUserAvatarState provides localAvatarInfo,
         com.nendo.argosy.ui.common.LocalRunningGames provides runningGamesUi,
@@ -1568,6 +1567,11 @@ fun ArgosyApp(
             QuickConnectionsModals(state = quickConnectionsState, controller = viewModel.quickConnections)
 
             com.nendo.argosy.ui.components.power.QuickPowerModals(controller = viewModel.quickSettings.power)
+
+            com.nendo.argosy.ui.components.tuning.QuickTuningModals(
+                controller = viewModel.quickSettings.tuningSheets,
+                tuning = quickSettingsState.tuning
+            )
 
             saveConflictInfo?.let { info ->
                 SaveConflictModal(

@@ -293,21 +293,17 @@ enum class TilePickerPurpose { PLACE, TRACK_RA_GAME }
 
 /**
  * The little the grid has to know about one RetroAchievements tile's content to route a press and
- * name it on the editor's card. [entryCount] is every badge the tile could browse; how many its
- * shelf shows depends on the tile's size. [gameTitle], [earned] and [total] describe a followed
- * game; [latestUnlockGame] is the game of the newest unlock.
+ * name it on the editor's card. [gameTitle], [earned] and [total] describe a followed game;
+ * [latestUnlockGame] is the game of the newest unlock, which a press on the account tile opens.
  */
 data class RaTileStatus(
     val signedIn: Boolean = false,
     val tracksGame: Boolean = false,
-    val entryCount: Int = 0,
     val gameTitle: String? = null,
     val earned: Int = 0,
     val total: Int = 0,
     val latestUnlockGame: String? = null
-) {
-    fun browseCount(size: RaTileSize): Int = raShelfCount(size, tracksGame, entryCount)
-}
+)
 
 /**
  * Everything the custom grid needs to draw and edit itself, held once for both home surfaces.
@@ -387,8 +383,7 @@ data class CustomGridState(
      */
     val engagedSeekTicks: Int = 0,
     /**
-     * Which badge an engaged RetroAchievements tile has under the cursor, as a position in its
-     * browse list. Meaningless for a playing tile, which has a clock rather than a list.
+     * The card on top of an engaged stack tile.
      */
     val engagedIndex: Int = 0,
     /**
@@ -935,13 +930,6 @@ data class CustomGridState(
     val engagedPlaybackPath: String?
         get() = engagedTileId?.let { tilePlayback[it] }
 
-    /**
-     * Whether the engaged tile is the RetroAchievements one, whose d-pad steps through badges
-     * rather than scrubbing a clock.
-     */
-    val engagedRaTile: Boolean
-        get() = engagedTile?.target.isRaSummary()
-
     val isFocusedRaTile: Boolean
         get() = focusedTile?.target.isRaSummary()
 
@@ -951,24 +939,11 @@ data class CustomGridState(
         get() = raTileStatusOf(focusedTile?.id)
 
     /**
-     * How many badges the RetroAchievements tile [tileId] shows on its shelf at the size it is drawn
-     * on this page, which is how far an engaged cursor walks.
+     * Whether the secondary action opens the focused RetroAchievements tile's game on its
+     * achievements: a tile following a game, whose confirm plays that game.
      */
-    fun raBrowseCountOf(tileId: Long?): Int {
-        val id = tileId ?: return 0
-        val tile = tilesOnPage(page).firstOrNull { it.id == id } ?: tiles.firstOrNull { it.id == id } ?: return 0
-        return raTileStatusOf(id).browseCount(raTileSizeOf(tile.rect))
-    }
-
-    val focusedRaBrowseCount: Int
-        get() = focusedTile?.let { raTileStatusOf(it.id).browseCount(raTileSizeOf(it.rect)) } ?: 0
-
-    /**
-     * Whether the secondary action browses the focused RetroAchievements tile: one following a game,
-     * whose confirm plays the game, with achievements to step through.
-     */
-    val browsesFocusedRaTileOnSecondary: Boolean
-        get() = !isEditMode && isFocusedRaTile && focusedRaTileStatus.tracksGame && focusedRaBrowseCount > 0
+    val opensRaAchievementsOnSecondary: Boolean
+        get() = !isEditMode && isFocusedRaTile && focusedRaTileStatus.tracksGame
 
     fun libraryStackCardsOf(tileId: Long): Int = libraryStackCardCount(libraryStackSizes[tileId] ?: 0)
 
@@ -1049,7 +1024,7 @@ data class CustomGridState(
                 target.kind != FeatureTileKind.RA_SUMMARY -> R.string.ui_custom_grid_confirm_play
                 !focusedRaTileStatus.signedIn -> R.string.ui_custom_grid_confirm_sign_in
                 focusedRaTileStatus.tracksGame -> R.string.ui_custom_grid_confirm_play
-                focusedRaBrowseCount > 0 -> R.string.ui_custom_grid_confirm_browse
+                focusedRaTileStatus.latestUnlockGame != null -> R.string.ui_custom_grid_confirm_achievements
                 else -> R.string.ui_custom_grid_confirm_library
             }
             is HomeTileTargetRef.Folder -> R.string.ui_custom_grid_confirm_open

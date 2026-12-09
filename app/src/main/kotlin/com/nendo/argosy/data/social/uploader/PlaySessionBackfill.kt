@@ -22,9 +22,8 @@ private const val BATCH_SIZE = 100
 
 /**
  * Uploads every play session RomM has not acknowledged for the signed-in account, in batches,
- * and answers how the batches fared. Runs by itself once per account and device after the
- * first RomM connect, then pulls the other devices' sessions down; callers run it on demand
- * after that.
+ * and answers how the batches fared. Runs by itself on every RomM connect; the first connect for
+ * an account and device also pulls the other devices' sessions down.
  */
 @Singleton
 class PlaySessionBackfill @Inject constructor(
@@ -52,7 +51,7 @@ class PlaySessionBackfill @Inject constructor(
     private fun startMainProcessWork() {
         scope.launch {
             connectionManager.connectionState.collect { state ->
-                if (state is ConnectionState.Connected) runOnceAfterConnect()
+                if (state is ConnectionState.Connected) onConnected()
             }
         }
     }
@@ -101,12 +100,15 @@ class PlaySessionBackfill @Inject constructor(
         return summary
     }
 
-    internal suspend fun runOnceAfterConnect() {
+    internal suspend fun onConnected() {
         val userId = syncPreferencesRepository.getRommUserId() ?: return
         val deviceId = connectionManager.getDeviceId() ?: return
-        val scopeKey = backfillScopeKey(userId, deviceId)
-        if (syncPreferencesRepository.getRommPlaySessionBackfillDone() == scopeKey) return
         if (!uploader.canUpload) return
+        val scopeKey = backfillScopeKey(userId, deviceId)
+        if (syncPreferencesRepository.getRommPlaySessionBackfillDone() == scopeKey) {
+            run()
+            return
+        }
         val summary = run()
         if (summary.stoppedBy != null) return
         syncPreferencesRepository.setRommPlaySessionBackfillDone(scopeKey)

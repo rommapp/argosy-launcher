@@ -2,6 +2,7 @@ package com.nendo.argosy.hardware
 
 import android.os.Build
 import com.nendo.argosy.util.PServerExecutor
+import com.nendo.argosy.util.RootShell
 import com.nendo.argosy.util.SuExecutor
 import com.nendo.argosy.util.XsuExecutor
 import java.io.File
@@ -74,6 +75,18 @@ class DevicePerformanceResolver internal constructor(
         if (fanController.isAvailable()) return AynPerformance
         AyaneoPerformance.socFor(product)?.let { return AyaneoPerformance(it) }
         return detectRootedQualcomm()
+    }
+
+    companion object {
+        /**
+         * Runs a performance write as root: the vendor daemon or the route the user enabled, else
+         * `su` once its grant is on record.
+         */
+        fun executeAsRoot(command: String): Result<*> = when {
+            RootShell.isAvailable -> RootShell.execute(command)
+            SuExecutor.isGranted -> SuExecutor.execute(command)
+            else -> Result.failure<Unit>(IllegalStateException("no root route"))
+        }
     }
 }
 
@@ -160,12 +173,9 @@ internal class AyaneoPerformance(private val soc: AyaneoSoc) : DevicePerformance
                     "echo ${soc.cpuMinKhz[i]} > ${policyFile(policy, "scaling_min_freq")}",
                     "echo ${profile.cpuMaxKhz[i]} > ${policyFile(policy, "scaling_max_freq")}"
                 )
-            } + listOf(
-                "echo $GPU_IDLE_TIMER_MS > $GPU/idle_timer",
-                "echo ${profile.gpuMaxHz} > $GPU/max_gpuclk",
-                "echo ${profile.gpuMaxHz} > $GPU/devfreq/max_freq",
+            } + "echo $GPU_IDLE_TIMER_MS > $GPU/idle_timer" +
+                GpuCeiling.commands(GPU, profile.gpuMaxHz) +
                 "echo ${profile.gpuMinHz} > $GPU/devfreq/min_freq"
-            )
     }
 }
 

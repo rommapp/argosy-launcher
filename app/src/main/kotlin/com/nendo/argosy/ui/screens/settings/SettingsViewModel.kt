@@ -140,6 +140,7 @@ class SettingsViewModel @Inject constructor(
     val displayDelegate: DisplaySettingsDelegate,
     val controlsDelegate: ControlsSettingsDelegate,
     val installerDelegate: com.nendo.argosy.ui.screens.settings.delegates.ManagedInstallerSettingsDelegate,
+    val performanceProfilesDelegate: com.nendo.argosy.ui.screens.settings.delegates.PerformanceProfilesSettingsDelegate,
     val soundsDelegate: SoundSettingsDelegate,
     val ambientAudioDelegate: AmbientAudioSettingsDelegate,
     val emulatorDelegate: EmulatorSettingsDelegate,
@@ -357,6 +358,7 @@ class SettingsViewModel @Inject constructor(
         controlsDelegate.observeActiveControllerProfile(viewModelScope)
         controlsDelegate.observeNavAvailability(viewModelScope)
         installerDelegate.observeJobs(viewModelScope)
+        performanceProfilesDelegate.start(viewModelScope)
         viewModelScope.launch {
             appsRepository.packageChanges.collect { packageName ->
                 if (com.nendo.argosy.data.launcher.SteamLaunchers.getByPackage(packageName) != null &&
@@ -1629,6 +1631,8 @@ class SettingsViewModel @Inject constructor(
 
     fun setShowStatusNetwork(show: Boolean) = displayDelegate.setShowStatusNetwork(viewModelScope, show)
 
+    fun setCompactStatusBar(compact: Boolean) = displayDelegate.setCompactStatusBar(viewModelScope, compact)
+
     fun loadPreviewGames() = routeLoadPreviewGames(this)
     fun cyclePrevPreviewGame() = routeCyclePrevPreviewGame(this)
     fun cycleNextPreviewGame() = routeCycleNextPreviewGame(this)
@@ -1806,6 +1810,62 @@ class SettingsViewModel @Inject constructor(
         installerDelegate.selectVariantAt(viewModelScope, index)
     fun openInstallerImeSettings() = installerDelegate.openImeSettings()
     fun showInstallerImePicker() = installerDelegate.showImePicker()
+
+    fun setPerformanceTuning(enabled: Boolean) =
+        performanceProfilesDelegate.setTuningEnabled(viewModelScope, enabled)
+    fun cyclePerformanceDefault(direction: Int) =
+        performanceProfilesDelegate.cycleDefault(viewModelScope, direction)
+    fun selectPerformanceDefault(index: Int) =
+        performanceProfilesDelegate.selectDefault(viewModelScope, index)
+    fun openPerformanceProfileOptions(profileId: String) = performanceProfilesDelegate.openOptions(profileId)
+    fun closePerformanceProfileOptions() = performanceProfilesDelegate.closeOptions()
+    fun movePerformanceProfileOptionsFocus(delta: Int) = performanceProfilesDelegate.moveOptionsFocus(delta)
+    fun selectPerformanceProfileOption() = performanceProfilesDelegate.selectOption(viewModelScope)
+    fun selectPerformanceProfileOptionAt(index: Int) =
+        performanceProfilesDelegate.selectOption(viewModelScope, index)
+    fun updatePerformanceProfileRenameText(text: String) = performanceProfilesDelegate.updateRenameText(text)
+    fun movePerformanceProfileRenameRow(row: com.nendo.argosy.ui.components.TextEntryRow) =
+        performanceProfilesDelegate.moveRenameRow(row)
+    fun movePerformanceProfileRenameButton(delta: Int) = performanceProfilesDelegate.moveRenameButton(delta)
+    fun confirmPerformanceProfileRename() = performanceProfilesDelegate.confirmRename(viewModelScope)
+    fun submitPerformanceProfileRename() = performanceProfilesDelegate.submitRename(viewModelScope)
+    fun dismissPerformanceProfileRename() = performanceProfilesDelegate.dismissRename()
+    fun confirmPerformanceProfileDelete() = performanceProfilesDelegate.confirmDelete(viewModelScope)
+    fun dismissPerformanceProfileDelete() = performanceProfilesDelegate.dismissDelete()
+    fun stepPerformanceLimit(row: Int, delta: Int): Boolean =
+        performanceProfilesDelegate.stepLimit(viewModelScope, row, delta)
+    fun setPerformanceLimitIndex(row: Int, index: Int) =
+        performanceProfilesDelegate.setLimitIndex(viewModelScope, row, index)
+    fun savePerformanceProfileEdits() = performanceProfilesDelegate.saveEditor(viewModelScope)
+    fun requestPerformanceProfileDiscard() = performanceProfilesDelegate.requestDiscard()
+    fun keepEditingPerformanceProfile() = performanceProfilesDelegate.keepEditing()
+
+    fun discardPerformanceProfileEdits() {
+        viewModelScope.launch {
+            performanceProfilesDelegate.discardEdits()
+            if (_uiState.value.currentSection == SettingsSection.PERFORMANCE_PROFILE_EDITOR) routePopSection(this@SettingsViewModel)
+        }
+    }
+
+    fun createPerformanceProfile() {
+        viewModelScope.launch {
+            val profileId = performanceProfilesDelegate.createProfile() ?: return@launch
+            enterPerformanceProfileEditor(profileId)
+        }
+    }
+
+    fun openPerformanceProfileEditor(profileId: String) {
+        viewModelScope.launch { enterPerformanceProfileEditor(profileId) }
+    }
+
+    private suspend fun enterPerformanceProfileEditor(profileId: String) {
+        if (!performanceProfilesDelegate.openEditor(profileId)) return
+        if (_uiState.value.currentSection != SettingsSection.PERFORMANCE_PROFILES) {
+            performanceProfilesDelegate.closeEditor(viewModelScope)
+            return
+        }
+        routePushSection(this, SettingsSection.PERFORMANCE_PROFILE_EDITOR)
+    }
     fun openAccessibilitySettings() = permissionsDelegate.openAccessibilitySettings()
 
     fun actOnPermission(permission: ArgosyPermission) = permissionsDelegate.act(permission)
@@ -2068,6 +2128,10 @@ class SettingsViewModel @Inject constructor(
                 )
             )
         }
+    }
+
+    fun togglePlatformDecompressNsw(platformId: Long, enabled: Boolean) {
+        storageDelegate.togglePlatformDecompressNsw(viewModelScope, platformId, enabled)
     }
 
     fun togglePlatformCombineContent(platformId: Long, enabled: Boolean) {
@@ -2491,6 +2555,9 @@ class SettingsViewModel @Inject constructor(
 
     fun downloadAllBios() = biosDelegate.downloadAllBios(viewModelScope)
     fun distributeAllBios() = biosDelegate.distributeAllBios(viewModelScope)
+
+    fun installBiosForPlatform(platformSlug: String, emulatorId: String?) =
+        biosDelegate.installBiosForPlatform(viewModelScope, platformSlug, emulatorId)
     fun findLocalBios() = biosDelegate.findLocalBios(viewModelScope)
 
     fun openBiosFolderPicker() = biosDelegate.openFolderPicker(viewModelScope)

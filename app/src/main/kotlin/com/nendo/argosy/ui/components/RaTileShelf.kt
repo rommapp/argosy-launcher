@@ -40,13 +40,6 @@ fun RaTileSize.shelfCapacity(followsGame: Boolean): Int = if (followsGame) {
     }
 }
 
-/**
- * The badges a shelf shows out of [entryCount] browse entries, which is also how far an engaged
- * tile's cursor can walk.
- */
-fun raShelfCount(size: RaTileSize, followsGame: Boolean, entryCount: Int): Int =
-    minOf(entryCount, size.shelfCapacity(followsGame)).coerceAtLeast(0)
-
 fun raProgressUsesRail(total: Int): Boolean = total in 1..ComponentDefaults.RaTile.railMaxSegments
 
 /**

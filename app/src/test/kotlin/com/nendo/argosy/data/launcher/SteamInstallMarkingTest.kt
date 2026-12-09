@@ -12,12 +12,14 @@ import com.nendo.argosy.data.preferences.StoragePreferencesRepository
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.remote.romm.RomMSteamRecords
 import com.nendo.argosy.data.repository.AppsRepository
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkObject
+import io.mockk.slot
 import io.mockk.unmockkObject
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
@@ -40,6 +42,7 @@ class SteamInstallMarkingTest {
     private var installedPackages = setOf(gameNative, droidDeck)
     private var currentOwnerUserId = 1L
     private var beforeCompareAndSet: (() -> Unit)? = null
+    private val steamRecords = mockk<RomMSteamRecords>(relaxed = true)
 
     private val gameDao = mockk<GameDao>(relaxed = true).also { dao ->
         coEvery { dao.getBySourcesForOwner(listOf(GameSource.STEAM), LocalPlatformIds.STEAM, any()) } answers {
@@ -112,8 +115,30 @@ class SteamInstallMarkingTest {
             steamLibraryRepair = mockk(relaxed = true),
             gameArtDao = mockk(relaxed = true),
             gameScreenshotDao = mockk(relaxed = true),
-            storeMetadataSource = mockk(relaxed = true)
+            storeMetadataSource = mockk(relaxed = true),
+            steamRecords = dagger.Lazy { steamRecords }
         ).scan()
+    }
+
+    @Test
+    fun `installed steam games are handed to record creation and nothing else is`() = runTest {
+        installedPackages = setOf(gameNative)
+        steamRow(id = 1, appId = 620)
+        steamRow(id = 2, appId = 400)
+        steamRow(id = 3, appId = 730)
+        steamRow(id = 4, appId = 570)
+        val requested = slot<List<GameEntity>>()
+        every { steamRecords.request(capture(requested)) } returns Unit
+
+        scan(
+            mapOf(
+                GameNativeSyncFolder.STEAM to markerFolder(620, 730),
+                GameNativeSyncFolder.DROIDDECK to markerFolder(570)
+            )
+        )
+
+        assertEquals(listOf(620L, 730L), requested.captured.map { it.steamAppId })
+        assertEquals(listOf(null, null, null, null), rows.values.map { it.rommId })
     }
 
     @Test

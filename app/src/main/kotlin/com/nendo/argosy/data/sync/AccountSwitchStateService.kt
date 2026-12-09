@@ -50,7 +50,8 @@ class AccountSwitchStateService @Inject constructor(
     suspend fun tearDown(
         row: StateOwnershipEntity,
         fromUserId: Long,
-        toUserId: Long
+        toUserId: Long,
+        leavingRomM: Boolean
     ): TeardownResult = withContext(Dispatchers.IO) {
         val gameId = row.gameId
         if (gameId == null) {
@@ -64,7 +65,7 @@ class AccountSwitchStateService @Inject constructor(
             Logger.warn(TAG, "Game $gameId is gone; leaving its state bytes alone | path=${row.statePath}")
             return@withContext TeardownResult.NOTHING_TO_DO
         }
-        if (!game.isServerBacked) return@withContext keepOnDevice(row)
+        if (game.keepsSavesOnTeardown(leavingRomM)) return@withContext keepOnDevice(row)
 
         if (!File(row.statePath).exists()) {
             Logger.debug(TAG, "Nothing on disk for game $gameId slot ${row.slotNumber}; the slot is already free")
@@ -136,17 +137,19 @@ class AccountSwitchStateService @Inject constructor(
      */
     suspend fun resumeRemoval(
         row: StateOwnershipEntity,
-        fromUserId: Long
+        fromUserId: Long,
+        leavingRomM: Boolean
     ): TeardownResult = withContext(Dispatchers.IO) {
         val game = row.gameId?.let { gameDao.getById(it) }
-        if (game != null && !game.isServerBacked) return@withContext keepOnDevice(row)
+        if (game != null && game.keepsSavesOnTeardown(leavingRomM)) return@withContext keepOnDevice(row)
         val archiveId = row.archivedCacheId
         if (archiveId == null || !stateCacheManager.verifyCachedState(archiveId, row.contentHash)) {
             Logger.warn(TAG, "Resumed state has no verified archive; re-archiving | game=${row.gameId}")
             return@withContext tearDown(
                 row.copy(transitionState = StateOwnershipEntity.STATE_RECLAIMING),
                 fromUserId,
-                row.pendingOwnerUserId ?: fromUserId
+                row.pendingOwnerUserId ?: fromUserId,
+                leavingRomM
             )
         }
         if (!removeVerified(row)) {
@@ -517,7 +520,7 @@ class AccountSwitchStateService @Inject constructor(
                 needsSync = false
             )
         )
-        Logger.info(TAG, "Game ${row.gameId} is not server-backed; its state stays on the device | path=${row.statePath}")
+        Logger.info(TAG, "Game ${row.gameId} keeps its state on the device | path=${row.statePath}")
         return TeardownResult.NOTHING_TO_DO
     }
 

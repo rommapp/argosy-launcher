@@ -6,6 +6,8 @@ import com.nendo.argosy.domain.model.TileRect
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -16,6 +18,17 @@ class RaTileShelfTest {
         assertEquals(ComponentDefaults.RaTile.coverWashAlpha, raCoverWashAlpha(isDark = true))
         assertTrue(raCoverWashAlpha(isDark = false) >= ComponentDefaults.SurfaceMaterial.lightGroundFloorAlpha)
         assertTrue(raCoverWashAlpha(isDark = false) >= ComponentDefaults.RaTile.coverWashAlpha)
+    }
+
+    @Test
+    fun `a band tap on an unfocused tile taps the tile and never confirms the focused one`() {
+        val confirm: () -> Unit = {}
+        val tileTap: () -> Unit = {}
+
+        assertSame(tileTap, raBandTap(isFocused = false, onBandTap = confirm, onTileTap = tileTap))
+        assertSame(confirm, raBandTap(isFocused = true, onBandTap = confirm, onTileTap = tileTap))
+        assertNull(raBandTap(isFocused = true, onBandTap = null, onTileTap = tileTap))
+        assertNull(raBandTap(isFocused = false, onBandTap = null, onTileTap = tileTap))
     }
 
     @Test
@@ -53,14 +66,6 @@ class RaTileShelfTest {
         assertEquals(3, RaTileSize.WIDE.shelfCapacity(followsGame = true))
         assertEquals(4, RaTileSize.TALL.shelfCapacity(followsGame = true))
         assertEquals(5, RaTileSize.LARGE.shelfCapacity(followsGame = true))
-    }
-
-    @Test
-    fun `the shelf count never exceeds the entries or goes below zero`() {
-        assertEquals(1, raShelfCount(RaTileSize.LARGE, followsGame = true, entryCount = 1))
-        assertEquals(5, raShelfCount(RaTileSize.LARGE, followsGame = true, entryCount = 9))
-        assertEquals(0, raShelfCount(RaTileSize.SMALL, followsGame = false, entryCount = 8))
-        assertEquals(0, raShelfCount(RaTileSize.WIDE, followsGame = false, entryCount = 0))
     }
 
     @Test

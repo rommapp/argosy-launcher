@@ -899,14 +899,18 @@
     <!-- Confirm-button label when the focused cell is empty and confirming places a new tile
          there. Verb. -->
     <string name="ui_custom_grid_confirm_add">Add</string>
-    <!-- Confirm-button label on the RetroAchievements tile when confirming steps through the
-         badges already earned. Verb. -->
+    <!-- Confirm-button label on a stack tile when confirming steps through the games in the
+         stack. Verb. -->
     <string name="ui_custom_grid_confirm_browse">Browse</string>
     <!-- Confirm-button label on the RetroAchievements tile before the user has signed in. Verb
          phrase. -->
     <string name="ui_custom_grid_confirm_sign_in">Sign In</string>
+    <!-- Confirm-button label on the RetroAchievements account tile when confirming opens the
+         achievement list of the game the newest unlock was earned in. Noun: the RetroAchievements
+         achievements, not a list of accomplishments in general. -->
+    <string name="ui_custom_grid_confirm_achievements">Achievements</string>
     <!-- Confirm-button label on the RetroAchievements tile when confirming opens the game
-         library rather than playing or browsing badges. Noun. -->
+         library, because there is no unlock yet to open. Noun. -->
     <string name="ui_custom_grid_confirm_library">Library</string>
 
     <!-- Row of the quick panel's Friends page. Noun phrase: opens this device's own friend code. -->
@@ -1478,6 +1482,64 @@
     <!-- Section heading on the Performance page over the fan rows. Noun. Shown in
          capitals. -->
     <string name="ui_quick_settings_group_fan">Fan</string>
+    <!-- Section heading on the Performance page over the CPU and GPU clock limit rows. Noun,
+         plural. Shown in capitals. -->
+    <string name="ui_quick_settings_group_limits">Limits</string>
+    <!-- Row label on the Performance page: the performance profile in use. Noun. -->
+    <string name="ui_quick_settings_profile">Profile</string>
+    <!-- The built-in performance profile that leaves every clock at the device's factory maximum. -->
+    <string name="ui_quick_settings_profile_stock">Stock</string>
+    <!-- Detail under the profile name: the live limits differ from the profile's stored ones. Adjective. -->
+    <string name="ui_quick_settings_profile_edited">Edited</string>
+    <!-- Detail under the profile name: the profile is assigned to this game. -->
+    <string name="ui_quick_settings_profile_source_game">This game</string>
+    <!-- Detail under the profile name: assigned to the emulation core the game runs on, not a
+         CPU core. -->
+    <string name="ui_quick_settings_profile_source_core">From core</string>
+    <!-- Detail under the profile name: assigned to the emulator the game runs on. -->
+    <string name="ui_quick_settings_profile_source_emulator">From emulator</string>
+    <!-- Detail under the profile name: assigned to the game's platform. -->
+    <string name="ui_quick_settings_profile_source_platform">From platform</string>
+    <!-- Detail under the profile name: the default profile from Settings. Noun. -->
+    <string name="ui_quick_settings_profile_source_default">Default</string>
+    <!-- Detail under the profile name: chosen in this panel, not assigned to anything. -->
+    <string name="ui_quick_settings_profile_source_picked">Picked here</string>
+    <!-- Detail under the profile name: no profile is in effect. -->
+    <string name="ui_quick_settings_profile_source_none">Nothing applied</string>
+    <!-- CPU cores, e.g. "Cores 0-2". -->
+    <string name="ui_quick_settings_limit_cores">Cores %1$d-%2$d</string>
+    <!-- One CPU core of the device, not an emulation core, e.g. "Core 3". %1$d is the core number. -->
+    <string name="ui_quick_settings_limit_core">Core %1$d</string>
+    <string name="ui_quick_settings_limit_gpu">GPU</string>
+    <string name="ui_quick_settings_limit_ghz">%1$s GHz</string>
+    <string name="ui_quick_settings_limit_mhz">%1$d MHz</string>
+    <!-- A clock limit left at the factory maximum. -->
+    <string name="ui_quick_settings_limit_stock">Stock</string>
+    <string name="ui_quick_settings_tuning_chooser_title">Choose a profile</string>
+    <!-- CPU limits joined by middots, then the GPU limit, e.g. "1.46 &#183; 2.05 &#183; 2.34 GHz &#183; GPU 401 MHz". -->
+    <string name="ui_quick_settings_tuning_summary">%1$s GHz &#183; GPU %2$d MHz</string>
+    <!-- Summary of the built-in Stock profile in the profile chooser: no clock is limited. -->
+    <string name="ui_quick_settings_tuning_stock_summary">Every limit at its top</string>
+    <!-- Title. "Save" is a verb: keep the edited performance limits, not a game save. -->
+    <string name="ui_quick_settings_tuning_save_title">Save changes</string>
+    <!-- %1$s is the profile's name. -->
+    <string name="ui_quick_settings_tuning_save_update">Update %1$s</string>
+    <!-- "Save" is a verb: stores the edited performance limits as a new profile, not a game save. -->
+    <string name="ui_quick_settings_tuning_save_new">Save as new profile</string>
+    <!-- Verb: saves the edited performance limits. -->
+    <string name="ui_quick_settings_tuning_save_chip">Save</string>
+    <string name="ui_quick_settings_tuning_name_title">Name this profile</string>
+    <string name="ui_quick_settings_tuning_name_label">Profile name</string>
+    <!-- Verb: saves the new performance profile. -->
+    <string name="ui_quick_settings_tuning_name_confirm">Save</string>
+    <string name="ui_quick_settings_tuning_name_cancel">Cancel</string>
+    <string name="ui_quick_settings_tuning_assign_title">Use it for</string>
+    <string name="ui_quick_settings_tuning_assign_game">This game</string>
+    <!-- Option under "Use it for": the emulation core that runs this game, not a CPU core. %1$s is the core's name, e.g. "Core: mGBA". -->
+    <string name="ui_quick_settings_tuning_assign_core">Core: %1$s</string>
+    <string name="ui_quick_settings_tuning_assign_emulator">Emulator: %1$s</string>
+    <string name="ui_quick_settings_tuning_assign_platform">Platform: %1$s</string>
+    <string name="ui_quick_settings_tuning_assign_none">Don\'t assign</string>
     <!-- Section heading on the Performance page over the stats overlay row. Noun. Shown in
          capitals. -->
     <string name="ui_quick_settings_group_overlay">Overlay</string>
@@ -1722,6 +1784,8 @@
     <string name="ui_launch_status_starting">Starting</string>
     <!-- Launch status pill: loading the save state the game was left in. "State" means a save state (a snapshot of the running game), not a status. -->
     <string name="ui_launch_status_restoring_state">Restoring state</string>
+    <!-- Launch status pill: the emulator is building the game's graphics shaders before the first frame. Verb, progressive. -->
+    <string name="ui_launch_status_compiling_shaders">Compiling shaders</string>
     <!-- Footer hint beside the cancel button glyph while a game launches. -->
     <string name="ui_launch_overlay_hint_cancel">Cancel</string>
     <!-- Title of the question shown when two installed Steam launchers both have this game installed. -->
@@ -1793,9 +1857,6 @@
     <string name="ui_launch_recap_type_win_condition">Win Condition</string>
     <!-- Small label above the month name on the card that sums up the player's previous month. -->
     <string name="ui_monthly_recap_eyebrow">Monthly recap</string>
-    <!-- Shown on that card while the month's numbers load. %1$s is the month's name, such as
-         "September". -->
-    <string name="ui_monthly_recap_loading">Gathering %1$s\'s play</string>
     <!-- Shown on that card when the player did not play at all that month. %1$s is the month's
          name, such as "September". -->
     <string name="ui_monthly_recap_empty">No games played in %1$s</string>
@@ -1867,6 +1928,13 @@
     <string name="ui_sync_overlay_restore_failed_launch">Launch Without Syncing</string>
     <!-- Second line of that choice. "save" is the noun: the save data already on this device. -->
     <string name="ui_sync_overlay_restore_failed_launch_subtitle">Play with the save on this device. Nothing is uploaded now.</string>
+    <!-- Title of the launch prompt shown when the emulator (such as Eden) has no user profile yet, so the
+         synced save has no user folder to go in. "User" is the emulator's player profile, not the Argosy account. -->
+    <string name="ui_sync_overlay_no_emulator_user_title">No Emulator User Yet</string>
+    <!-- Body of that prompt. "save" is the noun: the game's save data. %1$s is the game's title. -->
+    <string name="ui_sync_overlay_no_emulator_user_message">The save for \"%1$s\" goes under an emulator user, and the emulator has none yet.</string>
+    <!-- Second line of the "Launch Without Syncing" choice in that prompt. "save" is the noun. -->
+    <string name="ui_sync_overlay_no_emulator_user_launch_subtitle">The emulator creates its user on this start. Launch again afterwards to restore your save.</string>
     <!-- Heading when the save on this device has changes that were never backed up. -->
     <string name="ui_sync_overlay_local_modified_title">Local Save Modified</string>
     <!-- Body under that heading. %1$s is the game's title. -->
@@ -1951,6 +2019,16 @@
     <string name="ui_quick_menu_random_action_install">Install</string>
     <!-- Action on the random game card that opens the game's detail page. Noun, plural. -->
     <string name="ui_quick_menu_random_action_details">Details</string>
+    <!-- Footer hint on the Random tab when its buttons do not fit: starts the random game. Verb. -->
+    <string name="ui_quick_menu_random_hint_play">Play</string>
+    <!-- Footer hint on the Random tab: returns to the random game, which is already running. Verb. -->
+    <string name="ui_quick_menu_random_hint_resume_game">Resume</string>
+    <!-- Footer hint on the Random tab: downloads the random game to the device. Verb. -->
+    <string name="ui_quick_menu_random_hint_download">Download</string>
+    <!-- Footer hint on the Random tab: installs the random game's app. Verb. -->
+    <string name="ui_quick_menu_random_hint_install">Install</string>
+    <!-- Footer hint on the Random tab: opens the random game's detail page. Noun, plural. -->
+    <string name="ui_quick_menu_random_hint_details">Details</string>
     <!-- Action on the random game card that marks the game as a favourite. Verb. -->
     <string name="ui_quick_menu_random_action_favorite">Favorite</string>
     <!-- Label on the random game card's favorite button once the game is a favourite. Adjective,
@@ -2673,8 +2751,6 @@
         <item quantity="one">%d download finished</item>
         <item quantity="other">%d downloads finished</item>
     </plurals>
-    <!-- Accessibility description of the dot in the status bar that marks new activity. -->
-    <string name="ui_status_bar_activity_unseen_desc">New activity</string>
     <!-- Accessibility description of the status bar icon shown while music plays; "playing" means music playback, not a game. -->
     <string name="ui_status_bar_now_playing_desc">Now playing</string>
     <string name="ui_status_bar_now_playing_label" translatable="false">%1$s &#183; %2$s</string>

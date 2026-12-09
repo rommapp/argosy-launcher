@@ -53,7 +53,12 @@ class GameArrivalTest {
         compose.mainClock.autoAdvance = false
         compose.setContent {
             CompositionLocalProvider(LocalMotionTier provides tier) {
-                GameArrival(revealed = revealed.value, modifier = Modifier.fillMaxSize())
+                GameArrival(
+                    revealed = revealed.value,
+                    gameId = null,
+                    gameTitle = "Game",
+                    modifier = Modifier.fillMaxSize()
+                )
             }
         }
         compose.mainClock.advanceTimeByFrame()

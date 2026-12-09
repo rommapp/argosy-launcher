@@ -524,11 +524,9 @@ object SavePathRegistry {
         "armsx1" to SavePathConfig(
             emulatorId = "armsx1",
             defaultPaths = listOf(
-                "{extStorage}/Android/data/com.nanodata.armsx/files/swanstation/cards",
                 "{extStorage}/Android/data/com.nanodata.armsx/files/psxlab/cards"
             ),
-            saveExtensions = listOf("mcd"),
-            supported = false
+            saveExtensions = listOf("mcd")
         ),
 
         // PS2 - folder memory card mode (per-game directories)

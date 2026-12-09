@@ -12,7 +12,7 @@ enum class ActivityEntryKind { NOTICE, SAVES_SYNCED, DOWNLOADS_FINISHED }
 /**
  * One line of the Activity page's recent list. A [ActivityEntryKind.NOTICE] is one notice as it
  * was posted; the other kinds are one line per category whose [count] grows and whose [latest]
- * is the most recent notice folded into it. [unseen] is set only on a NOTICE.
+ * is the most recent notice folded into it.
  */
 data class ActivityEntry(
     val id: String,
@@ -20,13 +20,10 @@ data class ActivityEntry(
     val latest: Notification,
     val count: Int,
     val atMillis: Long,
-    val unseen: Boolean,
     val lastKey: String? = null
 )
 
-data class ActivityLog(val entries: List<ActivityEntry> = emptyList()) {
-    val hasUnseen: Boolean get() = entries.any { it.unseen }
-}
+data class ActivityLog(val entries: List<ActivityEntry> = emptyList())
 
 object ActivityHistoryRules {
     const val CAP = 20
@@ -54,7 +51,6 @@ object ActivityHistoryRules {
                 latest = notification,
                 count = 1,
                 atMillis = nowMillis,
-                unseen = true,
                 lastKey = notification.key
             )
         } else {
@@ -65,15 +61,11 @@ object ActivityHistoryRules {
                 latest = notification,
                 count = (line?.count ?: 0) + 1,
                 atMillis = nowMillis,
-                unseen = false,
                 lastKey = notification.key
             )
         }
         return (listOf(folded) + entries.filterNot { it.id == folded.id }).take(CAP)
     }
-
-    fun markSeen(entries: List<ActivityEntry>): List<ActivityEntry> =
-        if (entries.none { it.unseen }) entries else entries.map { if (it.unseen) it.copy(unseen = false) else it }
 }
 
 /**
@@ -87,12 +79,5 @@ class ActivityHistory @Inject constructor() {
 
     fun record(notification: Notification, nowMillis: Long = System.currentTimeMillis()) {
         _log.update { ActivityLog(ActivityHistoryRules.record(it.entries, notification, nowMillis)) }
-    }
-
-    fun markSeen() {
-        _log.update { current ->
-            val seen = ActivityHistoryRules.markSeen(current.entries)
-            if (seen === current.entries) current else ActivityLog(seen)
-        }
     }
 }

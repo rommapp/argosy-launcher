@@ -183,6 +183,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import com.nendo.argosy.libretro.ui.GameArrivalController
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.isActive
@@ -261,7 +262,9 @@ open class LibretroActivity : ComponentActivity() {
         com.nendo.argosy.libretro.ui.InGameDocuments(
             scope = lifecycleScope,
             gameRepository = gameRepository,
-            romMRepository = romMRepository,
+            remote = (sessionLink as? com.nendo.argosy.libretro.slot.RemoteGameSessionLink)
+                ?.let { com.nendo.argosy.libretro.slot.SlotDocumentRemote(it) }
+                ?: com.nendo.argosy.ui.screens.gamedetail.components.RomMDocumentRemote(gameRepository, romMRepository),
             loader = gameDocumentLoader,
             highlightStore = documentHighlightStore
         )
@@ -383,7 +386,7 @@ open class LibretroActivity : ComponentActivity() {
     private var dualScreenMatchSize = false
     private var matchedScreens: MatchedScreens? = null
     private var firstFrameRendered = false
-    private var arrivalRevealed by mutableStateOf(false)
+    private val arrival by lazy { GameArrivalController(this, lifecycleScope, gameRepository) }
     private var launchStatus by mutableStateOf<LaunchStatusPhase?>(LaunchStatusPhase.STARTING)
     private var framesSinceSample = 0
     private var measuredFps by mutableIntStateOf(0)
@@ -771,6 +774,7 @@ open class LibretroActivity : ComponentActivity() {
             gyroAim = gyroAim
         )
 
+        arrival.start(gameId, intent.getStringExtra(EXTRA_LAUNCH_BACKDROP))
         buildContentView()
         setUpSecondScreen()
 
@@ -1251,6 +1255,9 @@ open class LibretroActivity : ComponentActivity() {
             }
         )
         retroView.illuminance = SunLevel.lux(sunLevel)
+        if (coreVariablesFromIntent().any { it.key == DOLPHIN_WAIT_FOR_SHADERS && it.value == ENABLED_VALUE }) {
+            launchStatus = LaunchStatusPhase.COMPILING_SHADERS
+        }
         lifecycle.addObserver(retroView)
     }
 
@@ -1280,7 +1287,7 @@ open class LibretroActivity : ComponentActivity() {
                 Log.e(TAG, "GLRetroView error: code=$errorCode, message=${getString(errorRes)}")
                 Log.e(TAG, "Context: gameId=$gameId, core=$coreName, rom=$romPath")
                 gameLoadFailed = true
-                arrivalRevealed = true
+                arrival.revealed = true
                 launchStatus = null
                 coreLoadedSuccessfully = false
                 showNotice(NotificationSeverity.ERROR, errorRes)
@@ -1307,7 +1314,7 @@ open class LibretroActivity : ComponentActivity() {
                     is GLRetroView.GLRetroEvents.FrameRendered -> {
                         if (!firstFrameRendered) {
                             firstFrameRendered = true
-                            arrivalRevealed = true
+                            arrival.revealed = true
                             audioController.riseFromFirstFrame(lifecycleScope)
                             if (seatPromptVisible) retroView.pauseEmulation()
                             Log.i(TAG, "[Startup] First frame rendered - emulation running successfully")
@@ -1770,7 +1777,14 @@ open class LibretroActivity : ComponentActivity() {
                 LocalXYIconsSwapped provides swapXY,
                 LocalSwapStartSelect provides swapStartSelect
             ) {
-                com.nendo.argosy.libretro.ui.GameArrival(revealed = arrivalRevealed)
+                com.nendo.argosy.libretro.ui.GameArrival(
+                    revealed = arrival.revealed,
+                    gameId = gameId.takeIf { it > 0 },
+                    gameTitle = gameName.ifBlank { null },
+                    coverPath = arrival.coverPath,
+                    backdropPath = arrival.backdropPath,
+                    contentReady = arrival.ready
+                )
                 com.nendo.argosy.libretro.touch.OnScreenControlsHost(
                     retroView = retroView,
                     platformSlug = platformSlug,
@@ -4177,7 +4191,7 @@ open class LibretroActivity : ComponentActivity() {
         val presentation = SecondScreenPresentation(
             context = this,
             display = display,
-            arrivesCovered = !arrivalRevealed,
+            arrivesCovered = !arrival.revealed,
             pictureHeightPx = matchedScreens?.secondary?.height,
             onSurfaceChanged = { surface ->
                 if (::retroView.isInitialized) retroView.setSecondaryOutput(surface)
@@ -4197,9 +4211,9 @@ open class LibretroActivity : ComponentActivity() {
             .isSuccess
         secondScreen = presentation.takeIf { shown }
         Log.i(TAG, "Second screen: show on display ${display.displayId} shown=$shown")
-        if (shown && !arrivalRevealed) {
+        if (shown && !arrival.revealed) {
             lifecycleScope.launch {
-                snapshotFlow { arrivalRevealed }.first { it }
+                snapshotFlow { arrival.revealed }.first { it }
                 if (secondScreen === presentation) presentation.reveal()
             }
         }
@@ -4739,6 +4753,8 @@ open class LibretroActivity : ComponentActivity() {
 
         private const val CORE_INPUT_PULSE_MS = 50L
         private const val SUN_LEVEL_NOTICE_KEY = "sun-level"
+        private const val DOLPHIN_WAIT_FOR_SHADERS = "dolphin_wait_for_shaders"
+        private const val ENABLED_VALUE = "enabled"
 
         private const val ROLLING_SAVE_INTERVAL_MS = 30_000L
         private const val SAVE_SCREENSHOT_DELAY_MS = 250L
@@ -4776,6 +4792,7 @@ open class LibretroActivity : ComponentActivity() {
         const val EXTRA_NETPLAY_JOIN_SESSION_ID = "netplay_join_session_id"
         const val EXTRA_NETPLAY_JOIN_HOST_USER_ID = "netplay_join_host_user_id"
         const val EXTRA_LAUNCH_CONTROLLER_ID = "launch_controller_id"
+        const val EXTRA_LAUNCH_BACKDROP = "launch_backdrop"
         const val ACTION_SHOW_MENU = "com.nendo.argosy.action.SHOW_MENU"
         const val ACTION_QUIT = "com.nendo.argosy.action.QUIT"
 

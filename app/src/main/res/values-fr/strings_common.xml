@@ -468,6 +468,7 @@
     <string name="ui_custom_grid_confirm_add">Ajouter</string>
     <string name="ui_custom_grid_confirm_browse">Parcourir</string>
     <string name="ui_custom_grid_confirm_sign_in">Se connecter</string>
+    <string name="ui_custom_grid_confirm_achievements">Succès</string>
     <string name="ui_custom_grid_confirm_library">Bibliothèque</string>
 
     <string name="ui_quick_friends_my_code">Mon code ami</string>
@@ -656,6 +657,40 @@
     <string name="ui_quick_settings_group_controls">Commandes</string>
     <string name="ui_quick_settings_group_performance">Performances</string>
     <string name="ui_quick_settings_group_fan">Ventilateur</string>
+    <string name="ui_quick_settings_group_limits">Limites</string>
+    <string name="ui_quick_settings_profile">Profil</string>
+    <string name="ui_quick_settings_profile_stock">D\'origine</string>
+    <string name="ui_quick_settings_profile_edited">Modifié</string>
+    <string name="ui_quick_settings_profile_source_game">Ce jeu</string>
+    <string name="ui_quick_settings_profile_source_core">Du cœur</string>
+    <string name="ui_quick_settings_profile_source_emulator">De l\'émulateur</string>
+    <string name="ui_quick_settings_profile_source_platform">De la plateforme</string>
+    <string name="ui_quick_settings_profile_source_default">Par défaut</string>
+    <string name="ui_quick_settings_profile_source_picked">Choisi ici</string>
+    <string name="ui_quick_settings_profile_source_none">Rien d\'appliqué</string>
+    <string name="ui_quick_settings_limit_cores">Cœurs %1$d-%2$d</string>
+    <string name="ui_quick_settings_limit_core">Cœur %1$d</string>
+    <string name="ui_quick_settings_limit_gpu">GPU</string>
+    <string name="ui_quick_settings_limit_ghz">%1$s GHz</string>
+    <string name="ui_quick_settings_limit_mhz">%1$d MHz</string>
+    <string name="ui_quick_settings_limit_stock">D\'origine</string>
+    <string name="ui_quick_settings_tuning_chooser_title">Choisir un profil</string>
+    <string name="ui_quick_settings_tuning_summary">%1$s GHz · GPU %2$d MHz</string>
+    <string name="ui_quick_settings_tuning_stock_summary">Toutes les limites au maximum</string>
+    <string name="ui_quick_settings_tuning_save_title">Enregistrer les modifications</string>
+    <string name="ui_quick_settings_tuning_save_update">Mettre à jour %1$s</string>
+    <string name="ui_quick_settings_tuning_save_new">Enregistrer comme nouveau profil</string>
+    <string name="ui_quick_settings_tuning_save_chip">Enregistrer</string>
+    <string name="ui_quick_settings_tuning_name_title">Nommer ce profil</string>
+    <string name="ui_quick_settings_tuning_name_label">Nom du profil</string>
+    <string name="ui_quick_settings_tuning_name_confirm">Enregistrer</string>
+    <string name="ui_quick_settings_tuning_name_cancel">Annuler</string>
+    <string name="ui_quick_settings_tuning_assign_title">Utiliser pour</string>
+    <string name="ui_quick_settings_tuning_assign_game">Ce jeu</string>
+    <string name="ui_quick_settings_tuning_assign_core">Cœur : %1$s</string>
+    <string name="ui_quick_settings_tuning_assign_emulator">Émulateur : %1$s</string>
+    <string name="ui_quick_settings_tuning_assign_platform">Plateforme : %1$s</string>
+    <string name="ui_quick_settings_tuning_assign_none">Ne pas attribuer</string>
     <string name="ui_quick_settings_group_overlay">Surimpression</string>
     <string name="ui_quick_settings_stats_fan">Ventilateur</string>
     <string name="ui_quick_settings_stats_battery">Batterie</string>
@@ -768,6 +803,7 @@
     <string name="ui_launch_status_emulator_settings">Application des réglages de l\'émulateur</string>
     <string name="ui_launch_status_starting">Démarrage</string>
     <string name="ui_launch_status_restoring_state">Restauration de l\'état</string>
+    <string name="ui_launch_status_compiling_shaders">Compilation des shaders</string>
     <string name="ui_launch_overlay_hint_cancel">Annuler</string>
     <string name="ui_launch_overlay_launcher_choice_title">Choisir un lanceur</string>
     <string name="ui_launch_overlay_launcher_choice_message">%1$s est installé dans plusieurs lanceurs. Épinglez-en un avec \"Changer de lanceur\" sur la page du jeu pour ne plus voir cette question.</string>
@@ -792,7 +828,6 @@
     <string name="ui_launch_recap_type_progression">Progression</string>
     <string name="ui_launch_recap_type_win_condition">Condition de victoire</string>
     <string name="ui_monthly_recap_eyebrow">Récap du mois</string>
-    <string name="ui_monthly_recap_loading">Préparation de vos parties jouées en %1$s</string>
     <string name="ui_monthly_recap_empty">Aucun jeu lancé en %1$s</string>
     <string name="ui_monthly_recap_failed">Impossible de charger le récap : %1$s</string>
     <string name="ui_monthly_recap_hero_caption">de jeu en %1$s</string>
@@ -829,6 +864,9 @@
     <string name="ui_sync_overlay_restore_failed_message">Argosy n\'a pas pu remettre en place la sauvegarde choisie pour « %1$s ».</string>
     <string name="ui_sync_overlay_restore_failed_launch">Lancer sans synchroniser</string>
     <string name="ui_sync_overlay_restore_failed_launch_subtitle">Jouer avec la sauvegarde de cet appareil. Rien n\'est envoyé pour l\'instant.</string>
+    <string name="ui_sync_overlay_no_emulator_user_title">Pas encore d\'utilisateur dans l\'émulateur</string>
+    <string name="ui_sync_overlay_no_emulator_user_message">La sauvegarde de « %1$s » se range sous un utilisateur de l\'émulateur, et l\'émulateur n\'en a pas encore.</string>
+    <string name="ui_sync_overlay_no_emulator_user_launch_subtitle">L\'émulateur crée son utilisateur à ce démarrage. Relancez ensuite pour restaurer votre sauvegarde.</string>
     <string name="ui_sync_overlay_local_modified_title">Sauvegarde locale modifiée</string>
     <string name="ui_sync_overlay_local_modified_message">Votre sauvegarde locale pour \"%1$s\" contient des modifications qui n\'ont pas été sauvegardées.</string>
     <string name="ui_sync_overlay_local_modified_question">Voulez-vous conserver votre progression locale ou restaurer la sauvegarde précédemment sélectionnée ?</string>
@@ -868,6 +906,11 @@
     <string name="ui_quick_menu_random_action_download">Télécharger</string>
     <string name="ui_quick_menu_random_action_install">Installer</string>
     <string name="ui_quick_menu_random_action_details">Détails</string>
+    <string name="ui_quick_menu_random_hint_play">Jouer</string>
+    <string name="ui_quick_menu_random_hint_resume_game">Reprendre</string>
+    <string name="ui_quick_menu_random_hint_download">Télécharger</string>
+    <string name="ui_quick_menu_random_hint_install">Installer</string>
+    <string name="ui_quick_menu_random_hint_details">Détails</string>
     <string name="ui_quick_menu_random_action_favorite">Ajouter aux favoris</string>
     <string name="ui_quick_menu_random_action_favorited">Dans les favoris</string>
     <string name="ui_quick_menu_random_eyebrow">Tirage au sort</string>
@@ -1370,7 +1413,6 @@
         <item quantity="many">%d téléchargements terminés</item>
         <item quantity="other">%d téléchargements terminés</item>
     </plurals>
-    <string name="ui_status_bar_activity_unseen_desc">Nouvelle activité</string>
     <string name="ui_status_bar_now_playing_desc">En cours de lecture</string>
     <string name="ui_folder_default_name">Dossier</string>
     <string name="ui_folder_overlay_hint_remove">Retirer du dossier</string>

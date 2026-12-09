@@ -607,6 +607,31 @@ only rescues a folder that already exists, so the first write into a fresh tree
 uses the raw id and is harmless solely because Android's storage is
 case-insensitive. Do not "complete" that map.
 
+Cores added 2026-12-08, with `corename` taken from
+`https://github.com/libretro/libretro-core-info/blob/master/<id>_libretro.info` and the save
+notes from `https://docs.libretro.com/library/<id>/`, both read that day. The `.srm` layout
+under `saves/<corename>` is unverified for every core in this table; only geargrafx and
+gearlynx document `.srm` files in the frontend's save directory.
+
+| Core id | corename | Platforms | Saves per docs.libretro.com |
+|---|---|---|---|
+| mesen2 | MesenCE | nes, snes, gb, gbc, gba, sms, gg, tg16, tgcd, wonderswan, wsc | supported, location not stated |
+| skyemu | SkyEmu | gba, nds | supported, location not stated |
+| noods | NooDS | nds | no features table |
+| panda3ds | Panda3DS | 3ds | supported, location not stated |
+| citra2018 | Citra 2018 | 3ds | supported, location not stated |
+| ymir | Emir | saturn | supported, location not stated |
+| geargrafx | Geargrafx | tg16, tgcd, supergrafx | `*.srm`, plus shared `geargrafx_mb128.sav` |
+| gearlynx | Gearlynx | lynx | `*.srm` (EEPROM, NVRAM, cartridge RAM) |
+| geolith | Geolith | neogeo, neogeocd | `*.srm`, `*.nv`, `*.mcr`, `*.brm` |
+| pcsx2 | LRPS2 | ps2 | no features table |
+| play | Play! | ps2 | supported, location not stated |
+| armsx2 | ARMSX2 | ps2 | not supported; data under the system directory |
+| rpcs3 | RPCS3 | ps3 | not supported; data under `system/rpcs3` |
+| vita3k | Vita3K | vita | not supported; data under `system/vita3k` |
+| cemu | Cemu | wiiu | supported, location not stated |
+| xenia_edge | Xenia Edge | xbox360 | not supported |
+
 ### DuckStation and PPSSPP name states after the disc
 
 Both keep one state folder for every game, so a state belongs to a game only

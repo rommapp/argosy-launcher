@@ -11,6 +11,9 @@ import com.nendo.argosy.ui.common.DisplayText
 import com.nendo.argosy.ui.components.TextEntryFocus
 import com.nendo.argosy.ui.screens.settings.search.SettingsSearchState
 import com.nendo.argosy.ui.components.TextEntryRow
+import com.nendo.argosy.hardware.ClockLimits
+import com.nendo.argosy.ui.components.tuning.ClockLimitRow
+import com.nendo.argosy.ui.components.tuning.toClockLimits
 import com.nendo.argosy.core.emulator.EmulatorDownloadState
 import com.nendo.argosy.data.cache.GradientExtractionConfig
 import com.nendo.argosy.ui.common.GradientExtractionResult
@@ -149,6 +152,8 @@ enum class SettingsSection {
     SOCIAL,
     PERMISSIONS,
     DRIVERS,
+    PERFORMANCE_PROFILES,
+    PERFORMANCE_PROFILE_EDITOR,
     MANAGED_INSTALLERS,
     ABOUT
 }
@@ -392,7 +397,8 @@ data class DisplayState(
     val newBadgePlacement: NewBadgePlacement = NewBadgePlacement.RIGHT,
     val showStatusClock: Boolean = true,
     val showStatusBattery: Boolean = true,
-    val showStatusNetwork: Boolean = false
+    val showStatusNetwork: Boolean = false,
+    val compactStatusBar: Boolean = false
 ) {
     val secondaryDisplayUnsupported: Boolean
         get() = dualScreenEnabled && hasPhysicalSecondaryDisplay && !hasSecondaryDisplay
@@ -567,6 +573,58 @@ data class ManagedInstallersState(
     val confirmRemoveId: Long? = null,
     val confirmRemoveName: String = ""
 )
+
+data class PerformanceProfileRow(
+    val id: String,
+    val name: String,
+    val deviceModel: String,
+    val cpuMaxKhz: List<Int>,
+    val gpuMaxHz: Int,
+    val usable: Boolean
+)
+
+data class PerformanceProfileEditorState(
+    val profileId: String,
+    val name: String,
+    val limits: List<ClockLimitRow>,
+    val savedIndices: List<Int>,
+    val saving: Boolean = false,
+    val showDiscardPrompt: Boolean = false
+) {
+    val dirty: Boolean get() = limits.map { it.index } != savedIndices
+    val clockLimits: ClockLimits get() = limits.toClockLimits()
+}
+
+enum class PerformanceProfileAction(@StringRes val labelRes: Int) {
+    RENAME(R.string.settings_perf_profiles_action_rename),
+    DUPLICATE(R.string.settings_perf_profiles_action_duplicate),
+    DELETE(R.string.settings_perf_profiles_action_delete)
+}
+
+data class PerformanceProfilesState(
+    val available: Boolean = false,
+    val tuningEnabled: Boolean = false,
+    val profiles: List<PerformanceProfileRow> = emptyList(),
+    val defaultProfileId: String? = null,
+    val optionsFor: String? = null,
+    val optionsFocusIndex: Int = 0,
+    val renameFor: String? = null,
+    val renameText: String = "",
+    val renameFocus: TextEntryFocus = TextEntryFocus(),
+    val deleteFor: String? = null,
+    val editor: PerformanceProfileEditorState? = null
+) {
+    val usableProfiles: List<PerformanceProfileRow> get() = profiles.filter { it.usable }
+
+    /**
+     * Picker choices for the Default tier in display order: null for none, the built-in Stock id,
+     * then every profile usable on this device.
+     */
+    val defaultChoices: List<String?>
+        get() = listOf(null, com.nendo.argosy.data.model.PerformanceProfile.STOCK_ID) + usableProfiles.map { it.id }
+
+    fun profile(id: String?): PerformanceProfileRow? = profiles.firstOrNull { it.id == id }
+}
 
 data class SoundValueLabel(
     val primary: DisplayText,
@@ -1097,6 +1155,7 @@ data class PlatformStorageConfig(
     val downloadedCount: Int = 0,
     val syncEnabled: Boolean,
     val combineContent: Boolean = false,
+    val decompressNsw: Boolean = true,
     val skipFullSync: Boolean = false,
     val customRomPath: String?,
     val effectivePath: String,
@@ -2185,6 +2244,7 @@ data class SettingsUiState(
     val launchTargets: LaunchTargetsState = LaunchTargetsState(),
     val controls: ControlsState = ControlsState(),
     val managedInstallers: ManagedInstallersState = ManagedInstallersState(),
+    val performanceProfiles: PerformanceProfilesState = PerformanceProfilesState(),
     val sounds: SoundState = SoundState(),
     val ambientAudio: AmbientAudioState = AmbientAudioState(),
     val emulators: EmulatorState = EmulatorState(),

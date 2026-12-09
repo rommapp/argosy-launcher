@@ -191,6 +191,16 @@ data class GameEntity(
     val isServerBacked: Boolean
         get() = rommId != null
 
+    val isUserSuppliedRom: Boolean
+        get() = localPath != null && fileOrigin == FileOrigin.ADOPTED
+
+    /**
+     * Whether an outgoing account's teardown leaves this game's saves and states on disk:
+     * always for a game no server backs, and for a user-supplied rom when no account remains.
+     */
+    fun keepsSavesOnTeardown(leavingRomM: Boolean): Boolean =
+        !isServerBacked || (leavingRomM && isUserSuppliedRom)
+
     companion object {
         const val STORE_NOT_ATTEMPTED = 0
         const val STORE_SUCCESS = 1

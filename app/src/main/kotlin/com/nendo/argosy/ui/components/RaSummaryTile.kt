@@ -18,7 +18,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
@@ -41,8 +43,6 @@ internal fun RaTileBox(
     coverGradient: Pair<Color, Color>?,
     isFocused: Boolean,
     isOverlapped: Boolean,
-    isEngaged: Boolean,
-    engagedIndex: Int,
     editModeLabel: String?,
     onClick: () -> Unit,
     onLongClick: (() -> Unit)?,
@@ -54,7 +54,8 @@ internal fun RaTileBox(
     val boxArtStyle = LocalBoxArtStyle.current
     val shape = RoundedCornerShape(boxArtStyle.cornerRadiusDp)
     val accent = boxArtStyle.accentColor ?: theme.focusAccent
-    val panel = tileFrameFill(theme.surfaceRaised)
+    val panel = theme.surfaceBase.copy(alpha = ComponentDefaults.RaTile.panelAlpha)
+    val solidTextTheme = theme.copy(textDim = theme.textDim.compositeOver(theme.surfaceBase))
     val borderBrush = wideTileBorderBrush(
         style = boxArtStyle.borderStyle,
         gradientColors = coverGradient,
@@ -70,7 +71,7 @@ internal fun RaTileBox(
                 .boxArtFrame(
                     isFocused = isFocused,
                     focusScale = focusScaleForSpan(rect),
-                    alphaOverride = if (isOverlapped) OVERLAPPED_ALPHA else null,
+                    alphaOverride = if (isOverlapped) OVERLAPPED_ALPHA else ComponentDefaults.Focus.alphaFocused,
                     artworkGradient = coverGradient,
                     background = SolidColor(panel)
                 )
@@ -92,14 +93,14 @@ internal fun RaTileBox(
             if (ra.content is RaTileContent.TrackedGame) {
                 RaCoverGround(ra = ra, wash = panel, onCoverLoaded = onCoverLoaded)
             }
-            RaTileBody(
-                ra = ra,
-                size = size,
-                isEngaged = isEngaged,
-                engagedIndex = engagedIndex,
-                onBadgeTap = onBadgeTap,
-                onBandTap = onBandTap
-            )
+            CompositionLocalProvider(LocalArgosyTheme provides solidTextTheme) {
+                RaTileBody(
+                    ra = ra,
+                    size = size,
+                    onBadgeTap = onBadgeTap,
+                    onBandTap = raBandTap(isFocused = isFocused, onBandTap = onBandTap, onTileTap = onClick)
+                )
+            }
         }
         if (editModeLabel != null && isFocused) {
             TileModeTab(label = editModeLabel, modifier = Modifier.align(Alignment.TopEnd))
@@ -129,6 +130,12 @@ private fun RaCoverGround(ra: RaTileUi, wash: Color, onCoverLoaded: ((Long, Bitm
     )
 }
 
+internal fun raBandTap(isFocused: Boolean, onBandTap: (() -> Unit)?, onTileTap: () -> Unit): (() -> Unit)? = when {
+    onBandTap == null -> null
+    isFocused -> onBandTap
+    else -> onTileTap
+}
+
 internal fun raCoverWashAlpha(isDark: Boolean): Float =
     if (isDark) {
         ComponentDefaults.RaTile.coverWashAlpha
@@ -140,14 +147,11 @@ internal fun raCoverWashAlpha(isDark: Boolean): Float =
 private fun RaTileBody(
     ra: RaTileUi,
     size: RaTileSize,
-    isEngaged: Boolean,
-    engagedIndex: Int,
     onBadgeTap: ((Int) -> Unit)?,
     onBandTap: (() -> Unit)?
 ) {
     val content = ra.content
     val shelf = ra.entries.take(size.shelfCapacity(content is RaTileContent.TrackedGame))
-    val selectedIndex = engagedIndex.takeIf { isEngaged && it in shelf.indices }
     val band = if (onBandTap != null) Modifier.clickableNoFocus { onBandTap() } else Modifier
     when {
         content == null -> RaSignedOut(labels = ra.labels, size = size)
@@ -160,16 +164,13 @@ private fun RaTileBody(
             ra = ra,
             shelf = shelf,
             size = size,
-            selectedIndex = selectedIndex,
-            band = band,
-            onBadgeTap = onBadgeTap
+            band = band
         )
         content is RaTileContent.TrackedGame -> RaGameShelf(
             content = content,
             ra = ra,
             shelf = shelf,
             size = size,
-            selectedIndex = selectedIndex,
             band = band,
             onBadgeTap = onBadgeTap
         )
@@ -182,9 +183,7 @@ private fun RaAccountShelf(
     ra: RaTileUi,
     shelf: List<RaBrowseEntry>,
     size: RaTileSize,
-    selectedIndex: Int?,
-    band: Modifier,
-    onBadgeTap: ((Int) -> Unit)?
+    band: Modifier
 ) {
     val theme = LocalArgosyTheme.current
     val mode = content.featuredMode
@@ -226,10 +225,8 @@ private fun RaAccountShelf(
                     slots = ComponentDefaults.RaTile.accountShelfWide,
                     badgeSize = raTokenDp(ComponentDefaults.RaTile.wideAccountBadgeDp),
                     ra = ra,
-                    mode = mode,
-                    selectedIndex = selectedIndex,
                     ledge = ledge,
-                    onBadgeTap = onBadgeTap
+                    onBadgeTap = null
                 )
                 content.latestUnlock?.let { latest ->
                     Text(
@@ -254,10 +251,8 @@ private fun RaAccountShelf(
                 badgeCap = raTokenDp(ComponentDefaults.RaTile.tallBadgeDp),
                 rowGap = Dimens.spacingSm,
                 ra = ra,
-                mode = mode,
-                selectedIndex = selectedIndex,
                 ledge = ledge,
-                onBadgeTap = onBadgeTap,
+                onBadgeTap = null,
                 modifier = Modifier.weight(1f)
             )
         }
@@ -298,14 +293,12 @@ private fun RaAccountShelf(
                 slots = shelf.size.coerceAtLeast(1),
                 badgeSize = raTokenDp(ComponentDefaults.RaTile.largeBadgeDp),
                 ra = ra,
-                mode = mode,
-                selectedIndex = selectedIndex,
                 ledge = ledge,
-                onBadgeTap = onBadgeTap
+                onBadgeTap = null
             )
-            shelf.getOrNull(selectedIndex ?: 0)?.let { focused ->
-                RaFocusDescription(
-                    entry = focused,
+            shelf.firstOrNull()?.let { latest ->
+                RaEntryDescription(
+                    entry = latest,
                     labels = ra.labels,
                     ink = mode.ink(),
                     showGame = true,

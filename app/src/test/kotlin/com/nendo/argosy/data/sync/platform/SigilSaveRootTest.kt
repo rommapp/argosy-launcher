@@ -90,6 +90,18 @@ class SigilSaveRootTest {
     }
 
     @Test
+    fun `ARMSX1 cards root at the data folder holding psxlab and stay protected`() {
+        val files = "$data/com.nanodata.armsx/files"
+        val root = SigilSaveHandler.rootFor("$files/psxlab/cards", "armsx1")
+
+        assertEquals("armsx1", SigilSaveHandler.layoutFor("armsx1", "psx"))
+        assertEquals(files, root)
+        assertEquals(files, SigilSaveHandler.rootAbove(files, "armsx1", setOf("$files/psxlab")::contains))
+        assertTrue(SigilSaveHandler.isProtectedSavePath("$files/psxlab/cards/card1.mcd"))
+        assertTrue(SigilSaveHandler.isProtectedSavePath("$files/psxlab/cards"))
+    }
+
+    @Test
     fun `the built-in ARMSX2 core saves through the libretro pcsx2 layout`() {
         assertEquals("pcsx2", SigilSaveHandler.libretroLayoutFor("ps2", "armsx2", retroArch = false))
         assertEquals("pcsx2", SigilSaveHandler.libretroLayoutFor("playstation2", "armsx2", retroArch = false))

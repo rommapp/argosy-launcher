@@ -25,17 +25,21 @@ class NowPlayingPillTest {
     }
 
     @Test
-    fun `a paused queue still shows, frozen`() {
-        val pill = nowPlayingPill(playing.copy(isPlaying = false, userPaused = true), suppressed = false)
-
-        assertFalse(pill!!.playing)
+    fun `a user-paused queue hides the segment`() {
+        assertNull(nowPlayingPill(playing.copy(isPlaying = false, userPaused = true), suppressed = false))
     }
 
     @Test
-    fun `a held-for-launch queue reads as not playing`() {
-        val pill = nowPlayingPill(playing.copy(isPlaying = true, userPaused = true), suppressed = false)
+    fun `a user pause hides the segment while the player still reports playing`() {
+        assertNull(nowPlayingPill(playing.copy(isPlaying = true, userPaused = true), suppressed = false))
+    }
 
-        assertFalse(pill!!.playing)
+    @Test
+    fun `a queue silenced without a user pause still shows, frozen`() {
+        val pill = nowPlayingPill(playing.copy(isPlaying = false, userPaused = false), suppressed = false)
+
+        assertEquals("Gusty Garden", pill!!.title)
+        assertFalse(pill.playing)
     }
 
     @Test

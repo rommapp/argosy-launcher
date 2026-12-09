@@ -431,19 +431,24 @@ fun ArgosyTrackSlider(
     minValue: Float = 0f,
     maxValue: Float = 1f,
     focused: Boolean = false,
+    locked: Boolean = false,
 ) {
     val theme = LocalArgosyTheme.current
     val s = LocalUiScale.current.scale
     val trackHeight = ComponentDefaults.TrackSlider.trackHeight * s
     val trackRadius = ComponentDefaults.TrackSlider.trackRadius * s
     val thumbSize = ComponentDefaults.TrackSlider.thumbSize * s
-    val fillColor = if (focused) lerp(theme.focusAccent, Color.White, 0.25f) else theme.focusAccent
+    val fillColor = when {
+        locked -> theme.textMute
+        focused -> lerp(theme.focusAccent, Color.White, 0.25f)
+        else -> theme.focusAccent
+    }
     val trackColor = theme.surfaceElevated
     fun fractionToValue(fraction: Float) = minValue + fraction.coerceIn(0f, 1f) * (maxValue - minValue)
-    Canvas(
-        modifier = modifier
-            .fillMaxWidth()
-            .height((thumbSize * 2).dp)
+    val input = if (locked) {
+        Modifier
+    } else {
+        Modifier
             .pointerInput(minValue, maxValue) {
                 detectTapGestures { offset -> onValueChange(fractionToValue(offset.x / size.width)) }
             }
@@ -452,9 +457,19 @@ fun ArgosyTrackSlider(
                     change.consume()
                     onValueChange(fractionToValue(change.position.x / size.width))
                 }
-            },
+            }
+    }
+    Canvas(
+        modifier = modifier
+            .fillMaxWidth()
+            .height((thumbSize * 2).dp)
+            .then(input),
     ) {
-        val fraction = if (maxValue > minValue) ((value - minValue) / (maxValue - minValue)).coerceIn(0f, 1f) else 0f
+        val fraction = when {
+            locked -> 1f
+            maxValue > minValue -> ((value - minValue) / (maxValue - minValue)).coerceIn(0f, 1f)
+            else -> 0f
+        }
         val trackPx = trackHeight.dp.toPx()
         val thumbPx = thumbSize.dp.toPx()
         val centerY = this.size.height / 2f
@@ -479,6 +494,7 @@ fun ArgosyTrackSlider(
             size = Size(fillWidth, trackPx),
             cornerRadius = radius,
         )
+        if (locked) return@Canvas
         drawRoundRect(
             color = theme.textPrimary,
             topLeft = Offset((fillWidth - thumbPx / 2f).coerceIn(0f, this.size.width - thumbPx), centerY - thumbPx / 2f),

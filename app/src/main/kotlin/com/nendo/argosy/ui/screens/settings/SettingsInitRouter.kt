@@ -15,6 +15,7 @@ import com.nendo.argosy.libretro.LibretroCoreRegistry
 import com.nendo.argosy.core.input.DetectedLayout
 import com.nendo.argosy.ui.common.toDisplayText
 import com.nendo.argosy.ui.screens.settings.delegates.StorageSettingsDelegate
+import com.nendo.argosy.ui.screens.settings.sections.mainSettingsFocusCarriedOver
 import com.nendo.argosy.ui.screens.settings.sections.steamMaxFocusIndex
 import com.nendo.argosy.util.AppPaths
 import com.nendo.argosy.R
@@ -56,6 +57,20 @@ internal fun routeObserveDelegateStates(vm: SettingsViewModel) {
 
     vm.installerDelegate.state.onEach { installers ->
         vm._uiState.update { it.copy(managedInstallers = installers) }
+    }.launchIn(vm.viewModelScope)
+
+    vm.performanceProfilesDelegate.state.onEach { performance ->
+        vm._uiState.update { state ->
+            val updated = state.copy(performanceProfiles = performance)
+            when {
+                state.currentSection == SettingsSection.PERFORMANCE_PROFILES ->
+                    updated.copy(focusedIndex = updated.focusedIndex.coerceIn(0, routeMaxFocusIndexOf(vm, updated)))
+                state.currentSection == SettingsSection.MAIN &&
+                    state.performanceProfiles.available != performance.available ->
+                    updated.copy(focusedIndex = mainSettingsFocusCarriedOver(state, updated))
+                else -> updated
+            }
+        }
     }.launchIn(vm.viewModelScope)
 
     vm.soundsDelegate.state.onEach { sounds ->
@@ -710,9 +725,10 @@ internal fun routeLoadSettings(vm: SettingsViewModel) {
             installedOnlyHome = prefs.installedOnlyHome,
             recentNewGamesLimit = prefs.recentNewGamesLimit,
             newBadgePlacement = prefs.newBadgePlacement,
-            showStatusClock = prefs.showStatusClock,
-            showStatusBattery = prefs.showStatusBattery,
-            showStatusNetwork = prefs.showStatusNetwork
+            showStatusClock = prefs.statusBar.showClock,
+            showStatusBattery = prefs.statusBar.showBattery,
+            showStatusNetwork = prefs.statusBar.showNetwork,
+            compactStatusBar = prefs.statusBar.compact
         ))
         routeRefreshLaunchTargets(vm)
         routeRefreshScreenPins(vm)

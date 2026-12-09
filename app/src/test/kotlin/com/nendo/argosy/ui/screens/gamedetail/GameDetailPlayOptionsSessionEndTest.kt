@@ -287,6 +287,7 @@ class GameDetailPlayOptionsSessionEndTest {
         perGameSettingsDelegate = perGameSettingsDelegate,
         speedrunSplitsDelegate = mockk(relaxed = true),
         metadataMatchDelegate = mockk(relaxed = true),
+        steamBackupsDelegate = mockk(relaxed = true),
         socialRepository = socialRepository,
         steamLauncherLinkController = mockk(relaxed = true),
         variantScanner = mockk(relaxed = true),

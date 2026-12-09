@@ -34,4 +34,22 @@ class TransportArrangementTest {
     fun `a single button has no gap`() {
         assertEquals(0, transportGapPx(400, 64, 1, floor, cap))
     }
+
+    @Test
+    fun `buttons keep full size when they fit at the floor gap`() {
+        assertEquals(1f, transportScale(400f, sevenButtons.toFloat(), 7, floor.toFloat()), 0f)
+        assertEquals(1f, transportScale(960f, sevenButtons.toFloat(), 7, floor.toFloat()), 0f)
+    }
+
+    @Test
+    fun `buttons shrink so the row ends at the edge when it is too narrow`() {
+        val scale = transportScale(300f, sevenButtons.toFloat(), 7, floor.toFloat())
+        assertEquals(252f / sevenButtons, scale, 0.0001f)
+        assertEquals(300f, sevenButtons * scale + floor * 6, 0.01f)
+    }
+
+    @Test
+    fun `a row with no room left collapses to zero rather than a negative size`() {
+        assertEquals(0f, transportScale(40f, sevenButtons.toFloat(), 7, floor.toFloat()), 0f)
+    }
 }

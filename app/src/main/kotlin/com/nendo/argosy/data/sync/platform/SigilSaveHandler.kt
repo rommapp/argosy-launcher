@@ -59,7 +59,7 @@ data class SigilRestoreTarget(val route: SigilRoute, val anchored: Boolean)
 sealed class SigilCollect {
     data object NotRouted : SigilCollect()
     data object Absent : SigilCollect()
-    data class Unreadable(val reason: String) : SigilCollect()
+    data class Unreadable(val reason: String, val damagedFile: String? = null) : SigilCollect()
     /**
      * [root] is the save root the unit was collected from. [pending] is the Sigil sync state this
      * collect produced; it is stored through [SigilSaveHandler.commit] once the unit reached RomM.
@@ -166,7 +166,7 @@ class SigilSaveHandler @Inject constructor(
         private val LAYOUTS: Map<String, Map<String, String>> = mapOf(
             "gc" to mapOf("dolphin" to "dolphin_standalone", "dolphin_mmjr" to "dolphin_standalone"),
             "wii" to mapOf("dolphin_wii" to "dolphin_standalone", "dolphin_mmjr_wii" to "dolphin_standalone"),
-            "psx" to mapOf("duckstation" to "duckstation"),
+            "psx" to mapOf("duckstation" to "duckstation", "armsx1" to "armsx1"),
             "ps2" to listOf("nethersx2", "aethersx2", "pcsx2", "armsx2_refresh", "armsx2")
                 .associateWith { "pcsx2_standalone" },
             "psp" to mapOf("ppsspp" to "ppsspp_standalone", "ppsspp_gold" to "ppsspp_standalone"),
@@ -188,6 +188,7 @@ class SigilSaveHandler @Inject constructor(
         private val ROOT_ANCHORS: Map<String, List<String>> = mapOf(
             "dolphin_standalone" to listOf("GC", "Wii"),
             "duckstation" to listOf("memcards"),
+            "armsx1" to listOf("psxlab/cards"),
             "pcsx2_standalone" to listOf("memcards"),
             "ppsspp_standalone" to listOf("PSP"),
             "vita3k" to listOf("ux0"),
@@ -488,22 +489,33 @@ class SigilSaveHandler @Inject constructor(
         }
 
         /**
-         * Whether deleting [path] would take more than one game's saves out of a folder Sigil
-         * owns: a save root, its anchor folder, or a card or volume directly inside it. Deeper
-         * paths, such as one game's folder on a PCSX2 folder card, are not protected.
+         * Whether [path] names a Sigil anchor folder or a card or volume directly inside one.
+         * Deeper paths, such as one game's folder on a PCSX2 folder card, are not protected. The
+         * save root above the anchor is [holdsSaveRoot].
          */
         fun isProtectedSavePath(path: String): Boolean {
             val trimmed = path.trimEnd('/')
-            return ROOT_ANCHORS
-                .filterKeys { layout ->
-                    PACKAGE_SCOPED_ANCHORS[layout]?.any { "/$it/" in "$trimmed/" } ?: true
-                }
-                .values.flatten().distinct().any { anchor ->
+            return anchorsFor(trimmed).any { anchor ->
                 val index = anchorIndex(trimmed, anchor) ?: return@any false
                 val below = trimmed.substring(index + anchor.length + 1).trimStart('/')
                 below.isEmpty() || !below.contains('/')
             }
         }
+
+        /**
+         * Whether [path] is a Sigil save root: a folder with one of a layout's anchor folders
+         * directly inside it, such as an emulator's `files` folder holding `nand`.
+         */
+        fun holdsSaveRoot(path: String, isDirectory: (String) -> Boolean): Boolean {
+            val trimmed = path.trimEnd('/')
+            return anchorsFor(trimmed).map { it.substringBefore('/') }.distinct()
+                .any { isDirectory("$trimmed/$it") }
+        }
+
+        private fun anchorsFor(path: String): List<String> =
+            ROOT_ANCHORS
+                .filterKeys { layout -> PACKAGE_SCOPED_ANCHORS[layout]?.any { "/$it/" in "$path/" } ?: true }
+                .values.flatten().distinct()
 
         internal fun missingRoot(fal: FileAccessLayer, root: String): SigilCollect? = when {
             fal.isDirectory(root) -> null
@@ -541,6 +553,31 @@ class SigilSaveHandler @Inject constructor(
         val resolved = resolveRoute(gameId, emulatorId, allowGeneric = false) ?: return@withContext null
         resolved.takeIf { unitsEnabled() || savesOnSharedContainer(resolved, gameId) }
     }
+
+    /**
+     * Whether [gameId]'s save under [emulatorId] belongs under an emulator user and the emulator
+     * has none yet, as Eden before its first start: a restore then has no folder to place the
+     * save in.
+     */
+    suspend fun lacksEmulatorUser(gameId: Long, emulatorId: String?): Boolean = withContext(Dispatchers.IO) {
+        val route = route(gameId, emulatorId) ?: return@withContext false
+        if (route.profile != null) return@withContext false
+        if (Sigil.layouts().none { it.id == route.layout && it.profiles }) return@withContext false
+        when (missingRoot(fal, route.root)) {
+            SigilCollect.Absent -> return@withContext true
+            is SigilCollect.Unreadable -> return@withContext false
+            else -> Unit
+        }
+        fal.prepareSaveAccess(*accessPaths(route))
+        runCatching { Sigil.listProfiles(route.layout, route.root, fileAccess) }.getOrNull()?.isEmpty() == true
+    }
+
+    /**
+     * The save root Sigil would use for [gameId] under [emulatorId], generic libretro layout
+     * included, whether or not the game routes through Sigil today.
+     */
+    suspend fun saveRootFor(gameId: Long, emulatorId: String?): String? =
+        resolveRoute(gameId, emulatorId, allowGeneric = true)?.root
 
     private suspend fun savesOnSharedContainer(route: SigilRoute, gameId: Long): Boolean {
         val location = locate(route, gameId) ?: return false
@@ -761,7 +798,10 @@ class SigilSaveHandler @Inject constructor(
         } catch (e: SigilException) {
             when (e.code) {
                 SigilException.NOT_FOUND -> SigilCollect.Absent
-                else -> SigilCollect.Unreadable(describe(e))
+                else -> SigilCollect.Unreadable(
+                    describe(e),
+                    damagedFile = e.problem.takeIf { e.code == SigilException.DAMAGED && it.isNotEmpty() }
+                )
             }
         }
     }

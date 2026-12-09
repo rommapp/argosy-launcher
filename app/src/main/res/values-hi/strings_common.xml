@@ -442,6 +442,7 @@
     <string name="ui_custom_grid_confirm_add">जोड़ें</string>
     <string name="ui_custom_grid_confirm_browse">ब्राउज़ करें</string>
     <string name="ui_custom_grid_confirm_sign_in">साइन इन करें</string>
+    <string name="ui_custom_grid_confirm_achievements">उपलब्धियाँ</string>
     <string name="ui_custom_grid_confirm_library">लाइब्रेरी</string>
 
     <string name="ui_quick_friends_my_code">मेरा फ्रेंड कोड</string>
@@ -629,6 +630,40 @@
     <string name="ui_quick_settings_group_controls">कंट्रोल</string>
     <string name="ui_quick_settings_group_performance">परफ़ॉर्मेंस</string>
     <string name="ui_quick_settings_group_fan">फैन</string>
+    <string name="ui_quick_settings_group_limits">सीमाएं</string>
+    <string name="ui_quick_settings_profile">प्रोफ़ाइल</string>
+    <string name="ui_quick_settings_profile_stock">स्टॉक</string>
+    <string name="ui_quick_settings_profile_edited">बदला गया</string>
+    <string name="ui_quick_settings_profile_source_game">यह गेम</string>
+    <string name="ui_quick_settings_profile_source_core">कोर से</string>
+    <string name="ui_quick_settings_profile_source_emulator">एमुलेटर से</string>
+    <string name="ui_quick_settings_profile_source_platform">प्लेटफ़ॉर्म से</string>
+    <string name="ui_quick_settings_profile_source_default">डिफ़ॉल्ट</string>
+    <string name="ui_quick_settings_profile_source_picked">यहां चुना गया</string>
+    <string name="ui_quick_settings_profile_source_none">कुछ लागू नहीं</string>
+    <string name="ui_quick_settings_limit_cores">कोर %1$d-%2$d</string>
+    <string name="ui_quick_settings_limit_core">कोर %1$d</string>
+    <string name="ui_quick_settings_limit_gpu">GPU</string>
+    <string name="ui_quick_settings_limit_ghz">%1$s GHz</string>
+    <string name="ui_quick_settings_limit_mhz">%1$d MHz</string>
+    <string name="ui_quick_settings_limit_stock">स्टॉक</string>
+    <string name="ui_quick_settings_tuning_chooser_title">प्रोफ़ाइल चुनें</string>
+    <string name="ui_quick_settings_tuning_summary">%1$s GHz · GPU %2$d MHz</string>
+    <string name="ui_quick_settings_tuning_stock_summary">सभी सीमाएं अधिकतम पर</string>
+    <string name="ui_quick_settings_tuning_save_title">बदलाव सहेजें</string>
+    <string name="ui_quick_settings_tuning_save_update">%1$s अपडेट करें</string>
+    <string name="ui_quick_settings_tuning_save_new">नई प्रोफ़ाइल के रूप में सहेजें</string>
+    <string name="ui_quick_settings_tuning_save_chip">सहेजें</string>
+    <string name="ui_quick_settings_tuning_name_title">इस प्रोफ़ाइल का नाम दें</string>
+    <string name="ui_quick_settings_tuning_name_label">प्रोफ़ाइल का नाम</string>
+    <string name="ui_quick_settings_tuning_name_confirm">सहेजें</string>
+    <string name="ui_quick_settings_tuning_name_cancel">रद्द करें</string>
+    <string name="ui_quick_settings_tuning_assign_title">इसके लिए उपयोग करें</string>
+    <string name="ui_quick_settings_tuning_assign_game">यह गेम</string>
+    <string name="ui_quick_settings_tuning_assign_core">कोर: %1$s</string>
+    <string name="ui_quick_settings_tuning_assign_emulator">एमुलेटर: %1$s</string>
+    <string name="ui_quick_settings_tuning_assign_platform">प्लेटफ़ॉर्म: %1$s</string>
+    <string name="ui_quick_settings_tuning_assign_none">असाइन न करें</string>
     <string name="ui_quick_settings_group_overlay">ओवरले</string>
     <string name="ui_quick_settings_stats_fan">फैन</string>
     <string name="ui_quick_settings_stats_battery">बैटरी</string>
@@ -740,6 +775,7 @@
     <string name="ui_launch_status_emulator_settings">एम्युलेटर सेटिंग्स लागू हो रही हैं</string>
     <string name="ui_launch_status_starting">शुरू हो रहा है</string>
     <string name="ui_launch_status_restoring_state">स्टेट रीस्टोर हो रहा है</string>
+    <string name="ui_launch_status_compiling_shaders">शेडर कंपाइल हो रहे हैं</string>
     <string name="ui_launch_overlay_hint_cancel">रद्द करें</string>
     <string name="ui_launch_overlay_launcher_choice_title">लॉन्चर चुनें</string>
     <string name="ui_launch_overlay_launcher_choice_message">%1$s एक से अधिक लॉन्चर में इंस्टॉल है। यह सवाल बंद करने के लिए गेम के पेज पर \"लॉन्चर बदलें\" से एक लॉन्चर पिन करें।</string>
@@ -762,7 +798,6 @@
     <string name="ui_launch_recap_type_progression">प्रगति</string>
     <string name="ui_launch_recap_type_win_condition">जीत की शर्त</string>
     <string name="ui_monthly_recap_eyebrow">मासिक रीकैप</string>
-    <string name="ui_monthly_recap_loading">%1$s का खेल जुटाया जा रहा है</string>
     <string name="ui_monthly_recap_empty">%1$s में कोई गेम नहीं खेला</string>
     <string name="ui_monthly_recap_failed">%1$s का रीकैप लोड नहीं हो सका</string>
     <string name="ui_monthly_recap_hero_caption">%1$s में खेला</string>
@@ -797,6 +832,9 @@
     <string name="ui_sync_overlay_restore_failed_message">Argosy \"%1$s\" के चुने हुए सेव को वापस नहीं रख सका।</string>
     <string name="ui_sync_overlay_restore_failed_launch">बिना सिंक किए लॉन्च करें</string>
     <string name="ui_sync_overlay_restore_failed_launch_subtitle">इस डिवाइस के सेव से खेलें। अभी कुछ भी अपलोड नहीं होगा।</string>
+    <string name="ui_sync_overlay_no_emulator_user_title">एमुलेटर में अभी कोई यूज़र नहीं</string>
+    <string name="ui_sync_overlay_no_emulator_user_message">\"%1$s\" का सेव एमुलेटर के किसी यूज़र के अंदर जाता है, और एमुलेटर में अभी कोई यूज़र नहीं है।</string>
+    <string name="ui_sync_overlay_no_emulator_user_launch_subtitle">इस बार शुरू होने पर एमुलेटर अपना यूज़र बना लेगा। अपना सेव वापस पाने के लिए बाद में फिर से लॉन्च करें।</string>
     <string name="ui_sync_overlay_local_modified_title">लोकल सेव में बदलाव</string>
     <string name="ui_sync_overlay_local_modified_message">\"%1$s\" के लिए आपकी लोकल सेव में ऐसे बदलाव हैं जिनका बैकअप नहीं लिया गया है।</string>
     <string name="ui_sync_overlay_local_modified_question">क्या आप अपनी लोकल प्रगति रखना चाहेंगे या पहले चुनी गई सेव रीस्टोर करना चाहेंगे?</string>
@@ -836,6 +874,11 @@
     <string name="ui_quick_menu_random_action_download">डाउनलोड</string>
     <string name="ui_quick_menu_random_action_install">इंस्टॉल</string>
     <string name="ui_quick_menu_random_action_details">विवरण</string>
+    <string name="ui_quick_menu_random_hint_play">प्ले</string>
+    <string name="ui_quick_menu_random_hint_resume_game">फिर से खेलें</string>
+    <string name="ui_quick_menu_random_hint_download">डाउनलोड</string>
+    <string name="ui_quick_menu_random_hint_install">इंस्टॉल</string>
+    <string name="ui_quick_menu_random_hint_details">विवरण</string>
     <string name="ui_quick_menu_random_action_favorite">पसंदीदा</string>
     <string name="ui_quick_menu_random_action_favorited">पसंदीदा में है</string>
     <string name="ui_quick_menu_random_eyebrow">रैंडम चुनाव</string>
@@ -1312,7 +1355,6 @@
         <item quantity="one">%d डाउनलोड पूरा हुआ</item>
         <item quantity="other">%d डाउनलोड पूरे हुए</item>
     </plurals>
-    <string name="ui_status_bar_activity_unseen_desc">नई गतिविधि</string>
     <string name="ui_status_bar_now_playing_desc">&#x905;&#x92D;&#x940; &#x91A;&#x932; &#x930;&#x939;&#x93E; &#x939;&#x948;</string>
     <string name="ui_folder_default_name">फ़ोल्डर</string>
     <string name="ui_folder_overlay_hint_remove">फ़ोल्डर से हटाएँ</string>

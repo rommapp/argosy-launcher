@@ -72,9 +72,12 @@ class UserPreferencesRepository @Inject constructor(
             raProxyEnabled = sync.raProxyEnabled,
             raProxyAddress = sync.raProxyAddress,
             romStoragePath = storage.romStoragePath,
-            showStatusClock = display.showStatusClock,
-            showStatusBattery = display.showStatusBattery,
-            showStatusNetwork = display.showStatusNetwork,
+            statusBar = StatusBarPreferences(
+                showClock = display.showStatusClock,
+                showBattery = display.showStatusBattery,
+                showNetwork = display.showStatusNetwork,
+                compact = display.compactStatusBar
+            ),
             themeMode = display.themeMode,
             primaryColor = display.primaryColor,
             secondaryColor = display.secondaryColor,
@@ -458,6 +461,8 @@ class UserPreferencesRepository @Inject constructor(
 
     suspend fun setShowStatusNetwork(show: Boolean) = displayPrefs.setShowStatusNetwork(show)
 
+    suspend fun setCompactStatusBar(compact: Boolean) = displayPrefs.setCompactStatusBar(compact)
+
     // --- Sync delegates ---
 
     suspend fun setRommConfig(url: String?, username: String?) = syncPrefs.setRommConfig(url, username)
@@ -485,6 +490,10 @@ class UserPreferencesRepository @Inject constructor(
     suspend fun getRommSnapshotSupport(serverKey: String): Boolean? = syncPrefs.getRommSnapshotSupport(serverKey)
     suspend fun setRommSnapshotSupport(serverKey: String, supported: Boolean) =
         syncPrefs.setRommSnapshotSupport(serverKey, supported)
+    suspend fun getRommPhysicalChannelsRejected(serverKey: String): Boolean =
+        syncPrefs.getRommPhysicalChannelsRejected(serverKey)
+    suspend fun setRommPhysicalChannelsRejected(serverKey: String, rejected: Boolean) =
+        syncPrefs.setRommPhysicalChannelsRejected(serverKey, rejected)
     suspend fun setRACredentials(username: String, token: String) = syncPrefs.setRACredentials(username, token)
     suspend fun clearRACredentials() = syncPrefs.clearRACredentials()
     suspend fun setRAWebApiKey(key: String?) = syncPrefs.setRAWebApiKey(key)
@@ -927,9 +936,7 @@ data class UserPreferences(
     val raProxyEnabled: Boolean = false,
     val raProxyAddress: String = "",
     val romStoragePath: String? = null,
-    val showStatusClock: Boolean = true,
-    val showStatusBattery: Boolean = true,
-    val showStatusNetwork: Boolean = false,
+    val statusBar: StatusBarPreferences = StatusBarPreferences(),
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val primaryColor: Int? = null,
     val secondaryColor: Int? = null,
@@ -1165,6 +1172,13 @@ data class UserPreferences(
 
     val isJellyfinSignedIn: Boolean get() = !jellyfinAccessToken.isNullOrBlank()
 }
+
+data class StatusBarPreferences(
+    val showClock: Boolean = true,
+    val showBattery: Boolean = true,
+    val showNetwork: Boolean = false,
+    val compact: Boolean = false
+)
 
 enum class GripReserveMode(val displayName: String) {
     OFF("Off"),

@@ -182,6 +182,9 @@ class SaveSyncConflictResolver @Inject constructor(
             apiClient.get().resolveEmulatorForGame(game) ?: return null
         } else emulatorId
 
+        val coreName = apiClient.get().resolveCoreForGame(game, resolvedEmulatorId)
+        if (!com.nendo.argosy.data.emulator.RetroArchPathResolver.syncsSaves(resolvedEmulatorId, coreName, game.platformSlug)) return null
+
         val ownerUserId = syncPreferencesRepository.getRommUserId()
         val syncEntity = saveSyncDao.getByGameEmulatorAndChannel(
             gameId, resolvedEmulatorId, SaveSyncApiClient.syncKeyOf(channelName), ownerUserId
@@ -194,8 +197,6 @@ class SaveSyncConflictResolver @Inject constructor(
         if (syncEntity?.localSavePath != null) {
             Logger.debug(TAG, "[SaveSync] findLocalSavePath gameId=$gameId | Cached path stale on disk, re-discovering")
         }
-
-        val coreName = apiClient.get().resolveCoreForGame(game, resolvedEmulatorId)
 
         return savePathResolver.discoverSavePath(
             emulatorId = resolvedEmulatorId,

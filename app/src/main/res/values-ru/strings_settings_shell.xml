@@ -140,6 +140,9 @@
     <string name="settings_shell_header_frame_picker">ВЫБОР РАМКИ</string>
     <string name="settings_shell_header_permissions">РАЗРЕШЕНИЯ</string>
     <string name="settings_shell_header_drivers">ДРАЙВЕРЫ GPU</string>
+    <string name="settings_shell_header_performance_profiles">ПРОФИЛИ ПРОИЗВОДИТЕЛЬНОСТИ</string>
+    <string name="settings_shell_header_performance_profile_fallback">ПРОФИЛЬ</string>
+    <string name="settings_shell_footer_performance_profile_options">Параметры</string>
     <string name="settings_shell_header_about">О ПРИЛОЖЕНИИ</string>
     <string name="settings_shell_header_social">СОЦИАЛЬНОЕ</string>
     <string name="settings_shell_header_network">СЕТЬ И BLUETOOTH</string>

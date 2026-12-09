@@ -8,7 +8,8 @@ import com.nendo.argosy.domain.model.GridDirection2D
 import com.nendo.argosy.domain.model.HomeLayoutKind
 import com.nendo.argosy.domain.model.stackSource
 import com.nendo.argosy.ui.common.GridDirection
-import com.nendo.argosy.ui.common.browseGameId
+import com.nendo.argosy.ui.common.RaAchievementTarget
+import com.nendo.argosy.ui.common.achievementsTarget
 import com.nendo.argosy.ui.components.AutoGridMove
 import com.nendo.argosy.ui.components.EditorLevel
 import com.nendo.argosy.ui.home.grid.EditorPress
@@ -97,12 +98,6 @@ interface HomeInputActions {
     fun seekEngagedTile(forward: Boolean)
 
     /**
-     * Moves an engaged RetroAchievements tile's cursor. False when the engaged tile is not one,
-     * which is how the caller knows to seek a playing tile instead.
-     */
-    fun stepEngagedTile(delta: Int): Boolean
-
-    /**
      * Moves an engaged library link stack one card. False at either end, where it stops without
      * wrapping.
      */
@@ -114,9 +109,10 @@ interface HomeInputActions {
      */
     fun jumpLibraryStack(delta: Int): Boolean
 
-    fun browseFocusedRaTile(): Boolean
-
-    fun engageRaTileAt(index: Int): Boolean
+    /**
+     * Opens [target]'s game details on its achievement list, focused on the target's achievement.
+     */
+    fun openGameAchievements(target: RaAchievementTarget)
 
     fun openRaSignIn()
 
@@ -298,7 +294,7 @@ class HomeInputHandler(
         }
         if (actions.uiState.value.customGrid.engagedLibraryStack) return stackStep(-1)
         if (actions.uiState.value.customGrid.engagedTileId != null) {
-            if (!actions.stepEngagedTile(-1)) actions.seekEngagedTile(false)
+            actions.seekEngagedTile(false)
             return InputResult.HANDLED
         }
         if (actions.uiState.value.customGrid.pendingAdd != null) {
@@ -334,7 +330,7 @@ class HomeInputHandler(
         }
         if (actions.uiState.value.customGrid.engagedLibraryStack) return stackStep(1)
         if (actions.uiState.value.customGrid.engagedTileId != null) {
-            if (!actions.stepEngagedTile(1)) actions.seekEngagedTile(true)
+            actions.seekEngagedTile(true)
             return InputResult.HANDLED
         }
         if (actions.uiState.value.customGrid.pendingAdd != null) {
@@ -583,30 +579,21 @@ class HomeInputHandler(
         }
     }
 
-    /**
-     * A press on the RetroAchievements tile when it is not engaged. Tracking a game plays it, the
-     * way every other tile carrying a game does; the account tile has already engaged by here, so
-     * what is left is the two states with nothing to browse.
-     */
     private fun confirmRaTile(tileId: Long, state: HomeUiState) {
         when (val content = state.raTileSummaries[tileId]) {
             null -> actions.openRaSignIn()
             is com.nendo.argosy.domain.model.RaTileContent.TrackedGame ->
                 activateTileGame(content.gameId, state)
             is com.nendo.argosy.domain.model.RaTileContent.Account ->
-                actions.navigateToLibrary(null, null)
+                content.achievementsTarget?.let(actions::openGameAchievements)
+                    ?: actions.navigateToLibrary(null, null)
         }
     }
 
-    /**
-     * A press while the tile is engaged opens whatever the cursor is on: the game an unlock was
-     * earned in, or the tracked game for one of its own achievements.
-     */
-    private fun confirmEngagedRaTile(state: HomeUiState): Boolean {
-        val tileId = state.customGrid.engagedTileId ?: return false
-        val content = state.raTileSummaries[tileId] ?: return false
-        val gameId = content.browseGameId(state.customGrid.engagedIndex) ?: return false
-        onGameSelect(gameId)
+    private fun openFocusedRaAchievements(state: HomeUiState): Boolean {
+        val tileId = state.customGrid.focusedTile?.id ?: return false
+        val target = state.raTileSummaries[tileId]?.achievementsTarget ?: return false
+        actions.openGameAchievements(target)
         return true
     }
 
@@ -704,7 +691,7 @@ class HomeInputHandler(
         }
         if (state.customGrid.engagedTileId != null) {
             if (confirmEngagedLibraryStack(state)) return InputResult.HANDLED
-            if (!confirmEngagedRaTile(state)) actions.toggleEngagedPlayback()
+            actions.toggleEngagedPlayback()
             return InputResult.HANDLED
         }
         if (state.customGrid.pendingAdd != null) {
@@ -974,9 +961,8 @@ class HomeInputHandler(
                 actions.rerollRandomTile()
                 return InputResult.handled(SoundType.TOGGLE)
             }
-            if (state.customGrid.browsesFocusedRaTileOnSecondary) {
-                actions.browseFocusedRaTile()
-                return InputResult.handled(SoundType.OPEN_MODAL)
+            if (state.customGrid.opensRaAchievementsOnSecondary && openFocusedRaAchievements(state)) {
+                return InputResult.HANDLED
             }
         }
         if (!isCustomGrid(state) && focusedIsMedia(state)) {

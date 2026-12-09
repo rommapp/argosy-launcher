@@ -14,7 +14,8 @@ data class RetroArchSaveConfig(
     val savefilesInContentDir: Boolean,
     val sortByContentDirectory: Boolean,
     val sortByCore: Boolean,
-    val lastLoadedCore: String? = null
+    val lastLoadedCore: String? = null,
+    val systemDirectory: String? = null
 )
 
 data class RetroArchStateConfig(
@@ -210,7 +211,8 @@ class RetroArchConfigParser @Inject constructor(
             savefilesInContentDir = savefilesInContentDir,
             sortByContentDirectory = sortByContentDir,
             sortByCore = sortByCore,
-            lastLoadedCore = lastLoadedCore
+            lastLoadedCore = lastLoadedCore,
+            systemDirectory = this["system_directory"]?.takeIf { it != "default" && it.isNotBlank() }
         )
     }
 

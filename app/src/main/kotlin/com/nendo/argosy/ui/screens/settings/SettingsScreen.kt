@@ -140,6 +140,10 @@ import com.nendo.argosy.ui.screens.settings.sections.NetworkSection
 import com.nendo.argosy.ui.components.connections.quickConnectionsCanForget
 import com.nendo.argosy.ui.components.connections.quickConnectionsFocusedRow
 import com.nendo.argosy.ui.screens.settings.sections.MainSettingsSection
+import com.nendo.argosy.ui.screens.settings.sections.PerformanceProfileEditorSection
+import com.nendo.argosy.ui.screens.settings.sections.PerformanceProfilesItem
+import com.nendo.argosy.ui.screens.settings.sections.PerformanceProfilesSection
+import com.nendo.argosy.ui.screens.settings.sections.performanceProfilesItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.PermissionsSection
 import com.nendo.argosy.ui.screens.settings.sections.RASettingsSection
 import com.nendo.argosy.ui.screens.settings.sections.RAWebApiKeyModal
@@ -787,6 +791,8 @@ fun SettingsScreen(
                         SettingsSection.FRAME_PICKER -> FrameSection(uiState, viewModel)
                         SettingsSection.PERMISSIONS -> PermissionsSection(uiState, viewModel)
                         SettingsSection.DRIVERS -> DriversSection(uiState, viewModel)
+                        SettingsSection.PERFORMANCE_PROFILES -> PerformanceProfilesSection(uiState, viewModel)
+                        SettingsSection.PERFORMANCE_PROFILE_EDITOR -> PerformanceProfileEditorSection(uiState, viewModel)
                         SettingsSection.ABOUT -> AboutSection(uiState, viewModel)
                         SettingsSection.SOCIAL -> SocialSection(uiState, viewModel)
                     }
@@ -1750,6 +1756,11 @@ private fun settingsSectionTitle(uiState: SettingsUiState): String = when (uiSta
     SettingsSection.FRAME_PICKER -> stringResource(R.string.settings_shell_header_frame_picker)
     SettingsSection.PERMISSIONS -> stringResource(R.string.settings_shell_header_permissions)
     SettingsSection.DRIVERS -> stringResource(R.string.settings_shell_header_drivers)
+    SettingsSection.PERFORMANCE_PROFILES -> stringResource(R.string.settings_shell_header_performance_profiles)
+    SettingsSection.PERFORMANCE_PROFILE_EDITOR -> {
+        uiState.performanceProfiles.editor?.name?.uppercase()
+            ?: stringResource(R.string.settings_shell_header_performance_profile_fallback)
+    }
     SettingsSection.ABOUT -> stringResource(R.string.settings_shell_header_about)
     SettingsSection.SOCIAL -> stringResource(R.string.settings_shell_header_social)
 }
@@ -2089,9 +2100,18 @@ private fun SettingsFooter(
     val networkForgetHint = stringResource(R.string.settings_shell_footer_network_forget)
     val networkGroupHint = stringResource(R.string.settings_shell_footer_network_group)
     val emulatorOptionsFilesHint = stringResource(R.string.settings_emulator_options_footer_files)
+    val performanceProfileOptionsHint = stringResource(R.string.settings_shell_footer_performance_profile_options)
     val launchTargetRows = remember(uiState.launchTargets) { launchTargetsLayout(uiState.launchTargets) }
     val emulatorOptionsSectionCount = remember(uiState.emulatorOptions) {
         emulatorOptionsSections(uiState.emulatorOptions).size
+    }
+    val inPerformanceProfiles = uiState.currentSection == SettingsSection.PERFORMANCE_PROFILES
+    val focusedPerformanceItem = remember(inPerformanceProfiles, uiState.focusedIndex, uiState.performanceProfiles) {
+        if (inPerformanceProfiles) {
+            performanceProfilesItemAtFocusIndex(uiState.focusedIndex, uiState.performanceProfiles)
+        } else {
+            null
+        }
     }
 
     val hints = buildList {
@@ -2224,6 +2244,13 @@ private fun SettingsFooter(
         }
         if (uiState.currentSection == SettingsSection.STORAGE_GAMES) {
             add(InputButton.X to sortHint)
+        }
+        if (inPerformanceProfiles) {
+            val performance = uiState.performanceProfiles
+            val modalOpen = performance.optionsFor != null || performance.renameFor != null || performance.deleteFor != null
+            if (!modalOpen && focusedPerformanceItem is PerformanceProfilesItem.Profile) {
+                add(InputButton.X to performanceProfileOptionsHint)
+            }
         }
         if (uiState.currentSection == SettingsSection.LAUNCH_TARGETS && !uiState.launchTargets.pickerOpen) {
             if (launchTargetRows.jumpSections.size >= 2) {

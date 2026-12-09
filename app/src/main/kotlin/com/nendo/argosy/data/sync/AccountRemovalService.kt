@@ -137,13 +137,14 @@ class AccountRemovalService @Inject constructor(
         }
 
         localHistoryRepair.run()
+        val leavingRomM = rommAccountRepository.accounts().none { it.id != accountId }
         var reclaimed = 0
         var aborted = 0
         for (row in outstandingArtifacts(ownerUserId)) {
             val result = if (row.transitionState == SaveOwnershipEntity.STATE_RECLAIMED) {
-                artifactService.resumeRemoval(row, ownerUserId)
+                artifactService.resumeRemoval(row, ownerUserId, leavingRomM)
             } else {
-                artifactService.tearDown(row, ownerUserId, ownerUserId)
+                artifactService.tearDown(row, ownerUserId, ownerUserId, leavingRomM)
             }
             when (result) {
                 AccountSwitchArtifactService.TeardownResult.RECLAIMED -> reclaimed++
@@ -153,9 +154,9 @@ class AccountRemovalService @Inject constructor(
         }
         for (row in outstandingStates(ownerUserId)) {
             val result = if (row.transitionState == StateOwnershipEntity.STATE_RECLAIMED) {
-                stateService.resumeRemoval(row, ownerUserId)
+                stateService.resumeRemoval(row, ownerUserId, leavingRomM)
             } else {
-                stateService.tearDown(row, ownerUserId, ownerUserId)
+                stateService.tearDown(row, ownerUserId, ownerUserId, leavingRomM)
             }
             when (result) {
                 AccountSwitchStateService.TeardownResult.RECLAIMED -> reclaimed++
@@ -226,6 +227,7 @@ class AccountRemovalService @Inject constructor(
             database.achievementDao().deleteByOwner(ownerUserId)
             database.raPatchCacheDao().deleteByOwner(ownerUserId)
             database.rommMusicIndexDao().deleteByOwner(ownerUserId)
+            database.rommSteamGameDao().deleteByOwner(ownerUserId)
             database.musicListenDao().deleteByOwner(ownerUserId)
             database.musicGameContextDao().deleteByOwner(ownerUserId)
             database.musicPlaylistOrderDao().deleteByOwner(ownerUserId)

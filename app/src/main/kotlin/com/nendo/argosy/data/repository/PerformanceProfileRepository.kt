@@ -1,0 +1,103 @@
+package com.nendo.argosy.data.repository
+
+import com.nendo.argosy.data.local.dao.PerformanceProfileDao
+import com.nendo.argosy.data.local.entity.PerformanceProfileAssignmentEntity
+import com.nendo.argosy.data.local.entity.PerformanceProfileEntity
+import com.nendo.argosy.data.model.PerformanceProfile
+import com.nendo.argosy.data.model.ProfileScope
+import com.nendo.argosy.data.model.ProfileTier
+import com.nendo.argosy.data.model.ResolvedProfile
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import javax.inject.Inject
+import javax.inject.Singleton
+
+@Singleton
+class PerformanceProfileRepository internal constructor(
+    private val dao: PerformanceProfileDao,
+    private val clock: () -> Long
+) {
+    @Inject
+    constructor(dao: PerformanceProfileDao) : this(dao, System::currentTimeMillis)
+
+    val profiles: Flow<List<PerformanceProfile>> =
+        dao.observeProfiles().map { rows -> rows.map { it.toModel() } }
+
+    fun observeAssignment(tier: ProfileTier, scopeKey: String): Flow<String?> =
+        dao.observeAssignments().map { rows ->
+            rows.firstOrNull { it.tier == tier.token && it.scopeKey == scopeKey }?.profileId
+        }
+
+    suspend fun getProfile(id: String): PerformanceProfile? = dao.getProfile(id)?.toModel()
+
+    suspend fun saveProfile(profile: PerformanceProfile) {
+        val createdAt = dao.getProfile(profile.id)?.createdAt ?: clock()
+        dao.upsertProfile(profile.toEntity(createdAt))
+    }
+
+    suspend fun deleteProfile(id: String) = dao.deleteProfile(id)
+
+    suspend fun assign(tier: ProfileTier, scopeKey: String, profileId: String?) {
+        if (profileId == null) {
+            dao.deleteAssignment(tier.token, scopeKey)
+        } else {
+            dao.upsertAssignment(PerformanceProfileAssignmentEntity(tier.token, scopeKey, profileId))
+        }
+    }
+
+    /**
+     * The most specific assignment for [scope] whose profile still exists and passes [usable]. An
+     * assignment to a deleted or unusable profile falls through to the next tier.
+     */
+    suspend fun resolve(scope: ProfileScope, usable: (PerformanceProfile) -> Boolean): ResolvedProfile? {
+        for ((tier, key) in scopeKeys(scope)) {
+            val assignment = dao.getAssignment(tier.token, key) ?: continue
+            if (assignment.profileId == PerformanceProfile.STOCK_ID) {
+                return ResolvedProfile(tier, assignment.profileId, null)
+            }
+            val profile = getProfile(assignment.profileId)?.takeIf(usable) ?: continue
+            return ResolvedProfile(tier, profile.id, profile)
+        }
+        return null
+    }
+
+    private fun scopeKeys(scope: ProfileScope): List<Pair<ProfileTier, String>> = listOfNotNull(
+        ProfileTier.GAME to scope.gameId.toString(),
+        scope.coreId?.let { ProfileTier.CORE to it },
+        scope.emulatorId?.let { ProfileTier.EMULATOR to it },
+        scope.platformSlug?.let { ProfileTier.PLATFORM to it },
+        ProfileTier.DEFAULT to DEFAULT_SCOPE_KEY
+    )
+
+    companion object {
+        const val DEFAULT_SCOPE_KEY = ""
+        private const val LIST_SEPARATOR = " "
+
+        private fun PerformanceProfileEntity.toModel() = PerformanceProfile(
+            id = id,
+            name = name,
+            board = board,
+            deviceModel = deviceModel,
+            cpuMaxKhz = cpuMaxKhz.split(LIST_SEPARATOR).mapNotNull { it.toIntOrNull() },
+            gpuMaxHz = gpuMaxHz,
+            performanceMode = performanceMode,
+            fanMode = fanMode,
+            fanDuty = fanDuty,
+            refreshRateHz = refreshRateHz
+        )
+
+        private fun PerformanceProfile.toEntity(createdAt: Long) = PerformanceProfileEntity(
+            id = id,
+            name = name,
+            board = board,
+            deviceModel = deviceModel,
+            cpuMaxKhz = cpuMaxKhz.joinToString(LIST_SEPARATOR),
+            gpuMaxHz = gpuMaxHz,
+            performanceMode = performanceMode,
+            fanMode = fanMode,
+            fanDuty = fanDuty,
+            refreshRateHz = refreshRateHz,
+            createdAt = createdAt
+        )
+    }
+}

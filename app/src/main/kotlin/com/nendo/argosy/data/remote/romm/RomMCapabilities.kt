@@ -18,6 +18,7 @@ data class RomMCapabilities(
     val supportsMusicGames: Boolean = false,
     val supportsSnapshots: Boolean = false,
     val supportsStreaming: Boolean = false,
+    val supportsPhysicalGames: Boolean = false,
 ) {
     companion object {
         /**
@@ -38,6 +39,7 @@ data class RomMCapabilities(
         const val MUSIC_TRACK_ROM_FILTER_MIN_VERSION = "5.1.0"
         const val MUSIC_GAMES_MIN_VERSION = "5.3.0"
         const val STREAMING_MIN_VERSION = "5.3.0"
+        const val PHYSICAL_GAMES_MIN_VERSION = "5.3.0"
 
         val NONE = RomMCapabilities(
             serverVersion = "",
@@ -81,6 +83,7 @@ data class RomMCapabilities(
                 supportsMusicGames = compareVersions(gate, MUSIC_GAMES_MIN_VERSION) >= 0,
                 supportsSnapshots = snapshotsEnabled,
                 supportsStreaming = compareVersions(gate, STREAMING_MIN_VERSION) >= 0,
+                supportsPhysicalGames = compareVersions(gate, PHYSICAL_GAMES_MIN_VERSION) >= 0,
             )
         }
 

@@ -10,8 +10,6 @@
     <string name="home_footer_grid_engaged_pause">Pause</string>
     <string name="home_footer_grid_engaged_seek">Avancer/reculer</string>
     <string name="home_footer_grid_engaged_fullscreen">Plein écran</string>
-    <string name="home_footer_grid_engaged_browse">Parcourir</string>
-    <string name="home_footer_grid_engaged_details">Détails</string>
     <string name="home_footer_grid_engaged_back">Retour à la grille</string>
     <string name="home_footer_grid_stack_play">Jouer</string>
     <string name="home_footer_grid_stack_view_all">Tout afficher</string>

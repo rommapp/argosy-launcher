@@ -36,12 +36,6 @@
     <!-- Footer hint on the curated grid while a media tile is playing. Verb: takes the playing
          tile up to the whole screen. -->
     <string name="home_footer_grid_engaged_fullscreen">Fullscreen</string>
-    <!-- Footer hint on the curated grid while the achievements tile is being stepped through.
-         Verb: the left and right directions move between achievements. -->
-    <string name="home_footer_grid_engaged_browse">Browse</string>
-    <!-- Footer hint on the curated grid while the achievements tile is being stepped through.
-         Noun: opens the detail screen of the game the selected achievement belongs to. -->
-    <string name="home_footer_grid_engaged_details">Details</string>
     <!-- Footer hint on the curated grid while a tile is playing. Verb phrase: leaves playback and
          returns to the grid of tiles. -->
     <string name="home_footer_grid_engaged_back">Back to grid</string>
@@ -306,8 +300,8 @@
     <string name="home_footer_grid_finished">Finished</string>
     <!-- Footer hint on a random game tile: pick a different game. -->
     <string name="home_footer_grid_reroll">Re-roll</string>
-    <!-- Footer hint on a RetroAchievements tile that follows one game. Noun: steps through that
-         game's achievements on the tile. -->
+    <!-- Footer hint on a RetroAchievements tile that follows one game. Noun: opens that game's
+         achievement list on its details page. -->
     <string name="home_footer_grid_ra_browse">Achievements</string>
     <!-- Footer hint on the curated grid on a two-screen device. Verb: moves the home screen and
          the game presentation to the other display. -->

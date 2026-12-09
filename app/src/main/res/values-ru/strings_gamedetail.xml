@@ -302,6 +302,7 @@
 
     <string name="gamedetail_core_picker_title">ВЫБОР ЯДРА</string>
     <string name="gamedetail_core_picker_subtitle">Ядра нужно сначала установить в RetroArch</string>
+    <string name="gamedetail_core_picker_no_save_sync_desc">Без синхронизации сохранений</string>
     <string name="gamedetail_core_picker_platform_default">Использовать значение платформы по умолчанию</string>
 
     <string name="gamedetail_emulator_picker_title">ВЫБОР ЭМУЛЯТОРА</string>
@@ -596,4 +597,28 @@
     <string name="gamedetail_footer_play_resume_game">Продолжить</string>
     <string name="gamedetail_footer_play_closing_game">Сохранение</string>
     <string name="gamedetail_footer_close_game">Закрыть игру</string>
+    <string name="gamedetail_more_options_steam_backups">Резервные копии Steam Cloud</string>
+    <string name="gamedetail_steam_backups_title">Резервные копии Steam Cloud</string>
+    <string name="gamedetail_steam_backups_back_up_now">Создать копию сейчас</string>
+    <string name="gamedetail_steam_backups_backing_up">Создание копии&#8230;</string>
+    <string name="gamedetail_steam_backups_empty">На этом устройстве нет резервных копий</string>
+    <string name="gamedetail_steam_backups_load_failed">Не удалось прочитать резервные копии на этом устройстве. Откройте список заново.</string>
+    <string name="gamedetail_steam_backups_result_backed_up">Копия создана</string>
+    <string name="gamedetail_steam_backups_result_current">Уже актуально</string>
+    <string name="gamedetail_steam_backups_result_no_cloud_files">В Steam Cloud нет файлов этой игры</string>
+    <string name="gamedetail_steam_backups_result_in_progress">Резервное копирование уже выполняется</string>
+    <string name="gamedetail_steam_backups_result_not_connected">Steam не подключён. Войдите в Steam и попробуйте ещё раз.</string>
+    <string name="gamedetail_steam_backups_result_romm_signed_out">Нет входа в аккаунт RomM. Войдите в RomM и попробуйте ещё раз.</string>
+    <string name="gamedetail_steam_backups_result_not_on_server">Этой игры ещё нет в RomM. Синхронизируйте библиотеку и попробуйте ещё раз.</string>
+    <string name="gamedetail_steam_backups_result_cloud_failed">Не удалось прочитать Steam Cloud. Проверьте подключение и попробуйте ещё раз.</string>
+    <string name="gamedetail_steam_backups_result_cache_failed">Не удалось сохранить копию на этом устройстве. Проверьте свободное место и попробуйте ещё раз.</string>
+    <string name="gamedetail_steam_backups_result_upload_failed">Копия сохранена на этом устройстве, но не отправлена в RomM. Проверьте подключение к RomM и попробуйте ещё раз.</string>
+    <string name="gamedetail_steam_backups_result_failed">Не удалось создать копию. Проверьте подключение к Steam и RomM и попробуйте ещё раз.</string>
+    <string name="gamedetail_steam_backups_delete_title">Удалить копию?</string>
+    <string name="gamedetail_steam_backups_delete_message">Удаляет копию от %1$s с этого устройства.</string>
+    <string name="gamedetail_steam_backups_delete_confirm">Удалить</string>
+    <string name="gamedetail_steam_backups_delete_cancel">Отмена</string>
+    <string name="gamedetail_steam_backups_delete_failed">Не удалось удалить копию. Попробуйте ещё раз.</string>
+    <string name="gamedetail_steam_backups_hint_delete">Удалить</string>
+    <string name="gamedetail_steam_backups_delete_description">Удалить копию</string>
 </resources>

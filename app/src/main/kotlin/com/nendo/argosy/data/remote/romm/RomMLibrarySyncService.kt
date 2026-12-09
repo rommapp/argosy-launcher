@@ -101,7 +101,8 @@ class RomMLibrarySyncService @Inject constructor(
     private val siblingGroupRepository: com.nendo.argosy.data.repository.SiblingGroupRepository,
     private val variantFileCleanup: com.nendo.argosy.data.emulator.VariantFileCleanup,
     private val gameArtDao: com.nendo.argosy.data.local.dao.GameArtDao,
-    private val gameScreenshotDao: com.nendo.argosy.data.local.dao.GameScreenshotDao
+    private val gameScreenshotDao: com.nendo.argosy.data.local.dao.GameScreenshotDao,
+    private val steamLibrarySync: RomMSteamLibrarySync
 ) {
     private val api: RomMApi? get() = connectionManager.getApi()
     private val syncMutex = Mutex()
@@ -237,6 +238,7 @@ class RomMLibrarySyncService @Inject constructor(
             }
 
             consolidateMultiDiscGames(currentApi, batch.multiDiscGroups, scope)
+            syncSteamRecords(currentApi, scope.ownerUserId)
 
             val gamesDeleted = if (filters.deleteOrphans) reconcileDeletedRoms(scope) else 0
 
@@ -312,6 +314,9 @@ class RomMLibrarySyncService @Inject constructor(
                 is RomMResult.Success -> fetched.data
                 is RomMResult.Error -> return@withContext fetched
             }
+            if (rom.isPhysical) {
+                return@withContext RomMResult.Error("Rom ${rom.id} is a physical game and has no library row")
+            }
             syncMutex.withLock {
                 val prefs = userPreferencesRepository.preferences.first()
                 boxArtCacheEnabledForSync = prefs.boxArtCacheEnabled
@@ -345,7 +350,8 @@ class RomMLibrarySyncService @Inject constructor(
             ownerUserId = ownerUserId,
             visibility = RomMVisibility.Unavailable,
             serverRomIds = ServerRomIds { null },
-            unsentUserProps = pendingSyncQueueDao.unsentUserPropsByGame(ownerUserId)
+            unsentUserProps = pendingSyncQueueDao.unsentUserPropsByGame(ownerUserId),
+            localGames = localGamesOnDisk()
         )
     }
 
@@ -703,6 +709,7 @@ class RomMLibrarySyncService @Inject constructor(
             }
 
             gameDao.clearAllSyncDirtyForOwner(scope.ownerUserId)
+            syncSteamRecords(currentApi, scope.ownerUserId)
 
             if (filters.deleteOrphans && errors.isEmpty()) {
                 gamesDeleted += reconcileDeletedRoms(scope)
@@ -814,12 +821,26 @@ class RomMLibrarySyncService @Inject constructor(
         }
     }
 
+    private class LocalGames(private val load: suspend () -> LocalGameMatcher) {
+        private val mutex = Mutex()
+        private var matcher: LocalGameMatcher? = null
+
+        suspend fun get(): LocalGameMatcher = mutex.withLock {
+            matcher ?: load().also { matcher = it }
+        }
+    }
+
     private data class SyncScope(
         val ownerUserId: Long?,
         val visibility: RomMVisibility,
         val serverRomIds: ServerRomIds,
-        val unsentUserProps: UnsentUserPropsByGame
+        val unsentUserProps: UnsentUserPropsByGame,
+        val localGames: LocalGames
     )
+
+    private fun localGamesOnDisk() = LocalGames {
+        LocalGameMatcher(gameDao.getBySource(GameSource.LOCAL_ONLY).filter { it.hasFileOnDisk })
+    }
 
     private suspend fun SyncScope.withFreshUnsentUserProps(): SyncScope =
         copy(unsentUserProps = pendingSyncQueueDao.unsentUserPropsByGame(ownerUserId))
@@ -843,7 +864,8 @@ class RomMLibrarySyncService @Inject constructor(
             ownerUserId = ownerUserId,
             visibility = visibilityService.fetch(api),
             serverRomIds = identifiers,
-            unsentUserProps = pendingSyncQueueDao.unsentUserPropsByGame(ownerUserId)
+            unsentUserProps = pendingSyncQueueDao.unsentUserPropsByGame(ownerUserId),
+            localGames = localGamesOnDisk()
         )
     }
 
@@ -1047,6 +1069,48 @@ class RomMLibrarySyncService @Inject constructor(
         }
     }
 
+    private suspend fun syncSteamRecords(api: RomMApi, ownerUserId: Long?) {
+        if (ownerUserId == null) {
+            Logger.warn(TAG, "syncSteamRecords: no signed-in account; Steam records left as they were")
+            return
+        }
+        try {
+            steamLibrarySync.pull(api, ownerUserId)?.let { dropPhysicalRomRows(it, ownerUserId) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Logger.warn(TAG, "syncSteamRecords: Steam records left as they were: ${e.message}")
+        }
+    }
+
+    private suspend fun dropPhysicalRomRows(roms: Collection<RomMRom>, ownerUserId: Long?) {
+        var removed = 0
+        var carried = 0
+        for (rom in roms) {
+            val game = gameDao.getByRommId(rom.id)?.takeIf { it.source in ROMM_SOURCES } ?: continue
+            val steamGame = rom.steamId?.let { gameDao.getSteamGameByAppId(it) }
+            when {
+                localRomFiles.anyFor(game) -> preserveOrphanedGame(game, ownerUserId)
+                gameDao.holdsUnmovedRows(game.id) -> preserveOrphanedGame(game, ownerUserId)
+                steamGame != null -> {
+                    retireRemoteTwin(game, steamGame.id)
+                    carried++
+                }
+                gameDao.ownsUserRows(game.id) -> preserveOrphanedGame(game, ownerUserId)
+                else -> {
+                    gameDao.delete(game.id)
+                    removed++
+                }
+            }
+        }
+        if (removed + carried > 0) {
+            Logger.info(
+                TAG,
+                "dropPhysicalRomRows: $carried rows of physical games carried to their Steam games, $removed bare rows removed"
+            )
+        }
+    }
+
     private fun storagePlatformId(platform: RomMPlatform): Long {
         val slug = PlatformDefinitions.resolveImportSlug(platform.slug, platform.displayName ?: platform.name, platform.fsSlug)
         return if (slug == ANDROID_SLUG) LocalPlatformIds.ANDROID else platform.id
@@ -1168,11 +1232,19 @@ class RomMLibrarySyncService @Inject constructor(
         exists: (String) -> Boolean = fileAccessLayer::exists
     ): Pair<Boolean, GameEntity> {
         val (platformSlug, platformId) = targetOf(rom).let { it.platformSlug to it.platformId }
-        val existing = gameDao.getByRommId(rom.id)
+        val listed = gameDao.getByRommId(rom.id)
 
-        val migrationSources = if (existing == null) {
+        val migrationSources = if (listed == null) {
             findUnlistedMigrationSources(rom, platformId, scope)
         } else emptyList()
+
+        val retirable = listed == null || (listed.isBareRemoteTwin && !gameDao.holdsUnmovedRows(listed.id))
+        val adoptee = if (migrationSources.isEmpty() && retirable) {
+            adoptableLocalGame(rom, platformSlug, scope)
+        } else null
+        val twin = listed?.takeIf { adoptee != null }
+        if (adoptee != null && twin != null) retireRemoteTwin(twin, adoptee.id)
+        val existing = adoptee?.let { gameDao.getById(it.id) ?: it } ?: listed
 
         if (migrationSources.isNotEmpty()) {
             Logger.info(TAG, "syncRom: detected migration for ${rom.name} (igdbId=${rom.igdbId}): ${migrationSources.size} old entries -> new rommId=${rom.id}")
@@ -1336,6 +1408,39 @@ class RomMLibrarySyncService @Inject constructor(
         }
     }
 
+    private val GameEntity.isBareRemoteTwin: Boolean
+        get() = source == GameSource.ROMM_REMOTE && localPath == null &&
+            lastPlayed == null && playCount == 0 && playTimeMinutes == 0
+
+    private suspend fun adoptableLocalGame(rom: RomMRom, platformSlug: String, scope: SyncScope): GameEntity? =
+        when (val match = scope.localGames.get().match(rom, platformSlug)) {
+            is LocalGameMatcher.Match.Found -> {
+                val game = gameDao.getById(match.game.id)?.takeIf { it.source == GameSource.LOCAL_ONLY }
+                if (game != null) {
+                    Logger.info(TAG, "syncRom: linking local game ${game.id} (${game.title}) to rom ${rom.id} by ${match.key}")
+                }
+                game
+            }
+            is LocalGameMatcher.Match.Ambiguous -> {
+                Logger.info(
+                    TAG,
+                    "syncRom: ${match.candidates} local games match rom ${rom.id} (${rom.name}) by ${match.key}; linking none"
+                )
+                null
+            }
+            LocalGameMatcher.Match.None -> null
+        }
+
+    private suspend fun retireRemoteTwin(twin: GameEntity, adopteeId: Long) {
+        database.withTransaction {
+            userRomsHiddenDao.inheritWhenAllHidden(adopteeId, listOf(twin.id), 1)
+            carryArtOverrides(adopteeId, listOf(twin.id))
+            gameDao.moveChildRows(twin.id, adopteeId)
+            gameDao.delete(twin.id)
+        }
+        Logger.info(TAG, "retireRemoteTwin: removed listing ${twin.id} (${twin.title}) of rom ${twin.rommId}; game $adopteeId carries its rows")
+    }
+
     private suspend fun findUnlistedMigrationSources(
         rom: RomMRom,
         platformId: Long,
@@ -1446,6 +1551,11 @@ class RomMLibrarySyncService @Inject constructor(
         paths: PagePaths
     ) {
         batch.decidedRomIds.add(rom.id)
+
+        if (rom.isPhysical) {
+            dropPhysicalRomRows(listOf(rom), scope.ownerUserId)
+            return
+        }
 
         if (!RomMSyncFilter.shouldSyncRom(rom, filters)) {
             if (gameDao.keepDownloadedRomLinked(rom.id) > 0) {
@@ -1754,13 +1864,10 @@ class RomMLibrarySyncService @Inject constructor(
         }
     }
 
-    /**
-     * Keeps a game whose rom left the server, under a synthetic id so nothing downstream
-     * mistakes it for a synced one. Its sync rows go: they address a rom that no longer
-     * answers, and leaving them is what makes a device retry an upload against a dead id
-     * for as long as the game exists. The cached saves themselves are never touched.
-     */
     private suspend fun preserveOrphanedGame(game: GameEntity, ownerUserId: Long?) {
+        if (game.source == GameSource.ROMM_SYNCED && game.isUserSuppliedRom && returnToLocalLibrary(game, ownerUserId)) {
+            return
+        }
         val syntheticId = game.rommId?.takeIf { it < 0 } ?: -game.id
         gameDao.insert(game.copy(rommId = syntheticId, syncDirty = false))
         if (syntheticId != game.rommId) {
@@ -1771,6 +1878,24 @@ class RomMLibrarySyncService @Inject constructor(
                 "preserveOrphanedGame: ${game.title} has local rom files, rommId ${game.rommId} -> $syntheticId, dropped remote sync state"
             )
         }
+    }
+
+    private suspend fun returnToLocalLibrary(game: GameEntity, ownerUserId: Long?): Boolean {
+        val def = PlatformDefinitions.getBySlug(PlatformDefinitions.getCanonicalSlug(game.platformSlug)) ?: return false
+        val platform = platformDao.getOrCreateLocalRomPlatform(def)
+        gameDao.insert(
+            game.copy(
+                rommId = null,
+                source = GameSource.LOCAL_ONLY,
+                platformId = platform.id,
+                platformSlug = platform.slug,
+                syncDirty = false
+            )
+        )
+        saveSyncDao.deleteByGameForOwner(game.id, ownerUserId)
+        saveCacheDao.clearRemoteLinkage(game.id, ownerUserId)
+        Logger.info(TAG, "returnToLocalLibrary: ${game.title} left RomM (rom ${game.rommId}); kept as a local game on ${platform.slug}")
+        return true
     }
 
     private suspend fun cleanupInvalidExtensionGames(platformId: Long, scope: SyncScope): Int {

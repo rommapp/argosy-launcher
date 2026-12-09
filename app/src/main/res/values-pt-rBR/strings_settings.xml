@@ -156,6 +156,46 @@
     <string name="settings_main_bios_title">Arquivos BIOS</string>
     <!-- Row opening the graphics driver settings. "GPU" is the graphics chip. -->
     <string name="settings_main_drivers_title">Drivers de GPU</string>
+    <string name="settings_main_performance_profiles_title">Perfis de desempenho</string>
+    <string name="settings_main_performance_profiles_subtitle_off">Usa os modos do próprio dispositivo</string>
+    <string name="settings_main_performance_profiles_subtitle_on">Limites de CPU e GPU, salvos como perfis por jogo, núcleo ou plataforma</string>
+    <string name="settings_perf_profiles_tuning_title">Ajuste de desempenho</string>
+    <string name="settings_perf_profiles_tuning_subtitle">Aplica os limites de CPU e GPU salvos enquanto um jogo roda</string>
+    <string name="settings_perf_profiles_default_title">Perfil padrão</string>
+    <string name="settings_perf_profiles_default_subtitle">Usado quando nenhum jogo, núcleo ou plataforma tem o próprio</string>
+    <string name="settings_perf_profiles_default_none">Nenhum</string>
+    <string name="settings_perf_profiles_default_stock">Original</string>
+    <string name="settings_perf_profiles_header">Perfis</string>
+    <string name="settings_perf_profiles_summary">%1$s GHz &#183; GPU %2$d MHz</string>
+    <string name="settings_perf_profiles_made_on">Criado em %1$s</string>
+    <string name="settings_perf_profiles_empty">Mova um limite no editor ou no painel rápido e salve para criar seu próprio perfil.</string>
+    <string name="settings_perf_profiles_new_title">Novo perfil</string>
+    <string name="settings_perf_profiles_new_subtitle">Começa com os limites atuais do dispositivo</string>
+    <string name="settings_perf_profiles_new_name">Perfil %1$d</string>
+    <string name="settings_perf_profiles_options_header">Perfil</string>
+    <string name="settings_perf_profiles_action_rename">Renomear</string>
+    <string name="settings_perf_profiles_action_duplicate">Duplicar</string>
+    <string name="settings_perf_profiles_action_delete">Excluir</string>
+    <string name="settings_perf_profiles_rename_title">Renomear perfil</string>
+    <string name="settings_perf_profiles_rename_label">Nome</string>
+    <string name="settings_perf_profiles_rename_confirm">Salvar</string>
+    <string name="settings_perf_profiles_rename_cancel">Cancelar</string>
+    <string name="settings_perf_profiles_delete_title">Excluir perfil?</string>
+    <string name="settings_perf_profiles_delete_message">%1$s será excluído. Jogos, núcleos e plataformas que o usam passam para o próximo perfil da ordem.</string>
+    <string name="settings_perf_profiles_delete_confirm">Excluir</string>
+    <string name="settings_perf_editor_limit_cores">Núcleos %1$d-%2$d</string>
+    <string name="settings_perf_editor_limit_core">Núcleo %1$d</string>
+    <string name="settings_perf_editor_limit_gpu">GPU</string>
+    <string name="settings_perf_editor_limit_ghz">%1$s GHz</string>
+    <string name="settings_perf_editor_limit_mhz">%1$d MHz</string>
+    <string name="settings_perf_editor_limit_stock">Original</string>
+    <string name="settings_perf_editor_save_title">Salvar</string>
+    <string name="settings_perf_editor_save_subtitle_dirty">Grava estes limites no perfil</string>
+    <string name="settings_perf_editor_save_subtitle_clean">Nenhuma alteração não salva</string>
+    <string name="settings_perf_editor_discard_title">Descartar alterações?</string>
+    <string name="settings_perf_editor_discard_message">Os limites alterados em %1$s voltam ao que estava salvo.</string>
+    <string name="settings_perf_editor_discard_confirm">Descartar</string>
+    <string name="settings_perf_editor_discard_keep">Continuar editando</string>
 
     <!-- Row opening the per-console settings. Noun, plural: the consoles Argosy knows about. -->
     <string name="settings_main_platforms_title">Plataformas</string>
@@ -363,6 +403,8 @@
     <string name="settings_interface_status_network_title">Rede</string>
     <!-- Second line of that row. Wi-Fi, Ethernet and mobile data each get their own icon. -->
     <string name="settings_interface_status_network_subtitle">Mostrar a conexão atual na barra de status</string>
+    <string name="settings_interface_compact_status_bar_title">Barra de Status Compacta</string>
+    <string name="settings_interface_compact_status_bar_subtitle">Mostrar apenas ícones e o relógio na barra de status</string>
     <!-- Row title. Noun phrase: a short summary of the last play session, shown just before a
          game starts. -->
     <string name="settings_interface_pre_launch_recaps_title">Resumos Pré-Inicialização</string>
@@ -3313,6 +3355,7 @@
     <string name="settings_platform_core_title">Core</string>
     <string name="settings_platform_core_default">Padrão</string>
     <string name="settings_platform_core_netplay_tag">Netplay</string>
+    <string name="settings_platform_core_no_save_sync_desc">Sem sincronização de saves</string>
     <string name="settings_platform_extension_title">Extensão do arquivo</string>
     <string name="settings_platform_extension_default">Padrão</string>
     <string name="settings_platform_display_target_title">Destino da tela</string>
@@ -3444,6 +3487,8 @@
     <string name="settings_platform_stat_source">Origem</string>
     <string name="settings_platform_combine_content_title">Combinar conteúdo</string>
     <string name="settings_platform_combine_content_subtitle">Todos os jogos em uma pasta, todas as atualizações e DLCs em extcontent</string>
+    <string name="settings_platform_decompress_nsw_title">Converter NSZ e XCZ</string>
+    <string name="settings_platform_decompress_nsw_subtitle">Os downloads são descompactados para NSP e XCI</string>
     <string name="settings_platform_skip_full_sync_title">Ignorar na sincronização completa</string>
     <string name="settings_platform_skip_full_sync_subtitle">A sincronização incremental ainda verifica alterações</string>
     <string name="settings_platform_sync_now_title">Sincronizar agora</string>

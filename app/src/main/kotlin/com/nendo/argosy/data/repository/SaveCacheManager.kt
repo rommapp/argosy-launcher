@@ -400,6 +400,58 @@ class SaveCacheManager @Inject constructor(
         }
     }
 
+    /**
+     * Files [archive], a zip of a save that no emulator on this device reads, as a new version of
+     * [gameId] under [emulatorId], stored as [fileName]. The row never becomes the game's active
+     * save and is never queued for upload. Returns [CacheResult.Duplicate] for a zip whose content
+     * this game already holds.
+     */
+    suspend fun cacheArchive(
+        gameId: Long,
+        emulatorId: String,
+        archive: File,
+        fileName: String
+    ): CacheResult = withContext(Dispatchers.IO) {
+        if (!archive.isFile || archive.length() == 0L) {
+            Logger.warn(TAG, "Archive missing or empty: ${archive.absolutePath}")
+            return@withContext CacheResult.Failed
+        }
+        try {
+            val ownerUserId = historyOwner(isServerBacked(gameId))
+            val contentHash = saveArchiver.calculateZipHash(archive)
+            saveCacheDao.getByGameAndHash(gameId, ownerUserId, contentHash)?.let { existing ->
+                Log.d(TAG, "Archive for game $gameId already cached as ${existing.id} (hash=$contentHash)")
+                return@withContext CacheResult.Duplicate(existing.id, contentHash)
+            }
+            val now = Instant.now()
+            val relativeDir = cacheRelativeDir(ownerUserId, gameId, TIMESTAMP_FORMAT.format(now))
+            val dir = File(cacheBaseDir, relativeDir)
+            dir.mkdirs()
+            val cachedFile = File(dir, fileName)
+            archive.copyTo(cachedFile, overwrite = true)
+            val insertedId = saveCacheDao.insert(
+                SaveCacheEntity(
+                    gameId = gameId,
+                    emulatorId = emulatorId,
+                    cachedAt = now,
+                    saveSize = cachedFile.length(),
+                    cachePath = "$relativeDir/$fileName",
+                    contentHash = contentHash,
+                    ownerUserId = ownerUserId,
+                    saveFormat = SaveCacheEntity.FORMAT_NATIVE
+                )
+            )
+            Log.d(TAG, "Cached archive for game $gameId at $relativeDir/$fileName (hash=$contentHash)")
+            pruneOldCaches(gameId, ownerUserId)
+            CacheResult.Created(now.toEpochMilli(), insertedId)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Logger.error(TAG, "Failed to cache archive for game $gameId", e)
+            CacheResult.Failed
+        }
+    }
+
     fun isUnitCache(entity: SaveCacheEntity): Boolean = entity.cachePath.endsWith(UNIT_CACHE_SUFFIX)
 
     private suspend fun downloadIsUnitBundle(gameId: Long, emulatorId: String, zip: File): Boolean {

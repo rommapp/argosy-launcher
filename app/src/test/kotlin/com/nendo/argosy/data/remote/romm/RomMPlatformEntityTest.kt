@@ -23,6 +23,7 @@ class RomMPlatformEntityTest {
         syncEnabled = false,
         customRomPath = "/roms/snes",
         combineContent = true,
+        decompressNsw = false,
         skipFullSync = true,
         logoPath = "/cache/logo.png"
     )
@@ -37,6 +38,7 @@ class RomMPlatformEntityTest {
         assertFalse(entity.syncEnabled)
         assertEquals("/roms/snes", entity.customRomPath)
         assertTrue(entity.combineContent)
+        assertFalse(entity.decompressNsw)
         assertTrue(entity.skipFullSync)
         assertEquals("/cache/logo.png", entity.logoPath)
         assertEquals(12, entity.gameCount)
@@ -51,6 +53,7 @@ class RomMPlatformEntityTest {
         assertTrue(entity.syncEnabled)
         assertNull(entity.customRomPath)
         assertFalse(entity.combineContent)
+        assertTrue(entity.decompressNsw)
         assertFalse(entity.skipFullSync)
         assertNull(entity.logoPath)
     }

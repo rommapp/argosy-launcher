@@ -114,7 +114,7 @@ class PlayTimeSettingsDelegate @Inject constructor(
         if (_state.value.isPulling) return
         _state.update { it.copy(isPulling = true, pullNotice = null) }
         scope.launch {
-            val summary = pull.run()
+            val summary = pull.run(full = true)
             val notice = summary.stoppedBy?.let { reason ->
                 DisplayText.Res(R.string.settings_play_time_romm_refresh_stopped, listOf(reason))
             } ?: DisplayText.Plural(

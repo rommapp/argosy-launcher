@@ -162,6 +162,23 @@ class SaveUploaderTest {
     }
 
     @Test
+    fun `a retroarch core without save sync uploads nothing even from an earlier core's cached path`() = runTest {
+        coEvery { apiClient.resolveCoreForGame(any<GameEntity>(), "retroarch_64") } returns "mesen2"
+        coEvery {
+            saveSyncDao.getByGameEmulatorAndChannel(gameId, "retroarch_64", SaveSyncApiClient.AUTOSAVE_SLOT_NAME, any())
+        } returns SaveSyncEntity(
+            id = 12L, gameId = gameId, rommId = rommId, emulatorId = "retroarch_64", channelName = null,
+            rommSaveId = 556L, localSavePath = preparedFile.absolutePath, syncStatus = SaveSyncEntity.STATUS_SYNCED
+        )
+
+        val result = uploader.uploadSave(gameId, "retroarch_64", channelName = null)
+
+        assertTrue("expected NoSaveFound but got $result", result is SaveSyncResult.NoSaveFound)
+        coVerify(exactly = 0) { romMApi.uploadSave(any(), any(), any(), any(), any(), any<MultipartBody.Part>(), any()) }
+        coVerify(exactly = 0) { romMApi.uploadSaveWithDevice(any(), any(), any(), any(), any(), any(), any(), any<MultipartBody.Part>(), any()) }
+    }
+
+    @Test
     fun `a game that launches with an ad-hoc app is not configured and never uploads`() = runTest {
         coEvery { apiClient.resolveEmulatorForGame(any()) } returns null
         coEvery { apiClient.launchesAdHoc(any()) } returns true

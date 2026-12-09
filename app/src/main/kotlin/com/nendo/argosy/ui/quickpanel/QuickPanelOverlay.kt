@@ -68,7 +68,6 @@ import com.nendo.argosy.data.sync.SyncQueueManager
 import com.nendo.argosy.hardware.PowerActions
 import com.nendo.argosy.ui.components.FooterHost
 import com.nendo.argosy.ui.components.FooterHostController
-import com.nendo.argosy.ui.components.LocalActivityUnseen
 import com.nendo.argosy.ui.components.LocalFooterHost
 import com.nendo.argosy.ui.components.activity.QuickActivityController
 import com.nendo.argosy.ui.components.power.QuickPowerController
@@ -149,6 +148,7 @@ class QuickPanelOverlay @Inject constructor(
     private val volumeController: VolumeController,
     private val performanceResolver: DevicePerformanceResolver,
     private val performanceStore: PerformanceModeStore,
+    private val tuningSession: com.nendo.argosy.hardware.PerformanceProfileSession,
     private val refreshController: DisplayRefreshController,
     private val hardwareStatsReader: HardwareStatsReader,
     private val ledController: LEDController,
@@ -253,6 +253,7 @@ class QuickPanelOverlay @Inject constructor(
             volumeController = volumeController,
             performanceResolver = performanceResolver,
             performanceStore = performanceStore,
+            tuningControls = tuningSession,
             refreshController = refreshController,
             hardwareStatsReader = hardwareStatsReader,
             ledController = ledController,
@@ -358,7 +359,6 @@ class QuickPanelOverlay @Inject constructor(
             val friendsState by friends.state.collectAsState()
             val connectionsState by connections.state.collectAsState()
             val isShown by shown.collectAsState()
-            val activityUnseen by settings.activity.hasUnseen.collectAsState()
             val musicVisible = page == QuickSettingsPage.MUSIC
             LaunchedEffect(musicVisible) { if (!musicVisible) music.onPageHidden() }
             var warmed by remember { mutableStateOf(false) }
@@ -378,8 +378,7 @@ class QuickPanelOverlay @Inject constructor(
                     LocalXYIconsSwapped provides swaps.xy,
                     LocalSwapStartSelect provides swaps.startSelect,
                     LocalFooterHost provides footerHost,
-                    LocalActivityResultRegistryOwner provides resultOwner,
-                    LocalActivityUnseen provides activityUnseen
+                    LocalActivityResultRegistryOwner provides resultOwner
                 ) {
                     com.nendo.argosy.ui.components.ProvideArtworkScraping(
                         DualScreenManagerHolder.instance?.imageCacheManager?.progress
@@ -432,6 +431,10 @@ class QuickPanelOverlay @Inject constructor(
                         )
                         QuickConnectionsModals(state = connectionsState, controller = connections)
                         QuickPowerModals(controller = settings.power)
+                        com.nendo.argosy.ui.components.tuning.QuickTuningModals(
+                            controller = settings.tuningSheets,
+                            tuning = state.tuning
+                        )
                         if (isShown) {
                             FooterHost(controller = footerHost, modifier = Modifier.align(Alignment.BottomCenter))
                         }

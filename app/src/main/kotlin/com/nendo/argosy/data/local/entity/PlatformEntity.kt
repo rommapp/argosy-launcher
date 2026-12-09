@@ -21,6 +21,7 @@ data class PlatformEntity(
     val syncEnabled: Boolean = true,
     val customRomPath: String? = null,
     val combineContent: Boolean = false,
+    val decompressNsw: Boolean = true,
     /**
      * Left out of the full library pass. The changes pass and a sync of this platform alone
      * still cover it.

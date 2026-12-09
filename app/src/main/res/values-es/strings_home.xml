@@ -10,8 +10,6 @@
     <string name="home_footer_grid_engaged_pause">Pausar</string>
     <string name="home_footer_grid_engaged_seek">Buscar</string>
     <string name="home_footer_grid_engaged_fullscreen">Pantalla completa</string>
-    <string name="home_footer_grid_engaged_browse">Explorar</string>
-    <string name="home_footer_grid_engaged_details">Detalles</string>
     <string name="home_footer_grid_engaged_back">Volver a la cuadrícula</string>
     <string name="home_footer_grid_stack_play">Jugar</string>
     <string name="home_footer_grid_stack_view_all">Ver todo</string>

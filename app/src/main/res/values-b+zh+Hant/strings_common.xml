@@ -427,6 +427,7 @@
     <string name="ui_custom_grid_confirm_add">新增</string>
     <string name="ui_custom_grid_confirm_browse">瀏覽</string>
     <string name="ui_custom_grid_confirm_sign_in">登入</string>
+    <string name="ui_custom_grid_confirm_achievements">成就</string>
     <string name="ui_custom_grid_confirm_library">遊戲庫</string>
 
     <string name="ui_quick_friends_my_code">我的好友代碼</string>
@@ -613,6 +614,40 @@
     <string name="ui_quick_settings_group_controls">控制</string>
     <string name="ui_quick_settings_group_performance">效能</string>
     <string name="ui_quick_settings_group_fan">風扇</string>
+    <string name="ui_quick_settings_group_limits">限制</string>
+    <string name="ui_quick_settings_profile">設定檔</string>
+    <string name="ui_quick_settings_profile_stock">原廠</string>
+    <string name="ui_quick_settings_profile_edited">已修改</string>
+    <string name="ui_quick_settings_profile_source_game">此遊戲</string>
+    <string name="ui_quick_settings_profile_source_core">來自核心</string>
+    <string name="ui_quick_settings_profile_source_emulator">來自模擬器</string>
+    <string name="ui_quick_settings_profile_source_platform">來自平台</string>
+    <string name="ui_quick_settings_profile_source_default">預設</string>
+    <string name="ui_quick_settings_profile_source_picked">此處選擇</string>
+    <string name="ui_quick_settings_profile_source_none">未套用</string>
+    <string name="ui_quick_settings_limit_cores">核心 %1$d-%2$d</string>
+    <string name="ui_quick_settings_limit_core">核心 %1$d</string>
+    <string name="ui_quick_settings_limit_gpu">GPU</string>
+    <string name="ui_quick_settings_limit_ghz">%1$s GHz</string>
+    <string name="ui_quick_settings_limit_mhz">%1$d MHz</string>
+    <string name="ui_quick_settings_limit_stock">原廠</string>
+    <string name="ui_quick_settings_tuning_chooser_title">選擇設定檔</string>
+    <string name="ui_quick_settings_tuning_summary">%1$s GHz · GPU %2$d MHz</string>
+    <string name="ui_quick_settings_tuning_stock_summary">所有限制皆為最高</string>
+    <string name="ui_quick_settings_tuning_save_title">儲存變更</string>
+    <string name="ui_quick_settings_tuning_save_update">更新 %1$s</string>
+    <string name="ui_quick_settings_tuning_save_new">另存為新設定檔</string>
+    <string name="ui_quick_settings_tuning_save_chip">儲存</string>
+    <string name="ui_quick_settings_tuning_name_title">為此設定檔命名</string>
+    <string name="ui_quick_settings_tuning_name_label">設定檔名稱</string>
+    <string name="ui_quick_settings_tuning_name_confirm">儲存</string>
+    <string name="ui_quick_settings_tuning_name_cancel">取消</string>
+    <string name="ui_quick_settings_tuning_assign_title">用於</string>
+    <string name="ui_quick_settings_tuning_assign_game">此遊戲</string>
+    <string name="ui_quick_settings_tuning_assign_core">核心：%1$s</string>
+    <string name="ui_quick_settings_tuning_assign_emulator">模擬器：%1$s</string>
+    <string name="ui_quick_settings_tuning_assign_platform">平台：%1$s</string>
+    <string name="ui_quick_settings_tuning_assign_none">不指派</string>
     <string name="ui_quick_settings_group_overlay">疊加層</string>
     <string name="ui_quick_settings_stats_fan">風扇</string>
     <string name="ui_quick_settings_stats_battery">電池</string>
@@ -723,6 +758,7 @@
     <string name="ui_launch_status_emulator_settings">正在套用模擬器設定</string>
     <string name="ui_launch_status_starting">正在啟動</string>
     <string name="ui_launch_status_restoring_state">正在還原即時存檔</string>
+    <string name="ui_launch_status_compiling_shaders">正在編譯著色器</string>
     <string name="ui_launch_overlay_hint_cancel">取消</string>
     <string name="ui_launch_overlay_launcher_choice_title">選擇啟動程式</string>
     <string name="ui_launch_overlay_launcher_choice_message">%1$s已安裝在多個啟動程式中。在遊戲頁面透過「變更啟動程式」固定一個，即可不再詢問。</string>
@@ -743,7 +779,6 @@
     <string name="ui_launch_recap_type_progression">進度</string>
     <string name="ui_launch_recap_type_win_condition">通關條件</string>
     <string name="ui_monthly_recap_eyebrow">每月回顧</string>
-    <string name="ui_monthly_recap_loading">正在彙整%1$s的遊戲紀錄</string>
     <string name="ui_monthly_recap_empty">%1$s沒有玩過遊戲</string>
     <string name="ui_monthly_recap_failed">無法載入%1$s的回顧</string>
     <string name="ui_monthly_recap_hero_caption">%1$s遊戲時間</string>
@@ -776,6 +811,9 @@
     <string name="ui_sync_overlay_restore_failed_message">Argosy 無法還原「%1$s」的所選存檔。</string>
     <string name="ui_sync_overlay_restore_failed_launch">不同步直接啟動</string>
     <string name="ui_sync_overlay_restore_failed_launch_subtitle">使用此裝置上的存檔遊玩，現在不會上傳任何內容。</string>
+    <string name="ui_sync_overlay_no_emulator_user_title">模擬器還沒有使用者</string>
+    <string name="ui_sync_overlay_no_emulator_user_message">「%1$s」的存檔需要放在模擬器使用者底下，但模擬器還沒有使用者。</string>
+    <string name="ui_sync_overlay_no_emulator_user_launch_subtitle">模擬器會在這次啟動時建立使用者。之後再次啟動即可還原存檔。</string>
     <string name="ui_sync_overlay_local_modified_title">本機存檔已變更</string>
     <string name="ui_sync_overlay_local_modified_message">「%1$s」的本機存檔有尚未備份的變更。</string>
     <string name="ui_sync_overlay_local_modified_question">您要保留本機進度，還是還原先前選擇的存檔？</string>
@@ -815,6 +853,11 @@
     <string name="ui_quick_menu_random_action_download">下載</string>
     <string name="ui_quick_menu_random_action_install">安裝</string>
     <string name="ui_quick_menu_random_action_details">詳情</string>
+    <string name="ui_quick_menu_random_hint_play">遊玩</string>
+    <string name="ui_quick_menu_random_hint_resume_game">繼續遊戲</string>
+    <string name="ui_quick_menu_random_hint_download">下載</string>
+    <string name="ui_quick_menu_random_hint_install">安裝</string>
+    <string name="ui_quick_menu_random_hint_details">詳情</string>
     <string name="ui_quick_menu_random_action_favorite">最愛</string>
     <string name="ui_quick_menu_random_action_favorited">已加入最愛</string>
     <string name="ui_quick_menu_random_eyebrow">隨機推薦</string>
@@ -1265,7 +1308,6 @@
     <plurals name="ui_quick_settings_activity_downloads_finished">
         <item quantity="other">已完成 %d 個下載</item>
     </plurals>
-    <string name="ui_status_bar_activity_unseen_desc">新活動</string>
     <string name="ui_status_bar_now_playing_desc">&#x6B63;&#x5728;&#x64AD;&#x653E;</string>
     <string name="ui_folder_default_name">資料夾</string>
     <string name="ui_folder_overlay_hint_remove">移出資料夾</string>

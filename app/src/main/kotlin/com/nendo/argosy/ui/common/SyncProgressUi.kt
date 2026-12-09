@@ -50,6 +50,8 @@ fun SyncProgress.statusMessage(): String = when (this) {
         stringResource(R.string.sync_blocked_permission_title)
     is SyncProgress.BlockedReason.AccessDenied ->
         stringResource(R.string.sync_blocked_access_denied_title)
+    is SyncProgress.BlockedReason.SaveDamaged ->
+        stringResource(R.string.sync_blocked_save_damaged_title)
 }
 
 /**
@@ -62,6 +64,8 @@ fun SyncProgress.detailMessage(): String? = when (this) {
         emulatorName ?: stringResource(R.string.sync_blocked_permission_emulator_fallback)
     )
     is SyncProgress.BlockedReason.AccessDenied -> accessDeniedDetail()
+    is SyncProgress.BlockedReason.SaveDamaged ->
+        stringResource(R.string.sync_blocked_save_damaged_detail, file.substringAfterLast('/'))
     else -> null
 }
 

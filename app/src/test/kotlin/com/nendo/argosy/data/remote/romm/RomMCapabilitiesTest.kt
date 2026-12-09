@@ -142,6 +142,13 @@ class RomMCapabilitiesTest {
     }
 
     @Test
+    fun `physical games start at 5_3_0`() {
+        assertFalse(RomMCapabilities.from("5.2.9").supportsPhysicalGames)
+        assertTrue(RomMCapabilities.from("5.3.0").supportsPhysicalGames)
+        assertFalse("disconnected", RomMCapabilities.NONE.supportsPhysicalGames)
+    }
+
+    @Test
     fun `an unreadable version does not support device install`() {
         assertFalse(RomMCapabilities.from(null).supportsDeviceInstall)
         assertFalse(RomMCapabilities.from("unknown").supportsDeviceInstall)

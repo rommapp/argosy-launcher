@@ -815,31 +815,48 @@ class BiosRepository @Inject constructor(
     private fun copyFirmwareToEmulator(
         platformSlug: String,
         emulatorId: String,
-        downloaded: List<FirmwareEntity>
+        downloaded: List<FirmwareEntity>,
+        launchPlacement: LaunchPlacement? = null
     ): Int {
         val config = BiosPathRegistry.getEmulatorBiosPaths(emulatorId) ?: return 0
         val canonicalSlug = PlatformDefinitions.getCanonicalSlug(platformSlug)
         if (!config.supports(canonicalSlug)) return 0
-        if (downloaded.isEmpty()) return 0
+        if (downloaded.isEmpty()) {
+            Logger.debug(TAG, "No downloaded BIOS for $platformSlug to copy to $emulatorId")
+            return 0
+        }
 
         val isBuiltin = emulatorId == EmulatorRegistry.BUILTIN_PACKAGE
         val requiresExactFilenames = emulatorId.startsWith("retroarch") ||
             emulatorId == "melonds" ||
             isBuiltin
 
-        val targetPaths = if (isBuiltin) {
-            listOf(getLibretroSystemDir().absolutePath)
-        } else {
-            config.defaultPaths
+        val targetPaths = when {
+            isBuiltin -> listOf(getLibretroSystemDir().absolutePath)
+            launchPlacement != null -> listOfNotNull(launchPlacement.configuredDir) + config.defaultPaths
+            else -> config.defaultPaths
         }
 
         var copiedCount = 0
+        var presentCount = 0
         for (targetPath in targetPaths) {
+            val restricted = fal.isRestrictedPath(targetPath)
             val targetDir = File(targetPath)
-            if (!targetDir.exists()) {
-                if (!targetDir.mkdirs()) continue
+            if (launchPlacement != null) {
+                val parent = targetPath.trimEnd('/').substringBeforeLast('/')
+                val parentPresent = if (restricted) fal.isDirectory(parent) else File(parent).isDirectory
+                if (!parentPresent) {
+                    Logger.debug(TAG, "Launch BIOS check: skipping $targetPath, $parent is absent")
+                    continue
+                }
             }
-            if (!targetDir.canWrite()) continue
+            if (restricted) {
+                if (!fal.isDirectory(targetPath) && !fal.mkdirs(targetPath)) continue
+                fal.prepareSaveAccess(targetPath)
+            } else {
+                if (!targetDir.exists() && !targetDir.mkdirs()) continue
+                if (!targetDir.canWrite()) continue
+            }
 
             for (firmware in downloaded) {
                 val sourceFile = File(firmware.localPath!!)
@@ -861,10 +878,26 @@ class BiosRepository @Inject constructor(
                     continue
                 }
                 val targetFile = File(targetDir, relativeTarget)
+                if (launchPlacement != null) {
+                    val present = if (restricted) fal.exists(targetFile.path) else targetFile.exists()
+                    if (present) {
+                        presentCount++
+                        continue
+                    }
+                }
                 try {
-                    targetFile.parentFile?.mkdirs()
-                    if (placeFirmwareCopy(sourceFile, targetFile)) {
+                    if (restricted) {
+                        val sourceMd5 = firmware.md5Hash ?: calculateMd5(sourceFile)
+                        if (!copyThroughFileAccess(sourceFile, targetFile.path, sourceMd5)) {
+                            Logger.error(TAG, "Failed to copy ${firmware.fileName} into $targetPath")
+                            continue
+                        }
                         Logger.debug(TAG, "Copied ${firmware.fileName} -> $targetFileName to $targetPath")
+                    } else {
+                        targetFile.parentFile?.mkdirs()
+                        if (placeFirmwareCopy(sourceFile, targetFile)) {
+                            Logger.debug(TAG, "Copied ${firmware.fileName} -> $targetFileName to $targetPath")
+                        }
                     }
                     copiedCount++
                 } catch (e: Exception) {
@@ -872,10 +905,64 @@ class BiosRepository @Inject constructor(
                 }
             }
 
-            if (copiedCount > 0) break
+            if (restricted && copiedCount > 0 && !fal.commitSaveAccess(targetPath)) {
+                Logger.error(TAG, "BIOS copies did not reach $targetPath")
+                copiedCount = 0
+            }
+            if (copiedCount > 0 || presentCount > 0) break
         }
 
         return copiedCount
+    }
+
+    private data class LaunchPlacement(val configuredDir: String?)
+
+    /**
+     * Places [platformSlug]'s downloaded BIOS that is missing from [emulatorId]'s BIOS folder, before
+     * [emulatorId] launches a game of that platform. Only missing files are written: a file already
+     * at a target name is kept whatever its contents, and no folder is made unless the folder above
+     * it exists. [configuredDir], the folder the emulator's own settings name, is tried before its
+     * registered folders. Switch firmware is installed by [installSwitchFirmware] instead. Returns
+     * how many files were placed.
+     */
+    suspend fun placeMissingBiosForLaunch(
+        platformSlug: String,
+        emulatorId: String,
+        configuredDir: String?
+    ): Int = withContext(Dispatchers.IO) {
+        val canonical = PlatformDefinitions.getCanonicalSlug(platformSlug)
+        if (canonical == SWITCH_SLUG || canonical == com.nendo.argosy.data.emulator.BananaNative.PLATFORM_SLUG) return@withContext 0
+        if (emulatorId == EmulatorRegistry.BUILTIN_PACKAGE || emulatorId == EmulatorRegistry.BUILTIN_ID) return@withContext 0
+        val placed = copyFirmwareToEmulator(
+            platformSlug,
+            emulatorId,
+            firmwareDao.getDownloadedForPlatformFamily(platformSlug),
+            LaunchPlacement(configuredDir)
+        )
+        Logger.info(TAG, "Launch BIOS check | emulator=$emulatorId, platform=$platformSlug, configuredDir=$configuredDir, placed=$placed")
+        placed
+    }
+
+    private fun copyThroughFileAccess(source: File, target: String, sourceMd5: String): Boolean {
+        if (fal.exists(target) && fal.length(target) == source.length()) {
+            val held = fal.readBytes(target)
+            if (held != null && md5Of(held).equals(sourceMd5, ignoreCase = true)) return true
+        }
+        val parent = target.substringBeforeLast('/')
+        if (!fal.isDirectory(parent) && !fal.mkdirs(parent)) return false
+        val out = fal.getOutputStream(target) ?: return false
+        out.use { sink -> source.inputStream().use { it.copyTo(sink) } }
+        return true
+    }
+
+    /**
+     * Copies [platformSlug]'s downloaded BIOS to the one emulator [emulatorId] the platform launches
+     * with, as the platform's Install to Emulator does. [emulatorId] may name the built-in emulator
+     * by [EmulatorRegistry.BUILTIN_ID] or by its package.
+     */
+    suspend fun installBiosForPlatform(platformSlug: String, emulatorId: String): Int = withContext(Dispatchers.IO) {
+        val biosEmulatorId = if (emulatorId == EmulatorRegistry.BUILTIN_ID) EmulatorRegistry.BUILTIN_PACKAGE else emulatorId
+        distributeOwnFirmware(platformSlug, biosEmulatorId)
     }
 
     suspend fun distributeAllBiosToEmulators(): Map<String, Int> = withContext(Dispatchers.IO) {
@@ -1330,6 +1417,9 @@ class BiosRepository @Inject constructor(
         }
         return md.digest().joinToString("") { "%02x".format(it) }
     }
+
+    private fun md5Of(bytes: ByteArray): String =
+        MessageDigest.getInstance("MD5").digest(bytes).joinToString("") { "%02x".format(it) }
 }
 
 internal fun placeFirmwareCopy(source: File, target: File): Boolean {

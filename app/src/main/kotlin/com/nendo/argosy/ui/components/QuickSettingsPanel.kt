@@ -35,6 +35,9 @@ import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.Lightbulb
+import androidx.compose.material.icons.filled.Memory
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.ViewInAr
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.ScreenRotation
 import androidx.compose.material.icons.filled.SettingsBrightness
@@ -67,6 +70,9 @@ import com.nendo.argosy.R
 import com.nendo.argosy.data.preferences.ScreenOrientationMode
 import com.nendo.argosy.data.preferences.ThemeMode
 import com.nendo.argosy.hardware.FanController
+import com.nendo.argosy.ui.components.tuning.ClockLimitStrings
+import com.nendo.argosy.ui.components.tuning.clockLimitLabel
+import com.nendo.argosy.ui.components.tuning.clockLimitValue
 import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.InputGlyph
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
@@ -541,6 +547,38 @@ private fun QuickSettingsItemRow(
             }
         )
 
+        QuickSettingsItem.Profile -> state.tuning?.let { tuning ->
+            QuickProfileRow(
+                icon = Icons.Default.Tune,
+                label = stringResource(R.string.ui_quick_settings_profile),
+                valueText = tuning.profileName ?: stringResource(R.string.ui_quick_settings_profile_stock),
+                detail = stringResource(
+                    if (tuning.edited) R.string.ui_quick_settings_profile_edited else tuning.source.labelRes
+                ),
+                detailAccent = tuning.edited,
+                isFocused = isFocused,
+                onClick = {
+                    focus()
+                    controller.openProfileChooser()
+                },
+                enabled = enabled,
+                saveLabel = if (tuning.edited) stringResource(R.string.ui_quick_settings_tuning_save_chip) else null,
+                onSave = controller::openProfileSave
+            )
+        }
+
+        is QuickSettingsItem.CpuLimit -> state.tuning?.limitAt(item)?.let { limit ->
+            QuickLimitRow(Icons.Default.Memory, limit, isFocused, enabled, focus) {
+                controller.setLimitFraction(item, it)
+            }
+        }
+
+        QuickSettingsItem.GpuLimit -> state.tuning?.limitAt(item)?.let { limit ->
+            QuickLimitRow(Icons.Default.ViewInAr, limit, isFocused, enabled, focus) {
+                controller.setLimitFraction(item, it)
+            }
+        }
+
         QuickSettingsItem.Performance -> QuickSegmentedRow(
             icon = Icons.Default.Speed,
             label = stringResource(R.string.ui_quick_settings_performance_mode),
@@ -609,6 +647,37 @@ private fun QuickSettingsItemRow(
 
         QuickSettingsItem.FriendsPage, QuickSettingsItem.ConnectionsPage, QuickSettingsItem.MusicPlayer -> Unit
     }
+}
+
+private val QUICK_LIMIT_STRINGS = ClockLimitStrings(
+    gpu = R.string.ui_quick_settings_limit_gpu,
+    core = R.string.ui_quick_settings_limit_core,
+    cores = R.string.ui_quick_settings_limit_cores,
+    stock = R.string.ui_quick_settings_limit_stock,
+    mhz = R.string.ui_quick_settings_limit_mhz,
+    ghz = R.string.ui_quick_settings_limit_ghz
+)
+
+@Composable
+private fun QuickLimitRow(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    limit: com.nendo.argosy.ui.components.tuning.ClockLimitRow,
+    isFocused: Boolean,
+    enabled: Boolean,
+    onFocus: () -> Unit,
+    onFractionChange: (Float) -> Unit
+) {
+    QuickSliderRow(
+        icon = icon,
+        label = clockLimitLabel(limit, QUICK_LIMIT_STRINGS),
+        valueText = clockLimitValue(limit, QUICK_LIMIT_STRINGS),
+        fraction = limit.fraction,
+        isFocused = isFocused,
+        onFocus = onFocus,
+        onFractionChange = onFractionChange,
+        enabled = enabled,
+        locked = limit.steps.size <= 1
+    )
 }
 
 @Composable

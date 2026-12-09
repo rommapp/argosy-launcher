@@ -338,6 +338,7 @@
 
     <string name="gamedetail_core_picker_title">SELECCIONAR NÚCLEO</string>
     <string name="gamedetail_core_picker_subtitle">Los núcleos deben estar instalados primero en RetroArch</string>
+    <string name="gamedetail_core_picker_no_save_sync_desc">Sin sincronización de guardados</string>
     <string name="gamedetail_core_picker_platform_default">Usar el predeterminado de la plataforma</string>
 
     <string name="gamedetail_emulator_picker_title">SELECCIONAR EMULADOR</string>
@@ -632,4 +633,28 @@
     <string name="gamedetail_footer_play_resume_game">Reanudar</string>
     <string name="gamedetail_footer_play_closing_game">Guardando</string>
     <string name="gamedetail_footer_close_game">Cerrar juego</string>
+    <string name="gamedetail_more_options_steam_backups">Copias de Steam Cloud</string>
+    <string name="gamedetail_steam_backups_title">Copias de Steam Cloud</string>
+    <string name="gamedetail_steam_backups_back_up_now">Hacer copia ahora</string>
+    <string name="gamedetail_steam_backups_backing_up">Haciendo copia&#8230;</string>
+    <string name="gamedetail_steam_backups_empty">No hay copias en este dispositivo</string>
+    <string name="gamedetail_steam_backups_load_failed">No se pudieron leer las copias de este dispositivo. Vuelve a abrir la lista.</string>
+    <string name="gamedetail_steam_backups_result_backed_up">Copia creada</string>
+    <string name="gamedetail_steam_backups_result_current">Ya está al día</string>
+    <string name="gamedetail_steam_backups_result_no_cloud_files">Steam Cloud no tiene archivos de este juego</string>
+    <string name="gamedetail_steam_backups_result_in_progress">Ya hay una copia en curso</string>
+    <string name="gamedetail_steam_backups_result_not_connected">Steam no está conectado. Inicia sesión en Steam e inténtalo de nuevo.</string>
+    <string name="gamedetail_steam_backups_result_romm_signed_out">No hay ninguna cuenta de RomM iniciada. Inicia sesión en RomM e inténtalo de nuevo.</string>
+    <string name="gamedetail_steam_backups_result_not_on_server">Este juego aún no está en RomM. Sincroniza la biblioteca e inténtalo de nuevo.</string>
+    <string name="gamedetail_steam_backups_result_cloud_failed">No se pudo leer Steam Cloud. Comprueba la conexión e inténtalo de nuevo.</string>
+    <string name="gamedetail_steam_backups_result_cache_failed">No se pudo guardar la copia en este dispositivo. Comprueba el espacio libre e inténtalo de nuevo.</string>
+    <string name="gamedetail_steam_backups_result_upload_failed">Guardada en este dispositivo, no enviada a RomM. Comprueba la conexión con RomM e inténtalo de nuevo.</string>
+    <string name="gamedetail_steam_backups_result_failed">La copia falló. Comprueba las conexiones con Steam y RomM e inténtalo de nuevo.</string>
+    <string name="gamedetail_steam_backups_delete_title">¿Eliminar copia?</string>
+    <string name="gamedetail_steam_backups_delete_message">Elimina la copia del %1$s de este dispositivo.</string>
+    <string name="gamedetail_steam_backups_delete_confirm">Eliminar</string>
+    <string name="gamedetail_steam_backups_delete_cancel">Cancelar</string>
+    <string name="gamedetail_steam_backups_delete_failed">No se pudo eliminar la copia. Inténtalo de nuevo.</string>
+    <string name="gamedetail_steam_backups_hint_delete">Eliminar</string>
+    <string name="gamedetail_steam_backups_delete_description">Eliminar copia</string>
 </resources>

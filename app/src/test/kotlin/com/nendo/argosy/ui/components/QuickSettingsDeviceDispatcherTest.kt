@@ -60,6 +60,7 @@ class QuickSettingsDeviceDispatcherTest {
         volumeController = volumeController,
         performanceResolver = mockk(relaxed = true),
         performanceStore = mockk(relaxed = true),
+        tuningControls = com.nendo.argosy.hardware.PerformanceTuningControls.Unavailable,
         refreshController = mockk(relaxed = true),
         hardwareStatsReader = mockk(relaxed = true),
         ledController = mockk(relaxed = true),

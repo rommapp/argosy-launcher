@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -44,6 +45,8 @@ fun OptionItem(
     value: String? = null,
     trailingIcon: ImageVector? = null,
     trailingTint: Color? = null,
+    statusIcon: ImageVector? = null,
+    statusDescription: String? = null,
     isFocused: Boolean = false,
     isDangerous: Boolean = false,
     isSelected: Boolean = false,
@@ -128,6 +131,14 @@ fun OptionItem(
             Box(modifier = Modifier.weight(1f)) {
                 labelBlock()
             }
+        }
+        if (statusIcon != null) {
+            Icon(
+                imageVector = statusIcon,
+                contentDescription = statusDescription,
+                tint = if (isFocused) contentColor else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(Dimens.iconXs)
+            )
         }
         if (isSelected) {
             Icon(

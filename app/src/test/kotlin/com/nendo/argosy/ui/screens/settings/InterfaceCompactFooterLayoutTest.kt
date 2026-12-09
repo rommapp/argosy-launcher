@@ -76,6 +76,7 @@ class InterfaceCompactFooterLayoutTest {
             InterfaceItem.BoxArt,
             InterfaceItem.StatusClock,
             InterfaceItem.StatusNetwork,
+            InterfaceItem.CompactStatusBar,
             InterfaceItem.PreLaunchRecaps,
             InterfaceItem.MonthlyRecap,
             InterfaceItem.Notifications,

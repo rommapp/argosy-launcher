@@ -31,6 +31,12 @@ import com.nendo.argosy.ui.screens.settings.sections.BoxArtItem
 import com.nendo.argosy.ui.screens.settings.sections.AudioItem
 import com.nendo.argosy.ui.screens.settings.sections.InstallerItem
 import com.nendo.argosy.ui.screens.settings.sections.NavigationItem
+import com.nendo.argosy.ui.screens.settings.sections.PerformanceEditorItem
+import com.nendo.argosy.ui.screens.settings.sections.PerformanceProfilesItem
+import com.nendo.argosy.ui.screens.settings.sections.performanceEditorItemAtFocusIndex
+import com.nendo.argosy.ui.screens.settings.sections.performanceEditorMaxFocusIndex
+import com.nendo.argosy.ui.screens.settings.sections.performanceProfilesItemAtFocusIndex
+import com.nendo.argosy.ui.screens.settings.sections.performanceProfilesMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.installerItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.installersMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.DisplaysItem
@@ -189,7 +195,7 @@ internal fun routeConfirm(vm: SettingsViewModel): InputResult {
                 routeSettingsSearchConfirm(vm, state.focusedIndex)
                 return InputResult.HANDLED
             }
-            val item = mainSettingsItemAtFocusIndex(state.focusedIndex, state.controls)
+            val item = mainSettingsItemAtFocusIndex(state.focusedIndex, state)
             when (item) {
                 is MainSettingsItem.Header -> Unit
                 MainSettingsItem.Search -> vm.openSettingsSearch()
@@ -211,6 +217,7 @@ internal fun routeConfirm(vm: SettingsViewModel): InputResult {
                 MainSettingsItem.BuiltinEmulator -> vm.navigateToSection(SettingsSection.BUILTIN_EMULATOR)
                 MainSettingsItem.Bios -> vm.navigateToSection(SettingsSection.BIOS)
                 MainSettingsItem.Drivers -> vm.navigateToSection(SettingsSection.DRIVERS)
+                MainSettingsItem.PerformanceProfiles -> vm.navigateToSection(SettingsSection.PERFORMANCE_PROFILES)
                 MainSettingsItem.Permissions -> vm.navigateToSection(SettingsSection.PERMISSIONS)
                 MainSettingsItem.About -> vm.navigateToSection(SettingsSection.ABOUT)
                 MainSettingsItem.Social -> vm.navigateToSection(SettingsSection.SOCIAL)
@@ -346,6 +353,47 @@ internal fun routeConfirm(vm: SettingsViewModel): InputResult {
         SettingsSection.CORE_OPTIONS -> InputResult.HANDLED
         SettingsSection.SOCIAL -> vm.handleSocialConfirm(state)
         SettingsSection.MANAGED_INSTALLERS -> routeInstallersConfirm(vm, state)
+        SettingsSection.PERFORMANCE_PROFILES -> routePerformanceProfilesConfirm(vm, state)
+        SettingsSection.PERFORMANCE_PROFILE_EDITOR -> routePerformanceEditorConfirm(vm, state)
+    }
+}
+
+private fun routePerformanceProfilesConfirm(vm: SettingsViewModel, state: SettingsUiState): InputResult {
+    val performance = state.performanceProfiles
+    return when (val item = performanceProfilesItemAtFocusIndex(state.focusedIndex, performance)) {
+        PerformanceProfilesItem.Tuning -> {
+            vm.setPerformanceTuning(!performance.tuningEnabled)
+            InputResult.toggled(!performance.tuningEnabled)
+        }
+        PerformanceProfilesItem.DefaultProfile -> {
+            vm.requestEnumPicker(PerformanceProfilesItem.DefaultProfile.key)
+            InputResult.handled(SoundType.OPEN_MODAL)
+        }
+        is PerformanceProfilesItem.Profile -> if (item.row.usable) {
+            vm.openPerformanceProfileEditor(item.row.id)
+            InputResult.HANDLED
+        } else {
+            vm.openPerformanceProfileOptions(item.row.id)
+            InputResult.handled(SoundType.OPEN_MODAL)
+        }
+        PerformanceProfilesItem.NewProfile -> {
+            vm.createPerformanceProfile()
+            InputResult.HANDLED
+        }
+        PerformanceProfilesItem.ProfilesHeader, PerformanceProfilesItem.Empty, null -> InputResult.HANDLED
+    }
+}
+
+private fun routePerformanceEditorConfirm(vm: SettingsViewModel, state: SettingsUiState): InputResult {
+    val editor = state.performanceProfiles.editor ?: return InputResult.HANDLED
+    return when (performanceEditorItemAtFocusIndex(state.focusedIndex, editor)) {
+        PerformanceEditorItem.Save -> if (editor.dirty && !editor.saving) {
+            vm.savePerformanceProfileEdits()
+            InputResult.HANDLED
+        } else {
+            InputResult.handled(SoundType.SILENT)
+        }
+        is PerformanceEditorItem.Limit, null -> InputResult.handled(SoundType.SILENT)
     }
 }
 
@@ -892,6 +940,7 @@ private fun routeInterfaceConfirm(vm: SettingsViewModel, state: SettingsUiState)
         InterfaceItem.StatusClock -> vm.setShowStatusClock(!state.display.showStatusClock)
         InterfaceItem.StatusBattery -> vm.setShowStatusBattery(!state.display.showStatusBattery)
         InterfaceItem.StatusNetwork -> vm.setShowStatusNetwork(!state.display.showStatusNetwork)
+        InterfaceItem.CompactStatusBar -> vm.setCompactStatusBar(!state.display.compactStatusBar)
         InterfaceItem.PreLaunchRecaps -> vm.setPreLaunchRecaps(!state.display.preLaunchRecaps)
         InterfaceItem.MonthlyRecap -> vm.setMonthlyRecap(!state.display.monthlyRecap)
         InterfaceItem.Notifications -> vm.setNotificationsEnabled(!state.display.notificationsEnabled)
@@ -1462,7 +1511,15 @@ internal fun routeNavigateBack(vm: SettingsViewModel): Boolean {
  */
 private fun routeDismissTopOverlay(vm: SettingsViewModel): Boolean {
     val state = vm._uiState.value
+    val performance = state.performanceProfiles
     return when {
+        performance.deleteFor != null -> { vm.dismissPerformanceProfileDelete(); true }
+        performance.renameFor != null -> { vm.dismissPerformanceProfileRename(); true }
+        performance.optionsFor != null -> { vm.closePerformanceProfileOptions(); true }
+        performance.editor?.showDiscardPrompt == true -> { vm.keepEditingPerformanceProfile(); true }
+        state.currentSection == SettingsSection.PERFORMANCE_PROFILE_EDITOR && performance.editor?.dirty == true -> {
+            vm.requestPerformanceProfileDiscard(); true
+        }
         state.playTime.engagedFigure != null -> { vm.setPlayTimeEngagedFigure(null); true }
         state.changelog.visible -> { vm.closeChangelog(); true }
         state.rootScriptDialog != null -> { vm.dismissRootScriptDialog(); true }
@@ -1599,7 +1656,7 @@ private fun computeMaxFocusIndex(
     SettingsSection.MAIN -> if (state.settingsSearch.isActive) {
         SETTINGS_SEARCH_FIELD_INDEX + state.settingsSearch.results.size
     } else {
-        mainSettingsMaxFocusIndex(state.controls)
+        mainSettingsMaxFocusIndex(state)
     }
     SettingsSection.ACCOUNTS -> if (state.accounts.pairing.active || state.accounts.switchInProgress) {
         0
@@ -1659,6 +1716,8 @@ private fun computeMaxFocusIndex(
     SettingsSection.LAUNCH_TARGETS -> launchTargetsLayout(state.launchTargets).maxFocusIndex
     SettingsSection.NAVIGATION -> navigationMaxFocusIndex(state.controls)
     SettingsSection.MANAGED_INSTALLERS -> installersMaxFocusIndex(state.managedInstallers)
+    SettingsSection.PERFORMANCE_PROFILES -> performanceProfilesMaxFocusIndex(state.performanceProfiles)
+    SettingsSection.PERFORMANCE_PROFILE_EDITOR -> performanceEditorMaxFocusIndex(state.performanceProfiles.editor)
     SettingsSection.PLATFORMS -> emulatorsMaxFocusIndex(state.emulators.platforms)
     SettingsSection.BUILTIN_EMULATOR -> builtinEmulatorLayout.maxFocusIndex(state.emulators)
     SettingsSection.PLATFORM_DETAIL -> platformDetailMaxFocusIndex(state)
@@ -1736,6 +1795,10 @@ private fun routePlatformDetailConfirm(vm: SettingsViewModel, state: SettingsUiS
                 ?.combineContent ?: false
             vm.togglePlatformCombineContent(config.platform.id, !current)
         }
+        PlatformDetailItem.DecompressNsw -> {
+            val current = storageConfig?.decompressNsw ?: true
+            vm.togglePlatformDecompressNsw(config.platform.id, !current)
+        }
         PlatformDetailItem.SkipFullSync -> {
             val current = storageConfig?.skipFullSync ?: false
             vm.togglePlatformSkipFullSync(config.platform.id, !current)
@@ -1746,7 +1809,7 @@ private fun routePlatformDetailConfirm(vm: SettingsViewModel, state: SettingsUiS
         }
         PlatformDetailItem.RemoveFiles -> vm.requestRemoveLocalFiles()
         PlatformDetailItem.BiosDownload -> vm.downloadBiosForPlatform(config.platform.slug)
-        PlatformDetailItem.BiosInstall -> vm.distributeAllBios()
+        PlatformDetailItem.BiosInstall -> vm.installBiosForPlatform(config.platform.slug, config.effectiveEmulatorId)
         PlatformDetailItem.BiosCopy -> vm.launchBiosCopyPicker(config.platform.slug)
         else -> {}
     }

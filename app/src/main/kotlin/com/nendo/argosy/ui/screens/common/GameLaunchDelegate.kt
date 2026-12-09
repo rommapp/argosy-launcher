@@ -150,6 +150,9 @@ class GameLaunchDelegate @Inject constructor(
             LaunchPromptOption.RESTORE_SERVER,
             LaunchPromptOption.LAUNCH_WITHOUT_SYNC
         )
+        private val NO_EMULATOR_USER_OPTIONS = listOf(
+            LaunchPromptOption.LAUNCH_WITHOUT_SYNC
+        )
         private val SNAPSHOT_CONFLICT_OPTIONS = listOf(
             LaunchPromptOption.KEEP_MINE,
             LaunchPromptOption.TAKE_THEIRS,
@@ -451,7 +454,11 @@ class GameLaunchDelegate @Inject constructor(
                                 }
                             } else {
                                 localModifiedInfo = progress
-                                val options = if (progress.restoreFailed) RESTORE_FAILED_OPTIONS else LOCAL_MODIFIED_OPTIONS
+                                val options = when {
+                                    progress.noEmulatorUser -> NO_EMULATOR_USER_OPTIONS
+                                    progress.restoreFailed -> RESTORE_FAILED_OPTIONS
+                                    else -> LOCAL_MODIFIED_OPTIONS
+                                }
                                 localModifiedChoice = when (ticket.ask(progress, options)) {
                                     LaunchPromptOption.APPLY_LOCAL -> LocalModifiedChoice.KEEP_LOCAL
                                     LaunchPromptOption.RESTORE_SERVER -> LocalModifiedChoice.RESTORE_SELECTED

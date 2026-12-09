@@ -92,6 +92,7 @@ object SettingsBackupKeys {
         SettingsBackupKey("show_status_clock", SettingsBackupType.BOOLEAN),
         SettingsBackupKey("show_status_battery", SettingsBackupType.BOOLEAN),
         SettingsBackupKey("show_status_network", SettingsBackupType.BOOLEAN),
+        SettingsBackupKey("compact_status_bar", SettingsBackupType.BOOLEAN),
         SettingsBackupKey("library_default_platform", SettingsBackupType.STRING),
         SettingsBackupKey("library_default_players", SettingsBackupType.STRING),
         SettingsBackupKey("library_layout", SettingsBackupType.STRING),

@@ -12,10 +12,14 @@ internal object SlotProtocol {
     const val CACHE_FOR_QUIT = 7
     const val END_SESSION = 8
     const val SHOW_RESUME = 9
+    const val DOCUMENTS = 10
+    const val DOCUMENT_FETCH = 11
+    const val DOCUMENT_PROGRESS = 12
+    const val DOCUMENT_PROGRESS_SAVE = 13
 
     const val SESSION_STATE = 101
     const val SAVE_WRITTEN_PUSH = 102
-    const val CACHE_DONE = 103
+    const val REPLY = 103
     const val SAVE_AND_CLOSE = 104
     const val GUIDE_KEY = 105
     const val NOTICE = 106
@@ -39,6 +43,13 @@ internal object SlotProtocol {
     const val KEY_PRESSED = "pressed"
     const val KEY_DISPLAY_ID = "displayId"
     const val KEY_SHOWN = "shown"
+    const val KEY_DOCUMENTS = "documents"
+    const val KEY_DOCUMENT = "document"
+    const val KEY_ROM_ID = "romId"
+    const val KEY_FILE_ID = "fileId"
+    const val KEY_PROGRESS = "progress"
+    const val KEY_LAST_PAGE = "lastPage"
+    const val KEY_PATH = "path"
 
     const val NONE = -1L
 

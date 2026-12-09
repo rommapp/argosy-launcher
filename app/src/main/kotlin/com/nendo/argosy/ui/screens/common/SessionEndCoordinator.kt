@@ -174,13 +174,15 @@ class SessionEndCoordinator @Inject constructor(
                     is SessionEndResult.Success, is SessionEndResult.Duplicate, is SessionEndResult.Skipped -> Unit
                     is SessionEndResult.SaveUnreadable -> {
                         stopEmulatorAfterSession(session)
+                        val blockedEmulator = EmulatorRegistry.getById(result.emulatorId)?.displayName ?: emulatorName
                         showBlockedOverlay(
                             gameTitle,
-                            SyncProgress.BlockedReason.AccessDenied(
-                                EmulatorRegistry.getById(result.emulatorId)?.displayName ?: emulatorName,
-                                result.dirPath,
-                                platformSlug = game?.platformSlug
-                            ),
+                            result.damagedFile?.let { SyncProgress.BlockedReason.SaveDamaged(blockedEmulator, it) }
+                                ?: SyncProgress.BlockedReason.AccessDenied(
+                                    blockedEmulator,
+                                    result.dirPath,
+                                    platformSlug = game?.platformSlug
+                                ),
                             session = null
                         )
                         return

@@ -468,6 +468,7 @@
     <string name="ui_custom_grid_confirm_add">Добавить</string>
     <string name="ui_custom_grid_confirm_browse">Просмотр</string>
     <string name="ui_custom_grid_confirm_sign_in">Войти</string>
+    <string name="ui_custom_grid_confirm_achievements">Достижения</string>
     <string name="ui_custom_grid_confirm_library">Библиотека</string>
 
     <string name="ui_quick_friends_my_code">Мой код друга</string>
@@ -651,6 +652,40 @@
     <string name="ui_quick_settings_group_controls">Управление</string>
     <string name="ui_quick_settings_group_performance">Производительность</string>
     <string name="ui_quick_settings_group_fan">Вентилятор</string>
+    <string name="ui_quick_settings_group_limits">Ограничения</string>
+    <string name="ui_quick_settings_profile">Профиль</string>
+    <string name="ui_quick_settings_profile_stock">Заводской</string>
+    <string name="ui_quick_settings_profile_edited">Изменён</string>
+    <string name="ui_quick_settings_profile_source_game">Эта игра</string>
+    <string name="ui_quick_settings_profile_source_core">От ядра</string>
+    <string name="ui_quick_settings_profile_source_emulator">От эмулятора</string>
+    <string name="ui_quick_settings_profile_source_platform">От платформы</string>
+    <string name="ui_quick_settings_profile_source_default">По умолчанию</string>
+    <string name="ui_quick_settings_profile_source_picked">Выбран здесь</string>
+    <string name="ui_quick_settings_profile_source_none">Ничего не применено</string>
+    <string name="ui_quick_settings_limit_cores">Ядра %1$d-%2$d</string>
+    <string name="ui_quick_settings_limit_core">Ядро %1$d</string>
+    <string name="ui_quick_settings_limit_gpu">GPU</string>
+    <string name="ui_quick_settings_limit_ghz">%1$s ГГц</string>
+    <string name="ui_quick_settings_limit_mhz">%1$d МГц</string>
+    <string name="ui_quick_settings_limit_stock">Заводской</string>
+    <string name="ui_quick_settings_tuning_chooser_title">Выбор профиля</string>
+    <string name="ui_quick_settings_tuning_summary">%1$s ГГц · GPU %2$d МГц</string>
+    <string name="ui_quick_settings_tuning_stock_summary">Все ограничения на максимуме</string>
+    <string name="ui_quick_settings_tuning_save_title">Сохранить изменения</string>
+    <string name="ui_quick_settings_tuning_save_update">Обновить %1$s</string>
+    <string name="ui_quick_settings_tuning_save_new">Сохранить как новый профиль</string>
+    <string name="ui_quick_settings_tuning_save_chip">Сохранить</string>
+    <string name="ui_quick_settings_tuning_name_title">Название профиля</string>
+    <string name="ui_quick_settings_tuning_name_label">Название</string>
+    <string name="ui_quick_settings_tuning_name_confirm">Сохранить</string>
+    <string name="ui_quick_settings_tuning_name_cancel">Отмена</string>
+    <string name="ui_quick_settings_tuning_assign_title">Использовать для</string>
+    <string name="ui_quick_settings_tuning_assign_game">Эта игра</string>
+    <string name="ui_quick_settings_tuning_assign_core">Ядро: %1$s</string>
+    <string name="ui_quick_settings_tuning_assign_emulator">Эмулятор: %1$s</string>
+    <string name="ui_quick_settings_tuning_assign_platform">Платформа: %1$s</string>
+    <string name="ui_quick_settings_tuning_assign_none">Не назначать</string>
     <string name="ui_quick_settings_group_overlay">Оверлей</string>
     <string name="ui_quick_settings_stats_fan">Вентилятор</string>
     <string name="ui_quick_settings_stats_battery">Батарея</string>
@@ -760,6 +795,7 @@
     <string name="ui_launch_status_emulator_settings">Применение настроек эмулятора</string>
     <string name="ui_launch_status_starting">Запуск</string>
     <string name="ui_launch_status_restoring_state">Восстановление состояния</string>
+    <string name="ui_launch_status_compiling_shaders">Компиляция шейдеров</string>
     <string name="ui_launch_overlay_hint_cancel">Отмена</string>
     <string name="ui_launch_overlay_launcher_choice_title">Выберите лаунчер</string>
     <string name="ui_launch_overlay_launcher_choice_message">%1$s установлена в нескольких лаунчерах. Закрепите один через \"Сменить лаунчер\" на странице игры, чтобы этот вопрос больше не появлялся.</string>
@@ -786,7 +822,6 @@
     <string name="ui_launch_recap_type_progression">Прогресс</string>
     <string name="ui_launch_recap_type_win_condition">Условие победы</string>
     <string name="ui_monthly_recap_eyebrow">Итоги месяца</string>
-    <string name="ui_monthly_recap_loading">Собираем итоги за %1$s</string>
     <string name="ui_monthly_recap_empty">За %1$s игр не было</string>
     <string name="ui_monthly_recap_failed">Не удалось загрузить итоги за %1$s</string>
     <string name="ui_monthly_recap_hero_caption">в игре за %1$s</string>
@@ -825,6 +860,9 @@
     <string name="ui_sync_overlay_restore_failed_message">Argosy не удалось вернуть выбранное сохранение для «%1$s».</string>
     <string name="ui_sync_overlay_restore_failed_launch">Запустить без синхронизации</string>
     <string name="ui_sync_overlay_restore_failed_launch_subtitle">Играть с сохранением на этом устройстве. Сейчас ничего не загружается.</string>
+    <string name="ui_sync_overlay_no_emulator_user_title">В эмуляторе ещё нет пользователя</string>
+    <string name="ui_sync_overlay_no_emulator_user_message">Сохранение «%1$s» хранится у пользователя эмулятора, а в эмуляторе его ещё нет.</string>
+    <string name="ui_sync_overlay_no_emulator_user_launch_subtitle">Эмулятор создаст пользователя при этом запуске. Запустите снова, чтобы восстановить сохранение.</string>
     <string name="ui_sync_overlay_local_modified_title">Локальное сохранение изменено</string>
     <string name="ui_sync_overlay_local_modified_message">Ваше локальное сохранение для \"%1$s\" содержит изменения, которые не были сохранены в резервную копию.</string>
     <string name="ui_sync_overlay_local_modified_question">Оставить локальный прогресс или восстановить ранее выбранное сохранение?</string>
@@ -862,6 +900,11 @@
     <string name="ui_quick_menu_random_action_download">Скачать</string>
     <string name="ui_quick_menu_random_action_install">Установить</string>
     <string name="ui_quick_menu_random_action_details">Детали</string>
+    <string name="ui_quick_menu_random_hint_play">Играть</string>
+    <string name="ui_quick_menu_random_hint_resume_game">Продолжить</string>
+    <string name="ui_quick_menu_random_hint_download">Скачать</string>
+    <string name="ui_quick_menu_random_hint_install">Установить</string>
+    <string name="ui_quick_menu_random_hint_details">Детали</string>
     <string name="ui_quick_menu_random_action_favorite">В избранное</string>
     <string name="ui_quick_menu_random_action_favorited">В избранном</string>
     <string name="ui_quick_menu_random_eyebrow">Случайный выбор</string>
@@ -1382,7 +1425,6 @@
         <item quantity="many">%d загрузок завершено</item>
         <item quantity="other">%d загрузки завершены</item>
     </plurals>
-    <string name="ui_status_bar_activity_unseen_desc">Новая активность</string>
     <string name="ui_status_bar_now_playing_desc">&#x421;&#x435;&#x439;&#x447;&#x430;&#x441; &#x438;&#x433;&#x440;&#x430;&#x435;&#x442;</string>
     <string name="ui_folder_default_name">Папка</string>
     <string name="ui_folder_overlay_hint_remove">Убрать из папки</string>

@@ -386,4 +386,12 @@ object DatabaseModule {
     @Provides
     fun provideMusicPlaylistOrderDao(database: ALauncherDatabase): com.nendo.argosy.data.local.dao.MusicPlaylistOrderDao =
         database.musicPlaylistOrderDao()
+
+    @Provides
+    fun provideRommSteamGameDao(database: ALauncherDatabase): com.nendo.argosy.data.local.dao.RommSteamGameDao =
+        database.rommSteamGameDao()
+
+    @Provides
+    fun providePerformanceProfileDao(database: ALauncherDatabase): com.nendo.argosy.data.local.dao.PerformanceProfileDao =
+        database.performanceProfileDao()
 }

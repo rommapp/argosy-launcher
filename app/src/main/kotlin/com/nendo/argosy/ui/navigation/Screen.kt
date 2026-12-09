@@ -43,8 +43,19 @@ sealed class Screen(val route: String) {
             return if (params.isEmpty()) "settings" else "settings?${params.joinToString("&")}"
         }
     }
+    /**
+     * A game's details. [route] is the bare path that transitions and input subscriptions compare
+     * by; [ROUTE_WITH_ARGS] is what the graph declares. Its optional achievement argument opens the
+     * achievement list on arrival, focused on that achievement, or on the first row for
+     * [ACHIEVEMENTS_FIRST_ROW].
+     */
     data object GameDetail : Screen("game/{gameId}") {
+        const val ROUTE_WITH_ARGS = "game/{gameId}?achievement={achievement}"
+        const val ARG_ACHIEVEMENT = "achievement"
+        const val ACHIEVEMENTS_FIRST_ROW = 0L
         fun createRoute(gameId: Long) = "game/$gameId"
+        fun achievementsRoute(gameId: Long, achievementRaId: Long?) =
+            "game/$gameId?achievement=${achievementRaId ?: ACHIEVEMENTS_FIRST_ROW}"
     }
     data object SaveTimeline : Screen("save_timeline/{gameId}") {
         fun createRoute(gameId: Long) = "save_timeline/$gameId"

@@ -33,6 +33,7 @@ import com.nendo.argosy.hardware.AmbientLedContext
 import com.nendo.argosy.hardware.AmbientLedManager
 import com.nendo.argosy.ui.common.GridDirection
 import com.nendo.argosy.ui.common.GridFocusNavigator
+import com.nendo.argosy.ui.common.badgeTarget
 import com.nendo.argosy.ui.common.groundGameId
 import com.nendo.argosy.domain.model.FeatureTileContent
 import com.nendo.argosy.domain.model.FeatureTileKind
@@ -2194,11 +2195,22 @@ class HomeViewModel @Inject constructor(
 
     override fun seekEngagedTile(forward: Boolean) = customGrid.seekEngagedTile(forward)
 
-    override fun stepEngagedTile(delta: Int): Boolean = customGrid.stepEngaged(delta)
+    override fun openGameAchievements(target: com.nendo.argosy.ui.common.RaAchievementTarget) {
+        viewModelScope.launch {
+            _events.emit(HomeEvent.OpenGameAchievements(target.gameId, target.achievementRaId))
+        }
+    }
 
-    override fun browseFocusedRaTile(): Boolean = customGrid.browseFocusedRaTile()
-
-    override fun engageRaTileAt(index: Int): Boolean = customGrid.engageRaTileAt(index)
+    /**
+     * A tap on the [index]th badge of the RetroAchievements tile [tileId]: opens that badge's game on
+     * its achievement list, focused on that badge. Does nothing in edit mode.
+     */
+    fun openRaTileBadge(tileId: Long, index: Int) {
+        val state = _uiState.value
+        if (state.customGrid.isEditMode) return
+        val target = state.raTileSummaries[tileId]?.badgeTarget(index) ?: return
+        openGameAchievements(target)
+    }
 
     override fun openRaSignIn() {
         viewModelScope.launch {

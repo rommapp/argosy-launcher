@@ -246,7 +246,7 @@ private fun SplitPane(
     showPrimaryButton: Boolean,
     list: @Composable () -> Unit
 ) {
-    if (uiState.formFactor != QuickMenuFormFactor.LANDSCAPE) {
+    if (uiState.formFactor != QuickMenuFormFactor.LANDSCAPE || uiState.mini) {
         Box(modifier = Modifier.fillMaxSize()) { list() }
         return
     }

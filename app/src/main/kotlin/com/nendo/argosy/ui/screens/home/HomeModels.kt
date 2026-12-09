@@ -1080,6 +1080,12 @@ sealed class HomeEvent {
      * name, matched the way a changelog action's is.
      */
     data class NavigateToSettings(val section: String) : HomeEvent()
+
+    /**
+     * Opens a game's details on its achievement list, focused on [achievementRaId], or on the first
+     * row when it is null.
+     */
+    data class OpenGameAchievements(val gameId: Long, val achievementRaId: Long?) : HomeEvent()
 }
 
 /**

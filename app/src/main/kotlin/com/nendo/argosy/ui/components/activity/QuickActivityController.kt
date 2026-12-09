@@ -12,7 +12,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
 data class QuickDownloadLine(
@@ -59,18 +58,6 @@ class QuickActivityController(
             recent = log.entries
         )
     }.stateIn(scope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), QuickActivityState())
-
-    val hasUnseen: StateFlow<Boolean> = history.log
-        .map { it.hasUnseen }
-        .stateIn(scope, SharingStarted.Eagerly, history.log.value.hasUnseen)
-
-    /**
-     * Marks every recent entry seen, and keeps marking new ones, until the calling coroutine is
-     * cancelled.
-     */
-    suspend fun markSeenWhileShown() {
-        history.log.collect { if (it.hasUnseen) history.markSeen() }
-    }
 
     private fun downloadLines(state: DownloadQueueState): List<QuickDownloadLine> =
         state.activeDownloads.map { progress ->

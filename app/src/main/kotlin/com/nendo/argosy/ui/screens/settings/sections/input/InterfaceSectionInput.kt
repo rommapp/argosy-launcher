@@ -91,6 +91,9 @@ internal class InterfaceSectionInput(
             InterfaceItem.StatusNetwork -> return toggleLeftRight(direction, state.display.showStatusNetwork) {
                 viewModel.setShowStatusNetwork(it)
             }
+            InterfaceItem.CompactStatusBar -> return toggleLeftRight(direction, state.display.compactStatusBar) {
+                viewModel.setCompactStatusBar(it)
+            }
             InterfaceItem.PreLaunchRecaps -> return toggleLeftRight(direction, state.display.preLaunchRecaps) {
                 viewModel.setPreLaunchRecaps(it)
             }

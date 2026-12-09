@@ -250,6 +250,20 @@ class RomMConnectionManager @Inject constructor(
         userPreferencesRepository.setRommSnapshotSupport(serverInstanceKey(url), capabilities.supportsSnapshots)
     }
 
+    /**
+     * Whether the current server refused a channel keyed by a physical game's `rom_id`, as
+     * recorded by [setPhysicalChannelsRejected]. False when no server address is set.
+     */
+    suspend fun physicalChannelsRejected(): Boolean {
+        val url = baseUrl.takeIf { it.isNotEmpty() } ?: return false
+        return userPreferencesRepository.getRommPhysicalChannelsRejected(serverInstanceKey(url))
+    }
+
+    suspend fun setPhysicalChannelsRejected(rejected: Boolean) {
+        val url = baseUrl.takeIf { it.isNotEmpty() } ?: return
+        userPreferencesRepository.setRommPhysicalChannelsRejected(serverInstanceKey(url), rejected)
+    }
+
     fun isVersionAtLeast(minVersion: String): Boolean {
         val current = getConnectedVersion() ?: return false
         return RomMCapabilities.compareVersions(RomMCapabilities.comparableVersion(current), minVersion) >= 0

@@ -172,9 +172,9 @@ class AccountSwitchCoordinator @Inject constructor(
             outgoing.forEachIndexed { index, row ->
                 _progress.value = AccountSwitchProgress.TearingDown(index, teardownTotal)
                 val result = if (row.transitionState == SaveOwnershipEntity.STATE_RECLAIMED) {
-                    artifactService.resumeRemoval(row, fromUserId ?: toUserId)
+                    artifactService.resumeRemoval(row, fromUserId ?: toUserId, leavingRomM = false)
                 } else {
-                    artifactService.tearDown(row, fromUserId ?: toUserId, toUserId)
+                    artifactService.tearDown(row, fromUserId ?: toUserId, toUserId, leavingRomM = false)
                 }
                 when (result) {
                     AccountSwitchArtifactService.TeardownResult.RECLAIMED -> reclaimed++
@@ -185,9 +185,9 @@ class AccountSwitchCoordinator @Inject constructor(
             outgoingStates.forEachIndexed { index, row ->
                 _progress.value = AccountSwitchProgress.TearingDown(outgoing.size + index, teardownTotal)
                 val result = if (row.transitionState == StateOwnershipEntity.STATE_RECLAIMED) {
-                    stateService.resumeRemoval(row, fromUserId ?: toUserId)
+                    stateService.resumeRemoval(row, fromUserId ?: toUserId, leavingRomM = false)
                 } else {
-                    stateService.tearDown(row, fromUserId ?: toUserId, toUserId)
+                    stateService.tearDown(row, fromUserId ?: toUserId, toUserId, leavingRomM = false)
                 }
                 when (result) {
                     AccountSwitchStateService.TeardownResult.RECLAIMED -> statesReclaimed++

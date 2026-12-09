@@ -38,6 +38,7 @@ internal fun RomMPlatform.toPlatformEntity(
         syncEnabled = kept?.syncEnabled ?: defaultSyncEnabled,
         customRomPath = kept?.customRomPath,
         combineContent = kept?.combineContent ?: false,
+        decompressNsw = kept?.decompressNsw ?: true,
         skipFullSync = kept?.skipFullSync ?: false
     )
 }

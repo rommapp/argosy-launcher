@@ -33,10 +33,19 @@ fun opensOnSurface(hasPresentationSurface: Boolean, gameDisplayId: Int?, surface
 
 /**
  * Whether a launch overlay fades to black as the game opens: only once the launch is LAUNCHING,
- * and only on the surface the game opens on, [gameOpensHere].
+ * only on the surface the game opens on, [gameOpensHere], and never for a game screen that holds
+ * the launch content itself.
  */
 fun darkensForLaunch(progress: LaunchProgress?, gameOpensHere: Boolean): Boolean =
-    gameOpensHere && veilFor(progress)
+    gameOpensHere && veilFor(progress) && progress?.heldByGame != true
+
+/**
+ * Whether a launch overlay's backdrop turns solid as the game opens, its content staying up for
+ * the game screen to carry on: LAUNCHING, on the surface the game opens on, for a game screen that
+ * holds the launch content.
+ */
+fun solidForLaunch(progress: LaunchProgress?, gameOpensHere: Boolean): Boolean =
+    gameOpensHere && veilFor(progress) && progress?.heldByGame == true
 
 /**
  * The veil's opacity when it first draws: where a fade over [veilMs] begun [elapsedMs] ago would

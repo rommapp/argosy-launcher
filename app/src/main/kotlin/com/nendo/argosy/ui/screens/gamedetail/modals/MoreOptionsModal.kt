@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Checklist
+import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.Tag
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.Tv
@@ -77,6 +78,11 @@ private fun MoreOptionAction.toMenuEntry(
     MoreOptionAction.ManageSaves -> MoreMenuEntry.Option(
         Icons.Default.Save,
         context.getString(R.string.gamedetail_more_options_manage_saves),
+        action = this
+    )
+    MoreOptionAction.SteamBackups -> MoreMenuEntry.Option(
+        Icons.Default.Cloud,
+        context.getString(R.string.gamedetail_more_options_steam_backups),
         action = this
     )
     MoreOptionAction.RatingsStatus -> MoreMenuEntry.Option(
@@ -204,6 +210,7 @@ fun MoreOptionsModal(
     offersDownload: Boolean = false,
     hasMusic: Boolean = false,
     canRemoveOriginal: Boolean = false,
+    hasSteamBackups: Boolean = false,
     onAction: (MoreOptionAction) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -218,6 +225,7 @@ fun MoreOptionsModal(
             canRemoveFromLibrary = game.canRemoveFromLibrary,
             canManageSaves = game.canManageSaves,
             canManageStates = game.canManageStates,
+            hasSteamBackups = hasSteamBackups,
             isMultiDisc = game.isMultiDisc,
             hasVariants = hasVariants,
             hasSiblingGroup = hasSiblingGroup,

@@ -201,12 +201,9 @@ class CustomGridCoordinator(
     fun setRaTiles(statuses: Map<Long, RaTileStatus>) = write { it.copy(raTiles = statuses) }
 
     /**
-     * Hands the d-pad to the focused tile. Answers false when it has nothing to step through, so the
-     * caller can fall back to whatever a press on that tile otherwise means. A tile playing a file
-     * takes the d-pad for its transport; the account RetroAchievements tile takes it to browse its
-     * unlocks. A tracked RetroAchievements tile does not engage on a press, because a press on it
-     * plays the game; browsing that one is the secondary action. A library link tile with games takes it to
-     * step through its stack, starting from the card it was last left on.
+     * Hands the d-pad to the focused tile: a tile playing a file for its transport, a stack tile with
+     * games to step through its cards from the one it was last left on. False when the tile has
+     * nothing to step through.
      */
     fun engageFocusedTile(): Boolean {
         val current = read()
@@ -215,35 +212,8 @@ class CustomGridCoordinator(
             engage(tile.id, index = current.libraryStackPosition(tile.id))
             return true
         }
-        val browsesOnPress = current.isFocusedRaTile &&
-            !current.focusedRaTileStatus.tracksGame &&
-            current.focusedRaBrowseCount > 0
-        if (tile.id !in current.tilePlayback && !browsesOnPress) return false
+        if (tile.id !in current.tilePlayback) return false
         engage(tile.id, index = 0)
-        return true
-    }
-
-    /**
-     * Hands the d-pad to the focused RetroAchievements tile whichever mode it is in.
-     */
-    fun browseFocusedRaTile(): Boolean {
-        val current = read()
-        val tile = current.focusedTile ?: return false
-        if (!current.isFocusedRaTile || current.focusedRaBrowseCount == 0) return false
-        engage(tile.id, index = 0)
-        return true
-    }
-
-    /**
-     * Touch's way in: a tapped badge engages the tile with that badge already selected.
-     */
-    fun engageRaTileAt(index: Int): Boolean {
-        val current = read()
-        if (current.isEditMode) return false
-        val tile = current.focusedTile ?: return false
-        val count = current.focusedRaBrowseCount
-        if (!current.isFocusedRaTile || count == 0) return false
-        engage(tile.id, index = index.coerceIn(0, count - 1))
         return true
     }
 
@@ -267,19 +237,6 @@ class CustomGridCoordinator(
                 engagedIndex = 0
             )
         }
-        return true
-    }
-
-    /**
-     * Moves an engaged RetroAchievements tile's cursor along its browse list, wrapping at either
-     * end. Answers false when the engaged tile is not that one, so a playing tile keeps its seek.
-     */
-    fun stepEngaged(delta: Int): Boolean {
-        val current = read()
-        if (!current.engagedRaTile) return false
-        val count = current.raBrowseCountOf(current.engagedTileId)
-        if (count == 0) return false
-        write { it.copy(engagedIndex = (it.engagedIndex + delta).mod(count)) }
         return true
     }
 

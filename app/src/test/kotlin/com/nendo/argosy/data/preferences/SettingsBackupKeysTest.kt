@@ -14,7 +14,8 @@ class SettingsBackupKeysTest {
     private val credentialsAndIdentity = setOf(
         "romm_token", "romm_url", "romm_username", "romm_user_id", "romm_avatar_path", "romm_profile_updated_at",
         "romm_device_id",
-        "romm_device_client_version", "romm_snapshots_server", "romm_snapshots_supported", "ra_token", "ra_web_api_key", "ra_username", "ra_proxy_enabled",
+        "romm_device_client_version", "romm_snapshots_server", "romm_snapshots_supported",
+        "romm_physical_channels_rejected_servers", "ra_token", "ra_web_api_key", "ra_username", "ra_proxy_enabled",
         "ra_proxy_address", "social_session_token", "social_user_id", "social_username",
         "social_display_name", "jellyfin_access_token", "jellyfin_device_id",
         "jellyfin_server_url", "jellyfin_user_id", "jellyfin_user_name", "navidrome_server_url",
@@ -82,6 +83,9 @@ class SettingsBackupKeysTest {
         "builtin_architecture_override", "builtin_gpu_driver", "grip_auto_controllers", "controller_profiles",
         "screen_layouts", "screen_layouts_unreadable", "lock_screen_art_applied", "live_wallpaper_offered", "home_app_available",
         "games_display_target", "apps_display_target", "performance_saved_mode",
+        "performance_tuning", "performance_tuning_applied", "performance_tuning_restore_mode",
+        "performance_tuning_restore_fan_mode", "performance_tuning_restore_fan_duty",
+        "performance_tuning_restore_refresh_hz",
         "performance_root_granted", "shizuku_access_enabled", "privileged_access_prompt_answered",
         "builtin_mic_permission_asked"
     )

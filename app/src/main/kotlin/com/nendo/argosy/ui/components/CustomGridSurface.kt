@@ -116,7 +116,12 @@ fun CustomGridSurface(
                     .fillMaxWidth()
                     .weight(1f)
             )
-            CustomGridFooterBand()
+            val hiddenCount = state.hiddenTiles.size
+            if (hiddenCount > 0 && !state.isEditing && state.activePicker == null) {
+                CustomGridFooterBand {
+                    CustomGridHiddenMarker(count = hiddenCount, onClick = onHiddenTilesTap)
+                }
+            }
         }
         return
     }

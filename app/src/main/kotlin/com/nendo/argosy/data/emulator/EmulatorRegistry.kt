@@ -187,6 +187,11 @@ sealed class LaunchConfig {
                     extras = "None",
                     clipData = "None"
                 )
+                action == Intent.ACTION_VIEW && defaultDataBinding == RomBindingFormat.ABSOLUTE_PATH -> BindingDefaults(
+                    data = "Absolute path",
+                    extras = "None",
+                    clipData = "None"
+                )
                 action == Intent.ACTION_VIEW -> BindingDefaults(
                     data = "FileProvider URI",
                     extras = "None",
@@ -516,7 +521,8 @@ object EmulatorRegistry {
             supportedPlatforms = setOf("pico8"),
             launchAction = Intent.ACTION_VIEW,
             launchConfig = LaunchConfig.Custom(
-                activityClass = "com.godot.game.GodotAppLauncher"
+                activityClass = "com.godot.game.GodotAppLauncher",
+                defaultDataBinding = RomBindingFormat.ABSOLUTE_PATH
             ),
             downloadUrl = "https://github.com/Macs75/pico8-android/releases",
             releaseSource = ReleaseSource.GitHub("Macs75/pico8-android")

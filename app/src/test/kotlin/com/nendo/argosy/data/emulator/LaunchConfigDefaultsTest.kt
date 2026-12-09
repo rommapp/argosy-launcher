@@ -124,6 +124,17 @@ class LaunchConfigDefaultsTest {
     }
 
     @Test
+    fun `PICO-8 for Android opens carts by absolute path and says so in Launch Args`() {
+        val pico8 = EmulatorRegistry.getById("pico8_android")!!
+        val config = pico8.launchConfig as LaunchConfig.Custom
+
+        assertEquals(RomBindingFormat.ABSOLUTE_PATH, config.defaultDataBinding)
+        val bindings = config.bindingDefaults(pico8)
+        assertEquals("Absolute path", bindings.data)
+        assertEquals("None", bindings.clipData)
+    }
+
+    @Test
     fun `CustomScheme locks the data row to its scheme prefix`() {
         val config = LaunchConfig.CustomScheme(scheme = "linkboy", authority = "emulator")
         assertEquals(

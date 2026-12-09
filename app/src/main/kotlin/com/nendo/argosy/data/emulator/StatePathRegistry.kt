@@ -560,7 +560,11 @@ object StatePathRegistry {
         core: String? = null,
         packageName: String? = null
     ): String {
-        var result = path.replace("{extStorage}", getExternalStoragePath())
+        var result = if (path.contains("{extStorage}")) {
+            path.replace("{extStorage}", getExternalStoragePath())
+        } else {
+            path
+        }
         if (core != null) result = result.replace("{core}", core)
         if (packageName != null) result = result.replace("{package}", packageName)
         return result

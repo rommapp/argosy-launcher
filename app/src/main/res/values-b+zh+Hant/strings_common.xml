@@ -639,6 +639,7 @@
     <string name="ui_quick_settings_auto_description">以最低頻率維持影格率</string>
     <string name="ui_quick_settings_auto_target">目標</string>
     <string name="ui_quick_settings_auto_target_fps">%1$d fps</string>
+    <string name="ui_quick_settings_auto_current_fps">目前 %1$d fps</string>
     <string name="ui_quick_settings_auto_holding">維持 %1$d fps</string>
     <string name="ui_quick_settings_auto_adjusting">調整中，%1$d fps</string>
     <string name="ui_quick_settings_auto_waiting">等待遊戲</string>

@@ -41,6 +41,13 @@ class AutoTuningRun(
     private val _status = MutableStateFlow(AutoTuningStatus())
     val status: StateFlow<AutoTuningStatus> = _status.asStateFlow()
 
+    /**
+     * True while the game is paused behind a menu: its window still draws, so its frames say
+     * nothing about the game and the loop neither decides nor reports from them.
+     */
+    @Volatile
+    var frozen: Boolean = false
+
     fun memory(): AutoTuneMemory = tuner.memory()
 
     /**
@@ -55,7 +62,9 @@ class AutoTuningRun(
         while (true) {
             if (layer == null && tick % LAYER_RETRY_TICKS == 0) layer = sampler.resolveLayer(windowMatches)
             val snapshot = sampler.sample(layer)
-            if (snapshot != null) {
+            if (frozen) {
+                previous = null
+            } else if (snapshot != null) {
                 val sample = AutoTuneSample(clock(), snapshot.fps, busyOf(previous, snapshot))
                 val decision = tuner.tick(sample)
                 if (decision.changed) write(limitsFor(decision.steps))

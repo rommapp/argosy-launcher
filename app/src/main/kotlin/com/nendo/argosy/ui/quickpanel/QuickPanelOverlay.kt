@@ -184,13 +184,18 @@ class QuickPanelOverlay @Inject constructor(
      * Opens the panel on [displayId]. False when overlay permission is missing or the window
      * cannot be added, so the caller can fall back to its own menu. [resultOwner] runs the
      * panel's permission requests, such as Bluetooth access on the Connections page; without one,
-     * each request answers as declined.
+     * each request answers as declined. [tuningControls] replaces this process's tuning session,
+     * for a game process whose play session lives in Argosy's main process.
      */
-    fun show(displayId: Int, resultOwner: ActivityResultRegistryOwner?): Boolean {
+    fun show(
+        displayId: Int,
+        resultOwner: ActivityResultRegistryOwner?,
+        tuningControls: com.nendo.argosy.hardware.PerformanceTuningControls? = null
+    ): Boolean {
         if (session != null) return true
         if (!canShow()) return false
         val windowContext = windowContextFor(displayId) ?: return false
-        val next = Session(windowContext, resultOwner ?: DeclinedResultRegistryOwner())
+        val next = Session(windowContext, resultOwner ?: DeclinedResultRegistryOwner(), tuningControls ?: tuningSession)
         if (!next.attach()) {
             next.detach()
             return false
@@ -236,7 +241,8 @@ class QuickPanelOverlay @Inject constructor(
 
     private inner class Session(
         private val windowContext: Context,
-        private val resultOwner: ActivityResultRegistryOwner
+        private val resultOwner: ActivityResultRegistryOwner,
+        private val tuningControls: com.nendo.argosy.hardware.PerformanceTuningControls
     ) {
         private val owner = OverlayWindowOwner()
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -253,7 +259,7 @@ class QuickPanelOverlay @Inject constructor(
             volumeController = volumeController,
             performanceResolver = performanceResolver,
             performanceStore = performanceStore,
-            tuningControls = tuningSession,
+            tuningControls = tuningControls,
             refreshController = refreshController,
             hardwareStatsReader = hardwareStatsReader,
             ledController = ledController,

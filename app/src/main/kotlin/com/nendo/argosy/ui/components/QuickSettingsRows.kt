@@ -448,7 +448,8 @@ internal fun QuickSegmentedRow(
     onFocus: () -> Unit,
     onSelect: (Int) -> Unit,
     inline: Boolean,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    valueText: String? = null
 ) {
     val select: (Int) -> Unit = { index ->
         onFocus()
@@ -459,6 +460,7 @@ internal fun QuickSegmentedRow(
             label = label,
             leading = { QuickRowIcon(icon, isFocused) }
         ) {
+            if (!inline && valueText != null) QuickValueText(valueText, isFocused)
             if (inline) {
                 SegmentedControl(
                     options = options,

@@ -677,6 +677,7 @@
     <string name="ui_quick_settings_auto_description">Держит частоту кадров на самых низких частотах</string>
     <string name="ui_quick_settings_auto_target">Цель</string>
     <string name="ui_quick_settings_auto_target_fps">%1$d к/с</string>
+    <string name="ui_quick_settings_auto_current_fps">Сейчас %1$d к/с</string>
     <string name="ui_quick_settings_auto_holding">Держит %1$d к/с</string>
     <string name="ui_quick_settings_auto_adjusting">Подстройка, %1$d к/с</string>
     <string name="ui_quick_settings_auto_waiting">Ожидание игры</string>

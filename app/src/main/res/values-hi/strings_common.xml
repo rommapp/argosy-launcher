@@ -655,6 +655,7 @@
     <string name="ui_quick_settings_auto_description">सबसे कम क्लॉक पर फ़्रेम रेट बनाए रखता है</string>
     <string name="ui_quick_settings_auto_target">लक्ष्य</string>
     <string name="ui_quick_settings_auto_target_fps">%1$d fps</string>
+    <string name="ui_quick_settings_auto_current_fps">अभी %1$d fps</string>
     <string name="ui_quick_settings_auto_holding">%1$d fps पर स्थिर</string>
     <string name="ui_quick_settings_auto_adjusting">%1$d fps पर समायोजन</string>
     <string name="ui_quick_settings_auto_waiting">गेम की प्रतीक्षा</string>

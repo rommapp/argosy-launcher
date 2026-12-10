@@ -1529,6 +1529,8 @@
     <string name="ui_quick_settings_auto_target">Target</string>
     <!-- %1$d is a frame rate, e.g. "60 fps". -->
     <string name="ui_quick_settings_auto_target_fps">%1$d fps</string>
+    <!-- %1$d is the frame rate the running game measures now -->
+    <string name="ui_quick_settings_auto_current_fps">Now %1$d fps</string>
     <!-- Automatic tuning has settled and keeps the game at this frame rate. -->
     <string name="ui_quick_settings_auto_holding">Holding %1$d fps</string>
     <!-- Automatic tuning is still changing clocks; %1$d is the frame rate it measures now. -->

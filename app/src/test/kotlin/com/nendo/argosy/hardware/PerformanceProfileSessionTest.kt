@@ -196,6 +196,92 @@ class PerformanceProfileSessionTest {
     }
 
     @Test
+    fun `Auto holds its clocks while the game is paused behind a menu and resumes after`() = runTest {
+        val f = fixture(device = autoFixtureDevice(), sampler = SteadySampler())
+        f.sessions.value = game()
+        runCurrent()
+        f.session.setAuto(true)
+        runCurrent()
+        val atStart = f.device.writes.last()
+
+        f.session.reportMenuPause(7, true)
+        advanceTimeBy(15_000)
+        assertEquals(atStart, f.device.writes.last())
+
+        f.session.reportMenuPause(7, false)
+        advanceTimeBy(15_000)
+        assertEquals("limits [1459200, 2054400, 2342400] 220000000", f.device.writes.last())
+    }
+
+    @Test
+    fun `a 60 fps game drops a remembered 120 target to 60 and offers nothing above it`() = runTest {
+        val remembered = AutoTuningGame(7, true, 120, "kalama", "retroid/kalama:14|5.15", null, null)
+        val f = fixture(device = autoFixtureDevice(), sampler = SteadySampler(), autoState = remembered)
+        f.sessions.value = game()
+        runCurrent()
+
+        f.session.reportContentFps(7, 60)
+        runCurrent()
+
+        val panel = f.session.panel.first()?.auto
+        assertEquals(60, panel?.targetFps)
+        assertEquals(listOf(30, 40, 45, 60), panel?.targets)
+        assertEquals(60, f.profiles.getAutoTuning(7)?.targetFps)
+    }
+
+    @Test
+    fun `a game with black frame insertion reports no bound and keeps every target`() = runTest {
+        val f = fixture(device = autoFixtureDevice(), sampler = SteadySampler())
+        f.sessions.value = game()
+        runCurrent()
+
+        f.session.reportContentFps(7, null)
+        runCurrent()
+
+        assertEquals(AutoPanel.TARGETS_FPS, f.session.panel.first()?.auto?.targets)
+    }
+
+    @Test
+    fun `a frame rate reported just before the session starts still caps it`() = runTest {
+        val f = fixture(device = autoFixtureDevice(), sampler = SteadySampler())
+        f.session.reportContentFps(7, 30)
+        runCurrent()
+        f.sessions.value = game()
+        runCurrent()
+
+        val panel = f.session.panel.first()?.auto
+        assertEquals(listOf(30), panel?.targets)
+        assertEquals(30, panel?.targetFps)
+    }
+
+    @Test
+    fun `another game's frame rate leaves the running game alone`() = runTest {
+        val f = fixture(device = autoFixtureDevice(), sampler = SteadySampler())
+        f.sessions.value = game()
+        runCurrent()
+
+        f.session.reportContentFps(99, 30)
+        runCurrent()
+
+        assertEquals(AutoPanel.TARGETS_FPS, f.session.panel.first()?.auto?.targets)
+    }
+
+    @Test
+    fun `an ended session forgets its frame rate, so an external emulator keeps every target`() = runTest {
+        val f = fixture(device = autoFixtureDevice(), sampler = SteadySampler())
+        f.sessions.value = game()
+        runCurrent()
+        f.session.reportContentFps(7, 30)
+        runCurrent()
+        f.sessions.value = null
+        runCurrent()
+        f.sessions.value = game(start = 999)
+        runCurrent()
+
+        assertEquals(AutoPanel.TARGETS_FPS, f.session.panel.first()?.auto?.targets)
+    }
+
+    @Test
     fun `a game remembered with Auto on resumes it, and memory from another ceiling is dropped`() = runTest {
         val remembered = AutoTuningGame(7, true, 45, "kalama", "retroid/kalama:14|5.15", "other:1:2", "0,50,3;-;-;-|0;-;-;-")
         val f = fixture(device = autoFixtureDevice(), sampler = SteadySampler(), autoState = remembered)

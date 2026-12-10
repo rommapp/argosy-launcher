@@ -106,6 +106,8 @@ class PerformanceProfileSession internal constructor(
     private var autoJob: Job? = null
     private var autoCeilingKey: String? = null
     private var fadePending = false
+    private var reportedContent: Pair<Long, Int?>? = null
+    private var menuPaused = false
 
     override val panel: Flow<TuningPanel?> = combine(
         preferences.performanceTuning,
@@ -130,6 +132,8 @@ class PerformanceProfileSession internal constructor(
                 .collect { key ->
                     if (key == null) {
                         session = null
+                        reportedContent = null
+                        menuPaused = false
                         _targets.value = null
                         restore()
                     } else {
@@ -226,15 +230,39 @@ class PerformanceProfileSession internal constructor(
         startAuto()
     }
 
+    /**
+     * Records the frame rate [gameId]'s emulator presents, or null when it sets no bound, and
+     * caps Auto's targets at it. A target above the cap drops to the highest one under it.
+     */
+    suspend fun reportContentFps(gameId: Long, fps: Int?) = withContext(dispatcher) {
+        reportedContent = gameId to fps
+        if (session?.gameId != gameId) return@withContext
+        val panel = _auto.value?.copy(contentFps = fps) ?: return@withContext
+        _auto.value = panel
+        val capped = panel.targets.last()
+        if (panel.targetFps > panel.maxTargetFps) setAutoTarget(capped)
+    }
+
+    /**
+     * Holds Auto while [gameId] is paused behind a menu and lets it continue once the game runs.
+     */
+    suspend fun reportMenuPause(gameId: Long, paused: Boolean) = withContext(dispatcher) {
+        if (session?.gameId != gameId) return@withContext
+        menuPaused = paused
+        autoRun?.frozen = paused
+    }
+
     private suspend fun resumeAuto(gameId: Long) {
         if (!preferences.performanceTuning.first() || !device.canTune) return
         val saved = profiles.getAutoTuning(gameId)
         val profileTarget = _active.value?.profile?.autoTargetFps
         fadePending = true
-        _auto.value = AutoPanel(
+        val panel = AutoPanel(
             enabled = saved?.enabled ?: (profileTarget != null),
-            targetFps = saved?.targetFps ?: profileTarget ?: AutoPanel.DEFAULT_TARGET_FPS
+            targetFps = saved?.targetFps ?: profileTarget ?: AutoPanel.DEFAULT_TARGET_FPS,
+            contentFps = reportedContent?.takeIf { it.first == gameId }?.second
         )
+        _auto.value = if (panel.targetFps > panel.maxTargetFps) panel.copy(targetFps = panel.targets.last()) else panel
         if (_auto.value?.enabled == true) startAuto()
     }
 
@@ -266,6 +294,7 @@ class PerformanceProfileSession internal constructor(
             write = { limits -> device.applyLimits(limits).also { if (it) _live.value = limits } },
             clock = clock
         )
+        run.frozen = menuPaused
         autoRun = run
         autoCeilingKey = key
         persistAuto(memory, replaceMemory = true)

@@ -716,6 +716,7 @@
     <string name="ui_quick_settings_auto_description">Mantém uma taxa de quadros com as frequências mais baixas</string>
     <string name="ui_quick_settings_auto_target">Alvo</string>
     <string name="ui_quick_settings_auto_target_fps">%1$d fps</string>
+    <string name="ui_quick_settings_auto_current_fps">Agora %1$d fps</string>
     <string name="ui_quick_settings_auto_holding">Mantendo %1$d fps</string>
     <string name="ui_quick_settings_auto_adjusting">Ajustando em %1$d fps</string>
     <string name="ui_quick_settings_auto_waiting">Aguardando o jogo</string>

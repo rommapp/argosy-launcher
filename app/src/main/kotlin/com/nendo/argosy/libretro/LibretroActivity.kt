@@ -217,6 +217,7 @@ open class LibretroActivity : ComponentActivity() {
     @Inject lateinit var playSessionTracker: PlaySessionTracker
     @Inject lateinit var keepAlivePolicy: com.nendo.argosy.data.emulator.background.KeepAlivePolicy
     @Inject lateinit var quickPanelOverlay: com.nendo.argosy.ui.quickpanel.QuickPanelOverlay
+    @Inject lateinit var performanceProfileSession: com.nendo.argosy.hardware.PerformanceProfileSession
     @Inject lateinit var resumeOverlay: dagger.Lazy<com.nendo.argosy.ui.screens.running.ResumeOverlay>
     @Inject lateinit var hapticManager: com.nendo.argosy.ui.input.HapticFeedbackManager
     @Inject lateinit var soundManager: com.nendo.argosy.ui.input.SoundFeedbackManager
@@ -269,9 +270,14 @@ open class LibretroActivity : ComponentActivity() {
             highlightStore = documentHighlightStore
         )
     }
+    private val slotTuningControls by lazy {
+        (sessionLink as? com.nendo.argosy.libretro.slot.RemoteGameSessionLink)
+            ?.let { com.nendo.argosy.libretro.slot.SlotTuningControls(it) }
+    }
     private var readerKind by mutableStateOf<com.nendo.argosy.libretro.ui.InGameDocumentKind?>(null)
 
     @Volatile private var coreLoadedSuccessfully = false
+    private var tuningSignalsJob: kotlinx.coroutines.Job? = null
 
     /**
      * Set when the core rejected the content, which the GL surface coming up does not tell us.
@@ -534,6 +540,7 @@ open class LibretroActivity : ComponentActivity() {
         } else {
             com.nendo.argosy.libretro.slot.LocalGameSessionLink(
                 playSessionTracker,
+                performanceProfileSession,
                 lifecycleScope,
                 onGuideKey = ::onSystemGuideKey,
                 onNotice = ::showLauncherNotice,
@@ -1306,6 +1313,7 @@ open class LibretroActivity : ComponentActivity() {
                         if (gameLoadFailed) return@collect
                         coreLoadedSuccessfully = true
                         Log.i(TAG, "[Startup] GL surface created - render pipeline ready")
+                        watchTuningSignals()
                         videoSettings.applyFrame(videoSettings.currentFrame)
                         videoSettings.applyAspectRatio()
                         videoSettings.applyOverscanCrop()
@@ -3978,7 +3986,7 @@ open class LibretroActivity : ComponentActivity() {
 
     private fun onBackHeld() {
         if (isAnyMenuOpen) return
-        if (!quickPanelOverlay.show(gameDisplayId(), resultOwner = this)) {
+        if (!quickPanelOverlay.show(gameDisplayId(), resultOwner = this, tuningControls = slotTuningControls)) {
             showMenu()
             return
         }
@@ -4033,6 +4041,27 @@ open class LibretroActivity : ComponentActivity() {
         return retroView.onGenericMotionEvent(event) || super.onGenericMotionEvent(event)
     }
 
+    private fun watchTuningSignals() {
+        if (tuningSignalsJob != null) return
+        tuningSignalsJob = lifecycleScope.launch {
+            launch {
+                androidx.compose.runtime.snapshotFlow { videoSettings.currentBFI }.collect { reportContentFps() }
+            }
+            androidx.compose.runtime.snapshotFlow { (isAnyMenuOpen || controllerPauseHeld) && !netplay.inSession }
+                .collect { paused -> if (gameId != -1L) sessionLink.reportMenuPause(gameId, paused) }
+        }
+    }
+
+    private fun reportContentFps() {
+        if (gameId == -1L) return
+        val fps = if (videoSettings.currentBFI) {
+            null
+        } else {
+            LibretroDroid.getContentFps().takeIf { it > 0 }?.let { kotlin.math.round(it).toInt() }
+        }
+        sessionLink.reportContentFps(gameId, fps)
+    }
+
     private fun openPlaySession(isNewGame: Boolean) {
         playSessionOpened = true
         ownLiveGame?.let { own ->
@@ -4051,6 +4080,7 @@ open class LibretroActivity : ComponentActivity() {
                 origin = launchOrigin
             )
         )
+        if (coreLoadedSuccessfully) reportContentFps()
     }
 
     private fun saveAndCloseForHost() {

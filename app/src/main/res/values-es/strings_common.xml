@@ -671,6 +671,7 @@
     <string name="ui_quick_settings_auto_description">Mantiene una tasa de fotogramas con las frecuencias más bajas</string>
     <string name="ui_quick_settings_auto_target">Objetivo</string>
     <string name="ui_quick_settings_auto_target_fps">%1$d fps</string>
+    <string name="ui_quick_settings_auto_current_fps">Ahora %1$d fps</string>
     <string name="ui_quick_settings_auto_holding">Manteniendo %1$d fps</string>
     <string name="ui_quick_settings_auto_adjusting">Ajustando a %1$d fps</string>
     <string name="ui_quick_settings_auto_waiting">Esperando al juego</string>

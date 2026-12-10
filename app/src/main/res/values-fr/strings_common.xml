@@ -682,6 +682,7 @@
     <string name="ui_quick_settings_auto_description">Maintient une fréquence d\'images aux fréquences les plus basses</string>
     <string name="ui_quick_settings_auto_target">Cible</string>
     <string name="ui_quick_settings_auto_target_fps">%1$d ips</string>
+    <string name="ui_quick_settings_auto_current_fps">Actuel %1$d ips</string>
     <string name="ui_quick_settings_auto_holding">Maintient %1$d ips</string>
     <string name="ui_quick_settings_auto_adjusting">Ajustement à %1$d ips</string>
     <string name="ui_quick_settings_auto_waiting">En attente du jeu</string>

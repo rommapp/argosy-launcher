@@ -599,7 +599,8 @@ private fun QuickSettingsItemRow(
                 onFocus = focus,
                 onSelect = { controller.setAutoTarget(auto.targets[it]) },
                 inline = false,
-                enabled = enabled
+                enabled = enabled,
+                valueText = auto.fps?.let { stringResource(R.string.ui_quick_settings_auto_current_fps, it.roundToInt()) }
             )
         }
 

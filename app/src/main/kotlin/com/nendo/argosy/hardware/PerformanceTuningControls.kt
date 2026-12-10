@@ -95,17 +95,22 @@ data class TuningPanel(
 
 /**
  * The running game's Auto: on or off, its target, and what the loop reports while on.
+ * [contentFps] is the frame rate the game presents, when the emulator reports one.
  */
 data class AutoPanel(
     val enabled: Boolean,
     val targetFps: Int,
-    val status: AutoTuningStatus = AutoTuningStatus()
+    val status: AutoTuningStatus = AutoTuningStatus(),
+    val contentFps: Int? = null
 ) {
     /**
-     * The targets Auto offers, the ones the game's display can show.
+     * The targets Auto offers: the ones the game's display can show and the game can present.
      */
     val targets: List<Int>
-        get() = TARGETS_FPS.filter { it <= (status.refreshHz ?: TARGETS_FPS.last()) }.ifEmpty { listOf(targetFps) }
+        get() = TARGETS_FPS.filter { it <= maxTargetFps }.ifEmpty { listOf(targetFps) }
+
+    val maxTargetFps: Int
+        get() = minOf(status.refreshHz ?: TARGETS_FPS.last(), contentFps ?: TARGETS_FPS.last())
 
     companion object {
         val TARGETS_FPS = listOf(30, 40, 45, 60, 90, 120)

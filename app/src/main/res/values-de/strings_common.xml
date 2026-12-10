@@ -655,6 +655,7 @@
     <string name="ui_quick_settings_auto_description">Hält eine Bildrate mit den niedrigsten Takten</string>
     <string name="ui_quick_settings_auto_target">Ziel</string>
     <string name="ui_quick_settings_auto_target_fps">%1$d fps</string>
+    <string name="ui_quick_settings_auto_current_fps">Aktuell %1$d fps</string>
     <string name="ui_quick_settings_auto_holding">Hält %1$d fps</string>
     <string name="ui_quick_settings_auto_adjusting">Passt an bei %1$d fps</string>
     <string name="ui_quick_settings_auto_waiting">Warte auf das Spiel</string>

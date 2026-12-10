@@ -4,6 +4,8 @@ import com.nendo.argosy.core.notification.ResolvedNotice
 import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.LaunchOrigin
 import com.nendo.argosy.data.emulator.PlaySessionTracker
+import com.nendo.argosy.hardware.PerformanceProfileSession
+import kotlinx.coroutines.launch
 import com.nendo.argosy.ui.screens.running.ResumeOverlay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
@@ -40,6 +42,18 @@ interface GameSessionLink {
     suspend fun cacheForQuit()
 
     /**
+     * Tells Performance Tuning the frame rate [gameId] presents, or null when it sets no bound,
+     * so Auto offers no target the game cannot reach.
+     */
+    fun reportContentFps(gameId: Long, fps: Int?)
+
+    /**
+     * Tells Performance Tuning whether [gameId] is paused behind a menu, when its window keeps
+     * drawing frames that say nothing about the game.
+     */
+    fun reportMenuPause(gameId: Long, paused: Boolean)
+
+    /**
      * Ends the session when it is still [gameId]'s built-in session; another game's session is
      * left alone.
      */
@@ -56,7 +70,8 @@ interface GameSessionLink {
 
 class LocalGameSessionLink(
     private val tracker: PlaySessionTracker,
-    scope: CoroutineScope,
+    private val tuning: PerformanceProfileSession,
+    private val scope: CoroutineScope,
     private val onGuideKey: (pressed: Boolean) -> Unit,
     private val onNotice: (ResolvedNotice) -> Unit,
     private val resumeOverlay: () -> ResumeOverlay
@@ -97,6 +112,14 @@ class LocalGameSessionLink(
     override fun reportSaveWritten() = tracker.reportSaveWritten()
 
     override suspend fun cacheForQuit() = cacheSessionForQuit(tracker)
+
+    override fun reportContentFps(gameId: Long, fps: Int?) {
+        scope.launch { tuning.reportContentFps(gameId, fps) }
+    }
+
+    override fun reportMenuPause(gameId: Long, paused: Boolean) {
+        scope.launch { tuning.reportMenuPause(gameId, paused) }
+    }
 
     override fun endSessionIfOwned(gameId: Long, skipSaveSync: Boolean) =
         endBuiltInSessionIfOwned(tracker, gameId, skipSaveSync)

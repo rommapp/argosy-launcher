@@ -178,6 +178,7 @@ object SettingsBackupKeys {
         SettingsBackupKey("builtin_filter", SettingsBackupType.STRING),
         SettingsBackupKey("builtin_shader", SettingsBackupType.STRING),
         SettingsBackupKey("builtin_shader_chain", SettingsBackupType.STRING),
+        SettingsBackupKey("builtin_shader_sources", SettingsBackupType.STRING),
         SettingsBackupKey("builtin_rotation", SettingsBackupType.INT),
         SettingsBackupKey("builtin_portrait_position", SettingsBackupType.STRING),
         SettingsBackupKey("builtin_overscan_crop", SettingsBackupType.INT),

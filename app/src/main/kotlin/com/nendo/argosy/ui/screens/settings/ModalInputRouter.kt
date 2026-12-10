@@ -663,14 +663,19 @@ internal class ModalInputRouter(private val viewModel: SettingsViewModel) {
         if (viewModel.moveHeldPlatform(delta)) InputResult.HANDLED else InputResult.handled(SoundType.BOUNDARY)
 
     private fun interceptShaderPicker(method: InputMethod): InputResult? {
-        if (!viewModel.shaderChainManager.shaderStack.showShaderPicker) return null
+        val manager = viewModel.shaderChainManager
+        if (!manager.shaderStack.showShaderPicker) return null
+        val handler = manager.pickerInputHandler
         return when (method) {
-            InputMethod.UP -> { viewModel.moveShaderPickerFocus(-1); InputResult.HANDLED }
-            InputMethod.DOWN -> { viewModel.moveShaderPickerFocus(1); InputResult.HANDLED }
-            InputMethod.LEFT, InputMethod.PREV_SECTION -> { viewModel.jumpShaderPickerSection(-1); InputResult.HANDLED }
-            InputMethod.RIGHT, InputMethod.NEXT_SECTION -> { viewModel.jumpShaderPickerSection(1); InputResult.HANDLED }
-            InputMethod.CONFIRM -> { viewModel.confirmShaderPickerSelection(); InputResult.HANDLED }
-            InputMethod.BACK -> { viewModel.shaderChainManager.navigateBackInShaderPicker(); InputResult.HANDLED }
+            InputMethod.UP -> handler.onUp()
+            InputMethod.DOWN -> handler.onDown()
+            InputMethod.LEFT -> handler.onLeft()
+            InputMethod.RIGHT -> handler.onRight()
+            InputMethod.PREV_SECTION -> handler.onPrevSection()
+            InputMethod.NEXT_SECTION -> handler.onNextSection()
+            InputMethod.CONFIRM -> handler.onConfirm()
+            InputMethod.BACK -> handler.onBack()
+            InputMethod.CONTEXT_MENU -> handler.onContextMenu()
             else -> InputResult.HANDLED
         }
     }

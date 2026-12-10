@@ -60,6 +60,10 @@ data class FileFilter(
         val IMAGE = FileFilter(
             extensions = setOf("png", "jpg", "jpeg", "webp")
         )
+
+        val SHADER_IMPORT = FileFilter(
+            extensions = setOf("glsl", "glslp", "zip")
+        )
     }
 }
 

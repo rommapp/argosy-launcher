@@ -38,9 +38,17 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.input.KeyboardType
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.components.FocusedScroll
 import com.nendo.argosy.libretro.shader.ShaderChainManager
+import com.nendo.argosy.libretro.shader.ShaderSource
+import com.nendo.argosy.ui.components.TextEntryModal
+import com.nendo.argosy.ui.filebrowser.FileBrowserMode
+import com.nendo.argosy.ui.filebrowser.FileBrowserScreen
+import com.nendo.argosy.ui.filebrowser.FileFilter
+import com.nendo.argosy.ui.primitives.ArgosyConfirmModal
+import com.nendo.argosy.ui.screens.settings.ShaderRemoteStatus
 import com.nendo.argosy.ui.screens.settings.ShaderParamDef
 import com.nendo.argosy.ui.screens.settings.ShaderStackEntry
 import com.nendo.argosy.ui.screens.settings.ShaderStackState
@@ -160,7 +168,9 @@ fun ShaderStackSection(
             val rows = remember(
                 shaderStack.pickerRevision,
                 shaderStack.remotePresets,
-                shaderStack.shaderPickerCategory
+                shaderStack.shaderPickerCategory,
+                shaderStack.shaderSources,
+                shaderStack.sourceStatuses
             ) {
                 manager.pickerRows()
             }
@@ -174,13 +184,64 @@ fun ShaderStackSection(
                 installedIds = installedIds,
                 downloadingShaderId = shaderStack.downloadingShaderId,
                 failedShaderId = shaderStack.failedShaderId,
-                remotePresetStatus = shaderStack.remotePresetStatus,
+                libraryStatus = shaderStack.sourceStatuses[ShaderSource.LIBRETRO.key] ?: ShaderRemoteStatus.IDLE,
+                importing = shaderStack.importing,
+                importError = shaderStack.importError,
                 onConfirm = { manager.confirmShaderPickerSelection() },
                 onBack = { manager.navigateBackInShaderPicker() },
                 onDismiss = { manager.dismissShaderPicker() },
+                onRemoveSource = { manager.requestRemoveFocusedSource() },
                 onItemTap = { index -> manager.tapShaderPickerItem(index) }
             )
         }
+
+        ShaderSourceOverlays(manager = manager, shaderStack = shaderStack)
+    }
+}
+
+@Composable
+private fun ShaderSourceOverlays(
+    manager: ShaderChainManager,
+    shaderStack: ShaderStackState
+) {
+    shaderStack.sourceEntry?.let { entry ->
+        TextEntryModal(
+            title = stringResource(R.string.settings_shader_source_entry_title),
+            label = stringResource(R.string.settings_shader_source_entry_field),
+            confirmLabel = stringResource(R.string.settings_shader_source_entry_add),
+            cancelLabel = stringResource(R.string.settings_shader_source_entry_cancel),
+            text = entry.draft,
+            onTextChange = { manager.updateSourceDraft(it) },
+            onDismiss = { manager.closeSourceEntry() },
+            onSubmit = { manager.submitSourceEntry() },
+            focus = entry.focus,
+            placeholder = stringResource(R.string.settings_shader_source_entry_placeholder),
+            message = stringResource(R.string.settings_shader_source_entry_message),
+            errorMessage = entry.errorRes?.let { stringResource(it) },
+            keyboardType = KeyboardType.Uri
+        )
+    }
+
+    shaderStack.sourceRemoval?.let { removal ->
+        ArgosyConfirmModal(
+            title = stringResource(R.string.settings_shader_source_remove_title, removal.label),
+            message = stringResource(R.string.settings_shader_source_remove_message),
+            confirmLabel = stringResource(R.string.settings_shader_source_remove_confirm),
+            onConfirm = { manager.removeSource(removal.sourceKey) },
+            onDismiss = { manager.cancelSourceRemoval() },
+            focusedIndex = removal.focusIndex,
+            destructive = true
+        )
+    }
+
+    if (shaderStack.showImportBrowser) {
+        FileBrowserScreen(
+            mode = FileBrowserMode.FILE_SELECTION,
+            title = stringResource(R.string.settings_shader_import_browser_title),
+            fileFilter = FileFilter.SHADER_IMPORT,
+            onPathSelected = { path -> manager.importShaderFile(path) },
+            onDismiss = { manager.dismissImportBrowser() }
+        )
     }
 }
 

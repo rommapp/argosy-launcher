@@ -43,47 +43,32 @@ fun InGameShaderChainScreen(
     val inputHandler = remember {
         object : InputHandler {
             private val stack get() = manager.shaderStack
+            private val picker get() = manager.pickerInputHandler.takeIf { stack.showShaderPicker }
 
             override fun onUp(): InputResult {
-                when {
-                    stack.isReordering -> Unit
-                    stack.showShaderPicker -> manager.moveShaderPickerFocus(-1)
-                    else -> manager.moveShaderParamFocus(-1)
-                }
+                picker?.let { return it.onUp() }
+                if (!stack.isReordering) manager.moveShaderParamFocus(-1)
                 return InputResult.HANDLED
             }
 
             override fun onDown(): InputResult {
-                when {
-                    stack.isReordering -> Unit
-                    stack.showShaderPicker -> manager.moveShaderPickerFocus(1)
-                    else -> manager.moveShaderParamFocus(1)
-                }
+                picker?.let { return it.onDown() }
+                if (!stack.isReordering) manager.moveShaderParamFocus(1)
                 return InputResult.HANDLED
             }
 
-            override fun onLeft(): InputResult = when {
-                stack.isReordering -> moveHeld(-1)
-                stack.showShaderPicker -> {
-                    manager.jumpShaderPickerSection(-1)
-                    InputResult.HANDLED
-                }
-                else -> {
-                    manager.adjustShaderParam(-1)
-                    InputResult.HANDLED
-                }
+            override fun onLeft(): InputResult {
+                picker?.let { return it.onLeft() }
+                if (stack.isReordering) return moveHeld(-1)
+                manager.adjustShaderParam(-1)
+                return InputResult.HANDLED
             }
 
-            override fun onRight(): InputResult = when {
-                stack.isReordering -> moveHeld(1)
-                stack.showShaderPicker -> {
-                    manager.jumpShaderPickerSection(1)
-                    InputResult.HANDLED
-                }
-                else -> {
-                    manager.adjustShaderParam(1)
-                    InputResult.HANDLED
-                }
+            override fun onRight(): InputResult {
+                picker?.let { return it.onRight() }
+                if (stack.isReordering) return moveHeld(1)
+                manager.adjustShaderParam(1)
+                return InputResult.HANDLED
             }
 
             private fun moveHeld(delta: Int): InputResult =
@@ -91,61 +76,44 @@ fun InGameShaderChainScreen(
                 else InputResult.handled(SoundType.BOUNDARY)
 
             override fun onConfirm(): InputResult {
-                when {
-                    stack.isReordering -> manager.dropShader()
-                    stack.showShaderPicker -> manager.confirmShaderPickerSelection()
-                    else -> manager.resetShaderParam()
-                }
+                picker?.let { return it.onConfirm() }
+                if (stack.isReordering) manager.dropShader() else manager.resetShaderParam()
                 return InputResult.HANDLED
             }
 
             override fun onBack(): InputResult {
-                when {
-                    stack.isReordering -> manager.cancelShaderLift()
-                    stack.showShaderPicker -> manager.navigateBackInShaderPicker()
-                    else -> currentOnDismiss.value()
-                }
+                picker?.let { return it.onBack() }
+                if (stack.isReordering) manager.cancelShaderLift() else currentOnDismiss.value()
                 return InputResult.HANDLED
             }
 
             override fun onPrevSection(): InputResult {
-                when {
-                    stack.isReordering -> Unit
-                    stack.showShaderPicker -> manager.jumpShaderPickerSection(-1)
-                    else -> manager.cycleShaderTab(-1)
-                }
+                picker?.let { return it.onPrevSection() }
+                if (!stack.isReordering) manager.cycleShaderTab(-1)
                 return InputResult.HANDLED
             }
 
             override fun onNextSection(): InputResult {
-                when {
-                    stack.isReordering -> Unit
-                    stack.showShaderPicker -> manager.jumpShaderPickerSection(1)
-                    else -> manager.cycleShaderTab(1)
-                }
+                picker?.let { return it.onNextSection() }
+                if (!stack.isReordering) manager.cycleShaderTab(1)
                 return InputResult.HANDLED
             }
 
             override fun onContextMenu(): InputResult {
-                if (!stack.showShaderPicker && !stack.isReordering) {
-                    manager.removeShaderFromStack()
-                }
+                picker?.let { return it.onContextMenu() }
+                if (!stack.isReordering) manager.removeShaderFromStack()
                 return InputResult.HANDLED
             }
 
             override fun onSecondaryAction(): InputResult {
-                when {
-                    stack.showShaderPicker -> Unit
-                    stack.isReordering -> manager.dropShader()
-                    else -> manager.liftShader()
-                }
+                picker?.let { return it.onSecondaryAction() }
+                if (stack.isReordering) manager.dropShader() else manager.liftShader()
                 return InputResult.HANDLED
             }
 
             override fun onSelect(): InputResult {
-                if (!stack.showShaderPicker && !stack.isReordering) {
-                    manager.showShaderPicker()
-                }
+                picker?.let { return it.onSelect() }
+                if (!stack.isReordering) manager.showShaderPicker()
                 return InputResult.HANDLED
             }
 

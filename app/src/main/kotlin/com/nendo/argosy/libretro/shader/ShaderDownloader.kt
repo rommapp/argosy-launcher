@@ -27,73 +27,71 @@ class ShaderDownloader(private val catalogDir: File) {
         }
 
     /**
-     * Every path of libretro/glsl-shaders from one git trees API request, served from [cacheFile]
-     * for [LIBRARY_TTL_MS] and from the cached copy whatever its age when the request fails.
+     * Every path of [source]'s repository at the head of its branch (the default branch when it
+     * names none): one commits request for the commit, one git trees request for its tree. Served
+     * from [cacheFile] for [LIBRARY_TTL_MS], and from the cached copy whatever its age when the
+     * requests fail.
      */
-    suspend fun loadLibrary(cacheFile: File): Result<ShaderLibrary> =
+    suspend fun loadLibrary(source: ShaderSource, cacheFile: File): Result<ShaderLibrary> =
         withContext(Dispatchers.IO) {
             runCatching {
+                val repoApi = "$GITHUB_API_REPOS${encodePath(source.owner)}/${encodePath(source.repo)}"
                 ShaderLibraryStore(
                     cacheFile = cacheFile,
                     ttlMillis = LIBRARY_TTL_MS,
                     now = System::currentTimeMillis,
-                    fetchTree = { String(fetch(GITHUB_TREE_URL, accept = GITHUB_JSON), Charsets.UTF_8) }
+                    fetchRef = {
+                        val branch = source.branch ?: DEFAULT_BRANCH_REF
+                        String(fetch("$repoApi/commits/${encodePath(branch)}", accept = GITHUB_SHA), Charsets.UTF_8)
+                    },
+                    fetchTree = { ref ->
+                        String(fetch("$repoApi/git/trees/$ref?recursive=1", accept = GITHUB_JSON), Charsets.UTF_8)
+                    }
                 ).load()
             }
         }
 
     /**
-     * Downloads the preset at [repoPath] and every file it needs, following `#reference` targets,
-     * pass shaders, lookup textures and `#include`s, into [targetRoot] with the repository's layout.
-     * With a [library], paths are matched against its tree (case included) and files are read from
-     * that tree's commit; a path the tree lacks fails the download. Returns the downloaded preset file.
+     * Downloads [source]'s preset at [repoPath] and every file it needs into [targetRoot] with the
+     * repository's layout, each file under the path the preset names it by. With a [library],
+     * names are matched against its tree ignoring case and read from its commit; a name the tree
+     * lacks fails the download and nothing is written. Returns the downloaded preset file.
      */
-    suspend fun downloadPreset(repoPath: String, targetRoot: File, library: ShaderLibrary? = null): Result<File> =
+    suspend fun downloadPreset(
+        source: ShaderSource,
+        repoPath: String,
+        targetRoot: File,
+        library: ShaderLibrary? = null
+    ): Result<File> =
         withContext(Dispatchers.IO) {
             runCatching {
                 val root = targetRoot.canonicalFile
                 val presetPath = GlslpParser.normalize(repoPath)
-                val pending = ArrayDeque(listOf(presetPath))
-                val downloaded = linkedMapOf<File, ByteArray>()
-                val visited = mutableSetOf<String>()
-                val rawBase = library?.let { "$GITHUB_RAW_ROOT${it.sha}/" } ?: GITHUB_RAW_BASE
-                while (pending.isNotEmpty()) {
-                    val requested = pending.removeFirst()
-                    val path = if (library == null) {
-                        requested
-                    } else {
-                        library.resolve(requested)
-                            ?: throw ShaderDownloadException("Preset names a file the repository lacks: $requested")
-                    }
-                    if (!visited.add(path)) continue
-                    if (visited.size > MAX_PRESET_FILES) throw ShaderDownloadException("Preset needs more than $MAX_PRESET_FILES files")
+                val ref = library?.ref ?: source.branch ?: DEFAULT_BRANCH_REF
+                val rawBase = "$GITHUB_RAW_ROOT${encodePath(source.owner)}/${encodePath(source.repo)}/$ref/"
+                val closure = ShaderDependencies.collect(presetPath, MAX_PRESET_FILES) { path ->
                     if (path.startsWith("../") || path.startsWith("/")) {
                         throw ShaderDownloadException("Preset names a file outside the repository: $path")
                     }
+                    val treePath = if (library == null) path else library.resolve(path) ?: return@collect null
+                    fetch(rawBase + encodePath(treePath))
+                }
+                if (closure.missing.isNotEmpty()) {
+                    throw ShaderDownloadException("Preset names files the repository lacks: ${closure.missing.joinToString()}")
+                }
 
+                val targets = closure.files.map { (path, bytes) ->
                     val target = File(root, path).canonicalFile
                     if (!target.path.startsWith(root.path + File.separator)) {
                         throw ShaderDownloadException("Preset names a file outside the repository: $path")
                     }
-                    val bytes = fetch(rawBase + encodePath(path))
-                    downloaded[target] = bytes
-
-                    when (path.substringAfterLast('.', "").lowercase()) {
-                        "glslp" -> pending += GlslpParser.referencedFiles(path, String(bytes, Charsets.UTF_8))
-                        "glsl", "inc", "h" -> {
-                            val dir = GlslpParser.parentOf(path)
-                            pending += GlslParser.includePaths(String(bytes, Charsets.UTF_8))
-                                .map { GlslpParser.resolve(dir, it) }
-                        }
-                    }
+                    target to bytes
                 }
-
-                val presetFile = File(root, presetPath).canonicalFile
-                for ((file, bytes) in downloaded.entries.reversed()) {
+                for ((file, bytes) in targets.asReversed()) {
                     file.parentFile?.mkdirs()
                     file.writeBytes(bytes)
                 }
-                presetFile
+                File(root, presetPath).canonicalFile
             }
         }
 
@@ -149,11 +147,11 @@ class ShaderDownloader(private val catalogDir: File) {
 
     companion object {
         private const val TAG = "ShaderDownloader"
-        private const val GITHUB_RAW_BASE = ShaderRegistry.GITHUB_RAW_BASE
-        private const val GITHUB_RAW_ROOT = "https://raw.githubusercontent.com/libretro/glsl-shaders/"
-        private const val GITHUB_TREE_URL =
-            "https://api.github.com/repos/libretro/glsl-shaders/git/trees/master?recursive=1"
+        private const val GITHUB_RAW_ROOT = "https://raw.githubusercontent.com/"
+        private const val GITHUB_API_REPOS = "https://api.github.com/repos/"
+        private const val DEFAULT_BRANCH_REF = "HEAD"
         private const val GITHUB_JSON = "application/vnd.github+json"
+        private const val GITHUB_SHA = "application/vnd.github.sha"
         private const val LIBRARY_TTL_MS = 7L * 24 * 60 * 60 * 1000
         private const val CONNECT_TIMEOUT_MS = 10_000
         private const val READ_TIMEOUT_MS = 15_000

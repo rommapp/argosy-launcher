@@ -68,6 +68,12 @@ class LibretroSettingsRepository @Inject constructor(
     suspend fun setBuiltinShaderChain(chainJson: String) =
         builtinPrefs.setBuiltinShaderChain(chainJson)
 
+    fun getShaderSourcesJson(): Flow<String> =
+        builtinPrefs.getShaderSourcesJson()
+
+    suspend fun setShaderSourcesJson(json: String) =
+        builtinPrefs.setShaderSourcesJson(json)
+
     suspend fun setBuiltinFilter(filter: String) =
         builtinPrefs.setBuiltinFilter(filter)
 

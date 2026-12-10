@@ -3409,6 +3409,11 @@ open class LibretroActivity : ComponentActivity() {
                 val frame = capturedGameFrame
                 frame?.copy(frame.config ?: Bitmap.Config.ARGB_8888, false)
             },
+            sourceStore = com.nendo.argosy.libretro.shader.ShaderSourceStore(
+                read = { preferencesRepository.getShaderSourcesJson().first() },
+                write = { json -> preferencesRepository.setShaderSourcesJson(json) }
+            ),
+            canImportFiles = false,
             onChainChanged = { config -> applyShaderChain(config) }
         )
 

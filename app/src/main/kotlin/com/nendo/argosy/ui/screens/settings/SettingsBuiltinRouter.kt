@@ -14,6 +14,7 @@ import com.nendo.argosy.ui.input.stepOption
 import com.nendo.argosy.libretro.shader.ShaderChainConfig
 import com.nendo.argosy.libretro.shader.ShaderChainManager
 import com.nendo.argosy.libretro.shader.ShaderPreviewRenderer
+import com.nendo.argosy.libretro.shader.ShaderSourceStore
 import com.nendo.argosy.core.notification.NotificationText
 import com.nendo.argosy.core.notification.NotificationType
 import com.nendo.argosy.core.notification.showError
@@ -23,6 +24,7 @@ import com.nendo.argosy.R
 import com.nendo.argosy.ui.screens.settings.sections.BuiltinEmulatorItem
 import com.nendo.argosy.util.AppPaths
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -1323,6 +1325,11 @@ internal fun routeInitShaderChainManager(vm: SettingsViewModel): ShaderChainMana
         previewRenderer = ShaderPreviewRenderer(),
         scope = vm.viewModelScope,
         previewInputProvider = { routeResolvePreviewBitmap(vm) },
+        sourceStore = ShaderSourceStore(
+            read = { vm.libretroSettingsRepo.getShaderSourcesJson().first() },
+            write = { json -> vm.libretroSettingsRepo.setShaderSourcesJson(json) }
+        ),
+        canImportFiles = true,
         onChainChanged = { config -> routePersistShaderChain(vm, config) }
     )
 }

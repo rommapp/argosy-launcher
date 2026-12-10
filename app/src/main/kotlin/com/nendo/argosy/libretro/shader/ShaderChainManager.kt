@@ -7,11 +7,20 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import com.nendo.argosy.R
 import com.nendo.argosy.ui.components.ListReorder
 import com.nendo.argosy.ui.components.ReorderStep
+import com.nendo.argosy.ui.components.TEXT_ENTRY_CANCEL_BUTTON
+import com.nendo.argosy.ui.components.TextEntryRow
+import com.nendo.argosy.ui.input.InputHandler
+import com.nendo.argosy.ui.screens.settings.LibraryCategory
+import com.nendo.argosy.ui.screens.settings.ShaderImportError
 import com.nendo.argosy.ui.screens.settings.ShaderParamDef
+import com.nendo.argosy.ui.screens.settings.ShaderPickerAction
 import com.nendo.argosy.ui.screens.settings.ShaderPickerRow
 import com.nendo.argosy.ui.screens.settings.ShaderRemoteStatus
+import com.nendo.argosy.ui.screens.settings.ShaderSourceEntryState
+import com.nendo.argosy.ui.screens.settings.ShaderSourceRemovalState
 import com.nendo.argosy.ui.screens.settings.ShaderStackEntry
 import com.nendo.argosy.ui.screens.settings.ShaderStackState
 import com.swordfish.libretrodroid.ShaderConfig
@@ -21,13 +30,20 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
 
+/**
+ * Owns the shader chain editor and its picker for one host screen. [canImportFiles] is false on a
+ * host that cannot show the file browser, which hides the picker's Import file row.
+ */
 class ShaderChainManager(
     private val shaderRegistry: ShaderRegistry,
     private val shaderDownloader: ShaderDownloader,
     private val previewRenderer: ShaderPreviewRenderer,
     private val scope: CoroutineScope,
     private val previewInputProvider: suspend () -> Bitmap?,
+    private val sourceStore: ShaderSourceStore,
+    private val canImportFiles: Boolean,
     private val onChainChanged: ((ShaderChainConfig) -> Unit)? = null
 ) {
     companion object {
@@ -35,6 +51,9 @@ class ShaderChainManager(
         private const val PREVIEW_SIM_HEIGHT = 224
         private const val PREVIEW_UPSCALE = 3
         private const val PREVIEW_NATIVE_MAX_HEIGHT = 480
+        private const val SOURCE_ENTRY_BUTTONS = 2
+        private const val REMOVAL_BUTTONS = 2
+        private const val REMOVAL_CONFIRM_BUTTON = 1
 
         /**
          * The size the preview feeds the chain: a captured frame at or below 480 lines keeps its
@@ -56,7 +75,9 @@ class ShaderChainManager(
 
     private var previewJob: Job? = null
     private var paramsJob: Job? = null
-    private var library: ShaderLibrary? = null
+    private val libraries = mutableMapOf<String, ShaderLibrary>()
+
+    val pickerInputHandler: InputHandler = ShaderPickerInputHandler(this)
 
     fun getShaderRegistry(): ShaderRegistry = shaderRegistry
 
@@ -242,13 +263,20 @@ class ShaderChainManager(
             shaderPickerFocusIndex = 0,
             shaderPickerCategory = null,
             shaderPickerCategoryFocusIndex = 0,
-            failedShaderId = null
+            failedShaderId = null,
+            importError = null
         )
         refreshPickerSources()
     }
 
     fun dismissShaderPicker() {
-        shaderStack = shaderStack.copy(showShaderPicker = false, shaderPickerCategory = null)
+        shaderStack = shaderStack.copy(
+            showShaderPicker = false,
+            shaderPickerCategory = null,
+            sourceEntry = null,
+            sourceRemoval = null,
+            showImportBrowser = false
+        )
     }
 
     /**
@@ -285,19 +313,33 @@ class ShaderChainManager(
 
     /**
      * The focusable rows of the picker level on screen, in focus order. The top level holds local
-     * shaders grouped by category, then one row per library category; an open category holds its
-     * presets. Library presets that are installed stay in their category.
+     * shaders grouped by category, one row per libretro library category, one row per user
+     * source, and the add and import actions; an open category holds its presets. Source presets
+     * that are installed stay in their category.
      */
     fun pickerRows(): List<ShaderPickerRow> {
-        val library = shaderStack.remotePresets
-        val folder = shaderStack.shaderPickerCategory
-        if (folder != null) {
-            return ShaderPickerCatalog.categoryPresets(library, folder).map { ShaderPickerRow.Shader(it) }
+        val remote = shaderStack.remotePresets
+        val category = shaderStack.shaderPickerCategory
+        if (category != null) {
+            return ShaderPickerCatalog.categoryPresets(remote, category).map { ShaderPickerRow.Shader(it) }
         }
-        val libraryIds = library.mapTo(HashSet()) { it.id }
-        val local = shaderRegistry.getShadersForPicker().filter { it.id !in libraryIds }
-        val categories = ShaderPickerCatalog.libraryCategories(library, pickerInstalledIds())
-        return ShaderPickerCatalog.topLevelRows(local, categories)
+        val remoteIds = remote.mapTo(HashSet()) { it.id }
+        val local = shaderRegistry.getShadersForPicker().filter { it.id !in remoteIds }
+        val installed = pickerInstalledIds()
+        return ShaderPickerCatalog.topLevelRows(
+            local = local,
+            libraryCategories = ShaderPickerCatalog.libraryCategories(remote, installed),
+            sourceCategories = ShaderPickerCatalog.sourceCategories(
+                shaderStack.shaderSources,
+                remote,
+                installed,
+                shaderStack.sourceStatuses
+            ),
+            actions = listOfNotNull(
+                ShaderPickerAction.ADD_GITHUB_SOURCE,
+                ShaderPickerAction.IMPORT_FILE.takeIf { canImportFiles }
+            )
+        )
     }
 
     /**
@@ -333,12 +375,14 @@ class ShaderChainManager(
         val row = pickerRows().getOrNull(shaderStack.shaderPickerFocusIndex) ?: return
         val entry = when (row) {
             is ShaderPickerRow.Category -> {
-                shaderStack = shaderStack.copy(
-                    shaderPickerCategory = row.category.folder,
-                    shaderPickerCategoryFocusIndex = shaderStack.shaderPickerFocusIndex,
-                    shaderPickerFocusIndex = 0,
-                    failedShaderId = null
-                )
+                openCategory(row.category)
+                return
+            }
+            is ShaderPickerRow.Action -> {
+                when (row.action) {
+                    ShaderPickerAction.ADD_GITHUB_SOURCE -> openSourceEntry()
+                    ShaderPickerAction.IMPORT_FILE -> openImportBrowser()
+                }
                 return
             }
             is ShaderPickerRow.Shader -> row.entry
@@ -429,10 +473,242 @@ class ShaderChainManager(
     }
 
     private fun downloadAndAddPreset(entry: ShaderRegistry.ShaderEntry) {
+        val source = sourceFor(entry.sourceKey) ?: return
         shaderStack = shaderStack.copy(downloadingShaderId = entry.id, failedShaderId = null)
         scope.launch {
-            val result = shaderDownloader.downloadPreset(entry.githubPath, shaderRegistry.getRepoPresetDir(), library)
+            val result = shaderDownloader.downloadPreset(
+                source = source,
+                repoPath = entry.githubPath,
+                targetRoot = shaderRegistry.getSourceDir(source),
+                library = libraries[source.key]
+            )
             finishDownload(entry, result.exceptionOrNull())
+        }
+    }
+
+    private fun sourceFor(key: String?): ShaderSource? = when (key) {
+        null -> null
+        ShaderSource.LIBRETRO.key -> ShaderSource.LIBRETRO
+        else -> shaderStack.shaderSources.firstOrNull { it.key == key }
+    }
+
+    private fun openCategory(category: LibraryCategory) {
+        when {
+            category.isUserSource && category.status == ShaderRemoteStatus.FAILED ->
+                sourceFor(category.sourceKey)?.let { loadSource(it) }
+            category.status != ShaderRemoteStatus.READY || category.presetCount == 0 -> Unit
+            else -> shaderStack = shaderStack.copy(
+                shaderPickerCategory = category.key,
+                shaderPickerCategoryFocusIndex = shaderStack.shaderPickerFocusIndex,
+                shaderPickerFocusIndex = 0,
+                failedShaderId = null
+            )
+        }
+    }
+
+    fun openSourceEntry() {
+        shaderStack = shaderStack.copy(sourceEntry = ShaderSourceEntryState())
+    }
+
+    fun updateSourceDraft(text: String) {
+        val entry = shaderStack.sourceEntry ?: return
+        shaderStack = shaderStack.copy(sourceEntry = entry.copy(draft = text, errorRes = null))
+    }
+
+    fun moveSourceEntryRow(row: TextEntryRow) {
+        val entry = shaderStack.sourceEntry ?: return
+        shaderStack = shaderStack.copy(sourceEntry = entry.copy(focus = entry.focus.copy(row = row)))
+    }
+
+    fun moveSourceEntryButton(delta: Int) {
+        val entry = shaderStack.sourceEntry ?: return
+        if (entry.focus.row != TextEntryRow.BUTTONS) return
+        val buttonIndex = (entry.focus.buttonIndex + delta).mod(SOURCE_ENTRY_BUTTONS)
+        shaderStack = shaderStack.copy(sourceEntry = entry.copy(focus = entry.focus.copy(buttonIndex = buttonIndex)))
+    }
+
+    fun confirmSourceEntry() {
+        val entry = shaderStack.sourceEntry ?: return
+        when {
+            entry.focus.row == TextEntryRow.FIELD ->
+                shaderStack = shaderStack.copy(sourceEntry = entry.copy(focus = entry.focus.requestKeyboard()))
+            entry.focus.buttonIndex == TEXT_ENTRY_CANCEL_BUTTON -> closeSourceEntry()
+            else -> submitSourceEntry()
+        }
+    }
+
+    fun closeSourceEntry() {
+        shaderStack = shaderStack.copy(sourceEntry = null)
+    }
+
+    /**
+     * Adds the source the draft URL names. A repository already listed is replaced in place with
+     * the new branch and path, and its cached tree is dropped; libretro/glsl-shaders and anything
+     * that is not a GitHub repository URL are refused with an inline error.
+     */
+    fun submitSourceEntry() {
+        val entry = shaderStack.sourceEntry ?: return
+        val source = ShaderSource.parseUrl(entry.draft)
+        val errorRes = when {
+            source == null -> R.string.settings_shader_source_error_invalid
+            source.isLibretro -> R.string.settings_shader_source_error_builtin
+            else -> null
+        }
+        if (source == null || errorRes != null) {
+            shaderStack = shaderStack.copy(sourceEntry = entry.copy(errorRes = errorRes))
+            return
+        }
+        val current = shaderStack.shaderSources
+        val existing = current.indexOfFirst { it.key == source.key }
+        val updated = if (existing >= 0) {
+            current.toMutableList().apply { set(existing, source) }
+        } else {
+            current + source
+        }
+        libraries.remove(source.key)
+        shaderStack = shaderStack.copy(
+            sourceEntry = null,
+            shaderSources = updated,
+            remotePresets = shaderStack.remotePresets.filterNot { it.sourceKey == source.key },
+            sourceStatuses = shaderStack.sourceStatuses + (source.key to ShaderRemoteStatus.LOADING),
+            shaderPickerCategory = null
+        )
+        focusSourceRow(source.key)
+        scope.launch {
+            withContext(Dispatchers.IO) {
+                shaderRegistry.getSourceCacheFile(source).delete()
+                sourceStore.save(updated)
+            }
+            loadSource(source)
+        }
+    }
+
+    /**
+     * Opens the removal confirm for the focused row when it is a user source. Returns false
+     * when the focused row is anything else.
+     */
+    fun requestRemoveFocusedSource(): Boolean {
+        val row = pickerRows().getOrNull(shaderStack.shaderPickerFocusIndex) as? ShaderPickerRow.Category
+            ?: return false
+        val sourceKey = row.category.sourceKey ?: return false
+        shaderStack = shaderStack.copy(sourceRemoval = ShaderSourceRemovalState(sourceKey, row.category.key))
+        return true
+    }
+
+    fun moveSourceRemovalFocus(delta: Int) {
+        val removal = shaderStack.sourceRemoval ?: return
+        shaderStack = shaderStack.copy(
+            sourceRemoval = removal.copy(focusIndex = (removal.focusIndex + delta).mod(REMOVAL_BUTTONS))
+        )
+    }
+
+    fun confirmSourceRemovalSelection() {
+        val removal = shaderStack.sourceRemoval ?: return
+        if (removal.focusIndex == REMOVAL_CONFIRM_BUTTON) removeSource(removal.sourceKey) else cancelSourceRemoval()
+    }
+
+    fun cancelSourceRemoval() {
+        shaderStack = shaderStack.copy(sourceRemoval = null)
+    }
+
+    /**
+     * Drops the user source [sourceKey] and its cached tree. Presets already downloaded from it
+     * stay in the custom folder, where a saved chain may still use them.
+     */
+    fun removeSource(sourceKey: String) {
+        val source = sourceFor(sourceKey) ?: return cancelSourceRemoval()
+        val updated = shaderStack.shaderSources.filterNot { it.key == sourceKey }
+        libraries.remove(sourceKey)
+        shaderStack = shaderStack.copy(
+            sourceRemoval = null,
+            shaderSources = updated,
+            remotePresets = shaderStack.remotePresets.filterNot { it.sourceKey == sourceKey },
+            sourceStatuses = shaderStack.sourceStatuses - sourceKey
+        )
+        val maxIndex = (pickerRows().size - 1).coerceAtLeast(0)
+        shaderStack = shaderStack.copy(shaderPickerFocusIndex = shaderStack.shaderPickerFocusIndex.coerceAtMost(maxIndex))
+        scope.launch(Dispatchers.IO) {
+            shaderRegistry.getSourceCacheFile(source).delete()
+            sourceStore.save(updated)
+        }
+    }
+
+    private fun openImportBrowser() {
+        shaderStack = shaderStack.copy(showImportBrowser = true, importError = null)
+    }
+
+    fun dismissImportBrowser() {
+        shaderStack = shaderStack.copy(showImportBrowser = false)
+    }
+
+    /**
+     * Imports the file at [path] picked in the file browser, then lists it and focuses the first
+     * imported shader at the top level of the picker.
+     */
+    fun importShaderFile(path: String) {
+        shaderStack = shaderStack.copy(showImportBrowser = false, importing = true, importError = null)
+        scope.launch {
+            val result = withContext(Dispatchers.IO) {
+                runCatching { ShaderFileImporter.import(File(path), shaderRegistry.getCustomShadersDir()) }
+                    .onSuccess {
+                        shaderRegistry.invalidateInstalledCache()
+                        shaderRegistry.getShadersForPicker()
+                    }
+            }
+            val outcome = result.getOrNull()
+            if (outcome is ShaderFileImporter.Result.Imported) {
+                shaderStack = shaderStack.copy(
+                    importing = false,
+                    shaderPickerCategory = null,
+                    pickerRevision = shaderStack.pickerRevision + 1
+                )
+                val importedId = outcome.presetPaths.firstOrNull()
+                    ?.let { ShaderRegistry.CUSTOM_PREFIX + it.substringBeforeLast('.') }
+                val index = pickerRows().indexOfFirst { it is ShaderPickerRow.Shader && it.entry.id == importedId }
+                if (index >= 0) shaderStack = shaderStack.copy(shaderPickerFocusIndex = index)
+                return@launch
+            }
+            result.exceptionOrNull()?.let { Log.w(TAG, "Importing $path failed: ${it.message}") }
+            val error = when (outcome) {
+                is ShaderFileImporter.Result.MissingFiles ->
+                    ShaderImportError(R.string.settings_shader_import_error_missing, outcome.paths.joinToString())
+                ShaderFileImporter.Result.NoPresets ->
+                    ShaderImportError(R.string.settings_shader_import_error_no_presets)
+                else -> ShaderImportError(R.string.settings_shader_import_error_failed)
+            }
+            shaderStack = shaderStack.copy(importing = false, importError = error)
+        }
+    }
+
+    private fun focusSourceRow(sourceKey: String) {
+        val index = pickerRows().indexOfFirst { it is ShaderPickerRow.Category && it.category.sourceKey == sourceKey }
+        if (index >= 0) shaderStack = shaderStack.copy(shaderPickerFocusIndex = index)
+    }
+
+    private fun loadSource(source: ShaderSource) {
+        shaderStack = shaderStack.copy(sourceStatuses = shaderStack.sourceStatuses + (source.key to ShaderRemoteStatus.LOADING))
+        scope.launch {
+            val loaded = shaderDownloader.loadLibrary(source, shaderRegistry.getSourceCacheFile(source))
+                .mapCatching { tree ->
+                    tree to withContext(Dispatchers.Default) {
+                        tree.presetsFor(source).map { shaderRegistry.remotePresetEntry(source, it) }
+                    }
+                }
+            val stillListed = source.isLibretro || shaderStack.shaderSources.any { it.key == source.key }
+            if (!stillListed) return@launch
+            shaderStack = loaded.fold(
+                onSuccess = { (tree, entries) ->
+                    libraries[source.key] = tree
+                    shaderStack.copy(
+                        remotePresets = shaderStack.remotePresets.filterNot { it.sourceKey == source.key } + entries,
+                        sourceStatuses = shaderStack.sourceStatuses + (source.key to ShaderRemoteStatus.READY)
+                    )
+                },
+                onFailure = { error ->
+                    Log.w(TAG, "Loading shader source ${source.label} failed: ${error.message}")
+                    shaderStack.copy(sourceStatuses = shaderStack.sourceStatuses + (source.key to ShaderRemoteStatus.FAILED))
+                }
+            )
         }
     }
 
@@ -454,36 +730,25 @@ class ShaderChainManager(
     }
 
     private fun refreshPickerSources() {
-        val fetchRemote = shaderStack.remotePresetStatus == ShaderRemoteStatus.IDLE ||
-            shaderStack.remotePresetStatus == ShaderRemoteStatus.FAILED
-        if (fetchRemote) {
-            shaderStack = shaderStack.copy(remotePresetStatus = ShaderRemoteStatus.LOADING)
-        }
         scope.launch {
-            withContext(Dispatchers.IO) {
+            val stored = withContext(Dispatchers.IO) {
                 shaderRegistry.importArchives()
                 shaderRegistry.invalidateInstalledCache()
                 shaderRegistry.getShadersForPicker()
+                sourceStore.load()
             }
-            shaderStack = shaderStack.copy(pickerRevision = shaderStack.pickerRevision + 1)
-            if (!fetchRemote) return@launch
-            val loaded = shaderDownloader.loadLibrary(shaderRegistry.getLibraryCacheFile())
-                .mapCatching { tree ->
-                    tree to withContext(Dispatchers.Default) { tree.presets.map(shaderRegistry::remotePresetEntry) }
-                }
-            shaderStack = loaded.fold(
-                onSuccess = { (tree, entries) ->
-                    library = tree
-                    shaderStack.copy(
-                        remotePresets = entries,
-                        remotePresetStatus = ShaderRemoteStatus.READY
-                    )
+            val storedKeys = stored.mapTo(HashSet()) { it.key }
+            shaderStack = shaderStack.copy(
+                shaderSources = stored,
+                remotePresets = shaderStack.remotePresets.filter {
+                    it.sourceKey == ShaderSource.LIBRETRO.key || it.sourceKey in storedKeys
                 },
-                onFailure = { error ->
-                    Log.w(TAG, "Loading the shader library failed: ${error.message}")
-                    shaderStack.copy(remotePresetStatus = ShaderRemoteStatus.FAILED)
-                }
+                pickerRevision = shaderStack.pickerRevision + 1
             )
+            for (source in listOf(ShaderSource.LIBRETRO) + stored) {
+                val status = shaderStack.sourceStatuses[source.key]
+                if (status != ShaderRemoteStatus.READY && status != ShaderRemoteStatus.LOADING) loadSource(source)
+            }
         }
     }
 

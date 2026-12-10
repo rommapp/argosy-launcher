@@ -13,14 +13,15 @@ class ShaderRegistry(private val context: Context) {
 
     /**
      * CATALOG entries are single .glsl files fetched into the catalog folder. CUSTOM entries are
-     * files under the custom folder. REMOTE entries are glsl-shaders presets not yet downloaded;
-     * once installed the same id is served as CUSTOM.
+     * files under the custom folder. REMOTE entries are presets of a [ShaderSource] not yet
+     * downloaded; once installed the same id is served as CUSTOM.
      */
     enum class Source { CATALOG, CUSTOM, REMOTE }
 
     /**
-     * A shader the picker can offer. [libraryFolder] is the glsl-shaders top-level folder of an
-     * online library preset and null for every other entry.
+     * A shader the picker can offer. For a REMOTE entry, [libraryCategory] is the picker category
+     * it is listed under (a libretro top-level folder, or a user source's owner/repo) and
+     * [sourceKey] the [ShaderSource.key] it downloads from; both are null for every other entry.
      */
     data class ShaderEntry(
         val id: String,
@@ -30,7 +31,8 @@ class ShaderRegistry(private val context: Context) {
         val githubPath: String = "",
         val preInstall: Boolean = false,
         val description: String? = null,
-        val libraryFolder: String? = null
+        val libraryCategory: String? = null,
+        val sourceKey: String? = null
     )
 
     @Volatile
@@ -344,16 +346,18 @@ class ShaderRegistry(private val context: Context) {
     }
 
     /**
-     * The picker entry for the glsl-shaders preset at [repoPath]. Its id is the one the preset is
-     * served under from the custom folder once downloaded; its description is the subfolder path
-     * below the top-level folder, when there is one.
+     * The picker entry for [source]'s preset at [repoPath]. Its id is the one the preset is served
+     * under from the custom folder once downloaded. Its library category is the top-level folder
+     * for the libretro source and the source's label for any other; its description is the folder
+     * path between that category and the file, when there is one.
      */
-    fun remotePresetEntry(repoPath: String): ShaderEntry =
-        customEntry("$REPO_FOLDER/$repoPath").copy(
+    fun remotePresetEntry(source: ShaderSource, repoPath: String): ShaderEntry =
+        customEntry("${source.storageFolder}/$repoPath").copy(
             source = Source.REMOTE,
             githubPath = repoPath,
-            libraryFolder = ShaderLibrary.folderOf(repoPath),
-            description = subfolderOf(repoPath)
+            libraryCategory = if (source.isLibretro) ShaderLibrary.folderOf(repoPath) else source.label,
+            sourceKey = source.key,
+            description = if (source.isLibretro) subfolderOf(repoPath) else scopedFolderOf(source, repoPath)
         )
 
     private fun customEntry(relativePath: String): ShaderEntry {
@@ -519,9 +523,9 @@ class ShaderRegistry(private val context: Context) {
         return File(context.getExternalFilesDir(null), "shaders/custom")
     }
 
-    fun getRepoPresetDir(): File = File(getCustomShadersDir(), REPO_FOLDER)
+    fun getSourceDir(source: ShaderSource): File = File(getCustomShadersDir(), source.storageFolder)
 
-    fun getLibraryCacheFile(): File = File(context.cacheDir, "shaders/$REPO_FOLDER-tree.json")
+    fun getSourceCacheFile(source: ShaderSource): File = File(context.cacheDir, "shaders/${source.cacheFileName}")
 
     fun ensureDirectoriesExist() {
         getCatalogDir().mkdirs()
@@ -554,6 +558,16 @@ class ShaderRegistry(private val context: Context) {
          */
         fun subfolderOf(repoPath: String): String? =
             repoPath.substringAfter('/', "").substringBeforeLast('/', "").ifEmpty { null }
+
+        /**
+         * The folders between [source]'s scope path and the file at [repoPath], or null when the
+         * file sits directly in the scope.
+         */
+        fun scopedFolderOf(source: ShaderSource, repoPath: String): String? {
+            val scope = source.path.trim('/')
+            val relative = if (scope.isEmpty()) repoPath else repoPath.removePrefix("$scope/")
+            return relative.substringBeforeLast('/', "").ifEmpty { null }
+        }
 
         const val CUSTOM_PREFIX = "custom:"
         const val SHADER_EXTENSION = "glsl"

@@ -15,28 +15,44 @@ class ShaderLibraryTest {
     val tempFolder = TemporaryFolder()
 
     @Test
-    fun `a tree response yields its blob paths and the presets among them`() {
-        val library = ShaderLibrary.fromTreeJson(tree("abc123", TREE_PATHS), fetchedAt = 5L)
+    fun `a tree response yields its blob paths and the libretro presets among them`() {
+        val library = ShaderLibrary.fromTreeJson(tree("abc123", TREE_PATHS), ref = "c0ffee", fetchedAt = 5L)
 
         assertEquals("abc123", library.sha)
+        assertEquals("c0ffee", library.ref)
         assertEquals(5L, library.fetchedAt)
         assertEquals(TREE_PATHS.filterNot { it == "crt" }, library.files)
         assertEquals(
             listOf("crt/crt-geom.glslp", "crt/presets/crt-royale-fake.glslp", "handheld/gameboy.glslp"),
-            library.presets
+            library.presetsFor(ShaderSource.LIBRETRO)
         )
+    }
+
+    @Test
+    fun `a user source lists root presets and only those inside its scope path`() {
+        val library = ShaderLibrary.fromTreeJson(tree("t", TREE_PATHS), ref = "r", fetchedAt = 0L)
+
+        assertEquals(
+            listOf("crt/crt-geom.glslp", "crt/presets/crt-royale-fake.glslp", "handheld/gameboy.glslp", "nearest.glslp"),
+            library.presetsFor(ShaderSource("someone", "shaders"))
+        )
+        assertEquals(
+            listOf("crt/crt-geom.glslp", "crt/presets/crt-royale-fake.glslp"),
+            library.presetsFor(ShaderSource("someone", "shaders", "main", "crt"))
+        )
+        assertEquals(emptyList<String>(), library.presetsFor(ShaderSource("someone", "shaders", "main", "crt/shaders")))
     }
 
     @Test
     fun `a truncated tree is refused`() {
         val json = tree("abc", listOf("crt/a.glslp")).replace("\"truncated\":false", "\"truncated\":true")
 
-        assertThrows(IllegalStateException::class.java) { ShaderLibrary.fromTreeJson(json, 0L) }
+        assertThrows(IllegalStateException::class.java) { ShaderLibrary.fromTreeJson(json, "r", 0L) }
     }
 
     @Test
     fun `paths resolve exactly, then ignoring case, else not at all`() {
-        val library = ShaderLibrary("sha", 0L, listOf("handheld/shaders/LCD-Grid.glsl"))
+        val library = ShaderLibrary("sha", "ref", 0L, listOf("handheld/shaders/LCD-Grid.glsl"))
 
         assertEquals("handheld/shaders/LCD-Grid.glsl", library.resolve("handheld/shaders/LCD-Grid.glsl"))
         assertEquals("handheld/shaders/LCD-Grid.glsl", library.resolve("handheld/shaders/lcd-grid.glsl"))
@@ -52,6 +68,23 @@ class ShaderLibraryTest {
         assertEquals("first", store.load().sha)
         assertEquals("first", store(cacheFile, now = { 1_500L }) { requests++; tree("second", emptyList()) }.load().sha)
         assertEquals(1, requests)
+    }
+
+    @Test
+    fun `the tree is fetched for the commit the ref request returns and pinned to it`() {
+        val cacheFile = File(tempFolder.root, "tree.json")
+        var treeRef: String? = null
+        val library = ShaderLibraryStore(
+            cacheFile = cacheFile,
+            ttlMillis = TTL,
+            now = { 0L },
+            fetchRef = { "deadbeef\n" },
+            fetchTree = { ref -> treeRef = ref; tree("t", listOf("crt/a.glslp")) }
+        ).load()
+
+        assertEquals("deadbeef", treeRef)
+        assertEquals("deadbeef", library.ref)
+        assertEquals("deadbeef", ShaderLibrary.fromJson(cacheFile.readText()).ref)
     }
 
     @Test
@@ -74,7 +107,7 @@ class ShaderLibraryTest {
         val offline = store(cacheFile, now = { TTL * 10 }) { throw IOException("HTTP 403 rate limited") }.load()
 
         assertEquals("cached", offline.sha)
-        assertEquals(listOf("crt/a.glslp"), offline.presets)
+        assertEquals(listOf("crt/a.glslp"), offline.presetsFor(ShaderSource.LIBRETRO))
     }
 
     @Test
@@ -87,14 +120,34 @@ class ShaderLibraryTest {
     }
 
     @Test
-    fun `a corrupt cache is treated as missing`() {
-        val cacheFile = File(tempFolder.root, "tree.json").apply { writeText("{not json") }
+    fun `a corrupt cache, or one written before commits were pinned, is treated as missing`() {
+        val corrupt = File(tempFolder.root, "tree.json").apply { writeText("{not json") }
+        assertEquals("fresh", store(corrupt, now = { 0L }) { tree("fresh", emptyList()) }.load().sha)
 
-        assertEquals("fresh", store(cacheFile, now = { 0L }) { tree("fresh", emptyList()) }.load().sha)
+        val unpinned = File(tempFolder.root, "old-tree.json").apply {
+            writeText("""{"sha":"old","fetchedAt":0,"files":["crt/a.glslp"]}""")
+        }
+        assertEquals("fresh", store(unpinned, now = { 1L }) { tree("fresh", emptyList()) }.load().sha)
+    }
+
+    @Test
+    fun `each source caches its tree in its own file`() {
+        val owner = ShaderSource("Owner", "Repo")
+
+        assertEquals("glsl-shaders-tree.json", ShaderSource.LIBRETRO.cacheFileName)
+        assertEquals("sources/Owner/Repo-tree.json", owner.cacheFileName)
+        assertEquals("glsl-shaders", ShaderSource.LIBRETRO.storageFolder)
+        assertEquals("sources/Owner/Repo", owner.storageFolder)
     }
 
     private fun store(cacheFile: File, now: () -> Long, fetch: () -> String) =
-        ShaderLibraryStore(cacheFile = cacheFile, ttlMillis = TTL, now = now, fetchTree = fetch)
+        ShaderLibraryStore(
+            cacheFile = cacheFile,
+            ttlMillis = TTL,
+            now = now,
+            fetchRef = { "ref" },
+            fetchTree = { fetch() }
+        )
 
     private fun tree(sha: String, paths: List<String>): String {
         val entries = paths.joinToString(",") { path ->

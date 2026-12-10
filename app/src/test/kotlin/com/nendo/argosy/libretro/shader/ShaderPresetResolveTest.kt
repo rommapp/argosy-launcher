@@ -123,16 +123,35 @@ class ShaderPresetResolveTest {
 
     @Test
     fun `a remote preset gets the id it is served under once installed`() {
-        val remote = registry.remotePresetEntry("handheld/lcd-grid.glslp")
+        val libretro = ShaderSource.LIBRETRO
+        val remote = registry.remotePresetEntry(libretro, "handheld/lcd-grid.glslp")
 
         assertEquals("custom:glsl-shaders/handheld/lcd-grid", remote.id)
         assertEquals(ShaderRegistry.Source.REMOTE, remote.source)
         assertEquals("handheld/lcd-grid.glslp", remote.githubPath)
-        assertEquals("handheld", remote.libraryFolder)
+        assertEquals("handheld", remote.libraryCategory)
+        assertEquals(libretro.key, remote.sourceKey)
         assertEquals(null, remote.description)
-        assertEquals("presets/tvout", registry.remotePresetEntry("crt/presets/tvout/composite.glslp").description)
+        assertEquals("presets/tvout", registry.remotePresetEntry(libretro, "crt/presets/tvout/composite.glslp").description)
         assertTrue(registry.isInstalled(remote))
-        assertFalse(registry.isInstalled(registry.remotePresetEntry("handheld/missing.glslp")))
+        assertFalse(registry.isInstalled(registry.remotePresetEntry(libretro, "handheld/missing.glslp")))
+    }
+
+    @Test
+    fun `a user source preset is stored under its own folder and listed under owner slash repo`() {
+        val source = ShaderSource("Alpha", "LcdPack", "main", "glsl")
+        val remote = registry.remotePresetEntry(source, "glsl/gb/dmg.glslp")
+
+        assertEquals("custom:sources/Alpha/LcdPack/glsl/gb/dmg", remote.id)
+        assertEquals("Alpha/LcdPack", remote.libraryCategory)
+        assertEquals("gb", remote.description)
+        assertEquals(source.key, remote.sourceKey)
+        assertFalse(registry.isInstalled(remote))
+
+        write("sources/Alpha/LcdPack/glsl/gb/dmg.glslp", "shaders = 1\nshader0 = dmg.glsl")
+        registry.invalidateInstalledCache()
+        assertTrue(registry.isInstalled(remote))
+        assertTrue(registry.getCustomShaders().any { it.id == remote.id })
     }
 
     @Test

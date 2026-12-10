@@ -25,6 +25,7 @@ class BuiltinEmulatorPreferencesRepository @Inject constructor(
     private object Keys {
         val BUILTIN_SHADER = stringPreferencesKey("builtin_shader")
         val BUILTIN_SHADER_CHAIN = stringPreferencesKey("builtin_shader_chain")
+        val BUILTIN_SHADER_SOURCES = stringPreferencesKey("builtin_shader_sources")
         val BUILTIN_FILTER = stringPreferencesKey("builtin_filter")
         val BUILTIN_LIBRETRO_ENABLED = booleanPreferencesKey("builtin_libretro_enabled")
         val BUILTIN_ASPECT_RATIO = stringPreferencesKey("builtin_aspect_ratio")
@@ -210,6 +211,14 @@ class BuiltinEmulatorPreferencesRepository @Inject constructor(
 
     suspend fun setBuiltinShaderChain(chainJson: String) {
         dataStore.edit { it[Keys.BUILTIN_SHADER_CHAIN] = chainJson }
+    }
+
+    fun getShaderSourcesJson(): Flow<String> = dataStore.data.map { prefs ->
+        prefs[Keys.BUILTIN_SHADER_SOURCES] ?: ""
+    }
+
+    suspend fun setShaderSourcesJson(json: String) {
+        dataStore.edit { it[Keys.BUILTIN_SHADER_SOURCES] = json }
     }
 
     suspend fun setBuiltinFilter(filter: String) {

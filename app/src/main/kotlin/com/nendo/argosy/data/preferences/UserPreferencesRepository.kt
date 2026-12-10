@@ -669,6 +669,8 @@ class UserPreferencesRepository @Inject constructor(
 
     suspend fun setBuiltinShader(shader: String) = builtinPrefs.setBuiltinShader(shader)
     suspend fun setBuiltinShaderChain(chainJson: String) = builtinPrefs.setBuiltinShaderChain(chainJson)
+    fun getShaderSourcesJson() = builtinPrefs.getShaderSourcesJson()
+    suspend fun setShaderSourcesJson(json: String) = builtinPrefs.setShaderSourcesJson(json)
     suspend fun setBuiltinFilter(filter: String) = builtinPrefs.setBuiltinFilter(filter)
     suspend fun setBuiltinLibretroEnabled(enabled: Boolean) = builtinPrefs.setBuiltinLibretroEnabled(enabled)
     suspend fun setBuiltinAspectRatio(aspectRatio: String) = builtinPrefs.setBuiltinAspectRatio(aspectRatio)

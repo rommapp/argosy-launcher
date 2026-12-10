@@ -4750,6 +4750,52 @@
     <string name="settings_shader_picker_remote_loading">Loading online presets</string>
     <!-- Row under the Handheld header when the list of online presets could not be fetched. -->
     <string name="settings_shader_picker_remote_failed">Online presets unavailable</string>
+    <!-- Header above the GitHub repositories the user added to the shader picker, and the add/import rows. -->
+    <string name="settings_shader_picker_sources_header">Your sources</string>
+    <!-- Picker row that opens the GitHub repository URL entry. "GitHub" is a product name. -->
+    <string name="settings_shader_picker_action_add_github">Add from GitHub</string>
+    <!-- Picker row that opens the file browser to import a shader file from storage. -->
+    <string name="settings_shader_picker_action_import_file">Import file</string>
+    <!-- Secondary line of a user-added repository row while its file list is fetched. -->
+    <string name="settings_shader_picker_source_loading">Loading</string>
+    <!-- Secondary line of a user-added repository row whose file list could not be fetched; selecting the row tries again. -->
+    <string name="settings_shader_picker_source_failed">Unavailable, select to retry</string>
+    <!-- Secondary line of a user-added repository row that holds no .glslp shader presets. ".glslp" and "GLSL" are file format names. -->
+    <string name="settings_shader_picker_source_empty">No GLSL presets</string>
+    <!-- Footer hint on a user-added repository row: removes it from the picker. Verb. -->
+    <string name="settings_shader_picker_hint_remove_source">Remove</string>
+    <!-- Status row while a picked shader file is copied into the shader folder. -->
+    <string name="settings_shader_picker_importing">Importing</string>
+    <!-- Error after importing a .glslp preset whose referenced files are missing. %1$s is a comma-separated list of file paths. -->
+    <string name="settings_shader_import_error_missing">Import failed. Missing files: %1$s</string>
+    <!-- Error after importing a .zip that contains no .glslp shader preset. -->
+    <string name="settings_shader_import_error_no_presets">The archive holds no .glslp presets</string>
+    <!-- Error after a shader file import fails for any other reason. -->
+    <string name="settings_shader_import_error_failed">This file could not be imported</string>
+    <!-- Title of the file browser opened to pick a shader file (.glsl, .glslp or .zip) to import. -->
+    <string name="settings_shader_import_browser_title">Import shader</string>
+    <!-- Title of the modal where the user enters a GitHub repository URL to list its shader presets. -->
+    <string name="settings_shader_source_entry_title">Add from GitHub</string>
+    <!-- Label of the text field for the GitHub repository URL. -->
+    <string name="settings_shader_source_entry_field">Repository URL</string>
+    <!-- Example shown in the empty URL field. Keep it a literal GitHub address. -->
+    <string name="settings_shader_source_entry_placeholder">github.com/owner/repo</string>
+    <!-- Explains the URL entry. "/tree/branch/folder" is a literal URL fragment and stays untranslated. -->
+    <string name="settings_shader_source_entry_message">Lists the .glslp presets of a GitHub repository. Add /tree/branch/folder to list one branch or folder.</string>
+    <!-- Confirm button of the GitHub URL entry. Verb. -->
+    <string name="settings_shader_source_entry_add">Add</string>
+    <!-- Cancel button of the GitHub URL entry. -->
+    <string name="settings_shader_source_entry_cancel">Cancel</string>
+    <!-- Inline error when the entered text is not a GitHub repository URL. "github.com/owner/repo" stays literal. -->
+    <string name="settings_shader_source_error_invalid">Enter a GitHub repository URL, such as github.com/owner/repo</string>
+    <!-- Inline error when the user enters the repository the shader library already lists. -->
+    <string name="settings_shader_source_error_builtin">The shader library already lists this repository</string>
+    <!-- Title of the confirm before removing a user-added repository. %1$s is owner/repo, untranslated. -->
+    <string name="settings_shader_source_remove_title">Remove %1$s?</string>
+    <!-- Body of the remove-repository confirm: presets already downloaded from it are kept. -->
+    <string name="settings_shader_source_remove_message">Presets you downloaded from it stay installed.</string>
+    <!-- Confirm button of the remove-repository confirm. Verb. -->
+    <string name="settings_shader_source_remove_confirm">Remove</string>
     <!-- Header above the categories of the online shader library (RetroArch glsl-shaders folders). -->
     <string name="settings_shader_picker_library_header">Shader library</string>
     <!-- Secondary line of a shader library category: how many presets it holds. -->

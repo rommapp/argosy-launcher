@@ -1,7 +1,9 @@
 package com.nendo.argosy.libretro.shader
 
 import com.nendo.argosy.ui.screens.settings.LibraryCategory
+import com.nendo.argosy.ui.screens.settings.ShaderPickerAction
 import com.nendo.argosy.ui.screens.settings.ShaderPickerRow
+import com.nendo.argosy.ui.screens.settings.ShaderRemoteStatus
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -40,10 +42,42 @@ class ShaderPickerCatalogTest {
     }
 
     @Test
-    fun `entries without a library folder never form a category`() {
+    fun `entries without a library category never form a category`() {
         val local = entry("custom:plain", ShaderRegistry.Category.OTHER)
 
         assertEquals(emptyList<LibraryCategory>(), ShaderPickerCatalog.libraryCategories(listOf(local), emptySet()))
+    }
+
+    @Test
+    fun `each user source is one category with its counts, in the order sources were added`() {
+        val first = ShaderSource("alpha", "lcd-pack")
+        val second = ShaderSource("beta", "slang-only")
+        val presets = listOf(
+            user(first, "handheld/gbc.glslp"),
+            user(first, "handheld/gba.glslp"),
+            remote("crt/crt-geom.glslp")
+        )
+        val installed = setOf(user(first, "handheld/gba.glslp").id)
+
+        val categories = ShaderPickerCatalog.sourceCategories(
+            sources = listOf(first, second, ShaderSource.LIBRETRO),
+            presets = presets,
+            installedIds = installed,
+            statuses = mapOf(first.key to ShaderRemoteStatus.READY, second.key to ShaderRemoteStatus.READY)
+        )
+
+        assertEquals(
+            listOf(
+                LibraryCategory("alpha/lcd-pack", 2, 1, first.key, ShaderRemoteStatus.READY),
+                LibraryCategory("beta/slang-only", 0, 0, second.key, ShaderRemoteStatus.READY)
+            ),
+            categories
+        )
+        assertEquals(
+            ShaderRemoteStatus.LOADING,
+            ShaderPickerCatalog.sourceCategories(listOf(first), presets, installed, emptyMap()).single().status
+        )
+        assertEquals(listOf("crt"), ShaderPickerCatalog.libraryCategories(presets, installed).map { it.key })
     }
 
     @Test
@@ -74,22 +108,47 @@ class ShaderPickerCatalogTest {
     }
 
     @Test
-    fun `the top level lists local categories in enum order, then library categories`() {
+    fun `a user source category groups by folder below its scope path`() {
+        val source = ShaderSource("alpha", "pack", "main", "glsl")
+        val presets = listOf(
+            user(source, "glsl/borders/gba.glslp"),
+            user(source, "glsl/lcd.glslp"),
+            user(source, "glsl/borders/gbc.glslp")
+        )
+
+        val ordered = ShaderPickerCatalog.categoryPresets(presets, "alpha/pack")
+
+        assertEquals(listOf("glsl/lcd.glslp", "glsl/borders/gba.glslp", "glsl/borders/gbc.glslp"), ordered.map { it.githubPath })
+        assertEquals(listOf(null, "borders", "borders"), ordered.map { it.description })
+    }
+
+    @Test
+    fun `the top level lists local categories, the library, then user sources and the actions`() {
         val local = listOf(
             entry("custom:mine", ShaderRegistry.Category.OTHER),
             entry("crt-pi", ShaderRegistry.Category.CRT),
             entry("lcd3x", ShaderRegistry.Category.HANDHELD),
             entry("crt-geom", ShaderRegistry.Category.CRT)
         )
-        val categories = listOf(LibraryCategory("crt", 2, 0), LibraryCategory("ntsc", 4, 1))
+        val library = listOf(LibraryCategory("crt", 2, 0), LibraryCategory("ntsc", 4, 1))
+        val sources = listOf(LibraryCategory("alpha/pack", 1, 0, "alpha/pack"))
 
-        val rows = ShaderPickerCatalog.topLevelRows(local, categories)
+        val rows = ShaderPickerCatalog.topLevelRows(
+            local,
+            library,
+            sources,
+            listOf(ShaderPickerAction.ADD_GITHUB_SOURCE, ShaderPickerAction.IMPORT_FILE)
+        )
 
         assertEquals(
-            listOf("shader_crt-pi", "shader_crt-geom", "shader_lcd3x", "shader_custom:mine", "library_crt", "library_ntsc"),
+            listOf(
+                "shader_crt-pi", "shader_crt-geom", "shader_lcd3x", "shader_custom:mine",
+                "library_crt", "library_ntsc", "library_alpha/pack",
+                "action_ADD_GITHUB_SOURCE", "action_IMPORT_FILE"
+            ),
             rows.map { it.key }
         )
-        assertEquals(listOf(0, 2, 3, 4), ShaderPickerCatalog.sectionStarts(rows))
+        assertEquals(listOf(0, 2, 3, 4, 6), ShaderPickerCatalog.sectionStarts(rows))
     }
 
     @Test
@@ -101,6 +160,10 @@ class ShaderPickerCatalogTest {
         assertNull(ShaderRegistry.subfolderOf("root.glslp"))
         assertEquals("crt", ShaderLibrary.folderOf("crt/presets/a.glslp"))
         assertEquals("", ShaderLibrary.folderOf("root.glslp"))
+        val scoped = ShaderSource("o", "r", "main", "shaders/glsl")
+        assertNull(ShaderRegistry.scopedFolderOf(scoped, "shaders/glsl/lcd.glslp"))
+        assertEquals("gb/dmg", ShaderRegistry.scopedFolderOf(scoped, "shaders/glsl/gb/dmg/green.glslp"))
+        assertNull(ShaderRegistry.scopedFolderOf(ShaderSource("o", "r"), "root.glslp"))
     }
 
     private fun remote(path: String) = ShaderRegistry.ShaderEntry(
@@ -110,7 +173,19 @@ class ShaderPickerCatalogTest {
         source = ShaderRegistry.Source.REMOTE,
         githubPath = path,
         description = ShaderRegistry.subfolderOf(path),
-        libraryFolder = ShaderLibrary.folderOf(path)
+        libraryCategory = ShaderLibrary.folderOf(path),
+        sourceKey = ShaderSource.LIBRETRO.key
+    )
+
+    private fun user(source: ShaderSource, path: String) = ShaderRegistry.ShaderEntry(
+        id = "${ShaderRegistry.CUSTOM_PREFIX}${source.storageFolder}/${path.substringBeforeLast('.')}",
+        displayName = ShaderRegistry.displayNameOf(path),
+        category = ShaderRegistry.Category.OTHER,
+        source = ShaderRegistry.Source.REMOTE,
+        githubPath = path,
+        description = ShaderRegistry.scopedFolderOf(source, path),
+        libraryCategory = source.label,
+        sourceKey = source.key
     )
 
     private fun entry(id: String, category: ShaderRegistry.Category) =

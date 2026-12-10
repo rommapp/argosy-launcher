@@ -315,9 +315,6 @@
     <string name="ingame_frame_footer_reset">Сбросить</string>
     <string name="ingame_frame_footer_done">Готово</string>
 
-    <string name="ingame_shader_footer_picker_browse">Просмотр</string>
-    <string name="ingame_shader_footer_picker_select">Выбрать</string>
-    <string name="ingame_shader_footer_picker_cancel">Отмена</string>
     <string name="ingame_shader_footer_shader">Шейдер</string>
     <string name="ingame_shader_footer_reorder">Порядок</string>
     <string name="ingame_shader_footer_move">Переместить</string>

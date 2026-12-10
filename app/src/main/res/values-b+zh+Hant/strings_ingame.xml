@@ -303,9 +303,6 @@
     <string name="ingame_frame_footer_reset">重設</string>
     <string name="ingame_frame_footer_done">完成</string>
 
-    <string name="ingame_shader_footer_picker_browse">瀏覽</string>
-    <string name="ingame_shader_footer_picker_select">選擇</string>
-    <string name="ingame_shader_footer_picker_cancel">取消</string>
     <string name="ingame_shader_footer_shader">著色器</string>
     <string name="ingame_shader_footer_reorder">重新排序</string>
     <string name="ingame_shader_footer_move">移動</string>

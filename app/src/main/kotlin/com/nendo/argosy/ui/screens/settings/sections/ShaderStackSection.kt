@@ -58,6 +58,7 @@ import com.nendo.argosy.ui.primitives.StepperControl
 import com.nendo.argosy.ui.primitives.currentTabUnderline
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.modalScrim
 import com.nendo.argosy.ui.theme.reducedMotion
@@ -81,20 +82,9 @@ fun ShaderStackSection(
 
     val pickerBlur = if (shaderStack.showShaderPicker && !reducedMotion()) Motion.blurRadiusModal else 0.dp
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .blur(pickerBlur)
-                .modalScrim(shaderStack.showShaderPicker)
-                .padding(Dimens.spacingMd),
-            horizontalArrangement = Arrangement.spacedBy(Dimens.spacingLg)
-        ) {
-            Column(
-                modifier = Modifier
-                    .weight(0.4f)
-                    .fillMaxHeight()
-            ) {
+    val sideBySide = LocalUiScale.current.aspectRatioClass.isWide
+    val paramsPane: @Composable (Modifier) -> Unit = { paneModifier ->
+            Column(modifier = paneModifier) {
                 if (entries.isEmpty()) {
                     ShaderStackEmptyState()
                 } else {
@@ -151,13 +141,24 @@ fun ShaderStackSection(
                     }
                 }
             }
+    }
 
-            ShaderPreviewPanel(
-                previewBitmap = previewBitmap,
-                modifier = Modifier
-                    .weight(0.6f)
-                    .fillMaxHeight()
-            )
+    Box(modifier = Modifier.fillMaxSize()) {
+        val chromeModifier = Modifier
+            .fillMaxSize()
+            .blur(pickerBlur)
+            .modalScrim(shaderStack.showShaderPicker)
+            .padding(Dimens.spacingMd)
+        if (sideBySide) {
+            Row(modifier = chromeModifier, horizontalArrangement = Arrangement.spacedBy(Dimens.spacingLg)) {
+                paramsPane(Modifier.weight(0.4f).fillMaxHeight())
+                ShaderPreviewPanel(previewBitmap = previewBitmap, modifier = Modifier.weight(0.6f).fillMaxHeight())
+            }
+        } else {
+            Column(modifier = chromeModifier, verticalArrangement = Arrangement.spacedBy(Dimens.spacingLg)) {
+                ShaderPreviewPanel(previewBitmap = previewBitmap, modifier = Modifier.weight(0.4f).fillMaxWidth())
+                paramsPane(Modifier.weight(0.6f).fillMaxWidth())
+            }
         }
 
         AnimatedVisibility(

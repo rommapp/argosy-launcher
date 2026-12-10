@@ -272,9 +272,6 @@
     <string name="ingame_frame_footer_adjust">Ajustar</string>
     <string name="ingame_frame_footer_reset">Redefinir</string>
     <string name="ingame_frame_footer_done">Concluir</string>
-    <string name="ingame_shader_footer_picker_browse">Navegar</string>
-    <string name="ingame_shader_footer_picker_select">Selecionar</string>
-    <string name="ingame_shader_footer_picker_cancel">Cancelar</string>
     <string name="ingame_shader_footer_shader">Shader</string>
     <string name="ingame_shader_footer_reorder">Reorganizar</string>
     <string name="ingame_shader_footer_move">Mover</string>

@@ -307,9 +307,6 @@
     <string name="ingame_frame_footer_reset">Zurücksetzen</string>
     <string name="ingame_frame_footer_done">Fertig</string>
 
-    <string name="ingame_shader_footer_picker_browse">Durchsuchen</string>
-    <string name="ingame_shader_footer_picker_select">Auswählen</string>
-    <string name="ingame_shader_footer_picker_cancel">Abbrechen</string>
     <string name="ingame_shader_footer_shader">Shader</string>
     <string name="ingame_shader_footer_reorder">Anordnen</string>
     <string name="ingame_shader_footer_move">Verschieben</string>

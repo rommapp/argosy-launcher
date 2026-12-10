@@ -658,13 +658,6 @@
     <!-- Footer hint: leaves the reposition mode. Adjective. -->
     <string name="ingame_frame_footer_done">Done</string>
 
-    <!-- Footer hint while the list of available shaders is open. Verb: up and down move
-         through the list. -->
-    <string name="ingame_shader_footer_picker_browse">Browse</string>
-    <!-- Footer hint while that list is open. Verb: adds the shader under the cursor. -->
-    <string name="ingame_shader_footer_picker_select">Select</string>
-    <!-- Footer hint while that list is open. Verb: shuts it without adding anything. -->
-    <string name="ingame_shader_footer_picker_cancel">Cancel</string>
     <!-- Footer hint on the shader stack. Noun: the shoulder buttons move between the shaders
          in the stack. -->
     <string name="ingame_shader_footer_shader">Shader</string>

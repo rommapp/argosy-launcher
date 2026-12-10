@@ -311,9 +311,6 @@
     <string name="ingame_frame_footer_reset">Restablecer</string>
     <string name="ingame_frame_footer_done">Listo</string>
 
-    <string name="ingame_shader_footer_picker_browse">Explorar</string>
-    <string name="ingame_shader_footer_picker_select">Seleccionar</string>
-    <string name="ingame_shader_footer_picker_cancel">Cancelar</string>
     <string name="ingame_shader_footer_shader">Shader</string>
     <string name="ingame_shader_footer_reorder">Reordenar</string>
     <string name="ingame_shader_footer_move">Mover</string>

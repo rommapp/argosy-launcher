@@ -10,6 +10,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
@@ -21,6 +22,9 @@ import com.nendo.argosy.R
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.libretro.shader.ShaderChainManager
 import com.nendo.argosy.ui.components.FooterBar
+import com.nendo.argosy.ui.components.FooterHost
+import com.nendo.argosy.ui.components.FooterHostController
+import com.nendo.argosy.ui.components.LocalFooterHost
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.liftedReorderHints
 import com.nendo.argosy.ui.input.InputHandler
@@ -39,6 +43,7 @@ fun InGameShaderChainScreen(
                        else Color.White.copy(alpha = 0.5f)
 
     val currentOnDismiss = rememberUpdatedState(onDismiss)
+    val pickerFooter = remember { FooterHostController() }
 
     val inputHandler = remember {
         object : InputHandler {
@@ -150,12 +155,15 @@ fun InGameShaderChainScreen(
                         .fillMaxSize()
                         .focusProperties { canFocus = false }
                 ) {
-                    ShaderStackSection(manager = manager)
+                    CompositionLocalProvider(LocalFooterHost provides pickerFooter) {
+                        ShaderStackSection(manager = manager)
+                    }
                 }
 
-                FooterBar(
+                if (manager.shaderStack.showShaderPicker) {
+                    FooterHost(controller = pickerFooter)
+                } else FooterBar(
                     hints = buildShaderChainFooterHints(
-                        pickerOpen = manager.shaderStack.showShaderPicker,
                         reordering = manager.shaderStack.isReordering,
                         hasEntries = manager.shaderStack.entries.isNotEmpty()
                     ),
@@ -179,13 +187,9 @@ fun InGameShaderChainScreen(
 
 @Composable
 private fun buildShaderChainFooterHints(
-    pickerOpen: Boolean,
     reordering: Boolean,
     hasEntries: Boolean
 ): List<Pair<InputButton, String>> {
-    val browseLabel = stringResource(R.string.ingame_shader_footer_picker_browse)
-    val pickerSelectLabel = stringResource(R.string.ingame_shader_footer_picker_select)
-    val pickerCancelLabel = stringResource(R.string.ingame_shader_footer_picker_cancel)
     val shaderLabel = stringResource(R.string.ingame_shader_footer_shader)
     val reorderLabel = stringResource(R.string.ingame_shader_footer_reorder)
     val moveLabel = stringResource(R.string.ingame_shader_footer_move)
@@ -202,20 +206,14 @@ private fun buildShaderChainFooterHints(
     )
     if (reordering) return liftedHints
     return buildList {
-        if (pickerOpen) {
-            add(InputButton.DPAD_VERTICAL to browseLabel)
-            add(InputButton.A to pickerSelectLabel)
-            add(InputButton.B to pickerCancelLabel)
-        } else {
-            if (hasEntries) {
-                add(InputButton.LB_RB to shaderLabel)
-                add(InputButton.Y to reorderLabel)
-                add(InputButton.X to removeLabel)
-            }
-            add(InputButton.DPAD_HORIZONTAL to adjustLabel)
-            add(InputButton.SELECT to addLabel)
-            add(InputButton.A to resetLabel)
-            add(InputButton.B to backLabel)
+        if (hasEntries) {
+            add(InputButton.LB_RB to shaderLabel)
+            add(InputButton.Y to reorderLabel)
+            add(InputButton.X to removeLabel)
         }
+        add(InputButton.DPAD_HORIZONTAL to adjustLabel)
+        add(InputButton.SELECT to addLabel)
+        add(InputButton.A to resetLabel)
+        add(InputButton.B to backLabel)
     }
 }

@@ -307,9 +307,6 @@
     <string name="ingame_frame_footer_reset">रीसेट करें</string>
     <string name="ingame_frame_footer_done">पूर्ण</string>
 
-    <string name="ingame_shader_footer_picker_browse">ब्राउज़ करें</string>
-    <string name="ingame_shader_footer_picker_select">चुनें</string>
-    <string name="ingame_shader_footer_picker_cancel">रद्द करें</string>
     <string name="ingame_shader_footer_shader">शेडर</string>
     <string name="ingame_shader_footer_reorder">क्रम बदलें</string>
     <string name="ingame_shader_footer_move">खिसकाएँ</string>

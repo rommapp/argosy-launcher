@@ -30,6 +30,8 @@ data class AppPreferences(
     val secondaryHomeApps: List<String> = emptyList(),
     val visibleSystemApps: Set<String> = emptySet(),
     val appOrder: List<String> = emptyList(),
+    val gameApps: Set<String> = emptySet(),
+    val nonGameApps: Set<String> = emptySet(),
     val lastSeenVersion: String? = null,
     val libraryRecentSearches: List<String> = emptyList(),
     val recommendedGameIds: List<Long> = emptyList(),
@@ -71,6 +73,8 @@ class AppPreferencesRepository @Inject constructor(
         val SECONDARY_HOME_APPS = stringPreferencesKey("secondary_home_apps")
         val VISIBLE_SYSTEM_APPS = stringPreferencesKey("visible_system_apps")
         val APP_ORDER = stringPreferencesKey("app_order")
+        val GAME_APPS = stringPreferencesKey("game_apps")
+        val NON_GAME_APPS = stringPreferencesKey("non_game_apps")
         val PLATFORM_ORDER_CUSTOMISED = booleanPreferencesKey("platform_order_customised")
         val LAST_SEEN_VERSION = stringPreferencesKey("last_seen_version")
         val LIBRARY_RECENT_SEARCHES = stringPreferencesKey("library_recent_searches")
@@ -124,6 +128,8 @@ class AppPreferencesRepository @Inject constructor(
                 ?.split(",")
                 ?.filter { it.isNotBlank() }
                 ?: emptyList(),
+            gameApps = parseDockPins(prefs[Keys.GAME_APPS]).toSet(),
+            nonGameApps = parseDockPins(prefs[Keys.NON_GAME_APPS]).toSet(),
             lastSeenVersion = prefs[Keys.LAST_SEEN_VERSION],
             libraryRecentSearches = prefs[Keys.LIBRARY_RECENT_SEARCHES]
                 ?.split(",")
@@ -290,6 +296,21 @@ class AppPreferencesRepository @Inject constructor(
         dataStore.edit { prefs ->
             if (order.isEmpty()) prefs.remove(Keys.APP_ORDER)
             else prefs[Keys.APP_ORDER] = order.joinToString(",")
+        }
+    }
+
+    /**
+     * Stores the Apps page arrangement in one write: [order] for every app, [gameApps] for apps
+     * the player moved into Games, [nonGameApps] for apps the player moved out of it.
+     */
+    suspend fun setAppArrangement(order: List<String>, gameApps: Set<String>, nonGameApps: Set<String>) {
+        dataStore.edit { prefs ->
+            if (order.isEmpty()) prefs.remove(Keys.APP_ORDER)
+            else prefs[Keys.APP_ORDER] = order.joinToString(",")
+            if (gameApps.isEmpty()) prefs.remove(Keys.GAME_APPS)
+            else prefs[Keys.GAME_APPS] = gameApps.joinToString(",")
+            if (nonGameApps.isEmpty()) prefs.remove(Keys.NON_GAME_APPS)
+            else prefs[Keys.NON_GAME_APPS] = nonGameApps.joinToString(",")
         }
     }
 

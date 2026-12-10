@@ -21,8 +21,8 @@ import androidx.compose.material.icons.filled.GroupAdd
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Save
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -65,12 +65,12 @@ private fun StreamLaunchContent(state: StreamLaunchUiState, controller: StreamLa
     Column(modifier = Modifier.width(Dimens.modalWidthLg).padding(Dimens.spacingLg)) {
         Text(
             text = stringResource(R.string.stream_launch_title, state.containerLabel),
-            style = MaterialTheme.typography.titleMedium,
+            style = LocalArgosyType.current.sectionTitle,
             color = theme.textPrimary
         )
         Text(
             text = state.title,
-            style = MaterialTheme.typography.bodyMedium,
+            style = LocalArgosyType.current.body,
             color = theme.textSecondary
         )
         Spacer(Modifier.height(Dimens.spacingMd))
@@ -101,6 +101,7 @@ private fun StreamLaunchContent(state: StreamLaunchUiState, controller: StreamLa
                     label = stringResource(row.labelRes()),
                     icon = row.icon(),
                     focused = state.focusedRow == row,
+                    destructive = row == StreamLaunchRow.FRESH_CARD,
                     onClick = {
                         controller.focusRow(row)
                         controller.activate(row)
@@ -218,7 +219,7 @@ private fun Progress(label: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         BusyIndicator(modifier = Modifier.size(Dimens.iconSm))
         Spacer(Modifier.width(Dimens.spacingSm))
-        Text(text = label, style = MaterialTheme.typography.bodyMedium, color = theme.textSecondary)
+        Text(text = label, style = LocalArgosyType.current.body, color = theme.textSecondary)
     }
 }
 
@@ -226,7 +227,7 @@ private fun Progress(label: String) {
 private fun BodyText(text: String) {
     Text(
         text = text,
-        style = MaterialTheme.typography.bodyMedium,
+        style = LocalArgosyType.current.body,
         color = LocalArgosyTheme.current.textSecondary,
         modifier = Modifier.padding(bottom = Dimens.spacingXs)
     )

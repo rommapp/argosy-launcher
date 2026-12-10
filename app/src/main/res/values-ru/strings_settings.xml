@@ -402,7 +402,6 @@
     <string name="settings_interface_section_recaps">Итоги</string>
     <string name="settings_presentation_layout_title">Макет</string>
     <string name="settings_presentation_layout_cinematic">Кино</string>
-    <string name="settings_presentation_layout_journal">Дневник</string>
     <string name="settings_presentation_layout_logo">Только логотип</string>
     <string name="settings_presentation_section_background">Фон</string>
     <string name="settings_presentation_section_artwork">Обложка</string>

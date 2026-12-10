@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Saves as a drawer, wide</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Victor+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1280px; height: 720px; position: relative; overflow: hidden; background: #08090C; color: #F2F3F5; font-family: 'Hanken Grotesk',system-ui, sans-serif">
+<svg aria-hidden="true" width="1280" height="720" viewBox="0 0 1280 720" style="position: absolute; left: 0; top: 0">
+<rect width="1280" height="720" fill="#1B2A3A"></rect>
+<circle cx="520" cy="230" r="150" fill="#E3B26A"></circle>
+<polygon points="180,500 440,220 680,500" fill="#2A4A66"></polygon>
+<rect y="500" width="1280" height="220" fill="#10202F"></rect>
+</svg>
+<div style="position: absolute; left: 0; top: 0; width: 1280px; height: 720px; background: rgba(8,9,12,0.7)"></div>
+
+<div style="position: absolute; left: 48px; top: 70px; width: 600px; display: flex; flex-direction: column; gap: 6px; opacity: 0.6">
+<span style="font-size: 22px; font-weight: 400; color: rgba(242,243,245,0.85)">Ember Vale</span>
+<span style="font-size: 60px; line-height: 1; font-weight: 700; letter-spacing: -0.02em">The Long Winter</span>
+</div>
+
+<div style="position: absolute; right: 0; top: 0; width: 496px; height: 720px; box-sizing: border-box; padding: 22px 22px 0 22px; background: #101218; display: flex; flex-direction: column; gap: 9px">
+<div style="display: flex; align-items: center; gap: 14px">
+<div style="width: 44px; height: 58px; flex: none; border-radius: 6px; background: #1B2A3A; position: relative; overflow: hidden"><span style="position: absolute; right: 6px; top: 8px; width: 18px; height: 18px; border-radius: 50%; background: #E3B26A"></span></div>
+<div style="display: flex; flex-direction: column; gap: 4px; flex-grow: 1">
+<h1 style="margin: 0; font-size: 26px; line-height: 1; font-weight: 700">Saves</h1>
+<div style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: rgba(242,243,245,0.85)">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6FD08C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8" stroke-dasharray="22 3.133" transform="rotate(225 12 12)"></circle><path d="M8.6 12.2l2.4 2.4 4.6-4.8"></path></svg>
+<span>Synced and up to date on 3 devices</span>
+</div>
+</div>
+</div>
+
+<div style="display: flex; align-items: center; gap: 8px">
+<div style="display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: #08090C">
+<button style="height: 34px; padding: 0 16px; border: 0; border-radius: 999px; background: {{accent}}; color: #05221B; font-family: inherit; font-size: 14px; font-weight: 700">Main</button>
+<button style="height: 34px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent; color: rgba(242,243,245,0.85); font-family: inherit; font-size: 14px; font-weight: 600">Speedrun</button>
+<button style="display: flex; align-items: center; gap: 6px; height: 34px; box-sizing: border-box; padding: 0 14px 0 10px; border: 1px dashed #5B6272; border-radius: 999px; background: transparent; color: rgba(242,243,245,0.85); font-family: inherit; font-size: 14px; font-weight: 600"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3v10M3 8h10"></path></svg>New</button>
+</div>
+</div>
+
+<div style="position: relative; display: flex; flex-direction: column; gap: 6px">
+<div style="position: absolute; left: 15px; top: 34px; width: 2px; height: 332px; background: #2B2F3B"></div>
+
+<div style="position: relative; display: flex; gap: 14px; padding: 12px 12px 12px 34px; border-radius: 10px; background: #343A48">
+<span style="position: absolute; left: 9px; top: 20px; width: 14px; height: 14px; border-radius: 50%; background: {{accent}}"></span>
+<div style="display: flex; flex-direction: column; gap: 5px; flex-grow: 1; min-width: 0">
+<div style="display: flex; align-items: baseline; gap: 10px"><span style="font-size: 17px; font-weight: 700">Today, 8:02 AM</span><span style="font-size: 13px; font-weight: 600; color: {{accent}}">Current</span></div>
+<span style="font-size: 14px; color: rgba(242,243,245,0.85)">1h 25m in</span>
+<span style="align-self: flex-start; padding: 4px 12px; border-radius: 999px; background: #1D2029; font-size: 13px; font-weight: 600">This device <span style="color: rgba(242,243,245,0.7)">•</span> Nova</span>
+<div style="display: flex; gap: 14px; margin-top: 2px; font-size: 13px; font-weight: 600">
+<span style="display: flex; align-items: center; gap: 6px"><svg role="img" aria-label="Select" width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="#C9CEDA" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><rect x="2" y="2" width="10" height="8" rx="1.5"></rect><path d="M6 10v4.5A1.5 1.5 0 0 0 7.5 16h7a1.5 1.5 0 0 0 1.5-1.5v-6A1.5 1.5 0 0 0 14.5 7H12"></path></svg>Options</span>
+<span style="display: flex; align-items: center; gap: 6px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 18 18"><circle cx="9" cy="3" r="2.6" fill="#F2F3F5" opacity="0.3"></circle><circle cx="15" cy="9" r="2.6" fill="#F2F3F5" opacity="0.3"></circle><circle cx="3" cy="9" r="2.6" fill="#F2F3F5"></circle><circle cx="9" cy="15" r="2.6" fill="#F2F3F5" opacity="0.3"></circle></svg>Pin</span>
+</div>
+</div>
+<div style="width: 128px; height: 72px; flex: none; border-radius: 8px; background: #2A4A66; position: relative; overflow: hidden"><span style="position: absolute; left: 14px; bottom: 0; width: 60px; height: 34px; background: #10202F"></span><span style="position: absolute; right: 14px; top: 10px; width: 22px; height: 22px; border-radius: 50%; background: #E3B26A"></span></div>
+</div>
+
+<div style="position: relative; display: flex; gap: 14px; align-items: center; padding: 10px 12px 10px 34px; border-radius: 10px">
+<span style="position: absolute; left: 11px; top: 18px; width: 10px; height: 10px; border-radius: 50%; background: #5B6272"></span>
+<div style="display: flex; flex-direction: column; gap: 3px; flex-grow: 1">
+<span style="font-size: 16px; font-weight: 600">Yesterday, 9:40 PM</span>
+<span style="font-size: 14px; color: rgba(242,243,245,0.85)">1h 02m in</span>
+</div>
+<span style="padding: 4px 12px; border-radius: 999px; background: #1D2029; font-size: 13px; font-weight: 600">Thor</span>
+</div>
+<div style="position: relative; height: 30px; padding-left: 38px; display: flex; align-items: center"><span style="position: absolute; left: 15px; top: 14px; width: 20px; height: 24px; border-left: 2px solid #5B6272; border-top: 2px solid #5B6272; border-top-left-radius: 12px; box-sizing: border-box"></span><span style="padding: 3px 12px; border-radius: 999px; background: #1D2029; font-size: 13px; font-weight: 600">To Hard mode</span></div>
+
+<div style="position: relative; display: flex; gap: 14px; align-items: center; padding: 10px 12px 10px 34px; border-radius: 10px">
+<span style="position: absolute; left: 11px; top: 18px; width: 10px; height: 10px; border-radius: 50%; background: #5B6272"></span>
+<div style="display: flex; flex-direction: column; gap: 3px; flex-grow: 1">
+<span style="font-size: 16px; font-weight: 600">Nov 3, 7:15 PM</span>
+<span style="font-size: 14px; color: rgba(242,243,245,0.85)">0h 50m in · pinned</span>
+</div>
+<div style="width: 96px; height: 54px; flex: none; border-radius: 8px; background: #3F6B4A"></div>
+</div>
+
+<div style="position: relative; display: flex; gap: 14px; align-items: center; padding: 10px 12px 10px 34px; border-radius: 10px">
+<span style="position: absolute; left: 11px; top: 18px; width: 10px; height: 10px; border-radius: 50%; background: #101218; border: 2px solid #5B6272; box-sizing: border-box"></span>
+<div style="display: flex; flex-direction: column; gap: 3px; flex-grow: 1">
+<span style="font-size: 16px; font-weight: 600; color: rgba(242,243,245,0.7)">Nov 2, 10:05 PM</span>
+<span style="font-size: 14px; color: rgba(242,243,245,0.7)">0h 55m in · saved over</span>
+</div>
+</div>
+
+<div style="position: relative; display: flex; gap: 14px; align-items: center; padding: 10px 12px 10px 34px; border-radius: 10px">
+<span style="position: absolute; left: 11px; top: 18px; width: 10px; height: 10px; border-radius: 50%; background: #5B6272"></span>
+<div style="display: flex; flex-direction: column; gap: 3px; flex-grow: 1">
+<span style="font-size: 16px; font-weight: 600">Nov 2, 8:30 PM</span>
+<span style="font-size: 14px; color: rgba(242,243,245,0.85)">0h 40m in</span>
+</div>
+</div>
+<div style="position: relative; height: 30px; padding-left: 38px; display: flex; align-items: center"><span style="position: absolute; left: 15px; top: -10px; width: 20px; height: 26px; border-left: 2px solid #5B6272; border-bottom: 2px solid #5B6272; border-bottom-left-radius: 12px; box-sizing: border-box"></span><span style="padding: 3px 12px; border-radius: 999px; background: #1D2029; font-size: 13px; font-weight: 600">From Speedrun</span></div>
+</div>
+
+<div style="display: flex; align-items: center; gap: 12px; margin-top: 4px">
+<span style="font-size: 13px; font-weight: 600; color: rgba(242,243,245,0.85)">Backups</span>
+<div style="flex-grow: 1; height: 1px; background: rgba(255,255,255,0.1)"></div>
+</div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border-radius: 10px; background: #14161C">
+<div style="display: flex; flex-direction: column; gap: 3px">
+<span style="font-size: 16px; font-weight: 600">Backup from Jun 1</span>
+<span style="font-size: 14px; color: rgba(242,243,245,0.85)">Not part of a playthrough</span>
+</div>
+<span style="font-size: 14px; font-weight: 600; color: rgba(242,243,245,0.85)">Add to a playthrough</span>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#5FD4B8","options":["#5FD4B8","#8FB4FF","#F2B45A","#F29BB4"]},"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+renderVals() {
+return { accent: this.props.accent ?? '#5FD4B8' };
+}
+}
+</script>
+</body>
+</html>

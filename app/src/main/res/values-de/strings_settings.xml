@@ -403,7 +403,6 @@
     <string name="settings_interface_section_recaps">Rückblicke</string>
     <string name="settings_presentation_layout_title">Layout</string>
     <string name="settings_presentation_layout_cinematic">Kino</string>
-    <string name="settings_presentation_layout_journal">Journal</string>
     <string name="settings_presentation_layout_logo">Nur Logo</string>
     <string name="settings_presentation_section_background">Hintergrund</string>
     <string name="settings_presentation_section_artwork">Bildmaterial</string>

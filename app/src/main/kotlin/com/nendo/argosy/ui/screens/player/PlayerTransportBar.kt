@@ -43,7 +43,6 @@ import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material.icons.filled.Subtitles
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -62,6 +61,7 @@ import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.util.clickableNoFocus
 
 private const val SCRUB_TRACK_UNPLAYED_ALPHA = 0.35f
@@ -119,7 +119,7 @@ private fun FocusCaption(state: PlayerUiState) {
     val theme = LocalArgosyTheme.current
     Text(
         text = state.focusCaption(),
-        style = MaterialTheme.typography.labelMedium,
+        style = LocalArgosyType.current.caption,
         color = theme.textSecondary,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis
@@ -212,7 +212,7 @@ private fun ScrubBand(
     ) {
         Text(
             text = formatPlaybackTime(state.previewPositionMs),
-            style = MaterialTheme.typography.labelMedium,
+            style = LocalArgosyType.current.caption,
             color = if (focused) theme.accent else theme.textSecondary
         )
         ScrubTrack(
@@ -225,7 +225,7 @@ private fun ScrubBand(
         )
         Text(
             text = formatPlaybackTime(state.durationMs),
-            style = MaterialTheme.typography.labelMedium,
+            style = LocalArgosyType.current.caption,
             color = theme.textSecondary
         )
     }
@@ -396,7 +396,7 @@ private fun TransportButton(
         if (label != null) {
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelMedium,
+                style = LocalArgosyType.current.caption,
                 color = tint,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis

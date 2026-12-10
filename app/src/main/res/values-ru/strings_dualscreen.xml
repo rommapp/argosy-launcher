@@ -16,6 +16,11 @@
     <string name="dual_dashboard_rail_trophies">Трофеи</string>
     <string name="dual_dashboard_rail_manual">Руководство</string>
     <string name="dual_dashboard_rail_guide">Гайд</string>
+    <string name="dual_dashboard_rail_device">Device</string>
+    <string name="dual_dashboard_device_screen">Screen %1$d</string>
+    <string name="dual_dashboard_device_brightness">Brightness</string>
+    <string name="dual_dashboard_device_volume">Volume</string>
+    <string name="dual_dashboard_device_level">%1$d%%</string>
     <string name="dual_dashboard_rail_cheats">Читы</string>
     <string name="dual_dashboard_rail_settings">Настройки</string>
     <string name="dual_dashboard_rail_quit">Выйти</string>
@@ -471,7 +476,5 @@
     <string name="dual_showcase_running_in">Запущена в %1$s</string>
     <string name="dual_showcase_saving">Сохранение</string>
     <string name="dual_showcase_running_with_time">В игре %1$s</string>
-    <string name="dual_showcase_journey_header">Ваш прогресс</string>
-    <string name="dual_showcase_journey_main">Основной сюжет %1$s</string>
     <string name="dual_showcase_completionist">Полное прохождение %1$s</string>
 </resources>

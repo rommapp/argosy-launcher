@@ -1633,6 +1633,30 @@
     <string name="ui_quick_settings_music_playlist_owner">by %1$s</string>
     <!-- Description of the marker on the list row that is currently playing. -->
     <string name="ui_quick_settings_music_now_playing">Now playing</string>
+    <!-- Music page row that opens the view for adding music to the play queue. Verb phrase. -->
+    <string name="ui_quick_settings_music_add_tracks_row">Add Tracks</string>
+    <!-- Heading of the view for adding music to the play queue. Verb phrase. -->
+    <string name="ui_quick_settings_music_add_tracks_title">Add Tracks</string>
+    <!-- Button in the Add Tracks view that opens the Music screen. Verb phrase; Music is the screen name. -->
+    <string name="ui_quick_settings_music_open_music">Open Music</string>
+    <!-- Placeholder inside the search box of the Add Tracks view. Verb phrase. -->
+    <string name="ui_quick_settings_music_search_music">Search music</string>
+    <!-- Group heading over recently played music in the Add Tracks view. -->
+    <string name="ui_quick_settings_music_recent">Recent</string>
+    <!-- Group heading over search results in the Add Tracks view. Noun, plural. -->
+    <string name="ui_quick_settings_music_results">Results</string>
+    <!-- Search result filter in the Add Tracks view: every kind of result. -->
+    <string name="ui_quick_settings_music_kind_all">All</string>
+    <!-- Search result filter in the Add Tracks view. Noun, plural. -->
+    <string name="ui_quick_settings_music_kind_albums">Albums</string>
+    <!-- Search result filter in the Add Tracks view. Noun, plural. -->
+    <string name="ui_quick_settings_music_kind_artists">Artists</string>
+    <!-- Search result filter in the Add Tracks view. Noun, plural. -->
+    <string name="ui_quick_settings_music_kind_playlists">Playlists</string>
+    <!-- Shown in the Add Tracks view when a search finds nothing. -->
+    <string name="ui_quick_settings_music_no_results">No results</string>
+    <!-- Music page group heading over the list of queued songs. -->
+    <string name="ui_quick_settings_music_up_next_header">Up Next</string>
     <!-- Description of the back arrow at the top of a music list. Verb. -->
     <string name="ui_quick_settings_music_back">Back</string>
     <!-- Number of songs in a playlist or soundtrack. -->

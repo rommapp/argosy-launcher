@@ -5,10 +5,7 @@ import android.net.Uri
 import android.provider.Settings
 import android.util.Log
 import android.widget.Toast
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import com.nendo.argosy.ui.util.clickableNoFocus
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,27 +18,17 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Devices
-import androidx.compose.material.icons.filled.Tv
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Android
 import androidx.compose.material.icons.filled.SwapVert
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material.icons.outlined.Devices
-import androidx.compose.material.icons.outlined.Home
-import com.nendo.argosy.ui.primitives.BusyIndicator
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -53,41 +40,46 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.ui.platform.LocalLifecycleOwner
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import coil.compose.AsyncImage
 import coil.compose.SubcomposeAsyncImage
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.coil.AppIconData
-import com.nendo.argosy.ui.input.LocalInputDispatcher
-import com.nendo.argosy.ui.input.ModalPresenceEffect
-import com.nendo.argosy.ui.navigation.Screen
-import com.nendo.argosy.ui.components.AppContextMenuItem
-import com.nendo.argosy.ui.components.AppMenuRow
+import com.nendo.argosy.ui.components.AppMenuItemRow
 import com.nendo.argosy.ui.components.FooterHints
-import com.nendo.argosy.ui.components.NavBarClearanceSpacer
 import com.nendo.argosy.ui.components.InputButton
-import com.nendo.argosy.ui.components.Scrim
+import com.nendo.argosy.ui.components.Modal
+import com.nendo.argosy.ui.components.NavBarClearanceSpacer
 import com.nendo.argosy.ui.components.animateScrollToItemCentered
 import com.nendo.argosy.ui.components.liftedReorderHints
+import com.nendo.argosy.ui.input.LocalInputDispatcher
+import com.nendo.argosy.ui.navigation.Screen
+import com.nendo.argosy.ui.primitives.ActionButton
+import com.nendo.argosy.ui.primitives.BusyIndicator
+import com.nendo.argosy.ui.primitives.FocusIndicators
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.primitives.InputGlyph
-import androidx.compose.ui.graphics.lerp
+import com.nendo.argosy.ui.primitives.OptionItem
+import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.generated.ColorTokens
+import com.nendo.argosy.ui.theme.LocalArgosyType
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.reducedMotion
-import androidx.compose.ui.platform.LocalConfiguration
+import com.nendo.argosy.ui.util.clickableNoFocus
 import kotlinx.coroutines.launch
 
 @Composable
@@ -133,12 +125,22 @@ fun AppsScreen(
         }
     }
 
+    val showsGamesHeader = uiState.gameCount > 0 || uiState.isReorderMode
+    val showsAppsHeader = uiState.apps.size > uiState.gameCount || uiState.isReorderMode
     val reduced = reducedMotion()
-    LaunchedEffect(uiState.focusedIndex) {
+    LaunchedEffect(uiState.focusedIndex, uiState.gameCount, showsGamesHeader, showsAppsHeader) {
         if (uiState.apps.isNotEmpty()) {
             isProgrammaticScroll = true
             scope.launch {
-                gridState.animateScrollToItemCentered(uiState.focusedIndex.coerceIn(0, uiState.apps.lastIndex), reduced)
+                gridState.animateScrollToItemCentered(
+                    appsGridItemIndex(
+                        index = uiState.focusedIndex.coerceIn(0, uiState.apps.lastIndex),
+                        gameCount = uiState.gameCount,
+                        showsGamesHeader = showsGamesHeader,
+                        showsAppsHeader = showsAppsHeader
+                    ),
+                    reduced
+                )
                 isProgrammaticScroll = false
             }
         }
@@ -180,268 +182,313 @@ fun AppsScreen(
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(Dimens.spacingLg)
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = when {
-                            uiState.isReorderMode -> stringResource(R.string.library_apps_title_reorder)
-                            uiState.showHiddenApps -> stringResource(R.string.library_apps_title_hidden)
-                            else -> stringResource(R.string.library_apps_title)
-                        },
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    if (uiState.isReorderMode) {
-                        Spacer(modifier = Modifier.width(Dimens.spacingMd))
-                        InputGlyph(button = InputButton.A)
-                        Spacer(modifier = Modifier.width(Dimens.spacingXs))
-                        Text(
-                            text = stringResource(R.string.library_apps_reorder_hint),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-            }
+    Column(modifier = Modifier.fillMaxSize()) {
+        AppsHeader(uiState = uiState, onPress = viewModel::pressHeaderButton)
 
-            when {
-                uiState.isLoading -> {
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxWidth(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        BusyIndicator(modifier = Modifier.size(Dimens.spacingXxl))
-                    }
-                }
-                uiState.apps.isEmpty() -> {
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxWidth(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = stringResource(R.string.library_apps_empty),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-                else -> {
-                    LazyVerticalGrid(
-                        columns = GridCells.Fixed(uiState.columnsCount),
-                        state = gridState,
-                        contentPadding = PaddingValues(horizontal = Dimens.spacingMd, vertical = Dimens.spacingMd),
-                        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm),
-                        verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm),
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        itemsIndexed(
-                            items = uiState.apps,
-                            key = { _, app -> app.packageName }
-                        ) { index, app ->
-                            AppCard(
-                                packageName = app.packageName,
-                                label = app.label,
-                                isFocused = index == uiState.focusedIndex,
-                                showFocus = !uiState.isTouchMode || uiState.hasSelectedApp,
-                                isReorderMode = uiState.isReorderMode,
-                                onClick = { viewModel.handleAppTap(index) },
-                                onLongClick = { viewModel.handleAppLongPress(index) }
-                            )
-                        }
-                    }
-                }
+        when {
+            uiState.isLoading && uiState.apps.isEmpty() -> CenteredBody {
+                BusyIndicator(modifier = Modifier.size(Dimens.spacingXxl))
             }
-
-            val selectSwapMode = com.nendo.argosy.ui.dualscreen.selectSwapModeState()
-            val selectSwapsRoles = selectSwapMode == com.nendo.argosy.data.preferences.SelectSwapMode.TAP
-            FooterHints(
-                hints = when {
-                    uiState.isReorderMode -> liftedReorderHints(
-                        move = stringResource(R.string.library_apps_hint_move),
-                        cancel = stringResource(R.string.library_apps_hint_cancel),
-                        moveButton = InputButton.DPAD
-                    )
-                    else -> listOf(
-                        InputButton.A to stringResource(
-                            if (selectSwapsRoles) R.string.library_apps_hint_open_hold_options else R.string.library_apps_hint_open
-                        ),
-                        InputButton.B to stringResource(R.string.library_apps_hint_back),
-                        InputButton.Y to stringResource(R.string.library_apps_hint_reorder),
-                        InputButton.SELECT to stringResource(
-                            when (selectSwapMode) {
-                                com.nendo.argosy.data.preferences.SelectSwapMode.TAP ->
-                                    R.string.library_apps_hint_swap_screens
-                                com.nendo.argosy.data.preferences.SelectSwapMode.HOLD ->
-                                    R.string.library_apps_hint_options_hold_swap_screens
-                                null -> R.string.library_apps_hint_options
-                            }
-                        ),
-                        InputButton.X to if (uiState.showHiddenApps) {
-                            stringResource(R.string.library_apps_hint_show_apps)
-                        } else {
-                            stringResource(R.string.library_apps_hint_show_hidden)
-                        }
-                    )
-                },
-                onHintClick = { button ->
-                    if (uiState.isReorderMode) {
-                        when (button) {
-                            InputButton.A -> viewModel.saveReorderAndExit()
-                            InputButton.B -> viewModel.cancelReorderAndExit()
-                            else -> {}
-                        }
-                    } else {
-                        when (button) {
-                            InputButton.A -> uiState.focusedApp?.let { viewModel.launchAppAt(uiState.focusedIndex) }
-                            InputButton.B -> onBack()
-                            InputButton.Y -> viewModel.handleSecondaryAction()
-                            InputButton.SELECT -> if (selectSwapsRoles) {
-                                com.nendo.argosy.DualScreenManagerHolder.instance?.swapRoles()
-                            } else {
-                                viewModel.showContextMenuAt(uiState.focusedIndex)
-                            }
-                            InputButton.X -> viewModel.toggleShowHidden()
-                            else -> {}
-                        }
-                    }
-                }
+            uiState.apps.isEmpty() -> CenteredBody {
+                Text(
+                    text = stringResource(R.string.library_apps_empty),
+                    style = LocalArgosyType.current.body,
+                    color = LocalArgosyTheme.current.textSecondary
+                )
+            }
+            else -> AppsGrid(
+                uiState = uiState,
+                gridState = gridState,
+                showsGamesHeader = showsGamesHeader,
+                showsAppsHeader = showsAppsHeader,
+                onTap = viewModel::handleAppTap,
+                onLongPress = viewModel::handleAppLongPress,
+                modifier = Modifier.weight(1f)
             )
-            NavBarClearanceSpacer()
         }
 
-        if (uiState.showContextMenu) {
-            ModalPresenceEffect()
-            Scrim(
-                color = Color.Black.copy(alpha = 0.6f),
-                modifier = Modifier
-                    .fillMaxSize()
-                    .clickableNoFocus { viewModel.dismissContextMenu() },
-                contentAlignment = Alignment.Center
-            ) {
-                Surface(
-                    shape = RoundedCornerShape(Dimens.radiusContainer),
-                    color = MaterialTheme.colorScheme.surface,
-                    tonalElevation = Dimens.elevationLg,
-                    modifier = Modifier.clickableNoFocus(enabled = false) {}
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .width(280.dp)
-                            .padding(vertical = Dimens.spacingSm)
-                    ) {
-                        Text(
-                            text = uiState.focusedApp?.label ?: "",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.padding(horizontal = Dimens.spacingMd, vertical = Dimens.radiusContainer)
-                        )
+        AppsHints(uiState = uiState, viewModel = viewModel)
+        NavBarClearanceSpacer()
+    }
 
-                        uiState.contextMenuItems.forEachIndexed { index, row ->
-                            if (row is AppMenuRow.Action && row.item == AppContextMenuItem.UNINSTALL) {
-                                HorizontalDivider(
-                                    modifier = Modifier.padding(vertical = Dimens.spacingSm),
-                                    color = MaterialTheme.colorScheme.outlineVariant
-                                )
-                            }
-                            com.nendo.argosy.ui.components.AppMenuItemRow(
-                                row = row,
-                                isFocused = index == uiState.contextMenuFocusIndex,
-                                isAppHidden = uiState.focusedApp?.isHidden ?: false,
-                                isOnHome = uiState.focusedApp?.isOnHome ?: false,
-                                isOnSecondaryHome = uiState.focusedApp?.isOnSecondaryHome ?: false,
-                                reorderLabel = R.string.library_apps_menu_reorder,
-                                onClick = {
-                                    viewModel.selectContextMenuItem(index)
-                                }
-                            )
-                        }
-                    }
+    val menuApp = uiState.focusedApp
+    if (uiState.showContextMenu && menuApp != null) {
+        Modal(title = menuApp.label, onDismiss = viewModel::dismissContextMenu) {
+            uiState.contextMenuItems.forEachIndexed { index, row ->
+                AppMenuItemRow(
+                    row = row,
+                    isFocused = index == uiState.contextMenuFocusIndex,
+                    isOnHome = menuApp.isOnHome,
+                    isOnSecondaryHome = menuApp.isOnSecondaryHome,
+                    onClick = { viewModel.selectContextMenuItem(index) }
+                )
+            }
+        }
+    }
+
+    uiState.systemPicker?.let { picker ->
+        SystemAppsModal(
+            picker = picker,
+            onToggle = viewModel::toggleSystemApp,
+            onDismiss = viewModel::dismissSystemApps
+        )
+    }
+}
+
+@Composable
+private fun AppsHeader(uiState: AppsUiState, onPress: (AppsHeaderButton) -> Unit) {
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(Dimens.spacingLg),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
+    ) {
+        Text(
+            text = stringResource(
+                if (uiState.isReorderMode) R.string.library_apps_title_reorder else R.string.library_apps_title
+            ),
+            style = type.screenTitle,
+            color = theme.textPrimary
+        )
+        if (uiState.isReorderMode) {
+            InputGlyph(button = InputButton.A)
+            Text(
+                text = stringResource(R.string.library_apps_reorder_hint),
+                style = type.body,
+                color = theme.textSecondary
+            )
+            return@Row
+        }
+        Spacer(modifier = Modifier.weight(1f))
+        ActionButton(
+            label = stringResource(R.string.library_apps_header_system_apps),
+            onClick = { onPress(AppsHeaderButton.SYSTEM_APPS) },
+            focused = uiState.headerFocus == AppsHeaderButton.SYSTEM_APPS,
+            icon = Icons.Default.Android
+        )
+        ActionButton(
+            label = stringResource(R.string.library_apps_hint_reorder),
+            onClick = { onPress(AppsHeaderButton.REORDER) },
+            focused = uiState.headerFocus == AppsHeaderButton.REORDER,
+            enabled = uiState.apps.isNotEmpty(),
+            icon = Icons.Default.SwapVert
+        )
+    }
+}
+
+@Composable
+private fun androidx.compose.foundation.layout.ColumnScope.CenteredBody(content: @Composable () -> Unit) {
+    Box(
+        modifier = Modifier
+            .weight(1f)
+            .fillMaxWidth(),
+        contentAlignment = Alignment.Center
+    ) {
+        content()
+    }
+}
+
+@Composable
+private fun AppsGrid(
+    uiState: AppsUiState,
+    gridState: LazyGridState,
+    showsGamesHeader: Boolean,
+    showsAppsHeader: Boolean,
+    onTap: (Int) -> Unit,
+    onLongPress: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val apps = uiState.apps
+    val gameCount = uiState.gameCount
+    val showFocus = uiState.headerFocus == null && (!uiState.isTouchMode || uiState.hasSelectedApp)
+    LazyVerticalGrid(
+        columns = GridCells.Fixed(uiState.columnsCount),
+        state = gridState,
+        contentPadding = PaddingValues(horizontal = Dimens.spacingLg, vertical = Dimens.spacingSm),
+        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm),
+        verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm),
+        modifier = modifier
+    ) {
+        if (showsGamesHeader) {
+            item(key = GAMES_HEADER_KEY, span = { GridItemSpan(maxLineSpan) }) {
+                AppsGroupHeader(title = stringResource(R.string.library_apps_group_games), count = gameCount)
+            }
+        }
+        items(count = gameCount, key = { apps[it].packageName }) { index ->
+            AppCard(
+                app = apps[index],
+                isFocused = index == uiState.focusedIndex && showFocus,
+                onClick = { onTap(index) },
+                onLongClick = { onLongPress(index) },
+                modifier = Modifier.animateItem()
+            )
+        }
+        if (showsAppsHeader) {
+            item(key = APPS_HEADER_KEY, span = { GridItemSpan(maxLineSpan) }) {
+                AppsGroupHeader(
+                    title = stringResource(R.string.library_apps_group_apps),
+                    count = apps.size - gameCount
+                )
+            }
+        }
+        items(count = apps.size - gameCount, key = { apps[gameCount + it].packageName }) { offset ->
+            val index = gameCount + offset
+            AppCard(
+                app = apps[index],
+                isFocused = index == uiState.focusedIndex && showFocus,
+                onClick = { onTap(index) },
+                onLongClick = { onLongPress(index) },
+                modifier = Modifier.animateItem()
+            )
+        }
+    }
+}
+
+@Composable
+private fun AppsGroupHeader(title: String, count: Int) {
+    GroupHeader(title = title, modifier = Modifier.padding(top = Dimens.spacingSm)) {
+        Text(
+            text = count.toString(),
+            style = LocalArgosyType.current.fact,
+            color = LocalArgosyTheme.current.textFaint
+        )
+    }
+}
+
+@Composable
+private fun AppsHints(uiState: AppsUiState, viewModel: AppsViewModel) {
+    val focusedApp = uiState.focusedApp
+    val hints = when {
+        uiState.isReorderMode -> liftedReorderHints(
+            move = stringResource(R.string.library_apps_hint_move),
+            cancel = stringResource(R.string.library_apps_hint_cancel),
+            moveButton = InputButton.DPAD
+        )
+        focusedApp != null && uiState.headerFocus == null -> listOf(
+            InputButton.Y to stringResource(
+                if (focusedApp.isOnHome) {
+                    R.string.library_apps_hint_remove_from_home
+                } else {
+                    R.string.library_apps_hint_add_to_home
                 }
+            )
+        )
+        else -> emptyList()
+    }
+    FooterHints(
+        hints = hints,
+        forced = uiState.isReorderMode,
+        onHintClick = { button ->
+            when {
+                uiState.isReorderMode && button == InputButton.A -> viewModel.saveReorderAndExit()
+                uiState.isReorderMode && button == InputButton.B -> viewModel.cancelReorderAndExit()
+                button == InputButton.Y -> viewModel.toggleFocusedAppOnHome()
+                else -> Unit
+            }
+        }
+    )
+}
+
+@Composable
+private fun SystemAppsModal(
+    picker: SystemAppsPicker,
+    onToggle: (Int) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val listState = rememberLazyListState()
+    val reduced = reducedMotion()
+    LaunchedEffect(picker.focusIndex) {
+        if (picker.focusIndex in picker.apps.indices) {
+            listState.animateScrollToItemCentered(picker.focusIndex, reduced)
+        }
+    }
+    Modal(title = stringResource(R.string.library_apps_system_title), onDismiss = onDismiss) {
+        if (picker.apps.isEmpty()) {
+            Text(
+                text = stringResource(R.string.library_apps_system_empty),
+                style = LocalArgosyType.current.body,
+                color = LocalArgosyTheme.current.textSecondary,
+                modifier = Modifier.padding(Dimens.spacingMd)
+            )
+            return@Modal
+        }
+        LazyColumn(state = listState, modifier = Modifier.weight(1f, fill = false)) {
+            items(count = picker.apps.size, key = { picker.apps[it].packageName }) { index ->
+                val entry = picker.apps[index]
+                OptionItem(
+                    label = entry.label,
+                    labelMaxLines = 1,
+                    isFocused = index == picker.focusIndex,
+                    isSelected = entry.isListed,
+                    leading = {
+                        AsyncImage(
+                            model = AppIconData(entry.packageName),
+                            contentDescription = null,
+                            modifier = Modifier
+                                .size(Dimens.iconLg)
+                                .clip(RoundedCornerShape(Dimens.radiusSmall))
+                        )
+                    },
+                    onClick = { onToggle(index) }
+                )
             }
         }
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun AppCard(
-    packageName: String,
-    label: String,
+    app: AppUi,
     isFocused: Boolean,
-    showFocus: Boolean = true,
-    modifier: Modifier = Modifier,
-    isReorderMode: Boolean = false,
-    onClick: () -> Unit = {},
-    onLongClick: () -> Unit = {}
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
-    val effectiveFocused = isFocused && showFocus
-    val backgroundColor = if (effectiveFocused) {
-        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.15f)
-    } else {
-        Color.Transparent
-    }
-
-    val borderModifier = if (effectiveFocused && isReorderMode) {
-        Modifier.border(
-            width = 2.dp,
-            color = MaterialTheme.colorScheme.primary,
-            shape = RoundedCornerShape(Dimens.radiusControl)
-        )
-    } else {
-        Modifier
-    }
-
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
+    val shape = RoundedCornerShape(Dimens.radiusContainer)
     Column(
         modifier = modifier
-            .then(borderModifier)
-            .clip(RoundedCornerShape(Dimens.radiusControl))
+            .height(ComponentDefaults.AppsGrid.tileHeightDp.dp)
+            .clip(shape)
+            .argosyFocusIndicators(focused = isFocused, indicators = FocusIndicators.ListRow, shape = shape)
             .clickableNoFocus(onClick = onClick, onLongClick = onLongClick)
-            .background(backgroundColor)
-            .padding(Dimens.radiusContainer),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .padding(horizontal = Dimens.spacingSm),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm, Alignment.CenterVertically)
     ) {
         SubcomposeAsyncImage(
-            model = AppIconData(packageName),
-            contentDescription = label,
-            modifier = Modifier.size(64.dp),
+            model = AppIconData(app.packageName),
+            contentDescription = null,
+            modifier = Modifier.size(ComponentDefaults.AppsGrid.iconSizeDp.dp),
             error = {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(
-                            MaterialTheme.colorScheme.surfaceVariant,
-                            RoundedCornerShape(8.dp)
-                        ),
+                        .background(theme.surfaceRaised, RoundedCornerShape(Dimens.radiusControl)),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = label.take(1).uppercase(),
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        text = app.label.take(1).uppercase(),
+                        style = type.sectionTitle,
+                        color = theme.textSecondary
                     )
                 }
             }
         )
-
-        Spacer(modifier = Modifier.height(Dimens.spacingSm))
-
         Text(
-            text = label,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurface,
+            text = app.label,
+            style = type.body.copy(fontWeight = if (isFocused) FontWeight.Bold else FontWeight.Normal),
+            color = if (isFocused) theme.textPrimary else theme.textSecondary,
             textAlign = TextAlign.Center,
-            maxLines = 2,
+            maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
     }
 }
+
+private const val GAMES_HEADER_KEY = "apps-header-games"
+private const val APPS_HEADER_KEY = "apps-header-apps"

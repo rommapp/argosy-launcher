@@ -2,245 +2,140 @@ package com.nendo.argosy.ui.screens.doodle
 
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
+
 class DoodleInputHandler(
     private val viewModel: DoodleViewModel,
     private val onNavigateBack: () -> Unit
 ) : InputHandler {
 
-    override fun onUp(): InputResult {
-        val state = viewModel.uiState.value
-        return when {
-            state.showGamePicker && !state.gamePickerSearchFocused -> {
-                if (state.gamePickerFocusIndex == 0) {
-                    viewModel.focusGamePickerSearch()
-                } else {
-                    viewModel.moveGamePickerFocus(-1)
-                }
-                InputResult.HANDLED
+    private fun moveInModal(state: DoodleUiState, move: DoodleMove): Boolean {
+        if (!state.anyModal) return false
+        val delta = when (move) {
+            DoodleMove.UP -> -1
+            DoodleMove.DOWN -> 1
+            else -> return true
+        }
+        when {
+            state.showGamePicker && delta > 0 && state.gamePickerSearchFocused -> viewModel.focusGamePickerList()
+            state.showGamePicker && delta < 0 && !state.gamePickerSearchFocused && state.gamePickerFocusIndex == 0 ->
+                viewModel.focusGamePickerSearch()
+            state.showGamePicker -> if (!state.gamePickerSearchFocused) viewModel.moveGamePickerFocus(delta)
+            else -> viewModel.moveDiscardDialogFocus(delta)
+        }
+        return true
+    }
+
+    private fun moveInSection(state: DoodleUiState, move: DoodleMove): Boolean {
+        val dx = when (move) {
+            DoodleMove.LEFT -> -1
+            DoodleMove.RIGHT -> 1
+            else -> 0
+        }
+        val dy = when (move) {
+            DoodleMove.UP -> -1
+            DoodleMove.DOWN -> 1
+            else -> 0
+        }
+        return when (state.currentSection) {
+            DoodleSection.CANVAS -> {
+                val last = state.canvasSize.pixels - 1
+                val leaves = !state.isDrawing && ((dx < 0 && state.cursorX == 0) || (dx > 0 && state.cursorX == last))
+                if (!leaves) viewModel.moveCursor(dx, dy)
+                !leaves
             }
-            state.showGamePicker -> InputResult.HANDLED
-            state.showDiscardDialog -> {
-                viewModel.moveDiscardDialogFocus(-1)
-                InputResult.HANDLED
+            DoodleSection.TOOL -> dy != 0 && viewModel.moveToolFocus(dy)
+            DoodleSection.PALETTE -> viewModel.movePaletteFocus(dx, dy)
+            DoodleSection.SIZE -> {
+                if (dx != 0) viewModel.moveSizeFocus(dx)
+                dx != 0
             }
-            state.currentSection == DoodleSection.CANVAS -> {
-                viewModel.moveCursor(0, -1)
-                InputResult.HANDLED
-            }
-            state.currentSection == DoodleSection.PALETTE -> {
-                viewModel.movePaletteFocus(0, -1)
-                InputResult.HANDLED
-            }
-            else -> InputResult.UNHANDLED
+            else -> false
         }
     }
 
-    override fun onDown(): InputResult {
+    private fun move(move: DoodleMove): InputResult {
         val state = viewModel.uiState.value
-        return when {
-            state.showGamePicker && state.gamePickerSearchFocused -> {
-                viewModel.focusGamePickerList()
-                InputResult.HANDLED
-            }
-            state.showGamePicker -> {
-                viewModel.moveGamePickerFocus(1)
-                InputResult.HANDLED
-            }
-            state.showDiscardDialog -> {
-                viewModel.moveDiscardDialogFocus(1)
-                InputResult.HANDLED
-            }
-            state.currentSection == DoodleSection.CANVAS -> {
-                viewModel.moveCursor(0, 1)
-                InputResult.HANDLED
-            }
-            state.currentSection == DoodleSection.PALETTE -> {
-                viewModel.movePaletteFocus(0, 1)
-                InputResult.HANDLED
-            }
-            else -> InputResult.UNHANDLED
-        }
+        if (moveInModal(state, move) || moveInSection(state, move)) return InputResult.HANDLED
+        doodleSectionNeighbor(state.currentSection, move, state.avatarMode)?.let(viewModel::setSection)
+        return InputResult.HANDLED
     }
 
-    override fun onLeft(): InputResult {
-        val state = viewModel.uiState.value
-        return when {
-            state.showGamePicker || state.showDiscardDialog -> InputResult.HANDLED
-            state.currentSection == DoodleSection.CANVAS -> {
-                viewModel.moveCursor(-1, 0)
-                InputResult.HANDLED
-            }
-            state.currentSection == DoodleSection.PALETTE -> {
-                viewModel.movePaletteFocus(-1, 0)
-                InputResult.HANDLED
-            }
-            state.currentSection == DoodleSection.SIZE -> {
-                viewModel.moveSizeFocus(-1)
-                InputResult.HANDLED
-            }
-            else -> InputResult.UNHANDLED
-        }
-    }
+    override fun onUp(): InputResult = move(DoodleMove.UP)
 
-    override fun onRight(): InputResult {
+    override fun onDown(): InputResult = move(DoodleMove.DOWN)
+
+    override fun onLeft(): InputResult = move(DoodleMove.LEFT)
+
+    override fun onRight(): InputResult = move(DoodleMove.RIGHT)
+
+    fun discard() {
         val state = viewModel.uiState.value
-        return when {
-            state.showGamePicker || state.showDiscardDialog -> InputResult.HANDLED
-            state.currentSection == DoodleSection.CANVAS -> {
-                viewModel.moveCursor(1, 0)
-                InputResult.HANDLED
-            }
-            state.currentSection == DoodleSection.PALETTE -> {
-                viewModel.movePaletteFocus(1, 0)
-                InputResult.HANDLED
-            }
-            state.currentSection == DoodleSection.SIZE -> {
-                viewModel.moveSizeFocus(1)
-                InputResult.HANDLED
-            }
-            else -> InputResult.UNHANDLED
-        }
+        if (state.hasContent) viewModel.showDiscardDialog() else onNavigateBack()
     }
 
     override fun onConfirm(): InputResult {
         val state = viewModel.uiState.value
-        return when {
-            state.showGamePicker && !state.gamePickerSearchFocused -> {
-                viewModel.selectGame()
-                InputResult.HANDLED
-            }
-            state.showGamePicker -> InputResult.HANDLED
+        when {
+            state.showGamePicker -> if (!state.gamePickerSearchFocused) viewModel.selectGame()
             state.showDiscardDialog -> {
                 val shouldDiscard = viewModel.confirmDiscardDialogSelection()
                 viewModel.hideDiscardDialog()
-                if (shouldDiscard) {
-                    onNavigateBack()
-                }
-                InputResult.HANDLED
+                if (shouldDiscard) onNavigateBack()
             }
-            state.currentSection == DoodleSection.CANVAS -> {
-                if (state.isDrawing) {
-                    viewModel.stopDrawing()
-                } else {
-                    viewModel.drawAtCursor()
-                }
-                InputResult.HANDLED
+            else -> when (state.currentSection) {
+                DoodleSection.CANVAS -> if (state.isDrawing) viewModel.stopDrawing() else viewModel.drawAtCursor()
+                DoodleSection.TOOL -> viewModel.confirmToolSelection()
+                DoodleSection.PALETTE -> viewModel.selectPaletteColor()
+                DoodleSection.SIZE -> viewModel.confirmSizeSelection()
+                DoodleSection.UNDO -> viewModel.undo()
+                DoodleSection.REDO -> viewModel.redo()
+                DoodleSection.GAME -> viewModel.showGamePicker()
+                DoodleSection.CLEAR -> viewModel.clearCanvas()
+                DoodleSection.DISCARD -> discard()
+                DoodleSection.DONE -> if (state.canFinish) viewModel.done()
             }
-            state.currentSection == DoodleSection.PALETTE -> {
-                viewModel.selectPaletteColor()
-                InputResult.HANDLED
-            }
-            state.currentSection == DoodleSection.SIZE -> {
-                viewModel.confirmSizeSelection()
-                InputResult.HANDLED
-            }
-            state.currentSection == DoodleSection.UNDO -> {
-                viewModel.undo()
-                InputResult.HANDLED
-            }
-            state.currentSection == DoodleSection.REDO -> {
-                viewModel.redo()
-                InputResult.HANDLED
-            }
-            state.currentSection == DoodleSection.GAME -> {
-                viewModel.showGamePicker()
-                InputResult.HANDLED
-            }
-            else -> InputResult.UNHANDLED
         }
+        return InputResult.HANDLED
     }
 
     override fun onBack(): InputResult {
         val state = viewModel.uiState.value
-        return when {
-            state.showGamePicker -> {
-                viewModel.hideGamePicker()
-                InputResult.HANDLED
-            }
-            state.showDiscardDialog -> {
-                viewModel.hideDiscardDialog()
-                InputResult.HANDLED
-            }
-            state.isDrawing -> {
-                viewModel.cancelDrawing()
-                InputResult.HANDLED
-            }
-            state.hasContent -> {
-                viewModel.showDiscardDialog()
-                InputResult.HANDLED
-            }
-            else -> {
-                onNavigateBack()
-                InputResult.HANDLED
-            }
+        when {
+            state.showGamePicker -> viewModel.hideGamePicker()
+            state.showDiscardDialog -> viewModel.hideDiscardDialog()
+            state.isDrawing -> viewModel.cancelDrawing()
+            else -> discard()
         }
-    }
-
-    override fun onMenu(): InputResult {
-        val state = viewModel.uiState.value
-        if (state.showDiscardDialog || state.showGamePicker) return InputResult.HANDLED
-        if (state.hasContent) {
-            viewModel.done()
-            return InputResult.HANDLED
-        }
-        return InputResult.UNHANDLED
-    }
-
-    override fun onSelect(): InputResult {
-        return onMenu()
-    }
-
-    override fun onSecondaryAction(): InputResult {
-        val state = viewModel.uiState.value
-        if (state.showDiscardDialog || state.showGamePicker) return InputResult.HANDLED
-        return when (state.currentSection) {
-            DoodleSection.CANVAS -> {
-                viewModel.cycleTool()
-                InputResult.HANDLED
-            }
-            DoodleSection.GAME -> {
-                if (state.linkedGameTitle != null) {
-                    viewModel.clearLinkedGame()
-                    InputResult.HANDLED
-                } else InputResult.UNHANDLED
-            }
-            else -> InputResult.UNHANDLED
-        }
-    }
-
-    override fun onPrevSection(): InputResult {
-        val state = viewModel.uiState.value
-        if (state.showDiscardDialog || state.showGamePicker) return InputResult.HANDLED
-        viewModel.previousSection()
         return InputResult.HANDLED
     }
 
-    override fun onNextSection(): InputResult {
-        val state = viewModel.uiState.value
-        if (state.showDiscardDialog || state.showGamePicker) return InputResult.HANDLED
-        viewModel.nextSection()
+    private fun shortcut(action: () -> Unit): InputResult {
+        if (!viewModel.uiState.value.anyModal) action()
         return InputResult.HANDLED
     }
 
-    override fun onRightStickClick(): InputResult {
-        val state = viewModel.uiState.value
-        if (state.showDiscardDialog || state.showGamePicker) return InputResult.HANDLED
-        viewModel.cycleZoom()
-        return InputResult.HANDLED
-    }
+    override fun onMenu(): InputResult = shortcut { if (viewModel.uiState.value.canFinish) viewModel.done() }
 
-    override fun onContextMenu(): InputResult = swallowWhenModalOpen()
+    override fun onContextMenu(): InputResult = shortcut(viewModel::cycleTool)
+
+    override fun onSecondaryAction(): InputResult = shortcut(viewModel::cycleColor)
+
+    override fun onPrevTrigger(): InputResult = shortcut(viewModel::undo)
+
+    override fun onNextTrigger(): InputResult = shortcut(viewModel::redo)
+
+    override fun onPrevSection(): InputResult = shortcut(viewModel::previousSection)
+
+    override fun onNextSection(): InputResult = shortcut(viewModel::nextSection)
+
+    override fun onRightStickClick(): InputResult = shortcut(viewModel::cycleZoom)
+
+    override fun onSelect(): InputResult = swallowWhenModalOpen()
+
     override fun onLongConfirm(): InputResult = swallowWhenModalOpen()
-    override fun onLeftStickClick(): InputResult = swallowWhenModalOpen()
-    override fun onPrevTrigger(): InputResult = swallowWhenModalOpen()
-    override fun onNextTrigger(): InputResult = swallowWhenModalOpen()
 
-    private fun swallowWhenModalOpen(): InputResult {
-        val state = viewModel.uiState.value
-        return if (state.showDiscardDialog || state.showGamePicker) {
-            InputResult.HANDLED
-        } else {
-            InputResult.UNHANDLED
-        }
-    }
+    override fun onLeftStickClick(): InputResult = swallowWhenModalOpen()
+
+    private fun swallowWhenModalOpen(): InputResult =
+        if (viewModel.uiState.value.anyModal) InputResult.HANDLED else InputResult.UNHANDLED
 }

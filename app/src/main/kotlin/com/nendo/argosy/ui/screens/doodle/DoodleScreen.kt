@@ -1,7 +1,6 @@
 package com.nendo.argosy.ui.screens.doodle
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -16,21 +15,18 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import com.nendo.argosy.ui.primitives.ArgosyTextField
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Redo
+import androidx.compose.material.icons.automirrored.filled.Undo
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.CleaningServices
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.FormatColorFill
-import androidx.compose.material.icons.filled.SportsEsports
-import androidx.compose.material.icons.automirrored.filled.Redo
-import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.Timeline
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -41,32 +37,37 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
-import coil.compose.AsyncImage
 import com.nendo.argosy.R
-import com.nendo.argosy.ui.common.rememberFileImageModel
-import com.nendo.argosy.ui.components.FooterHints
-import com.nendo.argosy.ui.components.NavBarClearanceSpacer
-import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.Modal
+import com.nendo.argosy.ui.components.withNavBarClearance
 import com.nendo.argosy.ui.input.LocalInputDispatcher
+import com.nendo.argosy.ui.primitives.ActionButton
+import com.nendo.argosy.ui.primitives.ChoiceChip
+import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.OptionItem
+import com.nendo.argosy.ui.primitives.argosyFocusIndicators
+import com.nendo.argosy.ui.screens.social.GameCover
+import com.nendo.argosy.ui.screens.social.GamePickerModal
+import com.nendo.argosy.ui.screens.social.SocialHeader
+import com.nendo.argosy.ui.screens.social.StateDot
+import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.util.clickableNoFocus
+
+private const val LIGHT_SWATCH_LUMINANCE = 0.5f
 
 @Composable
 fun DoodleScreen(
@@ -75,6 +76,7 @@ fun DoodleScreen(
     initialGameId: Int? = null,
     initialGameTitle: String? = null,
     initialGameCoverPath: String? = null,
+    initialDoodleData: String? = null,
     avatarMode: Boolean = false,
     inputRoute: String = "doodle",
     viewModel: DoodleViewModel = hiltViewModel()
@@ -83,6 +85,10 @@ fun DoodleScreen(
 
     LaunchedEffect(initialGameId) {
         viewModel.initGame(initialGameId, initialGameTitle, initialGameCoverPath)
+    }
+
+    LaunchedEffect(initialDoodleData) {
+        viewModel.initDoodle(initialDoodleData)
     }
 
     LaunchedEffect(avatarMode) {
@@ -124,26 +130,37 @@ fun DoodleScreen(
         }
     }
 
+    val tokens = ComponentDefaults.Social
+    val panelWidth = ComponentDefaults.DoodleEditor.sidePanelWidthDp.dp
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .padding(
+                start = tokens.edgeInsetDp.dp,
+                end = tokens.edgeInsetDp.dp,
+                top = tokens.topInsetDp.dp,
+                bottom = withNavBarClearance(tokens.topInsetDp.dp)
+            )
     ) {
-        val isLandscape = maxWidth > maxHeight
-        val onHintClick: (InputButton) -> Unit = { button ->
-            when (button) {
-                InputButton.A -> { inputHandler.onConfirm() }
-                InputButton.B -> { inputHandler.onBack() }
-                InputButton.Y -> { inputHandler.onSecondaryAction() }
-                InputButton.START -> { inputHandler.onMenu() }
-                else -> Unit
-            }
+        val canvas: @Composable (Modifier) -> Unit = { modifier -> EditorCanvas(uiState, viewModel, modifier) }
+        val tools: @Composable (Modifier) -> Unit = { modifier -> ToolPanel(uiState, viewModel, modifier) }
+        val colors: @Composable (Modifier) -> Unit = { modifier ->
+            ColorPanel(uiState, viewModel, modifier, onDiscard = inputHandler::discard)
         }
-
-        if (isLandscape) {
-            LandscapeLayout(uiState = uiState, viewModel = viewModel, onHintClick = onHintClick)
+        if (maxWidth > maxHeight) {
+            Row(modifier = Modifier.fillMaxSize(), horizontalArrangement = Arrangement.SpaceBetween) {
+                tools(Modifier.width(panelWidth).fillMaxHeight())
+                canvas(Modifier.fillMaxHeight())
+                colors(Modifier.width(panelWidth).fillMaxHeight())
+            }
         } else {
-            PortraitLayout(uiState = uiState, viewModel = viewModel, onHintClick = onHintClick)
+            Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)) {
+                canvas(Modifier.fillMaxWidth())
+                Row(modifier = Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(tokens.columnGapDp.dp)) {
+                    tools(Modifier.weight(1f).fillMaxHeight())
+                    colors(Modifier.weight(1f).fillMaxHeight())
+                }
+            }
         }
     }
 
@@ -159,752 +176,254 @@ fun DoodleScreen(
     }
 
     if (uiState.showGamePicker) {
-        GamePickerDialog(
+        GamePickerModal(
+            title = stringResource(R.string.doodle_game_picker_title),
+            placeholder = stringResource(R.string.doodle_game_picker_search_placeholder),
             query = uiState.gamePickerQuery,
             results = uiState.gamePickerResults,
             focusIndex = uiState.gamePickerFocusIndex,
             searchFocused = uiState.gamePickerSearchFocused,
-            onQueryChange = { viewModel.updateGamePickerQuery(it) },
-            onSelectItem = { index ->
-                viewModel.moveGamePickerFocus(index - uiState.gamePickerFocusIndex)
+            onQueryChange = viewModel::updateGamePickerQuery,
+            onSelectIndex = { index ->
+                viewModel.focusGamePickerList()
+                viewModel.moveGamePickerFocus(index)
                 viewModel.selectGame()
             },
-            onDismiss = { viewModel.hideGamePicker() }
+            onDismiss = viewModel::hideGamePicker,
+            clearLabel = stringResource(R.string.doodle_game_picker_no_game)
         )
     }
 }
 
 @Composable
-private fun LandscapeLayout(
-    uiState: DoodleUiState,
-    viewModel: DoodleViewModel,
-    onHintClick: (InputButton) -> Unit
-) {
-    Column(modifier = Modifier.fillMaxSize()) {
-        Row(
-            modifier = Modifier
-                .weight(1f)
-                .padding(16.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxHeight()
-                    .padding(end = 16.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                DoodleCanvas(
-                    canvasSize = uiState.canvasSize,
-                    pixels = uiState.pixels,
-                    cursorX = uiState.cursorX,
-                    cursorY = uiState.cursorY,
-                    showCursor = uiState.currentSection == DoodleSection.CANVAS,
-                    linePreview = uiState.linePreview,
-                    selectedColor = uiState.selectedColor,
-                    zoomLevel = uiState.zoomLevel,
-                    panOffsetX = uiState.panOffsetX,
-                    panOffsetY = uiState.panOffsetY,
-                    onTap = { x, y -> viewModel.tapAt(x, y) },
-                    onDrag = { x, y -> viewModel.drawAt(x, y) },
-                    showCircleGuide = uiState.avatarMode,
-                    modifier = Modifier
-                        .aspectRatio(1f)
-                        .clip(RoundedCornerShape(8.dp))
-                        .border(
-                            width = if (uiState.currentSection == DoodleSection.CANVAS) 2.dp else 1.dp,
-                            color = if (uiState.currentSection == DoodleSection.CANVAS)
-                                MaterialTheme.colorScheme.primary
-                            else MaterialTheme.colorScheme.outline,
-                            shape = RoundedCornerShape(8.dp)
-                        )
-                )
-            }
-
-            Column(
-                modifier = Modifier
-                    .width(200.dp)
-                    .fillMaxHeight(),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                ToolSelector(
-                    selectedTool = uiState.selectedTool,
-                    onToolSelect = { viewModel.cycleTool() }
-                )
-
-                PaletteGrid(
-                    selectedColor = uiState.selectedColor,
-                    focusIndex = uiState.paletteFocusIndex,
-                    isFocused = uiState.currentSection == DoodleSection.PALETTE,
-                    onColorSelect = { viewModel.selectColor(it) },
-                    columns = 8
-                )
-
-                SizeSelector(
-                    selectedSize = uiState.canvasSize,
-                    focusIndex = uiState.sizeFocusIndex,
-                    isFocused = uiState.currentSection == DoodleSection.SIZE,
-                    onSizeSelect = { viewModel.setCanvasSize(it) },
-                    sizes = uiState.availableSizes
-                )
-
-                UndoRedoButtons(
-                    canUndo = uiState.canUndo,
-                    canRedo = uiState.canRedo,
-                    undoFocused = uiState.currentSection == DoodleSection.UNDO,
-                    redoFocused = uiState.currentSection == DoodleSection.REDO,
-                    onUndo = { viewModel.undo() },
-                    onRedo = { viewModel.redo() }
-                )
-
-                if (!uiState.avatarMode) {
-                    GameSection(
-                        linkedGameTitle = uiState.linkedGameTitle,
-                        linkedGameCoverPath = uiState.linkedGameCoverPath,
-                        isFocused = uiState.currentSection == DoodleSection.GAME,
-                        onClick = { viewModel.showGamePicker() }
-                    )
-                }
-
-                if (uiState.zoomLevel != ZoomLevel.FIT) {
-                    ZoomIndicator(zoomLevel = uiState.zoomLevel)
-                }
-            }
-        }
-
-        DoodleFooter(
-            currentSection = uiState.currentSection,
-            selectedTool = uiState.selectedTool,
-            isDrawing = uiState.isDrawing,
-            hasContent = uiState.hasContent,
-            canUndo = uiState.canUndo,
-            canRedo = uiState.canRedo,
-            linkedGameTitle = uiState.linkedGameTitle,
-            onHintClick = onHintClick
-        )
-    }
+private fun EditorCanvas(uiState: DoodleUiState, viewModel: DoodleViewModel, modifier: Modifier) {
+    val shape = RoundedCornerShape(Dimens.radiusSmall)
+    DoodleCanvas(
+        canvasSize = uiState.canvasSize,
+        pixels = uiState.pixels,
+        cursorX = uiState.cursorX,
+        cursorY = uiState.cursorY,
+        showCursor = uiState.currentSection == DoodleSection.CANVAS,
+        linePreview = uiState.linePreview,
+        selectedColor = uiState.selectedColor,
+        zoomLevel = uiState.zoomLevel,
+        panOffsetX = uiState.panOffsetX,
+        panOffsetY = uiState.panOffsetY,
+        onTap = { x, y ->
+            viewModel.setSection(DoodleSection.CANVAS)
+            viewModel.tapAt(x, y)
+        },
+        onDrag = { x, y -> viewModel.drawAt(x, y) },
+        showCircleGuide = uiState.avatarMode,
+        modifier = modifier
+            .aspectRatio(1f)
+            .argosyFocusIndicators(
+                focused = uiState.currentSection == DoodleSection.CANVAS,
+                indicators = FocusIndicators.Ring,
+                ringThickness = ComponentDefaults.DoodleEditor.canvasBorderDp.dp,
+                shape = shape
+            )
+            .clip(shape)
+    )
 }
 
 @Composable
-private fun PortraitLayout(
-    uiState: DoodleUiState,
-    viewModel: DoodleViewModel,
-    onHintClick: (InputButton) -> Unit
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp)
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            ToolSelector(
-                selectedTool = uiState.selectedTool,
-                onToolSelect = { viewModel.cycleTool() }
-            )
-
-            SizeSelector(
-                selectedSize = uiState.canvasSize,
-                focusIndex = uiState.sizeFocusIndex,
-                isFocused = uiState.currentSection == DoodleSection.SIZE,
-                onSizeSelect = { viewModel.setCanvasSize(it) },
-                sizes = uiState.availableSizes
-            )
-
-            if (uiState.zoomLevel != ZoomLevel.FIT) {
-                ZoomIndicator(zoomLevel = uiState.zoomLevel)
-            }
-        }
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth(),
-            contentAlignment = Alignment.Center
-        ) {
-            DoodleCanvas(
-                canvasSize = uiState.canvasSize,
-                pixels = uiState.pixels,
-                cursorX = uiState.cursorX,
-                cursorY = uiState.cursorY,
-                showCursor = uiState.currentSection == DoodleSection.CANVAS,
-                linePreview = uiState.linePreview,
-                selectedColor = uiState.selectedColor,
-                zoomLevel = uiState.zoomLevel,
-                panOffsetX = uiState.panOffsetX,
-                panOffsetY = uiState.panOffsetY,
-                onTap = { x, y -> viewModel.tapAt(x, y) },
-                onDrag = { x, y -> viewModel.drawAt(x, y) },
-                showCircleGuide = uiState.avatarMode,
-                modifier = Modifier
-                    .aspectRatio(1f)
-                    .clip(RoundedCornerShape(8.dp))
-                    .border(
-                        width = if (uiState.currentSection == DoodleSection.CANVAS) 2.dp else 1.dp,
-                        color = if (uiState.currentSection == DoodleSection.CANVAS)
-                            MaterialTheme.colorScheme.primary
-                        else MaterialTheme.colorScheme.outline,
-                        shape = RoundedCornerShape(8.dp)
-                    )
+private fun ToolPanel(uiState: DoodleUiState, viewModel: DoodleViewModel, modifier: Modifier) {
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
+    val section = uiState.currentSection
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {
+        SocialHeader(title = stringResource(R.string.doodle_header_tool), glyph = InputButton.X)
+        DoodleTool.entries.forEachIndexed { index, tool ->
+            ToolRow(
+                tool = tool,
+                selected = tool == uiState.selectedTool,
+                focused = section == DoodleSection.TOOL && index == uiState.toolFocusIndex,
+                onClick = { viewModel.selectTool(tool) }
             )
         }
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        PaletteGrid(
-            selectedColor = uiState.selectedColor,
-            focusIndex = uiState.paletteFocusIndex,
-            isFocused = uiState.currentSection == DoodleSection.PALETTE,
-            onColorSelect = { viewModel.selectColor(it) },
-            columns = 16
-        )
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            UndoRedoButtons(
-                canUndo = uiState.canUndo,
-                canRedo = uiState.canRedo,
-                undoFocused = uiState.currentSection == DoodleSection.UNDO,
-                redoFocused = uiState.currentSection == DoodleSection.REDO,
-                onUndo = { viewModel.undo() },
-                onRedo = { viewModel.redo() },
-                modifier = Modifier.weight(1f)
-            )
-
-            if (!uiState.avatarMode) {
-                GameSection(
-                    linkedGameTitle = uiState.linkedGameTitle,
-                    linkedGameCoverPath = uiState.linkedGameCoverPath,
-                    isFocused = uiState.currentSection == DoodleSection.GAME,
-                    onClick = { viewModel.showGamePicker() },
+        SocialHeader(title = stringResource(R.string.doodle_header_canvas), modifier = Modifier.padding(top = Dimens.spacingMd))
+        Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs)) {
+            uiState.availableSizes.forEach { size ->
+                ChoiceChip(
+                    label = size.pixels.toString(),
+                    selected = size == uiState.canvasSize,
+                    focused = section == DoodleSection.SIZE && size.sizeEnum == uiState.sizeFocusIndex,
+                    onClick = { viewModel.setCanvasSize(size) },
                     modifier = Modifier.weight(1f)
                 )
             }
         }
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        DoodleFooter(
-            currentSection = uiState.currentSection,
-            selectedTool = uiState.selectedTool,
-            isDrawing = uiState.isDrawing,
-            hasContent = uiState.hasContent,
-            canUndo = uiState.canUndo,
-            canRedo = uiState.canRedo,
-            linkedGameTitle = uiState.linkedGameTitle,
-            onHintClick = onHintClick
+        if (uiState.zoomLevel != ZoomLevel.FIT) {
+            Text(
+                text = stringResource(R.string.doodle_zoom_value, uiState.zoomLevel.scale.toInt()),
+                style = type.fact,
+                color = theme.textFaint,
+                maxLines = 1
+            )
+        }
+        if (!uiState.avatarMode) {
+            GameRow(
+                title = uiState.linkedGameTitle,
+                coverPath = uiState.linkedGameCoverPath,
+                focused = section == DoodleSection.GAME,
+                onClick = { viewModel.showGamePicker() }
+            )
+        }
+        Spacer(modifier = Modifier.weight(1f))
+        ActionButton(
+            label = stringResource(R.string.doodle_action_clear),
+            icon = Icons.Default.CleaningServices,
+            enabled = uiState.hasContent,
+            focused = section == DoodleSection.CLEAR,
+            onClick = { viewModel.clearCanvas() },
+            modifier = Modifier.fillMaxWidth()
         )
-    }
-}
-
-@Composable
-private fun ToolSelector(
-    selectedTool: DoodleTool,
-    onToolSelect: () -> Unit
-) {
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(4.dp)
-    ) {
-        DoodleTool.entries.forEach { tool ->
-            val isSelected = tool == selectedTool
-            Box(
-                modifier = Modifier
-                    .size(32.dp)
-                    .clip(RoundedCornerShape(6.dp))
-                    .background(
-                        if (isSelected) MaterialTheme.colorScheme.primary
-                        else MaterialTheme.colorScheme.surface
-                    )
-                    .clickableNoFocus { onToolSelect() },
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = when (tool) {
-                        DoodleTool.PEN -> Icons.Default.Edit
-                        DoodleTool.LINE -> Icons.Default.Timeline
-                        DoodleTool.FILL -> Icons.Default.FormatColorFill
-                    },
-                    contentDescription = when (tool) {
-                        DoodleTool.PEN -> stringResource(R.string.doodle_tool_selector_pen_description)
-                        DoodleTool.LINE -> stringResource(R.string.doodle_tool_selector_line_description)
-                        DoodleTool.FILL -> stringResource(R.string.doodle_tool_selector_fill_description)
-                    },
-                    modifier = Modifier.size(18.dp),
-                    tint = if (isSelected) MaterialTheme.colorScheme.onPrimary
-                    else MaterialTheme.colorScheme.onSurface
-                )
-            }
+        Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {
+            ActionButton(
+                label = stringResource(R.string.doodle_undo_redo_undo_label),
+                icon = Icons.AutoMirrored.Filled.Undo,
+                enabled = uiState.canUndo,
+                focused = section == DoodleSection.UNDO,
+                onClick = { viewModel.undo() },
+                modifier = Modifier.weight(1f).height(ComponentDefaults.DoodleEditor.actionHeightDp.dp)
+            )
+            ActionButton(
+                label = stringResource(R.string.doodle_undo_redo_redo_label),
+                icon = Icons.AutoMirrored.Filled.Redo,
+                enabled = uiState.canRedo,
+                focused = section == DoodleSection.REDO,
+                onClick = { viewModel.redo() },
+                modifier = Modifier.weight(1f).height(ComponentDefaults.DoodleEditor.actionHeightDp.dp)
+            )
         }
     }
 }
 
 @Composable
-private fun PaletteGrid(
-    selectedColor: DoodleColor,
-    focusIndex: Int,
-    isFocused: Boolean,
-    onColorSelect: (DoodleColor) -> Unit,
-    columns: Int
-) {
-    val rows = 16 / columns
-
-    Column(
+private fun ToolRow(tool: DoodleTool, selected: Boolean, focused: Boolean, onClick: () -> Unit) {
+    val theme = LocalArgosyTheme.current
+    val shape = RoundedCornerShape(Dimens.radiusControl)
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
-            .background(MaterialTheme.colorScheme.surface)
-            .then(
-                if (isFocused) Modifier.border(
-                    2.dp,
-                    MaterialTheme.colorScheme.primary,
-                    RoundedCornerShape(8.dp)
-                )
-                else Modifier
-            )
-            .padding(8.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp)
-    ) {
-        repeat(rows) { row ->
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                repeat(columns) { col ->
-                    val colorIndex = row * columns + col
-                    if (colorIndex < 16) {
-                        val color = DoodleColor.fromIndex(colorIndex)
-                        val isColorSelected = color == selectedColor
-                        val isColorFocused = isFocused && colorIndex == focusIndex
-
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .aspectRatio(1f)
-                                .clip(CircleShape)
-                                .background(color.color)
-                                .then(
-                                    when {
-                                        isColorFocused -> Modifier.border(
-                                            2.dp,
-                                            MaterialTheme.colorScheme.primary,
-                                            CircleShape
-                                        )
-                                        isColorSelected -> Modifier.border(
-                                            2.dp,
-                                            Color.White,
-                                            CircleShape
-                                        )
-                                        else -> Modifier
-                                    }
-                                )
-                                .clickableNoFocus { onColorSelect(color) }
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun SizeSelector(
-    selectedSize: CanvasSize,
-    focusIndex: Int,
-    isFocused: Boolean,
-    onSizeSelect: (CanvasSize) -> Unit,
-    sizes: List<CanvasSize> = CanvasSize.entries
-) {
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-        modifier = Modifier
-            .clip(RoundedCornerShape(8.dp))
-            .background(MaterialTheme.colorScheme.surface)
-            .then(
-                if (isFocused) Modifier.border(
-                    2.dp,
-                    MaterialTheme.colorScheme.primary,
-                    RoundedCornerShape(8.dp)
-                )
-                else Modifier
-            )
-            .padding(4.dp)
-    ) {
-        sizes.forEach { size ->
-            val isSelected = size == selectedSize
-            val isSizeFocused = isFocused && size.sizeEnum == focusIndex
-
-            Box(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(4.dp))
-                    .background(
-                        if (isSizeFocused) LocalArgosyTheme.current.accent.copy(alpha = 0.15f)
-                        else Color.Transparent
-                    )
-                    .clickableNoFocus { onSizeSelect(size) }
-                    .padding(horizontal = 8.dp, vertical = 4.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = "${size.pixels}",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = when {
-                        isSizeFocused -> LocalArgosyTheme.current.focusLabel
-                        isSelected -> LocalArgosyTheme.current.accentInk
-                        else -> MaterialTheme.colorScheme.onSurface
-                    }
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun UndoRedoButtons(
-    canUndo: Boolean,
-    canRedo: Boolean,
-    undoFocused: Boolean,
-    redoFocused: Boolean,
-    onUndo: () -> Unit,
-    onRedo: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = modifier.fillMaxWidth()
-    ) {
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .clip(RoundedCornerShape(8.dp))
-                .background(MaterialTheme.colorScheme.surface)
-                .then(
-                    if (undoFocused) Modifier.border(
-                        2.dp,
-                        MaterialTheme.colorScheme.primary,
-                        RoundedCornerShape(8.dp)
-                    )
-                    else Modifier
-                )
-                .clickableNoFocus(enabled = canUndo, onClick = onUndo)
-                .padding(10.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.Undo,
-                    contentDescription = stringResource(R.string.doodle_undo_redo_undo_description),
-                    modifier = Modifier.size(18.dp),
-                    tint = if (canUndo) MaterialTheme.colorScheme.onSurface
-                    else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
-                )
-                Text(
-                    text = stringResource(R.string.doodle_undo_redo_undo_label),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = if (canUndo) MaterialTheme.colorScheme.onSurface
-                    else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
-                )
-            }
-        }
-
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .clip(RoundedCornerShape(8.dp))
-                .background(MaterialTheme.colorScheme.surface)
-                .then(
-                    if (redoFocused) Modifier.border(
-                        2.dp,
-                        MaterialTheme.colorScheme.primary,
-                        RoundedCornerShape(8.dp)
-                    )
-                    else Modifier
-                )
-                .clickableNoFocus(enabled = canRedo, onClick = onRedo)
-                .padding(10.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.Redo,
-                    contentDescription = stringResource(R.string.doodle_undo_redo_redo_description),
-                    modifier = Modifier.size(18.dp),
-                    tint = if (canRedo) MaterialTheme.colorScheme.onSurface
-                    else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
-                )
-                Text(
-                    text = stringResource(R.string.doodle_undo_redo_redo_label),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = if (canRedo) MaterialTheme.colorScheme.onSurface
-                    else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun ZoomIndicator(zoomLevel: ZoomLevel) {
-    Box(
-        modifier = Modifier
-            .clip(RoundedCornerShape(4.dp))
-            .background(MaterialTheme.colorScheme.primaryContainer)
-            .padding(horizontal = 6.dp, vertical = 2.dp)
-    ) {
-        Text(
-            text = "${zoomLevel.scale.toInt()}x",
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onPrimaryContainer
-        )
-    }
-}
-
-@Composable
-private fun DoodleFooter(
-    currentSection: DoodleSection,
-    selectedTool: DoodleTool,
-    isDrawing: Boolean,
-    hasContent: Boolean,
-    canUndo: Boolean,
-    canRedo: Boolean,
-    linkedGameTitle: String? = null,
-    onHintClick: ((InputButton) -> Unit)? = null
-) {
-    val hints = buildList {
-        when (currentSection) {
-            DoodleSection.CANVAS -> {
-                add(InputButton.DPAD to stringResource(R.string.doodle_footer_canvas_move))
-                val drawLabel = when {
-                    selectedTool == DoodleTool.LINE && isDrawing -> stringResource(R.string.doodle_footer_canvas_draw_end)
-                    isDrawing -> stringResource(R.string.doodle_footer_canvas_draw_stop)
-                    selectedTool == DoodleTool.LINE -> stringResource(R.string.doodle_footer_canvas_draw_start)
-                    selectedTool == DoodleTool.FILL -> stringResource(R.string.doodle_footer_canvas_draw_fill)
-                    else -> stringResource(R.string.doodle_footer_canvas_draw_default)
-                }
-                add(InputButton.A to drawLabel)
-                add(InputButton.Y to stringResource(R.string.doodle_footer_canvas_tool))
-            }
-            DoodleSection.PALETTE -> {
-                add(InputButton.DPAD to stringResource(R.string.doodle_footer_palette_select))
-                add(InputButton.A to stringResource(R.string.doodle_footer_palette_pick))
-            }
-            DoodleSection.SIZE -> {
-                add(InputButton.DPAD_HORIZONTAL to stringResource(R.string.doodle_footer_size_adjust))
-                add(InputButton.A to stringResource(R.string.doodle_footer_size_confirm))
-            }
-            DoodleSection.UNDO -> {
-                if (canUndo) add(InputButton.A to stringResource(R.string.doodle_footer_undo))
-            }
-            DoodleSection.REDO -> {
-                if (canRedo) add(InputButton.A to stringResource(R.string.doodle_footer_redo))
-            }
-            DoodleSection.GAME -> {
-                add(InputButton.A to stringResource(R.string.doodle_footer_game_select))
-                if (linkedGameTitle != null) {
-                    add(InputButton.Y to stringResource(R.string.doodle_footer_game_clear))
-                }
-            }
-        }
-        if (hasContent) {
-            add(InputButton.START to stringResource(R.string.doodle_footer_done))
-        }
-        val backLabel = when {
-            isDrawing -> stringResource(R.string.doodle_footer_back_cancel)
-            hasContent -> stringResource(R.string.doodle_footer_back_discard)
-            else -> stringResource(R.string.doodle_footer_back_default)
-        }
-        add(InputButton.B to backLabel)
-    }
-
-    FooterHints(
-        hints = hints,
-        onHintClick = onHintClick
-    )
-    NavBarClearanceSpacer()
-}
-
-@Composable
-private fun GameSection(
-    linkedGameTitle: String?,
-    linkedGameCoverPath: String?,
-    isFocused: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
-            .background(MaterialTheme.colorScheme.surface)
-            .then(
-                if (isFocused) Modifier.border(
-                    2.dp,
-                    MaterialTheme.colorScheme.primary,
-                    RoundedCornerShape(8.dp)
-                )
-                else Modifier
-            )
+            .height(ComponentDefaults.DoodleEditor.toolRowHeightDp.dp)
+            .background(if (selected) theme.surfaceRaised else Color.Transparent, shape)
+            .argosyFocusIndicators(focused = focused, indicators = FocusIndicators.ListRow, shape = shape)
+            .clip(shape)
             .clickableNoFocus(onClick = onClick)
-            .padding(10.dp),
+            .padding(horizontal = Dimens.spacingMd),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
     ) {
-        if (linkedGameCoverPath != null) {
-            AsyncImage(
-                model = rememberFileImageModel(linkedGameCoverPath),
-                contentDescription = linkedGameTitle,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .size(28.dp)
-                    .clip(RoundedCornerShape(4.dp))
-            )
-        } else {
-            Icon(
-                imageVector = Icons.Default.SportsEsports,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-            )
-        }
+        Icon(
+            imageVector = when (tool) {
+                DoodleTool.PEN -> Icons.Default.Edit
+                DoodleTool.LINE -> Icons.Default.Timeline
+                DoodleTool.FILL -> Icons.Default.FormatColorFill
+            },
+            contentDescription = null,
+            tint = if (focused) theme.accent else if (selected) theme.textPrimary else theme.textSecondary,
+            modifier = Modifier.size(ComponentDefaults.DoodleEditor.toolIconDp.dp)
+        )
         Text(
-            text = linkedGameTitle ?: stringResource(R.string.doodle_game_section_fallback),
-            style = MaterialTheme.typography.labelMedium,
-            color = if (linkedGameTitle != null) MaterialTheme.colorScheme.onSurface
-            else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-            maxLines = 1
+            text = stringResource(
+                when (tool) {
+                    DoodleTool.PEN -> R.string.doodle_tool_pen
+                    DoodleTool.LINE -> R.string.doodle_tool_line
+                    DoodleTool.FILL -> R.string.doodle_tool_fill
+                }
+            ),
+            style = LocalArgosyType.current.row.copy(fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold),
+            color = if (selected || focused) theme.textPrimary else theme.textSecondary,
+            maxLines = 1,
+            modifier = Modifier.weight(1f)
+        )
+        if (selected) StateDot(color = if (focused) theme.accent else theme.textPrimary)
+    }
+}
+
+@Composable
+private fun GameRow(title: String?, coverPath: String?, focused: Boolean, onClick: () -> Unit) {
+    val theme = LocalArgosyTheme.current
+    val shape = RoundedCornerShape(Dimens.radiusControl)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .argosyFocusIndicators(focused = focused, indicators = FocusIndicators.ListRow, shape = shape)
+            .clip(shape)
+            .clickableNoFocus(onClick = onClick)
+            .padding(Dimens.spacingSm),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
+    ) {
+        GameCover(thumb = null, path = coverPath, modifier = Modifier.height(Dimens.iconLg), contentDescription = title)
+        Text(
+            text = title ?: stringResource(R.string.doodle_game_section_fallback),
+            style = LocalArgosyType.current.body,
+            color = if (title != null) theme.textPrimary else theme.textSecondary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }
 
 @Composable
-private fun GamePickerDialog(
-    query: String,
-    results: List<GamePickerItem>,
-    focusIndex: Int,
-    searchFocused: Boolean,
-    onQueryChange: (String) -> Unit,
-    onSelectItem: (Int) -> Unit,
-    onDismiss: () -> Unit
-) {
-    val searchFocusRequester = remember { FocusRequester() }
-    val focusManager = LocalFocusManager.current
-
-    LaunchedEffect(searchFocused) {
-        if (searchFocused) {
-            searchFocusRequester.requestFocus()
-        } else {
-            focusManager.clearFocus()
-        }
-    }
-
-    Modal(
-        title = stringResource(R.string.doodle_game_picker_title),
-        baseWidth = 400.dp,
-        onDismiss = onDismiss,
-        footerHints = buildList {
-            if (searchFocused) {
-                add(InputButton.DPAD_DOWN to stringResource(R.string.doodle_game_picker_footer_browse))
-            } else {
-                add(InputButton.DPAD to stringResource(R.string.doodle_game_picker_footer_navigate))
-                add(InputButton.A to stringResource(R.string.doodle_game_picker_footer_select))
-            }
-            add(InputButton.B to stringResource(R.string.doodle_game_picker_footer_cancel))
-        }
-    ) {
-        ArgosyTextField(
-            value = query,
-            onValueChange = onQueryChange,
-            focused = searchFocused,
-            placeholder = stringResource(R.string.doodle_game_picker_search_placeholder),
-            focusRequester = searchFocusRequester
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        LazyColumn {
-            item {
-                val isNoneFocused = !searchFocused && focusIndex == 0
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(6.dp))
-                        .background(
-                            if (isNoneFocused) LocalArgosyTheme.current.accent.copy(alpha = 0.15f)
-                                .compositeOver(MaterialTheme.colorScheme.surface)
-                            else MaterialTheme.colorScheme.surface
-                        )
-                        .clickableNoFocus(onClick = { onSelectItem(0) })
-                        .padding(10.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = stringResource(R.string.doodle_game_picker_no_game),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = if (isNoneFocused) LocalArgosyTheme.current.focusLabel
-                        else MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-
-            itemsIndexed(results) { index, item ->
-                val displayIndex = index + 1
-                val isItemFocused = !searchFocused && focusIndex == displayIndex
-
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(6.dp))
-                        .background(
-                            if (isItemFocused) LocalArgosyTheme.current.accent.copy(alpha = 0.15f)
-                                .compositeOver(MaterialTheme.colorScheme.surface)
-                            else MaterialTheme.colorScheme.surface
-                        )
-                        .clickableNoFocus(onClick = { onSelectItem(displayIndex) })
-                        .padding(10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    if (item.coverPath != null) {
-                        AsyncImage(
-                            model = rememberFileImageModel(item.coverPath),
-                            contentDescription = item.title,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier
-                                .size(28.dp)
-                                .clip(RoundedCornerShape(4.dp))
-                        )
-                    }
-                    Column {
-                        Text(
-                            text = item.title,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = if (isItemFocused) LocalArgosyTheme.current.focusLabel
-                            else MaterialTheme.colorScheme.onSurface
-                        )
-                        if (item.platform != null) {
-                            Text(
-                                text = item.platform,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = if (isItemFocused) LocalArgosyTheme.current.focusLabel.copy(alpha = 0.7f)
-                                else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+private fun ColorPanel(uiState: DoodleUiState, viewModel: DoodleViewModel, modifier: Modifier, onDiscard: () -> Unit) {
+    val section = uiState.currentSection
+    val gap = ComponentDefaults.DoodleEditor.swatchGapDp.dp
+    val shape = RoundedCornerShape(Dimens.radiusSmall)
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(gap)) {
+        SocialHeader(title = stringResource(R.string.doodle_header_color), glyph = InputButton.Y)
+        DoodleColor.entries.chunked(PALETTE_COLUMNS).forEach { rowColors ->
+            Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+                rowColors.forEach { color ->
+                    val swatch = color.color
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .aspectRatio(1f)
+                            .argosyFocusIndicators(
+                                focused = section == DoodleSection.PALETTE && color.index == uiState.paletteFocusIndex,
+                                indicators = FocusIndicators.Ring,
+                                shape = shape
+                            )
+                            .clip(shape)
+                            .background(swatch)
+                            .clickableNoFocus { viewModel.selectColor(color) },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (color == uiState.selectedColor) {
+                            Icon(
+                                imageVector = Icons.Default.Check,
+                                contentDescription = stringResource(R.string.doodle_color_selected_desc),
+                                tint = if (swatch.luminance() > LIGHT_SWATCH_LUMINANCE) Color.Black else Color.White,
+                                modifier = Modifier.size(Dimens.iconMd)
                             )
                         }
                     }
                 }
             }
+        }
+        Spacer(modifier = Modifier.weight(1f))
+        Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {
+            ActionButton(
+                label = stringResource(R.string.doodle_action_discard),
+                icon = Icons.Default.Close,
+                focused = section == DoodleSection.DISCARD,
+                onClick = onDiscard,
+                modifier = Modifier.weight(1f).height(ComponentDefaults.DoodleEditor.actionHeightDp.dp)
+            )
+            ActionButton(
+                label = stringResource(R.string.doodle_action_done),
+                icon = Icons.Default.Check,
+                glyph = InputButton.START,
+                primary = true,
+                enabled = uiState.canFinish,
+                focused = section == DoodleSection.DONE,
+                onClick = { viewModel.done() },
+                modifier = Modifier.weight(1f).height(ComponentDefaults.DoodleEditor.actionHeightDp.dp)
+            )
         }
     }
 }
@@ -918,9 +437,9 @@ private fun DiscardDialog(
     Modal(title = stringResource(R.string.doodle_discard_dialog_title)) {
         Text(
             text = stringResource(R.string.doodle_discard_dialog_message),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(bottom = 8.dp)
+            style = LocalArgosyType.current.body,
+            color = LocalArgosyTheme.current.textSecondary,
+            modifier = Modifier.padding(bottom = Dimens.spacingSm)
         )
         OptionItem(
             icon = Icons.Default.Delete,

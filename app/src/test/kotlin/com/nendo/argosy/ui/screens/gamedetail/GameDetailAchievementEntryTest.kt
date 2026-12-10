@@ -2,6 +2,7 @@ package com.nendo.argosy.ui.screens.gamedetail
 
 import com.nendo.argosy.core.game.AchievementUi
 import com.nendo.argosy.data.preferences.UserPreferences
+import com.nendo.argosy.ui.detail.DetailZone
 import com.nendo.argosy.ui.screens.gamedetail.delegates.MoreOptionsState
 import io.mockk.every
 import io.mockk.mockk

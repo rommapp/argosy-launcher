@@ -8,7 +8,14 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.unit.dp
+import com.nendo.argosy.ui.theme.generated.DimensionTokens
+import com.nendo.argosy.ui.util.scrollEdgeFade
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -77,6 +84,10 @@ import com.nendo.argosy.ui.util.clickableNoFocus
 import com.nendo.argosy.util.formatRelativeTime
 
 private const val DISABLED_HEADER_KEY = "disabled-header"
+private const val ENABLED_HEADER_KEY = "enabled-header"
+private const val LIST_WEIGHT = 0.6f
+private const val PANE_WEIGHT = 0.4f
+private val PANE_MIN_WIDTH = DimensionTokens.Layout.saveOverviewPaneMinWidth.dp
 
 @Composable
 fun SyncMonitorScreen(
@@ -119,13 +130,34 @@ fun SyncMonitorScreen(
 
         if (!uiState.hasRows) {
             SyncMonitorEmpty(isConnected = uiState.isConnected)
-        } else {
+        } else BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+            val showsPane = maxWidth >= PANE_MIN_WIDTH
+            Row(
+                modifier = Modifier.fillMaxSize(),
+                horizontalArrangement = Arrangement.spacedBy(Dimens.spacingLg)
+            ) {
             LazyColumn(
                 state = listState,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.weight(LIST_WEIGHT).fillMaxHeight().scrollEdgeFade(listState),
                 contentPadding = PaddingValues(bottom = withNavBarClearance(Dimens.spacingLg)),
                 verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
             ) {
+                if (uiState.enabledRows.isNotEmpty()) {
+                    item(key = ENABLED_HEADER_KEY) {
+                        GroupHeader(
+                            title = stringResource(
+                                R.string.syncmonitor_group_counted,
+                                stringResource(
+                                    if (uiState.isSettled) R.string.syncmonitor_group_synced
+                                    else R.string.syncmonitor_group_platforms
+                                ),
+                                uiState.enabledRows.size
+                            ),
+                            modifier = Modifier.padding(bottom = Dimens.spacingXs),
+                            ruled = true
+                        )
+                    }
+                }
                 itemsIndexed(uiState.enabledRows, key = { _, row -> row.platformId }) { index, row ->
                     PlatformRow(
                         row = row,
@@ -142,7 +174,11 @@ fun SyncMonitorScreen(
                 if (uiState.disabledRows.isNotEmpty()) {
                     item(key = DISABLED_HEADER_KEY) {
                         GroupHeader(
-                            title = stringResource(R.string.syncmonitor_group_disabled),
+                            title = stringResource(
+                                R.string.syncmonitor_group_counted,
+                                stringResource(R.string.syncmonitor_group_disabled),
+                                uiState.disabledRows.size
+                            ),
                             modifier = Modifier.padding(top = Dimens.spacingMd, bottom = Dimens.spacingXs),
                             ruled = true,
                             dimmed = true
@@ -163,7 +199,49 @@ fun SyncMonitorScreen(
                     }
                 }
             }
+            val paneRow = uiState.focusedRow.takeIf { showsPane && !uiState.isHeaderFocused }
+            if (paneRow != null) {
+                PlatformPane(row = paneRow, modifier = Modifier.weight(PANE_WEIGHT))
+            } else if (showsPane) {
+                Spacer(modifier = Modifier.weight(PANE_WEIGHT))
+            }
+            }
         }
+    }
+}
+
+@Composable
+private fun PlatformPane(row: SyncMonitorRow, modifier: Modifier = Modifier) {
+    val theme = LocalArgosyTheme.current
+    Column(
+        modifier = modifier
+            .background(theme.surfaceRaised, RoundedCornerShape(Dimens.radiusContainer))
+            .padding(Dimens.spacingLg),
+        verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
+    ) {
+        Text(
+            text = row.name,
+            style = LocalArgosyType.current.sectionTitle,
+            color = theme.textPrimary,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
+        )
+        PaneFact(stringResource(R.string.syncmonitor_pane_games), row.games)
+        PaneFact(stringResource(R.string.syncmonitor_pane_on_device), row.downloaded)
+        PaneFact(stringResource(R.string.syncmonitor_pane_with_saves), row.withSaves)
+        if (row.state == PlatformSyncState.DONE) {
+            PaneFact(stringResource(R.string.syncmonitor_pane_added), row.added)
+        }
+    }
+}
+
+@Composable
+private fun PaneFact(label: String, value: Int) {
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
+    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(text = label, style = type.body, color = theme.textSecondary, modifier = Modifier.weight(1f))
+        Text(text = value.toString(), style = type.fact, color = theme.textPrimary)
     }
 }
 

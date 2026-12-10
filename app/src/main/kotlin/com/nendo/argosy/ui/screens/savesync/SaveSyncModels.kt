@@ -72,8 +72,17 @@ data class SaveSyncUiState(
             attentionRows.isNotEmpty() -> SaveSyncVerdict.CONFLICTS
             inProgressRows.isNotEmpty() -> SaveSyncVerdict.SYNCING
             isLoading -> SaveSyncVerdict.LOADING
+            waitingSaves > 0 -> SaveSyncVerdict.WAITING
             else -> SaveSyncVerdict.UP_TO_DATE
         }
+
+    val waitingSaves: Int
+        get() = gameRows.sumOf { summarizeGameSaves(it.slots).waiting }
+
+    val allGamesSynced: Boolean
+        get() = gameRows.all { summarizeGameSaves(it.slots).state == GameSaveState.SYNCED }
+
+    fun conflictsFor(gameId: Long): Int = attentionRows.count { it.gameId == gameId }
 
     val focusedIndex: Int
         get() = focusedRow?.let { row -> allRows.indexOfFirst { it.key == row.key } }?.takeIf { it >= 0 } ?: 0
@@ -126,7 +135,45 @@ data object ScanRow : SaveSyncRow {
     override val key: String get() = "scan"
 }
 
-enum class SaveSyncVerdict { NOT_CONNECTED, CONFLICTS, SYNCING, LOADING, UP_TO_DATE }
+enum class SaveSyncVerdict { NOT_CONNECTED, CONFLICTS, SYNCING, LOADING, WAITING, UP_TO_DATE }
+
+enum class GameSaveState { NONE, SYNCED, WAITING_UPLOAD, SERVER_NEWER, CONFLICT }
+
+/**
+ * One game's saves as a single row states them. [lastDeviceName] is null when the last write
+ * came from this device or from a device the server did not name.
+ */
+data class GameSaveSummary(
+    val state: GameSaveState,
+    val waiting: Int,
+    val newestAt: Instant?,
+    val playthroughs: Int,
+    val lastDeviceName: String?,
+    val lastWriteThisDevice: Boolean
+)
+
+internal fun summarizeGameSaves(slots: List<SaveSlotEntry>, conflicts: Int = 0): GameSaveSummary {
+    val waiting = slots.count {
+        it.syncStatus == SaveSyncEntity.STATUS_LOCAL_NEWER || it.syncStatus == SaveSyncEntity.STATUS_PENDING_UPLOAD
+    }
+    val state = when {
+        conflicts > 0 -> GameSaveState.CONFLICT
+        slots.isEmpty() -> GameSaveState.NONE
+        waiting > 0 -> GameSaveState.WAITING_UPLOAD
+        slots.any { it.syncStatus == SaveSyncEntity.STATUS_SERVER_NEWER } -> GameSaveState.SERVER_NEWER
+        else -> GameSaveState.SYNCED
+    }
+    val latest = slots.maxByOrNull { it.lastSyncedAt ?: Instant.MIN }
+    val thisDevice = latest?.isLastSyncThisDevice == true
+    return GameSaveSummary(
+        state = state,
+        waiting = waiting,
+        newestAt = slots.mapNotNull { it.savedAt }.maxOrNull(),
+        playthroughs = slots.size + conflicts,
+        lastDeviceName = latest?.lastSyncDeviceName?.takeIf { it.isNotBlank() && !thisDevice },
+        lastWriteThisDevice = thisDevice
+    )
+}
 
 internal fun saveSyncListIndex(attention: Int, inProgress: Int, contentIndex: Int): Int {
     if (contentIndex < attention) return 1 + contentIndex

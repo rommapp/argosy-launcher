@@ -17,7 +17,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -26,7 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
@@ -40,17 +39,8 @@ import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.screens.media.MediaItemUi
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.util.clickableNoFocus
-
-/**
- * How many lines a title always occupies, whether or not it needs them.
- *
- * A tile that grows for a long title changes the height of the row it sits in, and in a lazy row
- * that height is recomputed from whatever is currently composed - so titles entering and leaving
- * view make the whole row rise and fall. Reserving the space costs a little air under short titles
- * and buys a row that does not move.
- */
-private const val TITLE_LINES = 2
 
 /**
  * One movie or series in the browse grid. Long press mirrors the gamepad's hold-confirm, so the
@@ -127,14 +117,21 @@ fun MediaPosterCard(
             }
         }
         Spacer(modifier = Modifier.height(Dimens.spacingXs))
+        val type = LocalArgosyType.current
         Text(
             text = item.title,
-            style = MaterialTheme.typography.bodySmall,
-            color = if (isFocused) theme.textPrimary else theme.textSecondary,
-            minLines = TITLE_LINES,
-            maxLines = TITLE_LINES,
+            style = type.body.copy(fontWeight = if (isFocused) FontWeight.Bold else FontWeight.SemiBold),
+            color = theme.textPrimary,
+            maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth()
+        )
+        Text(
+            text = item.year?.toString().orEmpty(),
+            style = type.fact,
+            color = if (isFocused) theme.textSecondary else theme.textFaint,
+            minLines = 1,
+            maxLines = 1,
             modifier = Modifier.fillMaxWidth()
         )
     }

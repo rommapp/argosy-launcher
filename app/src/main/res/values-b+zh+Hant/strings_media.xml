@@ -137,6 +137,40 @@
     <string name="media_download_note_burned_in">圖形字幕會燒錄至較小的版本中，且無法關閉</string>
     <string name="media_download_note_picture_only">圖形字幕僅在選擇「原始畫質」時提供</string>
 
+    <string name="media_library_title">媒體</string>
+    <string name="media_library_header_search">搜尋</string>
+    <string name="media_library_tab_up_next">接下來</string>
+    <string name="media_library_shelf_continue_watching">繼續觀看</string>
+    <string name="media_library_shelf_next_up">即將播放</string>
+    <string name="media_library_fact_time_left">剩餘%1$s</string>
+    <string name="media_library_hint_details">詳細資料</string>
+
+    <string name="media_rail_overview">概覽</string>
+    <string name="media_detail_back_desc">返回</string>
+    <string name="media_detail_action_resume">繼續</string>
+    <string name="media_detail_action_resume_episode">繼續 %1$s</string>
+    <string name="media_detail_status_time_left">剩餘%1$s</string>
+    <string name="media_detail_status_episode_left">%1$s，剩餘%2$s</string>
+    <string name="media_detail_status_episodes_downloaded">已下載%1$d/%2$d集</string>
+    <string name="media_detail_status_not_downloaded">未下載</string>
+    <string name="media_detail_status_downloading">正在下載</string>
+    <string name="media_detail_status_rated">評分 %1$s</string>
+    <string name="media_detail_season_held">%1$d/%2$d</string>
+
+    <string name="media_episode_row_number">第%1$d集</string>
+    <string name="media_episode_row_time_left">剩餘%1$s</string>
+    <string name="media_episode_row_percent">%1$d%%</string>
+    <string name="media_episode_row_downloading">正在下載</string>
+
+    <string name="media_menu_details">詳細資料</string>
+    <string name="media_menu_start_over">從頭播放</string>
+    <string name="media_menu_download_episode">下載本集</string>
+    <string name="media_menu_download_episodes">下載劇集</string>
+    <string name="media_menu_download_season">下載本季</string>
+    <string name="media_menu_remove_episode_download">移除下載</string>
+    <string name="media_menu_remove_season_downloads">移除本季下載</string>
+    <string name="media_menu_refresh_library">重新整理媒體庫</string>
+
     <string name="media_player_overlay_quality_title">畫質</string>
     <string name="media_player_overlay_quality_hint_choose">選擇</string>
     <string name="media_player_overlay_quality_hint_apply">套用</string>

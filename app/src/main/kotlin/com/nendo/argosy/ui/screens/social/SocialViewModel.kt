@@ -5,14 +5,18 @@ import android.util.Log
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.nendo.argosy.R
+import com.nendo.argosy.core.notification.NotificationManager
+import com.nendo.argosy.core.notification.NotificationText
 import com.nendo.argosy.data.emulator.LaunchResult
 import com.nendo.argosy.data.netplay.NetplayPreflightChecker
-import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.data.netplay.NetplayPreflightResult
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.data.social.CommunityFollow
 import com.nendo.argosy.data.social.FeedEventDto
 import com.nendo.argosy.data.social.Friend
+import com.nendo.argosy.data.social.MostPlayedGame
 import com.nendo.argosy.data.social.NetplaySession
 import com.nendo.argosy.data.social.SocialConnectionState
 import com.nendo.argosy.data.social.SocialNotification
@@ -22,9 +26,6 @@ import com.nendo.argosy.data.social.UserProfileData
 import com.nendo.argosy.domain.usecase.game.LaunchGameUseCase
 import com.nendo.argosy.libretro.LibretroActivity
 import com.nendo.argosy.ui.input.InputHandler
-import com.nendo.argosy.R
-import com.nendo.argosy.core.notification.NotificationManager
-import com.nendo.argosy.core.notification.NotificationText
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.screens.doodle.GamePickerItem
 import com.nendo.argosy.ui.screens.doodle.toGamePickerItems
@@ -44,6 +45,8 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 private const val TAG = "SocialViewModel"
+private const val PROFILE_ACTION_COUNT = 2
+private const val LOAD_MORE_MARGIN = 3
 
 enum class SocialTab { FEED, FRIENDS, NOTIFICATIONS, PROFILE }
 enum class FeedMode { FRIENDS, COMMUNITY }
@@ -54,12 +57,13 @@ enum class AvatarModalOption(@StringRes val labelRes: Int) {
     USE_INITIALS(R.string.social_avatar_option_use_initials)
 }
 
-private const val PROFILE_DISPLAY_SECTIONS = 3
-
 data class SocialUiState(
     val connectionState: SocialConnectionState = SocialConnectionState.Disconnected,
     val selectedTab: SocialTab = SocialTab.FEED,
+    val focusZone: SocialFocusZone = SocialFocusZone.CONTENT,
     val feedMode: FeedMode = FeedMode.FRIENDS,
+    val feedFilter: FeedFilter = FeedFilter.ALL,
+    val feedRailIndex: Int = 0,
     val events: List<FeedEventDto> = emptyList(),
     val communityEvents: List<FeedEventDto> = emptyList(),
     val friends: List<Friend> = emptyList(),
@@ -69,8 +73,9 @@ data class SocialUiState(
     val communityFollows: List<CommunityFollow> = emptyList(),
     val focusedEventIndex: Int = 0,
     val focusedFriendIndex: Int = 0,
+    val peekFocus: PeekFocus = PeekFocus(),
     val focusedNotificationIndex: Int = 0,
-    val profileFocusIndex: Int = 0,
+    val profileFocus: ProfileFocus = ProfileFocus(),
     val userProfile: UserProfileData? = null,
     val isLoadingProfile: Boolean = false,
     val localIgdbIds: Set<Int> = emptySet(),
@@ -107,23 +112,6 @@ data class SocialUiState(
             if (avatarUseDoodle) add(AvatarModalOption.USE_INITIALS)
         }
 
-    val profileFocusCount: Int
-        get() = PROFILE_DISPLAY_SECTIONS + (userProfile?.mostPlayed?.size ?: 0)
-
-    val profileFocusOnMostPlayed: Boolean
-        get() = profileFocusIndex >= PROFILE_DISPLAY_SECTIONS &&
-                userProfile?.mostPlayed?.isNotEmpty() == true
-
-    val focusedMostPlayedIndex: Int
-        get() = (profileFocusIndex - PROFILE_DISPLAY_SECTIONS).coerceAtLeast(0)
-
-    val focusedGameInLibrary: Boolean
-        get() {
-            if (!profileFocusOnMostPlayed) return false
-            val game = userProfile?.mostPlayed?.getOrNull(focusedMostPlayedIndex) ?: return false
-            return game.igdbId in localIgdbIds
-        }
-
     val isConnected: Boolean
         get() = connectionState is SocialConnectionState.Connected
 
@@ -133,37 +121,56 @@ data class SocialUiState(
     val activeFeedEvents: List<FeedEventDto>
         get() = if (feedMode == FeedMode.COMMUNITY) communityEvents else events
 
+    val visibleFeedEvents: List<FeedEventDto>
+        get() = filterFeed(activeFeedEvents, feedFilter)
+
     val activeFeedLoading: Boolean
         get() = if (feedMode == FeedMode.COMMUNITY) isCommunityLoading else isLoading
 
     val activeFeedHasMore: Boolean
         get() = if (feedMode == FeedMode.COMMUNITY) communityHasMore else hasMore
 
+    val feedFocusIndex: Int
+        get() = focusedEventIndex.coerceIn(0, (visibleFeedEvents.size - 1).coerceAtLeast(0))
+
     val focusedEvent: FeedEventDto?
-        get() = activeFeedEvents.getOrNull(focusedEventIndex)
+        get() = visibleFeedEvents.getOrNull(feedFocusIndex)
+
+    val playingFriends: List<Friend>
+        get() = friends.filter { it.currentGame != null && friendState(it) != FriendState.ONLINE && it.isOnlineNow }
+
+    val feedRail: List<FeedRailItem>
+        get() = feedRailItems(feedMode, playingFriends.map { it.id })
+
+    val focusedRailItem: FeedRailItem?
+        get() = feedRail.getOrNull(feedRailIndex)
 
     val focusedNotification: SocialNotification?
         get() = notifications.getOrNull(focusedNotificationIndex)
 
+    val friendRows: List<FriendRow>
+        get() = buildFriendRows(receivedRequests, sentRequests, friends)
+
     val friendsTabCount: Int
         get() = receivedRequests.size + sentRequests.size + friends.size
 
-    val focusedFriendIsReceived: Boolean
-        get() = focusedFriendIndex < receivedRequests.size
+    val focusedFriendEntry: FriendRow?
+        get() = friendRows.getOrNull(focusedFriendIndex)
 
-    val focusedFriendIsSent: Boolean
-        get() = focusedFriendIndex >= receivedRequests.size &&
-                focusedFriendIndex < receivedRequests.size + sentRequests.size
+    val peekRows: List<List<FriendPeekStop>>
+        get() = focusedFriendEntry?.let { row ->
+            friendPeekRows(row.kind, hasGame = row.group == FriendGroup.IN_GAME && row.friend.currentGame != null)
+        }.orEmpty()
 
-    val focusedFriendRow: Friend?
-        get() = when {
-            focusedFriendIndex < receivedRequests.size ->
-                receivedRequests.getOrNull(focusedFriendIndex)
-            focusedFriendIndex < receivedRequests.size + sentRequests.size ->
-                sentRequests.getOrNull(focusedFriendIndex - receivedRequests.size)
-            else ->
-                friends.getOrNull(focusedFriendIndex - receivedRequests.size - sentRequests.size)
-        }
+    val ownPosts: List<FeedEventDto>
+        get() = connectedUser?.id?.let { id -> events.filter { it.userId == id } }.orEmpty()
+
+    val profileStopList: List<ProfileStop>
+        get() = profileStops(
+            mostPlayedCount = userProfile?.mostPlayed?.size ?: 0,
+            hasGraph = userProfile?.dailyPlaytime?.any { it.hours > 0 } == true,
+            postCount = ownPosts.size
+        )
 }
 
 sealed class SocialLaunchEvent {
@@ -180,8 +187,7 @@ class SocialViewModel @Inject constructor(
     private val netplayJoinService: com.nendo.argosy.data.netplay.NetplayJoinService,
     private val launchGameUseCase: LaunchGameUseCase,
     private val gameStartRouter: com.nendo.argosy.ui.screens.common.GameStartRouter,
-    val notificationManager: NotificationManager,
-    private val quickNavigation: com.nendo.argosy.data.preferences.QuickNavigationSource
+    val notificationManager: NotificationManager
 ) : ViewModel() {
 
     private val _launchEvents = MutableSharedFlow<SocialLaunchEvent>(extraBufferCapacity = 4)
@@ -256,7 +262,6 @@ class SocialViewModel @Inject constructor(
     val uiState: StateFlow<SocialUiState> = _uiState.asStateFlow()
 
     init {
-        Log.d(TAG, "init: starting state collection")
         viewModelScope.launch {
             combine(
                 socialRepository.connectionState,
@@ -390,13 +395,13 @@ class SocialViewModel @Inject constructor(
                 val igdbIds = if (profile != null && profile != _uiState.value.userProfile) {
                     resolveLocalIgdbIds(profile.mostPlayed.map { it.igdbId })
                 } else {
-                    _uiState.value.localIgdbIds
+                    null
                 }
                 _uiState.update {
                     it.copy(
                         userProfile = profile,
                         isLoadingProfile = loading,
-                        localIgdbIds = igdbIds
+                        localIgdbIds = igdbIds ?: it.localIgdbIds
                     )
                 }
             }
@@ -406,10 +411,8 @@ class SocialViewModel @Inject constructor(
     fun loadFeed() {
         val state = _uiState.value
         if (state.feedMode == FeedMode.COMMUNITY) {
-            Log.d(TAG, "loadFeed: community feed")
             socialRepository.requestCommunityFeed()
         } else {
-            Log.d(TAG, "loadFeed: friends feed")
             socialRepository.requestFeed()
         }
     }
@@ -423,6 +426,14 @@ class SocialViewModel @Inject constructor(
             socialRepository.requestCommunityFeed()
             socialRepository.requestCommunityFollows()
         }
+    }
+
+    fun setFeedMode(mode: FeedMode) {
+        if (_uiState.value.feedMode != mode) toggleFeedMode()
+    }
+
+    fun setFeedFilter(filter: FeedFilter) {
+        _uiState.update { it.copy(feedFilter = filter, focusedEventIndex = 0) }
     }
 
     fun showCommunitySearch() {
@@ -499,49 +510,93 @@ class SocialViewModel @Inject constructor(
     }
 
     fun refresh() {
-        Log.d(TAG, "refresh: resetting focusIndex and reloading")
         _uiState.update { it.copy(focusedEventIndex = 0) }
         loadFeed()
+    }
+
+    private fun defaultZone(state: SocialUiState, tab: SocialTab): SocialFocusZone = when (tab) {
+        SocialTab.FEED -> if (state.visibleFeedEvents.isEmpty()) SocialFocusZone.RAIL else SocialFocusZone.CONTENT
+        SocialTab.NOTIFICATIONS -> when {
+            state.notifications.isNotEmpty() -> SocialFocusZone.CONTENT
+            state.unreadCount > 0 -> SocialFocusZone.HEADER
+            else -> SocialFocusZone.STRIP
+        }
+        SocialTab.FRIENDS, SocialTab.PROFILE -> SocialFocusZone.CONTENT
     }
 
     fun switchTab(delta: Int): Boolean {
         val tabs = SocialTab.entries
         val currentOrdinal = _uiState.value.selectedTab.ordinal
         val newOrdinal = (currentOrdinal + delta).coerceIn(0, tabs.size - 1)
-        if (newOrdinal != currentOrdinal) {
-            Log.d(TAG, "switchTab: ${tabs[currentOrdinal]} -> ${tabs[newOrdinal]}")
-            _uiState.update { it.copy(selectedTab = tabs[newOrdinal]) }
-            return true
+        if (newOrdinal == currentOrdinal) return false
+        _uiState.update { state ->
+            state.copy(
+                selectedTab = tabs[newOrdinal],
+                focusZone = if (state.focusZone == SocialFocusZone.STRIP) state.focusZone else defaultZone(state, tabs[newOrdinal])
+            )
         }
-        return false
+        return true
+    }
+
+    fun selectTab(tab: SocialTab) {
+        switchTab(tab.ordinal - _uiState.value.selectedTab.ordinal)
+    }
+
+    private fun setZone(zone: SocialFocusZone) {
+        _uiState.update { it.copy(focusZone = zone) }
+    }
+
+    private fun enterTabContent() {
+        _uiState.update { it.copy(focusZone = defaultZone(it, it.selectedTab)) }
+    }
+
+    fun focusFeedEvent(index: Int) {
+        _uiState.update { it.copy(focusedEventIndex = index, focusZone = SocialFocusZone.CONTENT) }
     }
 
     private fun moveFocus(delta: Int): Boolean {
         val state = _uiState.value
-        val events = state.activeFeedEvents
-        if (events.isEmpty()) {
-            Log.v(TAG, "moveFocus: no events")
-            return false
-        }
+        val events = state.visibleFeedEvents
+        if (events.isEmpty()) return false
 
-        val currentIndex = state.focusedEventIndex
+        val currentIndex = state.feedFocusIndex
         val newIndex = (currentIndex + delta).coerceIn(0, events.size - 1)
+        if (newIndex == currentIndex) return false
+        _uiState.update { it.copy(focusedEventIndex = newIndex) }
 
-        if (newIndex != currentIndex) {
-            Log.v(TAG, "moveFocus: $currentIndex -> $newIndex (of ${events.size})")
-            _uiState.update { it.copy(focusedEventIndex = newIndex) }
-
-            if (newIndex >= events.size - 3 && state.activeFeedHasMore && !state.activeFeedLoading) {
-                Log.d(TAG, "moveFocus: near end (index $newIndex of ${events.size}), triggering loadMore")
-                if (state.feedMode == FeedMode.COMMUNITY) {
-                    socialRepository.loadMoreCommunityFeed()
-                } else {
-                    socialRepository.loadMoreFeed()
-                }
+        if (newIndex >= events.size - LOAD_MORE_MARGIN && state.activeFeedHasMore && !state.activeFeedLoading) {
+            if (state.feedMode == FeedMode.COMMUNITY) {
+                socialRepository.loadMoreCommunityFeed()
+            } else {
+                socialRepository.loadMoreFeed()
             }
-            return true
         }
-        return false
+        return true
+    }
+
+    private fun moveRailFocus(delta: Int): Boolean {
+        val state = _uiState.value
+        val newIndex = (state.feedRailIndex + delta).coerceIn(0, (state.feedRail.size - 1).coerceAtLeast(0))
+        if (newIndex == state.feedRailIndex) return false
+        _uiState.update { it.copy(feedRailIndex = newIndex) }
+        return true
+    }
+
+    fun focusRailItem(item: FeedRailItem) {
+        _uiState.update { state ->
+            val index = state.feedRail.indexOf(item)
+            if (index < 0) state else state.copy(feedRailIndex = index, focusZone = SocialFocusZone.RAIL)
+        }
+    }
+
+    fun activateRailItem(item: FeedRailItem, onCreatePost: () -> Unit, onViewProfile: (String) -> Unit) {
+        when (item) {
+            FeedRailItem.CreatePost -> onCreatePost()
+            is FeedRailItem.Show -> setFeedMode(item.mode)
+            is FeedRailItem.Posts -> setFeedFilter(item.filter)
+            FeedRailItem.FindCommunities -> showCommunitySearch()
+            is FeedRailItem.Playing -> onViewProfile(item.friendId)
+        }
     }
 
     private fun moveFriendFocus(delta: Int): Boolean {
@@ -549,12 +604,44 @@ class SocialViewModel @Inject constructor(
         if (state.friendsTabCount == 0) return false
         val currentIndex = state.focusedFriendIndex
         val newIndex = (currentIndex + delta).coerceIn(0, state.friendsTabCount - 1)
-        if (newIndex != currentIndex) {
-            Log.v(TAG, "moveFriendFocus: $currentIndex -> $newIndex")
-            _uiState.update { it.copy(focusedFriendIndex = newIndex) }
-            return true
+        if (newIndex == currentIndex) return false
+        _uiState.update { it.copy(focusedFriendIndex = newIndex) }
+        return true
+    }
+
+    fun focusFriend(index: Int) {
+        _uiState.update { it.copy(focusedFriendIndex = index, focusZone = SocialFocusZone.CONTENT) }
+    }
+
+    private fun enterPeek() {
+        _uiState.update { state ->
+            if (state.peekRows.isEmpty()) state else state.copy(focusZone = SocialFocusZone.PEEK, peekFocus = PeekFocus())
         }
-        return false
+    }
+
+    fun activatePeekStop(stop: FriendPeekStop, onViewProfile: (String) -> Unit) {
+        val state = _uiState.value
+        val friend = state.focusedFriendEntry?.friend ?: return
+        when (stop) {
+            FriendPeekStop.ACCEPT -> {
+                acceptRequest(friend.id)
+                setZone(SocialFocusZone.CONTENT)
+            }
+            FriendPeekStop.DECLINE -> {
+                declineRequest(friend.id)
+                setZone(SocialFocusZone.CONTENT)
+            }
+            FriendPeekStop.CANCEL_REQUEST -> {
+                cancelRequest(friend.id)
+                setZone(SocialFocusZone.CONTENT)
+            }
+            FriendPeekStop.VIEW_PROFILE -> onViewProfile(friend.id)
+            FriendPeekStop.FAVORITE -> toggleFavoriteFriend(friend.id)
+            FriendPeekStop.GAME -> {
+                val session = friend.currentGame?.netplaySession
+                if (session != null && friend.id in state.joinableFriendIds) launchNetplayJoin(friend, session)
+            }
+        }
     }
 
     private fun moveNotificationFocus(delta: Int): Boolean {
@@ -562,27 +649,37 @@ class SocialViewModel @Inject constructor(
         if (state.notifications.isEmpty()) return false
         val currentIndex = state.focusedNotificationIndex
         val newIndex = (currentIndex + delta).coerceIn(0, state.notifications.size - 1)
-        if (newIndex != currentIndex) {
-            _uiState.update { it.copy(focusedNotificationIndex = newIndex) }
-            if (newIndex >= state.notifications.size - 3 && state.notificationsHasMore && !state.isLoadingNotifications) {
-                socialRepository.loadMoreNotifications()
-            }
-            return true
+        if (newIndex == currentIndex) return false
+        _uiState.update { it.copy(focusedNotificationIndex = newIndex) }
+        if (newIndex >= state.notifications.size - LOAD_MORE_MARGIN && state.notificationsHasMore && !state.isLoadingNotifications) {
+            socialRepository.loadMoreNotifications()
         }
-        return false
+        return true
     }
 
-    private fun moveProfileFocus(delta: Int): Boolean {
-        val state = _uiState.value
-        val currentIndex = state.profileFocusIndex
-        val maxIndex = (state.profileFocusCount - 1).coerceAtLeast(0)
-        val newIndex = (currentIndex + delta).coerceIn(0, maxIndex)
-        if (newIndex != currentIndex) {
-            Log.v(TAG, "moveProfileFocus: $currentIndex -> $newIndex")
-            _uiState.update { it.copy(profileFocusIndex = newIndex) }
-            return true
+    fun openNotification(notification: SocialNotification, onOpenEventDetail: (String) -> Unit) {
+        markNotificationRead(notification.id)
+        when (notification.type) {
+            "comment", "like_milestone" -> notification.eventId?.let { onOpenEventDetail(it) }
+            "friend_request", "friend_accepted", "friend_added" -> selectTab(SocialTab.FRIENDS)
         }
-        return false
+    }
+
+    fun setProfileFocus(focus: ProfileFocus) {
+        _uiState.update { it.copy(profileFocus = focus, focusZone = SocialFocusZone.CONTENT) }
+    }
+
+    fun openMostPlayed(game: MostPlayedGame, onNavigateToGameDetail: (Int) -> Unit) {
+        viewModelScope.launch {
+            val localGame = gameRepository.getByIgdbId(game.igdbId.toLong())
+            if (localGame != null) {
+                onNavigateToGameDetail(localGame.id.toInt())
+            } else {
+                notificationManager.show(
+                    title = NotificationText.Res(R.string.notif_social_game_not_in_library)
+                )
+            }
+        }
     }
 
     fun loadProfile(userId: String? = null) {
@@ -736,80 +833,172 @@ class SocialViewModel @Inject constructor(
             showOptionsModal || showReportReasonModal
         } || _uiState.value.showCommunitySearch || _uiState.value.showAvatarModal
 
-        override fun onUp(): InputResult {
-            val delegateState = feedOptionsDelegate.state.value
-            val state = _uiState.value
-            return when {
-                state.showAvatarModal -> {
-                    moveAvatarModalFocus(-1)
-                    InputResult.HANDLED
-                }
-                state.showCommunitySearch && !state.communitySearchFieldFocused -> {
-                    if (state.communitySearchFocusIndex == 0) {
-                        focusCommunitySearchField()
-                    } else {
-                        moveCommunitySearchFocus(-1)
-                    }
-                    InputResult.HANDLED
-                }
-                state.showCommunitySearch -> InputResult.HANDLED
-                delegateState.showReportReasonModal ->
-                    if (feedOptionsDelegate.moveReportReasonFocus(-1)) InputResult.HANDLED else InputResult.UNHANDLED
-                delegateState.showOptionsModal ->
-                    if (feedOptionsDelegate.moveOptionsFocus(-1, focusedUserName(), hasEvent(), isCommunityMode())) InputResult.HANDLED else InputResult.UNHANDLED
-                else -> when (_uiState.value.selectedTab) {
-                    SocialTab.FEED -> if (moveFocus(-1)) InputResult.HANDLED else InputResult.UNHANDLED
-                    SocialTab.FRIENDS -> if (moveFriendFocus(-1)) InputResult.HANDLED else InputResult.UNHANDLED
-                    SocialTab.NOTIFICATIONS -> if (moveNotificationFocus(-1)) InputResult.HANDLED else InputResult.UNHANDLED
-                    SocialTab.PROFILE -> if (moveProfileFocus(-1)) InputResult.HANDLED else InputResult.UNHANDLED
-                }
-            }
-        }
+        private fun handled(moved: Boolean): InputResult = if (moved) InputResult.HANDLED else InputResult.UNHANDLED
 
-        override fun onDown(): InputResult {
+        private fun moveInModal(delta: Int): InputResult? {
             val delegateState = feedOptionsDelegate.state.value
             val state = _uiState.value
             return when {
                 state.showAvatarModal -> {
-                    moveAvatarModalFocus(1)
-                    InputResult.HANDLED
-                }
-                state.showCommunitySearch && state.communitySearchFieldFocused -> {
-                    focusCommunitySearchList()
+                    moveAvatarModalFocus(delta)
                     InputResult.HANDLED
                 }
                 state.showCommunitySearch -> {
-                    moveCommunitySearchFocus(1)
+                    when {
+                        delta > 0 && state.communitySearchFieldFocused -> focusCommunitySearchList()
+                        delta < 0 && !state.communitySearchFieldFocused && state.communitySearchFocusIndex == 0 ->
+                            focusCommunitySearchField()
+                        !state.communitySearchFieldFocused -> moveCommunitySearchFocus(delta)
+                    }
                     InputResult.HANDLED
                 }
-                delegateState.showReportReasonModal ->
-                    if (feedOptionsDelegate.moveReportReasonFocus(1)) InputResult.HANDLED else InputResult.UNHANDLED
-                delegateState.showOptionsModal ->
-                    if (feedOptionsDelegate.moveOptionsFocus(1, focusedUserName(), hasEvent(), isCommunityMode())) InputResult.HANDLED else InputResult.UNHANDLED
-                else -> when (_uiState.value.selectedTab) {
-                    SocialTab.FEED -> if (moveFocus(1)) InputResult.HANDLED else InputResult.UNHANDLED
-                    SocialTab.FRIENDS -> if (moveFriendFocus(1)) InputResult.HANDLED else InputResult.UNHANDLED
-                    SocialTab.NOTIFICATIONS -> if (moveNotificationFocus(1)) InputResult.HANDLED else InputResult.UNHANDLED
-                    SocialTab.PROFILE -> if (moveProfileFocus(1)) InputResult.HANDLED else InputResult.UNHANDLED
+                delegateState.showReportReasonModal -> {
+                    feedOptionsDelegate.moveReportReasonFocus(delta)
+                    InputResult.HANDLED
                 }
+                delegateState.showOptionsModal -> {
+                    feedOptionsDelegate.moveOptionsFocus(delta, focusedUserName(), hasEvent(), isCommunityMode())
+                    InputResult.HANDLED
+                }
+                else -> null
             }
         }
 
+        private fun move(direction: NavDirection): InputResult {
+            val state = _uiState.value
+            if (state.focusZone == SocialFocusZone.STRIP) {
+                return when (direction) {
+                    NavDirection.LEFT -> handled(switchTab(-1))
+                    NavDirection.RIGHT -> handled(switchTab(1))
+                    NavDirection.DOWN -> {
+                        enterTabContent()
+                        InputResult.HANDLED
+                    }
+                    NavDirection.UP -> InputResult.UNHANDLED
+                }
+            }
+            return when (state.selectedTab) {
+                SocialTab.FEED -> moveFeed(state, direction)
+                SocialTab.FRIENDS -> moveFriends(state, direction)
+                SocialTab.NOTIFICATIONS -> moveAlerts(state, direction)
+                SocialTab.PROFILE -> moveProfile(state, direction)
+            }
+        }
+
+        private fun toZone(zone: SocialFocusZone): InputResult {
+            setZone(zone)
+            return InputResult.HANDLED
+        }
+
+        private fun moveFeed(state: SocialUiState, direction: NavDirection): InputResult {
+            if (state.focusZone == SocialFocusZone.RAIL) {
+                return when (direction) {
+                    NavDirection.UP -> if (moveRailFocus(-1)) InputResult.HANDLED else toZone(SocialFocusZone.STRIP)
+                    NavDirection.DOWN -> {
+                        moveRailFocus(1)
+                        InputResult.HANDLED
+                    }
+                    NavDirection.RIGHT ->
+                        if (state.visibleFeedEvents.isEmpty()) InputResult.HANDLED else toZone(SocialFocusZone.CONTENT)
+                    NavDirection.LEFT -> InputResult.UNHANDLED
+                }
+            }
+            return when (direction) {
+                NavDirection.UP -> if (moveFocus(-1)) InputResult.HANDLED else toZone(SocialFocusZone.STRIP)
+                NavDirection.DOWN -> {
+                    moveFocus(1)
+                    InputResult.HANDLED
+                }
+                NavDirection.LEFT -> toZone(SocialFocusZone.RAIL)
+                NavDirection.RIGHT -> InputResult.UNHANDLED
+            }
+        }
+
+        private fun moveFriends(state: SocialUiState, direction: NavDirection): InputResult {
+            if (state.focusZone == SocialFocusZone.PEEK) {
+                val result = peekNavigate(state.peekFocus, direction, state.peekRows)
+                _uiState.update {
+                    it.copy(
+                        peekFocus = result.focus,
+                        focusZone = if (result.leave) SocialFocusZone.CONTENT else it.focusZone
+                    )
+                }
+                return InputResult.HANDLED
+            }
+            return when (direction) {
+                NavDirection.UP -> if (moveFriendFocus(-1)) InputResult.HANDLED else toZone(SocialFocusZone.STRIP)
+                NavDirection.DOWN -> {
+                    moveFriendFocus(1)
+                    InputResult.HANDLED
+                }
+                NavDirection.RIGHT -> {
+                    enterPeek()
+                    InputResult.HANDLED
+                }
+                NavDirection.LEFT -> InputResult.UNHANDLED
+            }
+        }
+
+        private fun moveAlerts(state: SocialUiState, direction: NavDirection): InputResult {
+            if (state.focusZone == SocialFocusZone.HEADER) {
+                return when (direction) {
+                    NavDirection.UP -> toZone(SocialFocusZone.STRIP)
+                    NavDirection.DOWN ->
+                        if (state.notifications.isEmpty()) InputResult.HANDLED else toZone(SocialFocusZone.CONTENT)
+                    else -> InputResult.UNHANDLED
+                }
+            }
+            return when (direction) {
+                NavDirection.UP -> when {
+                    moveNotificationFocus(-1) -> InputResult.HANDLED
+                    state.unreadCount > 0 -> toZone(SocialFocusZone.HEADER)
+                    else -> toZone(SocialFocusZone.STRIP)
+                }
+                NavDirection.DOWN -> {
+                    moveNotificationFocus(1)
+                    InputResult.HANDLED
+                }
+                else -> InputResult.UNHANDLED
+            }
+        }
+
+        private fun moveProfile(state: SocialUiState, direction: NavDirection): InputResult {
+            val result = profileNavigate(
+                focus = state.profileFocus,
+                direction = direction,
+                actionCount = PROFILE_ACTION_COUNT,
+                stops = state.profileStopList,
+                shelfCount = state.userProfile?.mostPlayed?.size ?: 0
+            )
+            return when (result.exit) {
+                NavDirection.UP -> toZone(SocialFocusZone.STRIP)
+                null -> {
+                    _uiState.update { it.copy(profileFocus = result.focus) }
+                    InputResult.HANDLED
+                }
+                else -> InputResult.UNHANDLED
+            }
+        }
+
+        override fun onUp(): InputResult = moveInModal(-1) ?: move(NavDirection.UP)
+
+        override fun onDown(): InputResult = moveInModal(1) ?: move(NavDirection.DOWN)
+
         override fun onLeft(): InputResult {
             if (anyModalShowing()) return InputResult.HANDLED
-            return if (switchTab(-1)) InputResult.HANDLED else InputResult.UNHANDLED
+            return move(NavDirection.LEFT)
         }
 
         override fun onRight(): InputResult {
-            if (anyModalShowing()) return InputResult.UNHANDLED
-            return if (switchTab(1)) InputResult.HANDLED else InputResult.UNHANDLED
+            if (anyModalShowing()) return InputResult.HANDLED
+            return move(NavDirection.RIGHT)
         }
 
-        override fun onConfirm(): InputResult {
+        private fun confirmModal(): Boolean {
             val state = _uiState.value
             if (state.showAvatarModal) {
                 confirmAvatarModal(onNavigateToAvatarEditor)
-                return InputResult.HANDLED
+                return true
             }
             if (state.showCommunitySearch) {
                 if (!state.communitySearchFieldFocused) {
@@ -819,29 +1008,23 @@ class SocialViewModel @Inject constructor(
                         hideCommunitySearch()
                     }
                 }
-                return InputResult.HANDLED
+                return true
             }
-
             val delegateState = feedOptionsDelegate.state.value
-
             if (delegateState.showReportReasonModal) {
                 val reason = feedOptionsDelegate.resolveReportReason()
-                Log.d(TAG, "onConfirm (report modal): reason=${reason.value}")
                 feedOptionsDelegate.hideReportReasonModal()
                 reportCurrentEvent(reason)
-                return InputResult.HANDLED
+                return true
             }
-
             if (delegateState.showOptionsModal) {
-                val focusedEvent = _uiState.value.focusedEvent
+                val focusedEvent = state.focusedEvent
                 val selectedOption = feedOptionsDelegate.resolveOptionAction(
                     focusedEvent?.user?.displayName,
                     focusedEvent != null,
                     isCommunityMode()
                 )
-                Log.d(TAG, "onConfirm (modal): selectedOption=$selectedOption")
                 feedOptionsDelegate.hideOptionsModal()
-
                 when (selectedOption) {
                     FeedOption.CREATE_POST -> onCreatePost()
                     FeedOption.FIND_COMMUNITIES -> showCommunitySearch()
@@ -851,72 +1034,57 @@ class SocialViewModel @Inject constructor(
                     FeedOption.HIDE_POST -> hideCurrentEvent()
                     null -> {}
                 }
+                return true
+            }
+            return false
+        }
+
+        private fun confirmProfile(state: SocialUiState) {
+            val stops = state.profileStopList
+            val focus = normalizeProfileFocus(
+                state.profileFocus, PROFILE_ACTION_COUNT, stops, state.userProfile?.mostPlayed?.size ?: 0
+            )
+            if (focus.onActions) {
+                if (focus.actionIndex == 0) showAvatarModal() else onNavigateToSocialSettings()
+                return
+            }
+            when (val stop = stops.getOrNull(focus.stopIndex)) {
+                ProfileStop.Shelf -> state.userProfile?.mostPlayed?.getOrNull(focus.shelfIndex)
+                    ?.let { openMostPlayed(it, onNavigateToGameDetail) }
+                is ProfileStop.Post -> state.ownPosts.getOrNull(stop.index)?.let { onOpenEventDetail(it.id) }
+                ProfileStop.Graph, null -> {}
+            }
+        }
+
+        override fun onConfirm(): InputResult {
+            if (confirmModal()) return InputResult.HANDLED
+            val state = _uiState.value
+            if (state.focusZone == SocialFocusZone.STRIP) {
+                enterTabContent()
                 return InputResult.HANDLED
             }
-
-            return when (_uiState.value.selectedTab) {
-                SocialTab.FEED -> {
-                    _uiState.value.focusedEvent?.let { event ->
-                        onOpenEventDetail(event.id)
+            when (state.selectedTab) {
+                SocialTab.FEED ->
+                    if (state.focusZone == SocialFocusZone.RAIL) {
+                        state.focusedRailItem?.let { activateRailItem(it, onCreatePost, onViewProfile) }
+                    } else {
+                        state.focusedEvent?.let { onOpenEventDetail(it.id) }
                     }
-                    InputResult.HANDLED
-                }
-                SocialTab.FRIENDS -> {
-                    val state = _uiState.value
-                    val row = state.focusedFriendRow
-                    when {
-                        row == null -> {}
-                        state.focusedFriendIsReceived -> acceptRequest(row.id)
-                        state.focusedFriendIsSent -> cancelRequest(row.id)
-                        else -> {
-                            val session = row.currentGame?.netplaySession
-                            if (session != null && row.id in state.joinableFriendIds) {
-                                launchNetplayJoin(row, session)
-                            } else {
-                                onViewProfile(row.id)
-                            }
-                        }
+                SocialTab.FRIENDS ->
+                    if (state.focusZone == SocialFocusZone.PEEK) {
+                        peekStopAt(state.peekFocus, state.peekRows)?.let { activatePeekStop(it, onViewProfile) }
+                    } else {
+                        enterPeek()
                     }
-                    InputResult.HANDLED
-                }
-                SocialTab.NOTIFICATIONS -> {
-                    val notif = _uiState.value.focusedNotification
-                    if (notif != null) {
-                        markNotificationRead(notif.id)
-                        when (notif.type) {
-                            "comment", "like_milestone" -> notif.eventId?.let { onOpenEventDetail(it) }
-                            "friend_request", "friend_accepted", "friend_added" -> {
-                                val delta = SocialTab.FRIENDS.ordinal - _uiState.value.selectedTab.ordinal
-                                switchTab(delta)
-                            }
-                        }
+                SocialTab.NOTIFICATIONS ->
+                    if (state.focusZone == SocialFocusZone.HEADER) {
+                        markAllNotificationsRead()
+                    } else {
+                        state.focusedNotification?.let { openNotification(it, onOpenEventDetail) }
                     }
-                    InputResult.HANDLED
-                }
-                SocialTab.PROFILE -> {
-                    val profileState = _uiState.value
-                    if (!profileState.profileFocusOnMostPlayed && profileState.profileFocusIndex == 0) {
-                        showAvatarModal()
-                        return InputResult.HANDLED
-                    }
-                    if (profileState.profileFocusOnMostPlayed) {
-                        val game = profileState.userProfile?.mostPlayed?.getOrNull(profileState.focusedMostPlayedIndex)
-                        if (game != null) {
-                            viewModelScope.launch {
-                                val localGame = gameRepository.getByIgdbId(game.igdbId.toLong())
-                                if (localGame != null) {
-                                    onNavigateToGameDetail(localGame.id.toInt())
-                                } else {
-                                    notificationManager.show(
-                                        title = NotificationText.Res(R.string.notif_social_game_not_in_library)
-                                    )
-                                }
-                            }
-                        }
-                    }
-                    InputResult.HANDLED
-                }
+                SocialTab.PROFILE -> confirmProfile(state)
             }
+            return InputResult.HANDLED
         }
 
         override fun onBack(): InputResult {
@@ -937,78 +1105,65 @@ class SocialViewModel @Inject constructor(
                 feedOptionsDelegate.hideOptionsModal()
                 return InputResult.HANDLED
             }
+            if (_uiState.value.focusZone == SocialFocusZone.PEEK) {
+                setZone(SocialFocusZone.CONTENT)
+                return InputResult.HANDLED
+            }
             onBack()
             return InputResult.HANDLED
         }
 
         override fun onMenu(): InputResult {
-            if (anyModalShowing()) return InputResult.UNHANDLED
+            if (anyModalShowing()) return InputResult.HANDLED
             onDrawerToggle()
             return InputResult.HANDLED
         }
 
         override fun onSecondaryAction(): InputResult {
-            if (anyModalShowing()) return InputResult.UNHANDLED
-            return when (_uiState.value.selectedTab) {
+            if (anyModalShowing()) return InputResult.HANDLED
+            val state = _uiState.value
+            return when (state.selectedTab) {
                 SocialTab.FEED -> {
+                    if (state.focusZone != SocialFocusZone.CONTENT) return InputResult.UNHANDLED
                     likeCurrentEvent()
                     InputResult.HANDLED
                 }
                 SocialTab.FRIENDS -> {
-                    val state = _uiState.value
-                    val row = state.focusedFriendRow
-                    when {
-                        row == null -> {}
-                        state.focusedFriendIsReceived -> declineRequest(row.id)
-                        state.focusedFriendIsSent -> cancelRequest(row.id)
-                        else -> toggleFavoriteFriend(row.id)
-                    }
-                    InputResult.HANDLED
-                }
-                SocialTab.NOTIFICATIONS -> {
-                    markAllNotificationsRead()
-                    InputResult.HANDLED
-                }
-                SocialTab.PROFILE -> InputResult.UNHANDLED
-            }
-        }
-
-        override fun onSelect(): InputResult {
-            if (anyModalShowing()) return InputResult.UNHANDLED
-            return when (_uiState.value.selectedTab) {
-                SocialTab.FEED -> {
-                    feedOptionsDelegate.showOptionsModal()
-                    InputResult.HANDLED
-                }
-                SocialTab.PROFILE -> {
-                    onNavigateToSocialSettings()
+                    val row = state.focusedFriendEntry?.takeIf { it.kind == FriendRowKind.FRIEND }
+                        ?: return InputResult.UNHANDLED
+                    toggleFavoriteFriend(row.friend.id)
                     InputResult.HANDLED
                 }
                 else -> InputResult.UNHANDLED
             }
         }
 
-        override fun onContextMenu(): InputResult {
-            if (anyModalShowing()) return InputResult.UNHANDLED
-            if (_uiState.value.selectedTab == SocialTab.FEED) {
-                toggleFeedMode()
-                return InputResult.HANDLED
-            }
-            return InputResult.UNHANDLED
+        override fun onSelect(): InputResult {
+            if (anyModalShowing()) return InputResult.HANDLED
+            if (_uiState.value.selectedTab != SocialTab.FEED) return InputResult.UNHANDLED
+            feedOptionsDelegate.showOptionsModal()
+            return InputResult.HANDLED
         }
 
-        override fun onPrevTrigger(): InputResult = tabButton(-1, onBumper = false)
-
-        override fun onNextTrigger(): InputResult = tabButton(1, onBumper = false)
-
-        override fun onPrevSection(): InputResult = tabButton(-1, onBumper = true)
-
-        override fun onNextSection(): InputResult = tabButton(1, onBumper = true)
-
-        private fun tabButton(direction: Int, onBumper: Boolean): InputResult {
+        override fun onContextMenu(): InputResult {
             if (anyModalShowing()) return InputResult.HANDLED
-            if (onBumper == quickNavigation.enabled.value) return InputResult.UNHANDLED
-            return if (switchTab(direction)) InputResult.HANDLED else InputResult.UNHANDLED
+            val state = _uiState.value
+            if (state.selectedTab != SocialTab.NOTIFICATIONS || state.unreadCount == 0) return InputResult.UNHANDLED
+            markAllNotificationsRead()
+            return InputResult.HANDLED
+        }
+
+        override fun onPrevSection(): InputResult = tabStep(-1)
+
+        override fun onNextSection(): InputResult = tabStep(1)
+
+        override fun onPrevTrigger(): InputResult = if (anyModalShowing()) InputResult.HANDLED else InputResult.UNHANDLED
+
+        override fun onNextTrigger(): InputResult = if (anyModalShowing()) InputResult.HANDLED else InputResult.UNHANDLED
+
+        private fun tabStep(direction: Int): InputResult {
+            if (!anyModalShowing()) switchTab(direction)
+            return InputResult.HANDLED
         }
     }
 }

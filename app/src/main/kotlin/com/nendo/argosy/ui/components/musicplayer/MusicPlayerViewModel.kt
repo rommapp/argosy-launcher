@@ -3,63 +3,61 @@ package com.nendo.argosy.ui.components.musicplayer
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.nendo.argosy.data.preferences.ControlsPreferencesRepository
-import com.nendo.argosy.ui.audio.AmbientMusicSwitch
-import com.nendo.argosy.data.preferences.NowPlayingPreferencesRepository
-import com.nendo.argosy.domain.model.MusicPlaylistCatalogEntry
-import com.nendo.argosy.domain.model.MusicSelection
-import com.nendo.argosy.domain.model.MusicServerStatus
-import com.nendo.argosy.domain.usecase.music.GetMusicPlaylistsUseCase
-import com.nendo.argosy.domain.usecase.music.ResolveMusicQueueUseCase
-import com.nendo.argosy.domain.usecase.music.SearchSoundtrackGamesUseCase
-import com.nendo.argosy.ui.audio.AmbientAudioManager
 import com.nendo.argosy.data.music.analysis.TrackAnalysisStore
+import com.nendo.argosy.data.music.library.MusicLibrary
+import com.nendo.argosy.data.preferences.ControlsPreferencesRepository
+import com.nendo.argosy.data.preferences.NowPlayingPreferencesRepository
+import com.nendo.argosy.domain.model.MusicAlbum
+import com.nendo.argosy.domain.model.MusicColumnKind
+import com.nendo.argosy.domain.model.MusicGrouping
+import com.nendo.argosy.domain.model.MusicSourceFilter
+import com.nendo.argosy.domain.model.MusicTrack
+import com.nendo.argosy.ui.audio.AmbientAudioManager
+import com.nendo.argosy.ui.audio.AmbientMusicSwitch
 import com.nendo.argosy.ui.components.nowplaying.currentTrackAnalysis
 import com.nendo.argosy.ui.components.nowplaying.resolvedDurationMs
+import com.nendo.argosy.ui.screens.music.MusicLibrarySearch
+import com.nendo.argosy.ui.screens.music.MusicPlayback
+import com.nendo.argosy.ui.screens.music.MusicTrackResolver
 import com.nendo.argosy.ui.screens.settings.delegates.VolumeLevels
 import com.nendo.argosy.ui.screens.settings.delegates.adjustInList
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import kotlin.math.ceil
 
 private const val TAG = "MusicPlayerVM"
-private const val SOUNDTRACK_PAGE_SIZE = 50
-private const val PREFETCH_THRESHOLD = 8
 
-@OptIn(FlowPreview::class)
 @HiltViewModel
 class MusicPlayerViewModel @Inject constructor(
     private val ambientAudioManager: AmbientAudioManager,
     private val controlsPreferences: ControlsPreferencesRepository,
     private val nowPlayingPreferences: NowPlayingPreferencesRepository,
     private val ambientMusicSwitch: AmbientMusicSwitch,
-    private val getMusicPlaylists: GetMusicPlaylistsUseCase,
-    private val searchSoundtrackGames: SearchSoundtrackGamesUseCase,
-    private val resolveMusicQueue: ResolveMusicQueueUseCase,
+    private val library: MusicLibrary,
+    private val musicPlayback: MusicPlayback,
     private val analysisStore: TrackAnalysisStore
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(MusicPlayerUiState())
     val uiState: StateFlow<MusicPlayerUiState> = _uiState.asStateFlow()
 
-    private val searchInput = MutableStateFlow("")
-    private var playlistCatalog: List<MusicPlaylistCatalogEntry> = emptyList()
+    private val resolver = MusicTrackResolver(library)
+    private val librarySearch = MusicLibrarySearch(library)
     private var loadJob: Job? = null
-    private var selectJob: Job? = null
+    private var addJob: Job? = null
+    private var addedQueueToken: Int? = null
+    private var addedQueueSourceId: String? = null
 
     init {
         viewModelScope.launch {
@@ -81,9 +79,9 @@ class MusicPlayerViewModel @Inject constructor(
                     val rowGone = when (state.focusedRow) {
                         MusicPlayerRow.TRANSPORT, MusicPlayerRow.NOW_PLAYING, MusicPlayerRow.VOLUME -> !next.hasQueue
                         MusicPlayerRow.TRACKS -> playback.tracks.isEmpty()
-                        MusicPlayerRow.SOURCES -> false
+                        MusicPlayerRow.ADD_TRACKS -> false
                     }
-                    if (rowGone) next.copy(focusedRow = MusicPlayerRow.SOURCES) else next
+                    if (rowGone) next.copy(focusedRow = MusicPlayerRow.ADD_TRACKS) else next
                 }
             }
         }
@@ -108,13 +106,6 @@ class MusicPlayerViewModel @Inject constructor(
                 _uiState.update { it.copy(nowPlaying = prefs) }
             }
         }
-        viewModelScope.launch {
-            searchInput
-                .drop(1)
-                .debounce(ComponentDefaults.MusicPlayer.searchDebounceMs.toLong())
-                .distinctUntilChanged()
-                .collectLatest { onQueryChanged() }
-        }
     }
 
     fun samplePosition() {
@@ -128,7 +119,7 @@ class MusicPlayerViewModel @Inject constructor(
     }
 
     fun onPageHidden() {
-        if (_uiState.value.browse != null) closeBrowse()
+        if (_uiState.value.addTracks != null) closeAddTracks()
     }
 
     fun moveRow(delta: Int): Boolean {
@@ -140,9 +131,9 @@ class MusicPlayerViewModel @Inject constructor(
                 focusedRow = if (delta > 0) MusicPlayerRow.VOLUME else MusicPlayerRow.TRANSPORT
             )
             MusicPlayerRow.VOLUME -> state.copy(
-                focusedRow = if (delta > 0) MusicPlayerRow.SOURCES else MusicPlayerRow.NOW_PLAYING
+                focusedRow = if (delta > 0) MusicPlayerRow.ADD_TRACKS else MusicPlayerRow.NOW_PLAYING
             )
-            MusicPlayerRow.SOURCES -> when {
+            MusicPlayerRow.ADD_TRACKS -> when {
                 delta < 0 -> if (state.hasQueue) state.copy(focusedRow = MusicPlayerRow.VOLUME) else state
                 trackCount > 0 -> state.copy(
                     focusedRow = MusicPlayerRow.TRACKS,
@@ -158,7 +149,7 @@ class MusicPlayerViewModel @Inject constructor(
             MusicPlayerRow.TRACKS -> {
                 val target = state.trackFocus + delta
                 when {
-                    target < 0 -> state.copy(focusedRow = MusicPlayerRow.SOURCES, trackCursor = state.leavingCursor())
+                    target < 0 -> state.copy(focusedRow = MusicPlayerRow.ADD_TRACKS, trackCursor = state.leavingCursor())
                     target >= trackCount -> state
                     else -> state.copy(trackFocus = target)
                 }
@@ -179,7 +170,7 @@ class MusicPlayerViewModel @Inject constructor(
         if (state.focusedRow != MusicPlayerRow.TRACKS) return false
         _uiState.update {
             it.copy(
-                focusedRow = if (it.hasQueue) MusicPlayerRow.TRANSPORT else MusicPlayerRow.SOURCES,
+                focusedRow = if (it.hasQueue) MusicPlayerRow.TRANSPORT else MusicPlayerRow.ADD_TRACKS,
                 trackCursor = it.leavingCursor()
             )
         }
@@ -194,16 +185,9 @@ class MusicPlayerViewModel @Inject constructor(
                 _uiState.update { it.copy(transportButton = buttons.stepFrom(it.transportButton, delta)) }
                 true
             }
-            MusicPlayerRow.SOURCES -> {
-                val kinds = MusicBrowseKind.entries
-                _uiState.update {
-                    it.copy(sourceButton = kinds[(it.sourceButton.ordinal + delta).mod(kinds.size)])
-                }
-                true
-            }
             MusicPlayerRow.VOLUME -> stepVolume(delta)
-            MusicPlayerRow.TRACKS -> leaveTrackList()
-            MusicPlayerRow.NOW_PLAYING -> false
+            MusicPlayerRow.TRACKS -> delta < 0 && leaveTrackList()
+            MusicPlayerRow.ADD_TRACKS, MusicPlayerRow.NOW_PLAYING -> false
         }
     }
 
@@ -217,6 +201,10 @@ class MusicPlayerViewModel @Inject constructor(
 
     fun focusVolume() {
         _uiState.update { it.copy(focusedRow = MusicPlayerRow.VOLUME) }
+    }
+
+    fun focusAddTracksRow() {
+        _uiState.update { it.copy(focusedRow = MusicPlayerRow.ADD_TRACKS) }
     }
 
     fun toggleMusicEnabled(): Boolean {
@@ -257,16 +245,12 @@ class MusicPlayerViewModel @Inject constructor(
         }
     }
 
-    fun focusSource(kind: MusicBrowseKind) {
-        _uiState.update { it.copy(focusedRow = MusicPlayerRow.SOURCES, sourceButton = kind) }
-    }
-
     fun confirmRow(): Boolean {
         val state = _uiState.value
         when (state.focusedRow) {
             MusicPlayerRow.TRANSPORT -> return activateTransport(state.transportButton)
             MusicPlayerRow.VOLUME -> toggleMusicEnabled()
-            MusicPlayerRow.SOURCES -> openBrowse(state.sourceButton)
+            MusicPlayerRow.ADD_TRACKS -> openAddTracks()
             MusicPlayerRow.TRACKS -> playTrack(state.trackFocus)
             MusicPlayerRow.NOW_PLAYING -> Unit
         }
@@ -331,23 +315,173 @@ class MusicPlayerViewModel @Inject constructor(
 
     private suspend fun ensureEnabled() = ambientMusicSwitch.ensureEnabled()
 
-    fun openBrowse(kind: MusicBrowseKind) {
+    fun openAddTracks() {
         loadJob?.cancel()
-        selectJob?.cancel()
-        searchInput.value = ""
-        _uiState.update { it.copy(browse = MusicBrowseUi(kind = kind)) }
-        loadBrowse(reset = true)
+        addJob?.cancel()
+        _uiState.update { it.copy(focusedRow = MusicPlayerRow.ADD_TRACKS, addTracks = MusicAddTracksUi()) }
+        loadRecent()
     }
 
-    fun closeBrowse() {
-        selectJob?.cancel()
-        clearBrowse()
+    fun closeAddTracks() {
+        addJob?.cancel()
+        loadJob?.cancel()
+        _uiState.update { it.copy(addTracks = null) }
     }
 
-    private fun clearBrowse() {
+    fun moveAddTracks(dx: Int, dy: Int): Boolean {
+        var moved = false
+        _uiState.update { state ->
+            val view = state.addTracks ?: return@update state
+            val next = view.focusAfter(dx, dy, ComponentDefaults.MusicPlayer.addTracksColumns)
+            moved = next != null
+            when {
+                next == null -> state
+                next.zone == AddTracksZone.KINDS ->
+                    state.copy(addTracks = view.copy(focus = next, kind = MusicAddTracksUi.KINDS[next.index]))
+                else -> state.copy(addTracks = view.copy(focus = next))
+            }
+        }
+        return moved
+    }
+
+    fun focusAddTracks(focus: AddTracksFocus) {
+        updateAddTracks { it.copy(focus = focus) }
+    }
+
+    fun selectAddTracksKind(index: Int) {
+        val kinds = MusicAddTracksUi.KINDS
+        if (index !in kinds.indices) return
+        updateAddTracks { it.copy(kind = kinds[index], focus = AddTracksFocus(AddTracksZone.KINDS, index)) }
+    }
+
+    fun setAddTracksDraft(text: String) {
+        updateAddTracks { it.copy(draft = text) }
+    }
+
+    fun openAddTracksKeyboard() {
+        updateAddTracks { it.copy(focus = AddTracksFocus(AddTracksZone.SEARCH), keyboardOpen = true) }
+    }
+
+    fun closeAddTracksKeyboard() {
+        updateAddTracks { it.copy(keyboardOpen = false) }
+    }
+
+    fun submitAddTracksSearch() {
+        val view = _uiState.value.addTracks ?: return
+        val query = view.draft.trim()
+        updateAddTracks { it.copy(query = query, kind = null, keyboardOpen = false, nothingPlayable = false) }
+        if (query.isEmpty()) loadRecent() else loadHits(query)
+    }
+
+    /**
+     * Confirm on the focused stop of the Add Tracks view. False when the header holds focus,
+     * which the input handler owns.
+     */
+    fun confirmAddTracks(): Boolean {
+        val view = _uiState.value.addTracks ?: return false
+        when (view.focus.zone) {
+            AddTracksZone.HEADER -> return false
+            AddTracksZone.SEARCH -> openAddTracksKeyboard()
+            AddTracksZone.KINDS -> Unit
+            AddTracksZone.GRID -> confirmAddTracksItem(view.focus.index)
+        }
+        return true
+    }
+
+    fun confirmAddTracksItem(index: Int) {
+        val view = _uiState.value.addTracks ?: return
+        updateAddTracks { it.copy(focus = AddTracksFocus(AddTracksZone.GRID, index)) }
+        if (view.status == AddTracksStatus.FAILED) {
+            if (view.isSearching) loadHits(view.query) else loadRecent()
+            return
+        }
+        view.items.getOrNull(index)?.let(::add)
+    }
+
+    private fun add(item: AddTracksItem) {
+        if (_uiState.value.addTracks?.pendingKey != null) return
+        addJob = viewModelScope.launch {
+            if (item is AddTracksItem.Launcher) {
+                ensureEnabled()
+                ambientAudioManager.activateLauncher()
+                closeAddTracks()
+                return@launch
+            }
+            updateAddTracks { it.copy(pendingKey = item.key, nothingPlayable = false) }
+            val tracks = attempt("Tracks for ${item.key}") { tracksOf(item) }.orEmpty()
+            if (tracks.isEmpty()) {
+                updateAddTracks { it.copy(pendingKey = null, nothingPlayable = true) }
+                return@launch
+            }
+            if (enqueue(item, tracks)) closeAddTracks() else updateAddTracks { it.copy(pendingKey = null) }
+        }
+    }
+
+    private suspend fun tracksOf(item: AddTracksItem): List<MusicTrack> = when (item) {
+        AddTracksItem.Launcher -> emptyList()
+        is AddTracksItem.Album -> withContext(Dispatchers.IO) { library.albumTracks(item.album) }
+        is AddTracksItem.Hit -> resolver.columnTracks(item.hit.column, item.hit.kind.grouping, MusicSourceFilter.ALL)
+    }
+
+    private suspend fun enqueue(item: AddTracksItem, tracks: List<MusicTrack>): Boolean {
+        val token = addedQueueToken
+        val playing = ambientAudioManager.playback.value
+        if (token != null && playing.tracks.isNotEmpty() && playing.sourceId == addedQueueSourceId) {
+            val before = playing.tracks.size
+            musicPlayback.append(token, tracks)
+            if (ambientAudioManager.playback.value.tracks.size > before) return true
+        }
+        val sourceId = when (item) {
+            is AddTracksItem.Hit -> item.hit.column.key
+            else -> item.key
+        }
+        val started = musicPlayback.start(sourceId, labelOf(item), tracks, 0)
+        addedQueueToken = started
+        addedQueueSourceId = sourceId.takeIf { started != null }
+        return started != null
+    }
+
+    private fun labelOf(item: AddTracksItem): String? = when (item) {
+        AddTracksItem.Launcher -> null
+        is AddTracksItem.Album -> item.album.title
+        is AddTracksItem.Hit -> item.hit.column.title
+    }
+
+    private fun loadRecent() {
         loadJob?.cancel()
-        searchInput.value = ""
-        _uiState.update { it.copy(browse = null) }
+        loadJob = viewModelScope.launch {
+            updateAddTracks { it.copy(status = AddTracksStatus.LOADING) }
+            val recent = attempt("Recent music") {
+                listOf(AddTracksItem.Launcher) + recentAlbums().map { AddTracksItem.Album(it) }
+            }
+            updateAddTracks { view -> view.loaded(recent != null) { it.copy(recent = recent.orEmpty()) } }
+        }
+    }
+
+    private fun loadHits(query: String) {
+        loadJob?.cancel()
+        loadJob = viewModelScope.launch {
+            updateAddTracks { it.copy(status = AddTracksStatus.LOADING) }
+            val hits = attempt("Music search") { if (hasSources()) librarySearch.search(query) else emptyList() }
+            updateAddTracks { view -> view.loaded(hits != null) { it.copy(hits = hits.orEmpty()) } }
+        }
+    }
+
+    private fun MusicAddTracksUi.loaded(ok: Boolean, fill: (MusicAddTracksUi) -> MusicAddTracksUi): MusicAddTracksUi {
+        val filled = fill(this).copy(status = if (ok) AddTracksStatus.READY else AddTracksStatus.FAILED)
+        val keepsFocus = filled.focus.zone == AddTracksZone.HEADER || filled.keyboardOpen || filled.stopCount == 0
+        return if (keepsFocus) filled else filled.copy(focus = AddTracksFocus(AddTracksZone.GRID))
+    }
+
+    private suspend fun hasSources(): Boolean = library.configuredSources().first().isNotEmpty()
+
+    private suspend fun recentAlbums(): List<MusicAlbum> {
+        if (!hasSources()) return emptyList()
+        return withContext(Dispatchers.IO) {
+            val page = library.columns(MusicGrouping.ALBUMS, MusicSourceFilter.ALL)
+            val recent = page.columns.firstOrNull { it.kind == MusicColumnKind.RECENT } ?: return@withContext emptyList()
+            library.contents(recent.key, MusicGrouping.ALBUMS, MusicSourceFilter.ALL)?.albums.orEmpty()
+        }
     }
 
     private suspend fun <T> attempt(what: String, block: suspend () -> T): T? = try {
@@ -359,228 +493,7 @@ class MusicPlayerViewModel @Inject constructor(
         null
     }
 
-    fun updateQuery(query: String) {
-        _uiState.update { state -> state.copy(browse = state.browse?.copy(query = query)) }
-        searchInput.value = query
-    }
-
-    fun focusSearch() {
-        _uiState.update { state ->
-            state.copy(
-                browse = state.browse?.copy(
-                    focusIndex = MusicBrowseUi.SEARCH_FOCUS_INDEX,
-                    showKeyboard = true
-                )
-            )
-        }
-    }
-
-    fun setBrowseFocus(index: Int) {
-        _uiState.update { state ->
-            val browse = state.browse ?: return@update state
-            state.copy(
-                browse = browse.copy(
-                    focusIndex = index.coerceIn(MusicBrowseUi.SEARCH_FOCUS_INDEX, browse.itemCount - 1),
-                    showKeyboard = false
-                )
-            )
-        }
-    }
-
-    fun moveBrowseFocus(delta: Int): Boolean {
-        var moved = false
-        _uiState.update { state ->
-            val browse = state.browse ?: return@update state
-            val next = (browse.focusIndex + delta)
-                .coerceIn(MusicBrowseUi.SEARCH_FOCUS_INDEX, browse.itemCount - 1)
-            moved = next != browse.focusIndex
-            state.copy(browse = browse.copy(focusIndex = next, showKeyboard = false))
-        }
-        maybeLoadMore()
-        return moved
-    }
-
-    fun confirmBrowse(index: Int? = null) {
-        val browse = _uiState.value.browse ?: return
-        val target = index ?: browse.focusIndex
-        when {
-            target == MusicBrowseUi.SEARCH_FOCUS_INDEX -> focusSearch()
-            browse.status == MusicBrowseStatus.FAILED -> loadBrowse(reset = true)
-            else -> browse.rows.getOrNull(target)?.let { select(it.selection) }
-        }
-    }
-
-    fun onListEndApproached() = maybeLoadMore(force = true)
-
-    val needsRommSignIn: Boolean
-        get() = _uiState.value.browse?.notice == MusicBrowseNotice.SIGN_IN_FOR_PLAYLISTS
-
-    private fun maybeLoadMore(force: Boolean = false) {
-        val browse = _uiState.value.browse ?: return
-        if (browse.kind != MusicBrowseKind.SOUNDTRACKS || !browse.hasMore || browse.isLoadingMore) return
-        if (!force && browse.focusIndex < browse.rows.size - PREFETCH_THRESHOLD) return
-        loadBrowse(reset = false)
-    }
-
-    private fun select(selection: MusicSelection) {
-        if (selection is MusicSelection.Launcher) {
-            selectJob?.cancel()
-            selectJob = viewModelScope.launch {
-                ensureEnabled()
-                ambientAudioManager.activateLauncher()
-                clearBrowse()
-            }
-            return
-        }
-        if (_uiState.value.browse?.pendingSelectionId != null) return
-        selectJob = viewModelScope.launch {
-            updateBrowse { it.copy(pendingSelectionId = selection.id, notice = null) }
-            val tracks = attempt("Queue resolve for ${selection.id}") { resolveMusicQueue(selection) }
-                .orEmpty()
-            if (tracks.isEmpty()) {
-                updateBrowse {
-                    it.copy(pendingSelectionId = null, notice = MusicBrowseNotice.NO_PLAYABLE_TRACKS)
-                }
-                return@launch
-            }
-            ensureEnabled()
-            ambientAudioManager.playSelection(selection.id, selection.label(), tracks)
-            clearBrowse()
-        }
-    }
-
-    private fun onQueryChanged() {
-        val browse = _uiState.value.browse ?: return
-        when (browse.kind) {
-            MusicBrowseKind.PLAYLISTS -> applyPlaylistFilter()
-            MusicBrowseKind.SOUNDTRACKS -> loadBrowse(reset = true)
-        }
-    }
-
-    private fun loadBrowse(reset: Boolean) {
-        val browse = _uiState.value.browse ?: return
-        loadJob?.cancel()
-        loadJob = viewModelScope.launch {
-            updateBrowse {
-                if (reset) {
-                    it.copy(status = MusicBrowseStatus.LOADING, rows = emptyList(), hasMore = false, notice = null)
-                } else {
-                    it.copy(isLoadingMore = true)
-                }
-            }
-            when (browse.kind) {
-                MusicBrowseKind.PLAYLISTS -> loadPlaylists()
-                MusicBrowseKind.SOUNDTRACKS -> loadSoundtracks(reset)
-            }
-        }
-    }
-
-    private suspend fun loadPlaylists() {
-        val catalog = attempt("Playlist load") { getMusicPlaylists() }
-        if (catalog == null) {
-            updateBrowse { it.copy(status = MusicBrowseStatus.FAILED, focusIndex = 0) }
-            return
-        }
-        playlistCatalog = catalog.entries
-        updateBrowse { it.copy(notice = playlistNotice(catalog.serverStatus)) }
-        applyPlaylistFilter()
-    }
-
-    private fun applyPlaylistFilter() {
-        val query = _uiState.value.browse?.query?.trim().orEmpty()
-        val rows = playlistCatalog
-            .filter { entry ->
-                query.isEmpty() || entry.selection is MusicSelection.Launcher ||
-                    (entry.selection as? MusicSelection.ServerPlaylist)?.name
-                        ?.contains(query, ignoreCase = true) == true
-            }
-            .map { it.toRow() }
-        updateBrowse { browse ->
-            browse.copy(
-                rows = rows,
-                status = MusicBrowseStatus.READY,
-                focusIndex = settledFocus(browse, rows.size)
-            )
-        }
-    }
-
-    private suspend fun loadSoundtracks(reset: Boolean) {
-        val current = _uiState.value.browse ?: return
-        val offset = if (reset) 0 else current.rows.size
-        val page = attempt("Soundtrack load") {
-            searchSoundtrackGames(current.query, offset, SOUNDTRACK_PAGE_SIZE)
-        }
-        if (page == null) {
-            updateBrowse {
-                if (reset) {
-                    it.copy(status = MusicBrowseStatus.FAILED, focusIndex = 0, isLoadingMore = false)
-                } else {
-                    it.copy(isLoadingMore = false, hasMore = false)
-                }
-            }
-            return
-        }
-        val newRows = page.entries.map { entry ->
-            MusicBrowseRowUi(
-                selection = entry.selection,
-                title = entry.selection.title,
-                ownerName = null,
-                platformName = entry.platformName,
-                coverPath = entry.coverPath,
-                trackCount = entry.trackCount
-            )
-        }
-        updateBrowse { browse ->
-            val merged = if (reset) newRows else (browse.rows + newRows).distinctBy { it.key }
-            browse.copy(
-                rows = merged,
-                status = MusicBrowseStatus.READY,
-                hasMore = page.hasMore,
-                isLoadingMore = false,
-                notice = if (page.fromServer) null else soundtrackNotice(page.serverStatus),
-                focusIndex = if (reset) settledFocus(browse, merged.size) else browse.focusIndex
-            )
-        }
-    }
-
-    private fun settledFocus(browse: MusicBrowseUi, count: Int): Int = when {
-        browse.isSearchFocused -> MusicBrowseUi.SEARCH_FOCUS_INDEX
-        count == 0 -> MusicBrowseUi.SEARCH_FOCUS_INDEX
-        else -> browse.focusIndex.coerceIn(0, count - 1)
-    }
-
-    private fun updateBrowse(transform: (MusicBrowseUi) -> MusicBrowseUi) {
-        _uiState.update { state -> state.copy(browse = state.browse?.let(transform)) }
-    }
-
-    private fun playlistNotice(status: MusicServerStatus): MusicBrowseNotice? = when (status) {
-        MusicServerStatus.OFFLINE -> MusicBrowseNotice.OFFLINE
-        MusicServerStatus.FAILED -> MusicBrowseNotice.SERVER_FAILED
-        MusicServerStatus.UNAUTHORIZED -> MusicBrowseNotice.SIGN_IN_FOR_PLAYLISTS
-        MusicServerStatus.AVAILABLE,
-        MusicServerStatus.UNSUPPORTED -> null
-    }
-
-    private fun soundtrackNotice(status: MusicServerStatus): MusicBrowseNotice? = when (status) {
-        MusicServerStatus.OFFLINE -> MusicBrowseNotice.OFFLINE
-        MusicServerStatus.FAILED -> MusicBrowseNotice.SERVER_FAILED
-        MusicServerStatus.UNSUPPORTED,
-        MusicServerStatus.UNAUTHORIZED -> MusicBrowseNotice.LOCAL_ONLY
-        MusicServerStatus.AVAILABLE -> null
-    }
-
-    private fun MusicPlaylistCatalogEntry.toRow(): MusicBrowseRowUi = MusicBrowseRowUi(
-        selection = selection,
-        title = (selection as? MusicSelection.ServerPlaylist)?.name,
-        ownerName = ownerName,
-        platformName = null,
-        coverPath = null,
-        trackCount = trackCount
-    )
-
-    private fun MusicSelection.label(): String? = when (this) {
-        MusicSelection.Launcher -> null
-        is MusicSelection.ServerPlaylist -> name
-        is MusicSelection.GameSoundtrack -> title
+    private fun updateAddTracks(transform: (MusicAddTracksUi) -> MusicAddTracksUi) {
+        _uiState.update { state -> state.copy(addTracks = state.addTracks?.let(transform)) }
     }
 }

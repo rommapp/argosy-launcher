@@ -1,17 +1,12 @@
 package com.nendo.argosy.ui.screens.social
 
-import android.graphics.BitmapFactory
-import android.util.Base64
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,47 +17,37 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.SportsEsports
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import com.nendo.argosy.ui.primitives.ArgosyTextField
-import com.nendo.argosy.ui.primitives.BusyIndicator
 import androidx.compose.material3.Icon
-import com.nendo.argosy.ui.primitives.IconActionButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -75,20 +60,28 @@ import com.nendo.argosy.data.social.FeedComment
 import com.nendo.argosy.data.social.FeedEventDto
 import com.nendo.argosy.data.social.FeedEventType
 import com.nendo.argosy.data.social.SocialRepository
-import com.nendo.argosy.ui.components.FooterHints
-import com.nendo.argosy.ui.components.NavBarClearanceSpacer
-import com.nendo.argosy.ui.components.friends.SocialAvatar
-import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.components.InputButton
+import com.nendo.argosy.ui.components.friends.SocialAvatar
+import com.nendo.argosy.ui.components.scrollToItemCentered
+import com.nendo.argosy.ui.components.withNavBarClearance
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
+import com.nendo.argosy.ui.input.LocalInputDispatcher
+import com.nendo.argosy.ui.primitives.ActionButton
+import com.nendo.argosy.ui.primitives.ArgosyTextField
+import com.nendo.argosy.ui.primitives.FocusIndicators
+import com.nendo.argosy.ui.primitives.IconActionButton
+import com.nendo.argosy.ui.primitives.InputGlyph
+import com.nendo.argosy.ui.primitives.argosyFocusIndicators
+import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
+import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.util.clickableNoFocus
 import com.nendo.argosy.ui.util.parseInlineMarkdown
-import com.nendo.argosy.ui.input.LocalInputDispatcher
+import com.nendo.argosy.ui.util.scrollEdgeFade
 import com.nendo.argosy.util.formatRelativeTime
-import com.nendo.argosy.ui.screens.doodle.CanvasSize
-import com.nendo.argosy.ui.screens.doodle.DoodlePreview
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -97,23 +90,28 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-import com.nendo.argosy.ui.screens.doodle.rememberDecodedDoodle
-import com.nendo.argosy.ui.screens.doodle.feedPixelGap
+
+private const val COMMENT_INPUT_MAX_LINES = 4
+private const val KEYBOARD_FOCUS_DELAY_MS = 50L
 
 data class FeedEventDetailUiState(
     val event: FeedEventDto? = null,
     val comments: List<FeedComment> = emptyList(),
     val isLoading: Boolean = true,
-    val focusedCommentIndex: Int = -1,
+    val focus: PostPageFocus = PostPageFocus(),
+    val stacked: Boolean = false,
     val commentText: String = "",
     val isCommentInputFocused: Boolean = false,
-    val scrollToCommentInput: Boolean = false,
     val localGameId: Long? = null,
+    val localPlayMinutes: Int = 0,
     val localUserId: String? = null,
     val localAvatarDoodle: String? = null
 ) {
     val focusedComment: FeedComment?
-        get() = comments.getOrNull(focusedCommentIndex)
+        get() = comments.getOrNull(focus.commentIndex).takeIf { focus.onComments }
+
+    val onAddComment: Boolean
+        get() = focus.onComments && focus.commentIndex >= comments.size
 }
 
 @HiltViewModel
@@ -154,8 +152,8 @@ class FeedEventDetailViewModel @Inject constructor(
                 event to allComments
             }.collect { (event, comments) ->
                 val igdbId = event?.igdbId ?: event?.game?.igdbId
-                val resolvedGameId = if (igdbId != null && _uiState.value.localGameId == null) {
-                    gameRepository.getByIgdbId(igdbId.toLong())?.id
+                val localGame = if (igdbId != null && _uiState.value.localGameId == null) {
+                    gameRepository.getByIgdbId(igdbId.toLong())
                 } else {
                     null
                 }
@@ -164,10 +162,9 @@ class FeedEventDetailViewModel @Inject constructor(
                         event = event,
                         isLoading = event == null,
                         comments = comments,
-                        focusedCommentIndex = state.focusedCommentIndex.coerceIn(
-                            -1, comments.size.coerceAtLeast(1) - 1
-                        ),
-                        localGameId = state.localGameId ?: resolvedGameId
+                        focus = state.focus.copy(commentIndex = state.focus.commentIndex.coerceIn(0, comments.size)),
+                        localGameId = state.localGameId ?: localGame?.id,
+                        localPlayMinutes = localGame?.playTimeMinutes ?: state.localPlayMinutes
                     )
                 }
             }
@@ -208,16 +205,7 @@ class FeedEventDetailViewModel @Inject constructor(
     fun focusCommentInput() {
         _uiState.update {
             it.copy(
-                scrollToCommentInput = true,
-                focusedCommentIndex = -1
-            )
-        }
-    }
-
-    fun onCommentInputScrolled() {
-        _uiState.update {
-            it.copy(
-                scrollToCommentInput = false,
+                focus = it.focus.copy(onComments = true, commentIndex = it.comments.size),
                 isCommentInputFocused = true
             )
         }
@@ -227,17 +215,29 @@ class FeedEventDetailViewModel @Inject constructor(
         _uiState.update { it.copy(isCommentInputFocused = false) }
     }
 
-    private fun moveFocus(delta: Int): Boolean {
-        val state = _uiState.value
-        val comments = state.comments
-        if (comments.isEmpty()) return false
+    fun setStacked(stacked: Boolean) {
+        _uiState.update { it.copy(stacked = stacked) }
+    }
 
-        val newIndex = (state.focusedCommentIndex + delta).coerceIn(-1, comments.size - 1)
-        if (newIndex != state.focusedCommentIndex) {
-            _uiState.update { it.copy(focusedCommentIndex = newIndex) }
-            return true
+    fun setFocus(focus: PostPageFocus) {
+        _uiState.update { it.copy(focus = focus) }
+    }
+
+    private fun move(direction: NavDirection): InputResult {
+        if (_uiState.value.isCommentInputFocused) return InputResult.UNHANDLED
+        _uiState.update { state ->
+            state.copy(
+                focus = postPageNavigate(
+                    focus = state.focus,
+                    direction = direction,
+                    hasPoster = state.event?.user != null,
+                    hasGame = state.localGameId != null,
+                    commentCount = state.comments.size,
+                    stacked = state.stacked
+                )
+            )
         }
-        return false
+        return InputResult.HANDLED
     }
 
     fun createInputHandler(
@@ -245,25 +245,23 @@ class FeedEventDetailViewModel @Inject constructor(
         onNavigateToGame: (Long) -> Unit,
         onViewProfile: (String) -> Unit = {}
     ): InputHandler = object : InputHandler {
-        override fun onUp(): InputResult {
-            if (_uiState.value.isCommentInputFocused) return InputResult.UNHANDLED
-            return if (moveFocus(-1)) InputResult.HANDLED else InputResult.UNHANDLED
-        }
-
-        override fun onDown(): InputResult {
-            if (_uiState.value.isCommentInputFocused) return InputResult.UNHANDLED
-            return if (moveFocus(1)) InputResult.HANDLED else InputResult.UNHANDLED
-        }
-
-        override fun onLeft(): InputResult = InputResult.UNHANDLED
-        override fun onRight(): InputResult = InputResult.UNHANDLED
+        override fun onUp(): InputResult = move(NavDirection.UP)
+        override fun onDown(): InputResult = move(NavDirection.DOWN)
+        override fun onLeft(): InputResult = move(NavDirection.LEFT)
+        override fun onRight(): InputResult = move(NavDirection.RIGHT)
 
         override fun onConfirm(): InputResult {
-            if (_uiState.value.isCommentInputFocused) {
-                submitComment()
-                return InputResult.HANDLED
+            val state = _uiState.value
+            when {
+                state.isCommentInputFocused -> submitComment()
+                state.onAddComment -> focusCommentInput()
+                state.focus.onComments -> state.focusedComment?.user?.id?.let(onViewProfile)
+                state.focus.postStop == PostPageStop.POSTER && state.event?.user != null ->
+                    state.event.user.id.let(onViewProfile)
+                state.focus.postStop == PostPageStop.VIEW_GAME && state.localGameId != null ->
+                    onNavigateToGame(state.localGameId)
+                else -> likeEvent()
             }
-            focusCommentInput()
             return InputResult.HANDLED
         }
 
@@ -278,12 +276,6 @@ class FeedEventDetailViewModel @Inject constructor(
 
         override fun onSecondaryAction(): InputResult {
             likeEvent()
-            return InputResult.HANDLED
-        }
-
-        override fun onSelect(): InputResult {
-            val userId = _uiState.value.event?.user?.id ?: return InputResult.UNHANDLED
-            onViewProfile(userId)
             return InputResult.HANDLED
         }
 
@@ -333,850 +325,332 @@ fun FeedEventDetailScreen(
     val uiState by viewModel.uiState.collectAsState()
     val commentFocusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
+    val tokens = ComponentDefaults.Social
 
     LaunchedEffect(uiState.isCommentInputFocused) {
         if (uiState.isCommentInputFocused) {
+            kotlinx.coroutines.delay(KEYBOARD_FOCUS_DELAY_MS)
+            runCatching { commentFocusRequester.requestFocus() }
             keyboardController?.show()
         } else {
             keyboardController?.hide()
         }
     }
 
-    Column(modifier = Modifier.fillMaxSize()) {
-        Box(modifier = Modifier.weight(1f)) {
-            if (uiState.isLoading) {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    BusyIndicator()
-                }
-            } else {
-                uiState.event?.let { event ->
-                    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-                        val isLandscape = maxWidth > maxHeight
-
-                        if (isLandscape) {
-                            LandscapeLayout(
-                                event = event,
-                                comments = uiState.comments,
-                                focusedCommentIndex = uiState.focusedCommentIndex,
-                                commentText = uiState.commentText,
-                                isCommentInputFocused = uiState.isCommentInputFocused,
-                                scrollToCommentInput = uiState.scrollToCommentInput,
-                                localGameId = uiState.localGameId,
-                                localAvatarDoodle = uiState.localAvatarDoodle.takeIf { event.user?.id == uiState.localUserId },
-                                commentFocusRequester = commentFocusRequester,
-                                onCommentTextChange = viewModel::updateCommentText,
-                                onSubmitComment = viewModel::submitComment,
-                                onCommentInputScrolled = viewModel::onCommentInputScrolled,
-                                onNavigateToGame = onNavigateToGame,
-                                onViewProfile = onViewProfile
-                            )
-                        } else {
-                            PortraitLayout(
-                                event = event,
-                                comments = uiState.comments,
-                                focusedCommentIndex = uiState.focusedCommentIndex,
-                                commentText = uiState.commentText,
-                                isCommentInputFocused = uiState.isCommentInputFocused,
-                                scrollToCommentInput = uiState.scrollToCommentInput,
-                                localGameId = uiState.localGameId,
-                                localAvatarDoodle = uiState.localAvatarDoodle.takeIf { event.user?.id == uiState.localUserId },
-                                commentFocusRequester = commentFocusRequester,
-                                onCommentTextChange = viewModel::updateCommentText,
-                                onSubmitComment = viewModel::submitComment,
-                                onCommentInputScrolled = viewModel::onCommentInputScrolled,
-                                onNavigateToGame = onNavigateToGame,
-                                onViewProfile = onViewProfile
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
-        val isLiked = uiState.event?.isLikedByMe == true
-        FooterHints(
-            hints = buildList {
-                add(InputButton.B to stringResource(R.string.social_eventdetail_hint_back))
-                add(InputButton.Y to stringResource(if (isLiked) R.string.social_eventdetail_hint_unlike else R.string.social_eventdetail_hint_like))
-                add(InputButton.A to stringResource(R.string.social_eventdetail_hint_comment))
-                if (uiState.localGameId != null) {
-                    add(InputButton.X to stringResource(R.string.social_eventdetail_hint_view_game))
-                }
-                if (uiState.event?.user != null) {
-                    add(InputButton.SELECT to stringResource(R.string.social_eventdetail_hint_profile))
-                }
-            },
-            onHintClick = { button ->
-                when (button) {
-                    InputButton.A -> { inputHandler.onConfirm() }
-                    InputButton.X -> { inputHandler.onContextMenu() }
-                    InputButton.Y -> { inputHandler.onSecondaryAction() }
-                    InputButton.SELECT -> { inputHandler.onSelect() }
-                    InputButton.B -> { inputHandler.onBack() }
-                    else -> Unit
-                }
-            }
-        )
-        NavBarClearanceSpacer()
-    }
-}
-
-@Composable
-private fun LandscapeLayout(
-    event: FeedEventDto,
-    comments: List<FeedComment>,
-    focusedCommentIndex: Int,
-    commentText: String,
-    isCommentInputFocused: Boolean,
-    scrollToCommentInput: Boolean,
-    localGameId: Long?,
-    localAvatarDoodle: String?,
-    commentFocusRequester: FocusRequester,
-    onCommentTextChange: (String) -> Unit,
-    onSubmitComment: () -> Unit,
-    onCommentInputScrolled: () -> Unit,
-    onNavigateToGame: (Long) -> Unit,
-    onViewProfile: (String) -> Unit = {}
-) {
-    val isDoodle = event.eventType == FeedEventType.DOODLE
-    val isDiscussion = event.eventType == FeedEventType.DISCUSSION
-    val hasMedia = !isDiscussion
-    val mediaWeight = if (isDoodle) 0.5f else 0.4f
-
-    Row(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        if (hasMedia) {
-            Box(
-                modifier = Modifier
-                    .weight(mediaWeight)
-                    .fillMaxHeight(),
-                contentAlignment = Alignment.Center
-            ) {
-                EventMediaContent(event, fillWidth = isDoodle)
-            }
-        }
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val stacked = maxWidth < tokens.paneMinWidthDp.dp
+        val postWidth = if (maxWidth >= tokens.wideMinWidthDp.dp) tokens.postCardWidthDp.dp else tokens.postCardNarrowWidthDp.dp
+        LaunchedEffect(stacked) { viewModel.setStacked(stacked) }
 
         Column(
             modifier = Modifier
-                .weight(if (hasMedia) 1f - mediaWeight else 1f)
-                .fillMaxHeight(),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            EventMetadata(event, localGameId, onNavigateToGame, onViewProfile, localAvatarDoodle)
-
-            CommentsSection(
-                comments = comments,
-                focusedCommentIndex = focusedCommentIndex,
-                commentText = commentText,
-                isCommentInputFocused = isCommentInputFocused,
-                scrollToCommentInput = scrollToCommentInput,
-                commentFocusRequester = commentFocusRequester,
-                onCommentTextChange = onCommentTextChange,
-                onSubmitComment = onSubmitComment,
-                onCommentInputScrolled = onCommentInputScrolled,
-                modifier = Modifier.weight(1f),
-                onViewProfile = onViewProfile
-            )
-        }
-    }
-}
-
-@Composable
-private fun PortraitLayout(
-    event: FeedEventDto,
-    comments: List<FeedComment>,
-    focusedCommentIndex: Int,
-    commentText: String,
-    isCommentInputFocused: Boolean,
-    scrollToCommentInput: Boolean,
-    localGameId: Long?,
-    localAvatarDoodle: String?,
-    commentFocusRequester: FocusRequester,
-    onCommentTextChange: (String) -> Unit,
-    onSubmitComment: () -> Unit,
-    onCommentInputScrolled: () -> Unit,
-    onNavigateToGame: (Long) -> Unit,
-    onViewProfile: (String) -> Unit = {}
-) {
-    val listState = rememberLazyListState()
-    val headerItemCount = 4
-    val commentInputIndex = 3
-
-    LaunchedEffect(scrollToCommentInput) {
-        if (scrollToCommentInput) {
-            listState.animateScrollToItem(commentInputIndex)
-            onCommentInputScrolled()
-        }
-    }
-
-    LaunchedEffect(focusedCommentIndex) {
-        if (focusedCommentIndex >= 0) {
-            val targetIndex = focusedCommentIndex + headerItemCount
-            val layoutInfo = listState.layoutInfo
-            val viewportHeight = layoutInfo.viewportEndOffset - layoutInfo.viewportStartOffset
-            val targetItem = layoutInfo.visibleItemsInfo.find { it.index == targetIndex }
-            val scrollOffset = if (targetItem != null) {
-                targetItem.offset - (viewportHeight - targetItem.size) / 2
-            } else {
-                null
-            }
-            if (scrollOffset != null) {
-                listState.animateScrollToItem(targetIndex, scrollOffset)
-            } else {
-                listState.animateScrollToItem(targetIndex)
-            }
-        }
-    }
-
-    LazyColumn(
-        state = listState,
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        item(key = "media") {
-            Box(
-                modifier = Modifier.fillMaxWidth(),
-                contentAlignment = Alignment.Center
-            ) {
-                EventMediaContent(
-                    event = event,
-                    fillWidth = event.eventType == FeedEventType.DOODLE
-                )
-            }
-        }
-
-        item(key = "metadata") {
-            EventMetadata(event, localGameId, onNavigateToGame, onViewProfile, localAvatarDoodle)
-        }
-
-        item(key = "comments_header") {
-            Text(
-                text = stringResource(R.string.social_eventdetail_comments_header_portrait, comments.size),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold
-            )
-        }
-
-        item(key = "comment_input") {
-            CommentInput(
-                commentText = commentText,
-                isCommentInputFocused = isCommentInputFocused,
-                commentFocusRequester = commentFocusRequester,
-                onCommentTextChange = onCommentTextChange,
-                onSubmitComment = onSubmitComment
-            )
-        }
-
-        if (comments.isEmpty()) {
-            item(key = "empty") {
-                Text(
-                    text = stringResource(R.string.social_eventdetail_no_comments_portrait),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
-                )
-            }
-        } else {
-            itemsIndexed(comments, key = { _, comment -> comment.id }) { index, comment ->
-                CommentCard(
-                    comment = comment,
-                    isFocused = index == focusedCommentIndex,
-                    onViewProfile = onViewProfile
-                )
-            }
-        }
-
-        item(key = "spacer") { Spacer(modifier = Modifier.height(8.dp)) }
-    }
-}
-
-@Composable
-private fun EventMediaContent(event: FeedEventDto, fillWidth: Boolean = false) {
-    when (event.eventType) {
-        FeedEventType.DISCUSSION -> Unit
-        FeedEventType.DOODLE -> {
-            val doodleData = event.payload?.get("data") as? String
-            val decodedDoodle = rememberDecodedDoodle(doodleData)
-            val pixelGap = (decodedDoodle?.size ?: CanvasSize.MEDIUM).feedPixelGap
-
-            val cardModifier = if (fillWidth) {
-                Modifier
-                    .fillMaxWidth()
-                    .aspectRatio(1f)
-            } else {
-                Modifier.size(280.dp)
-            }
-
-            Card(
-                modifier = cardModifier,
-                shape = RoundedCornerShape(12.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface
-                )
-            ) {
-                if (decodedDoodle != null) {
-                    DoodlePreview(
-                        canvasSize = decodedDoodle.size,
-                        pixels = decodedDoodle.pixels,
-                        pixelGap = pixelGap,
-                        modifier = Modifier.fillMaxSize()
-                    )
-                }
-            }
-        }
-        else -> {
-            val coverThumb = event.game?.coverThumb
-            val bitmap = remember(coverThumb) {
-                coverThumb?.let {
-                    try {
-                        val bytes = Base64.decode(it, Base64.DEFAULT)
-                        BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
-                    } catch (e: Exception) {
-                        null
-                    }
-                }
-            }
-
-            if (bitmap != null || (event.game != null || event.fallbackTitle.isNotEmpty())) {
-                Card(
-                    modifier = Modifier
-                        .width(180.dp)
-                        .height(240.dp),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant
-                    )
-                ) {
-                    if (bitmap != null) {
-                        Image(
-                            bitmap = bitmap,
-                            contentDescription = event.game?.title ?: event.fallbackTitle,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.fillMaxSize()
-                        )
-                    } else {
-                        Box(
-                            modifier = Modifier.fillMaxSize(),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                Icons.Default.SportsEsports,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
-                                modifier = Modifier.size(64.dp)
-                            )
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun EventMetadata(
-    event: FeedEventDto,
-    localGameId: Long? = null,
-    onNavigateToGame: (Long) -> Unit = {},
-    onViewProfile: (String) -> Unit = {},
-    localAvatarDoodle: String? = null
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            event.user?.let { user ->
-                Row(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clickableNoFocus { onViewProfile(user.id) },
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    SocialAvatar(
-                        displayName = user.displayName,
-                        avatarColor = user.avatarColor,
-                        size = Dimens.avatarMd,
-                        avatarDoodle = localAvatarDoodle,
-                        userId = user.id
-                    )
-
-                    Column {
-                        Text(
-                            text = user.displayName,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                        Text(
-                            text = formatRelativeTime(LocalContext.current, event.createdAt),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
-                        )
-                    }
-                }
-
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Icon(
-                        imageVector = if (event.isLikedByMe) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
-                        contentDescription = stringResource(R.string.social_eventdetail_likes_desc),
-                        modifier = Modifier.size(18.dp),
-                        tint = if (event.isLikedByMe) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        text = "${event.likeCount}",
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                }
-            }
-        }
-
-        if (event.eventType == FeedEventType.DISCUSSION) {
-            val body = event.payload?.get("body") as? String
-            if (!body.isNullOrBlank()) {
-                Text(
-                    text = parseInlineMarkdown(
-                        text = body,
-                        linkColor = LocalArgosyTheme.current.accentInk
-                    ),
-                    style = MaterialTheme.typography.bodyLarge
-                )
-            }
-
-            if (event.game != null || event.fallbackTitle.isNotEmpty()) {
-                val coverThumb = event.game?.coverThumb
-                val gameBitmap = remember(coverThumb) {
-                    coverThumb?.let {
-                        try {
-                            val bytes = Base64.decode(it, Base64.DEFAULT)
-                            BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
-                        } catch (e: Exception) {
-                            null
-                        }
-                    }
-                }
-                val gameTagModifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
-                    .then(
-                        if (localGameId != null) Modifier.clickableNoFocus { onNavigateToGame(localGameId) }
-                        else Modifier
-                    )
-                    .padding(8.dp)
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = gameTagModifier
-                ) {
-                    if (gameBitmap != null) {
-                        Image(
-                            bitmap = gameBitmap,
-                            contentDescription = null,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier
-                                .height(56.dp)
-                                .aspectRatio(3f / 4f)
-                                .clip(RoundedCornerShape(6.dp))
-                        )
-                    } else {
-                        Box(
-                            modifier = Modifier
-                                .height(56.dp)
-                                .aspectRatio(3f / 4f)
-                                .clip(RoundedCornerShape(6.dp))
-                                .background(MaterialTheme.colorScheme.surface),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                Icons.Default.SportsEsports,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
-                                modifier = Modifier.size(24.dp)
-                            )
-                        }
-                    }
-                    Column {
-                        Text(
-                            text = event.game?.title ?: event.fallbackTitle,
-                            style = MaterialTheme.typography.titleSmall,
-                            color = LocalArgosyTheme.current.accentInk
-                        )
-                        val platform = event.game?.platform
-                        if (platform != null) {
-                            Text(
-                                text = platform,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
-                }
-            }
-        } else if (event.eventType == FeedEventType.DOODLE) {
-            val caption = event.payload?.get("caption") as? String
-            val body = event.payload?.get("body") as? String
-            val displayText = caption?.takeIf { it.isNotBlank() } ?: body
-            if (!displayText.isNullOrBlank()) {
-                Text(
-                    text = parseInlineMarkdown(
-                        text = displayText,
-                        linkColor = LocalArgosyTheme.current.accentInk
-                    ),
-                    style = MaterialTheme.typography.bodyLarge
-                )
-            }
-
-            if (event.game != null || event.fallbackTitle.isNotEmpty()) {
-                val coverThumb = event.game?.coverThumb
-                val gameBitmap = remember(coverThumb) {
-                    coverThumb?.let {
-                        try {
-                            val bytes = Base64.decode(it, Base64.DEFAULT)
-                            BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
-                        } catch (e: Exception) {
-                            null
-                        }
-                    }
-                }
-                val gameTagModifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
-                    .then(
-                        if (localGameId != null) Modifier.clickableNoFocus { onNavigateToGame(localGameId) }
-                        else Modifier
-                    )
-                    .padding(8.dp)
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = gameTagModifier
-                ) {
-                    if (gameBitmap != null) {
-                        Image(
-                            bitmap = gameBitmap,
-                            contentDescription = null,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier
-                                .height(56.dp)
-                                .aspectRatio(3f / 4f)
-                                .clip(RoundedCornerShape(6.dp))
-                        )
-                    } else {
-                        Box(
-                            modifier = Modifier
-                                .height(56.dp)
-                                .aspectRatio(3f / 4f)
-                                .clip(RoundedCornerShape(6.dp))
-                                .background(MaterialTheme.colorScheme.surface),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                Icons.Default.SportsEsports,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
-                                modifier = Modifier.size(24.dp)
-                            )
-                        }
-                    }
-                    Column {
-                        Text(
-                            text = event.game?.title ?: event.fallbackTitle,
-                            style = MaterialTheme.typography.titleSmall,
-                            color = LocalArgosyTheme.current.accentInk
-                        )
-                        val platform = event.game?.platform
-                        if (platform != null) {
-                            Text(
-                                text = platform,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
-                }
-            }
-        } else {
-            if (event.fallbackTitle.isNotEmpty()) {
-                Text(
-                    text = event.fallbackTitle,
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-            Text(
-                text = formatEventDescription(event),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-    }
-}
-
-@Composable
-private fun CommentsSection(
-    comments: List<FeedComment>,
-    focusedCommentIndex: Int,
-    commentText: String,
-    isCommentInputFocused: Boolean,
-    scrollToCommentInput: Boolean,
-    commentFocusRequester: FocusRequester,
-    onCommentTextChange: (String) -> Unit,
-    onSubmitComment: () -> Unit,
-    onCommentInputScrolled: () -> Unit,
-    modifier: Modifier = Modifier,
-    onViewProfile: (String) -> Unit = {}
-) {
-    val listState = rememberLazyListState()
-    val commentInputIndex = 1
-
-    LaunchedEffect(scrollToCommentInput) {
-        if (scrollToCommentInput) {
-            listState.animateScrollToItem(commentInputIndex)
-            onCommentInputScrolled()
-        }
-    }
-
-    LaunchedEffect(focusedCommentIndex) {
-        if (focusedCommentIndex >= 0) {
-            val targetIndex = focusedCommentIndex + 2
-            val layoutInfo = listState.layoutInfo
-            val viewportHeight = layoutInfo.viewportEndOffset - layoutInfo.viewportStartOffset
-            val targetItem = layoutInfo.visibleItemsInfo.find { it.index == targetIndex }
-            val scrollOffset = if (targetItem != null) {
-                targetItem.offset - (viewportHeight - targetItem.size) / 2
-            } else {
-                null
-            }
-            if (scrollOffset != null) {
-                listState.animateScrollToItem(targetIndex, scrollOffset)
-            } else {
-                listState.animateScrollToItem(targetIndex)
-            }
-        }
-    }
-
-    LazyColumn(
-        state = listState,
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        item(key = "comments_header") {
-            Text(
-                text = stringResource(R.string.social_eventdetail_comments_header_landscape),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold
-            )
-        }
-
-        item(key = "comment_input") {
-            CommentInput(
-                commentText = commentText,
-                isCommentInputFocused = isCommentInputFocused,
-                commentFocusRequester = commentFocusRequester,
-                onCommentTextChange = onCommentTextChange,
-                onSubmitComment = onSubmitComment
-            )
-        }
-
-        if (comments.isEmpty()) {
-            item(key = "empty") {
-                Text(
-                    text = stringResource(R.string.social_eventdetail_no_comments_landscape),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
-                )
-            }
-        } else {
-            itemsIndexed(comments, key = { _, comment -> comment.id }) { index, comment ->
-                CommentCard(
-                    comment = comment,
-                    isFocused = index == focusedCommentIndex,
-                    onViewProfile = onViewProfile
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun CommentInput(
-    commentText: String,
-    isCommentInputFocused: Boolean,
-    commentFocusRequester: FocusRequester,
-    onCommentTextChange: (String) -> Unit,
-    onSubmitComment: () -> Unit
-) {
-    LaunchedEffect(isCommentInputFocused) {
-        if (isCommentInputFocused) {
-            kotlinx.coroutines.delay(50)
-            try {
-                commentFocusRequester.requestFocus()
-            } catch (_: IllegalStateException) {
-            }
-        }
-    }
-
-    ArgosyTextField(
-        value = commentText,
-        onValueChange = onCommentTextChange,
-        focused = isCommentInputFocused,
-        placeholder = stringResource(R.string.social_eventdetail_comment_input_placeholder),
-        singleLine = false,
-        maxLines = COMMENT_INPUT_MAX_LINES,
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-        keyboardActions = KeyboardActions(onSend = { onSubmitComment() }),
-        focusRequester = commentFocusRequester,
-        trailing = {
-            IconActionButton(
-                icon = Icons.Default.Send,
-                contentDescription = stringResource(R.string.social_eventdetail_comment_send_desc),
-                onClick = onSubmitComment,
-                focused = false,
-                enabled = commentText.isNotBlank(),
-                tint = LocalArgosyTheme.current.accentInk.takeIf { commentText.isNotBlank() }
-            )
-        }
-    )
-}
-
-private const val COMMENT_INPUT_MAX_LINES = 4
-
-@Composable
-private fun CommentCard(
-    comment: FeedComment,
-    isFocused: Boolean,
-    onViewProfile: (String) -> Unit = {}
-) {
-    val borderModifier = if (isFocused) {
-        Modifier.border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(8.dp))
-    } else Modifier
-
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .then(borderModifier),
-        shape = RoundedCornerShape(8.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant
-        )
-    ) {
-        Column(
-            modifier = Modifier.padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            Row(
-                horizontalArrangement = Arrangement.SpaceBetween,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                comment.user?.let { user ->
-                    Text(
-                        text = user.displayName,
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = parseColor(user.avatarColor),
-                        modifier = Modifier.clickableNoFocus { onViewProfile(user.id) }
-                    )
-                }
-                Text(
-                    text = formatRelativeTime(LocalContext.current, comment.createdAt),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
-                )
-            }
-            Text(
-                text = parseInlineMarkdown(
-                    text = comment.content,
-                    linkColor = LocalArgosyTheme.current.accentInk
+                .fillMaxSize()
+                .padding(
+                    start = tokens.edgeInsetDp.dp,
+                    end = tokens.edgeInsetDp.dp,
+                    top = tokens.topInsetDp.dp,
+                    bottom = withNavBarClearance(0.dp)
                 ),
-                style = MaterialTheme.typography.bodyMedium
-            )
+            verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {
+                IconActionButton(
+                    icon = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = stringResource(R.string.social_eventdetail_hint_back),
+                    onClick = { inputHandler.onBack() }
+                )
+                Text(text = stringResource(R.string.social_post_screen_title), style = type.screenTitle, color = theme.textPrimary)
+            }
+            val event = uiState.event
+            if (uiState.isLoading || event == null) {
+                SocialMessage(title = stringResource(R.string.social_post_loading), busy = true)
+            } else {
+                val post: @Composable (Modifier) -> Unit = { modifier ->
+                    PostBody(
+                        event = event,
+                        uiState = uiState,
+                        modifier = modifier,
+                        onViewProfile = onViewProfile,
+                        onLike = viewModel::likeEvent,
+                        onViewGame = { uiState.localGameId?.let(onNavigateToGame) }
+                    )
+                }
+                val comments: @Composable (Modifier) -> Unit = { modifier ->
+                    CommentsColumn(
+                        uiState = uiState,
+                        modifier = modifier,
+                        commentFocusRequester = commentFocusRequester,
+                        onCommentTextChange = viewModel::updateCommentText,
+                        onSubmitComment = viewModel::submitComment,
+                        onAddComment = viewModel::focusCommentInput,
+                        onViewProfile = onViewProfile
+                    )
+                }
+                if (stacked) {
+                    Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)) {
+                        post(Modifier.fillMaxWidth().weight(1f))
+                        comments(Modifier.fillMaxWidth().weight(1f))
+                    }
+                } else {
+                    Row(modifier = Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(tokens.columnGapDp.dp)) {
+                        post(Modifier.width(postWidth))
+                        comments(Modifier.weight(1f).fillMaxHeight())
+                    }
+                }
+            }
         }
-    }
-}
-
-private fun parseColor(hexColor: String): Color {
-    return try {
-        Color(android.graphics.Color.parseColor(hexColor))
-    } catch (e: Exception) {
-        Color(0xFF6366F1)
     }
 }
 
 @Composable
-private fun formatEventDescription(event: FeedEventDto): String {
-    return when (event.eventType) {
-        FeedEventType.STARTED_PLAYING -> stringResource(R.string.social_eventdetail_desc_started_playing)
-        FeedEventType.PLAY_MILESTONE -> {
-            val hours = (event.payload?.get("total_hours") as? Number)?.toInt() ?: 0
-            pluralStringResource(R.plurals.social_eventdetail_desc_play_milestone, hours, hours)
-        }
-        FeedEventType.MARATHON_SESSION -> {
-            val mins = (event.payload?.get("duration_mins") as? Number)?.toInt() ?: 0
-            stringResource(R.string.social_eventdetail_desc_marathon_session, mins / 60)
-        }
-        FeedEventType.COMPLETED -> stringResource(R.string.social_eventdetail_desc_completed)
-        FeedEventType.ACHIEVEMENT_UNLOCKED -> {
-            val name = event.payload?.get("achievement_name") as? String
-                ?: stringResource(R.string.social_eventdetail_desc_achievement_unlocked_fallback_name)
-            stringResource(R.string.social_eventdetail_desc_achievement_unlocked, name)
-        }
-        FeedEventType.ACHIEVEMENT_MILESTONE -> {
-            val count = (event.payload?.get("total_unlocked") as? Number)?.toInt() ?: 0
-            pluralStringResource(R.plurals.social_eventdetail_desc_achievement_milestone, count, count)
-        }
-        FeedEventType.PERFECT_GAME -> stringResource(R.string.social_eventdetail_desc_perfect_game)
-        FeedEventType.GAME_ADDED -> stringResource(R.string.social_eventdetail_desc_game_added)
-        FeedEventType.GAME_FAVORITED -> stringResource(R.string.social_eventdetail_desc_game_favorited)
-        FeedEventType.GAME_RATED -> {
-            val rating = (event.payload?.get("rating") as? Number)?.toInt() ?: 0
-            stringResource(R.string.social_eventdetail_desc_game_rated, "*".repeat(rating))
-        }
-        FeedEventType.FRIEND_ADDED -> {
-            val friendName = event.payload?.get("friend_name") as? String
-                ?: stringResource(R.string.social_eventdetail_desc_friend_added_fallback_name)
-            stringResource(R.string.social_eventdetail_desc_friend_added, friendName)
-        }
-        FeedEventType.COLLECTION_SHARED -> {
-            val name = event.payload?.get("collection_name") as? String
-                ?: stringResource(R.string.social_eventdetail_desc_collection_fallback_name)
-            stringResource(R.string.social_eventdetail_desc_collection_shared, name)
-        }
-        FeedEventType.COLLECTION_SAVED -> {
-            val name = event.payload?.get("collection_name") as? String
-                ?: stringResource(R.string.social_eventdetail_desc_collection_fallback_name)
-            stringResource(R.string.social_eventdetail_desc_collection_saved, name)
-        }
-        FeedEventType.COLLECTION_CREATED -> {
-            val name = event.payload?.get("collection_name") as? String
-                ?: stringResource(R.string.social_eventdetail_desc_collection_fallback_name)
-            stringResource(R.string.social_eventdetail_desc_collection_created, name)
-        }
-        FeedEventType.COLLECTION_UPDATED -> {
-            val name = event.payload?.get("collection_name") as? String
-                ?: stringResource(R.string.social_eventdetail_desc_collection_fallback_name)
-            val count = (event.payload?.get("game_count") as? Number)?.toInt() ?: 0
-            pluralStringResource(R.plurals.social_eventdetail_desc_collection_updated, count, count, name)
-        }
-        FeedEventType.DOODLE -> stringResource(R.string.social_eventdetail_desc_doodle)
-        FeedEventType.DISCUSSION -> {
-            val body = event.payload?.get("body") as? String ?: ""
-            if (body.length > 100) {
-                stringResource(R.string.social_eventdetail_desc_discussion_truncated, body.take(100))
-            } else {
-                body.ifEmpty { stringResource(R.string.social_eventdetail_desc_discussion_shared_post) }
+private fun PostBody(
+    event: FeedEventDto,
+    uiState: FeedEventDetailUiState,
+    modifier: Modifier,
+    onViewProfile: (String) -> Unit,
+    onLike: () -> Unit,
+    onViewGame: () -> Unit
+) {
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
+    val focus = uiState.focus
+    val postFocused = !focus.onComments && !uiState.isCommentInputFocused
+    val scrollState = rememberScrollState()
+    val lines = postLines(event)
+    val doodle = event.doodleData
+    val title = event.gameTitle
+
+    SocialPanel(modifier = modifier) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .scrollEdgeFade(scrollState)
+                .verticalScroll(scrollState)
+                .padding(Dimens.spacingMd),
+            verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
+        ) {
+            val user = event.user
+            PosterLine(
+                user = user,
+                createdAt = event.createdAt,
+                avatarSize = Dimens.avatarSm,
+                focused = postFocused && focus.postStop == PostPageStop.POSTER,
+                onClick = user?.let { { onViewProfile(it.id) } }
+            )
+            if (doodle != null) {
+                PostDoodle(data = doodle, modifier = Modifier.fillMaxWidth())
+            }
+            if (title != null) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens.spacingLg)) {
+                    PostCover(
+                        event = event,
+                        coverHeight = if (doodle != null) ComponentDefaults.Social.feedCoverHeightDp.dp else ComponentDefaults.Social.postCoverHeightDp.dp
+                    )
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)) {
+                        Text(
+                            text = title,
+                            style = if (doodle != null) type.row.copy(fontWeight = FontWeight.Bold) else type.screenTitle,
+                            color = theme.textPrimary,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        event.game?.platform?.let { platform ->
+                            Text(text = platform, style = type.fact, color = theme.textFaint, maxLines = 1)
+                        }
+                        lines.rating?.let { RatingStars(it) }
+                    }
+                }
+            }
+            Text(text = lines.label, style = type.fact, color = theme.textFaint, maxLines = 1)
+            if (lines.main != null && lines.main != title) {
+                Text(text = lines.main, style = type.row.copy(fontWeight = FontWeight.Bold), color = theme.textPrimary)
+            }
+            val body = lines.body ?: lines.fact?.takeIf { it != title }
+            if (body != null) {
+                Text(
+                    text = parseInlineMarkdown(text = body, linkColor = theme.accentInk),
+                    style = type.body,
+                    color = theme.textSecondary
+                )
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens.spacingLg)) {
+                LikeControl(
+                    liked = event.isLikedByMe,
+                    count = event.likeCount,
+                    focused = postFocused && focus.postStop == PostPageStop.LIKE,
+                    onClick = onLike
+                )
+                Text(
+                    text = stringResource(R.string.social_post_comment_count, event.commentCount),
+                    style = type.fact,
+                    color = theme.textFaint,
+                    maxLines = 1
+                )
+            }
+            Box(modifier = Modifier.fillMaxWidth().height(Dimens.borderThin).background(theme.hairlineLow))
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)) {
+                if (uiState.localPlayMinutes > 0) {
+                    Text(text = stringResource(R.string.social_post_your_play_time), style = type.body, color = theme.textFaint, maxLines = 1)
+                    Text(
+                        text = playTimeText(uiState.localPlayMinutes),
+                        style = type.fact,
+                        color = theme.textPrimary,
+                        maxLines = 1,
+                        modifier = Modifier.weight(1f)
+                    )
+                } else {
+                    Box(modifier = Modifier.weight(1f))
+                }
+                if (uiState.localGameId != null) {
+                    ActionButton(
+                        label = stringResource(R.string.social_post_view_game),
+                        icon = Icons.Default.SportsEsports,
+                        glyph = InputButton.X,
+                        focused = postFocused && focus.postStop == PostPageStop.VIEW_GAME,
+                        onClick = onViewGame
+                    )
+                }
             }
         }
-        null -> event.type
+    }
+}
+
+@Composable
+private fun LikeControl(liked: Boolean, count: Int, focused: Boolean, onClick: () -> Unit) {
+    val theme = LocalArgosyTheme.current
+    val shape = RoundedCornerShape(Dimens.radiusControl)
+    Row(
+        modifier = Modifier
+            .argosyFocusIndicators(focused = focused, indicators = FocusIndicators.Button, shape = shape)
+            .clip(shape)
+            .clickableNoFocus(onClick = onClick)
+            .padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingXs),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
+    ) {
+        Icon(
+            imageVector = if (liked) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+            contentDescription = null,
+            tint = if (focused) theme.accent else if (liked) theme.textPrimary else theme.textSecondary,
+            modifier = Modifier.size(Dimens.iconSm)
+        )
+        Text(
+            text = stringResource(if (liked) R.string.social_post_unlike else R.string.social_post_like),
+            style = LocalArgosyType.current.body.copy(fontWeight = FontWeight.Bold),
+            color = if (focused || liked) theme.textPrimary else theme.textSecondary,
+            maxLines = 1
+        )
+        Text(text = count.toString(), style = LocalArgosyType.current.fact, color = theme.textFaint, maxLines = 1)
+        InputGlyph(button = InputButton.Y)
+    }
+}
+
+@Composable
+private fun CommentsColumn(
+    uiState: FeedEventDetailUiState,
+    modifier: Modifier,
+    commentFocusRequester: FocusRequester,
+    onCommentTextChange: (String) -> Unit,
+    onSubmitComment: () -> Unit,
+    onAddComment: () -> Unit,
+    onViewProfile: (String) -> Unit
+) {
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
+    val comments = uiState.comments
+    val listState = rememberLazyListState()
+    val reduced = reducedMotion()
+    val focus = uiState.focus
+
+    LaunchedEffect(focus.commentIndex, focus.onComments, uiState.isCommentInputFocused) {
+        if (focus.onComments) listState.scrollToItemCentered(focus.commentIndex.coerceIn(0, comments.size), animate = !reduced)
+    }
+
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)) {
+        SocialHeader(title = stringResource(R.string.social_post_header_comments), count = comments.size.toString())
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.weight(1f).scrollEdgeFade(listState),
+            verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm),
+            contentPadding = PaddingValues(bottom = Dimens.spacingXl)
+        ) {
+            itemsIndexed(comments, key = { _, comment -> comment.id }) { index, comment ->
+                val user = comment.user
+                SocialPanel(
+                    modifier = Modifier.fillMaxWidth(),
+                    focused = focus.onComments && !uiState.isCommentInputFocused && index == focus.commentIndex,
+                    onClick = user?.let { { onViewProfile(it.id) } }
+                ) {
+                    Row(modifier = Modifier.padding(Dimens.spacingMd), horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)) {
+                        if (user != null) {
+                            SocialAvatar(displayName = user.displayName, avatarColor = user.avatarColor, size = Dimens.avatarXs, userId = user.id)
+                        }
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs / 2)) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {
+                                Text(
+                                    text = user?.displayName.orEmpty(),
+                                    style = type.body.copy(fontWeight = FontWeight.Bold),
+                                    color = theme.textPrimary,
+                                    maxLines = 1
+                                )
+                                Text(
+                                    text = formatRelativeTime(LocalContext.current, comment.createdAt),
+                                    style = type.fact,
+                                    color = theme.textFaint,
+                                    maxLines = 1
+                                )
+                            }
+                            Text(
+                                text = parseInlineMarkdown(text = comment.content, linkColor = theme.accentInk),
+                                style = type.body,
+                                color = theme.textSecondary
+                            )
+                        }
+                    }
+                }
+            }
+            item(key = "add_comment") {
+                if (uiState.isCommentInputFocused || uiState.commentText.isNotEmpty()) {
+                    ArgosyTextField(
+                        value = uiState.commentText,
+                        onValueChange = onCommentTextChange,
+                        focused = uiState.onAddComment,
+                        placeholder = stringResource(R.string.social_eventdetail_comment_input_placeholder),
+                        singleLine = false,
+                        maxLines = COMMENT_INPUT_MAX_LINES,
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+                        keyboardActions = KeyboardActions(onSend = { onSubmitComment() }),
+                        focusRequester = commentFocusRequester,
+                        trailing = {
+                            IconActionButton(
+                                icon = Icons.Default.Send,
+                                contentDescription = stringResource(R.string.social_eventdetail_comment_send_desc),
+                                onClick = onSubmitComment,
+                                focused = uiState.isCommentInputFocused && uiState.commentText.isNotBlank(),
+                                enabled = uiState.commentText.isNotBlank()
+                            )
+                        }
+                    )
+                } else {
+                    SocialPanel(modifier = Modifier.fillMaxWidth(), focused = uiState.onAddComment, onClick = onAddComment) {
+                        Row(
+                            modifier = Modifier.padding(Dimens.spacingMd),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
+                        ) {
+                            Icon(Icons.Default.Add, contentDescription = null, tint = theme.textPrimary, modifier = Modifier.size(Dimens.iconMd))
+                            Text(
+                                text = stringResource(R.string.social_post_add_comment),
+                                style = type.body.copy(fontWeight = FontWeight.Bold),
+                                color = theme.textPrimary,
+                                maxLines = 1
+                            )
+                        }
+                    }
+                }
+            }
+        }
     }
 }

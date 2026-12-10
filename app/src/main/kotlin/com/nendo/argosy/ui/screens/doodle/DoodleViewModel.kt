@@ -159,13 +159,44 @@ class DoodleViewModel @Inject constructor(
     }
 
     fun cycleTool() {
-        _uiState.update { state ->
-            val newTool = when (state.selectedTool) {
-                DoodleTool.PEN -> DoodleTool.LINE
-                DoodleTool.LINE -> DoodleTool.FILL
-                DoodleTool.FILL -> DoodleTool.PEN
-            }
-            state.copy(selectedTool = newTool, lineStartX = null, lineStartY = null)
+        val tools = DoodleTool.entries
+        selectTool(tools[(_uiState.value.selectedTool.ordinal + 1).mod(tools.size)])
+    }
+
+    fun selectTool(tool: DoodleTool) {
+        _uiState.update {
+            it.copy(selectedTool = tool, toolFocusIndex = tool.ordinal, lineStartX = null, lineStartY = null)
+        }
+    }
+
+    fun moveToolFocus(delta: Int): Boolean {
+        val current = _uiState.value.toolFocusIndex
+        val next = (current + delta).coerceIn(0, DoodleTool.entries.lastIndex)
+        if (next == current) return false
+        _uiState.update { it.copy(toolFocusIndex = next) }
+        return true
+    }
+
+    fun confirmToolSelection() {
+        selectTool(DoodleTool.entries[_uiState.value.toolFocusIndex.coerceIn(0, DoodleTool.entries.lastIndex)])
+        setSection(DoodleSection.CANVAS)
+    }
+
+    fun cycleColor() {
+        val colors = DoodleColor.entries
+        selectColor(DoodleColor.fromIndex((_uiState.value.selectedColor.index + 1).mod(colors.size)))
+    }
+
+    fun initDoodle(data: String?) {
+        if (data.isNullOrEmpty() || _uiState.value.editingExisting) return
+        val decoded = runCatching { DoodleEncoder.decodeFromBase64(data) }.getOrNull() ?: return
+        _uiState.update {
+            it.copy(
+                editingExisting = true,
+                canvasSize = decoded.size,
+                sizeFocusIndex = decoded.size.sizeEnum,
+                pixels = decoded.pixels
+            )
         }
     }
 
@@ -191,39 +222,28 @@ class DoodleViewModel @Inject constructor(
         _uiState.update { it.copy(currentSection = section) }
     }
 
-    fun nextSection() {
+    fun nextSection() = stepSection(1)
+
+    fun previousSection() = stepSection(-1)
+
+    private fun stepSection(delta: Int) {
         _uiState.update { state ->
-            val next = when (state.currentSection) {
-                DoodleSection.CANVAS -> DoodleSection.PALETTE
-                DoodleSection.PALETTE -> DoodleSection.SIZE
-                DoodleSection.SIZE -> DoodleSection.UNDO
-                DoodleSection.UNDO -> DoodleSection.REDO
-                DoodleSection.REDO -> if (state.avatarMode) DoodleSection.CANVAS else DoodleSection.GAME
-                DoodleSection.GAME -> DoodleSection.CANVAS
-            }
-            state.copy(currentSection = next)
+            val order = doodleSectionOrder(state.avatarMode)
+            val index = order.indexOf(state.currentSection).coerceAtLeast(0)
+            state.copy(currentSection = order[(index + delta).mod(order.size)])
         }
     }
 
-    fun previousSection() {
-        _uiState.update { state ->
-            val prev = when (state.currentSection) {
-                DoodleSection.CANVAS -> if (state.avatarMode) DoodleSection.REDO else DoodleSection.GAME
-                DoodleSection.PALETTE -> DoodleSection.CANVAS
-                DoodleSection.SIZE -> DoodleSection.PALETTE
-                DoodleSection.UNDO -> DoodleSection.SIZE
-                DoodleSection.REDO -> DoodleSection.UNDO
-                DoodleSection.GAME -> DoodleSection.REDO
-            }
-            state.copy(currentSection = prev)
-        }
-    }
-
-    fun movePaletteFocus(dx: Int, dy: Int) {
-        _uiState.update { state ->
-            val newIndex = (state.paletteFocusIndex + dx + dy * 8).coerceIn(0, 15)
-            state.copy(paletteFocusIndex = newIndex)
-        }
+    /**
+     * Moves the palette cursor one cell and reports whether it moved; false at an edge.
+     */
+    fun movePaletteFocus(dx: Int, dy: Int): Boolean {
+        val current = _uiState.value.paletteFocusIndex
+        val column = current % PALETTE_COLUMNS + dx
+        val next = current + dx + dy * PALETTE_COLUMNS
+        if (column !in 0 until PALETTE_COLUMNS || next !in DoodleColor.entries.indices) return false
+        _uiState.update { it.copy(paletteFocusIndex = next) }
+        return true
     }
 
     fun selectPaletteColor() {
@@ -265,7 +285,7 @@ class DoodleViewModel @Inject constructor(
     }
 
     fun showDiscardDialog() {
-        _uiState.update { it.copy(showDiscardDialog = true, discardDialogFocusIndex = 0) }
+        _uiState.update { it.copy(showDiscardDialog = true, discardDialogFocusIndex = 1) }
     }
 
     fun hideDiscardDialog() {
@@ -408,7 +428,19 @@ class DoodleViewModel @Inject constructor(
         val state = _uiState.value
         if (state.pixels.isEmpty()) {
             viewModelScope.launch {
-                _events.emit(DoodleEvent.Error("Cannot save an empty doodle"))
+                if (state.canFinish) {
+                    _events.emit(
+                        DoodleEvent.Done(
+                            doodleData = "",
+                            canvasSize = state.canvasSize.pixels,
+                            gameId = state.linkedGameId,
+                            gameTitle = state.linkedGameTitle,
+                            gameCoverPath = state.linkedGameCoverPath
+                        )
+                    )
+                } else {
+                    _events.emit(DoodleEvent.Error("Cannot save an empty doodle"))
+                }
             }
             return
         }

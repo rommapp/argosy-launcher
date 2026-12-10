@@ -90,21 +90,18 @@ class PresentationSectionTest {
         val last = PresentationStyle(layout = PresentationLayout.LOGO)
 
         assertEquals(PresentationLayout.CINEMATIC, adjustPresentationItem(first, PresentationItem.Layout, -1)?.layout)
-        assertEquals(PresentationLayout.JOURNAL, adjustPresentationItem(first, PresentationItem.Layout, 1)?.layout)
+        assertEquals(PresentationLayout.LOGO, adjustPresentationItem(first, PresentationItem.Layout, 1)?.layout)
+        assertEquals(PresentationLayout.CINEMATIC, adjustPresentationItem(last, PresentationItem.Layout, -1)?.layout)
         assertEquals(PresentationLayout.LOGO, adjustPresentationItem(last, PresentationItem.Layout, 1)?.layout)
     }
 
     @Test
     fun `each layout shows only the rows it draws`() {
         val cinematic = presentationSectionItems(PresentationLayout.CINEMATIC)
-        val journal = presentationSectionItems(PresentationLayout.JOURNAL)
         val logo = presentationSectionItems(PresentationLayout.LOGO)
 
         assertTrue(PresentationItem.Art in cinematic)
         assertTrue(cinematic.any { it is PresentationItem.Stat })
-
-        assertFalse(PresentationItem.Art in journal)
-        assertTrue(journal.any { it is PresentationItem.Stat })
 
         assertFalse(PresentationItem.Art in logo)
         assertFalse(logo.any { it is PresentationItem.Stat })

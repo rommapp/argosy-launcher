@@ -1,6 +1,7 @@
 package com.nendo.argosy.ui.screens.gamedetail
 
 import com.nendo.argosy.R
+import com.nendo.argosy.ui.detail.DetailZone
 import com.nendo.argosy.ui.gameoptions.GameOptionGroup
 import com.nendo.argosy.ui.gameoptions.GameOptionId
 import org.junit.Assert.assertEquals

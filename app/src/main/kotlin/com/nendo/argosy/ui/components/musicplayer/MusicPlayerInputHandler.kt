@@ -4,21 +4,27 @@ import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 
+/**
+ * Input for the quick panel's music page. [onOpenMusic] and [onOpenNowPlaying] are null where the
+ * panel cannot open an Argosy screen; their controls then answer with the boundary sound.
+ */
 class MusicPlayerInputHandler(
     private val viewModel: MusicPlayerViewModel,
-    private val onOpenRommSignIn: (() -> Unit)?,
+    private val onOpenMusic: (() -> Unit)?,
     private val onOpenNowPlaying: (() -> Unit)? = null
 ) : InputHandler {
 
-    private val browseOpen: Boolean get() = viewModel.uiState.value.browse != null
+    private val addTracks: MusicAddTracksUi? get() = viewModel.uiState.value.addTracks
 
-    override fun onUp(): InputResult = move(-1)
+    private val boundary: InputResult get() = InputResult.handled(SoundType.BOUNDARY)
 
-    override fun onDown(): InputResult = move(1)
+    override fun onUp(): InputResult = vertical(-1)
 
-    private fun move(delta: Int): InputResult {
-        val moved = if (browseOpen) viewModel.moveBrowseFocus(delta) else viewModel.moveRow(delta)
-        return if (moved) InputResult.HANDLED else InputResult.handled(SoundType.BOUNDARY)
+    override fun onDown(): InputResult = vertical(1)
+
+    private fun vertical(delta: Int): InputResult {
+        val moved = if (addTracks != null) viewModel.moveAddTracks(0, delta) else viewModel.moveRow(delta)
+        return if (moved) InputResult.HANDLED else boundary
     }
 
     override fun onLeft(): InputResult = horizontal(-1)
@@ -29,41 +35,45 @@ class MusicPlayerInputHandler(
         get() = viewModel.uiState.value.focusedRow == MusicPlayerRow.VOLUME
 
     private fun horizontal(delta: Int): InputResult {
-        if (browseOpen) return InputResult.handled(SoundType.SILENT)
+        if (addTracks != null) {
+            return if (viewModel.moveAddTracks(delta, 0)) InputResult.HANDLED else boundary
+        }
         val moved = viewModel.moveHorizontal(delta)
         return when {
             moved -> InputResult.HANDLED
-            volumeFocused -> InputResult.handled(SoundType.BOUNDARY)
+            volumeFocused -> boundary
             else -> InputResult.UNHANDLED
         }
     }
 
     override fun onConfirm(): InputResult {
-        if (browseOpen) {
-            viewModel.confirmBrowse()
-            return InputResult.HANDLED
-        }
+        val view = addTracks
+        if (view != null) return confirmAddTracks(view)
         if (volumeFocused) return InputResult.toggled(viewModel.toggleMusicEnabled())
         if (viewModel.uiState.value.focusedRow == MusicPlayerRow.NOW_PLAYING) {
-            val open = onOpenNowPlaying ?: return InputResult.handled(SoundType.BOUNDARY)
+            val open = onOpenNowPlaying ?: return boundary
             open()
             return InputResult.HANDLED
         }
-        return if (viewModel.confirmRow()) InputResult.HANDLED else InputResult.handled(SoundType.BOUNDARY)
+        return if (viewModel.confirmRow()) InputResult.HANDLED else boundary
     }
 
-    override fun onSecondaryAction(): InputResult {
-        if (!viewModel.needsRommSignIn) return InputResult.UNHANDLED
-        val signIn = onOpenRommSignIn ?: return InputResult.handled(SoundType.BOUNDARY)
-        signIn()
+    private fun confirmAddTracks(view: MusicAddTracksUi): InputResult {
+        if (viewModel.confirmAddTracks()) return InputResult.HANDLED
+        if (view.focus.index == MusicAddTracksUi.HEADER_BACK) {
+            viewModel.closeAddTracks()
+            return InputResult.handled(SoundType.CLOSE_MODAL)
+        }
+        val open = onOpenMusic ?: return boundary
+        open()
         return InputResult.HANDLED
     }
 
     override fun onBack(): InputResult {
-        if (!browseOpen) {
+        if (addTracks == null) {
             return if (viewModel.leaveTrackList()) InputResult.HANDLED else InputResult.UNHANDLED
         }
-        viewModel.closeBrowse()
+        viewModel.closeAddTracks()
         return InputResult.handled(SoundType.CLOSE_MODAL)
     }
 }

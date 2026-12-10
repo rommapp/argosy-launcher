@@ -15,6 +15,11 @@
     <string name="dual_dashboard_rail_trophies">成就</string>
     <string name="dual_dashboard_rail_manual">說明書</string>
     <string name="dual_dashboard_rail_guide">攻略</string>
+    <string name="dual_dashboard_rail_device">Device</string>
+    <string name="dual_dashboard_device_screen">Screen %1$d</string>
+    <string name="dual_dashboard_device_brightness">Brightness</string>
+    <string name="dual_dashboard_device_volume">Volume</string>
+    <string name="dual_dashboard_device_level">%1$d%%</string>
     <string name="dual_dashboard_rail_cheats">金手指</string>
     <string name="dual_dashboard_rail_settings">設定</string>
     <string name="dual_dashboard_rail_quit">結束</string>
@@ -443,7 +448,5 @@
     <string name="dual_showcase_running_in">正在 %1$s 中執行</string>
     <string name="dual_showcase_saving">正在儲存</string>
     <string name="dual_showcase_running_with_time">已執行 %1$s</string>
-    <string name="dual_showcase_journey_header">你的旅程</string>
-    <string name="dual_showcase_journey_main">主線 %1$s</string>
     <string name="dual_showcase_completionist">完全攻略 %1$s</string>
 </resources>

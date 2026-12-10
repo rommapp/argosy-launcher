@@ -3,20 +3,20 @@ package com.nendo.argosy.ui.screens.media.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.components.FocusedScroll
 import com.nendo.argosy.ui.primitives.FocusIndicators
@@ -24,6 +24,8 @@ import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.screens.media.MediaSeasonUi
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.util.clickableNoFocus
 
 /**
@@ -45,32 +47,36 @@ fun MediaSeasonTabs(
 
     FocusedScroll(listState = listState, focusedIndex = selectedIndex)
 
+    val tokens = ComponentDefaults.MediaDetail
     LazyRow(
         state = listState,
-        modifier = modifier.fillMaxWidth().height(Dimens.mediaSeasonTabHeight),
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm),
+        modifier = modifier.height(tokens.seasonTabHeightDp.dp),
+        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs),
         verticalAlignment = Alignment.CenterVertically
     ) {
         itemsIndexed(seasons, key = { _, season -> season.itemId }) { index, season ->
             val selected = index == selectedIndex
-            val shape = RoundedCornerShape(Dimens.radiusPill)
+            val shape = RoundedCornerShape(Dimens.radiusControl)
             Box(
                 modifier = Modifier
+                    .height(tokens.seasonTabHeightDp.dp)
                     .clip(shape)
-                    .background(if (selected) theme.surfaceRaised else theme.surfaceBase, shape)
+                    .then(if (selected) Modifier.background(theme.surfaceRaised, shape) else Modifier)
                     .argosyFocusIndicators(
                         focused = isSectionFocused && selected,
                         indicators = FocusIndicators.TabRow,
                         shape = shape
                     )
                     .clickableNoFocus { onSelect(index) }
-                    .padding(horizontal = Dimens.spacingLg, vertical = Dimens.spacingSm),
+                    .padding(horizontal = tokens.seasonTabPadHDp.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = seasonLabel(season),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = if (selected) theme.textPrimary else theme.textSecondary,
+                    style = LocalArgosyType.current.body.copy(
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold
+                    ),
+                    color = if (selected) theme.textPrimary else theme.textFaint,
                     maxLines = 1
                 )
             }

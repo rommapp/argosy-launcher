@@ -137,6 +137,40 @@
     <string name="media_download_note_burned_in">图形字幕将被压制进较小的副本中，且无法关闭</string>
     <string name="media_download_note_picture_only">图形字幕仅在原始画质中提供</string>
 
+    <string name="media_library_title">媒体</string>
+    <string name="media_library_header_search">搜索</string>
+    <string name="media_library_tab_up_next">接下来</string>
+    <string name="media_library_shelf_continue_watching">继续观看</string>
+    <string name="media_library_shelf_next_up">即将播放</string>
+    <string name="media_library_fact_time_left">剩余%1$s</string>
+    <string name="media_library_hint_details">详情</string>
+
+    <string name="media_rail_overview">概览</string>
+    <string name="media_detail_back_desc">返回</string>
+    <string name="media_detail_action_resume">继续</string>
+    <string name="media_detail_action_resume_episode">继续 %1$s</string>
+    <string name="media_detail_status_time_left">剩余%1$s</string>
+    <string name="media_detail_status_episode_left">%1$s，剩余%2$s</string>
+    <string name="media_detail_status_episodes_downloaded">已下载%1$d/%2$d集</string>
+    <string name="media_detail_status_not_downloaded">未下载</string>
+    <string name="media_detail_status_downloading">正在下载</string>
+    <string name="media_detail_status_rated">评分 %1$s</string>
+    <string name="media_detail_season_held">%1$d/%2$d</string>
+
+    <string name="media_episode_row_number">第%1$d集</string>
+    <string name="media_episode_row_time_left">剩余%1$s</string>
+    <string name="media_episode_row_percent">%1$d%%</string>
+    <string name="media_episode_row_downloading">正在下载</string>
+
+    <string name="media_menu_details">详情</string>
+    <string name="media_menu_start_over">从头播放</string>
+    <string name="media_menu_download_episode">下载本集</string>
+    <string name="media_menu_download_episodes">下载剧集</string>
+    <string name="media_menu_download_season">下载本季</string>
+    <string name="media_menu_remove_episode_download">移除下载</string>
+    <string name="media_menu_remove_season_downloads">移除本季下载</string>
+    <string name="media_menu_refresh_library">刷新媒体库</string>
+
     <string name="media_player_overlay_quality_title">画质</string>
     <string name="media_player_overlay_quality_hint_choose">选择</string>
     <string name="media_player_overlay_quality_hint_apply">应用</string>

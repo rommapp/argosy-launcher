@@ -23,8 +23,8 @@ import androidx.compose.material.icons.filled.HighQuality
 import androidx.compose.material.icons.filled.Subtitles
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -168,13 +168,13 @@ fun MediaDownloadModalContent(
         ) {
             Text(
                 text = content.title,
-                style = MaterialTheme.typography.titleMedium,
+                style = LocalArgosyType.current.row,
                 color = theme.textPrimary,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
             content.subtitle?.let {
-                Text(text = it, style = MaterialTheme.typography.bodySmall, color = theme.textFaint)
+                Text(text = it, style = LocalArgosyType.current.caption, color = theme.textFaint)
             }
             content.note?.let {
                 Spacer(Modifier.height(Dimens.spacingSm))
@@ -190,7 +190,7 @@ fun MediaDownloadModalContent(
                     )
                     Text(
                         text = it,
-                        style = MaterialTheme.typography.bodySmall,
+                        style = LocalArgosyType.current.caption,
                         color = theme.textSecondary,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
@@ -211,7 +211,7 @@ fun MediaDownloadModalContent(
                     )
                     Text(
                         text = it,
-                        style = MaterialTheme.typography.bodySmall,
+                        style = LocalArgosyType.current.caption,
                         color = warningColor
                     )
                 }
@@ -313,14 +313,14 @@ private fun MediaDownloadOptionRow(
         Column(modifier = Modifier.fillMaxWidth()) {
             Text(
                 text = option.label,
-                style = MaterialTheme.typography.titleSmall,
+                style = LocalArgosyType.current.body,
                 color = labelColor,
                 maxLines = 1
             )
             option.supporting?.let {
                 Text(
                     text = it,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = LocalArgosyType.current.caption,
                     color = theme.textSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis

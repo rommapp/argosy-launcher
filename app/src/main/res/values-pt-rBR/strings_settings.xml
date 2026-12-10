@@ -765,10 +765,9 @@
 
     <!-- Row choosing how the presentation screen arranges the focused game. -->
     <string name="settings_presentation_layout_title">Layout</string>
-    <!-- Values of that row. Cinematic lays facts in one line over the art, Journal stacks them in a
-         column with the player\'s progress, Logo Only shows the art and the game\'s name alone. -->
+    <!-- Values of that row. Cinematic sets the cover beside the title and stat rows, Logo Only
+         shows the art and the game\'s name alone. -->
     <string name="settings_presentation_layout_cinematic">Cinemático</string>
-    <string name="settings_presentation_layout_journal">Diário</string>
     <string name="settings_presentation_layout_logo">Apenas Logo</string>
     <!-- Section headers in the presentation settings. -->
     <string name="settings_presentation_section_background">Fundo</string>

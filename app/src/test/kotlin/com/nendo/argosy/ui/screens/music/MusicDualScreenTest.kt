@@ -168,7 +168,7 @@ class MusicDualScreenTest {
         installSwap(SelectSwapMode.TAP)
         val viewModel = mockk<MusicViewModel>(relaxed = true)
         every { viewModel.uiState } returns MutableStateFlow(browsing)
-        val handler = MusicInputHandler(viewModel = viewModel, onExit = {}, onOpenSettings = {})
+        val handler = MusicInputHandler(viewModel = viewModel, onExit = {}, onOpenSettings = {}, onOpenListening = {})
         assertEquals(InputResult.UNHANDLED, handler.onSelect())
         verify(exactly = 0) { viewModel.openFocusedColumnOptions() }
         assertEquals(InputResult.HANDLED, handler.onLongConfirm())
@@ -180,7 +180,7 @@ class MusicDualScreenTest {
         installSwap(SelectSwapMode.HOLD)
         val viewModel = mockk<MusicViewModel>(relaxed = true)
         every { viewModel.uiState } returns MutableStateFlow(browsing)
-        val handler = MusicInputHandler(viewModel = viewModel, onExit = {}, onOpenSettings = {})
+        val handler = MusicInputHandler(viewModel = viewModel, onExit = {}, onOpenSettings = {}, onOpenListening = {})
         assertEquals(InputResult.HANDLED, handler.onSelect())
         verify(exactly = 1) { viewModel.openFocusedColumnOptions() }
         assertEquals(InputResult.UNHANDLED, handler.onLongSelect())
@@ -194,7 +194,7 @@ class MusicDualScreenTest {
             contents = MusicContentsUiState(column = playlist, isLoading = false, moveGroup = fixtureGroup("Road"))
         )
         every { viewModel.uiState } returns MutableStateFlow(moving)
-        val handler = MusicInputHandler(viewModel = viewModel, onExit = {}, onOpenSettings = {})
+        val handler = MusicInputHandler(viewModel = viewModel, onExit = {}, onOpenSettings = {}, onOpenListening = {})
         assertEquals(InputResult.handled(SoundType.BOUNDARY), handler.onSelect())
         assertEquals(InputResult.HANDLED, handler.onLongSelect())
     }

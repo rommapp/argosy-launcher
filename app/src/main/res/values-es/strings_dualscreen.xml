@@ -20,6 +20,11 @@
     <string name="dual_dashboard_rail_trophies">Trofeos</string>
     <string name="dual_dashboard_rail_manual">Manual</string>
     <string name="dual_dashboard_rail_guide">Guía</string>
+    <string name="dual_dashboard_rail_device">Device</string>
+    <string name="dual_dashboard_device_screen">Screen %1$d</string>
+    <string name="dual_dashboard_device_brightness">Brightness</string>
+    <string name="dual_dashboard_device_volume">Volume</string>
+    <string name="dual_dashboard_device_level">%1$d%%</string>
     <string name="dual_dashboard_rail_cheats">Trucos</string>
     <string name="dual_dashboard_rail_settings">Ajustes</string>
     <string name="dual_dashboard_rail_quit">Salir</string>
@@ -496,7 +501,5 @@
     <string name="dual_showcase_running_in">En ejecución en %1$s</string>
     <string name="dual_showcase_saving">Guardando</string>
     <string name="dual_showcase_running_with_time">En ejecución desde hace %1$s</string>
-    <string name="dual_showcase_journey_header">Tu progreso</string>
-    <string name="dual_showcase_journey_main">Historia principal %1$s</string>
     <string name="dual_showcase_completionist">Completista %1$s</string>
 </resources>

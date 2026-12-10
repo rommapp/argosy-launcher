@@ -29,9 +29,9 @@
          one. %1$d is the number drawn on that display. Verb: to move. -->
     <string name="running_menu_move_to_display">Move to Display %1$d</string>
 
-    <!-- Footer hint for the button that stops the focused app. Verb: to close an app. -->
+    <!-- Corner hint for the button that stops the focused app. Verb: to close an app. -->
     <string name="running_hint_close">Close</string>
-    <!-- Footer hint for the button that stops every app in the list. Verb: to close all apps. -->
+    <!-- Menu entry that stops every app in the list. Verb: to close all apps. -->
     <string name="running_hint_close_all">Close All</string>
 
     <!-- Title of the prompt before stopping an emulator that still holds a game. %1$s is the

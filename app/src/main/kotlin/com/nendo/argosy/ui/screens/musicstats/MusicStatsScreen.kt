@@ -123,10 +123,8 @@ fun MusicStatsScreen(
         onHintClick = { button ->
             when (button) {
                 InputButton.Y -> inputHandler.onSecondaryAction()
-                InputButton.SELECT -> if (selectSwaps) {
-                    DualScreenManagerHolder.instance?.swapRoles()
-                } else {
-                    inputHandler.onSelect()
+                InputButton.SELECT -> {
+                    if (selectSwaps) DualScreenManagerHolder.instance?.swapRoles()
                 }
                 else -> Unit
             }
@@ -246,10 +244,7 @@ private fun ShelfList(uiState: MusicStatsUiState, viewModel: MusicStatsViewModel
                         }
                     )
                     if (!uiState.month.isLoading && !uiState.month.hasHistory) {
-                        EmptyNote(
-                            title = stringResource(R.string.music_stats_month_empty_title),
-                            message = stringResource(R.string.music_stats_empty_message)
-                        )
+                        EmptyNote(title = stringResource(R.string.music_stats_month_empty_title))
                     }
                 }
                 else -> MusicStatsShelfRow(
@@ -266,12 +261,10 @@ private fun ShelfList(uiState: MusicStatsUiState, viewModel: MusicStatsViewModel
 }
 
 @Composable
-private fun EmptyNote(title: String, message: String) {
+private fun EmptyNote(title: String) {
     val theme = LocalArgosyTheme.current
     Column(modifier = Modifier.padding(horizontal = Dimens.spacingLg, vertical = Dimens.spacingXl)) {
         Text(text = title, style = MaterialTheme.typography.titleMedium, color = theme.textPrimary)
-        Spacer(Modifier.height(Dimens.spacingXs))
-        Text(text = message, style = MaterialTheme.typography.bodyMedium, color = theme.textSecondary)
     }
 }
 
@@ -281,12 +274,12 @@ private fun EmptyTab(tab: MusicStatsTab) {
         MusicStatsTab.FLASHBACK -> MusicMessageState(
             icon = Icons.Outlined.History,
             title = stringResource(R.string.music_stats_flashback_empty_title),
-            message = stringResource(R.string.music_stats_flashback_empty_message)
+            message = null
         )
         MusicStatsTab.GAMES -> MusicMessageState(
             icon = Icons.Outlined.SportsEsports,
             title = stringResource(R.string.music_stats_games_empty_title),
-            message = stringResource(R.string.music_stats_games_empty_message)
+            message = null
         )
         MusicStatsTab.MONTH -> Unit
     }
@@ -295,13 +288,9 @@ private fun EmptyTab(tab: MusicStatsTab) {
 @Composable
 private fun statsFooterHints(uiState: MusicStatsUiState, selectSwaps: Boolean): List<Pair<InputButton, String>> {
     val play = stringResource(R.string.music_stats_footer_play)
-    val options = stringResource(R.string.music_stats_footer_options)
     val swapScreens = stringResource(R.string.music_stats_footer_swap_screens)
     return buildList {
-        if (uiState.canPlayFocused && !uiState.page.loadFailed) {
-            add(InputButton.Y to play)
-            if (!selectSwaps) add(InputButton.SELECT to options)
-        }
+        if (uiState.canPlayFocused && !uiState.page.loadFailed) add(InputButton.Y to play)
         if (selectSwaps) add(InputButton.SELECT to swapScreens)
     }
 }

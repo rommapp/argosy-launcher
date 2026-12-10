@@ -148,7 +148,6 @@ private fun ControlsPanel(
                     ActionButton(
                         label = stringResource(row.labelRes()),
                         icon = row.icon(),
-                        destructive = row == StreamControlRow.SAVE_AND_EXIT,
                         focused = state.focusedRow == row,
                         onClick = { onRow(row) },
                         modifier = Modifier.fillMaxWidth()

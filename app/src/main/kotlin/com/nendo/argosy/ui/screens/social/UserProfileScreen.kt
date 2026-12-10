@@ -1,28 +1,24 @@
 package com.nendo.argosy.ui.screens.social
 
-import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
-import com.nendo.argosy.ui.primitives.BusyIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.PersonAdd
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -30,25 +26,23 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.nendo.argosy.R
+import com.nendo.argosy.core.notification.NotificationManager
+import com.nendo.argosy.core.notification.NotificationText
 import com.nendo.argosy.data.repository.GameRepository
+import com.nendo.argosy.data.social.FeedEventDto
+import com.nendo.argosy.data.social.MostPlayedGame
 import com.nendo.argosy.data.social.SocialConnectionState
 import com.nendo.argosy.data.social.SocialRepository
 import com.nendo.argosy.data.social.UserProfileData
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
-import com.nendo.argosy.ui.components.FooterHintsWithState
-import com.nendo.argosy.ui.components.NavBarClearanceSpacer
-import com.nendo.argosy.ui.theme.Dimens
-import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.components.FooterHintItem
-import com.nendo.argosy.ui.components.InputButton
+import com.nendo.argosy.ui.components.withNavBarClearance
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.LocalInputDispatcher
 import com.nendo.argosy.ui.navigation.Screen
-import com.nendo.argosy.R
-import com.nendo.argosy.core.notification.NotificationManager
-import com.nendo.argosy.core.notification.NotificationText
+import com.nendo.argosy.ui.primitives.IconActionButton
+import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -57,13 +51,14 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-private const val TAG = "UserProfileScreen"
-private const val DISPLAY_SECTIONS = 3
+private const val RELATIONSHIP_FRIEND = "friend"
+private const val RELATIONSHIP_NONE = "none"
 
 data class UserProfileUiState(
     val profile: UserProfileData? = null,
     val isLoading: Boolean = true,
-    val focusIndex: Int = 0,
+    val focus: ProfileFocus = ProfileFocus(),
+    val posts: List<FeedEventDto> = emptyList(),
     val error: String? = null,
     val localIgdbIds: Set<Int> = emptySet(),
     val localUserId: String? = null,
@@ -73,21 +68,18 @@ data class UserProfileUiState(
     val ownAvatarDoodle: String?
         get() = localAvatarDoodle.takeIf { profile?.user?.id == localUserId }
 
-    val focusCount: Int
-        get() = DISPLAY_SECTIONS + (profile?.mostPlayed?.size ?: 0)
-
-    val focusOnMostPlayed: Boolean
-        get() = focusIndex >= DISPLAY_SECTIONS && profile?.mostPlayed?.isNotEmpty() == true
-
-    val focusedMostPlayedIndex: Int
-        get() = (focusIndex - DISPLAY_SECTIONS).coerceAtLeast(0)
-
-    val focusedGameInLibrary: Boolean
-        get() {
-            if (!focusOnMostPlayed) return false
-            val game = profile?.mostPlayed?.getOrNull(focusedMostPlayedIndex) ?: return false
-            return game.igdbId in localIgdbIds
+    val actionCount: Int
+        get() = when (profile?.relationship) {
+            RELATIONSHIP_FRIEND, RELATIONSHIP_NONE -> 1
+            else -> 0
         }
+
+    val stops: List<ProfileStop>
+        get() = profileStops(
+            mostPlayedCount = profile?.mostPlayed?.size ?: 0,
+            hasGraph = profile?.dailyPlaytime?.any { it.hours > 0 } == true,
+            postCount = posts.size
+        )
 }
 
 @HiltViewModel
@@ -119,6 +111,12 @@ class UserProfileViewModel @Inject constructor(
             socialRepository.friends.collect { friends ->
                 val png = friends.firstOrNull { it.id == userId }?.quayPassAvatar
                 _uiState.update { it.copy(friendAvatarPng = png) }
+            }
+        }
+        viewModelScope.launch {
+            socialRepository.feedEvents.collect { events ->
+                val posts = events.filter { it.userId == userId }
+                _uiState.update { it.copy(posts = posts) }
             }
         }
         viewModelScope.launch {
@@ -155,20 +153,27 @@ class UserProfileViewModel @Inject constructor(
         }
     }
 
-    fun moveFocus(delta: Int): Boolean {
-        val state = _uiState.value
-        val maxIndex = (state.focusCount - 1).coerceAtLeast(0)
-        val newIndex = (state.focusIndex + delta).coerceIn(0, maxIndex)
-        if (newIndex != state.focusIndex) {
-            _uiState.update { it.copy(focusIndex = newIndex) }
-            return true
+    fun setFocus(focus: ProfileFocus) {
+        _uiState.update { it.copy(focus = focus) }
+    }
+
+    private fun move(direction: NavDirection): InputResult {
+        _uiState.update { state ->
+            val result = profileNavigate(
+                focus = state.focus,
+                direction = direction,
+                actionCount = state.actionCount,
+                stops = state.stops,
+                shelfCount = state.profile?.mostPlayed?.size ?: 0
+            )
+            state.copy(focus = result.focus)
         }
-        return false
+        return InputResult.HANDLED
     }
 
     fun toggleFavorite() {
         val profile = _uiState.value.profile ?: return
-        if (profile.relationship != "friend") return
+        if (profile.relationship != RELATIONSHIP_FRIEND) return
         if (!socialRepository.toggleFavoriteFriend(userId)) return
         _uiState.update {
             it.copy(
@@ -179,54 +184,65 @@ class UserProfileViewModel @Inject constructor(
 
     fun sendFriendRequest() {
         val profile = _uiState.value.profile ?: return
-        if (profile.relationship != "none") return
+        if (profile.relationship != RELATIONSHIP_NONE) return
         socialRepository.sendFriendRequest(userId)
     }
 
-    suspend fun getLocalGameId(igdbId: Int): Long? {
-        return gameRepository.getByIgdbId(igdbId.toLong())?.id
+    fun runRelationshipAction(): Boolean {
+        when (_uiState.value.profile?.relationship) {
+            RELATIONSHIP_FRIEND -> toggleFavorite()
+            RELATIONSHIP_NONE -> sendFriendRequest()
+            else -> return false
+        }
+        return true
+    }
+
+    fun openGame(game: MostPlayedGame, onNavigateToGameDetail: (Int) -> Unit) {
+        viewModelScope.launch {
+            val localId = gameRepository.getByIgdbId(game.igdbId.toLong())?.id
+            if (localId != null) {
+                onNavigateToGameDetail(localId.toInt())
+            } else {
+                notificationManager.show(
+                    title = NotificationText.Res(R.string.notif_userprofile_game_not_in_library_input)
+                )
+            }
+        }
     }
 
     fun createInputHandler(
         onBack: () -> Unit,
-        onNavigateToGameDetail: (Int) -> Unit
+        onNavigateToGameDetail: (Int) -> Unit,
+        onOpenPost: (String) -> Unit
     ): InputHandler = object : InputHandler {
 
-        override fun onUp(): InputResult =
-            if (moveFocus(-1)) InputResult.HANDLED else InputResult.UNHANDLED
+        override fun onUp(): InputResult = move(NavDirection.UP)
 
-        override fun onDown(): InputResult =
-            if (moveFocus(1)) InputResult.HANDLED else InputResult.UNHANDLED
+        override fun onDown(): InputResult = move(NavDirection.DOWN)
+
+        override fun onLeft(): InputResult = move(NavDirection.LEFT)
+
+        override fun onRight(): InputResult = move(NavDirection.RIGHT)
 
         override fun onConfirm(): InputResult {
             val state = _uiState.value
-            if (state.focusOnMostPlayed) {
-                val game = state.profile?.mostPlayed?.getOrNull(state.focusedMostPlayedIndex)
-                if (game != null) {
-                    viewModelScope.launch {
-                        val localId = getLocalGameId(game.igdbId)
-                        if (localId != null) {
-                            onNavigateToGameDetail(localId.toInt())
-                        } else {
-                            notificationManager.show(
-                                title = NotificationText.Res(R.string.notif_userprofile_game_not_in_library_input)
-                            )
-                        }
-                    }
-                }
+            val stops = state.stops
+            val focus = normalizeProfileFocus(state.focus, state.actionCount, stops, state.profile?.mostPlayed?.size ?: 0)
+            if (focus.onActions) {
+                runRelationshipAction()
+                return InputResult.HANDLED
+            }
+            when (val stop = stops.getOrNull(focus.stopIndex)) {
+                ProfileStop.Shelf -> state.profile?.mostPlayed?.getOrNull(focus.shelfIndex)
+                    ?.let { openGame(it, onNavigateToGameDetail) }
+                is ProfileStop.Post -> state.posts.getOrNull(stop.index)?.let { onOpenPost(it.id) }
+                ProfileStop.Graph, null -> {}
             }
             return InputResult.HANDLED
         }
 
-        override fun onSecondaryAction(): InputResult {
-            val profile = _uiState.value.profile ?: return InputResult.UNHANDLED
-            when (profile.relationship) {
-                "friend" -> toggleFavorite()
-                "none" -> sendFriendRequest()
-                else -> return InputResult.UNHANDLED
-            }
-            return InputResult.HANDLED
-        }
+        override fun onSecondaryAction(): InputResult =
+            if (runRelationshipAction()) InputResult.HANDLED else InputResult.UNHANDLED
 
         override fun onBack(): InputResult {
             onBack()
@@ -240,13 +256,15 @@ fun UserProfileScreen(
     userId: String,
     onBack: () -> Unit,
     onNavigateToGameDetail: (Int) -> Unit = {},
+    onOpenPost: (String) -> Unit = {},
     viewModel: UserProfileViewModel = hiltViewModel()
 ) {
     val inputDispatcher = LocalInputDispatcher.current
-    val inputHandler = remember(onBack, onNavigateToGameDetail) {
+    val inputHandler = remember(onBack, onNavigateToGameDetail, onOpenPost) {
         viewModel.createInputHandler(
             onBack = onBack,
-            onNavigateToGameDetail = onNavigateToGameDetail
+            onNavigateToGameDetail = onNavigateToGameDetail,
+            onOpenPost = onOpenPost
         )
     }
 
@@ -269,129 +287,66 @@ fun UserProfileScreen(
     }
 
     val uiState by viewModel.uiState.collectAsState()
-    val listState = rememberLazyListState()
-
-    LaunchedEffect(uiState.focusIndex, uiState.profile?.mostPlayed?.size) {
-        val mostPlayedCount = uiState.profile?.mostPlayed?.size ?: 0
-        val itemIndex = profileFocusToItemIndex(uiState.focusIndex, mostPlayedCount)
-        val layoutInfo = listState.layoutInfo
-        val viewportHeight = layoutInfo.viewportEndOffset - layoutInfo.viewportStartOffset
-        val itemHeight = layoutInfo.visibleItemsInfo.firstOrNull()?.size ?: 60
-        val centerOffset = (viewportHeight - itemHeight) / 2
-        listState.animateScrollToItem(itemIndex, -centerOffset)
-    }
-
     val profile = uiState.profile
+    val tokens = ComponentDefaults.Social
 
-    Column(modifier = Modifier.fillMaxSize()) {
-        Box(modifier = Modifier.weight(1f)) {
-            if (uiState.isLoading && profile == null) {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    BusyIndicator()
-                }
-            } else if (profile == null) {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = stringResource(R.string.social_profile_unavailable_offline),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
-                    )
-                }
-            } else {
-                val mostPlayed = profile.mostPlayed
-                val mostPlayedFocusIndex = uiState.focusedMostPlayedIndex
-                val highlightMostPlayed = uiState.focusOnMostPlayed
-
-                LazyColumn(
-                    state = listState,
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp)
-                ) {
-                    item {
-                        AccountInfoCard(
-                            user = profile.user,
-                            profile = profile,
-                            avatarDoodle = uiState.ownAvatarDoodle,
-                            avatarPngBase64 = uiState.friendAvatarPng
-                        )
-                    }
-
-                    item {
-                        ProfileStatsGrid(
-                            profile = profile,
-                            modifier = Modifier.padding(top = 8.dp)
-                        )
-                    }
-
-                    item {
-                        PlaytimeLineChart(
-                            dailyPlaytime = profile.dailyPlaytime,
-                            modifier = Modifier.padding(top = 8.dp)
-                        )
-                    }
-
-                    if (mostPlayed.isNotEmpty()) {
-                        item {
-                            Text(
-                                text = stringResource(R.string.social_userprofile_most_played_header),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = LocalArgosyTheme.current.accentInk,
-                                fontWeight = FontWeight.SemiBold,
-                                modifier = Modifier.padding(start = 4.dp, top = 4.dp)
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val sideWidth = if (maxWidth >= tokens.wideMinWidthDp.dp) tokens.sideWidthDp.dp else tokens.sideNarrowWidthDp.dp
+        val hasPane = maxWidth >= tokens.paneMinWidthDp.dp
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(
+                    start = tokens.edgeInsetDp.dp,
+                    end = tokens.edgeInsetDp.dp,
+                    top = tokens.topInsetDp.dp,
+                    bottom = withNavBarClearance(0.dp)
+                ),
+            verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
+        ) {
+            IconActionButton(
+                icon = Icons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = stringResource(R.string.social_userprofile_hint_back),
+                onClick = onBack
+            )
+            when {
+                uiState.isLoading && profile == null ->
+                    SocialMessage(title = stringResource(R.string.social_profile_loading), busy = true)
+                profile == null -> SocialMessage(title = stringResource(R.string.social_profile_unavailable_offline))
+                else -> ProfileLayout(
+                    user = profile.user,
+                    profile = profile,
+                    posts = uiState.posts,
+                    focus = uiState.focus,
+                    focused = true,
+                    actions = when (profile.relationship) {
+                        RELATIONSHIP_FRIEND -> listOf(
+                            ProfileAction(
+                                label = stringResource(
+                                    if (profile.isFavorite) R.string.social_peek_remove_favorite else R.string.social_peek_add_favorite
+                                ),
+                                icon = if (profile.isFavorite) Icons.Filled.Star else Icons.Outlined.StarBorder,
+                                onClick = viewModel::toggleFavorite
                             )
-                        }
-
-                        mostPlayed.forEachIndexed { index, game ->
-                            item(key = "most_played_${game.igdbId}") {
-                                MostPlayedGameItem(
-                                    game = game,
-                                    isFocused = highlightMostPlayed && index == mostPlayedFocusIndex,
-                                    isFirst = index == 0,
-                                    isLast = index == mostPlayed.size - 1,
-                                    onGameClick = { igdbId ->
-                                        viewModel.viewModelScope.launch {
-                                            val localId = viewModel.getLocalGameId(igdbId)
-                                            if (localId != null) {
-                                                onNavigateToGameDetail(localId.toInt())
-                                            } else {
-                                                viewModel.notificationManager.show(
-                                                    title = NotificationText.Res(R.string.notif_userprofile_game_not_in_library_touch)
-                                                )
-                                            }
-                                        }
-                                    }
-                                )
-                            }
-                        }
-                    }
-                }
+                        )
+                        RELATIONSHIP_NONE -> listOf(
+                            ProfileAction(
+                                label = stringResource(R.string.social_userprofile_add_friend),
+                                icon = Icons.Default.PersonAdd,
+                                onClick = viewModel::sendFriendRequest
+                            )
+                        )
+                        else -> emptyList()
+                    },
+                    sideWidth = sideWidth,
+                    hasPane = hasPane,
+                    onFocus = viewModel::setFocus,
+                    onOpenGame = { viewModel.openGame(it, onNavigateToGameDetail) },
+                    onOpenPost = onOpenPost,
+                    avatarDoodle = uiState.ownAvatarDoodle,
+                    avatarPngBase64 = uiState.friendAvatarPng
+                )
             }
         }
-
-        FooterHintsWithState(
-            hints = buildList {
-                add(FooterHintItem(InputButton.A, stringResource(R.string.social_userprofile_hint_view_game), enabled = uiState.focusedGameInLibrary))
-                if (profile != null) {
-                    when (profile.relationship) {
-                        "friend" -> add(FooterHintItem(
-                            InputButton.Y,
-                            stringResource(
-                                if (profile.isFavorite) R.string.social_userprofile_hint_unfavorite
-                                else R.string.social_userprofile_hint_favorite
-                            )
-                        ))
-                        "none" -> add(FooterHintItem(InputButton.Y, stringResource(R.string.social_userprofile_hint_add_friend)))
-                    }
-                }
-                add(FooterHintItem(InputButton.B, stringResource(R.string.social_userprofile_hint_back)))
-            }
-        )
-        NavBarClearanceSpacer()
     }
 }

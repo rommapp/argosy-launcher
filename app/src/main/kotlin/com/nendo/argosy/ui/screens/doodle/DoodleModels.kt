@@ -46,7 +46,83 @@ enum class CanvasSize(val pixels: Int, val sizeEnum: Int) {
 }
 
 enum class DoodleSection {
-    CANVAS, PALETTE, SIZE, UNDO, REDO, GAME
+    CANVAS, TOOL, SIZE, GAME, CLEAR, UNDO, REDO, PALETTE, DISCARD, DONE
+}
+
+enum class DoodleMove { UP, DOWN, LEFT, RIGHT }
+
+const val PALETTE_COLUMNS = 4
+
+/**
+ * The editor's sections in the order LB and RB step through them. Avatar mode has no game.
+ */
+fun doodleSectionOrder(avatarMode: Boolean): List<DoodleSection> =
+    DoodleSection.entries.filter { it != DoodleSection.GAME || !avatarMode }
+
+/**
+ * The section the d-pad reaches from [section], or null when the press stays inside it. The
+ * tool list, the size pill and the palette move their own cursor first and ask here only at
+ * an edge.
+ */
+fun doodleSectionNeighbor(section: DoodleSection, move: DoodleMove, avatarMode: Boolean): DoodleSection? {
+    val belowSize = if (avatarMode) DoodleSection.CLEAR else DoodleSection.GAME
+    val aboveClear = if (avatarMode) DoodleSection.SIZE else DoodleSection.GAME
+    return when (section) {
+        DoodleSection.CANVAS -> when (move) {
+            DoodleMove.LEFT -> DoodleSection.TOOL
+            DoodleMove.RIGHT -> DoodleSection.PALETTE
+            else -> null
+        }
+        DoodleSection.TOOL -> when (move) {
+            DoodleMove.DOWN -> DoodleSection.SIZE
+            DoodleMove.RIGHT -> DoodleSection.CANVAS
+            else -> null
+        }
+        DoodleSection.SIZE -> when (move) {
+            DoodleMove.UP -> DoodleSection.TOOL
+            DoodleMove.DOWN -> belowSize
+            else -> null
+        }
+        DoodleSection.GAME -> when (move) {
+            DoodleMove.UP -> DoodleSection.SIZE
+            DoodleMove.DOWN -> DoodleSection.CLEAR
+            DoodleMove.RIGHT -> DoodleSection.CANVAS
+            DoodleMove.LEFT -> null
+        }
+        DoodleSection.CLEAR -> when (move) {
+            DoodleMove.UP -> aboveClear
+            DoodleMove.DOWN -> DoodleSection.UNDO
+            DoodleMove.RIGHT -> DoodleSection.CANVAS
+            DoodleMove.LEFT -> null
+        }
+        DoodleSection.UNDO -> when (move) {
+            DoodleMove.UP -> DoodleSection.CLEAR
+            DoodleMove.RIGHT -> DoodleSection.REDO
+            else -> null
+        }
+        DoodleSection.REDO -> when (move) {
+            DoodleMove.UP -> DoodleSection.CLEAR
+            DoodleMove.LEFT -> DoodleSection.UNDO
+            DoodleMove.RIGHT -> DoodleSection.CANVAS
+            DoodleMove.DOWN -> null
+        }
+        DoodleSection.PALETTE -> when (move) {
+            DoodleMove.LEFT -> DoodleSection.CANVAS
+            DoodleMove.DOWN -> DoodleSection.DONE
+            else -> null
+        }
+        DoodleSection.DISCARD -> when (move) {
+            DoodleMove.UP -> DoodleSection.PALETTE
+            DoodleMove.LEFT -> DoodleSection.CANVAS
+            DoodleMove.RIGHT -> DoodleSection.DONE
+            DoodleMove.DOWN -> null
+        }
+        DoodleSection.DONE -> when (move) {
+            DoodleMove.UP -> DoodleSection.PALETTE
+            DoodleMove.LEFT -> DoodleSection.DISCARD
+            else -> null
+        }
+    }
 }
 
 enum class ZoomLevel(val scale: Float) {
@@ -73,6 +149,8 @@ data class DoodleUiState(
     val cursorX: Int = 0,
     val cursorY: Int = 0,
     val paletteFocusIndex: Int = 1,
+    val toolFocusIndex: Int = 0,
+    val editingExisting: Boolean = false,
     val sizeFocusIndex: Int = 1,
     val isDrawing: Boolean = false,
     val lineStartX: Int? = null,
@@ -94,6 +172,8 @@ data class DoodleUiState(
     val gamePickerSearchFocused: Boolean = true
 ) {
     val hasContent: Boolean get() = pixels.isNotEmpty()
+    val canFinish: Boolean get() = hasContent || (editingExisting && !avatarMode)
+    val anyModal: Boolean get() = showDiscardDialog || showGamePicker
     val canUndo: Boolean get() = undoStack.isNotEmpty()
     val canRedo: Boolean get() = redoStack.isNotEmpty()
 

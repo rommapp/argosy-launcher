@@ -1,5 +1,6 @@
 package com.nendo.argosy.ui.dualscreen
 
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -10,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -121,7 +121,7 @@ fun CompanionDetailScreen(
                 detail.subtitle?.let { subtitle ->
                     Text(
                         text = subtitle,
-                        style = MaterialTheme.typography.labelLarge,
+                        style = LocalArgosyType.current.body,
                         color = theme.accentInk,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -129,7 +129,7 @@ fun CompanionDetailScreen(
                 }
                 Text(
                     text = detail.title,
-                    style = MaterialTheme.typography.displaySmall,
+                    style = LocalArgosyType.current.hero,
                     color = theme.textPrimary,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
@@ -140,14 +140,14 @@ fun CompanionDetailScreen(
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = fact.label,
-                                    style = MaterialTheme.typography.labelSmall,
+                                    style = LocalArgosyType.current.caption,
                                     color = theme.textFaint,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
                                     text = fact.value,
-                                    style = MaterialTheme.typography.titleMedium,
+                                    style = LocalArgosyType.current.row,
                                     color = theme.textPrimary,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
@@ -159,7 +159,7 @@ fun CompanionDetailScreen(
                 detail.overview?.let { overview ->
                     Text(
                         text = overview,
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = LocalArgosyType.current.body,
                         color = theme.textSecondary,
                         maxLines = if (isWideDisplay) OVERVIEW_LINES_WIDE else OVERVIEW_LINES_NARROW,
                         overflow = TextOverflow.Ellipsis,

@@ -7,6 +7,7 @@ import com.nendo.argosy.data.model.ArtSlot
 import com.nendo.argosy.domain.model.SyncProgress
 import com.nendo.argosy.domain.model.SyncState
 import com.nendo.argosy.ui.common.savechannel.SaveChannelState
+import com.nendo.argosy.ui.detail.DetailZone
 import com.nendo.argosy.ui.gameoptions.GameDeleteKind
 import com.nendo.argosy.ui.gameoptions.GameOptionId
 import com.nendo.argosy.ui.gameoptions.GameOptionRow

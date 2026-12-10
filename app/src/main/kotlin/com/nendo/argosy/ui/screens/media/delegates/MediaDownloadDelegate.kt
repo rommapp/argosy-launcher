@@ -208,6 +208,19 @@ class MediaDownloadDelegate @Inject constructor(
     }
 
     /**
+     * The quality question for a ready-made batch, such as the episodes of one season that are not
+     * on this device. Null when the batch is empty.
+     */
+    suspend fun openBatchPrompt(title: String, itemIds: List<String>): MediaDownloadPrompt? =
+        if (itemIds.isEmpty()) null else qualityPrompt(title, itemIds, 0)
+
+    /**
+     * The removal confirmation for a ready-made batch of downloaded items. Null when it is empty.
+     */
+    fun openBatchRemovalPrompt(title: String, itemIds: List<String>): MediaDownloadPrompt? =
+        if (itemIds.isEmpty()) null else removalPrompt(title, itemIds)
+
+    /**
      * Moves the prompt to its next state. A quality choice enqueues and closes; removal asks once
      * more before it deletes anything, because the files it takes are not fetched back in a moment.
      */

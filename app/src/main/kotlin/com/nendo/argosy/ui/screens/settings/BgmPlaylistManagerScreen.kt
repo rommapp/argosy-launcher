@@ -27,7 +27,6 @@ import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material3.Icon
 import com.nendo.argosy.ui.primitives.IconActionButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -38,7 +37,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
@@ -57,10 +55,17 @@ import com.nendo.argosy.ui.components.rememberDragReorderState
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.ModalInputEffect
+import com.nendo.argosy.ui.components.nowplaying.artScrimColor
+import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.primitives.ArgosyToggle
 import com.nendo.argosy.ui.primitives.GroupHeader
+import com.nendo.argosy.ui.primitives.RowIcon
+import com.nendo.argosy.ui.primitives.rowFrameModifier
+import com.nendo.argosy.ui.primitives.rowLabelColor
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.util.clickableNoFocus
 
 @Composable
@@ -180,7 +185,7 @@ fun BgmPlaylistManagerScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .background(LocalArgosyTheme.current.surfaceBase)
             .clickableNoFocus {}
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
@@ -321,32 +326,17 @@ private fun BgmPlaylistHeader(
 
         Text(
             text = stringResource(R.string.settings_shell_bgm_title),
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.onSurface,
+            style = LocalArgosyType.current.screenTitle,
+            color = LocalArgosyTheme.current.textPrimary,
             modifier = Modifier.weight(1f)
         )
 
-        Row(
-            modifier = Modifier
-                .clip(RoundedCornerShape(Dimens.radiusControl))
-                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
-                .clickableNoFocus(onClick = onAddMusic)
-                .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                Icons.Default.Add,
-                contentDescription = null,
-                tint = LocalArgosyTheme.current.accentInk,
-                modifier = Modifier.size(Dimens.iconSm)
-            )
-            Spacer(modifier = Modifier.width(Dimens.spacingXs))
-            Text(
-                text = stringResource(R.string.settings_shell_bgm_add_label),
-                style = MaterialTheme.typography.labelLarge,
-                color = LocalArgosyTheme.current.accentInk
-            )
-        }
+        ActionButton(
+            label = stringResource(R.string.settings_shell_bgm_add_label),
+            onClick = onAddMusic,
+            glyph = InputButton.SELECT,
+            icon = Icons.Default.Add
+        )
     }
 }
 
@@ -357,41 +347,33 @@ private fun BgmFolderSourceRow(
     onClick: () -> Unit,
     onRemove: () -> Unit
 ) {
-    val focusAccent = LocalArgosyTheme.current.accent
-    val focusedContentColor = LocalArgosyTheme.current.focusLabel
-    val warningColor = LocalArgosyTheme.current.statusWarning
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
+    val warningColor = theme.statusWarning
 
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusControl))
-            .background(
-                if (isFocused) focusAccent.copy(alpha = 0.15f).compositeOver(MaterialTheme.colorScheme.surface)
-                else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-            )
-            .clickableNoFocus(onClick = onClick)
-            .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm),
+        modifier = rowFrameModifier(
+            focused = isFocused,
+            restFill = true,
+            minHeight = Dimens.menuRowHeightLg,
+            onClick = onClick
+        ),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(
-            Icons.Outlined.Folder,
-            contentDescription = null,
-            tint = if (isFocused) focusedContentColor else MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(Dimens.iconMd)
-        )
+        RowIcon(icon = Icons.Outlined.Folder, focused = isFocused)
 
         Spacer(modifier = Modifier.width(Dimens.spacingMd))
 
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = row.displayName,
-                style = MaterialTheme.typography.bodyLarge,
-                color = if (isFocused) focusedContentColor else MaterialTheme.colorScheme.onSurface
+                style = type.row,
+                color = rowLabelColor(isFocused)
             )
             if (row.isMissing) {
                 Text(
                     text = stringResource(R.string.settings_shell_bgm_folder_missing),
-                    style = MaterialTheme.typography.bodySmall,
+                    style = type.fact,
                     color = warningColor
                 )
             } else {
@@ -409,9 +391,8 @@ private fun BgmFolderSourceRow(
                 }
                 Text(
                     text = countLabel + disabledSuffix,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (isFocused) focusedContentColor.copy(alpha = 0.7f)
-                    else MaterialTheme.colorScheme.onSurfaceVariant
+                    style = type.fact,
+                    color = theme.textSecondary
                 )
             }
         }
@@ -436,25 +417,20 @@ private fun BgmPlaylistEntryRow(
     onRemove: () -> Unit,
     onSetEnabled: (Boolean) -> Unit
 ) {
-    val focusAccent = LocalArgosyTheme.current.accent
-    val focusedContentColor = LocalArgosyTheme.current.focusLabel
-    val warningColor = LocalArgosyTheme.current.statusWarning
-    val disabledAlpha = 0.38f
-    val contentAlpha = if (row.enabled) 1f else disabledAlpha
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
+    val warningColor = theme.statusWarning
+    val contentAlpha = if (row.enabled) 1f else ComponentDefaults.RowFrame.disabledContentAlpha
 
     Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusControl))
-            .background(
-                when {
-                    isBeingMoved -> focusAccent.copy(alpha = 0.3f).compositeOver(MaterialTheme.colorScheme.surface)
-                    isFocused -> focusAccent.copy(alpha = 0.15f).compositeOver(MaterialTheme.colorScheme.surface)
-                    else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-                }
+        modifier = modifier.then(
+            rowFrameModifier(
+                focused = isFocused || isBeingMoved,
+                restFill = true,
+                minHeight = Dimens.menuRowHeightLg,
+                onClick = onClick
             )
-            .clickableNoFocus(onClick = onClick)
-            .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm),
+        ),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box {
@@ -469,13 +445,13 @@ private fun BgmPlaylistEntryRow(
                     modifier = Modifier
                         .matchParentSize()
                         .clip(RoundedCornerShape(Dimens.radiusSmall))
-                        .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.55f)),
+                        .background(artScrimColor()),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         Icons.Default.DragHandle,
                         contentDescription = stringResource(R.string.settings_shell_bgm_moving_desc),
-                        tint = LocalArgosyTheme.current.accentInk,
+                        tint = theme.accentInk,
                         modifier = Modifier.size(Dimens.iconMd)
                     )
                 }
@@ -487,36 +463,32 @@ private fun BgmPlaylistEntryRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = "$position. ${row.displayName}",
-                style = MaterialTheme.typography.bodyLarge,
-                color = (if (isFocused) focusedContentColor else MaterialTheme.colorScheme.onSurface)
-                    .copy(alpha = contentAlpha)
+                style = type.row,
+                color = rowLabelColor(isFocused).copy(alpha = contentAlpha)
             )
             when {
                 row.isMissing -> Text(
                     text = stringResource(R.string.settings_shell_bgm_file_missing),
-                    style = MaterialTheme.typography.bodySmall,
+                    style = type.fact,
                     color = warningColor
                 )
                 !row.enabled -> Text(
                     text = stringResource(R.string.settings_shell_bgm_disabled_desc),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (isFocused) focusedContentColor.copy(alpha = 0.7f)
-                    else MaterialTheme.colorScheme.onSurfaceVariant
+                    style = type.fact,
+                    color = theme.textSecondary
                 )
                 row.sourceFolderName != null -> Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         Icons.Outlined.Folder,
                         contentDescription = null,
-                        tint = if (isFocused) focusedContentColor.copy(alpha = 0.7f)
-                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                        tint = theme.textSecondary,
                         modifier = Modifier.size(Dimens.iconXs)
                     )
                     Spacer(modifier = Modifier.width(Dimens.spacingXs))
                     Text(
                         text = row.sourceFolderName,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = if (isFocused) focusedContentColor.copy(alpha = 0.7f)
-                        else MaterialTheme.colorScheme.onSurfaceVariant
+                        style = type.fact,
+                        color = theme.textSecondary
                     )
                 }
             }
@@ -550,14 +522,14 @@ private fun BgmPlaylistEmptyState() {
             Icon(
                 Icons.Outlined.MusicNote,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                tint = LocalArgosyTheme.current.textFaint,
                 modifier = Modifier.size(Dimens.iconXl)
             )
             Spacer(modifier = Modifier.height(Dimens.spacingMd))
             Text(
                 text = stringResource(R.string.settings_shell_bgm_empty_state),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = LocalArgosyType.current.row,
+                color = LocalArgosyTheme.current.textSecondary
             )
         }
     }

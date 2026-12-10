@@ -17,8 +17,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -157,7 +157,7 @@ fun MediaResumeModalContent(
         Column(modifier = Modifier.padding(Dimens.spacingLg)) {
             Text(
                 text = content.title,
-                style = MaterialTheme.typography.titleMedium,
+                style = LocalArgosyType.current.row,
                 color = theme.textPrimary,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
@@ -165,7 +165,7 @@ fun MediaResumeModalContent(
             if (subtitle != null) {
                 Text(
                     text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = LocalArgosyType.current.caption,
                     color = theme.textFaint
                 )
             }
@@ -239,10 +239,10 @@ private fun ResumeOptionRow(
             modifier = Modifier.size(Dimens.iconSm)
         )
         Column(modifier = Modifier.fillMaxWidth()) {
-            Text(text = label, style = MaterialTheme.typography.titleSmall, color = labelColor, maxLines = 1)
+            Text(text = label, style = LocalArgosyType.current.body, color = labelColor, maxLines = 1)
             Text(
                 text = supporting,
-                style = MaterialTheme.typography.bodySmall,
+                style = LocalArgosyType.current.caption,
                 color = theme.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis

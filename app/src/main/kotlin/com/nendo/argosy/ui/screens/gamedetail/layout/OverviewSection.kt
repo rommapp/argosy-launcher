@@ -50,6 +50,7 @@ import com.nendo.argosy.ui.common.color
 import com.nendo.argosy.ui.common.icon
 import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.ui.common.supersedesCommunityRating
+import com.nendo.argosy.ui.detail.FactLine
 import com.nendo.argosy.ui.components.GameTitle
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.RunningLineLabels

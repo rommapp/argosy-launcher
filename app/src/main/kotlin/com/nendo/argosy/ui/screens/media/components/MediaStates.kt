@@ -19,7 +19,6 @@ import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.Inbox
 import androidx.compose.material.icons.outlined.Movie
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -32,6 +31,7 @@ import androidx.compose.ui.text.style.TextAlign
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 
 @Composable
 fun MediaMessageState(
@@ -54,7 +54,7 @@ fun MediaMessageState(
         )
         Text(
             text = title,
-            style = MaterialTheme.typography.titleMedium,
+            style = LocalArgosyType.current.row,
             color = theme.textPrimary,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = Dimens.spacingMd)
@@ -62,7 +62,7 @@ fun MediaMessageState(
         if (message != null) {
             Text(
                 text = message,
-                style = MaterialTheme.typography.bodyMedium,
+                style = LocalArgosyType.current.body,
                 color = theme.textSecondary,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(top = Dimens.spacingSm)

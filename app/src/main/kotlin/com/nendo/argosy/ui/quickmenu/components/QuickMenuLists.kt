@@ -39,11 +39,17 @@ import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.animateScrollToItemCentered
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.width
 import com.nendo.argosy.ui.primitives.ActionButton
-import com.nendo.argosy.ui.primitives.StepperControl
+import com.nendo.argosy.ui.primitives.ArgosyRow
+import com.nendo.argosy.ui.primitives.EnumForm
 import com.nendo.argosy.ui.primitives.FocusIndicators
-import com.nendo.argosy.ui.primitives.InputGlyph
+import com.nendo.argosy.ui.primitives.RowValue
+import com.nendo.argosy.ui.primitives.SegmentedControl
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
+import com.nendo.argosy.ui.primitives.enumForm
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.quickmenu.QuickMenuGameUi
 import com.nendo.argosy.ui.quickmenu.RankedGameUi
 import com.nendo.argosy.ui.quickmenu.RecentRowUi
@@ -362,56 +368,54 @@ fun QuickMenuCoverGrid(
 }
 
 /**
- * The 40 dp header over a section: [label] on the left and the section's enum on the right.
- * [showGlyph] draws the X glyph that cycles it.
+ * A section's enum on the shared row frame: [label] on the left and the control on the right, a
+ * sliding pill when [options] fit one and the chosen value with a down chevron when they do not.
+ * [onForm] reports the form drawn. [leading] replaces [label] with the caller's own content.
  */
 @Composable
-fun QuickMenuSectionHeader(
+fun QuickMenuEnumRow(
     label: String,
-    value: String,
-    isFocused: Boolean,
-    showGlyph: Boolean,
+    options: List<String>,
     selectedIndex: Int,
-    optionCount: Int,
-    onPrev: () -> Unit,
-    onNext: () -> Unit,
+    isFocused: Boolean,
+    onSelect: (Int) -> Unit,
     onOpen: () -> Unit,
-    modifier: Modifier = Modifier
+    onForm: (EnumForm) -> Unit,
+    modifier: Modifier = Modifier,
+    leading: (@Composable RowScope.() -> Unit)? = null
 ) {
-    val theme = LocalArgosyTheme.current
-    val shape = RoundedCornerShape(Dimens.radiusControl)
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(Dimens.menuRowHeight)
-            .padding(horizontal = Dimens.spacingMd),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
+    val form = remember(options) { enumForm(options) }
+    LaunchedEffect(form) { onForm(form) }
+    ArgosyRow(
+        focused = isFocused,
+        modifier = modifier.padding(horizontal = Dimens.spacingSm),
+        onClick = onOpen.takeIf { form == EnumForm.List }
     ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelLarge,
-            color = theme.textSecondary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f)
-        )
-        Row(
-            modifier = Modifier
-                .argosyFocusIndicators(focused = isFocused, indicators = FocusIndicators.ListRow, shape = shape)
-                .padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingXs),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
-        ) {
-            StepperControl(
-                display = value,
-                focused = isFocused,
-                onDecrement = onPrev,
-                onIncrement = onNext,
-                numericValue = selectedIndex,
-                modifier = Modifier.clickableNoFocus(onClick = onOpen)
+        if (leading != null) {
+            leading()
+        } else {
+            Text(
+                text = label,
+                style = LocalArgosyType.current.row,
+                color = LocalArgosyTheme.current.textPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
             )
-            if (showGlyph) InputGlyph(button = InputButton.X)
+        }
+        when (form) {
+            EnumForm.Pill -> SegmentedControl(
+                options = options,
+                selectedIndex = selectedIndex,
+                onSelect = onSelect,
+                focused = isFocused,
+                modifier = Modifier.width(ComponentDefaults.QuickMenu.headerPillWidthDp.dp)
+            )
+            EnumForm.List -> RowValue(
+                text = options.getOrNull(selectedIndex).orEmpty(),
+                focused = isFocused,
+                onOpen = onOpen
+            )
         }
     }
 }

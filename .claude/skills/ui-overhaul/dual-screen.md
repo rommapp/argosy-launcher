@@ -103,10 +103,13 @@ volume, the AYN device findings, and the dual-screen-only views that stay as shi
   screen's volume is the system music stream. The second screen's volume is the
   `Settings.System` key `secondary_screen_volume_level`, 0 to 15, with a sibling
   `secondary_screen_volume_level_for_headphones`. The second screen's brightness is
-  `dual_screen_brightness_level`, which Argosy's quick panel already drives. Argosy has
-  no code for the volume key. Not checked: whether Argosy can write that key without
-  root, what applies it in the firmware, and whether other dual-screen devices have one.
-  The volume slider for the second screen needs a device proof before it ships.
+  `dual_screen_brightness_level`. Argosy's quick panel drives the second screen's
+  brightness through the display service over the root route
+  (`BrightnessController.setSecondaryBrightness`), not through that key. Argosy writes
+  the volume key over the same root route (`VolumeController.setSecondaryVolume`) and
+  draws the slider only where the key reads back a level. Not checked: what applies the
+  key in the firmware, and whether other dual-screen devices have one. The volume slider
+  for the second screen needs a device proof before it ships.
 
 ## Grid editor on two screens
 

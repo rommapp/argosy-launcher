@@ -65,4 +65,10 @@
     <string name="syncmonitor_row_games_new">%1$d games, %2$d new</string>
     <string name="syncmonitor_state_waiting">Waiting</string>
     <string name="syncmonitor_state_syncing_of">%1$d of %2$d</string>
+    <string name="syncmonitor_group_synced">Synced</string>
+    <string name="syncmonitor_group_platforms">Platforms</string>
+    <string name="syncmonitor_pane_games">Games</string>
+    <string name="syncmonitor_pane_on_device">On this device</string>
+    <string name="syncmonitor_pane_with_saves">With saves</string>
+    <string name="syncmonitor_pane_added">Added</string>
 </resources>

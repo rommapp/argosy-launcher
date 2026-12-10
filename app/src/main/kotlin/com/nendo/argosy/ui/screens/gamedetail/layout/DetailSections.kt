@@ -37,6 +37,7 @@ import com.nendo.argosy.ui.common.LocalImageCacheManager
 import com.nendo.argosy.ui.common.ScreenshotImage
 import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.ui.components.FocusedScroll
+import com.nendo.argosy.ui.detail.centerOn
 import com.nendo.argosy.ui.components.GameCard
 import com.nendo.argosy.ui.primitives.ArgosyRow
 import com.nendo.argosy.ui.primitives.FocusIndicators

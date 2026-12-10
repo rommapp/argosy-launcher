@@ -35,7 +35,6 @@ import com.nendo.argosy.ui.screens.musicstats.MusicStatsScreen
 import com.nendo.argosy.ui.screens.nowplaying.NowPlayingScreen
 import com.nendo.argosy.ui.screens.savetimeline.SaveTimelineScreen
 import com.nendo.argosy.ui.screens.search.SearchScreen
-import com.nendo.argosy.ui.screens.settings.ManagePinsScreen
 import com.nendo.argosy.ui.screens.settings.SettingsScreen
 import com.nendo.argosy.ui.screens.settings.SettingsSection
 import com.nendo.argosy.ui.screens.setup.SetupScreen
@@ -375,7 +374,8 @@ fun NavGraph(
                 onItemSelect = { itemId ->
                     navController.navigate(Screen.MediaDetail.createRoute(itemId))
                 },
-                onPlay = onPlayMedia
+                onPlay = onPlayMedia,
+                onOpenSearch = { navController.navigate(Screen.Search.route) }
             )
         }
 
@@ -437,12 +437,6 @@ fun NavGraph(
             )
         }
 
-        composable(Screen.ManagePins.route) {
-            ManagePinsScreen(
-                onBack = { navController.popBackStack() }
-            )
-        }
-
         composable(Screen.Social.route) {
             SocialScreen(
                 onBack = navigateToDefault,
@@ -478,6 +472,9 @@ fun NavGraph(
                 onBack = { navController.popBackStack() },
                 onNavigateToGameDetail = { gameId ->
                     navController.navigate(Screen.GameDetail.createRoute(gameId.toLong()))
+                },
+                onOpenPost = { eventId ->
+                    navController.navigate(Screen.SocialEventDetail.createRoute(eventId))
                 }
             )
         }
@@ -504,7 +501,9 @@ fun NavGraph(
             val initialGameId = prevHandle?.get<Int>("doodle_initial_game_id")
             val initialGameTitle = prevHandle?.get<String>("doodle_initial_game_title")
             val initialGameCoverPath = prevHandle?.get<String>("doodle_initial_game_cover_path")
+            val initialDoodleData = prevHandle?.get<String>("doodle_initial_data")
             DoodleScreen(
+                initialDoodleData = initialDoodleData,
                 onBack = { navController.popBackStack() },
                 onDone = { data, size, gameId, gameTitle, gameCoverPath ->
                     navController.previousBackStackEntry
@@ -548,10 +547,11 @@ fun NavGraph(
             PostEditorScreen(
                 onBack = { navController.popBackStack() },
                 onPosted = { navController.popBackStack() },
-                onNavigateToDoodle = { gameId, gameTitle, gameCoverPath ->
+                onNavigateToDoodle = { gameId, gameTitle, gameCoverPath, currentDoodle ->
                     backStackEntry.savedStateHandle["doodle_initial_game_id"] = gameId
                     backStackEntry.savedStateHandle["doodle_initial_game_title"] = gameTitle
                     backStackEntry.savedStateHandle["doodle_initial_game_cover_path"] = gameCoverPath
+                    backStackEntry.savedStateHandle["doodle_initial_data"] = currentDoodle
                     navController.navigate(Screen.Doodle.route)
                 },
                 initialDoodleData = doodleData,

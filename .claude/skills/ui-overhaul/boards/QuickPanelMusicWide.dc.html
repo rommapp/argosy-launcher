@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Quick panel, Music tab, wide</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Victor+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1280px; height: 720px; position: relative; overflow: hidden; background: linear-gradient(135deg, #10131B 0%, #07080A 100%); color: #F2F3F5; font-family: 'Hanken Grotesk', system-ui, sans-serif; box-sizing: border-box">
+
+<div aria-hidden="true" style="position: absolute; left: 40px; top: 72px; display: flex; gap: 12px; opacity: 0.45">
+<div style="width: 190px; height: 430px; border-radius: 12px; background: #1D2029"></div>
+<div style="width: 190px; height: 430px; border-radius: 12px; background: #1D2029"></div>
+<div style="width: 300px; height: 430px; border-radius: 12px; background: #262A35"></div>
+</div>
+<div aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 1280px; height: 720px; background: rgba(4,5,7,0.45)"></div>
+
+<div style="position: absolute; right: 0; top: 0; width: 520px; height: 720px; display: flex; background: #101218">
+
+<div style="flex: 1 1 0; min-width: 0; box-sizing: border-box; padding: 18px 10px 0 16px; display: flex; flex-direction: column">
+
+<div style="display: flex; align-items: baseline; justify-content: space-between; height: 34px; padding: 0 6px; flex: none">
+<h1 style="margin: 0; font-size: 22px; line-height: 1; font-weight: 700">Music</h1>
+<span style="font-family: 'Victor Mono', monospace; font-size: 13px; color: rgba(242,243,245,0.85)">8:17 AM · 80%</span>
+</div>
+
+<div style="display: flex; align-items: center; gap: 14px; height: 76px; flex: none; margin-top: 6px; padding: 0 10px">
+<div style="position: relative; width: 68px; height: 68px; flex: none; border-radius: 50%; background: conic-gradient(from 20deg, #7A5AC8, #2E3A8A, #5A3A9A, #7A5AC8)"><div style="position: absolute; left: 27px; top: 27px; width: 14px; height: 14px; border-radius: 50%; background: #101218"></div></div>
+<div style="flex: 1 1 0; min-width: 0">
+<div style="font-size: 18px; line-height: 24px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Corridors of Time</div>
+<div style="font-size: 14px; line-height: 18px; color: rgba(242,243,245,0.7); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Yasunori Mitsuda</div>
+<div style="font-size: 13px; line-height: 17px; font-weight: 600; color: {{accent}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Chrono Trigger</div>
+</div>
+</div>
+<div style="display: flex; align-items: center; gap: 10px; height: 24px; flex: none; padding: 0 10px">
+<span style="font-family: 'Victor Mono', monospace; font-size: 13px; color: rgba(242,243,245,0.7)">1:12</span>
+<div style="flex: 1 1 0; height: 14px; background: repeating-linear-gradient(to right, {{accent}} 0px, {{accent}} 2px, rgba(0,0,0,0) 2px, rgba(0,0,0,0) 5px); -webkit-mask-image: linear-gradient(to right, #000 0%, #000 38%, rgba(0,0,0,0.3) 38%, rgba(0,0,0,0.3) 100%); mask-image: linear-gradient(to right, #000 0%, #000 38%, rgba(0,0,0,0.3) 38%, rgba(0,0,0,0.3) 100%); border-radius: 2px"></div>
+<span style="font-family: 'Victor Mono', monospace; font-size: 13px; color: rgba(242,243,245,0.7)">3:05</span>
+</div>
+<div style="display: flex; align-items: center; justify-content: space-evenly; height: 60px; flex: none; padding: 0 10px">
+<div style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px"><svg aria-label="Previous track" width="24" height="24" viewBox="0 0 24 24" fill="#F2F3F5"><path d="M6,18V6H8V18H6M9.5,12L18,6V18L9.5,12Z"></path></svg></div>
+<div style="display: flex; align-items: center; justify-content: center; width: 56px; height: 52px; border-radius: 12px; background: #343A48"><svg aria-label="Pause" width="28" height="28" viewBox="0 0 24 24" fill="#F2F3F5"><path d="M14,19H18V5H14M6,19H10V5H6V19Z"></path></svg></div>
+<div style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px"><svg aria-label="Next track" width="24" height="24" viewBox="0 0 24 24" fill="#F2F3F5"><path d="M16,18H18V6H16M6,18L14.5,12L6,6V18Z"></path></svg></div>
+<div style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px"><svg aria-label="Shuffle" width="22" height="22" viewBox="0 0 24 24" fill="rgba(242,243,245,0.7)"><path d="M14.83,13.41L13.42,14.82L16.55,17.95L14.5,20H20V14.5L17.96,16.54L14.83,13.41M14.5,4L16.54,6.04L4,18.59L5.41,20L17.96,7.46L20,9.5V4M10.59,9.17L5.41,4L4,5.41L9.17,10.58L10.59,9.17Z"></path></svg></div>
+<div style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px"><svg aria-label="Repeat all" width="22" height="22" viewBox="0 0 24 24" fill="{{accent}}"><path d="M17,17H7V14L3,18L7,22V19H19V13H17M7,7H17V10L21,6L17,2V5H5V11H7V7Z"></path></svg></div>
+<div style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px"><span role="img" aria-label="Play in background" style="width: 16px; height: 16px; border-radius: 4px; background: #5B6272"></span></div>
+</div>
+
+<div style="display: flex; align-items: center; justify-content: space-between; height: 46px; flex: none; margin-top: 2px; padding: 0 10px; border-radius: 10px; background: #14161C">
+<span style="font-size: 15px; font-weight: 600">Now Playing</span>
+<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#C9CEDA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3l4 4-4 4"></path></svg>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; height: 46px; flex: none; margin-top: 4px; padding: 0 10px; border-radius: 10px; background: #14161C">
+<span style="font-size: 15px; font-weight: 600; flex: none">Music Volume</span>
+<div style="position: relative; flex: 1 1 0; height: 6px; border-radius: 3px; background: #2B2F3B"><div style="width: 60%; height: 6px; border-radius: 3px; background: {{accent}}"></div><span style="position: absolute; left: 60%; top: -7px; margin-left: -7px; width: 14px; height: 20px; border-radius: 5px; background: #F2F3F5"></span></div>
+<span style="font-family: 'Victor Mono', monospace; font-size: 14px; flex: none">60%</span>
+</div>
+
+<div style="display: flex; align-items: center; gap: 10px; height: 46px; flex: none; margin-top: 4px; padding: 0 10px; border-radius: 10px; background: #14161C">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="#F2F3F5"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg>
+<span style="font-size: 15px; font-weight: 600; flex: 1 1 0">Add Tracks</span>
+<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#C9CEDA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3l4 4-4 4"></path></svg>
+</div>
+
+<div style="display: flex; align-items: baseline; justify-content: space-between; height: 30px; flex: none; margin-top: 6px; padding: 8px 6px 0 6px; box-sizing: border-box">
+<span style="font-size: 13px; font-weight: 600; color: rgba(242,243,245,0.85)">Up Next</span>
+<span style="font-family: 'Victor Mono', monospace; font-size: 13px; color: rgba(242,243,245,0.7)">4 of 18</span>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; height: 52px; flex: none; padding: 0 6px; border-radius: 10px">
+<div style="width: 40px; height: 40px; flex: none; border-radius: 6px; background: linear-gradient(160deg, #7A5AC8 0%, #2E3A8A 100%)"></div>
+<div style="flex: 1 1 0; min-width: 0"><div style="font-size: 15px; line-height: 20px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Schala's Theme</div><div style="font-size: 13px; line-height: 17px; color: rgba(242,243,245,0.7); white-space: nowrap">Chrono Trigger</div></div>
+<span style="font-family: 'Victor Mono', monospace; font-size: 13px; color: rgba(242,243,245,0.7)">2:48</span>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; height: 52px; flex: none; padding: 0 6px; border-radius: 10px">
+<div style="width: 40px; height: 40px; flex: none; border-radius: 6px; background: linear-gradient(160deg, #7A5AC8 0%, #2E3A8A 100%)"></div>
+<div style="flex: 1 1 0; min-width: 0"><div style="font-size: 15px; line-height: 20px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Frog's Theme</div><div style="font-size: 13px; line-height: 17px; color: rgba(242,243,245,0.7); white-space: nowrap">Chrono Trigger</div></div>
+<span style="font-family: 'Victor Mono', monospace; font-size: 13px; color: rgba(242,243,245,0.7)">1:51</span>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; height: 52px; flex: none; padding: 0 6px; border-radius: 10px">
+<div style="width: 40px; height: 40px; flex: none; border-radius: 6px; background: linear-gradient(160deg, #C8743A 0%, #7A2E2E 100%)"></div>
+<div style="flex: 1 1 0; min-width: 0"><div style="font-size: 15px; line-height: 20px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Terra's Theme</div><div style="font-size: 13px; line-height: 17px; color: rgba(242,243,245,0.7); white-space: nowrap">Final Fantasy VI</div></div>
+<span style="font-family: 'Victor Mono', monospace; font-size: 13px; color: rgba(242,243,245,0.7)">3:50</span>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; height: 52px; flex: none; padding: 0 6px; border-radius: 10px">
+<div style="width: 40px; height: 40px; flex: none; border-radius: 6px; background: linear-gradient(160deg, #C8743A 0%, #7A2E2E 100%)"></div>
+<div style="flex: 1 1 0; min-width: 0"><div style="font-size: 15px; line-height: 20px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Searching for Friends</div><div style="font-size: 13px; line-height: 17px; color: rgba(242,243,245,0.7); white-space: nowrap">Final Fantasy VI</div></div>
+<span style="font-family: 'Victor Mono', monospace; font-size: 13px; color: rgba(242,243,245,0.7)">2:54</span>
+</div>
+
+</div>
+
+<div style="width: 56px; flex: none; box-sizing: border-box; padding: 18px 0 0 0; display: flex; flex-direction: column; align-items: center; gap: 8px; background: #0B0C10">
+<div style="width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center"><span style="width: 16px; height: 16px; border-radius: 4px; background: #5B6272"></span></div>
+<div style="width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center"><span style="width: 16px; height: 16px; border-radius: 4px; background: #5B6272"></span></div>
+<div style="width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center"><span style="width: 16px; height: 16px; border-radius: 4px; background: #5B6272"></span></div>
+<div style="width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center"><span style="width: 16px; height: 16px; border-radius: 4px; background: #5B6272"></span></div>
+<div style="width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center"><span style="width: 16px; height: 16px; border-radius: 4px; background: #5B6272"></span></div>
+<div style="width: 40px; height: 40px; border-radius: 10px; background: #1D2029; display: flex; align-items: center; justify-content: center"><svg aria-label="Music" width="20" height="20" viewBox="0 0 24 24" fill="{{accent}}"><path d="M12,3V13.55C11.41,13.21 10.73,13 10,13A4,4 0 0,0 6,17A4,4 0 0,0 10,21A4,4 0 0,0 14,17V7H18V3H12Z"></path></svg></div>
+<div style="width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center"><span style="width: 16px; height: 16px; border-radius: 4px; background: #5B6272"></span></div>
+</div>
+
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#5FD4B8","options":["#5FD4B8","#8FB4FF","#F2B45A","#F29BB4"]},"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+renderVals() {
+return { accent: this.props.accent ?? '#5FD4B8' };
+}
+}
+</script>
+</body>
+</html>

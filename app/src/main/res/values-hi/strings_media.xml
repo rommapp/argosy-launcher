@@ -161,6 +161,40 @@
 
     <!-- ===================== Video player: overlays ===================== -->
 
+    <string name="media_library_title">मीडिया</string>
+    <string name="media_library_header_search">खोजें</string>
+    <string name="media_library_tab_up_next">आगे</string>
+    <string name="media_library_shelf_continue_watching">देखना जारी रखें</string>
+    <string name="media_library_shelf_next_up">अगले एपिसोड</string>
+    <string name="media_library_fact_time_left">%1$s बाकी</string>
+    <string name="media_library_hint_details">विवरण</string>
+
+    <string name="media_rail_overview">अवलोकन</string>
+    <string name="media_detail_back_desc">वापस</string>
+    <string name="media_detail_action_resume">जारी रखें</string>
+    <string name="media_detail_action_resume_episode">%1$s जारी रखें</string>
+    <string name="media_detail_status_time_left">%1$s बाकी</string>
+    <string name="media_detail_status_episode_left">%1$s, %2$s बाकी</string>
+    <string name="media_detail_status_episodes_downloaded">%2$d में से %1$d एपिसोड डाउनलोड हुए</string>
+    <string name="media_detail_status_not_downloaded">डाउनलोड नहीं हुआ</string>
+    <string name="media_detail_status_downloading">डाउनलोड हो रहा है</string>
+    <string name="media_detail_status_rated">रेटिंग %1$s</string>
+    <string name="media_detail_season_held">%2$d में से %1$d</string>
+
+    <string name="media_episode_row_number">E%1$d</string>
+    <string name="media_episode_row_time_left">%1$s बाकी</string>
+    <string name="media_episode_row_percent">%1$d%%</string>
+    <string name="media_episode_row_downloading">डाउनलोड हो रहा है</string>
+
+    <string name="media_menu_details">विवरण</string>
+    <string name="media_menu_start_over">शुरू से चलाएं</string>
+    <string name="media_menu_download_episode">एपिसोड डाउनलोड करें</string>
+    <string name="media_menu_download_episodes">एपिसोड डाउनलोड करें</string>
+    <string name="media_menu_download_season">सीज़न डाउनलोड करें</string>
+    <string name="media_menu_remove_episode_download">डाउनलोड हटाएं</string>
+    <string name="media_menu_remove_season_downloads">सीज़न के डाउनलोड हटाएं</string>
+    <string name="media_menu_refresh_library">लाइब्रेरी रीफ़्रेश करें</string>
+
     <string name="media_player_overlay_quality_title">क्वालिटी</string>
     <string name="media_player_overlay_quality_hint_choose">चुनें</string>
     <string name="media_player_overlay_quality_hint_apply">लागू करें</string>

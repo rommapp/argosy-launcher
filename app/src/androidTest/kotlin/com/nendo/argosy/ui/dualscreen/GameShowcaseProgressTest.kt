@@ -59,13 +59,13 @@ class GameShowcaseProgressTest {
     }
 
     @Test
-    fun journalShowsCompletionistAndStatusWithoutMainStoryOrPlayTime() {
+    fun cinematicShowsCompletionistAndStatusWithoutMainStoryOrPlayTime() {
         val stats = mutableStateOf(CompanionGameStats(timeToBeatCompletionistSec = 7200))
         compose.setContent {
             MaterialTheme {
                 GameShowcase(
                     detail = CompanionDetail(title = "Game", stats = stats.value),
-                    style = PresentationStyle(layout = PresentationLayout.JOURNAL),
+                    style = PresentationStyle(layout = PresentationLayout.CINEMATIC),
                     bottomInset = 0.dp
                 )
             }
@@ -76,8 +76,5 @@ class GameShowcaseProgressTest {
         compose.runOnIdle { stats.value = CompanionGameStats(status = "finished") }
         compose.onNodeWithText(finished).assertIsDisplayed()
         compose.onNodeWithText(completionist).assertDoesNotExist()
-        compose.runOnIdle { stats.value = CompanionGameStats(status = "unknown") }
-        compose.onNodeWithText(context.getString(R.string.dual_showcase_journey_header).uppercase())
-            .assertDoesNotExist()
     }
 }

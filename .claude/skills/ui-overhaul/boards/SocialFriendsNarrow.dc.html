@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Social, friends, narrow</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Victor+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 960px; height: 720px; position: relative; overflow: hidden; background: linear-gradient(135deg, #10131B 0%, #07080A 100%); color: #F2F3F5; font-family: 'Hanken Grotesk',system-ui, sans-serif; box-sizing: border-box; padding: 22px 28px 0 28px; display: flex; flex-direction: column; gap: 14px">
+
+<div style="display: flex; align-items: center; gap: 8px; height: 40px; flex: none">
+<div style="display: flex; align-items: center; justify-content: center; flex: 1 1 0; min-width: 0; height: 40px; border-radius: 10px; font-size: 15px; font-weight: 600; color: rgba(242,243,245,0.7); white-space: nowrap">Feed</div>
+<div style="display: flex; align-items: center; justify-content: center; flex: 1 1 0; min-width: 0; height: 40px; border-radius: 10px; background: #1D2029; font-size: 15px; font-weight: 700; color: #F2F3F5; white-space: nowrap">Friends</div>
+<div style="display: flex; align-items: center; justify-content: center; gap: 8px; flex: 1 1 0; min-width: 0; height: 40px; border-radius: 10px; font-size: 15px; font-weight: 600; color: rgba(242,243,245,0.7); white-space: nowrap">Alerts<span style="display: flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 20px; height: 18px; padding: 0 6px; border-radius: 9px; background: {{accent}}; color: #05221B; font-family: 'Victor Mono', monospace; font-size: 12px; line-height: 18px; font-weight: 500">3</span></div>
+<div style="display: flex; align-items: center; justify-content: center; flex: 1 1 0; min-width: 0; height: 40px; border-radius: 10px; font-size: 15px; font-weight: 600; color: rgba(242,243,245,0.7); white-space: nowrap">Profile</div>
+</div>
+
+<div style="display: flex; align-items: stretch; gap: 20px; flex: 1 1 0; min-height: 0; overflow: hidden">
+
+<div style="display: flex; flex-direction: column; width: 340px; flex: none; min-height: 0; overflow: hidden">
+
+<div style="display: flex; align-items: center; gap: 8px; height: 56px; flex: none; box-sizing: border-box; padding: 0 10px; border-radius: 10px; background: #14161C">
+<div style="display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; flex: none; border-radius: 16px; background: #22C55E; color: #FFFFFF; font-size: 14px; font-weight: 700">J</div>
+<div style="flex: 1 1 0; min-width: 0">
+<div style="display: flex; align-items: center; gap: 6px; height: 20px">
+<span style="min-width: 0; font-size: 15px; line-height: 20px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">josomerville</span>
+<span style="flex: none; font-family: 'Victor Mono', monospace; font-size: 12px; line-height: 20px; color: rgba(242,243,245,0.7); white-space: nowrap">2d ago</span>
+</div>
+<div style="height: 18px; font-family: 'Victor Mono', monospace; font-size: 12px; line-height: 18px; color: rgba(242,243,245,0.7); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Sent you a request</div>
+</div>
+<div style="display: flex; align-items: center; height: 32px; flex: none; margin-right: -2px; padding: 0 8px; border-radius: 8px; background: {{accent}}; color: #05221B; font-size: 14px; font-weight: 600; white-space: nowrap">Accept</div>
+<div style="display: flex; align-items: center; height: 32px; flex: none; padding: 0 8px; border-radius: 8px; background: #1D2029; color: #F2F3F5; font-size: 14px; font-weight: 600; white-space: nowrap">Decline</div>
+</div>
+
+<div style="display: flex; align-items: center; gap: 12px; height: 16px; flex: none; margin-top: 14px; margin-bottom: 8px">
+<span style="font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.08em; color: rgba(242,243,245,0.7); white-space: nowrap">IN A GAME</span>
+<div style="flex: 1 1 0; height: 1px; background: rgba(255,255,255,0.1)"></div>
+<span style="font-family: 'Victor Mono', monospace; font-size: 13px; line-height: 16px; color: rgba(242,243,245,0.7); white-space: nowrap">4</span>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 4px; flex: none">
+
+<div style="display: flex; align-items: center; gap: 10px; height: 48px; flex: none; box-sizing: border-box; padding: 0 12px; border-radius: 8px; background: #14161C">
+<div style="display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; flex: none; border-radius: 16px; background: #EF4444; color: #FFFFFF; font-size: 14px; font-weight: 700">N</div>
+<div style="display: flex; align-items: center; gap: 6px; flex: 1 1 0; min-width: 0">
+<span style="min-width: 0; font-size: 15px; line-height: 20px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">NDebug</span>
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" style="flex: none"><path fill="#F2B45A" d="M12,17.27L18.18,21L16.54,13.97L22,9.24L14.81,8.62L12,2L9.19,8.62L2,9.24L7.46,13.97L5.82,21L12,17.27Z"></path></svg>
+</div>
+<span style="width: 8px; height: 8px; flex: none; margin-right: -2px; border-radius: 4px; background: {{accent}}"></span>
+<span style="flex: none; font-size: 13px; line-height: 18px; color: rgba(242,243,245,0.85); white-space: nowrap">Playing</span>
+</div>
+
+<div style="display: flex; align-items: center; gap: 10px; height: 48px; flex: none; box-sizing: border-box; padding: 0 12px; border-radius: 8px; background: #1D2029">
+<div style="display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; flex: none; border-radius: 16px; background: #E0559A; color: #FFFFFF; font-size: 14px; font-weight: 700">H</div>
+<span style="flex: 1 1 0; min-width: 0; font-size: 15px; line-height: 20px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Hartley</span>
+<span style="width: 8px; height: 8px; flex: none; margin-right: -2px; border-radius: 4px; background: {{accent}}"></span>
+<span style="flex: none; font-size: 13px; line-height: 18px; color: rgba(242,243,245,0.85); white-space: nowrap">Hosting</span>
+</div>
+
+<div style="display: flex; align-items: center; gap: 10px; height: 48px; flex: none; box-sizing: border-box; padding: 0 12px; border-radius: 8px; background: #14161C">
+<div style="display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; flex: none; border-radius: 16px; background: #F2761B; color: #FFFFFF; font-size: 14px; font-weight: 700">B</div>
+<span style="flex: 1 1 0; min-width: 0; font-size: 15px; line-height: 20px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Bas</span>
+<span style="width: 8px; height: 8px; flex: none; margin-right: -2px; border-radius: 4px; background: {{accent}}"></span>
+<span style="flex: none; font-size: 13px; line-height: 18px; color: rgba(242,243,245,0.85); white-space: nowrap">Playing online</span>
+</div>
+
+<div style="display: flex; align-items: center; gap: 10px; height: 48px; flex: none; box-sizing: border-box; padding: 0 12px; border-radius: 8px; background: #14161C">
+<div style="display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; flex: none; border-radius: 16px; background: #F2761B; color: #FFFFFF; font-size: 14px; font-weight: 700">B</div>
+<span style="flex: 1 1 0; min-width: 0; font-size: 15px; line-height: 20px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">BingoRox</span>
+<span style="width: 8px; height: 8px; flex: none; margin-right: -2px; border-radius: 4px; background: {{accent}}"></span>
+<span style="flex: none; font-size: 13px; line-height: 18px; color: rgba(242,243,245,0.85); white-space: nowrap">Watching</span>
+</div>
+
+</div>
+
+<div style="display: flex; align-items: center; gap: 12px; height: 16px; flex: none; margin-top: 14px; margin-bottom: 8px">
+<span style="font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.08em; color: rgba(242,243,245,0.7); white-space: nowrap">ONLINE</span>
+<div style="flex: 1 1 0; height: 1px; background: rgba(255,255,255,0.1)"></div>
+<span style="font-family: 'Victor Mono', monospace; font-size: 13px; line-height: 16px; color: rgba(242,243,245,0.7); white-space: nowrap">2</span>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 4px; flex: none">
+
+<div style="display: flex; align-items: center; gap: 10px; height: 48px; flex: none; box-sizing: border-box; padding: 0 12px; border-radius: 8px; background: #14161C">
+<div style="display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; flex: none; border-radius: 16px; background: #6466F1; color: #FFFFFF; font-size: 14px; font-weight: 700">C</div>
+<span style="flex: 1 1 0; min-width: 0; font-size: 15px; line-height: 20px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Corvo QoBridge</span>
+<span style="width: 8px; height: 8px; flex: none; margin-right: -2px; border-radius: 4px; background: {{accent}}"></span>
+<span style="flex: none; font-size: 13px; line-height: 18px; color: rgba(242,243,245,0.85); white-space: nowrap">Online</span>
+</div>
+
+<div style="display: flex; align-items: center; gap: 10px; height: 48px; flex: none; box-sizing: border-box; padding: 0 12px; border-radius: 8px; background: #14161C">
+<div style="display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; flex: none; border-radius: 16px; background: #3B82E6; color: #FFFFFF; font-size: 14px; font-weight: 700">W</div>
+<span style="flex: 1 1 0; min-width: 0; font-size: 15px; line-height: 20px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Wrenfield</span>
+<span style="width: 8px; height: 8px; flex: none; margin-right: -2px; box-sizing: border-box; border-radius: 4px; border: 2px solid rgba(242,243,245,0.7)"></span>
+<span style="flex: none; font-size: 13px; line-height: 18px; color: rgba(242,243,245,0.85); white-space: nowrap">Away</span>
+</div>
+
+</div>
+
+<div style="display: flex; align-items: center; gap: 12px; height: 16px; flex: none; margin-top: 14px; margin-bottom: 8px">
+<span style="font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.08em; color: rgba(242,243,245,0.7); white-space: nowrap">OFFLINE</span>
+<div style="flex: 1 1 0; height: 1px; background: rgba(255,255,255,0.1)"></div>
+<span style="font-family: 'Victor Mono', monospace; font-size: 13px; line-height: 16px; color: rgba(242,243,245,0.7); white-space: nowrap">2</span>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 4px; flex: none">
+
+<div style="display: flex; align-items: center; gap: 10px; height: 48px; flex: none; box-sizing: border-box; padding: 0 12px; border-radius: 8px; background: #14161C; opacity: 0.55">
+<div style="display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; flex: none; border-radius: 16px; background: #F2761B; color: #FFFFFF; font-size: 14px; font-weight: 700">B</div>
+<span style="flex: 1 1 0; min-width: 0; font-size: 15px; line-height: 20px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Bramwell</span>
+<span style="width: 8px; height: 8px; flex: none; margin-right: -2px; border-radius: 4px; background: rgba(242,243,245,0.7)"></span>
+<span style="flex: none; font-family: 'Victor Mono', monospace; font-size: 13px; line-height: 18px; color: rgba(242,243,245,0.85); white-space: nowrap">2d ago</span>
+</div>
+
+<div style="display: flex; align-items: center; gap: 10px; height: 48px; flex: none; box-sizing: border-box; padding: 0 12px; border-radius: 8px; background: #14161C; opacity: 0.55">
+<div style="display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; flex: none; border-radius: 16px; background: #6466F1; color: #FFFFFF; font-size: 14px; font-weight: 700">C</div>
+<span style="flex: 1 1 0; min-width: 0; font-size: 15px; line-height: 20px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Calder</span>
+<span style="width: 8px; height: 8px; flex: none; margin-right: -2px; border-radius: 4px; background: rgba(242,243,245,0.7)"></span>
+<span style="flex: none; font-family: 'Victor Mono', monospace; font-size: 13px; line-height: 18px; color: rgba(242,243,245,0.85); white-space: nowrap">Dec 1</span>
+</div>
+
+</div>
+
+</div>
+
+<div style="display: flex; flex-direction: column; flex: 1 1 0; min-width: 0; box-sizing: border-box; padding: 20px; border-radius: 10px; background: #14161C">
+
+<div style="display: flex; align-items: center; gap: 16px; height: 64px; flex: none">
+<div style="display: flex; align-items: center; justify-content: center; width: 64px; height: 64px; flex: none; border-radius: 32px; background: #E0559A; color: #FFFFFF; font-size: 27px; font-weight: 700; line-height: 1">H</div>
+<div style="display: flex; flex-direction: column; flex: 1 1 0; min-width: 0">
+<div style="display: flex; align-items: baseline; gap: 12px; height: 32px">
+<span style="min-width: 0; font-size: 26px; line-height: 32px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Hartley</span>
+<span style="flex: none; font-family: 'Victor Mono', monospace; font-size: 14px; line-height: 32px; color: rgba(242,243,245,0.7); white-space: nowrap">@hartley</span>
+</div>
+<span style="margin-top: 4px; height: 18px; font-family: 'Victor Mono', monospace; font-size: 13px; line-height: 18px; color: rgba(242,243,245,0.7); white-space: nowrap">212h played · 94 games · 8 friends</span>
+</div>
+</div>
+
+<div style="display: flex; align-items: center; gap: 8px; height: 44px; flex: none; margin-top: 16px">
+<div data-profile style="display: flex; align-items: center; justify-content: center; width: 140px; height: 44px; flex: none; border-radius: 8px; background: #343A48; color: #F2F3F5; font-size: 15px; line-height: 20px; font-weight: 700; white-space: nowrap">View Profile</div>
+<div style="display: flex; align-items: center; justify-content: center; width: 168px; height: 44px; flex: none; border-radius: 8px; background: #1D2029; color: #F2F3F5; font-size: 15px; line-height: 20px; font-weight: 600; white-space: nowrap">Add to Favorites</div>
+</div>
+
+<div style="display: flex; align-items: center; gap: 12px; height: 16px; flex: none; margin-top: 24px">
+<span style="font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.08em; color: rgba(242,243,245,0.7); white-space: nowrap">NOW</span>
+<div style="flex: 1 1 0; height: 1px; background: rgba(255,255,255,0.1)"></div>
+</div>
+
+<div style="display: flex; align-items: center; gap: 20px; height: 152px; flex: none; margin-top: 12px; box-sizing: border-box; padding: 12px 20px 12px 12px; border-radius: 10px; background: #1D2029">
+<div style="width: 96px; height: 128px; flex: none; border-radius: 6px; background: linear-gradient(135deg, #D62E2E, #F2C230); box-shadow: 0 2px 10px rgba(7,8,10,0.5)"></div>
+<div style="display: flex; flex-direction: column; flex: 1 1 0; min-width: 0">
+<span style="height: 16px; flex: none; font-size: 13px; line-height: 16px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: {{accent}}; white-space: nowrap">Hosting</span>
+<span style="margin-top: 4px; height: 28px; flex: none; font-size: 22px; line-height: 28px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Mario Kart 64</span>
+<span style="margin-top: 4px; height: 18px; flex: none; font-family: 'Victor Mono', monospace; font-size: 14px; line-height: 18px; color: rgba(242,243,245,0.7); white-space: nowrap">Nintendo 64</span>
+</div>
+<div style="display: flex; align-items: center; justify-content: center; width: 96px; height: 36px; flex: none; border-radius: 8px; background: {{accent}}; color: #05221B; font-size: 15px; line-height: 20px; font-weight: 700; white-space: nowrap">Join</div>
+</div>
+
+<div style="display: flex; align-items: center; gap: 12px; height: 16px; flex: none; margin-top: 24px">
+<span style="font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.08em; color: rgba(242,243,245,0.7); white-space: nowrap">THIS WEEK</span>
+<div style="flex: 1 1 0; height: 1px; background: rgba(255,255,255,0.1)"></div>
+<span style="flex: none; font-family: 'Victor Mono', monospace; font-size: 13px; line-height: 16px; color: rgba(242,243,245,0.7); white-space: nowrap">6h 40m</span>
+</div>
+
+<div style="display: flex; align-items: flex-start; gap: 16px; flex: none; margin-top: 12px">
+<div style="display: flex; flex-direction: column; width: 120px; flex: none">
+<div style="width: 72px; height: 96px; border-radius: 6px; background: linear-gradient(135deg, #D62E2E, #F2C230); box-shadow: 0 2px 10px rgba(7,8,10,0.5)"></div>
+<span style="margin-top: 6px; font-size: 13px; line-height: 18px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Mario Kart 64</span>
+<span style="font-family: 'Victor Mono', monospace; font-size: 12px; line-height: 16px; color: rgba(242,243,245,0.7); white-space: nowrap">3h 15m</span>
+</div>
+<div style="display: flex; flex-direction: column; width: 120px; flex: none">
+<div style="width: 72px; height: 96px; border-radius: 6px; background: linear-gradient(135deg, #2B4C9B, #7A3FB0); box-shadow: 0 2px 10px rgba(7,8,10,0.5)"></div>
+<span style="margin-top: 6px; font-size: 13px; line-height: 18px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Chrono Trigger</span>
+<span style="font-family: 'Victor Mono', monospace; font-size: 12px; line-height: 16px; color: rgba(242,243,245,0.7); white-space: nowrap">2h 5m</span>
+</div>
+<div style="display: flex; flex-direction: column; width: 120px; flex: none">
+<div style="width: 72px; height: 96px; border-radius: 6px; background: linear-gradient(135deg, #1F6F5C, #C9A227); box-shadow: 0 2px 10px rgba(7,8,10,0.5)"></div>
+<span style="margin-top: 6px; font-size: 13px; line-height: 18px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">ActRaiser</span>
+<span style="font-family: 'Victor Mono', monospace; font-size: 12px; line-height: 16px; color: rgba(242,243,245,0.7); white-space: nowrap">1h 20m</span>
+</div>
+</div>
+
+</div>
+
+</div>
+
+<div style="display: flex; align-items: center; justify-content: flex-end; gap: 20px; height: 44px; flex: none">
+<span style="display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" style="flex: none"><circle cx="9" cy="3.5" r="3" fill="#F2F3F5"></circle><circle cx="3.5" cy="9" r="3" fill="rgba(242,243,245,0.3)"></circle><circle cx="14.5" cy="9" r="3" fill="rgba(242,243,245,0.3)"></circle><circle cx="9" cy="14.5" r="3" fill="rgba(242,243,245,0.3)"></circle></svg><span style="font-size: 14px; line-height: 18px; color: rgba(242,243,245,0.85); white-space: nowrap">Favorite</span></span>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#5FD4B8","options":["#5FD4B8","#8FB4FF","#F2B45A","#F29BB4"]},"$preview":{"width":960,"height":720}}'>
+class Component extends DCLogic {
+renderVals() {
+return { accent: this.props.accent ?? '#5FD4B8' };
+}
+}
+</script>
+</body>
+</html>

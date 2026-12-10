@@ -49,9 +49,6 @@ import com.nendo.argosy.ui.audio.AmbientMusicSwitch
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.social.SocialRepository
-import com.nendo.argosy.domain.usecase.music.GetMusicPlaylistsUseCase
-import com.nendo.argosy.domain.usecase.music.ResolveMusicQueueUseCase
-import com.nendo.argosy.domain.usecase.music.SearchSoundtrackGamesUseCase
 import com.nendo.argosy.hardware.AmbientLedManager
 import com.nendo.argosy.hardware.LEDController
 import com.nendo.argosy.hardware.BrightnessController
@@ -162,9 +159,8 @@ class QuickPanelOverlay @Inject constructor(
     private val controlsPreferences: ControlsPreferencesRepository,
     private val nowPlayingPreferences: NowPlayingPreferencesRepository,
     private val ambientMusicSwitch: AmbientMusicSwitch,
-    private val getMusicPlaylists: GetMusicPlaylistsUseCase,
-    private val searchSoundtrackGames: SearchSoundtrackGamesUseCase,
-    private val resolveMusicQueue: ResolveMusicQueueUseCase,
+    private val musicLibrary: com.nendo.argosy.data.music.library.MusicLibrary,
+    private val musicPlayback: com.nendo.argosy.ui.screens.music.MusicPlayback,
     private val analysisStore: TrackAnalysisStore,
     private val powerActions: PowerActions,
     private val downloadManager: DownloadManager,
@@ -293,7 +289,7 @@ class QuickPanelOverlay @Inject constructor(
             pageHandlers = mapOf(
                 QuickSettingsPage.FRIENDS to friendsHandler,
                 QuickSettingsPage.CONNECTIONS to connectionsHandler,
-                QuickSettingsPage.MUSIC to MusicPlayerInputHandler(music, onOpenRommSignIn = null)
+                QuickSettingsPage.MUSIC to MusicPlayerInputHandler(music, onOpenMusic = null)
             ),
             controller = settings
         )
@@ -426,7 +422,7 @@ class QuickPanelOverlay @Inject constructor(
                                         onForget = connectionsHandler::forget
                                     )
                                 },
-                                musicPage = { QuickSettingsMusicPage(viewModel = music, onOpenRommSignIn = null) }
+                                musicPage = { QuickSettingsMusicPage(viewModel = music, onOpenMusic = null) }
                             )
                         }
                         QuickFriendsModals(
@@ -444,6 +440,7 @@ class QuickPanelOverlay @Inject constructor(
                         if (isShown) {
                             FooterHost(controller = footerHost, modifier = Modifier.align(Alignment.BottomCenter))
                         }
+                        com.nendo.argosy.ui.components.keyboard.ControllerKeyboardHost()
                     }
                     }
                 }
@@ -481,9 +478,8 @@ class QuickPanelOverlay @Inject constructor(
                 controlsPreferences = controlsPreferences,
                 nowPlayingPreferences = nowPlayingPreferences,
                 ambientMusicSwitch = ambientMusicSwitch,
-                getMusicPlaylists = getMusicPlaylists,
-                searchSoundtrackGames = searchSoundtrackGames,
-                resolveMusicQueue = resolveMusicQueue,
+                library = musicLibrary,
+                musicPlayback = musicPlayback,
                 analysisStore = analysisStore
             )
             ThemeViewModel::class.java -> ThemeViewModel(

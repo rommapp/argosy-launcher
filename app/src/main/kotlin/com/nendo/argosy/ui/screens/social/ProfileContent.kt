@@ -1,619 +1,411 @@
 package com.nendo.argosy.ui.screens.social
 
-import android.graphics.BitmapFactory
-import android.util.Base64
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.PersonAdd
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.StarBorder
-import androidx.compose.material.icons.outlined.HowToReg
-import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.data.social.DailyPlaytime
+import com.nendo.argosy.data.social.FeedEventDto
 import com.nendo.argosy.data.social.MostPlayedGame
 import com.nendo.argosy.data.social.PresenceStatus
 import com.nendo.argosy.data.social.SocialUser
 import com.nendo.argosy.data.social.UserProfileData
-import com.nendo.argosy.ui.theme.AspectRatioClass
-import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.components.friends.SocialAvatar
+import com.nendo.argosy.ui.components.scrollToItemCentered
+import com.nendo.argosy.ui.primitives.ActionButton
+import com.nendo.argosy.ui.primitives.FocusIndicators
+import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
+import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.util.clickableNoFocus
+import com.nendo.argosy.ui.util.scrollEdgeFade
 import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
 import kotlin.math.roundToInt
 
-private const val PROFILE_DISPLAY_SECTIONS = 3
+private const val MINUTES_PER_HOUR = 60
+private const val GRAPH_LABEL_COUNT = 4
 
-fun profileFocusToItemIndex(focusIndex: Int, mostPlayedCount: Int): Int {
-    val headerOffset = if (mostPlayedCount > 0) 1 else 0
-    return when {
-        focusIndex < PROFILE_DISPLAY_SECTIONS -> focusIndex
-        else -> {
-            val gameIndex = focusIndex - PROFILE_DISPLAY_SECTIONS
-            PROFILE_DISPLAY_SECTIONS + headerOffset + gameIndex
-        }
-    }
-}
+data class ProfileAction(val label: String, val icon: ImageVector, val onClick: () -> Unit)
 
+/**
+ * A person's profile in two columns: who they are at the start, their history beside it.
+ * [focus] is drawn only while [focused]. A profile with no history yet still draws the whole
+ * start column and one line in place of the history.
+ */
 @Composable
-fun AccountInfoCard(
+fun ProfileLayout(
     user: SocialUser,
     profile: UserProfileData?,
+    posts: List<FeedEventDto>,
+    focus: ProfileFocus,
+    focused: Boolean,
+    actions: List<ProfileAction>,
+    sideWidth: Dp,
+    hasPane: Boolean,
+    onFocus: (ProfileFocus) -> Unit,
+    onOpenGame: (MostPlayedGame) -> Unit,
+    onOpenPost: (String) -> Unit,
+    modifier: Modifier = Modifier,
     avatarDoodle: String? = null,
-    avatarPngBase64: String? = null,
-    onEditAvatar: (() -> Unit)? = null
+    avatarPngBase64: String? = null
 ) {
-    val isWide = LocalUiScale.current.aspectRatioClass.let {
-        it == AspectRatioClass.WIDE || it == AspectRatioClass.ULTRA_WIDE
+    val mostPlayed = profile?.mostPlayed.orEmpty()
+    val daily = profile?.dailyPlaytime.orEmpty()
+    val stops = remember(mostPlayed.size, daily, posts.size) {
+        profileStops(mostPlayed.size, daily.any { it.hours > 0 }, posts.size)
+    }
+    val current = normalizeProfileFocus(focus, actions.size, stops, mostPlayed.size)
+    val listState = rememberLazyListState()
+    val reduced = reducedMotion()
+    val leadingItems = if (hasPane) 0 else 1
+
+    LaunchedEffect(current.stopIndex, current.onActions) {
+        if (!current.onActions && current.stopIndex in stops.indices) {
+            listState.scrollToItemCentered(current.stopIndex + leadingItems, animate = !reduced)
+        }
     }
 
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .then(
-                if (onEditAvatar != null) Modifier.clickableNoFocus { onEditAvatar() }
-                else Modifier
-            ),
-        shape = RoundedCornerShape(Dimens.radiusContainer),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant
+    val identity: @Composable (Modifier) -> Unit = { columnModifier ->
+        ProfileIdentity(
+            user = user,
+            profile = profile,
+            actions = actions,
+            focusedAction = current.actionIndex.takeIf { focused && current.onActions },
+            avatarDoodle = avatarDoodle,
+            avatarPngBase64 = avatarPngBase64,
+            modifier = columnModifier
         )
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(Dimens.spacingMd),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
-        ) {
-            SocialAvatar(
-                displayName = user.displayName,
-                avatarColor = user.avatarColor,
-                size = Dimens.avatarXl,
-                avatarDoodle = avatarDoodle,
-                avatarPngBase64 = avatarPngBase64,
-                userId = user.id
-            )
+    }
 
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(2.dp)
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
+    Row(modifier = modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(SocialTokens.columnGapDp.dp)) {
+        if (hasPane) identity(Modifier.width(sideWidth))
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.weight(1f).fillMaxHeight().scrollEdgeFade(listState),
+            verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd),
+            contentPadding = PaddingValues(bottom = Dimens.spacingXl)
+        ) {
+            if (!hasPane) item(key = "profile_identity") { identity(Modifier.fillMaxWidth()) }
+            if (stops.isEmpty()) {
+                item(key = "profile_empty") {
                     Text(
-                        text = user.displayName,
-                        style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.onSurface
+                        text = stringResource(R.string.social_profile_history_empty),
+                        style = LocalArgosyType.current.body,
+                        color = LocalArgosyTheme.current.textFaint
                     )
-                    if (profile != null) {
-                        RelationshipIcons(profile)
-                    }
                 }
-                Text(
-                    text = "@${user.username}",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
-                )
-                if (profile != null) {
-                    val presence = profile.presence
-                    if (presence != null && profile.relationship != "self") {
-                        val presenceText = when (presence.presenceStatus) {
-                            PresenceStatus.IN_GAME -> presence.gameTitle?.let {
-                                stringResource(R.string.social_accountcard_presence_playing, it)
-                            } ?: stringResource(R.string.social_accountcard_presence_in_game)
-                            PresenceStatus.WATCHING -> presence.gameTitle?.let {
-                                stringResource(R.string.social_accountcard_presence_watching_game, it)
-                            } ?: stringResource(R.string.social_accountcard_presence_watching)
-                            PresenceStatus.ONLINE -> stringResource(R.string.social_accountcard_presence_online)
-                            PresenceStatus.AWAY -> stringResource(R.string.social_accountcard_presence_away)
-                            PresenceStatus.OFFLINE -> null
+            }
+            itemsIndexed(stops, key = { _, stop -> stopKey(stop, posts) }) { index, stop ->
+                val stopFocused = focused && !current.onActions && index == current.stopIndex
+                when (stop) {
+                    ProfileStop.Shelf -> MostPlayedShelf(
+                        games = mostPlayed,
+                        focusedIndex = current.shelfIndex.takeIf { stopFocused },
+                        onGame = { gameIndex, game ->
+                            onFocus(current.copy(onActions = false, stopIndex = index, shelfIndex = gameIndex))
+                            onOpenGame(game)
                         }
-                        val presenceColor = when (presence.presenceStatus) {
-                            PresenceStatus.ONLINE, PresenceStatus.IN_GAME, PresenceStatus.WATCHING -> Color(0xFF4CAF50)
-                            PresenceStatus.AWAY -> Color(0xFFFFC107)
-                            PresenceStatus.OFFLINE -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
-                        }
-                        if (presenceText != null) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(8.dp)
-                                        .clip(CircleShape)
-                                        .background(presenceColor)
-                                )
-                                Text(
-                                    text = presenceText,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-                                )
+                    )
+                    ProfileStop.Graph -> PlaytimeGraph(daily = daily, focused = stopFocused)
+                    is ProfileStop.Post -> posts.getOrNull(stop.index)?.let { post ->
+                        Column(verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {
+                            if (stop.index == 0) {
+                                SocialHeader(title = stringResource(R.string.social_profile_header_posts), count = posts.size.toString())
                             }
+                            PostCard(
+                                event = post,
+                                focused = stopFocused,
+                                showPoster = false,
+                                onClick = {
+                                    onFocus(current.copy(onActions = false, stopIndex = index))
+                                    onOpenPost(post.id)
+                                }
+                            )
                         }
                     }
                 }
             }
-
-            if (profile != null && isWide) {
-                Column(
-                    horizontalAlignment = Alignment.End,
-                    verticalArrangement = Arrangement.spacedBy(2.dp)
-                ) {
-                    val memberSince = formatMemberSince(profile.memberSince)
-                    if (memberSince != null) {
-                        Text(
-                            text = stringResource(R.string.social_accountcard_member_since_wide, memberSince),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
-                        )
-                    }
-                    Text(
-                        text = pluralStringResource(
-                            R.plurals.social_accountcard_friend_count_wide,
-                            profile.friendCount,
-                            profile.friendCount
-                        ),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
-                    )
-                }
-            }
-        }
-
-        if (profile != null && !isWide) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                val memberSince = formatMemberSince(profile.memberSince)
-                if (memberSince != null) {
-                    Text(
-                        text = stringResource(R.string.social_accountcard_member_since_compact, memberSince),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
-                    )
-                }
-                Text(
-                    text = pluralStringResource(
-                        R.plurals.social_accountcard_friend_count_compact,
-                        profile.friendCount,
-                        profile.friendCount
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
-                )
-            }
         }
     }
 }
 
-@Composable
-private fun RelationshipIcons(profile: UserProfileData) {
-    when (profile.relationship) {
-        "friend" -> {
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                Icon(
-                    imageVector = Icons.Outlined.HowToReg,
-                    contentDescription = stringResource(R.string.social_relationship_friends_desc),
-                    modifier = Modifier.size(18.dp),
-                    tint = LocalArgosyTheme.current.accentInk
-                )
-                Icon(
-                    imageVector = if (profile.isFavorite) Icons.Filled.Star else Icons.Filled.StarBorder,
-                    contentDescription = stringResource(
-                        if (profile.isFavorite) R.string.social_relationship_favorite_desc
-                        else R.string.social_relationship_not_favorite_desc
-                    ),
-                    modifier = Modifier.size(18.dp),
-                    tint = if (profile.isFavorite) Color(0xFFFFC107) else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
-                )
-            }
-        }
-        "none" -> {
-            Icon(
-                imageVector = Icons.Filled.PersonAdd,
-                contentDescription = stringResource(R.string.social_relationship_not_friends_desc),
-                modifier = Modifier.size(18.dp),
-                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
-            )
-        }
-        "pending_outgoing", "pending_incoming" -> {
-            Icon(
-                imageVector = Icons.Outlined.Schedule,
-                contentDescription = stringResource(R.string.social_relationship_pending_desc),
-                modifier = Modifier.size(18.dp),
-                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
-            )
-        }
-    }
+private fun stopKey(stop: ProfileStop, posts: List<FeedEventDto>): String = when (stop) {
+    ProfileStop.Shelf -> "profile_shelf"
+    ProfileStop.Graph -> "profile_graph"
+    is ProfileStop.Post -> "profile_post_${posts.getOrNull(stop.index)?.id ?: stop.index}"
 }
 
 @Composable
-fun ProfileStatsGrid(profile: UserProfileData, modifier: Modifier = Modifier) {
-    val isWide = LocalUiScale.current.aspectRatioClass.let {
-        it == AspectRatioClass.WIDE || it == AspectRatioClass.ULTRA_WIDE
-    }
-    val columns = if (isWide) 3 else 2
-
+private fun ProfileIdentity(
+    user: SocialUser,
+    profile: UserProfileData?,
+    actions: List<ProfileAction>,
+    focusedAction: Int?,
+    avatarDoodle: String?,
+    avatarPngBase64: String?,
+    modifier: Modifier
+) {
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     val dash = stringResource(R.string.social_statsgrid_placeholder_dash)
-    val stats = listOf(
-        formatPlayHours(profile.totalPlayHours) to stringResource(R.string.social_statsgrid_total_play_time),
-        "${profile.gameCount}" to stringResource(R.string.social_statsgrid_games_played),
-        "${profile.friendCount}" to stringResource(R.string.social_statsgrid_friends),
-        (profile.topGenre ?: dash) to stringResource(R.string.social_statsgrid_top_genre),
-        (profile.topPlatform ?: dash) to stringResource(R.string.social_statsgrid_top_platform),
-        (profile.favoriteDecade ?: dash) to stringResource(R.string.social_statsgrid_fav_decade)
-    )
-
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant
-        )
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            stats.chunked(columns).forEach { row ->
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceEvenly
-                ) {
-                    row.forEach { (value, label) ->
-                        StatCell(
-                            value = value,
-                            label = label,
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                    repeat(columns - row.size) {
-                        Spacer(modifier = Modifier.weight(1f))
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun StatCell(value: String, label: String, modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier,
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(2.dp)
-    ) {
-        Text(
-            text = value,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface
+    Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        SocialAvatar(
+            displayName = user.displayName,
+            avatarColor = user.avatarColor,
+            size = SocialTokens.profileAvatarDp.dp,
+            avatarDoodle = avatarDoodle,
+            avatarPngBase64 = avatarPngBase64,
+            userId = user.id
         )
         Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+            text = user.displayName,
+            style = type.sectionTitle,
+            color = theme.textPrimary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(top = Dimens.spacingSm)
         )
-    }
-}
-
-@Composable
-fun PlaytimeLineChart(dailyPlaytime: List<DailyPlaytime>, modifier: Modifier = Modifier) {
-    val hasData = dailyPlaytime.any { it.hours > 0 }
-    if (!hasData) return
-
-    val primaryColor = MaterialTheme.colorScheme.primary
-    val onSurfaceColor = MaterialTheme.colorScheme.onSurface
-    val maxHours = dailyPlaytime.maxOf { it.hours }.coerceAtLeast(0.1)
-    val peakLabel = formatPlayHours(maxHours)
-
-    val labels = remember(dailyPlaytime) {
-        buildChartLabels(dailyPlaytime)
-    }
-
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant
-        )
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = stringResource(R.string.social_playtimechart_header),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = LocalArgosyTheme.current.accentInk,
-                    fontWeight = FontWeight.SemiBold
-                )
-                Text(
-                    text = stringResource(R.string.social_playtimechart_peak, peakLabel),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
-                )
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Canvas(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(80.dp)
-            ) {
-                val points = dailyPlaytime
-                val w = size.width
-                val h = size.height
-                val count = points.size
-                if (count < 2) return@Canvas
-
-                val stepX = w / (count - 1)
-
-                val linePath = Path().apply {
-                    points.forEachIndexed { i, dp ->
-                        val x = i * stepX
-                        val y = h - (dp.hours / maxHours).toFloat() * h
-                        if (i == 0) moveTo(x, y) else lineTo(x, y)
-                    }
-                }
-
-                val fillPath = Path().apply {
-                    addPath(linePath)
-                    lineTo((count - 1) * stepX, h)
-                    lineTo(0f, h)
-                    close()
-                }
-
-                drawPath(
-                    path = fillPath,
-                    brush = Brush.verticalGradient(
-                        colors = listOf(
-                            primaryColor.copy(alpha = 0.3f),
-                            primaryColor.copy(alpha = 0.05f)
-                        )
-                    )
-                )
-
-                drawPath(
-                    path = linePath,
-                    color = primaryColor,
-                    style = Stroke(width = 2f)
-                )
-            }
-
-            Spacer(modifier = Modifier.height(4.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                labels.forEach { label ->
-                    Text(
-                        text = label,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = onSurfaceColor.copy(alpha = 0.4f)
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun MostPlayedGameItem(
-    game: MostPlayedGame,
-    isFocused: Boolean,
-    isFirst: Boolean,
-    isLast: Boolean,
-    onGameClick: (Int) -> Unit
-) {
-    val shape = when {
-        isFirst && isLast -> RoundedCornerShape(12.dp)
-        isFirst -> RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)
-        isLast -> RoundedCornerShape(bottomStart = 12.dp, bottomEnd = 12.dp)
-        else -> RoundedCornerShape(0.dp)
-    }
-
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .background(MaterialTheme.colorScheme.surfaceVariant)
-    ) {
-        MostPlayedGameRow(
-            game = game,
-            isFocused = isFocused,
-            onClick = { onGameClick(game.igdbId) }
-        )
-        if (!isLast) {
-            HorizontalDivider(
-                color = MaterialTheme.colorScheme.outlineVariant,
-                modifier = Modifier.padding(horizontal = 12.dp)
-            )
-        }
-    }
-}
-
-@Composable
-private fun MostPlayedGameRow(
-    game: MostPlayedGame,
-    isFocused: Boolean,
-    onClick: () -> Unit
-) {
-    val bgColor = if (isFocused) {
-        LocalArgosyTheme.current.accent.copy(alpha = 0.15f)
-    } else {
-        Color.Transparent
-    }
-    val textColor = if (isFocused) {
-        LocalArgosyTheme.current.focusLabel
-    } else {
-        MaterialTheme.colorScheme.onSurface
-    }
-
-    val bitmap = remember(game.coverThumb) {
-        game.coverThumb?.let {
-            try {
-                val bytes = Base64.decode(it, Base64.DEFAULT)
-                BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
-            } catch (e: Exception) { null }
-        }
-    }
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(bgColor)
-            .clickableNoFocus(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        if (bitmap != null) {
-            Image(
-                bitmap = bitmap,
-                contentDescription = game.title,
-                modifier = Modifier
-                    .size(width = 40.dp, height = 54.dp)
-                    .clip(RoundedCornerShape(4.dp)),
-                contentScale = ContentScale.Crop
-            )
-        } else {
-            Box(
-                modifier = Modifier
-                    .size(width = 40.dp, height = 54.dp)
-                    .clip(RoundedCornerShape(4.dp))
-                    .background(MaterialTheme.colorScheme.surface)
-            )
-        }
-
-        Column(modifier = Modifier.weight(1f)) {
+        Text(text = stringResource(R.string.social_peek_handle, user.username), style = type.fact, color = theme.textFaint, maxLines = 1)
+        val memberSince = profile?.memberSince?.let { formatMemberSince(it) }
+        if (memberSince != null) {
             Text(
-                text = game.title,
-                style = MaterialTheme.typography.bodyMedium,
-                color = textColor,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                text = stringResource(R.string.social_profile_member_since, memberSince),
+                style = type.fact,
+                color = theme.textFaint,
+                maxLines = 1
             )
-            val subtitle = game.genre
-            if (subtitle != null) {
+        }
+        profilePresenceLine(profile)?.let { line ->
+            Text(text = line, style = type.fact, color = theme.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        Box(
+            modifier = Modifier
+                .padding(top = Dimens.spacingMd, bottom = Dimens.spacingXs)
+                .fillMaxWidth()
+                .height(Dimens.borderThin)
+                .background(theme.hairlineLow)
+        )
+        val facts = listOf(
+            R.string.social_statsgrid_total_play_time to profile?.let { playTimeText((it.totalPlayHours * MINUTES_PER_HOUR).roundToInt()) },
+            R.string.social_statsgrid_games_played to profile?.gameCount?.toString(),
+            R.string.social_statsgrid_friends to profile?.friendCount?.toString(),
+            R.string.social_statsgrid_top_genre to profile?.topGenre,
+            R.string.social_statsgrid_top_platform to profile?.topPlatform,
+            R.string.social_statsgrid_fav_decade to profile?.favoriteDecade
+        )
+        facts.forEach { (labelRes, value) ->
+            Row(
+                modifier = Modifier.fillMaxWidth().height(SocialTokens.profileFactRowHeightDp.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
+            ) {
+                Text(text = stringResource(labelRes), style = type.body, color = theme.textFaint, maxLines = 1)
                 Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = textColor.copy(alpha = 0.5f),
+                    text = value ?: dash,
+                    style = type.fact,
+                    color = theme.textPrimary,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.End,
+                    modifier = Modifier.weight(1f)
                 )
             }
         }
-
-        Column(horizontalAlignment = Alignment.End) {
-            Text(
-                text = formatPlayHours(game.totalHours),
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Bold,
-                color = textColor
-            )
-            Text(
-                text = pluralStringResource(
-                    R.plurals.social_mostplayed_sessions,
-                    game.sessionCount,
-                    game.sessionCount
-                ),
-                style = MaterialTheme.typography.bodySmall,
-                color = textColor.copy(alpha = 0.5f)
-            )
+        if (actions.isNotEmpty()) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = Dimens.spacingMd),
+                horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
+            ) {
+                actions.forEachIndexed { index, action ->
+                    ActionButton(
+                        label = action.label,
+                        icon = action.icon,
+                        focused = focusedAction == index,
+                        onClick = action.onClick,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
         }
     }
 }
 
 @Composable
-private fun formatPlayHours(hours: Double): String {
-    return when {
-        hours < 1.0 -> stringResource(R.string.social_playhours_minutes, (hours * 60).roundToInt())
-        hours < 100.0 -> stringResource(R.string.social_playhours_hours_decimal, "%.1f".format(hours))
-        hours < 1000.0 -> pluralStringResource(
-            R.plurals.social_playhours_hours_whole,
-            hours.roundToInt(),
-            hours.roundToInt()
+private fun profilePresenceLine(profile: UserProfileData?): String? {
+    val presence = profile?.presence?.takeIf { profile.relationship != "self" } ?: return null
+    return when (presence.presenceStatus) {
+        PresenceStatus.IN_GAME -> presence.gameTitle?.let {
+            stringResource(R.string.social_accountcard_presence_playing, it)
+        } ?: stringResource(R.string.social_accountcard_presence_in_game)
+        PresenceStatus.WATCHING -> presence.gameTitle?.let {
+            stringResource(R.string.social_accountcard_presence_watching_game, it)
+        } ?: stringResource(R.string.social_accountcard_presence_watching)
+        PresenceStatus.ONLINE -> stringResource(R.string.social_accountcard_presence_online)
+        PresenceStatus.AWAY -> stringResource(R.string.social_accountcard_presence_away)
+        PresenceStatus.OFFLINE -> null
+    }
+}
+
+@Composable
+private fun MostPlayedShelf(
+    games: List<MostPlayedGame>,
+    focusedIndex: Int?,
+    onGame: (Int, MostPlayedGame) -> Unit
+) {
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
+    val rowState = rememberLazyListState()
+    val reduced = reducedMotion()
+    val shape = RoundedCornerShape(Dimens.radiusControl)
+
+    LaunchedEffect(focusedIndex) {
+        if (focusedIndex != null && focusedIndex in games.indices) rowState.scrollToItemCentered(focusedIndex, animate = !reduced)
+    }
+
+    Column(verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {
+        SocialHeader(title = stringResource(R.string.social_profile_header_most_played))
+        LazyRow(
+            state = rowState,
+            modifier = Modifier.fillMaxWidth().scrollEdgeFade(rowState, orientation = androidx.compose.foundation.gestures.Orientation.Horizontal),
+            horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
+        ) {
+            itemsIndexed(games, key = { _, game -> game.igdbId }) { index, game ->
+                Column(
+                    modifier = Modifier
+                        .width(SocialTokens.shelfTileWidthDp.dp)
+                        .argosyFocusIndicators(focused = focusedIndex == index, indicators = FocusIndicators.ListRow, shape = shape)
+                        .clip(shape)
+                        .clickableNoFocus { onGame(index, game) }
+                        .padding(Dimens.spacingSm)
+                ) {
+                    GameCover(
+                        thumb = game.coverThumb,
+                        modifier = Modifier.height(SocialTokens.shelfCoverHeightDp.dp),
+                        contentDescription = game.title
+                    )
+                    Text(
+                        text = game.title,
+                        style = type.body.copy(fontWeight = FontWeight.Bold),
+                        color = theme.textPrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(top = Dimens.spacingXs)
+                    )
+                    Text(
+                        text = playTimeText((game.totalHours * MINUTES_PER_HOUR).roundToInt()),
+                        style = type.caption,
+                        color = theme.textSecondary,
+                        maxLines = 1
+                    )
+                    Text(
+                        text = pluralStringResource(R.plurals.social_mostplayed_sessions, game.sessionCount, game.sessionCount),
+                        style = type.caption,
+                        color = theme.textFaint,
+                        maxLines = 1
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PlaytimeGraph(daily: List<DailyPlaytime>, focused: Boolean) {
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
+    val shape = RoundedCornerShape(Dimens.radiusControl)
+    val maxHours = daily.maxOfOrNull { it.hours }?.coerceAtLeast(0.1) ?: 0.1
+    val labels = remember(daily) { graphLabels(daily) }
+    val lineColor = theme.accent
+    val fillColor = theme.accent.copy(alpha = SocialTokens.graphFillAlpha)
+    val strokeWidth = SocialTokens.graphStrokeDp.dp
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .argosyFocusIndicators(focused = focused, indicators = FocusIndicators.ListRow, shape = shape)
+            .clip(shape),
+        verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
+    ) {
+        SocialHeader(
+            title = stringResource(R.string.social_profile_header_last_30_days),
+            count = stringResource(R.string.social_profile_graph_peak, playTimeText((maxHours * MINUTES_PER_HOUR).roundToInt()))
         )
-        else -> stringResource(R.string.social_playhours_hours_thousands, "%.1f".format(hours / 1000))
+        Canvas(modifier = Modifier.fillMaxWidth().height(SocialTokens.graphHeightDp.dp)) {
+            if (daily.size < 2) return@Canvas
+            val stepX = size.width / (daily.size - 1)
+            val line = Path().apply {
+                daily.forEachIndexed { index, day ->
+                    val x = index * stepX
+                    val y = size.height - (day.hours / maxHours).toFloat() * size.height
+                    if (index == 0) moveTo(x, y) else lineTo(x, y)
+                }
+            }
+            val fill = Path().apply {
+                addPath(line)
+                lineTo(size.width, size.height)
+                lineTo(0f, size.height)
+                close()
+            }
+            drawPath(path = fill, color = fillColor)
+            drawPath(path = line, color = lineColor, style = Stroke(width = strokeWidth.toPx()))
+        }
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            labels.forEach { label ->
+                Text(text = label, style = type.fact, color = theme.textFaint, maxLines = 1)
+            }
+        }
     }
 }
 
-private fun formatMemberSince(isoDate: String): String? {
-    return try {
-        val date = LocalDate.parse(isoDate.take(10))
-        val month = date.month.getDisplayName(TextStyle.SHORT, Locale.getDefault())
-        "$month ${date.year}"
-    } catch (e: Exception) {
-        null
-    }
+internal fun graphLabels(daily: List<DailyPlaytime>): List<String> {
+    if (daily.isEmpty()) return emptyList()
+    if (daily.size <= GRAPH_LABEL_COUNT) return daily.map { formatGraphDay(it.date) }
+    val last = daily.lastIndex
+    return (0 until GRAPH_LABEL_COUNT).map { step -> formatGraphDay(daily[step * last / (GRAPH_LABEL_COUNT - 1)].date) }
 }
 
-private fun buildChartLabels(dailyPlaytime: List<DailyPlaytime>): List<String> {
-    if (dailyPlaytime.isEmpty()) return emptyList()
-    val len = dailyPlaytime.size
-    if (len <= 7) return dailyPlaytime.map { it.date.substring(5) }
-    val step = if (len <= 14) 2 else 5
-    val labels = mutableListOf<String>()
-    labels.add(dailyPlaytime.first().date.substring(5))
-    var i = step
-    while (i < len - 1) {
-        labels.add(dailyPlaytime[i].date.substring(5))
-        i += step
-    }
-    labels.add(dailyPlaytime.last().date.substring(5))
-    return labels
-}
+private fun formatGraphDay(isoDate: String): String = runCatching {
+    val date = LocalDate.parse(isoDate.take(10))
+    "${date.month.getDisplayName(TextStyle.SHORT, Locale.getDefault())} ${date.dayOfMonth}"
+}.getOrDefault(isoDate)
+
+private fun formatMemberSince(isoDate: String): String? = runCatching {
+    val date = LocalDate.parse(isoDate.take(10))
+    "${date.month.getDisplayName(TextStyle.SHORT, Locale.getDefault())} ${date.year}"
+}.getOrNull()

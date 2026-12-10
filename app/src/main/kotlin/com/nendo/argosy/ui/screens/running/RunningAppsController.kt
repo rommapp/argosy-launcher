@@ -102,6 +102,20 @@ sealed interface RunningMenuEntry {
     data object SwitchTo : RunningMenuEntry
     data class MoveTo(val target: RunningMoveTarget) : RunningMenuEntry
     data object Close : RunningMenuEntry
+    data object CloseAll : RunningMenuEntry
+}
+
+internal fun resumeOpeningIndex(taskIds: List<Int>, cameFromTaskId: Int?): Int =
+    taskIds.indexOf(cameFromTaskId).coerceAtLeast(0)
+
+internal fun resumeMenuEntries(
+    moves: List<RunningMenuEntry.MoveTo>,
+    appCount: Int
+): List<RunningMenuEntry> = buildList {
+    add(RunningMenuEntry.SwitchTo)
+    addAll(moves)
+    add(RunningMenuEntry.Close)
+    if (appCount > 1) add(RunningMenuEntry.CloseAll)
 }
 
 data class RunningMenu(val taskId: Int, val entries: List<RunningMenuEntry>, val focusIndex: Int = 0)
@@ -218,7 +232,7 @@ class RunningAppsController private constructor(
     private class Refreshed(
         val rows: List<RunningAppUi>,
         val screens: List<RunningScreenUi>,
-        val frontTaskId: Int?
+        val cameFromTaskId: Int?
     )
 
     private suspend fun refresh(duringClose: Boolean = false) {
@@ -234,7 +248,7 @@ class RunningAppsController private constructor(
                 Refreshed(
                     rows = apps.map { it.toUi(screens, snapshots[it.taskId], played[it.taskId] ?: 0L) },
                     screens = screens.orEmpty().map { RunningScreenUi(it.displayId, it.number) },
-                    frontTaskId = if (dismissOverlay != null) frontTaskOf(apps) else null
+                    cameFromTaskId = frontTaskOf(apps)
                 )
             }
         }
@@ -242,7 +256,11 @@ class RunningAppsController private constructor(
         _uiState.update { state ->
             val focusedTask = state.focusedApp?.taskId
             val kept = rows.indexOfFirst { it.taskId == focusedTask }
-            val focusedIndex = if (kept >= 0) kept else state.focusedIndex.coerceIn(0, (rows.size - 1).coerceAtLeast(0))
+            val focusedIndex = when {
+                kept >= 0 -> kept
+                state.isLoading -> resumeOpeningIndex(rows.map { it.taskId }, refreshed.cameFromTaskId)
+                else -> state.focusedIndex.coerceIn(0, (rows.size - 1).coerceAtLeast(0))
+            }
             val menu = state.menu?.takeIf { open -> rows.any { it.taskId == open.taskId } }
             state.copy(
                 apps = rows,
@@ -251,7 +269,7 @@ class RunningAppsController private constructor(
                 focusedIndex = focusedIndex,
                 menu = menu,
                 screens = refreshed.screens,
-                frontTaskId = refreshed.frontTaskId
+                frontTaskId = refreshed.cameFromTaskId.takeIf { dismissOverlay != null }
             )
         }
         player.setHasGames(rows.isNotEmpty())
@@ -484,7 +502,7 @@ class RunningAppsController private constructor(
     }
 
     private fun menuEntries(app: RunningAppUi, state: RunningAppsUiState): List<RunningMenuEntry> =
-        listOf<RunningMenuEntry>(RunningMenuEntry.SwitchTo) + moveEntries(app, state) + RunningMenuEntry.Close
+        resumeMenuEntries(moveEntries(app, state), state.apps.size)
 
     private fun moveEntries(app: RunningAppUi, state: RunningAppsUiState): List<RunningMenuEntry.MoveTo> =
         runningMoveTargets(
@@ -517,6 +535,7 @@ class RunningAppsController private constructor(
         when (val entry = menu.entries.getOrNull(actionIndex)) {
             RunningMenuEntry.SwitchTo -> switchTo(appIndex)
             RunningMenuEntry.Close -> requestClose(appIndex)
+            RunningMenuEntry.CloseAll -> requestCloseAll()
             is RunningMenuEntry.MoveTo -> moveTo(state.apps[appIndex], entry.target)
             null -> Unit
         }
@@ -583,6 +602,15 @@ class RunningAppsController private constructor(
             return InputResult.HANDLED
         }
 
+        override fun onSelect(): InputResult {
+            if (onCard) return InputResult.HANDLED
+            if (com.nendo.argosy.ui.dualscreen.selectSwapsRoles()) return InputResult.UNHANDLED
+            val state = _uiState.value
+            if (state.focusedApp == null) return InputResult.UNHANDLED
+            openMenu(state.focusedIndex)
+            return InputResult.HANDLED
+        }
+
         override fun onLongConfirm(): InputResult {
             if (onCard) return InputResult.HANDLED
             val state = _uiState.value
@@ -599,16 +627,14 @@ class RunningAppsController private constructor(
                     InputResult.handled(SoundType.BOUNDARY)
                 }
             }
-            val state = _uiState.value
-            if (state.focusedApp == null) return InputResult.UNHANDLED
-            requestClose(state.focusedIndex)
-            return InputResult.HANDLED
+            return InputResult.UNHANDLED
         }
 
         override fun onSecondaryAction(): InputResult {
             if (onCard) return InputResult.handled(SoundType.SILENT)
-            if (_uiState.value.apps.isEmpty()) return InputResult.UNHANDLED
-            requestCloseAll()
+            val state = _uiState.value
+            if (state.focusedApp == null) return InputResult.UNHANDLED
+            requestClose(state.focusedIndex)
             return InputResult.HANDLED
         }
 

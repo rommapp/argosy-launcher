@@ -113,4 +113,17 @@
     <string name="music_library_footer_swap_screens">Trocar telas</string>
     <string name="music_library_showcase_offline">Offline. Mostrando as músicas baixadas.</string>
     <string name="music_library_showcase_album_position">Álbum %1$d de %2$d</string>
+    <string name="music_library_search_button">Buscar</string>
+    <string name="music_library_search_placeholder">Buscar música</string>
+    <string name="music_library_search_back_desc">Voltar</string>
+    <string name="music_library_search_kind_all">Tudo</string>
+    <string name="music_library_search_kind_albums">Álbuns</string>
+    <string name="music_library_search_kind_artists">Artistas</string>
+    <string name="music_library_search_kind_playlists">Playlists</string>
+    <string name="music_library_search_no_results">Nenhum resultado</string>
+    <string name="music_library_search_error">Não foi possível carregar a busca</string>
+    <string name="music_library_search_retry">Tentar novamente</string>
+    <string name="music_library_contents_play">Reproduzir</string>
+    <string name="music_library_contents_shuffle">Aleatório</string>
+    <string name="music_library_contents_tracks">Faixas</string>
 </resources>

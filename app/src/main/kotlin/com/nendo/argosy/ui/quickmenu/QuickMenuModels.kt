@@ -532,6 +532,8 @@ data class QuickMenuUiState(
     val selectedOrb: QuickMenuOrb = QuickMenuOrb.RECENT,
     val focusIndices: Map<QuickMenuOrb, Int> = emptyMap(),
     val headerFocused: Set<QuickMenuOrb> = emptySet(),
+    val pillHeaders: Set<QuickMenuOrb> = emptySet(),
+    val tabsFocused: Boolean = false,
     val formFactor: QuickMenuFormFactor = QuickMenuFormFactor.LANDSCAPE,
     val isTouchMode: Boolean = false,
     val gridDensity: GridDensity = GridDensity.NORMAL,
@@ -556,9 +558,13 @@ data class QuickMenuUiState(
 
     val focusIndex: Int get() = focusIndexOf(selectedOrb)
 
-    val isHeaderFocused: Boolean get() = selectedOrb in headerFocused
+    val isHeaderFocused: Boolean get() = !tabsFocused && selectedOrb in headerFocused
 
-    val showsCursor: Boolean get() = !isTouchMode
+    val isHeaderPill: Boolean get() = selectedOrb in pillHeaders
+
+    val showsCursor: Boolean get() = !isTouchMode && !tabsFocused
+
+    val showsTabCursor: Boolean get() = !isTouchMode && tabsFocused
 
     val mini: Boolean get() = random.mini
 
@@ -582,6 +588,7 @@ data class QuickMenuUiState(
      * current pick in Random from any stop.
      */
     fun actionGame(): QuickMenuGameUi? = when {
+        tabsFocused -> null
         selectedOrb == QuickMenuOrb.RANDOM -> random.current
         isHeaderFocused -> null
         else -> focusedGame()
@@ -653,6 +660,29 @@ data class QuickMenuUiState(
     fun withHeaderFocus(orb: QuickMenuOrb): QuickMenuUiState = copy(headerFocused = headerFocused + orb)
 
     /**
+     * The state after a d-pad press, with the tab strip above the section as a stop: Up from the
+     * top of a section lands on the strip, Left and Right there change the section, Down returns.
+     * [stripReachable] is false where the strip is not above the content.
+     */
+    fun steppedWithTabs(direction: FocusStep, stripReachable: Boolean): QuickMenuUiState? {
+        if (!tabsFocused) {
+            return stepped(direction) ?: copy(tabsFocused = true).takeIf { stripReachable && direction == FocusStep.UP }
+        }
+        return when (direction) {
+            FocusStep.UP -> null
+            FocusStep.DOWN -> copy(tabsFocused = false)
+            FocusStep.LEFT -> neighbourTab(-1)
+            FocusStep.RIGHT -> neighbourTab(1)
+        }
+    }
+
+    private fun neighbourTab(delta: Int): QuickMenuUiState? {
+        val entries = QuickMenuOrb.entries
+        val target = entries.getOrNull(entries.indexOf(selectedOrb) + delta) ?: return null
+        return entering(target).copy(tabsFocused = true)
+    }
+
+    /**
      * Applies [transform] to one section and keeps that section's focus on the game it held, or
      * on the nearest index when the game is gone.
      */
@@ -679,7 +709,7 @@ data class QuickMenuUiState(
 
     fun movingSection(delta: Int): QuickMenuUiState {
         val entries = QuickMenuOrb.entries
-        return entering(entries[(entries.indexOf(selectedOrb) + delta).mod(entries.size)])
+        return entering(entries[(entries.indexOf(selectedOrb) + delta).mod(entries.size)]).copy(tabsFocused = tabsFocused)
     }
 
     /**
@@ -688,7 +718,7 @@ data class QuickMenuUiState(
      */
     fun opened(firstOpen: Boolean): QuickMenuUiState {
         val orb = if (firstOpen || selectedOrb == QuickMenuOrb.SEARCH) QuickMenuOrb.RECENT else selectedOrb
-        return entering(orb).copy(isVisible = true, picker = null, actionsMenu = null)
+        return entering(orb).copy(isVisible = true, picker = null, actionsMenu = null, tabsFocused = false)
     }
 }
 

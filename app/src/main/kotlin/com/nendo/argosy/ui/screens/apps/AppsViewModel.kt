@@ -2,8 +2,6 @@ package com.nendo.argosy.ui.screens.apps
 
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
-import android.provider.Settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nendo.argosy.DualScreenManagerHolder
@@ -42,21 +40,30 @@ import javax.inject.Inject
 data class AppUi(
     val packageName: String,
     val label: String,
-    val isHidden: Boolean = false,
     val isSystemApp: Boolean = false,
     val isOnHome: Boolean = false,
-    val isOnSecondaryHome: Boolean = false
+    val isOnSecondaryHome: Boolean = false,
+    val declaresGame: Boolean = false
 )
+
+data class SystemAppUi(val packageName: String, val label: String, val isListed: Boolean)
+
+data class SystemAppsPicker(val apps: List<SystemAppUi>, val focusIndex: Int = 0)
+
+enum class AppsHeaderButton { SYSTEM_APPS, REORDER }
 
 data class AppsUiState(
     val apps: List<AppUi> = emptyList(),
+    val gameCount: Int = 0,
     val focusedIndex: Int = 0,
+    val headerFocus: AppsHeaderButton? = null,
     val gridDensity: GridDensity = GridDensity.NORMAL,
     val isLoading: Boolean = true,
-    val showHiddenApps: Boolean = false,
     val showContextMenu: Boolean = false,
     val contextMenuFocusIndex: Int = 0,
     val reorder: ListReorder<AppUi>? = null,
+    val reorderOriginGameCount: Int = 0,
+    val systemPicker: SystemAppsPicker? = null,
     val isTouchMode: Boolean = false,
     val hasSelectedApp: Boolean = false,
     val screenWidthDp: Int = 0,
@@ -80,8 +87,6 @@ data class AppsUiState(
             if (hasSecondaryDisplay) {
                 add(AppMenuRow.Action(AppContextMenuItem.TOGGLE_SECONDARY_HOME))
             }
-            add(AppMenuRow.Action(AppContextMenuItem.TOGGLE_VISIBILITY))
-            add(AppMenuRow.Action(AppContextMenuItem.REORDER))
             add(AppMenuRow.Action(AppContextMenuItem.UNINSTALL))
         }
 }
@@ -114,10 +119,9 @@ class AppsViewModel @Inject constructor(
 
     private val sessionStateStore by lazy { com.nendo.argosy.data.preferences.SessionStateStore(context) }
 
-    private var hiddenApps: Set<String> = emptySet()
     private var visibleSystemApps: Set<String> = emptySet()
     private var secondaryHomeApps: List<String> = emptyList()
-    private var customOrder: List<String> = emptyList()
+    private var systemInventory: List<InstalledApp> = emptyList()
 
     init {
         _uiState.update { it.copy(hasSecondaryDisplay = displayAffinityHelper.hasSecondaryDisplay) }
@@ -154,44 +158,80 @@ class AppsViewModel @Inject constructor(
             _uiState.update { it.copy(isLoading = true) }
 
             val prefs = preferencesRepository.preferences.first()
-            hiddenApps = prefs.hiddenApps
             visibleSystemApps = prefs.visibleSystemApps
-            customOrder = prefs.appOrder
-
-            val showHidden = _uiState.value.showHiddenApps
             val allApps = appsRepository.getInstalledApps(includeSystemApps = true)
+            systemInventory = allApps.filter { it.isSystemApp }
 
             val homePackages = gameRepository.getBySource(GameSource.ANDROID_APP)
                 .mapNotNull { it.packageName }
                 .toSet()
 
-            val apps = allApps
-                .filter { app -> AppListFilter.isShown(app, hiddenApps, visibleSystemApps, showHidden) }
-                .let { appList -> AppListFilter.ordered(appList, customOrder) }
+            val listed = allApps.filter { app -> !app.isSystemApp || app.packageName in visibleSystemApps }
+            val (games, others) = AppListFilter.ordered(listed, prefs.appOrder).partition { app ->
+                isInGamesGroup(app.packageName, app.declaresGameCategory, prefs.gameApps, prefs.nonGameApps)
+            }
+            val apps = (games + others).map { app ->
+                app.toUi(
+                    isOnHome = app.packageName in homePackages,
+                    isOnSecondaryHome = app.packageName in secondaryHomeApps
+                )
+            }
 
             _uiState.update { state ->
+                val keptPackage = state.focusedApp?.packageName
+                val kept = apps.indexOfFirst { it.packageName == keptPackage }
                 state.copy(
-                    apps = apps.map { app ->
-                        val isHidden = app.packageName in hiddenApps ||
-                            (app.isSystemApp && app.packageName !in visibleSystemApps)
-                        app.toUi(
-                            isHidden = isHidden,
-                            isSystemApp = app.isSystemApp,
-                            isOnHome = app.packageName in homePackages,
-                            isOnSecondaryHome = app.packageName in secondaryHomeApps
-                        )
-                    },
+                    apps = apps,
+                    gameCount = games.size,
                     isLoading = false,
-                    focusedIndex = 0,
-                    reorder = null
+                    focusedIndex = if (kept >= 0) kept else state.focusedIndex.coerceIn(0, (apps.size - 1).coerceAtLeast(0)),
+                    headerFocus = state.headerFocus ?: AppsHeaderButton.SYSTEM_APPS.takeIf { apps.isEmpty() },
+                    reorder = null,
+                    systemPicker = state.systemPicker?.let { picker ->
+                        val entries = systemEntries()
+                        picker.copy(
+                            apps = entries,
+                            focusIndex = picker.focusIndex.coerceIn(0, (entries.size - 1).coerceAtLeast(0))
+                        )
+                    }
                 )
             }
         }
     }
 
-    fun toggleShowHidden() {
-        _uiState.update { it.copy(showHiddenApps = !it.showHiddenApps) }
-        loadApps()
+    private fun systemEntries(): List<SystemAppUi> = systemInventory.map { app ->
+        SystemAppUi(app.packageName, app.label, isListed = app.packageName in visibleSystemApps)
+    }
+
+    fun openSystemApps() {
+        _uiState.update { it.copy(systemPicker = SystemAppsPicker(systemEntries())) }
+        soundManager.play(SoundType.OPEN_MODAL)
+    }
+
+    fun dismissSystemApps() {
+        _uiState.update { it.copy(systemPicker = null) }
+        soundManager.play(SoundType.CLOSE_MODAL)
+    }
+
+    private fun moveSystemAppsFocus(delta: Int) {
+        _uiState.update { state ->
+            val picker = state.systemPicker ?: return@update state
+            if (picker.apps.isEmpty()) return@update state
+            state.copy(systemPicker = picker.copy(focusIndex = (picker.focusIndex + delta).mod(picker.apps.size)))
+        }
+    }
+
+    fun toggleSystemApp(index: Int) {
+        val entry = _uiState.value.systemPicker?.apps?.getOrNull(index) ?: return
+        viewModelScope.launch {
+            val listed = if (entry.isListed) visibleSystemApps - entry.packageName else visibleSystemApps + entry.packageName
+            preferencesRepository.setVisibleSystemApps(listed)
+            visibleSystemApps = listed
+            _uiState.update { state ->
+                state.copy(systemPicker = state.systemPicker?.copy(apps = systemEntries(), focusIndex = index))
+            }
+            loadApps()
+        }
     }
 
     fun launchAppAt(index: Int) {
@@ -205,6 +245,7 @@ class AppsViewModel @Inject constructor(
         _uiState.update {
             it.copy(
                 focusedIndex = index,
+                headerFocus = null,
                 showContextMenu = true,
                 contextMenuFocusIndex = 0,
                 launchableScreens = launchableScreens()
@@ -280,42 +321,14 @@ class AppsViewModel @Inject constructor(
             AppContextMenuItem.TOGGLE_SECONDARY_HOME -> {
                 toggleSecondaryHomeStatus(app.packageName)
             }
-            AppContextMenuItem.TOGGLE_VISIBILITY -> {
-                toggleAppVisibility(app.packageName, app.isHidden, app.isSystemApp)
-            }
-            AppContextMenuItem.REORDER -> {
-                enterReorderMode()
-            }
             AppContextMenuItem.UNINSTALL -> {
                 viewModelScope.launch {
                     _events.emit(AppsEvent.RequestUninstall(app.packageName))
                 }
             }
+            AppContextMenuItem.TOGGLE_VISIBILITY, AppContextMenuItem.REORDER -> Unit
         }
         dismissContextMenu()
-    }
-
-    private fun toggleAppVisibility(packageName: String, isCurrentlyHidden: Boolean, isSystemApp: Boolean) {
-        viewModelScope.launch {
-            if (isSystemApp) {
-                val newVisible = if (isCurrentlyHidden) {
-                    visibleSystemApps + packageName
-                } else {
-                    visibleSystemApps - packageName
-                }
-                preferencesRepository.setVisibleSystemApps(newVisible)
-                visibleSystemApps = newVisible
-            } else {
-                val newHidden = if (isCurrentlyHidden) {
-                    hiddenApps - packageName
-                } else {
-                    hiddenApps + packageName
-                }
-                preferencesRepository.setHiddenApps(newHidden)
-                hiddenApps = newHidden
-            }
-            loadApps()
-        }
     }
 
     private fun toggleHomeStatus(packageName: String, label: String, isCurrentlyOnHome: Boolean) {
@@ -376,33 +389,38 @@ class AppsViewModel @Inject constructor(
     private suspend fun fetchMetadataForApp(gameId: Long, packageName: String) =
         metadataFetcher.fetch(gameId, packageName)
 
-    fun handleSecondaryAction() {
+    fun toggleFocusedAppOnHome() {
         val state = _uiState.value
-        if (state.showContextMenu) return
-        if (state.isReorderMode) {
-            saveReorderAndExit()
-            return
-        }
-        enterReorderMode()
+        if (state.showContextMenu || state.isReorderMode || state.systemPicker != null) return
+        val app = state.focusedApp ?: return
+        toggleHomeStatus(app.packageName, app.label, app.isOnHome)
     }
 
     fun enterReorderMode() {
         _uiState.update { state ->
             if (state.isReorderMode) return@update state
             val reorder = ListReorder.lift(state.apps, state.focusedIndex) ?: return@update state
-            state.copy(reorder = reorder)
+            state.copy(reorder = reorder, reorderOriginGameCount = state.gameCount, headerFocus = null)
         }
     }
 
     fun saveReorderAndExit() {
-        var committed: List<AppUi>? = null
+        var committed: AppsUiState? = null
         _uiState.update { state ->
             val reorder = state.reorder ?: return@update state
-            committed = reorder.changedOrder(state.apps)
+            val changed = reorder.changedOrder(state.apps) != null || state.gameCount != state.reorderOriginGameCount
+            committed = state.takeIf { changed }
             state.copy(reorder = null)
         }
-        val apps = committed ?: return
-        saveCustomOrder(apps.map { it.packageName })
+        val saved = committed ?: return
+        val overrides = groupOverrides(saved.apps, saved.gameCount)
+        viewModelScope.launch {
+            preferencesRepository.setAppArrangement(
+                order = saved.apps.map { it.packageName },
+                gameApps = overrides.gameApps,
+                nonGameApps = overrides.nonGameApps
+            )
+        }
     }
 
     fun cancelReorderAndExit() {
@@ -411,76 +429,59 @@ class AppsViewModel @Inject constructor(
             state.copy(
                 reorder = null,
                 apps = reorder.backup,
+                gameCount = state.reorderOriginGameCount,
                 focusedIndex = reorder.originIndex
             )
-        }
-    }
-
-    private fun saveCustomOrder(order: List<String>) {
-        viewModelScope.launch {
-            preferencesRepository.setAppOrder(order)
-            customOrder = order
         }
     }
 
     fun moveAppInReorderMode(direction: FocusDirection) {
         _uiState.update { state ->
             val reorder = state.reorder ?: return@update state
-            if (state.apps.isEmpty()) return@update state
-
-            val cols = state.columnsCount
-            val total = state.apps.size
-            val current = state.focusedIndex
-
-            val targetIndex = when (direction) {
-                FocusDirection.UP -> {
-                    val target = current - cols
-                    if (target >= 0) target else current
-                }
-                FocusDirection.DOWN -> {
-                    val target = current + cols
-                    if (target < total) target else current
-                }
-                FocusDirection.LEFT -> {
-                    if (current > 0) current - 1 else current
-                }
-                FocusDirection.RIGHT -> {
-                    if (current + 1 < total) current + 1 else current
-                }
-            }
-
-            val step = reorder.moveTo(state.apps, targetIndex)
-            if (!step.moved) return@update state
-            state.copy(apps = step.items, reorder = step.reorder, focusedIndex = step.reorder.heldIndex)
+            val move = appsReorderStep(
+                heldIndex = state.focusedIndex,
+                direction = direction,
+                gameCount = state.gameCount,
+                total = state.apps.size,
+                columns = state.columnsCount
+            ) ?: return@update state
+            val step = reorder.moveTo(state.apps, move.toIndex)
+            state.copy(
+                apps = step.items,
+                reorder = step.reorder,
+                focusedIndex = step.reorder.heldIndex,
+                gameCount = move.gameCount
+            )
         }
     }
 
-    private fun moveFocus(direction: FocusDirection) {
+    private fun moveFocus(direction: FocusDirection): Boolean {
+        var moved = false
         _uiState.update { state ->
-            if (state.apps.isEmpty()) return@update state
+            val target = appsGridStep(
+                index = state.focusedIndex,
+                direction = direction,
+                gameCount = state.gameCount,
+                total = state.apps.size,
+                columns = state.columnsCount
+            )
+            moved = target != null
+            if (target == null) state else state.copy(focusedIndex = target, isTouchMode = false)
+        }
+        return moved
+    }
 
-            val cols = state.columnsCount
-            val total = state.apps.size
-            val current = state.focusedIndex
+    private fun moveHeaderFocus(delta: Int): Boolean {
+        val current = _uiState.value.headerFocus ?: return false
+        val target = AppsHeaderButton.entries.getOrNull(current.ordinal + delta) ?: return false
+        _uiState.update { it.copy(headerFocus = target) }
+        return true
+    }
 
-            val newIndex = when (direction) {
-                FocusDirection.UP -> {
-                    val target = current - cols
-                    if (target >= 0) target else current
-                }
-                FocusDirection.DOWN -> {
-                    val target = current + cols
-                    if (target < total) target else current
-                }
-                FocusDirection.LEFT -> {
-                    if (current % cols > 0) current - 1 else current
-                }
-                FocusDirection.RIGHT -> {
-                    if (current % cols < cols - 1 && current + 1 < total) current + 1 else current
-                }
-            }
-
-            state.copy(focusedIndex = newIndex, isTouchMode = false)
+    fun pressHeaderButton(button: AppsHeaderButton) {
+        when (button) {
+            AppsHeaderButton.SYSTEM_APPS -> openSystemApps()
+            AppsHeaderButton.REORDER -> enterReorderMode()
         }
     }
 
@@ -502,12 +503,24 @@ class AppsViewModel @Inject constructor(
             _uiState.update { current ->
                 val reorder = current.reorder ?: return@update current
                 val step = reorder.moveTo(current.apps, index)
-                current.copy(apps = step.items, reorder = step.reorder, focusedIndex = step.reorder.heldIndex)
+                val joinsGames = index < current.gameCount
+                val wasInGames = reorder.heldIndex < current.gameCount
+                val gameCount = current.gameCount + when {
+                    joinsGames && !wasInGames -> 1
+                    !joinsGames && wasInGames -> -1
+                    else -> 0
+                }
+                current.copy(
+                    apps = step.items,
+                    reorder = step.reorder,
+                    focusedIndex = step.reorder.heldIndex,
+                    gameCount = gameCount
+                )
             }
             return
         }
 
-        _uiState.update { it.copy(focusedIndex = index, hasSelectedApp = true, isTouchMode = true) }
+        _uiState.update { it.copy(focusedIndex = index, headerFocus = null, hasSelectedApp = true, isTouchMode = true) }
         launchAppAt(index)
     }
 
@@ -516,8 +529,10 @@ class AppsViewModel @Inject constructor(
         if (index < 0 || index >= state.apps.size) return
         if (state.isReorderMode) return
 
-        if (index != state.focusedIndex) {
-            _uiState.update { it.copy(focusedIndex = index, hasSelectedApp = true, isTouchMode = true) }
+        if (index != state.focusedIndex || state.headerFocus != null) {
+            _uiState.update {
+                it.copy(focusedIndex = index, headerFocus = null, hasSelectedApp = true, isTouchMode = true)
+            }
         }
         showContextMenu()
     }
@@ -543,69 +558,64 @@ class AppsViewModel @Inject constructor(
     }
 
     private fun InstalledApp.toUi(
-        isHidden: Boolean = false,
-        isSystemApp: Boolean = false,
         isOnHome: Boolean = false,
         isOnSecondaryHome: Boolean = false
     ) = AppUi(
         packageName = packageName,
         label = label,
-        isHidden = isHidden,
         isSystemApp = isSystemApp,
         isOnHome = isOnHome,
-        isOnSecondaryHome = isOnSecondaryHome
+        isOnSecondaryHome = isOnSecondaryHome,
+        declaresGame = declaresGameCategory
     )
 
     fun createInputHandler(
         onDrawerToggle: () -> Unit,
         onBack: () -> Unit
     ): InputHandler = object : InputHandler {
-        override fun onUp(): InputResult {
+        private fun vertical(direction: FocusDirection): InputResult {
             val state = _uiState.value
+            val delta = if (direction == FocusDirection.UP) -1 else 1
             when {
-                state.showContextMenu -> moveContextMenuFocus(-1)
-                state.isReorderMode -> moveAppInReorderMode(FocusDirection.UP)
-                else -> moveFocus(FocusDirection.UP)
+                state.systemPicker != null -> moveSystemAppsFocus(delta)
+                state.showContextMenu -> moveContextMenuFocus(delta)
+                state.isReorderMode -> moveAppInReorderMode(direction)
+                state.headerFocus != null -> {
+                    if (direction == FocusDirection.DOWN && state.apps.isNotEmpty()) {
+                        _uiState.update { it.copy(headerFocus = null) }
+                    }
+                }
+                !moveFocus(direction) && direction == FocusDirection.UP ->
+                    _uiState.update { it.copy(headerFocus = AppsHeaderButton.REORDER) }
             }
             return InputResult.HANDLED
         }
 
-        override fun onDown(): InputResult {
-            val state = _uiState.value
-            when {
-                state.showContextMenu -> moveContextMenuFocus(1)
-                state.isReorderMode -> moveAppInReorderMode(FocusDirection.DOWN)
-                else -> moveFocus(FocusDirection.DOWN)
-            }
-            return InputResult.HANDLED
-        }
+        override fun onUp(): InputResult = vertical(FocusDirection.UP)
+
+        override fun onDown(): InputResult = vertical(FocusDirection.DOWN)
 
         override fun onLeft(): InputResult {
             val state = _uiState.value
             return when {
-                state.showContextMenu -> InputResult.HANDLED
+                state.systemPicker != null || state.showContextMenu -> InputResult.HANDLED
                 state.isReorderMode -> {
                     moveAppInReorderMode(FocusDirection.LEFT)
                     InputResult.HANDLED
                 }
-                state.apps.isEmpty() -> InputResult.UNHANDLED
-                else -> {
-                    val cols = state.columnsCount.coerceAtLeast(1)
-                    if (state.focusedIndex % cols == 0) {
-                        InputResult.UNHANDLED
-                    } else {
-                        moveFocus(FocusDirection.LEFT)
-                        InputResult.HANDLED
-                    }
-                }
+                state.headerFocus != null ->
+                    if (moveHeaderFocus(-1)) InputResult.HANDLED else InputResult.UNHANDLED
+                moveFocus(FocusDirection.LEFT) -> InputResult.HANDLED
+                else -> InputResult.UNHANDLED
             }
         }
 
         override fun onRight(): InputResult {
             val state = _uiState.value
             when {
-                state.showContextMenu -> return InputResult.UNHANDLED
+                state.systemPicker != null || state.showContextMenu -> Unit
                 state.isReorderMode -> moveAppInReorderMode(FocusDirection.RIGHT)
+                state.headerFocus != null -> moveHeaderFocus(1)
                 else -> moveFocus(FocusDirection.RIGHT)
             }
             return InputResult.HANDLED
@@ -613,9 +623,13 @@ class AppsViewModel @Inject constructor(
 
         override fun onConfirm(): InputResult {
             val state = _uiState.value
+            val picker = state.systemPicker
+            val header = state.headerFocus
             when {
+                picker != null -> toggleSystemApp(picker.focusIndex)
                 state.showContextMenu -> confirmContextMenuSelection()
                 state.isReorderMode -> saveReorderAndExit()
+                header != null -> pressHeaderButton(header)
                 else -> state.focusedApp?.let { launchApp(it.packageName) }
             }
             return InputResult.HANDLED
@@ -624,6 +638,7 @@ class AppsViewModel @Inject constructor(
         override fun onBack(): InputResult {
             val state = _uiState.value
             when {
+                state.systemPicker != null -> dismissSystemApps()
                 state.showContextMenu -> dismissContextMenu()
                 state.isReorderMode -> cancelReorderAndExit()
                 else -> onBack()
@@ -632,7 +647,9 @@ class AppsViewModel @Inject constructor(
         }
 
         override fun onMenu(): InputResult {
-            if (_uiState.value.showContextMenu) {
+            val state = _uiState.value
+            if (state.systemPicker != null) return InputResult.HANDLED
+            if (state.showContextMenu) {
                 dismissContextMenu()
                 return InputResult.UNHANDLED
             }
@@ -640,36 +657,44 @@ class AppsViewModel @Inject constructor(
             return InputResult.HANDLED
         }
 
+        private val blocked: Boolean
+            get() = _uiState.value.let { it.isReorderMode || it.showContextMenu || it.systemPicker != null }
+
         override fun onSelect(): InputResult {
-            val state = _uiState.value
-            if (state.isReorderMode || state.showContextMenu) return InputResult.HANDLED
+            if (blocked) return InputResult.HANDLED
             if (com.nendo.argosy.ui.dualscreen.selectSwapsRoles()) return InputResult.UNHANDLED
+            if (_uiState.value.headerFocus != null) return InputResult.HANDLED
             showContextMenu()
             return InputResult.HANDLED
         }
 
-        override fun onLongSelect(): InputResult {
-            val state = _uiState.value
-            if (state.isReorderMode || state.showContextMenu) return InputResult.HANDLED
-            return InputResult.UNHANDLED
-        }
+        override fun onLongSelect(): InputResult =
+            if (blocked) InputResult.HANDLED else InputResult.UNHANDLED
 
         override fun onLongConfirm(): InputResult {
-            val state = _uiState.value
-            if (state.isReorderMode || state.showContextMenu) return InputResult.HANDLED
+            if (blocked || _uiState.value.headerFocus != null) return InputResult.HANDLED
             showContextMenu()
             return InputResult.HANDLED
         }
 
         override fun onSecondaryAction(): InputResult {
-            handleSecondaryAction()
+            if (_uiState.value.headerFocus == null) toggleFocusedAppOnHome()
             return InputResult.HANDLED
         }
 
-        override fun onContextMenu(): InputResult {
-            toggleShowHidden()
-            return InputResult.HANDLED
-        }
+        override fun onContextMenu(): InputResult = InputResult.HANDLED
+
+        override fun onPrevSection(): InputResult = if (blocked) InputResult.HANDLED else InputResult.UNHANDLED
+
+        override fun onNextSection(): InputResult = if (blocked) InputResult.HANDLED else InputResult.UNHANDLED
+
+        override fun onPrevTrigger(): InputResult = if (blocked) InputResult.HANDLED else InputResult.UNHANDLED
+
+        override fun onNextTrigger(): InputResult = if (blocked) InputResult.HANDLED else InputResult.UNHANDLED
+
+        override fun onLeftStickClick(): InputResult = if (blocked) InputResult.HANDLED else InputResult.UNHANDLED
+
+        override fun onRightStickClick(): InputResult = if (blocked) InputResult.HANDLED else InputResult.UNHANDLED
     }
 }
 

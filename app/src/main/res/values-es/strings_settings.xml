@@ -408,7 +408,6 @@
     <string name="settings_interface_section_recaps">Resúmenes</string>
     <string name="settings_presentation_layout_title">Diseño</string>
     <string name="settings_presentation_layout_cinematic">Cinemático</string>
-    <string name="settings_presentation_layout_journal">Diario</string>
     <string name="settings_presentation_layout_logo">Solo logotipo</string>
     <string name="settings_presentation_section_background">Fondo</string>
     <string name="settings_presentation_section_artwork">Arte</string>

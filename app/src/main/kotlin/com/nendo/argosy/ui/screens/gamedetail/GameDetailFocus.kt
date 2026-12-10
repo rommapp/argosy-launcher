@@ -1,8 +1,13 @@
 package com.nendo.argosy.ui.screens.gamedetail
 
-enum class DetailSection { OVERVIEW, SCREENSHOTS, ACHIEVEMENTS, DOCUMENTS, REVIEWS, RELATED }
+import com.nendo.argosy.ui.detail.DetailZone
+import com.nendo.argosy.ui.detail.StopMove
+import com.nendo.argosy.ui.detail.gridStopMove
+import com.nendo.argosy.ui.detail.listStopMove
+import com.nendo.argosy.ui.detail.railRowAfter
+import com.nendo.argosy.ui.detail.railRowStepped
 
-enum class DetailZone { RAIL, SECTION }
+enum class DetailSection { OVERVIEW, SCREENSHOTS, ACHIEVEMENTS, DOCUMENTS, REVIEWS, RELATED }
 
 /**
  * A focus stop of the Overview section. Stops that share a [row] sit side by side, and a lower
@@ -117,8 +122,8 @@ fun DetailFocus.moved(dx: Int, dy: Int, layout: DetailLayout): DetailFocus? {
  */
 fun DetailFocus.steppedAlongRail(delta: Int, layout: DetailLayout): DetailFocus? {
     val focus = within(layout)
-    if (layout.sections.size < 2) return null
-    val next = layout.sections[(layout.sections.indexOf(focus.section) + delta).mod(layout.sections.size)]
+    val row = railRowStepped(layout.sections.indexOf(focus.section), delta, layout.sections.size) ?: return null
+    val next = layout.sections[row]
     return DetailFocus(next, focus.zone, layout.entryIndex(next)).within(layout)
 }
 
@@ -139,9 +144,8 @@ fun DetailLayout.railFocus(section: DetailSection): DetailFocus =
 
 private fun DetailFocus.movedOnRail(dx: Int, dy: Int, layout: DetailLayout): DetailFocus? {
     if (dy != 0) {
-        val at = layout.sections.indexOf(section)
-        val next = (at + dy).coerceIn(0, layout.sections.lastIndex)
-        return if (next == at) null else layout.railFocus(layout.sections[next])
+        val next = railRowAfter(layout.sections.indexOf(section), dy, layout.sections.size) ?: return null
+        return layout.railFocus(layout.sections[next])
     }
     if (dx <= 0 || layout.stopCount(section) == 0) return null
     return copy(zone = DetailZone.SECTION, index = layout.entryIndex(section))
@@ -163,29 +167,17 @@ private fun DetailFocus.movedInOverview(dx: Int, dy: Int, stops: List<OverviewSt
     return copy(index = stops.indexOfFirst { it.row == targetRow })
 }
 
-private fun DetailFocus.movedInGrid(dx: Int, dy: Int, count: Int, columns: Int): DetailFocus? {
-    val perRow = columns.coerceAtLeast(1)
-    if (dx != 0) {
-        val column = index % perRow
-        return when {
-            dx < 0 && column == 0 -> copy(zone = DetailZone.RAIL)
-            dx > 0 && (column == perRow - 1 || index + 1 >= count) -> null
-            else -> copy(index = index + dx)
-        }
-    }
-    val target = index + dy * perRow
-    return when {
-        target in 0 until count -> copy(index = target)
-        dy > 0 && index / perRow < (count - 1) / perRow -> copy(index = count - 1)
-        else -> null
-    }
+private fun DetailFocus.after(move: StopMove): DetailFocus? = when (move) {
+    StopMove.ToRail -> copy(zone = DetailZone.RAIL)
+    StopMove.Blocked -> null
+    is StopMove.To -> copy(index = move.index)
 }
 
-private fun DetailFocus.movedInList(dx: Int, dy: Int, count: Int): DetailFocus? = when {
-    dx < 0 -> copy(zone = DetailZone.RAIL)
-    dx > 0 -> null
-    else -> (index + dy).takeIf { it in 0 until count }?.let { copy(index = it) }
-}
+private fun DetailFocus.movedInGrid(dx: Int, dy: Int, count: Int, columns: Int): DetailFocus? =
+    after(gridStopMove(index, dx, dy, count, columns))
+
+private fun DetailFocus.movedInList(dx: Int, dy: Int, count: Int): DetailFocus? =
+    after(listStopMove(index, dx, dy, count))
 
 private fun DetailFocus.movedInAchievements(dx: Int, dy: Int, layout: DetailLayout): DetailFocus? {
     val filters = ACHIEVEMENT_FILTER_STOPS

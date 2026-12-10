@@ -17,7 +17,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.text.font.FontWeight
 import com.nendo.argosy.R
+import com.nendo.argosy.ui.primitives.EnumForm
+import com.nendo.argosy.ui.quickmenu.QuickMenuGameUi
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.quickmenu.FavoritesSort
 import com.nendo.argosy.ui.quickmenu.MostPlayedRange
 import com.nendo.argosy.ui.quickmenu.QuickMenuFormFactor
@@ -38,12 +44,12 @@ private val QuickMenuTokens = ComponentDefaults.QuickMenu
 data class QuickMenuContentActions(
     val onItemTap: (Int) -> Unit,
     val onItemLongPress: (Int) -> Unit,
-    val onHeaderCycle: (Int) -> Unit,
+    val onHeaderSelect: (Int) -> Unit,
     val onHeaderOpen: () -> Unit,
+    val onHeaderForm: (QuickMenuOrb, EnumForm) -> Unit,
     val onPrimary: () -> Unit,
     val onRandomStop: (RandomStop) -> Unit,
     val onRandomHistoryTap: (Int) -> Unit,
-    val onRandomCyclePlatform: (Int) -> Unit,
     val onRandomCoverTap: () -> Unit,
     val onSearchResultTap: (Long) -> Unit
 )
@@ -84,22 +90,19 @@ fun QuickMenuContent(
                 showGlyphs = showCursor,
                 onStop = actions.onRandomStop,
                 onHistoryTap = actions.onRandomHistoryTap,
-                onCyclePlatform = actions.onRandomCyclePlatform,
                 onCoverTap = actions.onRandomCoverTap
             )
             QuickMenuOrb.MOST_PLAYED -> SplitPane(uiState, actions.onPrimary, showPrimaryButton = false) {
                 Column(modifier = Modifier.fillMaxSize()) {
                     val range = uiState.mostPlayed.range
-                    QuickMenuSectionHeader(
+                    QuickMenuEnumRow(
                         label = stringResource(R.string.ui_quick_menu_most_played_header),
-                        value = stringResource(range.labelRes),
-                        isFocused = showCursor && uiState.isHeaderFocused,
-                        showGlyph = showCursor,
+                        options = MostPlayedRange.entries.map { stringResource(it.labelRes) },
                         selectedIndex = range.ordinal,
-                        optionCount = MostPlayedRange.entries.size,
-                        onPrev = { actions.onHeaderCycle(-1) },
-                        onNext = { actions.onHeaderCycle(1) },
-                        onOpen = actions.onHeaderOpen
+                        isFocused = showCursor && uiState.isHeaderFocused,
+                        onSelect = actions.onHeaderSelect,
+                        onOpen = actions.onHeaderOpen,
+                        onForm = { actions.onHeaderForm(QuickMenuOrb.MOST_PLAYED, it) }
                     )
                     when {
                         !uiState.mostPlayed.isLoaded -> Unit
@@ -177,16 +180,22 @@ fun QuickMenuContent(
                     if (uiState.favorites.games.isEmpty()) return@header
                     val sort = uiState.favorites.sort
                     val count = uiState.favorites.count
-                    QuickMenuSectionHeader(
-                        label = pluralStringResource(R.plurals.ui_quick_menu_favorites_header_count, count, count),
-                        value = stringResource(sort.labelRes),
-                        isFocused = showCursor && uiState.isHeaderFocused,
-                        showGlyph = showCursor,
+                    val countLabel = pluralStringResource(R.plurals.ui_quick_menu_favorites_header_count, count, count)
+                    QuickMenuEnumRow(
+                        label = countLabel,
+                        options = FavoritesSort.entries.map { stringResource(it.labelRes) },
                         selectedIndex = sort.ordinal,
-                        optionCount = FavoritesSort.entries.size,
-                        onPrev = { actions.onHeaderCycle(-1) },
-                        onNext = { actions.onHeaderCycle(1) },
-                        onOpen = actions.onHeaderOpen
+                        isFocused = showCursor && uiState.isHeaderFocused,
+                        onSelect = actions.onHeaderSelect,
+                        onOpen = actions.onHeaderOpen,
+                        onForm = { actions.onHeaderForm(QuickMenuOrb.FAVORITES, it) },
+                        leading = {
+                            FocusedGameLine(
+                                game = uiState.focusedGame().takeIf { listFocused },
+                                trailingFact = countLabel,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
                     )
                 }
             ) {
@@ -291,21 +300,39 @@ private fun GridSection(
 @Composable
 private fun TopNewHeader(uiState: QuickMenuUiState) {
     val preview = uiState.preview ?: return
+    FocusedGameLine(
+        game = preview.game,
+        trailingFact = topNewReasonText(preview.reason),
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = Dimens.menuRowHeight)
+            .padding(horizontal = Dimens.spacingLg)
+    )
+}
+
+@Composable
+private fun FocusedGameLine(game: QuickMenuGameUi?, trailingFact: String, modifier: Modifier = Modifier) {
     val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens.spacingLg),
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm),
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
-            text = preview.game.title,
-            style = MaterialTheme.typography.titleMedium,
-            color = theme.textPrimary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f, fill = false)
-        )
-        QuickMenuChip(text = preview.game.platformName ?: stringResource(R.string.ui_quick_menu_row_platform_unknown))
-        QuickMenuChip(text = topNewReasonText(preview.reason), tone = ChipTone.ACCENT)
+        if (game != null) {
+            Text(
+                text = game.title,
+                style = type.row.copy(fontWeight = FontWeight.Bold),
+                color = theme.textPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false)
+            )
+            listOfNotNull(game.platformName, game.year?.toString()).forEach { fact ->
+                Text(text = fact, style = type.fact, color = theme.textSecondary, maxLines = 1)
+            }
+        }
+        Spacer(modifier = Modifier.weight(1f))
+        Text(text = trailingFact, style = type.fact, color = theme.textSecondary, maxLines = 1)
     }
 }

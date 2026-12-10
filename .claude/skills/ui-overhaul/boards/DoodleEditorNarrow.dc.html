@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Doodle editor, narrow</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Victor+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 960px; height: 720px; position: relative; overflow: hidden; background: linear-gradient(135deg, #10131B 0%, #07080A 100%); color: #F2F3F5; font-family: 'Hanken Grotesk',system-ui, sans-serif; box-sizing: border-box; padding: 22px 28px 0 28px; display: flex; flex-direction: column">
+
+<div style="display: flex; align-items: center; justify-content: space-between; height: 654px; flex: none">
+
+<div style="display: flex; flex-direction: column; width: 180px; height: 512px; flex: none">
+
+<div style="display: flex; align-items: center; gap: 12px; height: 16px; flex: none">
+<span style="font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.08em; color: rgba(242,243,245,0.7); white-space: nowrap">TOOL</span>
+<div style="flex: 1 1 0; height: 1px; background: rgba(255,255,255,0.1)"></div>
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" style="flex: none"><circle cx="9" cy="3.5" r="3" fill="rgba(242,243,245,0.3)"></circle><circle cx="3.5" cy="9" r="3" fill="#F2F3F5"></circle><circle cx="14.5" cy="9" r="3" fill="rgba(242,243,245,0.3)"></circle><circle cx="9" cy="14.5" r="3" fill="rgba(242,243,245,0.3)"></circle></svg></div>
+
+<div style="display: flex; flex-direction: column; gap: 8px; margin-top: 12px; flex: none">
+<div style="display: flex; align-items: center; gap: 14px; height: 64px; flex: none; box-sizing: border-box; padding: 0 16px; border-radius: 10px; background: #343A48">
+<svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="#F2F3F5" style="flex: none"><path d="M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z"></path></svg>
+<span style="flex: 1 1 0; font-size: 18px; line-height: 24px; font-weight: 700">Pen</span>
+<span style="width: 8px; height: 8px; flex: none; border-radius: 4px; background: {{accent}}"></span>
+</div>
+<div style="display: flex; align-items: center; gap: 14px; height: 64px; flex: none; box-sizing: border-box; padding: 0 16px; border-radius: 10px; background: #14161C">
+<svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="rgba(242,243,245,0.85)" style="flex: none"><path d="M19,3A2,2 0 0,0 17,5C17,5.28 17.06,5.55 17.17,5.8L5.8,17.17C5.55,17.06 5.28,17 5,17A2,2 0 0,0 3,19A2,2 0 0,0 5,21A2,2 0 0,0 7,19C7,18.72 6.94,18.45 6.83,18.2L18.2,6.83C18.45,6.94 18.72,7 19,7A2,2 0 0,0 21,5A2,2 0 0,0 19,3Z"></path></svg>
+<span style="flex: 1 1 0; font-size: 18px; line-height: 24px; font-weight: 600; color: rgba(242,243,245,0.85)">Line</span>
+</div>
+<div style="display: flex; align-items: center; gap: 14px; height: 64px; flex: none; box-sizing: border-box; padding: 0 16px; border-radius: 10px; background: #14161C">
+<svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="rgba(242,243,245,0.85)" style="flex: none"><path d="M19,11.5C19,11.5 17,13.67 17,15A2,2 0 0,0 19,17A2,2 0 0,0 21,15C21,13.67 19,11.5 19,11.5M5.21,10L10,5.21L14.79,10M16.56,8.94L7.62,0L6.21,1.41L8.59,3.79L3.44,8.94C2.85,9.5 2.85,10.47 3.44,11.06L8.94,16.56C9.23,16.85 9.62,17 10,17C10.38,17 10.77,16.85 11.06,16.56L16.56,11.06C17.15,10.47 17.15,9.5 16.56,8.94Z"></path></svg>
+<span style="flex: 1 1 0; font-size: 18px; line-height: 24px; font-weight: 600; color: rgba(242,243,245,0.85)">Fill</span>
+</div>
+</div>
+
+<div style="display: flex; align-items: center; gap: 12px; height: 16px; flex: none; margin-top: 28px">
+<span style="font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.08em; color: rgba(242,243,245,0.7); white-space: nowrap">CANVAS</span>
+<div style="flex: 1 1 0; height: 1px; background: rgba(255,255,255,0.1)"></div>
+</div>
+
+<div style="display: flex; align-items: center; height: 44px; flex: none; margin-top: 12px; box-sizing: border-box; padding: 2px; border-radius: 8px; background: #1D2029">
+<div style="display: flex; align-items: center; justify-content: center; flex: 1 1 0; height: 40px; border-radius: 6px; background: {{accent}}; font-family: 'Victor Mono', monospace; font-size: 15px; font-weight: 500; color: #05221B">16</div>
+<div style="display: flex; align-items: center; justify-content: center; flex: 1 1 0; height: 40px; border-radius: 6px; font-family: 'Victor Mono', monospace; font-size: 15px; color: rgba(242,243,245,0.85)">32</div>
+<div style="display: flex; align-items: center; justify-content: center; flex: 1 1 0; height: 40px; border-radius: 6px; font-family: 'Victor Mono', monospace; font-size: 15px; color: rgba(242,243,245,0.85)">64</div>
+</div>
+
+<div style="flex: 1 1 0"></div>
+
+<div style="display: flex; align-items: center; gap: 8px; height: 56px; flex: none">
+<div style="display: flex; align-items: center; justify-content: center; gap: 6px; flex: 1 1 0; height: 56px; border-radius: 10px; background: #14161C; font-size: 15px; font-weight: 600">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="#F2F3F5" style="flex: none"><path d="M12.5,8C9.85,8 7.45,9 5.6,10.6L2,7V16H11L7.38,12.38C8.77,11.22 10.54,10.5 12.5,10.5C16.04,10.5 19.05,12.81 20.1,16L22.47,15.22C21.08,11.03 17.15,8 12.5,8Z"></path></svg>Undo</div>
+<div style="display: flex; align-items: center; justify-content: center; gap: 6px; flex: 1 1 0; height: 56px; border-radius: 10px; background: #14161C; font-size: 15px; font-weight: 600; opacity: 0.4">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="#F2F3F5" style="flex: none"><path d="M18.4,10.6C16.55,9 14.15,8 11.5,8C6.85,8 2.92,11.03 1.54,15.22L3.9,16C4.95,12.81 7.95,10.5 11.5,10.5C13.45,10.5 15.23,11.22 16.62,12.38L13,16H22V7L18.4,10.6Z"></path></svg>Redo</div>
+</div>
+
+</div>
+
+<svg aria-hidden="true" width="512" height="512" viewBox="0 0 16 16" shape-rendering="crispEdges" style="display: block; flex: none; border-radius: 8px; background: #FFFFFF; box-shadow: 0 2px 10px rgba(7,8,10,0.5)">
+<rect x="5" y="2" width="6" height="1" fill="#E53935"></rect>
+<rect x="3" y="3" width="10" height="1" fill="#E53935"></rect>
+<rect x="2" y="4" width="12" height="3" fill="#E53935"></rect>
+<rect x="2" y="7" width="12" height="1" fill="#000000"></rect>
+<rect x="2" y="8" width="12" height="3" fill="#9E9E9E"></rect>
+<rect x="3" y="11" width="10" height="1" fill="#9E9E9E"></rect>
+<rect x="5" y="12" width="6" height="1" fill="#9E9E9E"></rect>
+<rect x="6" y="6" width="4" height="3" fill="#000000"></rect>
+<rect x="7" y="7" width="2" height="1" fill="#FFFFFF"></rect>
+<g stroke="#E0E0E0" stroke-width="0.03" shape-rendering="geometricPrecision">
+<path d="M1,0V16M2,0V16M3,0V16M4,0V16M5,0V16M6,0V16M7,0V16M8,0V16M9,0V16M10,0V16M11,0V16M12,0V16M13,0V16M14,0V16M15,0V16"></path>
+<path d="M0,1H16M0,2H16M0,3H16M0,4H16M0,5H16M0,6H16M0,7H16M0,8H16M0,9H16M0,10H16M0,11H16M0,12H16M0,13H16M0,14H16M0,15H16"></path>
+</g>
+<rect x="11.06" y="1.06" width="0.88" height="0.88" fill="none" stroke="#000000" stroke-width="0.12" shape-rendering="geometricPrecision"></rect>
+<rect x="11.15" y="1.15" width="0.7" height="0.7" fill="none" stroke="#FFFFFF" stroke-width="0.05" shape-rendering="geometricPrecision"></rect>
+</svg>
+
+<div style="display: flex; flex-direction: column; width: 180px; height: 512px; flex: none">
+
+<div style="display: flex; align-items: center; gap: 12px; height: 16px; flex: none">
+<span style="font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.08em; color: rgba(242,243,245,0.7); white-space: nowrap">COLOR</span>
+<div style="flex: 1 1 0; height: 1px; background: rgba(255,255,255,0.1)"></div>
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" style="flex: none"><circle cx="9" cy="3.5" r="3" fill="#F2F3F5"></circle><circle cx="3.5" cy="9" r="3" fill="rgba(242,243,245,0.3)"></circle><circle cx="14.5" cy="9" r="3" fill="rgba(242,243,245,0.3)"></circle><circle cx="9" cy="14.5" r="3" fill="rgba(242,243,245,0.3)"></circle></svg>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(4, 36px); gap: 12px; margin-top: 12px; flex: none">
+<div style="height: 36px; border-radius: 8px; background: #FFFFFF"></div>
+<div style="height: 36px; border-radius: 8px; background: #000000; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.2)"></div>
+<div style="height: 36px; border-radius: 8px; background: #9E9E9E"></div>
+<div style="display: flex; align-items: center; justify-content: center; height: 36px; border-radius: 8px; background: #E53935"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z"></path></svg></div>
+<div style="height: 36px; border-radius: 8px; background: #FB8C00"></div>
+<div style="height: 36px; border-radius: 8px; background: #FDD835"></div>
+<div style="height: 36px; border-radius: 8px; background: #43A047"></div>
+<div style="height: 36px; border-radius: 8px; background: #00ACC1"></div>
+<div style="height: 36px; border-radius: 8px; background: #64B5F6"></div>
+<div style="height: 36px; border-radius: 8px; background: #1E88E5"></div>
+<div style="height: 36px; border-radius: 8px; background: #8E24AA"></div>
+<div style="height: 36px; border-radius: 8px; background: #D81B60"></div>
+<div style="height: 36px; border-radius: 8px; background: #F48FB1"></div>
+<div style="height: 36px; border-radius: 8px; background: #6D4C41"></div>
+<div style="height: 36px; border-radius: 8px; background: #9CCC65"></div>
+<div style="height: 36px; border-radius: 8px; background: #FFCC99"></div>
+</div>
+
+<div style="display: flex; align-items: center; gap: 12px; height: 56px; flex: none; margin-top: 20px; box-sizing: border-box; padding: 0 14px; border-radius: 10px; background: #14161C">
+<span style="width: 28px; height: 28px; flex: none; border-radius: 6px; background: #E53935"></span>
+<span style="flex: 1 1 0; font-size: 15px; line-height: 20px; font-weight: 600">Red</span>
+</div>
+
+<div style="flex: 1 1 0"></div>
+
+<div style="display: flex; align-items: center; justify-content: center; gap: 10px; height: 56px; flex: none; border-radius: 10px; background: {{accent}}; color: #05221B; font-size: 16px; line-height: 20px; font-weight: 700"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="#05221B" style="flex: none"><rect x="2" y="3" width="14" height="2.4" rx="1.2"></rect><rect x="2" y="7.8" width="14" height="2.4" rx="1.2"></rect><rect x="2" y="12.6" width="14" height="2.4" rx="1.2"></rect></svg>Done</div>
+
+</div>
+
+</div>
+
+<div style="display: flex; align-items: center; justify-content: flex-end; gap: 20px; height: 44px; flex: none">
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#5FD4B8","options":["#5FD4B8","#8FB4FF","#F2B45A","#F29BB4"]},"$preview":{"width":960,"height":720}}'>
+class Component extends DCLogic {
+renderVals() {
+return { accent: this.props.accent ?? '#5FD4B8' };
+}
+}
+</script>
+</body>
+</html>

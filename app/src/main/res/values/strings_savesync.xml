@@ -246,12 +246,53 @@
     </plurals>
 
     <!-- Title of the screen listing every game's saves and their sync state. "Save" is a noun. -->
-    <string name="savesync_screen_title">Save Sync</string>
+    <string name="savesync_screen_title">Saves</string>
     <!-- Header button: asks the server for saves this device has not seen yet. Verb phrase.
          "RomM" is the server software's name; leave it untranslated. -->
     <string name="savesync_action_scan">Scan RomM</string>
-    <!-- Header status when saves disagree between this device and the server. %1$d is how many. -->
-    <string name="savesync_verdict_conflicts">Conflicts: %1$d</string>
+    <!-- Header status when one save disagrees between this device and the server. -->
+    <string name="savesync_verdict_conflict_one">1 conflict</string>
+    <!-- The same status for several. %1$d is how many, always more than one. -->
+    <string name="savesync_verdict_conflicts_many">%1$d conflicts</string>
+    <!-- Beside that status: how many games have every save matching the server. -->
+    <string name="savesync_verdict_synced_count">%1$d synced</string>
+    <!-- Group label over saves the player has to choose between. Noun. -->
+    <string name="savesync_group_conflict">Conflict</string>
+    <!-- Group label over saves being uploaded or downloaded. -->
+    <string name="savesync_group_in_progress">In Progress</string>
+    <!-- Group label over games whose saves all match the server. Adjective. -->
+    <string name="savesync_group_synced">Synced</string>
+    <!-- Group label over the games list when some saves do not match the server yet. -->
+    <string name="savesync_group_games">Games</string>
+    <string name="savesync_group_counted" translatable="false">%1$s &#183; %2$d</string>
+    <!-- Line under a game with one save not yet sent to the server. "Upload" is a verb. -->
+    <string name="savesync_row_waiting_one">Waiting to upload</string>
+    <!-- The same line for several saves. %1$d is how many, always more than one. -->
+    <string name="savesync_row_waiting_many">%1$d saves waiting to upload</string>
+    <!-- Line under a game whose save changed on two devices. "Sync" is a noun. -->
+    <string name="savesync_row_conflict">Saved on two devices since the last sync</string>
+    <!-- Line under a game with no save. "Saves" is a plural noun. -->
+    <string name="savesync_row_none">No saves</string>
+    <!-- Line under a game whose server save is newer than this device's. "Save" is a noun. -->
+    <string name="savesync_row_server_newer">Newer save on the server</string>
+    <!-- Line under a synced game last saved on the handheld in use. %1$s is how long ago. -->
+    <string name="savesync_row_last_saved_this">Last saved on this device, %1$s</string>
+    <!-- The same line for another device. %1$s is its name, %2$s how long ago. -->
+    <string name="savesync_row_last_saved_device">Last saved on %1$s, %2$s</string>
+    <!-- The same line when the server did not name the device. %1$s is how long ago. -->
+    <string name="savesync_row_last_saved">Last saved %1$s</string>
+    <!-- Trailing fact on a game with several named lines of saves. %1$d is more than one. -->
+    <string name="savesync_row_playthroughs">%1$d playthroughs</string>
+    <!-- State of one playthrough whose save matches the server, when no time is known. -->
+    <string name="savesync_slot_synced">Synced</string>
+    <!-- State of one side of a save the player has to choose between. Noun. -->
+    <string name="savesync_slot_conflict">Conflict</string>
+    <!-- The side of a disagreeing save on the handheld in use. %1$s is how long ago it was saved. -->
+    <string name="savesync_conflict_this">This device, %1$s</string>
+    <!-- The other side. %1$s is the device or "Server", %2$s how long ago it was saved. -->
+    <string name="savesync_conflict_other">%1$s, %2$s</string>
+    <!-- Name shown for the playthrough a game saves to on its own. Adjective used as a name. -->
+    <string name="savesync_playthrough_main">Main</string>
     <!-- Header status while saves are being uploaded or downloaded. -->
     <string name="savesync_verdict_syncing">Syncing</string>
     <!-- Header status when every save matches the server. Adjective phrase. -->

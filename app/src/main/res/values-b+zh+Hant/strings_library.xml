@@ -149,6 +149,13 @@
     <string name="library_apps_menu_hide">隱藏</string>
     <string name="library_apps_menu_reorder">重新排序應用程式</string>
     <string name="library_apps_menu_uninstall">解除安裝</string>
+    <string name="library_apps_group_games">Games</string>
+    <string name="library_apps_group_apps">Apps</string>
+    <string name="library_apps_header_system_apps">System Apps</string>
+    <string name="library_apps_system_title">System Apps</string>
+    <string name="library_apps_system_empty">No system apps found</string>
+    <string name="library_apps_hint_add_to_home">Add to Home</string>
+    <string name="library_apps_hint_remove_from_home">Remove from Home</string>
 
     <string name="library_search_placeholder_games_and_media">搜尋遊戲與媒體...</string>
     <string name="library_search_placeholder_games">搜尋遊戲...</string>

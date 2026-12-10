@@ -20,6 +20,11 @@
     <string name="dual_dashboard_rail_trophies">ट्रॉफ़ी</string>
     <string name="dual_dashboard_rail_manual">मैनुअल</string>
     <string name="dual_dashboard_rail_guide">गाइड</string>
+    <string name="dual_dashboard_rail_device">Device</string>
+    <string name="dual_dashboard_device_screen">Screen %1$d</string>
+    <string name="dual_dashboard_device_brightness">Brightness</string>
+    <string name="dual_dashboard_device_volume">Volume</string>
+    <string name="dual_dashboard_device_level">%1$d%%</string>
     <string name="dual_dashboard_rail_cheats">चीट्स</string>
     <string name="dual_dashboard_rail_settings">सेटिंग्स</string>
     <string name="dual_dashboard_rail_quit">बंद करें</string>
@@ -487,7 +492,5 @@
     <string name="dual_showcase_running_in">%1$s में चल रहा है</string>
     <string name="dual_showcase_saving">सेव हो रहा है</string>
     <string name="dual_showcase_running_with_time">%1$s से चल रहा है</string>
-    <string name="dual_showcase_journey_header">आपकी यात्रा</string>
-    <string name="dual_showcase_journey_main">मुख्य कहानी %1$s</string>
     <string name="dual_showcase_completionist">कंप्लीशनिस्ट %1$s</string>
 </resources>

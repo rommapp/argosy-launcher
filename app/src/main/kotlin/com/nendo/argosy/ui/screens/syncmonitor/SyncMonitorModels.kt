@@ -71,10 +71,21 @@ data class SyncMonitorUiState(
     val isHeaderFocused: Boolean get() = headerFocused || rows.isEmpty()
 
     /**
-     * The lazy list index of the focused row, past the header item of the disabled group.
+     * The lazy list index of the focused row, past the header item of each group above it.
      */
     val focusedListIndex: Int
-        get() = if (focusedIndex >= enabledRows.size && disabledRows.isNotEmpty()) focusedIndex + 1 else focusedIndex
+        get() {
+            val enabledHeader = if (enabledRows.isNotEmpty()) 1 else 0
+            val disabledHeader = if (focusedIndex >= enabledRows.size && disabledRows.isNotEmpty()) 1 else 0
+            return focusedIndex + enabledHeader + disabledHeader
+        }
+
+    val isSettled: Boolean
+        get() = !isSyncing && enabledRows.none {
+            it.state == PlatformSyncState.FAILED ||
+                it.state == PlatformSyncState.QUEUED ||
+                it.state == PlatformSyncState.SYNCING
+        }
 
     val activeIndex: Int
         get() = rows.indexOfFirst { it.state == PlatformSyncState.SYNCING }

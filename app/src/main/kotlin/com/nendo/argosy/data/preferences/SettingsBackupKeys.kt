@@ -112,6 +112,8 @@ object SettingsBackupKeys {
      */
     private val APP_SHELVES = listOf(
         SettingsBackupKey("app_order", SettingsBackupType.STRING),
+        SettingsBackupKey("game_apps", SettingsBackupType.STRING),
+        SettingsBackupKey("non_game_apps", SettingsBackupType.STRING),
         SettingsBackupKey("hidden_apps", SettingsBackupType.STRING),
         SettingsBackupKey("visible_system_apps", SettingsBackupType.STRING),
         SettingsBackupKey("secondary_home_apps", SettingsBackupType.STRING)

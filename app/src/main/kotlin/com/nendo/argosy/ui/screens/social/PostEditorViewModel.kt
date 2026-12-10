@@ -4,7 +4,9 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nendo.argosy.data.repository.GameRepository
+import com.nendo.argosy.data.social.SocialConnectionState
 import com.nendo.argosy.data.social.SocialRepository
+import com.nendo.argosy.data.social.SocialUser
 import com.nendo.argosy.ui.screens.doodle.GamePickerItem
 import com.nendo.argosy.ui.screens.doodle.toGamePickerItems
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -21,15 +23,17 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 enum class PostEditorSection {
-    BODY, GAME, VISIBILITY, DOODLE
+    BODY, GAME, VISIBILITY, DISCARD, POST, DOODLE
 }
 
 data class PostEditorUiState(
     val body: String = "",
+    val author: SocialUser? = null,
     val currentSection: PostEditorSection = PostEditorSection.BODY,
     val linkedGameId: Int? = null,
     val linkedGameTitle: String? = null,
     val linkedGameCoverPath: String? = null,
+    val linkedGamePlayMinutes: Int = 0,
     val isPublic: Boolean = false,
     val isPosting: Boolean = false,
     val showPostConfirm: Boolean = false,
@@ -48,6 +52,7 @@ data class PostEditorUiState(
     val hasContent: Boolean get() = body.isNotBlank() || linkedGameId != null || doodleData != null
     val showVisibility: Boolean get() = linkedGameId != null
     val hasDoodle: Boolean get() = doodleData != null
+    val anyModal: Boolean get() = showGamePicker || showPostConfirm || showDiscardDialog
 }
 
 sealed class PostEditorEvent {
@@ -57,7 +62,8 @@ sealed class PostEditorEvent {
 
 private const val TAG = "PostEditorViewModel"
 private const val SEARCH_DEBOUNCE_MS = 300L
-private const val MAX_BODY_LENGTH = 2000
+const val POST_BODY_MAX_LENGTH = 2000
+private const val KEEP_EDITING_INDEX = 1
 
 @HiltViewModel
 class PostEditorViewModel @Inject constructor(
@@ -72,53 +78,33 @@ class PostEditorViewModel @Inject constructor(
     val events = _events.asSharedFlow()
 
     private var gameSearchJob: Job? = null
+    private var lastBodySection: PostEditorSection = PostEditorSection.BODY
+
+    init {
+        viewModelScope.launch {
+            socialRepository.connectionState.collect { connection ->
+                _uiState.update { it.copy(author = (connection as? SocialConnectionState.Connected)?.user) }
+            }
+        }
+    }
 
     fun setBody(text: String) {
-        if (text.length <= MAX_BODY_LENGTH) {
+        if (text.length <= POST_BODY_MAX_LENGTH) {
             _uiState.update { it.copy(body = text) }
         }
     }
 
-    private var lastLeftColumnSection: PostEditorSection = PostEditorSection.BODY
-
-    private fun leftColumnSections(): List<PostEditorSection> = buildList {
-        add(PostEditorSection.BODY)
-        add(PostEditorSection.GAME)
-        if (_uiState.value.showVisibility) add(PostEditorSection.VISIBILITY)
-    }
-
-    fun nextSection() {
+    fun moveSection(direction: NavDirection) {
         _uiState.update { state ->
-            if (state.currentSection == PostEditorSection.DOODLE) return@update state
-            val sections = leftColumnSections()
-            val currentIndex = sections.indexOf(state.currentSection)
-            val next = sections.getOrElse(currentIndex + 1) { sections.last() }
-            lastLeftColumnSection = next
+            val next = postEditorNavigate(state.currentSection, direction, state.showVisibility, lastBodySection)
+            if (next != PostEditorSection.DOODLE) lastBodySection = next
             state.copy(currentSection = next)
         }
     }
 
-    fun previousSection() {
-        _uiState.update { state ->
-            if (state.currentSection == PostEditorSection.DOODLE) return@update state
-            val sections = leftColumnSections()
-            val currentIndex = sections.indexOf(state.currentSection)
-            val prev = sections.getOrElse(currentIndex - 1) { sections.first() }
-            lastLeftColumnSection = prev
-            state.copy(currentSection = prev)
-        }
-    }
-
-    fun focusDoodle() {
-        val current = _uiState.value.currentSection
-        if (current != PostEditorSection.DOODLE) {
-            lastLeftColumnSection = current
-        }
-        _uiState.update { it.copy(currentSection = PostEditorSection.DOODLE) }
-    }
-
-    fun focusFromDoodle() {
-        _uiState.update { it.copy(currentSection = lastLeftColumnSection) }
+    fun focusSection(section: PostEditorSection) {
+        if (section != PostEditorSection.DOODLE) lastBodySection = section
+        _uiState.update { it.copy(currentSection = section) }
     }
 
     fun togglePublic() {
@@ -185,13 +171,7 @@ class PostEditorViewModel @Inject constructor(
             return
         }
         val item = state.gamePickerResults.getOrNull(state.gamePickerFocusIndex - 1) ?: return
-        _uiState.update {
-            it.copy(
-                linkedGameId = item.igdbId,
-                linkedGameTitle = item.title,
-                linkedGameCoverPath = item.coverPath
-            )
-        }
+        setLinkedGame(item.igdbId, item.title, item.coverPath)
         hideGamePicker()
     }
 
@@ -200,8 +180,14 @@ class PostEditorViewModel @Inject constructor(
             it.copy(
                 linkedGameId = gameId,
                 linkedGameTitle = gameTitle,
-                linkedGameCoverPath = gameCoverPath
+                linkedGameCoverPath = gameCoverPath,
+                linkedGamePlayMinutes = 0
             )
+        }
+        if (gameId == null) return
+        viewModelScope.launch {
+            val minutes = gameRepository.getByIgdbId(gameId.toLong())?.playTimeMinutes ?: 0
+            _uiState.update { if (it.linkedGameId == gameId) it.copy(linkedGamePlayMinutes = minutes) else it }
         }
     }
 
@@ -211,6 +197,7 @@ class PostEditorViewModel @Inject constructor(
                 linkedGameId = null,
                 linkedGameTitle = null,
                 linkedGameCoverPath = null,
+                linkedGamePlayMinutes = 0,
                 isPublic = false
             )
         }
@@ -239,7 +226,7 @@ class PostEditorViewModel @Inject constructor(
     }
 
     fun showDiscardDialog() {
-        _uiState.update { it.copy(showDiscardDialog = true, discardFocusIndex = 0) }
+        _uiState.update { it.copy(showDiscardDialog = true, discardFocusIndex = KEEP_EDITING_INDEX) }
     }
 
     fun hideDiscardDialog() {

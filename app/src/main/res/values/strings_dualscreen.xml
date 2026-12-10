@@ -53,6 +53,15 @@
     <string name="dual_dashboard_rail_manual">Manual</string>
     <!-- Rail entry that opens the game's walkthrough. Noun. Keep very short. -->
     <string name="dual_dashboard_rail_guide">Guide</string>
+    <!-- Rail entry and page title for per-screen brightness and volume. Noun. Keep very short. -->
+    <string name="dual_dashboard_rail_device">Device</string>
+    <!-- Header of one screen's card on that page. %1$d is the screen's number, as on the Screen Layout map. -->
+    <string name="dual_dashboard_device_screen">Screen %1$d</string>
+    <string name="dual_dashboard_device_brightness">Brightness</string>
+    <!-- Speaker loudness of one screen. Noun. -->
+    <string name="dual_dashboard_device_volume">Volume</string>
+    <!-- A brightness or volume level as a percent. -->
+    <string name="dual_dashboard_device_level">%1$d%%</string>
     <!-- Rail entry that opens the cheat list on the game's screen. Noun, plural. Keep very short. -->
     <string name="dual_dashboard_rail_cheats">Cheats</string>
     <!-- Rail entry that opens the running game's settings on the game's screen. Noun, plural.
@@ -993,9 +1002,5 @@
     <string name="dual_showcase_saving">Saving</string>
     <!-- Same line with this run's play time. %1$s is a duration such as "1h 12m". -->
     <string name="dual_showcase_running_with_time">Running %1$s</string>
-    <!-- Header of the progress card on the presentation screen's journal layout. -->
-    <string name="dual_showcase_journey_header">Your journey</string>
-    <!-- Right side of that card: how long the main story takes, e.g. "Main story 13h". -->
-    <string name="dual_showcase_journey_main">Main story %1$s</string>
     <string name="dual_showcase_completionist">Completionist %1$s</string>
 </resources>

@@ -375,7 +375,6 @@
     <string name="settings_interface_section_recaps">回顧</string>
     <string name="settings_presentation_layout_title">版面</string>
     <string name="settings_presentation_layout_cinematic">影院</string>
-    <string name="settings_presentation_layout_journal">日誌</string>
     <string name="settings_presentation_layout_logo">僅標誌</string>
     <string name="settings_presentation_section_background">背景</string>
     <string name="settings_presentation_section_artwork">封面圖</string>

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>L3 menu, Favorites, conformed</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Victor+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.tab{display:flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:10px;font-size:15px;font-weight:600;color:rgba(242,243,245,0.85)}
+.tab i{width:14px;height:14px;border-radius:4px;background:#5B6272}
+.tab.on{background:#1D2029;font-weight:700;color:#F2F3F5}
+.tab.on i{background:#C9CEDA}
+.c{height:206px;border-radius:10px;position:relative;overflow:hidden;opacity:.82}
+.c b{position:absolute;left:8px;top:8px;font-family:'Victor Mono',monospace;font-weight:400;font-size:12px;padding:3px 6px;border-radius:5px;background:rgba(8,9,12,.78)}
+</style>
+</helmet>
+<div style="width: 1280px; height: 720px; position: relative; overflow: hidden; background: linear-gradient(135deg, #10131B 0%, #07080A 100%); color: #F2F3F5; font-family: 'Hanken Grotesk', system-ui, sans-serif">
+
+<div style="position: absolute; left: 40px; right: 40px; top: 20px; display: flex; justify-content: space-between; align-items: center">
+<div style="display: flex; align-items: center; gap: 4px">
+<span class="tab"><i></i>Search</span>
+<span class="tab"><i></i>Random</span>
+<span class="tab"><i></i>Most played</span>
+<span class="tab"><i></i>Top new</span>
+<span class="tab"><i></i>Recent</span>
+<span class="tab on"><i></i>Favorites</span>
+</div>
+<div style="display: flex; align-items: center; gap: 14px; padding: 9px 16px; border-radius: 999px; background: #101218; font-size: 14px; font-weight: 600">
+<span>8:14</span>
+<span style="color: rgba(242,243,245,0.85)">80%</span>
+</div>
+</div>
+
+<div style="position: absolute; left: 40px; right: 40px; top: 80px; display: flex; align-items: center; justify-content: space-between; height: 40px">
+<div style="display: flex; align-items: baseline; gap: 14px">
+<span style="font-size: 20px; font-weight: 700">Emberfall: Ocarina of Dusk</span>
+<span style="font-family: 'Victor Mono', monospace; font-size: 13px; font-weight: 400; color: rgba(242,243,245,0.85)">Switch 2 · 2026 · not downloaded · 14.2 GB</span>
+</div>
+<div style="display: flex; align-items: center; gap: 10px">
+<span style="font-family: 'Victor Mono', monospace; font-size: 13px; font-weight: 400; color: rgba(242,243,245,0.85)">44 favorites</span>
+<div style="display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: #08090C">
+<span style="height: 30px; display: flex; align-items: center; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 700; background: #2B2F3B">Recently added</span>
+<span style="height: 30px; display: flex; align-items: center; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 600; color: rgba(242,243,245,0.85)">A–Z</span>
+<span style="height: 30px; display: flex; align-items: center; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 600; color: rgba(242,243,245,0.85)">Last played</span>
+</div>
+</div>
+</div>
+
+<div style="position: absolute; left: 40px; top: 136px; width: 1200px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 12px">
+<div class="c" style="background: #3F6B4A; opacity: 1; transform: scale(1.06); box-shadow: 0 14px 30px rgba(0,0,0,0.6)"><b>Switch 2</b></div>
+<div class="c" style="background: #3A2440"><b>PS2</b></div>
+<div style="height: 206px; border-radius: 10px 10px 22px 10px; box-sizing: border-box; padding: 10px; background: #6E7482; opacity: 0.82; display: flex; flex-direction: column; justify-content: flex-end">
+<div style="height: 104px; border-radius: 6px; background: #D9DCE3; box-sizing: border-box; padding: 10px; display: flex; flex-direction: column; justify-content: center; gap: 6px">
+<span style="font-family: 'Victor Mono', monospace; font-size: 13px; font-weight: 400; color: #3A3F4B">3DO</span>
+<span style="font-size: 14px; line-height: 1.15; font-weight: 700; color: #14161C">Off-World Courier</span>
+</div>
+</div>
+<div class="c" style="background: #2F5A6B"><b>PS1</b></div>
+<div class="c" style="background: #5A6B2F"><b>DC</b></div>
+<div class="c" style="background: #C9862F"><b>3DS</b></div>
+<div class="c" style="background: #2F4E8A"><b>N64</b></div>
+
+<div class="c" style="background: #24405A"><b>NDS</b></div>
+<div class="c" style="background: #4B3F7A"><b>N64</b></div>
+<div class="c" style="background: #7A2F3B"><b>GCN</b></div>
+<div class="c" style="background: #1B2A3A"><b>PSP</b></div>
+<div class="c" style="background: #8A5A1E"><b>Wii</b></div>
+<div class="c" style="background: #5B3A6B"><b>PSP</b></div>
+<div class="c" style="background: #8A8F99"><b>PS2</b></div>
+
+<div class="c" style="background: #5A2F2F"></div>
+<div class="c" style="background: #3F6B4A"></div>
+<div class="c" style="background: #2F5A6B"></div>
+<div class="c" style="background: #C96A7A"></div>
+<div class="c" style="background: #4B3F7A"></div>
+<div class="c" style="background: #E3B26A"></div>
+<div class="c" style="background: #24405A"></div>
+</div>
+<div style="position: absolute; left: 0; bottom: 0; width: 1280px; height: 120px; background: linear-gradient(0deg, #08090C 20%, rgba(8,9,12,0) 100%)"></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#5FD4B8","options":["#5FD4B8","#8FB4FF","#F2B45A","#F29BB4"]},"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+renderVals() {
+return { accent: this.props.accent ?? '#5FD4B8' };
+}
+}
+</script>
+</body>
+</html>

@@ -145,6 +145,40 @@
     <string name="media_download_note_burned_in">Les sous-titres image sont incrustés dans une copie plus légère et ne peuvent pas être désactivés</string>
     <string name="media_download_note_picture_only">Les sous-titres image ne viennent qu\'avec Original</string>
 
+    <string name="media_library_title">Médias</string>
+    <string name="media_library_header_search">Rechercher</string>
+    <string name="media_library_tab_up_next">À suivre</string>
+    <string name="media_library_shelf_continue_watching">Reprendre la lecture</string>
+    <string name="media_library_shelf_next_up">Prochains épisodes</string>
+    <string name="media_library_fact_time_left">%1$s restantes</string>
+    <string name="media_library_hint_details">Détails</string>
+
+    <string name="media_rail_overview">Aperçu</string>
+    <string name="media_detail_back_desc">Retour</string>
+    <string name="media_detail_action_resume">Reprendre</string>
+    <string name="media_detail_action_resume_episode">Reprendre %1$s</string>
+    <string name="media_detail_status_time_left">%1$s restantes</string>
+    <string name="media_detail_status_episode_left">%1$s, %2$s restantes</string>
+    <string name="media_detail_status_episodes_downloaded">%1$d épisodes téléchargés sur %2$d</string>
+    <string name="media_detail_status_not_downloaded">Non téléchargé</string>
+    <string name="media_detail_status_downloading">Téléchargement en cours</string>
+    <string name="media_detail_status_rated">Note %1$s</string>
+    <string name="media_detail_season_held">%1$d sur %2$d</string>
+
+    <string name="media_episode_row_number">E%1$d</string>
+    <string name="media_episode_row_time_left">%1$s restantes</string>
+    <string name="media_episode_row_percent">%1$d %%</string>
+    <string name="media_episode_row_downloading">Téléchargement en cours</string>
+
+    <string name="media_menu_details">Détails</string>
+    <string name="media_menu_start_over">Reprendre au début</string>
+    <string name="media_menu_download_episode">Télécharger l\'épisode</string>
+    <string name="media_menu_download_episodes">Télécharger des épisodes</string>
+    <string name="media_menu_download_season">Télécharger la saison</string>
+    <string name="media_menu_remove_episode_download">Supprimer le téléchargement</string>
+    <string name="media_menu_remove_season_downloads">Supprimer les téléchargements de la saison</string>
+    <string name="media_menu_refresh_library">Actualiser la bibliothèque</string>
+
     <string name="media_player_overlay_quality_title">Qualité</string>
     <string name="media_player_overlay_quality_hint_choose">Choisir</string>
     <string name="media_player_overlay_quality_hint_apply">Appliquer</string>

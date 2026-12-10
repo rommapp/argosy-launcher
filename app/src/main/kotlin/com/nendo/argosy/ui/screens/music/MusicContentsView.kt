@@ -1,6 +1,5 @@
 package com.nendo.argosy.ui.screens.music
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -27,18 +26,16 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.MusicOff
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -46,15 +43,18 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
-import com.nendo.argosy.domain.model.MusicColumn
 import com.nendo.argosy.domain.model.MusicColumnKind
 import com.nendo.argosy.domain.model.MusicTrack
 import com.nendo.argosy.ui.components.animateScrollToItemCentered
 import com.nendo.argosy.ui.components.withNavBarClearance
+import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.primitives.FocusIndicators
+import com.nendo.argosy.ui.primitives.GroupHeader
+import com.nendo.argosy.ui.primitives.IconActionButton
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.util.clickableNoFocus
@@ -68,7 +68,7 @@ fun MusicContentsView(
     onSelectAlbum: (Int) -> Unit,
     onPlayTrack: (Int) -> Unit,
     onTrackOptions: (Int) -> Unit,
-    onPlayColumn: () -> Unit,
+    onAction: (MusicContentsAction) -> Unit,
     onMoveTrack: (Int) -> Unit,
     onEndMove: () -> Unit,
     modifier: Modifier = Modifier,
@@ -81,21 +81,14 @@ fun MusicContentsView(
     }
     Box(modifier = modifier.fillMaxSize()) {
         if (!split) backdrop?.let { BlurredHero(it) }
-        Column(Modifier.fillMaxSize()) {
-            ContentsHeader(
-                column = contents.column,
-                showsPlayColumn = contents.canPlayColumn,
-                onBack = onBack,
-                onPlayColumn = onPlayColumn,
-                albumStepper = if (split && contents.steppable) {
-                    { AlbumStepper(contents = contents, onSelectAlbum = onSelectAlbum) }
-                } else {
-                    null
-                }
-            )
-            when {
-                contents.isLoading -> MusicLoadingState()
-                contents.loadFailed -> MusicMessageState(
+        when {
+            contents.isLoading -> Column(Modifier.fillMaxSize()) {
+                ContentsHead(contents = contents, onBack = onBack, onAction = onAction)
+                MusicLoadingState()
+            }
+            contents.loadFailed -> Column(Modifier.fillMaxSize()) {
+                ContentsHead(contents = contents, onBack = onBack, onAction = onAction)
+                MusicMessageState(
                     icon = Icons.Outlined.CloudOff,
                     title = stringResource(R.string.music_library_contents_error),
                     message = null,
@@ -103,43 +96,52 @@ fun MusicContentsView(
                     actionIcon = Icons.Default.Refresh,
                     onAction = onRetry
                 )
-                split -> SplitContentsList(
-                    contents = contents,
-                    playingTrackId = playingTrackId,
-                    onPlayTrack = onPlayTrack,
-                    onTrackOptions = onTrackOptions,
-                    onMoveTrack = onMoveTrack,
-                    onEndMove = onEndMove
-                )
-                else -> Row(
+            }
+            split -> SplitContents(
+                contents = contents,
+                playingTrackId = playingTrackId,
+                onBack = onBack,
+                onAction = onAction,
+                onSelectAlbum = onSelectAlbum,
+                onPlayTrack = onPlayTrack,
+                onTrackOptions = onTrackOptions,
+                onMoveTrack = onMoveTrack,
+                onEndMove = onEndMove
+            )
+            else -> Row(
+                modifier = Modifier.fillMaxSize(),
+                horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXl)
+            ) {
+                val coverWeight = ComponentDefaults.MusicColumns.contentsCoverWeightRatio
+                Column(
                     modifier = Modifier
-                        .fillMaxSize()
-                        .padding(start = Dimens.spacingLg),
-                    horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXl)
+                        .weight(coverWeight)
+                        .fillMaxHeight()
                 ) {
-                    val coverWeight = ComponentDefaults.MusicColumns.contentsCoverWeightRatio
+                    ContentsHead(contents = contents, onBack = onBack, onAction = onAction)
                     CoverPane(
                         contents = contents,
                         onSelectAlbum = onSelectAlbum,
                         modifier = Modifier
-                            .weight(coverWeight)
-                            .fillMaxHeight()
+                            .fillMaxWidth()
+                            .weight(1f)
                     )
-                    Column(
-                        Modifier
-                            .weight(1f - coverWeight)
-                            .fillMaxHeight()
-                    ) {
-                        ContentsHeading(contents)
-                        TrackList(
-                            contents = contents,
-                            playingTrackId = playingTrackId,
-                            onPlayTrack = onPlayTrack,
-                            onTrackOptions = onTrackOptions,
-                            onMoveTrack = onMoveTrack,
-                            onEndMove = onEndMove
-                        )
-                    }
+                }
+                Column(
+                    Modifier
+                        .weight(1f - coverWeight)
+                        .fillMaxHeight()
+                        .padding(top = Dimens.spacingLg)
+                ) {
+                    TracksHeading(contents)
+                    TrackList(
+                        contents = contents,
+                        playingTrackId = playingTrackId,
+                        onPlayTrack = onPlayTrack,
+                        onTrackOptions = onTrackOptions,
+                        onMoveTrack = onMoveTrack,
+                        onEndMove = onEndMove
+                    )
                 }
             }
         }
@@ -149,9 +151,12 @@ fun MusicContentsView(
 private val MusicContentsUiState.steppable: Boolean get() = !isFlat && albums.size > 1
 
 @Composable
-private fun SplitContentsList(
+private fun SplitContents(
     contents: MusicContentsUiState,
     playingTrackId: String?,
+    onBack: () -> Unit,
+    onAction: (MusicContentsAction) -> Unit,
+    onSelectAlbum: (Int) -> Unit,
     onPlayTrack: (Int) -> Unit,
     onTrackOptions: (Int) -> Unit,
     onMoveTrack: (Int) -> Unit,
@@ -164,18 +169,26 @@ private fun SplitContentsList(
             Modifier
                 .fillMaxHeight()
                 .fillMaxWidth(widthFraction)
-                .padding(start = Dimens.spacingLg)
         ) {
-            ContentsHeading(contents)
-            TrackList(
-                contents = contents,
-                playingTrackId = playingTrackId,
-                onPlayTrack = onPlayTrack,
-                onTrackOptions = onTrackOptions,
-                onMoveTrack = onMoveTrack,
-                onEndMove = onEndMove,
-                bottomClearance = Dimens.spacingLg
-            )
+            ContentsHead(contents = contents, onBack = onBack, onAction = onAction)
+            if (contents.steppable) {
+                AlbumStepper(
+                    contents = contents,
+                    onSelectAlbum = onSelectAlbum,
+                    modifier = Modifier.padding(start = Dimens.spacingLg)
+                )
+            }
+            Column(Modifier.padding(start = Dimens.spacingLg)) {
+                TracksHeading(contents)
+                TrackList(
+                    contents = contents,
+                    playingTrackId = playingTrackId,
+                    onPlayTrack = onPlayTrack,
+                    onTrackOptions = onTrackOptions,
+                    onMoveTrack = onMoveTrack,
+                    onEndMove = onEndMove
+                )
+            }
         }
     }
 }
@@ -193,86 +206,83 @@ private fun AlbumStepper(
         horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd),
         modifier = modifier
     ) {
-        AlbumStepArrow(
+        IconActionButton(
             icon = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-            description = stringResource(R.string.music_library_contents_previous_album),
+            contentDescription = stringResource(R.string.music_library_contents_previous_album),
             onClick = { onSelectAlbum((index - 1).mod(albums.size)) }
         )
         Text(
             text = stringResource(R.string.music_library_contents_position, index + 1, albums.size),
-            style = MaterialTheme.typography.labelLarge,
+            style = LocalArgosyType.current.fact,
             color = LocalArgosyTheme.current.textSecondary
         )
-        AlbumStepArrow(
+        IconActionButton(
             icon = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-            description = stringResource(R.string.music_library_contents_next_album),
+            contentDescription = stringResource(R.string.music_library_contents_next_album),
             onClick = { onSelectAlbum((index + 1).mod(albums.size)) }
         )
     }
 }
 
 @Composable
-private fun ContentsHeader(
-    column: MusicColumn,
-    showsPlayColumn: Boolean,
+private fun ContentsHead(
+    contents: MusicContentsUiState,
     onBack: () -> Unit,
-    onPlayColumn: () -> Unit,
-    albumStepper: (@Composable () -> Unit)? = null
+    onAction: (MusicContentsAction) -> Unit
 ) {
     val theme = LocalArgosyTheme.current
-    Row(
+    val type = LocalArgosyType.current
+    val column = contents.column
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = Dimens.spacingLg, vertical = Dimens.spacingSm),
-        verticalAlignment = Alignment.CenterVertically
+            .padding(start = Dimens.spacingLg, end = Dimens.spacingLg, top = Dimens.spacingMd)
     ) {
-        Box(
-            modifier = Modifier
-                .size(ComponentDefaults.FrostedSurface.minimumTouchTargetDp.dp)
-                .clickableNoFocus(onClick = onBack),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = stringResource(R.string.music_library_contents_back_desc),
-                tint = theme.textSecondary,
-                modifier = Modifier.size(Dimens.iconMd)
-            )
-        }
+        IconActionButton(
+            icon = Icons.AutoMirrored.Filled.ArrowBack,
+            contentDescription = stringResource(R.string.music_library_contents_back_desc),
+            onClick = onBack
+        )
+        Text(
+            text = stringResource(column.kind.kickerRes),
+            style = type.caption,
+            color = theme.accentInk,
+            maxLines = 1,
+            modifier = Modifier.padding(top = Dimens.spacingSm)
+        )
         Text(
             text = musicColumnTitle(column).ifEmpty { stringResource(column.kind.kickerRes) },
-            style = MaterialTheme.typography.titleMedium,
+            style = type.hero,
+            color = theme.textPrimary,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
+        )
+        Text(
+            text = musicColumnFacts(column),
+            style = type.fact,
             color = theme.textSecondary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier
-                .weight(1f)
-                .padding(start = Dimens.spacingSm)
+            modifier = Modifier.padding(top = Dimens.spacingXs)
         )
-        albumStepper?.let { stepper ->
-            Box(modifier = Modifier.padding(end = Dimens.spacingMd)) { stepper() }
-        }
-        if (showsPlayColumn) {
+        if (contents.showsActions) {
             Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs),
-                modifier = Modifier
-                    .heightIn(min = ComponentDefaults.FrostedSurface.minimumTouchTargetDp.dp)
-                    .clip(RoundedCornerShape(Dimens.radiusPill))
-                    .background(theme.surfaceRaised)
-                    .clickableNoFocus(onClick = onPlayColumn)
-                    .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingXs)
+                horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm),
+                modifier = Modifier.padding(top = Dimens.spacingMd)
             ) {
-                Icon(
-                    imageVector = Icons.Filled.PlayArrow,
-                    contentDescription = null,
-                    tint = theme.textSecondary,
-                    modifier = Modifier.size(Dimens.iconSm)
+                ActionButton(
+                    label = stringResource(R.string.music_library_contents_play),
+                    onClick = { onAction(MusicContentsAction.PLAY) },
+                    focused = contents.actionFocus == MusicContentsAction.PLAY,
+                    icon = Icons.Filled.PlayArrow,
+                    onArt = true
                 )
-                Text(
-                    text = stringResource(R.string.music_library_contents_play_all),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = theme.textPrimary
+                ActionButton(
+                    label = stringResource(R.string.music_library_contents_shuffle),
+                    onClick = { onAction(MusicContentsAction.SHUFFLE) },
+                    focused = contents.actionFocus == MusicContentsAction.SHUFFLE,
+                    icon = Icons.Filled.Shuffle,
+                    onArt = true
                 )
             }
         }
@@ -324,55 +334,50 @@ private fun CoverPane(
 }
 
 @Composable
-private fun AlbumStepArrow(icon: ImageVector, description: String, onClick: () -> Unit) {
-    Box(
-        modifier = Modifier
-            .size(ComponentDefaults.FrostedSurface.minimumTouchTargetDp.dp)
-            .clickableNoFocus(onClick = onClick),
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = description,
-            tint = LocalArgosyTheme.current.textSecondary,
-            modifier = Modifier.size(Dimens.iconMd)
-        )
-    }
-}
-
-@Composable
-private fun ContentsHeading(contents: MusicContentsUiState) {
+private fun TracksHeading(contents: MusicContentsUiState) {
     val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     val separator = stringResource(R.string.music_library_separator)
     val album = contents.focusedAlbum
-    val title = album?.title ?: musicColumnTitle(contents.column)
     val trackCount = contents.tracks.size
     val durationSec = remember(contents.tracks) { contents.tracks.sumOf { it.durationSec ?: 0 } }
-    val facts = buildList {
-        album?.artist?.let(::add)
-        album?.year?.let { add(it.toString()) }
-        if (trackCount > 0) {
-            add(pluralStringResource(R.plurals.music_library_count_tracks, trackCount, trackCount))
-        }
-        if (durationSec > 0) add(formatMusicDuration(durationSec))
-    }.joinToString(separator)
-    Column(Modifier.padding(end = Dimens.spacingLg, top = Dimens.spacingSm, bottom = Dimens.spacingMd)) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.headlineMedium,
-            color = theme.textPrimary,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis
-        )
-        if (facts.isNotEmpty()) {
+    Column(Modifier.padding(end = Dimens.spacingLg, bottom = Dimens.spacingSm)) {
+        if (album != null) {
+            val facts = buildList {
+                album.artist?.let(::add)
+                album.year?.let { add(it.toString()) }
+                if (durationSec > 0) add(formatMusicDuration(durationSec))
+            }.joinToString(separator)
             Text(
-                text = facts,
-                style = MaterialTheme.typography.bodyMedium,
-                color = theme.textSecondary,
+                text = album.title,
+                style = type.sectionTitle,
+                color = theme.textPrimary,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = Dimens.spacingXs)
+                overflow = TextOverflow.Ellipsis
             )
+            if (facts.isNotEmpty()) {
+                Text(
+                    text = facts,
+                    style = type.fact,
+                    color = theme.textSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(bottom = Dimens.spacingSm)
+                )
+            }
+        }
+        GroupHeader(
+            title = stringResource(R.string.music_library_contents_tracks),
+            ruled = true,
+            inset = false
+        ) {
+            if (trackCount > 0) {
+                Text(
+                    text = pluralStringResource(R.plurals.music_library_count_tracks, trackCount, trackCount),
+                    style = type.fact,
+                    color = theme.textSecondary
+                )
+            }
         }
     }
 }
@@ -417,7 +422,7 @@ private fun TrackList(
                     contents.tracks,
                     key = { index, track -> if (repeatsAllowed) "$index:${track.key}" else track.key }
                 ) { index, track ->
-                    val focused = index == contents.trackIndex
+                    val focused = index == contents.trackIndex && contents.actionFocus == null
                     val lifted = focused && contents.isMoving
                     TrackRow(
                         track = track,
@@ -461,6 +466,7 @@ private fun TrackRow(
     onMoveDown: () -> Unit
 ) {
     val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     val shape = RoundedCornerShape(Dimens.radiusControl)
     Row(
         modifier = Modifier
@@ -469,7 +475,7 @@ private fun TrackRow(
             .argosyFocusIndicators(
                 focused = isFocused,
                 indicators = FocusIndicators.ListRow,
-                tint = if (isLifted) theme.accent else theme.textPrimary,
+                tint = if (isLifted) theme.accent else null,
                 shape = shape
             )
             .clickableNoFocus(onClick = onClick, onLongClick = onLongClick)
@@ -489,7 +495,7 @@ private fun TrackRow(
         } else {
             Text(
                 text = number.toString(),
-                style = MaterialTheme.typography.labelMedium,
+                style = type.fact,
                 color = theme.textFaint,
                 modifier = Modifier.width(numberWidth)
             )
@@ -497,9 +503,9 @@ private fun TrackRow(
         Column(Modifier.weight(1f)) {
             Text(
                 text = track.title,
-                style = MaterialTheme.typography.bodyMedium,
+                style = type.body,
                 fontWeight = if (isPlaying) FontWeight.SemiBold else null,
-                color = theme.textPrimary,
+                color = if (isPlaying) theme.accentInk else theme.textPrimary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -507,7 +513,7 @@ private fun TrackRow(
             if (showArtist && artist != null) {
                 Text(
                     text = artist,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = type.fact,
                     color = theme.textSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -517,42 +523,24 @@ private fun TrackRow(
         track.durationSec?.let { seconds ->
             Text(
                 text = formatMusicDuration(seconds),
-                style = MaterialTheme.typography.labelMedium,
+                style = type.fact,
                 color = theme.textSecondary,
                 modifier = Modifier.padding(start = Dimens.spacingSm)
             )
         }
         if (isLifted) {
-            MoveArrow(
+            IconActionButton(
                 icon = Icons.Filled.KeyboardArrowUp,
-                description = stringResource(R.string.music_library_contents_move_up),
-                enabled = canMoveUp,
-                onClick = onMoveUp
+                contentDescription = stringResource(R.string.music_library_contents_move_up),
+                onClick = onMoveUp,
+                enabled = canMoveUp
             )
-            MoveArrow(
+            IconActionButton(
                 icon = Icons.Filled.KeyboardArrowDown,
-                description = stringResource(R.string.music_library_contents_move_down),
-                enabled = canMoveDown,
-                onClick = onMoveDown
+                contentDescription = stringResource(R.string.music_library_contents_move_down),
+                onClick = onMoveDown,
+                enabled = canMoveDown
             )
         }
-    }
-}
-
-@Composable
-private fun MoveArrow(icon: ImageVector, description: String, enabled: Boolean, onClick: () -> Unit) {
-    val theme = LocalArgosyTheme.current
-    Box(
-        modifier = Modifier
-            .size(ComponentDefaults.FrostedSurface.minimumTouchTargetDp.dp)
-            .clickableNoFocus(enabled = enabled, onClick = onClick),
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = description,
-            tint = if (enabled) theme.textPrimary else theme.textFaint,
-            modifier = Modifier.size(Dimens.iconMd)
-        )
     }
 }

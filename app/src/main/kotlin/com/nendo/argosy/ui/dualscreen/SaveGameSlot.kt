@@ -15,7 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -42,7 +42,6 @@ import java.time.format.TextStyle
 import java.util.Locale
 
 private const val SAVE_GAME_SCRIM = 0.82f
-private const val PANEL_ALPHA = 0.72f
 private const val HOURS_IN_DAY = 24
 private const val HOUR_LABEL_STEP = 6
 
@@ -77,7 +76,7 @@ internal fun SaveGameSlot(slot: PresentationSlot.SaveGame, bottomInset: Dp) {
                     title = stringResource(R.string.savesync_presentation_calendar_title),
                     modifier = Modifier.weight(1f)
                 ) {
-                    val accent = MaterialTheme.colorScheme.primary
+                    val accent = com.nendo.argosy.ui.theme.LocalArgosyTheme.current.accent
                     val daySlots = remember(slot.days) { List(slot.days.size) { 0 } }
                     PlayCalendar(
                         days = slot.days,
@@ -118,7 +117,7 @@ internal fun SaveGameSlot(slot: PresentationSlot.SaveGame, bottomInset: Dp) {
                         SegmentedMeterBar(
                             totalBytes = slot.totalDeviceMs,
                             segments = slot.deviceSegments,
-                            trackColor = MaterialTheme.colorScheme.surfaceVariant
+                            trackColor = com.nendo.argosy.ui.theme.LocalArgosyTheme.current.surfaceSunken
                         )
                         slot.devices.forEach { device -> SaveGameDeviceRow(device) }
                     }
@@ -153,14 +152,14 @@ private fun SaveGameHeader(slot: PresentationSlot.SaveGame) {
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)) {
             Text(
                 text = slot.title,
-                style = MaterialTheme.typography.displaySmall,
+                style = LocalArgosyType.current.hero,
                 color = theme.textPrimary,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
             Text(
                 text = slot.subtitle,
-                style = MaterialTheme.typography.titleSmall,
+                style = LocalArgosyType.current.body,
                 color = theme.textSecondary,
                 maxLines = 2
             )
@@ -168,7 +167,7 @@ private fun SaveGameHeader(slot: PresentationSlot.SaveGame) {
         slot.totalLabel?.let {
             Text(
                 text = it,
-                style = MaterialTheme.typography.headlineMedium,
+                style = LocalArgosyType.current.screenTitle,
                 color = theme.accentInk
             )
         }
@@ -185,13 +184,16 @@ private fun SaveGamePanel(
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(Dimens.radiusContainer))
-            .background(theme.surfaceRaised.copy(alpha = PANEL_ALPHA))
+            .background(
+                com.nendo.argosy.ui.components.overlayPanelColor()
+                    .copy(alpha = com.nendo.argosy.ui.theme.generated.ComponentDefaults.Overlay.panelFillAlpha)
+            )
             .padding(Dimens.spacingMd),
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
     ) {
         Text(
             text = title,
-            style = MaterialTheme.typography.labelLarge,
+            style = LocalArgosyType.current.body,
             color = theme.textSecondary,
             maxLines = 1
         )
@@ -214,7 +216,7 @@ private fun SaveMarkerLegend() {
         )
         Text(
             text = stringResource(R.string.savesync_presentation_save_marker),
-            style = MaterialTheme.typography.labelSmall,
+            style = LocalArgosyType.current.caption,
             color = theme.textSecondary
         )
     }
@@ -239,7 +241,7 @@ private fun SaveGameDeviceRow(device: SaveGameDevice, modifier: Modifier = Modif
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {
                 Text(
                     text = device.label,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = LocalArgosyType.current.body,
                     color = theme.textPrimary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -248,7 +250,7 @@ private fun SaveGameDeviceRow(device: SaveGameDevice, modifier: Modifier = Modif
                 if (device.isThisDevice) {
                     Text(
                         text = stringResource(R.string.savesync_presentation_this_device),
-                        style = MaterialTheme.typography.labelSmall,
+                        style = LocalArgosyType.current.caption,
                         color = theme.textPrimary,
                         maxLines = 1,
                         modifier = Modifier
@@ -260,7 +262,7 @@ private fun SaveGameDeviceRow(device: SaveGameDevice, modifier: Modifier = Modif
             }
             Text(
                 text = device.detail,
-                style = MaterialTheme.typography.labelSmall,
+                style = LocalArgosyType.current.caption,
                 color = theme.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -268,13 +270,13 @@ private fun SaveGameDeviceRow(device: SaveGameDevice, modifier: Modifier = Modif
         }
         Text(
             text = device.valueLabel,
-            style = MaterialTheme.typography.bodyMedium,
+            style = LocalArgosyType.current.body,
             color = theme.textPrimary,
             maxLines = 1
         )
         Text(
             text = device.shareLabel,
-            style = MaterialTheme.typography.bodySmall,
+            style = LocalArgosyType.current.fact,
             color = theme.textSecondary,
             maxLines = 1
         )

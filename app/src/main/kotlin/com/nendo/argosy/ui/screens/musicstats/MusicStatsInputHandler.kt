@@ -44,9 +44,15 @@ class MusicStatsInputHandler(
 
     override fun onLongConfirm(): InputResult = result(viewModel.openOptions())
 
-    override fun onPrevTrigger(): InputResult = cycleTab(-1)
+    private val quickNavigation: Boolean get() = viewModel.quickNavigationEnabled.value
 
-    override fun onNextTrigger(): InputResult = cycleTab(1)
+    override fun onPrevSection(): InputResult = if (quickNavigation) InputResult.UNHANDLED else cycleTab(-1)
+
+    override fun onNextSection(): InputResult = if (quickNavigation) InputResult.UNHANDLED else cycleTab(1)
+
+    override fun onPrevTrigger(): InputResult = if (quickNavigation) cycleTab(-1) else InputResult.UNHANDLED
+
+    override fun onNextTrigger(): InputResult = if (quickNavigation) cycleTab(1) else InputResult.UNHANDLED
 
     private fun cycleTab(delta: Int): InputResult {
         viewModel.cycleTab(delta)

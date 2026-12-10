@@ -28,8 +28,17 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.Save
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.filled.LightMode
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.foundation.lazy.items
+import androidx.compose.ui.graphics.vector.ImageVector
+import com.nendo.argosy.ui.components.overlayPanelColor
+import com.nendo.argosy.ui.primitives.ArgosyTrackSlider
+import com.nendo.argosy.ui.primitives.GroupHeader
+import com.nendo.argosy.ui.theme.LocalArgosyType
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -120,7 +129,7 @@ internal fun StatesSection(content: DashboardContent, wide: Boolean) {
     ) {
         Text(
             text = stringResource(R.string.dual_dashboard_states_title),
-            style = MaterialTheme.typography.headlineSmall,
+            style = LocalArgosyType.current.sectionTitle,
             color = theme.textPrimary
         )
         ActionRow(content)
@@ -128,7 +137,7 @@ internal fun StatesSection(content: DashboardContent, wide: Boolean) {
         if (states.isEmpty()) {
             Text(
                 text = stringResource(R.string.dual_dashboard_states_empty),
-                style = MaterialTheme.typography.bodyMedium,
+                style = LocalArgosyType.current.body,
                 color = theme.textSecondary
             )
             return@Column
@@ -175,7 +184,7 @@ internal fun TrophiesSection(content: DashboardContent) {
         ) {
             Text(
                 text = stringResource(R.string.dual_dashboard_rail_trophies),
-                style = MaterialTheme.typography.headlineSmall,
+                style = LocalArgosyType.current.sectionTitle,
                 color = theme.textPrimary,
                 modifier = Modifier.weight(1f)
             )
@@ -185,7 +194,7 @@ internal fun TrophiesSection(content: DashboardContent) {
                     content.achievementEarned,
                     content.achievementTotal
                 ),
-                style = MaterialTheme.typography.titleLarge,
+                style = LocalArgosyType.current.sectionTitle,
                 fontWeight = FontWeight.Bold,
                 color = ColorTokens.Domain.trophyAmber
             )
@@ -245,6 +254,110 @@ internal fun TrophiesSection(content: DashboardContent) {
 }
 
 @Composable
+internal fun dashboardGlassColor(): Color =
+    overlayPanelColor().copy(alpha = ComponentDefaults.Overlay.panelFillAlpha)
+
+@Composable
+internal fun DeviceSection(content: DashboardContent, wide: Boolean) {
+    val controller = rememberDashboardDeviceController()
+    LaunchedEffect(controller) { controller.run() }
+    val levels by controller.levels.collectAsState()
+    val cards = remember(levels) { deviceCards(levels) }
+    val edge = if (wide) Dimens.spacingXl else Dimens.spacingLg
+    val listState = rememberLazyListState()
+    Column(
+        modifier = Modifier.fillMaxSize().padding(start = edge, end = edge, top = edge),
+        verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
+    ) {
+        Text(
+            text = stringResource(R.string.dual_dashboard_rail_device),
+            style = LocalArgosyType.current.sectionTitle,
+            color = LocalArgosyTheme.current.textPrimary
+        )
+        LazyColumn(
+            state = listState,
+            verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd),
+            contentPadding = PaddingValues(bottom = edge),
+            modifier = Modifier
+                .weight(1f)
+                .padding(bottom = content.bottomInset)
+                .scrollEdgeFade(listState, length = Dimens.spacingSm + Dimens.spacingXs, start = false)
+        ) {
+            items(cards, key = { it.screenNumber }) { card ->
+                DeviceScreenCard(card = card, levels = levels, onSet = controller::set)
+            }
+        }
+    }
+}
+
+@Composable
+private fun DeviceScreenCard(card: DeviceCard, levels: DeviceLevels, onSet: (DeviceTarget, Float) -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(Dimens.radiusContainer))
+            .background(dashboardGlassColor())
+            .padding(Dimens.spacingMd),
+        verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
+    ) {
+        GroupHeader(
+            title = stringResource(R.string.dual_dashboard_device_screen, card.screenNumber),
+            inset = false
+        )
+        card.brightness?.let { target ->
+            DeviceLevelRow(
+                icon = Icons.Filled.LightMode,
+                label = stringResource(R.string.dual_dashboard_device_brightness),
+                value = levels.values[target] ?: 0f,
+                onChange = { onSet(target, it) }
+            )
+        }
+        card.volume?.let { target ->
+            DeviceLevelRow(
+                icon = Icons.AutoMirrored.Filled.VolumeUp,
+                label = stringResource(R.string.dual_dashboard_device_volume),
+                value = levels.values[target] ?: 0f,
+                onChange = { onSet(target, it) }
+            )
+        }
+    }
+}
+
+@Composable
+private fun DeviceLevelRow(icon: ImageVector, label: String, value: Float, onChange: (Float) -> Unit) {
+    val theme = LocalArgosyTheme.current
+    Row(
+        modifier = Modifier.fillMaxWidth().heightIn(min = Dimens.buttonHeight),
+        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(icon, contentDescription = null, tint = theme.textSecondary, modifier = Modifier.size(Dimens.iconMd))
+        Text(
+            text = label,
+            style = LocalArgosyType.current.body,
+            color = theme.textPrimary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(DEVICE_LABEL_WEIGHT)
+        )
+        ArgosyTrackSlider(
+            value = value,
+            onValueChange = onChange,
+            modifier = Modifier.weight(DEVICE_SLIDER_WEIGHT)
+        )
+        Text(
+            text = stringResource(R.string.dual_dashboard_device_level, levelPercent(value)),
+            style = LocalArgosyType.current.fact,
+            color = theme.textSecondary,
+            maxLines = 1
+        )
+    }
+}
+
+private const val DEVICE_LABEL_WEIGHT = 0.3f
+private const val DEVICE_SLIDER_WEIGHT = 0.7f
+
+@Composable
 private fun SessionHeader(content: DashboardContent, showsCover: Boolean) {
     val theme = LocalArgosyTheme.current
     val state = content.state
@@ -270,13 +383,13 @@ private fun SessionHeader(content: DashboardContent, showsCover: Boolean) {
             if (!showsCover) {
                 Text(
                     text = stringResource(R.string.dual_companion_session_label),
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = LocalArgosyType.current.body,
                     color = theme.textSecondary
                 )
             } else {
                 Text(
                     text = state.title,
-                    style = MaterialTheme.typography.titleLarge,
+                    style = LocalArgosyType.current.sectionTitle,
                     fontWeight = FontWeight.Bold,
                     color = theme.textPrimary,
                     maxLines = 1,
@@ -290,13 +403,13 @@ private fun SessionHeader(content: DashboardContent, showsCover: Boolean) {
                     R.string.dual_dashboard_total_play,
                     playTimeLabel(state.playTimeMinutes + sessionMinutes)
                 ),
-                style = MaterialTheme.typography.bodySmall,
+                style = LocalArgosyType.current.fact,
                 color = theme.textSecondary
             )
             if (showsRunPlayTime(content.sessionMillis)) {
                 Text(
                     text = stringResource(R.string.dual_dashboard_session_play, runPlayTimeText(content.sessionMillis)),
-                    style = MaterialTheme.typography.bodySmall,
+                    style = LocalArgosyType.current.fact,
                     color = theme.textSecondary
                 )
             }
@@ -343,7 +456,7 @@ private fun SessionStatusLine(content: DashboardContent) {
             } else {
                 stringResource(R.string.dual_companion_saves_synced)
             },
-            style = MaterialTheme.typography.bodySmall,
+            style = LocalArgosyType.current.fact,
             color = theme.textSecondary
         )
     }
@@ -379,13 +492,13 @@ private fun RecentStates(content: DashboardContent) {
         Row {
             Text(
                 text = stringResource(R.string.dual_dashboard_recent_states),
-                style = MaterialTheme.typography.bodySmall,
+                style = LocalArgosyType.current.fact,
                 color = theme.textSecondary,
                 modifier = Modifier.weight(1f)
             )
             Text(
                 text = stringResource(R.string.dual_dashboard_states_tap_twice),
-                style = MaterialTheme.typography.bodySmall,
+                style = LocalArgosyType.current.fact,
                 color = theme.textSecondary
             )
         }
@@ -479,9 +592,9 @@ private fun StateTile(
             if (latest && !armed) {
                 Text(
                     text = stringResource(R.string.dual_dashboard_state_latest),
-                    style = MaterialTheme.typography.labelSmall,
+                    style = LocalArgosyType.current.caption,
                     fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onPrimary,
+                    color = theme.onAccent,
                     modifier = Modifier
                         .align(Alignment.TopStart)
                         .padding(Dimens.spacingXs)
@@ -497,7 +610,7 @@ private fun StateTile(
                 ) {
                     Text(
                         text = stringResource(R.string.dual_dashboard_state_tap_to_load),
-                        style = MaterialTheme.typography.labelMedium,
+                        style = LocalArgosyType.current.fact,
                         color = theme.accent
                     )
                 }
@@ -515,7 +628,7 @@ private fun StateTile(
                     DateUtils.FORMAT_ABBREV_RELATIVE
                 ).toString()
             },
-            style = MaterialTheme.typography.labelSmall,
+            style = LocalArgosyType.current.caption,
             color = theme.textSecondary,
             maxLines = 1
         )
@@ -563,18 +676,18 @@ private fun DocumentCard(title: String, detail: String, onTap: () -> Unit, modif
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(Dimens.radiusContainer))
-            .background(theme.surfaceBase.copy(alpha = CARD_ALPHA))
+            .background(dashboardGlassColor())
             .touchOnly(onTap)
             .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm + Dimens.spacingXs),
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
     ) {
         Text(
             text = title,
-            style = MaterialTheme.typography.titleSmall,
+            style = LocalArgosyType.current.body,
             fontWeight = FontWeight.SemiBold,
             color = theme.textPrimary
         )
-        Text(text = detail, style = MaterialTheme.typography.bodySmall, color = theme.textSecondary)
+        Text(text = detail, style = LocalArgosyType.current.fact, color = theme.textSecondary)
     }
 }
 
@@ -587,7 +700,7 @@ private fun AchievementCard(content: DashboardContent) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(Dimens.radiusContainer))
-            .background(theme.surfaceBase.copy(alpha = CARD_ALPHA))
+            .background(dashboardGlassColor())
             .touchOnly { content.onOpenSection(DashboardSection.TROPHIES) }
             .padding(Dimens.spacingMd),
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
@@ -610,13 +723,13 @@ private fun AchievementCard(content: DashboardContent) {
                     } else {
                         stringResource(R.string.dual_dashboard_achievements_label)
                     },
-                    style = MaterialTheme.typography.bodySmall,
+                    style = LocalArgosyType.current.fact,
                     color = theme.textSecondary
                 )
                 latest?.let {
                     Text(
                         text = it.title,
-                        style = MaterialTheme.typography.titleSmall,
+                        style = LocalArgosyType.current.body,
                         fontWeight = FontWeight.SemiBold,
                         color = theme.textPrimary,
                         maxLines = 1,
@@ -630,7 +743,7 @@ private fun AchievementCard(content: DashboardContent) {
                     content.achievementEarned,
                     content.achievementTotal
                 ),
-                style = MaterialTheme.typography.titleSmall,
+                style = LocalArgosyType.current.body,
                 fontWeight = FontWeight.Bold,
                 color = ColorTokens.Domain.trophyAmber
             )

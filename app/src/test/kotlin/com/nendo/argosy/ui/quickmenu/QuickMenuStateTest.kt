@@ -336,6 +336,70 @@ class QuickMenuStateTest {
     }
 
     @Test
+    fun `up from the top of a section lands on the tab strip and down returns`() {
+        val recent = recentState(1, 2).copy(selectedOrb = QuickMenuOrb.RECENT)
+        val strip = recent.steppedWithTabs(FocusStep.UP, stripReachable = true)!!
+        assertTrue(strip.tabsFocused)
+        assertFalse(strip.showsCursor)
+        assertTrue(strip.showsTabCursor)
+        assertNull(strip.actionGame())
+        assertNull(strip.steppedWithTabs(FocusStep.UP, stripReachable = true))
+        val back = strip.steppedWithTabs(FocusStep.DOWN, stripReachable = true)!!
+        assertFalse(back.tabsFocused)
+        assertEquals(0, back.focusIndex)
+    }
+
+    @Test
+    fun `up inside a section moves the cursor and leaves the strip alone`() {
+        val second = recentState(1, 2).copy(selectedOrb = QuickMenuOrb.RECENT).withFocusIndex(QuickMenuOrb.RECENT, 1)
+        val moved = second.steppedWithTabs(FocusStep.UP, stripReachable = true)!!
+        assertFalse(moved.tabsFocused)
+        assertEquals(0, moved.focusIndex)
+    }
+
+    @Test
+    fun `a strip under the content is not reached with up`() {
+        val recent = recentState(1, 2).copy(selectedOrb = QuickMenuOrb.RECENT)
+        assertNull(recent.steppedWithTabs(FocusStep.UP, stripReachable = false))
+    }
+
+    @Test
+    fun `left and right on the strip change the section and stop at either end`() {
+        val strip = recentState(1, 2).copy(selectedOrb = QuickMenuOrb.RECENT, tabsFocused = true)
+        val right = strip.steppedWithTabs(FocusStep.RIGHT, stripReachable = true)!!
+        assertEquals(QuickMenuOrb.FAVORITES, right.selectedOrb)
+        assertTrue(right.tabsFocused)
+        assertNull(right.steppedWithTabs(FocusStep.RIGHT, stripReachable = true))
+        val left = strip.steppedWithTabs(FocusStep.LEFT, stripReachable = true)!!
+        assertEquals(QuickMenuOrb.TOP_UNPLAYED, left.selectedOrb)
+        val first = strip.copy(selectedOrb = QuickMenuOrb.RANDOM).steppedWithTabs(FocusStep.LEFT, stripReachable = true)!!
+        assertEquals(QuickMenuOrb.SEARCH, first.selectedOrb)
+        assertTrue(first.tabsFocused)
+        assertNull(first.steppedWithTabs(FocusStep.LEFT, stripReachable = true))
+    }
+
+    @Test
+    fun `the shoulders keep the strip focused and reopening clears it`() {
+        val strip = recentState(1, 2).copy(selectedOrb = QuickMenuOrb.RECENT, tabsFocused = true)
+        assertTrue(strip.movingSection(1).tabsFocused)
+        assertFalse(recentState(1, 2).movingSection(1).tabsFocused)
+        assertFalse(strip.opened(firstOpen = false).tabsFocused)
+    }
+
+    @Test
+    fun `a header enum does not hold the cursor while the strip does`() {
+        val games = (1L..3L).map { game(it) }
+        val header = QuickMenuUiState(
+            selectedOrb = QuickMenuOrb.FAVORITES,
+            favorites = FavoritesState(games = games, isLoaded = true)
+        ).withHeaderFocus(QuickMenuOrb.FAVORITES)
+        assertTrue(header.isHeaderFocused)
+        val strip = header.steppedWithTabs(FocusStep.UP, stripReachable = true)!!
+        assertFalse(strip.isHeaderFocused)
+        assertTrue(strip.steppedWithTabs(FocusStep.DOWN, stripReachable = true)!!.isHeaderFocused)
+    }
+
+    @Test
     fun `search tab steps from the field through the recent searches`() {
         val state = QuickMenuUiState(
             selectedOrb = QuickMenuOrb.SEARCH,

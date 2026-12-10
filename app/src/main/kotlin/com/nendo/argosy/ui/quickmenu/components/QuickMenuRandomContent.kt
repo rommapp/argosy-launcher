@@ -56,7 +56,7 @@ import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.primitives.IconActionButton
 import com.nendo.argosy.ui.primitives.actionButtonLabelColor
 import com.nendo.argosy.ui.primitives.ArgosyToggle
-import com.nendo.argosy.ui.primitives.StepperControl
+import com.nendo.argosy.ui.primitives.RowValue
 import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.quickmenu.QuickMenuFormFactor
@@ -66,6 +66,7 @@ import com.nendo.argosy.ui.quickmenu.RandomState
 import com.nendo.argosy.ui.quickmenu.RandomStop
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
@@ -120,11 +121,10 @@ fun QuickMenuRandomContent(
     showGlyphs: Boolean,
     onStop: (RandomStop) -> Unit,
     onHistoryTap: (Int) -> Unit,
-    onCyclePlatform: (Int) -> Unit,
     onCoverTap: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val controls = RandomControls(random, showCursor, showGlyphs, onStop, onHistoryTap, onCyclePlatform)
+    val controls = RandomControls(random, showCursor, showGlyphs, onStop, onHistoryTap)
     when (formFactor) {
         QuickMenuFormFactor.DUAL_SCREEN -> Column(
             modifier = modifier
@@ -159,10 +159,13 @@ fun QuickMenuRandomContent(
                     modifier = Modifier.weight(1f).fillMaxHeight(),
                     verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
                 ) {
-                    RandomHeading(random = random, showDetails = true)
+                    RandomHeading(random = random, showDetails = true, showRoll = random.mini)
                     controls.Actions(stacked = false)
-                    if (!random.mini) controls.History(eyebrow = false)
-                    controls.Pool(sideBySide = true)
+                    if (!random.mini) {
+                        controls.History(eyebrow = false)
+                        PoolHeader(random)
+                    }
+                    controls.Pool(sideBySide = false)
                 }
             }
         }
@@ -194,8 +197,7 @@ private class RandomControls(
     val showCursor: Boolean,
     val showGlyphs: Boolean,
     val onStop: (RandomStop) -> Unit,
-    val onHistoryTap: (Int) -> Unit,
-    val onCyclePlatform: (Int) -> Unit
+    val onHistoryTap: (Int) -> Unit
 ) {
     fun focused(stop: RandomStop): Boolean = showCursor && random.focus == stop
 
@@ -356,12 +358,10 @@ private class RandomControls(
                 onTap = { onStop(RandomStop.PLATFORM) },
                 modifier = modifier
             ) {
-                StepperControl(
-                    display = random.platformName ?: stringResource(R.string.ui_quick_menu_random_platform_all),
+                RowValue(
+                    text = random.platformName ?: stringResource(R.string.ui_quick_menu_random_platform_all),
                     focused = focused(RandomStop.PLATFORM),
-                    onDecrement = { onCyclePlatform(-1) },
-                    onIncrement = { onCyclePlatform(1) },
-                    numericValue = random.platformIndex
+                    onOpen = { onStop(RandomStop.PLATFORM) }
                 )
             }
         }
@@ -461,7 +461,31 @@ private fun RollCover(game: QuickMenuGameUi?, onTap: () -> Unit, modifier: Modif
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun RandomHeading(random: RandomState, showDetails: Boolean, centered: Boolean = false) {
+private fun PoolHeader(random: RandomState) {
+    val theme = LocalArgosyTheme.current
+    val meta = rollMeta(random, null) ?: return
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
+    ) {
+        Text(text = meta, style = LocalArgosyType.current.fact, color = theme.textSecondary, maxLines = 1)
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .height(Dimens.borderThin)
+                .background(theme.hairlineHigh)
+        )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun RandomHeading(
+    random: RandomState,
+    showDetails: Boolean,
+    centered: Boolean = false,
+    showRoll: Boolean = true
+) {
     val theme = LocalArgosyTheme.current
     val game = random.current
     val align = if (centered) Alignment.CenterHorizontally else Alignment.Start
@@ -498,7 +522,7 @@ private fun RandomHeading(random: RandomState, showDetails: Boolean, centered: B
                 }
             }
         }
-        val meta = rollMeta(random, if (showDetails && emptyMessage == null) game else null)
+        val meta = rollMeta(random, if (showDetails && emptyMessage == null) game else null, showRoll)
         if (meta != null) {
             Text(
                 text = meta,
@@ -513,12 +537,13 @@ private fun RandomHeading(random: RandomState, showDetails: Boolean, centered: B
 }
 
 @Composable
-private fun rollMeta(random: RandomState, game: QuickMenuGameUi?): String? {
+private fun rollMeta(random: RandomState, game: QuickMenuGameUi?, showRoll: Boolean = true): String? {
     if (random.mini) {
         return game?.let { listOfNotNull(it.platformName, it.year?.toString(), it.genre).joinToString(" | ") }
             ?.takeIf { it.isNotEmpty() }
     }
     val facts = game?.let { listOfNotNull(it.year?.toString(), it.genre).joinToString(" | ") }?.takeIf { it.isNotEmpty() }
+    if (!showRoll) return facts
     val roll = if (random.rollCount > 0) stringResource(R.string.ui_quick_menu_random_roll, random.rollNumber) else null
     val pool = random.poolSize?.takeIf { it > 0 }?.let { size ->
         pluralStringResource(R.plurals.ui_quick_menu_random_pool_count, size, NumberFormat.getIntegerInstance().format(size))

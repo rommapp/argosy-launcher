@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.nendo.argosy.ui.primitives.BusyIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -46,6 +45,7 @@ import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.util.clickableNoFocus
 
 private const val CHROME_SCRIM_ALPHA = 0.75f
@@ -177,7 +177,7 @@ private fun PlayerChrome(state: PlayerUiState, viewModel: PlayerViewModel) {
         ) {
             Text(
                 text = state.title,
-                style = MaterialTheme.typography.titleLarge,
+                style = LocalArgosyType.current.sectionTitle,
                 color = theme.textPrimary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -185,7 +185,7 @@ private fun PlayerChrome(state: PlayerUiState, viewModel: PlayerViewModel) {
             if (state.subtitle.isNotBlank()) {
                 Text(
                     text = state.subtitle,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = LocalArgosyType.current.body,
                     color = theme.textSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -194,7 +194,7 @@ private fun PlayerChrome(state: PlayerUiState, viewModel: PlayerViewModel) {
             state.playbackNotice?.let { notice ->
                 Text(
                     text = notice,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = LocalArgosyType.current.caption,
                     color = theme.textFaint,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
@@ -236,7 +236,7 @@ private fun PlayerErrorPanel(
     ) {
         Text(
             text = message,
-            style = MaterialTheme.typography.bodyMedium,
+            style = LocalArgosyType.current.body,
             color = theme.textPrimary
         )
         Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {
@@ -287,12 +287,12 @@ private fun PlayerAutoplayPanel(
                 secondsRemaining,
                 secondsRemaining
             ),
-            style = MaterialTheme.typography.labelMedium,
+            style = LocalArgosyType.current.caption,
             color = theme.textSecondary
         )
         Text(
             text = label,
-            style = MaterialTheme.typography.titleMedium,
+            style = LocalArgosyType.current.row,
             color = theme.textPrimary
         )
         Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {

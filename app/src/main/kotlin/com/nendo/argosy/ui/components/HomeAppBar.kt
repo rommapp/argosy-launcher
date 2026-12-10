@@ -32,7 +32,6 @@ import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Tv
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -427,7 +426,7 @@ private fun DockToolsPopup(
                                     showFocusRing = showToolFocus && index == pickerIndex
                                 ) { tint ->
                                     Text(target.number.toString(), color = tint,
-                                        style = MaterialTheme.typography.titleLarge)
+                                        style = com.nendo.argosy.ui.theme.LocalArgosyType.current.sectionTitle)
                                 }
                             }
                         }
@@ -488,7 +487,7 @@ private fun DockControl(
     showFocusRing: Boolean = false,
     content: @Composable (Color) -> Unit
 ) {
-    val tint = if (focused) LocalArgosyTheme.current.accentInk else MaterialTheme.colorScheme.onSurface
+    val tint = if (focused) LocalArgosyTheme.current.accentInk else LocalArgosyTheme.current.textPrimary
     Box(
         Modifier.size(slot)
             .argosyFocusIndicators(
@@ -544,7 +543,7 @@ internal fun CompanionAppItem(
                 .argosyFocusIndicators(
                     focused = isFocused,
                     indicators = FocusIndicators.Ring,
-                    ringColor = MaterialTheme.colorScheme.primary,
+                    ringColor = LocalArgosyTheme.current.accent,
                     shape = CircleShape
                 ),
             contentAlignment = Alignment.Center
@@ -555,7 +554,7 @@ internal fun CompanionAppItem(
                 modifier = Modifier
                     .size(Dimens.iconXl)
                     .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surface),
+                    .background(LocalArgosyTheme.current.surfaceRaised),
                 contentScale = ContentScale.Fit
             )
         }

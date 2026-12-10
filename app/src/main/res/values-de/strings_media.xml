@@ -141,6 +141,40 @@
     <string name="media_download_note_burned_in">Bilduntertitel werden in eine kleinere Kopie eingebrannt und können nicht deaktiviert werden</string>
     <string name="media_download_note_picture_only">Bilduntertitel gibt es nur mit Original</string>
 
+    <string name="media_library_title">Medien</string>
+    <string name="media_library_header_search">Suchen</string>
+    <string name="media_library_tab_up_next">Als Nächstes</string>
+    <string name="media_library_shelf_continue_watching">Weiterschauen</string>
+    <string name="media_library_shelf_next_up">Nächste Folgen</string>
+    <string name="media_library_fact_time_left">noch %1$s</string>
+    <string name="media_library_hint_details">Details</string>
+
+    <string name="media_rail_overview">Übersicht</string>
+    <string name="media_detail_back_desc">Zurück</string>
+    <string name="media_detail_action_resume">Fortsetzen</string>
+    <string name="media_detail_action_resume_episode">%1$s fortsetzen</string>
+    <string name="media_detail_status_time_left">noch %1$s</string>
+    <string name="media_detail_status_episode_left">%1$s, noch %2$s</string>
+    <string name="media_detail_status_episodes_downloaded">%1$d von %2$d Episoden heruntergeladen</string>
+    <string name="media_detail_status_not_downloaded">Nicht heruntergeladen</string>
+    <string name="media_detail_status_downloading">Wird heruntergeladen</string>
+    <string name="media_detail_status_rated">Bewertung %1$s</string>
+    <string name="media_detail_season_held">%1$d von %2$d</string>
+
+    <string name="media_episode_row_number">E%1$d</string>
+    <string name="media_episode_row_time_left">noch %1$s</string>
+    <string name="media_episode_row_percent">%1$d %%</string>
+    <string name="media_episode_row_downloading">Wird heruntergeladen</string>
+
+    <string name="media_menu_details">Details</string>
+    <string name="media_menu_start_over">Von vorn beginnen</string>
+    <string name="media_menu_download_episode">Episode herunterladen</string>
+    <string name="media_menu_download_episodes">Episoden herunterladen</string>
+    <string name="media_menu_download_season">Staffel herunterladen</string>
+    <string name="media_menu_remove_episode_download">Download entfernen</string>
+    <string name="media_menu_remove_season_downloads">Staffel-Downloads entfernen</string>
+    <string name="media_menu_refresh_library">Bibliothek aktualisieren</string>
+
     <string name="media_player_overlay_quality_title">Qualität</string>
     <string name="media_player_overlay_quality_hint_choose">Wählen</string>
     <string name="media_player_overlay_quality_hint_apply">Übernehmen</string>

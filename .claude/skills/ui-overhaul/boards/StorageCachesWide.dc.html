@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Storage, caches and system, wide</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Victor+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1280px; height: 720px; position: relative; overflow: hidden; background: linear-gradient(135deg, #10131B 0%, #07080A 100%); color: #F2F3F5; font-family: 'Hanken Grotesk',system-ui, sans-serif; box-sizing: border-box; padding: 26px 40px 0 40px; display: flex; flex-direction: column; gap: 16px">
+
+<div style="display: flex; align-items: center; height: 40px; flex: none">
+<div style="display: flex; align-items: baseline; gap: 14px">
+<h1 style="margin: 0; font-size: 32px; line-height: 1; font-weight: 700; letter-spacing: -0.01em">Caches &amp; System</h1>
+<span style="font-family: 'Victor Mono', monospace; font-size: 13px; color: rgba(242,243,245,0.85)">77,244 files · 11.8 GB</span>
+</div>
+</div>
+
+<div style="display: flex; gap: 24px; height: 638px; flex: none">
+
+<div style="width: 588px; flex: none; display: flex; flex-direction: column; gap: 4px; overflow: hidden">
+
+<div style="display: flex; align-items: center; gap: 12px; height: 16px; flex: none; margin-bottom: 2px">
+<span style="font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.08em; color: rgba(242,243,245,0.7)">CACHING</span>
+<div style="flex-grow: 1; height: 1px; background: rgba(255,255,255,0.1)"></div>
+</div>
+
+<div style="display: flex; align-items: center; gap: 14px; height: 60px; flex: none; box-sizing: border-box; padding: 0 16px; border-radius: 10px; background: #14161C">
+<div style="flex-grow: 1; min-width: 0"><div style="font-size: 16px; line-height: 20px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Cache Save States</div><div style="font-family: 'Victor Mono', monospace; font-size: 13px; line-height: 17px; color: rgba(242,243,245,0.7); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Keeps state snapshots for cloud sync at session end</div></div>
+<div style="width: 52px; height: 28px; flex: none; border-radius: 8px; background: {{accent}}; position: relative"><div style="position: absolute; top: 3px; right: 3px; width: 22px; height: 22px; border-radius: 6px; background: #FFFFFF"></div></div>
+</div>
+
+<div style="display: flex; align-items: center; gap: 14px; height: 60px; flex: none; box-sizing: border-box; padding: 0 16px; border-radius: 10px; background: #14161C">
+<div style="flex-grow: 1; min-width: 0"><div style="font-size: 16px; line-height: 20px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Cache Screenshots</div><div style="font-family: 'Victor Mono', monospace; font-size: 13px; line-height: 17px; color: rgba(242,243,245,0.7); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Box art and backgrounds are always cached</div></div>
+<div style="width: 52px; height: 28px; flex: none; border-radius: 8px; background: #1D2029; position: relative"><div style="position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 6px; background: rgba(242,243,245,0.7)"></div></div>
+</div>
+
+<div style="display: flex; align-items: center; gap: 14px; height: 60px; flex: none; box-sizing: border-box; padding: 0 16px; border-radius: 10px; background: #14161C">
+<div style="flex-grow: 1; min-width: 0"><div style="font-size: 16px; line-height: 20px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Cache 3D Box Art</div><div style="font-family: 'Victor Mono', monospace; font-size: 13px; line-height: 17px; color: rgba(242,243,245,0.7); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Downloads box back and spine scans for 3D box displays</div></div>
+<div style="width: 52px; height: 28px; flex: none; border-radius: 8px; background: {{accent}}; position: relative"><div style="position: absolute; top: 3px; right: 3px; width: 22px; height: 22px; border-radius: 6px; background: #FFFFFF"></div></div>
+</div>
+
+<div style="display: flex; align-items: center; gap: 14px; height: 60px; flex: none; box-sizing: border-box; padding: 0 10px 0 16px; border-radius: 10px; background: #14161C">
+<div style="flex-grow: 1; min-width: 0"><div style="font-size: 16px; line-height: 20px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Local Save Cache</div></div>
+<div style="display: flex; align-items: center; gap: 6px; flex: none">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="rgba(242,243,245,0.7)"><path d="M15.41,16.58L10.83,12L15.41,7.41L14,6L8,12L14,18L15.41,16.58Z"></path></svg>
+<span style="font-family: 'Victor Mono', monospace; font-size: 14px; color: rgba(242,243,245,0.85)">10 saves per game</span>
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="rgba(242,243,245,0.7)"><path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"></path></svg>
+</div>
+</div>
+
+<div style="display: flex; align-items: center; gap: 12px; height: 16px; flex: none; margin-top: 10px; margin-bottom: 2px">
+<span style="font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.08em; color: rgba(242,243,245,0.7)">KEPT BY ARGOSY</span>
+<div style="flex-grow: 1; height: 1px; background: rgba(255,255,255,0.1)"></div>
+</div>
+
+<div style="display: flex; align-items: center; gap: 12px; height: 60px; flex: none; box-sizing: border-box; padding: 0 12px 0 16px; border-radius: 10px; background: #14161C">
+<div style="flex-grow: 1; min-width: 0"><div style="font-size: 16px; line-height: 20px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">BIOS Files</div><div style="font-family: 'Victor Mono', monospace; font-size: 13px; line-height: 17px; color: rgba(242,243,245,0.7); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Required by emulators</div></div>
+<span style="font-family: 'Victor Mono', monospace; font-size: 15px; flex: none">490.2 MB</span>
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="rgba(242,243,245,0.7)" style="flex: none"><path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"></path></svg>
+</div>
+
+<div style="display: flex; align-items: center; gap: 12px; height: 60px; flex: none; box-sizing: border-box; padding: 0 12px 0 16px; border-radius: 10px; background: #14161C">
+<div style="flex-grow: 1; min-width: 0"><div style="font-size: 16px; line-height: 20px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Cores &amp; System</div><div style="font-family: 'Victor Mono', monospace; font-size: 13px; line-height: 17px; color: rgba(242,243,245,0.7); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Built-in emulator cores and support files</div></div>
+<span style="font-family: 'Victor Mono', monospace; font-size: 15px; flex: none">572.5 MB</span>
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="rgba(242,243,245,0.7)" style="flex: none"><path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"></path></svg>
+</div>
+
+<div style="display: flex; align-items: center; gap: 12px; height: 60px; flex: none; box-sizing: border-box; padding: 0 12px 0 16px; border-radius: 10px; background: #14161C">
+<div style="flex-grow: 1; min-width: 0"><div style="font-size: 16px; line-height: 20px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Custom Shaders</div><div style="font-family: 'Victor Mono', monospace; font-size: 13px; line-height: 17px; color: rgba(242,243,245,0.7); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Your content</div></div>
+<span style="font-family: 'Victor Mono', monospace; font-size: 15px; flex: none">0 B</span>
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="rgba(242,243,245,0.7)" style="flex: none"><path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"></path></svg>
+</div>
+
+<div style="display: flex; align-items: center; gap: 12px; height: 60px; flex: none; box-sizing: border-box; padding: 0 12px 0 16px; border-radius: 10px; background: #14161C">
+<div style="flex-grow: 1; min-width: 0"><div style="font-size: 16px; line-height: 20px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Fonts</div><div style="font-family: 'Victor Mono', monospace; font-size: 13px; line-height: 17px; color: rgba(242,243,245,0.7); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Your content</div></div>
+<span style="font-family: 'Victor Mono', monospace; font-size: 15px; flex: none">0 B</span>
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="rgba(242,243,245,0.7)" style="flex: none"><path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"></path></svg>
+</div>
+
+<div style="display: flex; align-items: center; gap: 12px; height: 60px; flex: none; box-sizing: border-box; padding: 0 12px 0 16px; border-radius: 10px; background: #14161C">
+<div style="flex-grow: 1; min-width: 0"><div style="font-size: 16px; line-height: 20px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Database</div><div style="font-family: 'Victor Mono', monospace; font-size: 13px; line-height: 17px; color: rgba(242,243,245,0.7); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">3 library database files</div></div>
+<span style="font-family: 'Victor Mono', monospace; font-size: 15px; flex: none">72.8 MB</span>
+<div style="width: 20px; height: 20px; flex: none"></div>
+</div>
+
+</div>
+
+<div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; overflow: hidden">
+
+<div style="display: flex; align-items: center; gap: 12px; height: 16px; flex: none; margin-bottom: 2px">
+<span style="font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.08em; color: rgba(242,243,245,0.7)">CAN BE CLEARED</span>
+<div style="flex-grow: 1; height: 1px; background: rgba(255,255,255,0.1)"></div>
+</div>
+
+<div style="display: flex; align-items: center; gap: 12px; height: 60px; flex: none; box-sizing: border-box; padding: 0 6px 0 16px; border-radius: 10px; background: #14161C">
+<div style="flex-grow: 1; min-width: 0"><div style="font-size: 16px; line-height: 20px; font-weight: 600; color: #F0707A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Save Cache</div><div style="font-family: 'Victor Mono', monospace; font-size: 13px; line-height: 17px; color: rgba(242,243,245,0.7); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">143 cached saves and states</div></div>
+<span style="font-family: 'Victor Mono', monospace; font-size: 15px; flex: none">278.0 MB</span>
+<span style="display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; flex: none; border-radius: 10px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="#F0707A"><path d="M9,3V4H4V6H5V19A2,2 0 0,0 7,21H17A2,2 0 0,0 19,19V6H20V4H15V3H9M7,6H17V19H7V6M9,8V17H11V8H9M13,8V17H15V8H13Z"></path></svg></span>
+</div>
+
+<div style="display: flex; align-items: center; gap: 12px; height: 60px; flex: none; box-sizing: border-box; padding: 0 6px 0 16px; border-radius: 10px; background: #14161C">
+<div style="flex-grow: 1; min-width: 0"><div style="font-size: 16px; line-height: 20px; font-weight: 600; color: #F0707A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">State Cache</div><div style="font-family: 'Victor Mono', monospace; font-size: 13px; line-height: 17px; color: rgba(242,243,245,0.7); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">25 cached save states</div></div>
+<span style="display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; flex: none; border-radius: 10px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="#F0707A"><path d="M9,3V4H4V6H5V19A2,2 0 0,0 7,21H17A2,2 0 0,0 19,19V6H20V4H15V3H9M7,6H17V19H7V6M9,8V17H11V8H9M13,8V17H15V8H13Z"></path></svg></span>
+</div>
+
+<div style="display: flex; align-items: center; gap: 12px; height: 60px; flex: none; box-sizing: border-box; padding: 0 6px 0 16px; border-radius: 10px; background: #14161C">
+<div style="flex-grow: 1; min-width: 0"><div style="font-size: 16px; line-height: 20px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Save Path Cache</div><div style="font-family: 'Victor Mono', monospace; font-size: 13px; line-height: 17px; color: rgba(242,243,245,0.7); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">42 cached paths</div></div>
+<span style="display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; flex: none; border-radius: 10px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="rgba(242,243,245,0.85)"><path d="M9,3V4H4V6H5V19A2,2 0 0,0 7,21H17A2,2 0 0,0 19,19V6H20V4H15V3H9M7,6H17V19H7V6M9,8V17H11V8H9M13,8V17H15V8H13Z"></path></svg></span>
+</div>
+
+<div style="display: flex; align-items: center; gap: 12px; height: 60px; flex: none; box-sizing: border-box; padding: 0 6px 0 16px; border-radius: 10px; background: #343A48">
+<div style="flex-grow: 1; min-width: 0"><div style="font-size: 16px; line-height: 20px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Image Cache</div><div style="font-family: 'Victor Mono', monospace; font-size: 13px; line-height: 17px; color: rgba(242,243,245,0.85); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">70,139 files · covers download again as you browse</div></div>
+<span style="font-family: 'Victor Mono', monospace; font-size: 15px; flex: none">10.1 GB</span>
+<span style="display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; flex: none; border-radius: 10px; background: #1D2029"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="rgba(242,243,245,0.85)"><path d="M9,3V4H4V6H5V19A2,2 0 0,0 7,21H17A2,2 0 0,0 19,19V6H20V4H15V3H9M7,6H17V19H7V6M9,8V17H11V8H9M13,8V17H15V8H13Z"></path></svg></span>
+</div>
+
+<div style="display: flex; align-items: center; gap: 12px; height: 60px; flex: none; box-sizing: border-box; padding: 0 6px 0 16px; border-radius: 10px; background: #14161C">
+<div style="flex-grow: 1; min-width: 0"><div style="font-size: 16px; line-height: 20px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Artwork Cache</div><div style="font-family: 'Victor Mono', monospace; font-size: 13px; line-height: 17px; color: rgba(242,243,245,0.7); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Posters and backdrops · download again on demand</div></div>
+<span style="font-family: 'Victor Mono', monospace; font-size: 15px; flex: none">250.2 MB</span>
+<span style="display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; flex: none; border-radius: 10px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="rgba(242,243,245,0.85)"><path d="M9,3V4H4V6H5V19A2,2 0 0,0 7,21H17A2,2 0 0,0 19,19V6H20V4H15V3H9M7,6H17V19H7V6M9,8V17H11V8H9M13,8V17H15V8H13Z"></path></svg></span>
+</div>
+
+<div style="display: flex; align-items: center; gap: 12px; height: 60px; flex: none; box-sizing: border-box; padding: 0 6px 0 16px; border-radius: 10px; background: #14161C">
+<div style="flex-grow: 1; min-width: 0"><div style="font-size: 16px; line-height: 20px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Emulator Installers</div><div style="font-family: 'Victor Mono', monospace; font-size: 13px; line-height: 17px; color: rgba(242,243,245,0.7); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Downloaded APKs · safe to remove after install</div></div>
+<span style="font-family: 'Victor Mono', monospace; font-size: 15px; flex: none">64.3 MB</span>
+<span style="display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; flex: none; border-radius: 10px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="rgba(242,243,245,0.85)"><path d="M9,3V4H4V6H5V19A2,2 0 0,0 7,21H17A2,2 0 0,0 19,19V6H20V4H15V3H9M7,6H17V19H7V6M9,8V17H11V8H9M13,8V17H15V8H13Z"></path></svg></span>
+</div>
+
+<div style="display: flex; align-items: center; gap: 12px; height: 60px; flex: none; box-sizing: border-box; padding: 0 6px 0 16px; border-radius: 10px; background: #14161C">
+<div style="flex-grow: 1; min-width: 0"><div style="font-size: 16px; line-height: 20px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Misc Downloads</div><div style="font-family: 'Victor Mono', monospace; font-size: 13px; line-height: 17px; color: rgba(242,243,245,0.7); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Friend presence covers and GPU drivers</div></div>
+<span style="font-family: 'Victor Mono', monospace; font-size: 15px; flex: none">6.3 MB</span>
+<span style="display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; flex: none; border-radius: 10px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="rgba(242,243,245,0.85)"><path d="M9,3V4H4V6H5V19A2,2 0 0,0 7,21H17A2,2 0 0,0 19,19V6H20V4H15V3H9M7,6H17V19H7V6M9,8V17H11V8H9M13,8V17H15V8H13Z"></path></svg></span>
+</div>
+
+</div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#5FD4B8","options":["#5FD4B8","#8FB4FF","#F2B45A","#F29BB4"]},"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+renderVals() {
+return { accent: this.props.accent ?? '#5FD4B8' };
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Post kind labels, shown above a post's main line. -->
+    <string name="social_post_kind_first_play">First Play</string>
+    <string name="social_post_kind_play_milestone">Milestone</string>
+    <string name="social_post_kind_marathon">Marathon</string>
+    <string name="social_post_kind_completed">Completed</string>
+    <string name="social_post_kind_unlock">Unlocked</string>
+    <string name="social_post_kind_unlock_batch">Unlocks</string>
+    <string name="social_post_kind_perfect_game">Mastered</string>
+    <string name="social_post_kind_game_added">Added</string>
+    <string name="social_post_kind_favorited">Favorite</string>
+    <string name="social_post_kind_rated">Rated</string>
+    <string name="social_post_kind_friend_added">New Friend</string>
+    <string name="social_post_kind_collection">Collection</string>
+    <string name="social_post_kind_doodle">Doodle</string>
+    <!-- Noun: a text post. -->
+    <string name="social_post_kind_text">Post</string>
+    <string name="social_post_likes_desc">Likes</string>
+    <string name="social_post_comments_desc">Comments</string>
+
+    <!-- Feed rail. -->
+    <string name="social_rail_create_post">Create Post</string>
+    <!-- Group header over the choice of whose posts the feed shows. -->
+    <string name="social_rail_header_show">Show</string>
+    <string name="social_rail_show_friends">Friends</string>
+    <string name="social_rail_show_community">Community</string>
+    <string name="social_rail_find_communities">Find Communities</string>
+    <string name="social_rail_header_posts">Posts</string>
+    <string name="social_rail_posts_all">All Posts</string>
+    <string name="social_rail_posts_doodles">Doodles</string>
+    <string name="social_rail_posts_reviews">Reviews</string>
+    <string name="social_rail_posts_unlocks">Unlocks</string>
+    <string name="social_rail_posts_text">Text Posts</string>
+    <string name="social_rail_header_playing">Playing Now</string>
+    <string name="social_rail_playing_hosting">Hosting %1$s</string>
+
+    <!-- Friends list and peek. -->
+    <string name="social_friends_group_requests">Requests</string>
+    <string name="social_friends_group_in_game">In a Game</string>
+    <string name="social_friends_group_online">Online</string>
+    <string name="social_friends_group_offline">Offline</string>
+    <string name="social_friend_state_playing">Playing</string>
+    <string name="social_friend_state_hosting">Hosting</string>
+    <string name="social_friend_state_playing_online">Playing online</string>
+    <string name="social_friend_state_watching">Watching</string>
+    <string name="social_friend_state_online">Online</string>
+    <string name="social_friend_state_away">Away</string>
+    <string name="social_friend_state_offline">Offline</string>
+    <string name="social_friend_favorite_desc">Favorite</string>
+    <string name="social_friends_request_received_fact">Sent you a request</string>
+    <string name="social_friends_request_sent_fact">Request sent</string>
+    <string name="social_peek_handle">\@%1$s</string>
+    <string name="social_peek_view_profile">View Profile</string>
+    <string name="social_peek_add_favorite">Add to Favorites</string>
+    <string name="social_peek_remove_favorite">Remove from Favorites</string>
+    <!-- Group header over the game a friend is in right now. -->
+    <string name="social_peek_header_now">Now</string>
+
+    <!-- Alerts. -->
+    <string name="social_alerts_unread_count">%1$d Unread</string>
+    <string name="social_alerts_read_all">Mark All Read</string>
+
+    <!-- Profile. -->
+    <string name="social_profile_history_empty">No play history yet.</string>
+    <string name="social_profile_header_posts">Posts</string>
+    <string name="social_profile_header_most_played">Most Played</string>
+    <string name="social_profile_header_last_30_days">Last 30 Days</string>
+    <string name="social_profile_graph_peak">Peak %1$s</string>
+    <string name="social_profile_member_since">Member since %1$s</string>
+    <string name="social_profile_loading">Loading profile</string>
+    <string name="social_profile_edit_avatar">Edit Avatar</string>
+    <string name="social_profile_settings">Settings</string>
+    <string name="social_userprofile_add_friend">Add Friend</string>
+
+    <!-- Post page. -->
+    <!-- Noun: the screen that shows one post. -->
+    <string name="social_post_screen_title">Post</string>
+    <string name="social_post_loading">Loading post</string>
+    <string name="social_post_comment_count">Comments: %1$d</string>
+    <string name="social_post_your_play_time">Your Play Time</string>
+    <string name="social_post_view_game">View Game</string>
+    <string name="social_post_like">Like</string>
+    <string name="social_post_unlike">Unlike</string>
+    <string name="social_post_header_comments">Comments</string>
+    <string name="social_post_add_comment">Add Comment</string>
+
+    <!-- Create Post. -->
+    <string name="social_posteditor_visibility_label">Visibility</string>
+    <string name="social_posteditor_game_link_label">Link a Game</string>
+    <string name="social_posteditor_your_play_time">Your Play Time</string>
+
+    <!-- Doodle editor. -->
+    <string name="doodle_header_tool">Tool</string>
+    <!-- Group header over the canvas size choice. -->
+    <string name="doodle_header_canvas">Canvas</string>
+    <string name="doodle_header_color">Color</string>
+    <string name="doodle_tool_pen">Pen</string>
+    <string name="doodle_tool_line">Line</string>
+    <string name="doodle_tool_fill">Fill</string>
+    <string name="doodle_zoom_value">%1$dx</string>
+    <string name="doodle_action_clear">Clear Canvas</string>
+    <string name="doodle_action_discard">Discard</string>
+    <string name="doodle_action_done">Done</string>
+    <string name="doodle_color_selected_desc">Selected</string>
+</resources>

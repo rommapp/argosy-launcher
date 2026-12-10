@@ -31,7 +31,107 @@ data class MusicStackUi(
     val front: MusicAlbum? get() = albums.getOrNull(index)
 }
 
+enum class MusicZone { COLUMNS, TABS, HEADER }
+
+enum class MusicHeaderButton { SEARCH, LISTENING }
+
+enum class MusicContentsAction { PLAY, SHUFFLE }
+
+enum class MusicSearchStatus { IDLE, LOADING, READY, FAILED }
+
+enum class MusicSearchZone { FIELD, KINDS, GRID }
+
+/**
+ * Search on the Music screen. [draft] is the text in the field and [query] the text last
+ * submitted; [hits] only follow [query]. A null [kind] shows every kind. [columns] is how many
+ * tiles the results grid lays across.
+ */
+data class MusicSearchUiState(
+    val draft: String = "",
+    val query: String = "",
+    val kind: MusicSearchKind? = null,
+    val hits: List<MusicSearchHit> = emptyList(),
+    val status: MusicSearchStatus = MusicSearchStatus.IDLE,
+    val zone: MusicSearchZone = MusicSearchZone.FIELD,
+    val index: Int = 0,
+    val keyboardOpen: Boolean = true,
+    val columns: Int = 1
+) {
+    val kinds: List<MusicSearchKind?>
+        get() = listOf<MusicSearchKind?>(null) + MusicSearchKind.entries.filter { kind -> hits.any { it.kind == kind } }
+
+    val groups: List<Pair<MusicSearchKind, List<MusicSearchHit>>>
+        get() = MusicSearchKind.entries
+            .filter { kind == null || it == kind }
+            .map { shown -> shown to hits.filter { it.kind == shown } }
+            .filter { it.second.isNotEmpty() }
+
+    val visibleHits: List<MusicSearchHit> get() = groups.flatMap { it.second }
+
+    val showsKinds: Boolean get() = status == MusicSearchStatus.READY && hits.isNotEmpty()
+
+    private val stopCount: Int
+        get() = when (status) {
+            MusicSearchStatus.READY -> visibleHits.size
+            MusicSearchStatus.FAILED -> 1
+            MusicSearchStatus.IDLE, MusicSearchStatus.LOADING -> 0
+        }
+
+    private fun aboveGrid(): MusicSearchUiState =
+        if (showsKinds) copy(zone = MusicSearchZone.KINDS, index = kinds.indexOf(kind).coerceAtLeast(0))
+        else copy(zone = MusicSearchZone.FIELD, index = 0)
+
+    /**
+     * The state after one d-pad step, or null when the step moves nothing. A step along the
+     * kinds selects the kind it lands on.
+     */
+    fun moved(dx: Int, dy: Int): MusicSearchUiState? = when (zone) {
+        MusicSearchZone.FIELD -> when {
+            dx > 0 && showsKinds -> aboveGrid()
+            dy > 0 && stopCount > 0 -> copy(zone = MusicSearchZone.GRID, index = 0)
+            else -> null
+        }
+        MusicSearchZone.KINDS -> when {
+            dx != 0 -> {
+                val target = index + dx
+                when {
+                    target in kinds.indices -> copy(index = target, kind = kinds[target])
+                    target < 0 -> copy(zone = MusicSearchZone.FIELD, index = 0)
+                    else -> null
+                }
+            }
+            dy > 0 && stopCount > 0 -> copy(zone = MusicSearchZone.GRID, index = 0)
+            else -> null
+        }
+        MusicSearchZone.GRID -> {
+            val sizes = if (status == MusicSearchStatus.READY) groups.map { it.second.size } else listOf(stopCount)
+            val target = musicGridMove(sizes, columns, index, dx, dy)
+            when {
+                target != null -> copy(index = target)
+                dy < 0 -> aboveGrid()
+                else -> null
+            }
+        }
+    }
+
+    /**
+     * The state after the shoulders step [delta] kinds, wrapping; null when one kind or none shows.
+     */
+    fun kindStepped(delta: Int): MusicSearchUiState? {
+        val shown = kinds
+        if (!showsKinds || shown.size < 2) return null
+        val target = (shown.indexOf(kind).coerceAtLeast(0) + delta).mod(shown.size)
+        return copy(
+            kind = shown[target],
+            index = if (zone == MusicSearchZone.KINDS) target else 0
+        )
+    }
+}
+
 data class MusicUiState(
+    val zone: MusicZone = MusicZone.COLUMNS,
+    val headerButton: MusicHeaderButton = MusicHeaderButton.SEARCH,
+    val search: MusicSearchUiState? = null,
     val sources: Set<MusicSourceKind>? = null,
     val grouping: MusicGrouping = MusicGrouping.ARTISTS,
     val filter: MusicSourceFilter = MusicSourceFilter.ALL,
@@ -65,6 +165,7 @@ data class MusicUiState(
     val focusedColumn: MusicColumn? get() = columns.getOrNull(focusIndex)
     val hasNoSources: Boolean get() = sources?.isEmpty() == true
     val showsColumns: Boolean get() = !hasNoSources && !loadFailed && columns.isNotEmpty()
+    val showsChrome: Boolean get() = !hasNoSources && sources != null
 }
 
 /**
@@ -81,13 +182,15 @@ data class MusicContentsUiState(
     val isLoading: Boolean = true,
     val tracksLoading: Boolean = false,
     val loadFailed: Boolean = false,
-    val moveGroup: MusicPlaylistGroup? = null
+    val moveGroup: MusicPlaylistGroup? = null,
+    val actionFocus: MusicContentsAction? = null
 ) {
     val isFlat: Boolean get() = column.kind == MusicColumnKind.PLAYLIST || albums.isEmpty()
     val focusedAlbum: MusicAlbum? get() = if (isFlat) null else albums.getOrNull(albumIndex)
     val focusedTrack: MusicTrack? get() = tracks.getOrNull(trackIndex)
     val isMoving: Boolean get() = moveGroup != null
     val canPlayColumn: Boolean get() = !isFlat && !isLoading && !loadFailed
+    val showsActions: Boolean get() = !isLoading && !loadFailed && !isMoving
 
     fun followingPlaying(previousId: String?, playingId: String?, listFocused: Boolean): MusicContentsUiState {
         if (!listFocused || isMoving || previousId == null || playingId == null || previousId == playingId) return this

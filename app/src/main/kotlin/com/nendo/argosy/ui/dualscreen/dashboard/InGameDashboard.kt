@@ -29,9 +29,10 @@ import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.AutoFixHigh
+import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -83,7 +84,8 @@ enum class DashboardSection(@StringRes val labelRes: Int, val icon: ImageVector)
     STATES(R.string.dual_dashboard_rail_states, Icons.Filled.Save),
     TROPHIES(R.string.dual_dashboard_rail_trophies, Icons.Filled.EmojiEvents),
     MANUAL(R.string.dual_dashboard_rail_manual, Icons.AutoMirrored.Filled.MenuBook),
-    GUIDE(R.string.dual_dashboard_rail_guide, Icons.Filled.Map)
+    GUIDE(R.string.dual_dashboard_rail_guide, Icons.Filled.Map),
+    DEVICE(R.string.dual_dashboard_rail_device, Icons.Filled.LightMode)
 }
 
 /**
@@ -109,8 +111,6 @@ private val RAIL_COVER_WIDTH = DimensionTokens.Layout.companionRailCoverWidth.dp
 private const val WIDE_ASPECT = 1.4f
 private const val BACKDROP_ALPHA = 0.7f
 private const val SCRIM_ALPHA = 0.35f
-private const val PANEL_ALPHA = 0.78f
-private const val SELECTED_ALPHA = 0.16f
 
 /**
  * The touch-only dashboard shown on the screen the game is not on: a rail of sections over
@@ -175,6 +175,7 @@ fun InGameDashboard(
         if (content.achievementTotal > 0) add(DashboardSection.TROPHIES)
         if (state.manual != null) add(DashboardSection.MANUAL)
         if (state.walkthrough != null) add(DashboardSection.GUIDE)
+        add(DashboardSection.DEVICE)
     }
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize().background(theme.surfaceBase)) {
@@ -221,6 +222,7 @@ fun InGameDashboard(
                             DashboardSection.SESSION -> SessionSection(content, wide)
                             DashboardSection.STATES -> StatesSection(content, wide)
                             DashboardSection.TROPHIES -> TrophiesSection(content)
+                            DashboardSection.DEVICE -> DeviceSection(content, wide)
                             DashboardSection.MANUAL, DashboardSection.GUIDE -> Unit
                         }
                     }
@@ -325,7 +327,7 @@ private fun DashboardRail(
         modifier = Modifier
             .width(if (wide) RAIL_WIDTH_WIDE else RAIL_WIDTH)
             .fillMaxHeight()
-            .background(theme.surfaceBase.copy(alpha = PANEL_ALPHA))
+            .background(dashboardGlassColor())
             .padding(bottom = content.bottomInset)
             .padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingMd),
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
@@ -430,7 +432,7 @@ private fun RailHeader(state: CompanionInGameState) {
         Column {
             Text(
                 text = state.title,
-                style = MaterialTheme.typography.titleMedium,
+                style = LocalArgosyType.current.row,
                 fontWeight = FontWeight.Bold,
                 color = theme.textPrimary,
                 maxLines = 2,
@@ -438,7 +440,7 @@ private fun RailHeader(state: CompanionInGameState) {
             )
             Text(
                 text = state.platformName,
-                style = MaterialTheme.typography.bodySmall,
+                style = LocalArgosyType.current.fact,
                 color = theme.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -459,13 +461,19 @@ private fun RailItem(
     tint: Color? = null
 ) {
     val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     val color = tint ?: if (selected) theme.textPrimary else theme.textSecondary
-    val shape = RoundedCornerShape(Dimens.radiusContainer)
+    val shape = RoundedCornerShape(Dimens.radiusControl)
+    val fill = when {
+        !selected -> Color.Transparent
+        tint != null -> tint.copy(alpha = ComponentDefaults.Overlay.dangerFocusFillAlpha)
+        else -> theme.accent.copy(alpha = ComponentDefaults.Overlay.focusFillAlpha)
+    }
     val base = Modifier
         .fillMaxWidth()
         .height(RAIL_ITEM_HEIGHT)
         .clip(shape)
-        .background(if (selected) (tint ?: theme.accent).copy(alpha = SELECTED_ALPHA) else Color.Transparent)
+        .background(fill)
         .touchOnly(onTap)
     if (wide) {
         Row(
@@ -476,7 +484,7 @@ private fun RailItem(
             Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(Dimens.iconMd))
             Text(
                 text = label,
-                style = MaterialTheme.typography.titleSmall,
+                style = type.body,
                 fontWeight = FontWeight.SemiBold,
                 color = color,
                 maxLines = 1,
@@ -486,7 +494,7 @@ private fun RailItem(
             trailing?.let {
                 Text(
                     text = it,
-                    style = MaterialTheme.typography.labelMedium,
+                    style = type.fact,
                     color = trailingColor ?: theme.textSecondary
                 )
             }
@@ -500,7 +508,7 @@ private fun RailItem(
             Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(Dimens.iconMd))
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelSmall,
+                style = type.caption,
                 fontWeight = FontWeight.SemiBold,
                 color = color,
                 maxLines = 1,

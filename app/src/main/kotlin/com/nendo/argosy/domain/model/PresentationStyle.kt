@@ -4,11 +4,11 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * The shape of the presentation screen for a focused game. [CINEMATIC] lays the game's facts in one
- * rail over its art; [JOURNAL] stacks them in a column with the player's progress beneath; [LOGO]
- * shows the art and the game's name alone.
+ * The shape of the presentation screen for a focused game. [CINEMATIC] sets the cover beside the
+ * game's title and stat rows; [LOGO] shows the art and the game's name alone. A stored name this
+ * build does not know reads as [CINEMATIC].
  */
-enum class PresentationLayout { CINEMATIC, JOURNAL, LOGO }
+enum class PresentationLayout { CINEMATIC, LOGO }
 
 enum class PresentationScrim { GRADIENT, SOLID, BLUR, NONE }
 

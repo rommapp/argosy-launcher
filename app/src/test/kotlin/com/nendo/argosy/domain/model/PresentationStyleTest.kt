@@ -10,7 +10,7 @@ class PresentationStyleTest {
     @Test
     fun `a style survives a round trip`() {
         val style = PresentationStyle(
-            layout = PresentationLayout.JOURNAL,
+            layout = PresentationLayout.LOGO,
             scrim = PresentationScrim.BLUR,
             scrimStrength = 40,
             art = PresentationArt.TITLE,
@@ -43,6 +43,25 @@ class PresentationStyleTest {
         assertEquals(PresentationArt.BOX_3D, style.art)
         assertEquals(PresentationLayout.CINEMATIC, style.layout)
         assertEquals(PresentationScrim.GRADIENT, style.scrim)
+    }
+
+    @Test
+    fun `a stored Journal layout reads back as Cinematic and keeps the rest of the style`() {
+        val stored = """{"layout":"JOURNAL","scrim":"BLUR","scrimStrength":40,"art":"BOX_3D","hiddenStats":["GENRE"]}"""
+
+        val style = PresentationStyle.fromJson(stored)
+
+        assertEquals(PresentationLayout.CINEMATIC, style.layout)
+        assertEquals(PresentationScrim.BLUR, style.scrim)
+        assertEquals(40, style.scrimStrength)
+        assertEquals(PresentationArt.BOX_3D, style.art)
+        assertEquals(setOf(PresentationStat.GENRE), style.hiddenStats)
+        assertEquals(style, PresentationStyle.fromJson(style.toJson()))
+    }
+
+    @Test
+    fun `the layouts on offer are Cinematic and Logo Only`() {
+        assertEquals(listOf(PresentationLayout.CINEMATIC, PresentationLayout.LOGO), PresentationLayout.entries)
     }
 
     @Test

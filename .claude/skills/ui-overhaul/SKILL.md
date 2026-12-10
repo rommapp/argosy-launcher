@@ -116,6 +116,16 @@ The source of each draft is also in `drafts/` beside this file (`home.html`,
 `settings.html`, `ds.html`), as plain HTML, CSS and script with sizes in canvas units.
 Read the CSS there for exact values. The game data file they load is not included.
 
+The canvas boards are in `boards/` beside this file, one HTML file per board, drawn at
+1280 by 720 or 960 by 720 with inline styles, so their pixel values are canvas units.
+A screen with no playable draft is built FROM ITS BOARDS. Read every board for your
+screen before the first edit. Building a boarded screen from the rule text alone produced
+a Save Sync screen the owner rejected. The file names say what each is: `SaveSync*`,
+`Saves*`, `LibrarySync*`, `Storage*`, `PlayTime*`, `PlayByGame*`, `MonthlyRecap*` and
+`RecapSplit*`, `Social*`, `DoodleEditor*`, `Music*`, `QuickPanelMusic*`, `Media*`,
+`ResumeWide`, `AppsWide`, `CheckInWide`, `L3*`, `InGame*`, `Shader*`, `Sets*`. `Wide` is
+16:9 and `Narrow` is 4:3.
+
 The canvas, https://claude.ai/artifact/BPsuR7tiuLoZPLVsAgPfbF, covers the screens with
 no draft: saves, save sync, library sync, Storage, Play Time, the monthly recap, Social,
 the doodle editor, Custom Shaders, Music, media, Resume, Apps, the L3 menu and Check-In.
@@ -125,6 +135,19 @@ from the drafts.
 What a draft does not prove. Its data values are placeholders. Its motion and input were
 checked from still screenshots. Effects such as the Box Art glow are browser
 approximations. A device decides those, through `ui-ux-testing` and `debug-device`.
+
+## A screen is done when it matches its drawing
+
+The drafts and boards are why the design review happened. Three checks, none optional:
+
+1. Before building, name the draft or board files for the screen. If you are briefing
+   an agent, the brief lists them by file name as the thing to build from.
+2. While building, each departure from the drawing is a decision. Make it only for a
+   DECIDED rule or because the app lacks the data or would have to change behaviour, and
+   write it down.
+3. Before calling the screen done, put a device screenshot beside the drawing and list
+   what differs. A screen nobody compared with its drawing is not done, whatever the
+   tests say.
 
 ## How this sits with the other skills
 

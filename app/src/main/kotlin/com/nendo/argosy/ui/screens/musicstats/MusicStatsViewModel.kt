@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nendo.argosy.data.music.library.MusicLibrary
 import com.nendo.argosy.data.music.stats.MusicStatsRepository
+import com.nendo.argosy.data.preferences.QuickNavigationSource
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.data.repository.PlatformRepository
 import com.nendo.argosy.domain.model.MusicAlbum
@@ -52,8 +53,11 @@ class MusicStatsViewModel @Inject constructor(
     private val library: MusicLibrary,
     private val gameRepository: GameRepository,
     private val platformRepository: PlatformRepository,
-    private val playback: MusicPlayback
+    private val playback: MusicPlayback,
+    quickNavigation: QuickNavigationSource
 ) : ViewModel() {
+
+    val quickNavigationEnabled: StateFlow<Boolean> = quickNavigation.enabled
 
     private val today = LocalDate.now()
     private val currentYearMonth = MusicStatsCalendar.yearMonthOf(today)

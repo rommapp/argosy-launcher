@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>L3 menu, Search, wide</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Victor+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.tab{display:flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:10px;font-size:15px;font-weight:600;color:rgba(242,243,245,0.85)}
+.tab i{width:14px;height:14px;border-radius:4px;background:#5B6272}
+.tab.on{background:#1D2029;font-weight:700;color:#F2F3F5}
+.tab.on i{background:#C9CEDA}
+.r{display:flex;align-items:center;gap:14px;height:58px;padding:0 16px 0 10px;border-radius:10px;background:#14161C}
+.r .t{flex:none;width:32px;height:42px;border-radius:5px}
+.r .m{flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.r .nm{font-size:16px;line-height:21px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r .pl{font-size:13px;line-height:17px;color:rgba(242,243,245,0.7)}
+.r .v{font-family:'Victor Mono',monospace;font-size:13px;color:rgba(242,243,245,0.85);white-space:nowrap}
+.g{box-sizing:border-box;padding:6px;border-radius:10px;min-width:0}
+.g .cv{aspect-ratio:3/4;border-radius:6px}
+.g .gn{font-size:14px;line-height:18px;font-weight:600;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g .gp{font-size:13px;line-height:17px;color:rgba(242,243,245,0.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fact{font-family:'Victor Mono',monospace;font-size:13px;font-weight:400;color:rgba(242,243,245,0.85)}
+.ln{display:flex;align-items:center;gap:12px;font-size:16px;font-weight:500}
+.btn{display:flex;align-items:center;gap:10px;height:46px;padding:0 18px;border-radius:10px;background:#1D2029;font-size:15px;font-weight:700}
+</style>
+</helmet>
+<div style="width: 1280px; height: 720px; position: relative; overflow: hidden; background: linear-gradient(135deg, #10131B 0%, #07080A 100%); color: #F2F3F5; font-family: 'Hanken Grotesk', system-ui, sans-serif">
+
+<div style="position: absolute; left: 40px; right: 40px; top: 20px; display: flex; justify-content: space-between; align-items: center">
+<div style="display: flex; align-items: center; gap: 4px">
+<span class="tab on"><i></i>Search</span>
+<span class="tab"><i></i>Random</span>
+<span class="tab"><i></i>Most played</span>
+<span class="tab"><i></i>Top new</span>
+<span class="tab"><i></i>Recent</span>
+<span class="tab"><i></i>Favorites</span>
+</div>
+<div style="display: flex; align-items: center; gap: 14px; padding: 9px 16px; border-radius: 999px; background: #101218; font-size: 14px; font-weight: 600">
+<span>8:14</span>
+<span style="color: rgba(242,243,245,0.85)">80%</span>
+</div>
+</div>
+
+<div style="position: absolute; left: 40px; top: 84px; width: 680px; display: flex; flex-direction: column; gap: 5px">
+<div style="display: flex; align-items: center; gap: 12px; height: 50px; padding: 0 16px; border-radius: 10px; background: #14161C; margin-bottom: 6px">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="rgba(242,243,245,0.7)"><path d="M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z"></path></svg>
+<span style="font-size: 16px; font-weight: 600; flex-grow: 1">tide</span>
+<span class="fact">11 games</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px 4px">
+<div class="g" style="background: #343A48"><div class="cv" style="background: linear-gradient(160deg, #2A4A66, #10202F)"></div><div class="gn" style="font-weight: 700">Hollow Tide</div><div class="gp" style="color: rgba(242,243,245,0.85)">Switch</div></div>
+<div class="g"><div class="cv" style="background: linear-gradient(160deg, #2E7A6A, #143A30)"></div><div class="gn">Tidebreaker</div><div class="gp">PlayStation 2</div></div>
+<div class="g"><div class="cv" style="background: linear-gradient(160deg, #7A5A2E, #36240E)"></div><div class="gn">Riptide Rally</div><div class="gp">Nintendo 64</div></div>
+<div class="g"><div class="cv" style="background: linear-gradient(160deg, #6A3A7A, #2A1430)"></div><div class="gn">Tides of Ember</div><div class="gp">Super Nintendo</div></div>
+<div class="g"><div class="cv" style="background: linear-gradient(160deg, #7A2E3A, #36141B)"></div><div class="gn">Red Tide</div><div class="gp">Dreamcast</div></div>
+<div class="g"><div class="cv" style="background: linear-gradient(160deg, #3A4A8A, #14203A)"></div><div class="gn">Low Tide Blues</div><div class="gp">Game Boy Advance</div></div>
+<div class="g"><div class="cv" style="background: linear-gradient(160deg, #5A7A2E, #2A3614)"></div><div class="gn">Tidewater Tactics</div><div class="gp">PlayStation</div></div>
+<div class="g"><div class="cv" style="background: linear-gradient(160deg, #2E5A7A, #14263A)"></div><div class="gn">Eventide</div><div class="gp">GameCube</div></div>
+<div class="g"><div class="cv" style="background: linear-gradient(160deg, #8A3A5A, #3A1B3A)"></div><div class="gn">Tide Pool Panic</div><div class="gp">Game Boy</div></div>
+<div class="g"><div class="cv" style="background: linear-gradient(160deg, #7A7A2E, #363614)"></div><div class="gn">Yuletide Quest</div><div class="gp">Genesis</div></div>
+<div class="g"><div class="cv" style="background: linear-gradient(160deg, #2E7A7A, #143636)"></div><div class="gn">Turning Tide</div><div class="gp">PSP</div></div>
+</div>
+</div>
+<div style="position: absolute; left: 0; bottom: 0; width: 740px; height: 70px; background: linear-gradient(0deg, #08090C 10%, rgba(8,9,12,0) 100%)"></div>
+
+<div style="position: absolute; left: 752px; top: 84px; width: 488px; height: 596px; box-sizing: border-box; padding: 24px; border-radius: 14px; background: #101218; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; gap: 18px">
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 10px">
+<span class="fact">Switch · 2017 · Adventure</span>
+<h2 style="margin: 0; font-size: 32px; line-height: 1.06; font-weight: 700; letter-spacing: -0.01em">Hollow Tide</h2>
+</div>
+<div aria-hidden="true" style="position: relative; flex: none; width: 120px; height: 160px; border-radius: 8px; overflow: hidden; background: #1B2A3A"><span style="position: absolute; right: 18px; top: 22px; width: 44px; height: 44px; border-radius: 50%; background: #E3B26A"></span><span style="position: absolute; left: 0; bottom: 0; width: 120px; height: 46px; background: #10202F"></span><span style="position: absolute; left: 14px; top: 62px; width: 0; height: 0; border-left: 42px solid transparent; border-right: 42px solid transparent; border-bottom: 54px solid #2A4A66"></span></div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 12px; margin-top: 2px">
+<div class="ln"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{accent}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M4 12a8 8 0 0 1 14-5.3"></path><path d="M20 12a8 8 0 0 1-14 5.3"></path><path d="M9 12l2.2 2.2L15.5 10"></path></svg>Synced from Odin3, Nov 5</div>
+<div class="ln"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C9CEDA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v4l3 2"></path></svg>1h 25m played, 11 hours ago</div>
+<div class="ln"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C9CEDA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M7 4h10v5a5 5 0 0 1-10 0z"></path><path d="M12 14v4M8 20h8"></path></svg>12 of 45 achievements</div>
+</div>
+
+<p style="margin: 6px 0 0 0; font-size: 15px; line-height: 1.55; color: rgba(242,243,245,0.85); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden">A lighthouse keeper rows out past the reef to find where the sea went. Short chapters, no combat, one long evening. Each chapter is a stretch of open water and one place to land.</p>
+
+<div style="flex-grow: 1"></div>
+<div style="display: flex; justify-content: flex-end; gap: 8px">
+<span class="btn"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="3" r="2.6" fill="#F2F3F5"></circle><circle cx="15" cy="9" r="2.6" fill="#F2F3F5" opacity="0.3"></circle><circle cx="3" cy="9" r="2.6" fill="#F2F3F5" opacity="0.3"></circle><circle cx="9" cy="15" r="2.6" fill="#F2F3F5" opacity="0.3"></circle></svg>Details</span>
+<span class="btn" style="background: {{accent}}; color: #05221B"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="3" r="2.6" fill="#05221B" opacity="0.3"></circle><circle cx="15" cy="9" r="2.6" fill="#05221B" opacity="0.3"></circle><circle cx="3" cy="9" r="2.6" fill="#05221B" opacity="0.3"></circle><circle cx="9" cy="15" r="2.6" fill="#05221B"></circle></svg>Continue</span>
+</div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#5FD4B8","options":["#5FD4B8","#8FB4FF","#F2B45A","#F29BB4"]},"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+renderVals() {
+return { accent: this.props.accent ?? '#5FD4B8' };
+}
+}
+</script>
+</body>
+</html>

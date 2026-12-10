@@ -64,13 +64,14 @@ class SyncMonitorFocusTest {
     }
 
     @Test
-    fun `the focused list index skips the disabled group header`() {
+    fun `the focused list index skips each group header above it`() {
         val state = SyncMonitorUiState(
             enabledRows = listOf(row()),
             disabledRows = listOf(row(enabled = false).copy(platformId = 2))
         )
-        assertEquals(0, state.copy(focusedIndex = 0).focusedListIndex)
-        assertEquals(2, state.copy(focusedIndex = 1).focusedListIndex)
+        assertEquals(1, state.copy(focusedIndex = 0).focusedListIndex)
+        assertEquals(3, state.copy(focusedIndex = 1).focusedListIndex)
+        assertEquals(1, SyncMonitorUiState(disabledRows = listOf(row(enabled = false))).focusedListIndex)
     }
 
     @Test

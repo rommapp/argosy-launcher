@@ -4,47 +4,49 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.components.FooterHints
 import com.nendo.argosy.ui.components.InputButton
+import com.nendo.argosy.ui.components.LocalNavBarClearance
 import com.nendo.argosy.ui.components.animateScrollToItemCentered
-import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.components.withNavBarClearance
 import com.nendo.argosy.ui.input.LocalInputDispatcher
 import com.nendo.argosy.ui.navigation.Screen
 import com.nendo.argosy.ui.screens.media.components.MediaEmptyState
 import com.nendo.argosy.ui.screens.media.components.MediaErrorState
+import com.nendo.argosy.ui.screens.media.components.MediaLibraryArt
+import com.nendo.argosy.ui.screens.media.components.MediaLibraryHeader
+import com.nendo.argosy.ui.screens.media.components.MediaLibraryLead
 import com.nendo.argosy.ui.screens.media.components.MediaLibrarySkeleton
-import com.nendo.argosy.ui.screens.media.components.MediaLibraryTabs
 import com.nendo.argosy.ui.screens.media.components.MediaPosterGrid
+import com.nendo.argosy.ui.screens.media.components.MediaShowsColumns
 import com.nendo.argosy.ui.screens.media.components.MediaSignedOutState
+import com.nendo.argosy.ui.screens.media.components.MediaUpNextShelves
 import com.nendo.argosy.ui.screens.media.modals.MediaDetailMenuModalHost
 import com.nendo.argosy.ui.screens.media.modals.MediaDownloadModalHost
 import com.nendo.argosy.ui.screens.media.modals.MediaResumeModalHost
 import com.nendo.argosy.ui.theme.Dimens
-import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
+import com.nendo.argosy.ui.theme.reducedMotion
 
 /**
- * Browses one media library at a time. The libraries themselves are a tab row rather than a screen
- * of their own: a handheld user reaches them with the shoulder buttons without leaving the grid, and
- * a TV user has the same path with no touch involved.
+ * The media library: an Up Next tab of shelves ahead of one tab per server library. A library of
+ * films is a grid of posters and a library of shows is columns. Confirm plays the focused item,
+ * the top face button opens its details and Select opens Options.
  */
 @Composable
 fun MediaLibraryScreen(
@@ -52,22 +54,24 @@ fun MediaLibraryScreen(
     onItemSelect: (String) -> Unit,
     libraryId: String? = null,
     onPlay: (itemId: String, startOver: Boolean) -> Unit = { _, _ -> },
+    onOpenSearch: () -> Unit = {},
     viewModel: MediaLibraryViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val backdropSettings by viewModel.backdropSettings.collectAsState()
 
     LaunchedEffect(libraryId, uiState.libraries) {
         if (libraryId != null) viewModel.selectLibraryById(libraryId)
     }
     val inputDispatcher = LocalInputDispatcher.current
-    val gridState = rememberLazyGridState()
-    val theme = LocalArgosyTheme.current
+    val playItem: (String) -> Unit = { itemId -> onPlay(itemId, false) }
 
-    val inputHandler = remember(viewModel, onBack, onItemSelect, onPlay) {
+    val inputHandler = remember(viewModel, onBack, onItemSelect, onPlay, onOpenSearch) {
         viewModel.createInputHandler(
             onBack = onBack,
             onItemSelect = onItemSelect,
-            onPlay = { itemId -> onPlay(itemId, false) }
+            onPlay = { itemId -> onPlay(itemId, false) },
+            onSearch = onOpenSearch
         )
     }
 
@@ -77,6 +81,7 @@ fun MediaLibraryScreen(
             if (event == Lifecycle.Event.ON_RESUME) {
                 inputDispatcher.subscribeView(inputHandler, forRoute = Screen.ROUTE_MEDIA_LIBRARY)
                 viewModel.republishCompanionDetail()
+                viewModel.reloadFocusedShow()
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -87,83 +92,61 @@ fun MediaLibraryScreen(
         }
     }
 
-    val reduced = reducedMotion()
-    LaunchedEffect(uiState.focusedIndex, uiState.selectedLibraryIndex) {
-        if (uiState.items.isNotEmpty()) {
-            gridState.animateScrollToItemCentered(
-                uiState.focusedIndex.coerceIn(0, uiState.items.lastIndex),
-                reduced
-            )
-        }
+    val inContent = uiState.zone == MediaLibraryZone.CONTENT
+    val focusedItem = uiState.focusedItem
+    val showsReady = uiState.view == MediaLibraryView.SHOWS && uiState.isSignedIn && uiState.items.isNotEmpty()
+    val header: @Composable () -> Unit = {
+        MediaLibraryHeader(
+            tabs = uiState.tabs,
+            selectedIndex = uiState.selectedTabIndex,
+            focusedIndex = if (inContent) -1 else uiState.headerIndex,
+            onStop = { index ->
+                viewModel.tapHeader(index)
+                if (index == uiState.searchHeaderIndex) onOpenSearch()
+            }
+        )
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            Text(
-                text = stringResource(R.string.media_library_heading),
-                style = MaterialTheme.typography.labelLarge,
-                color = theme.accentInk,
-                modifier = Modifier.padding(
-                    start = Dimens.spacingLg,
-                    end = Dimens.spacingLg,
-                    top = Dimens.spacingLg
-                )
+        if (showsReady) {
+            MediaShowsColumns(
+                uiState = uiState,
+                showFocus = inContent,
+                onSlotCount = viewModel::setShowsSlotCount,
+                onColumnTap = { offset ->
+                    if (offset != 0) {
+                        viewModel.focusShowColumn(offset)
+                    } else {
+                        focusedItem?.let { viewModel.play(it, playItem, onItemSelect) }
+                    }
+                },
+                onColumnLongPress = viewModel::openMenu,
+                bottomInset = LocalNavBarClearance.current
             )
-            if (uiState.libraries.isNotEmpty()) {
-                MediaLibraryTabs(
-                    libraries = uiState.libraries,
-                    selectedIndex = uiState.selectedLibraryIndex,
-                    onSelect = viewModel::selectLibrary,
-                    modifier = Modifier.padding(
-                        start = Dimens.spacingLg,
-                        end = Dimens.spacingLg,
-                        top = Dimens.spacingSm
-                    )
-                )
-            }
-            Box(modifier = Modifier.fillMaxSize()) {
-                when {
-                    !uiState.isSignedIn -> MediaSignedOutState()
-                    uiState.isLoading -> MediaLibrarySkeleton()
-                    uiState.errorMessage != null && uiState.items.isEmpty() ->
-                        MediaErrorState(message = uiState.errorMessage.orEmpty())
-                    uiState.isEmpty -> MediaEmptyState()
-                    else -> MediaPosterGrid(
-                        items = uiState.items,
-                        focusedIndex = uiState.focusedIndex,
-                        gridState = gridState,
-                        contentPadding = PaddingValues(
-                            start = Dimens.spacingLg,
-                            end = Dimens.spacingLg,
-                            top = Dimens.spacingMd,
-                            bottom = withNavBarClearance(Dimens.spacingXl)
-                        ),
-                        onColumnsChanged = viewModel::setColumnsCount,
-                        onItemClick = { index ->
-                            viewModel.setFocusedIndex(index)
-                            uiState.items.getOrNull(index)?.let { onItemSelect(it.itemId) }
-                        },
-                        onItemLongClick = { index ->
-                            viewModel.setFocusedIndex(index)
-                            viewModel.openMenu()
-                        },
-                        onPosterLoaded = viewModel::onPosterLoaded
+            header()
+        } else {
+            MediaLibraryArt(imageUrl = focusedItem?.backdropUrl.orEmpty(), settings = backdropSettings)
+            Column(modifier = Modifier.fillMaxSize()) {
+                header()
+                MediaLibraryLead(item = focusedItem)
+                Box(modifier = Modifier.fillMaxSize()) {
+                    MediaLibraryContent(
+                        uiState = uiState,
+                        inContent = inContent,
+                        viewModel = viewModel,
+                        onPlay = playItem,
+                        onItemSelect = onItemSelect
                     )
                 }
             }
         }
 
-        Box(modifier = Modifier.align(Alignment.BottomCenter)) {
+        val overlayOpen = uiState.menu != null || uiState.downloadPrompt != null || uiState.resumePrompt != null
+        if (inContent && focusedItem != null && !overlayOpen) {
             FooterHints(
-                hints = buildLibraryHints(uiState),
+                hints = listOf(InputButton.Y to stringResource(R.string.media_library_hint_details)),
                 onHintClick = { button ->
-                    when (button) {
-                        InputButton.A -> inputHandler.onConfirm()
-                        InputButton.B -> inputHandler.onBack()
-                        InputButton.X -> inputHandler.onContextMenu()
-                        InputButton.Y -> inputHandler.onSecondaryAction()
-                        else -> Unit
-                    }
+                    if (button == InputButton.Y) onItemSelect(focusedItem.detailItemId)
                 }
             )
         }
@@ -196,26 +179,73 @@ fun MediaLibraryScreen(
         menu = uiState.menu,
         onMove = viewModel::moveMenuFocus,
         onFocus = viewModel::focusMenuOption,
-        onConfirm = viewModel::confirmMenuOption,
+        onConfirm = { viewModel.confirmMenuOption(onItemSelect) },
         onDismiss = viewModel::dismissMenu
     )
 }
 
 @Composable
-private fun buildLibraryHints(uiState: MediaLibraryUiState): List<Pair<InputButton, String>> {
-    val resumeLabel = stringResource(R.string.media_library_footer_resume)
-    val playLabel = stringResource(R.string.media_library_footer_play)
-    val refreshingLabel = stringResource(R.string.media_library_footer_refreshing)
-    val refreshLabel = stringResource(R.string.media_library_footer_refresh)
-    val openLabel = stringResource(R.string.media_library_footer_open)
-    val backLabel = stringResource(R.string.media_library_footer_back)
-    return buildList {
-        val focused = uiState.focusedItem
-        if (focused?.isPlayable == true) {
-            add(InputButton.Y to if (focused.hasResumePosition) resumeLabel else playLabel)
+private fun MediaLibraryContent(
+    uiState: MediaLibraryUiState,
+    inContent: Boolean,
+    viewModel: MediaLibraryViewModel,
+    onPlay: (String) -> Unit,
+    onItemSelect: (String) -> Unit
+) {
+    val bottomPadding = withNavBarClearance(Dimens.spacingXl)
+    when {
+        !uiState.isSignedIn -> MediaSignedOutState()
+        uiState.view == MediaLibraryView.UP_NEXT -> MediaUpNextShelves(
+            shelves = uiState.shelves,
+            focusedShelf = if (inContent) uiState.shelfIndex else -1,
+            onCardClick = { shelf, index ->
+                viewModel.focusShelfItem(shelf, index)
+                uiState.shelves.getOrNull(shelf)?.items?.getOrNull(index)
+                    ?.let { viewModel.play(it, onPlay, onItemSelect) }
+            },
+            onCardLongClick = { shelf, index ->
+                viewModel.focusShelfItem(shelf, index)
+                viewModel.openMenu()
+            },
+            contentPadding = PaddingValues(bottom = bottomPadding)
+        )
+        uiState.isLoading -> MediaLibrarySkeleton()
+        uiState.errorMessage != null && uiState.items.isEmpty() ->
+            MediaErrorState(message = uiState.errorMessage.orEmpty())
+        uiState.isEmpty -> MediaEmptyState()
+        else -> {
+            val gridState = rememberLazyGridState()
+            val reduced = reducedMotion()
+            LaunchedEffect(uiState.focusedIndex, uiState.selectedTabIndex) {
+                if (uiState.items.isNotEmpty()) {
+                    gridState.animateScrollToItemCentered(
+                        uiState.focusedIndex.coerceIn(0, uiState.items.lastIndex),
+                        reduced
+                    )
+                }
+            }
+            val edge = ComponentDefaults.MediaLibrary.edgeDp.dp
+            MediaPosterGrid(
+                items = uiState.items,
+                focusedIndex = if (inContent) uiState.focusedIndex else -1,
+                gridState = gridState,
+                contentPadding = PaddingValues(
+                    start = edge,
+                    end = edge,
+                    top = Dimens.spacingSm,
+                    bottom = bottomPadding
+                ),
+                onColumnsChanged = viewModel::setColumnsCount,
+                onItemClick = { index ->
+                    viewModel.setFocusedIndex(index)
+                    uiState.items.getOrNull(index)?.let { viewModel.play(it, onPlay, onItemSelect) }
+                },
+                onItemLongClick = { index ->
+                    viewModel.setFocusedIndex(index)
+                    viewModel.openMenu()
+                },
+                onPosterLoaded = viewModel::onPosterLoaded
+            )
         }
-        add(InputButton.X to if (uiState.isRefreshing) refreshingLabel else refreshLabel)
-        add(InputButton.A to openLabel)
-        add(InputButton.B to backLabel)
     }
 }

@@ -1,5 +1,6 @@
 package com.nendo.argosy.ui.dualscreen
 
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -16,7 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -70,14 +70,14 @@ fun PlatformShowcaseContent(slot: PresentationSlot.PlatformShowcase) {
         ) {
             Text(
                 text = slot.name,
-                style = MaterialTheme.typography.displaySmall,
+                style = LocalArgosyType.current.hero,
                 fontWeight = FontWeight.SemiBold,
                 color = theme.textPrimary
             )
             slot.yearSpan?.let { span ->
                 Text(
                     text = span,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = LocalArgosyType.current.row,
                     color = theme.accentInk
                 )
             }
@@ -90,13 +90,13 @@ fun PlatformShowcaseContent(slot: PresentationSlot.PlatformShowcase) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(
                                 text = fact.value,
-                                style = MaterialTheme.typography.headlineSmall,
+                                style = LocalArgosyType.current.sectionTitle,
                                 fontWeight = FontWeight.Medium,
                                 color = theme.textPrimary
                             )
                             Text(
                                 text = fact.label,
-                                style = MaterialTheme.typography.labelSmall,
+                                style = LocalArgosyType.current.caption,
                                 color = theme.textSecondary
                             )
                         }

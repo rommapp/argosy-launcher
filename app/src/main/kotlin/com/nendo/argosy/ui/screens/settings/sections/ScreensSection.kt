@@ -12,8 +12,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.ui.graphics.Color
+import com.nendo.argosy.ui.theme.LocalArgosyType
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
@@ -29,7 +31,6 @@ import com.nendo.argosy.DualScreenManagerHolder
 import com.nendo.argosy.R
 import com.nendo.argosy.domain.model.ScreenRole
 import com.nendo.argosy.ui.components.ScreenNumberBadge
-import com.nendo.argosy.ui.components.Scrim
 import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.screens.settings.ScreenAssignment
@@ -111,8 +112,8 @@ fun ScreensSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
     ) {
         Text(
             text = stringResource(R.string.settings_screens_intro),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            style = LocalArgosyType.current.fact,
+            color = LocalArgosyTheme.current.textSecondary
         )
 
         BoxWithConstraints(modifier = Modifier.fillMaxWidth().weight(1f)) {
@@ -159,7 +160,7 @@ fun ScreensSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                                     modifier = Modifier
                                         .width(Dimens.spacingLg)
                                         .height(Dimens.borderMedium)
-                                        .background(MaterialTheme.colorScheme.onSurfaceVariant)
+                                        .background(LocalArgosyTheme.current.hairlineHigh)
                                 )
                                 ScreenCard(
                                     screen = screen,
@@ -212,8 +213,8 @@ internal fun ScreenCard(
             .height(perPixel * screen.heightPx.toFloat())
             .clip(RoundedCornerShape(Dimens.radiusSmall))
             .background(
-                if (dimmed) MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
-                else MaterialTheme.colorScheme.surfaceVariant
+                if (dimmed) LocalArgosyTheme.current.surfaceSunken
+                else LocalArgosyTheme.current.surfaceRaised
             )
             .argosyFocusIndicators(
                 focused = isFocused,
@@ -225,16 +226,16 @@ internal fun ScreenCard(
     ) {
         Text(
             text = screen.number.toString(),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = LocalArgosyType.current.fact,
+            color = LocalArgosyTheme.current.textSecondary,
             modifier = Modifier
                 .align(Alignment.TopStart)
                 .padding(Dimens.spacingSm)
         )
         Text(
             text = stringResource(roleLabelRes),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface,
+            style = LocalArgosyType.current.body,
+            color = LocalArgosyTheme.current.textPrimary,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(Dimens.spacingSm)
         )
@@ -249,37 +250,17 @@ private fun ScreenRoleModal(
     onDismiss: () -> Unit
 ) {
     if (screen == null) return
-    com.nendo.argosy.ui.input.ModalPresenceEffect()
-    Scrim(
-        color = MaterialTheme.colorScheme.scrim.copy(alpha = 0.7f),
-        modifier = Modifier
-            .fillMaxSize()
-            .clickableNoFocus(onClick = onDismiss),
-        contentAlignment = Alignment.Center
+    com.nendo.argosy.ui.components.Modal(
+        title = stringResource(R.string.settings_screens_role_modal_title, screen.number),
+        onDismiss = onDismiss
     ) {
-        Column(
-            modifier = Modifier
-                .width(Dimens.modalWidthLg)
-                .clip(RoundedCornerShape(Dimens.radiusContainer))
-                .background(MaterialTheme.colorScheme.surface)
-                .clickableNoFocus(enabled = false) {}
-                .padding(Dimens.spacingLg),
-            verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
-        ) {
-            Text(
-                text = stringResource(R.string.settings_screens_role_modal_title, screen.number),
-                style = MaterialTheme.typography.labelLarge,
-                color = LocalArgosyTheme.current.accentInk
+        ScreenRole.entries.forEachIndexed { index, role ->
+            ScreenRoleOption(
+                role = role,
+                isCurrent = role == screen.role,
+                isFocused = index == focusIndex,
+                onClick = { onSelect(role) }
             )
-
-            ScreenRole.entries.forEachIndexed { index, role ->
-                ScreenRoleOption(
-                    role = role,
-                    isCurrent = role == screen.role,
-                    isFocused = index == focusIndex,
-                    onClick = { onSelect(role) }
-                )
-            }
         }
     }
 }
@@ -291,14 +272,16 @@ private fun ScreenRoleOption(
     isFocused: Boolean,
     onClick: () -> Unit
 ) {
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
+    val shape = RoundedCornerShape(Dimens.radiusControl)
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusSmall))
-            .argosyFocusIndicators(
-                focused = isFocused,
-                indicators = FocusIndicators.ListRow,
-                shape = RoundedCornerShape(Dimens.radiusSmall)
+            .clip(shape)
+            .background(
+                if (isFocused) theme.accent.copy(alpha = ComponentDefaults.Overlay.focusFillAlpha)
+                else Color.Transparent
             )
             .clickableNoFocus(onClick = onClick)
             .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm)
@@ -310,21 +293,21 @@ private fun ScreenRoleOption(
         ) {
             Text(
                 text = stringResource(screenRoleTitleRes(role)),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface
+                style = type.row,
+                color = theme.textPrimary
             )
             if (isCurrent) {
                 Text(
                     text = stringResource(R.string.settings_screens_role_current),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = LocalArgosyTheme.current.accentInk
+                    style = type.caption,
+                    color = theme.textSecondary
                 )
             }
         }
         Text(
             text = stringResource(screenRoleSubtitleRes(role)),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            style = type.fact,
+            color = theme.textSecondary
         )
     }
 }

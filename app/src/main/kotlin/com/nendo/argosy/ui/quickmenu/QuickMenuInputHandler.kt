@@ -47,35 +47,22 @@ class QuickMenuInputHandler(
     private fun horizontal(delta: Int): InputResult = whenVisible { state ->
         outsideActionsMenu(state) {
             when {
-                state.selectedOrb == QuickMenuOrb.RANDOM -> randomHorizontal(state, delta)
-                state.isHeaderFocused -> cycleHeader(state, delta)
+                state.isHeaderFocused -> stepHeader(state, delta)
                 else -> moved(viewModel.step(if (delta < 0) FocusStep.LEFT else FocusStep.RIGHT))
             }
         }
     }
 
-    private fun randomHorizontal(state: QuickMenuUiState, delta: Int): InputResult = when (state.random.focus) {
-        RandomStop.PLATFORM -> {
-            viewModel.cycleRandomPlatform(delta)
+    private fun stepHeader(state: QuickMenuUiState, delta: Int): InputResult =
+        if (state.isHeaderPill && viewModel.stepHeaderEnum(delta)) {
             InputResult.handled(SoundType.TOGGLE)
+        } else {
+            InputResult.handled(SoundType.BOUNDARY)
         }
-        RandomStop.INSTALLED ->
-            if (viewModel.setRandomInstalledOnly(delta > 0)) InputResult.handled(SoundType.TOGGLE)
-            else InputResult.handled(SoundType.BOUNDARY)
-        else -> moved(viewModel.step(if (delta < 0) FocusStep.LEFT else FocusStep.RIGHT))
-    }
-
-    private fun cycleHeader(state: QuickMenuUiState, delta: Int): InputResult {
-        when (state.selectedOrb) {
-            QuickMenuOrb.MOST_PLAYED -> viewModel.cycleMostPlayedRange(delta)
-            QuickMenuOrb.FAVORITES -> viewModel.cycleFavoritesSort(delta)
-            else -> return InputResult.handled(SoundType.BOUNDARY)
-        }
-        return InputResult.handled(SoundType.TOGGLE)
-    }
 
     override fun onConfirm(): InputResult = whenVisible { state ->
         if (state.actionsMenu != null) return@whenVisible InputResult.HANDLED
+        if (state.tabsFocused) return@whenVisible moved(viewModel.step(FocusStep.DOWN))
         when (state.selectedOrb) {
             QuickMenuOrb.SEARCH -> confirmSearch(state, state.focusIndex)
             QuickMenuOrb.RANDOM -> confirmRandom(state, state.random.focus)
@@ -140,6 +127,7 @@ class QuickMenuInputHandler(
 
     private fun confirmGame(state: QuickMenuUiState): InputResult {
         if (state.isHeaderFocused) {
+            if (state.isHeaderPill) return InputResult.handled(SoundType.SILENT)
             val picker = when (state.selectedOrb) {
                 QuickMenuOrb.MOST_PLAYED -> QuickMenuPicker.RANKING
                 QuickMenuOrb.FAVORITES -> QuickMenuPicker.SORT
@@ -161,20 +149,12 @@ class QuickMenuInputHandler(
                     onGameSelect(game.id)
                     InputResult.handled(SoundType.SELECT)
                 }
-                QuickMenuOrb.MOST_PLAYED -> {
-                    viewModel.cycleMostPlayedRange(1)
-                    InputResult.handled(SoundType.TOGGLE)
-                }
                 QuickMenuOrb.TOP_UNPLAYED -> {
                     val game = state.actionGame() ?: return@outsideActionsMenu InputResult.HANDLED
                     viewModel.toggleNotInterested(game.id)
                     InputResult.handled(SoundType.TOGGLE)
                 }
-                QuickMenuOrb.FAVORITES -> {
-                    viewModel.cycleFavoritesSort(1)
-                    InputResult.handled(SoundType.TOGGLE)
-                }
-                QuickMenuOrb.SEARCH -> InputResult.HANDLED
+                QuickMenuOrb.MOST_PLAYED, QuickMenuOrb.FAVORITES, QuickMenuOrb.SEARCH -> InputResult.HANDLED
             }
         }
     }
@@ -254,5 +234,11 @@ class QuickMenuInputHandler(
         }
     }
 
-    override fun onSelect(): InputResult = whenVisible { InputResult.HANDLED }
+    override fun onSelect(): InputResult = whenVisible { state ->
+        outsideActionsMenu(state) {
+            val game = state.actionGame() ?: return@outsideActionsMenu InputResult.HANDLED
+            viewModel.openActions(game)
+            InputResult.handled(SoundType.OPEN_MODAL)
+        }
+    }
 }

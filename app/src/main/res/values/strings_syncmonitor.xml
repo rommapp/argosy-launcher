@@ -72,4 +72,17 @@
     <string name="syncmonitor_state_waiting">Waiting</string>
     <!-- Row status while running: games processed of the total this platform reports. -->
     <string name="syncmonitor_state_syncing_of">%1$d of %2$d</string>
+    <!-- Group label over the enabled platforms when none is syncing, waiting or failed. -->
+    <string name="syncmonitor_group_synced">Synced</string>
+    <!-- Group label over the enabled platforms while a sync runs or after one failed. -->
+    <string name="syncmonitor_group_platforms">Platforms</string>
+    <string name="syncmonitor_group_counted" translatable="false">%1$s &#183; %2$d</string>
+    <!-- Detail pane label: games the library holds for the platform. -->
+    <string name="syncmonitor_pane_games">Games</string>
+    <!-- Detail pane label: games downloaded to this device. -->
+    <string name="syncmonitor_pane_on_device">On this device</string>
+    <!-- Detail pane label: games that have a save. "Saves" is a plural noun. -->
+    <string name="syncmonitor_pane_with_saves">With saves</string>
+    <!-- Detail pane label: games the last sync added. -->
+    <string name="syncmonitor_pane_added">Added</string>
 </resources>

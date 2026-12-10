@@ -45,9 +45,8 @@ class MusicPlayerTrackFocusTest {
             controlsPreferences = controls,
             nowPlayingPreferences = nowPlaying,
             ambientMusicSwitch = mockk(relaxed = true),
-            getMusicPlaylists = mockk(relaxed = true),
-            searchSoundtrackGames = mockk(relaxed = true),
-            resolveMusicQueue = mockk(relaxed = true),
+            library = mockk(relaxed = true),
+            musicPlayback = mockk(relaxed = true),
             analysisStore = analysis
         )
     }
@@ -63,7 +62,7 @@ class MusicPlayerTrackFocusTest {
     }
 
     private fun enterTracks() {
-        viewModel.focusSource(MusicBrowseKind.PLAYLISTS)
+        viewModel.focusAddTracksRow()
         viewModel.moveRow(1)
     }
 
@@ -98,12 +97,26 @@ class MusicPlayerTrackFocusTest {
     }
 
     @Test
-    fun `left or right exits to the transport keeping its button`() {
+    fun `left exits to the transport keeping its button`() {
         viewModel.focusTransport(MusicTransportButton.NEXT)
         enterTracks()
-        viewModel.moveHorizontal(1)
+        assertEquals(true, viewModel.moveHorizontal(-1))
         assertEquals(MusicPlayerRow.TRANSPORT, state.focusedRow)
         assertEquals(MusicTransportButton.NEXT, state.transportButton)
+    }
+
+    @Test
+    fun `right on a track moves nothing so the panel rail can take it`() {
+        enterTracks()
+        assertEquals(false, viewModel.moveHorizontal(1))
+        assertEquals(MusicPlayerRow.TRACKS, state.focusedRow)
+    }
+
+    @Test
+    fun `right on the add tracks row moves nothing so the panel rail can take it`() {
+        viewModel.focusAddTracksRow()
+        assertEquals(false, viewModel.moveHorizontal(1))
+        assertEquals(MusicPlayerRow.ADD_TRACKS, state.focusedRow)
     }
 
     @Test
@@ -124,10 +137,10 @@ class MusicPlayerTrackFocusTest {
 
     @Test
     fun `an unfocused track list does not follow`() {
-        viewModel.focusSource(MusicBrowseKind.PLAYLISTS)
+        viewModel.focusAddTracksRow()
         val before = state.trackFocus
         playback.value = queue(index = 3)
-        assertEquals(MusicPlayerRow.SOURCES, state.focusedRow)
+        assertEquals(MusicPlayerRow.ADD_TRACKS, state.focusedRow)
         assertEquals(before, state.trackFocus)
     }
 }

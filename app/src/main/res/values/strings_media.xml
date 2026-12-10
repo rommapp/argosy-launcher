@@ -322,6 +322,94 @@
          the untouched source file. -->
     <string name="media_download_note_picture_only">Picture subtitles come only with Original</string>
 
+    <!-- ===================== Media library views ===================== -->
+
+    <!-- Title across the top of the media library, naming the screen. Noun. -->
+    <string name="media_library_title">Media</string>
+    <!-- Button in the media library's header. Verb: opens the search screen. -->
+    <string name="media_library_header_search">Search</string>
+    <!-- First tab of the media library, ahead of the server's own libraries. Noun phrase: what
+         there is to carry on watching. -->
+    <string name="media_library_tab_up_next">Up Next</string>
+    <!-- Heading over the shelf of titles stopped part way through. Verb phrase used as a name. -->
+    <string name="media_library_shelf_continue_watching">Continue Watching</string>
+    <!-- Heading over the shelf of episodes that follow ones already watched. Noun phrase. -->
+    <string name="media_library_shelf_next_up">Next Up</string>
+    <!-- Part of a fact line: how much of a title is still to play. %1$s is a length of time such
+         as 1h 27m. -->
+    <string name="media_library_fact_time_left">%1$s left</string>
+    <!-- Corner hint in the media library. Noun, plural: opens the page describing the focused
+         title. -->
+    <string name="media_library_hint_details">Details</string>
+
+    <!-- ===================== Detail page sections and status ===================== -->
+
+    <!-- Rail row for the first section of a title's page. Noun. -->
+    <string name="media_rail_overview">Overview</string>
+    <!-- Spoken description of the arrow that leaves a title's page. Verb. -->
+    <string name="media_detail_back_desc">Back</string>
+    <!-- The main button on a film stopped part way through. Verb: plays on from where it was
+         left. -->
+    <string name="media_detail_action_resume">Resume</string>
+    <!-- The main button on a show whose next episode was stopped part way through. %1$s is the
+         season and episode code. Verb phrase. -->
+    <string name="media_detail_action_resume_episode">Resume %1$s</string>
+    <!-- Status line on a film stopped part way through. %1$s is a length of time such as
+         1h 27m. -->
+    <string name="media_detail_status_time_left">%1$s left</string>
+    <!-- Status line on a show naming the episode stopped part way through. %1$s is the episode's
+         title, %2$s a length of time such as 21m. -->
+    <string name="media_detail_status_episode_left">%1$s, %2$s left</string>
+    <!-- Status line on a show. %1$d is how many episodes are on this device, %2$d how many the
+         show has. -->
+    <string name="media_detail_status_episodes_downloaded">%1$d of %2$d episodes downloaded</string>
+    <!-- Status line on a title with no copy on this device. Adjective phrase describing the
+         title. -->
+    <string name="media_detail_status_not_downloaded">Not downloaded</string>
+    <!-- Status line on a film being fetched. Present participle describing the title. -->
+    <string name="media_detail_status_downloading">Downloading</string>
+    <!-- Status line giving the community score. %1$s is the score, such as 8.2. -->
+    <string name="media_detail_status_rated">Rated %1$s</string>
+    <!-- Beside the season tabs: how many of the open season's episodes are on this device. %1$d
+         is that count, %2$d how many the season has. -->
+    <string name="media_detail_season_held">%1$d of %2$d</string>
+
+    <!-- The number an episode row leads with. %1$d is the episode's number within its season. The
+         letter stands for "episode" in English; change it to whatever your language abbreviates
+         that word to. -->
+    <string name="media_episode_row_number">E%1$d</string>
+    <!-- Part of an episode row's fact line: how much of the episode is still to play. %1$s is a
+         length of time such as 21m. -->
+    <string name="media_episode_row_time_left">%1$s left</string>
+    <!-- How far an episode's download has got, at the end of its row. %1$d is a whole number. -->
+    <string name="media_episode_row_percent">%1$d%%</string>
+    <!-- Spoken description of the mark on an episode being fetched. Present participle describing
+         the episode. -->
+    <string name="media_episode_row_downloading">Downloading</string>
+
+    <!-- ===================== Options menu rows ===================== -->
+
+    <!-- Menu row in the media library. Noun, plural: opens the page describing the title. -->
+    <string name="media_menu_details">Details</string>
+    <!-- Menu row on a title stopped part way through. Verb phrase: plays it from the
+         beginning. -->
+    <string name="media_menu_start_over">Start Over</string>
+    <!-- Menu row on an episode. Verb phrase: fetches that one episode. -->
+    <string name="media_menu_download_episode">Download Episode</string>
+    <!-- Menu row on a show. Verb phrase: opens the list of episodes to fetch. -->
+    <string name="media_menu_download_episodes">Download Episodes</string>
+    <!-- Menu row on an episode. Verb phrase: fetches every episode of the open season that is not
+         on this device. -->
+    <string name="media_menu_download_season">Download Season</string>
+    <!-- Menu row on a downloaded episode. Verb phrase: erases the copy on this device. -->
+    <string name="media_menu_remove_episode_download">Remove Download</string>
+    <!-- Menu row on an episode. Verb phrase: erases every downloaded episode of the open
+         season. -->
+    <string name="media_menu_remove_season_downloads">Remove Season Downloads</string>
+    <!-- Menu row in the media library. Verb phrase: fetches the libraries from the media server
+         again. "Library" here is one of the collections a media server offers. -->
+    <string name="media_menu_refresh_library">Refresh Library</string>
+
     <!-- ===================== Video player: overlays ===================== -->
 
     <!-- Title of the list that caps how this viewing streams. Noun. -->

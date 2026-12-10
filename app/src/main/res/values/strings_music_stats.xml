@@ -3,7 +3,7 @@
     <!-- Option in the music column options that opens the listening history screen. Noun phrase. -->
     <string name="music_stats_entry_option">Your listening</string>
     <!-- Button in the music screen header that opens the listening history screen. Noun phrase. -->
-    <string name="music_stats_entry_header">Your listening</string>
+    <string name="music_stats_entry_header">Your Listening</string>
     <!-- Heading of the listening history screen. Noun phrase. -->
     <string name="music_stats_title">Your listening</string>
     <!-- Content description of the arrow that leaves the listening history screen. -->

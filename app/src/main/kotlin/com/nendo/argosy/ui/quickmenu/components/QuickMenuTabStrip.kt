@@ -21,12 +21,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import com.nendo.argosy.ui.components.InputButton
-import com.nendo.argosy.ui.primitives.InputGlyph
-import com.nendo.argosy.ui.primitives.currentTabUnderline
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.text.font.FontWeight
+import com.nendo.argosy.ui.primitives.FocusIndicators
+import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.quickmenu.QuickMenuOrb
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.progressColor
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.util.clickableNoFocus
@@ -34,8 +36,9 @@ import com.nendo.argosy.ui.util.clickableNoFocus
 enum class TabStripPlacement { TOP, BOTTOM }
 
 /**
- * The section tabs. [TabStripPlacement.TOP] labels every tab and underlines the selected one;
- * [TabStripPlacement.BOTTOM] is the phone bar, labelling the selected tab only.
+ * The section tabs. [TabStripPlacement.TOP] labels every tab and fills the selected one, with the
+ * focus fill while [stripFocused]; [TabStripPlacement.BOTTOM] is the phone bar, labelling the
+ * selected tab only.
  */
 @Composable
 fun QuickMenuTabStrip(
@@ -43,22 +46,31 @@ fun QuickMenuTabStrip(
     placement: TabStripPlacement,
     showRunningDot: Boolean,
     onTabClick: (QuickMenuOrb) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    stripFocused: Boolean = false
 ) {
+    val top = placement == TabStripPlacement.TOP
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm),
+            .padding(horizontal = if (top) Dimens.spacingLg else Dimens.spacingMd, vertical = Dimens.spacingSm),
         horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs),
         verticalAlignment = Alignment.CenterVertically
     ) {
         QuickMenuOrb.entries.forEach { orb ->
             val isSelected = orb == selectedOrb
             val dot = showRunningDot && orb == QuickMenuOrb.RECENT
-            val tabModifier = Modifier.weight(1f)
-            when (placement) {
-                TabStripPlacement.TOP -> TopTab(orb, isSelected, dot, { onTabClick(orb) }, tabModifier)
-                TabStripPlacement.BOTTOM -> BottomTab(orb, isSelected, dot, { onTabClick(orb) }, tabModifier)
+            if (top) {
+                TopTab(
+                    orb = orb,
+                    isSelected = isSelected,
+                    isFocused = isSelected && stripFocused,
+                    showRunningDot = dot,
+                    onClick = { onTabClick(orb) },
+                    modifier = Modifier.weight(1f, fill = false)
+                )
+            } else {
+                BottomTab(orb, isSelected, dot, { onTabClick(orb) }, Modifier.weight(1f))
             }
         }
     }
@@ -68,36 +80,38 @@ fun QuickMenuTabStrip(
 private fun TopTab(
     orb: QuickMenuOrb,
     isSelected: Boolean,
+    isFocused: Boolean,
     showRunningDot: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val theme = LocalArgosyTheme.current
     val shape = RoundedCornerShape(Dimens.radiusControl)
-    val accent = theme.accent
-    Column(
+    val ink = when {
+        isFocused -> theme.accent
+        isSelected -> theme.textPrimary
+        else -> theme.textSecondary
+    }
+    Row(
         modifier = modifier
+            .height(Dimens.menuRowHeight)
             .clip(shape)
-            .currentTabUnderline(
-                visible = isSelected,
-                color = accent,
-                thickness = Dimens.borderThick,
-                inset = Dimens.spacingMd
-            )
+            .background(if (isSelected && !isFocused) theme.surfaceRaised else Color.Transparent)
+            .argosyFocusIndicators(focused = isFocused, indicators = FocusIndicators.TabRow, shape = shape)
             .clickableNoFocus(onClick = onClick)
-            .padding(vertical = Dimens.spacingXs),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
+            .padding(horizontal = Dimens.spacingMd),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
     ) {
-        TabIcon(orb = orb, tint = if (isSelected) theme.accentInk else theme.textSecondary, showRunningDot = showRunningDot)
+        TabIcon(orb = orb, tint = ink, showRunningDot = showRunningDot)
         Text(
             text = stringResource(orb.labelRes),
-            style = MaterialTheme.typography.labelSmall,
+            style = LocalArgosyType.current.body.copy(
+                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold
+            ),
             color = if (isSelected) theme.textPrimary else theme.textSecondary,
-            textAlign = TextAlign.Center,
             maxLines = 1,
-            softWrap = false,
-            overflow = TextOverflow.Visible
+            overflow = TextOverflow.Ellipsis
         )
     }
 }

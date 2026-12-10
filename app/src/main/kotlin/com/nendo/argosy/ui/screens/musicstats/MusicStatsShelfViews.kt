@@ -27,7 +27,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.nendo.argosy.ui.components.boxArtFrame
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -220,7 +222,6 @@ private fun CoverTile(
     onTap: () -> Unit,
     onLongPress: () -> Unit
 ) {
-    val shape = RoundedCornerShape(Dimens.radiusSmall)
     Column(
         modifier = Modifier
             .width(size)
@@ -232,8 +233,10 @@ private fun CoverTile(
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(1f)
-                .argosyFocusIndicators(focused = isFocused, indicators = FocusIndicators.Ring, shape = shape)
-                .clip(shape)
+                .boxArtFrame(
+                    isFocused = isFocused,
+                    background = SolidColor(LocalArgosyTheme.current.surfaceRaised)
+                )
         )
         TileText(title = title, subtitle = subtitle, isFocused = isFocused)
     }

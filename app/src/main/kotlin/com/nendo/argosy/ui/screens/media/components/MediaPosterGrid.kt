@@ -13,6 +13,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import com.nendo.argosy.ui.screens.media.MediaItemUi
 import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.util.scrollEdgeFade
 
 /**
  * One library's posters as a grid, shared by the single-screen media library and the companion's
@@ -41,6 +42,7 @@ fun MediaPosterGrid(
         LazyVerticalGrid(
             columns = GridCells.Fixed(columns),
             state = gridState,
+            modifier = Modifier.scrollEdgeFade(gridState),
             contentPadding = contentPadding,
             horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd),
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)

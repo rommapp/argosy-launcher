@@ -151,6 +151,8 @@ class UserPreferencesRepository @Inject constructor(
             secondaryHomeApps = app.secondaryHomeApps,
             visibleSystemApps = app.visibleSystemApps,
             appOrder = app.appOrder,
+            gameApps = app.gameApps,
+            nonGameApps = app.nonGameApps,
             maxConcurrentDownloads = storage.maxConcurrentDownloads,
             allowRemoteInstalls = storage.allowRemoteInstalls,
             autoStartDownloads = storage.autoStartDownloads,
@@ -645,6 +647,8 @@ class UserPreferencesRepository @Inject constructor(
         appPrefs.reorderDockPins(expected, order)
     suspend fun setVisibleSystemApps(apps: Set<String>) = appPrefs.setVisibleSystemApps(apps)
     suspend fun setAppOrder(order: List<String>) = appPrefs.setAppOrder(order)
+    suspend fun setAppArrangement(order: List<String>, gameApps: Set<String>, nonGameApps: Set<String>) =
+        appPrefs.setAppArrangement(order, gameApps, nonGameApps)
     suspend fun setLastSeenVersion(version: String) = appPrefs.setLastSeenVersion(version)
     suspend fun addLibraryRecentSearch(query: String) = appPrefs.addLibraryRecentSearch(query)
     suspend fun setRecommendations(gameIds: List<Long>, timestamp: Instant) = appPrefs.setRecommendations(gameIds, timestamp)
@@ -999,6 +1003,8 @@ data class UserPreferences(
     val secondaryHomeApps: List<String> = emptyList(),
     val visibleSystemApps: Set<String> = emptySet(),
     val appOrder: List<String> = emptyList(),
+    val gameApps: Set<String> = emptySet(),
+    val nonGameApps: Set<String> = emptySet(),
     val maxConcurrentDownloads: Int = 1,
     val allowRemoteInstalls: Boolean = true,
     val autoStartDownloads: Boolean = true,

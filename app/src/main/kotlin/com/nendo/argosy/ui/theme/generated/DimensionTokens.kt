@@ -136,6 +136,8 @@ object DimensionTokens {
         const val savesDrawerWidth = 480
         const val saveHistoryThumbWidth = 88
         const val saveHistoryRailWidth = 20
+        const val saveOverviewCoverWidth = 44
+        const val saveOverviewPaneMinWidth = 1100
         const val saveTimelineColumnWidth = 88
         const val saveTimelineLaneHeight = 84
         const val saveTimelineLabelWidth = 184

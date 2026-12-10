@@ -59,6 +59,7 @@ object ComponentDefaults {
         const val floatHoldMs = 1600
         const val videoLogoHeightDp = 72
         const val videoLogoRiseDp = 24
+        const val compactCoverHeightDp = 230
     }
 
     object BoxArt {
@@ -445,6 +446,55 @@ object ComponentDefaults {
         const val crossfadeMs = 160
     }
 
+    object MediaDetail {
+        const val posterWidthDp = 184
+        const val posterHeightDp = 276
+        const val posterGapDp = 32
+        const val miniPosterWidthDp = 26
+        const val miniPosterHeightDp = 39
+        const val overviewMaxWidthDp = 680
+        const val statusGapDp = 12
+        const val castColumns = 6
+        const val castColumnsNarrow = 4
+        const val similarColumns = 6
+        const val similarColumnsNarrow = 4
+        const val seasonTabHeightDp = 40
+        const val seasonTabPadHDp = 18
+        const val episodeRowHeightDp = 104
+        const val episodeThumbWidthDp = 156
+        const val episodeThumbHeightDp = 88
+        const val episodeStatusWidthDp = 96
+    }
+
+    object MediaLibrary {
+        const val edgeDp = 40
+        const val headerTopDp = 22
+        const val headerHeightDp = 40
+        const val tabsTopDp = 12
+        const val tabsWidthDp = 620
+        const val tabHeightDp = 40
+        const val leadTopDp = 26
+        const val leadHeightDp = 150
+        const val leadWidthDp = 560
+        const val artHeightDp = 420
+        const val artScrimStartRatio = 0.3f
+        const val artScrimMidRatio = 0.62f
+        const val artScrimMidAlpha = 0.55f
+        const val artScrimEndAlpha = 0.35f
+        const val artFadeStartRatio = 0.48f
+        const val shelfCardWidthDp = 276
+        const val shelfCardHeightDp = 155
+        const val shelfGapDp = 14
+        const val shelfHeaderHeightDp = 26
+        const val gridCellWidthDp = 164
+        const val gridGapDp = 12
+        const val showsLoadDebounceMs = 250
+        const val showsBandBottomDp = 26
+        const val showsBandPosterWidthDp = 116
+        const val showsBandPosterHeightDp = 174
+        const val showsBandTextWidthDp = 640
+    }
+
     object BoxArtBorder {
         const val glassBlurDp = 8
         val glassRingBlursDp = listOf(24f, 12f, 6f, 3f, 1.5f, 0.8f, 0.4f, 0.1f)
@@ -720,6 +770,8 @@ object ComponentDefaults {
         const val contentsReadingWidthRatio = 0.58f
         const val showcaseStackWeightRatio = 0.45f
         const val showcaseTitleMaxLines = 2
+        const val searchTileWidthDp = 152
+        const val searchFieldWidthDp = 360
     }
 
     object MusicStats {
@@ -999,6 +1051,11 @@ object ComponentDefaults {
         const val backgroundAlpha = 0.8f
     }
 
+    object AppsGrid {
+        const val iconSizeDp = 64
+        const val tileHeightDp = 124
+    }
+
     object ResumePlayer {
         const val cardMaxWidthDp = 520
         const val cardHeightDp = 72
@@ -1015,7 +1072,7 @@ object ComponentDefaults {
         const val playButtonDp = 48
         const val rowCoverDp = 40
         const val positionPollMs = 500
-        const val searchDebounceMs = 350
+        const val addTracksColumns = 3
     }
 
     object NowPlaying {
@@ -1149,6 +1206,7 @@ object ComponentDefaults {
 
     object QuickMenu {
         const val sheetHeightRatio = 0.82f
+        const val headerPillWidthDp = 320
         const val sheetScrimAlpha = 0.6f
         const val listPaneRatio = 0.52f
         const val dimmedTileAlpha = 0.35f
@@ -1471,6 +1529,63 @@ object ComponentDefaults {
     object PairingCode {
         const val cellWidthDp = 36
         const val cellHeightDp = 44
+    }
+
+    object Social {
+        const val edgeInsetDp = 40
+        const val topInsetDp = 26
+        const val columnGapDp = 24
+        const val stripHeightDp = 40
+        const val wideMinWidthDp = 1100
+        const val paneMinWidthDp = 700
+        const val sideWidthDp = 280
+        const val sideNarrowWidthDp = 232
+        const val railRowHeightDp = 40
+        const val playingRowHeightDp = 48
+        const val feedCardMinHeightDp = 120
+        const val feedDoodleCardHeightDp = 200
+        const val feedArtWidthDp = 120
+        const val feedDoodleDp = 168
+        const val feedCoverHeightDp = 80
+        const val feedBadgeDp = 40
+        const val feedBadgeOffsetXDp = 14
+        const val feedBadgeOffsetYDp = 8
+        const val artTintAlpha = 0.45f
+        const val friendsListWidthDp = 420
+        const val friendsListNarrowWidthDp = 340
+        const val friendRowHeightDp = 48
+        const val requestRowHeightDp = 56
+        const val peekPaddingDp = 24
+        const val peekAvatarDp = 64
+        const val peekGameHeightDp = 152
+        const val peekCoverHeightDp = 128
+        const val alertRowHeightDp = 60
+        const val alertAvatarDp = 36
+        const val profileAvatarDp = 88
+        const val profileFactRowHeightDp = 34
+        const val shelfTileWidthDp = 124
+        const val shelfCoverHeightDp = 144
+        const val graphHeightDp = 132
+        const val graphFillAlpha = 0.35f
+        const val graphStrokeDp = 2
+        const val postCardWidthDp = 560
+        const val postCardNarrowWidthDp = 440
+        const val postCoverHeightDp = 160
+        const val createArtWidthDp = 384
+        const val createArtNarrowWidthDp = 300
+        const val gameTileHeightDp = 156
+        const val gameTileCoverHeightDp = 132
+    }
+
+    object DoodleEditor {
+        const val sidePanelWidthDp = 220
+        const val toolRowHeightDp = 64
+        const val toolIconDp = 28
+        const val sizeRowHeightDp = 44
+        const val swatchGapDp = 12
+        const val actionHeightDp = 56
+        const val colorChipDp = 28
+        const val canvasBorderDp = 2
     }
 
     object Setup {

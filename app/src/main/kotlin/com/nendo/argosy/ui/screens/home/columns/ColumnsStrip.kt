@@ -112,7 +112,10 @@ internal fun ColumnsStrip(
     onColumnTap: (offset: Int) -> Unit,
     onColumnLongPress: () -> Unit,
     downloadIndicatorFor: (HomeRowItem) -> GameDownloadIndicator,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    restingItem: (HomeColumnUi) -> HomeRowItem? = { null },
+    reason: @Composable (HomeColumnUi) -> String = { columnReason(it) },
+    focusedOverlay: @Composable BoxScope.(column: HomeColumnUi, item: HomeRowItem) -> Unit = { _, _ -> }
 ) {
     val size = state.columns.size
     if (size == 0) return
@@ -147,8 +150,8 @@ internal fun ColumnsStrip(
                 key(slot) {
                     val column = state.columns[slot.mod(size)]
                     val itemIndex = state.itemIndexOf(column)
-                    val item = column.items.getOrNull(itemIndex)
                     val fromFocus = slot - target
+                    val item = restingItem(column).takeIf { fromFocus != 0 } ?: column.items.getOrNull(itemIndex)
                     if (item == null) {
                         Spacer(Modifier)
                     } else {
@@ -162,6 +165,8 @@ internal fun ColumnsStrip(
                             widthProgress = { geometry.widthProgressAt(slot - position.value) },
                             leaving = push,
                             download = downloadIndicatorFor(item),
+                            reason = reason,
+                            focusedOverlay = focusedOverlay,
                             onTap = { onColumnTap(fromFocus) },
                             onLongPress = { if (fromFocus == 0) onColumnLongPress() else onColumnTap(fromFocus) }
                         )
@@ -244,6 +249,8 @@ private fun ColumnWindow(
     widthProgress: () -> Float,
     leaving: () -> Float,
     download: GameDownloadIndicator,
+    reason: @Composable (HomeColumnUi) -> String,
+    focusedOverlay: @Composable BoxScope.(column: HomeColumnUi, item: HomeRowItem) -> Unit,
     onTap: () -> Unit,
     onLongPress: () -> Unit
 ) {
@@ -310,6 +317,7 @@ private fun ColumnWindow(
                 item = item,
                 download = download,
                 metrics = metrics,
+                reason = reason(column),
                 shown = { (1f - widthProgress() * CAPTION_FADE_RATE).coerceIn(0f, 1f) }
             )
             ColumnKicker(
@@ -318,8 +326,18 @@ private fun ColumnWindow(
                 download = download,
                 accented = isFocused && showFocus,
                 metrics = metrics,
+                reason = reason(column),
                 shown = { focusedTextShown(widthProgress(), leaving()) }
             )
+            if (isFocused) {
+                Box(
+                    Modifier
+                        .matchParentSize()
+                        .graphicsLayer { alpha = focusedTextShown(widthProgress(), leaving()) }
+                ) {
+                    focusedOverlay(column, item)
+                }
+            }
             if (isFocused && showsRowMarks(column.items.size)) {
                 RowMarks(
                     count = column.items.size,
@@ -393,6 +411,7 @@ private fun BoxScope.ColumnCaption(
     item: HomeRowItem,
     download: GameDownloadIndicator,
     metrics: ColumnsStripMetrics,
+    reason: String,
     shown: () -> Float
 ) {
     val theme = LocalArgosyTheme.current
@@ -435,7 +454,7 @@ private fun BoxScope.ColumnCaption(
             overflow = TextOverflow.Ellipsis
         )
         Text(
-            text = columnReason(column),
+            text = reason,
             style = type.fact,
             color = theme.textSecondary,
             maxLines = 1,
@@ -451,6 +470,7 @@ private fun BoxScope.ColumnKicker(
     download: GameDownloadIndicator,
     accented: Boolean,
     metrics: ColumnsStripMetrics,
+    reason: String,
     shown: () -> Float
 ) {
     val theme = LocalArgosyTheme.current
@@ -481,7 +501,7 @@ private fun BoxScope.ColumnKicker(
                 overflow = TextOverflow.Ellipsis
             )
             Text(
-                text = columnReason(column),
+                text = reason,
                 style = type.fact.copy(shadow = shadow),
                 color = theme.textSecondary,
                 maxLines = 1,

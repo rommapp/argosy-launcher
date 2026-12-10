@@ -158,7 +158,6 @@ fun ArgosyApp(
     val quickSettingsState by viewModel.quickSettings.state.collectAsState()
     val quickFriendsState by viewModel.quickFriends.state.collectAsState()
     val quickConnectionsState by viewModel.quickConnections.state.collectAsState()
-    val musicPlayerUiState by musicPlayerViewModel.uiState.collectAsState()
     val screenDimmerPrefs by viewModel.screenDimmerPreferences.collectAsState()
     val isEmulatorRunning by viewModel.isEmulatorRunning.collectAsState()
     val quickMenuState by quickMenuViewModel.uiState.collectAsState()
@@ -471,17 +470,6 @@ fun ArgosyApp(
         }
     }
 
-    val openRommSignIn: () -> Unit = remember(viewModel, musicPlayerViewModel, inputDispatcher, navController) {
-        {
-            musicPlayerViewModel.closeBrowse()
-            inputDispatcher.unsubscribeDrawer()
-            viewModel.quickSettings.setOpen(false)
-            navController.navigate(
-                Screen.Settings.createRoute(section = SettingsSection.ROMM.name)
-            ) { launchSingleTop = true }
-        }
-    }
-
     val openDeviceAccess: () -> Unit = remember(viewModel, inputDispatcher, navController) {
         {
             inputDispatcher.unsubscribeDrawer()
@@ -532,7 +520,7 @@ fun ArgosyApp(
     com.nendo.argosy.ui.components.nowplaying.NowPlayingPillOpenRequests(onOpen = openNowPlaying)
 
     val quickSettingsInputHandler = remember(
-        viewModel, musicPlayerViewModel, inputDispatcher, openRommSignIn, openDeviceAccess, quickFriendsInputHandler,
+        viewModel, musicPlayerViewModel, inputDispatcher, openDeviceAccess, quickFriendsInputHandler,
         quickConnectionsInputHandler, openQuickRoute
     ) {
         QuickSettingsInputRouter(
@@ -549,7 +537,7 @@ fun ArgosyApp(
                 QuickSettingsPage.CONNECTIONS to quickConnectionsInputHandler,
                 QuickSettingsPage.MUSIC to MusicPlayerInputHandler(
                     musicPlayerViewModel,
-                    openRommSignIn,
+                    onOpenMusic = { openQuickRoute(Screen.Music.route) },
                     onOpenNowPlaying = { openQuickRoute(Screen.NowPlaying.route) }
                 )
             ),
@@ -1266,16 +1254,9 @@ fun ArgosyApp(
                 }
 
                 val drawerDrawsHere = isDrawerOpen && !menuOnPresentation
-                val motionTier = com.nendo.argosy.ui.theme.LocalMotionTier.current
-                val quickMenuBlurRadius = Motion.tierModalBlur(motionTier, Motion.blurRadiusDrawer)
-                val quickMenuBlur by androidx.compose.animation.core.animateDpAsState(
-                    targetValue = if (quickMenuState.isVisible) quickMenuBlurRadius else 0.dp,
-                    animationSpec = androidx.compose.animation.core.tween(Motion.durationSlide),
-                    label = "quickMenuBlur"
-                )
                 val launchRecapBlur = com.nendo.argosy.ui.components.launchRecapBackdropBlur()
                 val monthlyRecapBlur = com.nendo.argosy.ui.components.recap.monthlyRecapBackdropBlur()
-                val contentBlur = maxOf(quickMenuBlur, launchRecapBlur, monthlyRecapBlur)
+                val contentBlur = maxOf(launchRecapBlur, monthlyRecapBlur)
 
                 BoxWithConstraints(
                     modifier = Modifier
@@ -1461,16 +1442,7 @@ fun ArgosyApp(
                 closeQuickMenu = closeQuickMenu
             )
 
-            val musicNeedsSignIn = musicPageVisible &&
-                musicPlayerUiState.browse?.notice ==
-                com.nendo.argosy.ui.components.musicplayer.MusicBrowseNotice.SIGN_IN_FOR_PLAYLISTS
-            val signInHint = stringResource(R.string.ui_quick_settings_music_hint_sign_in)
             QuickSettingsPanel(
-                onHintClick = { button ->
-                    if (button == com.nendo.argosy.ui.components.InputButton.Y && musicNeedsSignIn) {
-                        openRommSignIn()
-                    }
-                },
                 isVisible = isQuickSettingsOpen,
                 state = quickSettingsState,
                 page = quickSettingsPage,
@@ -1501,14 +1473,11 @@ fun ArgosyApp(
                 musicPage = {
                     QuickSettingsMusicPage(
                         viewModel = musicPlayerViewModel,
-                        onOpenRommSignIn = openRommSignIn,
+                        onOpenMusic = { openQuickRoute(Screen.Music.route) },
                         onOpenNowPlaying = { openQuickRoute(Screen.NowPlaying.route) }
                     )
                 },
-                onDismiss = closeQuickSettings,
-                footerHints = listOfNotNull(
-                    (com.nendo.argosy.ui.components.InputButton.Y to signInHint).takeIf { musicNeedsSignIn }
-                )
+                onDismiss = closeQuickSettings
             )
 
             QuickFriendsModals(

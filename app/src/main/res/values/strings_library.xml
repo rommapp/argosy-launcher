@@ -330,7 +330,7 @@
     <string name="library_apps_hint_back">Back</string>
     <!-- Brief message on the apps screen when Android refuses to start the chosen app. -->
     <string name="library_apps_launch_failed">Could not open app</string>
-    <!-- Button hint on the apps screen. Verb, begins arranging the apps into a new order. -->
+    <!-- Header button on the apps screen. Verb, begins arranging the apps into a new order. -->
     <string name="library_apps_hint_reorder">Reorder</string>
     <!-- Footer hint on dual-screen devices, where Select swaps the two screens. Verb phrase. -->
     <string name="library_apps_hint_swap_screens">Swap Screens</string>
@@ -378,6 +378,26 @@
     <!-- Entry in an app's action menu. Verb, removes the app from the device. Same word as
          the game quick menu entry, deliberately a separate key. -->
     <string name="library_apps_menu_uninstall">Uninstall</string>
+
+    <!-- Group header on the apps screen over the apps the player keeps as games. Noun, plural. -->
+    <string name="library_apps_group_games">Games</string>
+    <!-- Group header on the apps screen over every app that is not kept as a game. Noun,
+         plural. -->
+    <string name="library_apps_group_apps">Apps</string>
+    <!-- Header button on the apps screen. Noun phrase, opens the list of apps that came with
+         the device so one can be added to or removed from the page. -->
+    <string name="library_apps_header_system_apps">System Apps</string>
+    <!-- Title of the list of apps that came with the device. Same phrase as the header button,
+         deliberately a separate key. -->
+    <string name="library_apps_system_title">System Apps</string>
+    <!-- Shown in the system apps list when the device reports none. -->
+    <string name="library_apps_system_empty">No system apps found</string>
+    <!-- Corner hint on the apps screen when the focused app is not on Argosy's home screen. Verb
+         phrase, puts it there. -->
+    <string name="library_apps_hint_add_to_home">Add to Home</string>
+    <!-- Corner hint on the apps screen when the focused app is already on Argosy's home screen.
+         Verb phrase, takes it off. -->
+    <string name="library_apps_hint_remove_from_home">Remove from Home</string>
 
     <!-- Placeholder in the search field when a media account is signed in, so both games and
          films or shows can be found. -->

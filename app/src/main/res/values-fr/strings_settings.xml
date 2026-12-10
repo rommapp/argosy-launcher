@@ -398,7 +398,6 @@
     <string name="settings_interface_section_recaps">Récapitulatifs</string>
     <string name="settings_presentation_layout_title">Disposition</string>
     <string name="settings_presentation_layout_cinematic">Cinéma</string>
-    <string name="settings_presentation_layout_journal">Journal</string>
     <string name="settings_presentation_layout_logo">Logo seul</string>
     <string name="settings_presentation_section_background">Arrière-plan</string>
     <string name="settings_presentation_section_artwork">Illustrations</string>

@@ -45,7 +45,9 @@ import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.gameoptions.GameOptionsMenu
 import com.nendo.argosy.ui.gameoptions.buildGameOptions
 import com.nendo.argosy.ui.input.InputResult
-import com.nendo.argosy.ui.components.Scrim
+import com.nendo.argosy.ui.primitives.EnumForm
+import com.nendo.argosy.ui.primitives.Overlay
+import com.nendo.argosy.ui.primitives.OverlayTier
 import com.nendo.argosy.ui.dualscreen.PresentOnCompanion
 import com.nendo.argosy.ui.dualscreen.PresentationSlot
 import com.nendo.argosy.ui.dualscreen.SlotOwner
@@ -140,7 +142,8 @@ fun QuickMenuOverlay(
             selectedOrb = uiState.selectedOrb,
             placement = placement,
             showRunningDot = uiState.hasRunningGame,
-            onTabClick = onTabClick
+            onTabClick = onTabClick,
+            stripFocused = uiState.showsTabCursor
         )
     }
     val content: @Composable (Modifier) -> Unit = { contentModifier ->
@@ -236,11 +239,11 @@ private fun contentActions(
         viewModel.focusAt(index)
         viewModel.uiState.value.focusedGame()?.let(viewModel::openActions)
     },
-    onHeaderCycle = { delta ->
+    onHeaderSelect = { index ->
         viewModel.focusHeader()
         when (viewModel.uiState.value.selectedOrb) {
-            QuickMenuOrb.MOST_PLAYED -> viewModel.cycleMostPlayedRange(delta)
-            QuickMenuOrb.FAVORITES -> viewModel.cycleFavoritesSort(delta)
+            QuickMenuOrb.MOST_PLAYED -> MostPlayedRange.entries.getOrNull(index)?.let(viewModel::selectMostPlayedRange)
+            QuickMenuOrb.FAVORITES -> FavoritesSort.entries.getOrNull(index)?.let(viewModel::selectFavoritesSort)
             else -> Unit
         }
     },
@@ -252,16 +255,13 @@ private fun contentActions(
             else -> Unit
         }
     },
+    onHeaderForm = { orb, form -> viewModel.setHeaderPill(orb, form == EnumForm.Pill) },
     onPrimary = primary,
     onRandomStop = { stop ->
         viewModel.focusRandom(stop)
         handler.confirmRandom(viewModel.uiState.value, stop)
     },
     onRandomHistoryTap = viewModel::pickRandom,
-    onRandomCyclePlatform = { delta ->
-        viewModel.focusRandom(RandomStop.PLATFORM)
-        viewModel.cycleRandomPlatform(delta)
-    },
     onRandomCoverTap = { viewModel.uiState.value.random.current?.let { onGameSelect(it.id) } },
     onSearchResultTap = onGameSelect
 )
@@ -290,48 +290,21 @@ private fun QuickMenuSheet(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val scrimBase = if (LocalArgosyTheme.current.isDark) Color.Black else Color.White
-    val scrimFade by animateFloatAsState(
-        targetValue = if (isVisible) 1f else 0f,
-        animationSpec = tween(Motion.durationSlide),
-        label = "quickMenuScrimFade"
-    )
-    Scrim(
-        color = scrimBase.copy(alpha = QuickMenuTokens.sheetScrimAlpha * scrimFade),
-        modifier = Modifier.fillMaxSize()
+    Overlay(
+        onDismiss = onDismiss,
+        visible = isVisible,
+        tier = OverlayTier.Takeover,
+        marksModalPresence = false
     ) {
-        AnimatedVisibility(
-            visible = isVisible,
-            enter = fadeIn(tween(Motion.durationSlide)),
-            exit = fadeOut(tween(Motion.durationSlide)),
-            modifier = Modifier.fillMaxSize()
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .clickableNoFocus(onClick = onDismiss)
-            )
-        }
-        AnimatedVisibility(
-            visible = isVisible,
-            enter = motionEnter(slideInVertically(tween(Motion.durationSlide)) { it }),
-            exit = motionExit(slideOutVertically(tween(Motion.durationSlide)) { it }),
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .fillMaxWidth()
-                .fillMaxHeight(QuickMenuTokens.sheetHeightRatio)
-        ) {
-            Column(
-                modifier = modifier
-                    .fillMaxSize()
-                    .dismissOnSwipeDown(onDismiss)
-                    .clip(RoundedCornerShape(topStart = Dimens.radiusContainer, topEnd = Dimens.radiusContainer))
-                    .background(MaterialTheme.colorScheme.surface)
-                    .clickableNoFocus {}
-                    .padding(top = Dimens.spacingSm, bottom = Dimens.spacingMd),
-                content = content
-            )
-        }
+        Column(
+            modifier = modifier
+                .fillMaxSize()
+                .dismissOnSwipeDown(onDismiss)
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .padding(top = Dimens.spacingSm, bottom = Dimens.spacingMd),
+            content = content
+        )
     }
 }
 
@@ -400,41 +373,12 @@ private fun QuickMenuOnPresentation(
 
 @Composable
 private fun quickMenuHints(uiState: QuickMenuUiState): List<Pair<InputButton, String>> {
-    val favoriteHint = stringResource(R.string.ui_quick_menu_hint_favorite)
-    val unfavoriteHint = stringResource(R.string.ui_quick_menu_hint_unfavorite)
-    val notInterestedHint = stringResource(R.string.ui_quick_menu_top_new_hint_not_interested)
-    val restoreHint = stringResource(R.string.ui_quick_menu_top_new_hint_restore)
-    val removeHint = stringResource(R.string.ui_quick_menu_favorites_hint_remove)
-    val restoreFavoriteHint = stringResource(R.string.ui_quick_menu_favorites_hint_restore)
-    val detailsHint = stringResource(R.string.ui_quick_menu_recent_hint_details)
-    val randomDetailsHint = stringResource(R.string.ui_quick_menu_random_hint_details)
     val randomPick = uiState.random.current
     val randomPrimaryHint = stringResource(
         randomPrimaryAction(randomPick, randomPick != null && LocalRunningGames.current.isRunning(randomPick.id)).hintLabelRes
     )
-
-    return buildList {
-        if (uiState.isTouchMode || uiState.picker != null || uiState.actionsMenu != null) return@buildList
-        val game = uiState.actionGame() ?: return@buildList
-        val favorite = InputButton.Y to if (game.isFavorite) unfavoriteHint else favoriteHint
-        when (uiState.selectedOrb) {
-            QuickMenuOrb.SEARCH -> Unit
-            QuickMenuOrb.RANDOM -> if (uiState.mini) {
-                if (uiState.random.isEnabled(RandomStop.PLAY)) add(InputButton.START to randomPrimaryHint)
-                add(InputButton.X to randomDetailsHint)
-                add(favorite)
-            }
-            QuickMenuOrb.MOST_PLAYED -> add(favorite)
-            QuickMenuOrb.TOP_UNPLAYED -> {
-                add(favorite)
-                add(InputButton.X to if (game.id in uiState.topNew.dismissedIds) restoreHint else notInterestedHint)
-            }
-            QuickMenuOrb.RECENT -> {
-                add(favorite)
-                add(InputButton.X to detailsHint)
-            }
-            QuickMenuOrb.FAVORITES ->
-                add(InputButton.Y to if (game.id in uiState.favorites.removedIds) restoreFavoriteHint else removeHint)
-        }
-    }
+    val hinted = !uiState.isTouchMode && uiState.picker == null && uiState.actionsMenu == null &&
+        uiState.selectedOrb == QuickMenuOrb.RANDOM && uiState.mini && uiState.actionGame() != null &&
+        uiState.random.isEnabled(RandomStop.PLAY)
+    return if (hinted) listOf(InputButton.START to randomPrimaryHint) else emptyList()
 }

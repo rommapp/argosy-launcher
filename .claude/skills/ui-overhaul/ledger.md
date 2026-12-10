@@ -37,8 +37,8 @@ Entry point paths are relative to `app/src/main/kotlin/com/nendo/argosy/`. Plan 
 | Virtual category (route `virtual/{type}/{category}`) | `ui/screens/collections/VirtualCategoryScreen.kt` | `content-library-and-collections.md` (Collections) | rebuild | games on the games view body and the filter drawer, Library cycle; header, hints and options owed |
 | Search (route `search`) | `ui/screens/search/SearchScreen.kt` | `screens-standalone.md` (Game search) | rebuild | |
 | Downloads (route `downloads`) | `ui/screens/downloads/DownloadsScreen.kt` (row and focus rules in `DownloadRowModel.kt`) | `notices-icons-packs.md` (Downloads screen) | rebuild | rebuilt, Downloads and notices cycle; not yet on a device |
-| Apps (route `apps`) | `ui/screens/apps/AppsScreen.kt` | `screens-resume-apps.md` (Apps) | rebuild | |
-| Resume (route `running`) | `ui/screens/running/RunningAppsScreen.kt` | `screens-resume-apps.md` (Resume) | rebuild | |
+| Apps (route `apps`) | `ui/screens/apps/AppsScreen.kt` (group and focus rules in `AppsGroups.kt`) | `screens-resume-apps.md` (Apps) | rebuild | rebuilt, smaller screens cycle: Games and Apps groups, System Apps and Reorder header buttons, Add to Home on the top face button, the hidden list gone; not yet on a device |
+| Resume (route `running`) | `ui/screens/running/RunningAppsScreen.kt` | `screens-resume-apps.md` (Resume) | rebuild | rebuilt, smaller screens cycle: Close on the top face button, Close All in Options, Options on `Modal`, type steps; focus opens on the game in front over a game only; not yet on a device |
 | Letter jump overlay | `ui/components/LetterJumpOverlay.kt` | `content-library-and-collections.md` (jump list), `structure.md` (Jump list) | rebuild | dropped from the Library, Library cycle; still drawn by collection detail, the category screen and Music |
 
 ## Game Details
@@ -92,10 +92,10 @@ One row per `SettingsSection` value (`ui/screens/settings/SettingsModels.kt:101`
 | BOX_ART | `ui/screens/settings/sections/BoxArtSection.kt` | `containers-settings.md` (Box Art, Cover crop) | rebuild | rebuilt, Settings frame cycle; the square crop is still the centre crop |
 | CONTROLLER_GRIP | `ui/screens/settings/sections/ControllerGripSection.kt` | `content-settings.md` | rebuild | in the rail frame, Settings frame cycle; rows as shipped |
 | HOME_SCREEN | `ui/screens/settings/sections/HomeScreenSection.kt` | `content-settings.md`, `structure.md` (Rules for every Home layout) | rebuild | in the rail frame, Settings frame cycle; rows as shipped |
-| PRESENTATION | `ui/screens/settings/sections/PresentationSection.kt` | `dual-screen.md` (Views that stay as shipped; loses the Journal choice) | restyle | in the rail frame, Settings frame cycle; still offers the Journal choice |
+| PRESENTATION | `ui/screens/settings/sections/PresentationSection.kt` | `dual-screen.md` (Views that stay as shipped; loses the Journal choice) | restyle | in the rail frame, Settings frame cycle; Journal choice removed and group headers on the group header step, dual-screen cycle |
 | LIBRARY_VIEW | `ui/screens/settings/sections/LibrarySection.kt` | `content-settings.md` | rebuild | in the rail frame, Settings frame cycle; rows as shipped |
 | DISPLAYS | `ui/screens/settings/sections/DisplaysSection.kt` | `content-settings.md` | rebuild | in the rail frame, Settings frame cycle; rows as shipped |
-| SCREENS (the Screen Layout map) | `ui/screens/settings/sections/ScreensSection.kt` | `dual-screen.md` (Views that stay as shipped) | restyle | in the rail frame at full column width, Settings frame cycle; map as shipped |
+| SCREENS (the Screen Layout map) | `ui/screens/settings/sections/ScreensSection.kt` | `dual-screen.md` (Views that stay as shipped) | restyle | in the rail frame at full column width, Settings frame cycle; map as shipped, cards on the raised and sunken surfaces and the role picker on `Modal`, dual-screen cycle |
 | LAUNCH_TARGETS | `ui/screens/settings/sections/LaunchTargetsSection.kt` | `content-settings.md` | rebuild | in the rail frame, Settings frame cycle; rows as shipped |
 | AMBIENT_LED | `ui/screens/settings/sections/AmbientLedSection.kt` | `content-settings.md` | rebuild | in the rail frame, Settings frame cycle; rows as shipped |
 | NAVIGATION | `ui/screens/settings/sections/NavigationSection.kt` | `content-settings.md`, `input.md` | rebuild | in the rail frame, Settings frame cycle; rows as shipped |
@@ -117,8 +117,8 @@ One row per `SettingsSection` value (`ui/screens/settings/SettingsModels.kt:101`
 | PERFORMANCE_PROFILE_EDITOR | `ui/screens/settings/sections/PerformanceProfilesSection.kt` | `content-settings.md` | rebuild | in the rail frame, Settings frame cycle; rows as shipped |
 | MANAGED_INSTALLERS | `ui/screens/settings/sections/ManagedInstallersSection.kt` | `content-settings.md` | rebuild | in the rail frame, Settings frame cycle; rows as shipped |
 | ABOUT | `ui/screens/settings/sections/AboutSection.kt` | `content-settings.md` | rebuild | in the rail frame, Settings frame cycle; rows as shipped |
-| BGM playlist manager (opened from Settings, no route) | `ui/screens/settings/BgmPlaylistManagerScreen.kt` | none | not reviewed | |
-| Music browser (opened from Settings, no route) | `ui/screens/musicbrowser/MusicBrowserScreen.kt` | none | not reviewed | |
+| BGM playlist manager (opened from Settings, no route) | `ui/screens/settings/BgmPlaylistManagerScreen.kt` | none | not reviewed | restyled, Music cycle: rows on the shared frame, type steps, Add on `ActionButton`; layout as shipped; not yet on a device |
+| Music browser (opened from Settings, no route) | `ui/screens/musicbrowser/MusicBrowserScreen.kt` | none | not reviewed | restyled, Music cycle: rows on the shared frame, filters on `ChoiceChip`, the facet list on `OptionItem` and `StepperControl`; layout as shipped; not yet on a device |
 | Touch layout editor, Settings modal | `ui/screens/touchlayout/TouchLayoutEditorModal.kt` | `screens-standalone.md` (Touch layout editor) | restyle | |
 
 ## Saves and sync
@@ -139,28 +139,28 @@ One row per `SettingsSection` value (`ui/screens/settings/SettingsModels.kt:101`
 
 | View | Entry point | Rules in | Plan | State |
 |---|---|---|---|---|
-| Social, Feed tab (route `social`) | `ui/screens/social/SocialScreen.kt` | `content-social.md` (Tabs and header, Feed) | rebuild | |
-| Social, Friends tab | `ui/screens/social/FriendsTabContent.kt` | `content-social.md` (Friends) | rebuild | |
-| Social, Alerts tab | `ui/screens/social/NotificationsTabContent.kt` | `content-social.md` (Alerts) | rebuild | |
-| Social, Profile tab | `ui/screens/social/ProfileTabContent.kt` | `content-social.md` (Profile) | rebuild | |
-| User profile (route `social/profile/{userId}`) | `ui/screens/social/UserProfileScreen.kt` | `content-social.md` (Profile) | rebuild | |
-| Social event detail (route `social/event/{eventId}`) | `ui/screens/social/FeedEventDetailScreen.kt` | `content-social.md` (Post page), `screens-standalone.md` (Social event detail) | rebuild | |
-| Create Post (route `post_editor`) | `ui/screens/social/PostEditorScreen.kt` | `content-social.md` (Create Post) | rebuild | |
-| Doodle editor (routes `doodle` and `doodle/avatar`) | `ui/screens/doodle/DoodleScreen.kt` | `content-social.md` (Doodle editor) | rebuild | |
+| Social, Feed tab (route `social`) | `ui/screens/social/SocialScreen.kt` (cards in `SocialParts.kt`, focus rules in `SocialNavModels.kt`) | `content-social.md` (Tabs and header, Feed) | rebuild | rebuilt, Social cycle: tab strip, rail, post cards; not yet on a device |
+| Social, Friends tab | `ui/screens/social/FriendsTabContent.kt` | `content-social.md` (Friends) | rebuild | rebuilt, Social cycle: grouped list and peek; This Week owed; not yet on a device |
+| Social, Alerts tab | `ui/screens/social/NotificationsTabContent.kt` | `content-social.md` (Alerts) | rebuild | rebuilt, Social cycle; not yet on a device |
+| Social, Profile tab | `ui/screens/social/ProfileTabContent.kt` (layout in `ProfileContent.kt`) | `content-social.md` (Profile) | rebuild | rebuilt, Social cycle: two columns; posts come from the loaded feed; not yet on a device |
+| User profile (route `social/profile/{userId}`) | `ui/screens/social/UserProfileScreen.kt` | `content-social.md` (Profile) | rebuild | rebuilt on the Profile layout, Social cycle; not yet on a device |
+| Social event detail (route `social/event/{eventId}`) | `ui/screens/social/FeedEventDetailScreen.kt` | `content-social.md` (Post page), `screens-standalone.md` (Social event detail) | rebuild | rebuilt as the post page, Social cycle; not yet on a device |
+| Create Post (route `post_editor`) | `ui/screens/social/PostEditorScreen.kt` | `content-social.md` (Create Post) | rebuild | rebuilt, Social cycle; game colour tint owed; not yet on a device |
+| Doodle editor (routes `doodle` and `doodle/avatar`) | `ui/screens/doodle/DoodleScreen.kt` | `content-social.md` (Doodle editor) | rebuild | rebuilt, Social cycle: layout and button map; not yet on a device |
 | QuayPass Check-In (route `quaypass`) | `ui/screens/quaypass/QuayPassCheckInScreen.kt` | `screens-standalone.md` (QuayPass Check-In) | rebuild | |
 
 ## Music and media
 
 | View | Entry point | Rules in | Plan | State |
 |---|---|---|---|---|
-| Music (route `music`) | `ui/screens/music/MusicScreen.kt` | `screens-music.md` (Music screen, Search on the Music screen) | rebuild | |
-| Music contents (soundtrack and artist pages) | `ui/screens/music/MusicContentsView.kt` | `screens-music.md` (Soundtrack and artist pages) | rebuild | |
-| Music stats (route `music_stats`) | `ui/screens/musicstats/MusicStatsScreen.kt` | `screens-music.md` (Music stats) | restyle | |
+| Music (route `music`) | `ui/screens/music/MusicScreen.kt` | `screens-music.md` (Music screen, Search on the Music screen) | rebuild | rebuilt in part, Music cycle: the two header buttons and the tab row of groupings as focus stops, search (`MusicSearchView.kt`) over albums, artists and playlists; From Your Games and track search not built; not yet on a device |
+| Music contents (soundtrack and artist pages) | `ui/screens/music/MusicContentsView.kt` | `screens-music.md` (Soundtrack and artist pages) | rebuild | restyled to the boards' frame, Music cycle: kicker, title, facts, Play and Shuffle as focus stops, Tracks heading; the game backdrop, Composer row, play time, Top Songs, biography and In Your Library not built; not yet on a device |
+| Music stats (route `music_stats`) | `ui/screens/musicstats/MusicStatsScreen.kt` | `screens-music.md` (Music stats) | restyle | the three fixes built, Music cycle: shoulders switch tabs, empty states without their sentences, covers on the Box Art frame; the tab strip takes no d-pad focus; not yet on a device |
 | Now Playing (route `now_playing`) | `ui/screens/nowplaying/NowPlayingScreen.kt` | `coverage.md` (the music player is not redesigned) | restyle | |
 | Resume player card | `ui/components/resumeplayer/ResumePlayerCard.kt` | `screens-resume-apps.md` (Resume player card), `coverage.md` | restyle | |
-| Media library and Shows (route `media_library`) | `ui/screens/media/MediaLibraryScreen.kt` | `screens-media.md` (Media library) | rebuild | |
-| Media detail (route `media_item/{itemId}`) | `ui/screens/media/MediaDetailScreen.kt` | `screens-media.md` (Media detail page, Episodes and downloads) | rebuild | |
-| Video player | `ui/screens/player/PlayerScreen.kt` (host `ui/screens/player/PlayerActivity.kt`) | `screens-media.md` (Video player) | restyle | |
+| Media library and Shows (route `media_library`) | `ui/screens/media/MediaLibraryScreen.kt` | `screens-media.md` (Media library) | rebuild | rebuilt, media cycle, from the boards `MediaLibraryWide`, `MediaMoviesWide` and `MediaShowsWide`: header with Search, Up Next shelves, poster grid, Shows on the Home columns strip; not compiled, not yet on a device |
+| Media detail (route `media_item/{itemId}`) | `ui/screens/media/MediaDetailScreen.kt` | `screens-media.md` (Media detail page, Episodes and downloads) | rebuild | rebuilt, media cycle, from the boards `MediaDetailWide`, `MediaDetailMovieWide` and `MediaEpisodesWide`, on the shared detail frame in `ui/detail/`; not compiled, not yet on a device |
+| Video player | `ui/screens/player/PlayerScreen.kt` (host `ui/screens/player/PlayerActivity.kt`) | `screens-media.md` (Video player) | restyle | type steps ported, media cycle; layout and transport bar as shipped; not yet on a device |
 
 ## Overlays and menus
 
@@ -168,22 +168,22 @@ One row per `SettingsSection` value (`ui/screens/settings/SettingsModels.kt:101`
 |---|---|---|---|---|
 | Navigation drawer | `ui/components/MainDrawer.kt` | `structure.md` (Nav drawer), `motion.md` (Navigation drawer) | rebuild | rebuilt, nav drawer cycle |
 | Floating nav bar | `ui/components/FloatingNavBar.kt` | none | not reviewed | |
-| L3 menu (quick menu) shell and tab strip | `ui/quickmenu/QuickMenuOverlay.kt` | `content-in-game-and-l3-menus.md` (L3 menu) | rebuild | |
+| L3 menu (quick menu) shell and tab strip | `ui/quickmenu/QuickMenuOverlay.kt` | `content-in-game-and-l3-menus.md` (L3 menu) | rebuild | part rebuilt, smaller screens cycle: landscape takeover on `Overlay`, focusable tab strip with a fill, Select opens Options; the dual-screen panel and phone sheet as shipped; not yet on a device |
 | L3 menu, Search tab | `ui/quickmenu/components/QuickMenuSearchContent.kt` | `screens-standalone.md` (Game search), `content-in-game-and-l3-menus.md` | rebuild | |
-| L3 menu, Random tab | `ui/quickmenu/components/QuickMenuRandomContent.kt` | `content-in-game-and-l3-menus.md` (L3 menu) | rebuild | |
-| L3 menu, list tabs (Most played, Top unplayed, Recent, Favorites) | `ui/quickmenu/components/QuickMenuLists.kt` | `content-in-game-and-l3-menus.md` (L3 menu) | rebuild | |
+| L3 menu, Random tab | `ui/quickmenu/components/QuickMenuRandomContent.kt` | `content-in-game-and-l3-menus.md` (L3 menu) | rebuild | part rebuilt, smaller screens cycle: pool filters as stacked rows under a pool line, Platform as a list enum; the button row is still four buttons |
+| L3 menu, list tabs (Most played, Top unplayed, Recent, Favorites) | `ui/quickmenu/components/QuickMenuLists.kt` | `content-in-game-and-l3-menus.md` (L3 menu) | rebuild | part rebuilt, smaller screens cycle: header enums through `enumForm`, the focused game's line on the grid tabs; rows, pane and grid as shipped |
 | Quick panel shell and Quick page | `ui/components/QuickSettingsPanel.kt` (over-app host `ui/quickpanel/QuickPanelOverlay.kt`) | `content-settings.md` (Quick panel), `containers-settings.md` (System overlays) | rebuild | rebuilt, quick panel cycle |
 | Quick panel, Friends page | `ui/components/friends/QuickSettingsFriendsPage.kt` | `content-settings.md` (Quick panel) | rebuild | |
 | Quick panel, Activity page | `ui/components/QuickActivityRows.kt` | `content-settings.md` (Quick panel) | rebuild | |
 | Quick panel, Performance page | `ui/components/QuickSettingsPanel.kt` | `content-settings.md` (Quick panel) | rebuild | |
 | Quick panel, Connections page | `ui/components/connections/QuickSettingsConnectionsPage.kt` | `content-settings.md` (Quick panel) | rebuild | |
-| Quick panel, Music page | `ui/components/musicplayer/QuickSettingsMusicPage.kt` | `screens-music.md` (Music tab of the R3 menu, Add Tracks view); its player part stays as shipped | rebuild | |
+| Quick panel, Music page | `ui/components/musicplayer/QuickSettingsMusicPage.kt` | `screens-music.md` (Music tab of the R3 menu, Add Tracks view); its player part stays as shipped | rebuild | rebuilt, Music cycle: one Add Tracks row, Up Next rows with cover, game or artist and length, the Add Tracks view in `QuickMusicAddTracks.kt` on the music library; the player part untouched; not yet on a device |
 | Quick panel, Power page | `ui/components/QuickPowerRows.kt` | `content-settings.md` (Quick panel) | rebuild | |
 | Game Options menu (Home, Library, L3 menu, Game Details) | `ui/gameoptions/GameOptionsMenu.kt` | `content-general.md` (Game buttons, Actions in a detail), `containers-settings.md`, `structure.md` (Rules for every Home layout) | rebuild | rebuilt, Options menu cycle |
 | Old game actions menu | `ui/components/GameActionsMenu.kt` | none | delete | deleted, Options menu cycle |
 | App launch menu | `ui/components/AppLaunchMenu.kt` | none | not reviewed | |
-| Running game menu and close prompt | `ui/screens/running/RunningGameMenu.kt` | `screens-resume-apps.md` (Resume) | rebuild | |
-| Resume overlay over a game | `ui/screens/running/ResumeOverlay.kt` | `screens-resume-apps.md` (Resume), `containers-settings.md` (System overlays) | rebuild | |
+| Running game menu and close prompt | `ui/screens/running/RunningGameMenu.kt` | `screens-resume-apps.md` (Resume) | rebuild | as shipped; the prompt is already on the confirm modal |
+| Resume overlay over a game | `ui/screens/running/ResumeOverlay.kt` | `screens-resume-apps.md` (Resume), `containers-settings.md` (System overlays) | rebuild | draws the rebuilt Resume content, smaller screens cycle; the window and its backdrop as shipped |
 | Notice band | `ui/notification/NoticeBand.kt` (host `ui/notification/NotificationHost.kt`) | `notices-icons-packs.md` (The band) | rebuild | restyled, Downloads and notices cycle: type steps, colour roles, the Argosy mark removed; design kept; not yet on a device |
 | Notice over another app | `ui/notification/OverAppNoticeWindow.kt` | `notices-icons-packs.md` (The band) | rebuild | restyled with the band, Downloads and notices cycle |
 | Screen set prompt | `ui/notification/ScreenSetPrompt.kt` | none | not reviewed | restyled, Downloads and notices cycle: type steps, overlay colour, Container radius; layout as shipped |
@@ -201,9 +201,9 @@ One row per `SettingsSection` value (`ui/screens/settings/SettingsModels.kt:101`
 | Modal scaffold (primitive) | `ui/primitives/ModalScaffold.kt` | `motion.md` (Modals, Overlay glass) | rebuild | |
 | Permission needs sheet | `ui/components/permissions/PermissionNeedsSheet.kt` | none | not reviewed | |
 | Update prompt | `ui/components/update/UpdatePromptOverlay.kt` | none | not reviewed | |
-| Media detail Options | `ui/screens/media/modals/MediaDetailMenuModal.kt` | `screens-media.md` (Media detail page) | rebuild | |
-| Media download and episode picker | `ui/screens/media/modals/MediaDownloadModal.kt` | `screens-media.md` (Episodes and downloads) | rebuild | |
-| Media resume prompt | `ui/screens/media/modals/MediaResumeModal.kt` | none | not reviewed | |
+| Media detail Options | `ui/screens/media/modals/MediaDetailMenuModal.kt` | `screens-media.md` (Media detail page) | rebuild | rebuilt on `Modal`, media cycle; holds Details, Start Over, Mark Watched, the episode and season downloads, Refresh and Go to Library; not yet on a device |
+| Media download and episode picker | `ui/screens/media/modals/MediaDownloadModal.kt` | `screens-media.md` (Episodes and downloads) | rebuild | type steps only, media cycle; not on the `Modal` chrome |
+| Media resume prompt | `ui/screens/media/modals/MediaResumeModal.kt` | none | not reviewed | type steps only, media cycle |
 | Music Options, filter and playlist dialogs | `ui/screens/music/MusicModals.kt` | `screens-music.md` | rebuild | |
 | Music stats modal | `ui/screens/musicstats/MusicStatsScreen.kt` | `screens-music.md` (Music stats) | restyle | |
 | Now Playing modal | `ui/screens/nowplaying/NowPlayingScreen.kt` | `coverage.md` (player not redesigned) | restyle | |
@@ -212,7 +212,7 @@ One row per `SettingsSection` value (`ui/screens/settings/SettingsModels.kt:101`
 | Licenses | `ui/screens/settings/dialogs/LicensesDialog.kt` | none | not reviewed | |
 | Root script | `ui/screens/settings/dialogs/RootScriptDialog.kt` | none | not reviewed | |
 | BIOS modals | `ui/screens/settings/sections/BiosSection.kt` | none | not reviewed | |
-| Stream launch dialog | `ui/screens/stream/StreamLaunchHost.kt` | `screens-standalone.md` (Streaming) | restyle | |
+| Stream launch dialog | `ui/screens/stream/StreamLaunchHost.kt` | `screens-standalone.md` (Streaming) | restyle | part restyled, smaller screens cycle: Start Fresh is a danger button, type steps; the copy fix owed |
 | Enum picker (an enum's full list) | `ui/components/EnumPickerModal.kt` | `input.md` (Enums), `containers-settings.md` (Tiers) | rebuild | |
 | Direction ring | `ui/components/DirectionRingModal.kt` | none | not reviewed | |
 | Text entry | `ui/components/TextEntryModal.kt` | `containers-settings.md` (text entry is a takeover), `input.md` (On-screen keyboard) | rebuild | |
@@ -242,10 +242,10 @@ One row per `SettingsSection` value (`ui/screens/settings/SettingsModels.kt:101`
 | Remove game from collection | `ui/screens/collections/dialogs/RemoveGameDialog.kt` | `content-general.md` (Confirming a destructive action) | rebuild | |
 | Sibling choice | `ui/screens/common/SiblingChoiceModal.kt` | none | not reviewed | |
 | Client certificate password | `ui/screens/common/ClientCertPasswordModal.kt` | none | not reviewed | |
-| Doodle modals | `ui/screens/doodle/DoodleScreen.kt` | `content-social.md` (Doodle editor) | rebuild | |
-| Feed options | `ui/screens/social/FeedOptionsModal.kt` | `content-social.md` (Feed) | rebuild | |
-| Post editor modals | `ui/screens/social/PostEditorScreen.kt` | `content-social.md` (Create Post) | rebuild | |
-| Social avatar options | `ui/screens/social/SocialScreen.kt` | `content-social.md` (Profile) | rebuild | |
+| Doodle modals | `ui/screens/doodle/DoodleScreen.kt` (game picker in `ui/screens/social/GamePickerModal.kt`) | `content-social.md` (Doodle editor) | rebuild | restyled, Social cycle: one shared game picker; discard opens on Keep Editing |
+| Feed options | `ui/screens/social/FeedOptionsModal.kt` | `content-social.md` (Feed) | rebuild | as shipped on `Modal` and `OptionItem`, Social cycle |
+| Post editor modals | `ui/screens/social/PostEditorScreen.kt` | `content-social.md` (Create Post) | rebuild | restyled, Social cycle: shared game picker; discard opens on Keep Editing |
+| Social avatar options | `ui/screens/social/FeedOptionsModal.kt` (was `SocialScreen.kt`) | `content-social.md` (Profile) | rebuild | as shipped on `Modal` and `OptionItem`, Social cycle |
 | QuayPass greeting edit | `ui/screens/quaypass/GreetingEditModal.kt` | `screens-standalone.md` (QuayPass Check-In) | rebuild | |
 | Game: artwork picker | `ui/screens/gamedetail/modals/ArtPickerModal.kt` | `containers-settings.md` (Tiers: a drawer) | rebuild | |
 | Game: core picker | `ui/screens/gamedetail/modals/CorePickerModal.kt` | none | not reviewed | |
@@ -321,7 +321,7 @@ Hosted by `libretro/LibretroActivity.kt` (`InGameOverlay`) unless a host is name
 | On-screen touch controls | `libretro/touch/OnScreenControls.kt` | none | not reviewed | |
 | Touch layout editor, in game | `libretro/touch/TouchLayoutEditor.kt` | `screens-standalone.md` (Touch layout editor) | restyle | toolbar on the overlay panel and labels at the Caption step, in-game cycle; the four fixes owed |
 | Launch cover over an external emulator | `ui/notification/LaunchCoverWindow.kt` | none | not reviewed | |
-| Stream controls card | `ui/screens/stream/StreamPlayerOverlay.kt` (host `ui/screens/stream/StreamPlayerActivity.kt`) | `screens-standalone.md` (Streaming) | restyle | |
+| Stream controls card | `ui/screens/stream/StreamPlayerOverlay.kt` (host `ui/screens/stream/StreamPlayerActivity.kt`) | `screens-standalone.md` (Streaming) | restyle | Save and Exit lost its red, smaller screens cycle; the card as shipped |
 
 ## Dual-screen
 
@@ -329,25 +329,25 @@ The presentation surface is `ui/dualscreen/PresentationSlotContent.kt`, hosted b
 
 | View | Entry point | Rules in | Plan | State |
 |---|---|---|---|---|
-| Presentation frame, hints edge and fallback | `ui/dualscreen/PresentationSlotContent.kt` | `dual-screen.md` (Showcase: hints on the presentation edge) | rebuild | |
-| Game showcase (Cinematic, Logo Only) | `ui/dualscreen/GameShowcase.kt` (host `ui/dualscreen/CompanionDetailScreen.kt`) | `dual-screen.md` (Showcase) | rebuild | |
-| Game showcase, Journal layout | `ui/dualscreen/GameShowcase.kt` | `dual-screen.md` (Showcase: DROPPED) | delete | |
-| Platform showcase and cover collage | `ui/dualscreen/PlatformShowcase.kt` | `dual-screen.md` (What ships today; no ruling of its own) | restyle | |
+| Presentation frame, hints edge and fallback | `ui/dualscreen/PresentationSlotContent.kt` | `dual-screen.md` (Showcase: hints on the presentation edge) | rebuild | type on the named steps, dual-screen cycle; frame, hints edge and fallback as shipped |
+| Game showcase (Cinematic, Logo Only) | `ui/dualscreen/GameShowcase.kt` (host `ui/dualscreen/CompanionDetailScreen.kt`) | `dual-screen.md` (Showcase) | rebuild | restyled, dual-screen cycle: structure kept, type on the named steps, small cover beside the title on a narrow screen; not on a device |
+| Game showcase, Journal layout | `ui/dualscreen/GameShowcase.kt` | `dual-screen.md` (Showcase: DROPPED) | delete | deleted, dual-screen cycle; a stored Journal choice reads as Cinematic |
+| Platform showcase and cover collage | `ui/dualscreen/PlatformShowcase.kt` | `dual-screen.md` (What ships today; no ruling of its own) | restyle | type on the named steps, dual-screen cycle; layout as shipped |
 | Home layout preview slot | `ui/components/HomeLayoutPreview.kt` | none | not reviewed | |
-| Setup slot | `ui/screens/setup/components/SetupCompanion.kt` | `dual-screen.md` (listed as shipped) | restyle | |
-| Play Time slots (PlayTime, PlayTimeline, PlayShare, Breakdown) | `ui/dualscreen/PresentationSlotContent.kt` | `dual-screen.md` (listed as shipped) | restyle | |
-| Storage slot (Breakdown) | `ui/dualscreen/PresentationSlotContent.kt` (`BreakdownSlot`) | `dual-screen.md` (listed as shipped) | restyle | |
-| Saves slot | `ui/dualscreen/SaveGameSlot.kt` | `dual-screen.md` (listed as shipped) | restyle | |
-| Media playback slot | `ui/dualscreen/media/CompanionMediaPanel.kt` | none | not reviewed | |
+| Setup slot | `ui/screens/setup/components/SetupCompanion.kt` | `dual-screen.md` (listed as shipped) | restyle | type on the named steps, dual-screen cycle; layout as shipped |
+| Play Time slots (PlayTime, PlayTimeline, PlayShare, Breakdown) | `ui/dualscreen/PresentationSlotContent.kt` | `dual-screen.md` (listed as shipped) | restyle | type on the named steps, dual-screen cycle; layout as shipped |
+| Storage slot (Breakdown) | `ui/dualscreen/PresentationSlotContent.kt` (`BreakdownSlot`) | `dual-screen.md` (listed as shipped) | restyle | type on the named steps, dual-screen cycle; layout as shipped |
+| Saves slot | `ui/dualscreen/SaveGameSlot.kt` | `dual-screen.md` (listed as shipped) | restyle | type on the named steps, panels on the glass fill, accent from the theme, dual-screen cycle |
+| Media playback slot | `ui/dualscreen/media/CompanionMediaPanel.kt` | none | not reviewed | type on the named steps, dual-screen cycle; layout as shipped |
 | Search slot | `ui/screens/search/SearchPresentation.kt` | `dual-screen.md` (listed as shipped) | restyle | |
 | Library cover wall slot | `ui/screens/buildinglibrary/BuildingLibraryScreen.kt` (`LibraryCoverWall`) | none | not reviewed | |
 | Quick menu slot | `ui/quickmenu/QuickMenuPresentation.kt` | `dual-screen.md` (listed as shipped) | restyle | |
 | Now Playing stage slot | `ui/screens/nowplaying/NowPlayingStage.kt` | `dual-screen.md` (listed as shipped) | restyle | |
 | Music showcase slot | `ui/screens/music/MusicShowcase.kt` | `dual-screen.md` (listed as shipped) | restyle | |
 | Navigation menu on the presentation screen | `ui/components/MainDrawerPresentation.kt` | `dual-screen.md` (Views that stay as shipped) | restyle | restyled, nav drawer cycle |
-| App dock | `ui/components/LauncherDock.kt` | `dual-screen.md` (Views that stay as shipped) | restyle | |
+| App dock | `ui/components/LauncherDock.kt` | `dual-screen.md` (Views that stay as shipped) | restyle | colours and the display picker's type off Material in `HomeAppBar.kt`, dual-screen cycle; frosted bar and ring focus as shipped |
 | Grid editor chrome on the other screen | `ui/dualscreen/GridEditorPresentation.kt` | `dual-screen.md` (Grid editor on two screens) | rebuild | restyled, custom grid cycle: arrangement unchanged, picker is an `Overlay` takeover |
-| In-game dashboard | `ui/dualscreen/dashboard/InGameDashboard.kt` | `dual-screen.md` (In-game dashboard) | rebuild | |
+| In-game dashboard | `ui/dualscreen/dashboard/InGameDashboard.kt` | `dual-screen.md` (In-game dashboard) | rebuild | restyled, dual-screen cycle: structure kept, touch only, rail and cards on the glass fill, tinted selected section, type on the named steps, Device section added (`DashboardDevice.kt`); not on a device |
 | Two-screen game's second screen | `libretro/SecondScreenPresentation.kt` | `dual-screen.md` (Views that stay as shipped) | restyle | |
 | Display badge overlay | `hardware/DisplayBadgeOverlay.kt` | none | not reviewed | |
 
@@ -363,11 +363,10 @@ The presentation surface is `ui/dualscreen/PresentationSlotContent.kt`, hosted b
 
 | View | Entry point | Rules in | Plan | State |
 |---|---|---|---|---|
-| Manage Pins (route `manage_pins`, no caller) | `ui/screens/settings/ManagePinsScreen.kt` | `screens-standalone.md` (Manage Pins: DROPPED) | delete | |
+| Manage Pins (route `manage_pins`, no caller) | `ui/screens/settings/ManagePinsScreen.kt` | `screens-standalone.md` (Manage Pins: DROPPED) | delete | deleted, smaller screens cycle: route and screen removed, the two files are empty |
 
 ## Not found in code
 
-- The Add Tracks view of the quick panel's music tab. No composable carries that name. `ui/components/musicplayer/QuickSettingsMusicPage.kt` is the tab, and `ui/screens/musicbrowser/MusicBrowserScreen.kt` is a track browser that opens only from Settings.
 - The Storage presentation view as its own composable. The only candidate is the generic `Breakdown` slot in `ui/dualscreen/PresentationSlotContent.kt`.
 - The composer scraper. `coverage.md` says it is a background service, not a screen, and it has no view.
 - A "Steam & PC" storage screen. `content-storage.md` has that section and `SettingsSection` has no storage value for it. `STEAM_SETTINGS` is the nearest.

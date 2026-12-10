@@ -107,4 +107,17 @@
     <string name="music_library_footer_swap_screens">交换屏幕</string>
     <string name="music_library_showcase_offline">离线。正在显示已下载的音乐。</string>
     <string name="music_library_showcase_album_position">第 %1$d 张专辑，共 %2$d 张</string>
+    <string name="music_library_search_button">搜索</string>
+    <string name="music_library_search_placeholder">搜索音乐</string>
+    <string name="music_library_search_back_desc">返回</string>
+    <string name="music_library_search_kind_all">全部</string>
+    <string name="music_library_search_kind_albums">专辑</string>
+    <string name="music_library_search_kind_artists">艺人</string>
+    <string name="music_library_search_kind_playlists">播放列表</string>
+    <string name="music_library_search_no_results">没有结果</string>
+    <string name="music_library_search_error">无法加载搜索结果</string>
+    <string name="music_library_search_retry">重试</string>
+    <string name="music_library_contents_play">播放</string>
+    <string name="music_library_contents_shuffle">随机播放</string>
+    <string name="music_library_contents_tracks">曲目</string>
 </resources>

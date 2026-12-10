@@ -11,7 +11,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -26,6 +25,7 @@ import com.nendo.argosy.ui.components.boxArtFrame
 import com.nendo.argosy.ui.screens.media.MediaCastUi
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.util.clickableNoFocus
 
 /**
@@ -67,15 +67,16 @@ fun MediaCastRail(
 }
 
 @Composable
-private fun MediaCastTile(
+internal fun MediaCastTile(
     person: MediaCastUi,
     isFocused: Boolean,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier.width(Dimens.mediaCastTileWidth)
 ) {
     val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     Column(
-        modifier = Modifier
-            .width(Dimens.mediaCastTileWidth)
+        modifier = modifier
             .clickableNoFocus(onClick = onClick)
             .padding(vertical = Dimens.spacingXs),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -102,7 +103,7 @@ private fun MediaCastTile(
             } else {
                 Text(
                     text = person.initials(),
-                    style = MaterialTheme.typography.titleMedium,
+                    style = type.row,
                     color = theme.textFaint
                 )
             }
@@ -110,7 +111,7 @@ private fun MediaCastTile(
 
         Text(
             text = person.name,
-            style = MaterialTheme.typography.labelMedium,
+            style = type.body,
             color = if (isFocused) theme.textPrimary else theme.textSecondary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -119,7 +120,7 @@ private fun MediaCastTile(
 
         Text(
             text = person.role.orEmpty(),
-            style = MaterialTheme.typography.labelSmall,
+            style = type.caption,
             color = theme.textFaint,
             minLines = 1,
             maxLines = 1,

@@ -23,8 +23,8 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -523,18 +523,18 @@ private fun PlayShareSlot(slot: PresentationSlot.PlayShare) {
             Column {
                 Text(
                     text = slot.title,
-                    style = MaterialTheme.typography.displaySmall,
+                    style = LocalArgosyType.current.hero,
                     color = theme.textPrimary
                 )
                 Text(
                     text = slot.subtitle,
-                    style = MaterialTheme.typography.titleSmall,
+                    style = LocalArgosyType.current.body,
                     color = theme.textSecondary
                 )
             }
             Text(
                 text = slot.totalLabel,
-                style = MaterialTheme.typography.headlineSmall,
+                style = LocalArgosyType.current.sectionTitle,
                 color = theme.accentInk
             )
         }
@@ -591,7 +591,7 @@ private fun PlayShareCard(row: PlayShareRow, modifier: Modifier = Modifier) {
             }
             Text(
                 text = row.label,
-                style = MaterialTheme.typography.titleMedium,
+                style = LocalArgosyType.current.row,
                 color = theme.textPrimary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -599,12 +599,12 @@ private fun PlayShareCard(row: PlayShareRow, modifier: Modifier = Modifier) {
             )
             Text(
                 text = row.valueLabel,
-                style = MaterialTheme.typography.titleMedium,
+                style = LocalArgosyType.current.row,
                 color = theme.textPrimary
             )
             Text(
                 text = row.shareLabel,
-                style = MaterialTheme.typography.bodySmall,
+                style = LocalArgosyType.current.fact,
                 color = theme.textSecondary
             )
         }
@@ -648,14 +648,14 @@ private fun PlayShareCard(row: PlayShareRow, modifier: Modifier = Modifier) {
                         Column(verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)) {
                             Text(
                                 text = game.title,
-                                style = MaterialTheme.typography.bodyMedium,
+                                style = LocalArgosyType.current.body,
                                 color = theme.textPrimary,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
                             Text(
                                 text = game.detail,
-                                style = MaterialTheme.typography.labelSmall,
+                                style = LocalArgosyType.current.caption,
                                 color = theme.textSecondary
                             )
                         }
@@ -690,13 +690,13 @@ private fun PlayTimelineSlot(slot: PresentationSlot.PlayTimeline) {
         ) {
             Text(
                 text = slot.dayLabel,
-                style = MaterialTheme.typography.displaySmall,
+                style = LocalArgosyType.current.hero,
                 color = theme.textPrimary
             )
             slot.dayTotal?.let {
                 Text(
                     text = it,
-                    style = MaterialTheme.typography.headlineSmall,
+                    style = LocalArgosyType.current.sectionTitle,
                     color = theme.accentInk
                 )
             }
@@ -746,7 +746,7 @@ private fun PlayTimelineSlot(slot: PresentationSlot.PlayTimeline) {
                         }
                         Text(
                             text = dot.label.orEmpty(),
-                            style = MaterialTheme.typography.labelSmall,
+                            style = LocalArgosyType.current.caption,
                             color = theme.textSecondary
                         )
                     }
@@ -823,20 +823,20 @@ private fun PlayTimelineSlot(slot: PresentationSlot.PlayTimeline) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = game.title,
-                                style = MaterialTheme.typography.titleMedium,
+                                style = LocalArgosyType.current.row,
                                 color = theme.textPrimary
                             )
                             game.subtitle?.let {
                                 Text(
                                     text = it,
-                                    style = MaterialTheme.typography.bodySmall,
+                                    style = LocalArgosyType.current.fact,
                                     color = theme.textSecondary
                                 )
                             }
                         }
                         Text(
                             text = game.detail,
-                            style = MaterialTheme.typography.titleMedium,
+                            style = LocalArgosyType.current.row,
                             color = theme.textSecondary
                         )
                     }
@@ -855,13 +855,13 @@ private fun BreakdownSlot(slot: PresentationSlot.Breakdown) {
     ) {
         Text(
             text = slot.title,
-            style = MaterialTheme.typography.headlineMedium,
+            style = LocalArgosyType.current.screenTitle,
             color = theme.textPrimary
         )
         slot.subtitle?.let {
             Text(
                 text = it,
-                style = MaterialTheme.typography.titleSmall,
+                style = LocalArgosyType.current.body,
                 color = theme.textSecondary
             )
         }
@@ -873,12 +873,12 @@ private fun BreakdownSlot(slot: PresentationSlot.Breakdown) {
                 ) {
                     Text(
                         text = row.label,
-                        style = MaterialTheme.typography.bodyLarge,
+                        style = LocalArgosyType.current.row,
                         color = theme.textPrimary
                     )
                     Text(
                         text = row.value,
-                        style = MaterialTheme.typography.bodyLarge,
+                        style = LocalArgosyType.current.row,
                         color = theme.textSecondary
                     )
                 }
@@ -912,7 +912,7 @@ private fun PlayTimeSlot(slot: PresentationSlot.PlayTime) {
     ) {
         Text(
             text = slot.dateLabel ?: slot.sectionLabel,
-            style = MaterialTheme.typography.titleMedium,
+            style = LocalArgosyType.current.row,
             color = theme.textPrimary
         )
         LazyColumn(verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)) {
@@ -920,12 +920,12 @@ private fun PlayTimeSlot(slot: PresentationSlot.PlayTime) {
                 Column {
                     Text(
                         text = game.title,
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = LocalArgosyType.current.body,
                         color = theme.textPrimary
                     )
                     Text(
                         text = game.detail,
-                        style = MaterialTheme.typography.labelSmall,
+                        style = LocalArgosyType.current.caption,
                         color = theme.textSecondary
                     )
                 }

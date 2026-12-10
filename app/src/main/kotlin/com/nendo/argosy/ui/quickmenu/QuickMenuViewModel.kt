@@ -139,7 +139,10 @@ class QuickMenuViewModel @Inject constructor(
     fun step(direction: FocusStep): Boolean {
         var moved = false
         _uiState.update { state ->
-            val next = state.stepped(direction)
+            val next = state.steppedWithTabs(
+                direction = direction,
+                stripReachable = state.formFactor != QuickMenuFormFactor.PORTRAIT
+            )
             moved = next != null
             next ?: state
         }
@@ -150,19 +153,38 @@ class QuickMenuViewModel @Inject constructor(
         _uiState.update { state ->
             val orb = state.selectedOrb
             val size = if (orb == QuickMenuOrb.SEARCH) state.search.rowCount + 1 else state.gamesOf(orb).size
-            if (index !in 0 until size) state else state.withFocusIndex(orb, index)
+            if (index !in 0 until size) state else state.withFocusIndex(orb, index).copy(tabsFocused = false)
         }
     }
 
     fun focusHeader() {
         _uiState.update { state ->
-            if (!state.selectedOrb.hasHeaderControl) state else state.withHeaderFocus(state.selectedOrb)
+            if (!state.selectedOrb.hasHeaderControl) {
+                state
+            } else {
+                state.withHeaderFocus(state.selectedOrb).copy(tabsFocused = false)
+            }
         }
     }
 
     fun focusRandom(stop: RandomStop) {
         _uiState.update { state ->
-            if (!state.random.isFocusable(stop)) state else state.copy(random = state.random.focusing(stop))
+            if (!state.random.isFocusable(stop)) {
+                state
+            } else {
+                state.copy(random = state.random.focusing(stop), tabsFocused = false)
+            }
+        }
+    }
+
+    /**
+     * Records whether [orb]'s header enum is drawn as a sliding pill. Left and Right move a pill;
+     * Confirm opens the list of any other form.
+     */
+    fun setHeaderPill(orb: QuickMenuOrb, isPill: Boolean) {
+        _uiState.update { state ->
+            val next = if (isPill) state.pillHeaders + orb else state.pillHeaders - orb
+            if (next == state.pillHeaders) state else state.copy(pillHeaders = next)
         }
     }
 
@@ -185,10 +207,6 @@ class QuickMenuViewModel @Inject constructor(
 
     fun focusRandomHistory(index: Int) {
         _uiState.update { it.copy(random = it.random.focusingHistory(index)) }
-    }
-
-    fun cycleRandomPlatform(delta: Int) {
-        applyPool { it.cyclingPlatform(delta) }
     }
 
     fun selectRandomPlatform(index: Int) {
@@ -221,21 +239,31 @@ class QuickMenuViewModel @Inject constructor(
         }
     }
 
-    fun cycleMostPlayedRange(delta: Int) {
-        val ranges = MostPlayedRange.entries
-        selectMostPlayedRange(ranges[(_uiState.value.mostPlayed.range.ordinal + delta).mod(ranges.size)])
+    /**
+     * Moves the selected section's header enum one option, stopping at either end. False when
+     * the section has no header enum or the press goes nowhere.
+     */
+    fun stepHeaderEnum(delta: Int): Boolean {
+        val state = _uiState.value
+        return when (state.selectedOrb) {
+            QuickMenuOrb.MOST_PLAYED -> {
+                val range = MostPlayedRange.entries.getOrNull(state.mostPlayed.range.ordinal + delta) ?: return false
+                selectMostPlayedRange(range)
+                true
+            }
+            QuickMenuOrb.FAVORITES -> {
+                val sort = FavoritesSort.entries.getOrNull(state.favorites.sort.ordinal + delta) ?: return false
+                selectFavoritesSort(sort)
+                true
+            }
+            else -> false
+        }
     }
 
     fun selectMostPlayedRange(range: MostPlayedRange) {
         if (_uiState.value.mostPlayed.range == range) return
         _uiState.update { it.copy(mostPlayed = it.mostPlayed.copy(range = range)) }
         viewModelScope.launch { loadMostPlayed(range) }
-    }
-
-    fun cycleFavoritesSort(delta: Int) {
-        _uiState.update { state ->
-            state.replacingSection(QuickMenuOrb.FAVORITES) { it.copy(favorites = it.favorites.cyclingSort(delta)) }
-        }
     }
 
     fun selectFavoritesSort(sort: FavoritesSort) {

@@ -1,5 +1,6 @@
 package com.nendo.argosy.ui.dualscreen.media
 
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,7 +22,6 @@ import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.Movie
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -165,7 +165,7 @@ private fun TitleBody(state: CompanionMediaState, bottomInset: Dp, onTitleTapped
             item(key = "overview") {
                 Text(
                     text = synopsis,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = LocalArgosyType.current.fact,
                     color = theme.textSecondary,
                     modifier = Modifier.padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingXs)
                 )
@@ -273,7 +273,7 @@ private fun NowPlayingHero(
                 }
                 Text(
                     text = heading,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = LocalArgosyType.current.row,
                     fontWeight = FontWeight.Bold,
                     color = theme.textPrimary,
                     maxLines = 1,
@@ -283,7 +283,7 @@ private fun NowPlayingHero(
             if (catalog.isNotBlank()) {
                 Text(
                     text = catalog,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = LocalArgosyType.current.fact,
                     color = theme.textSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -293,7 +293,7 @@ private fun NowPlayingHero(
                 item.overview?.let { overview ->
                     Text(
                         text = overview,
-                        style = MaterialTheme.typography.bodySmall,
+                        style = LocalArgosyType.current.fact,
                         color = theme.textFaint,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis

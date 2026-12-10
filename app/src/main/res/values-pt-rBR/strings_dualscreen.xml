@@ -53,6 +53,11 @@
     <string name="dual_dashboard_rail_manual">Manual</string>
     <!-- Rail entry that opens the game's walkthrough. Noun. Keep very short. -->
     <string name="dual_dashboard_rail_guide">Guia</string>
+    <string name="dual_dashboard_rail_device">Device</string>
+    <string name="dual_dashboard_device_screen">Screen %1$d</string>
+    <string name="dual_dashboard_device_brightness">Brightness</string>
+    <string name="dual_dashboard_device_volume">Volume</string>
+    <string name="dual_dashboard_device_level">%1$d%%</string>
     <!-- Rail entry that opens the cheat list on the game's screen. Noun, plural. Keep very short. -->
     <string name="dual_dashboard_rail_cheats">Trapaças</string>
     <!-- Rail entry that opens the running game's settings on the game's screen. Noun, plural.
@@ -998,9 +1003,5 @@
     <string name="dual_showcase_running_in">Em execução no %1$s</string>
     <string name="dual_showcase_saving">Salvando</string>
     <string name="dual_showcase_running_with_time">Em execução há %1$s</string>
-    <!-- Header of the progress card on the presentation screen's journal layout. -->
-    <string name="dual_showcase_journey_header">Sua jornada</string>
-    <!-- Right side of that card: how long the main story takes, e.g. "Main story 13h". -->
-    <string name="dual_showcase_journey_main">História principal %1$s</string>
     <string name="dual_showcase_completionist">Finalização %1$s</string>
 </resources>

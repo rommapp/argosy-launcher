@@ -841,6 +841,11 @@ class SyncCoordinator @Inject constructor(
                 saveCacheDao.markSyncError(cache.id, "Cache file missing")
                 continue
             }
+            if (cacheFile.isFile && cacheFile.length() == 0L) {
+                Logger.info(TAG, "processDirtySaveCaches: cache id=${cache.id} gameId=${cache.gameId} is empty, not uploaded")
+                saveCacheDao.clearRemoteSyncFlag(cache.id)
+                continue
+            }
 
             val decidedBySnapshots = cache.gameId in snapshotGames && snapshotRouter.get().handles(cache.gameId)
             if (ownerApi == null && !decidedBySnapshots) {

@@ -435,7 +435,10 @@ class SyncCoordinatorChannelConflictTest {
         val first = makeDirtyChannelCache("slot1")
         val second = first.copy(id = 11L, cachedAt = Instant.parse("2025-01-14T13:00:00Z"), contentHash = "hash456")
         coEvery { saveCacheDao.getNeedingRemoteSync() } returns listOf(second, first)
-        every { mockCacheManager.getCacheFile(any()) } returns File.createTempFile("chain", ".zip").apply { deleteOnExit() }
+        every { mockCacheManager.getCacheFile(any()) } returns File.createTempFile("chain", ".zip").apply {
+            writeBytes(byteArrayOf(1, 2, 3))
+            deleteOnExit()
+        }
         coEvery { mockSyncRepo.checkForConflict(1L, "retroarch", "slot1") } returns ConflictInfo(
             gameId = 1L,
             gameName = "Test Game",
@@ -514,6 +517,22 @@ class SyncCoordinatorChannelConflictTest {
         }
         coVerify(exactly = 0) { pendingConflictDao.upsert(any()) }
         org.junit.Assert.assertTrue(syncQueueManager.pendingConflicts.value.isEmpty())
+
+        cacheFile.delete()
+    }
+
+    @Test
+    fun `an empty dirty cache stops asking to upload and is never sent`() = runTest {
+        val cacheFile = File.createTempFile("test_cache", ".sav").apply { deleteOnExit() }
+        val dirtyCache = makeDirtyChannelCache("autosave")
+        coEvery { saveCacheDao.getNeedingRemoteSync() } returns listOf(dirtyCache)
+        every { mockCacheManager.getCacheFile(dirtyCache) } returns cacheFile
+
+        coordinatorWith(legacyRouter()).processQueue()
+
+        coVerify(exactly = 1) { saveCacheDao.clearRemoteSyncFlag(dirtyCache.id) }
+        coVerify(exactly = 0) { saveCacheDao.markSyncError(any(), any()) }
+        coVerify(exactly = 0) { mockSyncRepo.uploadCacheEntry(any(), any(), any(), any(), any(), any(), any(), any(), any()) }
 
         cacheFile.delete()
     }

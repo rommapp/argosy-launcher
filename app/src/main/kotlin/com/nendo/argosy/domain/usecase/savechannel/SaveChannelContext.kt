@@ -56,7 +56,7 @@ class SaveChannelContextResolver @Inject constructor(
             game.platformSlug
         )
         val effectiveCoreId = coreId
-            ?: emulatorId?.let { coreVersionExtractor.getCoreIdForEmulator(it, game.platformSlug) }
+            ?: emulatorId?.let { coreVersionExtractor.getCoreIdForEmulator(it, game) }
 
         val supported = stateSupportResolver.supportsStates(
             emulatorId = emulatorId,

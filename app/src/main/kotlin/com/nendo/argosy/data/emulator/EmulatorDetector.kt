@@ -10,8 +10,11 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
@@ -44,6 +47,14 @@ class EmulatorDetector @Inject constructor(
     val installedEmulators: StateFlow<List<InstalledEmulator>> = _installedEmulators.asStateFlow()
 
     private val packageManager: PackageManager = context.packageManager
+
+    /**
+     * Detects again each time [packageChanges] reports an install, update or removal, so a newly
+     * installed emulator shows in every picker without restarting Argosy.
+     */
+    fun watchInstalls(scope: CoroutineScope, packageChanges: Flow<String>) {
+        scope.launch { packageChanges.collect { detectEmulators() } }
+    }
 
     suspend fun detectEmulators(): List<InstalledEmulator> = withContext(Dispatchers.IO) {
         val installed = mutableListOf<InstalledEmulator>()

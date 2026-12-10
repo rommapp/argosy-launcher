@@ -1454,8 +1454,9 @@ class SaveCacheManager @Inject constructor(
         withContext(Dispatchers.IO) { saveCacheDao.updateOwner(cacheId, ownerUserId) }
 
     /**
-     * Whether the save at [savePath] still hashes as it did when [gameId]'s sync record for
-     * [emulatorId] and [channelName] last matched a server save, by download or upload.
+     * Whether the save at [savePath] still hashes as it did when one of [gameId]'s sync records for
+     * [channelName] last matched a server save, by download or upload. Records of other emulators
+     * count, since switching emulators carries the same server save over.
      */
     suspend fun isUnchangedServerPlacement(
         gameId: Long,
@@ -1463,17 +1464,16 @@ class SaveCacheManager @Inject constructor(
         channelName: String?,
         savePath: String
     ): Boolean = withContext(Dispatchers.IO) {
-        val record = saveSyncDao.getByGameEmulatorAndChannel(
-            gameId,
-            emulatorId,
-            SaveSyncApiClient.syncKeyOf(channelName),
-            syncPreferencesRepository.getRommUserId()
-        ) ?: return@withContext false
-        if (record.rommSaveId == null) return@withContext false
-        val placed = record.localContentHash ?: return@withContext false
-        if (calculateLocalSaveHash(savePath, gameId, emulatorId) == placed) return@withContext true
-        val placedIdentity = record.localIdentityHash ?: return@withContext false
-        calculateLocalSaveIdentity(savePath, gameId, emulatorId) == placedIdentity
+        val channelKey = SaveSyncApiClient.syncKeyOf(channelName)
+        val placements = saveSyncDao.getByGame(gameId, syncPreferencesRepository.getRommUserId())
+            .filter { it.channelName == channelKey && it.rommSaveId != null }
+            .sortedByDescending { it.emulatorId == emulatorId }
+        if (placements.isEmpty()) return@withContext false
+        val localHash = calculateLocalSaveHash(savePath, gameId, emulatorId)
+        if (localHash != null && placements.any { it.localContentHash == localHash }) return@withContext true
+        val identities = placements.mapNotNull { it.localIdentityHash }
+        if (identities.isEmpty()) return@withContext false
+        calculateLocalSaveIdentity(savePath, gameId, emulatorId) in identities
     }
 
     /**

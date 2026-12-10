@@ -375,7 +375,7 @@ class AccountSwitchStateService @Inject constructor(
     }
 
     private suspend fun coreRejects(game: GameEntity, cache: StateCacheEntity): Boolean {
-        val currentCoreId = coreVersionExtractor.getCoreIdForEmulator(cache.emulatorId, game.platformSlug)
+        val currentCoreId = coreVersionExtractor.getCoreIdForEmulator(cache.emulatorId, game)
         val currentVersion = if (currentCoreId != null && cache.emulatorId.startsWith("retroarch")) {
             val emulatorPackage = emulatorResolver.getEmulatorPackageForGame(
                 game.id,

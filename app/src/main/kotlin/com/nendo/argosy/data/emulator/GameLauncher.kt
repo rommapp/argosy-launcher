@@ -164,6 +164,8 @@ class GameLauncher @Inject constructor(
     private val steamSaveBackups: dagger.Lazy<com.nendo.argosy.data.sync.steam.SteamSaveBackupTriggers>,
     private val retroArchConfigParser: RetroArchConfigParser
 ) {
+    private val retroArchCores = RetroArchCoreResolver(emulatorConfigDao)
+
     private val shellAmAvailable: Boolean by lazy {
         try {
             val p = ProcessBuilder("sh", "-c", "/system/bin/am").redirectErrorStream(true).start()
@@ -1449,62 +1451,7 @@ class GameLauncher @Inject constructor(
         return default
     }
 
-    private suspend fun resolveCoreName(game: GameEntity): String? {
-        val gameConfig = emulatorConfigDao.getByGameId(game.id)
-        if (gameConfig?.coreName != null) {
-            val corrected = normalizeLegacyCoreName(gameConfig.coreName, game.platformSlug)
-            Logger.debug(TAG, "Core selection: game-specific override -> $corrected")
-            return corrected
-        }
-
-        val platformConfig = emulatorConfigDao.getDefaultForPlatform(game.platformId)
-        if (platformConfig?.coreName != null) {
-            val corrected = normalizeLegacyCoreName(platformConfig.coreName, game.platformSlug)
-            Logger.debug(TAG, "Core selection: platform default -> $corrected")
-            return corrected
-        }
-
-        val defaultCore = EmulatorRegistry.getDefaultCore(game.platformSlug)
-        if (defaultCore != null) {
-            Logger.debug(TAG, "Core selection: registry default -> ${defaultCore.id}")
-            return defaultCore.id
-        }
-
-        val preferredCore = EmulatorRegistry.getPreferredCore(game.platformSlug)
-        Logger.debug(TAG, "Core selection: registry preferred -> $preferredCore")
-        return preferredCore
-    }
-
-    /**
-     * External RetroArch can run cores Argosy does not curate, so an unrecognised id is
-     * passed through untouched. An id belonging to the built-in catalogue is the one
-     * exception: it can only have been written for the built-in path, and pointing
-     * RetroArch at it names a core file it does not have and a save directory it never
-     * writes.
-     */
-    private fun normalizeLegacyCoreName(coreName: String, platformSlug: String): String {
-        val externalCores = EmulatorRegistry.getSelectableCores(platformSlug, isBuiltIn = false)
-        if (externalCores.any { it.id == coreName }) {
-            return coreName
-        }
-
-        val isBuiltinCore = com.nendo.argosy.libretro.LibretroCoreRegistry
-            .getCoresForPlatform(platformSlug).any { it.coreId == coreName }
-        if (isBuiltinCore) {
-            val fallback = EmulatorRegistry.getDefaultSelectableCore(platformSlug, isBuiltIn = false)?.id
-            if (fallback != null) {
-                Logger.warn(TAG, "Core '$coreName' is a built-in core; using '$fallback' for external RetroArch")
-                return fallback
-            }
-        }
-
-        val match = externalCores.find { it.id.startsWith(coreName) }
-        if (match != null) {
-            Logger.debug(TAG, "Core name corrected: $coreName -> ${match.id}")
-            return match.id
-        }
-        return coreName
-    }
+    private suspend fun resolveCoreName(game: GameEntity): String? = retroArchCores.coreFor(game)
 
     private fun commandForCustom(
         emulator: EmulatorDef,

@@ -598,7 +598,10 @@ built-in emulator is its libretro core to the save resolver and the literal
 validating or pathing a state against the latter compares a row to a value that
 never wrote it. `RestoreStateUseCase` falls back to the cached row's own core
 when a caller supplies none, so a new restore entry point must either pass the
-`CoreVersionExtractor` value or inherit that fallback.
+`CoreVersionExtractor` value or inherit that fallback. For RetroArch that value is the core the
+launch uses (`RetroArchCoreResolver`: game override, platform default, registry default), so a
+game run with a non-default core files its states under that core's folder, not the platform's
+first core.
 
 The on-disk core folder is the libretro `corename`, not the core id
 (`EmulatorRegistry.getRetroArchSaveDirName`). Cores whose folder differs from

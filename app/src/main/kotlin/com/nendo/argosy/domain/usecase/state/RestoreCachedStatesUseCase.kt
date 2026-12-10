@@ -84,7 +84,7 @@ class RestoreCachedStatesUseCase @Inject constructor(
             return RestoreCachedStatesResult.NotConfigured
         }
 
-        val effectiveCoreId = coreId ?: coreVersionExtractor.getCoreIdForEmulator(emulatorId, game.platformSlug)
+        val effectiveCoreId = coreId ?: coreVersionExtractor.getCoreIdForEmulator(emulatorId, game)
 
         val romFile = File(romPath)
         val romBaseName = if (emulatorId == EmulatorRegistry.BUILTIN_ID) {

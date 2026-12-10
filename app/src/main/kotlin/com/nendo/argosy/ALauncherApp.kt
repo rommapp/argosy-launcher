@@ -218,6 +218,9 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
     lateinit var appsRepository: AppsRepository
 
     @Inject
+    lateinit var emulatorDetector: com.nendo.argosy.data.emulator.EmulatorDetector
+
+    @Inject
     lateinit var gameNativeStoreSync: GameNativeStoreSync
 
     @Inject
@@ -277,6 +280,7 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
             performanceModeStore.restoreSavedMode()
         }
         performanceProfileSession.start(appScope)
+        emulatorDetector.watchInstalls(appScope, appsRepository.packageChanges)
         appScope.launch {
             com.nendo.argosy.hardware.pad.PadDriverLauncher.ensureRunning(this@ArgosyApp)
             privilegedAccess.state

@@ -121,7 +121,7 @@ class PreLaunchStateSyncUseCase @Inject constructor(
             return Result.NotConfigured
         }
 
-        val coreId = coreVersionExtractor.getCoreIdForEmulator(emulatorId, game.platformSlug)
+        val coreId = coreVersionExtractor.getCoreIdForEmulator(emulatorId, game)
         val coreVersion = if (coreId != null && emulatorId.startsWith("retroarch")) {
             coreVersionExtractor.getRetroArchCoreVersion(coreId, packageToResolve)
         } else {

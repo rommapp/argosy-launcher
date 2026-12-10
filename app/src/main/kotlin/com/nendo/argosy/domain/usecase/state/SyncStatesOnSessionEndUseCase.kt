@@ -135,7 +135,7 @@ class SyncStatesOnSessionEndUseCase @Inject constructor(
             return StateSyncResult.NotConfigured
         }
 
-        val coreId = coreVersionExtractor.getCoreIdForEmulator(emulatorId, game.platformSlug)
+        val coreId = coreVersionExtractor.getCoreIdForEmulator(emulatorId, game)
         val coreVersion = if (coreId != null && emulatorId.startsWith("retroarch")) {
             coreVersionExtractor.getRetroArchCoreVersion(coreId, emulatorPackage)
         } else {

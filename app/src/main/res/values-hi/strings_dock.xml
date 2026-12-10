@@ -1,6 +1,5 @@
 <resources>
     <string name="dock_reorder_save_failed">डॉक का क्रम सेव नहीं हो सका। फिर से कोशिश करें।</string>
-    <string name="dock_hint_options">विकल्पों के लिए दबाए रखें</string>
     <string name="dock_reorder_move_left">बाईं ओर ले जाएँ</string>
     <string name="dock_reorder_move_right">दाईं ओर ले जाएँ</string>
     <string name="dock_accessibility_label">डॉक</string>

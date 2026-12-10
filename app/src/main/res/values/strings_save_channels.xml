@@ -195,8 +195,6 @@
     <string name="save_channels_timeline_no_channels">No channels yet</string>
     <!-- Server id of the focused snapshot in the timeline info panel. %1$d is the id. -->
     <string name="save_channels_timeline_floater_id">#%1$d</string>
-    <!-- Footer hint on the shoulder buttons that skip several saves along a channel. Verb. -->
-    <string name="save_channels_timeline_footer_jump">Jump</string>
     <!-- Footer hint on the button that opens the focused channel's action list. Noun. -->
     <string name="save_channels_timeline_footer_channel">Channel</string>
     <!-- Notice when older saves of a channel could not be fetched while scrolling the timeline. -->

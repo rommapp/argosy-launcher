@@ -54,9 +54,6 @@
     <string name="settings_shell_builtinvideo_state_trailing_custom">(personalizado)</string>
     <string name="settings_shell_builtinvideo_state_trailing_custom_platform">(personalizado para esta plataforma)</string>
     <string name="settings_shell_builtinvideo_state_trailing_from_global">(do global)</string>
-    <string name="settings_shell_footer_standalone_navigate">Navegar</string>
-    <string name="settings_shell_footer_standalone_select">Selecionar</string>
-    <string name="settings_shell_footer_standalone_back">Voltar</string>
     <string name="settings_shell_header_main">CONFIGURAÇÕES</string>
     <string name="settings_shell_header_accounts">CONTAS</string>
     <string name="settings_shell_header_saves">SAVES</string>
@@ -85,13 +82,11 @@
     <string name="settings_shell_footer_add_shaderstack">Adicionar</string>
     <string name="settings_shell_footer_shaderstack_move">Mover</string>
     <string name="settings_shell_footer_shaderstack_cancel">Cancelar</string>
-    <string name="settings_shell_footer_platform_builtin">Plataforma</string>
     <string name="settings_shell_footer_reset_to_default_builtinvideo">Redefinir para o padrão</string>
     <string name="settings_shell_footer_reset_to_default_storage">Redefinir para o padrão</string>
     <string name="settings_shell_footer_reset_to_default_thememusic">Redefinir para o padrão</string>
     <string name="settings_shell_footer_sample">Amostra</string>
     <string name="settings_shell_footer_reset_to_default_themesounds">Redefinir para o padrão</string>
-    <string name="settings_shell_footer_platform_coreoptions">Plataforma</string>
     <string name="settings_shell_footer_reset_to_default_coreoptions">Redefinir para o padrão</string>
     <string name="settings_shell_footer_force_sync">Forçar sincronização</string>
     <string name="settings_shell_footer_folders_scan">Pastas / digitalizar</string>
@@ -105,20 +100,16 @@
     <string name="settings_shell_footer_play_time_sort">Ordenar</string>
     <string name="settings_shell_footer_play_time_delete">Excluir registros</string>
     <string name="settings_shell_footer_category">Categoria</string>
-    <string name="settings_shell_footer_main_group">Seção</string>
     <string name="settings_shell_footer_delete">Excluir</string>
     <string name="settings_shell_footer_adjust_platformdetail">Ajustar</string>
     <string name="settings_shell_footer_update_emulator">Atualizar emulador</string>
     <string name="settings_shell_footer_reset_platformdetail">Redefinir</string>
-    <string name="settings_shell_footer_launch_targets_screen">Tela</string>
     <string name="settings_shell_footer_launch_targets_reset">Redefinir</string>
     <string name="settings_shell_footer_network_forget">Segure para esquecer</string>
-    <string name="settings_shell_footer_network_group">Seção</string>
     <string name="settings_shell_footer_toggle_label">Alternar</string>
     <string name="settings_shell_footer_open_label">Abrir</string>
     <string name="settings_shell_footer_select_label">Selecionar</string>
     <string name="settings_shell_footer_select_default">Selecionar</string>
-    <string name="settings_shell_footer_display">Exibir</string>
     <string name="settings_shell_footer_enable">Ativar</string>
     <string name="settings_shell_footer_platforms_reorder">Reordenar</string>
     <string name="settings_shell_bgm_synced_folders">Pastas sincronizadas</string>
@@ -343,9 +334,6 @@
     <string name="settings_shell_accounts_close2">Fechar</string>
     <string name="settings_shell_footer_navigate">Navegar</string>
     <string name="settings_shell_footer_navigate_vertical">Navegar</string>
-    <string name="settings_shell_footer_preview_shape">Formato de prévia</string>
-    <string name="settings_shell_footer_preview_game">Prévia do jogo</string>
-    <string name="settings_shell_footer_shader">Shader</string>
     <string name="settings_shell_footer_reorder">Reorganizar</string>
     <string name="settings_shell_footer_adjust_shaderstack">Ajustar</string>
     <string name="settings_shell_footer_platforms_move">Mover</string>
@@ -500,7 +488,6 @@
         <item quantity="other">%1$d arquivos copiados</item>
     </plurals>
     <string name="settings_shell_coremanagement_update_builds">%1$s: instalado %2$s -> disponível %3$s</string>
-    <string name="settings_shell_footer_local_only_location">Local</string>
     <string name="settings_shell_header_storage_local_only">JOGOS SOMENTE LOCAIS</string>
 
 </resources>

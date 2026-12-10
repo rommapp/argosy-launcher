@@ -47,8 +47,10 @@ import com.nendo.argosy.ui.components.autoGridMove
 import com.nendo.argosy.ui.components.offersTileAudio
 import com.nendo.argosy.ui.components.sharedBackdropActions
 import com.nendo.argosy.ui.home.grid.runGridEditorCommand
-import com.nendo.argosy.ui.screens.home.delegates.GameMenuAction
-import com.nendo.argosy.ui.screens.home.delegates.GameMenuRunningRows
+import com.nendo.argosy.ui.gameoptions.GameOptionRow
+import com.nendo.argosy.ui.gameoptions.buildGameOptions
+import com.nendo.argosy.ui.gameoptions.gameOptionsOpeningFocus
+import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.screens.home.delegates.HomeDockDelegate
 import com.nendo.argosy.ui.screens.home.delegates.HomeDownloadDelegate
 import com.nendo.argosy.ui.screens.home.delegates.HomeGameMenuDelegate
@@ -444,10 +446,7 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch {
             gameMenuDelegate.state.collect { menu ->
                 _uiState.update {
-                    it.copy(
-                        showGameMenu = menu.showGameMenu,
-                        gameMenuFocusIndex = menu.gameMenuFocusIndex
-                    )
+                    it.copy(showGameMenu = menu.showGameMenu)
                 }
             }
         }
@@ -2522,30 +2521,19 @@ class HomeViewModel @Inject constructor(
 
     override fun toggleGameMenu() {
         if (gameMenuDelegate.state.value.showGameMenu) {
-            gameMenuOpenJob?.cancel()
-            _uiState.update {
-                it.copy(
-                    gameMenuDisplays = emptyList(),
-                    gameMenuRunning = null,
-                    gameMenuMoveTargets = emptyList(),
-                    gameMenuStream = null
-                )
-            }
-            gameMenuDelegate.toggleGameMenu()
+            closeGameMenu()
             return
         }
         if (gameMenuOpenJob?.isActive == true) return
-        val focused = _uiState.value.focusedGame
-        val gameId = focused?.id
+        val focused = _uiState.value.focusedGame ?: return
+        val gameId = focused.id
+        val indicator = downloadIndicators.value[gameId] ?: GameDownloadIndicator.NONE
         val stream = focused
-            ?.takeIf { it.isRommGame && !it.isDownloaded && !it.needsInstall }
-            ?.let { game ->
-                val indicator = downloadIndicators.value[game.id] ?: GameDownloadIndicator.NONE
-                streamLauncher.offerFor(game.id, game.platformSlug, game.isOnDevice(indicator))
-            }
+            .takeIf { it.isRommGame && !it.isDownloaded && !it.needsInstall }
+            ?.let { game -> streamLauncher.offerFor(game.id, game.platformSlug, game.isOnDevice(indicator)) }
         gameMenuOpenJob = viewModelScope.launch {
-            val hasChoice = gameId != null && siblingChoice.hasChoice(gameId)
-            val running = gameId?.let { runningGameMenu.markFor(it) }
+            val hasChoice = siblingChoice.hasChoice(gameId)
+            val running = runningGameMenu.markFor(gameId)
             val moveTargets = runningGameMenu.moveTargets(running)
             if (_uiState.value.focusedGame?.id != gameId) return@launch
             val displays = DualScreenManagerHolder.instance
@@ -2563,29 +2551,29 @@ class HomeViewModel @Inject constructor(
                     gameMenuMoveTargets = moveTargets
                 )
             }
-            gameMenuDelegate.toggleGameMenu()
+            val context = homeGameOptionsContext(
+                _uiState.value,
+                focused,
+                indicator.isPaused,
+                preferencesRepository.gameConfirmAction
+            )
+            gameMenuDelegate.openGameMenu(gameOptionsOpeningFocus(buildGameOptions(context), context))
         }
     }
 
-    override fun moveGameMenuFocus(delta: Int) {
-        val state = _uiState.value
-        val isPlatformRow = state.currentRow is HomeRow.Platform
-        gameMenuDelegate.moveGameMenuFocus(
-            delta,
-            state.focusedGame,
-            isPlatformRow,
-            state.gameMenuRunningRows(),
-            state.gameMenuHasSiblingGroup,
-            state.gameMenuStream != null,
-            serverConfigured = state.serverState.isConfigured
-        )
+    fun closeGameMenu() {
+        if (!gameMenuDelegate.state.value.showGameMenu) return
+        gameMenuOpenJob?.cancel()
+        _uiState.update {
+            it.copy(
+                gameMenuDisplays = emptyList(),
+                gameMenuRunning = null,
+                gameMenuMoveTargets = emptyList(),
+                gameMenuStream = null
+            )
+        }
+        gameMenuDelegate.closeGameMenu()
     }
-
-    private fun HomeUiState.gameMenuRunningRows(): GameMenuRunningRows = GameMenuRunningRows(
-        playDisplays = gameMenuDisplays.map { it.displayId },
-        moveTargets = gameMenuMoveTargets.takeIf { gameMenuRunning != null }.orEmpty(),
-        closesGame = gameMenuRunning != null
-    )
 
     fun requestCloseRunningGame() {
         val state = _uiState.value
@@ -2600,7 +2588,7 @@ class HomeViewModel @Inject constructor(
     }
 
     fun openActiveVariant(gameId: Long) {
-        toggleGameMenu()
+        closeGameMenu()
         siblingChoice.openActiveVariant(viewModelScope, gameId) { }
     }
 
@@ -2612,90 +2600,33 @@ class HomeViewModel @Inject constructor(
 
     fun dismissSiblingChoice() = siblingChoice.dismiss()
 
-    override fun confirmGameMenuSelection(onGameSelect: (Long) -> Unit) {
-        val state = _uiState.value
-        val game = state.focusedGame ?: return
-        val isPlatformRow = state.currentRow is HomeRow.Platform
+    fun runGameOption(row: GameOptionRow, onGameSelect: (Long) -> Unit): InputResult =
+        runHomeGameOption(row, _uiState.value, gameOptionActions(onGameSelect))
 
-        val action = gameMenuDelegate.resolveMenuAction(
-            state.gameMenuFocusIndex,
-            game,
-            isPlatformRow,
-            state.gameMenuRunningRows(),
-            state.gameMenuHasSiblingGroup,
-            state.gameMenuStream != null,
-            state.gameMenuStream?.leads == true,
-            serverConfigured = state.serverState.isConfigured
-        )
-        when (action) {
-            is GameMenuAction.Stream -> {
-                toggleGameMenu()
-                streamLauncher.open(action.gameId)
-            }
-            is GameMenuAction.Download -> {
-                toggleGameMenu()
-                downloadFocusedGame(game)
-            }
-            is GameMenuAction.MoveToDisplay -> {
-                moveRunningGame(action.target)
-                toggleGameMenu()
-            }
-            is GameMenuAction.CloseGame -> {
-                requestCloseRunningGame()
-                toggleGameMenu()
-            }
-            is GameMenuAction.Play -> {
-                toggleGameMenu()
-                activateFocusedGame(game)
-            }
-            is GameMenuAction.PlayOnDisplay -> {
-                toggleGameMenu()
-                playGameOnDisplay(action.gameId, action.displayId)
-            }
-            is GameMenuAction.ToggleFavorite -> toggleFavorite(action.gameId)
-            is GameMenuAction.ViewDetails -> {
-                toggleGameMenu()
-                gameNavigationContext.setContext(
-                    state.currentItems.filterIsInstance<HomeRowItem.Game>().map { it.game.id }
-                )
-                onGameSelect(action.gameId)
-            }
-            is GameMenuAction.AddToCollection -> {
-                toggleGameMenu()
-                showAddToCollectionModal(action.gameId)
-            }
-            is GameMenuAction.ActiveVariant -> openActiveVariant(action.gameId)
-            is GameMenuAction.Refresh -> {
-                if (action.isAndroidApp) refreshAndroidGameData(action.gameId)
-                else refreshGameData(action.gameId)
-            }
-            is GameMenuAction.ResyncPlatform -> {
-                if (state.serverState != com.nendo.argosy.data.remote.romm.ServerState.ONLINE) return
-                toggleGameMenu()
-                syncPlatform(action.platformId, action.platformName)
-            }
-            is GameMenuAction.Delete -> {
-                toggleGameMenu()
-                deleteLocalFile(action.gameId)
-            }
-            is GameMenuAction.RemoveOriginal -> {
-                toggleGameMenu()
-                removeOriginal(action.gameId)
-            }
-            is GameMenuAction.RemoveFromHome -> {
-                toggleGameMenu()
-                removeFromHome(action.gameId)
-            }
-            is GameMenuAction.RemoveFromLibrary -> {
-                toggleGameMenu()
-                removeFromLibrary(action.gameId)
-            }
-            is GameMenuAction.Hide -> {
-                toggleGameMenu()
-                hideGame(action.gameId)
-            }
-        }
-    }
+    private fun gameOptionActions(onGameSelect: (Long) -> Unit) = HomeGameOptionActions(
+        closeMenu = { closeGameMenu() },
+        play = { game -> activateFocusedGame(game) },
+        download = { game -> downloadFocusedGame(game) },
+        stream = { gameId -> streamLauncher.open(gameId) },
+        playOnDisplay = { gameId, displayId -> playGameOnDisplay(gameId, displayId) },
+        moveRunningGame = { target -> moveRunningGame(target) },
+        closeRunningGame = { requestCloseRunningGame() },
+        openDetails = { gameId, siblingIds ->
+            gameNavigationContext.setContext(siblingIds)
+            onGameSelect(gameId)
+        },
+        toggleFavorite = { gameId -> toggleFavorite(gameId) },
+        addToCollection = { gameId -> showAddToCollectionModal(gameId) },
+        openActiveVariant = { gameId -> openActiveVariant(gameId) },
+        refreshData = { game -> if (game.isAndroidApp) refreshAndroidGameData(game.id) else refreshGameData(game.id) },
+        resyncPlatform = { platformId, platformName -> syncPlatform(platformId, platformName) },
+        delete = { gameId -> deleteLocalFile(gameId) },
+        removeOriginal = { gameId -> removeOriginal(gameId) },
+        removeFromHome = { gameId -> removeFromHome(gameId) },
+        removeFromLibrary = { gameId -> removeFromLibrary(gameId) },
+        hide = { gameId -> hideGame(gameId) },
+        editHome = { enterEditMode(com.nendo.argosy.ui.components.EditorLevel.TILE) }
+    )
 
     fun syncPlatform(platformId: Long, platformName: String) {
         syncDelegate.resyncPlatform(viewModelScope, platformId, platformName) {

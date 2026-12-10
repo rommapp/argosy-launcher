@@ -58,9 +58,6 @@
     <string name="ui_save_channel_footer_preview_state">Pré-visualizar</string>
     <string name="ui_save_channel_footer_delete_state">Excluir</string>
     <string name="ui_save_channel_footer_download_state">Baixar</string>
-    <string name="ui_save_channel_footer_tab_states">States</string>
-    <string name="ui_save_channel_footer_tab_saves">Saves</string>
-    <string name="ui_save_channel_footer_sync">Sincronizar</string>
     <string name="ui_save_channel_restore_title">RESTAURAR SAVE</string>
     <string name="ui_save_channel_restore_confirm">Restaurar</string>
     <string name="ui_save_channel_restore_cancel">Cancelar</string>
@@ -519,11 +516,6 @@
     <string name="ui_image_cache_change">Alterar</string>
     <string name="ui_image_cache_reset">Redefinir</string>
 
-    <string name="ui_home_layout_row_alignment">Posição da linha</string>
-    <string name="ui_home_layout_focus_position">Âncora do foco</string>
-    <string name="ui_home_layout_inverted">Ordem inversa</string>
-    <string name="ui_home_layout_resting_scale">Tamanho em repouso</string>
-    <string name="ui_home_layout_neighbour_push">Empurrar vizinhos</string>
     <string name="ui_home_layout_carousel_data_level">Informações do jogo</string>
     <string name="ui_home_layout_carousel_data_ratings">Avaliações</string>
     <string name="ui_home_layout_carousel_data_ratings_and_play">Avaliações e partidas</string>
@@ -559,11 +551,6 @@
     <string name="ui_home_layout_kind_auto_grid">Grade automática</string>
     <string name="ui_home_layout_kind_custom_grid">Grade personalizada</string>
     <string name="ui_home_layout_kind_columns">Colunas</string>
-    <string name="ui_home_layout_alignment_top">Topo</string>
-    <string name="ui_home_layout_alignment_center">Centro</string>
-    <string name="ui_home_layout_alignment_bottom">Base</string>
-    <string name="ui_home_layout_focus_leading">Início</string>
-    <string name="ui_home_layout_focus_center">Centro</string>
     <string name="ui_home_layout_axis_vertical">Vertical</string>
     <string name="ui_home_layout_axis_horizontal">Horizontal</string>
     <string name="ui_home_layout_lanes_columns">Colunas</string>

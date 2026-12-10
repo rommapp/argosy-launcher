@@ -54,8 +54,6 @@
     <string name="music_library_more_albums">+%1$d</string>
     <!-- Note shown when the music server cannot be reached and only downloaded music is listed. -->
     <string name="music_library_offline">Offline. Showing downloaded music.</string>
-    <!-- Footer hint: change how the library is grouped. -->
-    <string name="music_library_footer_group_by">Group by</string>
     <!-- Footer hint: up/down flips which album of the focused column sits in front. -->
     <string name="music_library_footer_flip">Flip albums</string>
     <!-- Footer hint: the right stick jumps to the next letter or decade of columns. -->

@@ -14,9 +14,6 @@
          language. -->
     <string name="media_library_heading">MEDIA</string>
 
-    <!-- Footer hint on the media grid. Noun: the triggers move between the media
-         server's libraries (Movies, Shows). Not Argosy's own game library. -->
-    <string name="media_library_footer_library">Library</string>
     <!-- Footer hint on a grid tile that was stopped part way through. Verb: starts playing again
          from where it was left. -->
     <string name="media_library_footer_resume">Resume</string>
@@ -97,9 +94,6 @@
         <item quantity="other">%d seasons</item>
     </plurals>
 
-    <!-- Footer hint on the detail screen of a title that has neighbours in its library. Noun
-         phrase: the shoulder buttons step to the title before or after this one. -->
-    <string name="media_detail_footer_sibling_title">Prev/Next Title</string>
     <!-- Footer hint on the detail screen. Noun, plural: opens the menu of actions for this
          title. -->
     <string name="media_detail_footer_options">Options</string>
@@ -634,11 +628,6 @@
     <!-- Brief message when fetching a track from the server failed. -->
     <string name="media_music_notice_download_failed">Download failed</string>
 
-    <!-- Footer hint in the music browser. Noun, plural: opens the list of filters. -->
-    <string name="media_music_footer_filters">Filters</string>
-    <!-- Footer hint in the music browser. Noun: the triggers jump to the previous or next game's
-         block of tracks. -->
-    <string name="media_music_footer_game">Game</string>
     <!-- Footer hint on a track that is being previewed. Verb: halts the preview. -->
     <string name="media_music_footer_stop">Stop</string>
     <!-- Footer hint on a track that is not being previewed. Verb: plays a little of it. -->

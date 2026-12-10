@@ -59,9 +59,6 @@
     <string name="ui_save_channel_footer_preview_state">प्रीव्यू</string>
     <string name="ui_save_channel_footer_delete_state">हटाएं</string>
     <string name="ui_save_channel_footer_download_state">डाउनलोड</string>
-    <string name="ui_save_channel_footer_tab_states">स्टेट</string>
-    <string name="ui_save_channel_footer_tab_saves">सेव</string>
-    <string name="ui_save_channel_footer_sync">सिंक</string>
 
     <string name="ui_save_channel_restore_title">सेव रीस्टोर करें</string>
     <string name="ui_save_channel_restore_confirm">रीस्टोर करें</string>
@@ -523,11 +520,6 @@
     <string name="ui_image_cache_change">बदलें</string>
     <string name="ui_image_cache_reset">रीसेट करें</string>
 
-    <string name="ui_home_layout_row_alignment">रो पोज़िशन</string>
-    <string name="ui_home_layout_focus_position">फ़ोकस एंकर</string>
-    <string name="ui_home_layout_inverted">क्रम उलटें</string>
-    <string name="ui_home_layout_resting_scale">स्थिर आकार</string>
-    <string name="ui_home_layout_neighbour_push">पड़ोसी कार्ड धकेलें</string>
     <string name="ui_home_layout_carousel_data_level">गेम की जानकारी</string>
     <string name="ui_home_layout_carousel_data_ratings">रेटिंग</string>
     <string name="ui_home_layout_carousel_data_ratings_and_play">रेटिंग और खेल का इतिहास</string>
@@ -563,11 +555,6 @@
     <string name="ui_home_layout_kind_auto_grid">ऑटो ग्रिड</string>
     <string name="ui_home_layout_kind_custom_grid">कस्टम ग्रिड</string>
     <string name="ui_home_layout_kind_columns">कॉलम</string>
-    <string name="ui_home_layout_alignment_top">ऊपर</string>
-    <string name="ui_home_layout_alignment_center">बीच में</string>
-    <string name="ui_home_layout_alignment_bottom">नीचे</string>
-    <string name="ui_home_layout_focus_leading">शुरुआत में</string>
-    <string name="ui_home_layout_focus_center">बीच में</string>
     <string name="ui_home_layout_axis_vertical">वर्टिकल</string>
     <string name="ui_home_layout_axis_horizontal">हॉरिज़ॉन्टल</string>
     <string name="ui_home_layout_lanes_columns">कॉलम</string>

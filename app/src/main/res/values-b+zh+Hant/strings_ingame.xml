@@ -208,14 +208,6 @@
     <string name="ingame_settings_tab_controls">操作</string>
     <string name="ingame_settings_tab_core_options">核心選項</string>
 
-    <string name="ingame_settings_footer_tab">分頁</string>
-    <string name="ingame_settings_footer_video_adjust">調整</string>
-    <string name="ingame_settings_footer_video_select">選擇</string>
-    <string name="ingame_settings_footer_controls_adjust">調整</string>
-    <string name="ingame_settings_footer_controls_select">選擇</string>
-    <string name="ingame_settings_footer_core_options_adjust">調整</string>
-    <string name="ingame_settings_footer_core_options_select">選擇</string>
-    <string name="ingame_settings_footer_back">返回</string>
 
     <string name="ingame_settings_header_controllers">控制器</string>
     <string name="ingame_settings_header_sticks">類比搖桿</string>
@@ -298,12 +290,10 @@
     <string name="ingame_frame_footer_cancel">取消</string>
     <string name="ingame_frame_adjust_title">調整畫面</string>
     <string name="ingame_frame_footer_move">移動</string>
-    <string name="ingame_frame_footer_zoom">縮放</string>
     <string name="ingame_frame_footer_adjust">調整</string>
     <string name="ingame_frame_footer_reset">重設</string>
     <string name="ingame_frame_footer_done">完成</string>
 
-    <string name="ingame_shader_footer_shader">著色器</string>
     <string name="ingame_shader_footer_reorder">重新排序</string>
     <string name="ingame_shader_footer_move">移動</string>
     <string name="ingame_shader_footer_cancel">取消</string>
@@ -335,7 +325,6 @@
     <string name="ingame_cheats_footer_filter">篩選</string>
     <string name="ingame_cheats_footer_adjust">調整</string>
     <string name="ingame_cheats_footer_reset">重設</string>
-    <string name="ingame_cheats_footer_tab">分頁</string>
     <string name="ingame_cheats_footer_back">返回</string>
 
     <string name="ingame_cheats_loading">正在掃描記憶體...</string>

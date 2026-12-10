@@ -69,8 +69,6 @@
     <string name="music_stats_games_empty_title">No music with games yet</string>
     <!-- Body shown when no music was heard while playing a game. -->
     <string name="music_stats_games_empty_message">Play music while you play a game and it shows up here by game, platform, genre and series.</string>
-    <!-- Footer hint: switch between the screen's tabs. Noun, plural. -->
-    <string name="music_stats_footer_views">Views</string>
     <!-- Footer hint: play the focused row or item. Verb. -->
     <string name="music_stats_footer_play">Play</string>
     <!-- Footer hint: open play and shuffle options. Noun, plural. -->

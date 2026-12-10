@@ -31,7 +31,6 @@
     </plurals>
     <string name="music_library_more_albums">+%1$d</string>
     <string name="music_library_offline">Offline. Mostrando as músicas baixadas.</string>
-    <string name="music_library_footer_group_by">Agrupar</string>
     <string name="music_library_footer_flip">Folhear álbuns</string>
     <string name="music_library_footer_jump">Pular</string>
     <string name="music_library_footer_play">Tocar</string>

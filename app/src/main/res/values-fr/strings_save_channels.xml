@@ -86,7 +86,6 @@
     <string name="save_channels_timeline_load_failed">Impossible de charger les canaux</string>
     <string name="save_channels_timeline_no_channels">Aucun canal pour l\'instant</string>
     <string name="save_channels_timeline_floater_id">#%1$d</string>
-    <string name="save_channels_timeline_footer_jump">Sauter</string>
     <string name="save_channels_timeline_footer_channel">Canal</string>
     <string name="save_channels_timeline_notice_history_failed">Impossible de charger les sauvegardes plus anciennes</string>
 

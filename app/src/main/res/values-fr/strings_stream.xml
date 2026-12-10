@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="stream_entry_home_menu">Diffuser sur %1$s</string>
-    <string name="stream_entry_home_menu_resume">Reprendre la diffusion</string>
     <string name="stream_entry_library_menu">Diffuser sur %1$s</string>
     <string name="stream_entry_library_menu_resume">Reprendre la diffusion</string>
     <string name="stream_entry_gamedetail_menu">Diffuser sur %1$s</string>
@@ -9,7 +7,6 @@
     <string name="stream_entry_gamedetail_primary">Diffuser sur %1$s</string>
     <string name="stream_entry_gamedetail_primary_resume">Reprendre la diffusion</string>
     <string name="stream_gamedetail_options_download">Télécharger</string>
-    <string name="stream_home_footer_stream">Diffuser</string>
     <string name="stream_tile_mark_description">Diffusé depuis le serveur</string>
     <string name="stream_setting_not_on_device_title">Jeux absents de cet appareil</string>
     <string name="stream_setting_not_on_device_option_download">Télécharger</string>

@@ -81,7 +81,6 @@
     <string name="library_filter_hint_select">Selecionar</string>
     <string name="library_filter_hint_close_options">Fechar</string>
 
-    <string name="library_footer_hint_switch_platform">Alternar plataforma</string>
     <string name="library_footer_hint_jump_section">Saltar seção</string>
     <string name="library_footer_hint_rail_jump">Saltar</string>
     <string name="library_footer_hint_rail_back">Voltar</string>
@@ -95,7 +94,6 @@
     <string name="library_footer_hint_quick_menu">Menu rápido</string>
     <string name="library_footer_hint_quick_menu_hold_swap_screens">Menu rápido, segure para trocar telas</string>
 
-    <string name="library_quickmenu_title">AÇÕES RÁPIDAS</string>
     <string name="library_quickmenu_install">Instalar</string>
     <string name="library_quickmenu_play">Jogar</string>
     <string name="library_quickmenu_download">Baixar</string>
@@ -191,9 +189,6 @@
     <string name="library_search_history_heading">Buscas recentes</string>
     <string name="library_search_result_kind_series">Série</string>
     <string name="library_search_result_kind_movie">Filme</string>
-    <string name="library_search_hint_group_jump">Jogos / Mídia</string>
-    <string name="library_search_hint_select">Selecionar</string>
-    <string name="library_search_hint_back">Voltar/Limpar</string>
     <plurals name="library_search_result_count">
         <item quantity="one">%d resultado</item>
         <item quantity="many">%d resultados</item>

@@ -86,7 +86,6 @@
     <string name="save_channels_timeline_load_failed">Не удалось загрузить каналы</string>
     <string name="save_channels_timeline_no_channels">Пока нет каналов</string>
     <string name="save_channels_timeline_floater_id">#%1$d</string>
-    <string name="save_channels_timeline_footer_jump">Перейти</string>
     <string name="save_channels_timeline_footer_channel">Канал</string>
     <string name="save_channels_timeline_notice_history_failed">Не удалось загрузить старые сохранения</string>
 

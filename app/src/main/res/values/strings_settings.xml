@@ -3716,8 +3716,6 @@
         <item quantity="one">%d key</item>
         <item quantity="other">%d keys</item>
     </plurals>
-    <!-- Footer hint: the shoulder buttons jump between settings files. Noun, plural. -->
-    <string name="settings_emulator_options_footer_files">Files</string>
     <!-- Value of the Editing row while Argosy writes a change into the emulator's settings file. -->
     <string name="settings_emulator_options_edit_applying">Applying change</string>
     <!-- Second line of a setting Argosy could change if it had access. %1$s is the settings group name as the emulator writes it, %2$s is why changing it is unavailable. -->
@@ -4737,8 +4735,6 @@
     <!-- Modal heading. Verb phrase, rendered in caps in English; use whatever casing suits a
          heading in your language. -->
     <string name="settings_shader_picker_title">ADD SHADER</string>
-    <!-- Footer hint. Left/right jumps between shader category headings. -->
-    <string name="settings_shader_picker_hint_section">Section</string>
     <!-- Footer hint. A adds the focused shader. -->
     <string name="settings_shader_picker_hint_add">Add</string>
     <!-- Footer hint. Dismiss the modal. -->

@@ -1,55 +1,72 @@
 package com.nendo.argosy.ui.screens.library
 
-enum class LibraryQuickMenuRow(val isDangerous: Boolean = false) {
-    PRIMARY,
-    STREAM,
-    MOVE_TO_DISPLAY,
-    FAVORITE,
-    DETAILS,
-    ADD_TO_COLLECTION,
-    ADD_TO_GRID,
-    ACTIVE_VARIANT,
-    REFRESH,
-    RESYNC_PLATFORM,
-    DELETE(isDangerous = true),
-    REMOVE_ORIGINAL(isDangerous = true),
-    REMOVE_FROM_LIBRARY(isDangerous = true),
-    HIDE(isDangerous = true),
-    CLOSE_GAME(isDangerous = true)
-}
+import com.nendo.argosy.data.preferences.GameConfirmAction
+import com.nendo.argosy.data.remote.romm.ServerState
+import com.nendo.argosy.ui.gameoptions.GameDeleteKind
+import com.nendo.argosy.ui.gameoptions.GameOptionRow
+import com.nendo.argosy.ui.gameoptions.GameOptionsContext
+import com.nendo.argosy.ui.gameoptions.GameOptionsDelete
+import com.nendo.argosy.ui.gameoptions.GameOptionsGame
+import com.nendo.argosy.ui.gameoptions.GameOptionsHost
+import com.nendo.argosy.ui.gameoptions.GameOptionsResync
+import com.nendo.argosy.ui.gameoptions.GameOptionsRunning
+import com.nendo.argosy.ui.gameoptions.buildGameOptions
+import com.nendo.argosy.ui.screens.stream.StreamOffer
 
 /**
- * The quick menu's rows in order. [MOVE_TO_DISPLAY][LibraryQuickMenuRow.MOVE_TO_DISPLAY] appears
- * once per move target, in target order; [moveTargetIndexAt] maps a row back to its target.
+ * What the Library's Options menu for [game] is built from. Confirm opens Details on a Library
+ * game, so the menu opens on its play row. [moveTargetScreens] is null for a game that is not
+ * running.
  */
-fun libraryQuickMenuRows(
+fun libraryGameOptionsContext(
     game: LibraryGameUi,
     isCustomGridHome: Boolean,
     hasSiblingGroup: Boolean,
-    isRunning: Boolean = false,
-    moveTargetCount: Int = 0,
-    streamable: Boolean = false,
-    streamLeads: Boolean = false,
-    serverConfigured: Boolean = true
-): List<LibraryQuickMenuRow> = buildList {
-    val leads = streamable && streamLeads
-    if (leads) add(LibraryQuickMenuRow.STREAM)
-    add(LibraryQuickMenuRow.PRIMARY)
-    if (streamable && !leads) add(LibraryQuickMenuRow.STREAM)
-    if (isRunning) repeat(moveTargetCount) { add(LibraryQuickMenuRow.MOVE_TO_DISPLAY) }
-    add(LibraryQuickMenuRow.FAVORITE)
-    add(LibraryQuickMenuRow.DETAILS)
-    add(LibraryQuickMenuRow.ADD_TO_COLLECTION)
-    if (isCustomGridHome) add(LibraryQuickMenuRow.ADD_TO_GRID)
-    if (hasSiblingGroup) add(LibraryQuickMenuRow.ACTIVE_VARIANT)
-    if (game.isRommGame || game.isAndroidApp) add(LibraryQuickMenuRow.REFRESH)
-    if (serverConfigured) add(LibraryQuickMenuRow.RESYNC_PLATFORM)
-    if (game.hasLocalFile || game.needsInstall) add(LibraryQuickMenuRow.DELETE)
-    if (game.canRemoveOriginal) add(LibraryQuickMenuRow.REMOVE_ORIGINAL)
-    if (game.canRemoveFromLibrary) add(LibraryQuickMenuRow.REMOVE_FROM_LIBRARY)
-    add(LibraryQuickMenuRow.HIDE)
-    if (isRunning) add(LibraryQuickMenuRow.CLOSE_GAME)
-}
+    serverState: ServerState,
+    moveTargetScreens: List<Int>? = null,
+    stream: StreamOffer? = null
+): GameOptionsContext = GameOptionsContext(
+    host = GameOptionsHost.LIBRARY,
+    game = GameOptionsGame(
+        isDownloaded = game.isDownloaded,
+        needsInstall = game.needsInstall,
+        isRommGame = game.isRommGame,
+        isAndroidApp = game.isAndroidApp,
+        isFavorite = game.isFavorite,
+        isHidden = game.isHidden,
+        canRemoveOriginal = game.canRemoveOriginal,
+        canRemoveFromLibrary = game.canRemoveFromLibrary
+    ),
+    confirmAction = GameConfirmAction.DETAILS,
+    running = moveTargetScreens?.let { GameOptionsRunning(moveTargetScreens = it) },
+    stream = stream,
+    hasSiblingGroup = hasSiblingGroup,
+    resync = when {
+        !serverState.isConfigured -> GameOptionsResync.NONE
+        serverState == ServerState.ONLINE -> GameOptionsResync.ONLINE
+        else -> GameOptionsResync.OFFLINE
+    },
+    delete = when {
+        !game.hasLocalFile && !game.needsInstall -> null
+        game.isAndroidApp && game.isDownloaded -> GameOptionsDelete(GameDeleteKind.UNINSTALL)
+        game.source.isUserLibrary -> GameOptionsDelete(GameDeleteKind.DELETE_GAME)
+        else -> GameOptionsDelete(GameDeleteKind.DELETE_DOWNLOAD)
+    },
+    offersAddToHomeGrid = isCustomGridHome
+)
 
-fun List<LibraryQuickMenuRow>.moveTargetIndexAt(position: Int): Int =
-    take(position).count { it == LibraryQuickMenuRow.MOVE_TO_DISPLAY }
+fun libraryGameOptionsContext(state: LibraryUiState, game: LibraryGameUi, serverState: ServerState): GameOptionsContext =
+    libraryGameOptionsContext(
+        game = game,
+        isCustomGridHome = state.isCustomGridHome,
+        hasSiblingGroup = state.quickMenuHasSiblingGroup,
+        serverState = serverState,
+        moveTargetScreens = state.quickMenuRunning?.let { state.quickMenuMoveTargets.map { target -> target.screenNumber } },
+        stream = state.quickMenuStream
+    )
+
+fun libraryGameOptionRows(state: LibraryUiState, serverState: ServerState): List<GameOptionRow> {
+    val game = state.focusedGame
+    if (!state.showQuickMenu || game == null) return emptyList()
+    return buildGameOptions(libraryGameOptionsContext(state, game, serverState))
+}

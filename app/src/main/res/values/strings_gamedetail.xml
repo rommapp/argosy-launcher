@@ -159,9 +159,6 @@
 
     <!-- ================================= Footer hints ================================== -->
 
-    <!-- Footer hint on the game page. Noun phrase: the shoulder buttons step to the game before or
-         after this one in the same platform. -->
-    <string name="gamedetail_footer_prev_next_game">Prev/Next Game</string>
     <!-- Footer hint while a sideways strip (screenshots, achievements, related games) is selected.
          Verb: the left and right directions move along the strip. -->
     <string name="gamedetail_footer_section_scroll">Scroll</string>
@@ -619,48 +616,18 @@
     <!-- Row in the options menu when the library holds several editions of the same game. Verb
          phrase: chooses which edition to launch. -->
     <string name="gamedetail_more_options_select_variant">Select Variant</string>
-    <!-- Row in the options menu when the server holds several copies of this game (regional
-         releases, revisions, hacks). Noun phrase naming the copy in use; opens the chooser that
-         sets which copy the library shows. -->
-    <string name="gamedetail_more_options_active_variant">Active Variant</string>
     <!-- Row in the options menu. Noun, plural: opens the list of the game's downloadable files so
          individual ones can be added or removed. -->
     <string name="gamedetail_more_options_files">Files</string>
-    <!-- Row in the options menu. Verb phrase: fetches this game's description, artwork and scores
-         from the server again. -->
-    <string name="gamedetail_more_options_refresh_data">Refresh Game Data</string>
-    <!-- Row in the options menu. Verb phrase: opens the list of the user's collections so the game
-         can be put in one. -->
-    <string name="gamedetail_more_options_add_to_collection">Add to Collection</string>
     <!-- Row in the options menu. Noun: opens a menu for replacing the game's pictures (box art,
          backdrop, logo). -->
     <string name="gamedetail_more_options_artwork">Artwork</string>
-    <!-- Row in the options menu for an installed Android app. Verb: removes the app from the
-         device. -->
-    <string name="gamedetail_more_options_uninstall">Uninstall</string>
     <!-- Row in the options menu for a game another launcher installed and owns. Verb phrase:
          Argosy forgets the game without deleting it. %1$s is the other launcher's name. -->
     <string name="gamedetail_more_options_unlink_from_launcher">Unlink from %1$s</string>
     <!-- Stands in for the other launcher's name in that row when it is not known. Noun, singular:
          the app that installed the game. -->
     <string name="gamedetail_more_options_unlink_launcher_fallback">Launcher</string>
-    <!-- Row in the options menu. Verb phrase: erases the copy of the game held on this device,
-         keeping the library entry. -->
-    <string name="gamedetail_more_options_delete_download">Delete Download</string>
-    <!-- Row in the options menu for a game from the local library. Verb phrase: deletes the
-         game's file from this device and drops the game from the library. -->
-    <string name="gamedetail_more_options_delete_local_game">Delete Game</string>
-    <!-- Row in the options menu. Verb phrase: drops the game from the library altogether. -->
-    <string name="gamedetail_more_options_remove_from_library">Remove from Library</string>
-    <!-- Row in the options menu for a game that plays from its native build: deletes only the
-         original dump file and keeps the game and its build. Verb phrase. -->
-    <string name="gamedetail_more_options_remove_original">Remove Original File</string>
-    <!-- Row in the options menu for a game that is currently hidden. Verb: brings it back into the
-         library listings. -->
-    <string name="gamedetail_more_options_show">Show</string>
-    <!-- Row in the options menu for a game that is currently visible. Verb: keeps it in the library
-         but stops listing it. -->
-    <string name="gamedetail_more_options_hide">Hide</string>
 
     <!-- ============================ Ratings and status menu ============================ -->
 
@@ -896,9 +863,6 @@
 
     <!-- ================================ Artwork picker ================================= -->
 
-    <!-- Footer hint in the artwork picker, beside the bumper buttons. Noun phrase: they switch
-         between the cover, background and logo tabs. -->
-    <string name="gamedetail_art_picker_footer_slot">Art type</string>
     <!-- Footer hint in the artwork picker. Verb: runs the search again with what is typed. -->
     <string name="gamedetail_art_picker_footer_search">Search</string>
     <!-- Footer hint in the artwork picker. Adverb phrase: takes the picture from the device's own
@@ -972,8 +936,6 @@
     <string name="gamedetail_file_picker_cancel">Cancel</string>
     <!-- Footer hint: ticks or unticks the file under the cursor. Verb. -->
     <string name="gamedetail_file_picker_footer_toggle">Toggle</string>
-    <!-- Footer hint: moves the cursor to the next or previous group heading. Verb phrase. -->
-    <string name="gamedetail_file_picker_footer_jump_group">Jump Group</string>
     <!-- Footer hint: acts on the current selection without scrolling to the button. Verb. -->
     <string name="gamedetail_file_picker_footer_confirm">Confirm</string>
     <!-- Spoken description of the arrow on a collapsed group heading. Verb: opens the group to show

@@ -82,11 +82,6 @@
     <string name="settings_shell_builtinvideo_state_trailing_custom_platform">(इस प्लेटफ़ॉर्म के लिए कस्टम)</string>
     <string name="settings_shell_builtinvideo_state_trailing_from_global">(ग्लोबल से)</string>
 
-    <!-- ===== SettingsFooter.kt (standalone, unused default footer) ===== -->
-
-    <string name="settings_shell_footer_standalone_navigate">नेविगेट करें</string>
-    <string name="settings_shell_footer_standalone_select">चुनें</string>
-    <string name="settings_shell_footer_standalone_back">वापस</string>
 
     <!-- ===== SettingsScreen: section header titles ===== -->
 
@@ -335,9 +330,6 @@
 
     <string name="settings_shell_footer_navigate">नेविगेट करें</string>
     <string name="settings_shell_footer_navigate_vertical">नेविगेट करें</string>
-    <string name="settings_shell_footer_preview_shape">शेप प्रीव्यू</string>
-    <string name="settings_shell_footer_preview_game">गेम प्रीव्यू</string>
-    <string name="settings_shell_footer_shader">शेडर</string>
     <string name="settings_shell_footer_reorder">क्रम बदलें</string>
     <string name="settings_shell_footer_adjust_shaderstack">समायोजित करें</string>
     <string name="settings_shell_footer_reset_shaderstack">रीसेट करें</string>
@@ -346,13 +338,11 @@
     <string name="settings_shell_footer_add_shaderstack">जोड़ें</string>
     <string name="settings_shell_footer_shaderstack_move">खिसकाएँ</string>
     <string name="settings_shell_footer_shaderstack_cancel">रद्द करें</string>
-    <string name="settings_shell_footer_platform_builtin">प्लेटफ़ॉर्म</string>
     <string name="settings_shell_footer_reset_to_default_builtinvideo">डिफ़ॉल्ट पर रीसेट करें</string>
     <string name="settings_shell_footer_reset_to_default_storage">डिफ़ॉल्ट पर रीसेट करें</string>
     <string name="settings_shell_footer_reset_to_default_thememusic">डिफ़ॉल्ट पर रीसेट करें</string>
     <string name="settings_shell_footer_sample">सैंपल</string>
     <string name="settings_shell_footer_reset_to_default_themesounds">डिफ़ॉल्ट पर रीसेट करें</string>
-    <string name="settings_shell_footer_platform_coreoptions">प्लेटफ़ॉर्म</string>
     <string name="settings_shell_footer_reset_to_default_coreoptions">डिफ़ॉल्ट पर रीसेट करें</string>
     <string name="settings_shell_footer_force_sync">फ़ोर्स सिंक</string>
     <string name="settings_shell_footer_folders_scan">फ़ोल्डर / स्कैन</string>
@@ -360,20 +350,16 @@
     <string name="settings_shell_footer_refresh">रीफ़्रेश करें</string>
     <string name="settings_shell_footer_sort">सॉर्ट करें</string>
     <string name="settings_shell_footer_category">श्रेणी</string>
-    <string name="settings_shell_footer_main_group">सेक्शन</string>
     <string name="settings_shell_footer_delete">हटाएँ</string>
     <string name="settings_shell_footer_adjust_platformdetail">समायोजित करें</string>
     <string name="settings_shell_footer_update_emulator">एमुलेटर अपडेट करें</string>
     <string name="settings_shell_footer_reset_platformdetail">रीसेट करें</string>
-    <string name="settings_shell_footer_launch_targets_screen">स्क्रीन</string>
     <string name="settings_shell_footer_launch_targets_reset">रीसेट करें</string>
     <string name="settings_shell_footer_network_forget">भूलने के लिए दबाए रखें</string>
-    <string name="settings_shell_footer_network_group">सेक्शन</string>
     <string name="settings_shell_footer_toggle_label">टॉगल करें</string>
     <string name="settings_shell_footer_open_label">खोलें</string>
     <string name="settings_shell_footer_select_label">चुनें</string>
     <string name="settings_shell_footer_select_default">चुनें</string>
-    <string name="settings_shell_footer_display">डिस्प्ले</string>
     <string name="settings_shell_footer_enable">चालू करें</string>
     <string name="settings_shell_footer_platforms_reorder">फिर से व्यवस्थित करें</string>
     <string name="settings_shell_footer_platforms_move">मूव</string>
@@ -383,7 +369,6 @@
     <string name="settings_shell_footer_reset_builtincontrols_override">रीसेट करें</string>
     <string name="settings_shell_footer_reset_builtinsaves_override">रीसेट करें</string>
     <string name="settings_shell_footer_back">वापस</string>
-    <string name="settings_shell_footer_local_only_location">जगह</string>
     <string name="settings_shell_footer_unassign_shortcut">हटाएँ</string>
     <string name="settings_shell_footer_reset_system_combo">रीसेट करें</string>
 

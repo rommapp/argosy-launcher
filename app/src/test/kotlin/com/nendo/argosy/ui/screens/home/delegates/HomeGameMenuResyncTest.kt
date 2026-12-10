@@ -1,7 +1,7 @@
 package com.nendo.argosy.ui.screens.home.delegates
 
-import com.nendo.argosy.ui.screens.home.HomeGameUi
-import io.mockk.mockk
+import com.nendo.argosy.data.remote.romm.ServerState
+import com.nendo.argosy.ui.gameoptions.GameOptionId
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -9,54 +9,33 @@ import org.junit.Test
 
 class HomeGameMenuResyncTest {
 
-    private val delegate = HomeGameMenuDelegate(
-        context = mockk(relaxed = true),
-        gameActions = mockk(relaxed = true),
-        gameRepository = mockk(relaxed = true),
-        soundManager = mockk(relaxed = true),
-        notificationManager = mockk(relaxed = true)
-    )
+    private val game = homeGame(isRommGame = false)
 
-    private val game = HomeGameUi(
-        id = 1,
-        title = "Rockman X4",
-        platformId = 7,
-        platformSlug = "saturn",
-        platformDisplayName = "Saturn",
-        platformShortName = "Saturn",
-        coverPath = null,
-        backgroundPath = null,
-        developer = null,
-        releaseYear = null,
-        genre = null,
-        isFavorite = false,
-        isDownloaded = false,
-        isRommGame = false
-    )
-
-    private fun actions(serverConfigured: Boolean) = (0 until 12).map {
-        delegate.resolveMenuAction(it, game, isPlatformRow = true, serverConfigured = serverConfigured)
-    }
+    private fun rows(serverState: ServerState, onPlatformRow: Boolean = true) =
+        homeOptionRows(homeMenuState(game, serverState, onPlatformRow), game)
 
     @Test
     fun `a platform row offers resync platform with a configured server`() {
-        assertTrue(actions(serverConfigured = true).any { it is GameMenuAction.ResyncPlatform })
+        assertTrue(rows(ServerState.ONLINE).single { it.id == GameOptionId.RESYNC_PLATFORM }.isEnabled)
+    }
+
+    @Test
+    fun `resync platform is shown disabled while the server is offline`() {
+        assertFalse(rows(ServerState.CONFIGURED_OFFLINE).single { it.id == GameOptionId.RESYNC_PLATFORM }.isEnabled)
     }
 
     @Test
     fun `a platform row never offers resync platform without a server`() {
-        assertFalse(actions(serverConfigured = false).any { it is GameMenuAction.ResyncPlatform })
+        assertFalse(rows(ServerState.NOT_CONFIGURED).any { it.id == GameOptionId.RESYNC_PLATFORM })
     }
 
     @Test
-    fun `focus stops one row earlier without a server`() {
-        delegate.moveGameMenuFocus(20, game, isPlatformRow = true, serverConfigured = true)
-        val withServer = delegate.state.value.gameMenuFocusIndex
-        delegate.moveGameMenuFocus(-20, game, isPlatformRow = true, serverConfigured = true)
+    fun `resync platform belongs to platform rows alone`() {
+        assertFalse(rows(ServerState.ONLINE, onPlatformRow = false).any { it.id == GameOptionId.RESYNC_PLATFORM })
+    }
 
-        delegate.moveGameMenuFocus(20, game, isPlatformRow = true, serverConfigured = false)
-        val withoutServer = delegate.state.value.gameMenuFocusIndex
-
-        assertEquals(withServer - 1, withoutServer)
+    @Test
+    fun `the menu is one row shorter without a server`() {
+        assertEquals(rows(ServerState.ONLINE).size - 1, rows(ServerState.NOT_CONFIGURED).size)
     }
 }

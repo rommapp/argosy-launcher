@@ -211,14 +211,6 @@
     <string name="ingame_settings_tab_controls">कंट्रोल्स</string>
     <string name="ingame_settings_tab_core_options">कोर विकल्प</string>
 
-    <string name="ingame_settings_footer_tab">टैब</string>
-    <string name="ingame_settings_footer_video_adjust">बदलें</string>
-    <string name="ingame_settings_footer_video_select">चुनें</string>
-    <string name="ingame_settings_footer_controls_adjust">बदलें</string>
-    <string name="ingame_settings_footer_controls_select">चुनें</string>
-    <string name="ingame_settings_footer_core_options_adjust">बदलें</string>
-    <string name="ingame_settings_footer_core_options_select">चुनें</string>
-    <string name="ingame_settings_footer_back">वापस</string>
 
     <string name="ingame_settings_header_controllers">कंट्रोलर</string>
     <string name="ingame_settings_header_sticks">एनालॉग स्टिक</string>
@@ -302,12 +294,10 @@
     <string name="ingame_frame_footer_cancel">रद्द करें</string>
     <string name="ingame_frame_adjust_title">स्क्रीन समायोजित करें</string>
     <string name="ingame_frame_footer_move">हिलाएँ</string>
-    <string name="ingame_frame_footer_zoom">ज़ूम</string>
     <string name="ingame_frame_footer_adjust">समायोजित करें</string>
     <string name="ingame_frame_footer_reset">रीसेट करें</string>
     <string name="ingame_frame_footer_done">पूर्ण</string>
 
-    <string name="ingame_shader_footer_shader">शेडर</string>
     <string name="ingame_shader_footer_reorder">क्रम बदलें</string>
     <string name="ingame_shader_footer_move">खिसकाएँ</string>
     <string name="ingame_shader_footer_cancel">रद्द करें</string>
@@ -339,7 +329,6 @@
     <string name="ingame_cheats_footer_filter">फ़िल्टर</string>
     <string name="ingame_cheats_footer_adjust">बदलें</string>
     <string name="ingame_cheats_footer_reset">रीसेट</string>
-    <string name="ingame_cheats_footer_tab">टैब</string>
     <string name="ingame_cheats_footer_back">वापस</string>
 
     <string name="ingame_cheats_loading">मेमोरी स्कैन हो रही है...</string>

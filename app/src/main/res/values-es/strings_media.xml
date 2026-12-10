@@ -2,7 +2,6 @@
 <resources>
     <string name="media_library_heading">MEDIOS</string>
 
-    <string name="media_library_footer_library">Biblioteca</string>
     <string name="media_library_footer_resume">Reanudar</string>
     <string name="media_library_footer_play">Reproducir</string>
     <string name="media_library_footer_refreshing">Actualizando</string>
@@ -40,7 +39,6 @@
         <item quantity="other">%d temporadas</item>
     </plurals>
 
-    <string name="media_detail_footer_sibling_title">Título ant./sig.</string>
     <string name="media_detail_footer_options">Opciones</string>
     <string name="media_detail_footer_episode_unwatched">Marcar como no visto</string>
     <string name="media_detail_footer_episode_watched">Marcar como visto</string>
@@ -285,8 +283,6 @@
     <string name="media_music_notice_added">Agregado a la lista de reproducción</string>
     <string name="media_music_notice_download_failed">Error al descargar</string>
 
-    <string name="media_music_footer_filters">Filtros</string>
-    <string name="media_music_footer_game">Juego</string>
     <string name="media_music_footer_stop">Detener</string>
     <string name="media_music_footer_preview">Vista previa</string>
     <string name="media_music_footer_assign">Asignar</string>

@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="stream_entry_home_menu">Auf %1$s streamen</string>
-    <string name="stream_entry_home_menu_resume">Stream fortsetzen</string>
     <string name="stream_entry_library_menu">Auf %1$s streamen</string>
     <string name="stream_entry_library_menu_resume">Stream fortsetzen</string>
     <string name="stream_entry_gamedetail_menu">Auf %1$s streamen</string>
@@ -9,7 +7,6 @@
     <string name="stream_entry_gamedetail_primary">Auf %1$s streamen</string>
     <string name="stream_entry_gamedetail_primary_resume">Stream fortsetzen</string>
     <string name="stream_gamedetail_options_download">Herunterladen</string>
-    <string name="stream_home_footer_stream">Streamen</string>
     <string name="stream_tile_mark_description">Wird vom Server gestreamt</string>
     <string name="stream_setting_not_on_device_title">Spiele, die nicht auf diesem Gerät sind</string>
     <string name="stream_setting_not_on_device_option_download">Herunterladen</string>

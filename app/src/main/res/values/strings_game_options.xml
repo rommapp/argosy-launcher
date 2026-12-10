@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Group header in a game's Options menu, over the rows for a game that is running now
+         (Resume, Move to Display, Close Game). Adjective. Capitals are applied when drawn. -->
+    <string name="game_options_group_running">Running</string>
+    <!-- Group header in a game's Options menu, over the rows that start the game. Verb, to
+         play a game. Not the noun and not play time. -->
+    <string name="game_options_group_play">Play</string>
+    <!-- Group header in a game's Options menu, over the rows that manage save files. Noun,
+         plural of a game save. -->
+    <string name="game_options_group_saves">Saves</string>
+    <!-- Group header in a game's Options menu, over the rows that change how this one game is
+         kept: favorite, collections, artwork, ratings. -->
+    <string name="game_options_group_this_game">This Game</string>
+    <!-- Group header in a game's Options menu, over the rows that refresh or match the game's
+         metadata and files. -->
+    <string name="game_options_group_game_data">Game Data</string>
+    <!-- Group header in a game's Options menu, over the rows that delete, remove or hide the
+         game. Verb. -->
+    <string name="game_options_group_remove">Remove</string>
+    <!-- Group header in a game's Options menu, over the rows about the Home screen itself.
+         Noun, the launcher's Home screen. -->
+    <string name="game_options_group_home">Home</string>
+    <!-- Row in a game's Options menu on the custom grid Home. Verb phrase, opens the Home
+         grid editor. -->
+    <string name="game_options_edit_home">Edit Home</string>
+</resources>

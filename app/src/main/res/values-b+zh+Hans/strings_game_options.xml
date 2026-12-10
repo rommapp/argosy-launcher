@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_options_group_running">运行中</string>
+    <string name="game_options_group_play">游玩</string>
+    <string name="game_options_group_saves">存档</string>
+    <string name="game_options_group_this_game">此游戏</string>
+    <string name="game_options_group_game_data">游戏数据</string>
+    <string name="game_options_group_remove">移除</string>
+    <string name="game_options_group_home">主页</string>
+    <string name="game_options_edit_home">编辑主页</string>
+</resources>

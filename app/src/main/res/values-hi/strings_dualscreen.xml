@@ -125,24 +125,18 @@
     <string name="dual_home_hint_carousel_collections">कलेक्शन</string>
     <string name="dual_home_hint_carousel_library">लाइब्रेरी</string>
 
-    <!-- ===== Footer hints on the screen that only describes what the other one has focused ===== -->
-
-    <string name="dual_detail_hint_game_section">सेक्शन</string>
     <string name="dual_detail_hint_game_open">खोलें</string>
     <string name="dual_detail_hint_game_back">वापस</string>
 
-    <string name="dual_detail_hint_media_grid_library">लाइब्रेरी</string>
     <string name="dual_detail_hint_media_grid_resume">रिज़्यूम</string>
     <string name="dual_detail_hint_media_grid_options">विकल्प</string>
     <string name="dual_detail_hint_media_grid_play">प्ले</string>
     <string name="dual_detail_hint_media_grid_back">वापस</string>
 
-    <string name="dual_detail_hint_media_info_title">पिछला/अगला टाइटल</string>
     <string name="dual_detail_hint_media_info_season">सीज़न</string>
     <string name="dual_detail_hint_media_info_watch">देखें</string>
     <string name="dual_detail_hint_media_info_back">वापस</string>
 
-    <string name="dual_detail_hint_default_section">सेक्शन</string>
     <string name="dual_detail_hint_default_favorite">पसंदीदा</string>
     <string name="dual_detail_hint_default_options">विकल्प</string>
     <string name="dual_detail_hint_default_play">प्ले</string>

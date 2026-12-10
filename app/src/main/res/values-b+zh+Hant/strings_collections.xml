@@ -64,7 +64,6 @@
     <string name="collections_detail_hint_back">返回</string>
     <string name="collections_detail_hint_unpin">取消釘選</string>
     <string name="collections_detail_hint_pin">釘選</string>
-    <string name="collections_detail_hint_jump">跳至</string>
     <string name="collections_detail_hint_swap_screens">交換螢幕</string>
     <string name="collections_detail_hint_open_hold_options">開啟，長按查看選項</string>
     <string name="collections_detail_hint_options">選項</string>
@@ -94,7 +93,6 @@
     <string name="collections_browser_hint_search">搜尋</string>
     <string name="collections_browser_hint_unpin">取消釘選</string>
     <string name="collections_browser_hint_pin">釘選</string>
-    <string name="collections_browser_hint_jump">跳至</string>
     <string name="collections_browser_hint_refreshing">重新整理中&#8230;</string>
     <string name="collections_browser_hint_refresh">重新整理</string>
     <string name="collections_browser_back_description">返回</string>
@@ -118,7 +116,6 @@
     <string name="collections_category_hint_back">返回</string>
     <string name="collections_category_hint_unpin">取消釘選</string>
     <string name="collections_category_hint_pin">釘選</string>
-    <string name="collections_category_hint_jump">跳至</string>
     <string name="collections_category_hint_filter">篩選</string>
     <string name="collections_category_active_filters_label">篩選：</string>
     <string name="collections_category_empty_filtered_title">沒有符合篩選條件的遊戲</string>
@@ -159,7 +156,6 @@
     <string name="downloads_hint_remove">移除</string>
     <string name="downloads_hint_cancel">取消</string>
     <string name="downloads_hint_clear_finished">清除已完成</string>
-    <string name="downloads_hint_start_all">全部開始</string>
     <string name="downloads_hint_back">返回</string>
     <string name="downloads_failed_dialog_title">下載失敗</string>
     <string name="downloads_failed_dialog_message">「%1$s」下載失敗，您要如何處理？</string>

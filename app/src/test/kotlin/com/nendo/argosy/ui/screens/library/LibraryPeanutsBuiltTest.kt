@@ -6,6 +6,9 @@ import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.model.SortPartition
 import com.nendo.argosy.data.model.SourceFilter
 import com.nendo.argosy.data.model.computeSections
+import com.nendo.argosy.data.remote.romm.ServerState
+import com.nendo.argosy.ui.gameoptions.GameOptionId
+import com.nendo.argosy.ui.gameoptions.buildGameOptions
 import java.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -42,37 +45,38 @@ class LibraryPeanutsBuiltTest {
 
     @Test
     fun `a built game with no dump offers play but no delete`() {
-        val rows = libraryQuickMenuRows(ui(playableWithoutFile = true), isCustomGridHome = false, hasSiblingGroup = false)
+        val rows = optionIds(ui(playableWithoutFile = true))
 
-        assertTrue(rows.contains(LibraryQuickMenuRow.PRIMARY))
-        assertFalse(rows.contains(LibraryQuickMenuRow.DELETE))
+        assertTrue(rows.contains(GameOptionId.PLAY))
+        assertFalse(rows.contains(GameOptionId.DELETE))
     }
 
     @Test
     fun `a built game that still has its dump offers delete`() {
-        val rows = libraryQuickMenuRows(ui(playableWithoutFile = false), isCustomGridHome = false, hasSiblingGroup = false)
-
-        assertTrue(rows.contains(LibraryQuickMenuRow.DELETE))
+        assertTrue(optionIds(ui(playableWithoutFile = false)).contains(GameOptionId.DELETE))
     }
 
     @Test
     fun `a built game that still has its dump offers removing the original beside delete`() {
-        val rows = libraryQuickMenuRows(
-            ui(playableWithoutFile = false).copy(canRemoveOriginal = true),
-            isCustomGridHome = false,
-            hasSiblingGroup = false
-        )
+        val rows = optionIds(ui(playableWithoutFile = false).copy(canRemoveOriginal = true))
 
-        assertTrue(rows.contains(LibraryQuickMenuRow.DELETE))
-        assertTrue(rows.contains(LibraryQuickMenuRow.REMOVE_ORIGINAL))
+        assertTrue(rows.contains(GameOptionId.DELETE))
+        assertTrue(rows.contains(GameOptionId.REMOVE_ORIGINAL))
     }
 
     @Test
     fun `a built game with no dump offers no original to remove`() {
-        val rows = libraryQuickMenuRows(ui(playableWithoutFile = true), isCustomGridHome = false, hasSiblingGroup = false)
-
-        assertFalse(rows.contains(LibraryQuickMenuRow.REMOVE_ORIGINAL))
+        assertFalse(optionIds(ui(playableWithoutFile = true)).contains(GameOptionId.REMOVE_ORIGINAL))
     }
+
+    private fun optionIds(game: LibraryGameUi): List<GameOptionId> = buildGameOptions(
+        libraryGameOptionsContext(
+            game,
+            isCustomGridHome = false,
+            hasSiblingGroup = false,
+            serverState = ServerState.ONLINE
+        )
+    ).map { it.id }
 
     @Test
     fun `only a dump counts as a removable original`() {

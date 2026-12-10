@@ -31,7 +31,6 @@
     </plurals>
     <string name="music_library_more_albums">+%1$d</string>
     <string name="music_library_offline">Hors ligne. Seule la musique téléchargée est affichée.</string>
-    <string name="music_library_footer_group_by">Grouper par</string>
     <string name="music_library_footer_flip">Feuilleter les albums</string>
     <string name="music_library_footer_jump">Sauter</string>
     <string name="music_library_footer_play">Lire</string>

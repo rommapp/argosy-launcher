@@ -38,9 +38,7 @@ interface HomeInputActions {
     fun moveCollectionFocusDown()
     fun confirmCollectionSelection()
     fun dismissAddToCollectionModal()
-    fun moveGameMenuFocus(delta: Int)
     fun toggleGameMenu()
-    fun confirmGameMenuSelection(onGameSelect: (Long) -> Unit)
     fun previousRow()
     fun nextRow()
 
@@ -238,10 +236,7 @@ class HomeInputHandler(
                 actions.moveCollectionFocusUp()
                 InputResult.HANDLED
             }
-            state.showGameMenu -> {
-                actions.moveGameMenuFocus(-1)
-                InputResult.HANDLED
-            }
+            state.showGameMenu -> InputResult.HANDLED
             inEditor(state) -> actions.editorMove(GridDirection2D.UP).result()
             isCustomGrid(state) -> customMove(GridDirection2D.UP)
             isGrid(state) -> gridMove(GridDirection.UP)
@@ -277,10 +272,7 @@ class HomeInputHandler(
                 actions.moveCollectionFocusDown()
                 InputResult.HANDLED
             }
-            state.showGameMenu -> {
-                actions.moveGameMenuFocus(1)
-                InputResult.HANDLED
-            }
+            state.showGameMenu -> InputResult.HANDLED
             state.appBarFocused -> if (isCarousel(state)) {
                 carouselVertical(CarouselRowTarget.DOCK, 1)
             } else {
@@ -813,7 +805,7 @@ class HomeInputHandler(
             state.customGrid.showMenu -> actions.confirmTileMenu()
             inEditor(state) -> return actions.editorConfirm().result()
             state.showAddToCollectionModal -> actions.confirmCollectionSelection()
-            state.showGameMenu -> actions.confirmGameMenuSelection(onGameSelect)
+            state.showGameMenu -> Unit
             isCustomGrid(state) -> confirmCustomGridCell()
             isColumns(state) -> confirmColumn(state)
             onCarouselSections(state) -> {

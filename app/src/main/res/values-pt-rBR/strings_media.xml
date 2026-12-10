@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="media_library_heading">MÍDIA</string>
-    <string name="media_library_footer_library">Biblioteca</string>
     <string name="media_library_footer_resume">Retomar</string>
     <string name="media_library_footer_play">Tocar</string>
     <string name="media_library_footer_refreshing">Atualizando</string>
@@ -39,7 +38,6 @@
         <item quantity="other">%d temporadas</item>
     </plurals>
 
-    <string name="media_detail_footer_sibling_title">Título anterior/próximo</string>
     <string name="media_detail_footer_options">Opções</string>
     <string name="media_detail_footer_episode_unwatched">Desmarcar assistido</string>
     <string name="media_detail_footer_episode_watched">Marcar assistido</string>
@@ -284,8 +282,6 @@
     <string name="media_music_notice_added">Adicionada à playlist</string>
     <string name="media_music_notice_download_failed">Falha no download</string>
 
-    <string name="media_music_footer_filters">Filtros</string>
-    <string name="media_music_footer_game">Jogo</string>
     <string name="media_music_footer_stop">Parar</string>
     <string name="media_music_footer_preview">Prévia</string>
     <string name="media_music_footer_assign">Atribuir</string>

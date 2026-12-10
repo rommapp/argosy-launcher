@@ -7,6 +7,16 @@ import com.nendo.argosy.data.model.ArtSlot
 import com.nendo.argosy.domain.model.SyncProgress
 import com.nendo.argosy.domain.model.SyncState
 import com.nendo.argosy.ui.common.savechannel.SaveChannelState
+import com.nendo.argosy.ui.gameoptions.GameDeleteKind
+import com.nendo.argosy.ui.gameoptions.GameOptionId
+import com.nendo.argosy.ui.gameoptions.GameOptionRow
+import com.nendo.argosy.ui.gameoptions.GameOptionsContext
+import com.nendo.argosy.ui.gameoptions.GameOptionsDelete
+import com.nendo.argosy.ui.gameoptions.GameOptionsDetails
+import com.nendo.argosy.ui.gameoptions.GameOptionsGame
+import com.nendo.argosy.ui.gameoptions.GameOptionsHost
+import com.nendo.argosy.ui.gameoptions.GameOptionsRunning
+import com.nendo.argosy.ui.gameoptions.buildGameOptions
 import com.nendo.argosy.ui.screens.common.SyncOverlayState
 import com.nendo.argosy.ui.screens.gamedetail.components.SaveStatusInfo
 import com.nendo.argosy.ui.screens.gamedetail.components.unlockedFirst
@@ -227,44 +237,94 @@ data class MoreOptionsContext(
     val launchDisplayCount: Int = 0,
     val offersDownload: Boolean = false,
     val hasMusic: Boolean = false,
-    val canRemoveOriginal: Boolean = false
+    val canRemoveOriginal: Boolean = false,
+    val isHidden: Boolean = false,
+    val isExternallyManaged: Boolean = false,
+    val managingLauncherName: String? = null,
+    val steamLauncherName: String? = null,
+    val titleId: String? = null,
+    val launchDisplayNumber: Int? = null,
+    val isRunning: Boolean = false,
+    val moveTargetScreens: List<Int> = emptyList()
 ) {
     val hasLocalFile: Boolean get() = isDownloaded && !playableWithoutFile
 }
 
 /**
- * The focusable option rows, in render order. Single source of truth: the modal renders
- * these and the delegate indexes into them, so order and visibility cannot drift apart.
+ * The rows of Game Details' Options menu, in order. The menu draws them and focus moves over
+ * them.
  */
-fun buildMoreOptions(ctx: MoreOptionsContext): List<MoreOptionAction> = buildList {
-    val canTrackProgress = ctx.isRommGame || ctx.isAndroidApp
-    val isEmulatedGame = !ctx.isSteamGame && !ctx.isAndroidApp
-    val usesTitleId = ctx.platformSlug?.let(com.nendo.argosy.data.platform.PlatformDefinitions::hasTitleId) == true
+fun moreOptionRows(ctx: MoreOptionsContext): List<GameOptionRow> = buildGameOptions(
+    GameOptionsContext(
+        host = GameOptionsHost.GAME_DETAILS,
+        game = GameOptionsGame(
+            isDownloaded = ctx.isDownloaded,
+            isRommGame = ctx.isRommGame,
+            isAndroidApp = ctx.isAndroidApp,
+            isSteamGame = ctx.isSteamGame,
+            isHidden = ctx.isHidden,
+            canRemoveOriginal = ctx.canRemoveOriginal,
+            canRemoveFromLibrary = ctx.isSteamGame || ctx.canRemoveFromLibrary
+        ),
+        running = if (ctx.isRunning) GameOptionsRunning(moveTargetScreens = ctx.moveTargetScreens) else null,
+        hasSiblingGroup = ctx.hasSiblingGroup,
+        delete = when {
+            !ctx.hasLocalFile && !ctx.isAndroidApp -> null
+            ctx.isAndroidApp -> GameOptionsDelete(GameDeleteKind.UNINSTALL)
+            ctx.isExternallyManaged -> GameOptionsDelete(GameDeleteKind.UNLINK_LAUNCHER, ctx.managingLauncherName)
+            ctx.isLocalOnly -> GameOptionsDelete(GameDeleteKind.DELETE_GAME)
+            else -> GameOptionsDelete(GameDeleteKind.DELETE_DOWNLOAD)
+        },
+        details = GameOptionsDetails(
+            offersDownload = ctx.offersDownload,
+            launchScreenCount = ctx.launchDisplayCount,
+            launchScreenNumber = ctx.launchDisplayNumber,
+            isMultiDisc = ctx.isMultiDisc,
+            hasVariants = ctx.hasVariants,
+            canManageSaves = ctx.canManageSaves || ctx.canManageStates,
+            hasSteamBackups = ctx.hasSteamBackups,
+            hasMusic = ctx.hasMusic,
+            steamLauncherName = ctx.steamLauncherName,
+            usesTitleId = ctx.platformSlug?.let(com.nendo.argosy.data.platform.PlatformDefinitions::hasTitleId) == true,
+            titleId = ctx.titleId,
+            hasFiles = ctx.hasManageableFiles || ctx.hasUpdates,
+            isLocalOnly = ctx.isLocalOnly
+        )
+    )
+)
 
-    if (ctx.offersDownload) add(MoreOptionAction.Download)
-    if (ctx.isDownloaded && ctx.launchDisplayCount > 1) add(MoreOptionAction.LaunchOnDisplay)
-    if (ctx.canManageSaves || ctx.canManageStates) add(MoreOptionAction.ManageSaves)
-    if (ctx.hasSteamBackups) add(MoreOptionAction.SteamBackups)
-    if (canTrackProgress) add(MoreOptionAction.RatingsStatus)
-    if (ctx.hasMusic) add(MoreOptionAction.PlayMusic)
-    if (ctx.isSteamGame) add(MoreOptionAction.ChangeSteamLauncher)
-    if (isEmulatedGame) add(MoreOptionAction.SpeedrunSplits)
-    if (usesTitleId && isEmulatedGame) add(MoreOptionAction.RefreshTitleId)
-    if (ctx.isMultiDisc) add(MoreOptionAction.SelectDisc)
-    if (ctx.hasVariants && isEmulatedGame) add(MoreOptionAction.SelectVariant)
-    if (ctx.hasSiblingGroup) add(MoreOptionAction.ActiveVariant)
-    if ((ctx.hasManageableFiles || ctx.hasUpdates) && ctx.isDownloaded) add(MoreOptionAction.Files)
-    if (canTrackProgress) add(MoreOptionAction.RefreshData)
-    if (ctx.isLocalOnly) add(MoreOptionAction.MatchGame)
-    add(MoreOptionAction.AddToCollection)
-    add(MoreOptionAction.Artwork)
-    if (ctx.hasLocalFile || ctx.isAndroidApp) add(MoreOptionAction.Delete)
-    if (ctx.canRemoveOriginal) add(MoreOptionAction.RemoveOriginal)
-    if (ctx.isSteamGame || ctx.canRemoveFromLibrary) add(MoreOptionAction.RemoveFromLibrary)
-    add(MoreOptionAction.ToggleHide)
+fun GameOptionRow.moreOptionAction(): MoreOptionAction? = when (id) {
+    GameOptionId.RESUME -> MoreOptionAction.Resume
+    GameOptionId.MOVE_TO_DISPLAY -> MoreOptionAction.MoveToDisplay(slot)
+    GameOptionId.CLOSE_GAME -> MoreOptionAction.CloseGame
+    GameOptionId.DOWNLOAD -> MoreOptionAction.Download
+    GameOptionId.LAUNCH_ON_DISPLAY -> MoreOptionAction.LaunchOnDisplay
+    GameOptionId.SELECT_DISC -> MoreOptionAction.SelectDisc
+    GameOptionId.SELECT_VARIANT -> MoreOptionAction.SelectVariant
+    GameOptionId.MANAGE_SAVES -> MoreOptionAction.ManageSaves
+    GameOptionId.STEAM_BACKUPS -> MoreOptionAction.SteamBackups
+    GameOptionId.RATINGS_STATUS -> MoreOptionAction.RatingsStatus
+    GameOptionId.ADD_TO_COLLECTION -> MoreOptionAction.AddToCollection
+    GameOptionId.ACTIVE_VARIANT -> MoreOptionAction.ActiveVariant
+    GameOptionId.ARTWORK -> MoreOptionAction.Artwork
+    GameOptionId.PLAY_MUSIC -> MoreOptionAction.PlayMusic
+    GameOptionId.CHANGE_STEAM_LAUNCHER -> MoreOptionAction.ChangeSteamLauncher
+    GameOptionId.SPEEDRUN_SPLITS -> MoreOptionAction.SpeedrunSplits
+    GameOptionId.TITLE_ID -> MoreOptionAction.RefreshTitleId
+    GameOptionId.FILES -> MoreOptionAction.Files
+    GameOptionId.REFRESH_DATA -> MoreOptionAction.RefreshData
+    GameOptionId.MATCH_GAME -> MoreOptionAction.MatchGame
+    GameOptionId.DELETE -> MoreOptionAction.Delete
+    GameOptionId.REMOVE_ORIGINAL -> MoreOptionAction.RemoveOriginal
+    GameOptionId.REMOVE_FROM_LIBRARY -> MoreOptionAction.RemoveFromLibrary
+    GameOptionId.HIDE, GameOptionId.SHOW -> MoreOptionAction.ToggleHide
+    else -> null
 }
 
 sealed class MoreOptionAction {
+    data object Resume : MoreOptionAction()
+    data class MoveToDisplay(val slot: Int) : MoreOptionAction()
+    data object CloseGame : MoreOptionAction()
     data object Download : MoreOptionAction()
     data object LaunchOnDisplay : MoreOptionAction()
     data object ManageSaves : MoreOptionAction()
@@ -305,7 +365,6 @@ data class GameDetailUiState(
     val game: GameDetailUi? = null,
     val menuFocusIndex: Int = 0,
     val showMoreOptions: Boolean = false,
-    val moreOptionsFocusIndex: Int = 0,
     val documents: List<GameDocument> = emptyList(),
     val documentFocusIndex: Int = 0,
     val launchDisplayNumbers: List<Int> = emptyList(),
@@ -406,6 +465,37 @@ data class GameDetailUiState(
 
     val isViewerOnVideo: Boolean
         get() = showScreenshotViewer && game?.screenshots?.getOrNull(viewerScreenshotIndex)?.isVideo == true
+
+    fun moreOptionsContext(hasSteamBackups: Boolean): MoreOptionsContext = MoreOptionsContext(
+        isDownloaded = downloadStatus == GameDownloadStatus.DOWNLOADED,
+        playableWithoutFile = playableWithoutFile,
+        isRommGame = game?.isRommGame == true,
+        isLocalOnly = game?.isLocalOnly == true,
+        isAndroidApp = game?.isAndroidApp == true,
+        isSteamGame = game?.isSteamGame == true,
+        canRemoveFromLibrary = game?.canRemoveFromLibrary == true,
+        canManageSaves = game?.canManageSaves == true,
+        canManageStates = game?.canManageStates == true,
+        hasSteamBackups = hasSteamBackups,
+        isMultiDisc = game?.isMultiDisc == true,
+        hasVariants = hasVariants,
+        hasSiblingGroup = hasSiblingGroup,
+        hasUpdates = updateFiles.isNotEmpty() || dlcFiles.isNotEmpty(),
+        hasManageableFiles = hasManageableFiles,
+        platformSlug = game?.platformSlug,
+        launchDisplayCount = launchDisplayNumbers.size,
+        offersDownload = stream?.leads == true,
+        hasMusic = hasGameMusic,
+        canRemoveOriginal = canRemoveOriginal,
+        isHidden = game?.isHidden == true,
+        isExternallyManaged = game?.isExternallyManaged == true,
+        managingLauncherName = game?.managingLauncherDisplayName,
+        steamLauncherName = game?.takeIf { it.steamLauncherSetManually }?.steamLauncherName,
+        titleId = game?.titleId,
+        launchDisplayNumber = launchDisplayNumbers.getOrNull(launchDisplayIndex),
+        isRunning = running != null,
+        moveTargetScreens = runningMoveTargets.map { it.screenNumber }
+    )
 
     /**
      * Which menu rows this state shows. The menu's focus index is resolved against it everywhere,

@@ -2,7 +2,6 @@
 <resources>
     <string name="media_library_heading">媒体</string>
 
-    <string name="media_library_footer_library">媒体库</string>
     <string name="media_library_footer_resume">继续观看</string>
     <string name="media_library_footer_play">播放</string>
     <string name="media_library_footer_refreshing">正在刷新</string>
@@ -38,7 +37,6 @@
         <item quantity="other">%d季</item>
     </plurals>
 
-    <string name="media_detail_footer_sibling_title">上一部/下一部</string>
     <string name="media_detail_footer_options">选项</string>
     <string name="media_detail_footer_episode_unwatched">标记为未观看</string>
     <string name="media_detail_footer_episode_watched">标记为已观看</string>
@@ -275,8 +273,6 @@
     <string name="media_music_notice_added">已添加到播放列表</string>
     <string name="media_music_notice_download_failed">下载失败</string>
 
-    <string name="media_music_footer_filters">筛选</string>
-    <string name="media_music_footer_game">游戏</string>
     <string name="media_music_footer_stop">停止</string>
     <string name="media_music_footer_preview">试听</string>
     <string name="media_music_footer_assign">指定</string>

@@ -2035,7 +2035,6 @@
         <item quantity="many">%d ключей</item>
         <item quantity="other">%d ключа</item>
     </plurals>
-    <string name="settings_emulator_options_footer_files">Файлы</string>
     <string name="settings_emulator_options_edit_applying">Изменение применяется</string>
     <string name="settings_emulator_options_option_blocked">%1$s (%2$s)</string>
     <string name="settings_emulator_options_undo_title">Отменить изменение</string>
@@ -2564,7 +2563,6 @@
     <!-- ===== Shader picker modal (Settings > components > ShaderPickerModal) ===== -->
 
     <string name="settings_shader_picker_title">ДОБАВИТЬ ШЕЙДЕР</string>
-    <string name="settings_shader_picker_hint_section">Раздел</string>
     <string name="settings_shader_picker_hint_add">Добавить</string>
     <string name="settings_shader_picker_hint_cancel">Отмена</string>
     <string name="settings_shader_picker_custom_badge">Свой</string>

@@ -14,7 +14,6 @@
     <string name="home_footer_grid_stack_play">Jouer</string>
     <string name="home_footer_grid_stack_view_all">Tout afficher</string>
     <string name="home_footer_grid_stack_leave">Quitter</string>
-    <string name="home_footer_grid_stack_jump">Sauter</string>
 
     <string name="home_footer_media_notice_choose">Choisir</string>
 
@@ -23,15 +22,11 @@
     <string name="home_footer_media_setup_back">Retour</string>
 
     <string name="home_footer_tile_picker_tab">Onglet</string>
-    <string name="home_footer_tile_picker_jump">Sauter</string>
     <string name="home_footer_tile_picker_search">Rechercher</string>
     <string name="home_footer_tile_picker_back">Retour</string>
 
-    <string name="home_footer_editor_level">Niveau</string>
     <string name="home_footer_editor_options">Options</string>
     <string name="home_footer_editor_grid">Grille</string>
-    <string name="home_footer_editor_width">Largeur</string>
-    <string name="home_footer_editor_height">Hauteur</string>
     <string name="home_footer_editor_look">Apparence</string>
     <string name="home_footer_editor_done">Terminé</string>
     <string name="home_footer_editor_hold_remove">Maintenir pour retirer</string>
@@ -120,36 +115,18 @@
     <string name="home_editor_value_backdrop_theme">Thème</string>
     <string name="home_editor_value_music_silent">Silence</string>
 
-    <string name="home_footer_grid_page">Page</string>
     <string name="home_footer_grid_finished">Terminé</string>
     <string name="home_footer_grid_reroll">Relancer</string>
     <string name="home_footer_grid_ra_browse">Succès</string>
     <string name="home_footer_grid_swap_screens">Inverser les écrans</string>
     <string name="home_footer_grid_hold_swap_screens">Maintenir pour inverser les écrans</string>
 
-    <string name="home_footer_media_section">Section</string>
     <string name="home_footer_media_refresh">Actualiser</string>
     <string name="home_footer_media_resume">Reprendre</string>
     <string name="home_footer_media_play">Lecture</string>
     <string name="home_footer_media_unfavorite">Retirer des favoris</string>
-    <string name="home_footer_media_details">Détails</string>
 
-    <string name="home_footer_game_section">Section</string>
-    <string name="home_footer_game_install">Installer</string>
-    <string name="home_footer_game_play">Jouer</string>
-    <string name="home_footer_game_download">Télécharger</string>
-    <string name="home_footer_game_resume_download">Reprendre</string>
-    <string name="home_footer_game_queued">En file d\'attente</string>
-    <string name="home_footer_game_downloading">Téléchargement</string>
-    <string name="home_footer_game_extracting">Extraction</string>
-    <string name="home_footer_game_favorite">Ajouter aux favoris</string>
-    <string name="home_footer_game_unfavorite">Retirer des favoris</string>
-    <string name="home_footer_game_details">Détails</string>
 
-    <string name="home_footer_viewall_item">Jeu</string>
-    <string name="home_footer_viewall_section">Section</string>
-    <string name="home_footer_viewall_platform">Plateforme</string>
-    <string name="home_footer_viewall_library">Bibliothèque</string>
 
     <string name="home_tile_add_title">Ajouter à la grille d\'accueil ?</string>
     <string name="home_tile_add_message">%1$s a fini de télécharger.</string>
@@ -172,29 +149,9 @@
     <string name="home_empty_message_local">Ajoutez des jeux à votre dossier de jeux, puis analysez-le dans les paramètres</string>
     <string name="home_empty_sync_hint">Synchroniser la bibliothèque</string>
 
-    <string name="home_quick_actions_heading">ACTIONS RAPIDES</string>
-    <string name="home_quick_actions_install">Installer</string>
-    <string name="home_quick_actions_play">Jouer</string>
     <string name="home_quick_actions_play_on_screen">Jouer sur l\'écran %1$d</string>
-    <string name="home_quick_actions_download">Télécharger</string>
     <string name="home_quick_actions_resume_download">Reprendre</string>
-    <string name="home_quick_actions_resume_game">Reprendre</string>
-    <string name="home_quick_actions_favorite">Ajouter aux favoris</string>
-    <string name="home_quick_actions_unfavorite">Retirer des favoris</string>
-    <string name="home_quick_actions_details">Détails</string>
-    <string name="home_quick_actions_add_to_collection">Ajouter à une collection</string>
-    <string name="home_quick_actions_active_variant">Variante active</string>
-    <string name="home_quick_actions_refresh_data">Actualiser les données</string>
-    <string name="home_quick_actions_resync_platform">Resynchroniser la plateforme</string>
-    <string name="home_quick_actions_resync_platform_offline">Indisponible tant que le serveur est hors ligne</string>
-    <string name="home_quick_actions_delete_download">Supprimer le téléchargement</string>
-    <string name="home_quick_actions_delete_local_game">Supprimer le jeu</string>
     <string name="home_quick_actions_remove_from_home">Retirer de l\'accueil</string>
-    <string name="home_quick_actions_remove_from_library">Retirer de la bibliothèque</string>
-    <string name="home_quick_actions_remove_original">Retirer le fichier d\'origine</string>
-    <string name="home_quick_actions_hide">Masquer</string>
-    <string name="home_quick_actions_move_to_display">Déplacer vers l\'écran %1$d</string>
-    <string name="home_quick_actions_close_game">Fermer le jeu</string>
 
     <string name="home_media_empty_next_up_title">Rien à suivre</string>
     <string name="home_media_empty_next_up_message">Terminez un épisode et le suivant apparaîtra ici.</string>
@@ -296,11 +253,6 @@
 
     <string name="home_grid_tile_ra_points_label">Points</string>
     <string name="home_grid_tile_ra_unlocks_label">Succès</string>
-    <string name="home_footer_game_resume_game">Reprendre</string>
-    <string name="home_title_running">En cours</string>
-    <string name="home_title_running_in">En cours dans %1$s</string>
-    <string name="home_title_saving">Sauvegarde en cours</string>
-    <string name="home_title_running_with_time">En cours depuis %1$s</string>
     <string name="home_grid_picker_folder_title">Nouveau dossier</string>
     <string name="home_grid_picker_folder_subtitle">Un dossier vide où déposer des tuiles</string>
     <string name="home_grid_picker_auto_folder_title">Dossier automatique</string>
@@ -415,7 +367,6 @@
     <string name="home_columns_last_played_short">Joué %1$s</string>
     <string name="home_columns_previous_game">Jeu précédent</string>
     <string name="home_columns_next_game">Jeu suivant</string>
-    <string name="home_footer_columns_sections">Sections</string>
     <plurals name="home_carousel_play_count">
         <item quantity="one">%1$d partie</item>
         <item quantity="many">%1$d de parties</item>

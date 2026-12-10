@@ -2,6 +2,9 @@ package com.nendo.argosy.ui.quickmenu
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.nendo.argosy.ui.gameoptions.GameOptionsController
+import com.nendo.argosy.ui.gameoptions.buildGameOptions
+import com.nendo.argosy.ui.gameoptions.gameOptionsOpeningFocus
 import com.nendo.argosy.ui.screens.common.DownloadIndicatorSource
 import com.nendo.argosy.ui.screens.common.GameActionsDelegate
 import com.nendo.argosy.ui.screens.home.GameDownloadIndicator
@@ -28,6 +31,8 @@ class QuickMenuViewModel @Inject constructor(
     val uiState: StateFlow<QuickMenuUiState> = _uiState.asStateFlow()
 
     val downloadIndicators: StateFlow<Map<Long, GameDownloadIndicator>> = downloadIndicatorSource.indicators
+
+    val gameOptions = GameOptionsController()
 
     private var hasOpened = false
     private var loadJob: Job? = null
@@ -94,12 +99,14 @@ class QuickMenuViewModel @Inject constructor(
     fun show() {
         val firstOpen = !hasOpened
         hasOpened = true
+        gameOptions.close()
         _uiState.update { it.opened(firstOpen) }
         loadAll(firstOpen)
     }
 
     fun hide() {
         val dismissed = _uiState.value.topNew.dismissedIds
+        gameOptions.close()
         _uiState.update { it.copy(isVisible = false, picker = null, actionsMenu = null) }
         if (dismissed.isNotEmpty()) {
             viewModelScope.launch { loader.saveNotInterested(dismissed) }
@@ -261,19 +268,14 @@ class QuickMenuViewModel @Inject constructor(
     }
 
     fun openActions(game: QuickMenuGameUi) {
-        _uiState.update { state ->
-            state.copy(actionsMenu = GameActionsMenuState(game, state.selectedOrb, gameActionsFor(state.selectedOrb)))
-        }
-    }
-
-    fun moveActionsFocus(delta: Int) {
-        _uiState.update { state ->
-            val menu = state.actionsMenu ?: return@update state
-            state.copy(actionsMenu = menu.copy(focusIndex = (menu.focusIndex + delta).mod(menu.actions.size)))
-        }
+        val menu = GameActionsMenuState(game, _uiState.value.selectedOrb)
+        val context = quickMenuGameOptionsContext(menu)
+        _uiState.update { it.copy(actionsMenu = menu) }
+        gameOptions.open(gameOptionsOpeningFocus(buildGameOptions(context), context))
     }
 
     fun closeActions() {
+        gameOptions.close()
         _uiState.update { it.copy(actionsMenu = null) }
     }
 

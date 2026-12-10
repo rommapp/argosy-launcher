@@ -125,24 +125,18 @@
     <string name="dual_home_hint_carousel_collections">Collections</string>
     <string name="dual_home_hint_carousel_library">Bibliothèque</string>
 
-    <!-- ===== Footer hints on the screen that only describes what the other one has focused ===== -->
-
-    <string name="dual_detail_hint_game_section">Section</string>
     <string name="dual_detail_hint_game_open">Ouvrir</string>
     <string name="dual_detail_hint_game_back">Retour</string>
 
-    <string name="dual_detail_hint_media_grid_library">Bibliothèque</string>
     <string name="dual_detail_hint_media_grid_resume">Reprendre</string>
     <string name="dual_detail_hint_media_grid_options">Options</string>
     <string name="dual_detail_hint_media_grid_play">Lecture</string>
     <string name="dual_detail_hint_media_grid_back">Retour</string>
 
-    <string name="dual_detail_hint_media_info_title">Titre préc./suiv.</string>
     <string name="dual_detail_hint_media_info_season">Saison</string>
     <string name="dual_detail_hint_media_info_watch">Regarder</string>
     <string name="dual_detail_hint_media_info_back">Retour</string>
 
-    <string name="dual_detail_hint_default_section">Section</string>
     <string name="dual_detail_hint_default_favorite">Favori</string>
     <string name="dual_detail_hint_default_options">Options</string>
     <string name="dual_detail_hint_default_play">Jouer</string>

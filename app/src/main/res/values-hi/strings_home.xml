@@ -14,7 +14,6 @@
     <string name="home_footer_grid_stack_play">खेलें</string>
     <string name="home_footer_grid_stack_view_all">सभी देखें</string>
     <string name="home_footer_grid_stack_leave">बाहर निकलें</string>
-    <string name="home_footer_grid_stack_jump">छलांग</string>
 
     <string name="home_footer_media_notice_choose">चुनें</string>
 
@@ -23,15 +22,11 @@
     <string name="home_footer_media_setup_back">वापस</string>
 
     <string name="home_footer_tile_picker_tab">टैब</string>
-    <string name="home_footer_tile_picker_jump">जंप</string>
     <string name="home_footer_tile_picker_search">खोजें</string>
     <string name="home_footer_tile_picker_back">वापस</string>
 
-    <string name="home_footer_editor_level">स्तर</string>
     <string name="home_footer_editor_options">विकल्प</string>
     <string name="home_footer_editor_grid">ग्रिड</string>
-    <string name="home_footer_editor_width">चौड़ाई</string>
-    <string name="home_footer_editor_height">ऊँचाई</string>
     <string name="home_footer_editor_look">रूप</string>
     <string name="home_footer_editor_done">हो गया</string>
     <string name="home_footer_editor_hold_remove">हटाने के लिए दबाए रखें</string>
@@ -120,36 +115,18 @@
     <string name="home_editor_value_backdrop_theme">थीम</string>
     <string name="home_editor_value_music_silent">मौन</string>
 
-    <string name="home_footer_grid_page">पेज</string>
     <string name="home_footer_grid_finished">पूर्ण</string>
     <string name="home_footer_grid_reroll">फिर से चुनें</string>
     <string name="home_footer_grid_ra_browse">उपलब्धियाँ</string>
     <string name="home_footer_grid_swap_screens">स्क्रीन बदलें</string>
     <string name="home_footer_grid_hold_swap_screens">स्क्रीन बदलने के लिए दबाए रखें</string>
 
-    <string name="home_footer_media_section">सेक्शन</string>
     <string name="home_footer_media_refresh">रीफ्रेश</string>
     <string name="home_footer_media_resume">रिज़्यूम</string>
     <string name="home_footer_media_play">प्ले</string>
     <string name="home_footer_media_unfavorite">पसंदीदा हटाएं</string>
-    <string name="home_footer_media_details">विवरण</string>
 
-    <string name="home_footer_game_section">सेक्शन</string>
-    <string name="home_footer_game_install">इंस्टॉल</string>
-    <string name="home_footer_game_play">प्ले</string>
-    <string name="home_footer_game_download">डाउनलोड</string>
-    <string name="home_footer_game_resume_download">फिर से शुरू करें</string>
-    <string name="home_footer_game_queued">कतार में</string>
-    <string name="home_footer_game_downloading">डाउनलोड हो रहा है</string>
-    <string name="home_footer_game_extracting">एक्सट्रैक्ट हो रहा है</string>
-    <string name="home_footer_game_favorite">पसंदीदा</string>
-    <string name="home_footer_game_unfavorite">पसंदीदा हटाएं</string>
-    <string name="home_footer_game_details">विवरण</string>
 
-    <string name="home_footer_viewall_item">गेम</string>
-    <string name="home_footer_viewall_section">सेक्शन</string>
-    <string name="home_footer_viewall_platform">प्लेटफ़ॉर्म</string>
-    <string name="home_footer_viewall_library">लाइब्रेरी</string>
 
     <string name="home_tile_add_title">होम ग्रिड में जोड़ें?</string>
     <string name="home_tile_add_message">%1$s डाउनलोड हो चुका है।</string>
@@ -172,29 +149,9 @@
     <string name="home_empty_message_local">अपने गेम फ़ोल्डर में गेम जोड़ें, फिर सेटिंग्स में उसे स्कैन करें</string>
     <string name="home_empty_sync_hint">लाइब्रेरी सिंक करें</string>
 
-    <string name="home_quick_actions_heading">क्विक एक्शन</string>
-    <string name="home_quick_actions_install">इंस्टॉल</string>
-    <string name="home_quick_actions_play">प्ले</string>
     <string name="home_quick_actions_play_on_screen">स्क्रीन %1$d पर खेलें</string>
-    <string name="home_quick_actions_download">डाउनलोड</string>
     <string name="home_quick_actions_resume_download">फिर से शुरू करें</string>
-    <string name="home_quick_actions_resume_game">फिर से खेलें</string>
-    <string name="home_quick_actions_favorite">पसंदीदा</string>
-    <string name="home_quick_actions_unfavorite">पसंदीदा हटाएं</string>
-    <string name="home_quick_actions_details">विवरण</string>
-    <string name="home_quick_actions_add_to_collection">कलेक्शन में जोड़ें</string>
-    <string name="home_quick_actions_active_variant">सक्रिय वैरिएंट</string>
-    <string name="home_quick_actions_refresh_data">डेटा रीफ्रेश करें</string>
-    <string name="home_quick_actions_resync_platform">प्लेटफ़ॉर्म रीसिंक करें</string>
-    <string name="home_quick_actions_resync_platform_offline">सर्वर ऑफ़लाइन रहने तक उपलब्ध नहीं</string>
-    <string name="home_quick_actions_delete_download">डाउनलोड हटाएं</string>
-    <string name="home_quick_actions_delete_local_game">गेम हटाएं</string>
     <string name="home_quick_actions_remove_from_home">होम से हटाएं</string>
-    <string name="home_quick_actions_remove_from_library">लाइब्रेरी से हटाएं</string>
-    <string name="home_quick_actions_remove_original">मूल फ़ाइल हटाएं</string>
-    <string name="home_quick_actions_hide">छिपाएं</string>
-    <string name="home_quick_actions_move_to_display">डिस्प्ले %1$d पर ले जाएँ</string>
-    <string name="home_quick_actions_close_game">गेम बंद करें</string>
 
     <string name="home_media_empty_next_up_title">आगे कुछ नहीं</string>
     <string name="home_media_empty_next_up_message">एक एपिसोड पूरा करें और अगला यहां दिखेगा।</string>
@@ -292,11 +249,6 @@
 
     <string name="home_grid_tile_ra_points_label">अंक</string>
     <string name="home_grid_tile_ra_unlocks_label">उपलब्धियाँ</string>
-    <string name="home_footer_game_resume_game">फिर से खेलें</string>
-    <string name="home_title_running">चल रहा है</string>
-    <string name="home_title_running_in">%1$s में चल रहा है</string>
-    <string name="home_title_saving">सेव हो रहा है</string>
-    <string name="home_title_running_with_time">%1$s से चल रहा है</string>
     <string name="home_grid_picker_folder_title">नया फ़ोल्डर</string>
     <string name="home_grid_picker_folder_subtitle">टाइलें रखने के लिए एक खाली फ़ोल्डर</string>
     <string name="home_grid_picker_auto_folder_title">ऑटो फ़ोल्डर</string>
@@ -397,7 +349,6 @@
     <string name="home_columns_last_played_short">%1$s खेला</string>
     <string name="home_columns_previous_game">पिछला गेम</string>
     <string name="home_columns_next_game">अगला गेम</string>
-    <string name="home_footer_columns_sections">सेक्शन</string>
     <plurals name="home_carousel_play_count">
         <item quantity="one">%1$d बार खेला</item>
         <item quantity="other">%1$d बार खेला</item>

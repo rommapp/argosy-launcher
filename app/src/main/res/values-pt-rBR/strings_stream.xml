@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="stream_entry_home_menu">Transmitir em %1$s</string>
-    <string name="stream_entry_home_menu_resume">Retomar transmissão</string>
     <string name="stream_entry_library_menu">Transmitir em %1$s</string>
     <string name="stream_entry_library_menu_resume">Retomar transmissão</string>
     <string name="stream_entry_gamedetail_menu">Transmitir em %1$s</string>
@@ -9,7 +7,6 @@
     <string name="stream_entry_gamedetail_primary">Transmitir em %1$s</string>
     <string name="stream_entry_gamedetail_primary_resume">Retomar transmissão</string>
     <string name="stream_gamedetail_options_download">Baixar</string>
-    <string name="stream_home_footer_stream">Transmitir</string>
     <string name="stream_tile_mark_description">Transmitido pelo servidor</string>
     <string name="stream_setting_not_on_device_title">Jogos que não estão neste dispositivo</string>
     <string name="stream_setting_not_on_device_option_download">Baixar</string>

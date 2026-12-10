@@ -1932,7 +1932,6 @@
         <item quantity="one">%d कुंजी</item>
         <item quantity="other">%d कुंजियाँ</item>
     </plurals>
-    <string name="settings_emulator_options_footer_files">फ़ाइलें</string>
     <string name="settings_emulator_options_edit_applying">बदलाव लागू हो रहा है</string>
     <string name="settings_emulator_options_option_blocked">%1$s (%2$s)</string>
     <string name="settings_emulator_options_undo_title">बदलाव पूर्ववत करें</string>
@@ -2443,7 +2442,6 @@
     <!-- ===== Shader picker modal (Settings > components > ShaderPickerModal) ===== -->
 
     <string name="settings_shader_picker_title">शेडर जोड़ें</string>
-    <string name="settings_shader_picker_hint_section">सेक्शन</string>
     <string name="settings_shader_picker_hint_add">जोड़ें</string>
     <string name="settings_shader_picker_hint_cancel">रद्द करें</string>
     <string name="settings_shader_picker_custom_badge">कस्टम</string>

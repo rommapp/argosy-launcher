@@ -29,7 +29,6 @@
     </plurals>
     <string name="music_library_more_albums">+%1$d</string>
     <string name="music_library_offline">ऑफ़लाइन। डाउनलोड किया गया संगीत दिखाया जा रहा है।</string>
-    <string name="music_library_footer_group_by">समूह</string>
     <string name="music_library_footer_flip">एल्बम पलटें</string>
     <string name="music_library_footer_jump">जाएँ</string>
     <string name="music_library_footer_play">चलाएँ</string>

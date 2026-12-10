@@ -70,7 +70,6 @@
     <string name="collections_detail_hint_back">Назад</string>
     <string name="collections_detail_hint_unpin">Открепить</string>
     <string name="collections_detail_hint_pin">Закрепить</string>
-    <string name="collections_detail_hint_jump">Переход</string>
     <string name="collections_detail_hint_swap_screens">Поменять экраны</string>
     <string name="collections_detail_hint_open_hold_options">Открыть, удерживайте для параметров</string>
     <string name="collections_detail_hint_options">Параметры</string>
@@ -103,7 +102,6 @@
     <string name="collections_browser_hint_search">Поиск</string>
     <string name="collections_browser_hint_unpin">Открепить</string>
     <string name="collections_browser_hint_pin">Закрепить</string>
-    <string name="collections_browser_hint_jump">Переход</string>
     <string name="collections_browser_hint_refreshing">Обновление…</string>
     <string name="collections_browser_hint_refresh">Обновить</string>
     <string name="collections_browser_back_description">Назад</string>
@@ -133,7 +131,6 @@
     <string name="collections_category_hint_back">Назад</string>
     <string name="collections_category_hint_unpin">Открепить</string>
     <string name="collections_category_hint_pin">Закрепить</string>
-    <string name="collections_category_hint_jump">Переход</string>
     <string name="collections_category_hint_filter">Фильтр</string>
     <string name="collections_category_active_filters_label">Фильтры:</string>
     <string name="collections_category_empty_filtered_title">Нет игр, подходящих под эти фильтры</string>
@@ -183,7 +180,6 @@
     <string name="downloads_hint_remove">Удалить</string>
     <string name="downloads_hint_cancel">Отмена</string>
     <string name="downloads_hint_clear_finished">Очистить завершённые</string>
-    <string name="downloads_hint_start_all">Запустить все</string>
     <string name="downloads_hint_back">Назад</string>
     <string name="downloads_failed_dialog_title">Ошибка загрузки</string>
     <string name="downloads_failed_dialog_message">Не удалось загрузить \"%1$s\". Что вы хотите сделать?</string>

@@ -166,9 +166,6 @@
          modal. Same word as the search tab's hint, deliberately a separate key. -->
     <string name="library_filter_hint_close_options">Close</string>
 
-    <!-- Button hint under the game list, beside the trigger glyphs. Verb phrase, steps the
-         list to the previous or next platform. -->
-    <string name="library_footer_hint_switch_platform">Switch Platform</string>
     <!-- Footer hint: jump the list to the previous or next letter or date section. -->
     <string name="library_footer_hint_jump_section">Jump Section</string>
     <!-- Button hint while the cursor is on the A-Z rail beside the game list. Verb, moves the
@@ -201,8 +198,6 @@
          swaps the two screens. -->
     <string name="library_footer_hint_quick_menu_hold_swap_screens">Quick Menu, hold to Swap Screens</string>
 
-    <!-- Heading of the quick action menu over the game list. Noun phrase. Caps in English. -->
-    <string name="library_quickmenu_title">QUICK ACTIONS</string>
     <!-- Top entry of the quick action menu when the game is an app that has been downloaded
          but not yet installed. Verb, installs it. -->
     <string name="library_quickmenu_install">Install</string>
@@ -214,7 +209,7 @@
     <string name="library_quickmenu_resume_game">Resume</string>
     <!-- Last entry of the quick action menu when the game is still running in the background.
          Verb phrase, saves and closes the running game. -->
-    <string name="library_quickmenu_close_game">Close game</string>
+    <string name="library_quickmenu_close_game">Close Game</string>
     <!-- Quick action menu entry while the game is still running in the background, on a device
          with more than one screen. %1$d is the number drawn on that screen. Verb: to move the
          running game. -->
@@ -433,15 +428,6 @@
     <string name="library_search_result_kind_series">Series</string>
     <!-- Stands in for the library name of a search result that is a film. Noun. -->
     <string name="library_search_result_kind_movie">Movie</string>
-    <!-- Button hint under the search results, shown only when both kinds matched. The
-         shoulder buttons jump between the two groups; the slash separates the two
-         destinations. -->
-    <string name="library_search_hint_group_jump">Games / Media</string>
-    <!-- Button hint under the search results. Verb, opens the focused result. -->
-    <string name="library_search_hint_select">Select</string>
-    <!-- Button hint under the search results. One button does both: it empties the query
-         while there is one, and leaves the screen once there is not. -->
-    <string name="library_search_hint_back">Back/Clear</string>
     <!-- Count of matches, shown at the end of the search results footer. -->
     <plurals name="library_search_result_count">
         <item quantity="one">%d result</item>

@@ -1,6 +1,5 @@
 <resources>
     <string name="dock_reorder_save_failed">Die Dock-Reihenfolge konnte nicht gespeichert werden. Bitte versuche es erneut.</string>
-    <string name="dock_hint_options">Halten für Optionen</string>
     <string name="dock_reorder_move_left">Nach links verschieben</string>
     <string name="dock_reorder_move_right">Nach rechts verschieben</string>
     <string name="dock_accessibility_label">Dock</string>

@@ -238,7 +238,7 @@
     <string name="setup_done_metadata_done">Up to date</string>
 
     <!-- Game details menu row for a game on this device: pick the right game from IGDB search. -->
-    <string name="gamedetail_more_options_match_game">Match a different game</string>
+    <string name="gamedetail_more_options_match_game">Match a Different Game</string>
     <!-- Title of the search window opened by that row. -->
     <string name="gamedetail_match_title">Match a different game</string>
     <!-- Placeholder of the search field in that window. -->

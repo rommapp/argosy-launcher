@@ -1995,7 +1995,6 @@
         <item quantity="many">%d claves</item>
         <item quantity="other">%d claves</item>
     </plurals>
-    <string name="settings_emulator_options_footer_files">Archivos</string>
     <string name="settings_emulator_options_edit_applying">Aplicando el cambio</string>
     <string name="settings_emulator_options_option_blocked">%1$s (%2$s)</string>
     <string name="settings_emulator_options_undo_title">Deshacer cambio</string>
@@ -2515,7 +2514,6 @@
     <!-- ===== Shader picker modal (Settings > components > ShaderPickerModal) ===== -->
 
     <string name="settings_shader_picker_title">AÑADIR SHADER</string>
-    <string name="settings_shader_picker_hint_section">Sección</string>
     <string name="settings_shader_picker_hint_add">Añadir</string>
     <string name="settings_shader_picker_hint_cancel">Cancelar</string>
     <string name="settings_shader_picker_custom_badge">Personalizado</string>

@@ -368,7 +368,6 @@ data class HomeUiState(
     val serverState: com.nendo.argosy.data.remote.romm.ServerState =
         com.nendo.argosy.data.remote.romm.ServerState.NOT_CONFIGURED,
     val showGameMenu: Boolean = false,
-    val gameMenuFocusIndex: Int = 0,
     val gameMenuDisplays: List<com.nendo.argosy.ui.components.AppLaunchTarget> = emptyList(),
     val gameMenuHasSiblingGroup: Boolean = false,
     val gameMenuStream: com.nendo.argosy.ui.screens.stream.StreamOffer? = null,

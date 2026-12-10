@@ -91,11 +91,6 @@
     <string name="settings_shell_builtinvideo_state_trailing_custom_platform">(personalizado para esta plataforma)</string>
     <string name="settings_shell_builtinvideo_state_trailing_from_global">(desde el global)</string>
 
-    <!-- ===== SettingsFooter.kt (standalone, unused default footer) ===== -->
-
-    <string name="settings_shell_footer_standalone_navigate">Navegar</string>
-    <string name="settings_shell_footer_standalone_select">Seleccionar</string>
-    <string name="settings_shell_footer_standalone_back">Atrás</string>
 
     <!-- ===== SettingsScreen: section header titles ===== -->
 
@@ -349,9 +344,6 @@
 
     <string name="settings_shell_footer_navigate">Navegar</string>
     <string name="settings_shell_footer_navigate_vertical">Navegar</string>
-    <string name="settings_shell_footer_preview_shape">Vista previa de forma</string>
-    <string name="settings_shell_footer_preview_game">Vista previa de juego</string>
-    <string name="settings_shell_footer_shader">Shader</string>
     <string name="settings_shell_footer_reorder">Reordenar</string>
     <string name="settings_shell_footer_adjust_shaderstack">Ajustar</string>
     <string name="settings_shell_footer_reset_shaderstack">Restablecer</string>
@@ -360,13 +352,11 @@
     <string name="settings_shell_footer_add_shaderstack">Añadir</string>
     <string name="settings_shell_footer_shaderstack_move">Mover</string>
     <string name="settings_shell_footer_shaderstack_cancel">Cancelar</string>
-    <string name="settings_shell_footer_platform_builtin">Plataforma</string>
     <string name="settings_shell_footer_reset_to_default_builtinvideo">Restablecer predeterminado</string>
     <string name="settings_shell_footer_reset_to_default_storage">Restablecer predeterminado</string>
     <string name="settings_shell_footer_reset_to_default_thememusic">Restablecer predeterminado</string>
     <string name="settings_shell_footer_sample">Muestra</string>
     <string name="settings_shell_footer_reset_to_default_themesounds">Restablecer predeterminado</string>
-    <string name="settings_shell_footer_platform_coreoptions">Plataforma</string>
     <string name="settings_shell_footer_reset_to_default_coreoptions">Restablecer predeterminado</string>
     <string name="settings_shell_footer_force_sync">Forzar sincronización</string>
     <string name="settings_shell_footer_folders_scan">Carpetas / Escanear</string>
@@ -374,20 +364,16 @@
     <string name="settings_shell_footer_refresh">Actualizar</string>
     <string name="settings_shell_footer_sort">Ordenar</string>
     <string name="settings_shell_footer_category">Categoría</string>
-    <string name="settings_shell_footer_main_group">Sección</string>
     <string name="settings_shell_footer_delete">Eliminar</string>
     <string name="settings_shell_footer_adjust_platformdetail">Ajustar</string>
     <string name="settings_shell_footer_update_emulator">Actualizar emulador</string>
     <string name="settings_shell_footer_reset_platformdetail">Restablecer</string>
-    <string name="settings_shell_footer_launch_targets_screen">Pantalla</string>
     <string name="settings_shell_footer_launch_targets_reset">Restablecer</string>
     <string name="settings_shell_footer_network_forget">Mantén para olvidar</string>
-    <string name="settings_shell_footer_network_group">Sección</string>
     <string name="settings_shell_footer_toggle_label">Alternar</string>
     <string name="settings_shell_footer_open_label">Abrir</string>
     <string name="settings_shell_footer_select_label">Seleccionar</string>
     <string name="settings_shell_footer_select_default">Seleccionar</string>
-    <string name="settings_shell_footer_display">Mostrar</string>
     <string name="settings_shell_footer_enable">Activar</string>
     <string name="settings_shell_footer_platforms_reorder">Reordenar</string>
     <string name="settings_shell_footer_platforms_move">Mover</string>
@@ -397,7 +383,6 @@
     <string name="settings_shell_footer_reset_builtincontrols_override">Restablecer</string>
     <string name="settings_shell_footer_reset_builtinsaves_override">Restablecer</string>
     <string name="settings_shell_footer_back">Atrás</string>
-    <string name="settings_shell_footer_local_only_location">Ubicación</string>
     <string name="settings_shell_footer_unassign_shortcut">Quitar</string>
     <string name="settings_shell_footer_reset_system_combo">Restablecer</string>
 

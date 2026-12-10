@@ -75,7 +75,6 @@
     <string name="library_filter_hint_select">Auswählen</string>
     <string name="library_filter_hint_close_options">Schließen</string>
 
-    <string name="library_footer_hint_switch_platform">Plattform wechseln</string>
     <string name="library_footer_hint_jump_section">Abschnitt springen</string>
     <string name="library_footer_hint_rail_jump">Springen</string>
     <string name="library_footer_hint_rail_back">Zurück</string>
@@ -89,7 +88,6 @@
     <string name="library_footer_hint_quick_menu">Schnellmenü</string>
     <string name="library_footer_hint_quick_menu_hold_swap_screens">Schnellmenü, halten für Bildschirme tauschen</string>
 
-    <string name="library_quickmenu_title">SCHNELLAKTIONEN</string>
     <string name="library_quickmenu_install">Installieren</string>
     <string name="library_quickmenu_play">Spielen</string>
     <string name="library_quickmenu_download">Herunterladen</string>
@@ -181,9 +179,6 @@
     <string name="library_search_history_heading">Letzte Suchen</string>
     <string name="library_search_result_kind_series">Serie</string>
     <string name="library_search_result_kind_movie">Film</string>
-    <string name="library_search_hint_group_jump">Spiele / Medien</string>
-    <string name="library_search_hint_select">Auswählen</string>
-    <string name="library_search_hint_back">Zurück/Leeren</string>
     <plurals name="library_search_result_count">
         <item quantity="one">%d Ergebnis</item>
         <item quantity="other">%d Ergebnisse</item>

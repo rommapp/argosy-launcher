@@ -117,22 +117,18 @@
     <string name="dual_home_hint_carousel_collections">Коллекции</string>
     <string name="dual_home_hint_carousel_library">Библиотека</string>
 
-    <string name="dual_detail_hint_game_section">Раздел</string>
     <string name="dual_detail_hint_game_open">Открыть</string>
     <string name="dual_detail_hint_game_back">Назад</string>
 
-    <string name="dual_detail_hint_media_grid_library">Библиотека</string>
     <string name="dual_detail_hint_media_grid_resume">Продолжить</string>
     <string name="dual_detail_hint_media_grid_options">Параметры</string>
     <string name="dual_detail_hint_media_grid_play">Воспроизвести</string>
     <string name="dual_detail_hint_media_grid_back">Назад</string>
 
-    <string name="dual_detail_hint_media_info_title">Пред./След.</string>
     <string name="dual_detail_hint_media_info_season">Сезон</string>
     <string name="dual_detail_hint_media_info_watch">Смотреть</string>
     <string name="dual_detail_hint_media_info_back">Назад</string>
 
-    <string name="dual_detail_hint_default_section">Раздел</string>
     <string name="dual_detail_hint_default_favorite">В избранное</string>
     <string name="dual_detail_hint_default_options">Параметры</string>
     <string name="dual_detail_hint_default_play">Играть</string>

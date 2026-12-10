@@ -1,6 +1,5 @@
 <resources>
     <string name="dock_reorder_save_failed">無法儲存停駐列順序。請重試。</string>
-    <string name="dock_hint_options">長按查看選項</string>
     <string name="dock_reorder_move_left">向左移動</string>
     <string name="dock_reorder_move_right">向右移動</string>
     <string name="dock_accessibility_label">停駐列</string>

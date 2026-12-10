@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_options_group_running">Läuft</string>
+    <string name="game_options_group_play">Spielen</string>
+    <string name="game_options_group_saves">Spielstände</string>
+    <string name="game_options_group_this_game">Dieses Spiel</string>
+    <string name="game_options_group_game_data">Spieldaten</string>
+    <string name="game_options_group_remove">Entfernen</string>
+    <string name="game_options_group_home">Startseite</string>
+    <string name="game_options_edit_home">Startseite bearbeiten</string>
+</resources>

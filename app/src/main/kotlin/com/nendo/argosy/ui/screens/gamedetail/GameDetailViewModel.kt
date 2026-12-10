@@ -38,6 +38,8 @@ import com.nendo.argosy.ui.screens.gamedetail.components.SaveStatusEvent
 import com.nendo.argosy.ui.screens.gamedetail.components.SaveStatusInfo
 import com.nendo.argosy.domain.usecase.cache.RepairImageCacheUseCase
 import com.nendo.argosy.domain.usecase.game.ConfigureEmulatorUseCase
+import com.nendo.argosy.ui.gameoptions.GameOptionRow
+import com.nendo.argosy.ui.gameoptions.GameOptionsController
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.SoundFeedbackManager
@@ -334,7 +336,6 @@ class GameDetailViewModel @Inject constructor(
         viewModelScope.launch {
             preferencesRepository.userPreferences.collect { prefs ->
                 pickerModalDelegate.menuWrapMode = prefs.menuWrapMode
-                moreOptionsDelegate.menuWrapMode = prefs.menuWrapMode
                 perGameSettingsDelegate.menuWrapMode = prefs.menuWrapMode
             }
         }
@@ -469,7 +470,6 @@ class GameDetailViewModel @Inject constructor(
                 _uiState.update {
                     it.copy(
                         showMoreOptions = moState.showMoreOptions,
-                        moreOptionsFocusIndex = moState.moreOptionsFocusIndex,
                         launchDisplayIndex = moState.launchDisplayIndex
                     )
                 }
@@ -1418,11 +1418,28 @@ class GameDetailViewModel @Inject constructor(
 
     // --- More Options delegate forwarding ---
 
+    val moreOptions: GameOptionsController get() = moreOptionsDelegate.options
+
     fun toggleMoreOptions() {
         val opening = !_uiState.value.showMoreOptions
         val targets = if (opening) launchDisplayTargets() else emptyList()
         _uiState.update { it.copy(launchDisplayNumbers = targets.map { target -> target.number }) }
         moreOptionsDelegate.toggleMoreOptions()
+    }
+
+    fun closeMoreOptions() {
+        if (_uiState.value.showMoreOptions) toggleMoreOptions()
+    }
+
+    fun runMoreOption(
+        row: GameOptionRow,
+        onBack: () -> Unit,
+        onNavigateToPlatformSettings: (Long) -> Unit
+    ): InputResult {
+        val action = row.moreOptionAction()
+        if (action == null || !row.isEnabled) return InputResult.handled(SoundType.SILENT)
+        handleMoreOptionAction(action, onBack, onNavigateToPlatformSettings)
+        return InputResult.HANDLED
     }
 
     private fun showLaunchDisplayNumbers(show: Boolean) {
@@ -1432,32 +1449,6 @@ class GameDetailViewModel @Inject constructor(
         } else {
             dsm.hideScreenNumbers()
         }
-    }
-
-    private fun moreOptionsContext(): MoreOptionsContext {
-        val state = _uiState.value
-        return MoreOptionsContext(
-            isDownloaded = state.downloadStatus == GameDownloadStatus.DOWNLOADED,
-            playableWithoutFile = state.playableWithoutFile,
-            isRommGame = state.game?.isRommGame == true,
-            isLocalOnly = state.game?.isLocalOnly == true,
-            isAndroidApp = state.game?.isAndroidApp == true,
-            isSteamGame = state.game?.isSteamGame == true,
-            canRemoveFromLibrary = state.game?.canRemoveFromLibrary == true,
-            canManageSaves = state.game?.canManageSaves == true,
-            canManageStates = state.game?.canManageStates == true,
-            hasSteamBackups = steamBackupsDelegate.state.value.isAvailable,
-            isMultiDisc = state.game?.isMultiDisc == true,
-            hasVariants = state.hasVariants,
-            hasSiblingGroup = state.hasSiblingGroup,
-            hasUpdates = state.updateFiles.isNotEmpty() || state.dlcFiles.isNotEmpty(),
-            hasManageableFiles = state.hasManageableFiles,
-            platformSlug = state.game?.platformSlug,
-            launchDisplayCount = state.launchDisplayNumbers.size,
-            offersDownload = state.stream?.leads == true,
-            hasMusic = state.hasGameMusic,
-            canRemoveOriginal = state.canRemoveOriginal
-        )
     }
 
     private fun launchDisplayTargets(): List<com.nendo.argosy.util.AttachedScreen> =
@@ -1493,9 +1484,6 @@ class GameDetailViewModel @Inject constructor(
 
     fun cycleDocumentHighlightColor(firstLine: Int) = documentReaderController.cycleHighlightColor(firstLine)
 
-    private fun isLaunchDisplayRowFocused(): Boolean =
-        moreOptionsDelegate.resolveOptionAction(moreOptionsContext()) == MoreOptionAction.LaunchOnDisplay
-
     fun cycleLaunchDisplay(delta: Int) {
         moreOptionsDelegate.cycleLaunchDisplay(delta, _uiState.value.launchDisplayNumbers.size)
     }
@@ -1516,10 +1504,6 @@ class GameDetailViewModel @Inject constructor(
         )
     }
 
-    fun moveOptionsFocus(delta: Int) {
-        moreOptionsDelegate.moveOptionsFocus(delta, moreOptionsContext())
-    }
-
     fun handleMoreOptionAction(
         action: MoreOptionAction,
         onBack: () -> Unit,
@@ -1527,6 +1511,18 @@ class GameDetailViewModel @Inject constructor(
     ) {
         val isAndroidApp = _uiState.value.game?.isAndroidApp == true
         when (action) {
+            MoreOptionAction.Resume -> {
+                toggleMoreOptions()
+                primaryAction()
+            }
+            is MoreOptionAction.MoveToDisplay -> {
+                moveRunningGame(action.slot)
+                toggleMoreOptions()
+            }
+            MoreOptionAction.CloseGame -> {
+                requestCloseRunningGame()
+                toggleMoreOptions()
+            }
             MoreOptionAction.Download -> {
                 toggleMoreOptions()
                 promptOrDownload()
@@ -1614,19 +1610,6 @@ class GameDetailViewModel @Inject constructor(
                     }
                 }
             }
-        }
-    }
-
-    fun confirmOptionSelection(
-        onBack: () -> Unit,
-        onNavigateToPlatformSettings: (Long) -> Unit = {}
-    ) {
-        val state = _uiState.value
-        val action = moreOptionsDelegate.resolveOptionAction(moreOptionsContext())
-        if (action != null) {
-            handleMoreOptionAction(action, onBack, onNavigateToPlatformSettings)
-        } else {
-            toggleMoreOptions()
         }
     }
 
@@ -2851,7 +2834,7 @@ class GameDetailViewModel @Inject constructor(
                 }
                 state.showRatingsStatusMenu -> { changeRatingsStatusFocus(direction); InputResult.HANDLED }
                 state.showPlayOptions -> { movePlayOptionsFocus(direction); InputResult.HANDLED }
-                state.showMoreOptions -> { moveOptionsFocus(direction); InputResult.HANDLED }
+                state.showMoreOptions -> InputResult.HANDLED
                 state.showAchievementList -> { moveAchievementListFocus(direction); InputResult.HANDLED }
                 state.showReviewList -> { moveReviewListFocus(direction); InputResult.HANDLED }
                 else -> if (onBase()) InputResult.HANDLED else InputResult.UNHANDLED
@@ -2898,10 +2881,7 @@ class GameDetailViewModel @Inject constructor(
                     }
                     return InputResult.HANDLED
                 }
-                state.showMoreOptions -> {
-                    if (isLaunchDisplayRowFocused()) cycleLaunchDisplay(-1)
-                    return InputResult.HANDLED
-                }
+                state.showMoreOptions -> return InputResult.HANDLED
                 state.showAddToCollectionModal || state.showRatingsStatusMenu || state.showPlayOptions || pickerState.hasAnyPickerOpen || state.showMissingDiscPrompt -> return InputResult.HANDLED
                 else -> { onSectionLeft(); return InputResult.HANDLED }
             }
@@ -2939,10 +2919,7 @@ class GameDetailViewModel @Inject constructor(
                     }
                     return InputResult.HANDLED
                 }
-                state.showMoreOptions -> {
-                    if (isLaunchDisplayRowFocused()) cycleLaunchDisplay(1)
-                    return InputResult.HANDLED
-                }
+                state.showMoreOptions -> return InputResult.HANDLED
                 state.showAddToCollectionModal || state.showRatingsStatusMenu || state.showPlayOptions || pickerState.hasAnyPickerOpen || state.showMissingDiscPrompt -> return InputResult.HANDLED
                 else -> { onSectionRight(); return InputResult.HANDLED }
             }
@@ -3031,7 +3008,7 @@ class GameDetailViewModel @Inject constructor(
                 state.showAddToCollectionModal -> confirmCollectionSelection()
                 state.showRatingsStatusMenu -> confirmRatingsStatusSelection()
                 state.showPlayOptions -> confirmPlayOptionSelection()
-                state.showMoreOptions -> confirmOptionSelection(onBack, onNavigateToPlatformSettings)
+                state.showMoreOptions -> Unit
                 menuLayout.itemAtFocusIndex(state.menuFocusIndex, menuLayoutState()) == MenuItem.RelatedGames ->
                     focusedRelatedGameId()?.let(onNavigateToGame)
                 else -> executeMenuAction()

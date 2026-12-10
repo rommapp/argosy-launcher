@@ -996,30 +996,15 @@ private fun GameDetailModals(
     val pickerState by viewModel.pickerModalDelegate.state.collectAsState()
     val steamBackupsState by viewModel.steamBackupsDelegate.state.collectAsState()
 
-    AnimatedVisibility(
-        visible = uiState.showMoreOptions,
-        enter = fadeIn(),
-        exit = fadeOut()
-    ) {
-        MoreOptionsModal(
-            game = game,
-            focusIndex = uiState.moreOptionsFocusIndex,
-            isDownloaded = uiState.downloadStatus == GameDownloadStatus.DOWNLOADED,
-            playableWithoutFile = uiState.playableWithoutFile,
-            hasVariants = uiState.hasVariants,
-            hasSiblingGroup = uiState.hasSiblingGroup,
-            updateCount = uiState.updateFiles.size + uiState.dlcFiles.size,
-            hasManageableFiles = uiState.hasManageableFiles,
-            launchDisplayNumbers = uiState.launchDisplayNumbers,
-            launchDisplayIndex = uiState.launchDisplayIndex,
-            offersDownload = uiState.stream?.leads == true,
-            hasMusic = uiState.hasGameMusic,
-            canRemoveOriginal = uiState.canRemoveOriginal,
-            hasSteamBackups = steamBackupsState.isAvailable,
-            onAction = { action -> viewModel.handleMoreOptionAction(action, onBack, onNavigateToPlatformSettings) },
-            onDismiss = viewModel::toggleMoreOptions
-        )
-    }
+    MoreOptionsModal(
+        uiState = uiState,
+        controller = viewModel.moreOptions,
+        hasSteamBackups = steamBackupsState.isAvailable,
+        wrapMode = { viewModel.menuWrapMode },
+        onAction = { row -> viewModel.runMoreOption(row, onBack, onNavigateToPlatformSettings) },
+        onCycleLaunchDisplay = viewModel::cycleLaunchDisplay,
+        onDismiss = viewModel::closeMoreOptions
+    )
 
     if (steamBackupsState.visible) {
         com.nendo.argosy.ui.screens.gamedetail.modals.SteamBackupsModal(

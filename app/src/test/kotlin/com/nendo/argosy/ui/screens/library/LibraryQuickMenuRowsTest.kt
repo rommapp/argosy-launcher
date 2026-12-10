@@ -1,13 +1,27 @@
 package com.nendo.argosy.ui.screens.library
 
+import com.nendo.argosy.R
 import com.nendo.argosy.data.model.GameSource
+import com.nendo.argosy.data.remote.romm.ServerState
+import com.nendo.argosy.ui.gameoptions.GameOptionId
+import com.nendo.argosy.ui.gameoptions.GameOptionRow
+import com.nendo.argosy.ui.gameoptions.buildGameOptions
+import com.nendo.argosy.ui.gameoptions.gameOptionsOpeningFocus
+import com.nendo.argosy.ui.screens.stream.StreamOffer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class LibraryQuickMenuRowsTest {
 
-    private fun game(isDownloaded: Boolean = false, canRemoveFromLibrary: Boolean = false) = LibraryGameUi(
+    private fun game(
+        isDownloaded: Boolean = false,
+        canRemoveFromLibrary: Boolean = false,
+        isAndroidApp: Boolean = false,
+        isHidden: Boolean = false,
+        source: GameSource = GameSource.ROMM_REMOTE
+    ) = LibraryGameUi(
         id = 1,
         title = "Game",
         sortTitle = "game",
@@ -15,122 +29,139 @@ class LibraryQuickMenuRowsTest {
         platformSlug = "snes",
         platformDisplayName = "SNES",
         coverPath = null,
-        source = GameSource.ROMM_REMOTE,
+        source = source,
         isFavorite = false,
         isDownloaded = isDownloaded,
-        isRommGame = true,
+        isRommGame = !isAndroidApp,
         canRemoveFromLibrary = canRemoveFromLibrary,
-        isAndroidApp = false,
+        isAndroidApp = isAndroidApp,
         emulatorName = null,
+        isHidden = isHidden,
         listDetails = com.nendo.argosy.ui.common.GameListDetails()
     )
 
+    private fun rows(
+        game: LibraryGameUi = game(),
+        isCustomGridHome: Boolean = false,
+        hasSiblingGroup: Boolean = false,
+        serverState: ServerState = ServerState.ONLINE,
+        moveTargetScreens: List<Int>? = null,
+        stream: StreamOffer? = null
+    ): List<GameOptionRow> = buildGameOptions(
+        libraryGameOptionsContext(game, isCustomGridHome, hasSiblingGroup, serverState, moveTargetScreens, stream)
+    )
+
+    private fun ids(rows: List<GameOptionRow>) = rows.map { it.id }
+
     @Test
     fun `the active variant row is hidden for a single-member group`() {
-        val rows = libraryQuickMenuRows(game(), isCustomGridHome = false, hasSiblingGroup = false)
-
-        assertFalse(rows.contains(LibraryQuickMenuRow.ACTIVE_VARIANT))
+        assertFalse(ids(rows()).contains(GameOptionId.ACTIVE_VARIANT))
     }
 
     @Test
-    fun `the active variant row follows the collection rows and precedes refresh`() {
-        val rows = libraryQuickMenuRows(game(), isCustomGridHome = true, hasSiblingGroup = true)
-
+    fun `a game not on the device lists every row the library offers, in order`() {
         assertEquals(
             listOf(
-                LibraryQuickMenuRow.PRIMARY,
-                LibraryQuickMenuRow.FAVORITE,
-                LibraryQuickMenuRow.DETAILS,
-                LibraryQuickMenuRow.ADD_TO_COLLECTION,
-                LibraryQuickMenuRow.ADD_TO_GRID,
-                LibraryQuickMenuRow.ACTIVE_VARIANT,
-                LibraryQuickMenuRow.REFRESH,
-                LibraryQuickMenuRow.RESYNC_PLATFORM,
-                LibraryQuickMenuRow.HIDE
+                GameOptionId.PLAY,
+                GameOptionId.DETAILS,
+                GameOptionId.FAVORITE,
+                GameOptionId.ADD_TO_COLLECTION,
+                GameOptionId.ADD_TO_HOME_GRID,
+                GameOptionId.ACTIVE_VARIANT,
+                GameOptionId.REFRESH_DATA,
+                GameOptionId.RESYNC_PLATFORM,
+                GameOptionId.HIDE
             ),
-            rows
+            ids(rows(isCustomGridHome = true, hasSiblingGroup = true))
         )
     }
 
     @Test
-    fun `the row list keeps the order the menu had before the active variant row`() {
-        val rows = libraryQuickMenuRows(game(isDownloaded = true), isCustomGridHome = false, hasSiblingGroup = false)
-
+    fun `a downloaded game adds delete before hide`() {
         assertEquals(
             listOf(
-                LibraryQuickMenuRow.PRIMARY,
-                LibraryQuickMenuRow.FAVORITE,
-                LibraryQuickMenuRow.DETAILS,
-                LibraryQuickMenuRow.ADD_TO_COLLECTION,
-                LibraryQuickMenuRow.REFRESH,
-                LibraryQuickMenuRow.RESYNC_PLATFORM,
-                LibraryQuickMenuRow.DELETE,
-                LibraryQuickMenuRow.HIDE
+                GameOptionId.PLAY,
+                GameOptionId.DETAILS,
+                GameOptionId.FAVORITE,
+                GameOptionId.ADD_TO_COLLECTION,
+                GameOptionId.REFRESH_DATA,
+                GameOptionId.RESYNC_PLATFORM,
+                GameOptionId.DELETE,
+                GameOptionId.HIDE
             ),
-            rows
+            ids(rows(game(isDownloaded = true)))
         )
     }
 
     @Test
     fun `a removable game offers remove from library just before hide`() {
-        val rows = libraryQuickMenuRows(game(canRemoveFromLibrary = true), isCustomGridHome = false, hasSiblingGroup = false)
+        val rows = ids(rows(game(canRemoveFromLibrary = true)))
 
-        assertEquals(LibraryQuickMenuRow.REMOVE_FROM_LIBRARY, rows[rows.lastIndex - 1])
-        assertEquals(LibraryQuickMenuRow.HIDE, rows.last())
+        assertEquals(GameOptionId.REMOVE_FROM_LIBRARY, rows[rows.lastIndex - 1])
+        assertEquals(GameOptionId.HIDE, rows.last())
+        assertFalse(ids(rows()).contains(GameOptionId.REMOVE_FROM_LIBRARY))
     }
 
     @Test
-    fun `a streamable game offers the stream row right after download`() {
-        val rows = libraryQuickMenuRows(game(), isCustomGridHome = false, hasSiblingGroup = false, streamable = true)
+    fun `a streamable game offers the stream row after details`() {
+        val offer = StreamOffer(containerLabel = "Box", isLive = false)
 
-        assertEquals(listOf(LibraryQuickMenuRow.PRIMARY, LibraryQuickMenuRow.STREAM), rows.take(2))
-        assertFalse(libraryQuickMenuRows(game(), isCustomGridHome = false, hasSiblingGroup = false).contains(LibraryQuickMenuRow.STREAM))
+        assertEquals(
+            listOf(GameOptionId.PLAY, GameOptionId.DETAILS, GameOptionId.STREAM),
+            ids(rows(stream = offer)).take(3)
+        )
+        assertFalse(ids(rows()).contains(GameOptionId.STREAM))
     }
 
     @Test
     fun `stream mode puts the stream row on top and download second`() {
-        val rows = libraryQuickMenuRows(
-            game(),
-            isCustomGridHome = false,
-            hasSiblingGroup = false,
-            streamable = true,
-            streamLeads = true
-        )
+        val rows = ids(rows(stream = StreamOffer(containerLabel = "Box", isLive = false, leads = true)))
 
-        assertEquals(listOf(LibraryQuickMenuRow.STREAM, LibraryQuickMenuRow.PRIMARY), rows.take(2))
-        assertEquals(1, rows.count { it == LibraryQuickMenuRow.STREAM })
+        assertEquals(listOf(GameOptionId.STREAM, GameOptionId.DOWNLOAD), rows.take(2))
+        assertEquals(1, rows.count { it == GameOptionId.STREAM })
     }
 
     @Test
-    fun `stream mode without a container keeps download alone on top`() {
-        val rows = libraryQuickMenuRows(
-            game(),
-            isCustomGridHome = false,
-            hasSiblingGroup = false,
-            streamable = false,
-            streamLeads = true
-        )
-
-        assertEquals(LibraryQuickMenuRow.PRIMARY, rows.first())
-        assertFalse(rows.contains(LibraryQuickMenuRow.STREAM))
+    fun `resync platform needs a configured server and an online one to run`() {
+        assertFalse(ids(rows(serverState = ServerState.NOT_CONFIGURED)).contains(GameOptionId.RESYNC_PLATFORM))
+        assertTrue(rows().single { it.id == GameOptionId.RESYNC_PLATFORM }.isEnabled)
+        val configuredOffline = ServerState.entries.first { it.isConfigured && it != ServerState.ONLINE }
+        assertFalse(rows(serverState = configuredOffline).single { it.id == GameOptionId.RESYNC_PLATFORM }.isEnabled)
     }
 
     @Test
-    fun `resync platform is not offered without a configured server`() {
-        val rows = libraryQuickMenuRows(
-            game(),
-            isCustomGridHome = false,
-            hasSiblingGroup = false,
-            serverConfigured = false
-        )
+    fun `a running game leads with resume, its move targets and close`() {
+        val rows = rows(game(isDownloaded = true), moveTargetScreens = listOf(2))
 
-        assertFalse(rows.contains(LibraryQuickMenuRow.RESYNC_PLATFORM))
+        assertEquals(
+            listOf(GameOptionId.RESUME, GameOptionId.MOVE_TO_DISPLAY, GameOptionId.CLOSE_GAME, GameOptionId.DETAILS),
+            ids(rows).take(4)
+        )
+        assertFalse(ids(rows(game(isDownloaded = true))).contains(GameOptionId.CLOSE_GAME))
     }
 
     @Test
-    fun `a game that is not removable never offers remove from library`() {
-        val rows = libraryQuickMenuRows(game(), isCustomGridHome = false, hasSiblingGroup = false)
+    fun `an installed android app uninstalls and a local game is deleted outright`() {
+        val app = rows(game(isDownloaded = true, isAndroidApp = true, source = GameSource.ANDROID_APP))
+        val local = rows(game(isDownloaded = true, source = GameSource.LOCAL_ONLY))
 
-        assertFalse(rows.contains(LibraryQuickMenuRow.REMOVE_FROM_LIBRARY))
+        assertEquals(R.string.library_quickmenu_uninstall, app.single { it.id == GameOptionId.DELETE }.label.res)
+        assertEquals(R.string.library_quickmenu_delete_local_game, local.single { it.id == GameOptionId.DELETE }.label.res)
+    }
+
+    @Test
+    fun `a hidden game offers show in place of hide`() {
+        val rows = ids(rows(game(isHidden = true)))
+
+        assertEquals(GameOptionId.SHOW, rows.last())
+        assertFalse(rows.contains(GameOptionId.HIDE))
+    }
+
+    @Test
+    fun `the menu opens on the play row`() {
+        val context = libraryGameOptionsContext(game(isDownloaded = true), false, false, ServerState.ONLINE)
+        val rows = buildGameOptions(context)
+
+        assertEquals(GameOptionId.PLAY, rows[gameOptionsOpeningFocus(rows, context)].id)
     }
 }

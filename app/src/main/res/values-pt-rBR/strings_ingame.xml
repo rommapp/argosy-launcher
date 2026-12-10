@@ -186,14 +186,6 @@
     <string name="ingame_settings_tab_video">Vídeo</string>
     <string name="ingame_settings_tab_controls">Controles</string>
     <string name="ingame_settings_tab_core_options">Opções do Core</string>
-    <string name="ingame_settings_footer_tab">Aba</string>
-    <string name="ingame_settings_footer_video_adjust">Ajustar</string>
-    <string name="ingame_settings_footer_video_select">Selecionar</string>
-    <string name="ingame_settings_footer_controls_adjust">Ajustar</string>
-    <string name="ingame_settings_footer_controls_select">Selecionar</string>
-    <string name="ingame_settings_footer_core_options_adjust">Ajustar</string>
-    <string name="ingame_settings_footer_core_options_select">Selecionar</string>
-    <string name="ingame_settings_footer_back">Voltar</string>
     <string name="ingame_settings_header_controllers">Controladores</string>
     <string name="ingame_settings_header_sticks">Sticks analógicos</string>
     <string name="ingame_settings_header_hotkeys">Atalhos</string>
@@ -268,11 +260,9 @@
     <string name="ingame_frame_footer_cancel">Cancelar</string>
     <string name="ingame_frame_adjust_title">Ajustar tela</string>
     <string name="ingame_frame_footer_move">Mover</string>
-    <string name="ingame_frame_footer_zoom">Zoom</string>
     <string name="ingame_frame_footer_adjust">Ajustar</string>
     <string name="ingame_frame_footer_reset">Redefinir</string>
     <string name="ingame_frame_footer_done">Concluir</string>
-    <string name="ingame_shader_footer_shader">Shader</string>
     <string name="ingame_shader_footer_reorder">Reorganizar</string>
     <string name="ingame_shader_footer_move">Mover</string>
     <string name="ingame_shader_footer_cancel">Cancelar</string>
@@ -301,7 +291,6 @@
     <string name="ingame_cheats_footer_filter">Filtrar</string>
     <string name="ingame_cheats_footer_adjust">Ajustar</string>
     <string name="ingame_cheats_footer_reset">Redefinir</string>
-    <string name="ingame_cheats_footer_tab">Tab</string>
     <string name="ingame_cheats_footer_back">Voltar</string>
     <string name="ingame_cheats_loading">Escaneando a memória...</string>
     <string name="ingame_cheats_variant_picker_title">Múltiplas versões disponíveis</string>

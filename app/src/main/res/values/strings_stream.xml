@@ -10,14 +10,10 @@
       %1$s in the "Stream on" strings is the name a RomM admin gave the server box; never translate it.
     -->
 
-    <!-- Home hold-A game menu row beside Download. %1$s is the server box's name. -->
-    <string name="stream_entry_home_menu">Stream on %1$s</string>
-    <!-- Home hold-A game menu row while this game's stream is already running. -->
-    <string name="stream_entry_home_menu_resume">Resume stream</string>
     <!-- Library hold-A game menu row beside Download. %1$s is the server box's name. -->
     <string name="stream_entry_library_menu">Stream on %1$s</string>
     <!-- Library hold-A game menu row while this game's stream is already running. -->
-    <string name="stream_entry_library_menu_resume">Resume stream</string>
+    <string name="stream_entry_library_menu_resume">Resume Stream</string>
     <!-- Game details menu row under Download. %1$s is the server box's name. -->
     <string name="stream_entry_gamedetail_menu">Stream on %1$s</string>
     <!-- Game details menu row while this game's stream is already running. -->
@@ -28,8 +24,6 @@
     <string name="stream_entry_gamedetail_primary_resume">Resume stream</string>
     <!-- Game details Options menu row that downloads the game when streaming is the primary action. Verb. -->
     <string name="stream_gamedetail_options_download">Download</string>
-    <!-- Home footer label for the confirm button on a game that streams. Verb. -->
-    <string name="stream_home_footer_stream">Stream</string>
     <!-- Accessibility description of the mark on a game tile that streams from the server. -->
     <string name="stream_tile_mark_description">Streams from the server</string>
     <!-- RomM settings row: what selecting a game that is not downloaded does. -->

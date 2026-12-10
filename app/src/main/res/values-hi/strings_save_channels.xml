@@ -86,7 +86,6 @@
     <string name="save_channels_timeline_load_failed">चैनल लोड नहीं हो सके</string>
     <string name="save_channels_timeline_no_channels">अभी तक कोई चैनल नहीं</string>
     <string name="save_channels_timeline_floater_id">#%1$d</string>
-    <string name="save_channels_timeline_footer_jump">जंप</string>
     <string name="save_channels_timeline_footer_channel">चैनल</string>
     <string name="save_channels_timeline_notice_history_failed">पुरानी सेव लोड नहीं हो सकीं</string>
 

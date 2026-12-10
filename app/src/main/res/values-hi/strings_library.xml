@@ -75,7 +75,6 @@
     <string name="library_filter_hint_select">चुनें</string>
     <string name="library_filter_hint_close_options">बंद करें</string>
 
-    <string name="library_footer_hint_switch_platform">प्लेटफ़ॉर्म बदलें</string>
     <string name="library_footer_hint_jump_section">सेक्शन पर जाएं</string>
     <string name="library_footer_hint_rail_jump">जाएं</string>
     <string name="library_footer_hint_rail_back">वापस</string>
@@ -89,7 +88,6 @@
     <string name="library_footer_hint_quick_menu">क्विक मेन्यू</string>
     <string name="library_footer_hint_quick_menu_hold_swap_screens">क्विक मेन्यू, स्क्रीन बदलने के लिए दबाए रखें</string>
 
-    <string name="library_quickmenu_title">क्विक एक्शन</string>
     <string name="library_quickmenu_install">इंस्टॉल</string>
     <string name="library_quickmenu_play">प्ले</string>
     <string name="library_quickmenu_download">डाउनलोड</string>
@@ -181,9 +179,6 @@
     <string name="library_search_history_heading">हाल की खोजें</string>
     <string name="library_search_result_kind_series">सीरीज़</string>
     <string name="library_search_result_kind_movie">मूवी</string>
-    <string name="library_search_hint_group_jump">गेम / मीडिया</string>
-    <string name="library_search_hint_select">चुनें</string>
-    <string name="library_search_hint_back">वापस/साफ़ करें</string>
     <plurals name="library_search_result_count">
         <item quantity="one">%d परिणाम</item>
         <item quantity="other">%d परिणाम</item>

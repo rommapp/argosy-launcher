@@ -50,7 +50,6 @@
     <string name="gamedetail_menu_options_compact_description">Параметры</string>
     <string name="gamedetail_menu_options_row_description">Параметры</string>
 
-    <string name="gamedetail_footer_prev_next_game">Пред./След. игра</string>
     <string name="gamedetail_footer_section_scroll">Прокрутка</string>
 
     <string name="gamedetail_footer_play_syncing">Синхронизация...</string>
@@ -205,20 +204,10 @@
     <string name="gamedetail_more_options_title_id_missing">Не обнаружен</string>
     <string name="gamedetail_more_options_select_disc">Выбрать диск</string>
     <string name="gamedetail_more_options_select_variant">Выбрать вариант</string>
-    <string name="gamedetail_more_options_active_variant">Активный вариант</string>
     <string name="gamedetail_more_options_files">Файлы</string>
-    <string name="gamedetail_more_options_refresh_data">Обновить данные игры</string>
-    <string name="gamedetail_more_options_add_to_collection">Добавить в коллекцию</string>
     <string name="gamedetail_more_options_artwork">Оформление</string>
-    <string name="gamedetail_more_options_uninstall">Удалить приложение</string>
     <string name="gamedetail_more_options_unlink_from_launcher">Отвязать от %1$s</string>
     <string name="gamedetail_more_options_unlink_launcher_fallback">Лаунчер</string>
-    <string name="gamedetail_more_options_delete_download">Удалить загрузку</string>
-    <string name="gamedetail_more_options_delete_local_game">Удалить игру</string>
-    <string name="gamedetail_more_options_remove_from_library">Удалить из библиотеки</string>
-    <string name="gamedetail_more_options_remove_original">Удалить исходный файл</string>
-    <string name="gamedetail_more_options_show">Показать</string>
-    <string name="gamedetail_more_options_hide">Скрыть</string>
 
     <string name="gamedetail_ratings_status_title">ОЦЕНКИ И СТАТУС</string>
     <string name="gamedetail_ratings_status_footer_navigate">Навигация</string>
@@ -317,7 +306,6 @@
     <string name="gamedetail_variant_picker_subtitle">Выберите версию для запуска</string>
     <string name="gamedetail_variant_picker_original">По умолчанию (Оригинал)</string>
 
-    <string name="gamedetail_art_picker_footer_slot">Тип изображения</string>
     <string name="gamedetail_art_picker_footer_search">Поиск</string>
     <string name="gamedetail_art_picker_footer_from_file">Из файла</string>
     <string name="gamedetail_art_picker_search_placeholder">Поиск изображений...</string>
@@ -341,7 +329,6 @@
     <string name="gamedetail_file_picker_select_all">Выбрать все</string>
     <string name="gamedetail_file_picker_cancel">Отмена</string>
     <string name="gamedetail_file_picker_footer_toggle">Переключить</string>
-    <string name="gamedetail_file_picker_footer_jump_group">К группе</string>
     <string name="gamedetail_file_picker_footer_confirm">Подтвердить</string>
     <string name="gamedetail_file_picker_expand_description">Развернуть</string>
     <string name="gamedetail_file_picker_collapse_description">Свернуть</string>

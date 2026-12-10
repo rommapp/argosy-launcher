@@ -67,9 +67,9 @@ Buttons.
 
 Overlays.
 
-- Seven overlays draw their own scrim and panel: `DriverVersionPickerModal`,
+- Six overlays draw their own scrim and panel: `DriverVersionPickerModal`,
   `PlatformFiltersModal`, `RegionPickerPopup`, `SyncFiltersModal`, the settings
-  `VariantPickerModal`, `FullScreenPicker`, `GameSelectOverlay`.
+  `VariantPickerModal`, `FullScreenPicker`.
 - The in-game stack under `libretro/ui/` still uses raw Material `Surface`.
 - The glass panel samples the backdrop layer, not the screen content, and the dim's
   slight blur and the glass saturation are not built.
@@ -82,6 +82,32 @@ Cleanup.
   shoulder and trigger action keys, have not been checked for references.
 - `code-quality`, `menu-patterns`, `design-tokens` and
   `design-handoff/CONTROL-FOUNDATIONS.md` still teach removed names.
+
+## From the Options menu cycle
+
+One game Options menu (`ui/gameoptions/`) now serves Home, the Library, the L3 menu and
+Game Details. What it left behind.
+
+- Home Settings, the last Options row on Home, is not built. Nothing opens a layout's
+  choices over the live screen yet. Edit Home sits in that place on the custom grid.
+- The Library's Options menu has no Filter and no Library Settings row.
+- The Library does not read the Confirm setting. Confirm opens Details there, so its
+  Options menu always opens on the play row.
+- The L3 menu's Options has no Add to Collection row. Its view model has no collection
+  modal to open.
+- Game Details still draws Move to Display and Close Game in its left list as well as in
+  Options, and its Options has no Sync Saves, Visible to Friends, Per-Game Settings or
+  Start Options row. They move when Game Details is rebuilt.
+- The pickers Game Details opens from Options keep their shipped look.
+- Row labels reuse the `library_quickmenu_`, `home_quick_actions_` and
+  `gamedetail_more_options_` keys, which keeps their translations. The `home_quick_actions_`
+  keys the menu no longer reads, `home_quick_actions_heading` and
+  `library_quickmenu_title` are unused in every locale. The eight `game_options_` keys and
+  the five labels moved to title case have no translations.
+- `Move to Display` draws the monitor icon and the two screen-start rows draw the TV icon.
+  Refresh Data and Resync Platform no longer share one icon. The set is still Google
+  Material, not Material Design Icons.
+- `ui/components/GameActionsMenu.kt` has no caller and is to be deleted.
 
 ## From the foundation cycle
 

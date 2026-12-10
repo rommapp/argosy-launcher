@@ -245,18 +245,12 @@ class HomeVerticalInputTest {
     }
 
     @Test
-    fun `game menu moves its selection and never the focus rows`() {
-        val fixture = Fixture(HomeUiState(showGameMenu = true, gameMenuFocusIndex = 1))
-        every { fixture.actions.moveGameMenuFocus(any()) } answers {
-            val direction = firstArg<Int>()
-            fixture.state.update { it.copy(gameMenuFocusIndex = it.gameMenuFocusIndex + direction) }
-        }
+    fun `an open game menu swallows up and down and never moves the focus rows`() {
+        val fixture = Fixture(HomeUiState(showGameMenu = true))
         val handler = fixture.handler()
 
         assertEquals(InputResult.HANDLED, handler.onDown())
-        assertEquals(2, fixture.state.value.gameMenuFocusIndex)
         assertEquals(InputResult.HANDLED, handler.onUp())
-        assertEquals(1, fixture.state.value.gameMenuFocusIndex)
         assertEquals(CarouselFocusRow.COVERS, fixture.state.value.carouselRow)
         assertEquals(1, fixture.row)
     }

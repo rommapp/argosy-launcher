@@ -59,9 +59,6 @@
     <string name="ui_save_channel_footer_preview_state">Vista previa</string>
     <string name="ui_save_channel_footer_delete_state">Eliminar</string>
     <string name="ui_save_channel_footer_download_state">Descargar</string>
-    <string name="ui_save_channel_footer_tab_states">Estados</string>
-    <string name="ui_save_channel_footer_tab_saves">Partidas</string>
-    <string name="ui_save_channel_footer_sync">Sincronizar</string>
 
     <string name="ui_save_channel_restore_title">RESTAURAR PARTIDA GUARDADA</string>
     <string name="ui_save_channel_restore_confirm">Restaurar</string>
@@ -539,11 +536,6 @@
     <string name="ui_image_cache_change">Cambiar</string>
     <string name="ui_image_cache_reset">Restablecer</string>
 
-    <string name="ui_home_layout_row_alignment">Posición de la fila</string>
-    <string name="ui_home_layout_focus_position">Anclaje del enfoque</string>
-    <string name="ui_home_layout_inverted">Orden invertido</string>
-    <string name="ui_home_layout_resting_scale">Tamaño en reposo</string>
-    <string name="ui_home_layout_neighbour_push">Empujar vecinos</string>
     <string name="ui_home_layout_carousel_data_level">Información del juego</string>
     <string name="ui_home_layout_carousel_data_ratings">Valoraciones</string>
     <string name="ui_home_layout_carousel_data_ratings_and_play">Valoraciones y partidas</string>
@@ -579,11 +571,6 @@
     <string name="ui_home_layout_kind_auto_grid">Cuadrícula automática</string>
     <string name="ui_home_layout_kind_custom_grid">Cuadrícula personalizada</string>
     <string name="ui_home_layout_kind_columns">Columnas</string>
-    <string name="ui_home_layout_alignment_top">Arriba</string>
-    <string name="ui_home_layout_alignment_center">Centro</string>
-    <string name="ui_home_layout_alignment_bottom">Abajo</string>
-    <string name="ui_home_layout_focus_leading">Inicio</string>
-    <string name="ui_home_layout_focus_center">Centro</string>
     <string name="ui_home_layout_axis_vertical">Vertical</string>
     <string name="ui_home_layout_axis_horizontal">Horizontal</string>
     <string name="ui_home_layout_lanes_columns">Columnas</string>

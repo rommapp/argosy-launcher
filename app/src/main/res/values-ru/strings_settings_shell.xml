@@ -93,11 +93,6 @@
     <string name="settings_shell_builtinvideo_state_trailing_custom_platform">(свой для этой платформы)</string>
     <string name="settings_shell_builtinvideo_state_trailing_from_global">(из общих)</string>
 
-    <!-- ===== SettingsFooter.kt (standalone, unused default footer) ===== -->
-
-    <string name="settings_shell_footer_standalone_navigate">Навигация</string>
-    <string name="settings_shell_footer_standalone_select">Выбрать</string>
-    <string name="settings_shell_footer_standalone_back">Назад</string>
 
     <!-- ===== SettingsScreen: section header titles ===== -->
 
@@ -356,9 +351,6 @@
 
     <string name="settings_shell_footer_navigate">Навигация</string>
     <string name="settings_shell_footer_navigate_vertical">Навигация</string>
-    <string name="settings_shell_footer_preview_shape">Форма превью</string>
-    <string name="settings_shell_footer_preview_game">Игра превью</string>
-    <string name="settings_shell_footer_shader">Шейдер</string>
     <string name="settings_shell_footer_reorder">Порядок</string>
     <string name="settings_shell_footer_adjust_shaderstack">Настроить</string>
     <string name="settings_shell_footer_reset_shaderstack">Сбросить</string>
@@ -367,13 +359,11 @@
     <string name="settings_shell_footer_add_shaderstack">Добавить</string>
     <string name="settings_shell_footer_shaderstack_move">Переместить</string>
     <string name="settings_shell_footer_shaderstack_cancel">Отмена</string>
-    <string name="settings_shell_footer_platform_builtin">Платформа</string>
     <string name="settings_shell_footer_reset_to_default_builtinvideo">Сбросить по умолчанию</string>
     <string name="settings_shell_footer_reset_to_default_storage">Сбросить по умолчанию</string>
     <string name="settings_shell_footer_reset_to_default_thememusic">Сбросить по умолчанию</string>
     <string name="settings_shell_footer_sample">Пример</string>
     <string name="settings_shell_footer_reset_to_default_themesounds">Сбросить по умолчанию</string>
-    <string name="settings_shell_footer_platform_coreoptions">Платформа</string>
     <string name="settings_shell_footer_reset_to_default_coreoptions">Сбросить по умолчанию</string>
     <string name="settings_shell_footer_force_sync">Синхронизировать</string>
     <string name="settings_shell_footer_folders_scan">Папки / Сканировать</string>
@@ -381,20 +371,16 @@
     <string name="settings_shell_footer_refresh">Обновить</string>
     <string name="settings_shell_footer_sort">Сортировка</string>
     <string name="settings_shell_footer_category">Категория</string>
-    <string name="settings_shell_footer_main_group">Раздел</string>
     <string name="settings_shell_footer_delete">Удалить</string>
     <string name="settings_shell_footer_adjust_platformdetail">Настроить</string>
     <string name="settings_shell_footer_update_emulator">Обновить эмулятор</string>
     <string name="settings_shell_footer_reset_platformdetail">Сбросить</string>
-    <string name="settings_shell_footer_launch_targets_screen">Экран</string>
     <string name="settings_shell_footer_launch_targets_reset">Сбросить</string>
     <string name="settings_shell_footer_network_forget">Удерживайте, чтобы забыть</string>
-    <string name="settings_shell_footer_network_group">Раздел</string>
     <string name="settings_shell_footer_toggle_label">Переключить</string>
     <string name="settings_shell_footer_open_label">Открыть</string>
     <string name="settings_shell_footer_select_label">Выбрать</string>
     <string name="settings_shell_footer_select_default">Выбрать</string>
-    <string name="settings_shell_footer_display">Экран</string>
     <string name="settings_shell_footer_enable">Включить</string>
     <string name="settings_shell_footer_platforms_reorder">Изменить порядок</string>
     <string name="settings_shell_footer_platforms_move">Переместить</string>
@@ -404,7 +390,6 @@
     <string name="settings_shell_footer_reset_builtincontrols_override">Сбросить</string>
     <string name="settings_shell_footer_reset_builtinsaves_override">Сбросить</string>
     <string name="settings_shell_footer_back">Назад</string>
-    <string name="settings_shell_footer_local_only_location">Место</string>
     <string name="settings_shell_footer_unassign_shortcut">Снять</string>
     <string name="settings_shell_footer_reset_system_combo">Сбросить</string>
 

@@ -211,14 +211,6 @@
     <string name="ingame_settings_tab_controls">Steuerung</string>
     <string name="ingame_settings_tab_core_options">Core-Optionen</string>
 
-    <string name="ingame_settings_footer_tab">Tab</string>
-    <string name="ingame_settings_footer_video_adjust">Anpassen</string>
-    <string name="ingame_settings_footer_video_select">Auswählen</string>
-    <string name="ingame_settings_footer_controls_adjust">Anpassen</string>
-    <string name="ingame_settings_footer_controls_select">Auswählen</string>
-    <string name="ingame_settings_footer_core_options_adjust">Anpassen</string>
-    <string name="ingame_settings_footer_core_options_select">Auswählen</string>
-    <string name="ingame_settings_footer_back">Zurück</string>
 
     <string name="ingame_settings_header_controllers">Controller</string>
     <string name="ingame_settings_header_sticks">Analogsticks</string>
@@ -302,12 +294,10 @@
     <string name="ingame_frame_footer_cancel">Abbrechen</string>
     <string name="ingame_frame_adjust_title">Bild anpassen</string>
     <string name="ingame_frame_footer_move">Verschieben</string>
-    <string name="ingame_frame_footer_zoom">Zoom</string>
     <string name="ingame_frame_footer_adjust">Anpassen</string>
     <string name="ingame_frame_footer_reset">Zurücksetzen</string>
     <string name="ingame_frame_footer_done">Fertig</string>
 
-    <string name="ingame_shader_footer_shader">Shader</string>
     <string name="ingame_shader_footer_reorder">Anordnen</string>
     <string name="ingame_shader_footer_move">Verschieben</string>
     <string name="ingame_shader_footer_cancel">Abbrechen</string>
@@ -339,7 +329,6 @@
     <string name="ingame_cheats_footer_filter">Filtern</string>
     <string name="ingame_cheats_footer_adjust">Anpassen</string>
     <string name="ingame_cheats_footer_reset">Zurücksetzen</string>
-    <string name="ingame_cheats_footer_tab">Tab</string>
     <string name="ingame_cheats_footer_back">Zurück</string>
 
     <string name="ingame_cheats_loading">Speicher wird durchsucht...</string>

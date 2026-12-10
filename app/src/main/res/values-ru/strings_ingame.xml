@@ -217,14 +217,6 @@
     <string name="ingame_settings_tab_controls">Управление</string>
     <string name="ingame_settings_tab_core_options">Опции ядра</string>
 
-    <string name="ingame_settings_footer_tab">Вкладка</string>
-    <string name="ingame_settings_footer_video_adjust">Изменить</string>
-    <string name="ingame_settings_footer_video_select">Выбрать</string>
-    <string name="ingame_settings_footer_controls_adjust">Изменить</string>
-    <string name="ingame_settings_footer_controls_select">Выбрать</string>
-    <string name="ingame_settings_footer_core_options_adjust">Изменить</string>
-    <string name="ingame_settings_footer_core_options_select">Выбрать</string>
-    <string name="ingame_settings_footer_back">Назад</string>
 
     <string name="ingame_settings_header_controllers">Контроллеры</string>
     <string name="ingame_settings_header_sticks">Стики</string>
@@ -310,12 +302,10 @@
     <string name="ingame_frame_footer_cancel">Отмена</string>
     <string name="ingame_frame_adjust_title">Настройка экрана</string>
     <string name="ingame_frame_footer_move">Сдвинуть</string>
-    <string name="ingame_frame_footer_zoom">Масштаб</string>
     <string name="ingame_frame_footer_adjust">Настроить</string>
     <string name="ingame_frame_footer_reset">Сбросить</string>
     <string name="ingame_frame_footer_done">Готово</string>
 
-    <string name="ingame_shader_footer_shader">Шейдер</string>
     <string name="ingame_shader_footer_reorder">Порядок</string>
     <string name="ingame_shader_footer_move">Переместить</string>
     <string name="ingame_shader_footer_cancel">Отмена</string>
@@ -347,7 +337,6 @@
     <string name="ingame_cheats_footer_filter">Фильтр</string>
     <string name="ingame_cheats_footer_adjust">Изменить</string>
     <string name="ingame_cheats_footer_reset">Сбросить</string>
-    <string name="ingame_cheats_footer_tab">Вкладка</string>
     <string name="ingame_cheats_footer_back">Назад</string>
 
     <string name="ingame_cheats_loading">Сканирование памяти...</string>

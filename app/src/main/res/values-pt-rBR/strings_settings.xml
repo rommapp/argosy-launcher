@@ -3415,7 +3415,6 @@
         <item quantity="many">%d chaves</item>
         <item quantity="other">%d chaves</item>
     </plurals>
-    <string name="settings_emulator_options_footer_files">Arquivos</string>
     <string name="settings_emulator_options_edit_applying">Aplicando a alteração</string>
     <string name="settings_emulator_options_option_blocked">%1$s (%2$s)</string>
     <string name="settings_emulator_options_undo_title">Desfazer alteração</string>
@@ -3821,7 +3820,6 @@
     <string name="settings_driver_picker_saved_to_header">SALVO EM</string>
     <string name="settings_driver_picker_download_progress">%1$s / %2$s</string>
     <string name="settings_shader_picker_title">ADICIONAR SHADER</string>
-    <string name="settings_shader_picker_hint_section">Seção</string>
     <string name="settings_shader_picker_hint_add">Adicionar</string>
     <string name="settings_shader_picker_hint_cancel">Cancelar</string>
     <string name="settings_shader_picker_custom_badge">Personalizado</string>

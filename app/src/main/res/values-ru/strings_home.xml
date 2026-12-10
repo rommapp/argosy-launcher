@@ -14,7 +14,6 @@
     <string name="home_footer_grid_stack_play">Играть</string>
     <string name="home_footer_grid_stack_view_all">Показать все</string>
     <string name="home_footer_grid_stack_leave">Выйти</string>
-    <string name="home_footer_grid_stack_jump">Перейти</string>
 
     <string name="home_footer_media_notice_choose">Выбрать</string>
 
@@ -23,15 +22,11 @@
     <string name="home_footer_media_setup_back">Назад</string>
 
     <string name="home_footer_tile_picker_tab">Вкладка</string>
-    <string name="home_footer_tile_picker_jump">Переход</string>
     <string name="home_footer_tile_picker_search">Поиск</string>
     <string name="home_footer_tile_picker_back">Назад</string>
 
-    <string name="home_footer_editor_level">Уровень</string>
     <string name="home_footer_editor_options">Параметры</string>
     <string name="home_footer_editor_grid">Сетка</string>
-    <string name="home_footer_editor_width">Ширина</string>
-    <string name="home_footer_editor_height">Высота</string>
     <string name="home_footer_editor_look">Вид</string>
     <string name="home_footer_editor_done">Готово</string>
     <string name="home_footer_editor_hold_remove">Удерживайте, чтобы убрать</string>
@@ -120,36 +115,18 @@
     <string name="home_editor_value_backdrop_theme">Тема</string>
     <string name="home_editor_value_music_silent">Без звука</string>
 
-    <string name="home_footer_grid_page">Страница</string>
     <string name="home_footer_grid_finished">Пройдено</string>
     <string name="home_footer_grid_reroll">Перевыбрать</string>
     <string name="home_footer_grid_ra_browse">Достижения</string>
     <string name="home_footer_grid_swap_screens">Поменять экраны</string>
     <string name="home_footer_grid_hold_swap_screens">Удерживайте, чтобы поменять экраны</string>
 
-    <string name="home_footer_media_section">Раздел</string>
     <string name="home_footer_media_refresh">Обновить</string>
     <string name="home_footer_media_resume">Продолжить</string>
     <string name="home_footer_media_play">Воспроизвести</string>
     <string name="home_footer_media_unfavorite">Убрать из избранного</string>
-    <string name="home_footer_media_details">Детали</string>
 
-    <string name="home_footer_game_section">Раздел</string>
-    <string name="home_footer_game_install">Установить</string>
-    <string name="home_footer_game_play">Играть</string>
-    <string name="home_footer_game_download">Скачать</string>
-    <string name="home_footer_game_resume_download">Продолжить</string>
-    <string name="home_footer_game_queued">В очереди</string>
-    <string name="home_footer_game_downloading">Загрузка</string>
-    <string name="home_footer_game_extracting">Распаковка</string>
-    <string name="home_footer_game_favorite">В избранное</string>
-    <string name="home_footer_game_unfavorite">Убрать из избранного</string>
-    <string name="home_footer_game_details">Детали</string>
 
-    <string name="home_footer_viewall_item">Игра</string>
-    <string name="home_footer_viewall_section">Раздел</string>
-    <string name="home_footer_viewall_platform">Платформа</string>
-    <string name="home_footer_viewall_library">Библиотека</string>
 
     <string name="home_tile_add_title">Добавить на главный экран?</string>
     <string name="home_tile_add_message">%1$s: загрузка завершена.</string>
@@ -172,29 +149,9 @@
     <string name="home_empty_message_local">Добавьте игры в папку игр, затем просканируйте её в настройках</string>
     <string name="home_empty_sync_hint">Синхронизировать библиотеку</string>
 
-    <string name="home_quick_actions_heading">БЫСТРЫЕ ДЕЙСТВИЯ</string>
-    <string name="home_quick_actions_install">Установить</string>
-    <string name="home_quick_actions_play">Играть</string>
     <string name="home_quick_actions_play_on_screen">Играть на экране %1$d</string>
-    <string name="home_quick_actions_download">Скачать</string>
     <string name="home_quick_actions_resume_download">Продолжить</string>
-    <string name="home_quick_actions_resume_game">Продолжить</string>
-    <string name="home_quick_actions_favorite">В избранное</string>
-    <string name="home_quick_actions_unfavorite">Убрать из избранного</string>
-    <string name="home_quick_actions_details">Детали</string>
-    <string name="home_quick_actions_add_to_collection">Добавить в коллекцию</string>
-    <string name="home_quick_actions_active_variant">Активный вариант</string>
-    <string name="home_quick_actions_refresh_data">Обновить данные</string>
-    <string name="home_quick_actions_resync_platform">Пересинхронизировать платформу</string>
-    <string name="home_quick_actions_resync_platform_offline">Недоступно, пока сервер не в сети</string>
-    <string name="home_quick_actions_delete_download">Удалить загрузку</string>
-    <string name="home_quick_actions_delete_local_game">Удалить игру</string>
     <string name="home_quick_actions_remove_from_home">Убрать с главного экрана</string>
-    <string name="home_quick_actions_remove_from_library">Удалить из библиотеки</string>
-    <string name="home_quick_actions_remove_original">Удалить исходный файл</string>
-    <string name="home_quick_actions_hide">Скрыть</string>
-    <string name="home_quick_actions_move_to_display">Перенести на дисплей %1$d</string>
-    <string name="home_quick_actions_close_game">Закрыть игру</string>
 
     <string name="home_media_empty_next_up_title">Нечего смотреть далее</string>
     <string name="home_media_empty_next_up_message">Закончите эпизод, и следующий появится здесь.</string>
@@ -300,11 +257,6 @@
 
     <string name="home_grid_tile_ra_points_label">Очки</string>
     <string name="home_grid_tile_ra_unlocks_label">Достижения</string>
-    <string name="home_footer_game_resume_game">Продолжить</string>
-    <string name="home_title_running">Запущена</string>
-    <string name="home_title_running_in">Запущена в %1$s</string>
-    <string name="home_title_saving">Сохранение</string>
-    <string name="home_title_running_with_time">В игре %1$s</string>
     <string name="home_grid_picker_folder_title">Новая папка</string>
     <string name="home_grid_picker_folder_subtitle">Пустая папка, куда можно сложить плитки</string>
     <string name="home_grid_picker_auto_folder_title">Автопапка</string>
@@ -433,7 +385,6 @@
     <string name="home_columns_last_played_short">Запуск %1$s</string>
     <string name="home_columns_previous_game">Предыдущая игра</string>
     <string name="home_columns_next_game">Следующая игра</string>
-    <string name="home_footer_columns_sections">Разделы</string>
     <plurals name="home_carousel_play_count">
         <item quantity="one">%1$d запуск</item>
         <item quantity="few">%1$d запуска</item>

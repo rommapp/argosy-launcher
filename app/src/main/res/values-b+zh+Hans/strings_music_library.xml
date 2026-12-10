@@ -27,7 +27,6 @@
     </plurals>
     <string name="music_library_more_albums">+%1$d</string>
     <string name="music_library_offline">离线。正在显示已下载的音乐。</string>
-    <string name="music_library_footer_group_by">分组</string>
     <string name="music_library_footer_flip">翻阅专辑</string>
     <string name="music_library_footer_jump">跳转</string>
     <string name="music_library_footer_play">播放</string>

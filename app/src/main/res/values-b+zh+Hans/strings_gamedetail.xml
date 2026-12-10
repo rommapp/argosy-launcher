@@ -49,7 +49,6 @@
     <string name="gamedetail_menu_options_compact_description">选项</string>
     <string name="gamedetail_menu_options_row_description">选项</string>
 
-    <string name="gamedetail_footer_prev_next_game">上一个/下一个游戏</string>
     <string name="gamedetail_footer_section_scroll">滚动</string>
 
     <string name="gamedetail_footer_play_syncing">同步中...</string>
@@ -195,20 +194,10 @@
     <string name="gamedetail_more_options_title_id_missing">未检测到</string>
     <string name="gamedetail_more_options_select_disc">选择光盘</string>
     <string name="gamedetail_more_options_select_variant">选择变体</string>
-    <string name="gamedetail_more_options_active_variant">当前变体</string>
     <string name="gamedetail_more_options_files">文件</string>
-    <string name="gamedetail_more_options_refresh_data">刷新游戏数据</string>
-    <string name="gamedetail_more_options_add_to_collection">添加到合集</string>
     <string name="gamedetail_more_options_artwork">美术图</string>
-    <string name="gamedetail_more_options_uninstall">卸载</string>
     <string name="gamedetail_more_options_unlink_from_launcher">取消与%1$s的关联</string>
     <string name="gamedetail_more_options_unlink_launcher_fallback">启动器</string>
-    <string name="gamedetail_more_options_delete_download">删除下载</string>
-    <string name="gamedetail_more_options_delete_local_game">删除游戏</string>
-    <string name="gamedetail_more_options_remove_from_library">从游戏库中移除</string>
-    <string name="gamedetail_more_options_remove_original">移除原始文件</string>
-    <string name="gamedetail_more_options_show">显示</string>
-    <string name="gamedetail_more_options_hide">隐藏</string>
 
     <string name="gamedetail_ratings_status_title">评分与状态</string>
     <string name="gamedetail_ratings_status_footer_navigate">导航</string>
@@ -304,7 +293,6 @@
     <string name="gamedetail_variant_picker_subtitle">选择要启动的版本</string>
     <string name="gamedetail_variant_picker_original">默认（原版）</string>
 
-    <string name="gamedetail_art_picker_footer_slot">图片类型</string>
     <string name="gamedetail_art_picker_footer_search">搜索</string>
     <string name="gamedetail_art_picker_footer_from_file">从文件选择</string>
     <string name="gamedetail_art_picker_search_placeholder">搜索美术图...</string>
@@ -328,7 +316,6 @@
     <string name="gamedetail_file_picker_select_all">全选</string>
     <string name="gamedetail_file_picker_cancel">取消</string>
     <string name="gamedetail_file_picker_footer_toggle">切换</string>
-    <string name="gamedetail_file_picker_footer_jump_group">跳转分组</string>
     <string name="gamedetail_file_picker_footer_confirm">确认</string>
     <string name="gamedetail_file_picker_expand_description">展开</string>
     <string name="gamedetail_file_picker_collapse_description">收起</string>

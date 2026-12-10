@@ -86,7 +86,6 @@
     <string name="save_channels_timeline_load_failed">无法加载通道</string>
     <string name="save_channels_timeline_no_channels">还没有通道</string>
     <string name="save_channels_timeline_floater_id">#%1$d</string>
-    <string name="save_channels_timeline_footer_jump">跳转</string>
     <string name="save_channels_timeline_footer_channel">通道</string>
     <string name="save_channels_timeline_notice_history_failed">无法加载更早的存档</string>
 

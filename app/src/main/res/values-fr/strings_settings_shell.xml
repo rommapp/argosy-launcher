@@ -91,11 +91,6 @@
     <string name="settings_shell_builtinvideo_state_trailing_custom_platform">(personnalisé pour cette plateforme)</string>
     <string name="settings_shell_builtinvideo_state_trailing_from_global">(depuis le global)</string>
 
-    <!-- ===== SettingsFooter.kt (standalone, unused default footer) ===== -->
-
-    <string name="settings_shell_footer_standalone_navigate">Parcourir</string>
-    <string name="settings_shell_footer_standalone_select">Sélectionner</string>
-    <string name="settings_shell_footer_standalone_back">Retour</string>
 
     <!-- ===== SettingsScreen: section header titles ===== -->
 
@@ -349,9 +344,6 @@
 
     <string name="settings_shell_footer_navigate">Parcourir</string>
     <string name="settings_shell_footer_navigate_vertical">Parcourir</string>
-    <string name="settings_shell_footer_preview_shape">Aperçu de la forme</string>
-    <string name="settings_shell_footer_preview_game">Aperçu du jeu</string>
-    <string name="settings_shell_footer_shader">Shader</string>
     <string name="settings_shell_footer_reorder">Réorganiser</string>
     <string name="settings_shell_footer_adjust_shaderstack">Ajuster</string>
     <string name="settings_shell_footer_reset_shaderstack">Réinitialiser</string>
@@ -360,13 +352,11 @@
     <string name="settings_shell_footer_add_shaderstack">Ajouter</string>
     <string name="settings_shell_footer_shaderstack_move">Déplacer</string>
     <string name="settings_shell_footer_shaderstack_cancel">Annuler</string>
-    <string name="settings_shell_footer_platform_builtin">Plateforme</string>
     <string name="settings_shell_footer_reset_to_default_builtinvideo">Réinitialiser par défaut</string>
     <string name="settings_shell_footer_reset_to_default_storage">Réinitialiser par défaut</string>
     <string name="settings_shell_footer_reset_to_default_thememusic">Réinitialiser par défaut</string>
     <string name="settings_shell_footer_sample">Exemple</string>
     <string name="settings_shell_footer_reset_to_default_themesounds">Réinitialiser par défaut</string>
-    <string name="settings_shell_footer_platform_coreoptions">Plateforme</string>
     <string name="settings_shell_footer_reset_to_default_coreoptions">Réinitialiser par défaut</string>
     <string name="settings_shell_footer_force_sync">Forcer la synchro</string>
     <string name="settings_shell_footer_folders_scan">Dossiers / Analyse</string>
@@ -374,20 +364,16 @@
     <string name="settings_shell_footer_refresh">Actualiser</string>
     <string name="settings_shell_footer_sort">Trier</string>
     <string name="settings_shell_footer_category">Catégorie</string>
-    <string name="settings_shell_footer_main_group">Section</string>
     <string name="settings_shell_footer_delete">Supprimer</string>
     <string name="settings_shell_footer_adjust_platformdetail">Ajuster</string>
     <string name="settings_shell_footer_update_emulator">Mettre à jour l\'émulateur</string>
     <string name="settings_shell_footer_reset_platformdetail">Réinitialiser</string>
-    <string name="settings_shell_footer_launch_targets_screen">Écran</string>
     <string name="settings_shell_footer_launch_targets_reset">Réinitialiser</string>
     <string name="settings_shell_footer_network_forget">Maintenir pour oublier</string>
-    <string name="settings_shell_footer_network_group">Section</string>
     <string name="settings_shell_footer_toggle_label">Activer/désactiver</string>
     <string name="settings_shell_footer_open_label">Ouvrir</string>
     <string name="settings_shell_footer_select_label">Sélectionner</string>
     <string name="settings_shell_footer_select_default">Sélectionner</string>
-    <string name="settings_shell_footer_display">Affichage</string>
     <string name="settings_shell_footer_enable">Activer</string>
     <string name="settings_shell_footer_platforms_reorder">Réorganiser</string>
     <string name="settings_shell_footer_platforms_move">Déplacer</string>
@@ -397,7 +383,6 @@
     <string name="settings_shell_footer_reset_builtincontrols_override">Réinitialiser</string>
     <string name="settings_shell_footer_reset_builtinsaves_override">Réinitialiser</string>
     <string name="settings_shell_footer_back">Retour</string>
-    <string name="settings_shell_footer_local_only_location">Emplacement</string>
     <string name="settings_shell_footer_unassign_shortcut">Retirer</string>
     <string name="settings_shell_footer_reset_system_combo">Réinitialiser</string>
 

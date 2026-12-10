@@ -70,9 +70,6 @@
     <string name="ui_save_channel_footer_preview_state">Aperçu</string>
     <string name="ui_save_channel_footer_delete_state">Supprimer</string>
     <string name="ui_save_channel_footer_download_state">Télécharger</string>
-    <string name="ui_save_channel_footer_tab_states">États</string>
-    <string name="ui_save_channel_footer_tab_saves">Sauvegardes</string>
-    <string name="ui_save_channel_footer_sync">Synchro</string>
 
     <string name="ui_save_channel_restore_title">RESTAURER LA SAUVEGARDE</string>
     <string name="ui_save_channel_restore_confirm">Restaurer</string>
@@ -550,11 +547,6 @@
     <string name="ui_image_cache_change">Modifier</string>
     <string name="ui_image_cache_reset">Réinitialiser</string>
 
-    <string name="ui_home_layout_row_alignment">Position de la ligne</string>
-    <string name="ui_home_layout_focus_position">Ancrage du focus</string>
-    <string name="ui_home_layout_inverted">Ordre inversé</string>
-    <string name="ui_home_layout_resting_scale">Taille au repos</string>
-    <string name="ui_home_layout_neighbour_push">Pousser les voisins</string>
     <string name="ui_home_layout_carousel_data_level">Infos du jeu</string>
     <string name="ui_home_layout_carousel_data_ratings">Notes</string>
     <string name="ui_home_layout_carousel_data_ratings_and_play">Notes et parties</string>
@@ -590,11 +582,6 @@
     <string name="ui_home_layout_kind_auto_grid">Grille automatique</string>
     <string name="ui_home_layout_kind_custom_grid">Grille personnalisée</string>
     <string name="ui_home_layout_kind_columns">Colonnes</string>
-    <string name="ui_home_layout_alignment_top">Haut</string>
-    <string name="ui_home_layout_alignment_center">Centre</string>
-    <string name="ui_home_layout_alignment_bottom">Bas</string>
-    <string name="ui_home_layout_focus_leading">Début</string>
-    <string name="ui_home_layout_focus_center">Centre</string>
     <string name="ui_home_layout_axis_vertical">Vertical</string>
     <string name="ui_home_layout_axis_horizontal">Horizontal</string>
     <string name="ui_home_layout_lanes_columns">Colonnes</string>

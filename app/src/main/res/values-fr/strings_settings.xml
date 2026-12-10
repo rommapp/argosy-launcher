@@ -1985,7 +1985,6 @@
         <item quantity="many">%d clés</item>
         <item quantity="other">%d clés</item>
     </plurals>
-    <string name="settings_emulator_options_footer_files">Fichiers</string>
     <string name="settings_emulator_options_edit_applying">Application de la modification</string>
     <string name="settings_emulator_options_option_blocked">%1$s (%2$s)</string>
     <string name="settings_emulator_options_undo_title">Annuler la modification</string>
@@ -2505,7 +2504,6 @@
     <!-- ===== Fenetre de selection de shader ===== -->
 
     <string name="settings_shader_picker_title">AJOUTER UN SHADER</string>
-    <string name="settings_shader_picker_hint_section">Section</string>
     <string name="settings_shader_picker_hint_add">Ajouter</string>
     <string name="settings_shader_picker_hint_cancel">Annuler</string>
     <string name="settings_shader_picker_custom_badge">Personnalisé</string>

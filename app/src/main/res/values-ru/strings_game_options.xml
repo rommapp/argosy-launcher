@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_options_group_running">Запущено</string>
+    <string name="game_options_group_play">Играть</string>
+    <string name="game_options_group_saves">Сохранения</string>
+    <string name="game_options_group_this_game">Эта игра</string>
+    <string name="game_options_group_game_data">Данные игры</string>
+    <string name="game_options_group_remove">Удаление</string>
+    <string name="game_options_group_home">Главная</string>
+    <string name="game_options_edit_home">Изменить главную</string>
+</resources>

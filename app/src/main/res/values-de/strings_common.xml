@@ -59,9 +59,6 @@
     <string name="ui_save_channel_footer_preview_state">Vorschau</string>
     <string name="ui_save_channel_footer_delete_state">Löschen</string>
     <string name="ui_save_channel_footer_download_state">Herunterladen</string>
-    <string name="ui_save_channel_footer_tab_states">Savestates</string>
-    <string name="ui_save_channel_footer_tab_saves">Spielstände</string>
-    <string name="ui_save_channel_footer_sync">Sync</string>
 
     <string name="ui_save_channel_restore_title">SPIELSTAND WIEDERHERSTELLEN</string>
     <string name="ui_save_channel_restore_confirm">Wiederherstellen</string>
@@ -523,11 +520,6 @@
     <string name="ui_image_cache_change">Ändern</string>
     <string name="ui_image_cache_reset">Zurücksetzen</string>
 
-    <string name="ui_home_layout_row_alignment">Zeilenposition</string>
-    <string name="ui_home_layout_focus_position">Fokusanker</string>
-    <string name="ui_home_layout_inverted">Umgekehrte Reihenfolge</string>
-    <string name="ui_home_layout_resting_scale">Ruhegröße</string>
-    <string name="ui_home_layout_neighbour_push">Nachbarn verschieben</string>
     <string name="ui_home_layout_carousel_data_level">Spielinfos</string>
     <string name="ui_home_layout_carousel_data_ratings">Bewertungen</string>
     <string name="ui_home_layout_carousel_data_ratings_and_play">Bewertungen und Spielverlauf</string>
@@ -563,11 +555,6 @@
     <string name="ui_home_layout_kind_auto_grid">Automatisches Raster</string>
     <string name="ui_home_layout_kind_custom_grid">Eigenes Raster</string>
     <string name="ui_home_layout_kind_columns">Spalten</string>
-    <string name="ui_home_layout_alignment_top">Oben</string>
-    <string name="ui_home_layout_alignment_center">Mitte</string>
-    <string name="ui_home_layout_alignment_bottom">Unten</string>
-    <string name="ui_home_layout_focus_leading">Anfang</string>
-    <string name="ui_home_layout_focus_center">Mitte</string>
     <string name="ui_home_layout_axis_vertical">Vertikal</string>
     <string name="ui_home_layout_axis_horizontal">Horizontal</string>
     <string name="ui_home_layout_lanes_columns">Spalten</string>

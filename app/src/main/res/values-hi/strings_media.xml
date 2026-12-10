@@ -4,7 +4,6 @@
 
     <string name="media_library_heading">मीडिया</string>
 
-    <string name="media_library_footer_library">लाइब्रेरी</string>
     <string name="media_library_footer_resume">रिज़्यूम</string>
     <string name="media_library_footer_play">प्ले</string>
     <string name="media_library_footer_refreshing">रीफ्रेश हो रहा है</string>
@@ -47,7 +46,6 @@
         <item quantity="other">%d सीज़न</item>
     </plurals>
 
-    <string name="media_detail_footer_sibling_title">पिछला/अगला टाइटल</string>
     <string name="media_detail_footer_options">विकल्प</string>
     <string name="media_detail_footer_episode_unwatched">न देखा हुआ चिह्नित करें</string>
     <string name="media_detail_footer_episode_watched">देखा हुआ चिह्नित करें</string>
@@ -308,8 +306,6 @@
     <string name="media_music_notice_added">प्लेलिस्ट में जोड़ा गया</string>
     <string name="media_music_notice_download_failed">डाउनलोड विफल</string>
 
-    <string name="media_music_footer_filters">फ़िल्टर</string>
-    <string name="media_music_footer_game">गेम</string>
     <string name="media_music_footer_stop">रोकें</string>
     <string name="media_music_footer_preview">प्रीव्यू</string>
     <string name="media_music_footer_assign">असाइन करें</string>

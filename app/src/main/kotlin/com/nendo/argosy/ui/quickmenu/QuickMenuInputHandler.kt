@@ -1,6 +1,8 @@
 package com.nendo.argosy.ui.quickmenu
 
 import com.nendo.argosy.core.input.SoundType
+import com.nendo.argosy.ui.gameoptions.GameOptionId
+import com.nendo.argosy.ui.gameoptions.GameOptionRow
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 
@@ -31,19 +33,11 @@ class QuickMenuInputHandler(
         if (result) InputResult.HANDLED else InputResult.handled(SoundType.BOUNDARY)
 
     override fun onUp(): InputResult = whenVisible { state ->
-        if (state.actionsMenu != null) {
-            viewModel.moveActionsFocus(-1)
-            return@whenVisible InputResult.HANDLED
-        }
-        moved(viewModel.step(FocusStep.UP))
+        outsideActionsMenu(state) { moved(viewModel.step(FocusStep.UP)) }
     }
 
     override fun onDown(): InputResult = whenVisible { state ->
-        if (state.actionsMenu != null) {
-            viewModel.moveActionsFocus(1)
-            return@whenVisible InputResult.HANDLED
-        }
-        moved(viewModel.step(FocusStep.DOWN))
+        outsideActionsMenu(state) { moved(viewModel.step(FocusStep.DOWN)) }
     }
 
     override fun onLeft(): InputResult = horizontal(-1)
@@ -81,11 +75,7 @@ class QuickMenuInputHandler(
     }
 
     override fun onConfirm(): InputResult = whenVisible { state ->
-        val menu = state.actionsMenu
-        if (menu != null) {
-            menu.focusedAction?.let { performAction(menu, it) }
-            return@whenVisible InputResult.HANDLED
-        }
+        if (state.actionsMenu != null) return@whenVisible InputResult.HANDLED
         when (state.selectedOrb) {
             QuickMenuOrb.SEARCH -> confirmSearch(state, state.focusIndex)
             QuickMenuOrb.RANDOM -> confirmRandom(state, state.random.focus)
@@ -211,17 +201,19 @@ class QuickMenuInputHandler(
     }
 
     /**
-     * Runs [action] from the game actions menu, then closes the menu.
+     * Runs [row] of the Options menu open on [menu]'s game, then closes the menu.
      */
-    fun performAction(menu: GameActionsMenuState, action: QuickMenuGameAction) {
+    fun runGameOption(menu: GameActionsMenuState, row: GameOptionRow): InputResult {
         viewModel.closeActions()
         val game = menu.game
-        when (action) {
-            QuickMenuGameAction.PRIMARY -> onGamePlay(game.id)
-            QuickMenuGameAction.FAVORITE -> viewModel.toggleFavorite(game.id)
-            QuickMenuGameAction.DETAILS -> onGameSelect(game.id)
-            QuickMenuGameAction.NOT_INTERESTED -> viewModel.toggleNotInterested(game.id)
+        when (row.id) {
+            GameOptionId.RESUME, GameOptionId.PLAY -> onGamePlay(game.id)
+            GameOptionId.FAVORITE -> viewModel.toggleFavorite(game.id)
+            GameOptionId.DETAILS -> onGameSelect(game.id)
+            GameOptionId.NOT_INTERESTED -> viewModel.toggleNotInterested(game.id)
+            else -> Unit
         }
+        return InputResult.HANDLED
     }
 
     override fun onBack(): InputResult = whenVisible { state ->

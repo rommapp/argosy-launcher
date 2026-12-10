@@ -69,7 +69,6 @@
     <string name="library_filter_hint_select">選擇</string>
     <string name="library_filter_hint_close_options">關閉</string>
 
-    <string name="library_footer_hint_switch_platform">切換平台</string>
     <string name="library_footer_hint_jump_section">跳至區段</string>
     <string name="library_footer_hint_rail_jump">跳至</string>
     <string name="library_footer_hint_rail_back">返回</string>
@@ -83,7 +82,6 @@
     <string name="library_footer_hint_quick_menu">快速選單</string>
     <string name="library_footer_hint_quick_menu_hold_swap_screens">快速選單，長按交換螢幕</string>
 
-    <string name="library_quickmenu_title">快速操作</string>
     <string name="library_quickmenu_install">安裝</string>
     <string name="library_quickmenu_play">遊玩</string>
     <string name="library_quickmenu_download">下載</string>
@@ -171,9 +169,6 @@
     <string name="library_search_history_heading">最近搜尋</string>
     <string name="library_search_result_kind_series">影集</string>
     <string name="library_search_result_kind_movie">電影</string>
-    <string name="library_search_hint_group_jump">遊戲/媒體</string>
-    <string name="library_search_hint_select">選擇</string>
-    <string name="library_search_hint_back">返回/清除</string>
     <plurals name="library_search_result_count">
         <item quantity="other">%d筆結果</item>
     </plurals>

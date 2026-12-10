@@ -45,7 +45,6 @@
     <string name="music_stats_flashback_empty_message">То, что вы слушаете сейчас, вернётся сюда в этот день и в этом месяце через год.</string>
     <string name="music_stats_games_empty_title">Пока нет музыки к играм</string>
     <string name="music_stats_games_empty_message">Слушайте музыку во время игры, и она появится здесь по играм, платформам, жанрам и сериям.</string>
-    <string name="music_stats_footer_views">Разделы</string>
     <string name="music_stats_footer_play">Слушать</string>
     <string name="music_stats_footer_options">Параметры</string>
     <string name="music_stats_game_action">Музыка к этой игре</string>

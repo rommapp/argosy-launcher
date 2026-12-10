@@ -1,62 +1,117 @@
 package com.nendo.argosy.ui.screens.home.delegates
 
-import com.nendo.argosy.ui.screens.home.HomeGameUi
-import io.mockk.mockk
+import com.nendo.argosy.ui.common.RunningGameUi
+import com.nendo.argosy.ui.components.AppLaunchTarget
+import com.nendo.argosy.ui.gameoptions.GameOptionId
+import com.nendo.argosy.ui.gameoptions.GameOptionRow
+import com.nendo.argosy.ui.screens.home.HomeGameOptionActions
+import com.nendo.argosy.ui.screens.home.HomeUiState
+import com.nendo.argosy.ui.screens.home.runHomeGameOption
+import com.nendo.argosy.ui.screens.running.RunningMoveTarget
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Test
 
 class HomeGameMenuRemoveFromLibraryTest {
 
-    private val delegate = HomeGameMenuDelegate(
-        context = mockk(relaxed = true),
-        gameActions = mockk(relaxed = true),
-        gameRepository = mockk(relaxed = true),
-        soundManager = mockk(relaxed = true),
-        notificationManager = mockk(relaxed = true)
+    private val calls = mutableListOf<String>()
+
+    private val actions = HomeGameOptionActions(
+        closeMenu = { calls += "close" },
+        play = { calls += "play" },
+        download = { calls += "download" },
+        stream = { calls += "stream" },
+        playOnDisplay = { _, displayId -> calls += "playOn:$displayId" },
+        moveRunningGame = { target -> calls += "move:${target.displayId}" },
+        closeRunningGame = { calls += "closeGame" },
+        openDetails = { _, siblings -> calls += "details:$siblings" },
+        toggleFavorite = { calls += "favorite" },
+        addToCollection = { calls += "collection" },
+        openActiveVariant = { calls += "variant" },
+        refreshData = { calls += "refresh" },
+        resyncPlatform = { platformId, _ -> calls += "resync:$platformId" },
+        delete = { calls += "delete" },
+        removeOriginal = { calls += "removeOriginal" },
+        removeFromHome = { calls += "removeFromHome" },
+        removeFromLibrary = { calls += "removeFromLibrary" },
+        hide = { calls += "hide" },
+        editHome = { calls += "editHome" }
     )
 
-    private fun game(canRemoveFromLibrary: Boolean) = HomeGameUi(
-        id = 1,
-        title = "Rockman X4",
-        platformId = 7,
-        platformSlug = "saturn",
-        platformDisplayName = "Saturn",
-        platformShortName = "Saturn",
-        coverPath = null,
-        backgroundPath = null,
-        developer = null,
-        releaseYear = null,
-        genre = null,
-        isFavorite = false,
-        isDownloaded = false,
-        isRommGame = true,
-        canRemoveFromLibrary = canRemoveFromLibrary
-    )
-
-    @Test
-    fun `a removable game puts remove from library between refresh and hide`() {
-        val removable = game(canRemoveFromLibrary = true)
-        delegate.moveGameMenuFocus(20, removable, isPlatformRow = false)
-        val lastIndex = delegate.state.value.gameMenuFocusIndex
-
-        assertEquals(GameMenuAction.Hide(1), delegate.resolveMenuAction(lastIndex, removable, isPlatformRow = false))
-        assertEquals(
-            GameMenuAction.RemoveFromLibrary(1),
-            delegate.resolveMenuAction(lastIndex - 1, removable, isPlatformRow = false)
-        )
-        assertEquals(
-            GameMenuAction.Refresh(1, false),
-            delegate.resolveMenuAction(lastIndex - 2, removable, isPlatformRow = false)
-        )
+    private fun run(state: HomeUiState, id: GameOptionId, slot: Int = 0): List<String> {
+        calls.clear()
+        val game = requireNotNull(state.focusedGame)
+        val row: GameOptionRow = homeOptionRows(state, game).first { it.id == id && it.slot == slot }
+        runHomeGameOption(row, state, actions)
+        return calls.toList()
     }
 
     @Test
-    fun `a game that is not removable never resolves to remove from library`() {
-        val kept = game(canRemoveFromLibrary = false)
+    fun `a removable game offers remove from library just before hide`() {
+        val removable = homeGame(canRemoveFromLibrary = true)
+        val ids = homeOptionRows(homeMenuState(removable), removable).map { it.id }
 
-        val actions = (0 until 12).map { delegate.resolveMenuAction(it, kept, isPlatformRow = false) }
+        assertEquals(listOf(GameOptionId.REMOVE_FROM_LIBRARY, GameOptionId.HIDE), ids.takeLast(2))
+        val plain = homeGame()
+        assertFalse(homeOptionRows(homeMenuState(plain), plain).any { it.id == GameOptionId.REMOVE_FROM_LIBRARY })
+    }
 
-        assertFalse(actions.any { it is GameMenuAction.RemoveFromLibrary })
+    @Test
+    fun `rows close the menu and then call their own action`() {
+        val game = homeGame(isDownloaded = true, canRemoveFromLibrary = true)
+        val state = homeMenuState(game)
+
+        assertEquals(listOf("close", "play"), run(state, GameOptionId.PLAY))
+        assertEquals(listOf("close", "details:[1]"), run(state, GameOptionId.DETAILS))
+        assertEquals(listOf("close", "collection"), run(state, GameOptionId.ADD_TO_COLLECTION))
+        assertEquals(listOf("close", "delete"), run(state, GameOptionId.DELETE))
+        assertEquals(listOf("close", "removeFromLibrary"), run(state, GameOptionId.REMOVE_FROM_LIBRARY))
+        assertEquals(listOf("close", "hide"), run(state, GameOptionId.HIDE))
+    }
+
+    @Test
+    fun `favorite and refresh leave the menu open`() {
+        val game = homeGame()
+        val state = homeMenuState(game)
+
+        assertEquals(listOf("favorite"), run(state, GameOptionId.FAVORITE))
+        assertEquals(listOf("refresh"), run(state, GameOptionId.REFRESH_DATA))
+    }
+
+    @Test
+    fun `a running game resumes, moves to the chosen display and closes before the menu does`() {
+        val game = homeGame(isDownloaded = true)
+        val running = RunningGameUi(
+            gameId = 1,
+            variantFileId = null,
+            taskId = 9,
+            slotIndex = null,
+            displayId = 0,
+            emulatorPackage = "pkg",
+            playedThisRunMs = 0,
+            isClosing = false,
+            order = 0
+        )
+        val state = homeMenuState(game).copy(
+            gameMenuRunning = running,
+            gameMenuMoveTargets = listOf(
+                RunningMoveTarget(displayId = 4, screenNumber = 2, swapsRoles = false),
+                RunningMoveTarget(displayId = 5, screenNumber = 3, swapsRoles = false)
+            )
+        )
+
+        assertEquals(listOf("close", "play"), run(state, GameOptionId.RESUME))
+        assertEquals(listOf("move:5", "close"), run(state, GameOptionId.MOVE_TO_DISPLAY, slot = 1))
+        assertEquals(listOf("closeGame", "close"), run(state, GameOptionId.CLOSE_GAME))
+    }
+
+    @Test
+    fun `play on screen starts the game on that row's display`() {
+        val game = homeGame(isDownloaded = true)
+        val state = homeMenuState(game).copy(
+            gameMenuDisplays = listOf(AppLaunchTarget(displayId = 0, number = 1), AppLaunchTarget(displayId = 7, number = 2))
+        )
+
+        assertEquals(listOf("close", "playOn:7"), run(state, GameOptionId.PLAY_ON_DISPLAY, slot = 1))
     }
 }

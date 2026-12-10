@@ -214,14 +214,6 @@
     <string name="ingame_settings_tab_controls">Controles</string>
     <string name="ingame_settings_tab_core_options">Opciones del núcleo</string>
 
-    <string name="ingame_settings_footer_tab">Pestaña</string>
-    <string name="ingame_settings_footer_video_adjust">Ajustar</string>
-    <string name="ingame_settings_footer_video_select">Seleccionar</string>
-    <string name="ingame_settings_footer_controls_adjust">Ajustar</string>
-    <string name="ingame_settings_footer_controls_select">Seleccionar</string>
-    <string name="ingame_settings_footer_core_options_adjust">Ajustar</string>
-    <string name="ingame_settings_footer_core_options_select">Seleccionar</string>
-    <string name="ingame_settings_footer_back">Atrás</string>
 
     <string name="ingame_settings_header_controllers">Mandos</string>
     <string name="ingame_settings_header_sticks">Sticks analógicos</string>
@@ -306,12 +298,10 @@
     <string name="ingame_frame_footer_cancel">Cancelar</string>
     <string name="ingame_frame_adjust_title">Ajustar pantalla</string>
     <string name="ingame_frame_footer_move">Mover</string>
-    <string name="ingame_frame_footer_zoom">Zoom</string>
     <string name="ingame_frame_footer_adjust">Ajustar</string>
     <string name="ingame_frame_footer_reset">Restablecer</string>
     <string name="ingame_frame_footer_done">Listo</string>
 
-    <string name="ingame_shader_footer_shader">Shader</string>
     <string name="ingame_shader_footer_reorder">Reordenar</string>
     <string name="ingame_shader_footer_move">Mover</string>
     <string name="ingame_shader_footer_cancel">Cancelar</string>
@@ -343,7 +333,6 @@
     <string name="ingame_cheats_footer_filter">Filtrar</string>
     <string name="ingame_cheats_footer_adjust">Ajustar</string>
     <string name="ingame_cheats_footer_reset">Restablecer</string>
-    <string name="ingame_cheats_footer_tab">Pestaña</string>
     <string name="ingame_cheats_footer_back">Atrás</string>
 
     <string name="ingame_cheats_loading">Analizando memoria...</string>

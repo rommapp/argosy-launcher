@@ -124,11 +124,6 @@
     <string name="settings_shell_builtinvideo_state_trailing_custom_platform">(custom for this platform)</string>
     <string name="settings_shell_builtinvideo_state_trailing_from_global">(from global)</string>
 
-    <!-- ===== SettingsFooter.kt (standalone, unused default footer) ===== -->
-
-    <string name="settings_shell_footer_standalone_navigate">Navigate</string>
-    <string name="settings_shell_footer_standalone_select">Select</string>
-    <string name="settings_shell_footer_standalone_back">Back</string>
 
     <!-- ===== SettingsScreen: section header titles ===== -->
 
@@ -445,10 +440,6 @@
     <string name="settings_shell_footer_navigate">Navigate</string>
     <!-- Same hint, shown only while the shader stack's vertical param list has focus. -->
     <string name="settings_shell_footer_navigate_vertical">Navigate</string>
-    <string name="settings_shell_footer_preview_shape">Preview Shape</string>
-    <string name="settings_shell_footer_preview_game">Preview Game</string>
-    <!-- LB/RB hint on the shader stack screen: cycles which shader tab has focus. Noun. -->
-    <string name="settings_shell_footer_shader">Shader</string>
     <string name="settings_shell_footer_reorder">Reorder</string>
     <string name="settings_shell_footer_adjust_shaderstack">Adjust</string>
     <!-- A-button hint on the shader stack screen: resets the focused parameter. Verb. -->
@@ -461,8 +452,6 @@
     <string name="settings_shell_footer_shaderstack_move">Move</string>
     <!-- Footer hint while a shader is picked up in the stack. Verb: puts the stack back the way it was. -->
     <string name="settings_shell_footer_shaderstack_cancel">Cancel</string>
-    <!-- LB/RB hint that cycles the platform context on built-in video/controls screens. Noun. -->
-    <string name="settings_shell_footer_platform_builtin">Platform</string>
     <string name="settings_shell_footer_reset_to_default_builtinvideo">Reset to Default</string>
     <!-- Y hint on the Storage page's built-in save and state folder rows: puts the folder back to
          the internal default. Verb phrase. -->
@@ -470,9 +459,6 @@
     <string name="settings_shell_footer_reset_to_default_thememusic">Reset to Default</string>
     <string name="settings_shell_footer_sample">Sample</string>
     <string name="settings_shell_footer_reset_to_default_themesounds">Reset to Default</string>
-    <!-- LB/RB hint that cycles the platform context on the core options screen. Separate site
-         from the built-in video/controls one above. Noun. -->
-    <string name="settings_shell_footer_platform_coreoptions">Platform</string>
     <string name="settings_shell_footer_reset_to_default_coreoptions">Reset to Default</string>
     <string name="settings_shell_footer_force_sync">Force Sync</string>
     <string name="settings_shell_footer_folders_scan">Folders / Scan</string>
@@ -492,8 +478,6 @@
     <!-- Play-time game list: deletes the focused game's play history. Verb phrase. -->
     <string name="settings_shell_footer_play_time_delete">Delete records</string>
     <string name="settings_shell_footer_category">Category</string>
-    <!-- Trigger hint on the top-level settings list: jumps between the header groups. Noun. -->
-    <string name="settings_shell_footer_main_group">Section</string>
     <string name="settings_shell_footer_delete">Delete</string>
     <!-- D-pad hint on the platform detail screen: adjusts the focused row's value. Separate
          site from the shader stack "Adjust" hint above. -->
@@ -502,18 +486,12 @@
     <!-- Y-button hint on the platform detail screen: resets the focused row's override. Separate
          site from the shader stack "Reset" hint above. -->
     <string name="settings_shell_footer_reset_platformdetail">Reset</string>
-    <!-- Bumper hint on the Display Targets screen: jumps to the previous or next screen group.
-         Noun: one of the device's screens. -->
-    <string name="settings_shell_footer_launch_targets_screen">Screen</string>
     <!-- Y-button hint on the Display Targets screen: returns the focused row to the default
          screen. Verb. -->
     <string name="settings_shell_footer_launch_targets_reset">Reset</string>
     <!-- Footer hint on a saved network or paired device in the Network and Bluetooth settings:
          keep the button held to make the device forget it. Verb phrase. -->
     <string name="settings_shell_footer_network_forget">Hold to forget</string>
-    <!-- Bumper hint on the Network and Bluetooth screen: jumps to the previous or next group
-         (Wi-Fi, nearby networks, Bluetooth, found controllers). Noun. -->
-    <string name="settings_shell_footer_network_group">Section</string>
     <!-- A-button hint label when the focused row is a toggle. Verb. -->
     <string name="settings_shell_footer_toggle_label">Toggle</string>
     <!-- A-button hint label when the focused row opens a sub-screen. Verb. -->
@@ -523,7 +501,6 @@
     <!-- A-button hint label for an ordinary selectable row, the screen-wide default. Separate
          site from the platform detail one above. Verb. -->
     <string name="settings_shell_footer_select_default">Select</string>
-    <string name="settings_shell_footer_display">Display</string>
     <string name="settings_shell_footer_enable">Enable</string>
     <!-- Footer hint on the platforms list that picks up the focused platform to change its place in the platform order. Verb. -->
     <string name="settings_shell_footer_platforms_reorder">Reorder</string>
@@ -540,8 +517,6 @@
     <!-- Y-button hint that resets a built-in saves per-platform override. Separate site. -->
     <string name="settings_shell_footer_reset_builtinsaves_override">Reset</string>
     <string name="settings_shell_footer_back">Back</string>
-    <!-- Footer hint for the shoulder triggers that switch the local-only game list's location tab. -->
-    <string name="settings_shell_footer_local_only_location">Location</string>
     <!-- Y-button hint on the Shortcuts rows that removes the assigned button. Verb. -->
     <string name="settings_shell_footer_unassign_shortcut">Unassign</string>
     <!-- Y-button hint on the Home and Back combo rows that restores the default combo. Verb. -->

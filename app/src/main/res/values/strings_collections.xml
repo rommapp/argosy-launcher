@@ -129,8 +129,6 @@
     <string name="collections_detail_hint_back">Back</string>
     <string name="collections_detail_hint_unpin">Unpin</string>
     <string name="collections_detail_hint_pin">Pin</string>
-    <!-- Footer hint. Verb: jump between alphabet sections. -->
-    <string name="collections_detail_hint_jump">Jump</string>
     <!-- Footer hint on dual-screen devices, where Select swaps the two screens. Verb phrase. -->
     <string name="collections_detail_hint_swap_screens">Swap Screens</string>
     <!-- Footer hint on dual-screen devices: A opens the game, and holding A opens the collection's options. -->
@@ -179,7 +177,6 @@
     <string name="collections_browser_hint_search">Search</string>
     <string name="collections_browser_hint_unpin">Unpin</string>
     <string name="collections_browser_hint_pin">Pin</string>
-    <string name="collections_browser_hint_jump">Jump</string>
     <string name="collections_browser_hint_refreshing">Refreshing&#8230;</string>
     <string name="collections_browser_hint_refresh">Refresh</string>
     <string name="collections_browser_back_description">Back</string>
@@ -216,7 +213,6 @@
     <string name="collections_category_hint_back">Back</string>
     <string name="collections_category_hint_unpin">Unpin</string>
     <string name="collections_category_hint_pin">Pin</string>
-    <string name="collections_category_hint_jump">Jump</string>
     <!-- Footer hint. Verb: open the filter and sort panel for the category's games. -->
     <string name="collections_category_hint_filter">Filter</string>
     <!-- Label in front of the chips naming the filters in force on the category. -->
@@ -287,8 +283,6 @@
     <string name="downloads_hint_cancel">Cancel</string>
     <!-- Footer hint. Verb: clear every finished download from the list. -->
     <string name="downloads_hint_clear_finished">Clear Finished</string>
-    <!-- Footer hint. Verb: start every paused download in the queue. -->
-    <string name="downloads_hint_start_all">Start All</string>
     <string name="downloads_hint_back">Back</string>
     <string name="downloads_failed_dialog_title">Download Failed</string>
     <!-- %1$s is the download's display title. -->

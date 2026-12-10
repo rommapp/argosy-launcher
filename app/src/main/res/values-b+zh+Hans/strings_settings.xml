@@ -1884,7 +1884,6 @@
     <plurals name="settings_emulator_options_other_keys_count">
         <item quantity="other">%d 个键</item>
     </plurals>
-    <string name="settings_emulator_options_footer_files">文件</string>
     <string name="settings_emulator_options_edit_applying">正在应用更改</string>
     <string name="settings_emulator_options_option_blocked">%1$s（%2$s）</string>
     <string name="settings_emulator_options_undo_title">撤销更改</string>
@@ -2385,7 +2384,6 @@
     <!-- ===== Shader picker modal ===== -->
 
     <string name="settings_shader_picker_title">添加着色器</string>
-    <string name="settings_shader_picker_hint_section">分区</string>
     <string name="settings_shader_picker_hint_add">添加</string>
     <string name="settings_shader_picker_hint_cancel">取消</string>
     <string name="settings_shader_picker_custom_badge">自定义</string>

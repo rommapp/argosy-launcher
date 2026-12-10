@@ -57,9 +57,6 @@
     <string name="ui_save_channel_footer_preview_state">Просмотр</string>
     <string name="ui_save_channel_footer_delete_state">Удалить</string>
     <string name="ui_save_channel_footer_download_state">Скачать</string>
-    <string name="ui_save_channel_footer_tab_states">Состояния</string>
-    <string name="ui_save_channel_footer_tab_saves">Сохранения</string>
-    <string name="ui_save_channel_footer_sync">Синхро</string>
 
     <string name="ui_save_channel_restore_title">ВОССТАНОВИТЬ СОХРАНЕНИЕ</string>
     <string name="ui_save_channel_restore_confirm">Восстановить</string>
@@ -547,11 +544,6 @@
     <string name="ui_image_cache_change">Изменить</string>
     <string name="ui_image_cache_reset">Сбросить</string>
 
-    <string name="ui_home_layout_row_alignment">Положение ряда</string>
-    <string name="ui_home_layout_focus_position">Точка фокуса</string>
-    <string name="ui_home_layout_inverted">Обратный порядок</string>
-    <string name="ui_home_layout_resting_scale">Размер в покое</string>
-    <string name="ui_home_layout_neighbour_push">Сдвигать соседние</string>
     <string name="ui_home_layout_carousel_data_level">Сведения об игре</string>
     <string name="ui_home_layout_carousel_data_ratings">Оценки</string>
     <string name="ui_home_layout_carousel_data_ratings_and_play">Оценки и история игры</string>
@@ -587,11 +579,6 @@
     <string name="ui_home_layout_kind_auto_grid">Автосетка</string>
     <string name="ui_home_layout_kind_custom_grid">Своя сетка</string>
     <string name="ui_home_layout_kind_columns">Колонки</string>
-    <string name="ui_home_layout_alignment_top">Сверху</string>
-    <string name="ui_home_layout_alignment_center">По центру</string>
-    <string name="ui_home_layout_alignment_bottom">Снизу</string>
-    <string name="ui_home_layout_focus_leading">В начале</string>
-    <string name="ui_home_layout_focus_center">По центру</string>
     <string name="ui_home_layout_axis_vertical">Вертикально</string>
     <string name="ui_home_layout_axis_horizontal">Горизонтально</string>
     <string name="ui_home_layout_lanes_columns">Столбцы</string>

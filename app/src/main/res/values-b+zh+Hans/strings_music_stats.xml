@@ -36,7 +36,6 @@
     <string name="music_stats_flashback_empty_message">你现在听的音乐，明年的这一天和这个月会在这里重现。</string>
     <string name="music_stats_games_empty_title">还没有与游戏相伴的音乐</string>
     <string name="music_stats_games_empty_message">玩游戏时播放音乐，它会按游戏、平台、类型和系列显示在这里。</string>
-    <string name="music_stats_footer_views">视图</string>
     <string name="music_stats_footer_play">播放</string>
     <string name="music_stats_footer_options">选项</string>
     <string name="music_stats_game_action">本游戏的音乐</string>

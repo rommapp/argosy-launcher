@@ -116,22 +116,18 @@
     <string name="dual_home_hint_carousel_collections">合集</string>
     <string name="dual_home_hint_carousel_library">游戏库</string>
 
-    <string name="dual_detail_hint_game_section">分区</string>
     <string name="dual_detail_hint_game_open">打开</string>
     <string name="dual_detail_hint_game_back">返回</string>
 
-    <string name="dual_detail_hint_media_grid_library">媒体库</string>
     <string name="dual_detail_hint_media_grid_resume">继续观看</string>
     <string name="dual_detail_hint_media_grid_options">选项</string>
     <string name="dual_detail_hint_media_grid_play">播放</string>
     <string name="dual_detail_hint_media_grid_back">返回</string>
 
-    <string name="dual_detail_hint_media_info_title">上一部/下一部</string>
     <string name="dual_detail_hint_media_info_season">季</string>
     <string name="dual_detail_hint_media_info_watch">观看</string>
     <string name="dual_detail_hint_media_info_back">返回</string>
 
-    <string name="dual_detail_hint_default_section">分区</string>
     <string name="dual_detail_hint_default_favorite">收藏</string>
     <string name="dual_detail_hint_default_options">选项</string>
     <string name="dual_detail_hint_default_play">开始</string>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_options_group_running">चल रहा है</string>
+    <string name="game_options_group_play">खेलें</string>
+    <string name="game_options_group_saves">सेव</string>
+    <string name="game_options_group_this_game">यह गेम</string>
+    <string name="game_options_group_game_data">गेम डेटा</string>
+    <string name="game_options_group_remove">हटाएँ</string>
+    <string name="game_options_group_home">होम</string>
+    <string name="game_options_edit_home">होम संपादित करें</string>
+</resources>

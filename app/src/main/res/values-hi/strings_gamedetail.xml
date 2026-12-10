@@ -51,9 +51,6 @@
     <string name="gamedetail_menu_options_compact_description">विकल्प</string>
     <string name="gamedetail_menu_options_row_description">विकल्प</string>
 
-    <!-- ================================= Footer hints ================================== -->
-
-    <string name="gamedetail_footer_prev_next_game">पिछला/अगला गेम</string>
     <string name="gamedetail_footer_section_scroll">स्क्रॉल</string>
 
     <string name="gamedetail_footer_play_syncing">सिंक हो रहा है...</string>
@@ -222,20 +219,10 @@
     <string name="gamedetail_more_options_title_id_missing">पता नहीं चला</string>
     <string name="gamedetail_more_options_select_disc">डिस्क चुनें</string>
     <string name="gamedetail_more_options_select_variant">वैरिएंट चुनें</string>
-    <string name="gamedetail_more_options_active_variant">सक्रिय वैरिएंट</string>
     <string name="gamedetail_more_options_files">फ़ाइलें</string>
-    <string name="gamedetail_more_options_refresh_data">गेम डेटा रीफ्रेश करें</string>
-    <string name="gamedetail_more_options_add_to_collection">कलेक्शन में जोड़ें</string>
     <string name="gamedetail_more_options_artwork">आर्टवर्क</string>
-    <string name="gamedetail_more_options_uninstall">अनइंस्टॉल करें</string>
     <string name="gamedetail_more_options_unlink_from_launcher">%1$s से अनलिंक करें</string>
     <string name="gamedetail_more_options_unlink_launcher_fallback">लॉन्चर</string>
-    <string name="gamedetail_more_options_delete_download">डाउनलोड हटाएं</string>
-    <string name="gamedetail_more_options_delete_local_game">गेम हटाएं</string>
-    <string name="gamedetail_more_options_remove_from_library">लाइब्रेरी से हटाएं</string>
-    <string name="gamedetail_more_options_remove_original">मूल फ़ाइल हटाएं</string>
-    <string name="gamedetail_more_options_show">दिखाएं</string>
-    <string name="gamedetail_more_options_hide">छिपाएं</string>
 
     <!-- ============================ Ratings and status menu ============================ -->
 
@@ -348,9 +335,6 @@
     <string name="gamedetail_variant_picker_subtitle">कौन सा वर्शन लॉन्च करना है चुनें</string>
     <string name="gamedetail_variant_picker_original">डिफ़ॉल्ट (मूल)</string>
 
-    <!-- ================================ Artwork picker ================================= -->
-
-    <string name="gamedetail_art_picker_footer_slot">चित्र का प्रकार</string>
     <string name="gamedetail_art_picker_footer_search">खोजें</string>
     <string name="gamedetail_art_picker_footer_from_file">फ़ाइल से</string>
     <string name="gamedetail_art_picker_search_placeholder">आर्टवर्क खोजें...</string>
@@ -376,7 +360,6 @@
     <string name="gamedetail_file_picker_select_all">सभी चुनें</string>
     <string name="gamedetail_file_picker_cancel">रद्द करें</string>
     <string name="gamedetail_file_picker_footer_toggle">टॉगल</string>
-    <string name="gamedetail_file_picker_footer_jump_group">समूह पर जाएं</string>
     <string name="gamedetail_file_picker_footer_confirm">पुष्टि करें</string>
     <string name="gamedetail_file_picker_expand_description">विस्तार करें</string>
     <string name="gamedetail_file_picker_collapse_description">समेटें</string>

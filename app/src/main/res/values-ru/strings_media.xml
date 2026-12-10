@@ -2,7 +2,6 @@
 <resources>
     <string name="media_library_heading">МЕДИА</string>
 
-    <string name="media_library_footer_library">Библиотека</string>
     <string name="media_library_footer_resume">Продолжить</string>
     <string name="media_library_footer_play">Воспроизвести</string>
     <string name="media_library_footer_refreshing">Обновление</string>
@@ -41,7 +40,6 @@
         <item quantity="other">%d сезона</item>
     </plurals>
 
-    <string name="media_detail_footer_sibling_title">Пред./След. тайтл</string>
     <string name="media_detail_footer_options">Параметры</string>
     <string name="media_detail_footer_episode_unwatched">Не просмотрено</string>
     <string name="media_detail_footer_episode_watched">Просмотрено</string>
@@ -290,8 +288,6 @@
     <string name="media_music_notice_added">Добавлено в плейлист</string>
     <string name="media_music_notice_download_failed">Не удалось загрузить</string>
 
-    <string name="media_music_footer_filters">Фильтры</string>
-    <string name="media_music_footer_game">Игра</string>
     <string name="media_music_footer_stop">Стоп</string>
     <string name="media_music_footer_preview">Прослушать</string>
     <string name="media_music_footer_assign">Назначить</string>

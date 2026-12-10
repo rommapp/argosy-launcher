@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_options_group_running">En cours</string>
+    <string name="game_options_group_play">Jouer</string>
+    <string name="game_options_group_saves">Sauvegardes</string>
+    <string name="game_options_group_this_game">Ce jeu</string>
+    <string name="game_options_group_game_data">Données du jeu</string>
+    <string name="game_options_group_remove">Retirer</string>
+    <string name="game_options_group_home">Accueil</string>
+    <string name="game_options_edit_home">Modifier l\'accueil</string>
+</resources>

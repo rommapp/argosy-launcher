@@ -14,7 +14,6 @@
     <string name="home_footer_grid_stack_play">Jogar</string>
     <string name="home_footer_grid_stack_view_all">Ver tudo</string>
     <string name="home_footer_grid_stack_leave">Sair</string>
-    <string name="home_footer_grid_stack_jump">Pular</string>
 
     <string name="home_footer_media_notice_choose">Escolher</string>
 
@@ -23,15 +22,11 @@
     <string name="home_footer_media_setup_back">Voltar</string>
 
     <string name="home_footer_tile_picker_tab">Aba</string>
-    <string name="home_footer_tile_picker_jump">Saltar</string>
     <string name="home_footer_tile_picker_search">Buscar</string>
     <string name="home_footer_tile_picker_back">Voltar</string>
 
-    <string name="home_footer_editor_level">Nível</string>
     <string name="home_footer_editor_options">Opções</string>
     <string name="home_footer_editor_grid">Grade</string>
-    <string name="home_footer_editor_width">Largura</string>
-    <string name="home_footer_editor_height">Altura</string>
     <string name="home_footer_editor_look">Visual</string>
     <string name="home_footer_editor_done">Concluir</string>
     <string name="home_footer_editor_hold_remove">Segure para remover</string>
@@ -120,36 +115,18 @@
     <string name="home_editor_value_backdrop_theme">Tema</string>
     <string name="home_editor_value_music_silent">Silêncio</string>
 
-    <string name="home_footer_grid_page">Página</string>
     <string name="home_footer_grid_finished">Concluído</string>
     <string name="home_footer_grid_reroll">Sortear novamente</string>
     <string name="home_footer_grid_ra_browse">Conquistas</string>
     <string name="home_footer_grid_swap_screens">Trocar telas</string>
     <string name="home_footer_grid_hold_swap_screens">Segure para trocar telas</string>
 
-    <string name="home_footer_media_section">Seção</string>
     <string name="home_footer_media_refresh">Atualizar</string>
     <string name="home_footer_media_resume">Retomar</string>
     <string name="home_footer_media_play">Tocar</string>
     <string name="home_footer_media_unfavorite">Desfavorecer</string>
-    <string name="home_footer_media_details">Detalhes</string>
 
-    <string name="home_footer_game_section">Seção</string>
-    <string name="home_footer_game_install">Instalar</string>
-    <string name="home_footer_game_play">Jogar</string>
-    <string name="home_footer_game_download">Baixar</string>
-    <string name="home_footer_game_resume_download">Retomar</string>
-    <string name="home_footer_game_queued">Na fila</string>
-    <string name="home_footer_game_downloading">Baixando</string>
-    <string name="home_footer_game_extracting">Extraindo</string>
-    <string name="home_footer_game_favorite">Favoritar</string>
-    <string name="home_footer_game_unfavorite">Desfavoritar</string>
-    <string name="home_footer_game_details">Detalhes</string>
 
-    <string name="home_footer_viewall_item">Jogo</string>
-    <string name="home_footer_viewall_section">Seção</string>
-    <string name="home_footer_viewall_platform">Plataforma</string>
-    <string name="home_footer_viewall_library">Biblioteca</string>
 
     <string name="home_tile_add_title">Adicionar à grade inicial?</string>
     <string name="home_tile_add_message">%1$s já baixado.</string>
@@ -172,29 +149,9 @@
     <string name="home_empty_message_local">Adicione jogos à sua pasta de jogos e escaneie-a nas configurações</string>
     <string name="home_empty_sync_hint">Sincronizar biblioteca</string>
 
-    <string name="home_quick_actions_heading">AÇÕES RÁPIDAS</string>
-    <string name="home_quick_actions_install">Instalar</string>
-    <string name="home_quick_actions_play">Jogar</string>
     <string name="home_quick_actions_play_on_screen">Jogar na tela %1$d</string>
-    <string name="home_quick_actions_download">Baixar</string>
     <string name="home_quick_actions_resume_download">Retomar</string>
-    <string name="home_quick_actions_resume_game">Retomar</string>
-    <string name="home_quick_actions_favorite">Favoritar</string>
-    <string name="home_quick_actions_unfavorite">Desfavoritar</string>
-    <string name="home_quick_actions_details">Detalhes</string>
-    <string name="home_quick_actions_add_to_collection">Adicionar à coleção</string>
-    <string name="home_quick_actions_active_variant">Variante ativa</string>
-    <string name="home_quick_actions_refresh_data">Atualizar dados</string>
-    <string name="home_quick_actions_resync_platform">Ressincronizar plataforma</string>
-    <string name="home_quick_actions_resync_platform_offline">Indisponível enquanto o servidor estiver offline</string>
-    <string name="home_quick_actions_delete_download">Excluir download</string>
-    <string name="home_quick_actions_delete_local_game">Excluir jogo</string>
     <string name="home_quick_actions_remove_from_home">Remover do início</string>
-    <string name="home_quick_actions_remove_from_library">Remover da biblioteca</string>
-    <string name="home_quick_actions_remove_original">Remover arquivo original</string>
-    <string name="home_quick_actions_hide">Ocultar</string>
-    <string name="home_quick_actions_move_to_display">Mover para a tela %1$d</string>
-    <string name="home_quick_actions_close_game">Fechar jogo</string>
 
     <string name="home_media_empty_next_up_title">Nada a seguir</string>
     <string name="home_media_empty_next_up_message">Conclua um episódio e o próximo aparecerá aqui.</string>
@@ -296,11 +253,6 @@
 
     <string name="home_grid_tile_ra_points_label">Pontos</string>
     <string name="home_grid_tile_ra_unlocks_label">Desbloqueios</string>
-    <string name="home_footer_game_resume_game">Retomar</string>
-    <string name="home_title_running">Em execução</string>
-    <string name="home_title_running_in">Em execução no %1$s</string>
-    <string name="home_title_saving">Salvando</string>
-    <string name="home_title_running_with_time">Em execução há %1$s</string>
     <string name="home_grid_picker_folder_title">Nova pasta</string>
     <string name="home_grid_picker_folder_subtitle">Uma pasta vazia para colocar fichas</string>
     <string name="home_grid_picker_auto_folder_title">Pasta automática</string>
@@ -415,7 +367,6 @@
     <string name="home_columns_last_played_short">Jogado %1$s</string>
     <string name="home_columns_previous_game">Jogo anterior</string>
     <string name="home_columns_next_game">Próximo jogo</string>
-    <string name="home_footer_columns_sections">Seções</string>
     <plurals name="home_carousel_play_count">
         <item quantity="one">%1$d partida</item>
         <item quantity="many">%1$d de partidas</item>

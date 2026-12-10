@@ -446,27 +446,6 @@
          phrase, plural. -->
     <string name="ingame_settings_tab_core_options">Core Options</string>
 
-    <!-- Footer hint in the in-game settings panel. Noun: the shoulder buttons move between
-         the panel's tabs. -->
-    <string name="ingame_settings_footer_tab">Tab</string>
-    <!-- Footer hint on the picture tab. Verb: left and right change the highlighted
-         setting's value. -->
-    <string name="ingame_settings_footer_video_adjust">Adjust</string>
-    <!-- Footer hint on the picture tab. Verb: acts on the highlighted setting. -->
-    <string name="ingame_settings_footer_video_select">Select</string>
-    <!-- Footer hint on the controls tab. Verb: left and right change the highlighted
-         setting's value. -->
-    <string name="ingame_settings_footer_controls_adjust">Adjust</string>
-    <!-- Footer hint on the controls tab. Verb: acts on the highlighted setting. -->
-    <string name="ingame_settings_footer_controls_select">Select</string>
-    <!-- Footer hint on the core options tab. Verb: left and right change the highlighted
-         option's value. -->
-    <string name="ingame_settings_footer_core_options_adjust">Adjust</string>
-    <!-- Footer hint on the core options tab. Verb: acts on the highlighted option. -->
-    <string name="ingame_settings_footer_core_options_select">Select</string>
-    <!-- Footer hint in the in-game settings panel. Verb: closes it and returns to the in-game
-         menu. -->
-    <string name="ingame_settings_footer_back">Back</string>
 
     <!-- Heading of the first group on the controls tab. Noun, plural: the gamepads. -->
     <string name="ingame_settings_header_controllers">Controllers</string>
@@ -649,8 +628,6 @@
     <string name="ingame_frame_adjust_title">Adjust Screen</string>
     <!-- Footer hint: d-pad moves the game on the frame. Verb. -->
     <string name="ingame_frame_footer_move">Move</string>
-    <!-- Footer hint: triggers resize the game on the frame. Verb. -->
-    <string name="ingame_frame_footer_zoom">Zoom</string>
     <!-- Footer hint: enters the reposition mode. Verb. -->
     <string name="ingame_frame_footer_adjust">Adjust</string>
     <!-- Footer hint: returns the game to the frame's own position and size. Verb. -->
@@ -658,9 +635,6 @@
     <!-- Footer hint: leaves the reposition mode. Adjective. -->
     <string name="ingame_frame_footer_done">Done</string>
 
-    <!-- Footer hint on the shader stack. Noun: the shoulder buttons move between the shaders
-         in the stack. -->
-    <string name="ingame_shader_footer_shader">Shader</string>
     <!-- Footer hint on the shader stack. Verb: picks up the highlighted shader so it can be
          moved to a new place in the stack. -->
     <string name="ingame_shader_footer_reorder">Reorder</string>
@@ -738,9 +712,6 @@
     <!-- Footer hint on the discover tab. Verb: throws the captured memory away and starts
          over. -->
     <string name="ingame_cheats_footer_reset">Reset</string>
-    <!-- Footer hint in the cheats panel. Noun: the shoulder buttons move between the panel's
-         tabs. -->
-    <string name="ingame_cheats_footer_tab">Tab</string>
     <!-- Footer hint in the cheats panel. Verb: closes it and returns to the in-game menu. -->
     <string name="ingame_cheats_footer_back">Back</string>
 

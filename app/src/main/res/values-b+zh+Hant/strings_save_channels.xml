@@ -86,7 +86,6 @@
     <string name="save_channels_timeline_load_failed">無法載入存檔槽</string>
     <string name="save_channels_timeline_no_channels">尚無存檔槽</string>
     <string name="save_channels_timeline_floater_id">#%1$d</string>
-    <string name="save_channels_timeline_footer_jump">跳轉</string>
     <string name="save_channels_timeline_footer_channel">存檔槽</string>
     <string name="save_channels_timeline_notice_history_failed">無法載入較舊的存檔</string>
 

@@ -151,15 +151,6 @@
     <string name="ui_save_channel_footer_delete_state">Delete</string>
     <!-- Footer hint on a save state held only on the server. Verb: fetches it. -->
     <string name="ui_save_channel_footer_download_state">Download</string>
-    <!-- Footer hint on the saves tab. Noun, plural: the shoulder button turns to the states
-         tab. -->
-    <string name="ui_save_channel_footer_tab_states">States</string>
-    <!-- Footer hint on the states tab. Noun, plural: the shoulder button turns back to the
-         saves tab. -->
-    <string name="ui_save_channel_footer_tab_saves">Saves</string>
-    <!-- Footer hint when a game has no states at all. Verb: fetches the game's saves from the
-         server. -->
-    <string name="ui_save_channel_footer_sync">Sync</string>
 
     <!-- Heading of the confirmation before a save is put back in play. Rendered in caps in
          English; use whatever casing is normal for a heading in your language. -->
@@ -1073,16 +1064,6 @@
     <!-- Button on the image cache row. Verb: puts the folder back to Argosy's own. -->
     <string name="ui_image_cache_reset">Reset</string>
 
-    <!-- Settings row: where a carousel row sits vertically. Noun phrase. -->
-    <string name="ui_home_layout_row_alignment">Row Position</string>
-    <!-- Settings row: where along a carousel the focused card sits. Noun phrase. -->
-    <string name="ui_home_layout_focus_position">Focus Anchor</string>
-    <!-- Settings row: whether a carousel runs the other way. Noun phrase. -->
-    <string name="ui_home_layout_inverted">Reverse Order</string>
-    <!-- Settings row: how big an unfocused card is. Noun phrase. -->
-    <string name="ui_home_layout_resting_scale">Resting Size</string>
-    <!-- Settings row: whether the focused card pushes the cards beside it aside. Verb phrase. -->
-    <string name="ui_home_layout_neighbour_push">Push Neighbours</string>
     <!-- Settings row: how much the carousel says about the focused game beside its covers. Noun
          phrase. -->
     <string name="ui_home_layout_carousel_data_level">Game Info</string>
@@ -1160,16 +1141,6 @@
     <string name="ui_home_layout_kind_custom_grid">Custom Grid</string>
     <!-- Name of the home layout that shows games as side-by-side vertical columns. Plural noun. -->
     <string name="ui_home_layout_kind_columns">Columns</string>
-    <!-- Value of the row position setting: rows sit at the top. -->
-    <string name="ui_home_layout_alignment_top">Top</string>
-    <!-- Value of the row position setting: rows sit in the middle. -->
-    <string name="ui_home_layout_alignment_center">Center</string>
-    <!-- Value of the row position setting: rows sit at the bottom. -->
-    <string name="ui_home_layout_alignment_bottom">Bottom</string>
-    <!-- Value of the focus anchor setting: the focused card sits at the start of the row. -->
-    <string name="ui_home_layout_focus_leading">Leading</string>
-    <!-- Value of the focus anchor setting: the focused card sits in the middle of the row. -->
-    <string name="ui_home_layout_focus_center">Center</string>
     <!-- Value of the scroll direction setting: the grid moves up and down. -->
     <string name="ui_home_layout_axis_vertical">Vertical</string>
     <!-- Value of the scroll direction setting: the grid moves left and right. -->
@@ -2210,7 +2181,7 @@
     <!-- Why a game ranks in top new when nothing has been played yet. -->
     <string name="ui_quick_menu_top_new_reason_top_rated">Top rated in your library</string>
     <!-- Game actions menu row that hides the game from top new, or brings it back. -->
-    <string name="ui_quick_menu_actions_not_interested">Not interested</string>
+    <string name="ui_quick_menu_actions_not_interested">Not Interested</string>
 
     <!-- File browser (ui/filebrowser) -->
 

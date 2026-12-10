@@ -68,7 +68,6 @@
     <string name="collections_detail_hint_back">Retour</string>
     <string name="collections_detail_hint_unpin">Désépingler</string>
     <string name="collections_detail_hint_pin">Épingler</string>
-    <string name="collections_detail_hint_jump">Aller à</string>
     <string name="collections_detail_hint_swap_screens">Inverser les écrans</string>
     <string name="collections_detail_hint_open_hold_options">Ouvrir, maintenir pour les options</string>
     <string name="collections_detail_hint_options">Options</string>
@@ -100,7 +99,6 @@
     <string name="collections_browser_hint_search">Rechercher</string>
     <string name="collections_browser_hint_unpin">Désépingler</string>
     <string name="collections_browser_hint_pin">Épingler</string>
-    <string name="collections_browser_hint_jump">Aller à</string>
     <string name="collections_browser_hint_refreshing">Actualisation…</string>
     <string name="collections_browser_hint_refresh">Actualiser</string>
     <string name="collections_browser_back_description">Retour</string>
@@ -128,7 +126,6 @@
     <string name="collections_category_hint_back">Retour</string>
     <string name="collections_category_hint_unpin">Désépingler</string>
     <string name="collections_category_hint_pin">Épingler</string>
-    <string name="collections_category_hint_jump">Aller à</string>
     <string name="collections_category_hint_filter">Filtrer</string>
     <string name="collections_category_active_filters_label">Filtres :</string>
     <string name="collections_category_empty_filtered_title">Aucun jeu ne correspond à ces filtres</string>
@@ -175,7 +172,6 @@
     <string name="downloads_hint_remove">Retirer</string>
     <string name="downloads_hint_cancel">Annuler</string>
     <string name="downloads_hint_clear_finished">Effacer les terminés</string>
-    <string name="downloads_hint_start_all">Tout démarrer</string>
     <string name="downloads_hint_back">Retour</string>
     <string name="downloads_failed_dialog_title">Échec du téléchargement</string>
     <string name="downloads_failed_dialog_message">Le téléchargement de \"%1$s\" a échoué. Que voulez-vous faire ?</string>

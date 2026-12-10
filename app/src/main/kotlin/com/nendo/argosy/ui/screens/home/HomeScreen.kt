@@ -13,7 +13,6 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import com.nendo.argosy.ui.util.clickableNoFocus
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.ui.input.pointer.pointerInput
@@ -37,29 +36,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import com.nendo.argosy.ui.primitives.BusyIndicator
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.DeleteSweep
-import androidx.compose.material.icons.filled.RemoveCircleOutline
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Layers
-import androidx.compose.material.icons.filled.InstallMobile
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Tv
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import com.nendo.argosy.ui.common.backgroundBlurDp
@@ -87,11 +65,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.compositeOver
 import com.nendo.argosy.data.preferences.HomeBackgroundMode
 import com.nendo.argosy.data.preferences.NoticeCorner
-import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.focusLabelFor
 import com.nendo.argosy.ui.theme.backdrop.BackdropRole
 import com.nendo.argosy.ui.theme.backdrop.LocalSurfaceBackdrop
 import com.nendo.argosy.ui.theme.backdrop.surfaceBackdrop
@@ -103,10 +78,8 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -117,10 +90,8 @@ import androidx.compose.ui.platform.LocalContext
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.input.LocalInputDispatcher
 import com.nendo.argosy.ui.input.ModalInputEffect
-import com.nendo.argosy.ui.input.ModalPresenceEffect
 import com.nendo.argosy.ui.navigation.Screen
 import com.nendo.argosy.domain.model.RequiredAction
-import com.nendo.argosy.ui.components.FocusedScroll
 import com.nendo.argosy.ui.components.AddToCollectionModal
 import com.nendo.argosy.ui.components.ChangelogModal
 import com.nendo.argosy.ui.components.CollectionItem
@@ -150,7 +121,6 @@ import com.nendo.argosy.ui.components.NavBarClearanceSpacer
 import com.nendo.argosy.ui.components.withNavBarClearance
 import com.nendo.argosy.ui.components.DiscPickerModal
 import com.nendo.argosy.ui.components.MemcardPickerModal
-import com.nendo.argosy.ui.primitives.Overlay
 import com.nendo.argosy.ui.components.SystemStatusBar
 import com.nendo.argosy.ui.components.LocalArtworkScraping
 import com.nendo.argosy.ui.components.LocalStatusBarItems
@@ -1330,87 +1300,15 @@ fun HomeScreen(
             )
         }
 
-        AnimatedVisibility(
-            visible = uiState.showGameMenu,
-            enter = fadeIn(),
-            exit = fadeOut()
-        ) {
-            val focusedGame = uiState.focusedGame
-            if (focusedGame != null) {
-                GameSelectOverlay(
-                    game = focusedGame,
-                    isDownloadPaused = downloadIndicators.value[focusedGame.id]?.isPaused == true,
-                    isPlatformRow = uiState.currentRow is HomeRow.Platform,
-                    serverState = uiState.serverState,
-                    focusIndex = uiState.gameMenuFocusIndex,
-                    onDismiss = { viewModel.toggleGameMenu() },
-                    onPrimaryAction = {
-                        viewModel.toggleGameMenu()
-                        if (uiState.gameMenuStream?.leads == true) {
-                            viewModel.downloadFocusedGame(focusedGame)
-                        } else {
-                            viewModel.activateFocusedGame(focusedGame)
-                        }
-                    },
-                    stream = uiState.gameMenuStream,
-                    onStream = {
-                        viewModel.toggleGameMenu()
-                        viewModel.streamLauncher.open(focusedGame.id)
-                    },
-                    playDisplays = uiState.gameMenuDisplays,
-                    onPlayOnDisplay = { index ->
-                        viewModel.moveGameMenuFocus(index + 1 - uiState.gameMenuFocusIndex)
-                        viewModel.confirmGameMenuSelection(onGameSelect)
-                    },
-                    moveTargets = uiState.gameMenuMoveTargets.takeIf { uiState.gameMenuRunning != null }.orEmpty(),
-                    onMoveToDisplay = { target ->
-                        viewModel.moveRunningGame(target)
-                        viewModel.toggleGameMenu()
-                    },
-                    isRunning = uiState.gameMenuRunning != null,
-                    onCloseGame = {
-                        viewModel.requestCloseRunningGame()
-                        viewModel.toggleGameMenu()
-                    },
-                    onFavorite = { viewModel.toggleFavorite(focusedGame.id) },
-                    onDetails = {
-                        viewModel.toggleGameMenu()
-                        onGameSelect(focusedGame.id)
-                    },
-                    onAddToCollection = {
-                        viewModel.toggleGameMenu()
-                        viewModel.showAddToCollectionModal(focusedGame.id)
-                    },
-                    hasSiblingGroup = uiState.gameMenuHasSiblingGroup,
-                    onActiveVariant = { viewModel.openActiveVariant(focusedGame.id) },
-                    onRefresh = { viewModel.refreshGameData(focusedGame.id) },
-                    onResyncPlatform = {
-                        viewModel.toggleGameMenu()
-                        viewModel.syncPlatform(focusedGame.platformId, focusedGame.platformDisplayName)
-                    },
-                    onDelete = {
-                        viewModel.toggleGameMenu()
-                        viewModel.deleteLocalFile(focusedGame.id)
-                    },
-                    onRemoveOriginal = {
-                        viewModel.toggleGameMenu()
-                        viewModel.removeOriginal(focusedGame.id)
-                    },
-                    onRemoveFromHome = {
-                        viewModel.toggleGameMenu()
-                        viewModel.removeFromHome(focusedGame.id)
-                    },
-                    onRemoveFromLibrary = {
-                        viewModel.toggleGameMenu()
-                        viewModel.removeFromLibrary(focusedGame.id)
-                    },
-                    onHide = {
-                        viewModel.toggleGameMenu()
-                        viewModel.hideGame(focusedGame.id)
-                    }
-                )
-            }
-        }
+        val gameMenuPaused = uiState.focusedGame?.let { downloadIndicators.value[it.id]?.isPaused } == true
+        com.nendo.argosy.ui.gameoptions.GameOptionsMenu(
+            controller = viewModel.gameMenuDelegate.options,
+            title = uiState.focusedGame?.title.orEmpty(),
+            rows = remember(uiState, gameMenuPaused) { homeGameOptionRows(uiState, gameMenuPaused) },
+            onAction = { row -> viewModel.runGameOption(row, onGameSelect) },
+            onDismiss = viewModel::closeGameMenu,
+            wrapMode = { viewModel.menuWrapMode }
+        )
 
         com.nendo.argosy.ui.common.GameConfirmHost(viewModel.gameConfirm)
         com.nendo.argosy.ui.screens.running.RunningGameCloseHost(viewModel.runningGameMenu)
@@ -1867,300 +1765,3 @@ private fun rememberHomeCarouselItems(
     }
 }
 
-@Composable
-private fun GameSelectOverlay(
-    game: HomeGameUi,
-    isDownloadPaused: Boolean,
-    isPlatformRow: Boolean,
-    serverState: com.nendo.argosy.data.remote.romm.ServerState,
-    focusIndex: Int,
-    onDismiss: () -> Unit,
-    onPrimaryAction: () -> Unit,
-    stream: com.nendo.argosy.ui.screens.stream.StreamOffer?,
-    onStream: () -> Unit,
-    playDisplays: List<com.nendo.argosy.ui.components.AppLaunchTarget>,
-    onPlayOnDisplay: (Int) -> Unit,
-    moveTargets: List<com.nendo.argosy.ui.screens.running.RunningMoveTarget>,
-    onMoveToDisplay: (com.nendo.argosy.ui.screens.running.RunningMoveTarget) -> Unit,
-    isRunning: Boolean,
-    onCloseGame: () -> Unit,
-    onFavorite: () -> Unit,
-    onDetails: () -> Unit,
-    onAddToCollection: () -> Unit,
-    hasSiblingGroup: Boolean,
-    onActiveVariant: () -> Unit,
-    onRefresh: () -> Unit,
-    onResyncPlatform: () -> Unit,
-    onDelete: () -> Unit,
-    onRemoveOriginal: () -> Unit,
-    onRemoveFromHome: () -> Unit,
-    onRemoveFromLibrary: () -> Unit,
-    onHide: () -> Unit
-) {
-    val primaryIcon = when {
-        game.needsInstall -> Icons.Default.InstallMobile
-        game.isDownloaded -> Icons.Default.PlayArrow
-        else -> Icons.Default.Download
-    }
-    val primaryLabel = when {
-        game.needsInstall -> stringResource(R.string.home_quick_actions_install)
-        isRunning -> stringResource(R.string.home_quick_actions_resume_game)
-        game.isDownloaded -> stringResource(R.string.home_quick_actions_play)
-        isDownloadPaused -> stringResource(R.string.home_quick_actions_resume_download)
-        else -> stringResource(R.string.home_quick_actions_download)
-    }
-
-    val favoriteLabel = if (game.isFavorite) {
-        stringResource(R.string.home_quick_actions_unfavorite)
-    } else {
-        stringResource(R.string.home_quick_actions_favorite)
-    }
-    val detailsLabel = stringResource(R.string.home_quick_actions_details)
-    val addToCollectionLabel = stringResource(R.string.home_quick_actions_add_to_collection)
-    val activeVariantLabel = stringResource(R.string.home_quick_actions_active_variant)
-    val refreshDataLabel = stringResource(R.string.home_quick_actions_refresh_data)
-    val resyncPlatformLabel = stringResource(R.string.home_quick_actions_resync_platform)
-    val resyncPlatformOfflineNote = stringResource(R.string.home_quick_actions_resync_platform_offline)
-    val deleteDownloadLabel = if (game.isUserLibrary) {
-        stringResource(R.string.home_quick_actions_delete_local_game)
-    } else {
-        stringResource(R.string.home_quick_actions_delete_download)
-    }
-    val removeOriginalLabel = stringResource(R.string.home_quick_actions_remove_original)
-    val removeFromHomeLabel = stringResource(R.string.home_quick_actions_remove_from_home)
-    val removeFromLibraryLabel = stringResource(R.string.home_quick_actions_remove_from_library)
-    val hideLabel = stringResource(R.string.home_quick_actions_hide)
-    val closeGameLabel = stringResource(R.string.home_quick_actions_close_game)
-    val moveLabels = moveTargets.map { stringResource(R.string.home_quick_actions_move_to_display, it.screenNumber) }
-
-    data class MenuEntry(
-        val icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
-        val label: String,
-        val isDangerous: Boolean = false,
-        val isEnabled: Boolean = true,
-        val note: String? = null,
-        val onClick: () -> Unit
-    )
-
-    val streamLabel = stream?.let {
-        if (it.isLive) {
-            stringResource(R.string.stream_entry_home_menu_resume)
-        } else {
-            stringResource(R.string.stream_entry_home_menu, it.containerLabel)
-        }
-    }
-    val streamIcon = ImageVector.vectorResource(R.drawable.ic_stream_play_network)
-    val options = buildList {
-        val streamEntry = streamLabel?.let { MenuEntry(streamIcon, it, onClick = onStream) }
-        if (stream?.leads == true && streamEntry != null) add(streamEntry)
-        add(MenuEntry(primaryIcon, primaryLabel, onClick = onPrimaryAction))
-        if (stream?.leads != true && streamEntry != null) add(streamEntry)
-        if (playDisplays.size > 1 && game.isDownloaded) {
-            playDisplays.forEachIndexed { index, target ->
-                add(
-                    MenuEntry(
-                        Icons.Default.Tv,
-                        stringResource(R.string.home_quick_actions_play_on_screen, target.number),
-                        onClick = { onPlayOnDisplay(index) }
-                    )
-                )
-            }
-        }
-        moveTargets.forEachIndexed { index, target ->
-            add(MenuEntry(Icons.Default.Tv, moveLabels[index], onClick = { onMoveToDisplay(target) }))
-        }
-        add(
-            MenuEntry(
-                if (game.isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                favoriteLabel,
-                onClick = onFavorite
-            )
-        )
-        add(MenuEntry(Icons.Default.Info, detailsLabel, onClick = onDetails))
-        add(
-            MenuEntry(
-                Icons.AutoMirrored.Filled.PlaylistAdd,
-                addToCollectionLabel,
-                onClick = onAddToCollection
-            )
-        )
-        if (hasSiblingGroup) {
-            add(MenuEntry(Icons.Default.Layers, activeVariantLabel, onClick = onActiveVariant))
-        }
-        if (game.isRommGame || game.isAndroidApp) {
-            add(MenuEntry(Icons.Default.Refresh, refreshDataLabel, onClick = onRefresh))
-        }
-        if (isPlatformRow && serverState.isConfigured && game.platformId > 0) {
-            val online = serverState == com.nendo.argosy.data.remote.romm.ServerState.ONLINE
-            add(
-                MenuEntry(
-                    Icons.Default.Refresh,
-                    resyncPlatformLabel,
-                    isEnabled = online,
-                    note = resyncPlatformOfflineNote.takeUnless { online },
-                    onClick = onResyncPlatform
-                )
-            )
-        }
-    }
-    val dangerousOptions = buildList {
-        if (game.hasLocalFile || game.needsInstall) {
-            add(
-                MenuEntry(
-                    Icons.Default.DeleteOutline,
-                    deleteDownloadLabel,
-                    isDangerous = true,
-                    onClick = onDelete
-                )
-            )
-        }
-        if (game.canRemoveOriginal) {
-            add(
-                MenuEntry(
-                    Icons.Default.DeleteSweep,
-                    removeOriginalLabel,
-                    isDangerous = true,
-                    onClick = onRemoveOriginal
-                )
-            )
-        }
-        if (game.isAndroidApp) {
-            add(
-                MenuEntry(
-                    Icons.Default.Home,
-                    removeFromHomeLabel,
-                    isDangerous = true,
-                    onClick = onRemoveFromHome
-                )
-            )
-        }
-        if (game.canRemoveFromLibrary) {
-            add(
-                MenuEntry(
-                    Icons.Default.RemoveCircleOutline,
-                    removeFromLibraryLabel,
-                    isDangerous = true,
-                    onClick = onRemoveFromLibrary
-                )
-            )
-        }
-        add(MenuEntry(label = hideLabel, isDangerous = true, onClick = onHide))
-        if (isRunning) {
-            add(MenuEntry(Icons.Default.Close, closeGameLabel, isDangerous = true, onClick = onCloseGame))
-        }
-    }
-
-    ModalPresenceEffect()
-    val listState = rememberLazyListState()
-    val listIndex = if (focusIndex < options.size) focusIndex else focusIndex + 1
-    FocusedScroll(listState = listState, focusedIndex = listIndex)
-
-    Overlay(onDismiss = onDismiss) {
-        Column(
-            modifier = Modifier
-                .padding(Dimens.spacingLg)
-                .width(Dimens.modalWidth)
-        ) {
-            Text(
-                text = stringResource(R.string.home_quick_actions_heading),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Spacer(modifier = Modifier.height(Dimens.spacingMd))
-
-            LazyColumn(
-                state = listState,
-                modifier = Modifier.weight(1f, fill = false)
-            ) {
-                itemsIndexed(options) { index, entry ->
-                    MenuOption(
-                        icon = entry.icon,
-                        label = entry.label,
-                        isFocused = focusIndex == index,
-                        isEnabled = entry.isEnabled,
-                        note = entry.note,
-                        onClick = entry.onClick
-                    )
-                }
-                item {
-                    HorizontalDivider(
-                        modifier = Modifier.padding(vertical = 8.dp),
-                        color = MaterialTheme.colorScheme.outlineVariant
-                    )
-                }
-                itemsIndexed(dangerousOptions) { index, entry ->
-                    MenuOption(
-                        icon = entry.icon,
-                        label = entry.label,
-                        isFocused = focusIndex == options.size + index,
-                        isDangerous = entry.isDangerous,
-                        onClick = entry.onClick
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun MenuOption(
-    icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
-    label: String,
-    isFocused: Boolean = false,
-    isDangerous: Boolean = false,
-    isEnabled: Boolean = true,
-    note: String? = null,
-    onClick: () -> Unit
-) {
-    val theme = LocalArgosyTheme.current
-    val backgroundColor = when {
-        isDangerous && isFocused -> theme.statusCritical.copy(alpha = 0.15f)
-        isFocused -> theme.accent.copy(alpha = 0.15f)
-        else -> Color.Transparent
-    }
-    val baseColor = when {
-        isDangerous && isFocused ->
-            theme.focusLabelFor(theme.statusCritical, backgroundColor.compositeOver(theme.surfaceOverlay))
-        isDangerous -> theme.statusCritical
-        isFocused -> theme.focusLabel
-        else -> MaterialTheme.colorScheme.onSurface
-    }
-    val contentColor = if (isEnabled) {
-        baseColor
-    } else {
-        baseColor.copy(alpha = com.nendo.argosy.ui.theme.generated.ComponentDefaults.QuickPanel.disabledContentAlpha)
-    }
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickableNoFocus(enabled = isEnabled, onClick = onClick)
-            .background(backgroundColor, RoundedCornerShape(Dimens.radiusControl))
-            .padding(horizontal = Dimens.radiusContainer, vertical = Dimens.spacingSm + Dimens.borderMedium),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens.radiusContainer)
-    ) {
-        if (icon != null) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = contentColor,
-                modifier = Modifier.size(Dimens.iconSm)
-            )
-        }
-        Column {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.bodyMedium,
-                color = contentColor
-            )
-            if (note != null) {
-                Text(
-                    text = note,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
-    }
-}

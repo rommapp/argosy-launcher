@@ -59,9 +59,6 @@
     <string name="ui_save_channel_footer_preview_state">預覽</string>
     <string name="ui_save_channel_footer_delete_state">刪除</string>
     <string name="ui_save_channel_footer_download_state">下載</string>
-    <string name="ui_save_channel_footer_tab_states">即時存檔</string>
-    <string name="ui_save_channel_footer_tab_saves">存檔</string>
-    <string name="ui_save_channel_footer_sync">同步</string>
 
     <string name="ui_save_channel_restore_title">還原存檔</string>
     <string name="ui_save_channel_restore_confirm">還原</string>
@@ -507,11 +504,6 @@
     <string name="ui_image_cache_change">變更</string>
     <string name="ui_image_cache_reset">重設</string>
 
-    <string name="ui_home_layout_row_alignment">列位置</string>
-    <string name="ui_home_layout_focus_position">焦點錨點</string>
-    <string name="ui_home_layout_inverted">反向排序</string>
-    <string name="ui_home_layout_resting_scale">靜止大小</string>
-    <string name="ui_home_layout_neighbour_push">推擠相鄰項目</string>
     <string name="ui_home_layout_carousel_data_level">遊戲資訊</string>
     <string name="ui_home_layout_carousel_data_ratings">評分</string>
     <string name="ui_home_layout_carousel_data_ratings_and_play">評分和遊玩紀錄</string>
@@ -547,11 +539,6 @@
     <string name="ui_home_layout_kind_auto_grid">自動網格</string>
     <string name="ui_home_layout_kind_custom_grid">自訂網格</string>
     <string name="ui_home_layout_kind_columns">分欄</string>
-    <string name="ui_home_layout_alignment_top">上方</string>
-    <string name="ui_home_layout_alignment_center">置中</string>
-    <string name="ui_home_layout_alignment_bottom">下方</string>
-    <string name="ui_home_layout_focus_leading">前緣</string>
-    <string name="ui_home_layout_focus_center">置中</string>
     <string name="ui_home_layout_axis_vertical">垂直</string>
     <string name="ui_home_layout_axis_horizontal">水平</string>
     <string name="ui_home_layout_lanes_columns">欄</string>

@@ -111,9 +111,7 @@ import com.nendo.argosy.data.model.SourceFilter
 import com.nendo.argosy.data.remote.romm.ServerState
 import com.nendo.argosy.data.preferences.GridDensity
 import com.nendo.argosy.data.preferences.SelectSwapMode
-import com.nendo.argosy.ui.components.GameActionEntry
 import com.nendo.argosy.ui.components.LetterJumpOverlay
-import com.nendo.argosy.ui.components.GameActionsMenu
 import com.nendo.argosy.ui.components.scrollToItemCentered
 import com.nendo.argosy.ui.components.withNavBarClearance
 import com.nendo.argosy.ui.components.ActiveFilterChipRow
@@ -605,88 +603,14 @@ fun LibraryScreen(
             )
         }
 
-        AnimatedVisibility(
-            visible = uiState.showQuickMenu,
-            enter = fadeIn(),
-            exit = fadeOut()
-        ) {
-            uiState.focusedGame?.let { game ->
-                QuickMenuOverlay(
-                    game = game,
-                    rows = libraryQuickMenuRows(
-                        game = game,
-                        isCustomGridHome = uiState.isCustomGridHome,
-                        hasSiblingGroup = uiState.quickMenuHasSiblingGroup,
-                        isRunning = uiState.quickMenuRunning != null,
-                        moveTargetCount = uiState.quickMenuMoveTargets.size,
-                        streamable = uiState.quickMenuStream != null,
-                        streamLeads = uiState.quickMenuStream?.leads == true,
-                        serverConfigured = serverState.isConfigured
-                    ),
-                    serverOnline = serverState == ServerState.ONLINE,
-                    stream = uiState.quickMenuStream,
-                    onStream = {
-                        viewModel.toggleQuickMenu()
-                        viewModel.streamLauncher.open(game.id)
-                    },
-                    moveTargets = uiState.quickMenuMoveTargets,
-                    onMoveToDisplay = { target ->
-                        viewModel.moveRunningGame(target)
-                        viewModel.toggleQuickMenu()
-                    },
-                    focusIndex = uiState.quickMenuFocusIndex,
-                    onDismiss = { viewModel.toggleQuickMenu() },
-                    onPrimaryAction = {
-                        viewModel.toggleQuickMenu()
-                        when {
-                            game.needsInstall -> viewModel.installApk(game.id)
-                            game.isDownloaded -> viewModel.launchGame(game.id)
-                            game.source == com.nendo.argosy.data.model.GameSource.STEAM -> viewModel.linkSteamLauncher(game.id)
-                            else -> viewModel.downloadGame(game.id)
-                        }
-                    },
-                    onFavorite = { viewModel.toggleFavorite(game.id) },
-                    onDetails = {
-                        viewModel.toggleQuickMenu()
-                        onGameSelect(game.id)
-                    },
-                    onAddToCollection = {
-                        viewModel.toggleQuickMenu()
-                        viewModel.showAddToCollectionModal(game.id)
-                    },
-                    onAddToGrid = {
-                        viewModel.toggleQuickMenu()
-                        viewModel.addGameToHomeGrid(game.id)
-                    },
-                    onActiveVariant = { viewModel.openActiveVariant(game.id) },
-                    onRefresh = { viewModel.refreshGameData(game.id) },
-                    onResyncPlatform = {
-                        viewModel.toggleQuickMenu()
-                        viewModel.syncCurrentPlatform()
-                    },
-                    onDelete = {
-                        viewModel.toggleQuickMenu()
-                        if (game.isAndroidApp) viewModel.uninstallAndroidApp(game.id) else viewModel.deleteLocalFile(game.id)
-                    },
-                    onRemoveOriginal = {
-                        viewModel.toggleQuickMenu()
-                        viewModel.removeOriginal(game.id)
-                    },
-                    onRemoveFromLibrary = {
-                        viewModel.toggleQuickMenu()
-                        viewModel.removeFromLibrary(game.id)
-                    },
-                    onHide = {
-                        viewModel.toggleQuickMenu()
-                        if (game.isHidden) viewModel.unhideGame(game.id) else viewModel.hideGame(game.id)
-                    },
-                    onCloseGame = {
-                        viewModel.requestCloseRunningGame()
-                        viewModel.toggleQuickMenu()
-                    }
-                )
-            }
-        }
+        com.nendo.argosy.ui.gameoptions.GameOptionsMenu(
+            controller = viewModel.gameOptions,
+            title = uiState.focusedGame?.title.orEmpty(),
+            rows = remember(uiState, serverState) { libraryGameOptionRows(uiState, serverState) },
+            onAction = { row -> viewModel.runGameOption(row, onGameSelect) },
+            onDismiss = viewModel::closeQuickMenu,
+            wrapMode = { viewModel.menuWrapMode }
+        )
 
         com.nendo.argosy.ui.common.GameConfirmHost(viewModel.gameConfirm)
 
@@ -1629,148 +1553,6 @@ private fun FilterOptionItem(
     }
 }
 
-@Composable
-private fun QuickMenuOverlay(
-    game: LibraryGameUi,
-    rows: List<LibraryQuickMenuRow>,
-    serverOnline: Boolean,
-    stream: com.nendo.argosy.ui.screens.stream.StreamOffer?,
-    onStream: () -> Unit,
-    moveTargets: List<com.nendo.argosy.ui.screens.running.RunningMoveTarget>,
-    onMoveToDisplay: (com.nendo.argosy.ui.screens.running.RunningMoveTarget) -> Unit,
-    focusIndex: Int,
-    onDismiss: () -> Unit,
-    onPrimaryAction: () -> Unit,
-    onFavorite: () -> Unit,
-    onDetails: () -> Unit,
-    onAddToCollection: () -> Unit,
-    onAddToGrid: () -> Unit,
-    onActiveVariant: () -> Unit,
-    onRefresh: () -> Unit,
-    onResyncPlatform: () -> Unit,
-    onDelete: () -> Unit,
-    onRemoveOriginal: () -> Unit,
-    onRemoveFromLibrary: () -> Unit,
-    onHide: () -> Unit,
-    onCloseGame: () -> Unit
-) {
-    val primaryIcon = when {
-        game.needsInstall -> Icons.Default.InstallMobile
-        game.isDownloaded -> Icons.Default.PlayArrow
-        else -> Icons.Default.Download
-    }
-    val primaryLabel = when {
-        com.nendo.argosy.ui.common.LocalRunningGames.current.isRunning(game.id) ->
-            stringResource(R.string.library_quickmenu_resume_game)
-        game.needsInstall -> stringResource(R.string.library_quickmenu_install)
-        game.isDownloaded -> stringResource(R.string.library_quickmenu_play)
-        else -> stringResource(R.string.library_quickmenu_download)
-    }
-
-    val favoriteLabel = if (game.isFavorite) {
-        stringResource(R.string.library_quickmenu_unfavorite)
-    } else {
-        stringResource(R.string.library_quickmenu_favorite)
-    }
-    val detailsLabel = stringResource(R.string.library_quickmenu_details)
-    val addToCollectionLabel = stringResource(R.string.library_quickmenu_add_to_collection)
-    val addToGridLabel = stringResource(R.string.library_quickmenu_add_to_grid)
-    val activeVariantLabel = stringResource(R.string.library_quickmenu_active_variant)
-    val refreshLabel = stringResource(R.string.library_quickmenu_refresh_data)
-    val resyncLabel = stringResource(R.string.library_quickmenu_resync_platform)
-    val resyncOfflineNote = stringResource(R.string.library_quickmenu_resync_platform_offline)
-    val deleteLabel = when {
-        game.isAndroidApp && game.isDownloaded -> stringResource(R.string.library_quickmenu_uninstall)
-        game.source.isUserLibrary -> stringResource(R.string.library_quickmenu_delete_local_game)
-        else -> stringResource(R.string.library_quickmenu_delete_download)
-    }
-    val removeFromLibraryLabel = stringResource(R.string.library_quickmenu_remove_from_library)
-    val removeOriginalLabel = stringResource(R.string.library_quickmenu_remove_original)
-    val closeGameLabel = stringResource(R.string.library_quickmenu_close_game)
-    val streamLabel = when {
-        stream == null -> ""
-        stream.isLive -> stringResource(R.string.stream_entry_library_menu_resume)
-        else -> stringResource(R.string.stream_entry_library_menu, stream.containerLabel)
-    }
-    val moveLabels = moveTargets.map { stringResource(R.string.library_quickmenu_move_to_display, it.screenNumber) }
-    val streamIcon = androidx.compose.ui.graphics.vector.ImageVector.vectorResource(R.drawable.ic_stream_play_network)
-    val hideLabel = if (game.isHidden) {
-        stringResource(R.string.library_quickmenu_show)
-    } else {
-        stringResource(R.string.library_quickmenu_hide)
-    }
-
-    fun LibraryQuickMenuRow.toEntry(position: Int): GameActionEntry = when (this) {
-        LibraryQuickMenuRow.PRIMARY -> GameActionEntry(primaryIcon, primaryLabel, onClick = onPrimaryAction)
-        LibraryQuickMenuRow.STREAM -> GameActionEntry(streamIcon, streamLabel, onClick = onStream)
-        LibraryQuickMenuRow.MOVE_TO_DISPLAY -> {
-            val targetIndex = rows.moveTargetIndexAt(position)
-            GameActionEntry(
-                Icons.Default.Tv,
-                moveLabels.getOrElse(targetIndex) { "" },
-                onClick = { moveTargets.getOrNull(targetIndex)?.let(onMoveToDisplay) }
-            )
-        }
-        LibraryQuickMenuRow.FAVORITE -> GameActionEntry(
-            if (game.isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-            favoriteLabel,
-            onClick = onFavorite
-        )
-        LibraryQuickMenuRow.DETAILS -> GameActionEntry(Icons.Default.Info, detailsLabel, onClick = onDetails)
-        LibraryQuickMenuRow.ADD_TO_COLLECTION -> GameActionEntry(
-            Icons.AutoMirrored.Filled.PlaylistAdd,
-            addToCollectionLabel,
-            onClick = onAddToCollection
-        )
-        LibraryQuickMenuRow.ADD_TO_GRID -> GameActionEntry(Icons.Default.GridView, addToGridLabel, onClick = onAddToGrid)
-        LibraryQuickMenuRow.ACTIVE_VARIANT -> GameActionEntry(
-            Icons.Default.Layers,
-            activeVariantLabel,
-            onClick = onActiveVariant
-        )
-        LibraryQuickMenuRow.REFRESH -> GameActionEntry(Icons.Default.Refresh, refreshLabel, onClick = onRefresh)
-        LibraryQuickMenuRow.RESYNC_PLATFORM -> GameActionEntry(
-            Icons.Default.Refresh,
-            resyncLabel,
-            isEnabled = serverOnline,
-            note = resyncOfflineNote.takeUnless { serverOnline },
-            onClick = onResyncPlatform
-        )
-        LibraryQuickMenuRow.DELETE -> GameActionEntry(
-            Icons.Default.DeleteOutline,
-            deleteLabel,
-            isDangerous = true,
-            onClick = onDelete
-        )
-        LibraryQuickMenuRow.REMOVE_ORIGINAL -> GameActionEntry(
-            Icons.Default.DeleteSweep,
-            removeOriginalLabel,
-            isDangerous = true,
-            onClick = onRemoveOriginal
-        )
-        LibraryQuickMenuRow.REMOVE_FROM_LIBRARY -> GameActionEntry(
-            Icons.Default.RemoveCircleOutline,
-            removeFromLibraryLabel,
-            isDangerous = true,
-            onClick = onRemoveFromLibrary
-        )
-        LibraryQuickMenuRow.HIDE -> GameActionEntry(label = hideLabel, isDangerous = !game.isHidden, onClick = onHide)
-        LibraryQuickMenuRow.CLOSE_GAME -> GameActionEntry(
-            Icons.Default.Close,
-            closeGameLabel,
-            isDangerous = true,
-            onClick = onCloseGame
-        )
-    }
-
-    val entries = rows.mapIndexed { position, row -> row to row.toEntry(position) }
-    GameActionsMenu(
-        options = entries.filterNot { it.first.isDangerous }.map { it.second },
-        dangerousOptions = entries.filter { it.first.isDangerous }.map { it.second },
-        focusIndex = focusIndex,
-        onDismiss = onDismiss
-    )
-}
 
 
 

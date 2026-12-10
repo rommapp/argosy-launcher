@@ -9,11 +9,8 @@
     <!-- Heading over the list of upcoming tracks, like the track list on an album sleeve -->
     <string name="now_playing_running_order">Running order</string>
     <string name="now_playing_current_track">Current track</string>
-    <string name="now_playing_hint_previous">Previous</string>
-    <string name="now_playing_hint_next">Next</string>
     <!-- Noun: the list of tracks waiting to play -->
     <string name="now_playing_hint_queue">Queue</string>
-    <string name="now_playing_hint_options">Options</string>
     <!-- Title of the options panel for the music player screen; "playing" means music playback, not a game -->
     <string name="now_playing_options_title">Now Playing</string>
     <!-- Visual look of the album art: vinyl record, CD or plain cover -->
@@ -31,8 +28,6 @@
     <string name="now_playing_layout_simple">Simple</string>
     <!-- Quick menu entry that opens the music player screen; "playing" means music playback, not a game -->
     <string name="now_playing_quick_open">Now Playing</string>
-    <!-- Footer hint: the shoulder buttons jump ten seconds back or forward in the track -->
-    <string name="now_playing_hint_skip">Skip 10s</string>
     <!-- Footer hint: the button trades the roles of the two screens -->
     <string name="now_playing_hint_swap_screens">Swap screens</string>
     <!-- Note under the Layout option on a two-screen device: the layout choice only affects single-screen use -->

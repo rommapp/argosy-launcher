@@ -69,7 +69,6 @@
     <string name="library_filter_hint_select">选择</string>
     <string name="library_filter_hint_close_options">关闭</string>
 
-    <string name="library_footer_hint_switch_platform">切换平台</string>
     <string name="library_footer_hint_jump_section">跳转分区</string>
     <string name="library_footer_hint_rail_jump">跳转</string>
     <string name="library_footer_hint_rail_back">返回</string>
@@ -83,7 +82,6 @@
     <string name="library_footer_hint_quick_menu">快捷菜单</string>
     <string name="library_footer_hint_quick_menu_hold_swap_screens">快捷菜单，长按交换屏幕</string>
 
-    <string name="library_quickmenu_title">快捷操作</string>
     <string name="library_quickmenu_install">安装</string>
     <string name="library_quickmenu_play">开始</string>
     <string name="library_quickmenu_download">下载</string>
@@ -171,9 +169,6 @@
     <string name="library_search_history_heading">最近搜索</string>
     <string name="library_search_result_kind_series">剧集</string>
     <string name="library_search_result_kind_movie">电影</string>
-    <string name="library_search_hint_group_jump">游戏/媒体</string>
-    <string name="library_search_hint_select">选择</string>
-    <string name="library_search_hint_back">返回/清除</string>
     <plurals name="library_search_result_count">
         <item quantity="other">%d个结果</item>
     </plurals>

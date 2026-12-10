@@ -1,8 +1,13 @@
 package com.nendo.argosy.ui.quickmenu
 
 import com.nendo.argosy.data.model.PlayDay
+import com.nendo.argosy.data.preferences.GameConfirmAction
 import com.nendo.argosy.data.preferences.GridDensity
 import com.nendo.argosy.domain.model.RandomTileFilters
+import com.nendo.argosy.ui.gameoptions.GameOptionsContext
+import com.nendo.argosy.ui.gameoptions.GameOptionsGame
+import com.nendo.argosy.ui.gameoptions.GameOptionsHost
+import com.nendo.argosy.ui.gameoptions.GameOptionsRunning
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.util.GridUtils
 import java.time.Instant
@@ -493,26 +498,30 @@ data class QuickMenuPreview(
 
 enum class QuickMenuPicker { PLATFORM, RANKING, SORT }
 
-enum class QuickMenuGameAction { PRIMARY, FAVORITE, DETAILS, NOT_INTERESTED }
-
 /**
- * The game actions menu a long press opens on [game], with [focusIndex] indexing [actions].
+ * The Options menu a long press opens on [game], from the list of [section].
  */
 data class GameActionsMenuState(
     val game: QuickMenuGameUi,
-    val section: QuickMenuOrb,
-    val actions: List<QuickMenuGameAction>,
-    val focusIndex: Int = 0
-) {
-    val focusedAction: QuickMenuGameAction? get() = actions.getOrNull(focusIndex)
-}
+    val section: QuickMenuOrb
+)
 
-fun gameActionsFor(section: QuickMenuOrb): List<QuickMenuGameAction> = buildList {
-    add(QuickMenuGameAction.PRIMARY)
-    add(QuickMenuGameAction.FAVORITE)
-    add(QuickMenuGameAction.DETAILS)
-    if (section == QuickMenuOrb.TOP_UNPLAYED) add(QuickMenuGameAction.NOT_INTERESTED)
-}
+/**
+ * What the quick menu's Options menu is built from. Confirm plays or opens Details by the list
+ * the game sits in.
+ */
+fun quickMenuGameOptionsContext(menu: GameActionsMenuState, isRunning: Boolean = false): GameOptionsContext =
+    GameOptionsContext(
+        host = GameOptionsHost.QUICK_MENU,
+        game = GameOptionsGame(
+            isDownloaded = menu.game.isDownloaded,
+            needsInstall = menu.game.needsInstall,
+            isFavorite = menu.game.isFavorite
+        ),
+        confirmAction = if (menu.section.confirmPlays) GameConfirmAction.PLAY else GameConfirmAction.DETAILS,
+        running = if (isRunning) GameOptionsRunning(canClose = false) else null,
+        offersNotInterested = menu.section == QuickMenuOrb.TOP_UNPLAYED
+    )
 
 /**
  * [headerFocused] holds the sections whose header control has the cursor. [isTouchMode] holds

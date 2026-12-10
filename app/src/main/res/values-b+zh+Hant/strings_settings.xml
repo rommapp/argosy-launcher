@@ -1809,7 +1809,6 @@
     <plurals name="settings_emulator_options_other_keys_count">
         <item quantity="other">%d 個鍵</item>
     </plurals>
-    <string name="settings_emulator_options_footer_files">檔案</string>
     <string name="settings_emulator_options_edit_applying">正在套用變更</string>
     <string name="settings_emulator_options_option_blocked">%1$s（%2$s）</string>
     <string name="settings_emulator_options_undo_title">復原變更</string>
@@ -2277,7 +2276,6 @@
     <string name="settings_driver_picker_download_progress">%1$s／%2$s</string>
 
     <string name="settings_shader_picker_title">新增著色器</string>
-    <string name="settings_shader_picker_hint_section">分類</string>
     <string name="settings_shader_picker_hint_add">新增</string>
     <string name="settings_shader_picker_hint_cancel">取消</string>
     <string name="settings_shader_picker_custom_badge">自訂</string>

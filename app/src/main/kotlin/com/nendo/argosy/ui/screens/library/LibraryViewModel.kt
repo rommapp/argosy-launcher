@@ -60,6 +60,11 @@ import com.nendo.argosy.ui.components.ListReorder
 import com.nendo.argosy.ui.components.activeFilterSummary
 import com.nendo.argosy.ui.common.toLibraryGameUi
 import com.nendo.argosy.ui.common.toNotificationText
+import com.nendo.argosy.ui.gameoptions.GameOptionId
+import com.nendo.argosy.ui.gameoptions.GameOptionRow
+import com.nendo.argosy.ui.gameoptions.GameOptionsController
+import com.nendo.argosy.ui.gameoptions.buildGameOptions
+import com.nendo.argosy.ui.gameoptions.gameOptionsOpeningFocus
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.SoundFeedbackManager
@@ -112,6 +117,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import kotlinx.coroutines.flow.first
@@ -286,7 +292,6 @@ data class LibraryUiState(
     val currentFilter: LibraryFilter = LibraryFilter.ALL,
     val showFilterMenu: Boolean = false,
     val showQuickMenu: Boolean = false,
-    val quickMenuFocusIndex: Int = 0,
     val quickMenuHasSiblingGroup: Boolean = false,
     val quickMenuRunning: com.nendo.argosy.ui.common.RunningGameUi? = null,
     val quickMenuMoveTargets: List<com.nendo.argosy.ui.screens.running.RunningMoveTarget> = emptyList(),
@@ -479,6 +484,7 @@ class LibraryViewModel @Inject constructor(
 
     private var gamesJob: Job? = null
     private var quickMenuOpenJob: Job? = null
+    val gameOptions = GameOptionsController()
     private var pendingInitialPlatformId: Long? = null
     private var pendingInitialSourceFilter: SourceFilter? = null
     private var pendingInitialTileFilters: LibraryLinkFilters? = null
@@ -679,6 +685,7 @@ class LibraryViewModel @Inject constructor(
             )
         }
         quickMenuOpenJob?.cancel()
+        gameOptions.close()
         siblingChoice.reset()
     }
 
@@ -1820,11 +1827,17 @@ class LibraryViewModel @Inject constructor(
         }
     }
 
+    fun closeQuickMenu() {
+        if (!_uiState.value.showQuickMenu) return
+        quickMenuOpenJob?.cancel()
+        gameOptions.close()
+        _uiState.update { it.copy(showQuickMenu = false) }
+        soundManager.play(SoundType.CLOSE_MODAL)
+    }
+
     fun toggleQuickMenu() {
         if (_uiState.value.showQuickMenu) {
-            quickMenuOpenJob?.cancel()
-            _uiState.update { it.copy(showQuickMenu = false, quickMenuFocusIndex = 0) }
-            soundManager.play(SoundType.CLOSE_MODAL)
+            closeQuickMenu()
             return
         }
         if (quickMenuOpenJob?.isActive == true) return
@@ -1841,32 +1854,19 @@ class LibraryViewModel @Inject constructor(
             val running = runningGameMenu.markFor(gameId)
             val moveTargets = runningGameMenu.moveTargets(running)
             if (_uiState.value.focusedGame?.id != gameId) return@launch
-            _uiState.update {
+            val opened = _uiState.updateAndGet {
                 it.copy(
                     showQuickMenu = true,
-                    quickMenuFocusIndex = 0,
                     quickMenuHasSiblingGroup = hasChoice,
                     quickMenuRunning = running,
                     quickMenuMoveTargets = moveTargets,
                     quickMenuStream = stream
                 )
             }
+            val context = libraryGameOptionsContext(opened, focused, serverState.value)
+            gameOptions.open(gameOptionsOpeningFocus(buildGameOptions(context), context))
             soundManager.play(SoundType.OPEN_MODAL)
         }
-    }
-
-    private fun quickMenuRows(state: LibraryUiState): List<LibraryQuickMenuRow> {
-        val game = state.focusedGame ?: return emptyList()
-        return libraryQuickMenuRows(
-            game,
-            state.isCustomGridHome,
-            state.quickMenuHasSiblingGroup,
-            isRunning = state.quickMenuRunning != null,
-            moveTargetCount = state.quickMenuMoveTargets.size,
-            streamable = state.quickMenuStream != null,
-            streamLeads = state.quickMenuStream?.leads == true,
-            serverConfigured = serverState.value.isConfigured
-        )
     }
 
     fun requestCloseRunningGame() {
@@ -1881,104 +1881,80 @@ class LibraryViewModel @Inject constructor(
         runningGameMenu.moveTo(viewModelScope, running, target, title)
     }
 
-    fun moveQuickMenuFocus(delta: Int) {
-        _uiState.update {
-            val maxIndex = quickMenuRows(it).lastIndex
-            if (maxIndex < 0) return@update it
-            val newIndex = (it.quickMenuFocusIndex + delta).coerceIn(0, maxIndex)
-            it.copy(quickMenuFocusIndex = newIndex)
-        }
-    }
-
-    fun confirmQuickMenuSelection(onGameSelect: (Long) -> Unit): InputResult {
+    fun runGameOption(row: GameOptionRow, onGameSelect: (Long) -> Unit): InputResult {
         val state = _uiState.value
         val game = state.focusedGame ?: return InputResult.HANDLED
-        val rows = quickMenuRows(state)
-        val row = rows.getOrNull(state.quickMenuFocusIndex) ?: return InputResult.HANDLED
-
-        return when (row) {
-            LibraryQuickMenuRow.MOVE_TO_DISPLAY -> {
-                val target = state.quickMenuMoveTargets.getOrNull(rows.moveTargetIndexAt(state.quickMenuFocusIndex))
-                target?.let(::moveRunningGame)
-                toggleQuickMenu()
-                InputResult.HANDLED
+        if (!row.isEnabled) return InputResult.handled(SoundType.SILENT)
+        when (row.id) {
+            GameOptionId.MOVE_TO_DISPLAY -> {
+                state.quickMenuMoveTargets.getOrNull(row.slot)?.let { moveRunningGame(it) }
+                closeQuickMenu()
             }
-            LibraryQuickMenuRow.PRIMARY -> {
+            GameOptionId.RESUME, GameOptionId.PLAY, GameOptionId.DOWNLOAD -> {
                 when {
                     game.needsInstall -> installApk(game.id)
                     game.isDownloaded -> launchGame(game.id)
                     game.source == com.nendo.argosy.data.model.GameSource.STEAM -> linkSteamLauncher(game.id)
                     else -> downloadGame(game.id)
                 }
-                toggleQuickMenu()
-                InputResult.HANDLED
+                closeQuickMenu()
             }
-            LibraryQuickMenuRow.STREAM -> {
-                toggleQuickMenu()
+            GameOptionId.STREAM -> {
+                closeQuickMenu()
                 streamLauncher.open(game.id)
-                InputResult.HANDLED
             }
-            LibraryQuickMenuRow.FAVORITE -> {
+            GameOptionId.FAVORITE -> {
                 val sound = if (game.isFavorite) SoundType.UNFAVORITE else SoundType.FAVORITE
                 toggleFavorite(game.id)
-                InputResult.handled(sound)
+                return InputResult.handled(sound)
             }
-            LibraryQuickMenuRow.DETAILS -> {
+            GameOptionId.DETAILS -> {
                 gameNavigationContext.setContext(state.games.map { it.id })
                 onGameSelect(game.id)
-                toggleQuickMenu()
-                InputResult.HANDLED
+                closeQuickMenu()
             }
-            LibraryQuickMenuRow.ADD_TO_COLLECTION -> {
-                toggleQuickMenu()
+            GameOptionId.ADD_TO_COLLECTION -> {
+                closeQuickMenu()
                 showAddToCollectionModal(game.id)
-                InputResult.HANDLED
             }
-            LibraryQuickMenuRow.ADD_TO_GRID -> {
-                toggleQuickMenu()
+            GameOptionId.ADD_TO_HOME_GRID -> {
+                closeQuickMenu()
                 addGameToHomeGrid(game.id)
-                InputResult.HANDLED
             }
-            LibraryQuickMenuRow.ACTIVE_VARIANT -> {
-                openActiveVariant(game.id)
-                InputResult.HANDLED
-            }
-            LibraryQuickMenuRow.REFRESH -> {
+            GameOptionId.ACTIVE_VARIANT -> openActiveVariant(game.id)
+            GameOptionId.REFRESH_DATA ->
                 if (game.isAndroidApp) refreshAndroidGameData(game.id) else refreshGameData(game.id)
-                InputResult.HANDLED
-            }
-            LibraryQuickMenuRow.RESYNC_PLATFORM -> {
-                if (serverState.value != ServerState.ONLINE) return InputResult.handled(SoundType.SILENT)
+            GameOptionId.RESYNC_PLATFORM -> {
                 syncCurrentPlatform()
-                toggleQuickMenu()
-                InputResult.HANDLED
+                closeQuickMenu()
             }
-            LibraryQuickMenuRow.DELETE -> {
+            GameOptionId.DELETE -> {
                 if (game.isAndroidApp) uninstallAndroidApp(game.id) else deleteLocalFile(game.id)
-                toggleQuickMenu()
-                InputResult.HANDLED
+                closeQuickMenu()
             }
-            LibraryQuickMenuRow.REMOVE_ORIGINAL -> {
+            GameOptionId.REMOVE_ORIGINAL -> {
                 removeOriginal(game.id)
-                toggleQuickMenu()
-                InputResult.HANDLED
+                closeQuickMenu()
             }
-            LibraryQuickMenuRow.REMOVE_FROM_LIBRARY -> {
-                toggleQuickMenu()
+            GameOptionId.REMOVE_FROM_LIBRARY -> {
+                closeQuickMenu()
                 removeFromLibrary(game.id)
-                InputResult.HANDLED
             }
-            LibraryQuickMenuRow.HIDE -> {
-                if (game.isHidden) unhideGame(game.id) else hideGame(game.id)
-                toggleQuickMenu()
-                InputResult.HANDLED
+            GameOptionId.HIDE -> {
+                hideGame(game.id)
+                closeQuickMenu()
             }
-            LibraryQuickMenuRow.CLOSE_GAME -> {
+            GameOptionId.SHOW -> {
+                unhideGame(game.id)
+                closeQuickMenu()
+            }
+            GameOptionId.CLOSE_GAME -> {
                 requestCloseRunningGame()
-                toggleQuickMenu()
-                InputResult.HANDLED
+                closeQuickMenu()
             }
+            else -> Unit
         }
+        return InputResult.HANDLED
     }
 
     fun removeFromLibrary(gameId: Long) {
@@ -1997,7 +1973,7 @@ class LibraryViewModel @Inject constructor(
     }
 
     fun openActiveVariant(gameId: Long) {
-        toggleQuickMenu()
+        closeQuickMenu()
         siblingChoice.openActiveVariant(viewModelScope, gameId) { shownGameId ->
             followSiblingPick(gameId, shownGameId)
         }
@@ -2036,7 +2012,7 @@ class LibraryViewModel @Inject constructor(
                     notificationManager.showError(NotificationText.Raw(result.message))
                 }
             }
-            toggleQuickMenu()
+            closeQuickMenu()
         }
     }
 
@@ -2073,7 +2049,7 @@ class LibraryViewModel @Inject constructor(
                     notificationManager.showError(NotificationText.Raw(result.message))
                 }
             }
-            toggleQuickMenu()
+            closeQuickMenu()
         }
     }
 
@@ -2293,7 +2269,7 @@ class LibraryViewModel @Inject constructor(
                     if (movePlatformGridFocus(FocusMove.UP)) InputResult.HANDLED else InputResult.UNHANDLED
                 state.showAddToCollectionModal -> { moveCollectionFocusUp(); InputResult.HANDLED }
                 state.showFilterMenu -> { moveFilterOptionFocus(-1); InputResult.HANDLED }
-                state.showQuickMenu -> { moveQuickMenuFocus(-1); InputResult.HANDLED }
+                state.showQuickMenu -> InputResult.HANDLED
                 state.isSectionRailFocused -> { moveSectionRailFocus(-1); InputResult.HANDLED }
                 else -> if (moveFocus(FocusMove.UP)) InputResult.HANDLED else InputResult.UNHANDLED
             }
@@ -2307,7 +2283,7 @@ class LibraryViewModel @Inject constructor(
                     if (movePlatformGridFocus(FocusMove.DOWN)) InputResult.HANDLED else InputResult.UNHANDLED
                 state.showAddToCollectionModal -> { moveCollectionFocusDown(); InputResult.HANDLED }
                 state.showFilterMenu -> { moveFilterOptionFocus(1); InputResult.HANDLED }
-                state.showQuickMenu -> { moveQuickMenuFocus(1); InputResult.HANDLED }
+                state.showQuickMenu -> InputResult.HANDLED
                 state.isSectionRailFocused -> { moveSectionRailFocus(1); InputResult.HANDLED }
                 else -> if (moveFocus(FocusMove.DOWN)) InputResult.HANDLED else InputResult.UNHANDLED
             }
@@ -2364,7 +2340,7 @@ class LibraryViewModel @Inject constructor(
                     confirmFilterSelection()
                     InputResult.HANDLED
                 }
-                state.showQuickMenu -> confirmQuickMenuSelection(onGameSelect)
+                state.showQuickMenu -> InputResult.HANDLED
                 state.isSectionRailFocused -> {
                     confirmSectionRail()
                     InputResult.handled(SoundType.SECTION_CHANGE)

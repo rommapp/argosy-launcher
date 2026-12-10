@@ -89,11 +89,6 @@
     <string name="settings_shell_builtinvideo_state_trailing_custom_platform">(benutzerdefiniert für diese Plattform)</string>
     <string name="settings_shell_builtinvideo_state_trailing_from_global">(von global)</string>
 
-    <!-- ===== SettingsFooter.kt (standalone, unused default footer) ===== -->
-
-    <string name="settings_shell_footer_standalone_navigate">Navigieren</string>
-    <string name="settings_shell_footer_standalone_select">Auswählen</string>
-    <string name="settings_shell_footer_standalone_back">Zurück</string>
 
     <!-- ===== SettingsScreen: section header titles ===== -->
 
@@ -342,9 +337,6 @@
 
     <string name="settings_shell_footer_navigate">Navigieren</string>
     <string name="settings_shell_footer_navigate_vertical">Navigieren</string>
-    <string name="settings_shell_footer_preview_shape">Form-Vorschau</string>
-    <string name="settings_shell_footer_preview_game">Spielvorschau</string>
-    <string name="settings_shell_footer_shader">Shader</string>
     <string name="settings_shell_footer_reorder">Anordnen</string>
     <string name="settings_shell_footer_adjust_shaderstack">Anpassen</string>
     <string name="settings_shell_footer_reset_shaderstack">Zurücksetzen</string>
@@ -353,13 +345,11 @@
     <string name="settings_shell_footer_add_shaderstack">Hinzufügen</string>
     <string name="settings_shell_footer_shaderstack_move">Verschieben</string>
     <string name="settings_shell_footer_shaderstack_cancel">Abbrechen</string>
-    <string name="settings_shell_footer_platform_builtin">Plattform</string>
     <string name="settings_shell_footer_reset_to_default_builtinvideo">Standard</string>
     <string name="settings_shell_footer_reset_to_default_storage">Standard</string>
     <string name="settings_shell_footer_reset_to_default_thememusic">Standard</string>
     <string name="settings_shell_footer_sample">Anhören</string>
     <string name="settings_shell_footer_reset_to_default_themesounds">Standard</string>
-    <string name="settings_shell_footer_platform_coreoptions">Plattform</string>
     <string name="settings_shell_footer_reset_to_default_coreoptions">Standard</string>
     <string name="settings_shell_footer_force_sync">Sync erzwingen</string>
     <string name="settings_shell_footer_folders_scan">Ordner / Scan</string>
@@ -367,20 +357,16 @@
     <string name="settings_shell_footer_refresh">Aktualisieren</string>
     <string name="settings_shell_footer_sort">Sortieren</string>
     <string name="settings_shell_footer_category">Kategorie</string>
-    <string name="settings_shell_footer_main_group">Abschnitt</string>
     <string name="settings_shell_footer_delete">Löschen</string>
     <string name="settings_shell_footer_adjust_platformdetail">Anpassen</string>
     <string name="settings_shell_footer_update_emulator">Emulator-Update</string>
     <string name="settings_shell_footer_reset_platformdetail">Zurücksetzen</string>
-    <string name="settings_shell_footer_launch_targets_screen">Bildschirm</string>
     <string name="settings_shell_footer_launch_targets_reset">Zurücksetzen</string>
     <string name="settings_shell_footer_network_forget">Halten zum Entfernen</string>
-    <string name="settings_shell_footer_network_group">Abschnitt</string>
     <string name="settings_shell_footer_toggle_label">Umschalten</string>
     <string name="settings_shell_footer_open_label">Öffnen</string>
     <string name="settings_shell_footer_select_label">Auswählen</string>
     <string name="settings_shell_footer_select_default">Auswählen</string>
-    <string name="settings_shell_footer_display">Anzeigen</string>
     <string name="settings_shell_footer_enable">Aktivieren</string>
     <string name="settings_shell_footer_platforms_reorder">Anordnen</string>
     <string name="settings_shell_footer_platforms_move">Verschieben</string>
@@ -390,7 +376,6 @@
     <string name="settings_shell_footer_reset_builtincontrols_override">Zurücksetzen</string>
     <string name="settings_shell_footer_reset_builtinsaves_override">Zurücksetzen</string>
     <string name="settings_shell_footer_back">Zurück</string>
-    <string name="settings_shell_footer_local_only_location">Speicherort</string>
     <string name="settings_shell_footer_unassign_shortcut">Entfernen</string>
     <string name="settings_shell_footer_reset_system_combo">Zurücksetzen</string>
 

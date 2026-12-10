@@ -14,7 +14,6 @@
     <string name="home_footer_grid_stack_play">游玩</string>
     <string name="home_footer_grid_stack_view_all">查看全部</string>
     <string name="home_footer_grid_stack_leave">离开</string>
-    <string name="home_footer_grid_stack_jump">跳转</string>
 
     <string name="home_footer_media_notice_choose">选择</string>
 
@@ -23,15 +22,11 @@
     <string name="home_footer_media_setup_back">返回</string>
 
     <string name="home_footer_tile_picker_tab">标签页</string>
-    <string name="home_footer_tile_picker_jump">跳转</string>
     <string name="home_footer_tile_picker_search">搜索</string>
     <string name="home_footer_tile_picker_back">返回</string>
 
-    <string name="home_footer_editor_level">层级</string>
     <string name="home_footer_editor_options">选项</string>
     <string name="home_footer_editor_grid">网格</string>
-    <string name="home_footer_editor_width">宽度</string>
-    <string name="home_footer_editor_height">高度</string>
     <string name="home_footer_editor_look">外观</string>
     <string name="home_footer_editor_done">完成</string>
     <string name="home_footer_editor_hold_remove">按住以移除</string>
@@ -120,36 +115,18 @@
     <string name="home_editor_value_backdrop_theme">主题</string>
     <string name="home_editor_value_music_silent">静音</string>
 
-    <string name="home_footer_grid_page">翻页</string>
     <string name="home_footer_grid_finished">已完成</string>
     <string name="home_footer_grid_reroll">重新随机</string>
     <string name="home_footer_grid_ra_browse">成就</string>
     <string name="home_footer_grid_swap_screens">交换屏幕</string>
     <string name="home_footer_grid_hold_swap_screens">长按交换屏幕</string>
 
-    <string name="home_footer_media_section">分区</string>
     <string name="home_footer_media_refresh">刷新</string>
     <string name="home_footer_media_resume">继续观看</string>
     <string name="home_footer_media_play">播放</string>
     <string name="home_footer_media_unfavorite">取消收藏</string>
-    <string name="home_footer_media_details">详情</string>
 
-    <string name="home_footer_game_section">分区</string>
-    <string name="home_footer_game_install">安装</string>
-    <string name="home_footer_game_play">开始</string>
-    <string name="home_footer_game_download">下载</string>
-    <string name="home_footer_game_resume_download">继续</string>
-    <string name="home_footer_game_queued">排队中</string>
-    <string name="home_footer_game_downloading">下载中</string>
-    <string name="home_footer_game_extracting">解压中</string>
-    <string name="home_footer_game_favorite">收藏</string>
-    <string name="home_footer_game_unfavorite">取消收藏</string>
-    <string name="home_footer_game_details">详情</string>
 
-    <string name="home_footer_viewall_item">游戏</string>
-    <string name="home_footer_viewall_section">分区</string>
-    <string name="home_footer_viewall_platform">平台</string>
-    <string name="home_footer_viewall_library">游戏库</string>
 
     <string name="home_tile_add_title">添加到主页网格？</string>
     <string name="home_tile_add_message">%1$s下载完成。</string>
@@ -172,29 +149,9 @@
     <string name="home_empty_message_local">将游戏放入你的游戏文件夹，然后在设置中扫描</string>
     <string name="home_empty_sync_hint">同步游戏库</string>
 
-    <string name="home_quick_actions_heading">快捷操作</string>
-    <string name="home_quick_actions_install">安装</string>
-    <string name="home_quick_actions_play">开始</string>
     <string name="home_quick_actions_play_on_screen">在屏幕 %1$d 上开始</string>
-    <string name="home_quick_actions_download">下载</string>
     <string name="home_quick_actions_resume_download">继续</string>
-    <string name="home_quick_actions_resume_game">继续游戏</string>
-    <string name="home_quick_actions_favorite">收藏</string>
-    <string name="home_quick_actions_unfavorite">取消收藏</string>
-    <string name="home_quick_actions_details">详情</string>
-    <string name="home_quick_actions_add_to_collection">添加到合集</string>
-    <string name="home_quick_actions_active_variant">当前变体</string>
-    <string name="home_quick_actions_refresh_data">刷新数据</string>
-    <string name="home_quick_actions_resync_platform">重新同步平台</string>
-    <string name="home_quick_actions_resync_platform_offline">服务器离线时不可用</string>
-    <string name="home_quick_actions_delete_download">删除下载</string>
-    <string name="home_quick_actions_delete_local_game">删除游戏</string>
     <string name="home_quick_actions_remove_from_home">从主页移除</string>
-    <string name="home_quick_actions_remove_from_library">从游戏库中移除</string>
-    <string name="home_quick_actions_remove_original">移除原始文件</string>
-    <string name="home_quick_actions_hide">隐藏</string>
-    <string name="home_quick_actions_move_to_display">移到显示器 %1$d</string>
-    <string name="home_quick_actions_close_game">关闭游戏</string>
 
     <string name="home_media_empty_next_up_title">暂无接下来的内容</string>
     <string name="home_media_empty_next_up_message">看完一集后，下一集会显示在这里。</string>
@@ -288,11 +245,6 @@
 
     <string name="home_grid_tile_ra_points_label">点数</string>
     <string name="home_grid_tile_ra_unlocks_label">成就</string>
-    <string name="home_footer_game_resume_game">继续游戏</string>
-    <string name="home_title_running">运行中</string>
-    <string name="home_title_running_in">正在 %1$s 中运行</string>
-    <string name="home_title_saving">正在保存</string>
-    <string name="home_title_running_with_time">已运行 %1$s</string>
     <string name="home_grid_picker_folder_title">新建文件夹</string>
     <string name="home_grid_picker_folder_subtitle">一个空文件夹，用来放入磁贴</string>
     <string name="home_grid_picker_auto_folder_title">自动文件夹</string>
@@ -379,7 +331,6 @@
     <string name="home_columns_last_played_short">游玩：%1$s</string>
     <string name="home_columns_previous_game">上一个游戏</string>
     <string name="home_columns_next_game">下一个游戏</string>
-    <string name="home_footer_columns_sections">分区</string>
     <plurals name="home_carousel_play_count">
         <item quantity="other">游玩 %1$d 次</item>
     </plurals>

@@ -47,7 +47,6 @@
     <string name="gamedetail_menu_options_compact_description">Opções</string>
     <string name="gamedetail_menu_options_row_description">Opções</string>
 
-    <string name="gamedetail_footer_prev_next_game">Jogo anterior/próximo</string>
     <string name="gamedetail_footer_section_scroll">Rolar</string>
 
     <string name="gamedetail_footer_play_syncing">Sincronizando&#8230;</string>
@@ -257,20 +256,10 @@
     <string name="gamedetail_more_options_title_id_missing">Não detectado</string>
     <string name="gamedetail_more_options_select_disc">Selecionar disco</string>
     <string name="gamedetail_more_options_select_variant">Selecionar variante</string>
-    <string name="gamedetail_more_options_active_variant">Variante ativa</string>
     <string name="gamedetail_more_options_files">Arquivos</string>
-    <string name="gamedetail_more_options_refresh_data">Atualizar dados do jogo</string>
-    <string name="gamedetail_more_options_add_to_collection">Adicionar à coleção</string>
     <string name="gamedetail_more_options_artwork">Arte</string>
-    <string name="gamedetail_more_options_uninstall">Desinstalar</string>
     <string name="gamedetail_more_options_unlink_from_launcher">Desvincular de %1$s</string>
     <string name="gamedetail_more_options_unlink_launcher_fallback">Launcher</string>
-    <string name="gamedetail_more_options_delete_download">Excluir download</string>
-    <string name="gamedetail_more_options_delete_local_game">Excluir jogo</string>
-    <string name="gamedetail_more_options_remove_from_library">Remover da biblioteca</string>
-    <string name="gamedetail_more_options_remove_original">Remover arquivo original</string>
-    <string name="gamedetail_more_options_show">Mostrar</string>
-    <string name="gamedetail_more_options_hide">Ocultar</string>
 
     <string name="gamedetail_ratings_status_title">AVALIAÇÕES &amp; STATUS</string>
 
@@ -339,9 +328,6 @@
          published. "build" is a noun: the compiled release of the core. -->
     <string name="gamedetail_emulator_picker_builtin_core_build">%1$s (compilação %2$s)</string>
 
-    <!-- Footer hint in the artwork picker, beside the bumper buttons. Noun phrase: they switch
-         between the cover, background and logo tabs. -->
-    <string name="gamedetail_art_picker_footer_slot">Tipo de arte</string>
     <!-- Footer hint in the artwork picker. Verb: runs the search again with what is typed. -->
     <string name="gamedetail_art_picker_footer_search">Buscar</string>
     <!-- Footer hint in the artwork picker. Adverb phrase: takes the picture from the device's own
@@ -420,8 +406,6 @@
     <string name="gamedetail_file_picker_cancel">Cancelar</string>
     <!-- Footer hint: ticks or unticks the file under the cursor. Verb. -->
     <string name="gamedetail_file_picker_footer_toggle">Alternar</string>
-    <!-- Footer hint: moves the cursor to the next or previous group heading. Verb phrase. -->
-    <string name="gamedetail_file_picker_footer_jump_group">Pular grupo</string>
     <!-- Footer hint: acts on the current selection without scrolling to the button. Verb. -->
     <string name="gamedetail_file_picker_footer_confirm">Confirmar</string>
     <!-- Spoken description of the arrow on a collapsed group heading. Verb: opens the group to show

@@ -19,14 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.InstallMobile
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -49,9 +41,10 @@ import com.nendo.argosy.ui.common.LocalRunningGames
 import com.nendo.argosy.ui.components.EnumPickerModal
 import com.nendo.argosy.ui.components.HintClusterRow
 import com.nendo.argosy.ui.components.FooterHints
-import com.nendo.argosy.ui.components.GameActionEntry
-import com.nendo.argosy.ui.components.GameActionsMenu
 import com.nendo.argosy.ui.components.InputButton
+import com.nendo.argosy.ui.gameoptions.GameOptionsMenu
+import com.nendo.argosy.ui.gameoptions.buildGameOptions
+import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.components.Scrim
 import com.nendo.argosy.ui.dualscreen.PresentOnCompanion
 import com.nendo.argosy.ui.dualscreen.PresentationSlot
@@ -213,10 +206,18 @@ fun QuickMenuOverlay(
         }
         if (uiState.isVisible) {
             QuickMenuPickers(uiState = uiState, viewModel = viewModel)
-            uiState.actionsMenu?.let { menu ->
-                QuickMenuActionsMenu(menu = menu, onAction = { action -> handler.performAction(menu, action) }, onDismiss = viewModel::closeActions)
-            }
         }
+        val optionsMenu = uiState.actionsMenu.takeIf { uiState.isVisible }
+        val optionsRunning = optionsMenu != null && LocalRunningGames.current.isRunning(optionsMenu.game.id)
+        GameOptionsMenu(
+            controller = viewModel.gameOptions,
+            title = optionsMenu?.game?.title.orEmpty(),
+            rows = remember(optionsMenu, optionsRunning) {
+                optionsMenu?.let { buildGameOptions(quickMenuGameOptionsContext(it, optionsRunning)) }.orEmpty()
+            },
+            onAction = { row -> optionsMenu?.let { handler.runGameOption(it, row) } ?: InputResult.HANDLED },
+            onDismiss = viewModel::closeActions
+        )
     }
 }
 
@@ -372,51 +373,6 @@ private fun QuickMenuPickers(uiState: QuickMenuUiState, viewModel: QuickMenuView
         },
         onDismiss = viewModel::closePicker,
         visible = uiState.picker == QuickMenuPicker.SORT
-    )
-}
-
-@Composable
-private fun QuickMenuActionsMenu(
-    menu: GameActionsMenuState,
-    onAction: (QuickMenuGameAction) -> Unit,
-    onDismiss: () -> Unit
-) {
-    val game = menu.game
-    val isRunning = LocalRunningGames.current.isRunning(game.id)
-    val primaryLabel = stringResource(
-        when {
-            isRunning -> R.string.library_quickmenu_resume_game
-            game.needsInstall -> R.string.library_quickmenu_install
-            game.isDownloaded -> R.string.library_quickmenu_play
-            else -> R.string.library_quickmenu_download
-        }
-    )
-    val primaryIcon = when {
-        game.needsInstall -> Icons.Default.InstallMobile
-        game.isDownloaded || isRunning -> Icons.Default.PlayArrow
-        else -> Icons.Default.Download
-    }
-    val favoriteLabel = stringResource(
-        if (game.isFavorite) R.string.library_quickmenu_unfavorite else R.string.library_quickmenu_favorite
-    )
-    val detailsLabel = stringResource(R.string.library_quickmenu_details)
-    val notInterestedLabel = stringResource(R.string.ui_quick_menu_actions_not_interested)
-    val entries = menu.actions.map { action ->
-        when (action) {
-            QuickMenuGameAction.PRIMARY -> GameActionEntry(primaryIcon, primaryLabel) { onAction(action) }
-            QuickMenuGameAction.FAVORITE -> GameActionEntry(
-                if (game.isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                favoriteLabel
-            ) { onAction(action) }
-            QuickMenuGameAction.DETAILS -> GameActionEntry(Icons.Default.Info, detailsLabel) { onAction(action) }
-            QuickMenuGameAction.NOT_INTERESTED -> GameActionEntry(Icons.Default.VisibilityOff, notInterestedLabel) { onAction(action) }
-        }
-    }
-    GameActionsMenu(
-        options = entries,
-        dangerousOptions = emptyList(),
-        focusIndex = menu.focusIndex,
-        onDismiss = onDismiss
     )
 }
 

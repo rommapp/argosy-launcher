@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="dock_reorder_save_failed">Não foi possível salvar a ordem do dock. Tente novamente.</string>
-    <!-- Footer hint on a focused dock app: holding the button opens that app's menu -->
-    <string name="dock_hint_options">Segure para ver as opções</string>
     <string name="dock_reorder_move_left">Mover para a esquerda</string>
     <string name="dock_reorder_move_right">Mover para a direita</string>
     <string name="dock_accessibility_label">Dock</string>

@@ -208,14 +208,6 @@
     <string name="ingame_settings_tab_controls">控制</string>
     <string name="ingame_settings_tab_core_options">核心选项</string>
 
-    <string name="ingame_settings_footer_tab">标签页</string>
-    <string name="ingame_settings_footer_video_adjust">调整</string>
-    <string name="ingame_settings_footer_video_select">选择</string>
-    <string name="ingame_settings_footer_controls_adjust">调整</string>
-    <string name="ingame_settings_footer_controls_select">选择</string>
-    <string name="ingame_settings_footer_core_options_adjust">调整</string>
-    <string name="ingame_settings_footer_core_options_select">选择</string>
-    <string name="ingame_settings_footer_back">返回</string>
 
     <string name="ingame_settings_header_controllers">控制器</string>
     <string name="ingame_settings_header_sticks">摇杆</string>
@@ -299,12 +291,10 @@
     <string name="ingame_frame_footer_cancel">取消</string>
     <string name="ingame_frame_adjust_title">调整画面</string>
     <string name="ingame_frame_footer_move">移动</string>
-    <string name="ingame_frame_footer_zoom">缩放</string>
     <string name="ingame_frame_footer_adjust">调整</string>
     <string name="ingame_frame_footer_reset">重置</string>
     <string name="ingame_frame_footer_done">完成</string>
 
-    <string name="ingame_shader_footer_shader">着色器</string>
     <string name="ingame_shader_footer_reorder">排序</string>
     <string name="ingame_shader_footer_move">移动</string>
     <string name="ingame_shader_footer_cancel">取消</string>
@@ -336,7 +326,6 @@
     <string name="ingame_cheats_footer_filter">筛选</string>
     <string name="ingame_cheats_footer_adjust">调整</string>
     <string name="ingame_cheats_footer_reset">重置</string>
-    <string name="ingame_cheats_footer_tab">标签页</string>
     <string name="ingame_cheats_footer_back">返回</string>
 
     <string name="ingame_cheats_loading">正在扫描内存...</string>

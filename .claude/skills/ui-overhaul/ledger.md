@@ -46,7 +46,7 @@ Entry point paths are relative to `app/src/main/kotlin/com/nendo/argosy/`. Plan 
 | View | Entry point | Rules in | Plan | State |
 |---|---|---|---|---|
 | Game Details (route `game/{gameId}`) | `ui/screens/gamedetail/GameDetailScreen.kt` | `content-game-details.md` | rebuild | |
-| Options panel | `ui/screens/gamedetail/modals/MoreOptionsModal.kt` | `content-game-details.md` (Options panel), `containers-settings.md` | rebuild | |
+| Options panel | `ui/screens/gamedetail/modals/MoreOptionsModal.kt` (draws `ui/gameoptions/GameOptionsMenu.kt`) | `content-game-details.md` (Options panel), `containers-settings.md` | rebuild | rebuilt, Options menu cycle |
 | Achievements list | `ui/screens/gamedetail/components/AchievementListOverlay.kt` | `content-game-details.md` (Achievements) | rebuild | |
 | Reviews list | `ui/screens/gamedetail/components/ReviewListOverlay.kt` | `content-game-details.md` (Sections) | rebuild | |
 | Review editor | `ui/screens/gamedetail/components/ReviewEditorOverlay.kt` | `content-game-details.md` (Sections) | rebuild | |
@@ -179,7 +179,8 @@ One row per `SettingsSection` value (`ui/screens/settings/SettingsModels.kt:101`
 | Quick panel, Connections page | `ui/components/connections/QuickSettingsConnectionsPage.kt` | `content-settings.md` (Quick panel) | rebuild | |
 | Quick panel, Music page | `ui/components/musicplayer/QuickSettingsMusicPage.kt` | `screens-music.md` (Music tab of the R3 menu, Add Tracks view); its player part stays as shipped | rebuild | |
 | Quick panel, Power page | `ui/components/QuickPowerRows.kt` | `content-settings.md` (Quick panel) | rebuild | |
-| Game Options menu (Library, L3 menu) | `ui/components/GameActionsMenu.kt` | `content-general.md` (Game buttons, Actions in a detail), `containers-settings.md` | rebuild | |
+| Game Options menu (Home, Library, L3 menu, Game Details) | `ui/gameoptions/GameOptionsMenu.kt` | `content-general.md` (Game buttons, Actions in a detail), `containers-settings.md`, `structure.md` (Rules for every Home layout) | rebuild | rebuilt, Options menu cycle |
+| Old game actions menu | `ui/components/GameActionsMenu.kt` | none | delete | deleted, Options menu cycle |
 | App launch menu | `ui/components/AppLaunchMenu.kt` | none | not reviewed | |
 | Running game menu and close prompt | `ui/screens/running/RunningGameMenu.kt` | `screens-resume-apps.md` (Resume) | rebuild | |
 | Resume overlay over a game | `ui/screens/running/ResumeOverlay.kt` | `screens-resume-apps.md` (Resume), `containers-settings.md` (System overlays) | rebuild | |

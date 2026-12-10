@@ -54,6 +54,7 @@ import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.primitives.segmentedInlineWidth
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.SurfaceRole
 import com.nendo.argosy.ui.theme.backdrop.LocalSurfaceBackdrop
@@ -64,6 +65,8 @@ import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
 internal val EditorFocusIndicators = FocusIndicators(fill = true, ring = true)
+
+private val EditorCardFocusIndicators = FocusIndicators(fill = true)
 
 /**
  * The editor's zoom levels as a pill. [focused] marks the pill as holding the d-pad; [scrolling] names
@@ -274,7 +277,7 @@ private fun EditorCardView(
             .alpha(alpha)
             .clip(shape)
             .surfaceMaterial(SurfaceRole.PANEL, shape, theme.surfaceOverlay)
-            .argosyFocusIndicators(focused = focused, indicators = EditorFocusIndicators, shape = shape)
+            .argosyFocusIndicators(focused = focused, indicators = EditorCardFocusIndicators, shape = shape)
             .drawWithContent {
                 drawContent()
                 if (progress <= 0f) return@drawWithContent
@@ -300,8 +303,8 @@ private fun EditorCardView(
             .padding(Dimens.spacingSm)
     ) {
         Text(
-            text = stringResource(card.labelRes),
-            style = MaterialTheme.typography.labelMedium,
+            text = stringResource(card.labelRes).uppercase(),
+            style = LocalArgosyType.current.groupHeader,
             color = if (destructive != null) theme.statusCritical else theme.textSecondary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis

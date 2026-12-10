@@ -64,6 +64,7 @@ enum class GameOptionId {
     HIDE,
     SHOW,
     EDIT_HOME,
+    HOME_SETTINGS,
     FILTER,
     LIBRARY_SETTINGS
 }
@@ -221,6 +222,7 @@ data class GameOptionsContext(
     val offersAddToHomeGrid: Boolean = false,
     val offersNotInterested: Boolean = false,
     val offersEditHome: Boolean = false,
+    val offersHomeSettings: Boolean = false,
     val offersLibraryRows: Boolean = false,
     val details: GameOptionsDetails? = null
 )
@@ -245,6 +247,16 @@ fun buildGameOptions(context: GameOptionsContext): List<GameOptionRow> = buildLi
     addAll(removeRows(context))
     if (context.host == GameOptionsHost.HOME && context.offersEditHome) {
         add(row(GameOptionId.EDIT_HOME, GameOptionGroup.HOME, R.string.game_options_edit_home, GameOptionIcon.EDIT_HOME))
+    }
+    if (context.host == GameOptionsHost.HOME && context.offersHomeSettings) {
+        add(
+            row(
+                GameOptionId.HOME_SETTINGS,
+                GameOptionGroup.HOME,
+                R.string.game_options_home_settings,
+                GameOptionIcon.VIEW_SETTINGS
+            )
+        )
     }
     if (context.host == GameOptionsHost.LIBRARY && context.offersLibraryRows) {
         add(row(GameOptionId.FILTER, GameOptionGroup.LIBRARY, R.string.game_options_filter, GameOptionIcon.FILTER))

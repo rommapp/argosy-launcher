@@ -324,6 +324,16 @@ val HomeTileTargetRef.stackSource: TileStackSource?
         }
     }
 
+/**
+ * Whether a tile of [target] may be resized from [from] to [to]. A card-stack row is never taller
+ * than it is wide; a row stored taller than wide may only move toward that shape.
+ */
+fun allowsResize(target: HomeTileTargetRef, from: TileRect, to: TileRect): Boolean {
+    if (target.stackSource == null) return true
+    val excess = to.rowSpan - to.columnSpan
+    return excess <= 0 || excess < from.rowSpan - from.columnSpan
+}
+
 enum class FeatureTileKind {
     RANDOM_GAME,
     CONTINUE,

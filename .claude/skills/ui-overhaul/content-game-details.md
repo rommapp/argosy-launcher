@@ -41,6 +41,12 @@ the Options panel, the sections, achievements, and Documents with RomM notes.
 
 ## Overview
 
+- DECIDED (2026-12-11, on the built screen): The play block shows all three times to beat
+  when the game has them: Main Story, Main + Extras and Completionist. The first build
+  kept only the main time, and the owner said "You can add the times back, they are
+  useful". Each is a row with the player's own time set against it. A game with none of
+  them shows none.
+
 - DECIDED: Overview holds the title, one row of three buttons under it, the state facts
   as plain lines with an icon each, the description and one line of metadata. "Favorite"
   and "Options" are focusable buttons so a remote reaches them.

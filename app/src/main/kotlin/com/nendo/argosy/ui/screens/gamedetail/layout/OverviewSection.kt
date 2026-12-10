@@ -400,14 +400,20 @@ private fun OverviewSideColumn(game: GameDetailUi, uiState: GameDetailUiState, m
             )
         }
         Column(verticalArrangement = Arrangement.spacedBy(tokens.playRowGapDp.dp)) {
-            val mainStorySec = game.timeToBeatMainSec
-            val mainStory = formatTimeToBeat(context, mainStorySec)
-            if (mainStorySec != null && mainStorySec > 0 && mainStory != null) {
-                PlayBlockRow(
-                    label = stringResource(R.string.gamedetail_chip_main_story_label),
-                    progress = (game.playTimeMinutes * SECONDS_PER_MINUTE / mainStorySec.toFloat()).coerceIn(0f, 1f),
-                    value = mainStory
-                )
+            val timesToBeat = listOf(
+                R.string.gamedetail_chip_main_story_label to game.timeToBeatMainSec,
+                R.string.gamedetail_chip_main_extras_label to game.timeToBeatExtraSec,
+                R.string.gamedetail_chip_completionist_label to game.timeToBeatCompletionistSec
+            )
+            timesToBeat.forEach { (labelRes, seconds) ->
+                val time = formatTimeToBeat(context, seconds)
+                if (seconds != null && seconds > 0 && time != null) {
+                    PlayBlockRow(
+                        label = stringResource(labelRes),
+                        progress = (game.playTimeMinutes * SECONDS_PER_MINUTE / seconds.toFloat()).coerceIn(0f, 1f),
+                        value = time
+                    )
+                }
             }
             if (game.achievements.isNotEmpty()) {
                 PlayBlockRow(

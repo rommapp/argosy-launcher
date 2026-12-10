@@ -1,10 +1,13 @@
 package com.nendo.argosy.ui.home.grid
 
 import android.content.Context
+import com.nendo.argosy.domain.model.FeatureTileKind
 import com.nendo.argosy.domain.model.GridCell
 import com.nendo.argosy.domain.model.HomeTile
 import com.nendo.argosy.domain.model.HomeTileTargetRef
+import com.nendo.argosy.domain.model.LibraryLinkFilters
 import com.nendo.argosy.domain.model.TileRect
+import com.nendo.argosy.domain.model.TileStackSource
 import com.nendo.argosy.ui.components.AppMenuRow
 import com.nendo.argosy.ui.components.CustomGridState
 import com.nendo.argosy.ui.components.CustomTileMenuAction
@@ -33,6 +36,8 @@ class CustomGridTileScreenMenuTest {
 
     private val launched = mutableListOf<Pair<HomeTileTargetRef, AppMenuRow.OpenOnScreen>>()
 
+    private val openedStacks = mutableListOf<TileStackSource>()
+
     private val coordinator = CustomGridCoordinator(
         context = mockk<Context>(relaxed = true),
         scope = CoroutineScope(Dispatchers.Unconfined),
@@ -40,6 +45,7 @@ class CustomGridTileScreenMenuTest {
         ownerUserId = { null },
         pickerEntries = { _, _, _ -> emptyList() },
         onOpenOnScreen = { target, screen -> launched += target to screen },
+        onOpenStack = { source -> openedStacks += source },
         read = { state },
         write = { transform -> state = transform(state) }
     )
@@ -61,10 +67,38 @@ class CustomGridTileScreenMenuTest {
     }
 
     @Test
-    fun `a menu with no screens does not open`() {
-        coordinator.openMenu(emptyList())
+    fun `a tile with no screens opens the menu on edit home alone`() {
+        coordinator.openMenu()
+
+        assertTrue(state.showMenu)
+        assertEquals(1, state.menuEntryCount)
+        assertEquals(CustomTileMenuAction.EDIT_HOME, state.menuActionAt(0))
+    }
+
+    @Test
+    fun `the menu does not open on an empty slot`() {
+        state = state.copy(cell = GridCell(2, 2))
+
+        coordinator.openMenu(screens)
 
         assertFalse(state.showMenu)
+    }
+
+    @Test
+    fun `confirming open all on a row opens its full list and leaves edit mode off`() {
+        val filters = LibraryLinkFilters()
+        val row = HomeTileTargetRef.Feature(FeatureTileKind.LIBRARY_LINK, libraryLink = filters)
+        state = state.copy(
+            tiles = listOf(HomeTile(id = 1L, pageIndex = 0, rect = TileRect(0, 0), target = row)),
+            libraryStackSizes = mapOf(1L to 12)
+        )
+
+        coordinator.openMenu()
+        coordinator.confirmMenu()
+
+        assertEquals(listOf<TileStackSource>(TileStackSource.LibraryLink(filters)), openedStacks)
+        assertFalse(state.showMenu)
+        assertNull(state.editor)
     }
 
     @Test

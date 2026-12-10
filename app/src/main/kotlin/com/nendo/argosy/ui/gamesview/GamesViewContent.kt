@@ -3,6 +3,7 @@ package com.nendo.argosy.ui.gamesview
 import android.text.format.DateUtils
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -18,6 +19,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyHorizontalGrid
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -50,6 +52,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.nendo.argosy.R
@@ -93,6 +96,7 @@ private fun GamesViewItem.itemContentType(): String = when (this) {
 internal fun GamesViewContent(state: GamesViewState, callbacks: GamesViewCallbacks, columns: Int) {
     when {
         state.settings.isList -> GamesViewList(state, callbacks)
+        state.settings.isHorizontal -> GamesViewHorizontalGrid(state, callbacks, rows = columns)
         LocalBoxArtStyle.current.nativeAspectRatio -> GamesViewMasonry(state, callbacks, columns)
         else -> GamesViewGrid(state, callbacks, columns)
     }
@@ -191,6 +195,64 @@ private fun GamesViewGrid(state: GamesViewState, callbacks: GamesViewCallbacks, 
                         )
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun GamesViewHorizontalGrid(state: GamesViewState, callbacks: GamesViewCallbacks, rows: Int) {
+    val tokens = ComponentDefaults.GamesView
+    val games = remember(state.items) { state.items.filterIsInstance<GamesViewItem.Game>() }
+    val focusedItemIndex = remember(games, state.focusedGameIndex) {
+        games.indexOfFirst { it.gameIndex == state.focusedGameIndex }
+    }
+    val gridState = rememberLazyGridState(
+        initialFirstVisibleItemIndex = remember { focusedItemIndex.coerceAtLeast(0) }
+    )
+    CenterOnFocus(state, focusedItemIndex, rows) { index, animate ->
+        gridState.scrollToItemCentered(index, animate = animate, snapFarJumps = true, horizontal = true)
+    }
+    val aspectRatio = LocalBoxArtStyle.current.aspectRatio
+    val gamesFocused = state.showFocus && state.focus.onGames
+    val padding = contentPadding()
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val gap = tokens.gridGapDp.dp
+        val titleHeight = if (state.settings.showTitles) tokens.tileTitleHeightDp.dp else 0.dp
+        val lanesHeight = maxHeight - padding.calculateTopPadding() - padding.calculateBottomPadding()
+        val cardHeight = ((lanesHeight - gap * (rows - 1)) / rows - titleHeight).coerceAtLeast(0.dp)
+        val cardWidth = cardHeight * aspectRatio
+        LazyHorizontalGrid(
+            rows = GridCells.Fixed(rows),
+            state = gridState,
+            contentPadding = padding,
+            horizontalArrangement = Arrangement.spacedBy(gap),
+            verticalArrangement = Arrangement.spacedBy(gap),
+            modifier = Modifier
+                .fillMaxSize()
+                .scrollEdgeFade(gridState, orientation = Orientation.Horizontal)
+                .observeTouchDown(callbacks.onTouchDown)
+        ) {
+            items(
+                count = games.size,
+                key = { games[it].game.id },
+                contentType = { GAME_CONTENT }
+            ) { index ->
+                val item = games[index]
+                val isCursor = item.gameIndex == state.focusedGameIndex
+                GamesViewTile(
+                    game = item.game,
+                    isCursor = isCursor,
+                    gamesFocused = gamesFocused,
+                    state = state,
+                    callbacks = callbacks,
+                    coverModifier = Modifier.height(cardHeight),
+                    onClick = { callbacks.onGameClick(item.gameIndex) },
+                    onLongClick = { callbacks.onGameLongClick(item.gameIndex) },
+                    modifier = Modifier
+                        .width(cardWidth)
+                        .zIndex(if (isCursor) 1f else 0f)
+                )
             }
         }
     }

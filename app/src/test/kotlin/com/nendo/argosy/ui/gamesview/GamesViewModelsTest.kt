@@ -36,11 +36,63 @@ class GamesViewModelsTest {
 
     @Test
     fun `list layout leaves out the rows that only apply to a grid`() {
-        assertEquals(GamesViewSettingRow.entries, gamesViewSettingRows(GamesViewSettings()))
+        assertEquals(
+            listOf(
+                GamesViewSettingRow.LAYOUT,
+                GamesViewSettingRow.DENSITY,
+                GamesViewSettingRow.TITLES,
+                GamesViewSettingRow.PANE
+            ),
+            gamesViewSettingRows(GamesViewSettings())
+        )
         assertEquals(
             listOf(GamesViewSettingRow.LAYOUT, GamesViewSettingRow.PANE),
             gamesViewSettingRows(GamesViewSettings(layout = GamesViewLayout.LIST))
         )
+    }
+
+    @Test
+    fun `a host that offers scroll and count gets both on a grid and only count on a list`() {
+        assertEquals(
+            GamesViewSettingRow.entries,
+            gamesViewSettingRows(GamesViewSettings(), GAMES_VIEW_OPTIONAL_ROWS)
+        )
+        assertEquals(
+            listOf(GamesViewSettingRow.LAYOUT, GamesViewSettingRow.COUNT, GamesViewSettingRow.PANE),
+            gamesViewSettingRows(GamesViewSettings(layout = GamesViewLayout.LIST), GAMES_VIEW_OPTIONAL_ROWS)
+        )
+    }
+
+    @Test
+    fun `scroll and count step as pills and take no confirm`() {
+        val settings = GamesViewSettings(count = GamesViewCount.FORTY)
+
+        assertEquals(GamesViewCount.ALL, settings.stepped(GamesViewSettingRow.COUNT, 1)?.count)
+        assertEquals(GamesViewCount.THIRTY, settings.stepped(GamesViewSettingRow.COUNT, -1)?.count)
+        assertNull(settings.copy(count = GamesViewCount.ALL).stepped(GamesViewSettingRow.COUNT, 1))
+        assertNull(settings.copy(count = GamesViewCount.FIVE).stepped(GamesViewSettingRow.COUNT, -1))
+        assertEquals(GamesViewScroll.HORIZONTAL, settings.stepped(GamesViewSettingRow.SCROLL, 1)?.scroll)
+        assertNull(settings.stepped(GamesViewSettingRow.SCROLL, -1))
+        assertNull(settings.confirmed(GamesViewSettingRow.COUNT))
+        assertNull(settings.confirmed(GamesViewSettingRow.SCROLL))
+    }
+
+    @Test
+    fun `a list is never horizontal`() {
+        val sideways = GamesViewSettings(scroll = GamesViewScroll.HORIZONTAL)
+
+        assertTrue(sideways.isHorizontal)
+        assertFalse(sideways.copy(layout = GamesViewLayout.LIST).isHorizontal)
+    }
+
+    @Test
+    fun `the count cuts a set and All keeps it whole`() {
+        val games = (1..50).toList()
+
+        assertEquals((1..5).toList(), gamesViewCounted(games, GamesViewCount.FIVE))
+        assertEquals(40, gamesViewCounted(games, GamesViewCount.FORTY).size)
+        assertEquals(games, gamesViewCounted(games, GamesViewCount.ALL))
+        assertEquals(listOf(1, 2), gamesViewCounted(listOf(1, 2), GamesViewCount.TEN))
     }
 
     @Test

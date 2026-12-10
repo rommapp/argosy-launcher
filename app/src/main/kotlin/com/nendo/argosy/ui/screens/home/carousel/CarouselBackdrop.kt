@@ -196,14 +196,14 @@ private fun DrawScope.drawControlScrim(base: Color) {
 private fun DrawScope.drawDataScrim(base: Color) {
     val dataOnRight = layoutDirection == LayoutDirection.Ltr
     drawVignette(base, dataOnRight)
-    drawRect(Brush.verticalGradient(*ramp(Tokens.scrimTopStops, Tokens.scrimTopAlphas, base, fromEnd = false)))
+    drawRect(Brush.verticalGradient(*scrimRamp(Tokens.scrimTopStops, Tokens.scrimTopAlphas, base, fromEnd = false)))
     drawRect(
         Brush.horizontalGradient(
-            *ramp(Tokens.scrimSideStops, Tokens.scrimSideAlphas, base, fromEnd = dataOnRight)
+            *scrimRamp(Tokens.scrimSideStops, Tokens.scrimSideAlphas, base, fromEnd = dataOnRight)
         )
     )
     drawRect(
-        Brush.verticalGradient(*ramp(Tokens.scrimBottomStops, Tokens.scrimBottomAlphas, base, fromEnd = true))
+        Brush.verticalGradient(*scrimRamp(Tokens.scrimBottomStops, Tokens.scrimBottomAlphas, base, fromEnd = true))
     )
 }
 
@@ -217,7 +217,7 @@ private fun DrawScope.drawVignette(base: Color, dataOnRight: Boolean) {
     val radiusY = size.height * Tokens.scrimVignetteHeightRatio
     if (radiusX <= 0f || radiusY <= 0f) return
     val brush = Brush.radialGradient(
-        *ramp(Tokens.scrimVignetteStops, Tokens.scrimVignetteAlphas, base, fromEnd = false),
+        *scrimRamp(Tokens.scrimVignetteStops, Tokens.scrimVignetteAlphas, base, fromEnd = false),
         center = center,
         radius = radiusY
     )
@@ -230,7 +230,7 @@ private fun DrawScope.drawVignette(base: Color, dataOnRight: Boolean) {
     }
 }
 
-private fun ramp(
+internal fun scrimRamp(
     stops: List<Float>,
     alphas: List<Float>,
     base: Color,

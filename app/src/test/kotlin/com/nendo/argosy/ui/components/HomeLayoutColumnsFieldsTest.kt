@@ -1,6 +1,5 @@
 package com.nendo.argosy.ui.components
 
-import com.nendo.argosy.domain.model.HomeColumnCount
 import com.nendo.argosy.domain.model.HomeColumnTheme
 import com.nendo.argosy.domain.model.HomeLayoutKind
 import com.nendo.argosy.domain.model.HomeLayoutSettings
@@ -55,29 +54,20 @@ class HomeLayoutColumnsFieldsTest {
     }
 
     @Test
-    fun `column count steps through auto three five seven and stops at either end`() {
-        val steps = generateSequence(columns) { adjustHomeLayoutField(it, HomeLayoutSettingField.COLUMNS_COUNT, 1) }
-            .take(5)
-            .map { it.columns.columnCount }
-            .toList()
-
-        assertEquals(
-            listOf(
-                HomeColumnCount.AUTO,
-                HomeColumnCount.COMPACT,
-                HomeColumnCount.WIDE,
-                HomeColumnCount.ULTRA_WIDE,
-                HomeColumnCount.ULTRA_WIDE
-            ),
-            steps
-        )
-        assertTrue(isHomeLayoutFieldAtBound(columns, HomeLayoutSettingField.COLUMNS_COUNT, -1))
-        assertFalse(isHomeLayoutFieldAtBound(columns, HomeLayoutSettingField.COLUMNS_COUNT, 1))
+    fun `every columns field is a switch`() {
+        homeLayoutFieldsFor(HomeLayoutKind.COLUMNS).forEach { field ->
+            assertTrue(field.name, field.isToggle)
+            assertEquals(field.name, columns, adjustHomeLayoutField(columns, field, 1))
+            assertFalse(field.name, isHomeLayoutFieldAtBound(columns, field, 1))
+        }
     }
 
     @Test
-    fun `confirm leaves the column count alone`() {
-        assertEquals(columns, toggleHomeLayoutField(columns, HomeLayoutSettingField.COLUMNS_COUNT))
+    fun `columns leads with the info band and show every game`() {
+        assertEquals(
+            listOf(HomeLayoutSettingField.COLUMNS_INFO_BAND, HomeLayoutSettingField.COLUMNS_SHOW_ALL),
+            homeLayoutFieldsFor(HomeLayoutKind.COLUMNS).take(2)
+        )
     }
 
     @Test
@@ -91,6 +81,6 @@ class HomeLayoutColumnsFieldsTest {
         assertTrue(flipped.columns.showAllGames)
         assertFalse(flipped.columns.showInfoBand)
         assertFalse(flipped.columns.showPlatformColumns)
-        assertFalse(flipped.autoGrid.showAllGames)
+        assertEquals(columns.autoGrid, flipped.autoGrid)
     }
 }

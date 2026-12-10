@@ -54,7 +54,8 @@ internal fun homeGameOptionsContext(
             game.isUserLibrary -> GameOptionsDelete(GameDeleteKind.DELETE_GAME)
             else -> GameOptionsDelete(GameDeleteKind.DELETE_DOWNLOAD)
         },
-        offersEditHome = state.layoutKind == HomeLayoutKind.CUSTOM_GRID
+        offersEditHome = state.layoutKind == HomeLayoutKind.CUSTOM_GRID,
+        offersHomeSettings = state.layoutKind == HomeLayoutKind.AUTO_GRID
     )
 }
 
@@ -83,7 +84,8 @@ internal class HomeGameOptionActions(
     val removeFromHome: (Long) -> Unit,
     val removeFromLibrary: (Long) -> Unit,
     val hide: (Long) -> Unit,
-    val editHome: () -> Unit
+    val editHome: () -> Unit,
+    val homeSettings: () -> Unit
 )
 
 internal fun runHomeGameOption(row: GameOptionRow, state: HomeUiState, actions: HomeGameOptionActions): InputResult {
@@ -153,6 +155,10 @@ internal fun runHomeGameOption(row: GameOptionRow, state: HomeUiState, actions: 
         GameOptionId.EDIT_HOME -> {
             actions.closeMenu()
             actions.editHome()
+        }
+        GameOptionId.HOME_SETTINGS -> {
+            actions.closeMenu()
+            actions.homeSettings()
         }
         else -> Unit
     }

@@ -1,54 +1,18 @@
-package com.nendo.argosy.ui.screens.home
+package com.nendo.argosy.ui.screens.home.columns
 
-import com.nendo.argosy.ui.screens.home.BandBadgePart.COMMUNITY_RATING
-import com.nendo.argosy.ui.screens.home.BandBadgePart.DIFFICULTY
-import com.nendo.argosy.ui.screens.home.BandBadgePart.FRIENDS
-import com.nendo.argosy.ui.screens.home.BandBadgePart.STATUS
-import com.nendo.argosy.ui.screens.home.BandBadgePart.STATUS_ICON
-import com.nendo.argosy.ui.screens.home.BandBadgePart.USER_RATING
-import com.nendo.argosy.ui.screens.home.BandMetaPart.GENRE
-import com.nendo.argosy.ui.screens.home.BandMetaPart.PLATFORM
-import com.nendo.argosy.ui.screens.home.BandMetaPart.YEAR
+import com.nendo.argosy.ui.screens.home.columns.BandBadgePart.COMMUNITY_RATING
+import com.nendo.argosy.ui.screens.home.columns.BandBadgePart.DIFFICULTY
+import com.nendo.argosy.ui.screens.home.columns.BandBadgePart.FRIENDS
+import com.nendo.argosy.ui.screens.home.columns.BandBadgePart.STATUS
+import com.nendo.argosy.ui.screens.home.columns.BandBadgePart.STATUS_ICON
+import com.nendo.argosy.ui.screens.home.columns.BandBadgePart.USER_RATING
+import com.nendo.argosy.ui.screens.home.columns.BandMetaPart.GENRE
+import com.nendo.argosy.ui.screens.home.columns.BandMetaPart.PLATFORM
+import com.nendo.argosy.ui.screens.home.columns.BandMetaPart.YEAR
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-class HomeColumnsFitTest {
-
-    @Test
-    fun `the AYN Thor bottom screen is compact`() {
-        assertEquals(HomeColumnsBandTier.COMPACT, homeColumnsBandTier(620, 540))
-    }
-
-    @Test
-    fun `a 1080p screen keeps the full band`() {
-        assertEquals(HomeColumnsBandTier.FULL, homeColumnsBandTier(960, 540))
-    }
-
-    @Test
-    fun `a 16 by 9 handheld keeps the full band`() {
-        assertEquals(HomeColumnsBandTier.FULL, homeColumnsBandTier(730, 411))
-    }
-
-    @Test
-    fun `a portrait phone stacks`() {
-        assertEquals(HomeColumnsBandTier.STACKED, homeColumnsBandTier(412, 915))
-    }
-
-    @Test
-    fun `a wide screen under the compact width is compact`() {
-        assertEquals(HomeColumnsBandTier.COMPACT, homeColumnsBandTier(599, 337))
-    }
-
-    @Test
-    fun `four by three and three by two screens are compact`() {
-        assertEquals(HomeColumnsBandTier.COMPACT, homeColumnsBandTier(1024, 768))
-        assertEquals(HomeColumnsBandTier.COMPACT, homeColumnsBandTier(960, 640))
-    }
-
-    @Test
-    fun `a square screen stacks`() {
-        assertEquals(HomeColumnsBandTier.STACKED, homeColumnsBandTier(540, 540))
-    }
+class ColumnsFitTest {
 
     @Test
     fun `a platform name that fits stays whole`() {

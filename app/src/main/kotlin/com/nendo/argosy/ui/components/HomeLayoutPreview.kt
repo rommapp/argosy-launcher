@@ -138,15 +138,11 @@ fun HomeLayoutPreview(
             when (settings.selected) {
                 HomeLayoutKind.COLUMNS -> ColumnsSchematic(
                     preview = preview,
-                    slots = com.nendo.argosy.ui.screens.home.homeColumnsSlotCount(
-                        configuration.screenWidthDp.toFloat(),
-                        configuration.screenHeightDp.toFloat(),
-                        settings.columns.columnCount
-                    ),
+                    screenWidth = screenWidthDp.toFloat(),
                     showInfoBand = settings.columns.showInfoBand,
                     edge = edge,
                     animate = moving,
-                    modifier = Modifier.fillMaxSize().padding(vertical = preview.gap)
+                    modifier = Modifier.fillMaxSize()
                 )
                 HomeLayoutKind.CAROUSEL -> CarouselSchematic(
                     config = settings.carousel,
@@ -157,7 +153,7 @@ fun HomeLayoutPreview(
                     animate = moving,
                     modifier = Modifier.fillMaxSize()
                 )
-                HomeLayoutKind.AUTO_GRID -> AutoGridSchematic(
+                HomeLayoutKind.AUTO_GRID -> GamesLayoutSchematic(
                     config = settings.autoGrid,
                     preview = preview,
                     gridDensity = gridDensity,
@@ -358,7 +354,7 @@ private fun PreviewCarouselCover(
 @Composable
 private fun ColumnsSchematic(
     preview: HomeLayoutPreviewMetrics,
-    slots: Int,
+    screenWidth: Float,
     showInfoBand: Boolean,
     edge: Dp,
     animate: Boolean,
@@ -377,72 +373,41 @@ private fun ColumnsSchematic(
         animationSpec = androidx.compose.animation.core.tween(Motion.durationPage, easing = Motion.argosyEase),
         label = "home-layout-preview-columns"
     )
-    val shape = RoundedCornerShape(preview.coverCornerRadius)
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(preview.gap)) {
-        BoxWithConstraints(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(ComponentDefaults.HomeColumns.stripWeightRatio)
-                .clipToBounds()
-        ) {
-            val geometry = com.nendo.argosy.ui.screens.home.homeColumnsGeometry(maxWidth.value, slots, preview.gap.value)
-            val density = LocalDensity.current
-            val half = slots / 2 + 1
-            for (k in kotlin.math.floor(animated).toInt() - half..kotlin.math.ceil(animated).toInt() + half) {
-                val focused = k == position
-                val x = with(density) { geometry.startOf(k - animated).dp.roundToPx() }
-                Box(
-                    modifier = Modifier
-                        .offset { androidx.compose.ui.unit.IntOffset(x, 0) }
-                        .size(geometry.widthAt(k - animated).dp, maxHeight)
-                        .graphicsLayer {
-                            alpha = if (focused) 1f else 1f - ComponentDefaults.HomeColumns.unfocusedDimAlpha
-                        }
-                        .clip(shape)
-                        .background(if (focused) preview.focus else preview.block)
-                        .then(
-                            if (focused) {
-                                Modifier.border(ComponentDefaults.HomeColumns.ringWidthDp.dp * preview.scale, preview.text, shape)
-                            } else {
-                                Modifier
-                            }
-                        )
-                )
-            }
+    BoxWithConstraints(modifier = modifier.clipToBounds()) {
+        val geometry = remember(screenWidth) {
+            com.nendo.argosy.ui.screens.home.columns.columnsGeometry(screenWidth)
         }
-        if (!showInfoBand) return@Column
-        Row(
+        val half = geometry.slotCount / 2 + 1
+        for (k in kotlin.math.floor(animated).toInt() - half..kotlin.math.ceil(animated).toInt() + half) {
+            val focused = k == position
+            Box(
+                modifier = Modifier
+                    .offset(x = geometry.startOf(k - animated).dp * preview.scale)
+                    .size(geometry.widthAt(k - animated).dp * preview.scale, maxHeight)
+                    .graphicsLayer {
+                        alpha = if (focused) 1f else 1f - ComponentDefaults.HomeColumns.restingShadeAlpha
+                    }
+                    .background(if (focused) preview.focus else preview.block)
+            )
+        }
+        Column(
             modifier = Modifier
+                .align(Alignment.BottomStart)
                 .fillMaxWidth()
-                .weight(ComponentDefaults.HomeColumns.bandWeightRatio)
-                .padding(horizontal = edge),
-            horizontalArrangement = Arrangement.spacedBy(preview.gap)
+                .padding(edge),
+            verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs * preview.scale)
         ) {
-            Column(
-                modifier = Modifier.weight(ComponentDefaults.HomeColumns.bandTitleWeightRatio),
-                verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs * preview.scale)
-            ) {
-                PreviewBar(
-                    height = preview.titleHeight,
-                    color = preview.text,
-                    widthFraction = ComponentDefaults.HomeLayoutPreview.titleBarWidthRatio,
-                    modifier = Modifier.fillMaxWidth()
-                )
+            PreviewBar(
+                height = preview.titleHeight,
+                color = preview.text,
+                widthFraction = ComponentDefaults.HomeLayoutPreview.titleBarWidthRatio,
+                modifier = Modifier.fillMaxWidth()
+            )
+            if (showInfoBand) {
                 PreviewBar(
                     height = preview.barHeight,
                     color = preview.text,
                     widthFraction = ComponentDefaults.HomeLayoutPreview.subtitleBarWidthRatio,
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
-            Column(
-                modifier = Modifier.weight(1f - ComponentDefaults.HomeColumns.bandTitleWeightRatio),
-                verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs * preview.scale)
-            ) {
-                PreviewBar(
-                    height = preview.barHeight,
-                    color = preview.text,
-                    widthFraction = ComponentDefaults.HomeLayoutPreview.footerBarWidthRatio,
                     modifier = Modifier.fillMaxWidth()
                 )
                 PreviewBar(

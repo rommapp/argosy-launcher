@@ -161,9 +161,39 @@ class HomeColumnsInputTest {
     }
 
     @Test
-    fun `the bumpers do not jump runs`() {
+    fun `the bumpers jump runs`() {
         val (handler, actions) = handler {
-            every { appBarIsDrawn() } returns false
+            every { rowsFollowTriggers() } returns false
+            every { quickNavigation() } returns false
+            every { jumpColumnRun(any()) } returns true
+        }
+
+        assertTrue(handler.onPrevSection().handled)
+        assertTrue(handler.onNextSection().handled)
+
+        verify(exactly = 1) { actions.jumpColumnRun(-1) }
+        verify(exactly = 1) { actions.jumpColumnRun(1) }
+        verify(exactly = 0) { actions.previousRow() }
+        verify(exactly = 0) { actions.nextRow() }
+    }
+
+    @Test
+    fun `the bumpers do not jump runs under quick navigation`() {
+        val (handler, actions) = handler {
+            every { rowsFollowTriggers() } returns false
+            every { quickNavigation() } returns true
+        }
+
+        handler.onNextSection()
+
+        verify(exactly = 0) { actions.jumpColumnRun(any()) }
+        verify(exactly = 0) { actions.nextRow() }
+    }
+
+    @Test
+    fun `the bumpers do not jump runs while the rows follow the triggers`() {
+        val (handler, actions) = handler {
+            every { rowsFollowTriggers() } returns true
             every { quickNavigation() } returns false
         }
 

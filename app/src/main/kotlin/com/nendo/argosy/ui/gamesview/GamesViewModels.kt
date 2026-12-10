@@ -10,18 +10,37 @@ enum class GamesViewLayout { GRID, LIST }
 
 enum class GamesViewDensity { LARGE, MEDIUM, SMALL }
 
+enum class GamesViewScroll { VERTICAL, HORIZONTAL }
+
+/**
+ * How many games of a set a host shows. [limit] is null for the whole set.
+ */
+enum class GamesViewCount(val limit: Int?) {
+    FIVE(5),
+    TEN(10),
+    TWENTY(20),
+    THIRTY(30),
+    FORTY(40),
+    ALL(null)
+}
+
 /**
  * A host's own copy of the games view choices. The Library and Home each hold one and write it
- * apart from the other.
+ * apart from the other. [scroll] turns the grid sideways, and [count] is applied by the host,
+ * which hands the view the games it already cut down.
  */
 data class GamesViewSettings(
     val layout: GamesViewLayout = GamesViewLayout.GRID,
     val density: GamesViewDensity = GamesViewDensity.MEDIUM,
     val showTitles: Boolean = false,
     val showPane: Boolean = true,
-    val boxArt3d: Boolean = false
+    val boxArt3d: Boolean = false,
+    val scroll: GamesViewScroll = GamesViewScroll.VERTICAL,
+    val count: GamesViewCount = GamesViewCount.ALL
 ) {
     val isList: Boolean get() = layout == GamesViewLayout.LIST
+
+    val isHorizontal: Boolean get() = !isList && scroll == GamesViewScroll.HORIZONTAL
 }
 
 data class GamesViewGame(
@@ -53,14 +72,16 @@ sealed interface GamesViewItem {
 
 /**
  * The header of a set. [facts] is the line under the set name and [chips] the filters in effect.
- * [platformSlug] is null for a set with no platform icon.
+ * [platformSlug] is null for a set with no platform icon. [hasViewButton] is false on a host whose
+ * choices open from elsewhere, as Home's do from the Options menu.
  */
 data class GamesViewHeaderUi(
     val title: String,
     val facts: String,
     val platformSlug: String? = null,
     val chips: List<String> = emptyList(),
-    val hasSwitcher: Boolean = false
+    val hasSwitcher: Boolean = false,
+    val hasViewButton: Boolean = true
 )
 
 /**
@@ -146,6 +167,12 @@ fun GamesViewDensity.coverWidthDp(): Int = when (this) {
     GamesViewDensity.LARGE -> ComponentDefaults.GamesView.coverWidthLargeDp
     GamesViewDensity.MEDIUM -> ComponentDefaults.GamesView.coverWidthMediumDp
     GamesViewDensity.SMALL -> ComponentDefaults.GamesView.coverWidthSmallDp
+}
+
+fun GamesViewDensity.horizontalRows(): Int = when (this) {
+    GamesViewDensity.LARGE -> ComponentDefaults.GamesView.horizontalRowsLarge
+    GamesViewDensity.MEDIUM -> ComponentDefaults.GamesView.horizontalRowsMedium
+    GamesViewDensity.SMALL -> ComponentDefaults.GamesView.horizontalRowsSmall
 }
 
 /**

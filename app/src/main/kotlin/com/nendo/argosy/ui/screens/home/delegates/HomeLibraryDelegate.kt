@@ -447,6 +447,7 @@ class HomeLibraryDelegate @Inject constructor(
             showsEveryGame = showsEveryGame,
             installedOnly = prefs.installedOnlyHome,
             publishLeadingPage = _state.value.platformItemsFor != platform.id,
+            limit = prefs.homeLayout.gamesCountLimit ?: PLATFORM_ROW_LIMIT,
             toUi = { game, art -> game.toUi(art) },
             publish = { games, complete ->
                 publishPlatformItems(platform, games, complete, showsEveryGame, generation)

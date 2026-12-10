@@ -9,13 +9,14 @@ const val GAMES_VIEW_MIN_JUMP_LABELS = 2
 /**
  * What the navigator reads and drives on the screen that owns a games view. [moveGames] moves
  * focus among the games and returns false at an edge; [jumpTo] moves it to the first game of a
- * jump label.
+ * jump label. [hasViewButton] is false on a host whose header draws no View button.
  */
 interface GamesViewNavHost {
     var focus: GamesViewFocus
     val jumpLabels: List<String>
     val currentJumpLabel: String
     val hasSwitcher: Boolean
+    val hasViewButton: Boolean get() = true
     fun moveGames(direction: GamesViewDirection): Boolean
     fun jumpTo(label: String)
 }
@@ -71,14 +72,19 @@ class GamesViewNavigator(private val host: GamesViewNavHost) {
         if (host.moveGames(direction)) return true
         return when (direction) {
             GamesViewDirection.LEFT -> enterJumpList()
-            GamesViewDirection.UP -> {
-                host.focus = host.focus.copy(
-                    region = if (host.hasSwitcher) GamesViewRegion.SWITCHER else GamesViewRegion.VIEW_BUTTON
-                )
-                true
-            }
+            GamesViewDirection.UP -> enterHeader()
             GamesViewDirection.RIGHT, GamesViewDirection.DOWN -> false
         }
+    }
+
+    private fun enterHeader(): Boolean {
+        val region = when {
+            host.hasSwitcher -> GamesViewRegion.SWITCHER
+            host.hasViewButton -> GamesViewRegion.VIEW_BUTTON
+            else -> return false
+        }
+        host.focus = host.focus.copy(region = region)
+        return true
     }
 
     private fun enterJumpList(): Boolean {
@@ -119,7 +125,7 @@ class GamesViewNavigator(private val host: GamesViewNavHost) {
         }
         GamesViewDirection.UP -> true
         GamesViewDirection.RIGHT -> {
-            if (onSwitcher) host.focus = host.focus.copy(region = GamesViewRegion.VIEW_BUTTON)
+            if (onSwitcher && host.hasViewButton) host.focus = host.focus.copy(region = GamesViewRegion.VIEW_BUTTON)
             true
         }
         GamesViewDirection.LEFT -> when {

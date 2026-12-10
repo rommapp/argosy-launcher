@@ -217,4 +217,54 @@ class HomeLibraryStackInputTest {
 
         verify(exactly = 1) { actions.disengageTile() }
     }
+
+    @Test
+    fun `up and down leave an engaged stack for the tile above or below`() {
+        val (handler, actions) = handler(state(engagedIndex = 1))
+        every { actions.moveCustomGridFocus(any()) } returns true
+
+        assertEquals(InputResult.HANDLED, handler.onUp())
+        assertEquals(InputResult.HANDLED, handler.onDown())
+
+        verify(exactly = 2) { actions.disengageTile() }
+        verify(exactly = 1) { actions.moveCustomGridFocus(com.nendo.argosy.domain.model.GridDirection2D.UP) }
+        verify(exactly = 1) { actions.moveCustomGridFocus(com.nendo.argosy.domain.model.GridDirection2D.DOWN) }
+        verify(exactly = 0) { actions.stepLibraryStack(any()) }
+    }
+
+    @Test
+    fun `the top face button opens the full list from the row and from inside it`() {
+        val (onRow, rowActions) = handler(state(engagedIndex = null))
+        assertEquals(InputResult.HANDLED, onRow.onSecondaryAction())
+        verify(exactly = 1) { rowActions.openTileLibraryLink(filters) }
+
+        val (inside, insideActions) = handler(state(engagedIndex = 0, target = collectionStack))
+        assertEquals(InputResult.HANDLED, inside.onSecondaryAction())
+        verify(exactly = 1) { insideActions.disengageTile() }
+        verify(exactly = 1) { insideActions.openTileCollection(COLLECTION_ID) }
+    }
+
+    @Test
+    fun `the top face button leaves a stack with no games alone`() {
+        val empty = state(engagedIndex = null).let {
+            it.copy(customGrid = it.customGrid.copy(libraryStackSizes = emptyMap()))
+        }
+        val (handler, actions) = handler(empty)
+
+        handler.onSecondaryAction()
+
+        verify(exactly = 0) { actions.openTileLibraryLink(any()) }
+    }
+
+    @Test
+    fun `a held confirm on the row hands the hold to the tile menu`() {
+        val selected = mutableListOf<Long>()
+        val (handler, actions) = handler(state(engagedIndex = null)) { selected += it }
+
+        handler.onLongConfirm()
+
+        verify(exactly = 1) { actions.holdGridCell() }
+        verify(exactly = 0) { actions.enterEditMode(any()) }
+        assertEquals(emptyList<Long>(), selected)
+    }
 }

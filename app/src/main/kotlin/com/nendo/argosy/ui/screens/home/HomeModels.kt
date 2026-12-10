@@ -338,8 +338,10 @@ data class HomeUiState(
     val carouselRow: com.nendo.argosy.ui.screens.home.carousel.CarouselFocusRow =
         com.nendo.argosy.ui.screens.home.carousel.CarouselFocusRow.COVERS,
     val friendsActivity: Map<Int, List<com.nendo.argosy.data.social.FriendActivity>> = emptyMap(),
-    val autoGridConfig: com.nendo.argosy.domain.model.AutoGridConfig =
-        com.nendo.argosy.domain.model.AutoGridConfig(),
+    val gamesConfig: com.nendo.argosy.domain.model.GamesLayoutConfig =
+        com.nendo.argosy.domain.model.GamesLayoutConfig(),
+    val gamesFocus: com.nendo.argosy.ui.gamesview.GamesViewFocus =
+        com.nendo.argosy.ui.gamesview.GamesViewFocus(),
     val boxArt3d: Boolean = false,
     val installedOnlyHome: Boolean = false,
     val newBadgePlacement: com.nendo.argosy.data.preferences.NewBadgePlacement =
@@ -483,7 +485,17 @@ data class HomeUiState(
      * Being signed out removes it instead, since offering a media row to someone with no media
      * server is advertising a feature they have not asked for.
      */
-    private fun showsMediaRow(enabled: Boolean): Boolean = enabled && isMediaSignedIn
+    private fun showsMediaRow(enabled: Boolean): Boolean = enabled && isMediaSignedIn && !isGamesLayout
+
+    private val isGamesLayout: Boolean
+        get() = layoutKind == com.nendo.argosy.domain.model.HomeLayoutKind.AUTO_GRID
+
+    /**
+     * The door under the cursor as the Games layout shows it. Built once per state.
+     */
+    val gamesSet: com.nendo.argosy.ui.screens.home.games.HomeGamesSet by lazy {
+        com.nendo.argosy.ui.screens.home.games.homeGamesSet(rowItems, gamesConfig.count)
+    }
 
     /**
      * The titles among the favourites, which is nothing at all without a media account. Marking a
@@ -491,7 +503,7 @@ data class HomeUiState(
      * signed in; the flags are not lost while it is not, they simply have nobody to belong to.
      */
     val favoriteMediaShown: List<HomeMediaUi>
-        get() = if (isMediaSignedIn) favoriteMedia else emptyList()
+        get() = if (isMediaSignedIn && !isGamesLayout) favoriteMedia else emptyList()
 
     /**
      * Whether the Favorites row stands. Either kind alone is enough: a library of favourite shows
@@ -548,6 +560,9 @@ data class HomeUiState(
         game?.igdbId?.let { friendsActivity[it.toInt()] }.orEmpty()
 
     val currentItems: List<HomeRowItem>
+        get() = if (isGamesLayout) gamesSet.items else rowItems
+
+    private val rowItems: List<HomeRowItem>
         get() = when (currentRow) {
             HomeRow.Favorites -> {
                 if (!hasFavorites) emptyList()
@@ -964,8 +979,7 @@ data class HomeUiState(
             kind = kind,
             gameIds = ids,
             games = tileGames,
-            position = customGrid.libraryStackPosition(tile.id),
-            paletteGame = coverGameOf(tile)
+            position = customGrid.libraryStackPosition(tile.id)
         )
     }
 

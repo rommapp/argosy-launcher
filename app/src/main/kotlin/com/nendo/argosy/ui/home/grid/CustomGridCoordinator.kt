@@ -19,10 +19,12 @@ import com.nendo.argosy.ui.components.DecorKind
 import com.nendo.argosy.ui.components.FeatureFilterOptions
 import com.nendo.argosy.domain.model.HomeTileTargetRef
 import com.nendo.argosy.domain.model.TileRect
+import com.nendo.argosy.domain.model.allowsResize
 import com.nendo.argosy.domain.model.claimedRect
 import com.nendo.argosy.domain.model.customGridStep
 import com.nendo.argosy.domain.model.overflowPlacements
 import com.nendo.argosy.domain.model.settleAfterEdit
+import com.nendo.argosy.domain.model.stackSource
 import com.nendo.argosy.domain.model.tileLook
 import com.nendo.argosy.domain.model.withCustomCover
 import com.nendo.argosy.domain.model.withTileLook
@@ -83,6 +85,7 @@ class CustomGridCoordinator(
     private val featureFilterOptions: (suspend () -> FeatureFilterOptions)? = null,
     private val raGamePickerEntries: (suspend (String) -> List<TilePickerEntry>)? = null,
     private val onOpenOnScreen: ((HomeTileTargetRef, AppMenuRow.OpenOnScreen) -> Unit)? = null,
+    private val onOpenStack: ((com.nendo.argosy.domain.model.TileStackSource) -> Unit)? = null,
     private val autoFolderGames: (suspend (LibraryLinkFilters) -> List<Long>)? = null,
     private val onGridConfig: ((CustomGridConfig) -> Unit)? = null,
     private val onNotice: ((Int) -> Unit)? = null,
@@ -458,11 +461,11 @@ class CustomGridCoordinator(
     }
 
     /**
-     * Opens the hold menu. [screens] launch the focused tile on that screen through [onOpenOnScreen]
-     * and are followed by the row that enters edit mode.
+     * Opens the hold menu on the focused tile. [screens] launch the tile on that screen through
+     * [onOpenOnScreen]; the row that enters edit mode is always last.
      */
-    fun openMenu(screens: List<AppMenuRow.OpenOnScreen>) {
-        if (screens.isEmpty()) return
+    fun openMenu(screens: List<AppMenuRow.OpenOnScreen> = emptyList()) {
+        if (read().focusedTile == null) return
         write {
             it.copy(showMenu = true, menuFocusIndex = 0, menuListsHidden = false, menuScreens = screens)
         }
@@ -505,6 +508,7 @@ class CustomGridCoordinator(
         val action = current.menuActionAt(current.menuFocusIndex) ?: return
         closeMenu()
         when (action) {
+            CustomTileMenuAction.OPEN_ALL -> target?.stackSource?.let { onOpenStack?.invoke(it) }
             CustomTileMenuAction.EDIT_HOME -> editor.enter(EditorLevel.TILE)
         }
     }
@@ -602,9 +606,9 @@ class CustomGridCoordinator(
             .coerceIn(floor.coerceAtMost(columnCeiling), columnCeiling)
         val rowSpan = (target.rowIndex - tile.rect.rowIndex + 1)
             .coerceIn(floor.coerceAtMost(rowCeiling), rowCeiling)
-        write {
-            it.copy(editingRect = tile.rect.copy(columnSpan = columnSpan, rowSpan = rowSpan))
-        }
+        val resized = tile.rect.copy(columnSpan = columnSpan, rowSpan = rowSpan)
+        if (!allowsResize(tile.target, tile.rect, resized)) return false
+        write { it.copy(editingRect = resized) }
         return true
     }
 
@@ -660,6 +664,7 @@ class CustomGridCoordinator(
         }
         val floor = tile.minSpan
         if (resized.columnSpan < floor || resized.rowSpan < floor) return false
+        if (!allowsResize(tile.target, tile.rect, resized)) return false
         if (!resized.withinBounds(current.layoutColumns, current.layoutRows)) return false
         if (horizontal && grow && resized.columnSpan > current.columnSpanCeiling(resized.columnIndex)) return false
         write { it.copy(editingRect = resized) }

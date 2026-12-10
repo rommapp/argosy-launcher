@@ -4,8 +4,10 @@ import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.data.preferences.MenuWrapMode
 import com.nendo.argosy.domain.model.GridDirection2D
 import com.nendo.argosy.domain.model.HomeLayoutKind
-import com.nendo.argosy.ui.common.GridDirection
-import com.nendo.argosy.ui.components.AutoGridMove
+import com.nendo.argosy.ui.gamesview.GamesViewConfirm
+import com.nendo.argosy.ui.gamesview.GamesViewDirection
+import com.nendo.argosy.ui.gamesview.GamesViewFocus
+import com.nendo.argosy.ui.gamesview.GamesViewRegion
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.screens.home.carousel.CarouselFocusRow
 import com.nendo.argosy.ui.screens.home.delegates.HomeInputActions
@@ -222,14 +224,14 @@ class HomeVerticalInputTest {
     }
 
     @Test
-    fun `with the dock on the second screen, auto grid boundaries change tabs`() {
+    fun `with the dock on the second screen, the games layout stops at its last line`() {
         val fixture = Fixture(HomeUiState(layoutKind = HomeLayoutKind.AUTO_GRID), dockOnPresentation = true)
-        every { fixture.actions.moveGridFocus(GridDirection.DOWN) } returns AutoGridMove.NextSection
+        every { fixture.actions.moveGames(GamesViewDirection.DOWN) } returns false
         val handler = fixture.handler()
 
-        assertEquals(sectionChange, handler.onDown())
+        assertEquals(boundary, handler.onDown())
         assertFalse(fixture.state.value.appBarFocused)
-        assertEquals(2, fixture.row)
+        assertEquals(1, fixture.row)
     }
 
     @Test
@@ -256,24 +258,82 @@ class HomeVerticalInputTest {
     }
 
     @Test
-    fun `auto grid keeps its section transitions`() {
+    fun `the games layout moves through the navigator and its edges never change the door`() {
         val fixture = Fixture(HomeUiState(layoutKind = HomeLayoutKind.AUTO_GRID))
-        every { fixture.actions.moveGridFocus(GridDirection.UP) } returns AutoGridMove.PreviousSection
-        every { fixture.actions.moveGridFocus(GridDirection.DOWN) } returns AutoGridMove.NextSection
+        every { fixture.actions.moveGames(GamesViewDirection.RIGHT) } returns true
+        every { fixture.actions.moveGames(GamesViewDirection.LEFT) } returns false
+        every { fixture.actions.moveGames(GamesViewDirection.DOWN) } returns false
         val handler = fixture.handler()
 
-        assertEquals(sectionChange, handler.onUp())
-        assertEquals(0, fixture.row)
-        assertEquals(sectionChange, handler.onDown())
+        assertEquals(InputResult.HANDLED, handler.onRight())
+        assertEquals(boundary, handler.onLeft())
+        assertEquals(boundary, handler.onDown())
         assertEquals(1, fixture.row)
-        assertEquals(CarouselFocusRow.COVERS, fixture.state.value.carouselRow)
     }
 
     @Test
-    fun `dual screen auto grid boundaries enter dock without changing tabs`() {
+    fun `left and right on the games switcher cycle the doors and confirm steps to the next`() {
+        val onSwitcher = HomeUiState(
+            layoutKind = HomeLayoutKind.AUTO_GRID,
+            gamesFocus = GamesViewFocus(GamesViewRegion.SWITCHER)
+        )
+        val fixture = Fixture(onSwitcher)
+        every { fixture.actions.confirmGames() } returns GamesViewConfirm.SWITCHER
+        val handler = fixture.handler()
+
+        assertEquals(sectionChange, handler.onRight())
+        assertEquals(2, fixture.row)
+        assertEquals(sectionChange, handler.onLeft())
+        assertEquals(1, fixture.row)
+        assertEquals(sectionChange, handler.onConfirm())
+        assertEquals(2, fixture.row)
+        verify(exactly = 0) { fixture.actions.moveGames(any()) }
+        verify(exactly = 0) { fixture.actions.activateGame(any()) }
+    }
+
+    @Test
+    fun `confirm, select and a hold off the games never reach a game`() {
+        val onJumpList = HomeUiState(
+            layoutKind = HomeLayoutKind.AUTO_GRID,
+            gamesFocus = GamesViewFocus(GamesViewRegion.JUMP_LIST)
+        )
+        val fixture = Fixture(onJumpList)
+        every { fixture.actions.confirmGames() } returns GamesViewConfirm.CONSUMED
+        val handler = fixture.handler()
+
+        assertEquals(InputResult.HANDLED, handler.onConfirm())
+        assertEquals(InputResult.HANDLED, handler.onLongConfirm())
+        verify(exactly = 0) { fixture.actions.toggleGameMenu() }
+        verify(exactly = 0) { fixture.actions.activateGame(any()) }
+    }
+
+    @Test
+    fun `back returns focus to the games before anything else`() {
+        val fixture = Fixture(HomeUiState(layoutKind = HomeLayoutKind.AUTO_GRID))
+        every { fixture.actions.backGames() } returns true
+
+        assertEquals(InputResult.HANDLED, fixture.handler().onBack())
+
+        verify(exactly = 0) { fixture.actions.scrollToFirst() }
+    }
+
+    @Test
+    fun `a trigger that does not move doors jumps a group on the games layout`() {
+        val fixture = Fixture(HomeUiState(layoutKind = HomeLayoutKind.AUTO_GRID))
+        every { fixture.actions.quickNavigation() } returns false
+        every { fixture.actions.jumpGamesGroup(1) } returns true
+        every { fixture.actions.jumpGamesGroup(-1) } returns false
+        val handler = fixture.handler()
+
+        assertEquals(sectionChange, handler.onNextTrigger())
+        assertEquals(boundary, handler.onPrevTrigger())
+        assertEquals(1, fixture.row)
+    }
+
+    @Test
+    fun `dual screen games layout boundaries enter dock without changing tabs`() {
         val fixture = Fixture(HomeUiState(layoutKind = HomeLayoutKind.AUTO_GRID), dockAvailable = true)
-        every { fixture.actions.moveGridFocus(GridDirection.UP) } returns AutoGridMove.PreviousSection
-        every { fixture.actions.moveGridFocus(GridDirection.DOWN) } returns AutoGridMove.NextSection
+        every { fixture.actions.moveGames(any()) } returns false
         val handler = fixture.handler()
 
         assertEquals(boundary, handler.onUp())

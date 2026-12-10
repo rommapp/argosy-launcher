@@ -31,7 +31,6 @@ import com.nendo.argosy.ui.screens.common.GameStart
 import com.nendo.argosy.ui.ModalResetSignal
 import com.nendo.argosy.hardware.AmbientLedContext
 import com.nendo.argosy.hardware.AmbientLedManager
-import com.nendo.argosy.ui.common.GridDirection
 import com.nendo.argosy.ui.common.GridFocusNavigator
 import com.nendo.argosy.ui.common.badgeTarget
 import com.nendo.argosy.ui.common.groundGameId
@@ -42,8 +41,8 @@ import com.nendo.argosy.domain.model.HomeTileTargetRef
 import com.nendo.argosy.domain.model.customCover
 import com.nendo.argosy.domain.model.stackSource
 import com.nendo.argosy.domain.model.MediaTilePlayback
-import com.nendo.argosy.ui.components.AutoGridMove
-import com.nendo.argosy.ui.components.autoGridMove
+import com.nendo.argosy.ui.gamesview.GamesViewDirection
+import com.nendo.argosy.ui.screens.home.games.HomeGamesController
 import com.nendo.argosy.ui.components.offersTileAudio
 import com.nendo.argosy.ui.components.sharedBackdropActions
 import com.nendo.argosy.ui.home.grid.runGridEditorCommand
@@ -273,6 +272,7 @@ class HomeViewModel @Inject constructor(
         },
         raGamePickerEntries = { query -> libraryDelegate.searchRaCompatibleForTiles(query) },
         onOpenOnScreen = { target, screen -> openTileOnScreen(target, screen) },
+        onOpenStack = { source -> openTileStack(source) },
         autoFolderGames = { rule -> resolveAutoFolderGames(rule) },
         onGridConfig = { config -> viewModelScope.launch { homeLayoutWriter.writeCustomGrid(config) } },
         onNotice = { message ->
@@ -320,7 +320,7 @@ class HomeViewModel @Inject constructor(
     private val achievementPrefetchDebounceMs = 300L
     private val achievementRefetchThresholdMs = 5 * 60 * 1000L
     private var currentBorderStyle: BoxArtBorderStyle = BoxArtBorderStyle.SOLID
-    private var lastShowsEveryGame: Boolean? = null
+    private var lastPlatformRowRule: Pair<Boolean, Int?>? = null
     val dockReorder: StateFlow<com.nendo.argosy.ui.components.DockReorderSession?> = dockDelegate.reorder
 
     fun createDockReorderInputHandler(isRtl: Boolean): InputHandler = dockDelegate.createInputHandler(isRtl)
@@ -565,7 +565,7 @@ class HomeViewModel @Inject constructor(
         customBackgroundPath = prefs.customBackgroundPath,
         homeBackgroundMode = prefs.homeBackgroundMode,
         carouselConfig = prefs.homeLayout.carousel,
-        autoGridConfig = prefs.homeLayout.autoGrid,
+        gamesConfig = prefs.homeLayout.autoGrid,
         boxArt3d = prefs.homeLayout.boxArt3d,
         installedOnlyHome = prefs.installedOnlyHome,
         newBadgePlacement = prefs.newBadgePlacement,
@@ -869,17 +869,17 @@ class HomeViewModel @Inject constructor(
                 currentBorderStyle = prefs.boxArtBorderStyle
                 gradientExtractionDelegate.updatePreferences(prefs.gradientPreset, prefs.boxArtBorderStyle)
 
-                _uiState.update { it.withLayoutFrom(prefs) }
+                _uiState.update { it.withLayoutFrom(prefs).keepingFocusOn(it.focusedGame?.id) }
                 val scrollAxis = prefs.homeLayout.customGrid.scrollAxis
                 val axisChanged = _uiState.value.customGrid.scrollAxis != scrollAxis
                 customGrid.applyConfig(prefs.homeLayout.customGrid)
                 if (axisChanged) applyPageAudio()
 
-                val showsEveryGame = prefs.homeLayout.showsEveryGame
-                if (lastShowsEveryGame != null && lastShowsEveryGame != showsEveryGame) {
+                val platformRowRule = prefs.homeLayout.showsEveryGame to prefs.homeLayout.gamesCountLimit
+                if (lastPlatformRowRule != null && lastPlatformRowRule != platformRowRule) {
                     refreshCurrentRowInternal()
                 }
-                lastShowsEveryGame = showsEveryGame
+                lastPlatformRowRule = platformRowRule
 
                 videoPreviewDelegate.updateFromPreferences(
                     muteVideoPreview = prefs.videoWallpaperMuted,
@@ -1748,25 +1748,21 @@ class HomeViewModel @Inject constructor(
     fun resizeEditingTileTo(cell: com.nendo.argosy.domain.model.GridCell) =
         customGrid.resizeEditingTileTo(cell)
 
-    fun focusedTile(): com.nendo.argosy.domain.model.HomeTile? = customGrid.focusedTile()
-
     override fun focusedTileGameId(): Long? = customGrid.focusedGameId()
-
-    fun placeGameOnFocusedCell(gameId: Long) =
-        customGrid.placeOnFocusedCell(HomeTileTargetRef.Game(gameId))
-
-    fun tileMenuActions(): List<com.nendo.argosy.ui.components.CustomTileMenuAction> =
-        _uiState.value.customGrid.menuActions
 
     override fun holdGridCell() {
         if (_uiState.value.customGrid.isEditMode) return
         disengageTile()
-        val screens = tileLaunchScreens()
-        if (screens.isEmpty()) {
+        if (_uiState.value.customGrid.focusedTile == null) {
             enterEditMode(com.nendo.argosy.ui.components.EditorLevel.TILE)
         } else {
-            customGrid.openMenu(screens)
+            customGrid.openMenu(tileLaunchScreens())
         }
+    }
+
+    private fun openTileStack(source: com.nendo.argosy.domain.model.TileStackSource) = when (source) {
+        is com.nendo.argosy.domain.model.TileStackSource.Collection -> openTileCollection(source.collectionId)
+        is com.nendo.argosy.domain.model.TileStackSource.LibraryLink -> openTileLibraryLink(source.filters)
     }
 
     override fun enterEditMode(level: com.nendo.argosy.ui.components.EditorLevel) {
@@ -2262,26 +2258,19 @@ class HomeViewModel @Inject constructor(
 
     override fun advanceFocusGame() = customGrid.advanceFocusGame()
 
-    override fun moveGridFocus(direction: GridDirection): AutoGridMove {
-        val state = _uiState.value
-        val move = autoGridMove(
-            itemCount = state.currentItems.size,
-            config = state.autoGridConfig,
-            currentIndex = state.focusedGameIndex,
-            direction = direction
-        )
-        val target = (move as? AutoGridMove.Focus)?.index ?: return move
-        _uiState.update { it.copy(focusedGameIndex = target) }
-        saveCurrentState()
-        prefetchAchievementsDebounced()
-        navigationDelegate.prefetchAdjacentBackgrounds(viewModelScope, _uiState.value.currentItems, target)
-        libraryDelegate.extractGradientsForVisibleGames(viewModelScope, _uiState.value.currentItems, target)
-        return move
-    }
+    val gamesLayout by lazy { HomeGamesController(_uiState, viewModelScope, preferencesRepository, ::focusMoved) }
+    override fun moveGames(direction: GamesViewDirection) = gamesLayout.navigator.move(direction)
+    override fun confirmGames() = gamesLayout.navigator.confirm()
+    override fun backGames() = gamesLayout.navigator.back()
+    override fun jumpGamesGroup(delta: Int) = gamesLayout.jumpGroup(delta)
 
     fun setFocusIndex(index: Int) {
         if (!navigationDelegate.setFocusIndex(_uiState.value, index)) return
         _uiState.update { it.copy(focusedGameIndex = index) }
+        focusMoved(index)
+    }
+
+    private fun focusMoved(index: Int) {
         saveCurrentState()
         prefetchAchievementsDebounced()
         navigationDelegate.prefetchAdjacentBackgrounds(viewModelScope, _uiState.value.currentItems, index)
@@ -2625,7 +2614,8 @@ class HomeViewModel @Inject constructor(
         removeFromHome = { gameId -> removeFromHome(gameId) },
         removeFromLibrary = { gameId -> removeFromLibrary(gameId) },
         hide = { gameId -> hideGame(gameId) },
-        editHome = { enterEditMode(com.nendo.argosy.ui.components.EditorLevel.TILE) }
+        editHome = { enterEditMode(com.nendo.argosy.ui.components.EditorLevel.TILE) },
+        homeSettings = { gamesLayout.openSettings() }
     )
 
     fun syncPlatform(platformId: Long, platformName: String) {

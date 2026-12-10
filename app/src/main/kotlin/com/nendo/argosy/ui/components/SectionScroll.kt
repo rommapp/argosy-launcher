@@ -167,7 +167,8 @@ suspend fun LazyGridState.scrollToItemCentered(
     animate: Boolean,
     topInsetPx: Int = 0,
     bottomInsetPx: Int = 0,
-    snapFarJumps: Boolean = false
+    snapFarJumps: Boolean = false,
+    horizontal: Boolean = false
 ) = centerOnItem(
     index = index,
     animate = animate,
@@ -177,7 +178,9 @@ suspend fun LazyGridState.scrollToItemCentered(
     totalItems = { layoutInfo.totalItemsCount },
     canScroll = { canScrollForward || canScrollBackward },
     viewportHeight = { layoutInfo.viewportEndOffset - layoutInfo.viewportStartOffset },
-    visibleHeights = { layoutInfo.visibleItemsInfo.map { it.index to it.size.height } },
+    visibleHeights = {
+        layoutInfo.visibleItemsInfo.map { it.index to if (horizontal) it.size.width else it.size.height }
+    },
     snapNear = { snapNearFarItem(index) },
     scrollTo = { offset, animated ->
         if (animated) animateScrollToItem(index, offset) else scrollToItem(index, offset)

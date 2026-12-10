@@ -29,18 +29,59 @@ data class CarouselConfig(
     override val kind: HomeLayoutKind get() = HomeLayoutKind.CAROUSEL
 }
 
+enum class GamesLayoutMode { GRID, LIST }
+
+enum class GamesLayoutDensity { LARGE, MEDIUM, SMALL }
+
 /**
- * [laneCount] counts the lanes across the axis you are not scrolling along, so it reads as columns
- * when scrolling vertically and as rows when scrolling horizontally. Storing the one number keeps
- * the choice meaningful when the axis is flipped, rather than leaving a stale count behind.
+ * How many games a door of the Games layout shows. [limit] is null for every game.
  */
-data class AutoGridConfig(
+enum class GamesLayoutCount(val limit: Int?) {
+    FIVE(5),
+    TEN(10),
+    TWENTY(20),
+    THIRTY(30),
+    FORTY(40),
+    ALL(null)
+}
+
+/**
+ * The Games layout's own copy of the games view choices, kept apart from the Library's.
+ * [scrollAxis] and [density] apply to the grid only.
+ */
+data class GamesLayoutConfig(
+    val mode: GamesLayoutMode = GamesLayoutMode.GRID,
+    val density: GamesLayoutDensity = GamesLayoutDensity.LARGE,
     val scrollAxis: HomeScrollAxis = HomeScrollAxis.VERTICAL,
-    val laneCount: Int = DEFAULT_LANE_COUNT,
+    val count: GamesLayoutCount = GamesLayoutCount.TWENTY,
     val showTitles: Boolean = true,
-    val showAllGames: Boolean = false
+    val showPane: Boolean = false
 ) : HomeLayoutConfig {
     override val kind: HomeLayoutKind get() = HomeLayoutKind.AUTO_GRID
+}
+
+private const val LARGE_MAX_COLUMNS = 4
+
+private const val MEDIUM_MAX_COLUMNS = 6
+
+private const val LARGE_MAX_ROWS = 2
+
+private const val MEDIUM_MAX_ROWS = 3
+
+/**
+ * The density a lane count stored by the automatic grid maps onto. [lanes] counted columns on a
+ * vertical grid and rows on a horizontal one.
+ */
+fun gamesDensityForLanes(lanes: Int, axis: HomeScrollAxis): GamesLayoutDensity {
+    val (largeMax, mediumMax) = when (axis) {
+        HomeScrollAxis.VERTICAL -> LARGE_MAX_COLUMNS to MEDIUM_MAX_COLUMNS
+        HomeScrollAxis.HORIZONTAL -> LARGE_MAX_ROWS to MEDIUM_MAX_ROWS
+    }
+    return when {
+        lanes <= largeMax -> GamesLayoutDensity.LARGE
+        lanes <= mediumMax -> GamesLayoutDensity.MEDIUM
+        else -> GamesLayoutDensity.SMALL
+    }
 }
 
 /**
@@ -220,18 +261,11 @@ data class CustomGridConfig(
 }
 
 /**
- * How many columns the Columns strip lays across the screen. [AUTO] follows the screen's aspect
- * ratio; the others fix the count to the compact, wide or ultra-wide slot count.
- */
-enum class HomeColumnCount { AUTO, COMPACT, WIDE, ULTRA_WIDE }
-
-/**
  * @param hiddenThemes the picked columns switched off. [HomeColumnTheme.PINNED_COLLECTION] covers
  *   every pinned collection at once.
  */
 data class ColumnsConfig(
     val showAllGames: Boolean = false,
-    val columnCount: HomeColumnCount = HomeColumnCount.AUTO,
     val hiddenThemes: Set<HomeColumnTheme> = emptySet(),
     val showPlatformColumns: Boolean = true,
     val showInfoBand: Boolean = true
@@ -245,15 +279,6 @@ data class ColumnsConfig(
 }
 
 const val DEFAULT_LANE_COUNT = 3
-
-const val MIN_LANE_COUNT = 2
-
-/**
- * Ceiling on lanes. Renderers honour whatever is stored within this range rather than second
- * guessing it against their own dimensions; picking a count that suits the screen is the reader's
- * call, not the grid's.
- */
-const val MAX_LANE_COUNT = 8
 
 /**
  * Which of the optional media rows home offers. These are not a property of any one layout -- a row
@@ -284,7 +309,7 @@ data class HomeRailSettings(
 data class HomeLayoutSettings(
     val selected: HomeLayoutKind = HomeLayoutKind.CAROUSEL,
     val carousel: CarouselConfig = CarouselConfig(),
-    val autoGrid: AutoGridConfig = AutoGridConfig(),
+    val autoGrid: GamesLayoutConfig = GamesLayoutConfig(),
     val customGrid: CustomGridConfig = CustomGridConfig(),
     val columns: ColumnsConfig = ColumnsConfig(),
     val rails: HomeRailSettings = HomeRailSettings(),
@@ -299,7 +324,14 @@ data class HomeLayoutSettings(
         }
 
     val showsEveryGame: Boolean
-        get() = selected == HomeLayoutKind.AUTO_GRID && autoGrid.showAllGames
+        get() = selected == HomeLayoutKind.AUTO_GRID && autoGrid.count == GamesLayoutCount.ALL
+
+    /**
+     * The count the Games layout caps a door at, or null when another layout is selected or the
+     * count is All.
+     */
+    val gamesCountLimit: Int?
+        get() = autoGrid.count.limit.takeIf { selected == HomeLayoutKind.AUTO_GRID }
 
     fun toJson(): String = JSONObject().apply {
         put(KEY_SELECTED, selected.name)
@@ -314,10 +346,12 @@ data class HomeLayoutSettings(
         put(
             KEY_AUTO_GRID,
             JSONObject().apply {
+                put(KEY_GAMES_MODE, autoGrid.mode.name)
+                put(KEY_GAMES_DENSITY, autoGrid.density.name)
                 put(KEY_SCROLL_AXIS, autoGrid.scrollAxis.name)
-                put(KEY_LANE_COUNT, autoGrid.laneCount)
+                put(KEY_GAMES_COUNT, autoGrid.count.name)
                 put(KEY_SHOW_TITLES, autoGrid.showTitles)
-                put(KEY_SHOW_ALL_GAMES, autoGrid.showAllGames)
+                put(KEY_GAMES_PANE, autoGrid.showPane)
             }
         )
         put(
@@ -346,7 +380,6 @@ data class HomeLayoutSettings(
             KEY_COLUMNS_LAYOUT,
             JSONObject().apply {
                 put(KEY_SHOW_ALL_GAMES, columns.showAllGames)
-                put(KEY_COLUMN_COUNT, columns.columnCount.name)
                 put(
                     KEY_HIDDEN_THEMES,
                     JSONArray().apply {
@@ -379,6 +412,10 @@ data class HomeLayoutSettings(
         private const val KEY_LANE_COUNT = "laneCount"
         private const val KEY_SHOW_TITLES = "showTitles"
         private const val KEY_SHOW_ALL_GAMES = "showAllGames"
+        private const val KEY_GAMES_MODE = "layout"
+        private const val KEY_GAMES_DENSITY = "density"
+        private const val KEY_GAMES_COUNT = "count"
+        private const val KEY_GAMES_PANE = "showPane"
         private const val KEY_LEGACY_USE_BOX_ART = "useBoxArt"
         private const val KEY_BOX_ART_3D = "boxArt3d"
         private const val KEY_AUTO_ADD = "autoAdd"
@@ -396,7 +433,6 @@ data class HomeLayoutSettings(
         private const val KEY_CONTINUE_WATCHING = "showContinueWatching"
         private const val KEY_NEXT_UP = "showNextUp"
         private const val KEY_LIBRARIES = "showLibraries"
-        private const val KEY_COLUMN_COUNT = "columnCount"
         private const val KEY_HIDDEN_THEMES = "hiddenThemes"
         private const val KEY_PLATFORM_COLUMNS = "showPlatformColumns"
         private const val KEY_INFO_BAND = "showInfoBand"
@@ -425,20 +461,7 @@ data class HomeLayoutSettings(
                     showPlatformBadge = carousel?.optBoolean(KEY_PLATFORM_BADGE, defaults.carousel.showPlatformBadge)
                         ?: defaults.carousel.showPlatformBadge
                 ),
-                autoGrid = AutoGridConfig(
-                    scrollAxis = enumOrDefault(
-                        autoGrid?.optString(KEY_SCROLL_AXIS),
-                        defaults.autoGrid.scrollAxis
-                    ),
-                    laneCount = autoGrid?.optInt(KEY_LANE_COUNT, defaults.autoGrid.laneCount)
-                        ?.coerceIn(MIN_LANE_COUNT, MAX_LANE_COUNT) ?: defaults.autoGrid.laneCount,
-                    showTitles = autoGrid?.optBoolean(KEY_SHOW_TITLES, defaults.autoGrid.showTitles)
-                        ?: defaults.autoGrid.showTitles,
-                    showAllGames = autoGrid?.optBoolean(
-                        KEY_SHOW_ALL_GAMES,
-                        defaults.autoGrid.showAllGames
-                    ) ?: defaults.autoGrid.showAllGames
-                ),
+                autoGrid = gamesLayoutConfig(autoGrid, defaults.autoGrid),
                 customGrid = customGridAxes(customGrid, defaults.customGrid).copy(
                     autoAdd = enumOrDefault(
                         customGrid?.optString(KEY_AUTO_ADD),
@@ -461,10 +484,6 @@ data class HomeLayoutSettings(
                 columns = ColumnsConfig(
                     showAllGames = columns?.optBoolean(KEY_SHOW_ALL_GAMES, defaults.columns.showAllGames)
                         ?: defaults.columns.showAllGames,
-                    columnCount = enumOrDefault(
-                        columns?.optString(KEY_COLUMN_COUNT),
-                        defaults.columns.columnCount
-                    ),
                     hiddenThemes = hiddenThemesOrDefault(
                         columns?.optJSONArray(KEY_HIDDEN_THEMES),
                         defaults.columns.hiddenThemes
@@ -492,6 +511,22 @@ data class HomeLayoutSettings(
                     carousel?.optBoolean(KEY_LEGACY_USE_BOX_ART) == true ||
                         autoGrid?.optBoolean(KEY_LEGACY_USE_BOX_ART) == true
                 }
+            )
+        }
+
+        private fun gamesLayoutConfig(json: JSONObject?, defaults: GamesLayoutConfig): GamesLayoutConfig {
+            if (json == null) return defaults
+            val scrollAxis = enumOrDefault(json.optString(KEY_SCROLL_AXIS), defaults.scrollAxis)
+            val legacyDensity = json.takeIf { it.has(KEY_LANE_COUNT) }
+                ?.let { gamesDensityForLanes(it.optInt(KEY_LANE_COUNT, DEFAULT_LANE_COUNT), scrollAxis) }
+            val legacyCount = GamesLayoutCount.ALL.takeIf { json.optBoolean(KEY_SHOW_ALL_GAMES, false) }
+            return GamesLayoutConfig(
+                mode = enumOrDefault(json.optString(KEY_GAMES_MODE), defaults.mode),
+                density = enumOrDefault(json.optString(KEY_GAMES_DENSITY), legacyDensity ?: defaults.density),
+                scrollAxis = scrollAxis,
+                count = enumOrDefault(json.optString(KEY_GAMES_COUNT), legacyCount ?: defaults.count),
+                showTitles = json.optBoolean(KEY_SHOW_TITLES, defaults.showTitles),
+                showPane = json.optBoolean(KEY_GAMES_PANE, defaults.showPane)
             )
         }
 

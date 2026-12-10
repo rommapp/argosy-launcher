@@ -148,10 +148,7 @@ internal sealed class HomeScreenItem(
                 isHomeLayoutFieldShown(it.homeLayout, field)
             }
         }
-    ) {
-        override val keywordsRes: Int?
-            get() = if (this.field == HomeLayoutSettingField.AUTO_GRID_LANES) R.string.ui_home_layout_lanes_rows else null
-    }
+    )
 
     data object InstalledOnly : Row(
         key = "installedOnly",
@@ -191,8 +188,8 @@ internal sealed class HomeScreenItem(
                     state.homeBackgroundMode == HomeBackgroundMode.GAME_ART)
 
         private fun drawsBackgroundArt(state: DisplayState): Boolean = when (state.homeLayout.selected) {
-            HomeLayoutKind.CAROUSEL -> true
-            HomeLayoutKind.AUTO_GRID, HomeLayoutKind.CUSTOM_GRID, HomeLayoutKind.COLUMNS -> false
+            HomeLayoutKind.CAROUSEL, HomeLayoutKind.AUTO_GRID -> true
+            HomeLayoutKind.CUSTOM_GRID, HomeLayoutKind.COLUMNS -> false
         }
 
         private fun showsRail(kind: HomeLayoutKind, field: HomeLayoutSettingField): Boolean = when (kind) {

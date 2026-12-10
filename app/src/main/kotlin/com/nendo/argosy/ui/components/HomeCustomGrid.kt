@@ -673,6 +673,7 @@ private fun CustomGridCellBox(
         LibraryStackTileBox(
             placement = placement,
             rect = rect,
+            label = content?.label.orEmpty(),
             stack = stack,
             isFocused = isFocused,
             isEngaged = isEngaged,
@@ -1533,10 +1534,12 @@ private fun WideTileBox(
 }
 
 private const val WIDE_TILE_COVER_ASPECT = 0.7f
+private const val WIDE_TILE_TITLE_LINES = 2
 
 @Composable
 private fun WideTileInfo(content: CustomGridTileContent, modifier: Modifier) {
     val theme = LocalArgosyTheme.current
+    val type = com.nendo.argosy.ui.theme.LocalArgosyType.current
     val subtitle = content.subtitle
     val headerCount = (if (content.showName) 1 else 0) + (if (subtitle != null) 1 else 0)
     val gapPx = with(LocalDensity.current) { Dimens.spacingXs.roundToPx() }
@@ -1544,43 +1547,41 @@ private fun WideTileInfo(content: CustomGridTileContent, modifier: Modifier) {
         modifier = modifier,
         content = {
             if (content.showName) {
-                Text(
-                    text = content.label,
-                    style = MaterialTheme.typography.titleSmall,
-                    color = theme.textPrimary,
-                    maxLines = 1,
-                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                )
+                if (content.game != null) {
+                    GameTitle(
+                        title = content.label,
+                        titleStyle = type.row.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
+                        titleColor = theme.textPrimary,
+                        maxLines = WIDE_TILE_TITLE_LINES
+                    )
+                } else {
+                    Text(
+                        text = content.label,
+                        style = type.row,
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                        color = theme.textPrimary,
+                        maxLines = WIDE_TILE_TITLE_LINES,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                    )
+                }
             }
             if (subtitle != null) {
                 Text(
                     text = subtitle,
-                    style = MaterialTheme.typography.labelSmall,
+                    style = type.caption,
                     color = theme.textSecondary,
                     maxLines = 1,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
             }
             content.stats.forEach { stat ->
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
-                ) {
-                    Text(
-                        text = stat.label,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = theme.textFaint,
-                        maxLines = 1,
-                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f)
-                    )
-                    Text(
-                        text = stat.value,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = theme.textSecondary,
-                        maxLines = 1
-                    )
-                }
+                Text(
+                    text = "${stat.value} ${stat.label}",
+                    style = type.fact,
+                    color = theme.textSecondary,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                )
             }
         }
     ) { measurables, constraints ->
@@ -1645,7 +1646,7 @@ fun tileStatsFor(game: com.nendo.argosy.ui.screens.home.HomeGameUi, context: Con
     }
 }
 
-private fun formatPlayTime(context: Context, minutes: Int): String {
+internal fun formatPlayTime(context: Context, minutes: Int): String {
     val hours = minutes / 60
     val remainder = minutes % 60
     return if (hours > 0) {

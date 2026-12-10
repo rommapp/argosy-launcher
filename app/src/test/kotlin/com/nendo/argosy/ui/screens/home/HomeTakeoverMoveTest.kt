@@ -7,7 +7,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class ColumnsTakeoverMoveTest {
+class HomeTakeoverMoveTest {
 
     private val origin = LaunchHeroOrigin(
         gameId = 7L,
@@ -21,56 +21,56 @@ class ColumnsTakeoverMoveTest {
 
     @Test
     fun `a launch starting expands the takeover with the animation`() {
-        assertEquals(ColumnsTakeoverMove(1f, snaps = false), columnsTakeoverMove(false, running, null))
+        assertEquals(HomeTakeoverMove(1f, snaps = false), homeTakeoverMove(false, running, null))
     }
 
     @Test
     fun `a launch reaching its game screen keeps the takeover expanded`() {
-        assertEquals(ColumnsTakeoverMove(1f, snaps = false), columnsTakeoverMove(false, handedOff, running))
+        assertEquals(HomeTakeoverMove(1f, snaps = false), homeTakeoverMove(false, handedOff, running))
     }
 
     @Test
     fun `a launch cancelled or failed before handoff reverses with the animation`() {
-        assertEquals(ColumnsTakeoverMove(0f, snaps = false), columnsTakeoverMove(false, null, running))
+        assertEquals(HomeTakeoverMove(0f, snaps = false), homeTakeoverMove(false, null, running))
     }
 
     @Test
     fun `a launch ending after handoff returns to home at once`() {
-        assertEquals(ColumnsTakeoverMove(0f, snaps = true), columnsTakeoverMove(false, null, handedOff))
+        assertEquals(HomeTakeoverMove(0f, snaps = true), homeTakeoverMove(false, null, handedOff))
     }
 
     @Test
     fun `the video takeover expands and restores with the animation`() {
-        assertEquals(ColumnsTakeoverMove(1f, snaps = false), columnsTakeoverMove(true, null, null))
-        assertEquals(ColumnsTakeoverMove(0f, snaps = false), columnsTakeoverMove(false, null, null))
+        assertEquals(HomeTakeoverMove(1f, snaps = false), homeTakeoverMove(true, null, null))
+        assertEquals(HomeTakeoverMove(0f, snaps = false), homeTakeoverMove(false, null, null))
     }
 
     @Test
     fun `an expanded video holds the takeover after a launch ends`() {
-        assertEquals(ColumnsTakeoverMove(1f, snaps = false), columnsTakeoverMove(true, null, handedOff))
+        assertEquals(HomeTakeoverMove(1f, snaps = false), homeTakeoverMove(true, null, handedOff))
     }
 
     @Test
     fun `the box and the push both run from rest to full over the whole clock`() {
-        assertEquals(0f, columnsTakeoverBox(0f), EPSILON)
-        assertEquals(0f, columnsTakeoverPush(0f), EPSILON)
-        assertEquals(1f, columnsTakeoverBox(1f), EPSILON)
-        assertEquals(1f, columnsTakeoverPush(1f), EPSILON)
+        assertEquals(0f, homeTakeoverBox(0f), EPSILON)
+        assertEquals(0f, homeTakeoverPush(0f), EPSILON)
+        assertEquals(1f, homeTakeoverBox(1f), EPSILON)
+        assertEquals(1f, homeTakeoverPush(1f), EPSILON)
     }
 
     @Test
     fun `the push stays ahead of the box growth at every step`() {
         (1 until STEPS).map { it / STEPS.toFloat() }.forEach { fraction ->
             assertTrue(
-                "push ${columnsTakeoverPush(fraction)} behind box ${columnsTakeoverBox(fraction)} at $fraction",
-                columnsTakeoverPush(fraction) >= columnsTakeoverBox(fraction)
+                "push ${homeTakeoverPush(fraction)} behind box ${homeTakeoverBox(fraction)} at $fraction",
+                homeTakeoverPush(fraction) >= homeTakeoverBox(fraction)
             )
         }
     }
 
     @Test
     fun `the push uses its own easing, not the box's`() {
-        assertTrue(columnsTakeoverPush(QUARTER) > columnsTakeoverBox(QUARTER))
+        assertTrue(homeTakeoverPush(QUARTER) > homeTakeoverBox(QUARTER))
     }
 
     private companion object {

@@ -43,23 +43,7 @@ fun CoverGlowBackdrop(palette: CoverGlowPalette, modifier: Modifier = Modifier) 
 @Composable
 fun Modifier.coverGlow(palette: CoverGlowPalette, intensity: Float = 1f): Modifier {
     val reduced = reducedMotion()
-    var settled by remember { mutableStateOf(palette) }
-    LaunchedEffect(palette) {
-        if (palette == settled) return@LaunchedEffect
-        delay(Defaults.changeDebounceMs.toLong())
-        settled = palette
-    }
-
-    var from by remember { mutableStateOf(settled) }
-    var to by remember { mutableStateOf(settled) }
-    val progress = remember { Animatable(1f) }
-    LaunchedEffect(settled) {
-        if (settled == to) return@LaunchedEffect
-        from = from.lerpTo(to, progress.value)
-        to = settled
-        progress.snapTo(0f)
-        progress.animateTo(1f, tween(Defaults.colorFadeMs, easing = Motion.argosyEase))
-    }
+    val fadedPalette = rememberCoverGlowFade(palette)
 
     val lifecycleOwner = LocalLifecycleOwner.current
     val elapsedMs = remember { mutableLongStateOf(0L) }
@@ -80,7 +64,7 @@ fun Modifier.coverGlow(palette: CoverGlowPalette, intensity: Float = 1f): Modifi
 
     val orbScale = intensity.coerceIn(0f, 1f)
     return drawWithCache {
-        val current = from.lerpTo(to, progress.value)
+        val current = fadedPalette()
         val shortSide = size.minDimension
         val orbs = current.orbs.mapIndexed { index, orbColor ->
             val color = orbColor.copy(alpha = orbColor.alpha * orbScale)
@@ -107,6 +91,32 @@ fun Modifier.coverGlow(palette: CoverGlowPalette, intensity: Float = 1f): Modifi
             }
         }
     }
+}
+
+/**
+ * The palette as drawn now. A new [palette] starts its crossfade only after it has stayed unchanged
+ * for the debounce window, and the returned read follows that crossfade frame by frame.
+ */
+@Composable
+fun rememberCoverGlowFade(palette: CoverGlowPalette): () -> CoverGlowPalette {
+    var settled by remember { mutableStateOf(palette) }
+    LaunchedEffect(palette) {
+        if (palette == settled) return@LaunchedEffect
+        delay(Defaults.changeDebounceMs.toLong())
+        settled = palette
+    }
+
+    var from by remember { mutableStateOf(settled) }
+    var to by remember { mutableStateOf(settled) }
+    val progress = remember { Animatable(1f) }
+    LaunchedEffect(settled) {
+        if (settled == to) return@LaunchedEffect
+        from = from.lerpTo(to, progress.value)
+        to = settled
+        progress.snapTo(0f)
+        progress.animateTo(1f, tween(Defaults.colorFadeMs, easing = Motion.argosyEase))
+    }
+    return remember(progress) { { from.lerpTo(to, progress.value) } }
 }
 
 /**

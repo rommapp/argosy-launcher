@@ -35,7 +35,8 @@ class HomeGameMenuRemoveFromLibraryTest {
         removeFromHome = { calls += "removeFromHome" },
         removeFromLibrary = { calls += "removeFromLibrary" },
         hide = { calls += "hide" },
-        editHome = { calls += "editHome" }
+        editHome = { calls += "editHome" },
+        homeSettings = { calls += "homeSettings" }
     )
 
     private fun run(state: HomeUiState, id: GameOptionId, slot: Int = 0): List<String> {

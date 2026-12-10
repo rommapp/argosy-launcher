@@ -164,14 +164,20 @@ fun <T> bucketByLocalAndRecent(
     recentFirst: Boolean = true
 ): List<Section<T>> {
     val collator = Collator.getInstance().apply { strength = Collator.SECONDARY }
-    val byPlayed = compareBy<T> { props.lastPlayedEpochMilli(it) == null }
-        .thenBy { item -> props.lastPlayedEpochMilli(item)?.let { if (recentFirst) -it else it } ?: 0L }
-        .thenBy(collator) { props.sortTitle(it) }
-    val byTier = items.sortedWith(byPlayed).groupBy { ownershipTier(it, props) }
+    val order = localAndRecentOrder(props, recentFirst).thenBy(collator) { props.sortTitle(it) }
+    val byTier = items.sortedWith(order).groupBy { ownershipTier(it, props) }
     return LOCAL_AND_RECENT_TIERS.mapIndexedNotNull { tier, (label, sidebarLabel) ->
         byTier[tier]?.let { Section(label, sidebarLabel, it) }
     }
 }
+
+fun <T> localAndRecentOrder(props: SortableProps<T>, recentFirst: Boolean = true): Comparator<T> =
+    compareBy<T> { ownershipTier(it, props) }
+        .thenBy { props.lastPlayedEpochMilli(it) == null }
+        .thenBy { item -> props.lastPlayedEpochMilli(item)?.let { if (recentFirst) -it else it } ?: 0L }
+
+fun <T> localAndRecentJumpLabel(item: T, props: SortableProps<T>): String =
+    LOCAL_AND_RECENT_TIERS[ownershipTier(item, props)].second
 
 private val LOCAL_AND_RECENT_TIERS = listOf(
     "Installed Favorites" to "Inst+Fav",

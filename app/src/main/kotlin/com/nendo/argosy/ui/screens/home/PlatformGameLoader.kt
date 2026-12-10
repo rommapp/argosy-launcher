@@ -30,7 +30,7 @@ class PlatformGameLoader(
     /**
      * Hands the row to [publish], which answers whether the row is still wanted; false ends the load.
      *
-     * A capped row publishes once. A row carrying every game publishes its leading page first when
+     * A capped row holds at most [limit] games and publishes once. A row carrying every game publishes its leading page first when
      * [publishLeadingPage] is set, in the order the whole list will show, then the whole list with
      * `complete` true. Stale local paths among the loaded games are repaired last, and the row is
      * published again only when a repair changed a game.
@@ -40,11 +40,12 @@ class PlatformGameLoader(
         showsEveryGame: Boolean,
         installedOnly: Boolean,
         publishLeadingPage: Boolean,
+        limit: Int = PLATFORM_ROW_LIMIT,
         toUi: suspend (GameEntity, ResolvedGameArt?) -> HomeGameUi,
         publish: (games: List<HomeGameUi>, complete: Boolean) -> Boolean
     ) {
         if (!showsEveryGame) {
-            val entities = gameRepository.getByPlatformSorted(platformId, limit = PLATFORM_ROW_LIMIT)
+            val entities = gameRepository.getByPlatformSorted(platformId, limit = limit)
             val row = present(entities, installedOnly, ordered = false, toUi = toUi)
             if (!publish(row.games, true)) return
             repair(entities, row, installedOnly, ordered = false, toUi = toUi, publish = publish)

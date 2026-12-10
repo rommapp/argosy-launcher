@@ -10,15 +10,15 @@ Entry point paths are relative to `app/src/main/kotlin/com/nendo/argosy/`. Plan 
 | View | Entry point | Rules in | Plan | State |
 |---|---|---|---|---|
 | Home host (route `home`, layout switch, status) | `ui/screens/home/HomeScreen.kt` | `structure.md` | rebuild | |
-| Columns Home | `ui/screens/home/HomeColumnsSurface.kt` | `structure.md`, `motion.md` (Columns Home, Backdrop and orbs) | rebuild | |
-| Columns takeover | `ui/screens/home/HomeColumnsTakeover.kt` | `structure.md`, `motion.md` (Columns Home) | rebuild | |
+| Columns Home | `ui/screens/home/columns/HomeColumnsSurface.kt` (was `ui/screens/home/HomeColumnsSurface.kt`) | `structure.md`, `motion.md` (Columns Home, Backdrop and orbs) | rebuild | rebuilt, Columns cycle; not yet on a device |
+| Columns takeover | `ui/screens/home/columns/ColumnsVideoTakeover.kt` for the video; the launch widens the focused window in `columns/ColumnsStrip.kt` on the progress in `ui/screens/home/HomeLaunchTakeover.kt` (was `ui/screens/home/HomeColumnsTakeover.kt`) | `structure.md`, `motion.md` (Columns Home, Launch) | rebuild | rebuilt, Columns cycle; not yet on a device |
 | Carousel Home | `ui/screens/home/carousel/HomeCarouselSurface.kt` | `structure.md`, `motion.md` (the three Carousel sections) | rebuild | rebuilt, carousel cycle |
-| Games grid Home (auto grid) | `ui/components/HomeAutoGrid.kt` | `structure.md` (Games grid) | rebuild | |
-| Custom grid Home | `ui/components/HomeCustomGrid.kt` | `structure.md` (Custom grid) | rebuild | |
-| Custom grid editor, single screen | `ui/screens/home/HomeGridEditorHost.kt` | `structure.md` (Inputs and edit mode) | rebuild | |
-| Folder overlay | `ui/components/FolderOverlay.kt` | `structure.md` (Folders) | rebuild | |
-| Tile picker, full screen | `ui/components/FullScreenPicker.kt` | `structure.md` (Custom grid) | rebuild | |
-| Custom tile menu | `ui/components/CustomTileMenuModal.kt` | `structure.md` (Tiles and shape) | rebuild | |
+| Games grid Home (auto grid) | `ui/screens/home/games/HomeGamesSurface.kt` (draws `ui/gamesview/GamesView.kt`; was `ui/components/HomeAutoGrid.kt`) | `structure.md` (Games grid) | rebuild | rebuilt on the games view, Games layout cycle; not yet on a device; media doors leave this layout |
+| Custom grid Home | `ui/components/HomeCustomGrid.kt` | `structure.md` (Custom grid) | rebuild | part rebuilt, custom grid cycle: card-stack rows, inputs, wide tile facts; see `owed.md` |
+| Custom grid editor, single screen | `ui/screens/home/HomeGridEditorHost.kt` | `structure.md` (Inputs and edit mode) | rebuild | restyled, custom grid cycle: arrangement as shipped, cards on the fill focus, rows refuse taller than wide |
+| Folder overlay | `ui/components/FolderOverlay.kt` | `structure.md` (Folders) | rebuild | rebuilt, custom grid cycle |
+| Tile picker, full screen | `ui/components/FullScreenPicker.kt` | `structure.md` (Custom grid) | rebuild | restyled, custom grid cycle: on `Overlay` as a drawer or takeover, rows as shipped |
+| Custom tile menu | `ui/components/CustomTileMenuModal.kt` | `structure.md` (Tiles and shape) | rebuild | part rebuilt, custom grid cycle: row menu and Edit Home on every tile; rows as shipped |
 | Media tile setup | `ui/components/MediaTileSetupModal.kt` | `structure.md` (Widgets) | rebuild | |
 | Launch overlay (game art as the launch screen) | `ui/components/LaunchOverlay.kt` | `motion.md` (Launch) | rebuild | |
 | Monthly recap | `ui/components/recap/MonthlyRecapOverlay.kt` | `content-recap-and-play-time.md` | rebuild | |
@@ -346,7 +346,7 @@ The presentation surface is `ui/dualscreen/PresentationSlotContent.kt`, hosted b
 | Music showcase slot | `ui/screens/music/MusicShowcase.kt` | `dual-screen.md` (listed as shipped) | restyle | |
 | Navigation menu on the presentation screen | `ui/components/MainDrawerPresentation.kt` | `dual-screen.md` (Views that stay as shipped) | restyle | restyled, nav drawer cycle |
 | App dock | `ui/components/LauncherDock.kt` | `dual-screen.md` (Views that stay as shipped) | restyle | |
-| Grid editor chrome on the other screen | `ui/dualscreen/GridEditorPresentation.kt` | `dual-screen.md` (Grid editor on two screens) | rebuild | |
+| Grid editor chrome on the other screen | `ui/dualscreen/GridEditorPresentation.kt` | `dual-screen.md` (Grid editor on two screens) | rebuild | restyled, custom grid cycle: arrangement unchanged, picker is an `Overlay` takeover |
 | In-game dashboard | `ui/dualscreen/dashboard/InGameDashboard.kt` | `dual-screen.md` (In-game dashboard) | rebuild | |
 | Two-screen game's second screen | `libretro/SecondScreenPresentation.kt` | `dual-screen.md` (Views that stay as shipped) | restyle | |
 | Display badge overlay | `hardware/DisplayBadgeOverlay.kt` | none | not reviewed | |

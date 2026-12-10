@@ -1,4 +1,4 @@
-package com.nendo.argosy.ui.screens.home
+package com.nendo.argosy.ui.screens.home.columns
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
@@ -13,6 +13,9 @@ import com.nendo.argosy.domain.usecase.home.ALMOST_THERE_MAX_REMAINING_SEC
 import com.nendo.argosy.domain.usecase.home.GATHERING_DUST_DAYS
 import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.ui.components.friends.friendsActivityLine
+import com.nendo.argosy.ui.screens.home.HomeColumnUi
+import com.nendo.argosy.ui.screens.home.HomeGameUi
+import com.nendo.argosy.ui.screens.home.HomeRowItem
 import com.nendo.argosy.util.formatMonthDay
 import com.nendo.argosy.util.formatPlayTime
 import com.nendo.argosy.util.formatTimeToBeat
@@ -22,14 +25,14 @@ private const val SECONDS_PER_HOUR = 3600
 private const val SECONDS_PER_MINUTE = 60
 
 @Composable
-internal fun homeColumnTitle(column: HomeColumnUi): String = when (val label = column.label) {
-    is HomeColumnLabel.Theme -> (label.subject ?: stringResource(label.theme.labelRes)).uppercase()
+internal fun columnName(column: HomeColumnUi): String = when (val label = column.label) {
+    is HomeColumnLabel.Theme -> label.subject ?: stringResource(label.theme.labelRes)
     is HomeColumnLabel.Platform -> label.name
-    is HomeColumnLabel.Media -> stringResource(label.mediaKind.labelRes).uppercase()
+    is HomeColumnLabel.Media -> stringResource(label.mediaKind.labelRes)
 }
 
 @Composable
-internal fun homeColumnReason(column: HomeColumnUi): String = when (val label = column.label) {
+internal fun columnReason(column: HomeColumnUi): String = when (val label = column.label) {
     is HomeColumnLabel.Theme -> themeReason(label.theme, column.count)
     is HomeColumnLabel.Platform ->
         pluralStringResource(R.plurals.home_columns_platform_count, column.count, column.count)
@@ -70,7 +73,7 @@ private fun themeReason(theme: HomeColumnTheme, count: Int): String = when (them
 }
 
 @Composable
-internal fun homeColumnFact(
+internal fun columnItemFact(
     column: HomeColumnUi,
     item: HomeRowItem,
     friends: List<FriendActivity>

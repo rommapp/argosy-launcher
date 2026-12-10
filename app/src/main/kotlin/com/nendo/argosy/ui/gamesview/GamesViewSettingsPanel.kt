@@ -37,18 +37,30 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
-enum class GamesViewSettingRow { LAYOUT, DENSITY, TITLES, PANE }
+enum class GamesViewSettingRow { LAYOUT, DENSITY, SCROLL, COUNT, TITLES, PANE }
+
+/**
+ * The rows only some hosts offer. Home offers both and the Library neither.
+ */
+val GAMES_VIEW_OPTIONAL_ROWS: Set<GamesViewSettingRow> =
+    setOf(GamesViewSettingRow.SCROLL, GamesViewSettingRow.COUNT)
 
 /**
  * The rows the settings panel offers for [settings]. A choice that does not apply to the
- * current layout is left out.
+ * current layout is left out, and a row in [GAMES_VIEW_OPTIONAL_ROWS] shows only when the host
+ * names it in [optional].
  */
-fun gamesViewSettingRows(settings: GamesViewSettings): List<GamesViewSettingRow> =
-    if (settings.isList) {
-        listOf(GamesViewSettingRow.LAYOUT, GamesViewSettingRow.PANE)
-    } else {
-        GamesViewSettingRow.entries
+fun gamesViewSettingRows(
+    settings: GamesViewSettings,
+    optional: Set<GamesViewSettingRow> = emptySet()
+): List<GamesViewSettingRow> = GamesViewSettingRow.entries.filter { row ->
+    when (row) {
+        GamesViewSettingRow.LAYOUT, GamesViewSettingRow.PANE -> true
+        GamesViewSettingRow.DENSITY, GamesViewSettingRow.TITLES -> !settings.isList
+        GamesViewSettingRow.SCROLL -> !settings.isList && row in optional
+        GamesViewSettingRow.COUNT -> row in optional
     }
+}
 
 /**
  * [this] after Left or Right on [row], or null when the press moves nothing: a toggle row, or a
@@ -58,6 +70,8 @@ fun GamesViewSettings.stepped(row: GamesViewSettingRow, delta: Int): GamesViewSe
     GamesViewSettingRow.LAYOUT -> GamesViewLayout.entries.getOrNull(layout.ordinal + delta)?.let { copy(layout = it) }
     GamesViewSettingRow.DENSITY ->
         GamesViewDensity.entries.getOrNull(density.ordinal + delta)?.let { copy(density = it) }
+    GamesViewSettingRow.SCROLL -> GamesViewScroll.entries.getOrNull(scroll.ordinal + delta)?.let { copy(scroll = it) }
+    GamesViewSettingRow.COUNT -> GamesViewCount.entries.getOrNull(count.ordinal + delta)?.let { copy(count = it) }
     GamesViewSettingRow.TITLES, GamesViewSettingRow.PANE -> null
 }
 
@@ -67,7 +81,10 @@ fun GamesViewSettings.stepped(row: GamesViewSettingRow, delta: Int): GamesViewSe
 fun GamesViewSettings.confirmed(row: GamesViewSettingRow): GamesViewSettings? = when (row) {
     GamesViewSettingRow.TITLES -> copy(showTitles = !showTitles)
     GamesViewSettingRow.PANE -> copy(showPane = !showPane)
-    GamesViewSettingRow.LAYOUT, GamesViewSettingRow.DENSITY -> null
+    GamesViewSettingRow.LAYOUT,
+    GamesViewSettingRow.DENSITY,
+    GamesViewSettingRow.SCROLL,
+    GamesViewSettingRow.COUNT -> null
 }
 
 /**
@@ -102,7 +119,7 @@ class GamesViewSettingsController {
 /**
  * The panel that holds a games view's choices, with [title] naming whose copy it writes. Open
  * while [controller] holds a focus index, and takes gamepad input for as long. Every change goes
- * to [onChange] at once.
+ * to [onChange] at once. [optionalRows] names the rows of [GAMES_VIEW_OPTIONAL_ROWS] the host offers.
  */
 @Composable
 fun GamesViewSettingsPanel(
@@ -110,11 +127,12 @@ fun GamesViewSettingsPanel(
     title: String,
     settings: GamesViewSettings,
     onChange: (GamesViewSettings) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    optionalRows: Set<GamesViewSettingRow> = emptySet()
 ) {
     val focusIndex by controller.focusIndex.collectAsState()
     val open = focusIndex != null
-    val rows = remember(settings.isList) { gamesViewSettingRows(settings) }
+    val rows = remember(settings.isList, optionalRows) { gamesViewSettingRows(settings, optionalRows) }
     val currentRows by rememberUpdatedState(rows)
     val currentSettings by rememberUpdatedState(settings)
     val currentOnChange by rememberUpdatedState(onChange)
@@ -222,6 +240,31 @@ fun GamesViewSettingsPanel(
                         onSelect = { picked ->
                             controller.focus(index)
                             onChange(settings.copy(density = GamesViewDensity.entries[picked]))
+                        }
+                    )
+                    GamesViewSettingRow.SCROLL -> SettingPillRow(
+                        label = stringResource(R.string.gamesview_settings_scroll),
+                        options = listOf(
+                            stringResource(R.string.gamesview_settings_scroll_vertical),
+                            stringResource(R.string.gamesview_settings_scroll_horizontal)
+                        ),
+                        selectedIndex = settings.scroll.ordinal,
+                        focused = focused,
+                        onSelect = { picked ->
+                            controller.focus(index)
+                            onChange(settings.copy(scroll = GamesViewScroll.entries[picked]))
+                        }
+                    )
+                    GamesViewSettingRow.COUNT -> SettingPillRow(
+                        label = stringResource(R.string.gamesview_settings_count),
+                        options = GamesViewCount.entries.map { count ->
+                            count.limit?.toString() ?: stringResource(R.string.gamesview_settings_count_all)
+                        },
+                        selectedIndex = settings.count.ordinal,
+                        focused = focused,
+                        onSelect = { picked ->
+                            controller.focus(index)
+                            onChange(settings.copy(count = GamesViewCount.entries[picked]))
                         }
                     )
                     GamesViewSettingRow.TITLES -> SettingToggleRow(

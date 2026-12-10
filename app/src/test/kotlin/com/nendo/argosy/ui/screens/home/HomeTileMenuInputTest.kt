@@ -30,6 +30,19 @@ class HomeTileMenuInputTest {
     }
 
     @Test
+    fun `back at the grid root goes to the drawer without visiting the dock or the first page`() {
+        val (handler, actions) = handler(HomeUiState(layoutKind = HomeLayoutKind.CUSTOM_GRID))
+        every { actions.focusAppBar() } returns true
+
+        assertTrue(!handler.onBack().handled)
+
+        verify(exactly = 0) { actions.focusAppBar() }
+        verify(exactly = 0) { actions.scrollToFirst() }
+        verify(exactly = 0) { actions.navigateToContinuePlaying() }
+        verify(exactly = 0) { actions.turnCustomGridPage(any()) }
+    }
+
+    @Test
     fun `hold confirm in edit mode with nothing lifted does not reopen the hold`() {
         val (handler, actions) = handler(
             HomeUiState(

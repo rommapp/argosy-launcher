@@ -53,7 +53,8 @@ import com.nendo.argosy.ui.util.clickableNoFocus
 /**
  * The games of one set: header, jump list, grid or list, and the read-only pane. [empty] is
  * drawn in place of the games when the set holds none. It moves no focus and takes no input of
- * its own; the host drives [GamesViewState.focus] through a [GamesViewNavigator].
+ * its own; the host drives [GamesViewState.focus] through a [GamesViewNavigator]. On a
+ * horizontal grid [GamesViewCallbacks.onColumnsChange] reports rows.
  */
 @Composable
 fun GamesView(
@@ -73,10 +74,10 @@ fun GamesView(
         }
         val contentEnd = if (state.showsPane) maxWidth * tokens.paneWidthRatio else tokens.edgeInsetDp.dp
         val contentWidth = maxWidth - contentStart - contentEnd - tokens.contentPaddingDp.dp * 2
-        val columns = if (state.settings.isList) {
-            1
-        } else {
-            gamesViewColumns(
+        val columns = when {
+            state.settings.isList -> 1
+            state.settings.isHorizontal -> state.settings.density.horizontalRows()
+            else -> gamesViewColumns(
                 contentWidthDp = contentWidth.value,
                 coverWidthDp = state.settings.density.coverWidthDp(),
                 gapDp = tokens.gridGapDp,
@@ -262,12 +263,14 @@ private fun GamesViewHeader(
                 header.chips.forEach { chip -> GamesViewChip(text = chip) }
             }
         }
-        ActionButton(
-            label = stringResource(R.string.gamesview_view_button),
-            onClick = onViewClick,
-            focused = focus.region == GamesViewRegion.VIEW_BUTTON,
-            icon = Icons.Default.Tune
-        )
+        if (header.hasViewButton) {
+            ActionButton(
+                label = stringResource(R.string.gamesview_view_button),
+                onClick = onViewClick,
+                focused = focus.region == GamesViewRegion.VIEW_BUTTON,
+                icon = Icons.Default.Tune
+            )
+        }
     }
 }
 

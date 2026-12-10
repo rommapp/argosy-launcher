@@ -1,0 +1,199 @@
+package com.nendo.argosy.ui.screens.home.columns
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class ColumnsGeometryTest {
+
+    private val wide = columnsGeometry(WIDE_WIDTH)
+
+    @Test
+    fun `a 16 by 9 canvas keeps the drawn widths`() {
+        assertEquals(461f, wide.focusedWidth, EPSILON)
+        assertEquals(115f, wide.columnWidth, EPSILON)
+        assertEquals(10f, wide.gap, EPSILON)
+    }
+
+    @Test
+    fun `a 4 by 3 canvas keeps the same widths and shows fewer columns`() {
+        val narrow = columnsGeometry(FOUR_BY_THREE_WIDTH)
+
+        assertEquals(wide.focusedWidth, narrow.focusedWidth, EPSILON)
+        assertEquals(wide.columnWidth, narrow.columnWidth, EPSILON)
+        assertEquals(9, wide.slotCount)
+        assertEquals(5, narrow.slotCount)
+    }
+
+    @Test
+    fun `a narrow surface shrinks both widths together`() {
+        val phone = columnsGeometry(400f)
+
+        assertEquals(240f, phone.focusedWidth, EPSILON)
+        assertEquals(phone.focusedWidth * 115f / 461f, phone.columnWidth, EPSILON)
+        assertTrue(phone.slotCount >= 3)
+    }
+
+    @Test
+    fun `the focused window is centred on the surface`() {
+        val start = wide.startOf(0f)
+
+        assertEquals((WIDE_WIDTH - wide.focusedWidth) / 2f, start, EPSILON)
+        assertEquals(WIDE_WIDTH / 2f, start + wide.widthAt(0f) / 2f, EPSILON)
+    }
+
+    @Test
+    fun `neighbours sit one gap from the focused window on both sides`() {
+        val before = wide.startOf(-1f) + wide.widthAt(-1f)
+        val after = wide.startOf(1f)
+
+        assertEquals(wide.startOf(0f) - wide.gap, before, EPSILON)
+        assertEquals(wide.startOf(0f) + wide.focusedWidth + wide.gap, after, EPSILON)
+    }
+
+    @Test
+    fun `columns further out step by a side width and a gap`() {
+        assertEquals(wide.columnWidth + wide.gap, wide.startOf(3f) - wide.startOf(2f), EPSILON)
+        assertEquals(wide.columnWidth + wide.gap, wide.startOf(-2f) - wide.startOf(-3f), EPSILON)
+    }
+
+    @Test
+    fun `a column grows from side width to focused width as it nears the centre`() {
+        assertEquals(wide.columnWidth, wide.widthAt(1f), EPSILON)
+        assertEquals(wide.columnWidth, wide.widthAt(-2.5f), EPSILON)
+        assertEquals((wide.columnWidth + wide.focusedWidth) / 2f, wide.widthAt(0.5f), EPSILON)
+        assertEquals((wide.columnWidth + wide.focusedWidth) / 2f, wide.widthAt(-0.5f), EPSILON)
+        assertEquals(wide.focusedWidth, wide.widthAt(0f), EPSILON)
+    }
+
+    @Test
+    fun `two columns trading focus never overlap`() {
+        (0..STEPS).map { it / STEPS.toFloat() }.forEach { travelled ->
+            val leavingEnd = wide.startOf(-travelled) + wide.widthAt(-travelled)
+            val arrivingStart = wide.startOf(1f - travelled)
+            assertEquals("gap at $travelled", wide.gap, arrivingStart - leavingEnd, EPSILON)
+        }
+    }
+
+    @Test
+    fun `the focused window does not travel while it opens`() {
+        assertEquals(0f, wide.pushTravel(0), EPSILON)
+    }
+
+    @Test
+    fun `the column before the focused one ends one gap past the leading edge`() {
+        val end = wide.startOf(-1f) + wide.widthAt(-1f) + wide.pushTravel(-1)
+
+        assertEquals(-wide.gap, end, EPSILON)
+    }
+
+    @Test
+    fun `the column after the focused one starts one gap past the trailing edge`() {
+        val start = wide.startOf(1f) + wide.pushTravel(1)
+
+        assertEquals(WIDE_WIDTH + wide.gap, start, EPSILON)
+    }
+
+    @Test
+    fun `columns further out travel with their neighbour`() {
+        assertEquals(wide.pushTravel(-1), wide.pushTravel(-3), EPSILON)
+        assertEquals(wide.pushTravel(1), wide.pushTravel(3), EPSILON)
+    }
+
+    @Test
+    fun `the opened window runs from its slot to the whole surface`() {
+        assertEquals(wide.focusedWidth, wide.openWidth(0f), EPSILON)
+        assertEquals(wide.startOf(0f), wide.openStart(0f), EPSILON)
+        assertEquals(WIDE_WIDTH, wide.openWidth(1f), EPSILON)
+        assertEquals(0f, wide.openStart(1f), EPSILON)
+    }
+
+    @Test
+    fun `the opening window stays centred`() {
+        (0..STEPS).map { it / STEPS.toFloat() }.forEach { open ->
+            assertEquals("centre at $open", WIDE_WIDTH / 2f, wide.openStart(open) + wide.openWidth(open) / 2f, EPSILON)
+        }
+    }
+
+    @Test
+    fun `art exactly as wide as the screen sits on it once focused`() {
+        assertEquals(0f, artLeft(imageWidth = WIDE_WIDTH, narrowBias = -1f, wideBias = 1f, progress = 1f), EPSILON)
+    }
+
+    @Test
+    fun `centred art stays centred at every width`() {
+        listOf(0f, 0.5f, 1f).forEach { progress ->
+            assertEquals(
+                (WIDE_WIDTH - ULTRAWIDE_ART) / 2f,
+                artLeft(imageWidth = ULTRAWIDE_ART, narrowBias = 0f, wideBias = 0f, progress = progress),
+                EPSILON
+            )
+        }
+    }
+
+    @Test
+    fun `a side column centres the subject framed for it`() {
+        val window = HEIGHT * NARROW_ASPECT
+        val leading = artLeft(imageWidth = ULTRAWIDE_ART, narrowBias = -1f, wideBias = 0f, progress = 0f)
+        val trailing = artLeft(imageWidth = ULTRAWIDE_ART, narrowBias = 1f, wideBias = 0f, progress = 0f)
+
+        assertEquals(WIDE_WIDTH / 2f - window / 2f, leading, EPSILON)
+        assertEquals(WIDE_WIDTH / 2f - (ULTRAWIDE_ART - window / 2f), trailing, EPSILON)
+    }
+
+    @Test
+    fun `focused art moves toward its subject only as far as it still covers the screen`() {
+        val leading = artLeft(imageWidth = ULTRAWIDE_ART, narrowBias = 0f, wideBias = -1f, progress = 1f)
+        val trailing = artLeft(imageWidth = ULTRAWIDE_ART, narrowBias = 0f, wideBias = 1f, progress = 1f)
+
+        assertEquals(0f, leading, EPSILON)
+        assertEquals(WIDE_WIDTH - ULTRAWIDE_ART, trailing, EPSILON)
+    }
+
+    @Test
+    fun `the window never shows past the art while a column grows`() {
+        listOf(-1f, 0f, 1f).forEach { narrowBias ->
+            listOf(-1f, 0f, 1f).forEach { wideBias ->
+                (0..STEPS).map { it / STEPS.toFloat() }.forEach { progress ->
+                    val left = artLeft(ULTRAWIDE_ART, narrowBias, wideBias, progress)
+                    val half = (wide.columnWidth + (wide.focusedWidth - wide.columnWidth) * progress) / 2f
+                    val label = "narrow $narrowBias wide $wideBias at $progress"
+                    assertTrue(label, left <= WIDE_WIDTH / 2f - half + EPSILON)
+                    assertTrue(label, left + ULTRAWIDE_ART >= WIDE_WIDTH / 2f + half - EPSILON)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `row marks show for two games up to the mark limit`() {
+        assertFalse(showsRowMarks(0))
+        assertFalse(showsRowMarks(1))
+        assertTrue(showsRowMarks(2))
+        assertTrue(showsRowMarks(10))
+        assertFalse(showsRowMarks(11))
+    }
+
+    private fun artLeft(imageWidth: Float, narrowBias: Float, wideBias: Float, progress: Float): Float = heroArtLeft(
+        imageWidth = imageWidth,
+        imageHeight = HEIGHT,
+        boxWidth = WIDE_WIDTH,
+        narrowAspect = NARROW_ASPECT,
+        wideAspect = WIDE_ASPECT,
+        narrowBias = narrowBias,
+        wideBias = wideBias,
+        widthProgress = progress
+    )
+
+    private companion object {
+        const val EPSILON = 0.01f
+        const val STEPS = 20
+        const val WIDE_WIDTH = 1280f
+        const val FOUR_BY_THREE_WIDTH = 960f
+        const val HEIGHT = 720f
+        const val ULTRAWIDE_ART = 1920f
+        const val NARROW_ASPECT = 115f / 720f
+        const val WIDE_ASPECT = 461f / 720f
+    }
+}

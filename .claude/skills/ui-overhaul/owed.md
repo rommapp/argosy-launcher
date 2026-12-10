@@ -46,8 +46,6 @@ Rows and controls.
 
 Buttons.
 
-- `StepButton` in `HomeColumnsStrip.kt` is the last private button not on
-  `ActionButton`. It waits on the Home rebuild.
 - Buttons moved onto `ActionButton` with no gamepad focus of their own, so they pass
   `focused = false`: the back buttons on CollectionDetail, VirtualBrowser,
   VirtualCategory, the music browser, the BGM playlist manager and Manage Pins, the
@@ -66,10 +64,9 @@ Buttons.
 
 Overlays.
 
-- `FullScreenPicker` draws its own scrim and panel. `DriverVersionPickerModal`,
-  `PlatformFiltersModal`, `RegionPickerPopup`, `SyncFiltersModal` and the settings
-  `VariantPickerModal` moved onto `Overlay` and keep their Material-era rows, titles and
-  footer hints inside the glass panel.
+- `DriverVersionPickerModal`, `PlatformFiltersModal`, `RegionPickerPopup`,
+  `SyncFiltersModal` and the settings `VariantPickerModal` moved onto `Overlay` and keep
+  their Material-era rows, titles and footer hints inside the glass panel.
 - The in-game stack under `libretro/ui/` still uses raw Material `Surface`.
 - Overlay glass is built and not checked on a device. `OverlayGlassHost` records the
   host's content (`ArgosyApp`, `PresentationSlotContent`), panels draw a blur of it
@@ -95,7 +92,8 @@ Overlays.
   reading of "Solid wins" is PROPOSED. A `CanvasPopup` window (the enum, multi-select and
   direction pickers) samples its host's glass across windows; check it on a device.
 - A video drawn in a `SurfaceView` behind an overlay is missing from the glass sample.
-- No overlay uses the Takeover tier yet.
+- The grid editor's picker on the presentation screen is the first Takeover tier overlay.
+  It is not checked on a device.
 
 Cleanup.
 
@@ -145,8 +143,9 @@ The rail frame (`ui/screens/settings/frame/`) now hosts every section. What it l
 One game Options menu (`ui/gameoptions/`) now serves Home, the Library, the L3 menu and
 Game Details. What it left behind.
 
-- Home Settings, the last Options row on Home, is not built. Nothing opens a layout's
-  choices over the live screen yet. Edit Home sits in that place on the custom grid.
+- Home Settings, the last Options row on Home, is built for the Games layout only, where
+  it opens the games view panel over the live screen. Edit Home sits in that place on the
+  custom grid.
 - The L3 menu's Options has no Add to Collection row. Its view model has no collection
   modal to open.
 - The pickers Game Details opens from Options keep their shipped look.
@@ -212,8 +211,6 @@ and category screens. What it left behind.
 
 Games view.
 
-- Home's Games grid is not on it yet. The view has no horizontal scroll and no count
-  choice, which only Home offers.
 - The details pane has no weekly play bars. No per-week play data reaches the screen.
 - The jump list shows only the groups that hold games, not every key of the sort.
 - Pane and list marks (rating star, trophy, heart) take the secondary text colour. The
@@ -260,6 +257,171 @@ Cleanup.
   `collections_section_browse_by`, `collections_category_count`, the
   `collections_screen_hint_` keys but `refresh`, `refreshing`, `pin` and `unpin`, and the
   three `collections_browse_` labels once `VirtualBrowserScreen` goes.
+
+## From the custom grid cycle
+
+The custom grid's rows, inputs, tile menu, folder panel and pickers were rebuilt in place.
+The layout's files stay where they were: views in `ui/components/`, state and logic in
+`ui/home/grid/`. What it left behind.
+
+Not built.
+
+- The Friends feed and Check-In widgets. No tile kind exists for either, and Home holds
+  no feed posts and no traveler data: `SocialRepository.feedEvents` reaches only the
+  Social screen, the quick panel's friends page carries presence and no posts, and the
+  Check-In daily counts reach only its own screen. Each needs a tile kind, a picker entry,
+  its data on `HomeUiState` and a route from Home to its screen.
+- Tiles other than rows keep their shipped drawing: picture tiles, the wide tile's panel,
+  app tiles, the mosaic folder tile, media tiles, the RetroAchievements tile, stickers
+  and pictures. The shape rule for folders and widgets (`structure.md`, Tiles and shape)
+  is not applied to them.
+- The focus glow still shows through a translucent tile. Cutting the tile's shape out of
+  the glow is not built.
+- The scrolling grid does not centre focus. Page dots, the add-page stub, the hidden
+  tiles marker and the empty slot keep their shipped look, ring focus included.
+- No This Week or Now Playing widget, which only the draft draws.
+- Home Settings is still not built, so Edit Home stays the last Options row here.
+- The package move. Nineteen view files under `ui/components/` belong with
+  `ui/home/grid/`.
+
+Rows.
+
+- A piled cover has no drop shadow, and its dimming is a black wash where the draft
+  lowers brightness.
+- Row facts draw their marks in the secondary text colour. The draft draws them gold.
+- The trailing All Games card keeps its ring focus and Material icon.
+- A row's cover size follows the Box Art aspect. With Native Aspect on, it follows the
+  current cover and changes as the row steps.
+- The folder accent reaches a member's focus frame only when Box Art's border style is
+  Gradient or Glass. On Solid the frame takes the Box Art accent.
+
+Pickers and menus.
+
+- The picker drawer leaves the grid undimmed, so a backdrop or look being chosen shows
+  at full strength. The glass rule dims the rest of the screen; this exception is
+  PROPOSED.
+- Picker rows, tabs, headings and the search field keep their Material type and the
+  filled current tab.
+- The tile menu's rows are text only. They carry no icons and are not on `OptionItem`.
+- The media tile setup, the add prompt, the folder name dialog and the file browser keep
+  their shipped look.
+
+Editor.
+
+- The arrangement is as shipped: level pill, scaled grid, page thumbs, card strip. Card
+  values keep their Material type and the stopgap stepper. Page thumbs keep the ring.
+- Changing a tile's Look to Stack does not reshape a tile that is taller than wide. Such
+  a row can only be resized toward a square.
+
+Strings.
+
+- The six keys added for rows and the row menu (`home_footer_grid_stack_open_all`,
+  `home_grid_stack_count`, `home_grid_stack_position`, `home_grid_stack_tag`,
+  `home_grid_stack_rating`, `home_tile_menu_open_all`) hold their English text in all
+  eight locales.
+- Unused in every locale: `home_footer_grid_stack_play`,
+  `home_footer_grid_stack_view_all` and `home_footer_grid_stack_leave`. The
+  `ui_custom_grid_confirm_` labels are read only by tests, through
+  `CustomGridState.confirmLabelRes`.
+- The tile menu header `ui_custom_tile_menu_header` is still "TILE" in capitals.
+
+## From the Games layout cycle
+
+Home's Games layout (`ui/screens/home/games/`) now draws the shared games view. What it left
+behind.
+
+- Nothing here has run on a device. Cover sizes, the horizontal grid, the art scrim and the
+  4:3 and dual-screen arrangements are from the draft's numbers only.
+- Media doors (Continue Watching, Next Up, the media libraries) and favorite titles are not
+  offered on the Games layout, and the View All tile is gone from it. The games view draws
+  games only. Whether media returns to this layout is not ruled.
+- Every door is ordered Local and Recent, with ties left in the order the door gave them
+  where the sort's title tie-break would apply. A platform door set to All loads in title
+  order and is re-ordered on arrival.
+- The jump list is the four Local and Recent tiers on every door. The draft's per-door
+  groups (last played on Continue, rating on Top Rated) are not built.
+- A platform door cut to a count shows that count with no total, since only the counted
+  games are loaded.
+- The switcher steps to the next door on Confirm or a tap, and Left and Right step either
+  way while it holds focus. It opens no list of doors, and the last door does not wrap.
+- While the presentation screen carries the hints, or with quick navigation on, the
+  triggers move doors and no button jumps a group.
+- A horizontal grid ignores the Box Art native aspect ratio and draws every cover at the
+  Box Art ratio. It draws no group headers.
+- The pane on Home shows no completion and no file size. Home's game model carries neither.
+- Home Settings opens the Games layout's panel only. The carousel, Columns and the custom
+  grid do not offer the row.
+- The grid no longer grows its covers into place when a door opens on every game.
+- Every key in `strings_home_games.xml` holds its English text in all eight locales.
+- Unused in every locale after the rebuild: `ui_home_layout_kind_auto_grid`,
+  `ui_home_layout_lanes_columns`, `ui_home_layout_lanes_rows`, `ui_home_layout_show_titles`,
+  `ui_home_layout_show_all_games` and `ui_home_layout_show_all_games_subtitle`.
+- `ui/components/HomeAutoGrid.kt` is empty and is to be deleted. `CarouselItem.kt` keeps
+  only `CarouselTapMode`.
+- `SectionBreadcrumb` lost its last Home caller with the header's section pill.
+
+## From the Columns cycle
+
+Columns Home (`ui/screens/home/columns/`) is the full-height strip of windows over the
+two-layer orbs, with the band on the low-left vignette. What it left behind.
+
+Not checked on a device.
+
+- Nothing in the rebuild has run. Check the 250 ms move at the panel's native frame rate,
+  the launch widening into the loading picture, and the 4:3 and portrait bands.
+- Frame time on a low-end device. The strip is one offscreen layer with the fade mask,
+  every resting column draws through its own alpha layer, and the orbs draw 33 radial
+  gradients a frame (3 near screen size, 30 small and additive).
+- Each column decodes its art up to 720 pixels tall (`heroRequestMaxPx`). On a 1080p
+  panel the focused picture is upscaled, as the carousel's backdrop is.
+- The orb numbers are the Feel Lab's and untested: radii, alphas, loop periods, the kick
+  on input and its decay.
+- The art alignment reads animated state inside Coil's draw. Check that a column's art
+  slides to its subject while the window grows, and does not jump at the end.
+
+Rulings it could not settle.
+
+- `structure.md` (Columns) says an unfocused door shows the game's cover and crossfades
+  to the background art on focus. `motion.md` (Columns Home) says every column is a
+  window onto its own full-screen-size art. Neither is dated. The build follows
+  `motion.md` and the Feel Lab. The owner has not confirmed which is later.
+- The orbs draw unless the player has switched a patterned backdrop on. A player who
+  left the backdrop off now gets the orbs on Columns. PROPOSED, not ruled.
+- A focused art picture moves toward its subject only as far as it still covers the
+  screen, so that opening the window on play moves nothing. A side column centres its
+  subject fully. PROPOSED reading of "the image stays centered within the column and
+  screen-centered when focused" together with the kept art centring.
+
+Not built.
+
+- The count control "5, 10, 20, 30, 40, All" (`structure.md`, Games grid). Columns
+  still holds 10 games a column, or all of them with Show Every Game on.
+- Home Settings in the Options menu. Columns' choices are in the Settings screen only.
+- LT and RT still jump runs, as LB and RB now do. "Jump within the current list" has no
+  meaning ruled for a column of games.
+- A column past 10 games draws no row marks and no position count.
+- The band's stacked form for a portrait phone is laid out, not designed.
+- Media columns show the poster or backdrop through the window and a title in the band.
+  Nothing else about a show or film is drawn.
+- The preview schematic in Settings draws the columns under its header bar, not behind
+  it.
+
+Cleanup.
+
+- `HomeColumnsGeometry.kt` stays in `ui/screens/home/` for the Music screen, which still
+  draws the framed strip. The tokens it and `MusicColumnsStrip.kt` read stay under
+  `components.homeColumns` beside the new ones.
+- These files are empty and are to be deleted: `HomeColumnsSurface.kt`,
+  `HomeColumnsStrip.kt`, `HomeColumnsLaunchHero.kt`, `HomeColumnsTakeover.kt`,
+  `HomeColumnHeroFocus.kt`, `HomeColumnsFit.kt`, `HomeColumnsText.kt` and
+  `HomeColumnsProgressPanel.kt` under `ui/screens/home/`, and the tests
+  `ColumnsTakeoverMoveTest.kt`, `ColumnsTakeoverGeometryTest.kt` and
+  `HomeColumnsFitTest.kt` under `ui/screens/home/`.
+- Unused in every locale after the rebuild: `ui_home_layout_columns_count`,
+  `ui_home_layout_columns_count_auto`, `ui_home_layout_columns_info_band_subtitle`,
+  `home_columns_previous_game` and `home_columns_next_game`.
+- Stored Home settings may still carry `columnCount`. It is read past and dropped on the
+  next write.
 
 ## From the foundation cycle
 

@@ -1289,47 +1289,18 @@ class LibraryViewModel @Inject constructor(
         currentIndex: Int,
         columns: Int,
         gamesCount: Int
-    ): Int? {
-        val cells = masonryCells
-        val cur = cells.find { it.gameIndex == currentIndex } ?: return null
-        val cx = (cur.left + cur.right) / 2f
-        val cy = (cur.top + cur.bottom) / 2f
-        fun cxOf(c: GamesViewCellBounds) = (c.left + c.right) / 2f
-        fun cyOf(c: GamesViewCellBounds) = (c.top + c.bottom) / 2f
-        fun vOverlap(c: GamesViewCellBounds) = c.top < cur.bottom && c.bottom > cur.top
-        fun hOverlap(c: GamesViewCellBounds) = c.left < cur.right && c.right > cur.left
-        val others = cells.filter { it.gameIndex != currentIndex }
-
-        val pick = when (direction) {
-            GridDirection.LEFT, GridDirection.RIGHT -> {
-                val inDir = others.filter {
-                    if (direction == GridDirection.LEFT) cxOf(it) < cx - 1f else cxOf(it) > cx + 1f
-                }
-                inDir.minWithOrNull(
-                    compareByDescending<GamesViewCellBounds> { vOverlap(it) }
-                        .thenBy { kotlin.math.abs(cxOf(it) - cx) }
-                        .thenBy { kotlin.math.abs(cyOf(it) - cy) }
-                )
-            }
-            GridDirection.UP, GridDirection.DOWN -> {
-                val inDir = others.filter {
-                    if (direction == GridDirection.UP) cyOf(it) < cy - 1f else cyOf(it) > cy + 1f
-                }
-                inDir.minWithOrNull(
-                    compareByDescending<GamesViewCellBounds> { hOverlap(it) }
-                        .thenBy { kotlin.math.abs(cyOf(it) - cy) }
-                        .thenBy { kotlin.math.abs(cxOf(it) - cx) }
-                )
-            }
-        }
-        if (pick != null) return pick.gameIndex
-
-        return when (direction) {
-            GridDirection.DOWN -> (currentIndex + columns).takeIf { it < gamesCount }
-            GridDirection.UP -> (currentIndex - columns).takeIf { it >= 0 }
-            else -> null
-        }
-    }
+    ): Int? = com.nendo.argosy.ui.gamesview.gamesViewMasonryMove(
+        cells = masonryCells,
+        currentIndex = currentIndex,
+        direction = when (direction) {
+            GridDirection.UP -> GamesViewDirection.UP
+            GridDirection.DOWN -> GamesViewDirection.DOWN
+            GridDirection.LEFT -> GamesViewDirection.LEFT
+            GridDirection.RIGHT -> GamesViewDirection.RIGHT
+        },
+        columns = columns,
+        gamesCount = gamesCount
+    )
 
     fun toggleFilterMenu() {
         val wasShowing = _uiState.value.showFilterMenu

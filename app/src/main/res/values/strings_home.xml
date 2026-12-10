@@ -45,6 +45,22 @@
     <string name="home_footer_grid_stack_view_all">View all</string>
     <!-- Footer hint on a browsed card stack: stop browsing it and return to the grid -->
     <string name="home_footer_grid_stack_leave">Leave</string>
+    <!-- Corner hint on a card-stack row of the curated grid, focused or stepped into. Verb phrase:
+         opens the full list of games the row draws from. -->
+    <string name="home_footer_grid_stack_open_all">Open All</string>
+    <!-- Fact line beside a card-stack row: how many games the row holds. -->
+    <plurals name="home_grid_stack_count">
+        <item quantity="one">%d game</item>
+        <item quantity="other">%d games</item>
+    </plurals>
+    <!-- Fact line beside a card-stack row: the place of the cover in the middle, then the number
+         of games in the row. -->
+    <string name="home_grid_stack_position">%1$d of %2$d</string>
+    <!-- Fact line beside a card-stack row: the current game's platform name, then its release
+         year. -->
+    <string name="home_grid_stack_tag">%1$s · %2$s</string>
+    <!-- Fact beside a card-stack row: the current game's community rating as a percentage. -->
+    <string name="home_grid_stack_rating">%1$d%%</string>
 
     <!-- Footer hint while the curated grid asks whether a media tile should play from this device
          or be downloaded. Verb: the left and right directions move between the two answers. -->
@@ -276,6 +292,12 @@
     <!-- Hold menu on a grid tile, after the play-on-screen rows. Verb phrase: turn on the editing
          mode for the home screen. -->
     <string name="home_tile_menu_edit_home">Edit Home</string>
+    <!-- Hold menu on a card-stack row of the curated grid, first row. Verb phrase: opens the full
+         list of games the row draws from. -->
+    <plurals name="home_tile_menu_open_all">
+        <item quantity="one">Open %d Game</item>
+        <item quantity="other">Open All %d Games</item>
+    </plurals>
 
     <!-- Footer hint on a curated grid tile that stands for a collection being played through in
          order. Adjective describing the game on the tile: marks it done and moves the tile on to

@@ -14,6 +14,16 @@
     <string name="home_footer_grid_stack_play">遊玩</string>
     <string name="home_footer_grid_stack_view_all">查看全部</string>
     <string name="home_footer_grid_stack_leave">離開</string>
+    <string name="home_footer_grid_stack_open_all">Open All</string>
+    <plurals name="home_grid_stack_count">
+        <item quantity="other">%d games</item>
+    </plurals>
+    <string name="home_grid_stack_position">%1$d of %2$d</string>
+    <string name="home_grid_stack_tag">%1$s · %2$s</string>
+    <string name="home_grid_stack_rating">%1$d%%</string>
+    <plurals name="home_tile_menu_open_all">
+        <item quantity="other">Open All %d Games</item>
+    </plurals>
 
     <string name="home_footer_media_notice_choose">選擇</string>
 

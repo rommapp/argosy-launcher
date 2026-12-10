@@ -41,6 +41,28 @@ class CustomTileMenuOrderTest {
     }
 
     @Test
+    fun `a row with games lists its full list first and edit home last`() {
+        val row = stateWith(HomeTileTargetRef.Feature(FeatureTileKind.LIBRARY_LINK))
+            .copy(libraryStackSizes = mapOf(1L to 24))
+
+        assertEquals(24, row.focusedStackGameCount)
+        assertEquals(
+            listOf(CustomTileMenuAction.OPEN_ALL, CustomTileMenuAction.EDIT_HOME),
+            row.menuActions
+        )
+        assertEquals(CustomTileMenuAction.OPEN_ALL, row.menuActionAt(0))
+        assertEquals(CustomTileMenuAction.EDIT_HOME, row.menuActionAt(row.menuEntryCount - 1))
+    }
+
+    @Test
+    fun `a row with no games lists only edit home`() {
+        val row = stateWith(HomeTileTargetRef.Feature(FeatureTileKind.LIBRARY_LINK))
+
+        assertEquals(0, row.focusedStackGameCount)
+        assertEquals(listOf(CustomTileMenuAction.EDIT_HOME), row.menuActions)
+    }
+
+    @Test
     fun `the hidden list counts the hidden tiles alone`() {
         val state = stateWithHidden().copy(showMenu = true, menuListsHidden = true)
 

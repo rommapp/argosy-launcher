@@ -1,4 +1,4 @@
-package com.nendo.argosy.ui.screens.home
+package com.nendo.argosy.ui.screens.home.columns
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExitTransition
@@ -14,11 +14,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -27,46 +27,46 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
-import androidx.compose.ui.unit.max
 import com.nendo.argosy.R
 import com.nendo.argosy.data.repository.GamePlayActivityCalculator
 import com.nendo.argosy.ui.primitives.ArgosyProgressBar
+import com.nendo.argosy.ui.screens.home.ColumnsGameProgress
+import com.nendo.argosy.ui.screens.home.HomeGameUi
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.generated.ColorTokens
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
+import com.nendo.argosy.ui.theme.motionDuration
 import com.nendo.argosy.util.formatPlayTime
 import com.nendo.argosy.util.formatRelativeTimeShort
 import com.nendo.argosy.util.formatRelativeTimeVerbose
 import com.nendo.argosy.util.formatTimeToBeat
 import java.time.Instant
 
+private val Tokens = ComponentDefaults.HomeColumns
+
 private const val SECONDS_PER_MINUTE = 60
 
 @Composable
-internal fun HomeColumnsProgressPanel(
+internal fun ColumnsPlayPanel(
     game: HomeGameUi,
     progress: ColumnsGameProgress?,
-    reduced: Boolean,
-    compact: Boolean,
     modifier: Modifier = Modifier
 ) {
     BoxWithConstraints(modifier) {
-        val labels = progressLabels(maxWidth)
-        val enter = fadeIn(tween(if (reduced) 0 else Motion.durationPage, easing = Motion.argosyEase))
-        val activity = progress?.let { activityLine(game, it, compact) } ?: ActivityLine.NONE
-        DropColumn(gap = Dimens.spacingXs) {
-            StoryRow(game = game, labels = labels)
-            TrophiesRow(game = game, labels = labels, modifier = Modifier.dropRank(DROP_SECOND))
+        val iconLabels = maxWidth < Tokens.progressLabelMinPanelWidthDp.dp
+        val enter = fadeIn(tween(motionDuration(Tokens.moveMs), easing = Motion.argosyEase))
+        val activity = progress?.let { activityLine(game, it) } ?: ActivityLine.NONE
+        DropColumn(gap = Tokens.playRowGapDp.dp) {
+            StoryRow(game = game, iconLabels = iconLabels)
+            TrophiesRow(game = game, iconLabels = iconLabels, modifier = Modifier.dropRank(DROP_SECOND))
             AnimatedVisibility(
                 visible = activity != ActivityLine.NONE,
                 enter = enter,
@@ -86,34 +86,8 @@ internal fun HomeColumnsProgressPanel(
     }
 }
 
-private data class ProgressLabels(val iconOnly: Boolean, val width: Dp)
-
 @Composable
-private fun progressLabelStyle(): TextStyle = MaterialTheme.typography.labelSmall.copy(
-    letterSpacing = ComponentDefaults.HomeColumns.kickerTrackingRatio.em
-)
-
-@Composable
-private fun progressLabels(panelWidth: Dp): ProgressLabels {
-    if (panelWidth < ComponentDefaults.HomeColumns.progressLabelMinPanelWidthDp.dp) {
-        return ProgressLabels(iconOnly = true, width = Dimens.iconXs)
-    }
-    val style = progressLabelStyle()
-    val measurer = rememberTextMeasurer()
-    val story = stringResource(R.string.home_columns_progress_story).uppercase()
-    val trophies = stringResource(R.string.home_columns_progress_trophies).uppercase()
-    val widestPx = remember(measurer, style, story, trophies) {
-        listOf(story, trophies).maxOf { measurer.measure(it, style, maxLines = 1, softWrap = false).size.width }
-    }
-    val widest = with(LocalDensity.current) { widestPx.toDp() }
-    return ProgressLabels(
-        iconOnly = false,
-        width = max(panelWidth * ComponentDefaults.HomeColumns.progressLabelWidthRatio, widest)
-    )
-}
-
-@Composable
-private fun StoryRow(game: HomeGameUi, labels: ProgressLabels) {
+private fun StoryRow(game: HomeGameUi, iconLabels: Boolean) {
     val context = LocalContext.current
     val played = game.playTimeMinutes.takeIf { it > 0 }?.let { formatPlayTime(context, it) }
     val lengthSec = game.timeToBeatMainSec?.takeIf { it > 0 }
@@ -132,12 +106,12 @@ private fun StoryRow(game: HomeGameUi, labels: ProgressLabels) {
         value = value,
         fraction = fraction,
         tint = null,
-        labels = labels
+        iconLabels = iconLabels
     )
 }
 
 @Composable
-private fun TrophiesRow(game: HomeGameUi, labels: ProgressLabels, modifier: Modifier = Modifier) {
+private fun TrophiesRow(game: HomeGameUi, iconLabels: Boolean, modifier: Modifier = Modifier) {
     val total = game.achievementCount.takeIf { it > 0 } ?: return
     val earned = game.earnedAchievementCount.coerceIn(0, total)
     ProgressRow(
@@ -146,7 +120,7 @@ private fun TrophiesRow(game: HomeGameUi, labels: ProgressLabels, modifier: Modi
         value = stringResource(R.string.home_columns_progress_trophies_count, earned, total),
         fraction = earned / total.toFloat(),
         tint = ColorTokens.Domain.trophyAmber,
-        labels = labels,
+        iconLabels = iconLabels,
         modifier = modifier
     )
 }
@@ -158,30 +132,31 @@ private fun ProgressRow(
     value: String,
     fraction: Float?,
     tint: Color?,
-    labels: ProgressLabels,
+    iconLabels: Boolean,
     modifier: Modifier = Modifier
 ) {
-    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     Row(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
+        horizontalArrangement = Arrangement.spacedBy(Tokens.playLabelGapDp.dp)
     ) {
-        if (labels.iconOnly) {
+        if (iconLabels) {
             Icon(
                 imageVector = icon,
                 contentDescription = label,
-                tint = tint ?: muted,
+                tint = tint ?: theme.textSecondary,
                 modifier = Modifier.size(Dimens.iconXs)
             )
         } else {
             Text(
                 text = label.uppercase(),
-                style = progressLabelStyle(),
-                color = muted,
+                style = type.groupHeader,
+                color = theme.textSecondary,
                 maxLines = 1,
                 softWrap = false,
-                modifier = Modifier.width(labels.width)
+                modifier = Modifier.width(Tokens.playLabelWidthDp.dp)
             )
         }
         if (fraction != null) {
@@ -189,50 +164,54 @@ private fun ProgressRow(
         }
         Text(
             text = value,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurface,
+            style = type.body,
+            fontWeight = FontWeight.SemiBold,
+            color = theme.textPrimary,
             maxLines = 1
         )
     }
 }
 
-private enum class ActivityLine { STRIP_CAPTIONED, STRIP, UNPLAYED, IDLE, NONE }
+private enum class ActivityLine { STRIP, UNPLAYED, IDLE, NONE }
 
-private fun activityLine(game: HomeGameUi, progress: ColumnsGameProgress, compact: Boolean): ActivityLine = when {
-    progress.playedInWindow -> if (compact) ActivityLine.STRIP else ActivityLine.STRIP_CAPTIONED
+private fun activityLine(game: HomeGameUi, progress: ColumnsGameProgress): ActivityLine = when {
+    progress.playedInWindow -> ActivityLine.STRIP
     game.lastPlayedAt == null && progress.lastPlayedAt == null -> ActivityLine.UNPLAYED
-    compact && progress.lastPlayedAt != null -> ActivityLine.NONE
     else -> ActivityLine.IDLE
 }
 
 @Composable
 private fun ActivityContent(line: ActivityLine, progress: ColumnsGameProgress) {
     val weeks = GamePlayActivityCalculator.WEEKS
-    val mutedStyle = MaterialTheme.typography.labelMedium
-    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val style = LocalArgosyType.current.fact
+    val muted = LocalArgosyTheme.current.textSecondary
     when (line) {
-        ActivityLine.STRIP_CAPTIONED -> Row(
+        ActivityLine.STRIP -> Row(
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            ActivityStrip(shares = progress.weeks, modifier = Modifier.weight(1f))
+            ActivityStrip(
+                shares = progress.weeks,
+                modifier = Modifier.weight(1f, fill = false).widthIn(max = Tokens.activityStripMaxWidthDp.dp)
+            )
             Text(
                 text = pluralStringResource(R.plurals.home_columns_activity_window, weeks, weeks),
-                style = mutedStyle,
+                style = style,
                 color = muted,
-                maxLines = 1
+                maxLines = 1,
+                softWrap = false
             )
         }
-        ActivityLine.STRIP -> ActivityStrip(shares = progress.weeks, modifier = Modifier.fillMaxWidth())
         ActivityLine.UNPLAYED -> Text(
             text = stringResource(R.string.home_columns_activity_unplayed),
-            style = mutedStyle,
+            style = style,
             color = muted,
             maxLines = 1
         )
         ActivityLine.IDLE -> Text(
             text = pluralStringResource(R.plurals.home_columns_activity_idle, weeks, weeks),
-            style = mutedStyle,
+            style = style,
             color = muted,
             maxLines = 1
         )
@@ -242,12 +221,13 @@ private fun ActivityContent(line: ActivityLine, progress: ColumnsGameProgress) {
 
 @Composable
 private fun ActivityStrip(shares: List<Float>, modifier: Modifier = Modifier) {
-    val fill = LocalArgosyTheme.current.accent
-    val track = MaterialTheme.colorScheme.onSurface.copy(alpha = ComponentDefaults.HomeColumns.activityTrackAlpha)
-    val barWidth = ComponentDefaults.HomeColumns.activityBarWidthRatio
+    val theme = LocalArgosyTheme.current
+    val fill = theme.accent
+    val track = theme.textPrimary.copy(alpha = Tokens.activityTrackAlpha)
+    val barWidth = Tokens.activityBarWidthRatio
     Row(
-        modifier = modifier.height(ComponentDefaults.HomeColumns.activityStripHeightDp.dp),
-        horizontalArrangement = Arrangement.spacedBy(ComponentDefaults.HomeColumns.activityBarGapDp.dp)
+        modifier = modifier.height(Tokens.activityStripHeightDp.dp),
+        horizontalArrangement = Arrangement.spacedBy(Tokens.activityBarGapDp.dp)
     ) {
         shares.forEach { share ->
             Box(
@@ -272,7 +252,7 @@ private fun LastPlayedLine(progress: ColumnsGameProgress) {
     val withDevice = progress.lastPlayedDevice?.let { stringResource(R.string.home_columns_last_played_on, ago, it) }
     val verbose = stringResource(R.string.home_columns_last_played, ago)
     val short = stringResource(R.string.home_columns_last_played_short, formatRelativeTimeShort(context, instant))
-    val style = MaterialTheme.typography.labelMedium
+    val style = LocalArgosyType.current.fact
     val measurer = rememberTextMeasurer()
     BoxWithConstraints {
         val maxPx = constraints.maxWidth
@@ -285,7 +265,7 @@ private fun LastPlayedLine(progress: ColumnsGameProgress) {
         Text(
             text = text,
             style = style,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = LocalArgosyTheme.current.textSecondary,
             maxLines = 1
         )
     }

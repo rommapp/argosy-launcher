@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.ContextWrapper
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -55,7 +54,6 @@ import com.nendo.argosy.ui.components.launch.LaunchStatusPhase
 import com.nendo.argosy.ui.components.launch.LaunchVeil
 import com.nendo.argosy.ui.components.launch.MakeRoomContent
 import com.nendo.argosy.ui.components.launch.darkensForLaunch
-import com.nendo.argosy.ui.components.launch.solidForLaunch
 import com.nendo.argosy.ui.components.launch.mirrorsToPresentation
 import com.nendo.argosy.ui.components.launch.opensOnSurface
 import com.nendo.argosy.ui.components.launch.showsCancelHint
@@ -305,20 +303,11 @@ private fun LaunchOverlayContent(
             label = "launchContentReveal"
         )
         val scrimAlpha = when {
-            takeover && LocalLauncherTheme.current.isDarkTheme -> ComponentDefaults.LaunchOverlay.heroScrimAlphaDark
-            takeover -> ComponentDefaults.LaunchOverlay.heroScrimAlphaLight
-            LocalLauncherTheme.current.isDarkTheme -> ComponentDefaults.LaunchOverlay.scrimAlphaDark
-            else -> ComponentDefaults.LaunchOverlay.scrimAlphaLight
+            !takeover -> 1f
+            LocalLauncherTheme.current.isDarkTheme -> ComponentDefaults.LaunchOverlay.heroScrimAlphaDark
+            else -> ComponentDefaults.LaunchOverlay.heroScrimAlphaLight
         }
-        val shownScrimAlpha by animateFloatAsState(
-            targetValue = if (solidForLaunch(shown, gameOpensHere) && !takeover) 1f else scrimAlpha,
-            animationSpec = tween(
-                durationMillis = motionDuration(ComponentDefaults.LaunchOverlay.veilMs),
-                easing = LinearEasing
-            ),
-            label = "launchScrimSolid"
-        )
-        val scrimColor = MaterialTheme.colorScheme.background.copy(alpha = shownScrimAlpha)
+        val scrimColor = MaterialTheme.colorScheme.background.copy(alpha = scrimAlpha)
         Scrim(
             color = scrimColor,
             modifier = Modifier

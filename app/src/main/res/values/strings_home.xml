@@ -835,4 +835,17 @@
     <string name="home_columns_next_game">Next game</string>
     <!-- Footer hint in the Columns layout. Noun: the triggers jump between themes, platforms and media. -->
     <string name="home_footer_columns_sections">Sections</string>
+
+    <!-- Carousel layout, play row beside the covers: how many times the focused game has been
+         started. Noun. -->
+    <plurals name="home_carousel_play_count">
+        <item quantity="one">%1$d play</item>
+        <item quantity="other">%1$d plays</item>
+    </plurals>
+    <!-- Carousel layout, play row: when the focused game was last played. %1$s is a relative
+         time, like "3 days ago". -->
+    <string name="home_carousel_last_played">Last played %1$s</string>
+    <!-- Carousel layout on a two-screen device: where the focused game sits in its row. %1$d is
+         its position and %2$d the number of games in the row. -->
+    <string name="home_carousel_position">%1$d / %2$d</string>
 </resources>

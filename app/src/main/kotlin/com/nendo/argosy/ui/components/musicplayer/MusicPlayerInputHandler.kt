@@ -34,7 +34,7 @@ class MusicPlayerInputHandler(
         return when {
             moved -> InputResult.HANDLED
             volumeFocused -> InputResult.handled(SoundType.BOUNDARY)
-            else -> InputResult.handled(SoundType.SILENT)
+            else -> InputResult.UNHANDLED
         }
     }
 

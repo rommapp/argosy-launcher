@@ -9,9 +9,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Insights
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.LibraryMusic
 import androidx.compose.material.icons.outlined.MusicOff
@@ -23,7 +26,9 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -53,7 +58,13 @@ import com.nendo.argosy.ui.components.music.MusicPlaylistPickerDialogs
 import com.nendo.argosy.ui.components.withNavBarClearance
 import com.nendo.argosy.ui.input.LocalInputDispatcher
 import com.nendo.argosy.ui.navigation.Screen
-import com.nendo.argosy.ui.primitives.StepperControl
+import com.nendo.argosy.domain.model.MusicGrouping
+import com.nendo.argosy.ui.components.EnumPickerModal
+import com.nendo.argosy.ui.primitives.EnumForm
+import com.nendo.argosy.ui.primitives.RowValue
+import com.nendo.argosy.ui.primitives.SegmentedControl
+import com.nendo.argosy.ui.primitives.enumForm
+import com.nendo.argosy.ui.primitives.segmentedInlineWidth
 import com.nendo.argosy.ui.screens.home.homeColumnsSlotCount
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
@@ -228,6 +239,7 @@ private fun MusicColumnsPane(
                     title = stringResource(R.string.music_library_empty_title),
                     message = stringResource(R.string.music_library_empty_message),
                     actionLabel = stringResource(R.string.music_library_empty_action),
+                    actionIcon = Icons.Default.Settings,
                     onAction = onOpenMusicSettings
                 )
                 uiState.loadFailed -> MusicMessageState(
@@ -235,6 +247,7 @@ private fun MusicColumnsPane(
                     title = stringResource(R.string.music_library_error_title),
                     message = stringResource(R.string.music_library_error_message),
                     actionLabel = stringResource(R.string.music_library_error_retry),
+                    actionIcon = Icons.Default.Refresh,
                     onAction = viewModel::retry
                 )
                 uiState.columns.isEmpty() && (uiState.isLoading || uiState.sources == null) -> MusicLoadingState()
@@ -321,14 +334,40 @@ private fun MusicHeader(uiState: MusicUiState, onCycleGrouping: (Int) -> Unit, o
                 color = theme.textSecondary,
                 modifier = Modifier.padding(end = Dimens.spacingSm)
             )
-            StepperControl(
-                display = stringResource(uiState.grouping.labelRes),
-                focused = false,
-                onDecrement = { onCycleGrouping(-1) },
-                onIncrement = { onCycleGrouping(1) }
+            MusicGroupingControl(
+                grouping = uiState.grouping,
+                onSelect = { index -> onCycleGrouping(index - uiState.grouping.ordinal) }
             )
         }
     }
+}
+
+@Composable
+private fun MusicGroupingControl(grouping: MusicGrouping, onSelect: (Int) -> Unit) {
+    val labels = MusicGrouping.entries.map { stringResource(it.labelRes) }
+    if (enumForm(labels) == EnumForm.Pill) {
+        SegmentedControl(
+            options = labels,
+            selectedIndex = grouping.ordinal,
+            onSelect = onSelect,
+            focused = false,
+            modifier = Modifier.width(segmentedInlineWidth(labels))
+        )
+        return
+    }
+    var listOpen by remember { mutableStateOf(false) }
+    RowValue(text = labels[grouping.ordinal], focused = false, onOpen = { listOpen = true })
+    EnumPickerModal(
+        title = stringResource(R.string.music_library_group_by_label),
+        options = labels,
+        selectedIndex = grouping.ordinal,
+        onSelect = { index ->
+            listOpen = false
+            onSelect(index)
+        },
+        onDismiss = { listOpen = false },
+        visible = listOpen
+    )
 }
 
 @Composable

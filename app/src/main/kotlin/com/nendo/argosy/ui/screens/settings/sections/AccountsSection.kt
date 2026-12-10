@@ -18,8 +18,12 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.CloudOff
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.PersonAdd
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -235,6 +239,7 @@ private fun AccountRow(
                 when (action) {
                     AccountRowAction.SWITCH -> ActionButton(
                         label = stringResource(R.string.settings_accounts_action_switch),
+                        icon = Icons.Default.SwapHoriz,
                         onClick = {
                             onSelectAction(AccountRowAction.SWITCH)
                             onSwitch()
@@ -244,6 +249,7 @@ private fun AccountRow(
                     )
                     AccountRowAction.REMOVE -> ActionButton(
                         label = stringResource(R.string.settings_accounts_action_remove),
+                        icon = Icons.Default.Delete,
                         onClick = {
                             onSelectAction(AccountRowAction.REMOVE)
                             onRemove()
@@ -455,6 +461,7 @@ private fun AccountPairingPane(uiState: SettingsUiState, viewModel: SettingsView
             } else {
                 stringResource(R.string.settings_accounts_pairing_cancel)
             },
+            icon = if (pairing.error != null) Icons.Default.Refresh else Icons.Default.Close,
             onClick = {
                 if (pairing.error != null) {
                     viewModel.retryAddAccountPairing()

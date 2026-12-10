@@ -21,7 +21,7 @@ import com.nendo.argosy.ui.common.parseRomFileName
 import com.nendo.argosy.ui.components.FocusedScroll
 import com.nendo.argosy.ui.components.parseGameTitle
 import com.nendo.argosy.ui.components.Modal
-import com.nendo.argosy.ui.screens.gamedetail.components.OptionItem
+import com.nendo.argosy.ui.primitives.OptionItem
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 

@@ -37,6 +37,7 @@ import com.nendo.argosy.ui.navigation.Screen
 import com.nendo.argosy.ui.input.HapticFeedbackManager
 import com.nendo.argosy.ui.theme.AccentHue
 import com.nendo.argosy.ui.input.HapticPattern
+import com.nendo.argosy.ui.input.InputDispatcher
 import com.nendo.argosy.ui.input.InputDispatcher.Companion.computeWrappedIndex
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
@@ -140,6 +141,20 @@ class QuickSettingsController(
 
     private val _page = MutableStateFlow(QuickSettingsPage.QUICK)
     val page: StateFlow<QuickSettingsPage> = _page.asStateFlow()
+
+    private val _railFocused = MutableStateFlow(false)
+
+    /**
+     * True while focus sits on the page rail; the rail's focused item is always the active page.
+     */
+    val railFocused: StateFlow<Boolean> = _railFocused.asStateFlow()
+
+    private val _enumPickerToken = MutableStateFlow(0)
+
+    /**
+     * Bumped on each Confirm that lands on a panel row, so a focused enum in list form opens.
+     */
+    val enumPickerToken: StateFlow<Int> = _enumPickerToken.asStateFlow()
 
     private val device = MutableStateFlow(DeviceSettings())
     private var performance: DevicePerformance? = null
@@ -249,6 +264,7 @@ class QuickSettingsController(
         _isOpen.update { open }
         if (open) {
             _focusIndex.update { 0 }
+            _railFocused.update { false }
             quickFriends.resetFocus()
             loadDeviceSettings()
             refreshDisplayLevels()
@@ -296,6 +312,11 @@ class QuickSettingsController(
     fun focusItem(item: QuickSettingsItem) {
         val index = quickSettingsFocusIndexOf(item, state.value)
         if (index >= 0) _focusIndex.update { index }
+        focusRows()
+    }
+
+    fun focusRows() {
+        _railFocused.update { false }
     }
 
     fun selectPage(page: QuickSettingsPage) {
@@ -305,11 +326,48 @@ class QuickSettingsController(
         quickFriends.resetFocus()
     }
 
+    /**
+     * Shows [page] and puts focus on its rows, as a tap on its rail item does.
+     */
+    fun openPage(page: QuickSettingsPage) {
+        selectPage(page)
+        focusRows()
+    }
+
     fun cyclePage(delta: Int): InputResult {
         val pages = quickSettingsVisiblePages(state.value)
         if (pages.size < 2) return InputResult.handled(SoundType.BOUNDARY)
         val index = pages.indexOf(activePage()).coerceAtLeast(0)
         selectPage(pages[(index + delta).mod(pages.size)])
+        return InputResult.HANDLED
+    }
+
+    private fun stepRail(delta: Int): InputResult {
+        val pages = quickSettingsVisiblePages(state.value)
+        val current = pages.indexOf(activePage()).coerceAtLeast(0)
+        val next = computeWrappedIndex(current, delta, pages.lastIndex.coerceAtLeast(0), wrapMode())
+        if (next == current) return InputResult.handled(SoundType.BOUNDARY)
+        selectPage(pages[next])
+        return InputResult.HANDLED
+    }
+
+    private fun leaveRail(): InputResult {
+        focusRows()
+        return InputResult.HANDLED
+    }
+
+    /**
+     * Settles a Right press on a row from its [result]. A press that moved nothing, on a row with
+     * no horizontal control or one already at its last value, moves focus to the page rail. A held
+     * repeat never crosses over.
+     */
+    fun settleRight(result: InputResult): InputResult {
+        val moved = result.handled && result.soundOverride != SoundType.BOUNDARY
+        if (moved) return result
+        if (InputDispatcher.currentIsRepeat) {
+            return if (result.handled) result else InputResult.handled(SoundType.SILENT)
+        }
+        _railFocused.update { true }
         return InputResult.HANDLED
     }
 
@@ -687,6 +745,7 @@ class QuickSettingsController(
         onOpenRoute: ((String) -> Unit)?
     ): InputResult {
         val snapshot = state.value
+        _enumPickerToken.update { it + 1 }
         return when (focusedItem(snapshot)) {
             QuickSettingsItem.PowerSleep -> {
                 power.sleep(onDismiss)
@@ -784,26 +843,29 @@ class QuickSettingsController(
 
     /**
      * [onOpenRoute] opens an Argosy screen by route; null where the panel cannot open one, which
-     * leaves those rows disabled.
+     * leaves those rows disabled. On the rail, Up and Down step pages and Left or Confirm return
+     * to the rows.
      */
     fun createInputHandler(
         onDismiss: () -> Unit,
         onOpenDeviceAccess: (() -> Unit)?,
         onOpenRoute: ((String) -> Unit)?
     ): InputHandler = object : InputHandler {
-        override fun onUp(): InputResult = moveFocus(-1)
+        override fun onUp(): InputResult = if (_railFocused.value) stepRail(-1) else moveFocus(-1)
 
-        override fun onDown(): InputResult = moveFocus(1)
+        override fun onDown(): InputResult = if (_railFocused.value) stepRail(1) else moveFocus(1)
 
-        override fun onLeft(): InputResult = adjust(-1)
+        override fun onLeft(): InputResult = if (_railFocused.value) leaveRail() else adjust(-1)
 
-        override fun onRight(): InputResult = adjust(1)
+        override fun onRight(): InputResult =
+            if (_railFocused.value) InputResult.handled(SoundType.BOUNDARY) else settleRight(adjust(1))
 
         override fun onPrevSection(): InputResult = cyclePage(-1)
 
         override fun onNextSection(): InputResult = cyclePage(1)
 
-        override fun onConfirm(): InputResult = confirm(onDismiss, onOpenDeviceAccess, onOpenRoute)
+        override fun onConfirm(): InputResult =
+            if (_railFocused.value) leaveRail() else confirm(onDismiss, onOpenDeviceAccess, onOpenRoute)
 
         override fun onSecondaryAction(): InputResult = saveFromPage()
 

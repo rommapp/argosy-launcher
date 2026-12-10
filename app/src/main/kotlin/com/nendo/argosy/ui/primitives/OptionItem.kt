@@ -1,8 +1,9 @@
-package com.nendo.argosy.ui.screens.gamedetail.components
+package com.nendo.argosy.ui.primitives
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -12,22 +13,15 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import com.nendo.argosy.R
-import com.nendo.argosy.ui.primitives.ArgosyRow
-import com.nendo.argosy.ui.primitives.RowChosenMark
-import com.nendo.argosy.ui.primitives.RowIcon
-import com.nendo.argosy.ui.primitives.RowText
-import com.nendo.argosy.ui.primitives.rowGap
-import com.nendo.argosy.ui.primitives.rowIconTint
-import com.nendo.argosy.ui.primitives.rowSupportingColor
 import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
 
 /**
- * The menu row: bare at rest, filled on focus. [series] sits above the label and [subtext] under
- * it. [value] trails the label, and drops under it when the two do not fit one line. [isSelected]
- * marks the chosen row of a list with the accent and a check, which replaces [trailingIcon].
- * [isDangerous] draws the row in the critical colour. [leading] is drawn ahead of [icon], for a
- * row led by a picture.
+ * The menu row: bare at rest, filled on focus. [value] trails the label and drops under it when
+ * the two do not fit one line. [isSelected] marks the chosen row with the accent and a check,
+ * which replaces [trailingIcon]; [isCurrent] marks the open route with the accent alone.
+ * [iconOnly] draws [icon] by itself, for a collapsed rail, with [badge] on its corner.
  */
 @Composable
 fun OptionItem(
@@ -37,6 +31,7 @@ fun OptionItem(
     icon: ImageVector? = null,
     iconTint: Color? = null,
     value: String? = null,
+    badge: String? = null,
     trailingIcon: ImageVector? = null,
     trailingTint: Color? = null,
     statusIcon: ImageVector? = null,
@@ -44,13 +39,16 @@ fun OptionItem(
     isFocused: Boolean = false,
     isDangerous: Boolean = false,
     isSelected: Boolean = false,
+    isCurrent: Boolean = false,
     isEnabled: Boolean = true,
+    iconOnly: Boolean = false,
     labelMaxLines: Int = Int.MAX_VALUE,
     leading: (@Composable () -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
     onClick: (() -> Unit)? = null
 ) {
     val focused = isFocused && isEnabled
+    val currentTint = if (isCurrent && !focused && !isDangerous) LocalArgosyTheme.current.accentInk else null
     ArgosyRow(
         focused = focused,
         enabled = isEnabled,
@@ -58,13 +56,29 @@ fun OptionItem(
         onClick = onClick,
         onLongClick = onLongClick
     ) {
+        if (iconOnly && icon != null) {
+            Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                Box {
+                    RowIcon(
+                        icon = icon,
+                        focused = focused,
+                        critical = isDangerous,
+                        tint = iconTint ?: currentTint,
+                        size = Dimens.iconSm,
+                        contentDescription = label
+                    )
+                    if (badge != null) RowBadge(text = badge, modifier = Modifier.align(Alignment.TopEnd))
+                }
+            }
+            return@ArgosyRow
+        }
         if (leading != null) leading()
         if (icon != null) {
             RowIcon(
                 icon = icon,
                 focused = focused,
                 critical = isDangerous,
-                tint = iconTint,
+                tint = iconTint ?: currentTint,
                 size = Dimens.iconSm
             )
         }
@@ -77,7 +91,12 @@ fun OptionItem(
                 labelMaxLines = labelMaxLines,
                 focused = focused,
                 critical = isDangerous,
-                chosen = isSelected
+                chosen = isSelected || isCurrent,
+                labelTrailing = if (badge != null) {
+                    { RowBadge(text = badge) }
+                } else {
+                    null
+                }
             )
         }
         if (value != null && !isSelected && trailingIcon == null) {
@@ -117,7 +136,7 @@ fun OptionItem(
                 icon = trailingIcon,
                 focused = focused,
                 critical = isDangerous,
-                tint = trailingTint ?: rowIconTint(focused, isDangerous),
+                tint = trailingTint ?: currentTint ?: rowIconTint(focused, isDangerous),
                 size = Dimens.iconSm
             )
         }

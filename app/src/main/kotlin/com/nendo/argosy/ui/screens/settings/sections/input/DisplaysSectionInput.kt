@@ -63,14 +63,6 @@ internal class DisplaysSectionInput(
             DisplaysItem.Dock -> { viewModel.cycleDockPin(direction); return InputResult.HANDLED }
             DisplaysItem.GamesTarget -> { viewModel.cycleGamesLaunchTarget(direction); return InputResult.HANDLED }
             DisplaysItem.AppsTarget -> { viewModel.cycleAppsLaunchTarget(direction); return InputResult.HANDLED }
-            DisplaysItem.DualScreenEnabled ->
-                return toggleLeftRight(direction, state.display.dualScreenEnabled) { viewModel.setDualScreenEnabled(it) }
-            DisplaysItem.DualScreenMatchSize ->
-                return toggleLeftRight(direction, state.display.dualScreenMatchSize) { viewModel.setDualScreenMatchSize(it) }
-            DisplaysItem.ScreenDimmer ->
-                return toggleLeftRight(direction, state.storage.screenDimmerEnabled) { viewModel.toggleScreenDimmer() }
-            DisplaysItem.LidSleep ->
-                return toggleLeftRight(direction, state.display.lidSleepEnabled) { viewModel.setLidSleepEnabled(it) }
             else -> {}
         }
         return InputResult.UNHANDLED

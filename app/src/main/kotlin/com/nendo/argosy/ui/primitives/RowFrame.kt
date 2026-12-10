@@ -310,11 +310,12 @@ fun RowChosenMark(modifier: Modifier = Modifier, contentDescription: String? = n
 }
 
 /**
- * The verb an action row carries at its trailing end.
+ * The verb an action row carries at its trailing end, with the [icon] of its action.
  */
 @Composable
 fun RowActionButton(
     label: String,
+    icon: ImageVector,
     focused: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -328,6 +329,7 @@ fun RowActionButton(
         focused = focused && enabled,
         accentColor = if (critical) LocalArgosyTheme.current.statusCritical else null,
         enabled = enabled,
+        icon = icon,
     )
 }
 

@@ -17,8 +17,12 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Deselect
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.SelectAll
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.Icon
@@ -56,7 +60,7 @@ import com.nendo.argosy.ui.components.FocusedScroll
 import com.nendo.argosy.ui.components.FooterHints
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.Scrim
-import com.nendo.argosy.ui.primitives.ModalActionButton
+import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.util.clickableNoFocus
@@ -107,7 +111,12 @@ fun FilePickerModal(
         else -> stringResource(R.string.gamedetail_file_picker_confirm_no_changes)
     }
     val confirmEnabled = !manageMode || pendingAdds + pendingRemoves > 0
-    val confirmTint = if (manageMode && pendingRemoves > 0) theme.statusCritical else theme.accent
+    val removesFiles = manageMode && pendingRemoves > 0
+    val confirmIcon = when {
+        !removesFiles -> Icons.Default.Download
+        pendingAdds > 0 -> Icons.Default.Check
+        else -> Icons.Default.Delete
+    }
     val everythingSelected = remember(allRows, selectedIds) { allRows.allSelectableSelected(selectedIds) }
     val checkStates = remember(allRows, selectedIds) { allRows.folderCheckStates(selectedIds) }
     val hasFolders = remember(allRows) { allRows.any { it.isFolder } }
@@ -186,28 +195,26 @@ fun FilePickerModal(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm, Alignment.End)
                 ) {
-                    ModalActionButton(
+                    ActionButton(
                         label = if (everythingSelected) {
                             stringResource(R.string.gamedetail_file_picker_deselect_all)
                         } else {
                             stringResource(R.string.gamedetail_file_picker_select_all)
                         },
-                        tint = theme.accent,
-                        restLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        icon = if (everythingSelected) Icons.Default.Deselect else Icons.Default.SelectAll,
                         focused = focusIndex == rows.size,
                         onClick = onSelectAll
                     )
-                    ModalActionButton(
+                    ActionButton(
                         label = stringResource(R.string.gamedetail_file_picker_cancel),
-                        tint = theme.accent,
-                        restLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        icon = Icons.Default.Close,
                         focused = focusIndex == rows.size + 1,
                         onClick = onDismiss
                     )
-                    ModalActionButton(
+                    ActionButton(
                         label = confirmLabel,
-                        tint = confirmTint,
-                        restLabelColor = MaterialTheme.colorScheme.onSurface,
+                        icon = confirmIcon,
+                        destructive = removesFiles,
                         focused = focusIndex == rows.size + 2,
                         onClick = onConfirm,
                         enabled = confirmEnabled

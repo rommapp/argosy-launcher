@@ -11,7 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.components.Modal
-import com.nendo.argosy.ui.screens.gamedetail.components.OptionItem
+import com.nendo.argosy.ui.primitives.OptionItem
 import com.nendo.argosy.ui.screens.running.RunningMoveTarget
 
 enum class CollectionOption {

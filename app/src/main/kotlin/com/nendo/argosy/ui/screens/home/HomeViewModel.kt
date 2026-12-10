@@ -52,6 +52,7 @@ import com.nendo.argosy.ui.screens.home.delegates.GameMenuRunningRows
 import com.nendo.argosy.ui.screens.home.delegates.HomeDockDelegate
 import com.nendo.argosy.ui.screens.home.delegates.HomeDownloadDelegate
 import com.nendo.argosy.ui.screens.home.delegates.HomeGameMenuDelegate
+import com.nendo.argosy.ui.screens.home.carousel.CarouselFocusRow
 import com.nendo.argosy.ui.screens.home.delegates.HomeInputActions
 import com.nendo.argosy.ui.screens.home.delegates.HomeInputHandler
 import com.nendo.argosy.ui.screens.home.delegates.HomeLibraryDelegate
@@ -1101,15 +1102,6 @@ class HomeViewModel @Inject constructor(
             loadRowContent(row)
         }
         saveCurrentState()
-    }
-
-    /**
-     * What confirm does to the tile under the cursor on a media row: it plays, whichever row the tile
-     * is on. A rail already named the episode; a library tile has to be asked what it stands for
-     * first, which is why this is the one media action that cannot answer on the spot.
-     */
-    private fun activateFocusedMedia(media: HomeMediaUi) {
-        startMedia(media, startOver = false)
     }
 
     private fun startMedia(media: HomeMediaUi, startOver: Boolean) {
@@ -2299,22 +2291,24 @@ class HomeViewModel @Inject constructor(
 
     // --- Public API: Game Interaction ---
 
-    @Suppress("UNUSED_PARAMETER")
-    fun handleItemTap(index: Int, _onGameSelect: (Long) -> Unit) {
+    /**
+     * Puts focus on the item at [index] for a tap. True when that item already held it, which makes
+     * the tap a Confirm.
+     */
+    fun focusForTap(index: Int): Boolean {
         val state = _uiState.value
-        if (index < 0 || index >= state.currentItems.size) return
+        if (index < 0 || index >= state.currentItems.size) return false
+        val held = !state.appBarFocused && index == state.focusedGameIndex &&
+            state.carouselRow == CarouselFocusRow.COVERS
+        if (held) return true
+        releaseAppBar()
+        setCarouselRow(CarouselFocusRow.COVERS)
+        setFocusIndex(index)
+        return false
+    }
 
-        if (state.appBarFocused || index != state.focusedGameIndex) {
-            releaseAppBar()
-            setFocusIndex(index)
-            return
-        }
-
-        when (val item = state.currentItems[index]) {
-            is HomeRowItem.Game -> activateGame(item.game)
-            is HomeRowItem.Media -> activateFocusedMedia(item.media)
-            is HomeRowItem.ViewAll -> navigateToLibrary(item.platformId, item.sourceFilter)
-        }
+    override fun setCarouselRow(row: CarouselFocusRow) {
+        _uiState.update { if (it.carouselRow == row) it else it.copy(carouselRow = row) }
     }
 
     /**
@@ -2452,7 +2446,7 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    override fun toggleFavorite(gameId: Long) {
+    fun toggleFavorite(gameId: Long) {
         gameMenuDelegate.toggleFavorite(viewModelScope, gameId) { refreshCurrentRowInternal() }
     }
 
@@ -2727,7 +2721,7 @@ class HomeViewModel @Inject constructor(
 
     override fun confirmFocusedMedia() {
         val media = _uiState.value.focusedMedia ?: return
-        activateFocusedMedia(media)
+        startMedia(media, startOver = false)
     }
 
     override fun openMediaResumePrompt(): Boolean {
@@ -2867,7 +2861,6 @@ class HomeViewModel @Inject constructor(
         onGameSelect: (Long) -> Unit,
         onNavigateToDefault: () -> Unit,
         onDrawerToggle: () -> Unit,
-        onScrollOverflow: ((Int) -> Boolean)? = null,
         dockIsRtl: Boolean = false
     ): HomeInputHandler = HomeInputHandler(
         actions = this,
@@ -2875,8 +2868,9 @@ class HomeViewModel @Inject constructor(
         onGameSelect = onGameSelect,
         onNavigateToDefault = onNavigateToDefault,
         onDrawerToggle = onDrawerToggle,
-        onScrollOverflow = onScrollOverflow,
-        dockIsRtl = dockIsRtl
+        dockIsRtl = dockIsRtl,
+        confirmAction = { preferencesRepository.gameConfirmAction },
+        wrapMode = { preferencesRepository.menuWrapMode }
     )
 
     // --- HomeInputActions Implementation ---

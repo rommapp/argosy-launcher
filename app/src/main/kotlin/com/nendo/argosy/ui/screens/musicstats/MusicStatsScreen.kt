@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.History
@@ -60,7 +61,7 @@ import com.nendo.argosy.ui.navigation.Screen
 import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.Overlay
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
-import com.nendo.argosy.ui.screens.gamedetail.components.OptionItem
+import com.nendo.argosy.ui.primitives.OptionItem
 import com.nendo.argosy.ui.screens.music.MusicLoadingState
 import com.nendo.argosy.ui.screens.music.MusicMessageState
 import com.nendo.argosy.ui.screens.music.MusicModalInput
@@ -206,6 +207,7 @@ private fun StatsBody(uiState: MusicStatsUiState, viewModel: MusicStatsViewModel
             title = stringResource(R.string.music_stats_error_title),
             message = stringResource(R.string.music_stats_error_message),
             actionLabel = stringResource(R.string.music_stats_error_retry),
+            actionIcon = Icons.Default.Refresh,
             onAction = viewModel::retry
         )
         page.isLoading && page.shelves.isEmpty() -> MusicLoadingState()

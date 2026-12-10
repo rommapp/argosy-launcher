@@ -706,7 +706,6 @@ fun StorageSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                     ),
                     isFocused = isFocused(item),
                     onClick = { viewModel.cycleInstantDownloadThreshold(1) },
-                    onPrev = { viewModel.cycleInstantDownloadThreshold(-1) },
                     subtitle = stringResource(R.string.settings_storage_threshold_subtitle),
                     options = remember(context) {
                         thresholds.map { context.getString(R.string.settings_storage_threshold_value, it) }

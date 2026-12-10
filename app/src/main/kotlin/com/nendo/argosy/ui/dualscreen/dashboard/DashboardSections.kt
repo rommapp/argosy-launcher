@@ -23,7 +23,11 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.PhotoCamera
+import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -60,6 +64,7 @@ import com.nendo.argosy.ui.common.achievements.rememberAchievementCommentsContro
 import com.nendo.argosy.ui.components.keyboard.ControllerKeyboardHost
 import com.nendo.argosy.ui.screens.gamedetail.components.AchievementList
 import com.nendo.argosy.ui.screens.gamedetail.components.unlockedFirst
+import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.theme.generated.ColorTokens
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
@@ -207,7 +212,9 @@ internal fun TrophiesSection(content: DashboardContent) {
                     onOpenKeySettings = {},
                     showsButtonGlyphs = false
                 )
-                DashboardBackButton(
+                ActionButton(
+                    label = stringResource(R.string.achievement_comments_back),
+                    icon = Icons.AutoMirrored.Filled.ArrowBack,
                     onClick = comments::close,
                     modifier = Modifier.align(Alignment.TopEnd).padding(Dimens.spacingSm)
                 )
@@ -235,15 +242,6 @@ internal fun TrophiesSection(content: DashboardContent) {
             ControllerKeyboardHost(routeInput = {})
         }
     }
-}
-
-@Composable
-private fun DashboardBackButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    com.nendo.argosy.ui.primitives.ActionButton(
-        label = stringResource(R.string.achievement_comments_back),
-        onClick = onClick,
-        modifier = modifier
-    )
 }
 
 @Composable
@@ -417,8 +415,9 @@ private fun RecentStates(content: DashboardContent) {
 
 @Composable
 private fun SaveButton(content: DashboardContent, modifier: Modifier) {
-    com.nendo.argosy.ui.primitives.ActionButton(
+    ActionButton(
         label = stringResource(R.string.dual_companion_quick_action_save_state),
+        icon = Icons.Default.Save,
         primary = true,
         modifier = modifier,
         onClick = content.actions.onQuickSave
@@ -427,8 +426,9 @@ private fun SaveButton(content: DashboardContent, modifier: Modifier) {
 
 @Composable
 private fun ScreenshotButton(content: DashboardContent, modifier: Modifier) {
-    com.nendo.argosy.ui.primitives.ActionButton(
+    ActionButton(
         label = stringResource(R.string.dual_companion_quick_action_screenshot),
+        icon = Icons.Default.PhotoCamera,
         modifier = modifier,
         onClick = content.actions.onScreenshot
     )

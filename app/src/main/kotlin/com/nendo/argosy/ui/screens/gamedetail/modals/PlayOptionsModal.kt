@@ -31,7 +31,7 @@ import com.nendo.argosy.R
 import com.nendo.argosy.data.remote.ra.RAHardcorePolicy
 import com.nendo.argosy.ui.components.Modal
 import com.nendo.argosy.ui.theme.generated.ColorTokens
-import com.nendo.argosy.ui.screens.gamedetail.components.OptionItem
+import com.nendo.argosy.ui.primitives.OptionItem
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.util.clickableNoFocus

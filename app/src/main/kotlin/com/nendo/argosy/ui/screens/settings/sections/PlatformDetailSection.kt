@@ -485,8 +485,6 @@ fun PlatformDetailSection(
                             .firstOrNull { it.id == config.selectedCore }
                             ?.displayName ?: stringResource(R.string.settings_platform_core_default),
                         isFocused = isFocused(item),
-                        onClick = { viewModel.cycleCoreForPlatform(config, 1) },
-                        onPrev = { viewModel.cycleCoreForPlatform(config, -1) },
                         options = remember(config.availableCores) { config.availableCores.map { it.displayName } },
                         onSelect = { viewModel.cycleCoreForPlatform(config, it - currentCoreIndex) },
                         pickerRequestToken = pickerToken(item),
@@ -526,8 +524,6 @@ fun PlatformDetailSection(
                         ?: config.selectedExtension
                         ?: stringResource(R.string.settings_platform_extension_default),
                     isFocused = isFocused(item),
-                    onClick = { viewModel.cycleExtensionForPlatform(config, 1) },
-                    onPrev = { viewModel.cycleExtensionForPlatform(config, -1) },
                     options = remember(config.extensionOptions) { config.extensionOptions.map { it.label } },
                     onSelect = { viewModel.changeExtensionForPlatform(config, config.extensionOptions[it].extension) },
                     pickerRequestToken = pickerToken(item)
@@ -536,8 +532,6 @@ fun PlatformDetailSection(
                     title = stringResource(item.labelRes),
                     value = platformDisplayTargetLabel(config.displayTarget, uiState.display.gamesLaunchTarget),
                     isFocused = isFocused(item),
-                    onClick = { viewModel.cycleDisplayTarget(config, 1) },
-                    onPrev = { viewModel.cycleDisplayTarget(config, -1) },
                     options = EmulatorDisplayTarget.entries.map {
                         platformDisplayTargetLabel(it, uiState.display.gamesLaunchTarget)
                     },

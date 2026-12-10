@@ -37,18 +37,6 @@ internal class StorageCachesSectionInput(
     private fun cycle(direction: Int): InputResult {
         val state = viewModel.uiState.value
         return when (storageCachesItemAtFocusIndex(state.focusedIndex, layoutInfo())) {
-            StorageCachesItem.StateCacheToggle -> toggleLeftRight(
-                direction,
-                state.syncSettings.stateCacheEnabled
-            ) { viewModel.toggleStateCache() }
-            StorageCachesItem.ScreenshotsToggle -> toggleLeftRight(
-                direction,
-                state.server.syncScreenshotsEnabled
-            ) { viewModel.toggleSyncScreenshots() }
-            StorageCachesItem.BoxArtToggle -> toggleLeftRight(
-                direction,
-                state.server.boxArtCacheEnabled
-            ) { viewModel.toggleBoxArtCache() }
             StorageCachesItem.SaveCacheLimit -> {
                 viewModel.cycleSaveCacheLimit(direction)
                 InputResult.HANDLED

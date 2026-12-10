@@ -276,6 +276,10 @@
     <string name="settings_navigation_combo_quick_menu">快捷菜单</string>
     <string name="settings_navigation_combo_quick_settings">快捷设置</string>
     <string name="settings_navigation_combo_none">无</string>
+    <string name="settings_navigation_game_confirm_title">在游戏上按确认</string>
+    <string name="settings_navigation_game_confirm_subtitle">在手柄上长按则执行另一项操作</string>
+    <string name="settings_navigation_game_confirm_play">开始游戏</string>
+    <string name="settings_navigation_game_confirm_details">详情</string>
     <string name="settings_navigation_select_swap_title">交换屏幕</string>
     <string name="settings_navigation_select_swap_subtitle">选择按下还是长按 Select 来交换屏幕</string>
     <string name="settings_navigation_select_swap_hold">长按 Select</string>

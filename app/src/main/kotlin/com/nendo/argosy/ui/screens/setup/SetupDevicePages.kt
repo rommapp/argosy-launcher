@@ -19,6 +19,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.SportsEsports
@@ -354,6 +356,11 @@ internal fun ButtonCheckPage(state: SetupUiState, viewModel: SetupViewModel) {
         actions = check.actions.map { exit ->
             SetupAction(
                 label = if (exit == ButtonCheckFocus.BACK) R.string.setup_check_button_back else R.string.setup_check_button_continue,
+                icon = if (exit == ButtonCheckFocus.BACK) {
+                    Icons.AutoMirrored.Filled.ArrowBack
+                } else {
+                    Icons.AutoMirrored.Filled.ArrowForward
+                },
                 primary = exit == ButtonCheckFocus.CONTINUE,
                 focused = check.focus == exit,
             )

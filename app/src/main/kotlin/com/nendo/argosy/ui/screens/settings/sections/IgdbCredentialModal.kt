@@ -1,7 +1,13 @@
 package com.nendo.argosy.ui.screens.settings.sections
 
 import androidx.annotation.StringRes
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Backspace
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -28,7 +34,7 @@ fun IgdbCredentialModal(
     val secret = editor.field == IgdbCredentialField.SECRET
     val leadingActions = editor.actions
         .filter { it != IgdbEditorAction.CANCEL && it != IgdbEditorAction.SAVE }
-        .map { action -> TextEntryAction(stringResource(labelRes(action))) { onAction(action) } }
+        .map { action -> TextEntryAction(stringResource(labelRes(action)), leadingIcon(action)) { onAction(action) } }
 
     TextEntryModal(
         title = stringResource(
@@ -57,6 +63,13 @@ fun IgdbCredentialModal(
         visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None,
         leadingActions = leadingActions
     )
+}
+
+private fun leadingIcon(action: IgdbEditorAction): ImageVector = when (action) {
+    IgdbEditorAction.PASTE -> Icons.Default.ContentPaste
+    IgdbEditorAction.CLEAR -> Icons.AutoMirrored.Filled.Backspace
+    IgdbEditorAction.CANCEL -> Icons.Default.Close
+    IgdbEditorAction.SAVE -> Icons.Default.Check
 }
 
 @StringRes

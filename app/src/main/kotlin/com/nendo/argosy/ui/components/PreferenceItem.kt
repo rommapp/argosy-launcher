@@ -20,7 +20,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.SettingsBackupRestore
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -50,6 +52,7 @@ import com.nendo.argosy.ui.primitives.ArgosyToggle
 import com.nendo.argosy.ui.primitives.ArgosyTrackSlider
 import com.nendo.argosy.ui.primitives.EnumForm
 import com.nendo.argosy.ui.primitives.EnumHost
+import com.nendo.argosy.ui.primitives.FocusedEnumPickerRequest
 import com.nendo.argosy.ui.primitives.PillRowLayout
 import com.nendo.argosy.ui.primitives.RowActionButton
 import com.nendo.argosy.ui.primitives.RowBadge
@@ -105,8 +108,8 @@ internal fun PreferenceResetButton(onReset: () -> Unit) {
 }
 
 @Composable
-internal fun PreferenceTrailingButton(label: String, isFocused: Boolean, onClick: () -> Unit) {
-    RowActionButton(label = label, focused = isFocused, onClick = onClick)
+internal fun PreferenceTrailingButton(label: String, icon: ImageVector, isFocused: Boolean, onClick: () -> Unit) {
+    RowActionButton(label = label, icon = icon, focused = isFocused, onClick = onClick)
 }
 
 @Composable
@@ -200,6 +203,7 @@ private fun EnumPreferenceRow(
 ) {
     val form = remember(options, host) { enumForm(options, host) }
     val picker = rememberEnumPickerVisible(pickerRequestToken, canOpen = form == EnumForm.List)
+    FocusedEnumPickerRequest(isFocused = isFocused, canOpen = form == EnumForm.List) { picker.value = true }
     val labelBlock: @Composable RowScope.(Modifier) -> Unit = { modifier ->
         RowText(label = title, supporting = subtitle, focused = isFocused, modifier = modifier)
         if (onReset != null) PreferenceResetButton(onReset)
@@ -270,12 +274,10 @@ fun CyclePreference(
     title: String,
     value: String,
     isFocused: Boolean,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)? = null,
     subtitle: String? = null,
-    isCustom: Boolean = false,
     showResetButton: Boolean = false,
     onReset: (() -> Unit)? = null,
-    onPrev: (() -> Unit)? = null,
     valueFooter: (@Composable () -> Unit)? = null,
     options: List<String>? = null,
     onSelect: ((Int) -> Unit)? = null,
@@ -479,7 +481,8 @@ private fun spinModifier(icon: ImageVector): Modifier {
 }
 
 /**
- * A settings row that runs [onClick], with its verb in [trailingButtonLabel] at the trailing end.
+ * A settings row that runs [onClick]. Its verb is a trailing button, drawn when both
+ * [trailingButtonLabel] and [trailingButtonIcon] are set.
  * [leading] receives the drawn icon and may wrap it, for motion behind the icon;
  * [trailingContent] sits after the trailing button for row actions the plain button cannot
  * express, such as a hold-to-confirm. [isDangerous] draws the row in the critical colour.
@@ -495,6 +498,7 @@ fun ActionPreference(
     isEnabled: Boolean = true,
     trailingText: String? = null,
     trailingButtonLabel: String? = null,
+    trailingButtonIcon: ImageVector? = null,
     badge: String? = null,
     spinIcon: Boolean = false,
     showResetButton: Boolean = false,
@@ -531,9 +535,10 @@ fun ActionPreference(
             critical = isDangerous,
             modifier = Modifier.weight(1f)
         )
-        if (trailingButtonLabel != null) {
+        if (trailingButtonLabel != null && trailingButtonIcon != null) {
             RowActionButton(
                 label = trailingButtonLabel,
+                icon = trailingButtonIcon,
                 focused = isFocused,
                 onClick = onClick,
                 enabled = isEnabled,
@@ -711,7 +716,9 @@ fun DualActionPreference(
     title: String,
     subtitle: String,
     primaryLabel: String,
+    primaryIcon: ImageVector,
     secondaryLabel: String,
+    secondaryIcon: ImageVector,
     showSecondary: Boolean,
     isFocused: Boolean,
     actionIndex: Int,
@@ -727,6 +734,7 @@ fun DualActionPreference(
         RowText(label = title, supporting = subtitle, focused = isFocused, modifier = Modifier.weight(1f))
         RowActionButton(
             label = primaryLabel,
+            icon = primaryIcon,
             focused = isFocused && actionIndex == 0,
             onClick = onPrimary,
             enabled = !primaryBusy
@@ -734,6 +742,7 @@ fun DualActionPreference(
         if (showSecondary) {
             RowActionButton(
                 label = secondaryLabel,
+                icon = secondaryIcon,
                 focused = isFocused && actionIndex == 1,
                 onClick = onSecondary,
                 enabled = !isBusy
@@ -761,7 +770,9 @@ fun ImageCachePreference(
             displayPath
         },
         primaryLabel = stringResource(R.string.ui_image_cache_change),
+        primaryIcon = Icons.Default.FolderOpen,
         secondaryLabel = stringResource(R.string.ui_image_cache_reset),
+        secondaryIcon = Icons.Default.SettingsBackupRestore,
         showSecondary = hasCustomPath,
         isFocused = isFocused,
         actionIndex = actionIndex,

@@ -11,6 +11,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Backspace
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,9 +42,9 @@ import com.nendo.argosy.R
 import com.nendo.argosy.ui.components.Modal
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
+import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.primitives.ArgosyConfirmModal
 import com.nendo.argosy.ui.primitives.ArgosyTextField
-import com.nendo.argosy.ui.primitives.ModalActionButton
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.generated.ColorTokens
@@ -54,7 +59,6 @@ fun SearchDialog(
     onDismiss: () -> Unit,
     onSearch: (String) -> Unit
 ): InputHandler {
-    val theme = LocalArgosyTheme.current
     var textValue by remember {
         mutableStateOf(TextFieldValue(currentQuery, TextRange(0, currentQuery.length)))
     }
@@ -140,25 +144,22 @@ fun SearchDialog(
             horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm, Alignment.End)
         ) {
             if (hasClear) {
-                ModalActionButton(
+                ActionButton(
                     label = stringResource(R.string.ingame_cheats_dialog_search_clear),
-                    tint = theme.accent,
-                    restLabelColor = theme.textPrimary,
+                    icon = Icons.AutoMirrored.Filled.Backspace,
                     focused = onButtons && buttonIndex == 0,
                     onClick = { onSearch("") }
                 )
             }
-            ModalActionButton(
+            ActionButton(
                 label = stringResource(R.string.ingame_cheats_dialog_search_cancel),
-                tint = theme.accent,
-                restLabelColor = theme.textPrimary,
+                icon = Icons.Default.Close,
                 focused = onButtons && buttonIndex == lastButtonIndex - 1,
                 onClick = onDismiss
             )
-            ModalActionButton(
+            ActionButton(
                 label = stringResource(R.string.ingame_cheats_dialog_search_confirm),
-                tint = theme.accent,
-                restLabelColor = theme.textPrimary,
+                icon = Icons.Default.Search,
                 focused = onButtons && buttonIndex == lastButtonIndex,
                 onClick = { onSearch(textValue.text) }
             )
@@ -421,17 +422,15 @@ private fun CheatFormDialog(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm, Alignment.End)
         ) {
-            ModalActionButton(
+            ActionButton(
                 label = stringResource(R.string.ingame_cheats_dialog_cancel),
-                tint = theme.accent,
-                restLabelColor = theme.textPrimary,
+                icon = Icons.Default.Close,
                 focused = focusRow == buttonRow && buttonIndex == 0,
                 onClick = onDismiss
             )
-            ModalActionButton(
+            ActionButton(
                 label = confirmLabel,
-                tint = theme.accent,
-                restLabelColor = theme.textPrimary,
+                icon = Icons.Default.Check,
                 focused = focusRow == buttonRow && buttonIndex == 1,
                 onClick = { if (canConfirm && parsedValue != null) onConfirm(nameValue.text.trim(), parsedValue) },
                 enabled = canConfirm

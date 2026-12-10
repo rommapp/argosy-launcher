@@ -290,6 +290,10 @@
     <string name="settings_navigation_combo_quick_menu">Menú rápido</string>
     <string name="settings_navigation_combo_quick_settings">Ajustes rápidos</string>
     <string name="settings_navigation_combo_none">Ninguno</string>
+    <string name="settings_navigation_game_confirm_title">Confirmar en un juego</string>
+    <string name="settings_navigation_game_confirm_subtitle">Mantenerlo en un mando ejecuta la otra acción</string>
+    <string name="settings_navigation_game_confirm_play">Jugar</string>
+    <string name="settings_navigation_game_confirm_details">Detalles</string>
     <string name="settings_navigation_select_swap_title">Cambio de pantallas</string>
     <string name="settings_navigation_select_swap_subtitle">Elige si pulsar o mantener Select cambia las pantallas</string>
     <string name="settings_navigation_select_swap_hold">Mantener Select</string>

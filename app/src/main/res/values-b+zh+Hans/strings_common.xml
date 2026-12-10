@@ -312,9 +312,6 @@
     <string name="ui_steam_location_managed_by">由%1$s管理</string>
 
     <string name="ui_direction_ring_title">方向</string>
-    <string name="ui_direction_ring_rotate">旋转</string>
-    <string name="ui_direction_ring_set">设置</string>
-    <string name="ui_direction_ring_cancel">取消</string>
 
     <string name="ui_core_crash_title">核心崩溃</string>
     <string name="ui_core_crash_footer_select">选择</string>
@@ -507,6 +504,9 @@
     <string name="ui_home_layout_inverted">反转顺序</string>
     <string name="ui_home_layout_resting_scale">静止大小</string>
     <string name="ui_home_layout_neighbour_push">推挤相邻项</string>
+    <string name="ui_home_layout_carousel_data_level">游戏信息</string>
+    <string name="ui_home_layout_carousel_data_ratings">评分</string>
+    <string name="ui_home_layout_carousel_data_ratings_and_play">评分和游玩记录</string>
     <string name="ui_home_layout_platform_badge">平台徽标</string>
     <string name="ui_home_layout_scroll_axis">滚动方向</string>
     <string name="ui_home_layout_show_titles">显示标题</string>

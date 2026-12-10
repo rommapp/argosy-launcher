@@ -110,6 +110,7 @@ class UserPreferencesRepository @Inject constructor(
             selectRCombo = controls.selectRCombo,
             menuWrapMode = controls.menuWrapMode,
             selectSwapMode = controls.selectSwapMode,
+            gameConfirmAction = controls.gameConfirmAction,
             openNavigationKey = controls.openNavigationKey,
             openQuickPanelKey = controls.openQuickPanelKey,
             quickPanelInEmulators = controls.quickPanelInEmulators,
@@ -323,6 +324,8 @@ class UserPreferencesRepository @Inject constructor(
     suspend fun awaitLatest(): UserPreferences = hotPreferences.first()
 
     val menuWrapMode: MenuWrapMode get() = (latest ?: UserPreferences()).menuWrapMode
+
+    val gameConfirmAction: GameConfirmAction get() = (latest ?: UserPreferences()).gameConfirmAction
 
     // --- Display delegates ---
 
@@ -569,6 +572,7 @@ class UserPreferencesRepository @Inject constructor(
     suspend fun setGameDetailThemeEnabled(enabled: Boolean) = controlsPrefs.setGameDetailThemeEnabled(enabled)
     suspend fun setMenuWrapMode(mode: MenuWrapMode) = controlsPrefs.setMenuWrapMode(mode)
     suspend fun setSelectSwapMode(mode: SelectSwapMode) = controlsPrefs.setSelectSwapMode(mode)
+    suspend fun setGameConfirmAction(action: GameConfirmAction) = controlsPrefs.setGameConfirmAction(action)
     suspend fun setOpenNavigationKey(keyCode: Int) = controlsPrefs.setOpenNavigationKey(keyCode)
     suspend fun setOpenQuickPanelKey(keyCode: Int) = controlsPrefs.setOpenQuickPanelKey(keyCode)
     suspend fun setQuickPanelInEmulators(enabled: Boolean) = controlsPrefs.setQuickPanelInEmulators(enabled)
@@ -962,6 +966,7 @@ data class UserPreferences(
     val selectRCombo: String = "quick_settings",
     val menuWrapMode: MenuWrapMode = MenuWrapMode.HARD_STOP,
     val selectSwapMode: SelectSwapMode = SelectSwapMode.HOLD,
+    val gameConfirmAction: GameConfirmAction = GameConfirmAction.PLAY,
     val openNavigationKey: Int = ControlsPreferences.DEFAULT_OPEN_NAVIGATION_KEY,
     val openQuickPanelKey: Int = ControlsPreferences.DEFAULT_OPEN_QUICK_PANEL_KEY,
     val quickPanelInEmulators: Boolean = false,

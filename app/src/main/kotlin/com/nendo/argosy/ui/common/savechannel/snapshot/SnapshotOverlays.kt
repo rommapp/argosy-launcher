@@ -44,6 +44,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.components.Modal
+import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.theme.Dimens
@@ -193,8 +194,11 @@ private fun SnapshotDetailOverlay(
                     modifier = Modifier.height(IntrinsicSize.Min),
                     horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
                 ) {
-                    ActivateButton(
-                        isFocused = isActive && detail.focusIndex == 0,
+                    ActionButton(
+                        label = SnapshotDetailAction.ACTIVATE.label(),
+                        icon = SnapshotDetailAction.ACTIVATE.icon,
+                        focused = isActive && detail.focusIndex == 0,
+                        primary = true,
                         onClick = { actions.tapOverlayRow(0) },
                         modifier = Modifier.weight(1f).fillMaxHeight()
                     )
@@ -288,34 +292,6 @@ internal fun SnapshotOverlayRow(
             )
         }
         Text(text = label, style = MaterialTheme.typography.bodyMedium, color = labelColor)
-    }
-}
-
-@Composable
-private fun ActivateButton(isFocused: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val theme = LocalArgosyTheme.current
-    val shape = RoundedCornerShape(Dimens.radiusContainer)
-    Column(
-        modifier = modifier
-            .clip(shape)
-            .background(theme.surfaceRaised)
-            .argosyFocusIndicators(focused = isFocused, indicators = FocusIndicators.ListRow, shape = shape)
-            .clickableNoFocus(onClick = onClick)
-            .padding(Dimens.spacingMd),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs, Alignment.CenterVertically)
-    ) {
-        Icon(
-            imageVector = SnapshotDetailAction.ACTIVATE.icon,
-            contentDescription = null,
-            tint = theme.accentInk,
-            modifier = Modifier.size(Dimens.iconLg)
-        )
-        Text(
-            text = SnapshotDetailAction.ACTIVATE.label(),
-            style = MaterialTheme.typography.titleSmall,
-            color = theme.textPrimary
-        )
     }
 }
 

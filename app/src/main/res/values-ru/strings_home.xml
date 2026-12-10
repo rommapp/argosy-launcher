@@ -434,4 +434,12 @@
     <string name="home_columns_previous_game">Предыдущая игра</string>
     <string name="home_columns_next_game">Следующая игра</string>
     <string name="home_footer_columns_sections">Разделы</string>
+    <plurals name="home_carousel_play_count">
+        <item quantity="one">%1$d запуск</item>
+        <item quantity="few">%1$d запуска</item>
+        <item quantity="many">%1$d запусков</item>
+        <item quantity="other">%1$d запуска</item>
+    </plurals>
+    <string name="home_carousel_last_played">Последний запуск %1$s</string>
+    <string name="home_carousel_position">%1$d / %2$d</string>
 </resources>

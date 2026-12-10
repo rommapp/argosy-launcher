@@ -66,6 +66,8 @@ import com.nendo.argosy.ui.components.recap.RecapCursor
 import com.nendo.argosy.ui.components.recap.RecapSurface
 import com.nendo.argosy.ui.components.recap.rememberRecapFullCardSurface
 import com.nendo.argosy.ui.input.ModalInputEffect
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.Motion
@@ -382,7 +384,8 @@ internal fun LaunchCancelButton(onClick: () -> Unit) {
     ActionButton(
         label = stringResource(R.string.ui_launch_overlay_cancel),
         onClick = onClick,
-        glyph = InputButton.B
+        glyph = InputButton.B,
+        icon = Icons.Default.Close
     )
 }
 

@@ -49,7 +49,7 @@ import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.screens.gamedetail.ArtCandidate
 import com.nendo.argosy.ui.screens.gamedetail.ArtPickerConfig
 import com.nendo.argosy.ui.screens.gamedetail.PICKABLE_ART_SLOTS
-import com.nendo.argosy.ui.screens.gamedetail.components.OptionItem
+import com.nendo.argosy.ui.primitives.OptionItem
 import com.nendo.argosy.ui.screens.gamedetail.pickerConfig
 import com.nendo.argosy.ui.screens.gamedetail.stepped
 import com.nendo.argosy.ui.theme.Dimens

@@ -41,6 +41,7 @@ import com.nendo.argosy.ui.primitives.ArgosyToggle
 import com.nendo.argosy.ui.primitives.ArgosyTrackSlider
 import com.nendo.argosy.ui.primitives.EnumForm
 import com.nendo.argosy.ui.primitives.EnumHost
+import com.nendo.argosy.ui.primitives.FocusedEnumPickerRequest
 import com.nendo.argosy.ui.primitives.RowActionButton
 import com.nendo.argosy.ui.primitives.RowIcon
 import com.nendo.argosy.ui.primitives.RowValue
@@ -50,6 +51,7 @@ import com.nendo.argosy.ui.primitives.SwitchedTrackSlider
 import com.nendo.argosy.ui.primitives.enumForm
 import com.nendo.argosy.ui.primitives.rememberSwitchedPhase
 import com.nendo.argosy.ui.primitives.rowFrameModifier
+import com.nendo.argosy.ui.primitives.rowPaddingHorizontal
 import com.nendo.argosy.ui.primitives.rowSupportingColor
 import com.nendo.argosy.ui.primitives.segmentedInlineWidth
 import com.nendo.argosy.ui.theme.Dimens
@@ -69,8 +71,8 @@ fun quickPercentLabel(fraction: Float): String =
     stringResource(R.string.ui_quick_settings_percent, (fraction * 100f).roundToInt())
 
 internal fun Modifier.quickPanelHeaderPadding(): Modifier = padding(
-    start = Dimens.spacingMd,
-    end = Dimens.spacingMd,
+    start = Dimens.spacingSm + rowPaddingHorizontal,
+    end = Dimens.spacingSm + rowPaddingHorizontal,
     top = Dimens.spacingMd,
     bottom = Dimens.spacingXs
 )
@@ -455,6 +457,7 @@ internal fun QuickSegmentedRow(
             onFocus()
             listOpen = true
         }
+        FocusedEnumPickerRequest(isFocused = isFocused, canOpen = enabled) { listOpen = true }
         QuickRowFrame(isFocused = isFocused, onClick = open, enabled = enabled) {
             QuickLabelLine(
                 label = label,
@@ -520,6 +523,7 @@ internal fun QuickSegmentedRow(
 internal fun QuickNoticeRow(
     message: String,
     actionLabel: String,
+    actionIcon: ImageVector,
     isFocused: Boolean,
     onAction: () -> Unit,
     enabled: Boolean = true
@@ -535,7 +539,13 @@ internal fun QuickNoticeRow(
                 color = LocalArgosyTheme.current.textPrimary,
                 modifier = Modifier.weight(1f)
             )
-            RowActionButton(label = actionLabel, focused = isFocused, onClick = onAction, enabled = enabled)
+            RowActionButton(
+                label = actionLabel,
+                icon = actionIcon,
+                focused = isFocused,
+                onClick = onAction,
+                enabled = enabled
+            )
         }
     }
 }

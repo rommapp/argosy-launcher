@@ -35,7 +35,7 @@ import com.nendo.argosy.ui.primitives.ArgosyTextField
 import com.nendo.argosy.ui.primitives.BusyIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.nendo.argosy.ui.primitives.IconActionButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -430,13 +430,12 @@ private fun MusicBrowserHeader(
             .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        IconButton(onClick = onBack) {
-            Icon(
-                Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = stringResource(R.string.media_music_header_back),
-                tint = MaterialTheme.colorScheme.onSurface
-            )
-        }
+        IconActionButton(
+            icon = Icons.AutoMirrored.Filled.ArrowBack,
+            contentDescription = stringResource(R.string.media_music_header_back),
+            onClick = onBack,
+            focused = false
+        )
 
         Spacer(modifier = Modifier.width(Dimens.spacingSm))
 
@@ -697,18 +696,17 @@ private fun MusicTrackRow(
             )
         }
 
-        IconButton(onClick = onPreview) {
-            Icon(
-                imageVector = if (isPreviewing) Icons.Default.Stop else Icons.Default.PlayArrow,
-                contentDescription = if (isPreviewing) {
-                    stringResource(R.string.media_music_track_stop_preview)
-                } else {
-                    stringResource(R.string.media_music_track_preview)
-                },
-                tint = if (isPreviewing) LocalArgosyTheme.current.accentInk
-                else MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
+        IconActionButton(
+            icon = if (isPreviewing) Icons.Default.Stop else Icons.Default.PlayArrow,
+            contentDescription = if (isPreviewing) {
+                stringResource(R.string.media_music_track_stop_preview)
+            } else {
+                stringResource(R.string.media_music_track_preview)
+            },
+            onClick = onPreview,
+            focused = false,
+            tint = LocalArgosyTheme.current.accentInk.takeIf { isPreviewing }
+        )
     }
 }
 

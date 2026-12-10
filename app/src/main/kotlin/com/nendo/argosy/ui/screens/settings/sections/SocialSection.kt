@@ -20,6 +20,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Login
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -408,6 +412,7 @@ private fun NotLinkedContent(
 
         ActionButton(
             label = stringResource(R.string.settings_social_not_linked_action),
+            icon = Icons.AutoMirrored.Filled.Login,
             onClick = onStartAuth,
             focused = isFocused,
             primary = true
@@ -502,6 +507,7 @@ private fun AwaitingAuthContent(
 
             ActionButton(
                 label = stringResource(R.string.settings_social_qr_cancel),
+                icon = Icons.Default.Close,
                 onClick = onCancel,
                 focused = isFocused
             )
@@ -542,6 +548,7 @@ private fun ErrorContent(
 
         ActionButton(
             label = stringResource(R.string.settings_social_error_retry),
+            icon = Icons.Default.Refresh,
             onClick = onRetry,
             focused = isFocused,
             primary = true

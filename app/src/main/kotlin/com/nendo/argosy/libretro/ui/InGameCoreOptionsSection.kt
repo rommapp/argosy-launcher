@@ -71,7 +71,6 @@ internal fun InGameCoreOptionsSection(
                 isFocused = isFocused,
                 onClick = { onCycle(option.key) },
                 subtitle = option.description,
-                isCustom = option.isOverridden,
                 showResetButton = option.isOverridden && isFocused,
                 onReset = { onReset(option.key) }
             )

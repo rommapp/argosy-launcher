@@ -315,8 +315,6 @@ private fun RALoggedInContent(
                     title = stringResource(RAItem.PlayMode.labelRes),
                     value = currentLabel,
                     isFocused = focusedIndex == playModeIndex,
-                    onClick = { viewModel.cycleRADefaultMode(1) },
-                    onPrev = { viewModel.cycleRADefaultMode(-1) },
                     options = cycleOptions,
                     onSelect = { index ->
                         val nextToken = tokenOptions.getOrNull(index) ?: "ask"

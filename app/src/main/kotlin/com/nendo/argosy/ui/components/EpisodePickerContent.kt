@@ -14,9 +14,12 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckBox
 import androidx.compose.material.icons.filled.CheckBoxOutlineBlank
 import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.DoneAll
 import androidx.compose.material.icons.filled.DownloadDone
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.outlined.Download
@@ -31,6 +34,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import com.nendo.argosy.R
+import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.theme.Dimens
@@ -103,11 +107,11 @@ fun ColumnScope.EpisodePickerContent(
         ) {
             state.quickActions.forEachIndexed { index, action ->
                 val focusIndex = rows.size + index
-                EpisodePickerActionButton(
+                ActionButton(
                     label = action.label,
-                    isPrimary = false,
-                    isEnabled = action.enabled,
-                    isFocused = state.focusedIndex == focusIndex,
+                    icon = Icons.Default.DoneAll,
+                    enabled = action.enabled,
+                    focused = state.focusedIndex == focusIndex,
                     onClick = { onPressAt(focusIndex) },
                     modifier = Modifier.weight(1f)
                 )
@@ -118,19 +122,19 @@ fun ColumnScope.EpisodePickerContent(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
     ) {
-        EpisodePickerActionButton(
+        ActionButton(
             label = cancelLabel,
-            isPrimary = false,
-            isEnabled = true,
-            isFocused = state.isCancelFocused,
+            icon = Icons.Default.Close,
+            focused = state.isCancelFocused,
             onClick = onCancel,
             modifier = Modifier.weight(1f)
         )
-        EpisodePickerActionButton(
+        ActionButton(
             label = confirmLabel,
-            isPrimary = state.hasSelection,
-            isEnabled = state.hasSelection,
-            isFocused = state.isConfirmFocused,
+            icon = Icons.Default.Check,
+            primary = true,
+            enabled = state.hasSelection,
+            focused = state.isConfirmFocused,
             onClick = onCommit,
             modifier = Modifier.weight(1f)
         )
@@ -209,47 +213,5 @@ private fun EpisodePickerRowView(
                 modifier = Modifier.size(Dimens.iconSm)
             )
         }
-    }
-}
-
-/**
- * One of the chooser's end actions, as a surface a finger can press.
- */
-@Composable
-private fun EpisodePickerActionButton(
-    label: String,
-    isPrimary: Boolean,
-    isEnabled: Boolean,
-    isFocused: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val theme = LocalArgosyTheme.current
-    val shape = RoundedCornerShape(Dimens.radiusControl)
-    Box(
-        modifier = modifier
-            .clip(shape)
-            .background(theme.surfaceOverlay)
-            .argosyFocusIndicators(
-                focused = isFocused,
-                indicators = FocusIndicators.Button,
-                shape = shape
-            )
-            .clickableNoFocus(enabled = isEnabled, onClick = onClick)
-            .padding(vertical = Dimens.spacingSm),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelLarge,
-            color = when {
-                !isEnabled -> theme.textFaint
-                isFocused -> theme.textPrimary
-                isPrimary -> theme.accent
-                else -> theme.textSecondary
-            },
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
     }
 }

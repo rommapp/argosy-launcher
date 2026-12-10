@@ -440,15 +440,10 @@ fun InGameSettingsScreen(
     fun handleHudAdjust(item: InGameHudItem, direction: Int): InputResult {
         val action = currentOnControlsAction.value
         val state = currentControlsState.value
-        val enabled = hudSwitchValue(item, state)
-        if (enabled == null) {
-            return stepOption(HudCorner.entries, hudCornerFromStored(state.hudCorner), direction) {
-                action(InGameControlsAction.SetHudCorner(it))
-            }
+        if (hudSwitchValue(item, state) != null) return InputResult.handled(SoundType.SILENT)
+        return stepOption(HudCorner.entries, hudCornerFromStored(state.hudCorner), direction) {
+            action(InGameControlsAction.SetHudCorner(it))
         }
-        val next = direction > 0
-        if (next != enabled) hudSwitchAction(item, next)?.let { action(it) }
-        return InputResult.HANDLED
     }
 
     fun isTabEnabled(tab: InGameSettingsTab): Boolean =
@@ -561,8 +556,7 @@ fun InGameSettingsScreen(
             override fun onLeft(): InputResult {
                 if (currentTab == InGameSettingsTab.CORE_OPTIONS) {
                     if (currentPerGameSupported.value && focusedIndex == 0) {
-                        currentOnTogglePerGame.value(false)
-                        return InputResult.HANDLED
+                        return InputResult.handled(SoundType.SILENT)
                     }
                     val key = coreOptionKeyAt(focusedIndex) ?: return InputResult.UNHANDLED
                     currentOnCoreOptionCycle.value(key, -1)
@@ -581,10 +575,9 @@ fun InGameSettingsScreen(
             override fun onRight(): InputResult {
                 if (currentTab == InGameSettingsTab.CORE_OPTIONS) {
                     if (currentPerGameSupported.value && focusedIndex == 0) {
-                        currentOnTogglePerGame.value(true)
-                    } else {
-                        coreOptionKeyAt(focusedIndex)?.let { currentOnCoreOptionCycle.value(it, 1) }
+                        return InputResult.handled(SoundType.SILENT)
                     }
+                    coreOptionKeyAt(focusedIndex)?.let { currentOnCoreOptionCycle.value(it, 1) }
                     return InputResult.HANDLED
                 }
                 if (currentTab == InGameSettingsTab.CONTROLS) {
@@ -890,8 +883,7 @@ private fun InGameControlsSection(
                     subtitle = stringResource(R.string.ingame_settings_gyro_sensitivity_subtitle),
                     value = stringResource(R.string.ingame_settings_percent_value, state.gyroAimSensitivity),
                     isFocused = isFocused(item),
-                    onClick = { onAction(InGameControlsAction.StepGyroAimSensitivity(1)) },
-                    onPrev = { onAction(InGameControlsAction.StepGyroAimSensitivity(-1)) }
+                    onClick = { onAction(InGameControlsAction.StepGyroAimSensitivity(1)) }
                 )
 
                 InGameControlsItem.GyroAimInvertX -> SwitchPreference(
@@ -966,11 +958,9 @@ private fun InGameControlsSection(
                                 else ->
                                     stringResource(R.string.ingame_settings_controller_type_core_default)
                             },
-                            isCustom = portState.isOverridden,
                             showResetButton = portState.isOverridden && focused,
                             onReset = { onAction(InGameControlsAction.ResetControllerType(item.port)) },
                             onClick = { onAction(InGameControlsAction.CycleControllerType(item.port, 1)) },
-                            onPrev = { onAction(InGameControlsAction.CycleControllerType(item.port, -1)) },
                             options = portState.options,
                             onSelect = { index ->
                                 onAction(InGameControlsAction.SelectControllerType(item.port, index))

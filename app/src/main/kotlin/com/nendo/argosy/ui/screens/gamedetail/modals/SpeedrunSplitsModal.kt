@@ -45,7 +45,7 @@ import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.LocalInputDispatcher
 import com.nendo.argosy.ui.primitives.InputGlyph
-import com.nendo.argosy.ui.screens.gamedetail.components.OptionItem
+import com.nendo.argosy.ui.primitives.OptionItem
 import com.nendo.argosy.ui.screens.gamedetail.delegates.SpeedrunImport
 import com.nendo.argosy.ui.screens.gamedetail.delegates.SpeedrunPrompt
 import com.nendo.argosy.ui.screens.gamedetail.delegates.SpeedrunSplitsDelegate

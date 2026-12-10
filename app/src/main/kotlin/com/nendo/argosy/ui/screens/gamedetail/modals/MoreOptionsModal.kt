@@ -43,7 +43,7 @@ import com.nendo.argosy.ui.screens.gamedetail.GameDetailUi
 import com.nendo.argosy.ui.screens.gamedetail.MoreOptionAction
 import com.nendo.argosy.ui.screens.gamedetail.MoreOptionsContext
 import com.nendo.argosy.ui.screens.gamedetail.buildMoreOptions
-import com.nendo.argosy.ui.screens.gamedetail.components.OptionItem
+import com.nendo.argosy.ui.primitives.OptionItem
 
 private sealed interface MoreMenuEntry {
     data class Option(

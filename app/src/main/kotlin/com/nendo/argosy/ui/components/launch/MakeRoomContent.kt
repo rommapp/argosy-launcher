@@ -26,6 +26,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Close
 import com.nendo.argosy.ui.primitives.BusyIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -323,7 +324,8 @@ private fun MakeRoomStatus(
                         label = stringResource(R.string.ui_launch_overlay_makeroom_close),
                         onClick = onClose,
                         primary = true,
-                        glyph = InputButton.A
+                        glyph = InputButton.A,
+                        icon = Icons.Default.Close
                     )
                 }
                 MakeRoomStage.SAVING -> {

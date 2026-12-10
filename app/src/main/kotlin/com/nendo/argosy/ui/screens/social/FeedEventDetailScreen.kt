@@ -35,7 +35,7 @@ import androidx.compose.material3.CardDefaults
 import com.nendo.argosy.ui.primitives.ArgosyTextField
 import com.nendo.argosy.ui.primitives.BusyIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.nendo.argosy.ui.primitives.IconActionButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -1038,20 +1038,14 @@ private fun CommentInput(
         keyboardActions = KeyboardActions(onSend = { onSubmitComment() }),
         focusRequester = commentFocusRequester,
         trailing = {
-            IconButton(
+            IconActionButton(
+                icon = Icons.Default.Send,
+                contentDescription = stringResource(R.string.social_eventdetail_comment_send_desc),
                 onClick = onSubmitComment,
-                enabled = commentText.isNotBlank()
-            ) {
-                Icon(
-                    Icons.Default.Send,
-                    contentDescription = stringResource(R.string.social_eventdetail_comment_send_desc),
-                    tint = if (commentText.isNotBlank()) {
-                        LocalArgosyTheme.current.accentInk
-                    } else {
-                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
-                    }
-                )
-            }
+                focused = false,
+                enabled = commentText.isNotBlank(),
+                tint = LocalArgosyTheme.current.accentInk.takeIf { commentText.isNotBlank() }
+            )
         }
     )
 }

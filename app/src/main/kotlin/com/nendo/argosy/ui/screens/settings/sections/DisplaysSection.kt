@@ -229,7 +229,6 @@ private fun NavigationMenuPreference(
     title: String,
     choices: NavigationMenuChoices,
     isFocused: Boolean,
-    onCycle: (Int) -> Unit,
     onSelect: (Int) -> Unit,
     pickerRequestToken: Int
 ) {
@@ -241,8 +240,6 @@ private fun NavigationMenuPreference(
         value = value,
         subtitle = stringResource(R.string.settings_displays_navigation_menu_subtitle),
         isFocused = isFocused,
-        onClick = { onCycle(1) },
-        onPrev = { onCycle(-1) },
         options = options,
         onSelect = onSelect,
         pickerRequestToken = pickerRequestToken,
@@ -259,7 +256,6 @@ private fun LaunchTargetPreference(
     stored: EmulatorDisplayTarget,
     screens: LaunchTargetScreens,
     isFocused: Boolean,
-    onCycle: (Int) -> Unit,
     onSelect: (Int) -> Unit,
     pickerRequestToken: Int
 ) {
@@ -282,8 +278,6 @@ private fun LaunchTargetPreference(
         value = value,
         subtitle = noAppScreenSubtitle,
         isFocused = isFocused,
-        onClick = { onCycle(1) },
-        onPrev = { onCycle(-1) },
         options = options,
         onSelect = onSelect,
         pickerRequestToken = pickerRequestToken,
@@ -379,8 +373,6 @@ fun DisplaysSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                     storage.screenDimmerTimeoutMinutes
                 ),
                 isFocused = isFocused(item),
-                onClick = { viewModel.cycleScreenDimmerTimeout() },
-                onPrev = { viewModel.adjustScreenDimmerTimeout(-1) },
                 options = remember(context) {
                     (1..5).map {
                         context.resources.getQuantityString(
@@ -430,8 +422,6 @@ fun DisplaysSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                 subtitle = stringResource(R.string.settings_displays_display_roles_subtitle),
                 value = stringResource(displayRoleLabelRes(display.displayRoleOverride)),
                 isFocused = isFocused(item),
-                onClick = { viewModel.cycleDisplayRoleOverride() },
-                onPrev = { viewModel.cycleDisplayRoleOverride(-1) },
                 options = remember(context) {
                     DisplayRoleOverride.entries.map { context.getString(displayRoleLabelRes(it)) }
                 },
@@ -443,7 +433,6 @@ fun DisplaysSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                 title = stringResource(item.labelRes),
                 choices = display.navigationMenu,
                 isFocused = isFocused(item),
-                onCycle = { viewModel.cycleNavigationMenu(it) },
                 onSelect = { viewModel.selectNavigationMenu(it) },
                 pickerRequestToken = pickerToken(item)
             )
@@ -453,8 +442,6 @@ fun DisplaysSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                 subtitle = stringResource(R.string.settings_displays_dock_subtitle),
                 value = stringResource(dockPinLabelRes(display.dockPin)),
                 isFocused = isFocused(item),
-                onClick = { viewModel.cycleDockPin() },
-                onPrev = { viewModel.cycleDockPin(-1) },
                 options = remember(context) {
                     DockPin.entries.map { context.getString(dockPinLabelRes(it)) }
                 },
@@ -491,7 +478,6 @@ fun DisplaysSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                 stored = display.gamesLaunchTarget,
                 screens = display.launchTargetScreens,
                 isFocused = isFocused(item),
-                onCycle = { viewModel.cycleGamesLaunchTarget(it) },
                 onSelect = { viewModel.selectGamesLaunchTarget(it) },
                 pickerRequestToken = pickerToken(item)
             )
@@ -501,7 +487,6 @@ fun DisplaysSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                 stored = display.appsLaunchTarget,
                 screens = display.launchTargetScreens,
                 isFocused = isFocused(item),
-                onCycle = { viewModel.cycleAppsLaunchTarget(it) },
                 onSelect = { viewModel.selectAppsLaunchTarget(it) },
                 pickerRequestToken = pickerToken(item)
             )

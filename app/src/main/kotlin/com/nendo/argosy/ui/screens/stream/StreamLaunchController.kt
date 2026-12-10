@@ -185,15 +185,30 @@ class StreamLaunchController private constructor(
         }
     }
 
-    fun cycle(row: StreamLaunchRow, delta: Int) {
+    fun openPicker(row: StreamLaunchRow) {
+        _state.update { current ->
+            val isPickerRow = row == StreamLaunchRow.STATE || row == StreamLaunchRow.SAVE
+            if (current == null || !isPickerRow || current.step != StreamLaunchStep.Pick) {
+                current
+            } else {
+                current.copy(openPicker = row)
+            }
+        }
+    }
+
+    fun closePicker() {
+        _state.update { it?.copy(openPicker = null) }
+    }
+
+    fun select(row: StreamLaunchRow, index: Int) {
         _state.update { current ->
             when {
                 current == null -> null
-                row == StreamLaunchRow.STATE && current.states.isNotEmpty() ->
-                    current.copy(stateIndex = (current.stateIndex + delta).mod(current.states.size))
-                row == StreamLaunchRow.SAVE && current.saves.isNotEmpty() ->
-                    current.copy(saveIndex = (current.saveIndex + delta).mod(current.saves.size))
-                else -> current
+                row == StreamLaunchRow.STATE && index in current.states.indices ->
+                    current.copy(stateIndex = index, openPicker = null)
+                row == StreamLaunchRow.SAVE && index in current.saves.indices ->
+                    current.copy(saveIndex = index, openPicker = null)
+                else -> current.copy(openPicker = null)
             }
         }
     }
@@ -319,19 +334,16 @@ class StreamLaunchController private constructor(
             return InputResult.HANDLED
         }
 
-        override fun onLeft(): InputResult {
-            focused()?.let { cycle(it, -1) }
-            return InputResult.HANDLED
-        }
+        override fun onLeft(): InputResult = InputResult.handled(SoundType.SILENT)
 
-        override fun onRight(): InputResult {
-            focused()?.let { cycle(it, 1) }
-            return InputResult.HANDLED
-        }
+        override fun onRight(): InputResult = InputResult.handled(SoundType.SILENT)
 
         override fun onConfirm(): InputResult {
             val row = focused() ?: return InputResult.HANDLED
-            if (row == StreamLaunchRow.STATE || row == StreamLaunchRow.SAVE) return InputResult.handled(SoundType.SILENT)
+            if (row == StreamLaunchRow.STATE || row == StreamLaunchRow.SAVE) {
+                openPicker(row)
+                return InputResult.handled(SoundType.OPEN_MODAL)
+            }
             activate(row)
             return InputResult.HANDLED
         }

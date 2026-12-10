@@ -9,6 +9,13 @@ import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Wifi
+import androidx.compose.material.icons.outlined.Group
+import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.MusicNote
+import androidx.compose.material.icons.outlined.PowerSettingsNew
+import androidx.compose.material.icons.outlined.Speed
+import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.outlined.Wifi
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.nendo.argosy.R
 import com.nendo.argosy.data.preferences.ControlsPreferences
@@ -175,14 +182,21 @@ data class QuickTuningUi(
     fun limitAt(item: QuickSettingsItem): ClockLimitRow? = limitRowOf(item)?.let { limits[it] }
 }
 
-enum class QuickSettingsPage(val icon: ImageVector, @StringRes val titleRes: Int) {
-    FRIENDS(Icons.Default.Group, R.string.ui_quick_settings_page_friends),
-    QUICK(Icons.Default.Tune, R.string.ui_quick_settings_title),
-    ACTIVITY(Icons.Default.History, R.string.ui_quick_settings_page_activity),
-    PERFORMANCE(Icons.Default.Speed, R.string.ui_quick_settings_page_performance),
-    CONNECTIONS(Icons.Default.Wifi, R.string.ui_quick_settings_page_connections),
-    MUSIC(Icons.Default.MusicNote, R.string.ui_quick_settings_page_music),
-    POWER(Icons.Default.PowerSettingsNew, R.string.ui_quick_settings_page_power)
+/**
+ * [icon] is the filled mark the rail draws for the page on show and [outlineIcon] its twin at rest.
+ */
+enum class QuickSettingsPage(val icon: ImageVector, val outlineIcon: ImageVector, @StringRes val titleRes: Int) {
+    FRIENDS(Icons.Filled.Group, Icons.Outlined.Group, R.string.ui_quick_settings_page_friends),
+    QUICK(Icons.Filled.Tune, Icons.Outlined.Tune, R.string.ui_quick_settings_title),
+    ACTIVITY(Icons.Filled.History, Icons.Outlined.History, R.string.ui_quick_settings_page_activity),
+    PERFORMANCE(Icons.Filled.Speed, Icons.Outlined.Speed, R.string.ui_quick_settings_page_performance),
+    CONNECTIONS(Icons.Filled.Wifi, Icons.Outlined.Wifi, R.string.ui_quick_settings_page_connections),
+    MUSIC(Icons.Filled.MusicNote, Icons.Outlined.MusicNote, R.string.ui_quick_settings_page_music),
+    POWER(
+        Icons.Filled.PowerSettingsNew,
+        Icons.Outlined.PowerSettingsNew,
+        R.string.ui_quick_settings_page_power
+    )
 }
 
 enum class QuickSettingsGroup(val page: QuickSettingsPage, @StringRes val titleRes: Int) {

@@ -248,8 +248,6 @@ fun ThemeBackdropSection(uiState: SettingsUiState, viewModel: SettingsViewModel)
                 title = stringResource(item.labelRes),
                 value = stringResource(backdropPresetLabelRes(config.preset)),
                 isFocused = isFocused(item),
-                onClick = { viewModel.cycleBackdropPreset(1) },
-                onPrev = { viewModel.cycleBackdropPreset(-1) },
                 options = remember(context) {
                     BackdropPreset.entries.map { context.getString(backdropPresetLabelRes(it)) }
                 },
@@ -305,8 +303,6 @@ fun ThemeBackdropSection(uiState: SettingsUiState, viewModel: SettingsViewModel)
                 title = stringResource(item.labelRes),
                 value = stringResource(backdropEdgeStyleLabelRes(config.edgeStyle)),
                 isFocused = isFocused(item),
-                onClick = { viewModel.cycleBackdropEdgeStyle(1) },
-                onPrev = { viewModel.cycleBackdropEdgeStyle(-1) },
                 options = remember(context) {
                     BackdropEdgeStyle.entries.map { context.getString(backdropEdgeStyleLabelRes(it)) }
                 },

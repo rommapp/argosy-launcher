@@ -13,6 +13,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import com.nendo.argosy.ui.primitives.BusyIndicator
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,7 +43,7 @@ import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.LocalGamepadInputHandler
 import com.nendo.argosy.ui.input.ModalInputEffect
-import com.nendo.argosy.ui.primitives.ModalActionButton
+import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
@@ -293,19 +296,17 @@ fun HardResetModal(
                 horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                ModalActionButton(
+                ActionButton(
                     label = stringResource(R.string.settings_hard_reset_cancel_button),
-                    tint = theme.accent,
-                    restLabelColor = theme.textPrimary,
+                    icon = Icons.Default.Close,
                     focused = focusIndex == FOCUS_CANCEL,
                     onClick = onDismiss,
                     modifier = Modifier.height(buttonHeight)
                 )
                 if (blocked) {
-                    ModalActionButton(
+                    ActionButton(
                         label = stringResource(R.string.settings_hard_reset_sync_now_button),
-                        tint = theme.accent,
-                        restLabelColor = theme.textPrimary,
+                        icon = Icons.Default.Sync,
                         focused = focusIndex == FOCUS_ACTION,
                         enabled = canSyncNow,
                         onClick = { activateSyncNow() },

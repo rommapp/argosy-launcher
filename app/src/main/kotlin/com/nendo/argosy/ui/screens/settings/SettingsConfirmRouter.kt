@@ -187,8 +187,11 @@ private fun nextRommAuthMethod(current: RomMAuthMethod): RomMAuthMethod = when (
     RomMAuthMethod.PAIRING_CODE -> RomMAuthMethod.DEVICE
 }
 
+internal const val FOCUSED_ROW_ENUM_PICKER_KEY = "__focused_row__"
+
 internal fun routeConfirm(vm: SettingsViewModel): InputResult {
     val state = vm._uiState.value
+    vm.requestFocusedEnumPicker()
     return when (state.currentSection) {
         SettingsSection.MAIN -> {
             if (state.settingsSearch.isActive) {
@@ -252,11 +255,7 @@ internal fun routeConfirm(vm: SettingsViewModel): InputResult {
                         vm.openRAWebApiKeyEditor()
                         return InputResult.handled(SoundType.OPEN_MODAL)
                     }
-                    RAItem.PlayMode -> {
-                        if (!state.syncSettings.secureSaves) return InputResult.HANDLED
-                        vm.cycleRADefaultMode(1)
-                        return InputResult.handled(SoundType.SELECT)
-                    }
+                    RAItem.PlayMode -> return InputResult.handled(SoundType.SILENT)
                     RAItem.ProxyToggle -> vm.setRAProxyEnabled(!ra.proxyEnabled)
                     RAItem.ProxyField -> vm.raDelegate.setFocusField(state.focusedIndex)
                     RAItem.PushToRetroArch -> vm.pushRACredentialsToRetroArch()
@@ -1257,7 +1256,8 @@ private fun routeNavigationConfirm(vm: SettingsViewModel, state: SettingsUiState
         }
         NavigationItem.VibrationStrength -> vm.cycleVibrationStrength()
         NavigationItem.ControllerLayout, NavigationItem.SelectLCombo, NavigationItem.SelectRCombo,
-        NavigationItem.MenuWrap, NavigationItem.SelectSwap -> return InputResult.handled(SoundType.SILENT)
+        NavigationItem.MenuWrap, NavigationItem.SelectSwap, NavigationItem.GameConfirm ->
+            return InputResult.handled(SoundType.SILENT)
         NavigationItem.SwapAB -> {
             val swapped = !state.controls.swapAB
             vm.setSwapAB(swapped)

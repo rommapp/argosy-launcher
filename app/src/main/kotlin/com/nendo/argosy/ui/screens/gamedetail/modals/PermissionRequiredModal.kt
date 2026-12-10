@@ -10,7 +10,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.FolderOff
+import androidx.compose.material.icons.filled.Security
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -96,6 +99,7 @@ fun PermissionRequiredModal(
                     ActionButton(
                         label = buttonText,
                         onClick = onGrantPermission,
+                        icon = Icons.Default.Security,
                         primary = true,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -103,12 +107,14 @@ fun PermissionRequiredModal(
                     ActionButton(
                         label = stringResource(R.string.gamedetail_permission_disable_sync),
                         onClick = onDisableSync,
+                        icon = Icons.Default.CloudOff,
                         modifier = Modifier.fillMaxWidth()
                     )
 
                     ActionButton(
                         label = stringResource(R.string.gamedetail_permission_cancel),
                         onClick = onDismiss,
+                        icon = Icons.Default.Close,
                         modifier = Modifier.fillMaxWidth()
                     )
                 }

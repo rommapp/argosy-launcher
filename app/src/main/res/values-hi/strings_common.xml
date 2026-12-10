@@ -329,9 +329,6 @@
     <string name="ui_steam_location_managed_by">%1$s द्वारा प्रबंधित</string>
 
     <string name="ui_direction_ring_title">दिशा</string>
-    <string name="ui_direction_ring_rotate">घुमाएं</string>
-    <string name="ui_direction_ring_set">सेट करें</string>
-    <string name="ui_direction_ring_cancel">रद्द करें</string>
 
     <string name="ui_core_crash_title">कोर क्रैश हुआ</string>
     <string name="ui_core_crash_footer_select">चुनें</string>
@@ -531,6 +528,9 @@
     <string name="ui_home_layout_inverted">क्रम उलटें</string>
     <string name="ui_home_layout_resting_scale">स्थिर आकार</string>
     <string name="ui_home_layout_neighbour_push">पड़ोसी कार्ड धकेलें</string>
+    <string name="ui_home_layout_carousel_data_level">गेम की जानकारी</string>
+    <string name="ui_home_layout_carousel_data_ratings">रेटिंग</string>
+    <string name="ui_home_layout_carousel_data_ratings_and_play">रेटिंग और खेल का इतिहास</string>
     <string name="ui_home_layout_platform_badge">प्लेटफ़ॉर्म बैज</string>
     <string name="ui_home_layout_scroll_axis">स्क्रॉल दिशा</string>
     <string name="ui_home_layout_show_titles">टाइटल दिखाएं</string>

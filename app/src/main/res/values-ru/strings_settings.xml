@@ -281,6 +281,10 @@
     <string name="settings_navigation_combo_quick_menu">Быстрое меню</string>
     <string name="settings_navigation_combo_quick_settings">Быстрые настройки</string>
     <string name="settings_navigation_combo_none">Нет</string>
+    <string name="settings_navigation_game_confirm_title">Подтверждение на игре</string>
+    <string name="settings_navigation_game_confirm_subtitle">Удержание на геймпаде выполняет другое действие</string>
+    <string name="settings_navigation_game_confirm_play">Играть</string>
+    <string name="settings_navigation_game_confirm_details">Сведения</string>
     <string name="settings_navigation_select_swap_title">Смена экранов</string>
     <string name="settings_navigation_select_swap_subtitle">Выберите, меняет ли экраны нажатие или удержание Select</string>
     <string name="settings_navigation_select_swap_hold">Удерживать Select</string>

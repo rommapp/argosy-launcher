@@ -88,10 +88,8 @@ fun LibretroSettingItem(
             subtitle = subtitle,
             value = cycleValue,
             isFocused = isFocused,
-            isCustom = isPerPlatform && hasOverride,
             showResetButton = isPerPlatform && hasOverride && isFocused,
             onClick = { accessor.cycle(setting, 1) },
-            onPrev = { accessor.cycle(setting, -1) },
             onReset = { accessor.reset(setting) },
             options = cycleOptions,
             onSelect = cycleOptions?.let { _ ->

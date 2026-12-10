@@ -132,7 +132,8 @@ class QuickSettingsLedTest {
         val repository = preferences(enabled = false, brightness = 40)
         val input = focusedLed(started(controller(repository)))
 
-        assertEquals(InputResult.handled(SoundType.BOUNDARY), input.onRight())
+        assertEquals(InputResult.handled(SoundType.BOUNDARY), input.onLeft())
+        input.onRight()
         runCurrent()
 
         coVerify(exactly = 0) { repository.setAmbientLedBrightness(any()) }

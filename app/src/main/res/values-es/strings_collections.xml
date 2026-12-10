@@ -221,6 +221,7 @@
     </plurals>
 
     <string name="touchlayout_editor_title">Personalizar los controles táctiles</string>
+    <string name="touchlayout_editor_platform_picker_title">Plataforma</string>
     <string name="touchlayout_editor_orientation_portrait">Vertical</string>
     <string name="touchlayout_editor_orientation_landscape">Horizontal</string>
     <string name="touchlayout_editor_close">Cerrar</string>

@@ -28,7 +28,7 @@ import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.nendo.argosy.ui.primitives.IconActionButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -288,13 +288,12 @@ private fun VirtualBrowserHeader(
             .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        IconButton(onClick = onBack) {
-            Icon(
-                Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = stringResource(R.string.collections_browser_back_description),
-                tint = MaterialTheme.colorScheme.onSurface
-            )
-        }
+        IconActionButton(
+            icon = Icons.AutoMirrored.Filled.ArrowBack,
+            contentDescription = stringResource(R.string.collections_browser_back_description),
+            onClick = onBack,
+            focused = false
+        )
 
         Spacer(modifier = Modifier.width(Dimens.spacingSm))
 
@@ -309,13 +308,12 @@ private fun VirtualBrowserHeader(
                     onFocusChanged = { if (it.isFocused) onSearchFieldFocused() }
                 )
             }
-            IconButton(onClick = onSearchClose) {
-                Icon(
-                    Icons.Default.Close,
-                    contentDescription = stringResource(R.string.collections_browser_close_search_description),
-                    tint = MaterialTheme.colorScheme.onSurface
-                )
-            }
+            IconActionButton(
+                icon = Icons.Default.Close,
+                contentDescription = stringResource(R.string.collections_browser_close_search_description),
+                onClick = onSearchClose,
+                focused = false
+            )
         } else {
             Column(modifier = Modifier.weight(1f)) {
                 Text(

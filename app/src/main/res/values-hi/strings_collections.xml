@@ -212,6 +212,7 @@
     </plurals>
 
     <string name="touchlayout_editor_title">टच कंट्रोल्स कस्टमाइज़ करें</string>
+    <string name="touchlayout_editor_platform_picker_title">प्लेटफ़ॉर्म</string>
     <string name="touchlayout_editor_orientation_portrait">पोर्ट्रेट</string>
     <string name="touchlayout_editor_orientation_landscape">लैंडस्केप</string>
     <string name="touchlayout_editor_close">बंद करें</string>

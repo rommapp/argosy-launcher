@@ -53,6 +53,7 @@ import com.nendo.argosy.R
 import com.nendo.argosy.ui.common.LocalRunningGames
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.primitives.ActionButton
+import com.nendo.argosy.ui.primitives.IconActionButton
 import com.nendo.argosy.ui.primitives.actionButtonLabelColor
 import com.nendo.argosy.ui.primitives.ArgosyToggle
 import com.nendo.argosy.ui.primitives.StepperControl
@@ -220,28 +221,17 @@ private class RandomControls(
                         else Icons.Default.FavoriteBorder to R.string.ui_quick_menu_random_action_favorite
                     RandomStop.HISTORY, RandomStop.PLATFORM, RandomStop.INSTALLED -> return@forEach
                 }
-                key(stop) { MiniIconButton(stop = stop, icon = icon, labelRes = labelRes) }
+                key(stop) {
+                    IconActionButton(
+                        icon = icon,
+                        contentDescription = stringResource(labelRes),
+                        onClick = { onStop(stop) },
+                        focused = focused(stop),
+                        primary = stop == RandomStop.PLAY,
+                        enabled = random.isEnabled(stop)
+                    )
+                }
             }
-        }
-    }
-
-    @Composable
-    private fun MiniIconButton(stop: RandomStop, icon: ImageVector, labelRes: Int) {
-        val enabled = random.isEnabled(stop)
-        val focused = focused(stop)
-        val primary = stop == RandomStop.PLAY
-        ActionButton(
-            onClick = { onStop(stop) },
-            focused = focused,
-            primary = primary,
-            enabled = enabled
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = stringResource(labelRes),
-                tint = actionButtonLabelColor(focused = focused, primary = primary, enabled = enabled),
-                modifier = Modifier.size(Dimens.iconMd)
-            )
         }
     }
 
@@ -249,14 +239,17 @@ private class RandomControls(
     private fun FullActions(stacked: Boolean) {
         val game = random.current
         val isRunning = game != null && LocalRunningGames.current.isRunning(game.id)
-        val playLabel = stringResource(randomPrimaryAction(game, isRunning).buttonLabelRes)
+        val primaryAction = randomPrimaryAction(game, isRunning)
+        val playLabel = stringResource(primaryAction.buttonLabelRes)
+        val isFavorite = game?.isFavorite == true
         val favoriteLabel = stringResource(
-            if (game?.isFavorite == true) R.string.ui_quick_menu_random_action_favorited
+            if (isFavorite) R.string.ui_quick_menu_random_action_favorited
             else R.string.ui_quick_menu_random_action_favorite
         )
         val play: @Composable (Modifier) -> Unit = { modifier ->
             ActionButton(
                 label = playLabel,
+                icon = primaryAction.icon,
                 onClick = { onStop(RandomStop.PLAY) },
                 focused = focused(RandomStop.PLAY),
                 primary = true,
@@ -267,6 +260,7 @@ private class RandomControls(
         val secondary: @Composable (Modifier) -> Unit = { modifier ->
             ActionButton(
                 label = stringResource(R.string.ui_quick_menu_random_action_reroll),
+                icon = Icons.Default.Shuffle,
                 onClick = { onStop(RandomStop.ROLL) },
                 focused = focused(RandomStop.ROLL),
                 enabled = random.isEnabled(RandomStop.ROLL),
@@ -276,6 +270,7 @@ private class RandomControls(
         val details: @Composable (Modifier) -> Unit = { modifier ->
             ActionButton(
                 label = stringResource(R.string.ui_quick_menu_random_action_details),
+                icon = Icons.Default.Info,
                 onClick = { onStop(RandomStop.DETAILS) },
                 focused = focused(RandomStop.DETAILS),
                 enabled = random.isEnabled(RandomStop.DETAILS),
@@ -286,6 +281,7 @@ private class RandomControls(
         val favorite: @Composable (Modifier) -> Unit = { modifier ->
             ActionButton(
                 label = favoriteLabel,
+                icon = if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
                 onClick = { onStop(RandomStop.FAVORITE) },
                 focused = focused(RandomStop.FAVORITE),
                 enabled = random.isEnabled(RandomStop.FAVORITE),

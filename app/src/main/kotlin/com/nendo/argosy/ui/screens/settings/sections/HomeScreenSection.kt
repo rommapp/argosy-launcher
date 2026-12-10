@@ -409,8 +409,6 @@ fun HomeScreenSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                         title = stringResource(item.labelRes),
                         value = delayText,
                         isFocused = isFocused(item),
-                        onClick = { viewModel.cycleVideoWallpaperDelay() },
-                        onPrev = { viewModel.cycleVideoWallpaperDelay(-1) },
                         options = remember(context) {
                             DisplaySettingsDelegate.VIDEO_DELAY_SECONDS.map { videoDelayLabel(context, it) }
                         },
@@ -505,8 +503,6 @@ fun HomeScreenSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                     subtitle = stringResource(R.string.settings_home_screen_recent_new_games_subtitle),
                     value = recentNewGamesLabel(context, display.recentNewGamesLimit),
                     isFocused = isFocused(item),
-                    onClick = { viewModel.cycleRecentNewGamesLimit() },
-                    onPrev = { viewModel.cycleRecentNewGamesLimit(-1) },
                     options = remember(context) {
                         RecentNewGamesLimit.STEPS.map { recentNewGamesLabel(context, it) }
                     },

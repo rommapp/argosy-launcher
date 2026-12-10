@@ -143,7 +143,9 @@ fun GripSettingsModal(
                         },
                         isFocused = rowFocused,
                         onClick = { onCycleMode(1) },
-                        onPrev = { onCycleMode(-1) }
+                        options = GripReserveMode.entries.map { it.displayName },
+                        onSelect = { onCycleMode(it - mode.ordinal) },
+                        selectedIndex = mode.ordinal
                     )
 
                     GripSettingsRow.CONTROLLERS -> NavigationPreference(

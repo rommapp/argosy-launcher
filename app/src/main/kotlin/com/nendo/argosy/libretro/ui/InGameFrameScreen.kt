@@ -16,6 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import com.nendo.argosy.ui.primitives.BusyIndicator
+import com.nendo.argosy.ui.primitives.IconActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -151,23 +152,37 @@ fun InGameFrameScreen(
                 modifier = Modifier.fillMaxSize(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                ArrowButton(
-                    direction = -1,
-                    onClick = { manager.previousFrame(localOnly = isOffline) },
+                Box(
                     modifier = Modifier
                         .fillMaxHeight()
-                        .width(Dimens.mediaMenuRailWidth)
-                )
+                        .width(Dimens.mediaMenuRailWidth),
+                    contentAlignment = Alignment.Center
+                ) {
+                    IconActionButton(
+                        icon = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                        contentDescription = stringResource(R.string.ingame_frame_previous_description),
+                        onClick = { manager.previousFrame(localOnly = isOffline) },
+                        focused = false,
+                        onArt = true
+                    )
+                }
 
                 Spacer(modifier = Modifier.weight(1f))
 
-                ArrowButton(
-                    direction = 1,
-                    onClick = { manager.nextFrame(localOnly = isOffline) },
+                Box(
                     modifier = Modifier
                         .fillMaxHeight()
-                        .width(Dimens.mediaMenuRailWidth)
-                )
+                        .width(Dimens.mediaMenuRailWidth),
+                    contentAlignment = Alignment.Center
+                ) {
+                    IconActionButton(
+                        icon = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        contentDescription = stringResource(R.string.ingame_frame_next_description),
+                        onClick = { manager.nextFrame(localOnly = isOffline) },
+                        focused = false,
+                        onArt = true
+                    )
+                }
             }
         }
 
@@ -253,43 +268,6 @@ fun InGameFrameScreen(
     }
 
     return inputHandler
-}
-
-@Composable
-private fun ArrowButton(
-    direction: Int,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Box(
-        modifier = modifier
-            .clickableNoFocus(onClick = onClick)
-            .focusProperties { canFocus = false },
-        contentAlignment = Alignment.Center
-    ) {
-        Surface(
-            shape = CircleShape,
-            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.7f),
-            modifier = Modifier.size(48.dp)
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    imageVector = if (direction < 0) {
-                        Icons.AutoMirrored.Filled.KeyboardArrowLeft
-                    } else {
-                        Icons.AutoMirrored.Filled.KeyboardArrowRight
-                    },
-                    contentDescription = if (direction < 0) {
-                        stringResource(R.string.ingame_frame_previous_description)
-                    } else {
-                        stringResource(R.string.ingame_frame_next_description)
-                    },
-                    tint = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.size(32.dp)
-                )
-            }
-        }
-    }
 }
 
 @Composable

@@ -247,7 +247,6 @@ fun RomMConfigForm(uiState: SettingsUiState, viewModel: SettingsViewModel) {
             value = authMethodLabel(authMethod),
             isFocused = uiState.focusedIndex == indices.authMethodIndex,
             onClick = { viewModel.setRommAuthMethod(cycleAuthMethod(authMethod, 1)) },
-            onPrev = { viewModel.setRommAuthMethod(cycleAuthMethod(authMethod, -1)) },
             options = RomMAuthMethod.entries.map { authMethodLabel(it) },
             onSelect = { viewModel.setRommAuthMethod(RomMAuthMethod.entries[it]) },
             pickerRequestToken = if (uiState.enumPickerKey == ROMM_AUTH_METHOD_PICKER_KEY) uiState.enumPickerToken else 0

@@ -322,8 +322,6 @@ fun BoxArtSection(
                         title = stringResource(item.labelRes),
                         value = display.boxArtCornerRadius.displayName(context),
                         isFocused = isFocused(item),
-                        onClick = { viewModel.cycleBoxArtCornerRadius() },
-                        onPrev = { viewModel.cycleBoxArtCornerRadius(-1) },
                         options = remember(context) { BoxArtCornerRadius.entries.map { it.displayName(context) } },
                         onSelect = { viewModel.cycleBoxArtCornerRadius(it - display.boxArtCornerRadius.ordinal) },
                         pickerRequestToken = pickerToken(item)
@@ -348,8 +346,6 @@ fun BoxArtSection(
                         title = stringResource(item.labelRes),
                         value = display.glassBorderTint.displayName(context),
                         isFocused = isFocused(item),
-                        onClick = { viewModel.cycleGlassBorderTint() },
-                        onPrev = { viewModel.cycleGlassBorderTint(-1) },
                         options = remember(context) { GlassBorderTint.entries.map { it.displayName(context) } },
                         onSelect = { viewModel.cycleGlassBorderTint(it - display.glassBorderTint.ordinal) },
                         pickerRequestToken = pickerToken(item)
@@ -395,8 +391,6 @@ fun BoxArtSection(
                         ),
                         value = display.systemIconPosition.displayName(context),
                         isFocused = isFocused(item),
-                        onClick = { viewModel.cycleSystemIconPosition() },
-                        onPrev = { viewModel.cycleSystemIconPosition(-1) },
                         options = remember(context) { SystemIconPosition.CORNERS.map { it.displayName(context) } },
                         onSelect = { index ->
                             val currentIndex = SystemIconPosition.CORNERS
@@ -434,8 +428,6 @@ fun BoxArtSection(
                         title = stringResource(item.labelRes),
                         value = display.boxArtGlowStrength.displayName(context),
                         isFocused = isFocused(item),
-                        onClick = { viewModel.cycleBoxArtGlowStrength() },
-                        onPrev = { viewModel.cycleBoxArtGlowStrength(-1) },
                         options = remember(context) { BoxArtGlowStrength.entries.map { it.displayName(context) } },
                         onSelect = { viewModel.cycleBoxArtGlowStrength(it - display.boxArtGlowStrength.ordinal) },
                         pickerRequestToken = pickerToken(item)
@@ -453,8 +445,6 @@ fun BoxArtSection(
                         title = stringResource(item.labelRes),
                         value = display.boxArtInnerEffect.displayName(context),
                         isFocused = isFocused(item),
-                        onClick = { viewModel.cycleBoxArtInnerEffect() },
-                        onPrev = { viewModel.cycleBoxArtInnerEffect(-1) },
                         options = remember(context) { BoxArtInnerEffect.entries.map { it.displayName(context) } },
                         onSelect = { viewModel.cycleBoxArtInnerEffect(it - display.boxArtInnerEffect.ordinal) },
                         pickerRequestToken = pickerToken(item)
@@ -757,8 +747,6 @@ private fun GradientTuningCycle(
         title = title,
         value = value,
         isFocused = isFocused,
-        onClick = { onCycle(1) },
-        onPrev = { onCycle(-1) },
         options = options,
         onSelect = { onCycle(it - currentIndex) },
         pickerRequestToken = pickerRequestToken

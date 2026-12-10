@@ -33,6 +33,10 @@ import com.nendo.argosy.data.model.RootScriptResult
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.ModalInputEffect
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.RestartAlt
 import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.primitives.Overlay
 import com.nendo.argosy.ui.screens.settings.RootScriptDialogState
@@ -159,11 +163,13 @@ fun RootScriptDialog(
                 ) {
                     ActionButton(
                         label = stringResource(R.string.settings_root_script_backup_cancel_button),
+                        icon = Icons.Default.Close,
                         onClick = onDismiss,
                         focused = state.focusIndex == RootScriptDialogState.ConfirmBackup.CANCEL_FOCUS
                     )
                     ActionButton(
                         label = stringResource(R.string.settings_root_script_backup_continue_button),
+                        icon = Icons.AutoMirrored.Filled.ArrowForward,
                         onClick = onConfirmBackup,
                         primary = true,
                         focused = state.focusIndex == RootScriptDialogState.ConfirmBackup.CONTINUE_FOCUS
@@ -181,6 +187,7 @@ fun RootScriptDialog(
                 ) {
                     ActionButton(
                         label = stringResource(R.string.settings_systemize_dialog_close_button),
+                        icon = Icons.Default.Close,
                         onClick = onDismiss,
                         primary = !state.offersReboot,
                         focused = state.focusIndex != REBOOT_FOCUS_INDEX || !state.offersReboot
@@ -188,6 +195,7 @@ fun RootScriptDialog(
                     if (state.offersReboot) {
                         ActionButton(
                             label = stringResource(R.string.settings_root_script_dialog_reboot_button),
+                            icon = Icons.Default.RestartAlt,
                             onClick = onReboot,
                             primary = true,
                             focused = state.focusIndex == REBOOT_FOCUS_INDEX

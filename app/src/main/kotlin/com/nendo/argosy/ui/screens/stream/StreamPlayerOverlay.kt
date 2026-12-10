@@ -17,15 +17,24 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.nendo.argosy.ui.primitives.BusyIndicator
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ExitToApp
+import androidx.compose.material.icons.filled.Album
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.PowerSettingsNew
+import androidx.compose.material.icons.filled.Restore
+import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.R
-import com.nendo.argosy.ui.primitives.ModalActionButton
+import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.util.clickableNoFocus
@@ -63,10 +72,9 @@ fun StreamPlayerOverlay(
                 }
             }
             Spacer(Modifier.height(Dimens.spacingLg))
-            ModalActionButton(
+            ActionButton(
                 label = stringResource(R.string.stream_player_cancel),
-                tint = theme.accent,
-                restLabelColor = theme.textPrimary,
+                icon = Icons.Default.Close,
                 focused = true,
                 onClick = onLeave
             )
@@ -82,10 +90,9 @@ fun StreamPlayerOverlay(
                 color = theme.textPrimary
             )
             Spacer(Modifier.height(Dimens.spacingLg))
-            ModalActionButton(
+            ActionButton(
                 label = stringResource(R.string.stream_player_close),
-                tint = theme.accent,
-                restLabelColor = theme.textPrimary,
+                icon = Icons.Default.Close,
                 focused = true,
                 onClick = onLeave
             )
@@ -138,10 +145,10 @@ private fun ControlsPanel(
             Spacer(Modifier.height(Dimens.spacingMd))
             LazyColumn(verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)) {
                 items(state.rows, key = { it.name }) { row ->
-                    ModalActionButton(
+                    ActionButton(
                         label = stringResource(row.labelRes()),
-                        tint = if (row == StreamControlRow.SAVE_AND_EXIT) theme.statusCritical else theme.accent,
-                        restLabelColor = theme.textPrimary,
+                        icon = row.icon(),
+                        destructive = row == StreamControlRow.SAVE_AND_EXIT,
                         focused = state.focusedRow == row,
                         onClick = { onRow(row) },
                         modifier = Modifier.fillMaxWidth()
@@ -154,6 +161,15 @@ private fun ControlsPanel(
             }
         }
     }
+}
+
+private fun StreamControlRow.icon(): ImageVector = when (this) {
+    StreamControlRow.RESUME -> Icons.Default.PlayArrow
+    StreamControlRow.SAVE_STATE -> Icons.Default.Save
+    StreamControlRow.LOAD_STATE -> Icons.Default.Restore
+    StreamControlRow.NEXT_DISC -> Icons.Default.Album
+    StreamControlRow.SAVE_AND_EXIT -> Icons.Default.PowerSettingsNew
+    StreamControlRow.LEAVE -> Icons.AutoMirrored.Filled.ExitToApp
 }
 
 private fun StreamControlRow.labelRes(): Int = when (this) {

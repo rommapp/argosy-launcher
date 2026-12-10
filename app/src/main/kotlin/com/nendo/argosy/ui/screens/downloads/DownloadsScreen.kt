@@ -27,10 +27,16 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FolderZip
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.DriveFileMove
 import androidx.compose.material.icons.filled.Error
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Icon
@@ -177,6 +183,7 @@ fun DownloadsScreen(
                 {
                     ActionButton(
                         label = stringResource(R.string.downloads_action_start_all),
+                        icon = Icons.Default.PlayArrow,
                         onClick = viewModel::startAllPaused
                     )
                 }
@@ -250,6 +257,7 @@ fun DownloadsScreen(
                             {
                                 ActionButton(
                                     label = stringResource(R.string.downloads_action_clear_finished),
+                                    icon = Icons.Default.DeleteSweep,
                                     onClick = viewModel::clearFinished
                                 )
                             }
@@ -418,21 +426,49 @@ private fun DownloadControlStrip(
 ) {
     when {
         uiState.isFocusedItemFailed -> {
-            ActionButton(label = stringResource(R.string.downloads_action_retry), onClick = onRetry, primary = true)
-            ActionButton(label = stringResource(R.string.downloads_action_remove), onClick = onRemove)
+            ActionButton(
+                label = stringResource(R.string.downloads_action_retry),
+                icon = Icons.Default.Refresh,
+                onClick = onRetry,
+                primary = true
+            )
+            ActionButton(
+                label = stringResource(R.string.downloads_action_remove),
+                icon = Icons.Default.Delete,
+                onClick = onRemove
+            )
         }
         uiState.canRemove -> {
             if (uiState.canView) {
-                ActionButton(label = stringResource(R.string.downloads_action_view), onClick = onView, primary = true)
+                ActionButton(
+                    label = stringResource(R.string.downloads_action_view),
+                    icon = Icons.Default.Info,
+                    onClick = onView,
+                    primary = true
+                )
             }
-            ActionButton(label = stringResource(R.string.downloads_action_remove), onClick = onRemove)
+            ActionButton(
+                label = stringResource(R.string.downloads_action_remove),
+                icon = Icons.Default.Delete,
+                onClick = onRemove
+            )
         }
         else -> {
             if (uiState.canToggle) {
-                ActionButton(label = stringResource(uiState.toggleLabelRes), onClick = onToggle, primary = true)
+                val pauses = uiState.toggleLabelRes == R.string.downloads_action_pause
+                ActionButton(
+                    label = stringResource(uiState.toggleLabelRes),
+                    icon = if (pauses) Icons.Default.Pause else Icons.Default.PlayArrow,
+                    onClick = onToggle,
+                    primary = true
+                )
             }
             if (uiState.canCancel) {
-                ActionButton(label = stringResource(R.string.downloads_action_cancel), onClick = onCancel)
+                ActionButton(
+                    label = stringResource(R.string.downloads_action_cancel),
+                    icon = Icons.Default.Close,
+                    onClick = onCancel
+                )
             }
         }
     }

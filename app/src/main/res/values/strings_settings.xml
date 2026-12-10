@@ -637,6 +637,16 @@
     <string name="settings_navigation_combo_quick_settings">Quick Settings</string>
     <!-- Value of those rows: that press does nothing. Pronoun standing for no action. -->
     <string name="settings_navigation_combo_none">None</string>
+    <!-- Row title: what pressing the confirm button does while a game is highlighted in a list or
+         grid. "Confirm" names the button's role, not a letter printed on it. -->
+    <string name="settings_navigation_game_confirm_title">Confirm on a Game</string>
+    <!-- Second line of that row. "It" is the confirm button; "the other action" is whichever of
+         the row's two values is not chosen. -->
+    <string name="settings_navigation_game_confirm_subtitle">Holding it on a gamepad runs the other action</string>
+    <!-- Value of that row: the press starts the game. Verb. -->
+    <string name="settings_navigation_game_confirm_play">Play</string>
+    <!-- Value of that row: the press opens the game's details page. Noun. -->
+    <string name="settings_navigation_game_confirm_details">Details</string>
     <!-- Row title, shown on devices with two screens. Noun phrase: trading which screen shows
          the menus and which shows the artwork. -->
     <string name="settings_navigation_select_swap_title">Screen Swap</string>

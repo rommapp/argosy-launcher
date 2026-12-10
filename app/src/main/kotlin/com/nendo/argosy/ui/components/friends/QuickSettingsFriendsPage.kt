@@ -34,6 +34,7 @@ import com.nendo.argosy.R
 import com.nendo.argosy.data.social.Friend
 import com.nendo.argosy.data.social.PresenceStatus
 import com.nendo.argosy.data.social.SocialUser
+import com.nendo.argosy.ui.components.LocalQuickPanelRowsFocused
 import com.nendo.argosy.ui.components.QuickRowFrame
 import com.nendo.argosy.ui.components.quickPanelHeaderPadding
 import com.nendo.argosy.ui.primitives.GroupHeader
@@ -46,6 +47,7 @@ import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.generated.ColorTokens
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.reducedMotion
+import com.nendo.argosy.ui.util.scrollEdgeFade
 
 @Composable
 fun QuickSettingsFriendsPage(
@@ -59,6 +61,7 @@ fun QuickSettingsFriendsPage(
     val rows = remember(showQuayPass, state) { quickFriendsRows(showQuayPass, state) }
     val listState = rememberLazyListState()
     val reduced = reducedMotion()
+    val rowsFocused = LocalQuickPanelRowsFocused.current
 
     LaunchedEffect(state.focusIndex, rows.size) {
         if (state.focusIndex in rows.indices) listState.animateScrollToItemCentered(state.focusIndex, reduced)
@@ -70,9 +73,10 @@ fun QuickSettingsFriendsPage(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
+                .scrollEdgeFade(listState)
         ) {
             items(rows.size, key = { rows[it].key }) { index ->
-                val isFocused = index == state.focusIndex
+                val isFocused = rowsFocused && index == state.focusIndex
                 when (val row = rows[index]) {
                     QuickFriendsRow.Profile -> state.localUser?.let { user ->
                         ProfileBlock(

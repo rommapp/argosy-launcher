@@ -68,8 +68,7 @@ internal class BoxArtSectionInput(
                 direction,
                 viewModel::setGradientPreset
             )
-            BoxArtItem.GradientAdvanced ->
-                return toggleLeftRight(direction, display.gradientAdvancedMode) { viewModel.toggleGradientAdvancedMode() }
+            BoxArtItem.GradientAdvanced -> return InputResult.UNHANDLED
             BoxArtItem.SampleGrid -> viewModel.cycleGradientSampleGrid(direction)
             BoxArtItem.SampleRadius -> viewModel.cycleGradientRadius(direction)
             BoxArtItem.MinSaturation -> viewModel.cycleGradientMinSaturation(direction)

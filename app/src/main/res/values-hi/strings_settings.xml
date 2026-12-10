@@ -278,6 +278,10 @@
     <string name="settings_navigation_combo_quick_menu">क्विक मेनू</string>
     <string name="settings_navigation_combo_quick_settings">क्विक सेटिंग्स</string>
     <string name="settings_navigation_combo_none">कुछ नहीं</string>
+    <string name="settings_navigation_game_confirm_title">गेम पर पुष्टि</string>
+    <string name="settings_navigation_game_confirm_subtitle">गेमपैड पर दबाए रखने से दूसरी क्रिया चलती है</string>
+    <string name="settings_navigation_game_confirm_play">खेलें</string>
+    <string name="settings_navigation_game_confirm_details">विवरण</string>
     <string name="settings_navigation_select_swap_title">स्क्रीन बदलना</string>
     <string name="settings_navigation_select_swap_subtitle">चुनें कि Select दबाने या दबाए रखने से स्क्रीन बदलें</string>
     <string name="settings_navigation_select_swap_hold">Select दबाए रखें</string>

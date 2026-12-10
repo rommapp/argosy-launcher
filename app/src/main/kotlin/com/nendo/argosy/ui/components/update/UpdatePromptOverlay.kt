@@ -12,6 +12,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,6 +32,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -189,6 +194,7 @@ private fun UpdatePromptContent(
             UpdatePromptAction.entries.forEach { action ->
                 ActionButton(
                     label = stringResource(action.labelRes),
+                    icon = action.icon,
                     onClick = { onAction(action) },
                     focused = state.focusedAction == action,
                     primary = action == UpdatePromptAction.INSTALL,
@@ -204,4 +210,11 @@ private val UpdatePromptAction.labelRes: Int
         UpdatePromptAction.INSTALL -> R.string.update_prompt_action_install
         UpdatePromptAction.SKIP -> R.string.update_prompt_action_skip
         UpdatePromptAction.LATER -> R.string.update_prompt_action_later
+    }
+
+private val UpdatePromptAction.icon: ImageVector
+    get() = when (this) {
+        UpdatePromptAction.INSTALL -> Icons.Default.SystemUpdate
+        UpdatePromptAction.SKIP -> Icons.AutoMirrored.Filled.ArrowForward
+        UpdatePromptAction.LATER -> Icons.Default.Close
     }

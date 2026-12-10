@@ -34,7 +34,7 @@ import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.ModalInputEffect
 import com.nendo.argosy.ui.primitives.Overlay
-import com.nendo.argosy.ui.screens.gamedetail.components.OptionItem
+import com.nendo.argosy.ui.primitives.OptionItem
 import com.nendo.argosy.ui.screens.media.MediaMenuAction
 import com.nendo.argosy.ui.screens.media.MediaMenuState
 import com.nendo.argosy.ui.theme.Dimens

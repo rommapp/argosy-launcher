@@ -20,6 +20,7 @@ import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.R
 import com.nendo.argosy.domain.model.ArgosyPermission
 import com.nendo.argosy.data.preferences.ControlsPreferences
+import com.nendo.argosy.data.preferences.GameConfirmAction
 import com.nendo.argosy.data.preferences.MenuWrapMode
 import com.nendo.argosy.data.preferences.SelectSwapMode
 import com.nendo.argosy.hardware.SystemHotkeyAction
@@ -101,6 +102,8 @@ internal sealed class NavigationItem(
         visibleWhen = { it.hapticEnabled }
     )
 
+    data object GameConfirm :
+        Row("gameConfirm", "menus", R.string.settings_navigation_game_confirm_title)
     data object MenuWrap : Row("menuWrap", "menus", R.string.settings_navigation_menu_wrap_title)
     data object SelectLCombo :
         Row("selectLCombo", "menus", R.string.settings_navigation_select_l_combo_title)
@@ -191,7 +194,7 @@ internal sealed class NavigationItem(
                 FeedbackSpacer, FeedbackHeader,
                 HapticFeedback, VibrationStrength,
                 MenusSpacer, MenusHeader,
-                MenuWrap, SelectLCombo, SelectRCombo, SelectSwap,
+                GameConfirm, MenuWrap, SelectLCombo, SelectRCombo, SelectSwap,
                 NavBarSpacer, NavBarHeader,
                 QuickNavigation, NavBarAutoHide, NavBarPages,
                 ShortcutsSpacer, ShortcutsHeader,
@@ -378,6 +381,15 @@ fun NavigationSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                         if (it < 0) -ControlsPreferences.HAPTIC_STRENGTH_STEP else ControlsPreferences.HAPTIC_STRENGTH_STEP
                     )
                 }
+            )
+
+            is NavigationItem.GameConfirm -> SegmentedPreference(
+                title = stringResource(item.labelRes),
+                subtitle = stringResource(R.string.settings_navigation_game_confirm_subtitle),
+                options = GameConfirmAction.entries.map { stringResource(it.labelRes) },
+                selectedIndex = GameConfirmAction.entries.indexOf(controls.gameConfirmAction),
+                isFocused = isFocused(item),
+                onSelect = { viewModel.setGameConfirmAction(GameConfirmAction.entries[it]) }
             )
 
             is NavigationItem.MenuWrap -> SegmentedPreference(

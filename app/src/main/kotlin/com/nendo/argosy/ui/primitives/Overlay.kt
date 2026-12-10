@@ -31,7 +31,9 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.takeOrElse
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.ui.components.LocalBackdropShade
 import com.nendo.argosy.ui.components.Scrim
@@ -49,17 +51,26 @@ import com.nendo.argosy.ui.util.clickableNoFocus
 
 /**
  * What an overlay holds, which sets its container. [List] is a list of choices or actions and
- * draws as a centred modal. [Rich] is mixed controls or media and draws as a drawer on the end
- * edge, or full screen when it wants more than the drawer share of the width. [Takeover] is
- * always full screen.
+ * draws as a centred modal. [Rich] is mixed controls or media and draws as a drawer on an
+ * [OverlayEdge], or full screen when it wants more than the drawer share of the width.
+ * [Takeover] is always full screen. [Drawer] is a system overlay, a drawer at every width.
  */
-enum class OverlayTier { List, Rich, Takeover }
+enum class OverlayTier { List, Rich, Takeover, Drawer }
+
+/**
+ * The edge a drawer overlay sits on and enters from.
+ */
+enum class OverlayEdge { Start, End }
 
 internal enum class OverlayPlacement { Modal, Drawer, Takeover }
+
+internal fun drawerEnterDirection(edge: OverlayEdge, rtl: Boolean): Float =
+    if ((edge == OverlayEdge.End) != rtl) 1f else -1f
 
 internal fun overlayPlacement(tier: OverlayTier, wanted: Dp, available: Dp): OverlayPlacement = when (tier) {
     OverlayTier.List -> OverlayPlacement.Modal
     OverlayTier.Takeover -> OverlayPlacement.Takeover
+    OverlayTier.Drawer -> OverlayPlacement.Drawer
     OverlayTier.Rich ->
         if (wanted <= available * ComponentDefaults.Overlay.drawerMaxWidthRatio) {
             OverlayPlacement.Drawer
@@ -136,8 +147,9 @@ fun OverlayPanel(
 /**
  * The overlay container every modal, drawer panel and takeover draws in. [tier] picks the
  * container and [maxWidth] is the width the content wants: the cap of a modal, the width of a
- * drawer. A modal is capped at a share of the screen height unless [fillHeight]. It marks modal
- * presence while [visible] and captures no input; the caller pairs it with a modal input handler.
+ * drawer, which sits on [edge]. A modal is capped at a share of the screen height unless
+ * [fillHeight]. It marks modal presence while [visible] unless [marksModalPresence] is off, and
+ * captures no input; the caller pairs it with an input handler.
  */
 @Composable
 fun Overlay(
@@ -149,9 +161,11 @@ fun Overlay(
     fillHeight: Boolean = false,
     dim: Boolean = true,
     contentPadding: PaddingValues = PaddingValues(),
+    edge: OverlayEdge = OverlayEdge.End,
+    marksModalPresence: Boolean = true,
     content: @Composable BoxScope.() -> Unit,
 ) {
-    if (visible) ModalPresenceEffect()
+    if (visible && marksModalPresence) ModalPresenceEffect()
     var entered by remember { mutableStateOf(false) }
     LaunchedEffect(visible) { entered = visible }
     val shown = visible && entered
@@ -170,6 +184,7 @@ fun Overlay(
     val wanted = maxWidth
     val overModal = opensOverModal()
     val fullDim = overlayDim(LocalArgosyTheme.current.isDark, overModal)
+    val enterDirection = drawerEnterDirection(edge, LocalLayoutDirection.current == LayoutDirection.Rtl)
     OverlayBackdrop(
         onDismiss = onDismiss.takeIf { visible },
         modifier = modifier,
@@ -190,7 +205,7 @@ fun Overlay(
                     }
                 )
             OverlayPlacement.Drawer -> Modifier
-                .align(Alignment.CenterEnd)
+                .align(if (edge == OverlayEdge.Start) Alignment.CenterStart else Alignment.CenterEnd)
                 .width(wanted)
                 .fillMaxHeight()
             OverlayPlacement.Takeover -> Modifier.fillMaxSize()
@@ -204,7 +219,8 @@ fun Overlay(
                         OverlayPlacement.Modal ->
                             translationY = travel * ComponentDefaults.Overlay.modalEnterOffsetDp.dp.toPx()
                         OverlayPlacement.Drawer ->
-                            translationX = travel * ComponentDefaults.Overlay.drawerEnterOffsetDp.dp.toPx()
+                            translationX = enterDirection * travel *
+                                ComponentDefaults.Overlay.drawerEnterOffsetDp.dp.toPx()
                         OverlayPlacement.Takeover -> Unit
                     }
                 }

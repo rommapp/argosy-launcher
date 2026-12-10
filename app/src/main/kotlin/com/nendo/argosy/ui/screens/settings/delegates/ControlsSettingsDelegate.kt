@@ -7,6 +7,7 @@ import com.nendo.argosy.data.preferences.ActiveControllerProfile
 import com.nendo.argosy.data.preferences.ActiveControllerProfiles
 import com.nendo.argosy.data.preferences.ControlsPreferences
 import com.nendo.argosy.data.preferences.MenuWrapMode
+import com.nendo.argosy.data.preferences.GameConfirmAction
 import com.nendo.argosy.data.preferences.SelectSwapMode
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
@@ -214,6 +215,13 @@ class ControlsSettingsDelegate @Inject constructor(
         scope.launch {
             preferencesRepository.setSelectSwapMode(mode)
             _state.update { it.copy(selectSwapMode = mode) }
+        }
+    }
+
+    fun setGameConfirmAction(scope: CoroutineScope, action: GameConfirmAction) {
+        scope.launch {
+            preferencesRepository.setGameConfirmAction(action)
+            _state.update { it.copy(gameConfirmAction = action) }
         }
     }
 

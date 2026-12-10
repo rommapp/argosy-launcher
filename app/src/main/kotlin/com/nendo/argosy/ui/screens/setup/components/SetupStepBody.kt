@@ -302,7 +302,14 @@ private fun SetupActionRow(
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd),
         ) {
             actions.asReversed().forEach { (index, action) ->
-                SetupActionButton(action, onClick = { onAction(index) }, modifier = Modifier.fillMaxWidth())
+                ActionButton(
+                    label = setupActionLabel(action),
+                    icon = action.icon,
+                    onClick = { onAction(index) },
+                    modifier = Modifier.fillMaxWidth(),
+                    focused = action.focused,
+                    primary = action.primary,
+                )
             }
         }
     } else {
@@ -313,25 +320,25 @@ private fun SetupActionRow(
             horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd, Alignment.End),
         ) {
             actions.forEach { (index, action) ->
-                SetupActionButton(action, onClick = { onAction(index) })
+                ActionButton(
+                    label = setupActionLabel(action),
+                    icon = action.icon,
+                    onClick = { onAction(index) },
+                    focused = action.focused,
+                    primary = action.primary,
+                )
             }
         }
     }
 }
 
 @Composable
-private fun SetupActionButton(action: SetupAction, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun setupActionLabel(action: SetupAction): String {
     val count = action.labelCount
     val arg = action.labelArg
-    ActionButton(
-        label = when {
-            count != null -> stringResource(action.label, count)
-            arg != null -> stringResource(action.label, arg)
-            else -> stringResource(action.label)
-        },
-        onClick = onClick,
-        modifier = modifier,
-        focused = action.focused,
-        primary = action.primary,
-    )
+    return when {
+        count != null -> stringResource(action.label, count)
+        arg != null -> stringResource(action.label, arg)
+        else -> stringResource(action.label)
+    }
 }

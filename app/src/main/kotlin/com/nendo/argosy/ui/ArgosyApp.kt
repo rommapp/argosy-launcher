@@ -18,10 +18,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalNavigationDrawer
-import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -31,7 +28,6 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -46,6 +42,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import android.content.Intent
 import com.nendo.argosy.ui.util.doubleTapNoFocus
 import com.nendo.argosy.ui.util.launcherContent
+import com.nendo.argosy.ui.util.swipeFromStartEdge
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -136,7 +133,6 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
 private const val KEY_SINK_RECLAIM_GRACE_MS = 250L
@@ -181,7 +177,6 @@ fun ArgosyApp(
     val netplayInviteFocusIndex by viewModel.netplayInviteFocusIndex.collectAsState()
     val netplayJoinState by viewModel.netplayJoinState.collectAsState()
     val navRingState by viewModel.navRingState.collectAsState()
-    val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val activity = context as? com.nendo.argosy.ArgosyActivity
     val dsm = remember { com.nendo.argosy.DualScreenManagerHolder.instance }
@@ -355,10 +350,6 @@ fun ArgosyApp(
         }
     }
 
-    val drawerState = rememberDrawerState(
-        initialValue = DrawerValue.Closed
-    )
-
     val inputDispatcher = remember {
         InputDispatcher(
             hapticManager = viewModel.hapticManager,
@@ -451,7 +442,6 @@ fun ArgosyApp(
             onNavigate = { route ->
                 inputDispatcher.unsubscribeDrawer()
                 viewModel.setDrawerOpen(false)
-                scope.launch { drawerState.close() }
                 navigateFromDrawer(route)
             },
             onDismiss = {
@@ -563,7 +553,7 @@ fun ArgosyApp(
                     onOpenNowPlaying = { openQuickRoute(Screen.NowPlaying.route) }
                 )
             ),
-            activePage = { viewModel.quickSettings.activePage() }
+            controller = viewModel.quickSettings
         )
     }
 
@@ -883,15 +873,6 @@ fun ArgosyApp(
         }
     }
 
-    LaunchedEffect(isDrawerOpen, menuOnPresentation) {
-        val drawsHere = isDrawerOpen && !menuOnPresentation
-        if (drawsHere && !drawerState.isOpen) {
-            drawerState.open()
-        } else if (!drawsHere && drawerState.isOpen) {
-            drawerState.close()
-        }
-    }
-
     val notifyOverlayClosed: () -> Unit = remember {
         {
             if (dsm != null && dsm.isOverlayFocused) {
@@ -959,13 +940,6 @@ fun ArgosyApp(
                 }
             }
             wasVisible = state.isVisible
-        }
-    }
-
-    LaunchedEffect(drawerState.isOpen) {
-        if (!drawerState.isOpen && isDrawerOpen) {
-            inputDispatcher.unsubscribeDrawer()
-            viewModel.setDrawerOpen(false)
         }
     }
 
@@ -1164,7 +1138,6 @@ fun ArgosyApp(
             return@CompositionLocalProvider
         }
 
-        val scrimColor = com.nendo.argosy.ui.components.mainDrawerScrimColor()
         val lastUserActivityAtMs by (
             dsm?.lastUserActivityAtMs
                 ?: remember { kotlinx.coroutines.flow.MutableStateFlow(0L) }
@@ -1254,8 +1227,8 @@ fun ArgosyApp(
                  * connected. The window inset is not trusted for this: it reads zero here even
                  * with the keyboard on screen, which is what made every text field unusable.
                  */
-                LaunchedEffect(keySinkFocused, drawerState.isOpen, setupActive) {
-                    if (!keySinkFocused && !drawerState.isOpen) {
+                LaunchedEffect(keySinkFocused, setupActive) {
+                    if (!keySinkFocused) {
                         delay(KEY_SINK_RECLAIM_GRACE_MS)
                         if (imeManager?.isAcceptingText == true) return@LaunchedEffect
                         rootFocusRequester.requestFocus()
@@ -1271,12 +1244,9 @@ fun ArgosyApp(
                     imeManager?.toggleSoftInput(android.view.inputmethod.InputMethodManager.SHOW_FORCED, 0)
                 }
 
-                var drawerWidthPx by remember { mutableStateOf(0f) }
-
                 val navigateFromMainDrawer: (String) -> Unit = { route ->
                     inputDispatcher.unsubscribeDrawer()
                     viewModel.setDrawerOpen(false)
-                    scope.launch { drawerState.close() }
                     navigateFromDrawer(route)
                 }
 
@@ -1293,51 +1263,25 @@ fun ArgosyApp(
                     )
                 }
 
-                ModalNavigationDrawer(
-                drawerState = drawerState,
-                gesturesEnabled = !setupActive && !menuOnPresentation,
-                scrimColor = scrimColor,
-                drawerContent = {
-                    val drawerOpenFraction by remember(drawerState) {
-                        derivedStateOf {
-                            val offset = drawerState.currentOffset
-                            val width = drawerWidthPx
-                            if (offset.isNaN() || width <= 0f) 0f else (1f + offset / width).coerceIn(0f, 1f)
-                        }
-                    }
-                    val drawerShade = scrimColor.copy(alpha = scrimColor.alpha * drawerOpenFraction)
-                    CompositionLocalProvider(
-                        com.nendo.argosy.ui.components.LocalBackdropShade provides drawerShade
-                    ) {
-                        MainDrawer(
-                            items = viewModel.drawerItems,
-                            currentRoute = currentRoute,
-                            drawerState = drawerUiState,
-                            isOpen = isDrawerOpen && !menuOnPresentation,
-                            onNavigate = navigateFromMainDrawer,
-                            modifier = Modifier.onSizeChanged { drawerWidthPx = it.width.toFloat() }
+                val drawerDrawsHere = isDrawerOpen && !menuOnPresentation
+                val motionTier = com.nendo.argosy.ui.theme.LocalMotionTier.current
+                val drawerBlur by androidx.compose.animation.core.animateDpAsState(
+                    targetValue = if (drawerDrawsHere) {
+                        Motion.tierModalBlur(
+                            motionTier,
+                            com.nendo.argosy.ui.theme.generated.ComponentDefaults.Overlay.dimBlurDp.dp
                         )
-                    }
-                }
-            ) {
-                val drawerBlurProgress by remember(drawerState) {
-                    derivedStateOf {
-                        val offset = drawerState.currentOffset
-                        val width = drawerWidthPx
-                        if (offset.isNaN() || width <= 0f) {
-                            0f
-                        } else {
-                            (1f + offset / width).coerceIn(0f, 1f)
-                        }
-                    }
-                }
-                val drawerBlurRadius = Motion.tierModalBlur(
-                    com.nendo.argosy.ui.theme.LocalMotionTier.current,
-                    Motion.blurRadiusDrawer
+                    } else {
+                        0.dp
+                    },
+                    animationSpec = androidx.compose.animation.core.tween(
+                        com.nendo.argosy.ui.theme.generated.ComponentDefaults.Overlay.fadeMs
+                    ),
+                    label = "drawerBlur"
                 )
-                val drawerBlur = (drawerBlurProgress * drawerBlurRadius.value).dp
+                val quickMenuBlurRadius = Motion.tierModalBlur(motionTier, Motion.blurRadiusDrawer)
                 val quickMenuBlur by androidx.compose.animation.core.animateDpAsState(
-                    targetValue = if (quickMenuState.isVisible) drawerBlurRadius else 0.dp,
+                    targetValue = if (quickMenuState.isVisible) quickMenuBlurRadius else 0.dp,
                     animationSpec = androidx.compose.animation.core.tween(Motion.durationSlide),
                     label = "quickMenuBlur"
                 )
@@ -1346,7 +1290,19 @@ fun ArgosyApp(
                 val contentBlur = maxOf(drawerBlur, quickMenuBlur, launchRecapBlur, monthlyRecapBlur)
 
                 BoxWithConstraints(
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .swipeFromStartEdge(
+                            enabled = !setupActive &&
+                                !menuOnPresentation &&
+                                !isDrawerOpen &&
+                                !isQuickSettingsOpen &&
+                                !quickMenuState.isVisible &&
+                                !hasCapturingOverlay,
+                            edgeWidth = com.nendo.argosy.ui.theme.generated.ComponentDefaults.NavDrawer.edgeSwipeWidthDp.dp,
+                            commit = com.nendo.argosy.ui.theme.generated.ComponentDefaults.NavDrawer.swipeCommitDp.dp,
+                            onSwipe = openDrawer
+                        )
                 ) {
                     val monthlyRecapShowing = com.nendo.argosy.ui.components.recap.monthlyRecapShowing()
                     val density = LocalDensity.current
@@ -1409,7 +1365,15 @@ fun ArgosyApp(
                         badgeFor = drawerUiState::badgeCountFor
                     )
                 }
-            }
+
+                MainDrawer(
+                    items = viewModel.drawerItems,
+                    currentRoute = currentRoute,
+                    drawerState = drawerUiState,
+                    visible = drawerDrawsHere,
+                    onNavigate = navigateFromMainDrawer,
+                    onDismiss = closeDrawer
+                )
 
             com.nendo.argosy.ui.components.recap.MonthlyRecapOverlay()
 

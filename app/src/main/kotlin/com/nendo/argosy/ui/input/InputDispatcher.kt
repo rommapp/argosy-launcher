@@ -30,6 +30,13 @@ class InputDispatcher(
         var currentIsRepeat: Boolean = false
             internal set
 
+        /**
+         * Where the Confirm or held Confirm being dispatched came from. [ConfirmSource.GAMEPAD]
+         * outside a dispatch.
+         */
+        var currentConfirmSource: ConfirmSource = ConfirmSource.GAMEPAD
+            internal set
+
         fun computeWrappedIndex(
             current: Int, delta: Int, maxIndex: Int, wrapMode: MenuWrapMode
         ): Int {
@@ -191,10 +198,12 @@ class InputDispatcher(
 
         interceptHandler?.let { intercept ->
             Companion.currentIsRepeat = input.isRepeat
+            Companion.currentConfirmSource = input.confirmSource
             val intercepted = try {
                 dispatchToHandler(input.event, intercept)
             } finally {
                 Companion.currentIsRepeat = false
+                Companion.currentConfirmSource = ConfirmSource.GAMEPAD
             }
             if (intercepted.handled) {
                 pendingInput = null
@@ -216,10 +225,12 @@ class InputDispatcher(
 
         pendingInput = null
         Companion.currentIsRepeat = input.isRepeat
+        Companion.currentConfirmSource = input.confirmSource
         val result = try {
             dispatchToHandler(input.event, handler)
         } finally {
             Companion.currentIsRepeat = false
+            Companion.currentConfirmSource = ConfirmSource.GAMEPAD
         }
         playFeedback(input.event, result)
         return claimSelectOverOverlay(input.event, handler, result)

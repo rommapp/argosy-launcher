@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.MusicOff
 import androidx.compose.material3.Icon
@@ -99,6 +100,7 @@ fun MusicContentsView(
                     title = stringResource(R.string.music_library_contents_error),
                     message = null,
                     actionLabel = stringResource(R.string.music_library_error_retry),
+                    actionIcon = Icons.Default.Refresh,
                     onAction = onRetry
                 )
                 split -> SplitContentsList(

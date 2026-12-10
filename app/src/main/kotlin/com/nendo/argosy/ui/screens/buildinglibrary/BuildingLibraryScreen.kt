@@ -84,6 +84,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.input.LocalInputDispatcher
 import com.nendo.argosy.ui.navigation.Screen
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.VideoLibrary
 import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.primitives.ArgosyIndeterminateProgressBar
 import com.nendo.argosy.ui.primitives.ArgosyProgressBar
@@ -456,7 +458,8 @@ private fun BuildingLibraryInfo(
                 onClick = onBrowse,
                 focused = true,
                 primary = true,
-                glyph = InputButton.A
+                glyph = InputButton.A,
+                icon = Icons.Default.VideoLibrary
             )
         }
     }

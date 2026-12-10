@@ -152,8 +152,7 @@ internal fun adjustPresentationItem(
             .coerceIn(PRESENTATION_SCRIM_MIN, PRESENTATION_SCRIM_MAX)
     )
     PresentationItem.Art -> style.copy(art = stepEnum(style.art, direction))
-    is PresentationItem.Stat -> style.withStat(item.stat, shown = direction > 0)
-    PresentationItem.BackgroundBlur, is PresentationItem.Header -> null
+    PresentationItem.BackgroundBlur, is PresentationItem.Stat, is PresentationItem.Header -> null
 }
 
 private inline fun <reified T : Enum<T>> stepEnum(current: T, direction: Int): T {

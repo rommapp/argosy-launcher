@@ -297,6 +297,82 @@ object ComponentDefaults {
         const val dotInactiveAlpha = 0.3f
     }
 
+    object HomeCarousel {
+        const val edgeDp = 40
+        const val statusTopDp = 19
+        const val sectionTopDp = 19
+        const val sectionHeightDp = 46
+        const val sectionWidthRatio = 0.6f
+        const val sectionFadeRatio = 0.14f
+        const val sectionLabelPadHDp = 12
+        const val sectionLabelPadVDp = 7
+        const val sectionGapDp = 5
+        const val sectionMaxReach = 4
+        const val sectionSlideMs = 280
+        const val coverFocusedHeightDp = 256
+        const val coverRestingHeightDp = 159
+        const val coverGapDp = 14
+        const val coverFloorDp = 49
+        const val coverGlowReserveDp = 28
+        const val coverHeaderClearDp = 16
+        const val coverRestingAlpha = 0.55f
+        const val coverMoveMs = 260
+        const val coverEndFadeRatio = 0.12f
+        const val coverMaxAnimatedSteps = 6
+        const val rowSwapOutMs = 160
+        const val rowSwapInMs = 240
+        const val rowSwapTravelDp = 31
+        const val dataWidthRatio = 0.4f
+        const val dataTopDp = 120
+        const val titleSeriesScale = 0.53f
+        const val titleTopGapDp = 9
+        const val blockGapDp = 13
+        const val statRowGapDp = 9
+        const val statItemGapDp = 23
+        const val statIconGapDp = 8
+        const val statIconDp = 18
+        const val achievementBarWidthDp = 77
+        const val achievementBarHeightDp = 5
+        const val achievementTrackAlpha = 0.18f
+        const val summaryMaxLines = 2
+        const val textSwapMs = 280
+        const val textSwapStaggerMs = 60
+        const val textSwapOutMs = 100
+        const val textSwapTravelXDp = 23
+        const val textSwapTravelYDp = 12
+        const val artOverscanRatio = 0.06f
+        const val artFadeMs = 500
+        const val artSlideMs = 600
+        const val artTravelXDp = 38
+        const val artTravelYDp = 26
+        const val artDriftMs = 40000
+        const val artDriftScaleFrom = 1.02f
+        const val artDriftScaleTo = 1.09f
+        const val artDriftXDp = 15
+        const val artDriftYDp = 8
+        const val launchDataTravelDp = 90
+        const val launchSectionTravelDp = 64
+        const val launchRowTravelDp = 333
+        const val controlCoverHeightRatio = 0.62f
+        const val controlFloorRatio = 0.13f
+        const val controlNameBottomDp = 20
+        const val controlNameGapDp = 20
+        const val controlScrimTopAlpha = 0.84f
+        const val controlScrimBottomAlpha = 0.9f
+        val scrimTopStops = listOf(0f, 0.06f, 0.12f, 0.19f, 0.25f, 0.3f)
+        val scrimTopAlphas = listOf(0.8f, 0.52f, 0.27f, 0.1f, 0.02f, 0f)
+        val scrimSideStops = listOf(0f, 0.16f, 0.34f, 0.5f, 0.63f, 0.73f, 0.82f)
+        val scrimSideAlphas = listOf(0.86f, 0.7f, 0.47f, 0.24f, 0.09f, 0.02f, 0f)
+        val scrimBottomStops = listOf(0f, 0.1f, 0.2f, 0.32f, 0.44f, 0.55f, 0.64f, 0.72f)
+        val scrimBottomAlphas = listOf(1f, 1f, 0.88f, 0.64f, 0.38f, 0.16f, 0.04f, 0f)
+        val scrimVignetteStops = listOf(0.22f, 0.38f, 0.55f, 0.76f, 1f)
+        val scrimVignetteAlphas = listOf(0f, 0.05f, 0.18f, 0.42f, 0.8f)
+        const val scrimVignetteCenterXRatio = 0.32f
+        const val scrimVignetteCenterYRatio = 0.34f
+        const val scrimVignetteWidthRatio = 0.8f
+        const val scrimVignetteHeightRatio = 0.75f
+    }
+
     object SurfaceBackdrop {
         const val contentMaxAlpha = 0.25f
         const val wallpaperMaxAlpha = 0.5f
@@ -874,6 +950,12 @@ object ComponentDefaults {
         const val statsTileFillAlpha = 0.5f
         const val statsTempWarmC = 70
         const val statsTempHotC = 85
+        const val maxWidthRatio = 0.65f
+        const val railTopPaddingDp = 18
+        const val railItemDp = 36
+        const val railGapDp = 14
+        const val railIconDp = 19
+        const val railCurrentFillAlpha = 0.09f
     }
 
     object Connections {
@@ -984,6 +1066,14 @@ object ComponentDefaults {
         const val slideMs = 280
         const val modalEnterOffsetDp = 15
         const val drawerEnterOffsetDp = 38
+        const val dimBlurDp = 2
+    }
+
+    object NavDrawer {
+        const val badgeSizeDp = 22
+        const val badgeFillAlpha = 0.16f
+        const val edgeSwipeWidthDp = 24
+        const val swipeCommitDp = 24
     }
 
     object Notification {

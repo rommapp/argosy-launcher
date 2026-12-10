@@ -16,9 +16,13 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.ScreenRotation
+import androidx.compose.material.icons.filled.SettingsBackupRestore
 import androidx.compose.material3.Surface
+import com.nendo.argosy.ui.primitives.ActionButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
@@ -296,20 +300,32 @@ fun TouchEditorToolbar(
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            val compact = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
-            Button(onClick = onSave, contentPadding = compact) {
-                Text(stringResource(R.string.ingame_touch_editor_toolbar_save), style = TextStyle(fontSize = 12.sp))
-            }
-            OutlinedButton(onClick = onReset, contentPadding = compact) {
-                Text(stringResource(R.string.ingame_touch_editor_toolbar_reset), style = TextStyle(fontSize = 12.sp))
-            }
-            OutlinedButton(onClick = onCancel, contentPadding = compact) {
-                Text(stringResource(R.string.ingame_touch_editor_toolbar_cancel), style = TextStyle(fontSize = 12.sp))
-            }
+            ActionButton(
+                label = stringResource(R.string.ingame_touch_editor_toolbar_save),
+                icon = Icons.Default.Check,
+                onClick = onSave,
+                focused = false,
+                primary = true
+            )
+            ActionButton(
+                label = stringResource(R.string.ingame_touch_editor_toolbar_reset),
+                icon = Icons.Default.SettingsBackupRestore,
+                onClick = onReset,
+                focused = false
+            )
+            ActionButton(
+                label = stringResource(R.string.ingame_touch_editor_toolbar_cancel),
+                icon = Icons.Default.Close,
+                onClick = onCancel,
+                focused = false
+            )
             onTogglePreviewOrientation?.let {
-                OutlinedButton(onClick = it, contentPadding = compact) {
-                    Text(stringResource(R.string.ingame_touch_editor_toolbar_rotate), style = TextStyle(fontSize = 12.sp))
-                }
+                ActionButton(
+                    label = stringResource(R.string.ingame_touch_editor_toolbar_rotate),
+                    icon = Icons.Default.ScreenRotation,
+                    onClick = it,
+                    focused = false
+                )
             }
         }
     }

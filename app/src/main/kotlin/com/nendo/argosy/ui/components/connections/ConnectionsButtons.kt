@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -60,6 +61,7 @@ internal fun ForgetHoldButton(
         focused = true,
         accentColor = theme.statusCritical,
         glyph = InputButton.X,
+        icon = Icons.Default.Delete,
         modifier = Modifier
             .pointerInput(Unit) {
                 awaitEachGesture {

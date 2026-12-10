@@ -34,6 +34,8 @@ import com.nendo.argosy.ui.dualscreen.PresentOnCompanion
 import com.nendo.argosy.ui.dualscreen.PresentationSlot
 import com.nendo.argosy.ui.dualscreen.SlotOwner
 import com.nendo.argosy.ui.input.ModalInputEffect
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.primitives.ArgosyConfirmModalHost
 import com.nendo.argosy.ui.primitives.Overlay
@@ -132,6 +134,7 @@ private fun ControllerTestOverlay(open: Boolean, pad: ControllerTestPad?, tools:
                     ) {
                         ActionButton(
                             label = stringResource(R.string.about_tools_controller_close),
+                            icon = Icons.Default.Close,
                             onClick = tools::closeControllerTest
                         )
                     }
@@ -220,6 +223,7 @@ private fun DisplayInfoModal(info: DisplayInfoState?, tools: AboutToolsDelegate)
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 ActionButton(
                     label = stringResource(R.string.about_tools_display_close),
+                    icon = Icons.Default.Close,
                     onClick = tools::closeDisplayInfo
                 )
             }

@@ -27,7 +27,7 @@ import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.ui.components.EnumPickerModal
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.Modal
-import com.nendo.argosy.ui.screens.gamedetail.components.OptionItem
+import com.nendo.argosy.ui.primitives.OptionItem
 import com.nendo.argosy.ui.screens.gamedetail.delegates.PerGameSettingsRow
 import com.nendo.argosy.ui.screens.gamedetail.delegates.PerGameSettingsState
 import com.nendo.argosy.ui.screens.settings.components.PathConfigItem

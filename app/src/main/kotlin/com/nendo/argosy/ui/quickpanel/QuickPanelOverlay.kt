@@ -121,7 +121,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.draw.alpha
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.withFrameNanos
-import com.nendo.argosy.ui.theme.Motion
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -131,7 +131,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 private const val TAG = "QuickPanelOverlay"
-private val EXIT_MS = Motion.durationSlide * 2L
+private val EXIT_MS = ComponentDefaults.Overlay.slideMs.toLong()
 private const val THEME_WAIT_MS = 750L
 private const val WARM_FRAMES = 2
 
@@ -295,7 +295,7 @@ class QuickPanelOverlay @Inject constructor(
                 QuickSettingsPage.CONNECTIONS to connectionsHandler,
                 QuickSettingsPage.MUSIC to MusicPlayerInputHandler(music, onOpenRommSignIn = null)
             ),
-            activePage = { settings.activePage() }
+            controller = settings
         )
         private val shown = MutableStateFlow(false)
         private var exiting = false

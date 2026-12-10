@@ -12,7 +12,7 @@ Entry point paths are relative to `app/src/main/kotlin/com/nendo/argosy/`. Plan 
 | Home host (route `home`, layout switch, status) | `ui/screens/home/HomeScreen.kt` | `structure.md` | rebuild | |
 | Columns Home | `ui/screens/home/HomeColumnsSurface.kt` | `structure.md`, `motion.md` (Columns Home, Backdrop and orbs) | rebuild | |
 | Columns takeover | `ui/screens/home/HomeColumnsTakeover.kt` | `structure.md`, `motion.md` (Columns Home) | rebuild | |
-| Carousel Home | `ui/screens/home/HomeCarouselContent.kt` | `structure.md`, `motion.md` (the three Carousel sections) | rebuild | |
+| Carousel Home | `ui/screens/home/carousel/HomeCarouselSurface.kt` | `structure.md`, `motion.md` (the three Carousel sections) | rebuild | rebuilt, carousel cycle |
 | Games grid Home (auto grid) | `ui/components/HomeAutoGrid.kt` | `structure.md` (Games grid) | rebuild | |
 | Custom grid Home | `ui/components/HomeCustomGrid.kt` | `structure.md` (Custom grid) | rebuild | |
 | Custom grid editor, single screen | `ui/screens/home/HomeGridEditorHost.kt` | `structure.md` (Inputs and edit mode) | rebuild | |
@@ -166,13 +166,13 @@ One row per `SettingsSection` value (`ui/screens/settings/SettingsModels.kt:101`
 
 | View | Entry point | Rules in | Plan | State |
 |---|---|---|---|---|
-| Navigation drawer | `ui/components/MainDrawer.kt` | `structure.md` (Nav drawer), `motion.md` (Navigation drawer) | rebuild | |
+| Navigation drawer | `ui/components/MainDrawer.kt` | `structure.md` (Nav drawer), `motion.md` (Navigation drawer) | rebuild | rebuilt, nav drawer cycle |
 | Floating nav bar | `ui/components/FloatingNavBar.kt` | none | not reviewed | |
 | L3 menu (quick menu) shell and tab strip | `ui/quickmenu/QuickMenuOverlay.kt` | `content-in-game-and-l3-menus.md` (L3 menu) | rebuild | |
 | L3 menu, Search tab | `ui/quickmenu/components/QuickMenuSearchContent.kt` | `screens-standalone.md` (Game search), `content-in-game-and-l3-menus.md` | rebuild | |
 | L3 menu, Random tab | `ui/quickmenu/components/QuickMenuRandomContent.kt` | `content-in-game-and-l3-menus.md` (L3 menu) | rebuild | |
 | L3 menu, list tabs (Most played, Top unplayed, Recent, Favorites) | `ui/quickmenu/components/QuickMenuLists.kt` | `content-in-game-and-l3-menus.md` (L3 menu) | rebuild | |
-| Quick panel shell and Quick page | `ui/components/QuickSettingsPanel.kt` (over-app host `ui/quickpanel/QuickPanelOverlay.kt`) | `content-settings.md` (Quick panel), `containers-settings.md` (System overlays) | rebuild | |
+| Quick panel shell and Quick page | `ui/components/QuickSettingsPanel.kt` (over-app host `ui/quickpanel/QuickPanelOverlay.kt`) | `content-settings.md` (Quick panel), `containers-settings.md` (System overlays) | rebuild | rebuilt, quick panel cycle |
 | Quick panel, Friends page | `ui/components/friends/QuickSettingsFriendsPage.kt` | `content-settings.md` (Quick panel) | rebuild | |
 | Quick panel, Activity page | `ui/components/QuickActivityRows.kt` | `content-settings.md` (Quick panel) | rebuild | |
 | Quick panel, Performance page | `ui/components/QuickSettingsPanel.kt` | `content-settings.md` (Quick panel) | rebuild | |
@@ -343,7 +343,7 @@ The presentation surface is `ui/dualscreen/PresentationSlotContent.kt`, hosted b
 | Quick menu slot | `ui/quickmenu/QuickMenuPresentation.kt` | `dual-screen.md` (listed as shipped) | restyle | |
 | Now Playing stage slot | `ui/screens/nowplaying/NowPlayingStage.kt` | `dual-screen.md` (listed as shipped) | restyle | |
 | Music showcase slot | `ui/screens/music/MusicShowcase.kt` | `dual-screen.md` (listed as shipped) | restyle | |
-| Navigation menu on the presentation screen | `ui/components/MainDrawerPresentation.kt` | `dual-screen.md` (Views that stay as shipped) | restyle | |
+| Navigation menu on the presentation screen | `ui/components/MainDrawerPresentation.kt` | `dual-screen.md` (Views that stay as shipped) | restyle | restyled, nav drawer cycle |
 | App dock | `ui/components/LauncherDock.kt` | `dual-screen.md` (Views that stay as shipped) | restyle | |
 | Grid editor chrome on the other screen | `ui/dualscreen/GridEditorPresentation.kt` | `dual-screen.md` (Grid editor on two screens) | rebuild | |
 | In-game dashboard | `ui/dualscreen/dashboard/InGameDashboard.kt` | `dual-screen.md` (In-game dashboard) | rebuild | |

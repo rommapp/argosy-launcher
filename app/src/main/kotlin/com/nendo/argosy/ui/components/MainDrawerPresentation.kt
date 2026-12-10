@@ -1,15 +1,10 @@
 package com.nendo.argosy.ui.components
 
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.flowWithLifecycle
 import com.nendo.argosy.DualScreenManagerHolder
@@ -19,17 +14,11 @@ import com.nendo.argosy.ui.drawerFocusIndexOf
 import com.nendo.argosy.ui.dualscreen.PresentOnCompanion
 import com.nendo.argosy.ui.dualscreen.PresentationSlot
 import com.nendo.argosy.ui.dualscreen.SlotOwner
-import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.util.clickableNoFocus
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 
 private const val MAIN_DRAWER_SLOT_OWNER = "navigationMenu"
 private const val MAIN_DRAWER_DISMISS_TAP = -1
-
-@Composable
-internal fun mainDrawerScrimColor(): Color =
-    if (LocalArgosyTheme.current.isDark) Color.Black.copy(alpha = 0.5f) else Color.White.copy(alpha = 0.35f)
 
 /**
  * Publishes the open navigation menu to the presentation screen and runs the taps made there:
@@ -74,30 +63,21 @@ fun MainDrawerOnPresentation(
 }
 
 /**
- * The navigation menu as the presentation screen draws it: the shared [MainDrawer] over a scrim.
- * Every tap is reported through [onTap] as a drawer focus index, or as a dismissal for a tap on
- * the scrim, for the hosting launcher to run.
+ * The navigation menu as the presentation screen draws it: the shared [MainDrawer]. Every tap is
+ * reported through [onTap] as a drawer focus index, or as a dismissal for a tap or swipe beside
+ * the panel, for the hosting launcher to run.
  */
 @Composable
 fun MainDrawerPresentation(
     slot: PresentationSlot.NavigationMenu,
     onTap: (Int) -> Unit
 ) {
-    Scrim(
-        color = mainDrawerScrimColor(),
-        modifier = Modifier
-            .fillMaxSize()
-            .clickableNoFocus { onTap(MAIN_DRAWER_DISMISS_TAP) }
-    ) {
-        MainDrawer(
-            items = slot.items,
-            currentRoute = slot.currentRoute,
-            drawerState = slot.drawerState,
-            isOpen = true,
-            onNavigate = { route -> drawerFocusIndexOf(slot.items, route)?.let(onTap) },
-            modifier = Modifier
-                .align(Alignment.CenterStart)
-                .fillMaxHeight()
-        )
-    }
+    MainDrawer(
+        items = slot.items,
+        currentRoute = slot.currentRoute,
+        drawerState = slot.drawerState,
+        visible = true,
+        onNavigate = { route -> drawerFocusIndexOf(slot.items, route)?.let(onTap) },
+        onDismiss = { onTap(MAIN_DRAWER_DISMISS_TAP) }
+    )
 }

@@ -19,6 +19,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Cloud
@@ -687,18 +688,21 @@ private fun AttentionRowCard(
                 ) {
                     ActionButton(
                         label = stringResource(R.string.savesync_attention_button_keep_local),
+                        icon = Icons.Default.PhoneAndroid,
                         focused = isFocused && selectedAction == AttentionAction.KEEP_LOCAL,
                         onClick = { onActionClick(AttentionAction.KEEP_LOCAL) },
                         modifier = Modifier.weight(1f)
                     )
                     ActionButton(
                         label = stringResource(R.string.savesync_attention_button_keep_server),
+                        icon = Icons.Default.Cloud,
                         focused = isFocused && selectedAction == AttentionAction.KEEP_SERVER,
                         onClick = { onActionClick(AttentionAction.KEEP_SERVER) },
                         modifier = Modifier.weight(1f)
                     )
                     ActionButton(
                         label = stringResource(R.string.savesync_attention_button_skip),
+                        icon = Icons.AutoMirrored.Filled.ArrowForward,
                         focused = isFocused && selectedAction == AttentionAction.SKIP,
                         onClick = { onActionClick(AttentionAction.SKIP) },
                         modifier = Modifier.weight(1f)

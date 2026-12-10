@@ -288,6 +288,10 @@
     <string name="settings_navigation_combo_quick_menu">Schnellmenü</string>
     <string name="settings_navigation_combo_quick_settings">Schnelleinstellungen</string>
     <string name="settings_navigation_combo_none">Keine</string>
+    <string name="settings_navigation_game_confirm_title">Bestätigen auf einem Spiel</string>
+    <string name="settings_navigation_game_confirm_subtitle">Halten auf einem Gamepad führt die andere Aktion aus</string>
+    <string name="settings_navigation_game_confirm_play">Spielen</string>
+    <string name="settings_navigation_game_confirm_details">Details</string>
     <string name="settings_navigation_select_swap_title">Bildschirmtausch</string>
     <string name="settings_navigation_select_swap_subtitle">Wähle, ob Drücken oder Halten von Select die Bildschirme tauscht</string>
     <string name="settings_navigation_select_swap_hold">Select halten</string>

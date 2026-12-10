@@ -51,11 +51,15 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.libretro.SaveStateManager
-import com.nendo.argosy.ui.components.NavDrawerRow
 import com.nendo.argosy.ui.components.animateScrollToItemCentered
+import com.nendo.argosy.ui.primitives.ActionButton
+import com.nendo.argosy.ui.primitives.IconActionButton
+import com.nendo.argosy.ui.primitives.NavRow
+import com.nendo.argosy.ui.primitives.rowPaddingHorizontal
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.generated.ColorTokens
 import com.nendo.argosy.ui.theme.generated.DimensionTokens
@@ -521,15 +525,16 @@ private fun InGameMenuList(
                         onEntryClick = onQuickHistoryLoad
                     )
                 } else {
-                    NavDrawerRow(
+                    NavRow(
                         icon = action.icon,
                         label = label,
-                        isFocused = rowFocused,
-                        isSelected = action == openAction,
+                        focused = rowFocused,
+                        current = action == openAction,
                         onClick = onRowClick,
-                        modifier = Modifier.padding(end = Dimens.spacingMd),
+                        modifier = Modifier.padding(horizontal = rowPaddingHorizontal),
                         enabled = action != InGameMenuAction.QuickLoad,
-                        labelVisible = !collapsed
+                        labelVisible = !collapsed,
+                        minHeight = Dimens.spacingXxl
                     )
                 }
             }
@@ -682,10 +687,12 @@ fun DiscMenu(
                         } else {
                             label
                         }
-                        MenuButton(
-                            text = text,
-                            isFocused = index == focusedIndex,
-                            onClick = { onSelect(index) }
+                        ActionButton(
+                            label = text,
+                            icon = InGameMenuAction.SwapDisc.icon,
+                            focused = index == focusedIndex,
+                            onClick = { onSelect(index) },
+                            modifier = Modifier.fillMaxWidth()
                         )
                     }
                 }
@@ -754,18 +761,19 @@ private fun QuickLoadRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(end = Dimens.spacingMd),
+            .padding(horizontal = rowPaddingHorizontal),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
     ) {
-        NavDrawerRow(
+        NavRow(
             icon = InGameMenuAction.QuickLoad.icon,
             label = text,
-            isFocused = isFocused,
-            isSelected = false,
+            focused = isFocused,
+            current = false,
             onClick = onClick,
             modifier = Modifier.weight(1f),
-            labelVisible = !collapsed
+            labelVisible = !collapsed,
+            minHeight = Dimens.spacingXxl
         )
         AnimatedVisibility(
             visible = !collapsed,
@@ -778,75 +786,14 @@ private fun QuickLoadRow(
                     fadeOut(tween(Motion.durationContent))
             )
         ) {
-            QuickHistoryButton(historyFocus = historyFocus, onClick = onHistoryClick)
+            IconActionButton(
+                icon = Icons.Filled.History,
+                contentDescription = stringResource(R.string.ingame_menu_quick_save_history_action),
+                onClick = onHistoryClick,
+                focused = historyFocus == QuickHistoryFocus.BUTTON,
+                tint = LocalArgosyTheme.current.accentInk.takeIf { historyFocus == QuickHistoryFocus.STRIP }
+            )
         }
-    }
-}
-
-@Composable
-private fun QuickHistoryButton(
-    historyFocus: QuickHistoryFocus,
-    onClick: () -> Unit
-) {
-    val iconBackground = when (historyFocus) {
-        QuickHistoryFocus.BUTTON -> MaterialTheme.colorScheme.primary
-        QuickHistoryFocus.STRIP -> MaterialTheme.colorScheme.primaryContainer
-        QuickHistoryFocus.NONE -> MaterialTheme.colorScheme.surfaceVariant
-    }
-    val iconTint = when (historyFocus) {
-        QuickHistoryFocus.BUTTON -> MaterialTheme.colorScheme.onPrimary
-        QuickHistoryFocus.STRIP -> MaterialTheme.colorScheme.onPrimaryContainer
-        QuickHistoryFocus.NONE -> MaterialTheme.colorScheme.onSurfaceVariant
-    }
-    Box(
-        modifier = Modifier
-            .clip(RoundedCornerShape(Dimens.radiusControl))
-            .background(iconBackground)
-            .clickableNoFocus(onClick = onClick)
-            .padding(Dimens.spacingSm),
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(
-            imageVector = Icons.Filled.History,
-            contentDescription = stringResource(R.string.ingame_menu_quick_save_history_action),
-            tint = iconTint
-        )
-    }
-}
-
-@Composable
-private fun MenuButton(
-    text: String,
-    isFocused: Boolean,
-    onClick: () -> Unit
-) {
-    val backgroundColor = if (isFocused) {
-        MaterialTheme.colorScheme.primary
-    } else {
-        MaterialTheme.colorScheme.surfaceVariant
-    }
-
-    val textColor = if (isFocused) {
-        MaterialTheme.colorScheme.onPrimary
-    } else {
-        MaterialTheme.colorScheme.onSurfaceVariant
-    }
-
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
-            .background(backgroundColor)
-            .clickableNoFocus(onClick = onClick)
-            .padding(vertical = 12.dp, horizontal = 16.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = text,
-            color = textColor,
-            style = MaterialTheme.typography.bodyLarge,
-            fontWeight = if (isFocused) FontWeight.Bold else FontWeight.Normal
-        )
     }
 }
 

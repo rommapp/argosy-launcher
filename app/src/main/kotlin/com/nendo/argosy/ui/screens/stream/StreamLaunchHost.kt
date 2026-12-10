@@ -12,6 +12,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import com.nendo.argosy.ui.primitives.BusyIndicator
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.FileOpen
+import androidx.compose.material.icons.filled.GroupAdd
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,17 +29,20 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.R
+import com.nendo.argosy.ui.components.EnumPickerModal
 import com.nendo.argosy.ui.input.ModalInputEffect
-import com.nendo.argosy.ui.primitives.StepperControl
-import com.nendo.argosy.ui.primitives.ModalActionButton
+import com.nendo.argosy.ui.primitives.ActionButton
+import com.nendo.argosy.ui.primitives.ArgosyRow
 import com.nendo.argosy.ui.primitives.Overlay
+import com.nendo.argosy.ui.primitives.RowText
+import com.nendo.argosy.ui.primitives.RowValue
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.util.clickableNoFocus
 
 @Composable
 fun StreamLaunchHost(controller: StreamLaunchController) {
@@ -85,10 +97,9 @@ private fun StreamLaunchContent(state: StreamLaunchUiState, controller: StreamLa
             horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm, Alignment.End)
         ) {
             actions.forEach { row ->
-                ModalActionButton(
+                ActionButton(
                     label = stringResource(row.labelRes()),
-                    tint = theme.accent,
-                    restLabelColor = theme.textPrimary,
+                    icon = row.icon(),
                     focused = state.focusedRow == row,
                     onClick = {
                         controller.focusRow(row)
@@ -105,20 +116,22 @@ private fun PickBody(state: StreamLaunchUiState, controller: StreamLaunchControl
     Column(verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {
         if (state.showsStatePicker) {
             PickerRow(
+                row = StreamLaunchRow.STATE,
                 label = stringResource(R.string.stream_launch_state_label),
-                value = state.states.getOrNull(state.stateIndex)?.let { optionLabel(it, freshStart = true) }.orEmpty(),
-                focused = state.focusedRow == StreamLaunchRow.STATE,
-                onFocus = { controller.focusRow(StreamLaunchRow.STATE) },
-                onCycle = { controller.cycle(StreamLaunchRow.STATE, it) }
+                options = state.states.map { optionLabel(it, freshStart = true) },
+                selectedIndex = state.stateIndex,
+                state = state,
+                controller = controller
             )
         }
         if (state.showsSavePicker) {
             PickerRow(
+                row = StreamLaunchRow.SAVE,
                 label = stringResource(R.string.stream_launch_save_label),
-                value = state.saves.getOrNull(state.saveIndex)?.let { optionLabel(it, freshStart = false) }.orEmpty(),
-                focused = state.focusedRow == StreamLaunchRow.SAVE,
-                onFocus = { controller.focusRow(StreamLaunchRow.SAVE) },
-                onCycle = { controller.cycle(StreamLaunchRow.SAVE, it) }
+                options = state.saves.map { optionLabel(it, freshStart = false) },
+                selectedIndex = state.saveIndex,
+                state = state,
+                controller = controller
             )
         }
         if (!state.showsStatePicker && !state.showsSavePicker) {
@@ -129,36 +142,30 @@ private fun PickBody(state: StreamLaunchUiState, controller: StreamLaunchControl
 
 @Composable
 private fun PickerRow(
+    row: StreamLaunchRow,
     label: String,
-    value: String,
-    focused: Boolean,
-    onFocus: () -> Unit,
-    onCycle: (Int) -> Unit
+    options: List<String>,
+    selectedIndex: Int,
+    state: StreamLaunchUiState,
+    controller: StreamLaunchController
 ) {
-    val theme = LocalArgosyTheme.current
-    Row(
-        modifier = Modifier.fillMaxWidth().clickableNoFocus(onClick = onFocus),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyMedium,
-            color = if (focused) theme.accentInk else theme.textPrimary,
-            modifier = Modifier.weight(1f)
-        )
-        StepperControl(
-            display = value,
-            focused = focused,
-            onDecrement = {
-                onFocus()
-                onCycle(-1)
-            },
-            onIncrement = {
-                onFocus()
-                onCycle(1)
-            }
-        )
+    val focused = state.focusedRow == row
+    val open = {
+        controller.focusRow(row)
+        controller.openPicker(row)
     }
+    ArgosyRow(focused = focused, onClick = open) {
+        RowText(label = label, focused = focused, modifier = Modifier.weight(1f))
+        RowValue(text = options.getOrNull(selectedIndex).orEmpty(), focused = focused, onOpen = open)
+    }
+    EnumPickerModal(
+        title = label,
+        options = options,
+        selectedIndex = selectedIndex,
+        onSelect = { controller.select(row, it) },
+        onDismiss = { controller.closePicker() },
+        visible = state.openPicker == row && options.isNotEmpty()
+    )
 }
 
 @Composable
@@ -223,6 +230,17 @@ private fun BodyText(text: String) {
         color = LocalArgosyTheme.current.textSecondary,
         modifier = Modifier.padding(bottom = Dimens.spacingXs)
     )
+}
+
+private fun StreamLaunchRow.icon(): ImageVector = when (this) {
+    StreamLaunchRow.STATE -> Icons.Default.History
+    StreamLaunchRow.SAVE -> Icons.Default.Save
+    StreamLaunchRow.START -> Icons.Default.PlayArrow
+    StreamLaunchRow.JOIN -> Icons.Default.GroupAdd
+    StreamLaunchRow.BACK -> Icons.AutoMirrored.Filled.ArrowBack
+    StreamLaunchRow.IMPORT_CARD -> Icons.Default.FileOpen
+    StreamLaunchRow.FRESH_CARD -> Icons.Default.Add
+    StreamLaunchRow.CANCEL, StreamLaunchRow.DISMISS -> Icons.Default.Close
 }
 
 private fun StreamLaunchRow.labelRes(): Int = when (this) {

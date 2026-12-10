@@ -13,7 +13,7 @@ import com.nendo.argosy.ui.common.BuiltinCoreSummary
 import com.nendo.argosy.ui.common.builtinCoreSubtitle
 import com.nendo.argosy.ui.components.FocusedScroll
 import com.nendo.argosy.ui.components.Modal
-import com.nendo.argosy.ui.screens.gamedetail.components.OptionItem
+import com.nendo.argosy.ui.primitives.OptionItem
 
 /**
  * The row of the game's emulator picker naming [currentEmulatorName]: 0 for the platform default,

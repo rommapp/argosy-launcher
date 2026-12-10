@@ -335,6 +335,8 @@ data class HomeUiState(
     val currentRow: HomeRow = HomeRow.Continue,
     val carouselConfig: com.nendo.argosy.domain.model.CarouselConfig =
         com.nendo.argosy.domain.model.CarouselConfig(),
+    val carouselRow: com.nendo.argosy.ui.screens.home.carousel.CarouselFocusRow =
+        com.nendo.argosy.ui.screens.home.carousel.CarouselFocusRow.COVERS,
     val friendsActivity: Map<Int, List<com.nendo.argosy.data.social.FriendActivity>> = emptyMap(),
     val autoGridConfig: com.nendo.argosy.domain.model.AutoGridConfig =
         com.nendo.argosy.domain.model.AutoGridConfig(),

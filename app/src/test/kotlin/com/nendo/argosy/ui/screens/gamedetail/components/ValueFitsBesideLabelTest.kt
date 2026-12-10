@@ -1,5 +1,6 @@
 package com.nendo.argosy.ui.screens.gamedetail.components
 
+import com.nendo.argosy.ui.primitives.valueFitsBesideLabel
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test

@@ -18,6 +18,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Groups
+import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.primitives.BusyIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -123,9 +128,10 @@ fun NetplayConnectionProgressOverlay(
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 if (isTerminal) {
-                    NetplayPromptButton(
-                        text = stringResource(R.string.ingame_netplay_progress_dismiss),
-                        isFocused = true,
+                    ActionButton(
+                        label = stringResource(R.string.ingame_netplay_progress_dismiss),
+                        icon = Icons.Default.Close,
+                        focused = true,
                         onClick = { currentOnDismiss.value() }
                     )
                 }
@@ -240,15 +246,17 @@ fun NetplayHostDisconnectPrompt(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    NetplayPromptButton(
-                        text = stringResource(R.string.ingame_netplay_disconnect_keep_open),
-                        isFocused = focusedIndex == 0,
+                    ActionButton(
+                        label = stringResource(R.string.ingame_netplay_disconnect_keep_open),
+                        icon = Icons.Default.Groups,
+                        focused = focusedIndex == 0,
                         onClick = onKeepOpen,
                         modifier = Modifier.weight(1f)
                     )
-                    NetplayPromptButton(
-                        text = stringResource(R.string.ingame_netplay_disconnect_close),
-                        isFocused = focusedIndex == 1,
+                    ActionButton(
+                        label = stringResource(R.string.ingame_netplay_disconnect_close),
+                        icon = Icons.Default.Close,
+                        focused = focusedIndex == 1,
                         onClick = onCloseAndEnd,
                         modifier = Modifier.weight(1f)
                     )
@@ -332,15 +340,17 @@ fun NetplayQualityWarningPrompt(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    NetplayPromptButton(
-                        text = stringResource(R.string.ingame_netplay_quality_warning_accept),
-                        isFocused = focusedIndex == 0,
+                    ActionButton(
+                        label = stringResource(R.string.ingame_netplay_quality_warning_accept),
+                        icon = Icons.Default.Check,
+                        focused = focusedIndex == 0,
                         onClick = onAccept,
                         modifier = Modifier.weight(1f)
                     )
-                    NetplayPromptButton(
-                        text = stringResource(R.string.ingame_netplay_quality_warning_decline),
-                        isFocused = focusedIndex == 1,
+                    ActionButton(
+                        label = stringResource(R.string.ingame_netplay_quality_warning_decline),
+                        icon = Icons.Default.Close,
+                        focused = focusedIndex == 1,
                         onClick = onDecline,
                         modifier = Modifier.weight(1f)
                     )
@@ -427,9 +437,10 @@ fun NetplayFriendPickerDialog(
                         textAlign = TextAlign.Center
                     )
                     Spacer(modifier = Modifier.height(8.dp))
-                    NetplayPromptButton(
-                        text = stringResource(R.string.ingame_netplay_friend_picker_close),
-                        isFocused = true,
+                    ActionButton(
+                        label = stringResource(R.string.ingame_netplay_friend_picker_close),
+                        icon = Icons.Default.Close,
+                        focused = true,
                         onClick = onDismiss
                     )
                 } else {
@@ -533,40 +544,6 @@ private fun NetplayScrim(content: @Composable () -> Unit) {
         contentAlignment = Alignment.Center
     ) {
         content()
-    }
-}
-
-@Composable
-private fun NetplayPromptButton(
-    text: String,
-    isFocused: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val backgroundColor = if (isFocused) {
-        MaterialTheme.colorScheme.primary
-    } else {
-        MaterialTheme.colorScheme.surfaceVariant
-    }
-    val textColor = if (isFocused) {
-        MaterialTheme.colorScheme.onPrimary
-    } else {
-        MaterialTheme.colorScheme.onSurfaceVariant
-    }
-    Box(
-        modifier = modifier
-            .clip(RoundedCornerShape(8.dp))
-            .background(backgroundColor)
-            .clickableNoFocus(onClick = onClick)
-            .padding(vertical = 12.dp, horizontal = 16.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = text,
-            color = textColor,
-            style = MaterialTheme.typography.bodyLarge,
-            fontWeight = if (isFocused) FontWeight.Bold else FontWeight.Normal
-        )
     }
 }
 
@@ -770,15 +747,17 @@ fun NetplayJoinRequestDialog(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    NetplayPromptButton(
-                        text = stringResource(R.string.ingame_netplay_join_request_accept),
-                        isFocused = focusedIndex == 0,
+                    ActionButton(
+                        label = stringResource(R.string.ingame_netplay_join_request_accept),
+                        icon = Icons.Default.Check,
+                        focused = focusedIndex == 0,
                         onClick = onAccept,
                         modifier = Modifier.weight(1f)
                     )
-                    NetplayPromptButton(
-                        text = stringResource(R.string.ingame_netplay_join_request_decline),
-                        isFocused = focusedIndex == 1,
+                    ActionButton(
+                        label = stringResource(R.string.ingame_netplay_join_request_decline),
+                        icon = Icons.Default.Close,
+                        focused = focusedIndex == 1,
                         onClick = onDecline,
                         modifier = Modifier.weight(1f)
                     )

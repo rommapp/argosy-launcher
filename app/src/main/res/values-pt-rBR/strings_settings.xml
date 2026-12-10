@@ -550,6 +550,10 @@
     <string name="settings_navigation_combo_quick_settings">Configurações Rápidas</string>
     <!-- Value of those rows: that press does nothing. Pronoun standing for no action. -->
     <string name="settings_navigation_combo_none">Nenhum</string>
+    <string name="settings_navigation_game_confirm_title">Confirmar em um Jogo</string>
+    <string name="settings_navigation_game_confirm_subtitle">Segurar no controle executa a outra ação</string>
+    <string name="settings_navigation_game_confirm_play">Jogar</string>
+    <string name="settings_navigation_game_confirm_details">Detalhes</string>
     <!-- Row title, shown on devices with two screens. Noun phrase: trading which screen shows
          the menus and which shows the artwork. -->
     <string name="settings_navigation_select_swap_title">Troca de Tela</string>

@@ -200,8 +200,6 @@ fun SavesSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                         syncSettings.saveCacheLimit
                     ),
                     isFocused = isFocused(item),
-                    onClick = { viewModel.cycleSaveCacheLimit(1) },
-                    onPrev = { viewModel.cycleSaveCacheLimit(-1) },
                     options = remember(context) {
                         limits.map {
                             context.resources.getQuantityString(

@@ -280,6 +280,10 @@
     <string name="settings_navigation_combo_quick_menu">Menu rapide</string>
     <string name="settings_navigation_combo_quick_settings">Paramètres rapides</string>
     <string name="settings_navigation_combo_none">Aucun</string>
+    <string name="settings_navigation_game_confirm_title">Confirmer sur un jeu</string>
+    <string name="settings_navigation_game_confirm_subtitle">Le maintenir sur une manette lance l\'autre action</string>
+    <string name="settings_navigation_game_confirm_play">Jouer</string>
+    <string name="settings_navigation_game_confirm_details">Détails</string>
     <string name="settings_navigation_select_swap_title">Inversion des écrans</string>
     <string name="settings_navigation_select_swap_subtitle">Choisir si appuyer ou maintenir Select inverse les écrans</string>
     <string name="settings_navigation_select_swap_hold">Maintenir Select</string>

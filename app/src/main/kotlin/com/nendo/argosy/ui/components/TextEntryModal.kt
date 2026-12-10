@@ -10,6 +10,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.TextRange
@@ -35,8 +39,8 @@ import androidx.compose.ui.text.input.VisualTransformation
 import com.nendo.argosy.ui.components.keyboard.ControllerKeyboardSession
 import com.nendo.argosy.ui.components.keyboard.ControllerKeyboardTapTarget
 import com.nendo.argosy.ui.components.keyboard.KeyboardFieldType
+import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.primitives.ArgosyTextField
-import com.nendo.argosy.ui.primitives.ModalActionButton
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 
@@ -59,7 +63,7 @@ data class TextEntryFocus(
     fun requestKeyboard(): TextEntryFocus = copy(row = TextEntryRow.FIELD, keyboardRequest = keyboardRequest + 1)
 }
 
-data class TextEntryAction(val label: String, val onClick: () -> Unit)
+data class TextEntryAction(val label: String, val icon: ImageVector, val onClick: () -> Unit)
 
 internal fun keyboardFieldTypeOf(
     keyboardType: KeyboardType,
@@ -99,7 +103,8 @@ fun TextEntryModal(
     keyboardType: KeyboardType = KeyboardType.Text,
     visualTransformation: VisualTransformation = VisualTransformation.None,
     leadingActions: List<TextEntryAction> = emptyList(),
-    maxLength: Int? = null
+    maxLength: Int? = null,
+    confirmIcon: ImageVector = Icons.Default.Check
 ) {
     val theme = LocalArgosyTheme.current
     var fieldValue by remember { mutableStateOf(TextFieldValue(text, TextRange(text.length))) }
@@ -220,27 +225,24 @@ fun TextEntryModal(
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
         ) {
             leadingActions.forEachIndexed { index, action ->
-                ModalActionButton(
+                ActionButton(
                     label = action.label,
-                    tint = theme.accent,
-                    restLabelColor = theme.textPrimary,
+                    icon = action.icon,
                     focused = buttonFocused(index),
                     onClick = action.onClick,
                     enabled = enabled
                 )
             }
-            ModalActionButton(
+            ActionButton(
                 label = cancelLabel,
-                tint = theme.accent,
-                restLabelColor = theme.textPrimary,
+                icon = Icons.Default.Close,
                 focused = buttonFocused(cancelIndex),
                 onClick = onDismiss,
                 enabled = enabled
             )
-            ModalActionButton(
+            ActionButton(
                 label = confirmLabel,
-                tint = theme.accent,
-                restLabelColor = theme.textPrimary,
+                icon = confirmIcon,
                 focused = buttonFocused(confirmIndex),
                 onClick = submit,
                 enabled = confirmEnabled

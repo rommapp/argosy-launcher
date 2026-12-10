@@ -69,10 +69,14 @@ object DimensionTokens {
         const val modalWidth = 400
         const val modalWidthMin = 280
         const val modalWidthLg = 520
-        const val quickPanelWidthWide = 456
-        const val navDrawerWidth = 252
+        const val quickPanelWidthWide = 420
+        const val navDrawerWidth = 307
+        const val navDrawerRowHeight = 38
+        const val navDrawerRowGap = 2
+        const val navDrawerAccountRowHeight = 51
+        const val navDrawerFooterHeight = 38
         const val quickPanelWidthMedia = 520
-        const val quickPanelRailWidth = 56
+        const val quickPanelRailWidth = 52
         const val quickPanelHeaderHeight = 56
         const val modalWidthXl = 575
         const val menuBreakpointWide = 600

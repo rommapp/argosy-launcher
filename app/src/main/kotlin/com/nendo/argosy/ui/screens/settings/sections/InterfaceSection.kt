@@ -280,8 +280,6 @@ fun InterfaceSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                     value = stringResource(languageLabelRes(uiState.appLanguage)),
                     subtitle = stringResource(R.string.settings_main_language_subtitle),
                     isFocused = isFocused(item),
-                    onClick = { viewModel.cycleAppLanguage() },
-                    onPrev = { viewModel.cycleAppLanguage(-1) },
                     options = remember(context) {
                         AppLanguage.entries.map { context.getString(languageLabelRes(it)) }
                     },
@@ -293,8 +291,6 @@ fun InterfaceSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                     title = stringResource(item.labelRes),
                     value = stringResource(display.uiScaleStep.labelRes),
                     isFocused = isFocused(item),
-                    onClick = { viewModel.cycleUiScaleStep() },
-                    onPrev = { viewModel.cycleUiScaleStep(-1) },
                     options = remember(context) {
                         UiScaleStep.entries.map { context.getString(it.labelRes) }
                     },
@@ -315,8 +311,6 @@ fun InterfaceSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                     value = stringResource(screenOrientationLabelRes(display.screenOrientation)),
                     subtitle = stringResource(R.string.settings_interface_screen_orientation_subtitle),
                     isFocused = isFocused(item),
-                    onClick = { viewModel.cycleScreenOrientation() },
-                    onPrev = { viewModel.cycleScreenOrientation(-1) },
                     options = remember(context) {
                         ScreenOrientationMode.entries.map { context.getString(screenOrientationLabelRes(it)) }
                     },
@@ -424,8 +418,6 @@ fun InterfaceSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                     value = stringResource(noticeCornerLabelRes(display.noticeCorner)),
                     subtitle = stringResource(R.string.settings_interface_notice_corner_subtitle),
                     isFocused = isFocused(item),
-                    onClick = { viewModel.cycleNoticeCorner() },
-                    onPrev = { viewModel.cycleNoticeCorner(-1) },
                     options = remember(context) {
                         NoticeCorner.entries.map { context.getString(noticeCornerLabelRes(it)) }
                     },

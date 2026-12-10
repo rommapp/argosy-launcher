@@ -42,6 +42,8 @@ import com.nendo.argosy.ui.common.recapTypeLabelRes
 import com.nendo.argosy.ui.components.GameTitle
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.LaunchCancelButton
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PlayArrow
 import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.primitives.OverlayPanel
 import com.nendo.argosy.ui.primitives.GroupHeader
@@ -217,7 +219,8 @@ private fun RecapActions(onStart: () -> Unit, onCancel: () -> Unit) {
         label = stringResource(R.string.ui_launch_recap_start),
         onClick = onStart,
         primary = true,
-        glyph = InputButton.A
+        glyph = InputButton.A,
+        icon = Icons.Default.PlayArrow
     )
 }
 

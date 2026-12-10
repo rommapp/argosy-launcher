@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.nendo.argosy.ui.primitives.ArgosyTextField
+import com.nendo.argosy.ui.primitives.IconActionButton
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.Close
@@ -149,19 +150,19 @@ fun PlatformFilterHeader(
             horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
         ) {
             if (!searchActive) {
-                HeaderIconButton(
+                IconActionButton(
                     icon = Icons.Default.Search,
-                    description = stringResource(R.string.ui_platform_filter_open_search),
-                    isFocused = headerFocused && headerIndex == PLATFORM_HEADER_SEARCH,
+                    contentDescription = stringResource(R.string.ui_platform_filter_open_search),
+                    focused = headerFocused && headerIndex == PLATFORM_HEADER_SEARCH,
                     onClick = onOpenSearch
                 )
             }
 
             Box {
-                HeaderIconButton(
+                IconActionButton(
                     icon = Icons.AutoMirrored.Filled.Sort,
-                    description = stringResource(R.string.ui_platform_filter_open_sort),
-                    isFocused = headerFocused && headerIndex == PLATFORM_HEADER_SORT,
+                    contentDescription = stringResource(R.string.ui_platform_filter_open_sort),
+                    focused = headerFocused && headerIndex == PLATFORM_HEADER_SORT,
                     onClick = onOpenSortMenu
                 )
                 DropdownMenu(expanded = sortMenuOpen, onDismissRequest = onCloseSortMenu) {
@@ -211,10 +212,10 @@ fun PlatformFilterHeader(
                     )
                 }
             } else {
-                HeaderIconButton(
+                IconActionButton(
                     icon = Icons.Default.FilterList,
-                    description = stringResource(R.string.ui_platform_filter_open_filter),
-                    isFocused = filterFocused,
+                    contentDescription = stringResource(R.string.ui_platform_filter_open_filter),
+                    focused = filterFocused,
                     onClick = onFilterModeChange
                 )
             }
@@ -247,32 +248,6 @@ fun platformFilterHints(
         InputButton.A to stringResource(R.string.ui_platform_filter_hint_list_toggle),
         InputButton.B to stringResource(R.string.ui_platform_filter_hint_list_close)
     )
-}
-
-@Composable
-private fun HeaderIconButton(
-    icon: ImageVector,
-    description: String,
-    isFocused: Boolean,
-    onClick: () -> Unit
-) {
-    val focusAccent = LocalArgosyTheme.current.accent
-    Box(
-        modifier = Modifier
-            .clip(RoundedCornerShape(Dimens.radiusSmall))
-            .background(if (isFocused) focusAccent.copy(alpha = 0.15f) else Color.Transparent)
-            .clickableNoFocus(onClick = onClick)
-            .padding(Dimens.spacingSm),
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = description,
-            tint = if (isFocused) LocalArgosyTheme.current.focusLabel
-                   else MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(Dimens.iconSm)
-        )
-    }
 }
 
 private fun Modifier.focusBorder(isFocused: Boolean, color: Color, width: Dp, radius: Dp): Modifier =

@@ -43,6 +43,7 @@ data class ControlsPreferences(
     val selectRCombo: String = "quick_settings",
     val menuWrapMode: MenuWrapMode = MenuWrapMode.HARD_STOP,
     val selectSwapMode: SelectSwapMode = SelectSwapMode.HOLD,
+    val gameConfirmAction: GameConfirmAction = GameConfirmAction.PLAY,
     val openNavigationKey: Int = DEFAULT_OPEN_NAVIGATION_KEY,
     val openQuickPanelKey: Int = DEFAULT_OPEN_QUICK_PANEL_KEY,
     val quickPanelInEmulators: Boolean = false,
@@ -93,6 +94,7 @@ class ControlsPreferencesRepository @Inject constructor(
         val SELECT_R_COMBO = stringPreferencesKey("select_r_combo")
         val MENU_WRAP_MODE = stringPreferencesKey("menu_wrap_mode")
         val SELECT_SWAP_MODE = stringPreferencesKey("select_swap_mode")
+        val GAME_CONFIRM_ACTION = stringPreferencesKey("game_confirm_action")
         val OPEN_NAVIGATION_KEY = intPreferencesKey("open_navigation_key")
         val OPEN_QUICK_PANEL_KEY = intPreferencesKey("open_quick_panel_key")
         val QUICK_PANEL_IN_EMULATORS = booleanPreferencesKey("quick_panel_in_emulators")
@@ -127,6 +129,7 @@ class ControlsPreferencesRepository @Inject constructor(
             selectRCombo = prefs[Keys.SELECT_R_COMBO] ?: "quick_settings",
             menuWrapMode = MenuWrapMode.fromString(prefs[Keys.MENU_WRAP_MODE]),
             selectSwapMode = SelectSwapMode.fromString(prefs[Keys.SELECT_SWAP_MODE]),
+            gameConfirmAction = GameConfirmAction.fromString(prefs[Keys.GAME_CONFIRM_ACTION]),
             openNavigationKey = prefs[Keys.OPEN_NAVIGATION_KEY]
                 ?: ControlsPreferences.DEFAULT_OPEN_NAVIGATION_KEY,
             openQuickPanelKey = prefs[Keys.OPEN_QUICK_PANEL_KEY]
@@ -354,6 +357,10 @@ class ControlsPreferencesRepository @Inject constructor(
 
     suspend fun setSelectSwapMode(mode: SelectSwapMode) {
         dataStore.edit { it[Keys.SELECT_SWAP_MODE] = mode.name }
+    }
+
+    suspend fun setGameConfirmAction(action: GameConfirmAction) {
+        dataStore.edit { it[Keys.GAME_CONFIRM_ACTION] = action.name }
     }
 
     suspend fun setOpenNavigationKey(keyCode: Int) {

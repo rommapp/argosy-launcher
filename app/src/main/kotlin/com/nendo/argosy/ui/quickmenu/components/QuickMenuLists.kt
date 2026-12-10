@@ -37,6 +37,8 @@ import com.nendo.argosy.ui.common.rememberFileImageModel
 import com.nendo.argosy.ui.components.GameCard
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.animateScrollToItemCentered
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PlayArrow
 import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.primitives.StepperControl
 import com.nendo.argosy.ui.primitives.FocusIndicators
@@ -284,6 +286,7 @@ private fun RecentHero(
                     if (row.isRunning) R.string.ui_quick_menu_recent_action_resume else R.string.ui_quick_menu_recent_action_play
                 ),
                 onClick = onClick,
+                icon = Icons.Default.PlayArrow,
                 focused = isFocused,
                 primary = true,
                 modifier = Modifier.fillMaxWidth()

@@ -289,8 +289,6 @@ fun LibrarySection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                 title = stringResource(item.labelRes),
                 value = librarySortLabel(context, sortOption, sortDescending),
                 isFocused = isFocused(item),
-                onClick = { viewModel.cycleLibraryDefaultSort(1) },
-                onPrev = { viewModel.cycleLibraryDefaultSort(-1) },
                 options = librarySortOptions(context),
                 onSelect = { viewModel.setLibraryDefaultSortIndex(it) },
                 pickerRequestToken = pickerToken(item)
@@ -316,8 +314,6 @@ fun LibrarySection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                 title = stringResource(item.labelRes),
                 value = platformLabels[platformIndex],
                 isFocused = isFocused(item),
-                onClick = { viewModel.cycleLibraryDefaultPlatform(1, platformTokens) },
-                onPrev = { viewModel.cycleLibraryDefaultPlatform(-1, platformTokens) },
                 options = platformLabels,
                 onSelect = { viewModel.setLibraryDefaultPlatform(platformTokens[it]) },
                 pickerRequestToken = pickerToken(item)
@@ -348,8 +344,6 @@ fun LibrarySection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                 title = stringResource(item.labelRes),
                 value = stringResource(libraryPlayersLabelRes(display.libraryDefaultPlayers)),
                 isFocused = isFocused(item),
-                onClick = { viewModel.cycleLibraryDefaultPlayers(1) },
-                onPrev = { viewModel.cycleLibraryDefaultPlayers(-1) },
                 options = remember(context) {
                     playerTokens.map { context.getString(libraryPlayersLabelRes(it)) }
                 },

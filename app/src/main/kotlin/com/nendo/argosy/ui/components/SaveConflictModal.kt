@@ -12,7 +12,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Cloud
+import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -143,6 +145,7 @@ fun SaveConflictModal(
             ActionButton(
                 label = stringResource(R.string.ui_save_conflict_skip),
                 onClick = onKeepLocal,
+                icon = Icons.AutoMirrored.Filled.ArrowForward,
                 focused = focusedButton == 0,
                 modifier = Modifier.weight(1f)
             )
@@ -152,6 +155,7 @@ fun SaveConflictModal(
                     if (info.isHardcoreDowngrade) R.string.ui_save_conflict_hardcore_replace else R.string.ui_save_conflict_overwrite
                 ),
                 onClick = onOverwrite,
+                icon = Icons.Default.CloudDownload,
                 focused = focusedButton == 1,
                 primary = true,
                 accentColor = LocalArgosyTheme.current.statusCritical,

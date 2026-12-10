@@ -152,15 +152,28 @@ class HomeLibraryStackInputTest {
     }
 
     @Test
-    fun `the details button opens the cover on top and does nothing on the all games card`() {
+    fun `a held confirm opens the cover on top and falls back to the tile hold on the all games card`() {
         val selected = mutableListOf<Long>()
-        val (onCover, _) = handler(state(engagedIndex = 0)) { selected += it }
-        onCover.onContextMenu()
+        val (onCover, coverActions) = handler(state(engagedIndex = 0)) { selected += it }
+        onCover.onLongConfirm()
         assertEquals(listOf(FIRST_GAME), selected)
+        verify(exactly = 0) { coverActions.holdGridCell() }
+        verify(exactly = 0) { coverActions.activateExactGame(any()) }
 
         val (onAll, actions) = handler(state(engagedIndex = 2)) { selected += it }
-        assertEquals(InputResult.handled(SoundType.BOUNDARY), onAll.onContextMenu())
+        onAll.onLongConfirm()
         assertEquals(listOf(FIRST_GAME), selected)
+        verify(exactly = 1) { actions.holdGridCell() }
+    }
+
+    @Test
+    fun `the details button no longer opens a stacked cover`() {
+        val selected = mutableListOf<Long>()
+        val (handler, actions) = handler(state(engagedIndex = 0)) { selected += it }
+
+        assertEquals(InputResult.handled(SoundType.BOUNDARY), handler.onContextMenu())
+
+        assertEquals(emptyList<Long>(), selected)
         verify(exactly = 0) { actions.openEngagedFullscreen() }
     }
 

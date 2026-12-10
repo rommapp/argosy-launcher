@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -28,15 +29,17 @@ import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.FolderZip
 import androidx.compose.material.icons.filled.InstallMobile
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.filled.Whatshot
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import com.nendo.argosy.ui.components.GameTitle
@@ -49,6 +52,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -87,6 +91,9 @@ import com.nendo.argosy.ui.screens.gamedetail.GameDetailViewModel
 import com.nendo.argosy.ui.screens.gamedetail.GameDownloadStatus
 import com.nendo.argosy.ui.screens.gamedetail.ScreenshotPair
 import com.nendo.argosy.core.game.AchievementUi
+import com.nendo.argosy.ui.primitives.ActionButton
+import com.nendo.argosy.ui.primitives.IconActionButton
+import com.nendo.argosy.ui.primitives.actionButtonLabelColor
 import com.nendo.argosy.ui.theme.generated.ColorTokens
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
@@ -334,122 +341,155 @@ fun ActionButtons(
                     } else Modifier
                 )
         ) {
-            Button(
-                onClick = { viewModel.primaryAction() },
+            val primaryContentColor = actionButtonLabelColor(
+                focused = false,
+                primary = true,
                 enabled = !isButtonDisabled,
-                modifier = Modifier.focusProperties { canFocus = false },
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = if (isDestructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
-                    contentColor = if (isDestructive) MaterialTheme.colorScheme.onError else MaterialTheme.colorScheme.onPrimary,
-                    disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                destructive = isDestructive
+            )
+            ActionButton(
+                onClick = { viewModel.primaryAction() },
+                focused = false,
+                primary = true,
+                enabled = !isButtonDisabled,
+                destructive = isDestructive
             ) {
-                when (uiState.downloadStatus) {
-                    GameDownloadStatus.DOWNLOADED -> {
-                        val saveInfo = uiState.saveStatusInfo
-                        if (saveInfo != null) {
-                            Icon(Icons.Default.PlayArrow, contentDescription = null)
-                            Spacer(modifier = Modifier.width(Dimens.spacingSm))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(stringResource(R.string.gamedetail_action_buttons_play))
-                                Text(
-                                    text = SaveSyncApiClient.syncKeyOf(saveInfo.channelName),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.75f)
-                                )
-                                saveInfo.displayTime(context)?.let { time ->
-                                    Text(
-                                        text = time,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.5f)
-                                    )
-                                }
-                            }
-                            Icon(
-                                imageVector = saveInfo.effectiveStatus.icon,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f),
-                                modifier = Modifier.size(Dimens.spacingMd)
-                            )
-                        } else {
-                            Icon(Icons.Default.PlayArrow, contentDescription = null)
-                            Spacer(modifier = Modifier.width(Dimens.spacingSm))
-                            Text(stringResource(R.string.gamedetail_action_buttons_play))
-                        }
-                    }
-                    GameDownloadStatus.NO_FILE -> {
-                        Icon(Icons.Default.Album, contentDescription = null)
-                        Spacer(modifier = Modifier.width(Dimens.spacingSm))
-                        Text(stringResource(R.string.gamedetail_action_buttons_no_file))
-                    }
-                    GameDownloadStatus.NOT_DOWNLOADED -> {
-                        Icon(Icons.Default.Download, contentDescription = null)
-                        Spacer(modifier = Modifier.width(Dimens.spacingSm))
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(stringResource(R.string.gamedetail_action_buttons_download))
-                            uiState.downloadSizeBytes?.let { size ->
-                                Text(
-                                    text = formatBytes(size),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.6f)
-                                )
-                            }
-                        }
-                    }
-                    GameDownloadStatus.NEEDS_INSTALL -> {
-                        Icon(Icons.Default.InstallMobile, contentDescription = null)
-                        Spacer(modifier = Modifier.width(Dimens.spacingSm))
-                        Text(stringResource(R.string.gamedetail_action_buttons_install))
-                    }
-                    GameDownloadStatus.QUEUED -> Text(stringResource(R.string.gamedetail_action_buttons_queued))
-                    GameDownloadStatus.WAITING_FOR_STORAGE -> Text(stringResource(R.string.gamedetail_action_buttons_no_space))
-                    GameDownloadStatus.DOWNLOADING -> Text(
-                        when (uiState.downloadWaitStatus) {
-                            DownloadWaitStatus.WAITING_FOR_SERVER ->
-                                stringResource(R.string.gamedetail_action_buttons_waiting_for_server)
-                            DownloadWaitStatus.RETRYING ->
-                                stringResource(R.string.gamedetail_action_buttons_retrying)
-                            DownloadWaitStatus.WAITING_FOR_NETWORK ->
-                                stringResource(R.string.gamedetail_action_buttons_waiting_for_network)
-                            null -> stringResource(
-                                R.string.gamedetail_action_buttons_downloading_percent,
-                                (downloadProgress * 100).toInt()
-                            )
-                        }
-                    )
-                    GameDownloadStatus.EXTRACTING -> Text(stringResource(R.string.gamedetail_action_buttons_extracting))
-                    GameDownloadStatus.PAUSED -> Text(
-                        stringResource(
-                            R.string.gamedetail_action_buttons_resume_percent,
-                            (downloadProgress * 100).toInt()
-                        )
-                    )
-                    GameDownloadStatus.FAILED -> Text(stringResource(R.string.gamedetail_action_buttons_retry))
+                CompositionLocalProvider(LocalContentColor provides primaryContentColor) {
+                    PrimaryActionContent(uiState = uiState, downloadProgress = downloadProgress)
                 }
             }
         }
 
-        IconButton(onClick = { viewModel.toggleFavorite() }, modifier = Modifier.focusProperties { canFocus = false }) {
-            Icon(
-                imageVector = if (game.isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                contentDescription = if (game.isFavorite) {
-                    stringResource(R.string.gamedetail_action_buttons_unfavorite)
-                } else {
-                    stringResource(R.string.gamedetail_action_buttons_favorite)
-                },
-                tint = if (game.isFavorite) Color.Red else MaterialTheme.colorScheme.onSurface
-            )
-        }
+        IconActionButton(
+            icon = if (game.isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+            contentDescription = if (game.isFavorite) {
+                stringResource(R.string.gamedetail_action_buttons_unfavorite)
+            } else {
+                stringResource(R.string.gamedetail_action_buttons_favorite)
+            },
+            onClick = { viewModel.toggleFavorite() },
+            focused = false,
+            tint = Color.Red.takeIf { game.isFavorite }
+        )
 
         Spacer(modifier = Modifier.weight(1f))
 
-        IconButton(onClick = { viewModel.toggleMoreOptions() }, modifier = Modifier.focusProperties { canFocus = false }) {
-            Icon(
-                imageVector = Icons.Default.MoreVert,
-                contentDescription = stringResource(R.string.gamedetail_action_buttons_more_options),
-                tint = MaterialTheme.colorScheme.onSurface
+        IconActionButton(
+            icon = Icons.Default.MoreVert,
+            contentDescription = stringResource(R.string.gamedetail_action_buttons_more_options),
+            onClick = { viewModel.toggleMoreOptions() },
+            focused = false
+        )
+    }
+}
+
+@Composable
+private fun RowScope.PrimaryActionContent(uiState: GameDetailUiState, downloadProgress: Float) {
+    val context = LocalContext.current
+    when (uiState.downloadStatus) {
+        GameDownloadStatus.DOWNLOADED -> {
+            val saveInfo = uiState.saveStatusInfo
+            if (saveInfo != null) {
+                Icon(Icons.Default.PlayArrow, contentDescription = null)
+                Spacer(modifier = Modifier.width(Dimens.spacingSm))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(stringResource(R.string.gamedetail_action_buttons_play))
+                    Text(
+                        text = SaveSyncApiClient.syncKeyOf(saveInfo.channelName),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.75f)
+                    )
+                    saveInfo.displayTime(context)?.let { time ->
+                        Text(
+                            text = time,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.5f)
+                        )
+                    }
+                }
+                Icon(
+                    imageVector = saveInfo.effectiveStatus.icon,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f),
+                    modifier = Modifier.size(Dimens.spacingMd)
+                )
+            } else {
+                Icon(Icons.Default.PlayArrow, contentDescription = null)
+                Spacer(modifier = Modifier.width(Dimens.spacingSm))
+                Text(stringResource(R.string.gamedetail_action_buttons_play))
+            }
+        }
+        GameDownloadStatus.NO_FILE -> {
+            Icon(Icons.Default.Album, contentDescription = null)
+            Spacer(modifier = Modifier.width(Dimens.spacingSm))
+            Text(stringResource(R.string.gamedetail_action_buttons_no_file))
+        }
+        GameDownloadStatus.NOT_DOWNLOADED -> {
+            Icon(Icons.Default.Download, contentDescription = null)
+            Spacer(modifier = Modifier.width(Dimens.spacingSm))
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(stringResource(R.string.gamedetail_action_buttons_download))
+                uiState.downloadSizeBytes?.let { size ->
+                    Text(
+                        text = formatBytes(size),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.6f)
+                    )
+                }
+            }
+        }
+        GameDownloadStatus.NEEDS_INSTALL -> {
+            Icon(Icons.Default.InstallMobile, contentDescription = null)
+            Spacer(modifier = Modifier.width(Dimens.spacingSm))
+            Text(stringResource(R.string.gamedetail_action_buttons_install))
+        }
+        GameDownloadStatus.QUEUED -> {
+            Icon(Icons.Default.Schedule, contentDescription = null)
+            Spacer(modifier = Modifier.width(Dimens.spacingSm))
+            Text(stringResource(R.string.gamedetail_action_buttons_queued))
+        }
+        GameDownloadStatus.WAITING_FOR_STORAGE -> {
+            Icon(Icons.Default.Warning, contentDescription = null)
+            Spacer(modifier = Modifier.width(Dimens.spacingSm))
+            Text(stringResource(R.string.gamedetail_action_buttons_no_space))
+        }
+        GameDownloadStatus.DOWNLOADING -> {
+            Icon(Icons.Default.Download, contentDescription = null)
+            Spacer(modifier = Modifier.width(Dimens.spacingSm))
+            Text(
+                when (uiState.downloadWaitStatus) {
+                    DownloadWaitStatus.WAITING_FOR_SERVER ->
+                        stringResource(R.string.gamedetail_action_buttons_waiting_for_server)
+                    DownloadWaitStatus.RETRYING ->
+                        stringResource(R.string.gamedetail_action_buttons_retrying)
+                    DownloadWaitStatus.WAITING_FOR_NETWORK ->
+                        stringResource(R.string.gamedetail_action_buttons_waiting_for_network)
+                    null -> stringResource(
+                        R.string.gamedetail_action_buttons_downloading_percent,
+                        (downloadProgress * 100).toInt()
+                    )
+                }
             )
+        }
+        GameDownloadStatus.EXTRACTING -> {
+            Icon(Icons.Default.FolderZip, contentDescription = null)
+            Spacer(modifier = Modifier.width(Dimens.spacingSm))
+            Text(stringResource(R.string.gamedetail_action_buttons_extracting))
+        }
+        GameDownloadStatus.PAUSED -> {
+            Icon(Icons.Default.PlayArrow, contentDescription = null)
+            Spacer(modifier = Modifier.width(Dimens.spacingSm))
+            Text(
+                stringResource(
+                    R.string.gamedetail_action_buttons_resume_percent,
+                    (downloadProgress * 100).toInt()
+                )
+            )
+        }
+        GameDownloadStatus.FAILED -> {
+            Icon(Icons.Default.Refresh, contentDescription = null)
+            Spacer(modifier = Modifier.width(Dimens.spacingSm))
+            Text(stringResource(R.string.gamedetail_action_buttons_retry))
         }
     }
 }

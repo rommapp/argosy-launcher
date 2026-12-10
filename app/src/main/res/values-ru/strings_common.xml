@@ -351,9 +351,6 @@
     <string name="ui_steam_location_managed_by">Управляется через %1$s</string>
 
     <string name="ui_direction_ring_title">Направление</string>
-    <string name="ui_direction_ring_rotate">Повернуть</string>
-    <string name="ui_direction_ring_set">Задать</string>
-    <string name="ui_direction_ring_cancel">Отмена</string>
 
     <string name="ui_core_crash_title">Ядро аварийно завершилось</string>
     <string name="ui_core_crash_footer_select">Выбрать</string>
@@ -555,6 +552,9 @@
     <string name="ui_home_layout_inverted">Обратный порядок</string>
     <string name="ui_home_layout_resting_scale">Размер в покое</string>
     <string name="ui_home_layout_neighbour_push">Сдвигать соседние</string>
+    <string name="ui_home_layout_carousel_data_level">Сведения об игре</string>
+    <string name="ui_home_layout_carousel_data_ratings">Оценки</string>
+    <string name="ui_home_layout_carousel_data_ratings_and_play">Оценки и история игры</string>
     <string name="ui_home_layout_platform_badge">Значок платформы</string>
     <string name="ui_home_layout_scroll_axis">Направление прокрутки</string>
     <string name="ui_home_layout_show_titles">Показывать названия</string>

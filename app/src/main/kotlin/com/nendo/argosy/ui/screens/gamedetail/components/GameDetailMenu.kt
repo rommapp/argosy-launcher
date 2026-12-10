@@ -45,8 +45,10 @@ import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import com.nendo.argosy.util.formatBytes
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import com.nendo.argosy.ui.primitives.ActionButton
+import com.nendo.argosy.ui.primitives.IconActionButton
+import com.nendo.argosy.ui.primitives.actionButtonLabelColor
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -572,48 +574,54 @@ private fun PlayButtonBody(
                     }
                 }
             }
-        } else {
-            Button(
+        } else if (isCompact) {
+            IconActionButton(
+                icon = icon,
+                contentDescription = label,
                 onClick = onClick,
-                shape = RoundedCornerShape(Dimens.radiusControl),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = containerColor,
-                    contentColor = contentColor
-                ),
-                contentPadding = if (isCompact) {
-                    PaddingValues(Dimens.spacingSm)
-                } else {
-                    ButtonDefaults.ContentPadding
-                },
-                modifier = (if (isCompact) Modifier else Modifier.fillMaxWidth()).focusProperties { canFocus = false }
+                focused = isFocused,
+                primary = true,
+                destructive = isFailed
+            )
+        } else if (downloadSizeBytes != null && showDownloadSize) {
+            val labelColor = actionButtonLabelColor(focused = isFocused, primary = true, destructive = isFailed)
+            ActionButton(
+                onClick = onClick,
+                modifier = Modifier.fillMaxWidth(),
+                focused = isFocused,
+                primary = true,
+                destructive = isFailed
             ) {
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    modifier = Modifier.size(if (isCompact) Dimens.iconMd else Dimens.iconSm)
+                    tint = labelColor,
+                    modifier = Modifier.size(Dimens.iconSm)
                 )
-                if (!isCompact) {
-                    Spacer(modifier = Modifier.width(Dimens.spacingSm))
-                    if (showDownloadSize) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(
-                                text = label,
-                                style = MaterialTheme.typography.labelLarge
-                            )
-                            Text(
-                                text = formatBytes(downloadSizeBytes!!),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = contentColor.copy(alpha = 0.6f)
-                            )
-                        }
-                    } else {
-                        Text(
-                            text = label,
-                            style = MaterialTheme.typography.labelLarge
-                        )
-                    }
+                Spacer(modifier = Modifier.width(Dimens.spacingSm))
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = labelColor
+                    )
+                    Text(
+                        text = formatBytes(downloadSizeBytes),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = labelColor.copy(alpha = 0.6f)
+                    )
                 }
             }
+        } else {
+            ActionButton(
+                label = label,
+                icon = icon,
+                onClick = onClick,
+                modifier = Modifier.fillMaxWidth(),
+                focused = isFocused,
+                primary = true,
+                destructive = isFailed
+            )
         }
 
     }

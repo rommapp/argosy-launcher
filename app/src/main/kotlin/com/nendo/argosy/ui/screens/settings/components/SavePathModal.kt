@@ -20,6 +20,9 @@ import com.nendo.argosy.R
 import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.ui.components.Modal
 import com.nendo.argosy.ui.components.SwitchPreference
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.material.icons.filled.SettingsBackupRestore
 import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.screens.settings.SavePathModalInfo
 import com.nendo.argosy.ui.screens.settings.sections.formatStoragePath
@@ -189,12 +192,14 @@ private fun SavePathOptionItem(
                         ActionButton(
                             label = stringResource(R.string.settings_save_path_option_reset_button),
                             onClick = onReset,
+                            icon = Icons.Default.SettingsBackupRestore,
                             focused = resetFocused
                         )
                     }
                     ActionButton(
                         label = stringResource(R.string.settings_save_path_option_change_button),
                         onClick = onClick,
+                        icon = Icons.Default.FolderOpen,
                         focused = changeFocused,
                         primary = true
                     )

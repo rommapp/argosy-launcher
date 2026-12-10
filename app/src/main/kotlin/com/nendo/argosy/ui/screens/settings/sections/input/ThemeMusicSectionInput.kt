@@ -71,11 +71,6 @@ internal class ThemeMusicSectionInput(
                 viewModel.adjustAmbientAudioGameVolume(direction)
                 return InputResult.HANDLED
             }
-            ThemeMusicItem.BgmToggle -> return InputResult.UNHANDLED
-            ThemeMusicItem.BgmShuffle ->
-                return toggleLeftRight(direction, state.ambientAudio.shuffle) { viewModel.setAmbientAudioShuffle(it) }
-            ThemeMusicItem.GameThemeToggle ->
-                return toggleLeftRight(direction, state.ambientAudio.gameDetailThemeEnabled) { viewModel.setGameDetailThemeEnabled(it) }
             else -> {}
         }
         return InputResult.UNHANDLED

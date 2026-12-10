@@ -51,6 +51,7 @@ import coil.compose.AsyncImage
 import com.nendo.argosy.R
 import com.nendo.argosy.domain.model.MusicSelection
 import com.nendo.argosy.ui.common.rememberFileImageModel
+import com.nendo.argosy.ui.components.LocalQuickPanelRowsFocused
 import com.nendo.argosy.ui.components.QuickRowFrame
 import com.nendo.argosy.ui.components.QuickSwitchedSliderRow
 import com.nendo.argosy.ui.components.animateScrollToItemCentered
@@ -119,6 +120,7 @@ private fun MusicPlayerMain(
     onOpenNowPlaying: (() -> Unit)?
 ) {
     val launcherLabel = stringResource(R.string.ui_quick_settings_music_source_launcher)
+    val rowsFocused = LocalQuickPanelRowsFocused.current
     val openSource: (MusicBrowseKind) -> Unit = { kind ->
         viewModel.focusSource(kind)
         viewModel.openBrowse(kind)
@@ -134,7 +136,7 @@ private fun MusicPlayerMain(
                 }
             )
             NowPlayingLinkRow(
-                isFocused = state.focusedRow == MusicPlayerRow.NOW_PLAYING,
+                isFocused = rowsFocused && state.focusedRow == MusicPlayerRow.NOW_PLAYING,
                 onClick = onOpenNowPlaying?.let { open ->
                     {
                         viewModel.focusNowPlayingLink()
@@ -148,7 +150,7 @@ private fun MusicPlayerMain(
                 on = state.launcherEnabled,
                 fraction = state.volumeFraction,
                 valueText = quickPercentLabel(state.volumeFraction),
-                isFocused = state.focusedRow == MusicPlayerRow.VOLUME,
+                isFocused = rowsFocused && state.focusedRow == MusicPlayerRow.VOLUME,
                 onFocus = viewModel::focusVolume,
                 onToggle = viewModel::setMusicEnabled,
                 onFractionChange = viewModel::setVolumeFraction
@@ -236,8 +238,9 @@ private val MusicSources = listOf(
     MusicSource(MusicBrowseKind.SOUNDTRACKS, Icons.Default.Album, R.string.ui_quick_settings_music_button_soundtracks)
 )
 
+@Composable
 private fun MusicPlayerUiState.isSourceFocused(kind: MusicBrowseKind): Boolean =
-    focusedRow == MusicPlayerRow.SOURCES && sourceButton == kind
+    LocalQuickPanelRowsFocused.current && focusedRow == MusicPlayerRow.SOURCES && sourceButton == kind
 
 @Composable
 private fun SourceButtons(state: MusicPlayerUiState, onSelect: (MusicBrowseKind) -> Unit) {
@@ -332,6 +335,7 @@ private fun TrackList(
     val tracks = state.playback.tracks
     val listState = rememberLazyListState()
     val tracksFocused = state.focusedRow == MusicPlayerRow.TRACKS
+    val rowsFocused = LocalQuickPanelRowsFocused.current
     val anchor = if (tracksFocused) state.trackFocus else state.playback.index
     val reduced = reducedMotion()
     LaunchedEffect(anchor, tracks.size) {
@@ -372,7 +376,7 @@ private fun TrackList(
                     title = track.title,
                     gameTitle = track.gameTitle.takeIf { showGame },
                     isCurrent = position == state.playback.index,
-                    isFocused = tracksFocused && position == state.trackFocus,
+                    isFocused = rowsFocused && tracksFocused && position == state.trackFocus,
                     onClick = { onPlay(position) }
                 )
             }
@@ -517,12 +521,15 @@ private fun TransportRow(
     state: MusicPlayerUiState,
     onButton: (MusicTransportButton) -> Unit
 ) {
+    val rowsFocused = LocalQuickPanelRowsFocused.current
     PlaybackTransportRow(
         isAudible = state.isAudible,
         shuffle = state.playback.shuffle,
         repeat = state.playback.repeat,
         playInBackground = state.playInBackground,
-        focusedButton = state.transportButton.takeIf { state.focusedRow == MusicPlayerRow.TRANSPORT },
+        focusedButton = state.transportButton.takeIf {
+            rowsFocused && state.focusedRow == MusicPlayerRow.TRANSPORT
+        },
         buttonSize = ComponentDefaults.MusicPlayer.transportButtonDp.dp,
         playButtonSize = ComponentDefaults.MusicPlayer.playButtonDp.dp,
         horizontalArrangement = Arrangement.SpaceEvenly,

@@ -10,6 +10,9 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -94,7 +97,8 @@ fun Modal(
                             label = label,
                             onClick = { onHintClick?.invoke(button) },
                             primary = button == InputButton.A,
-                            glyph = button
+                            glyph = button,
+                            icon = if (button == InputButton.A) Icons.Default.Check else Icons.Default.Close
                         )
                     }
                     actions?.invoke(this)

@@ -748,6 +748,7 @@ internal fun routeLoadSettings(vm: SettingsViewModel) {
             hasSecondaryDisplay = vm.displayAffinityHelper.hasSecondaryDisplay,
             menuWrapMode = prefs.menuWrapMode,
             selectSwapMode = prefs.selectSwapMode,
+            gameConfirmAction = prefs.gameConfirmAction,
             openNavigationKey = prefs.openNavigationKey,
             openQuickPanelKey = prefs.openQuickPanelKey,
             navRingRoutes = com.nendo.argosy.ui.navigation.NavRing.resolve(prefs.navRingRoutes),

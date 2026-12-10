@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -236,12 +238,14 @@ fun ButtonCheckPanel(
                 if (backLabel != null && state.showsBack) {
                     ActionButton(
                         label = stringResource(backLabel),
+                        icon = Icons.AutoMirrored.Filled.ArrowBack,
                         focused = state.focus == ButtonCheckFocus.BACK,
                         onClick = { onExit(ButtonCheckExit.BACK) },
                     )
                 }
                 ActionButton(
                     label = stringResource(continueLabel),
+                    icon = Icons.AutoMirrored.Filled.ArrowForward,
                     focused = state.focus == ButtonCheckFocus.CONTINUE,
                     primary = true,
                     onClick = { onExit(ButtonCheckExit.CONTINUE) },

@@ -182,8 +182,6 @@ fun PerformanceProfilesSection(uiState: SettingsUiState, viewModel: SettingsView
                     subtitle = stringResource(R.string.settings_perf_profiles_default_subtitle),
                     value = defaultChoiceLabel(state.defaultProfileId, state, noneLabel, stockLabel),
                     isFocused = isFocused(item),
-                    onClick = { viewModel.cyclePerformanceDefault(1) },
-                    onPrev = { viewModel.cyclePerformanceDefault(-1) },
                     options = choiceLabels,
                     onSelect = { viewModel.selectPerformanceDefault(it) },
                     selectedIndex = choices.indexOf(state.defaultProfileId),

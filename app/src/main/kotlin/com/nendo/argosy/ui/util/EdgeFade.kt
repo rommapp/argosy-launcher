@@ -77,6 +77,19 @@ fun Modifier.scrollEdgeFade(
         }
 }
 
+/**
+ * Fades both horizontal ends of a strip that loops, where there is always content past each edge.
+ * Each fade is [fraction] of the width.
+ */
+fun Modifier.loopEdgeFade(fraction: Float): Modifier =
+    graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
+        .drawWithContent {
+            drawContent()
+            val fadePx = edgeFadeLengthPx(size.width * fraction, size.width)
+            drawHorizontalEdge(1f, fadePx, left = true)
+            drawHorizontalEdge(1f, fadePx, left = false)
+        }
+
 private fun ContentDrawScope.drawHorizontalEdge(amount: Float, fadePx: Float, left: Boolean) {
     if (amount <= 0f || fadePx <= 0f) return
     val solid = Color.Black

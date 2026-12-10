@@ -2,7 +2,6 @@ package com.nendo.argosy.ui.screens.media.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -48,8 +47,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.components.animateScrollToItemCentered
 import com.nendo.argosy.ui.theme.reducedMotion
-import com.nendo.argosy.ui.primitives.FocusIndicators
-import com.nendo.argosy.ui.primitives.argosyFocusIndicators
+import com.nendo.argosy.ui.primitives.OptionItem
 import com.nendo.argosy.ui.screens.media.MediaDetailRow
 import com.nendo.argosy.ui.screens.media.MediaDetailSection
 import com.nendo.argosy.ui.screens.media.MediaDetailUiState
@@ -109,19 +107,23 @@ fun MediaDetailMenu(
                         onLongClick = onPlayLongPress
                     )
 
-                    else -> MediaMenuRow(
-                        label = labelFor(row, uiState),
-                        icon = iconFor(row, uiState),
-                        focused = focused,
-                        selected = selected,
-                        isCompact = isCompact,
-                        badge = if (isCompact && row == MediaDetailRow.DOWNLOAD) {
-                            uiState.downloadSummary.activeCount
-                        } else {
-                            0
-                        },
-                        onClick = { onRow(index) }
-                    )
+                    else -> {
+                        val icon = iconFor(row, uiState)
+                        val activeDownloads = uiState.downloadSummary.activeCount
+                        OptionItem(
+                            label = labelFor(row, uiState),
+                            icon = icon.takeIf { isCompact },
+                            trailingIcon = icon.takeUnless { isCompact },
+                            badge = activeDownloads.toString().takeIf {
+                                isCompact && row == MediaDetailRow.DOWNLOAD && activeDownloads > 0
+                            },
+                            isFocused = focused,
+                            isCurrent = selected,
+                            iconOnly = isCompact,
+                            labelMaxLines = 2,
+                            onClick = { onRow(index) }
+                        )
+                    }
                 }
 
                 if (row == MediaDetailRow.OPTIONS && index < uiState.rows.lastIndex) {
@@ -179,91 +181,6 @@ private fun MediaPlayMenuItem(
             )
         }
     }
-}
-
-@Composable
-private fun MediaMenuRow(
-    label: String,
-    icon: ImageVector,
-    focused: Boolean,
-    selected: Boolean,
-    isCompact: Boolean,
-    badge: Int = 0,
-    onClick: () -> Unit
-) {
-    val theme = LocalArgosyTheme.current
-    val contentColor = when {
-        focused -> theme.focusLabel
-        selected -> theme.accentInk
-        else -> theme.textSecondary
-    }
-
-    Box(
-        modifier = Modifier
-            .then(if (isCompact) Modifier else Modifier.fillMaxWidth())
-            .heightIn(min = Dimens.menuRowHeight)
-            .argosyFocusIndicators(
-                focused = focused,
-                indicators = FocusIndicators.NavRow
-            )
-            .clickableNoFocus(onClick = onClick)
-            .padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingSm),
-        contentAlignment = if (isCompact) Alignment.Center else Alignment.CenterStart
-    ) {
-        if (isCompact) {
-            Box {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = label,
-                    tint = contentColor,
-                    modifier = Modifier.size(Dimens.iconSm)
-                )
-                if (badge > 0) {
-                    MediaCountChip(
-                        count = badge,
-                        modifier = Modifier.align(Alignment.TopEnd)
-                    )
-                }
-            }
-        } else {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
-            ) {
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = contentColor,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f)
-                )
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = contentColor,
-                    modifier = Modifier.size(Dimens.iconSm)
-                )
-            }
-        }
-    }
-}
-
-/**
- * A count for the collapsed rail, where there is no room for the label that carries it.
- */
-@Composable
-private fun MediaCountChip(count: Int, modifier: Modifier = Modifier) {
-    val theme = LocalArgosyTheme.current
-    Text(
-        text = count.toString(),
-        style = MaterialTheme.typography.labelSmall,
-        color = theme.textPrimary,
-        modifier = modifier
-            .background(theme.accent, RoundedCornerShape(Dimens.radiusSmall))
-            .padding(horizontal = Dimens.spacingXs)
-    )
 }
 
 @Composable

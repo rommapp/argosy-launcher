@@ -20,10 +20,15 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.CloudDownload
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.FileOpen
+import androidx.compose.material.icons.filled.FolderCopy
+import androidx.compose.material.icons.filled.InstallMobile
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Warning
@@ -517,6 +522,7 @@ internal fun DistributeResultModal(
 
             ActionButton(
                 label = stringResource(R.string.settings_bios_distribute_result_dismiss),
+                icon = Icons.Default.Close,
                 onClick = onDismiss,
                 primary = true,
                 focused = true,
@@ -644,6 +650,7 @@ internal fun BiosDownloadFailureModal(
 
             ActionButton(
                 label = stringResource(R.string.settings_bios_download_failed_dismiss),
+                icon = Icons.Default.Close,
                 onClick = onDismiss,
                 primary = true,
                 focused = true,
@@ -732,6 +739,7 @@ private fun GpuDriverPromptModal(
                 ) {
                     ActionButton(
                         label = stringResource(R.string.settings_bios_gpu_prompt_install),
+                        icon = Icons.Default.InstallMobile,
                         onClick = onInstallRecommended,
                         enabled = driverName != null,
                         focused = focusIndex == 0,
@@ -741,6 +749,7 @@ private fun GpuDriverPromptModal(
 
                     ActionButton(
                         label = stringResource(R.string.settings_bios_gpu_prompt_install_from_file),
+                        icon = Icons.Default.FileOpen,
                         onClick = onInstallFromFile,
                         focused = focusIndex == 1,
                         modifier = Modifier.fillMaxWidth()
@@ -748,6 +757,7 @@ private fun GpuDriverPromptModal(
 
                     ActionButton(
                         label = stringResource(R.string.settings_bios_gpu_prompt_skip),
+                        icon = Icons.AutoMirrored.Filled.ArrowForward,
                         onClick = onSkip,
                         focused = focusIndex == 2,
                         modifier = Modifier.fillMaxWidth()
@@ -912,34 +922,23 @@ private fun BiosSummaryCard(
             ) {
                 val downloadSelected = isFocused && actionIndex == 0
                 ActionButton(
+                    label = if (missingFiles > 0) {
+                        stringResource(R.string.settings_bios_summary_download_missing, missingFiles)
+                    } else {
+                        stringResource(R.string.settings_bios_summary_redownload)
+                    },
+                    icon = Icons.Default.Download,
                     onClick = onDownloadAll,
                     focused = downloadSelected,
                     primary = true,
                     modifier = Modifier.weight(1f)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.CloudDownload,
-                        contentDescription = null,
-                        tint = Color.White,
-                        modifier = Modifier.size(Dimens.spacingMd)
-                    )
-                    Spacer(modifier = Modifier.width(Dimens.spacingXs))
-                    Text(
-                        text = if (missingFiles > 0) {
-                            stringResource(R.string.settings_bios_summary_download_missing, missingFiles)
-                        } else {
-                            stringResource(R.string.settings_bios_summary_redownload)
-                        },
-                        style = MaterialTheme.typography.titleSmall,
-                        color = Color.White,
-                        maxLines = 1
-                    )
-                }
+                )
 
                 val distributeSelected = isFocused && actionIndex == 1
                 val distributeEnabled = downloadedFiles > 0
                 ActionButton(
                     label = stringResource(R.string.settings_bios_summary_distribute),
+                    icon = Icons.Default.FolderCopy,
                     onClick = onDistributeAll,
                     focused = distributeSelected,
                     enabled = distributeEnabled,

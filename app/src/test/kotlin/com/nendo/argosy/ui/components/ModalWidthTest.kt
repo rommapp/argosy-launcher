@@ -47,6 +47,12 @@ class ModalWidthTest {
     }
 
     @Test
+    fun `a system drawer stays a drawer past two fifths of the width`() {
+        assertEquals(OverlayPlacement.Drawer, overlayPlacement(OverlayTier.Drawer, 420.dp, 960.dp))
+        assertEquals(OverlayPlacement.Drawer, overlayPlacement(OverlayTier.Drawer, 520.dp, 1280.dp))
+    }
+
+    @Test
     fun `a takeover takes the screen whatever width it wants`() {
         assertEquals(OverlayPlacement.Takeover, overlayPlacement(OverlayTier.Takeover, 100.dp, 1280.dp))
     }

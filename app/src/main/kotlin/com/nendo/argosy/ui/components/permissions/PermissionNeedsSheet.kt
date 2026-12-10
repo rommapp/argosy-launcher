@@ -9,6 +9,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Security
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,7 +44,7 @@ import com.nendo.argosy.ui.components.PermissionRow
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.ModalInputEffect
-import com.nendo.argosy.ui.primitives.ModalActionButton
+import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.primitives.Overlay
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
@@ -217,18 +221,16 @@ private fun PermissionNeedsSheet(
             horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm, Alignment.End)
         ) {
             if (isSync) {
-                ModalActionButton(
+                ActionButton(
                     label = stringResource(R.string.permissions_sheet_sync_cancel),
-                    tint = theme.accent,
-                    restLabelColor = theme.textPrimary,
+                    icon = Icons.Default.Close,
                     focused = focusedTarget == SheetTarget.Cancel,
                     onClick = { onActivate(SheetTarget.Cancel) }
                 )
             }
-            ModalActionButton(
+            ActionButton(
                 label = stringResource(primaryLabelRes(isSync, firstMissing)),
-                tint = theme.accent,
-                restLabelColor = theme.textPrimary,
+                icon = Icons.Default.Check,
                 focused = focusedTarget == SheetTarget.Primary,
                 onClick = { onActivate(SheetTarget.Primary) }
             )
@@ -278,10 +280,9 @@ private fun PermissionSheetRow(
             }
         }
         if (availability == PermissionAvailability.MISSING) {
-            ModalActionButton(
+            ActionButton(
                 label = stringResource(R.string.permissions_sheet_row_allow),
-                tint = LocalArgosyTheme.current.accent,
-                restLabelColor = LocalArgosyTheme.current.textPrimary,
+                icon = Icons.Default.Security,
                 focused = allowFocused,
                 onClick = onAllow
             )

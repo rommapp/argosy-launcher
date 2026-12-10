@@ -12,7 +12,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.ScreenRotation
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -44,8 +46,9 @@ import com.nendo.argosy.data.repository.TouchLayoutRepository
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.ModalInputEffect
+import com.nendo.argosy.ui.components.EnumPickerModal
 import com.nendo.argosy.ui.primitives.ActionButton
-import com.nendo.argosy.ui.primitives.StepperControl
+import com.nendo.argosy.ui.primitives.RowValue
 import kotlinx.coroutines.launch
 
 @Composable
@@ -59,6 +62,7 @@ fun TouchLayoutEditorModal(
         return
     }
     var platformIndex by remember { mutableIntStateOf(0) }
+    var platformListOpen by remember { mutableStateOf(false) }
     var orientation by remember { mutableIntStateOf(Configuration.ORIENTATION_LANDSCAPE) }
     val platformSlug = supported[platformIndex]
     val context = LocalContext.current
@@ -144,12 +148,17 @@ fun TouchLayoutEditorModal(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                StepperControl(
-                    display = platformSlug,
-                    focused = false,
-                    onDecrement = { platformIndex = (platformIndex - 1 + supported.size) % supported.size },
-                    onIncrement = { platformIndex = (platformIndex + 1) % supported.size },
-                    modifier = Modifier.width(180.dp)
+                RowValue(text = platformSlug, focused = false, onOpen = { platformListOpen = true })
+                EnumPickerModal(
+                    title = stringResource(R.string.touchlayout_editor_platform_picker_title),
+                    options = supported,
+                    selectedIndex = platformIndex,
+                    onSelect = { index ->
+                        platformListOpen = false
+                        platformIndex = index
+                    },
+                    onDismiss = { platformListOpen = false },
+                    visible = platformListOpen
                 )
 
                 Spacer(modifier = Modifier.padding(8.dp))
@@ -162,6 +171,7 @@ fun TouchLayoutEditorModal(
                             R.string.touchlayout_editor_orientation_landscape
                         }
                     ),
+                    icon = Icons.Default.ScreenRotation,
                     onClick = {
                         orientation = if (orientation == Configuration.ORIENTATION_PORTRAIT) {
                             Configuration.ORIENTATION_LANDSCAPE
@@ -173,7 +183,12 @@ fun TouchLayoutEditorModal(
 
                 Spacer(modifier = Modifier.padding(8.dp))
 
-                ActionButton(label = stringResource(R.string.touchlayout_editor_close), onClick = onDismiss, primary = true)
+                ActionButton(
+                    label = stringResource(R.string.touchlayout_editor_close),
+                    icon = Icons.Default.Close,
+                    onClick = onDismiss,
+                    primary = true
+                )
             }
         }
 

@@ -251,8 +251,6 @@ private fun OptionRow(
                 title = option.key,
                 value = driverValueText(option, state),
                 isFocused = isFocused,
-                onClick = { adjust(1) },
-                onPrev = { adjust(-1) },
                 subtitle = section,
                 options = names,
                 onSelect = { choice ->
@@ -270,8 +268,6 @@ private fun OptionRow(
                 title = option.key,
                 value = optionValueText(option),
                 isFocused = isFocused,
-                onClick = { adjust(1) },
-                onPrev = { adjust(-1) },
                 subtitle = section,
                 options = names,
                 onSelect = { choice ->

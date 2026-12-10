@@ -47,7 +47,8 @@ interface RawInputInterceptor {
 data class GamepadInput(
     val event: GamepadEvent,
     val isRepeat: Boolean = false,
-    val signature: InputSignature? = null
+    val signature: InputSignature? = null,
+    val confirmSource: ConfirmSource = ConfirmSource.GAMEPAD
 )
 
 sealed interface GamepadEvent {
@@ -201,6 +202,7 @@ class GamepadInputHandler @Inject constructor(
     private var confirmDownTime = 0L
     private var confirmFired = false
     private var confirmDeferred = false
+    private var confirmSource = ConfirmSource.GAMEPAD
     private var confirmDeferJob: Job? = null
     private var selectHoldJob: Job? = null
     private var backPressClaimed = false
@@ -362,13 +364,15 @@ class GamepadInputHandler @Inject constructor(
                 confirmDownTime = System.currentTimeMillis()
                 confirmFired = false
                 confirmDeferred = true
+                val source = confirmSourceOf(event.keyCode)
+                confirmSource = source
                 confirmDeferJob?.cancel()
                 confirmDeferJob = scope.launch {
                     delay(longPressThresholdMs)
                     if (confirmDeferred && !confirmFired) {
                         confirmFired = true
                         confirmDeferred = false
-                        emitWithDebounce(GamepadEvent.LongConfirm)
+                        emitWithDebounce(GamepadEvent.LongConfirm, confirmSource = source)
                     }
                 }
                 return true
@@ -383,7 +387,7 @@ class GamepadInputHandler @Inject constructor(
             if (confirmDeferred && !confirmFired) {
                 confirmFired = true
                 confirmDeferred = false
-                emitWithDebounce(GamepadEvent.Confirm)
+                emitWithDebounce(GamepadEvent.Confirm, confirmSource = confirmSource)
             }
             return true
         }
@@ -518,14 +522,15 @@ class GamepadInputHandler @Inject constructor(
     private fun emitWithDebounce(
         event: GamepadEvent,
         isRepeat: Boolean = false,
-        signature: InputSignature? = null
+        signature: InputSignature? = null,
+        confirmSource: ConfirmSource = ConfirmSource.GAMEPAD
     ) {
         val currentTime = System.currentTimeMillis()
         if (currentTime < inputBlockedUntil) return
         val lastTime = lastInputTimes[event] ?: 0L
         if (currentTime - lastTime < inputDebounceMs) return
         lastInputTimes[event] = currentTime
-        _events.tryEmit(GamepadInput(event, isRepeat, signature))
+        _events.tryEmit(GamepadInput(event, isRepeat, signature, confirmSource))
     }
 
     override fun mapKeyToEvent(keyCode: Int, deviceId: Int): GamepadEvent? =

@@ -82,6 +82,7 @@ import com.nendo.argosy.ui.theme.modalScrim
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.primitives.ArgosyConfirmModal
 import com.nendo.argosy.ui.primitives.ArgosyConfirmModalHost
+import com.nendo.argosy.ui.primitives.LocalFocusedEnumPickerToken
 import com.nendo.argosy.util.formatBytes
 import com.nendo.argosy.ui.screens.musicbrowser.MusicBrowserMode
 import com.nendo.argosy.ui.screens.musicbrowser.MusicBrowserScreen
@@ -702,7 +703,9 @@ fun SettingsScreen(
                     isTouchMode = uiState.isTouchMode,
                     onRowTap = onRowTap,
                     onExitTouchMode = onExitTouchMode
-                )
+                ),
+                LocalFocusedEnumPickerToken provides
+                    if (uiState.enumPickerKey == FOCUSED_ROW_ENUM_PICKER_KEY) uiState.enumPickerToken else 0
             ) {
                 Box(
                     modifier = Modifier

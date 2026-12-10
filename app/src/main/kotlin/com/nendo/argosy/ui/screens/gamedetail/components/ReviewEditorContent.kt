@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.ThumbDown
 import androidx.compose.material.icons.filled.ThumbUp
 import androidx.compose.material3.Icon
@@ -159,6 +161,7 @@ fun ReviewEditorContent(
                     ActionButton(
                         label = stringResource(R.string.reviews_editor_delete),
                         onClick = onDeletePrompt,
+                        icon = Icons.Default.Delete,
                         focused = state.section == ReviewEditorSection.DELETE,
                         accentColor = theme.statusCritical,
                         enabled = !state.isSubmitting
@@ -173,6 +176,7 @@ fun ReviewEditorContent(
                         }
                     ),
                     onClick = onSubmit,
+                    icon = Icons.AutoMirrored.Filled.Send,
                     focused = state.section == ReviewEditorSection.SUBMIT,
                     primary = true,
                     enabled = state.canSubmit

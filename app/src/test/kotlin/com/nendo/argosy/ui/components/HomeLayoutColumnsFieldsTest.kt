@@ -38,12 +38,20 @@ class HomeLayoutColumnsFieldsTest {
     }
 
     @Test
-    fun `left turns a theme off and right turns it on`() {
-        val off = adjustHomeLayoutField(columns, HomeLayoutSettingField.COLUMNS_THEME_FAVORITES, -1)
-        val on = adjustHomeLayoutField(off, HomeLayoutSettingField.COLUMNS_THEME_FAVORITES, 1)
+    fun `left and right leave a theme switch alone`() {
+        val field = HomeLayoutSettingField.COLUMNS_THEME_FAVORITES
 
-        assertFalse(off.columns.showsTheme(HomeColumnTheme.FAVORITES))
-        assertTrue(on.columns.showsTheme(HomeColumnTheme.FAVORITES))
+        assertTrue(field.isToggle)
+        assertEquals(columns, adjustHomeLayoutField(columns, field, -1))
+        assertEquals(columns, adjustHomeLayoutField(columns, field, 1))
+    }
+
+    @Test
+    fun `every switch field flips on confirm and every other field does not`() {
+        HomeLayoutSettingField.entries.forEach { field ->
+            val base = HomeLayoutSettings(selected = HomeLayoutKind.COLUMNS)
+            assertEquals(field.name, field.isToggle, toggleHomeLayoutField(base, field) != base)
+        }
     }
 
     @Test

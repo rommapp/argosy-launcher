@@ -203,6 +203,7 @@
     </plurals>
 
     <string name="touchlayout_editor_title">自訂觸控操作</string>
+    <string name="touchlayout_editor_platform_picker_title">平台</string>
     <string name="touchlayout_editor_orientation_portrait">直向</string>
     <string name="touchlayout_editor_orientation_landscape">橫向</string>
     <string name="touchlayout_editor_close">關閉</string>

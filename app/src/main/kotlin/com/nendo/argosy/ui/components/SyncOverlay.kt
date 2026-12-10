@@ -26,8 +26,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Block
+import androidx.compose.material.icons.filled.CloudOff
+import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.material3.Icon
@@ -349,6 +353,7 @@ private fun BlockedSyncContent(
                 ActionButton(
                     label = stringResource(R.string.ui_sync_overlay_blocked_grant),
                     onClick = onGrantPermission,
+                    icon = Icons.Default.Security,
                     focused = focusedIndex == grantIndex,
                     primary = true,
                     modifier = Modifier.weight(1f)
@@ -359,6 +364,7 @@ private fun BlockedSyncContent(
                 ActionButton(
                     label = stringResource(R.string.ui_sync_overlay_blocked_configure_path),
                     onClick = onOpenSettings,
+                    icon = Icons.Default.FolderOpen,
                     focused = focusedIndex == settingsIndex,
                     primary = true,
                     modifier = Modifier.weight(1f)
@@ -367,6 +373,7 @@ private fun BlockedSyncContent(
                 ActionButton(
                     label = stringResource(R.string.ui_sync_overlay_blocked_disable),
                     onClick = onDisableSync,
+                    icon = Icons.Default.CloudOff,
                     focused = focusedIndex == disableIndex,
                     modifier = Modifier.weight(1f)
                 )
@@ -378,6 +385,7 @@ private fun BlockedSyncContent(
             ActionButton(
                 label = stringResource(R.string.ui_sync_overlay_blocked_skip),
                 onClick = onSkip,
+                icon = Icons.AutoMirrored.Filled.ArrowForward,
                 focused = focusedIndex == skipIndex
             )
         }

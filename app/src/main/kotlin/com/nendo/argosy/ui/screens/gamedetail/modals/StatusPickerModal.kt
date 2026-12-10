@@ -13,7 +13,7 @@ import com.nendo.argosy.ui.common.icon
 import com.nendo.argosy.ui.components.Modal
 import com.nendo.argosy.ui.components.FocusedScroll
 import com.nendo.argosy.ui.components.InputButton
-import com.nendo.argosy.ui.screens.gamedetail.components.OptionItem
+import com.nendo.argosy.ui.primitives.OptionItem
 import com.nendo.argosy.ui.common.labelRes
 
 @Composable

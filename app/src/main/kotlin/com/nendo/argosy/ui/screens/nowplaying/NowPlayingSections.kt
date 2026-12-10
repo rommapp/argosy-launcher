@@ -96,10 +96,6 @@ internal fun NowPlayingOptionsModal(
                         viewModel.focusOption(option)
                         viewModel.cycleStyle(1)
                     },
-                    onPrev = {
-                        viewModel.focusOption(option)
-                        viewModel.cycleStyle(-1)
-                    },
                     options = styleLabels,
                     onSelect = { index -> viewModel.setStyle(NowPlayingStyle.entries[index]) },
                     pickerRequestToken = pickerToken(option),
@@ -122,10 +118,6 @@ internal fun NowPlayingOptionsModal(
                     onClick = {
                         viewModel.focusOption(option)
                         viewModel.cycleLayout(1)
-                    },
-                    onPrev = {
-                        viewModel.focusOption(option)
-                        viewModel.cycleLayout(-1)
                     },
                     options = layoutLabels,
                     onSelect = { index -> viewModel.setLayout(NowPlayingLayout.entries[index]) },

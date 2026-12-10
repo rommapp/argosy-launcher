@@ -48,14 +48,12 @@ class PresentationSectionTest {
     }
 
     @Test
-    fun `left turns a stat off and right turns it on`() {
+    fun `a stat switch takes no left or right adjustment`() {
         val item = PresentationItem.Stat(PresentationStat.PLAY_TIME)
         val off = PresentationStyle(hiddenStats = setOf(PresentationStat.PLAY_TIME))
 
-        val on = adjustPresentationItem(off, item, 1)
-        assertTrue(on!!.shows(PresentationStat.PLAY_TIME))
-        assertFalse(adjustPresentationItem(on, item, -1)!!.shows(PresentationStat.PLAY_TIME))
-        assertTrue(adjustPresentationItem(on, item, 1)!!.shows(PresentationStat.PLAY_TIME))
+        assertNull(adjustPresentationItem(off, item, 1))
+        assertNull(adjustPresentationItem(PresentationStyle(), item, -1))
     }
 
     @Test

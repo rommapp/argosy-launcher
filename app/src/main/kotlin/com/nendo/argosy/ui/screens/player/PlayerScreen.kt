@@ -36,6 +36,11 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import com.nendo.argosy.R
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Refresh
+import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.primitives.ArgosyConfirmModal
 import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
@@ -235,13 +240,16 @@ private fun PlayerErrorPanel(
             color = theme.textPrimary
         )
         Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {
-            PanelButton(
+            ActionButton(
                 label = stringResource(R.string.media_player_error_retry),
+                icon = Icons.Default.Refresh,
                 focused = true,
+                primary = true,
                 onClick = onRetry
             )
-            PanelButton(
+            ActionButton(
                 label = stringResource(R.string.media_player_error_close),
+                icon = Icons.Default.Close,
                 focused = false,
                 onClick = onClose
             )
@@ -288,33 +296,19 @@ private fun PlayerAutoplayPanel(
             color = theme.textPrimary
         )
         Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {
-            PanelButton(
+            ActionButton(
                 label = stringResource(R.string.media_player_autoplay_play_now),
+                icon = Icons.Default.PlayArrow,
                 focused = true,
+                primary = true,
                 onClick = onPlayNow
             )
-            PanelButton(
+            ActionButton(
                 label = stringResource(R.string.media_player_autoplay_stop),
+                icon = Icons.Default.Close,
                 focused = false,
                 onClick = onCancel
             )
         }
     }
-}
-
-@Composable
-private fun PanelButton(label: String, focused: Boolean, onClick: () -> Unit) {
-    val theme = LocalArgosyTheme.current
-    val shape = RoundedCornerShape(Dimens.radiusControl)
-    Text(
-        text = label,
-        style = MaterialTheme.typography.labelLarge,
-        color = if (focused) theme.accentInk else theme.textSecondary,
-        modifier = Modifier
-            .argosyFocusIndicators(focused = focused, indicators = FocusIndicators.Button, shape = shape)
-            .clip(shape)
-            .background(theme.surfaceRaised)
-            .clickableNoFocus(onClick = onClick)
-            .padding(horizontal = Dimens.buttonPaddingH, vertical = Dimens.buttonPaddingV)
-    )
 }

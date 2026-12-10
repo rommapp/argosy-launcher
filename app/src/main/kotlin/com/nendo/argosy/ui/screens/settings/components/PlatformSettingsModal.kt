@@ -4,33 +4,29 @@ import androidx.compose.foundation.background
 import com.nendo.argosy.ui.util.clickableNoFocus
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.material.icons.filled.SettingsBackupRestore
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.focusProperties
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.components.Modal
-import com.nendo.argosy.ui.screens.gamedetail.components.OptionItem
 import com.nendo.argosy.ui.screens.settings.PlatformStorageConfig
 import com.nendo.argosy.ui.screens.settings.sections.formatStoragePath
+import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.primitives.ArgosyToggle
+import com.nendo.argosy.ui.primitives.OptionItem
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 
@@ -230,45 +226,19 @@ fun PathConfigItem(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     if (onReset != null) {
-                        Button(
-                            onClick = onReset,
-                            modifier = Modifier.height(Dimens.iconLg - Dimens.spacingXs).focusProperties { canFocus = false },
-                            contentPadding = PaddingValues(horizontal = Dimens.spacingMd, vertical = 0.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = if (resetFocused) {
-                                    MaterialTheme.colorScheme.onPrimaryContainer
-                                } else {
-                                    MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.3f)
-                                },
-                                contentColor = if (resetFocused) {
-                                    MaterialTheme.colorScheme.primaryContainer
-                                } else {
-                                    MaterialTheme.colorScheme.onPrimaryContainer
-                                }
-                            )
-                        ) {
-                            Text(text = stringResource(R.string.settings_path_config_reset_button), style = MaterialTheme.typography.labelMedium)
-                        }
-                    }
-                    Button(
-                        onClick = onChange,
-                        modifier = Modifier.height(Dimens.iconLg - Dimens.spacingXs).focusProperties { canFocus = false },
-                        contentPadding = PaddingValues(horizontal = Dimens.spacingMd, vertical = 0.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = if (changeFocused) {
-                                MaterialTheme.colorScheme.onPrimaryContainer
-                            } else {
-                                MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.3f)
-                            },
-                            contentColor = if (changeFocused) {
-                                MaterialTheme.colorScheme.primaryContainer
-                            } else {
-                                MaterialTheme.colorScheme.onPrimaryContainer
-                            }
+                        ActionButton(
+                            label = stringResource(R.string.settings_path_config_reset_button),
+                            icon = Icons.Default.SettingsBackupRestore,
+                            focused = resetFocused,
+                            onClick = onReset
                         )
-                    ) {
-                        Text(text = stringResource(R.string.settings_path_config_change_button), style = MaterialTheme.typography.labelMedium)
                     }
+                    ActionButton(
+                        label = stringResource(R.string.settings_path_config_change_button),
+                        icon = Icons.Default.FolderOpen,
+                        focused = changeFocused,
+                        onClick = onChange
+                    )
                 }
             }
         }

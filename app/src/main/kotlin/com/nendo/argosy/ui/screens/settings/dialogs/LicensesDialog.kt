@@ -30,6 +30,8 @@ import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.ModalInputEffect
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.primitives.Overlay
 import com.nendo.argosy.ui.theme.Dimens
@@ -173,6 +175,7 @@ fun LicensesDialog(onDismiss: () -> Unit) {
                 ActionButton(
                     label = stringResource(R.string.settings_licenses_dialog_close_button),
                     onClick = onDismiss,
+                    icon = Icons.Default.Close,
                     primary = true,
                     focused = true
                 )

@@ -10,6 +10,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
@@ -60,6 +65,8 @@ fun ArgosyConfirmModal(
     onNeutral: (() -> Unit)? = null,
     visible: Boolean = true,
     working: String? = null,
+    confirmIcon: ImageVector = Icons.Default.Check,
+    neutralIcon: ImageVector = Icons.AutoMirrored.Filled.ArrowForward,
 ) {
     val theme = LocalArgosyTheme.current
     val confirmIndex = if (neutralLabel != null) 2 else 1
@@ -75,18 +82,21 @@ fun ArgosyConfirmModal(
             } else {
                 ActionButton(
                     label = cancelLabel,
+                    icon = Icons.Default.Close,
                     focused = focusedIndex == 0,
                     onClick = onDismiss,
                 )
                 if (neutralLabel != null) {
                     ActionButton(
                         label = neutralLabel,
+                        icon = neutralIcon,
                         focused = focusedIndex == 1,
                         onClick = { onNeutral?.invoke() },
                     )
                 }
                 ActionButton(
                     label = confirmLabel,
+                    icon = confirmIcon,
                     focused = focusedIndex == confirmIndex,
                     destructive = destructive,
                     onClick = onConfirm,
@@ -140,6 +150,8 @@ fun ArgosyConfirmModalHost(
     neutralLabel: String? = null,
     onNeutral: (() -> Unit)? = null,
     working: String? = null,
+    confirmIcon: ImageVector = Icons.Default.Check,
+    neutralIcon: ImageVector = Icons.AutoMirrored.Filled.ArrowForward,
 ) {
     var focusedIndex by remember { mutableIntStateOf(0) }
     val hasNeutral by rememberUpdatedState(neutralLabel != null)
@@ -217,26 +229,7 @@ fun ArgosyConfirmModalHost(
         onNeutral = onNeutral,
         visible = visible,
         working = working,
-    )
-}
-
-@Composable
-internal fun ModalActionButton(
-    label: String,
-    tint: Color,
-    restLabelColor: Color,
-    focused: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-) {
-    val critical = LocalArgosyTheme.current.statusCritical
-    ActionButton(
-        label = label,
-        onClick = onClick,
-        modifier = modifier,
-        focused = focused,
-        enabled = enabled,
-        destructive = tint == critical || restLabelColor == critical,
+        confirmIcon = confirmIcon,
+        neutralIcon = neutralIcon,
     )
 }

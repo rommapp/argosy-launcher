@@ -183,16 +183,31 @@ class HomeColumnsInputTest {
     }
 
     @Test
-    fun `details opens the focused game with its column as the context`() {
+    fun `a held confirm opens the focused game's details with its column as the context`() {
         var opened: Long? = null
         val actions = mockk<HomeInputActions>(relaxed = true)
         every { actions.uiState } returns MutableStateFlow(columnsState)
         val handler = HomeInputHandler(actions, true, { opened = it }, {}, {})
 
-        handler.onContextMenu()
+        handler.onLongConfirm()
 
         assertEquals(42L, opened)
         verify(exactly = 1) { actions.setNavigationContext(listOf(42L)) }
+        verify(exactly = 0) { actions.activateGame(any()) }
+    }
+
+    @Test
+    fun `the face buttons act on no game`() {
+        var opened: Long? = null
+        val actions = mockk<HomeInputActions>(relaxed = true)
+        every { actions.uiState } returns MutableStateFlow(columnsState)
+        val handler = HomeInputHandler(actions, true, { opened = it }, {}, {})
+
+        assertFalse(handler.onContextMenu().handled)
+        assertFalse(handler.onSecondaryAction().handled)
+
+        assertEquals(null, opened)
+        verify(exactly = 0) { actions.setNavigationContext(any()) }
     }
 
     private val takeoverPhases = listOf(VideoPreviewPhase.EXPANDED, VideoPreviewPhase.INFO)
@@ -240,7 +255,6 @@ class HomeColumnsInputTest {
                 verify(exactly = 0) { actions.jumpColumnRun(any()) }
                 verify(exactly = 0) { actions.resetColumnsFocus() }
                 verify(exactly = 0) { actions.focusAppBar() }
-                verify(exactly = 0) { actions.toggleFavorite(any()) }
                 verify(exactly = 0) { actions.toggleGameMenu() }
                 verify(exactly = 0) { actions.pressSelect(any()) }
                 verify(exactly = 0) { actions.activateGame(any()) }

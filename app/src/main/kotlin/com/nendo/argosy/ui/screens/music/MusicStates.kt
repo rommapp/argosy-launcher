@@ -32,6 +32,7 @@ fun MusicMessageState(
     message: String?,
     modifier: Modifier = Modifier,
     actionLabel: String? = null,
+    actionIcon: ImageVector? = null,
     onAction: (() -> Unit)? = null
 ) {
     val theme = LocalArgosyTheme.current
@@ -69,6 +70,7 @@ fun MusicMessageState(
                 focused = true,
                 primary = true,
                 glyph = InputButton.A,
+                icon = actionIcon,
                 modifier = Modifier.padding(top = Dimens.spacingLg)
             )
         }

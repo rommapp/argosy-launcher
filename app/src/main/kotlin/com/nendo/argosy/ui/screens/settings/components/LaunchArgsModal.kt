@@ -1,16 +1,9 @@
 package com.nendo.argosy.ui.screens.settings.components
 
 import android.content.Intent
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,15 +13,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.nendo.argosy.R
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.data.emulator.LaunchMethod
@@ -42,12 +28,11 @@ import com.nendo.argosy.ui.components.TextEntryRow
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.LocalInputDispatcher
+import com.nendo.argosy.ui.primitives.OptionItem
 import com.nendo.argosy.ui.screens.settings.LaunchArgsModalState
 import com.nendo.argosy.ui.screens.settings.LaunchArgsRow
 import com.nendo.argosy.ui.screens.settings.launchArgsModalRows
 import com.nendo.argosy.ui.theme.Dimens
-import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.util.clickableNoFocus
 
 @Composable
 fun LaunchArgsModal(
@@ -95,73 +80,71 @@ fun LaunchArgsModal(
             rows.forEachIndexed { index, row ->
                 item(key = "row_$index") {
                     val focused = index == state.focusIndex
+                    val customBadge = stringResource(R.string.settings_launch_args_custom_badge)
                     when (row) {
-                        is LaunchArgsRow.DataBinding -> LaunchArgsOptionRow(
+                        is LaunchArgsRow.DataBinding -> OptionItem(
                             label = stringResource(R.string.settings_launch_args_data_uri_label),
                             value = bindingLabel(state.override?.dataBinding, state.defaultDataBinding),
-                            subtitle = stringResource(R.string.settings_launch_args_data_uri_subtitle),
-                            isOverridden = state.override?.dataBinding != null,
+                            subtext = stringResource(R.string.settings_launch_args_data_uri_subtitle),
+                            badge = customBadge.takeIf { state.override?.dataBinding != null },
                             isFocused = focused,
                             onClick = onCycleDataBinding
                         )
-                        is LaunchArgsRow.ExtraBinding -> LaunchArgsOptionRow(
+                        is LaunchArgsRow.ExtraBinding -> OptionItem(
                             label = stringResource(R.string.settings_launch_args_extras_label),
                             value = bindingLabel(state.override?.extraBinding, state.defaultExtraBinding),
-                            subtitle = stringResource(R.string.settings_launch_args_extras_subtitle),
-                            isOverridden = state.override?.extraBinding != null,
+                            subtext = stringResource(R.string.settings_launch_args_extras_subtitle),
+                            badge = customBadge.takeIf { state.override?.extraBinding != null },
                             isFocused = focused,
                             onClick = onCycleExtraBinding
                         )
-                        is LaunchArgsRow.ClipDataBinding -> LaunchArgsOptionRow(
+                        is LaunchArgsRow.ClipDataBinding -> OptionItem(
                             label = stringResource(R.string.settings_launch_args_clip_data_uri_label),
                             value = bindingLabel(state.override?.clipDataBinding, state.defaultClipDataBinding),
-                            subtitle = stringResource(R.string.settings_launch_args_clip_data_uri_subtitle),
-                            isOverridden = state.override?.clipDataBinding != null,
+                            subtext = stringResource(R.string.settings_launch_args_clip_data_uri_subtitle),
+                            badge = customBadge.takeIf { state.override?.clipDataBinding != null },
                             isFocused = focused,
                             onClick = onCycleClipDataBinding
                         )
-                        is LaunchArgsRow.LockedBinding -> LaunchArgsOptionRow(
+                        is LaunchArgsRow.LockedBinding -> OptionItem(
                             label = stringResource(row.labelRes),
                             value = row.value,
-                            subtitle = stringResource(R.string.settings_launch_args_locked_binding_subtitle),
-                            isOverridden = false,
-                            isFocused = focused,
-                            onClick = { }
+                            subtext = stringResource(R.string.settings_launch_args_locked_binding_subtitle),
+                            isFocused = focused
                         )
                         is LaunchArgsRow.Flag -> {
                             val mask = state.override?.intentFlagsMask ?: state.defaultFlagsMask
                             val isOn = (mask and row.bit) != 0
-                            val isOverridden = state.override?.intentFlagsMask != null
-                            LaunchArgsOptionRow(
+                            OptionItem(
                                 label = stringResource(row.labelRes),
                                 value = if (isOn) {
                                     stringResource(R.string.settings_launch_args_flag_on)
                                 } else {
                                     stringResource(R.string.settings_launch_args_flag_off)
                                 },
-                                subtitle = flagSubtext(row.bit),
-                                isOverridden = isOverridden,
+                                subtext = flagSubtext(row.bit),
+                                badge = customBadge.takeIf { state.override?.intentFlagsMask != null },
                                 isFocused = focused,
                                 onClick = { onToggleFlag(row.bit) }
                             )
                         }
-                        is LaunchArgsRow.MimeType -> LaunchArgsOptionRow(
+                        is LaunchArgsRow.MimeType -> OptionItem(
                             label = stringResource(R.string.settings_launch_args_mime_type_label),
                             value = state.override?.mimeType ?: stringResource(
                                 R.string.settings_launch_args_mime_type_default,
                                 state.defaultMimeType ?: "*/*"
                             ),
-                            subtitle = stringResource(R.string.settings_launch_args_mime_type_subtitle),
-                            isOverridden = state.override?.mimeType != null,
+                            subtext = stringResource(R.string.settings_launch_args_mime_type_subtitle),
+                            badge = customBadge.takeIf { state.override?.mimeType != null },
                             isFocused = focused,
                             onClick = onCycleMimeType
                         )
-                        is LaunchArgsRow.CustomExtras -> LaunchArgsOptionRow(
+                        is LaunchArgsRow.CustomExtras -> OptionItem(
                             label = stringResource(R.string.settings_launch_args_custom_extras_label),
                             value = state.override?.customExtras?.takeIf { it.isNotBlank() }
                                 ?: stringResource(R.string.settings_launch_args_custom_extras_none),
-                            subtitle = stringResource(R.string.settings_launch_args_custom_extras_subtitle),
-                            isOverridden = !state.override?.customExtras.isNullOrBlank(),
+                            subtext = stringResource(R.string.settings_launch_args_custom_extras_subtitle),
+                            badge = customBadge.takeIf { !state.override?.customExtras.isNullOrBlank() },
                             isFocused = focused,
                             onClick = onOpenCustomExtras
                         )
@@ -259,75 +242,6 @@ private fun CustomExtrasModal(
         message = stringResource(R.string.settings_launch_args_custom_extras_help),
         canSubmit = true
     )
-}
-
-@Composable
-private fun LaunchArgsOptionRow(
-    label: String,
-    value: String,
-    subtitle: String,
-    isOverridden: Boolean,
-    isFocused: Boolean,
-    onClick: () -> Unit
-) {
-    val theme = LocalArgosyTheme.current
-    val background = if (isFocused) theme.accent.copy(alpha = 0.15f) else Color.Transparent
-    val focusedContent = theme.focusLabel
-    val labelColor = if (isFocused) focusedContent else MaterialTheme.colorScheme.onSurface
-    val valueColor = if (isFocused) {
-        focusedContent.copy(alpha = 0.85f)
-    } else {
-        MaterialTheme.colorScheme.onSurfaceVariant
-    }
-    val subtitleColor = if (isFocused) {
-        focusedContent.copy(alpha = 0.7f)
-    } else {
-        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-    }
-
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusControl))
-            .background(background, RoundedCornerShape(Dimens.radiusControl))
-            .clickableNoFocus(onClick = onClick)
-            .padding(horizontal = Dimens.radiusContainer, vertical = Dimens.spacingSm)
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = labelColor
-                )
-                if (isOverridden) {
-                    Text(
-                        text = stringResource(R.string.settings_launch_args_custom_badge),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = if (isFocused) focusedContent else LocalArgosyTheme.current.accentInk
-                    )
-                }
-            }
-            Text(
-                text = value,
-                style = MaterialTheme.typography.bodyMedium,
-                color = valueColor
-            )
-        }
-        Text(
-            text = subtitle,
-            style = MaterialTheme.typography.labelSmall,
-            color = subtitleColor,
-            modifier = Modifier.padding(top = 2.dp)
-        )
-    }
 }
 
 private fun methodLabel(override: String?, defaultName: String): String = when (override) {

@@ -264,7 +264,6 @@ private fun IconPackRow(
         value = labels[display.selectedIconPackIndex],
         isFocused = isFocused,
         onClick = { onCycle(1) },
-        onPrev = { onCycle(-1) },
         options = labels.takeIf { it.size > 1 },
         onSelect = { index -> onSelect(display.iconPackOptions.getOrNull(index)) },
         pickerRequestToken = if (uiState.enumPickerKey == ThemeItem.IconPack.key) uiState.enumPickerToken else 0

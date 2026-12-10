@@ -433,8 +433,6 @@ private fun JellyfinContent(uiState: SettingsUiState, viewModel: SettingsViewMod
                 value = stringResource(jellyfin.audioLanguage.labelRes),
                 subtitle = stringResource(R.string.settings_jellyfin_audio_language_subtitle),
                 isFocused = isFocused(item),
-                onClick = { viewModel.cycleJellyfinAudioLanguage(1) },
-                onPrev = { viewModel.cycleJellyfinAudioLanguage(-1) },
                 options = MediaAudioLanguage.entries.map { stringResource(it.labelRes) },
                 onSelect = { viewModel.setJellyfinAudioLanguage(MediaAudioLanguage.entries[it]) },
                 pickerRequestToken = if (uiState.enumPickerKey == item.key) uiState.enumPickerToken else 0
@@ -445,8 +443,6 @@ private fun JellyfinContent(uiState: SettingsUiState, viewModel: SettingsViewMod
                 value = stringResource(jellyfin.subtitleMode.labelRes),
                 subtitle = stringResource(subtitleModeSubtitleRes(jellyfin.subtitleMode)),
                 isFocused = isFocused(item),
-                onClick = { viewModel.cycleJellyfinSubtitleMode(1) },
-                onPrev = { viewModel.cycleJellyfinSubtitleMode(-1) },
                 options = MediaSubtitleMode.entries.map { stringResource(it.labelRes) },
                 onSelect = { viewModel.setJellyfinSubtitleMode(MediaSubtitleMode.entries[it]) },
                 pickerRequestToken = if (uiState.enumPickerKey == item.key) uiState.enumPickerToken else 0
@@ -456,8 +452,6 @@ private fun JellyfinContent(uiState: SettingsUiState, viewModel: SettingsViewMod
                 title = stringResource(item.labelRes),
                 value = stringResource(jellyfin.subtitleLanguage.labelRes),
                 isFocused = isFocused(item),
-                onClick = { viewModel.cycleJellyfinSubtitleLanguage(1) },
-                onPrev = { viewModel.cycleJellyfinSubtitleLanguage(-1) },
                 options = MediaSubtitleLanguage.entries.map { stringResource(it.labelRes) },
                 onSelect = { viewModel.setJellyfinSubtitleLanguage(MediaSubtitleLanguage.entries[it]) },
                 pickerRequestToken = if (uiState.enumPickerKey == item.key) uiState.enumPickerToken else 0
@@ -492,8 +486,6 @@ private fun JellyfinContent(uiState: SettingsUiState, viewModel: SettingsViewMod
                 value = stringResource(jellyfin.downloadQuality.labelRes),
                 subtitle = stringResource(downloadQualitySubtitleRes(jellyfin.downloadQuality)),
                 isFocused = isFocused(item),
-                onClick = { viewModel.cycleJellyfinDownloadQuality(1) },
-                onPrev = { viewModel.cycleJellyfinDownloadQuality(-1) },
                 options = MediaDownloadQuality.entries.map { stringResource(it.labelRes) },
                 onSelect = { viewModel.setJellyfinDownloadQuality(MediaDownloadQuality.entries[it]) },
                 pickerRequestToken = if (uiState.enumPickerKey == item.key) uiState.enumPickerToken else 0

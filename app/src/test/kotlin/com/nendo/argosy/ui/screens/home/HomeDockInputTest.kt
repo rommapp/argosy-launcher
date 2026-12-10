@@ -50,23 +50,22 @@ class HomeDockInputTest {
         every { actions.toggleGameMenu() } answers { state.value = state.value.copy(showGameMenu = true) }
         every { actions.pressSelect(any()) } answers { firstArg<() -> Unit>().invoke() }
         var detailsId: Long? = null
-        var favoriteId: Long? = null
-        every { actions.toggleFavorite(any()) } answers { favoriteId = firstArg() }
         val handler = HomeInputHandler(actions, true, { detailsId = it }, {}, {})
 
         assertTrue(handler.onContextMenu().handled)
         assertTrue(handler.onSecondaryAction().handled)
         assertTrue(handler.onSelect().handled)
         assertNull(detailsId)
-        assertNull(favoriteId)
         assertFalse(state.value.showGameMenu)
+        verify(exactly = 0) { actions.activateGame(any()) }
 
         handler.onUp()
-        handler.onContextMenu()
-        handler.onSecondaryAction()
-        handler.onSelect()
+        assertFalse(handler.onContextMenu().handled)
+        assertFalse(handler.onSecondaryAction().handled)
+        assertNull(detailsId)
+        handler.onLongConfirm()
         assertEquals(42L, detailsId)
-        assertEquals(42L, favoriteId)
+        handler.onSelect()
         assertTrue(state.value.showGameMenu)
     }
 

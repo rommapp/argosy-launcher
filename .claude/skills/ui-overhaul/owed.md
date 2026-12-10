@@ -29,45 +29,57 @@ Touch.
 
 Rows and controls.
 
-- `toggleLeftRight` in `ui/screens/settings/sections/input/ToggleInput.kt` is an empty
-  stub with 62 callers. Remove the calls and the file.
-- Toggles still flip on Left and Right in `HomeLayoutSettingRows.kt`,
-  `PresentationSection.kt`, `EmulatorOptionsDelegate.kt` and `InGameSettingsScreen.kt`.
-- Seven former triangle controls draw a stepper as a stopgap: `GridEditorChrome.kt`,
-  `QuickMenuLists.kt`, `QuickMenuRandomContent.kt`, `MusicScreen.kt`,
-  `MusicStatsShelfViews.kt`, `StreamLaunchHost.kt`, `TouchLayoutEditorModal.kt`.
-- Two menu-row copies remain: `MediaMenuRow` and `LaunchArgsOptionRow`.
-- `OptionItem` lives under `ui/screens/gamedetail/components/` and is imported from
-  shared components. Move it to `ui/primitives/`.
-- A list-form enum reached through a segmented row opens its list by touch only.
-- `CyclePreference` keeps unread `onPrev` and `isCustom` parameters, and callers that
-  pass no options still cycle on Confirm.
-- The quick panel's Right-to-rail rule is not built. The panel has no rail focus state.
+- Three former triangle controls draw a stepper as a stopgap for an enum: the Choice
+  card in `GridEditorChrome.kt`, the header in `QuickMenuLists.kt` and the platform row
+  in `QuickMenuRandomContent.kt`.
+- The Music screen's group-by control takes no gamepad focus, so its list form opens by
+  touch only.
+- `CyclePreference` callers that pass no options still cycle on a tap or Confirm: the
+  in-game core options, the gyro sensitivity and speedrun panel width rows (numbers that
+  want a stepper), locked or single-choice core rows and the instant download threshold.
+- Quick panel: Right never reaches the rail from three rows whose controls wrap and have
+  no last value. They are the accent hue slider, the music transport row and the music
+  source buttons. Right on a music track row leaves the track list and does not go to
+  the rail.
+- Quick panel music tab: the Add Tracks row and its view (`screens-music.md`) are not
+  built. The tab still shows the Playlists and Soundtracks buttons.
 
 Buttons.
 
-- `ModalActionButton` is a wrapper with 31 callers in 9 files. Move them to
-  `ActionButton` and delete it.
-- About 17 single-purpose private buttons and 22 raw Material button call sites are
-  not on `ActionButton` yet.
-- No button passes an icon yet. Every drawn button carries an icon with its label.
+- `StepButton` in `HomeColumnsStrip.kt` is the last private button not on
+  `ActionButton`. It waits on the Home rebuild.
+- Buttons moved onto `ActionButton` with no gamepad focus of their own, so they pass
+  `focused = false`: the back buttons on CollectionDetail, VirtualBrowser,
+  VirtualCategory, the music browser, the BGM playlist manager and Manage Pins, the
+  search close on VirtualBrowser, the track preview on the music browser, the two
+  remove buttons on the BGM playlist manager, the comment send on the feed event, the
+  friend request buttons, the primary, favorite and more buttons of the game details
+  action row, the frame picker arrows and the touch editor toolbar.
+- The confirm modal draws a close, a check and an arrow for every caller, and a centred
+  `Modal` draws a check on its A hint and a close on its B hint. A caller whose action
+  has its own icon passes `confirmIcon` or `neutralIcon`; most callers have not been
+  checked against the icon table.
+- Reset to default draws `SettingsBackupRestore` on buttons. The rows that reset
+  (Theme fonts, the playlist order option) still draw `RestartAlt`, which means restart.
+- The BGM playlist manager's Add row is a hand-built button.
 - Select hints that say "Options" or "Quick menu" are still registered on Apps,
   CollectionDetail, VirtualCategory, Library, Music, MusicStats and Social.
 
 Overlays.
 
-- Nine overlays draw their own scrim and panel: `DriverVersionPickerModal`,
+- Seven overlays draw their own scrim and panel: `DriverVersionPickerModal`,
   `PlatformFiltersModal`, `RegionPickerPopup`, `SyncFiltersModal`, the settings
-  `VariantPickerModal`, `FullScreenPicker`, `QuickSettingsPanel`, `MainDrawer`,
-  `GameSelectOverlay`.
+  `VariantPickerModal`, `FullScreenPicker`, `GameSelectOverlay`.
 - The in-game stack under `libretro/ui/` still uses raw Material `Surface`.
 - The glass panel samples the backdrop layer, not the screen content, and the dim's
   slight blur and the glass saturation are not built.
-- No overlay uses the Rich or Takeover tier yet.
+- No overlay uses the Takeover tier yet.
 
 Cleanup.
 
-- String resources for removed hints are still in every locale.
+- String resources for removed hints are still in every locale. Only the three unused
+  `ui_direction_ring_` keys are gone. About 750 keys named `footer` or `hint`, and the
+  shoulder and trigger action keys, have not been checked for references.
 - `code-quality`, `menu-patterns`, `design-tokens` and
   `design-handoff/CONTROL-FOUNDATIONS.md` still teach removed names.
 

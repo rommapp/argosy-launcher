@@ -88,6 +88,10 @@ object Dimens {
     val modalWidthLg: Dp get() = DimensionTokens.Layout.modalWidthLg.dp
     val quickPanelWidthWide: Dp get() = DimensionTokens.Layout.quickPanelWidthWide.dp
     val navDrawerWidth: Dp get() = DimensionTokens.Layout.navDrawerWidth.dp
+    val navDrawerRowHeight: Dp get() = DimensionTokens.Layout.navDrawerRowHeight.dp
+    val navDrawerRowGap: Dp get() = DimensionTokens.Layout.navDrawerRowGap.dp
+    val navDrawerAccountRowHeight: Dp get() = DimensionTokens.Layout.navDrawerAccountRowHeight.dp
+    val navDrawerFooterHeight: Dp get() = DimensionTokens.Layout.navDrawerFooterHeight.dp
     val quickPanelWidthMedia: Dp get() = DimensionTokens.Layout.quickPanelWidthMedia.dp
     val quickPanelRailWidth: Dp get() = DimensionTokens.Layout.quickPanelRailWidth.dp
     val quickPanelHeaderHeight: Dp get() = DimensionTokens.Layout.quickPanelHeaderHeight.dp

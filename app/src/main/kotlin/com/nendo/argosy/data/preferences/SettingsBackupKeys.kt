@@ -138,6 +138,7 @@ object SettingsBackupKeys {
         SettingsBackupKey("select_l_combo", SettingsBackupType.STRING),
         SettingsBackupKey("select_r_combo", SettingsBackupType.STRING),
         SettingsBackupKey("select_swap_mode", SettingsBackupType.STRING),
+        SettingsBackupKey("game_confirm_action", SettingsBackupType.STRING),
         SettingsBackupKey("open_navigation_key", SettingsBackupType.INT),
         SettingsBackupKey("open_quick_panel_key", SettingsBackupType.INT),
         SettingsBackupKey("quick_panel_in_emulators", SettingsBackupType.BOOLEAN),

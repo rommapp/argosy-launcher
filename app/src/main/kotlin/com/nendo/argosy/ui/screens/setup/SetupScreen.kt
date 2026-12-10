@@ -15,6 +15,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.automirrored.filled.Login
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.FileOpen
+import androidx.compose.material.icons.filled.Key
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -25,6 +34,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -232,6 +242,7 @@ internal fun SetupPageBody(
         actions = specs.map {
             SetupAction(
                 label = it.label,
+                icon = it.id.icon,
                 primary = it.primary,
                 focused = focus == SetupTarget.Action(it.id),
                 hiddenWhenDocked = it.hiddenWhenDocked,
@@ -246,6 +257,18 @@ internal fun SetupPageBody(
         content = content,
     )
 }
+
+private val SetupActionId.icon: ImageVector
+    get() = when (this) {
+        SetupActionId.PRIMARY, SetupActionId.SKIP_CUSTOMIZATION -> Icons.AutoMirrored.Filled.ArrowForward
+        SetupActionId.IMPORT_CERTIFICATE, SetupActionId.IMPORT_CLIENT_CERTIFICATE -> Icons.Default.FileOpen
+        SetupActionId.USE_PAIRING_CODE -> Icons.Default.Key
+        SetupActionId.EDIT_ADDRESS -> Icons.Default.Edit
+        SetupActionId.APPROVE_ON_DEVICE -> Icons.AutoMirrored.Filled.Login
+        SetupActionId.DIFFERENT_SERVER -> Icons.Default.SwapHoriz
+        SetupActionId.NOT_NOW, SetupActionId.DECLINE_HOME, SetupActionId.DECLINE_USAGE -> Icons.Default.Close
+        SetupActionId.CHECK_AGAIN -> Icons.Default.Refresh
+    }
 
 @Composable
 internal fun setupShownOnCompanion(): Boolean =

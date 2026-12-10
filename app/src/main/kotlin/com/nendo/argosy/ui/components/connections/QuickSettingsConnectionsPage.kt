@@ -18,13 +18,16 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Bluetooth
 import androidx.compose.material.icons.filled.BluetoothDisabled
 import androidx.compose.material.icons.filled.BluetoothSearching
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.NetworkWifi1Bar
 import androidx.compose.material.icons.filled.NetworkWifi2Bar
 import androidx.compose.material.icons.filled.NetworkWifi3Bar
@@ -52,6 +55,7 @@ import com.nendo.argosy.hardware.BluetoothDeviceKind
 import com.nendo.argosy.hardware.WifiBand
 import com.nendo.argosy.ui.components.GamepadHoldTracker
 import com.nendo.argosy.ui.components.InputButton
+import com.nendo.argosy.ui.components.LocalQuickPanelRowsFocused
 import com.nendo.argosy.ui.components.QuickDetailRow
 import com.nendo.argosy.ui.components.QuickNoticeRow
 import com.nendo.argosy.ui.components.QuickRowFrame
@@ -67,6 +71,7 @@ import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.generated.MotionTokens
 import com.nendo.argosy.ui.theme.reducedMotion
+import com.nendo.argosy.ui.util.scrollEdgeFade
 
 /**
  * The Connections page of the quick panel. Device and network actions show on the focused row
@@ -85,6 +90,7 @@ fun QuickSettingsConnectionsPage(
     val focusedKey = remember(state) { quickConnectionsFocusedRow(state)?.key }
     val listState = rememberLazyListState()
     val reduced = reducedMotion()
+    val rowsFocused = LocalQuickPanelRowsFocused.current
     val seenArrivals = remember { HashSet<String>() }
     val arrivalKeys = rows.filter { it.isArrival() }.map { it.key }
     val arrivals = remember(arrivalKeys) { newArrivals(arrivalKeys, seenArrivals) }
@@ -100,7 +106,9 @@ fun QuickSettingsConnectionsPage(
 
     LazyColumn(
         state = listState,
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .scrollEdgeFade(listState),
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
     ) {
         items(rows, key = { it.key }) { row ->
@@ -110,7 +118,7 @@ fun QuickSettingsConnectionsPage(
             ConnectionsRow(
                 row = row,
                 state = state,
-                isFocused = row.key == focusedKey,
+                isFocused = rowsFocused && row.key == focusedKey,
                 actions = actions,
                 modifier = Modifier
                     .animateItem(
@@ -301,20 +309,32 @@ private fun ConnectionsRow(
 }
 
 private sealed interface FocusedRowAction {
-    data class Press(@StringRes val labelRes: Int, val outside: Boolean = false) : FocusedRowAction
+    data class Press(
+        @StringRes val labelRes: Int,
+        val icon: ImageVector,
+        val outside: Boolean = false
+    ) : FocusedRowAction
     data class Forget(@StringRes val labelRes: Int) : FocusedRowAction
 }
 
 private fun focusedRowActionOf(state: QuickConnectionsState, row: QuickConnectionsRow): FocusedRowAction? =
     when (quickConnectionsRowAction(state, row)) {
         null -> null
-        ConnectionsRowAction.JOIN -> FocusedRowAction.Press(R.string.ui_quick_connections_nearby_join)
-        ConnectionsRowAction.JOIN_OUTSIDE ->
-            FocusedRowAction.Press(R.string.ui_quick_connections_nearby_join_outside, outside = true)
-        ConnectionsRowAction.RETRY_JOIN -> FocusedRowAction.Press(R.string.ui_quick_connections_retry_join)
-        ConnectionsRowAction.PAIR -> FocusedRowAction.Press(R.string.ui_quick_connections_found_pair)
-        ConnectionsRowAction.RETRY_PAIR -> FocusedRowAction.Press(R.string.ui_quick_connections_retry_pair)
-        ConnectionsRowAction.STOP_SEARCH -> FocusedRowAction.Press(R.string.ui_quick_connections_pair_stop)
+        ConnectionsRowAction.JOIN ->
+            FocusedRowAction.Press(R.string.ui_quick_connections_nearby_join, Icons.Default.Wifi)
+        ConnectionsRowAction.JOIN_OUTSIDE -> FocusedRowAction.Press(
+            R.string.ui_quick_connections_nearby_join_outside,
+            Icons.AutoMirrored.Filled.OpenInNew,
+            outside = true
+        )
+        ConnectionsRowAction.RETRY_JOIN ->
+            FocusedRowAction.Press(R.string.ui_quick_connections_retry_join, Icons.Default.Refresh)
+        ConnectionsRowAction.PAIR ->
+            FocusedRowAction.Press(R.string.ui_quick_connections_found_pair, Icons.Default.Bluetooth)
+        ConnectionsRowAction.RETRY_PAIR ->
+            FocusedRowAction.Press(R.string.ui_quick_connections_retry_pair, Icons.Default.Refresh)
+        ConnectionsRowAction.STOP_SEARCH ->
+            FocusedRowAction.Press(R.string.ui_quick_connections_pair_stop, Icons.Default.Close)
         ConnectionsRowAction.FORGET_NETWORK -> FocusedRowAction.Forget(R.string.ui_quick_connections_forget)
         ConnectionsRowAction.FORGET_DEVICE -> FocusedRowAction.Forget(R.string.ui_quick_connections_forget_device)
     }
@@ -470,7 +490,8 @@ private fun FocusedAction(
                     label = stringResource(action.labelRes),
                     onClick = { actions.onRowClick(row) },
                     focused = true,
-                    glyph = InputButton.A
+                    glyph = InputButton.A,
+                    icon = action.icon
                 )
             }
         }
@@ -494,6 +515,7 @@ private fun PermissionNotice(
     QuickNoticeRow(
         message = stringResource(if (denied) deniedRes else askRes),
         actionLabel = stringResource(if (denied) settingsRes else allowRes),
+        actionIcon = if (denied) Icons.AutoMirrored.Filled.OpenInNew else Icons.Default.Security,
         isFocused = isFocused,
         onAction = onAction
     )

@@ -230,6 +230,7 @@
     </plurals>
 
     <string name="touchlayout_editor_title">Настройка сенсорного управления</string>
+    <string name="touchlayout_editor_platform_picker_title">Платформа</string>
     <string name="touchlayout_editor_orientation_portrait">Портретная</string>
     <string name="touchlayout_editor_orientation_landscape">Альбомная</string>
     <string name="touchlayout_editor_close">Закрыть</string>

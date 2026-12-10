@@ -14,7 +14,9 @@ import androidx.compose.foundation.layout.width
 import com.nendo.argosy.ui.screens.settings.components.SectionPaneLayout
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.HealthAndSafety
+import androidx.compose.material.icons.filled.NewReleases
 import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.Share
@@ -27,7 +29,6 @@ import androidx.compose.material.icons.outlined.Monitor
 import androidx.compose.material.icons.outlined.RestartAlt
 import androidx.compose.material.icons.outlined.Upload
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -563,6 +564,11 @@ private fun UpdateActionsRow(
             if (index > 0) Spacer(modifier = Modifier.width(Dimens.spacingSm))
             ActionButton(
                 label = labelFor(action),
+                icon = when (action) {
+                    AboutUpdateAction.PRIMARY -> Icons.Default.SystemUpdate
+                    AboutUpdateAction.REDOWNLOAD -> Icons.Default.Download
+                    AboutUpdateAction.CHANGELOG -> Icons.Default.NewReleases
+                },
                 onClick = { onAction(action) },
                 focused = isFocused && focusedAction == index,
                 primary = action == AboutUpdateAction.PRIMARY,

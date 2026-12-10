@@ -29,6 +29,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.CreateNewFolder
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Lock
@@ -92,7 +93,7 @@ import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.LocalInputDispatcher
 import com.nendo.argosy.ui.input.ModalInputEffect
-import com.nendo.argosy.ui.primitives.ModalActionButton
+import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 
@@ -773,7 +774,6 @@ private fun CreateFolderDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    val theme = LocalArgosyTheme.current
     var focusRow by remember { mutableIntStateOf(FOLDER_ROW_FIELD) }
     var buttonIndex by remember { mutableIntStateOf(1) }
     val focusRequester = remember { FocusRequester() }
@@ -904,17 +904,15 @@ private fun CreateFolderDialog(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm, Alignment.End)
         ) {
-            ModalActionButton(
+            ActionButton(
                 label = stringResource(R.string.ui_file_browser_new_folder_cancel),
-                tint = theme.accent,
-                restLabelColor = theme.textPrimary,
+                icon = Icons.Default.Close,
                 focused = focusRow == FOLDER_ROW_BUTTONS && buttonIndex == 0,
                 onClick = onDismiss
             )
-            ModalActionButton(
+            ActionButton(
                 label = stringResource(R.string.ui_file_browser_new_folder_confirm),
-                tint = theme.accent,
-                restLabelColor = theme.textPrimary,
+                icon = Icons.Default.CreateNewFolder,
                 focused = focusRow == FOLDER_ROW_BUTTONS && buttonIndex == 1,
                 onClick = onConfirm,
                 enabled = canCreate

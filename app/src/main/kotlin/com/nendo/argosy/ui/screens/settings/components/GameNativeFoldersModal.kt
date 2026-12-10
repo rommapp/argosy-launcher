@@ -3,6 +3,9 @@ package com.nendo.argosy.ui.screens.settings.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.material.icons.filled.SettingsBackupRestore
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -58,7 +61,9 @@ fun GameNativeFoldersModal(
                     } else {
                         stringResource(R.string.settings_gamenative_folders_action_change)
                     },
+                    primaryIcon = Icons.Default.FolderOpen,
                     secondaryLabel = stringResource(R.string.settings_gamenative_folders_action_clear),
+                    secondaryIcon = Icons.Default.SettingsBackupRestore,
                     showSecondary = path != null,
                     isFocused = focusIndex == index,
                     actionIndex = actionIndex,

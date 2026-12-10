@@ -1134,6 +1134,8 @@ class SettingsViewModel @Inject constructor(
         _uiState.update { it.copy(enumPickerKey = key, enumPickerToken = it.enumPickerToken + 1) }
     }
 
+    fun requestFocusedEnumPicker() = requestEnumPicker(FOCUSED_ROW_ENUM_PICKER_KEY)
+
     fun moveFocusWrapped(delta: Int, maxIndex: Int): Boolean {
         var moved = false
         _uiState.update {
@@ -1744,6 +1746,8 @@ class SettingsViewModel @Inject constructor(
     fun setSelectRCombo(value: String) = controlsDelegate.setSelectRCombo(viewModelScope, value)
     fun setMenuWrapMode(mode: com.nendo.argosy.data.preferences.MenuWrapMode) = controlsDelegate.setMenuWrapMode(viewModelScope, mode)
     fun setSelectSwapMode(mode: com.nendo.argosy.data.preferences.SelectSwapMode) = controlsDelegate.setSelectSwapMode(viewModelScope, mode)
+    fun setGameConfirmAction(action: com.nendo.argosy.data.preferences.GameConfirmAction) =
+        controlsDelegate.setGameConfirmAction(viewModelScope, action)
     fun startShortcutCapture(shortcut: com.nendo.argosy.ui.input.UiShortcut) = controlsDelegate.startShortcutCapture(shortcut)
     fun cancelShortcutCapture() = controlsDelegate.cancelShortcutCapture()
     fun openButtonCheck() {

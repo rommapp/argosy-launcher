@@ -329,9 +329,6 @@
     <string name="ui_steam_location_managed_by">Verwaltet von %1$s</string>
 
     <string name="ui_direction_ring_title">Richtung</string>
-    <string name="ui_direction_ring_rotate">Drehen</string>
-    <string name="ui_direction_ring_set">Festlegen</string>
-    <string name="ui_direction_ring_cancel">Abbrechen</string>
 
     <string name="ui_core_crash_title">Core abgestürzt</string>
     <string name="ui_core_crash_footer_select">Auswählen</string>
@@ -531,6 +528,9 @@
     <string name="ui_home_layout_inverted">Umgekehrte Reihenfolge</string>
     <string name="ui_home_layout_resting_scale">Ruhegröße</string>
     <string name="ui_home_layout_neighbour_push">Nachbarn verschieben</string>
+    <string name="ui_home_layout_carousel_data_level">Spielinfos</string>
+    <string name="ui_home_layout_carousel_data_ratings">Bewertungen</string>
+    <string name="ui_home_layout_carousel_data_ratings_and_play">Bewertungen und Spielverlauf</string>
     <string name="ui_home_layout_platform_badge">Plattform-Badge</string>
     <string name="ui_home_layout_scroll_axis">Scrollrichtung</string>
     <string name="ui_home_layout_show_titles">Titel anzeigen</string>

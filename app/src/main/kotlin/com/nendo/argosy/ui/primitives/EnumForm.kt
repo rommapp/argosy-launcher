@@ -1,5 +1,13 @@
 package com.nendo.argosy.ui.primitives
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 
 /**
@@ -35,3 +43,24 @@ fun pillBudget(host: EnumHost): Int = when (host) {
  */
 fun enumForm(labels: List<String>, host: EnumHost = EnumHost.Wide): EnumForm =
     if (pillCost(labels) <= pillBudget(host)) EnumForm.Pill else EnumForm.List
+
+/**
+ * A counter a host bumps each time Confirm lands on its focused row. The focused enum row in
+ * list form opens its list on a bump; a pill and every other row ignore it.
+ */
+val LocalFocusedEnumPickerToken = compositionLocalOf { 0 }
+
+/**
+ * Runs [onOpen] when [LocalFocusedEnumPickerToken] is bumped while this row holds focus and
+ * [canOpen] is true. A bump made before the row was composed is ignored.
+ */
+@Composable
+fun FocusedEnumPickerRequest(isFocused: Boolean, canOpen: Boolean, onOpen: () -> Unit) {
+    val token = LocalFocusedEnumPickerToken.current
+    var consumedToken by remember { mutableIntStateOf(token) }
+    val open by rememberUpdatedState(onOpen)
+    LaunchedEffect(token) {
+        if (canOpen && isFocused && token > consumedToken) open()
+        consumedToken = token
+    }
+}

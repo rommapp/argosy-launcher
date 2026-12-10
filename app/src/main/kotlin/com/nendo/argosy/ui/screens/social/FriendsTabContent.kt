@@ -20,6 +20,8 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.StarBorder
@@ -54,6 +56,7 @@ import com.nendo.argosy.ui.components.friends.presenceNetplayColor
 import com.nendo.argosy.ui.components.friends.presenceOnlineColor
 import com.nendo.argosy.ui.components.friends.shownExternalNetplay
 import com.nendo.argosy.ui.theme.generated.ColorTokens
+import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.primitives.GroupHeader
@@ -264,40 +267,29 @@ private fun RequestCard(
 
             if (incoming) {
                 Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {
-                    RequestActionButton(label = stringResource(R.string.social_friends_request_accept), primary = true, onClick = onAccept)
-                    RequestActionButton(label = stringResource(R.string.social_friends_request_decline), primary = false, onClick = onDecline)
+                    ActionButton(
+                        label = stringResource(R.string.social_friends_request_accept),
+                        icon = Icons.Default.Check,
+                        focused = false,
+                        primary = true,
+                        onClick = onAccept
+                    )
+                    ActionButton(
+                        label = stringResource(R.string.social_friends_request_decline),
+                        icon = Icons.Default.Close,
+                        focused = false,
+                        onClick = onDecline
+                    )
                 }
             } else {
-                RequestActionButton(label = stringResource(R.string.social_friends_request_cancel), primary = false, onClick = onCancel)
+                ActionButton(
+                    label = stringResource(R.string.social_friends_request_cancel),
+                    icon = Icons.Default.Close,
+                    focused = false,
+                    onClick = onCancel
+                )
             }
         }
-    }
-}
-
-@Composable
-private fun RequestActionButton(
-    label: String,
-    primary: Boolean,
-    onClick: () -> Unit
-) {
-    Box(
-        modifier = Modifier
-            .clip(RoundedCornerShape(Dimens.radiusContainer))
-            .background(
-                if (primary) MaterialTheme.colorScheme.primary
-                else MaterialTheme.colorScheme.surface
-            )
-            .clickableNoFocus(onClick = onClick)
-            .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelMedium,
-            color = if (primary) MaterialTheme.colorScheme.onPrimary
-            else MaterialTheme.colorScheme.onSurface,
-            fontWeight = FontWeight.Bold
-        )
     }
 }
 

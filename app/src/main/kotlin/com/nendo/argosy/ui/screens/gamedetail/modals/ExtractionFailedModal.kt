@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -70,6 +72,7 @@ fun ExtractionFailedModal(
             ActionButton(
                 label = stringResource(R.string.gamedetail_extraction_failed_retry),
                 onClick = onRetry,
+                icon = Icons.Default.Refresh,
                 focused = focusIndex == 0,
                 primary = true
             )
@@ -77,6 +80,7 @@ fun ExtractionFailedModal(
             ActionButton(
                 label = stringResource(R.string.gamedetail_extraction_failed_redownload),
                 onClick = onRedownload,
+                icon = Icons.Default.Download,
                 focused = focusIndex == 1
             )
         }

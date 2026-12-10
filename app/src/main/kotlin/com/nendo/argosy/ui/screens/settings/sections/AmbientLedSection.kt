@@ -250,8 +250,6 @@ fun AmbientLedSection(
                                 display.ambientLedTransitionMs
                             ),
                         isFocused = isFocused(item),
-                        onClick = { viewModel.setAmbientLedTransitionMs(steps[(currentStep + 1).mod(steps.size)]) },
-                        onPrev = { viewModel.setAmbientLedTransitionMs(steps[(currentStep - 1).mod(steps.size)]) },
                         options = remember(context) {
                             transitionLabels.values.map { context.getString(it) }
                         },
@@ -300,8 +298,6 @@ fun AmbientLedSection(
                     title = stringResource(item.labelRes),
                     value = stringResource(ambientLedColorModeLabelRes(display.ambientLedColorMode)),
                     isFocused = isFocused(item),
-                    onClick = { viewModel.cycleAmbientLedColorMode() },
-                    onPrev = { viewModel.cycleAmbientLedColorMode(-1) },
                     options = remember(context) {
                         AmbientLedColorMode.entries.map { context.getString(ambientLedColorModeLabelRes(it)) }
                     },

@@ -5,6 +5,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.RestartAlt
+import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
@@ -30,6 +31,7 @@ internal fun QuickPowerRow(
         QuickSettingsItem.PowerAccess -> QuickNoticeRow(
             message = stringResource(R.string.ui_quick_settings_power_access_notice),
             actionLabel = stringResource(R.string.ui_quick_settings_power_access_allow),
+            actionIcon = Icons.Default.Security,
             isFocused = isFocused,
             onAction = {
                 onFocus()

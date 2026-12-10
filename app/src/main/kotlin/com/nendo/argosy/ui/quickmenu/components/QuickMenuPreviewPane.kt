@@ -37,6 +37,8 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.common.rememberFileImageModel
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PlayArrow
 import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.quickmenu.PLAY_STRIP_MIN_WEEKS
 import com.nendo.argosy.ui.quickmenu.QuickMenuOrb
@@ -206,6 +208,7 @@ private fun PreviewDetails(
                     else R.string.ui_quick_menu_recent_action_play
                 ),
                 onClick = onPrimary,
+                icon = Icons.Default.PlayArrow,
                 primary = true
             )
         }

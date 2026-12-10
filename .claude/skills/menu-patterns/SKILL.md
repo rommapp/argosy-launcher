@@ -50,6 +50,11 @@ The cycling form with a triangle on either side of the value is dropped. Do not 
 both render through `enumForm`: `SegmentedControl` (`ui/primitives/Controls.kt`) for the pill,
 `RowValue` with a down chevron plus `EnumPickerModal` (`ui/components/EnumPickerModal.kt`) for
 the list. A `pickerRequestToken` bump opens the list from the gamepad; the pill ignores it.
+A host also provides `LocalFocusedEnumPickerToken` (`ui/primitives/EnumForm.kt`) and bumps it
+on every Confirm: Settings does it in `routeConfirm`, the quick panel in its controller's
+`confirm`. The focused enum row in list form opens on that bump, so a `SegmentedPreference` or
+`QuickSegmentedRow` needs no per-row key. `CyclePreference` takes no `onPrev` or `isCustom`,
+and its `onClick` is only for a row with no `options`.
 
 **Examples:** Theme mode, controller layout, border style
 
@@ -280,6 +285,24 @@ Rows in a side panel are 40dp (52dp two-line) and take `FocusIndicators(fill, ri
 rounded rect inset from the panel edges. Value text is `textDim` at rest and accent on focus.
 Rows a missing permission blocks render dimmed (`quickPanel.disabledContentAlpha`) and are
 left out of d-pad traversal; a notice row with an action button above them says why.
+
+The quick panel draws in `Overlay` with `OverlayTier.Drawer`, which stays a drawer at every
+width, and with `marksModalPresence = false`. Its page rail holds focus through
+`QuickSettingsController.railFocused`; the rail's focused item is always the active page.
+
+| Focus | Input | Behavior |
+|-------|-------|----------|
+| Row | RIGHT | Adjust the control. A press that moves nothing (no horizontal control, or the control at its last value) moves focus to the rail; a held repeat stays on the row |
+| Row | LEFT | Adjust the control; never leaves the rows |
+| Rail | UP / DOWN | Show the neighbouring page; focus stays on the rail |
+| Rail | LEFT / A | Return to the page's rows |
+| Any | LB / RB | Step pages, wrapping; focus stays where it is |
+| Any | B / R3 | Close the panel |
+
+`QuickSettingsInputRouter` sends a page handler's RIGHT result through
+`QuickSettingsController.settleRight`: UNHANDLED or a `SoundType.BOUNDARY` result means the
+press moved nothing. A page composable reads `LocalQuickPanelRowsFocused` and draws no row as
+focused while the rail holds focus.
 
 ## Construction Patterns
 

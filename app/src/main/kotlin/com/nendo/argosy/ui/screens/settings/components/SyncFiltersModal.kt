@@ -126,7 +126,6 @@ fun SyncFiltersModal(
                         value = modeText,
                         isFocused = focusIndex == 1,
                         onClick = onToggleRegionMode,
-                        onPrev = onToggleRegionMode,
                         options = RegionFilterMode.entries.map { regionModeLabel(it) },
                         onSelect = { if (RegionFilterMode.entries[it] != syncFilters.regionMode) onToggleRegionMode() },
                         pickerRequestToken = regionModePickerToken

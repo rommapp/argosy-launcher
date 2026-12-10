@@ -679,12 +679,6 @@
 
     <!-- Heading of the dial that sets a direction. Noun. -->
     <string name="ui_direction_ring_title">Direction</string>
-    <!-- Hint beside that dial. Verb: the directions turn it. -->
-    <string name="ui_direction_ring_rotate">Rotate</string>
-    <!-- Hint beside that dial. Verb: keeps the angle the dial is on. -->
-    <string name="ui_direction_ring_set">Set</string>
-    <!-- Hint beside that dial. Verb: leaves the angle as it was. -->
-    <string name="ui_direction_ring_cancel">Cancel</string>
 
     <!-- Heading of the prompt shown when an emulator core crashed last session. -->
     <string name="ui_core_crash_title">Core Crashed</string>
@@ -1089,6 +1083,14 @@
     <string name="ui_home_layout_resting_scale">Resting Size</string>
     <!-- Settings row: whether the focused card pushes the cards beside it aside. Verb phrase. -->
     <string name="ui_home_layout_neighbour_push">Push Neighbours</string>
+    <!-- Settings row: how much the carousel says about the focused game beside its covers. Noun
+         phrase. -->
+    <string name="ui_home_layout_carousel_data_level">Game Info</string>
+    <!-- Value of that row: review score, own score and achievements only. Noun, plural. -->
+    <string name="ui_home_layout_carousel_data_ratings">Ratings</string>
+    <!-- Value of that row: the ratings, plus time played and when the game was last played.
+         "Play" is the noun for play history here, not the verb. -->
+    <string name="ui_home_layout_carousel_data_ratings_and_play">Ratings and Play</string>
     <!-- Settings row: whether a card shows which platform its game is for. Noun phrase. -->
     <string name="ui_home_layout_platform_badge">Platform Badge</string>
     <!-- Settings row: which way the automatic grid moves. Noun phrase. -->

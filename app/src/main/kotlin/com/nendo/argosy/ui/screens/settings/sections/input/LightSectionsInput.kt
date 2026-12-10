@@ -2,6 +2,7 @@ package com.nendo.argosy.ui.screens.settings.sections.input
 
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.data.preferences.ControlsPreferences
+import com.nendo.argosy.data.preferences.GameConfirmAction
 import com.nendo.argosy.data.preferences.GridDensity
 import com.nendo.argosy.data.preferences.GripReserveMode
 import com.nendo.argosy.data.preferences.HomeBackgroundMode
@@ -18,6 +19,7 @@ import com.nendo.argosy.domain.model.HomeLayoutKind
 import com.nendo.argosy.ui.common.hudCornerFromStored
 import com.nendo.argosy.ui.components.HudCorner
 import com.nendo.argosy.ui.components.isHomeLayoutFieldAtBound
+import com.nendo.argosy.ui.components.isToggle
 import com.nendo.argosy.ui.screens.settings.ARCHITECTURE_OPTIONS
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
@@ -78,8 +80,6 @@ import com.nendo.argosy.ui.screens.settings.sections.libraryPlatformTokens
 import com.nendo.argosy.ui.screens.settings.sections.libraryItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.LibraryLayoutState
 import com.nendo.argosy.ui.screens.settings.sections.LibraryItem
-import com.nendo.argosy.ui.screens.settings.sections.MetadataProvidersItem
-import com.nendo.argosy.ui.screens.settings.sections.metadataProvidersItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.metadataProvidersSections
 
 internal class LightSectionsInput(
@@ -155,7 +155,6 @@ internal class LightSectionsInput(
             SettingsSection.SYNC_SETTINGS -> handleSyncSettingsLeftRight(direction)
             SettingsSection.STEAM_SETTINGS -> handleSteamLeftRight(direction)
             SettingsSection.JELLYFIN -> handleJellyfinLeftRight(direction)
-            SettingsSection.METADATA_PROVIDERS -> handleMetadataProvidersLeftRight(direction)
             SettingsSection.ABOUT -> handleAboutLeftRight(direction)
             SettingsSection.BUILTIN_EMULATOR -> handleBuiltinEmulatorLeftRight(direction)
             SettingsSection.CORE_MANAGEMENT -> handleCoreManagementLeftRight(direction)
@@ -170,7 +169,6 @@ internal class LightSectionsInput(
             as? EmulatorOptionsRow.Option ?: return InputResult.UNHANDLED
         return when (viewModel.adjustEmulatorOption(row.option.id, direction)) {
             EmulatorOptionAdjust.CHANGED -> InputResult.HANDLED
-            EmulatorOptionAdjust.UNCHANGED -> InputResult.handled(SoundType.SILENT)
             EmulatorOptionAdjust.AT_BOUND -> InputResult.handled(SoundType.BOUNDARY)
             EmulatorOptionAdjust.IGNORED -> InputResult.UNHANDLED
         }
@@ -272,9 +270,7 @@ internal class LightSectionsInput(
             return InputResult.HANDLED
         }
         val adjusted = adjustPresentationItem(style, item, direction) ?: return InputResult.UNHANDLED
-        if (adjusted == style) {
-            return InputResult.handled(if (item is PresentationItem.Stat) SoundType.SILENT else SoundType.BOUNDARY)
-        }
+        if (adjusted == style) return InputResult.handled(SoundType.BOUNDARY)
         viewModel.setPresentationStyle(adjusted)
         return InputResult.HANDLED
     }
@@ -293,15 +289,7 @@ internal class LightSectionsInput(
             HomeScreenItem.Blur -> { viewModel.adjustBackgroundBlur(direction * step); return InputResult.HANDLED }
             HomeScreenItem.Saturation -> { viewModel.adjustBackgroundSaturation(direction * step); return InputResult.HANDLED }
             HomeScreenItem.Opacity -> { viewModel.adjustBackgroundOpacity(direction * step); return InputResult.HANDLED }
-            HomeScreenItem.GameArtwork ->
-                return toggleLeftRight(direction, display.useGameBackground) { viewModel.setUseGameBackground(it) }
-            HomeScreenItem.VideoWallpaper ->
-                return toggleLeftRight(direction, display.videoWallpaperEnabled) { viewModel.setVideoWallpaperEnabled(it) }
             HomeScreenItem.VideoDelay -> { viewModel.cycleVideoWallpaperDelay(direction); return InputResult.HANDLED }
-            HomeScreenItem.VideoMuted ->
-                return toggleLeftRight(direction, display.videoWallpaperMuted) { viewModel.setVideoWallpaperMuted(it) }
-            HomeScreenItem.InstalledOnly ->
-                return toggleLeftRight(direction, display.installedOnlyHome) { viewModel.setInstalledOnlyHome(it) }
             HomeScreenItem.RecentNewGames -> { viewModel.cycleRecentNewGamesLimit(direction); return InputResult.HANDLED }
             HomeScreenItem.NewBadge ->
                 return stepOption(NewBadgePlacement.entries, display.newBadgePlacement, direction) {
@@ -315,6 +303,7 @@ internal class LightSectionsInput(
                 direction
             ) { viewModel.setHomeLayout(display.homeLayout.copy(selected = it)) }
             is HomeScreenItem.LayoutField -> {
+                if (focused.field.isToggle) return InputResult.UNHANDLED
                 if (isHomeLayoutFieldAtBound(display.homeLayout, focused.field, direction)) {
                     return InputResult.handled(SoundType.BOUNDARY)
                 }
@@ -334,40 +323,12 @@ internal class LightSectionsInput(
                 viewModel.adjustVibrationStrength(direction * ControlsPreferences.HAPTIC_STRENGTH_STEP)
                 return InputResult.HANDLED
             }
-            NavigationItem.HapticFeedback ->
-                return toggleLeftRight(direction, controls.hapticEnabled) { viewModel.setHapticEnabled(it) }
             NavigationItem.ControllerLayout -> return stepOption(
                 ControlsSettingsDelegate.LAYOUT_OPTIONS,
                 controls.controllerLayout,
                 direction,
                 viewModel::setControllerLayout
             )
-            NavigationItem.SwapAB ->
-                return toggleLeftRight(direction, controls.swapAB) { viewModel.setSwapAB(it) }
-            NavigationItem.SwapXY ->
-                return toggleLeftRight(direction, controls.swapXY) { viewModel.setSwapXY(it) }
-            NavigationItem.SwapStartSelect ->
-                return toggleLeftRight(direction, controls.swapStartSelect) { viewModel.setSwapStartSelect(it) }
-            NavigationItem.IgnoreControllerTouchpad ->
-                return toggleLeftRight(direction, controls.ignoreControllerTouchpad) {
-                    viewModel.setIgnoreControllerTouchpad(it)
-                }
-            NavigationItem.QuickNavigation ->
-                return toggleLeftRight(direction, controls.quickNavigation) { viewModel.setQuickNavigation(it) }
-            NavigationItem.NavBarAutoHide ->
-                return toggleLeftRight(direction, controls.navBarAutoHide) { viewModel.setNavBarAutoHide(it) }
-            NavigationItem.SystemHotkeys ->
-                return toggleLeftRight(direction, controls.systemHotkeysEnabled) {
-                    viewModel.setSystemHotkeysEnabled(it)
-                }
-            NavigationItem.HomeButtonInGames ->
-                return toggleLeftRight(direction, controls.homeButtonInGames) {
-                    viewModel.setHomeButtonInGames(it)
-                }
-            NavigationItem.QuickPanelInEmulators ->
-                return toggleLeftRight(direction, state.display.quickPanelInEmulators) {
-                    viewModel.setQuickPanelInEmulators(it)
-                }
             NavigationItem.SelectLCombo -> return stepOption(
                 ControlsSettingsDelegate.COMBO_OPTIONS,
                 controls.selectLCombo,
@@ -384,6 +345,12 @@ internal class LightSectionsInput(
                 return stepOption(MenuWrapMode.entries, controls.menuWrapMode, direction, viewModel::setMenuWrapMode)
             NavigationItem.SelectSwap ->
                 return stepOption(SelectSwapMode.entries, controls.selectSwapMode, direction, viewModel::setSelectSwapMode)
+            NavigationItem.GameConfirm -> return stepOption(
+                GameConfirmAction.entries,
+                controls.gameConfirmAction,
+                direction,
+                viewModel::setGameConfirmAction
+            )
             else -> {}
         }
         return InputResult.UNHANDLED
@@ -395,14 +362,6 @@ internal class LightSectionsInput(
             is SyncSettingsItem.ImageCacheLocation -> {
                 viewModel.moveImageCacheActionFocus(direction)
                 return InputResult.HANDLED
-            }
-            SyncSettingsItem.CacheScreenshots ->
-                return toggleLeftRight(direction, state.server.syncScreenshotsEnabled) { viewModel.toggleSyncScreenshots() }
-            SyncSettingsItem.CacheBoxArt ->
-                return toggleLeftRight(direction, state.server.boxArtCacheEnabled) { viewModel.toggleBoxArtCache() }
-            SyncSettingsItem.UploadScreenshots -> {
-                if (!state.server.screenshotUploadSupported) return InputResult.UNHANDLED
-                return toggleLeftRight(direction, state.server.uploadScreenshotsEnabled) { viewModel.toggleUploadScreenshots() }
             }
             else -> {}
         }
@@ -434,33 +393,9 @@ internal class LightSectionsInput(
             JellyfinItem.Subtitles -> viewModel.cycleJellyfinSubtitleMode(direction)
             JellyfinItem.SubtitleLanguage -> viewModel.cycleJellyfinSubtitleLanguage(direction)
             JellyfinItem.DownloadQuality -> viewModel.cycleJellyfinDownloadQuality(direction)
-            JellyfinItem.BurnInSubtitles -> return toggleLeftRight(
-                direction,
-                state.jellyfin.burnInImageSubtitles
-            ) { viewModel.setJellyfinBurnInImageSubtitles(it) }
-            JellyfinItem.ConfirmPlayerExit -> return toggleLeftRight(
-                direction,
-                state.jellyfin.confirmPlayerExit
-            ) { viewModel.setJellyfinConfirmPlayerExit(it) }
-            JellyfinItem.SharePresence -> return toggleLeftRight(
-                direction,
-                state.jellyfin.sharePresence
-            ) { viewModel.setJellyfinSharePresence(it) }
             else -> return InputResult.UNHANDLED
         }
         return InputResult.HANDLED
-    }
-
-    private fun handleMetadataProvidersLeftRight(direction: Int): InputResult {
-        val providers = viewModel.uiState.value.metadataProviders
-        val state = viewModel.uiState.value
-        return when (metadataProvidersItemAtFocusIndex(state.focusedIndex, state)) {
-            MetadataProvidersItem.Hasheous ->
-                toggleLeftRight(direction, providers.hasheousEnabled) { viewModel.setHasheousEnabled(it) }
-            MetadataProvidersItem.LibretroThumbnails ->
-                toggleLeftRight(direction, providers.libretroThumbnailsEnabled) { viewModel.setLibretroThumbnailsEnabled(it) }
-            else -> InputResult.UNHANDLED
-        }
     }
 
     private fun handleAboutLeftRight(direction: Int): InputResult {
@@ -471,15 +406,6 @@ internal class LightSectionsInput(
             AboutItem.CheckUpdates -> { viewModel.moveUpdateActionFocus(direction); return InputResult.HANDLED }
             AboutItem.LogLevel ->
                 return stepOption(LogLevel.entries, state.fileLogLevel, direction, viewModel::setFileLogLevel)
-            AboutItem.BetaUpdates ->
-                return toggleLeftRight(direction, state.betaUpdatesEnabled) { viewModel.setBetaUpdatesEnabled(it) }
-            AboutItem.DebugUpdateChecks ->
-                return toggleLeftRight(direction, state.debugUpdateChecksEnabled) { viewModel.setDebugUpdateChecksEnabled(it) }
-            AboutItem.FileLogging -> if (hasLogPath) {
-                return toggleLeftRight(direction, state.fileLoggingEnabled) { viewModel.toggleFileLogging(it) }
-            }
-            AboutItem.SaveDebugLogging ->
-                return toggleLeftRight(direction, state.saveDebugLoggingEnabled) { viewModel.setSaveDebugLoggingEnabled(it) }
             else -> {}
         }
         return InputResult.UNHANDLED

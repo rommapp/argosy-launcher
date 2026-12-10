@@ -406,6 +406,8 @@ private fun BandBadges(game: HomeGameUi, friends: List<FriendActivity>) {
 
 internal const val BAND_FACT_SEPARATOR = " · "
 
+internal const val HOME_TITLE_SERIES_SCALE = 0.75f
+
 private const val BAND_TITLE_LABEL = "band-title"
 private const val BAND_PANEL_LABEL = "band-panel"
 

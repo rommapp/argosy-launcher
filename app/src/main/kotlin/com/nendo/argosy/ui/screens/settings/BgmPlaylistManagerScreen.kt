@@ -21,11 +21,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.nendo.argosy.ui.primitives.IconActionButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -309,13 +310,12 @@ private fun BgmPlaylistHeader(
             .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        IconButton(onClick = onBack) {
-            Icon(
-                Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = stringResource(R.string.settings_shell_bgm_back_desc),
-                tint = MaterialTheme.colorScheme.onSurface
-            )
-        }
+        IconActionButton(
+            icon = Icons.AutoMirrored.Filled.ArrowBack,
+            contentDescription = stringResource(R.string.settings_shell_bgm_back_desc),
+            onClick = onBack,
+            focused = false
+        )
 
         Spacer(modifier = Modifier.width(Dimens.spacingSm))
 
@@ -416,13 +416,12 @@ private fun BgmFolderSourceRow(
             }
         }
 
-        IconButton(onClick = onRemove) {
-            Icon(
-                Icons.Default.Close,
-                contentDescription = stringResource(R.string.settings_shell_bgm_remove_folder_desc),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
+        IconActionButton(
+            icon = Icons.Default.Delete,
+            contentDescription = stringResource(R.string.settings_shell_bgm_remove_folder_desc),
+            onClick = onRemove,
+            focused = false
+        )
     }
 }
 
@@ -531,13 +530,12 @@ private fun BgmPlaylistEntryRow(
         )
         Spacer(modifier = Modifier.width(Dimens.spacingXs))
         if (!row.isFolderCovered) {
-            IconButton(onClick = onRemove) {
-                Icon(
-                    Icons.Default.Close,
-                    contentDescription = stringResource(R.string.settings_shell_bgm_remove_desc),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
+            IconActionButton(
+                icon = Icons.Default.Delete,
+                contentDescription = stringResource(R.string.settings_shell_bgm_remove_desc),
+                onClick = onRemove,
+                focused = false
+            )
         }
     }
 }

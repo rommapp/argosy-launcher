@@ -25,7 +25,7 @@ import com.nendo.argosy.ui.components.InfoPreference
 import com.nendo.argosy.ui.components.Modal
 import com.nendo.argosy.ui.input.ModalInputEffect
 import com.nendo.argosy.ui.primitives.ArgosyConfirmModalHost
-import com.nendo.argosy.ui.screens.gamedetail.components.OptionItem
+import com.nendo.argosy.ui.primitives.OptionItem
 import com.nendo.argosy.ui.screens.settings.MissingRomAction
 import com.nendo.argosy.ui.screens.settings.MissingRomsState
 import com.nendo.argosy.ui.screens.settings.SettingsUiState

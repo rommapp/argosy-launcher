@@ -265,6 +265,10 @@
     <string name="settings_navigation_combo_quick_menu">快速選單</string>
     <string name="settings_navigation_combo_quick_settings">快速設定</string>
     <string name="settings_navigation_combo_none">無</string>
+    <string name="settings_navigation_game_confirm_title">在遊戲上按確認</string>
+    <string name="settings_navigation_game_confirm_subtitle">在手把上長按則執行另一項操作</string>
+    <string name="settings_navigation_game_confirm_play">開始遊戲</string>
+    <string name="settings_navigation_game_confirm_details">詳細資料</string>
     <string name="settings_navigation_select_swap_title">交換螢幕</string>
     <string name="settings_navigation_select_swap_subtitle">選擇按下還是長按 Select 來交換螢幕</string>
     <string name="settings_navigation_select_swap_hold">長按 Select</string>

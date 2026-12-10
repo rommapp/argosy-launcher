@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material3.Icon
@@ -98,6 +99,7 @@ fun SteamLauncherPreference(
             ActionButton(
                 label = stringResource(R.string.settings_steam_launcher_pref_add_button),
                 onClick = onAdd,
+                icon = Icons.Default.Add,
                 focused = isFocused,
                 enabled = isEnabled
             )

@@ -5,43 +5,29 @@ import org.json.JSONObject
 
 enum class HomeLayoutKind { CAROUSEL, AUTO_GRID, CUSTOM_GRID, COLUMNS }
 
-enum class HomeRowAlignment { TOP, CENTER, BOTTOM }
-
-enum class HomeFocusPosition { LEADING, CENTER }
-
 enum class HomeScrollAxis { VERTICAL, HORIZONTAL }
+
+/**
+ * How much of a game's data the carousel shows beside its covers. [RATINGS] is the ratings row;
+ * [RATINGS_AND_PLAY] adds the play row for a game that has been played.
+ */
+enum class CarouselDataLevel { RATINGS, RATINGS_AND_PLAY }
 
 
 /**
  * Per-layout presentation settings. Each layout owns its own type, so a name two layouts happen to
  * share cannot leak between them and adding a fourth layout stays additive.
- *
- * [inverted] reverses the reading order relative to the current layout direction rather than
- * absolutely, so it composes with a right-to-left locale instead of cancelling it out.
  */
 sealed interface HomeLayoutConfig {
     val kind: HomeLayoutKind
 }
 
-/**
- * @param restingScale how large an unfocused cover is against the focused one. The focused cover
- *   always fills the height its rail is given, so its size is not a setting; the only thing left to
- *   choose is how much its neighbours shrink away from it.
- */
 data class CarouselConfig(
-    val rowAlignment: HomeRowAlignment = HomeRowAlignment.BOTTOM,
-    val focusPosition: HomeFocusPosition = HomeFocusPosition.LEADING,
-    val inverted: Boolean = false,
-    val restingScale: Float = 0.5f,
-    val neighbourPush: Boolean = true,
+    val dataLevel: CarouselDataLevel = CarouselDataLevel.RATINGS,
     val showPlatformBadge: Boolean = true
 ) : HomeLayoutConfig {
     override val kind: HomeLayoutKind get() = HomeLayoutKind.CAROUSEL
-
-    val focusScale: Float get() = 1f / restingScale.coerceAtLeast(MIN_RESTING_SCALE)
 }
-
-const val MIN_RESTING_SCALE = 0.5f
 
 /**
  * [laneCount] counts the lanes across the axis you are not scrolling along, so it reads as columns
@@ -321,11 +307,7 @@ data class HomeLayoutSettings(
         put(
             KEY_CAROUSEL,
             JSONObject().apply {
-                put(KEY_ROW_ALIGNMENT, carousel.rowAlignment.name)
-                put(KEY_FOCUS_POSITION, carousel.focusPosition.name)
-                put(KEY_INVERTED, carousel.inverted)
-                put(KEY_RESTING_SCALE, carousel.restingScale.toDouble())
-                put(KEY_NEIGHBOUR_PUSH, carousel.neighbourPush)
+                put(KEY_DATA_LEVEL, carousel.dataLevel.name)
                 put(KEY_PLATFORM_BADGE, carousel.showPlatformBadge)
             }
         )
@@ -391,11 +373,7 @@ data class HomeLayoutSettings(
         private const val KEY_AUTO_GRID = "autoGrid"
         private const val KEY_CUSTOM_GRID = "customGrid"
         private const val KEY_COLUMNS_LAYOUT = "columns"
-        private const val KEY_ROW_ALIGNMENT = "rowAlignment"
-        private const val KEY_FOCUS_POSITION = "focusPosition"
-        private const val KEY_INVERTED = "inverted"
-        private const val KEY_RESTING_SCALE = "restingScale"
-        private const val KEY_NEIGHBOUR_PUSH = "neighbourPush"
+        private const val KEY_DATA_LEVEL = "dataLevel"
         private const val KEY_PLATFORM_BADGE = "showPlatformBadge"
         private const val KEY_SCROLL_AXIS = "scrollAxis"
         private const val KEY_LANE_COUNT = "laneCount"
@@ -440,21 +418,10 @@ data class HomeLayoutSettings(
             return HomeLayoutSettings(
                 selected = enumOrDefault(root.optString(KEY_SELECTED), defaults.selected),
                 carousel = CarouselConfig(
-                    rowAlignment = enumOrDefault(
-                        carousel?.optString(KEY_ROW_ALIGNMENT),
-                        defaults.carousel.rowAlignment
+                    dataLevel = enumOrDefault(
+                        carousel?.optString(KEY_DATA_LEVEL),
+                        defaults.carousel.dataLevel
                     ),
-                    focusPosition = enumOrDefault(
-                        carousel?.optString(KEY_FOCUS_POSITION),
-                        defaults.carousel.focusPosition
-                    ),
-                    inverted = carousel?.optBoolean(KEY_INVERTED, defaults.carousel.inverted)
-                        ?: defaults.carousel.inverted,
-                    restingScale = carousel?.optDouble(KEY_RESTING_SCALE)?.toFloat()
-                        ?.takeIf { it.isFinite() && it > 0f }
-                        ?.coerceIn(MIN_RESTING_SCALE, 1f) ?: defaults.carousel.restingScale,
-                    neighbourPush = carousel?.optBoolean(KEY_NEIGHBOUR_PUSH, defaults.carousel.neighbourPush)
-                        ?: defaults.carousel.neighbourPush,
                     showPlatformBadge = carousel?.optBoolean(KEY_PLATFORM_BADGE, defaults.carousel.showPlatformBadge)
                         ?: defaults.carousel.showPlatformBadge
                 ),

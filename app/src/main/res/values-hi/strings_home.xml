@@ -398,4 +398,10 @@
     <string name="home_columns_previous_game">पिछला गेम</string>
     <string name="home_columns_next_game">अगला गेम</string>
     <string name="home_footer_columns_sections">सेक्शन</string>
+    <plurals name="home_carousel_play_count">
+        <item quantity="one">%1$d बार खेला</item>
+        <item quantity="other">%1$d बार खेला</item>
+    </plurals>
+    <string name="home_carousel_last_played">आख़िरी बार %1$s खेला</string>
+    <string name="home_carousel_position">%1$d / %2$d</string>
 </resources>

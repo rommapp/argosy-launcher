@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -57,6 +59,7 @@ internal fun WelcomePage(state: SetupUiState, onStart: () -> Unit) {
         )
         ActionButton(
             label = stringResource(R.string.setup_welcome_button_start),
+            icon = Icons.AutoMirrored.Filled.ArrowForward,
             onClick = onStart,
             focused = focusedTarget(state) == SetupTarget.Action(SetupActionId.PRIMARY),
             primary = true,

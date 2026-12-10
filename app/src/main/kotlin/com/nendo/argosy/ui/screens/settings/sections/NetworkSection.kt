@@ -11,13 +11,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Bluetooth
 import androidx.compose.material.icons.filled.BluetoothDisabled
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.filled.Wifi
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -386,6 +389,7 @@ private fun RowActionSlot(
     ) {
         val forgetRes = forgetLabelOf(action)
         val pressRes = pressLabelOf(action)
+        val pressIcon = pressIconOf(action)
         when {
             forgetRes != null -> ForgetHoldButton(
                 label = stringResource(forgetRes),
@@ -393,8 +397,9 @@ private fun RowActionSlot(
                 onHoldStart = { input.focusRow(row) },
                 onConfirmed = { input.forget(row) }
             )
-            pressRes != null -> PreferenceTrailingButton(
+            pressRes != null && pressIcon != null -> PreferenceTrailingButton(
                 label = stringResource(pressRes),
+                icon = pressIcon,
                 isFocused = true,
                 onClick = { input.tapRow(row) }
             )
@@ -419,6 +424,15 @@ private fun pressLabelOf(action: ConnectionsRowAction): Int? = when (action) {
     ConnectionsRowAction.PAIR -> R.string.settings_network_found_pair
     ConnectionsRowAction.RETRY_PAIR -> R.string.settings_network_found_retry
     ConnectionsRowAction.STOP_SEARCH -> R.string.settings_network_pair_stop
+    ConnectionsRowAction.FORGET_NETWORK, ConnectionsRowAction.FORGET_DEVICE -> null
+}
+
+private fun pressIconOf(action: ConnectionsRowAction): ImageVector? = when (action) {
+    ConnectionsRowAction.JOIN -> Icons.Default.Wifi
+    ConnectionsRowAction.JOIN_OUTSIDE -> Icons.AutoMirrored.Filled.OpenInNew
+    ConnectionsRowAction.RETRY_JOIN, ConnectionsRowAction.RETRY_PAIR -> Icons.Default.Refresh
+    ConnectionsRowAction.PAIR -> Icons.Default.Bluetooth
+    ConnectionsRowAction.STOP_SEARCH -> Icons.Default.Close
     ConnectionsRowAction.FORGET_NETWORK, ConnectionsRowAction.FORGET_DEVICE -> null
 }
 

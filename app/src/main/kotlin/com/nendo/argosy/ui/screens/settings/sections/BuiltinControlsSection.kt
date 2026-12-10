@@ -36,7 +36,7 @@ import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.ui.components.NavigationPreference
 import com.nendo.argosy.ui.components.SwitchPreference
 import com.nendo.argosy.ui.input.LocalInputDispatcher
-import com.nendo.argosy.ui.screens.gamedetail.components.OptionItem
+import com.nendo.argosy.ui.primitives.OptionItem
 import com.nendo.argosy.ui.screens.settings.BuiltinControlsState
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
@@ -378,8 +378,7 @@ fun BuiltinControlsSection(
                         controlsState.gyroAimSensitivity
                     ),
                     isFocused = isFocused(item),
-                    onClick = { viewModel.stepBuiltinGyroAimSensitivity(1) },
-                    onPrev = { viewModel.stepBuiltinGyroAimSensitivity(-1) }
+                    onClick = { viewModel.stepBuiltinGyroAimSensitivity(1) }
                 )
 
                 is BuiltinControlsItem.GyroAimInvertX -> SwitchPreference(
@@ -439,8 +438,6 @@ fun BuiltinControlsSection(
                             value = options.getOrElse(choice.selectedIndex) { "" },
                             subtitle = stringResource(R.string.settings_builtin_controls_controller_type_subtitle),
                             isFocused = isFocused(item),
-                            onClick = { viewModel.stepControllerType(item.port, 1) },
-                            onPrev = { viewModel.stepControllerType(item.port, -1) },
                             options = options,
                             onSelect = { index -> viewModel.selectControllerType(item.port, index) }
                         )
@@ -569,8 +566,7 @@ fun BuiltinControlsSection(
                         controlsState.speedrunPanelWidthPercent
                     ),
                     isFocused = isFocused(item),
-                    onClick = { viewModel.adjustSpeedrunPanelWidth(5) },
-                    onPrev = { viewModel.adjustSpeedrunPanelWidth(-5) }
+                    onClick = { viewModel.adjustSpeedrunPanelWidth(5) }
                 )
 
                 is BuiltinControlsItem.TouchEnabled -> SwitchPreference(

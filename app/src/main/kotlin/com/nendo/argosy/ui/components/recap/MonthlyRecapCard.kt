@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -70,7 +72,15 @@ fun MonthlyRecapCard(
             maxWidth = ComponentDefaults.UnlockRecap.monthlyCardMaxWidthDp.dp,
             cursor = cursor,
             header = { MonthHeading(state.month) },
-            actions = { DoneButton(onClick = onClose) }
+            actions = {
+                ActionButton(
+                    label = stringResource(R.string.ui_monthly_recap_done),
+                    onClick = onClose,
+                    primary = true,
+                    glyph = InputButton.A,
+                    icon = Icons.Default.Check
+                )
+            }
         ) {
             when (state) {
                 is MonthlyRecapCardState.Empty ->
@@ -109,7 +119,13 @@ fun MonthlyRecapCompactCard(state: MonthlyRecapCardState, onClose: () -> Unit) {
             }
             Spacer(modifier = Modifier.height(Dimens.spacingLg))
             Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
-                DoneButton(onClick = onClose)
+                ActionButton(
+                    label = stringResource(R.string.ui_monthly_recap_done),
+                    onClick = onClose,
+                    primary = true,
+                    glyph = InputButton.A,
+                    icon = Icons.Default.Check
+                )
             }
         }
     }
@@ -128,16 +144,6 @@ private fun MonthHeading(month: YearMonth) {
         text = formatMonthYear(month),
         style = MaterialTheme.typography.headlineSmall,
         color = theme.textPrimary
-    )
-}
-
-@Composable
-private fun DoneButton(onClick: () -> Unit) {
-    ActionButton(
-        label = stringResource(R.string.ui_monthly_recap_done),
-        onClick = onClick,
-        primary = true,
-        glyph = InputButton.A
     )
 }
 

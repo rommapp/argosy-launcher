@@ -203,6 +203,37 @@ fun Modifier.surfaceMaterial(
 val LocalBackdropShade = compositionLocalOf { Color.Transparent }
 
 /**
+ * Dimming that full-screen overlays lay beneath a layer drawn above them without enclosing it,
+ * such as notices over the launch overlay. Each overlay [publish]es its current dim under its own
+ * key; the layer above draws [combined] as its [LocalBackdropShade].
+ */
+@Stable
+class OverlayShade {
+    private val shades = androidx.compose.runtime.mutableStateMapOf<Any, Color>()
+
+    val combined: Color
+        get() = shades.values.fold(Color.Transparent) { under, shade -> shade.compositeOver(under) }
+
+    fun publish(key: Any, shade: Color) {
+        if (shade.alpha > 0f) shades[key] = shade else shades.remove(key)
+    }
+
+    fun withdraw(key: Any) {
+        shades.remove(key)
+    }
+}
+
+/**
+ * Publishes [shade] into [overlayShade] while this is composed.
+ */
+@Composable
+fun PublishOverlayShade(overlayShade: OverlayShade, shade: Color) {
+    val key = remember { Any() }
+    androidx.compose.runtime.SideEffect { overlayShade.publish(key, shade) }
+    DisposableEffect(overlayShade) { onDispose { overlayShade.withdraw(key) } }
+}
+
+/**
  * The only way to dim the screen beneath an overlay: paints [color] over everything behind it
  * and adds it to [LocalBackdropShade] for the overlay's content.
  */
@@ -217,7 +248,7 @@ fun Scrim(
     val presence = LocalModalPresence.current
     val opensOverModal = remember(presence) { presence?.isModalShown() == true }
     val materials = LocalSurfaceMaterials.current.forOverlay(opensOverModal)
-    Box(modifier = modifier.background(color), contentAlignment = contentAlignment) {
+    Box(modifier = modifier.background(color).marksGlass(false), contentAlignment = contentAlignment) {
         CompositionLocalProvider(
             LocalBackdropShade provides shade,
             LocalSurfaceMaterials provides materials
@@ -248,18 +279,21 @@ private fun Modifier.frostedFill(
     val backdrop = if (paint.samplesBackdrop) LocalFrostedBackdrop.current else null
     val view = LocalView.current
     var position by remember { mutableStateOf(Offset.Zero) }
+    var onGlass by remember { mutableStateOf(false) }
+    val reportGlass = remember { { value: Boolean -> onGlass = value } }
     val maskPaint = remember { Paint().apply { blendMode = BlendMode.DstIn } }
-    return onGloballyPositioned {
-        val location = IntArray(2)
-        view.getLocationOnScreen(location)
-        position = it.positionInRoot() + Offset(location[0].toFloat(), location[1].toFloat())
-    }
+    return readsGlass(reportGlass)
+        .onGloballyPositioned {
+            val location = IntArray(2)
+            view.getLocationOnScreen(location)
+            position = it.positionInRoot() + Offset(location[0].toFloat(), location[1].toFloat())
+        }
         .clip(shape)
         .then(if (mask != null) Modifier.graphicsLayer {
             compositingStrategy = CompositingStrategy.Offscreen
         } else Modifier)
         .drawWithContent {
-            val sampled = backdrop != null && backdrop.ready && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+            val sampled = !onGlass && backdrop != null && backdrop.ready && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
             if (sampled && backdrop != null) {
                 val offset = backdrop.position - position
                 val upscale = backdrop.sampleUpscale
@@ -268,7 +302,7 @@ private fun Modifier.frostedFill(
                 }
                 if (shade.alpha > 0f) drawRect(shade)
             }
-            drawRect(if (sampled) paint.fill else paint.unsampledFill)
+            drawRect(if (sampled || onGlass) paint.fill else paint.unsampledFill)
             if (mask != null) {
                 drawIntoCanvas { canvas ->
                     canvas.saveLayer(Rect(Offset.Zero, size), maskPaint)
@@ -278,6 +312,7 @@ private fun Modifier.frostedFill(
             }
             drawContent()
         }
+        .then(if (backdrop != null) Modifier.marksGlass(true) else Modifier)
 }
 
 internal fun contrastingFrostedContent(color: Color): Color {

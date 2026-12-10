@@ -100,6 +100,7 @@ private fun launchProgressEntryPoint(context: Context): LaunchProgressEntryPoint
 fun LaunchOverlay(
     modifier: Modifier = Modifier,
     appPromptShowing: Boolean = false,
+    overlayShade: OverlayShade? = null,
     viewModel: LaunchOverlayViewModel = hiltViewModel()
 ) {
     val progress by viewModel.progress.collectAsState()
@@ -160,7 +161,8 @@ fun LaunchOverlay(
         onRecapCurrent = viewModel::recapCurrent,
         onMakeRoomTap = viewModel::tapMakeRoomCard,
         onMakeRoomClose = viewModel::closeFocusedToMakeRoom,
-        modifier = modifier
+        modifier = modifier,
+        overlayShade = overlayShade
     )
 }
 
@@ -267,7 +269,8 @@ private fun LaunchOverlayContent(
     onRecapCurrent: (Int) -> Unit,
     onMakeRoomTap: (Int) -> Unit,
     onMakeRoomClose: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    overlayShade: OverlayShade? = null
 ) {
     var lastShown by remember { mutableStateOf<LaunchProgress?>(null) }
     var lastOverTakeover by remember { mutableStateOf(false) }
@@ -308,6 +311,9 @@ private fun LaunchOverlayContent(
             else -> ComponentDefaults.LaunchOverlay.heroScrimAlphaLight
         }
         val scrimColor = MaterialTheme.colorScheme.background.copy(alpha = scrimAlpha)
+        if (overlayShade != null) {
+            PublishOverlayShade(overlayShade, scrimColor.copy(alpha = scrimColor.alpha * contentAlpha))
+        }
         Scrim(
             color = scrimColor,
             modifier = Modifier

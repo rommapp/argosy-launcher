@@ -1437,7 +1437,8 @@ fun ArgosyApp(
                     updatePromptKeyboard == null
             )
 
-            com.nendo.argosy.ui.components.LaunchOverlay(appPromptShowing = appPromptShowing)
+            val overlayShade = remember { com.nendo.argosy.ui.components.OverlayShade() }
+            com.nendo.argosy.ui.components.LaunchOverlay(appPromptShowing = appPromptShowing, overlayShade = overlayShade)
 
             val mutedNotificationKeys = if (
                 currentRoute == Screen.SyncMonitor.route || currentRoute == Screen.BuildingLibrary.route
@@ -1473,22 +1474,26 @@ fun ArgosyApp(
                 bottomReserve = Dimens.footerHeight,
                 modifier = Modifier.padding(bottom = keyboardHeight)
             ) { placements ->
-                placements[com.nendo.argosy.ui.common.OverlayKind.NOTICES]?.let { placement ->
-                    NotificationHost(
-                        manager = viewModel.notificationManager,
-                        placement = placement,
-                        mutedKeys = mutedNotificationKeys,
-                        criticalOnly = isOnWizard
+                CompositionLocalProvider(
+                    com.nendo.argosy.ui.components.LocalBackdropShade provides overlayShade.combined
+                ) {
+                    placements[com.nendo.argosy.ui.common.OverlayKind.NOTICES]?.let { placement ->
+                        NotificationHost(
+                            manager = viewModel.notificationManager,
+                            placement = placement,
+                            mutedKeys = mutedNotificationKeys,
+                            criticalOnly = isOnWizard
+                        )
+                    }
+                    com.nendo.argosy.ui.components.launch.LaunchStatusLine(
+                        phase = launchStatus,
+                        placement = placements[com.nendo.argosy.ui.common.OverlayKind.LAUNCH_STATUS]
+                    )
+                    com.nendo.argosy.core.notification.ScreenSetPrompt(
+                        visible = screenSetPromptVisible,
+                        placement = placements[com.nendo.argosy.ui.common.OverlayKind.SCREEN_SET_PROMPT]
                     )
                 }
-                com.nendo.argosy.ui.components.launch.LaunchStatusLine(
-                    phase = launchStatus,
-                    placement = placements[com.nendo.argosy.ui.common.OverlayKind.LAUNCH_STATUS]
-                )
-                com.nendo.argosy.core.notification.ScreenSetPrompt(
-                    visible = screenSetPromptVisible,
-                    placement = placements[com.nendo.argosy.ui.common.OverlayKind.SCREEN_SET_PROMPT]
-                )
             }
 
             com.nendo.argosy.ui.common.OverlayPanelEffect(open = quickMenuState.isVisible)

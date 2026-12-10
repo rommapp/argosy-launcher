@@ -25,6 +25,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -79,6 +81,7 @@ import com.nendo.argosy.ui.navigation.depthEntryMotion
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.primitives.ArgosyConfirmModal
 import com.nendo.argosy.ui.primitives.ArgosyConfirmModalHost
+import com.nendo.argosy.ui.primitives.ArgosyHoldConfirmModalHost
 import com.nendo.argosy.ui.primitives.LocalFocusedEnumPickerToken
 import com.nendo.argosy.util.formatBytes
 import com.nendo.argosy.ui.screens.musicbrowser.MusicBrowserMode
@@ -155,9 +158,6 @@ import com.nendo.argosy.ui.screens.settings.sections.StorageCachesSection
 import com.nendo.argosy.ui.screens.settings.sections.StorageGamesSection
 import com.nendo.argosy.ui.screens.settings.sections.StorageMediaSection
 import com.nendo.argosy.ui.screens.settings.sections.StoragePlatformGamesSection
-import com.nendo.argosy.ui.screens.settings.sections.StoragePlatformGamesItem
-import com.nendo.argosy.ui.screens.settings.sections.createStoragePlatformGamesLayoutInfo
-import com.nendo.argosy.ui.screens.settings.sections.storagePlatformGamesItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.StorageSection
 import com.nendo.argosy.ui.screens.settings.sections.PlayTimeListSection
 import com.nendo.argosy.ui.screens.settings.sections.PlayTimeSection
@@ -166,7 +166,6 @@ import com.nendo.argosy.ui.screens.settings.sections.createPlayTimeLayoutInfo
 import com.nendo.argosy.ui.screens.settings.sections.playTimeConfirmActionOf
 import com.nendo.argosy.ui.screens.settings.sections.playTimeFigureOf
 import com.nendo.argosy.ui.screens.settings.sections.playTimeItemAtFocusIndex
-import com.nendo.argosy.ui.screens.settings.sections.playTimeListFocusedGameId
 import com.nendo.argosy.ui.screens.settings.sections.SyncSettingsSection
 import com.nendo.argosy.data.preferences.FontSlot
 import com.nendo.argosy.ui.screens.settings.sections.ThemeBackdropSection
@@ -962,28 +961,28 @@ fun SettingsScreen(
         onConfirm = { viewModel.syncBeforePurge() },
         onDismiss = { viewModel.cancelPurgePlatform() }
     )
-    ArgosyConfirmModalHost(
-        visible = uiState.storage.showPurgePlatformConfirm != null && purgePlatformPending == 0,
-        title = if (purgeAfterDisable) {
-            stringResource(R.string.settings_shell_modal_purge_disabled_title, purgePlatformName)
-        } else {
-            stringResource(R.string.settings_shell_modal_purge_platform_title, purgePlatformName)
-        },
-        message = if (purgeAfterDisable) {
-            stringResource(R.string.settings_shell_modal_purge_disabled_message, purgeGameCount)
-        } else {
-            stringResource(R.string.settings_shell_modal_purge_platform_message, purgeGameCount)
-        },
-        confirmLabel = stringResource(R.string.settings_shell_modal_purge_platform_confirm),
-        cancelLabel = if (purgeAfterDisable) {
-            stringResource(R.string.settings_shell_modal_purge_disabled_keep)
-        } else {
-            stringResource(R.string.ui_confirm_modal_cancel)
-        },
-        destructive = true,
-        onConfirm = { viewModel.confirmPurgePlatform() },
-        onDismiss = { viewModel.cancelPurgePlatform() }
-    )
+    if (uiState.storage.showPurgePlatformConfirm != null && purgePlatformPending == 0) {
+        ArgosyHoldConfirmModalHost(
+            title = if (purgeAfterDisable) {
+                stringResource(R.string.settings_shell_modal_purge_disabled_title, purgePlatformName)
+            } else {
+                stringResource(R.string.settings_shell_modal_purge_platform_title, purgePlatformName)
+            },
+            message = if (purgeAfterDisable) {
+                stringResource(R.string.settings_shell_modal_purge_disabled_message, purgeGameCount)
+            } else {
+                stringResource(R.string.settings_shell_modal_purge_platform_message, purgeGameCount)
+            },
+            confirmLabel = stringResource(R.string.settings_shell_modal_purge_platform_hold),
+            cancelLabel = if (purgeAfterDisable) {
+                stringResource(R.string.settings_shell_modal_purge_disabled_keep)
+            } else {
+                stringResource(R.string.ui_confirm_modal_cancel)
+            },
+            onConfirm = { viewModel.confirmPurgePlatform() },
+            onDismiss = { viewModel.cancelPurgePlatform() }
+        )
+    }
 
     if (uiState.storage.purgeAllPendingUploads > 0) {
         ArgosyConfirmModalHost(
@@ -999,17 +998,15 @@ fun SettingsScreen(
             },
             onDismiss = { viewModel.cancelPurgeAll() }
         )
-    } else {
-        ArgosyConfirmModalHost(
-            visible = uiState.storage.showPurgeAllConfirm,
+    } else if (uiState.storage.showPurgeAllConfirm) {
+        ArgosyHoldConfirmModalHost(
             title = stringResource(R.string.settings_shell_modal_reset_library_title),
             message = withLocalHistoryWarning(
                 stringResource(R.string.settings_shell_modal_reset_library_message),
                 R.plurals.settings_shell_modal_reset_library_local_history,
                 uiState.storage.purgeAllLocalHistory
             ),
-            confirmLabel = stringResource(R.string.settings_shell_modal_reset_library_confirm),
-            destructive = true,
+            confirmLabel = stringResource(R.string.settings_shell_modal_reset_library_hold),
             onConfirm = { viewModel.confirmPurgeAll() },
             onDismiss = { viewModel.cancelPurgeAll() }
         )
@@ -1067,7 +1064,9 @@ fun SettingsScreen(
                 formatBytes(platformCategoryDelete.totalBytes)
             ),
             confirmLabel = stringResource(R.string.settings_storage_category_delete_confirm),
-            destructive = true,
+            confirmIcon = Icons.Default.Delete,
+            destructive = com.nendo.argosy.ui.screens.settings.sections
+                .groupTrashIsDanger(platformCategoryDelete.bucket),
             onConfirm = {
                 viewModel.confirmStoragePlatformCategoryDelete(
                     platformCategoryDelete.gameId,
@@ -1087,6 +1086,7 @@ fun SettingsScreen(
             title = stringResource(R.string.settings_play_time_delete_title),
             message = stringResource(R.string.settings_play_time_delete_message, gameTitle),
             confirmLabel = stringResource(R.string.settings_play_time_delete_confirm),
+            confirmIcon = Icons.Default.Delete,
             destructive = true,
             onConfirm = { viewModel.confirmPlayTimeGameDelete() },
             onDismiss = { viewModel.dismissPlayTimeGameDelete() }
@@ -1136,6 +1136,7 @@ fun SettingsScreen(
             uiState.syncSettings.resetSaveCacheLocalHistory
         ),
         confirmLabel = stringResource(R.string.settings_shell_modal_reset_save_cache_confirm),
+        confirmIcon = Icons.Default.DeleteSweep,
         destructive = true,
         onConfirm = { viewModel.confirmResetSaveCache() },
         onDismiss = { viewModel.cancelResetSaveCache() }
@@ -1146,7 +1147,7 @@ fun SettingsScreen(
         title = stringResource(R.string.settings_shell_modal_clear_save_path_cache_title),
         message = stringResource(R.string.settings_shell_modal_clear_save_path_cache_message),
         confirmLabel = stringResource(R.string.settings_shell_modal_clear_save_path_cache_confirm),
-        destructive = true,
+        confirmIcon = Icons.Default.DeleteSweep,
         onConfirm = { viewModel.confirmClearPathCache() },
         onDismiss = { viewModel.cancelClearPathCache() }
     )
@@ -1180,6 +1181,7 @@ fun SettingsScreen(
             uiState.syncSettings.clearStateCacheLocalHistory
         ),
         confirmLabel = stringResource(R.string.settings_shell_modal_clear_state_cache_confirm),
+        confirmIcon = Icons.Default.DeleteSweep,
         destructive = true,
         onConfirm = { viewModel.confirmClearStateCache() },
         onDismiss = { viewModel.cancelClearStateCache() }
@@ -1191,7 +1193,7 @@ fun SettingsScreen(
         title = cachesClearConfirmTitle(pendingCachesClear),
         message = cachesClearConfirmMessage(pendingCachesClear),
         confirmLabel = stringResource(R.string.settings_shell_modal_caches_clear_confirm),
-        destructive = true,
+        confirmIcon = Icons.Default.DeleteSweep,
         onConfirm = { viewModel.confirmCachesClear() },
         onDismiss = { viewModel.cancelCachesClear() }
     )
@@ -1777,16 +1779,10 @@ private fun SettingsFooter(
     val forceSyncHint = stringResource(R.string.settings_shell_footer_force_sync)
     val foldersScanHint = stringResource(R.string.settings_shell_footer_folders_scan)
     val switchRemoveHint = stringResource(R.string.settings_shell_footer_switch_remove)
-    val refreshHint = stringResource(R.string.settings_shell_footer_refresh)
-    val sortHint = stringResource(R.string.settings_shell_footer_sort)
     val playTimeRefreshHint = stringResource(R.string.settings_shell_footer_play_time_refresh)
     val playTimeInspectHint = stringResource(R.string.settings_shell_footer_play_time_inspect)
     val playTimeMoveHint = stringResource(R.string.settings_shell_footer_play_time_move)
     val playTimeOpenHint = stringResource(R.string.settings_shell_footer_play_time_open)
-    val playTimeSortHint = stringResource(R.string.settings_shell_footer_play_time_sort)
-    val playTimeDeleteHint = stringResource(R.string.settings_shell_footer_play_time_delete)
-    val categoryHint = stringResource(R.string.settings_shell_footer_category)
-    val deleteHint = stringResource(R.string.settings_shell_footer_delete)
     val adjustPlatformDetailHint = stringResource(R.string.settings_shell_footer_adjust_platformdetail)
     val updateEmulatorHint = stringResource(R.string.settings_shell_footer_update_emulator)
     val resetPlatformDetailHint = stringResource(R.string.settings_shell_footer_reset_platformdetail)
@@ -1914,7 +1910,6 @@ private fun SettingsFooter(
             }
         }
         if (uiState.currentSection == SettingsSection.STORAGE) {
-            add(InputButton.X to refreshHint)
             val storageFocus = com.nendo.argosy.ui.screens.settings.sections.storageItemAtFocusIndex(
                 uiState.focusedIndex,
                 com.nendo.argosy.ui.screens.settings.sections.createStorageLayoutInfo(uiState)
@@ -1922,9 +1917,6 @@ private fun SettingsFooter(
             if (storageFocus?.isResettableFolder(uiState) == true) {
                 add(InputButton.Y to resetToDefaultStorageHint)
             }
-        }
-        if (uiState.currentSection == SettingsSection.STORAGE_GAMES) {
-            add(InputButton.X to sortHint)
         }
         if (inPerformanceProfiles) {
             val performance = uiState.performanceProfiles
@@ -1950,26 +1942,6 @@ private fun SettingsFooter(
                 null -> Unit
             }
             add(InputButton.X to playTimeRefreshHint)
-        }
-        if (uiState.currentSection == SettingsSection.PLAY_TIME_GAMES) {
-            add(InputButton.X to playTimeSortHint)
-            if (playTimeListFocusedGameId(uiState) != null) {
-                add(InputButton.Y to playTimeDeleteHint)
-            }
-        }
-        if (uiState.currentSection == SettingsSection.STORAGE_PLATFORM_GAMES) {
-            val pgInfo = createStoragePlatformGamesLayoutInfo(uiState)
-            val focusedPg = storagePlatformGamesItemAtFocusIndex(uiState.focusedIndex, pgInfo)
-            val focusedGame = (focusedPg as? StoragePlatformGamesItem.GameCard)?.let { card ->
-                uiState.storagePlatformGames.games.firstOrNull { it.gameId == card.gameId }
-            }
-            if (focusedGame != null) {
-                if (focusedGame.buckets.size > 1) {
-                    add(InputButton.DPAD_HORIZONTAL to categoryHint)
-                }
-                add(InputButton.Y to deleteHint)
-            }
-            add(InputButton.X to sortHint)
         }
         if (uiState.currentSection == SettingsSection.PLATFORM_DETAIL) {
             val config = uiState.emulators.platforms.getOrNull(uiState.platformDetail.platformIndex)

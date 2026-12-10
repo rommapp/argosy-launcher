@@ -36,6 +36,7 @@ class DisplayPreferencesDefaultsTest {
         val user = UserPreferences()
 
         assertEquals(display.backgroundBlur, user.backgroundBlur)
+        assertEquals(display.homeArtBlur, user.homeArtBlur)
         assertEquals(display.backdropPreset, user.backdropPreset)
         assertEquals(display.backdropEdgeStyle, user.backdropEdgeStyle)
         assertEquals(display.backdropMotion, user.backdropMotion)

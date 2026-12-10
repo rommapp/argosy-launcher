@@ -4,7 +4,6 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -12,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -24,15 +22,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.nendo.argosy.ui.components.overlayPanel
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalUiScale
+import com.nendo.argosy.ui.theme.overlayDim
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.generated.DimensionTokens
 import com.nendo.argosy.ui.theme.gripReserveBottomInset
@@ -85,12 +85,8 @@ internal fun InGameMenuPanel(
         label = "inGameMenuListWidth"
     )
 
-    val isDarkTheme = isSystemInDarkTheme()
-    val overlayColor = if (isDarkTheme) {
-        Color.Black.copy(alpha = SCRIM_ALPHA_DARK)
-    } else {
-        Color.White.copy(alpha = SCRIM_ALPHA_LIGHT)
-    }
+    val theme = LocalArgosyTheme.current
+    val overlayColor = overlayDim(theme.isDark, opensOverModal = false)
     val panelShape = RoundedCornerShape(topEnd = Dimens.radiusContainer, bottomEnd = Dimens.radiusContainer)
 
     var sectionHandler: InputHandler? = null
@@ -114,7 +110,7 @@ internal fun InGameMenuPanel(
                 .width(panelWidth)
                 .fillMaxHeight()
                 .clip(panelShape)
-                .background(MaterialTheme.colorScheme.surface.copy(alpha = PANEL_SURFACE_ALPHA))
+                .overlayPanel(shape = panelShape)
                 .clickableNoFocus {}
                 .focusProperties { canFocus = false }
         ) {
@@ -126,7 +122,7 @@ internal fun InGameMenuPanel(
                 list(collapsed)
             }
             if (openSection != null) {
-                VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                VerticalDivider(color = theme.hairlineLow)
                 val contentAlpha = remember(openSection) { Animatable(0f) }
                 val contentFade = motionSpec(tween<Float>(Motion.durationContent))
                 LaunchedEffect(openSection) {
@@ -179,7 +175,3 @@ internal fun InGameMenuPanel(
 
     return if (openSection == null) listHandler else shellHandler
 }
-
-private const val SCRIM_ALPHA_DARK = 0.7f
-private const val SCRIM_ALPHA_LIGHT = 0.5f
-private const val PANEL_SURFACE_ALPHA = 0.95f

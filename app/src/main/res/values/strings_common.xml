@@ -2569,6 +2569,14 @@
     <string name="gamelist_row_cd_download_paused">Download paused</string>
     <!-- Screen reader label for the mark showing the game is waiting to download. -->
     <string name="gamelist_row_cd_download_queued">Download queued</string>
+    <!-- Screen reader labels for the download mark on a cover or a row. -->
+    <string name="ui_download_mark_downloading">Downloading</string>
+    <!-- The download is waiting on the network or the server and will carry on by itself. -->
+    <string name="ui_download_mark_stalled">Download waiting</string>
+    <string name="ui_download_mark_extracting">Extracting</string>
+    <!-- The download failed or has no room, and waits for the player. -->
+    <string name="ui_download_mark_needs_attention">Download needs attention</string>
+    <string name="ui_download_mark_percent" translatable="false">%1$d%%</string>
     <!-- Screen reader label for the mark showing an Android game is downloaded but not installed. -->
     <string name="gamelist_row_cd_needs_install">Ready to install</string>
     <!-- Screen reader label: the game's saves match the server. -->

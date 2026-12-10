@@ -36,6 +36,9 @@ data class SaveSyncUiState(
     val attentionAction: AttentionAction = AttentionAction.SKIP,
     val isLoading: Boolean = true
 ) {
+    val scanRow: ScanRow?
+        get() = if (deviceCard.isConnected) ScanRow else null
+
     val devicesRow: OtherDevicesRow?
         get() = if (otherDevices.isEmpty()) null else OtherDevicesRow
 
@@ -43,10 +46,34 @@ data class SaveSyncUiState(
         get() = attentionRows + inProgressRows + gameRows
 
     val allRows: List<SaveSyncRow>
-        get() = listOfNotNull(devicesRow) + contentRows
+        get() = listOfNotNull(scanRow, devicesRow) + contentRows
 
     val focusedRow: SaveSyncRow?
-        get() = allRows.find { it.key == focusedRowKey } ?: contentRows.firstOrNull() ?: allRows.firstOrNull()
+        get() = allRows.find { it.key == focusedRowKey }
+            ?: contentRows.firstOrNull()
+            ?: devicesRow
+            ?: allRows.firstOrNull()
+
+    /**
+     * The lazy list index of the focused game or conflict row, or null while a header stop
+     * holds focus.
+     */
+    val focusedListIndex: Int?
+        get() {
+            val key = focusedRow?.key ?: return null
+            val contentIndex = contentRows.indexOfFirst { it.key == key }
+            if (contentIndex < 0) return null
+            return saveSyncListIndex(attentionRows.size, inProgressRows.size, contentIndex)
+        }
+
+    val verdict: SaveSyncVerdict
+        get() = when {
+            !deviceCard.isConnected -> SaveSyncVerdict.NOT_CONNECTED
+            attentionRows.isNotEmpty() -> SaveSyncVerdict.CONFLICTS
+            inProgressRows.isNotEmpty() -> SaveSyncVerdict.SYNCING
+            isLoading -> SaveSyncVerdict.LOADING
+            else -> SaveSyncVerdict.UP_TO_DATE
+        }
 
     val focusedIndex: Int
         get() = focusedRow?.let { row -> allRows.indexOfFirst { it.key == row.key } }?.takeIf { it >= 0 } ?: 0
@@ -59,7 +86,7 @@ data class SaveSyncUiState(
             is AttentionRow -> gameId
             is InProgressRow -> gameId
             is GameSaveRow -> gameId
-            OtherDevicesRow -> null
+            OtherDevicesRow, ScanRow -> null
         }
 
     val isEmpty: Boolean
@@ -93,6 +120,32 @@ sealed interface SaveSyncRow {
 
 data object OtherDevicesRow : SaveSyncRow {
     override val key: String get() = "devices"
+}
+
+data object ScanRow : SaveSyncRow {
+    override val key: String get() = "scan"
+}
+
+enum class SaveSyncVerdict { NOT_CONNECTED, CONFLICTS, SYNCING, LOADING, UP_TO_DATE }
+
+internal fun saveSyncListIndex(attention: Int, inProgress: Int, contentIndex: Int): Int {
+    if (contentIndex < attention) return 1 + contentIndex
+    val pastAttention = if (attention > 0) 1 + attention else 0
+    val progressIndex = contentIndex - attention
+    if (progressIndex < inProgress) return pastAttention + 1 + progressIndex
+    val pastProgress = pastAttention + if (inProgress > 0) 1 + inProgress else 0
+    return pastProgress + 1 + (progressIndex - inProgress)
+}
+
+/**
+ * The devices named in the header group: [named] other devices, most recently synced first,
+ * and [more], the count left to the full list.
+ */
+data class SaveSyncDeviceGroup(val named: List<DeviceSummary>, val more: Int)
+
+internal fun saveSyncDeviceGroup(others: List<DeviceSummary>, namedLimit: Int = 1): SaveSyncDeviceGroup {
+    val named = others.take(namedLimit)
+    return SaveSyncDeviceGroup(named = named, more = others.size - named.size)
 }
 
 data class AttentionRow(

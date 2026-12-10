@@ -1198,6 +1198,10 @@
     <string name="gamelist_row_cd_downloaded">已下載</string>
     <string name="gamelist_row_cd_download_paused">下載已暫停</string>
     <string name="gamelist_row_cd_download_queued">下載排隊中</string>
+    <string name="ui_download_mark_downloading">正在下載</string>
+    <string name="ui_download_mark_stalled">下載等待中</string>
+    <string name="ui_download_mark_extracting">正在解壓縮</string>
+    <string name="ui_download_mark_needs_attention">下載需要處理</string>
     <string name="gamelist_row_cd_needs_install">可以安裝</string>
     <string name="gamelist_row_cd_save_synced">存檔已同步</string>
     <string name="gamelist_row_cd_save_local_ahead">此裝置上的存檔較新</string>

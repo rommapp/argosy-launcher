@@ -1311,7 +1311,8 @@ class LibraryViewModel @Inject constructor(
                 showFilterMenu = newShowFilter,
                 filterCategoryIndex = panel.categoryIndex,
                 filterOptionIndex = panel.optionIndex,
-                filterInOptions = panel.inOptions
+                filterInOptions = panel.inOptions,
+                filterOnClearAll = panel.onClearAll
             )
         }
         soundManager.play(if (wasShowing) SoundType.CLOSE_MODAL else SoundType.OPEN_MODAL)
@@ -1335,7 +1336,8 @@ class LibraryViewModel @Inject constructor(
             it.copy(
                 filterCategoryIndex = panel.categoryIndex,
                 filterOptionIndex = panel.optionIndex,
-                filterInOptions = panel.inOptions
+                filterInOptions = panel.inOptions,
+                filterOnClearAll = panel.onClearAll
             )
         }
     }
@@ -1353,6 +1355,10 @@ class LibraryViewModel @Inject constructor(
             }
             FilterPanelOutcome.Confirm -> {
                 confirmFilterSelection()
+                true
+            }
+            FilterPanelOutcome.ClearAll -> {
+                clearAllFilters()
                 true
             }
             FilterPanelOutcome.Close -> {
@@ -1393,7 +1399,7 @@ class LibraryViewModel @Inject constructor(
     }
 
     fun clearAllFilters() {
-        _uiState.update { it.copy(activeFilters = ActiveFilters()) }
+        _uiState.update { it.copy(activeFilters = ActiveFilters(), filterOnClearAll = false) }
         loadGames()
     }
 

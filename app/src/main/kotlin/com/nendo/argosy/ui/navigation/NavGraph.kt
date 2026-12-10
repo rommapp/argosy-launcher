@@ -223,6 +223,11 @@ fun NavGraph(
                 onDrawerToggle = onDrawerToggle,
                 onNavigateToGame = { gameId ->
                     navController.navigate(Screen.GameDetail.createRoute(gameId))
+                },
+                onFreeSpace = {
+                    navController.navigate(
+                        Screen.Settings.createRoute(section = SettingsSection.STORAGE_GAMES.name)
+                    )
                 }
             )
         }

@@ -37,19 +37,23 @@ data class CarouselGeometry(
 /**
  * The carousel on a surface [width] by [height] units with [bottomInset] units kept clear at its
  * foot. [showsData] false is the dual-screen control screen: no data column, taller covers and the
- * focused game's name on one line under them.
+ * focused game's name on one line under them. The covers rest above [overlayInset], the height
+ * of a bar that rises over the foot, when that is more than their own margin.
  */
 fun carouselGeometry(
     width: Float,
     height: Float,
     bottomInset: Float,
-    showsData: Boolean
+    showsData: Boolean,
+    overlayInset: Float = 0f
 ): CarouselGeometry {
     val edge = Tokens.edgeDp.toFloat()
     val sectionTop = Tokens.sectionTopDp.toFloat()
     val sectionHeight = Tokens.sectionHeightDp.toFloat()
     val usable = (height - bottomInset).coerceAtLeast(0f)
-    val floorMargin = if (showsData) Tokens.coverFloorDp.toFloat() else height * Tokens.controlFloorRatio
+    val restingMargin = if (showsData) Tokens.coverFloorDp.toFloat() else height * Tokens.controlFloorRatio
+    val overlayMargin = if (overlayInset > 0f) overlayInset + Tokens.coverNavBarClearDp else 0f
+    val floorMargin = maxOf(restingMargin, overlayMargin)
     val floor = (usable - floorMargin).coerceAtLeast(0f)
     val headerBottom = sectionTop + sectionHeight + Tokens.coverHeaderClearDp
     val room = (floor - headerBottom).coerceAtLeast(0f)

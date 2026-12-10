@@ -225,7 +225,8 @@ fun LibraryScreen(
                 onSearchQueryChange = { viewModel.updateSearchQuery(it) },
                 onSearchFieldFocused = { searchKeyboardOpen = false },
                 onSearchFieldTap = { viewModel.openFilterSearchKeyboard() },
-                onReset = { viewModel.clearCurrentCategoryFilters() }
+                onReset = { viewModel.clearCurrentCategoryFilters() },
+                onClearAll = { viewModel.clearAllFilters() }
             )
 
             LibrarySetSwitcher(

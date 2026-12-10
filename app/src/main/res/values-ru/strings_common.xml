@@ -1300,6 +1300,10 @@
     <string name="gamelist_row_cd_downloaded">Загружено</string>
     <string name="gamelist_row_cd_download_paused">Загрузка приостановлена</string>
     <string name="gamelist_row_cd_download_queued">Загрузка в очереди</string>
+    <string name="ui_download_mark_downloading">Загружается</string>
+    <string name="ui_download_mark_stalled">Загрузка ожидает</string>
+    <string name="ui_download_mark_extracting">Распаковывается</string>
+    <string name="ui_download_mark_needs_attention">Загрузка требует внимания</string>
     <string name="gamelist_row_cd_needs_install">Готово к установке</string>
     <string name="gamelist_row_cd_save_synced">Сохранения синхронизированы</string>
     <string name="gamelist_row_cd_save_local_ahead">На этом устройстве более новое сохранение</string>

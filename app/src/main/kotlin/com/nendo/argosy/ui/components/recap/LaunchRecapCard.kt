@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -28,7 +26,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -36,9 +33,6 @@ import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.domain.model.LaunchRecap
 import com.nendo.argosy.domain.model.RecapLastSession
-import com.nendo.argosy.ui.common.recapTierColor
-import com.nendo.argosy.ui.common.recapTierLabelRes
-import com.nendo.argosy.ui.common.recapTypeLabelRes
 import com.nendo.argosy.ui.components.GameTitle
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.LaunchCancelButton
@@ -49,6 +43,7 @@ import com.nendo.argosy.ui.primitives.OverlayPanel
 import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.motionDuration
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
@@ -224,7 +219,6 @@ private fun RecapActions(onStart: () -> Unit, onCancel: () -> Unit) {
     )
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun UnlockDetailPanel(spotlight: RecapSpotlight, short: Boolean, showGame: Boolean) {
     val theme = LocalArgosyTheme.current
@@ -274,17 +268,14 @@ internal fun UnlockDetailPanel(spotlight: RecapSpotlight, short: Boolean, showGa
                 overflow = TextOverflow.Ellipsis
             )
             Spacer(modifier = Modifier.height(Dimens.spacingSm))
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm, Alignment.CenterHorizontally),
-                verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                unlock.points?.let { points ->
-                    RecapChip(pluralStringResource(R.plurals.ui_launch_recap_points, points, points))
-                }
-                RecapChip(stringResource(unlock.recapTierLabelRes), color = unlock.recapTierColor)
-                unlock.recapTypeLabelRes?.let { RecapChip(stringResource(it)) }
-            }
+            Text(
+                text = unlockFactLine(unlock),
+                style = LocalArgosyType.current.fact,
+                color = theme.textSecondary,
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }

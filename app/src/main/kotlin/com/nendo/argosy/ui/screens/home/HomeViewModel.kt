@@ -559,6 +559,7 @@ class HomeViewModel @Inject constructor(
 
     private fun HomeUiState.withLayoutFrom(prefs: UserPreferences): HomeUiState = copy(
         backgroundBlur = prefs.backgroundBlur,
+        homeArtBlur = prefs.homeArtBlur,
         backgroundSaturation = prefs.backgroundSaturation,
         backgroundOpacity = prefs.backgroundOpacity,
         useGameBackground = prefs.useGameBackground,

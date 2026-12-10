@@ -1,8 +1,10 @@
 package com.nendo.argosy.ui.screens.settings.sections
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -18,22 +20,24 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.common.resolve
 import com.nendo.argosy.ui.components.ActionPreference
 import com.nendo.argosy.ui.components.CategoryTile
 import com.nendo.argosy.ui.components.InfoPreference
-import com.nendo.argosy.ui.components.ListSection
 import com.nendo.argosy.ui.components.playtime.MosaicGame
 import com.nendo.argosy.ui.components.playtime.MosaicTile
 import com.nendo.argosy.ui.components.playtime.foldMosaic
+import com.nendo.argosy.ui.primitives.GroupHeader
+import com.nendo.argosy.ui.primitives.RowChevron
 import com.nendo.argosy.ui.screens.settings.ConnectionStatus
 import com.nendo.argosy.ui.screens.settings.PlayTimeFigure
 import com.nendo.argosy.ui.screens.settings.PlayTimeScrub
 import com.nendo.argosy.ui.screens.settings.PlayTimeState
+import com.nendo.argosy.ui.screens.settings.PlayTimeTab
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
-import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.screens.settings.components.SectionPaneLayout
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.theme.Dimens
@@ -46,13 +50,20 @@ private const val MS_PER_MINUTE = 60_000L
 private const val DAYS_IN_WEEK = 7
 private const val HOURS_IN_DAY = 24
 
-internal data class PlayTimeLayoutState(val isLoading: Boolean, val isEmpty: Boolean) {
+internal data class PlayTimeLayoutState(
+    val isLoading: Boolean,
+    val isEmpty: Boolean,
+    val tab: PlayTimeTab = PlayTimeTab.CALENDAR
+) {
     val hasData: Boolean get() = !isLoading && !isEmpty
+
+    fun shows(figureTab: PlayTimeTab): Boolean = hasData && tab == figureTab
 
     companion object {
         fun from(state: SettingsUiState) = PlayTimeLayoutState(
             isLoading = state.playTime.isLoading && !state.playTime.hasLoaded,
-            isEmpty = state.playTime.isEmpty
+            isEmpty = state.playTime.isEmpty,
+            tab = state.playTime.tab
         )
     }
 }
@@ -64,29 +75,31 @@ internal sealed class PlayTimeItem(
 ) {
     val isFocusable: Boolean get() = when (this) {
         is Header, is SectionSpacer, LoadingState, EmptyState,
-        PlatformBand, DeviceBand, FactsCard -> false
+        PlatformBand, DeviceBand, TabFacts -> false
         else -> true
     }
 
-    class Header(key: String, section: String, val titleRes: Int) : PlayTimeItem(key, section)
-    class SectionSpacer(key: String, section: String) : PlayTimeItem(key, section)
+    class Header(key: String, section: String, val titleRes: Int) : PlayTimeItem(key, section, { !it.isLoading })
+    class SectionSpacer(key: String, section: String) : PlayTimeItem(key, section, { !it.isLoading })
+
+    data object TabRow : PlayTimeItem("tabRow", null)
 
     data object LoadingState : PlayTimeItem("loading", null, { it.isLoading })
     data object EmptyState : PlayTimeItem("empty", null, { it.isEmpty })
 
-    data object CalendarCard : PlayTimeItem("calendarCard", "activity")
+    data object CalendarCard : PlayTimeItem("calendarCard", "activity", { it.shows(PlayTimeTab.CALENDAR) })
 
-    data object WaveformCard : PlayTimeItem("waveformCard", "when")
+    data object WaveformCard : PlayTimeItem("waveformCard", "when", { it.shows(PlayTimeTab.HOURS) })
 
-    data object PlatformBand : PlayTimeItem("platformBand", "platforms")
-    data object PlatformsTile : PlayTimeItem("platformsTile", "platforms")
-    data object DeviceBand : PlayTimeItem("deviceBand", "where")
-    data object DevicesTile : PlayTimeItem("devicesTile", "where")
+    data object PlatformBand : PlayTimeItem("platformBand", "platforms", { it.shows(PlayTimeTab.PLATFORMS) })
+    data object PlatformsTile : PlayTimeItem("platformsTile", "platforms", { it.shows(PlayTimeTab.PLATFORMS) })
+    data object DeviceBand : PlayTimeItem("deviceBand", "where", { it.shows(PlayTimeTab.DEVICES) })
+    data object DevicesTile : PlayTimeItem("devicesTile", "where", { it.shows(PlayTimeTab.DEVICES) })
 
-    data object MosaicCard : PlayTimeItem("mosaicCard", "what")
-    data object GamesTile : PlayTimeItem("gamesTile", "what")
+    data object MosaicCard : PlayTimeItem("mosaicCard", "what", { it.shows(PlayTimeTab.GAMES) })
+    data object GamesTile : PlayTimeItem("gamesTile", "what", { it.shows(PlayTimeTab.GAMES) })
 
-    data object FactsCard : PlayTimeItem("factsCard", "facts")
+    data object TabFacts : PlayTimeItem("tabFacts", null)
     data object LastMonthRecap : PlayTimeItem("lastMonthRecap", "facts")
 
     data object RommOnServer : PlayTimeItem("rommOnServer", "romm", { !it.isLoading })
@@ -99,28 +112,17 @@ internal sealed class PlayTimeItem(
     data object RefreshFromRomm : PlayTimeItem("refreshFromRomm", "romm", { !it.isLoading })
 
     companion object {
-        private val WhenSpacer = SectionSpacer("whenSpacer", "when")
-        private val WhenHeader = Header("whenHeader", "when", R.string.settings_play_time_section_when)
-        private val PlatformsSpacer = SectionSpacer("platformsSpacer", "platforms")
-        private val PlatformsHeader = Header("platformsHeader", "platforms", R.string.settings_play_time_section_platforms)
-        private val WhereSpacer = SectionSpacer("whereSpacer", "where")
-        private val WhereHeader = Header("whereHeader", "where", R.string.settings_play_time_section_where)
-        private val WhatSpacer = SectionSpacer("whatSpacer", "what")
-        private val WhatHeader = Header("whatHeader", "what", R.string.settings_play_time_section_what)
-        private val FactsSpacer = SectionSpacer("factsSpacer", "facts")
-        private val FactsHeader = Header("factsHeader", "facts", R.string.settings_play_time_section_facts)
         private val RommSpacer = SectionSpacer("rommSpacer", "romm")
         private val RommHeader = Header("rommHeader", "romm", R.string.settings_play_time_section_romm)
 
         val ALL: List<PlayTimeItem>
             get() = listOf(
-                LoadingState, EmptyState,
-                CalendarCard,
-                WhenSpacer, WhenHeader, WaveformCard,
-                PlatformsSpacer, PlatformsHeader, PlatformBand, PlatformsTile,
-                WhereSpacer, WhereHeader, DeviceBand, DevicesTile,
-                WhatSpacer, WhatHeader, MosaicCard, GamesTile,
-                FactsSpacer, FactsHeader, FactsCard, LastMonthRecap,
+                TabRow, LoadingState, EmptyState,
+                CalendarCard, WaveformCard,
+                PlatformBand, PlatformsTile,
+                DeviceBand, DevicesTile,
+                MosaicCard, GamesTile,
+                TabFacts, LastMonthRecap,
                 RommSpacer, RommHeader, RommOnServer, RommPending, RommUnlinked, RommLastUpload, RommPulled,
                 RommLastRefresh, UploadNow, RefreshFromRomm
             )
@@ -159,9 +161,6 @@ internal fun playTimeItemAtFocusIndex(index: Int, info: PlayTimeLayoutInfo): Pla
 
 internal fun playTimeMaxFocusIndex(info: PlayTimeLayoutInfo): Int =
     info.layout.maxFocusIndex(info.state)
-
-internal fun playTimeSections(info: PlayTimeLayoutInfo): List<ListSection> =
-    info.layout.buildSections(info.state)
 
 internal fun playTimeFigureOf(item: PlayTimeItem?): PlayTimeFigure? = when (item) {
     PlayTimeItem.CalendarCard -> PlayTimeFigure.CALENDAR
@@ -240,7 +239,7 @@ internal fun playTimeLabel(ms: Long): String =
 fun PlayTimeSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
     val playTime = uiState.playTime
     val context = LocalContext.current
-    val layoutState = remember(playTime.isLoading, playTime.hasLoaded, playTime.isEmpty) {
+    val layoutState = remember(playTime.isLoading, playTime.hasLoaded, playTime.isEmpty, playTime.tab) {
         PlayTimeLayoutState.from(uiState)
     }
     val visibleItems = remember(layoutState) { playTimeLayout.visibleItems(layoutState) }
@@ -265,191 +264,212 @@ fun PlayTimeSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
         enter()
     }
 
-    SectionPaneLayout(
-        items = visibleItems,
-        sections = sections,
-        focusedIndex = uiState.focusedIndex,
-        focusToListIndex = { playTimeLayout.focusToListIndex(it, layoutState) },
-        itemKey = { it.key },
-        isNavItem = { it is PlayTimeItem.SectionSpacer },
-        isHeader = { it is PlayTimeItem.Header },
-        onSectionTap = { viewModel.setFocusIndex(it.focusStartIndex) },
+    Column(
         modifier = Modifier.fillMaxSize().padding(Dimens.spacingMd),
-        verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
-    ) { item ->
-        when (item) {
-            is PlayTimeItem.Header -> GroupHeader(stringResource(item.titleRes))
-            is PlayTimeItem.SectionSpacer -> Spacer(modifier = Modifier.height(Dimens.spacingMd))
-
-            PlayTimeItem.LoadingState -> PlayTimeMessageCard(
-                title = stringResource(R.string.settings_play_time_loading_title),
-                message = stringResource(R.string.settings_play_time_loading_message),
-                isWorking = true
-            )
-
-            PlayTimeItem.EmptyState -> PlayTimeMessageCard(
-                title = stringResource(R.string.settings_play_time_empty_title),
-                message = stringResource(R.string.settings_play_time_empty_message),
-                isWorking = false
-            )
-
-            PlayTimeItem.CalendarCard -> PlayTimeCalendarCard(
-                state = playTime,
-                isFocused = isFocused(item),
-                isEngaged = isEngaged(item),
-                onFocus = { focusOn(item) },
-                onCellTap = { index ->
-                    focusOn(item)
-                    viewModel.setPlayTimeEngagedFigure(PlayTimeFigure.CALENDAR)
-                    viewModel.setPlayTimeScrub(PlayTimeScrub.CALENDAR, index)
+        verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
+    ) {
+        if (!layoutState.isLoading) {
+            PlayTimeNumbers(state = playTime)
+        }
+        if (layoutState.hasData) {
+            PlayTimeTabStrip(
+                current = playTime.tab,
+                focused = isFocused(PlayTimeItem.TabRow),
+                onSelect = { tab ->
+                    focusOn(PlayTimeItem.TabRow)
+                    viewModel.setPlayTimeTab(tab)
                 }
             )
+        }
+        SectionPaneLayout(
+            items = visibleItems,
+            sections = sections,
+            focusedIndex = uiState.focusedIndex,
+            focusToListIndex = { playTimeLayout.focusToListIndex(it, layoutState) },
+            itemKey = { it.key },
+            isNavItem = { it is PlayTimeItem.SectionSpacer || it is PlayTimeItem.TabRow },
+            isHeader = { it is PlayTimeItem.Header },
+            onSectionTap = { viewModel.setFocusIndex(it.focusStartIndex) },
+            modifier = Modifier.fillMaxWidth().weight(1f),
+            verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
+        ) { item ->
+            when (item) {
+                is PlayTimeItem.Header -> GroupHeader(stringResource(item.titleRes), ruled = true)
+                is PlayTimeItem.SectionSpacer -> Spacer(modifier = Modifier.height(Dimens.spacingMd))
 
-            PlayTimeItem.WaveformCard -> PlayTimeWaveformCard(
-                state = playTime,
-                isFocused = isFocused(item),
-                isEngaged = isEngaged(item),
-                onFocus = { focusOn(item) },
-                onCellTap = { weekday, hour ->
-                    focusOn(item)
-                    viewModel.setPlayTimeEngagedFigure(PlayTimeFigure.WAVEFORM)
-                    viewModel.setPlayTimeScrub(PlayTimeScrub.WEEKDAY, weekday)
-                    viewModel.setPlayTimeScrub(PlayTimeScrub.HOUR, hour)
-                }
-            )
+                PlayTimeItem.TabRow -> Spacer(modifier = Modifier.height(0.dp))
 
-            PlayTimeItem.PlatformBand -> PlayTimePlatformBand(state = playTime)
+                PlayTimeItem.LoadingState -> PlayTimeMessageCard(
+                    title = stringResource(R.string.settings_play_time_loading_title),
+                    message = stringResource(R.string.settings_play_time_loading_message),
+                    isWorking = true
+                )
 
-            PlayTimeItem.PlatformsTile -> CategoryTile(
-                title = stringResource(R.string.settings_play_time_platforms_tile_title),
-                icon = Icons.Default.Gamepad,
-                primaryStat = playTimeLabel(playTime.platforms.sumOf { it.activeMs }),
-                secondaryStat = pluralStringResource(
-                    R.plurals.settings_play_time_platforms_tile_count,
-                    playTime.platforms.size,
-                    playTime.platforms.size
-                ),
-                isFocused = isFocused(item),
-                onClick = { openFrom(item) { viewModel.navigateToPlayTimePlatforms() } }
-            )
+                PlayTimeItem.EmptyState -> PlayTimeMessageCard(
+                    title = stringResource(R.string.settings_play_time_empty_title),
+                    message = stringResource(R.string.settings_play_time_empty_message),
+                    isWorking = false
+                )
 
-            PlayTimeItem.DeviceBand -> PlayTimeDeviceBand(state = playTime)
+                PlayTimeItem.CalendarCard -> PlayTimeCalendarCard(
+                    state = playTime,
+                    isFocused = isFocused(item),
+                    isEngaged = isEngaged(item),
+                    onFocus = { focusOn(item) },
+                    onCellTap = { index ->
+                        focusOn(item)
+                        viewModel.setPlayTimeEngagedFigure(PlayTimeFigure.CALENDAR)
+                        viewModel.setPlayTimeScrub(PlayTimeScrub.CALENDAR, index)
+                    }
+                )
 
-            PlayTimeItem.DevicesTile -> CategoryTile(
-                title = stringResource(R.string.settings_play_time_devices_tile_title),
-                icon = Icons.Default.Devices,
-                primaryStat = playTimeLabel(playTime.devices.sumOf { it.activeMs }),
-                secondaryStat = pluralStringResource(
-                    R.plurals.settings_play_time_devices_tile_count,
-                    playTime.devices.size,
-                    playTime.devices.size
-                ),
-                isFocused = isFocused(item),
-                onClick = { openFrom(item) { viewModel.navigateToPlayTimeDevices() } }
-            )
+                PlayTimeItem.WaveformCard -> PlayTimeWaveformCard(
+                    state = playTime,
+                    isFocused = isFocused(item),
+                    isEngaged = isEngaged(item),
+                    onFocus = { focusOn(item) },
+                    onCellTap = { weekday, hour ->
+                        focusOn(item)
+                        viewModel.setPlayTimeEngagedFigure(PlayTimeFigure.WAVEFORM)
+                        viewModel.setPlayTimeScrub(PlayTimeScrub.WEEKDAY, weekday)
+                        viewModel.setPlayTimeScrub(PlayTimeScrub.HOUR, hour)
+                    }
+                )
 
-            PlayTimeItem.MosaicCard -> PlayTimeMosaicCard(
-                state = playTime,
-                isFocused = isFocused(item),
-                onFocus = { focusOn(item) },
-                onOpen = { openFrom(item) { viewModel.navigateToPlayTimeGames() } }
-            )
+                PlayTimeItem.PlatformBand -> PlayTimePlatformBand(state = playTime)
 
-            PlayTimeItem.GamesTile -> CategoryTile(
-                title = stringResource(R.string.settings_play_time_games_tile_title),
-                icon = Icons.Default.SportsEsports,
-                primaryStat = playTimeLabel(playTime.games.sumOf { it.activeMs }),
-                secondaryStat = pluralStringResource(
-                    R.plurals.settings_play_time_games_tile_count,
-                    playTime.games.size,
-                    playTime.games.size
-                ),
-                isFocused = isFocused(item),
-                onClick = { openFrom(item) { viewModel.navigateToPlayTimeGames() } }
-            )
+                PlayTimeItem.PlatformsTile -> CategoryTile(
+                    title = stringResource(R.string.settings_play_time_platforms_tile_title),
+                    icon = Icons.Default.Gamepad,
+                    primaryStat = playTimeLabel(playTime.platforms.sumOf { it.activeMs }),
+                    secondaryStat = pluralStringResource(
+                        R.plurals.settings_play_time_platforms_tile_count,
+                        playTime.platforms.size,
+                        playTime.platforms.size
+                    ),
+                    isFocused = isFocused(item),
+                    onClick = { openFrom(item) { viewModel.navigateToPlayTimePlatforms() } }
+                )
 
-            PlayTimeItem.FactsCard -> PlayTimeFactsCard(state = playTime)
+                PlayTimeItem.DeviceBand -> PlayTimeDeviceBand(state = playTime)
 
-            PlayTimeItem.LastMonthRecap -> ActionPreference(
-                icon = Icons.Default.CalendarMonth,
-                title = stringResource(R.string.settings_play_time_last_month_title),
-                subtitle = stringResource(R.string.settings_play_time_last_month_subtitle),
-                isFocused = isFocused(item),
-                onClick = {
-                    focusOn(item)
-                    viewModel.openLastMonthRecap()
-                }
-            )
+                PlayTimeItem.DevicesTile -> CategoryTile(
+                    title = stringResource(R.string.settings_play_time_devices_tile_title),
+                    icon = Icons.Default.Devices,
+                    primaryStat = playTimeLabel(playTime.devices.sumOf { it.activeMs }),
+                    secondaryStat = pluralStringResource(
+                        R.plurals.settings_play_time_devices_tile_count,
+                        playTime.devices.size,
+                        playTime.devices.size
+                    ),
+                    isFocused = isFocused(item),
+                    onClick = { openFrom(item) { viewModel.navigateToPlayTimeDevices() } }
+                )
 
-            PlayTimeItem.RommOnServer -> InfoPreference(
-                title = stringResource(R.string.settings_play_time_romm_on_server_title),
-                value = playTime.sessionsOnRomm.toString(),
-                isFocused = isFocused(item)
-            )
+                PlayTimeItem.MosaicCard -> PlayTimeMosaicCard(
+                    state = playTime,
+                    isFocused = isFocused(item),
+                    onFocus = { focusOn(item) },
+                    onOpen = { openFrom(item) { viewModel.navigateToPlayTimeGames() } }
+                )
 
-            PlayTimeItem.RommPending -> InfoPreference(
-                title = stringResource(R.string.settings_play_time_romm_pending_title),
-                value = playTime.sessionsPending.toString(),
-                subtitle = stringResource(R.string.settings_play_time_romm_pending_subtitle),
-                isFocused = isFocused(item)
-            )
+                PlayTimeItem.GamesTile -> CategoryTile(
+                    title = stringResource(R.string.settings_play_time_games_tile_title),
+                    icon = Icons.Default.SportsEsports,
+                    primaryStat = playTimeLabel(playTime.games.sumOf { it.activeMs }),
+                    secondaryStat = pluralStringResource(
+                        R.plurals.settings_play_time_games_tile_count,
+                        playTime.games.size,
+                        playTime.games.size
+                    ),
+                    isFocused = isFocused(item),
+                    onClick = { openFrom(item) { viewModel.navigateToPlayTimeGames() } }
+                )
 
-            PlayTimeItem.RommUnlinked -> InfoPreference(
-                title = stringResource(R.string.settings_play_time_romm_unlinked_title),
-                value = playTime.sessionsUnlinked.toString(),
-                subtitle = stringResource(R.string.settings_play_time_romm_unlinked_subtitle),
-                isFocused = isFocused(item)
-            )
+                PlayTimeItem.TabFacts -> PlayTimeTabFacts(state = playTime)
 
-            PlayTimeItem.RommLastUpload -> InfoPreference(
-                title = stringResource(R.string.settings_play_time_romm_last_upload_title),
-                value = playTime.lastUploadAt?.let { formatClockDateTime(context, it.toEpochMilli()) }
-                    ?: stringResource(R.string.settings_play_time_romm_last_upload_never),
-                isFocused = isFocused(item)
-            )
+                PlayTimeItem.LastMonthRecap -> ActionPreference(
+                    icon = Icons.Default.CalendarMonth,
+                    title = stringResource(R.string.settings_play_time_last_month_title),
+                    subtitle = stringResource(R.string.settings_play_time_last_month_subtitle),
+                    isFocused = isFocused(item),
+                    trailingContent = { RowChevron(focused = isFocused(item)) },
+                    onClick = {
+                        focusOn(item)
+                        viewModel.openLastMonthRecap()
+                    }
+                )
 
-            PlayTimeItem.RommPulled -> InfoPreference(
-                title = stringResource(R.string.settings_play_time_romm_pulled_title),
-                value = playTime.sessionsFromOtherDevices.toString(),
-                isFocused = isFocused(item)
-            )
+                PlayTimeItem.RommOnServer -> InfoPreference(
+                    title = stringResource(R.string.settings_play_time_romm_on_server_title),
+                    value = playTime.sessionsOnRomm.toString(),
+                    isFocused = isFocused(item)
+                )
 
-            PlayTimeItem.RommLastRefresh -> InfoPreference(
-                title = stringResource(R.string.settings_play_time_romm_last_refresh_title),
-                value = playTime.lastPullAt?.let { formatClockDateTime(context, it.toEpochMilli()) }
-                    ?: stringResource(R.string.settings_play_time_romm_last_refresh_never),
-                isFocused = isFocused(item)
-            )
+                PlayTimeItem.RommPending -> InfoPreference(
+                    title = stringResource(R.string.settings_play_time_romm_pending_title),
+                    value = playTime.sessionsPending.toString(),
+                    subtitle = stringResource(R.string.settings_play_time_romm_pending_subtitle),
+                    isFocused = isFocused(item)
+                )
 
-            PlayTimeItem.UploadNow -> ActionPreference(
-                icon = Icons.Default.CloudUpload,
-                title = stringResource(R.string.settings_play_time_romm_upload_title),
-                subtitle = when {
-                    playTime.isUploading -> stringResource(R.string.settings_play_time_romm_upload_busy)
-                    !isOnline -> stringResource(R.string.settings_play_time_romm_upload_offline)
-                    playTime.uploadNotice != null -> playTime.uploadNotice.resolve()
-                    else -> stringResource(R.string.settings_play_time_romm_upload_subtitle)
-                },
-                isFocused = isFocused(item),
-                isEnabled = isOnline && !playTime.isUploading,
-                spinIcon = playTime.isUploading,
-                onClick = { viewModel.uploadPlaySessionsNow() }
-            )
+                PlayTimeItem.RommUnlinked -> InfoPreference(
+                    title = stringResource(R.string.settings_play_time_romm_unlinked_title),
+                    value = playTime.sessionsUnlinked.toString(),
+                    subtitle = stringResource(R.string.settings_play_time_romm_unlinked_subtitle),
+                    isFocused = isFocused(item)
+                )
 
-            PlayTimeItem.RefreshFromRomm -> ActionPreference(
-                icon = Icons.Default.Refresh,
-                title = stringResource(R.string.settings_play_time_romm_refresh_title),
-                subtitle = when {
-                    playTime.isPulling -> stringResource(R.string.settings_play_time_romm_refresh_busy)
-                    !isOnline -> stringResource(R.string.settings_play_time_romm_refresh_offline)
-                    playTime.pullNotice != null -> playTime.pullNotice.resolve()
-                    else -> stringResource(R.string.settings_play_time_romm_refresh_subtitle)
-                },
-                isFocused = isFocused(item),
-                isEnabled = isOnline && !playTime.isPulling,
-                spinIcon = playTime.isPulling,
-                onClick = { viewModel.refreshPlaySessionsFromRomm() }
-            )
+                PlayTimeItem.RommLastUpload -> InfoPreference(
+                    title = stringResource(R.string.settings_play_time_romm_last_upload_title),
+                    value = playTime.lastUploadAt?.let { formatClockDateTime(context, it.toEpochMilli()) }
+                        ?: stringResource(R.string.settings_play_time_romm_last_upload_never),
+                    isFocused = isFocused(item)
+                )
+
+                PlayTimeItem.RommPulled -> InfoPreference(
+                    title = stringResource(R.string.settings_play_time_romm_pulled_title),
+                    value = playTime.sessionsFromOtherDevices.toString(),
+                    isFocused = isFocused(item)
+                )
+
+                PlayTimeItem.RommLastRefresh -> InfoPreference(
+                    title = stringResource(R.string.settings_play_time_romm_last_refresh_title),
+                    value = playTime.lastPullAt?.let { formatClockDateTime(context, it.toEpochMilli()) }
+                        ?: stringResource(R.string.settings_play_time_romm_last_refresh_never),
+                    isFocused = isFocused(item)
+                )
+
+                PlayTimeItem.UploadNow -> ActionPreference(
+                    icon = Icons.Default.CloudUpload,
+                    title = stringResource(R.string.settings_play_time_romm_upload_title),
+                    subtitle = when {
+                        playTime.isUploading -> stringResource(R.string.settings_play_time_romm_upload_busy)
+                        !isOnline -> stringResource(R.string.settings_play_time_romm_upload_offline)
+                        playTime.uploadNotice != null -> playTime.uploadNotice.resolve()
+                        else -> stringResource(R.string.settings_play_time_romm_upload_subtitle)
+                    },
+                    isFocused = isFocused(item),
+                    isEnabled = isOnline && !playTime.isUploading,
+                    spinIcon = playTime.isUploading,
+                    onClick = { viewModel.uploadPlaySessionsNow() }
+                )
+
+                PlayTimeItem.RefreshFromRomm -> ActionPreference(
+                    icon = Icons.Default.Refresh,
+                    title = stringResource(R.string.settings_play_time_romm_refresh_title),
+                    subtitle = when {
+                        playTime.isPulling -> stringResource(R.string.settings_play_time_romm_refresh_busy)
+                        !isOnline -> stringResource(R.string.settings_play_time_romm_refresh_offline)
+                        playTime.pullNotice != null -> playTime.pullNotice.resolve()
+                        else -> stringResource(R.string.settings_play_time_romm_refresh_subtitle)
+                    },
+                    isFocused = isFocused(item),
+                    isEnabled = isOnline && !playTime.isPulling,
+                    spinIcon = playTime.isPulling,
+                    onClick = { viewModel.refreshPlaySessionsFromRomm() }
+                )
+            }
         }
     }
 }

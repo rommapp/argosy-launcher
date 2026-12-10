@@ -1,6 +1,5 @@
 package com.nendo.argosy.ui.screens.settings.sections
 
-import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
 import com.nendo.argosy.DualScreenManagerHolder
 import androidx.compose.foundation.layout.Arrangement
@@ -9,7 +8,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -39,11 +37,9 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.nendo.argosy.R
 import com.nendo.argosy.data.repository.MIN_DISPLAY_MS
-import com.nendo.argosy.data.repository.PlayStreakCalculator
 import com.nendo.argosy.ui.common.ChartPalette
 import com.nendo.argosy.ui.common.rememberFileImageModel
 import com.nendo.argosy.ui.components.PlatformIconAssets
-import com.nendo.argosy.ui.components.PlayStatTile
 import com.nendo.argosy.ui.components.playtime.PlayCalendar
 import com.nendo.argosy.ui.components.playtime.PlayCoverMosaic
 import com.nendo.argosy.ui.components.playtime.PlayFigureCard
@@ -52,7 +48,6 @@ import com.nendo.argosy.ui.components.playtime.PlayShareBand
 import com.nendo.argosy.ui.components.playtime.PlayWaveform
 import com.nendo.argosy.ui.components.playtime.ShareEntry
 import com.nendo.argosy.ui.components.playtime.ShareSegment
-import com.nendo.argosy.ui.components.playtime.SummaryFact
 import com.nendo.argosy.ui.components.playtime.buildShareSegments
 import com.nendo.argosy.ui.components.playtime.playHourLabel
 import com.nendo.argosy.ui.components.playtime.waveformPeak
@@ -62,6 +57,7 @@ import com.nendo.argosy.ui.screens.settings.PlayTimeSessionUi
 import com.nendo.argosy.ui.screens.settings.PlayTimeState
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.util.formatClockTime
 import com.nendo.argosy.util.formatMonthDay
@@ -85,28 +81,19 @@ private fun weekdayNames(style: TextStyle): List<String> =
 @Composable
 internal fun PlayTimeMessageCard(title: String, message: String, isWorking: Boolean) {
     val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusContainer))
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = CARD_FILL_ALPHA))
-            .padding(Dimens.spacingMd),
+            .padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingLg),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
         ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleSmall,
-                color = theme.textPrimary
-            )
-            Text(
-                text = message,
-                style = MaterialTheme.typography.bodySmall,
-                color = theme.textSecondary
-            )
+            Text(text = title, style = type.row, color = theme.textPrimary)
+            Text(text = message, style = type.body, color = theme.textSecondary)
         }
         if (isWorking) {
             BusyIndicator(
@@ -193,14 +180,12 @@ internal fun PlayTimeCalendarCard(
                 formatMonthDay(it.date.atStartOfDay(zone).toInstant())
             } ?: stringResource(R.string.settings_play_time_activity_empty),
             value = selectedDay?.let { playTimeLabel(it.activeMs) },
-            subtitle = if (isEngaged) {
+            subtitle = selectedDay?.let {
                 pluralStringResource(
                     R.plurals.settings_play_time_day_game_count,
                     dayGames.size,
                     dayGames.size
                 )
-            } else {
-                null
             }
         )
         Row(
@@ -232,140 +217,10 @@ internal fun PlayTimeCalendarCard(
             val presentedElsewhere = DualScreenManagerHolder.instance
                 ?.isCompanionActive?.collectAsState()?.value == true
             if (!presentedElsewhere) {
-                Crossfade(
-                    targetState = isEngaged,
-                    label = "playTimeCalendarPanel",
+                DayBreakdown(
+                    games = dayGames,
                     modifier = Modifier.width(ComponentDefaults.PlayTimeChart.calendarPanelWidth.dp)
-                ) { engaged ->
-                    if (engaged) {
-                        DayBreakdown(games = dayGames)
-                    } else {
-                        WindowSummary(state = state)
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun WindowSummary(state: PlayTimeState) {
-    val theme = LocalArgosyTheme.current
-    val context = LocalContext.current
-    val summary = state.summary
-    if (summary == null) {
-        Text(
-            text = stringResource(R.string.settings_play_time_summary_empty),
-            style = MaterialTheme.typography.bodySmall,
-            color = theme.textFaint
-        )
-        return
-    }
-    Column(verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)) {
-        PlayStatTile(
-            label = pluralStringResource(
-                R.plurals.settings_play_time_summary_window,
-                state.days.size,
-                state.days.size
-            ),
-            value = playTimeLabel(summary.totalActiveMs)
-        )
-        Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingLg)) {
-            SummaryFact(
-                label = stringResource(R.string.settings_play_time_summary_platforms),
-                value = summary.platformCount.toString(),
-                detail = summary.platformName
-            )
-            SummaryFact(
-                label = stringResource(R.string.settings_play_time_summary_peak),
-                value = stringResource(
-                    R.string.settings_play_time_summary_peak_value,
-                    summary.weekday.getDisplayName(TextStyle.SHORT, Locale.getDefault()),
-                    playHourLabel(context,summary.hour)
-                ),
-                detail = null
-            )
-        }
-        SummaryFact(
-            label = stringResource(R.string.settings_play_time_summary_device),
-            value = if (summary.isThisDevice) {
-                stringResource(R.string.settings_play_time_this_device)
-            } else {
-                summary.deviceNameRes?.let { stringResource(it) } ?: summary.deviceName
-            },
-            detail = null
-        )
-        Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingLg)) {
-            SummaryFact(
-                label = stringResource(R.string.settings_play_time_streak_current),
-                value = pluralStringResource(
-                    R.plurals.settings_play_time_streak_days,
-                    state.currentStreak,
-                    state.currentStreak
-                ),
-                detail = null
-            )
-            SummaryFact(
-                label = stringResource(R.string.settings_play_time_streak_longest),
-                value = pluralStringResource(
-                    R.plurals.settings_play_time_streak_days,
-                    state.longestStreak,
-                    state.longestStreak
-                ),
-                detail = null
-            )
-        }
-    }
-}
-
-@Composable
-internal fun PlayTimeFactsCard(state: PlayTimeState) {
-    val zone = remember { ZoneId.systemDefault() }
-    val lengths = remember(state.sessions) { state.sessions.map { it.activeMs } }
-    val average = remember(lengths) {
-        PlayStreakCalculator.trimmedMean(lengths, ComponentDefaults.PlayTimeChart.factsTrimRatio)
-    }
-    val longest = remember(lengths) { lengths.maxOrNull() ?: 0L }
-    val activeDays = remember(state.days) { state.days.count { it.activeMs > 0L } }
-    val perActiveDay = remember(state.days, activeDays) {
-        if (activeDays == 0) 0L else state.days.sumOf { it.activeMs } / activeDays
-    }
-    val busiestDay = remember(state.days) { state.days.maxByOrNull { it.activeMs }?.takeIf { it.activeMs > 0L } }
-    val facts = listOf(
-        stringResource(R.string.settings_play_time_facts_average) to playTimeLabel(average),
-        stringResource(R.string.settings_play_time_facts_longest) to playTimeLabel(longest),
-        stringResource(R.string.settings_play_time_facts_sessions) to state.sessions.size.toString(),
-        stringResource(R.string.settings_play_time_facts_days_played) to stringResource(
-            R.string.settings_play_time_facts_days_played_value,
-            activeDays,
-            state.days.size
-        ),
-        stringResource(R.string.settings_play_time_facts_per_active_day) to playTimeLabel(perActiveDay),
-        stringResource(R.string.settings_play_time_facts_busiest_day) to (
-            busiestDay?.let { formatMonthDay(it.date.atStartOfDay(zone).toInstant()) }
-                ?: stringResource(R.string.settings_play_time_facts_none)
-            )
-    )
-    val columns = ComponentDefaults.PlayTimeChart.factsColumns
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusContainer))
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = CARD_FILL_ALPHA))
-            .padding(Dimens.spacingMd),
-        verticalArrangement = Arrangement.spacedBy(Dimens.spacingLg)
-    ) {
-        facts.chunked(columns).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)) {
-                row.forEach { (label, value) ->
-                    SummaryFact(
-                        label = label,
-                        value = value,
-                        detail = null,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-                repeat(columns - row.size) { Spacer(modifier = Modifier.weight(1f)) }
+                )
             }
         }
     }

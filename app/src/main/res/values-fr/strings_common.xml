@@ -1293,6 +1293,10 @@
     <string name="gamelist_row_cd_downloaded">Téléchargé</string>
     <string name="gamelist_row_cd_download_paused">Téléchargement en pause</string>
     <string name="gamelist_row_cd_download_queued">Téléchargement en attente</string>
+    <string name="ui_download_mark_downloading">Téléchargement en cours</string>
+    <string name="ui_download_mark_stalled">Téléchargement en attente du réseau</string>
+    <string name="ui_download_mark_extracting">Extraction en cours</string>
+    <string name="ui_download_mark_needs_attention">Téléchargement à vérifier</string>
     <string name="gamelist_row_cd_needs_install">Prêt à installer</string>
     <string name="gamelist_row_cd_save_synced">Sauvegardes synchronisées</string>
     <string name="gamelist_row_cd_save_local_ahead">Sauvegarde plus récente sur cet appareil</string>

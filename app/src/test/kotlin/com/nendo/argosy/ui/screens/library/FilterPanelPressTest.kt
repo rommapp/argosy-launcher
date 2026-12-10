@@ -76,6 +76,71 @@ class FilterPanelPressTest {
         assertFalse(empty.after(FilterPanelPress.RIGHT).inOptions)
     }
 
+    private val filtered = panel.copy(activeFilters = ActiveFilters(genres = setOf("RPG")))
+
+    private fun FilterPanelState.onLastCategory(): FilterPanelState = withCategory(availableCategories.last())
+
+    @Test
+    fun `down from the last category reaches clear all while a filter is on`() {
+        val moved = filtered.onLastCategory().after(FilterPanelPress.DOWN)
+
+        assertTrue(moved.isClearAllFocused)
+        assertEquals(filtered.availableCategories.last(), moved.currentFilterCategory)
+    }
+
+    @Test
+    fun `down from the last category stays put with nothing filtered`() {
+        val last = panel.onLastCategory()
+
+        assertFalse(panel.showsClearAll)
+        assertEquals(last, last.after(FilterPanelPress.DOWN))
+    }
+
+    @Test
+    fun `down from an earlier category moves to the next one, not to clear all`() {
+        val moved = filtered.after(FilterPanelPress.DOWN)
+
+        assertFalse(moved.isClearAllFocused)
+        assertEquals(FilterCategory.SEARCH, moved.currentFilterCategory)
+    }
+
+    @Test
+    fun `confirm on clear all clears, and up returns to the last category`() {
+        val onClearAll = filtered.onLastCategory().after(FilterPanelPress.DOWN)
+
+        assertEquals(FilterPanelOutcome.ClearAll, onClearAll.pressed(FilterPanelPress.CONFIRM))
+        val back = onClearAll.after(FilterPanelPress.UP)
+        assertFalse(back.isClearAllFocused)
+        assertEquals(filtered.availableCategories.last(), back.currentFilterCategory)
+    }
+
+    @Test
+    fun `clear all has no options to enter and closes on left or back`() {
+        val onClearAll = filtered.onLastCategory().after(FilterPanelPress.DOWN)
+
+        assertEquals(onClearAll, onClearAll.after(FilterPanelPress.RIGHT))
+        assertEquals(onClearAll, onClearAll.after(FilterPanelPress.DOWN))
+        assertEquals(FilterPanelOutcome.Close, onClearAll.pressed(FilterPanelPress.LEFT))
+        assertEquals(FilterPanelOutcome.Close, onClearAll.pressed(FilterPanelPress.BACK))
+    }
+
+    @Test
+    fun `clear all loses the cursor once nothing is filtered`() {
+        val cleared = filtered.onLastCategory().after(FilterPanelPress.DOWN).copy(activeFilters = ActiveFilters())
+
+        assertFalse(cleared.isClearAllFocused)
+        assertTrue(cleared.after(FilterPanelPress.RIGHT).inOptions)
+    }
+
+    @Test
+    fun `picking a category or leaving the options takes the cursor off clear all`() {
+        val onClearAll = filtered.onLastCategory().after(FilterPanelPress.DOWN)
+
+        assertFalse(onClearAll.withCategory(FilterCategory.GENRE).isClearAllFocused)
+        assertFalse(onClearAll.copy(inOptions = true).after(FilterPanelPress.LEFT).isClearAllFocused)
+        assertFalse(onClearAll.opened().isClearAllFocused)
+    }
+
     @Test
     fun `the sort category offers ten sorts`() {
         assertEquals(10, panel.currentOptionCount)

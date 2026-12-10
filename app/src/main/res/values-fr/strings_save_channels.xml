@@ -107,4 +107,7 @@
     <string name="save_channels_notice_hardcore_kept">Sauvegarde hardcore conservée</string>
     <string name="save_channels_notice_offline">Serveur injoignable</string>
     <string name="save_channels_notice_history_failed">Impossible de charger l\'historique</string>
+    <string name="save_channels_drawer_action_sync">Sync</string>
+    <string name="save_channels_drawer_status_syncing">Syncing</string>
+    <string name="save_channels_delete_confirm_cancel">Cancel</string>
 </resources>

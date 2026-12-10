@@ -72,8 +72,13 @@ import com.nendo.argosy.ui.components.launch.LaunchQuestionCard
 import com.nendo.argosy.ui.components.launch.LaunchQuestionChoice
 import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.theme.Dimens
+import androidx.compose.foundation.layout.widthIn
+import com.nendo.argosy.ui.primitives.OverlayPanel
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.Motion
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
+import com.nendo.argosy.ui.theme.overlayDim
 import com.nendo.argosy.ui.theme.generated.MotionTokens
 
 @Composable
@@ -120,8 +125,7 @@ fun SyncOverlay(
         }
     }
 
-    val isDarkTheme = LocalArgosyTheme.current.isDark
-    val overlayColor = if (isDarkTheme) Color.Black.copy(alpha = 0.8f) else Color.White.copy(alpha = 0.55f)
+    val overlayColor = overlayDim(LocalArgosyTheme.current.isDark, opensOverModal = false)
 
     AnimatedVisibility(
         visible = isVisible,
@@ -138,24 +142,31 @@ fun SyncOverlay(
                 .focusProperties { canFocus = false },
             contentAlignment = Alignment.Center
         ) {
-            when {
-                isBlocked -> {
-                    BlockedSyncContent(
-                        syncProgress = syncProgress as SyncProgress.BlockedReason,
-                        gameTitle = gameTitle,
-                        onGrantPermission = onGrantPermission,
-                        onDisableSync = onDisableSync,
-                        onOpenSettings = onOpenSettings,
-                        onSkip = onSkip
-                    )
-                }
-                else -> {
-                    ActiveSyncContent(
-                        channelName = channelName,
-                        statusMessage = debouncedStatusMessage,
-                        gameTitle = gameTitle,
-                        rotation = displayRotation
-                    )
+            OverlayPanel(modifier = Modifier.widthIn(max = Dimens.modalWidthLg)) {
+                Box(
+                    modifier = Modifier.padding(ComponentDefaults.Overlay.modalPaddingDp.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    when {
+                        isBlocked -> {
+                            BlockedSyncContent(
+                                syncProgress = syncProgress as SyncProgress.BlockedReason,
+                                gameTitle = gameTitle,
+                                onGrantPermission = onGrantPermission,
+                                onDisableSync = onDisableSync,
+                                onOpenSettings = onOpenSettings,
+                                onSkip = onSkip
+                            )
+                        }
+                        else -> {
+                            ActiveSyncContent(
+                                channelName = channelName,
+                                statusMessage = debouncedStatusMessage,
+                                gameTitle = gameTitle,
+                                rotation = displayRotation
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -169,6 +180,8 @@ private fun ActiveSyncContent(
     gameTitle: String?,
     rotation: Float
 ) {
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
@@ -176,9 +189,9 @@ private fun ActiveSyncContent(
         Icon(
             imageVector = Icons.Default.Sync,
             contentDescription = null,
-            tint = LocalArgosyTheme.current.accentInk,
+            tint = theme.textPrimary,
             modifier = Modifier
-                .size(56.dp)
+                .size(Dimens.iconXl + Dimens.spacingSm)
                 .rotate(rotation)
         )
 
@@ -187,12 +200,12 @@ private fun ActiveSyncContent(
         Text(
             text = buildAnnotatedString {
                 append(stringResource(R.string.ui_sync_overlay_slot_prefix))
-                withStyle(SpanStyle(color = LocalArgosyTheme.current.statusInfo)) {
+                withStyle(SpanStyle(color = theme.textPrimary)) {
                     append(SaveSyncApiClient.syncKeyOf(channelName))
                 }
             },
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            style = type.body,
+            color = theme.textSecondary
         )
 
         Spacer(modifier = Modifier.height(Dimens.spacingMd))
@@ -206,20 +219,12 @@ private fun ActiveSyncContent(
             },
             label = "syncStatus"
         ) { message ->
-            Text(
-                text = message,
-                style = MaterialTheme.typography.headlineSmall,
-                color = MaterialTheme.colorScheme.onSurface
-            )
+            Text(text = message, style = type.sectionTitle, color = theme.textPrimary)
         }
 
         if (gameTitle != null) {
             Spacer(modifier = Modifier.height(Dimens.spacingSm))
-            Text(
-                text = gameTitle,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            Text(text = gameTitle, style = type.body, color = theme.textSecondary)
         }
     }
 }
@@ -260,12 +265,12 @@ private fun BlockedSyncContent(
 
     val inputHandler = remember {
         object : InputHandler {
-            override fun onUp(): InputResult {
+            override fun onRight(): InputResult {
                 focusedIndex = (focusedIndex - 1).coerceAtLeast(0)
                 return InputResult.HANDLED
             }
 
-            override fun onDown(): InputResult {
+            override fun onLeft(): InputResult {
                 focusedIndex = (focusedIndex + 1).coerceAtMost(currentActions.lastIndex.coerceAtLeast(0))
                 return InputResult.HANDLED
             }
@@ -281,8 +286,8 @@ private fun BlockedSyncContent(
                 return InputResult.handled(SoundType.CLOSE_MODAL)
             }
 
-            override fun onLeft(): InputResult = InputResult.HANDLED
-            override fun onRight(): InputResult = InputResult.HANDLED
+            override fun onUp(): InputResult = InputResult.HANDLED
+            override fun onDown(): InputResult = InputResult.HANDLED
             override fun onMenu(): InputResult = InputResult.HANDLED
             override fun onSecondaryAction(): InputResult = InputResult.HANDLED
             override fun onContextMenu(): InputResult = InputResult.HANDLED
@@ -304,59 +309,60 @@ private fun BlockedSyncContent(
         else -> Icons.Default.Block
     }
 
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-        modifier = Modifier.padding(horizontal = Dimens.spacingXl)
+        verticalArrangement = Arrangement.Center
     ) {
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.error,
+            tint = theme.statusCritical,
             modifier = Modifier.size(Dimens.iconXl + Dimens.spacingSm)
         )
 
         Spacer(modifier = Modifier.height(Dimens.spacingLg))
 
-        Text(
-            text = syncProgress.statusMessage(),
-            style = MaterialTheme.typography.headlineSmall,
-            color = MaterialTheme.colorScheme.onSurface
-        )
+        Text(text = syncProgress.statusMessage(), style = type.sectionTitle, color = theme.textPrimary)
 
         syncProgress.detailMessage()?.let { detail ->
             Spacer(modifier = Modifier.height(Dimens.spacingSm))
             Text(
                 text = detail,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = type.body,
+                color = theme.textSecondary,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center
             )
         }
 
         if (gameTitle != null) {
             Spacer(modifier = Modifier.height(Dimens.spacingSm))
-            Text(
-                text = gameTitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            Text(text = gameTitle, style = type.caption, color = theme.textFaint)
         }
 
         Spacer(modifier = Modifier.height(Dimens.spacingLg))
 
         Row(
-            horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd),
-            modifier = Modifier.fillMaxWidth(0.8f)
+            horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm, Alignment.End),
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth()
         ) {
-            if (showGrantPermission && onGrantPermission != null) {
+            if (onSkip != null) {
                 ActionButton(
-                    label = stringResource(R.string.ui_sync_overlay_blocked_grant),
-                    onClick = onGrantPermission,
-                    icon = Icons.Default.Security,
-                    focused = focusedIndex == grantIndex,
-                    primary = true,
-                    modifier = Modifier.weight(1f)
+                    label = stringResource(R.string.ui_sync_overlay_blocked_skip),
+                    onClick = onSkip,
+                    icon = Icons.AutoMirrored.Filled.ArrowForward,
+                    focused = focusedIndex == skipIndex
+                )
+            }
+
+            if (showDisableSync && onDisableSync != null) {
+                ActionButton(
+                    label = stringResource(R.string.ui_sync_overlay_blocked_disable),
+                    onClick = onDisableSync,
+                    icon = Icons.Default.CloudOff,
+                    focused = focusedIndex == disableIndex
                 )
             }
 
@@ -366,28 +372,19 @@ private fun BlockedSyncContent(
                     onClick = onOpenSettings,
                     icon = Icons.Default.FolderOpen,
                     focused = focusedIndex == settingsIndex,
-                    primary = true,
-                    modifier = Modifier.weight(1f)
-                )
-            } else if (showDisableSync && onDisableSync != null) {
-                ActionButton(
-                    label = stringResource(R.string.ui_sync_overlay_blocked_disable),
-                    onClick = onDisableSync,
-                    icon = Icons.Default.CloudOff,
-                    focused = focusedIndex == disableIndex,
-                    modifier = Modifier.weight(1f)
+                    primary = true
                 )
             }
-        }
 
-        if (onSkip != null) {
-            Spacer(modifier = Modifier.height(Dimens.spacingSm))
-            ActionButton(
-                label = stringResource(R.string.ui_sync_overlay_blocked_skip),
-                onClick = onSkip,
-                icon = Icons.AutoMirrored.Filled.ArrowForward,
-                focused = focusedIndex == skipIndex
-            )
+            if (showGrantPermission && onGrantPermission != null) {
+                ActionButton(
+                    label = stringResource(R.string.ui_sync_overlay_blocked_grant),
+                    onClick = onGrantPermission,
+                    icon = Icons.Default.Security,
+                    focused = focusedIndex == grantIndex,
+                    primary = true
+                )
+            }
         }
     }
 }

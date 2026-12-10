@@ -44,7 +44,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -73,7 +72,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
@@ -85,8 +83,8 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
+import androidx.core.os.ConfigurationCompat
 import coil.compose.AsyncImage
 import com.nendo.argosy.R
 import com.nendo.argosy.core.notification.NoticeImage
@@ -100,6 +98,7 @@ import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.SurfaceRole
 import com.nendo.argosy.ui.components.surfaceMaterial
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.generated.ColorTokens
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
@@ -107,19 +106,19 @@ import com.nendo.argosy.ui.theme.generated.MotionTokens
 import com.nendo.argosy.ui.theme.loopingFloat
 import com.nendo.argosy.ui.theme.reducedMotion
 import kotlinx.coroutines.delay
+import java.util.Locale
 import kotlin.math.roundToInt
 
 private val Band = ComponentDefaults.NoticeBand
 
 /**
- * What the band draws on its inner side: an image stack, a glyph in a disc, an asset in a disc, or
- * the launcher mark in a disc.
+ * What the band draws at its rounded end: an image stack that may stand out past the band, or a
+ * glyph or an asset in a disc that fits inside the end.
  */
 sealed interface NoticeBandArt {
     data class Images(val images: List<NoticeImage>, val total: Int = images.size) : NoticeBandArt
     data class Glyph(val vector: ImageVector) : NoticeBandArt
     data class Asset(val model: String) : NoticeBandArt
-    data object Mark : NoticeBandArt
 }
 
 /**
@@ -245,7 +244,7 @@ private fun bandExit(reduced: Boolean, edgeSign: Float, density: Density): ExitT
         slideOutHorizontally(tween(Band.exitMs, easing = Motion.emphasizedAccelerate)) { offset }
 }
 
-private data class BandPalette(val solid: Color, val text: Color, val elevated: Color)
+private data class BandPalette(val solid: Color, val text: Color, val supporting: Color, val elevated: Color)
 
 @Composable
 private fun bandPalette(): BandPalette {
@@ -253,7 +252,8 @@ private fun bandPalette(): BandPalette {
     val base = if (theme.isDark) ColorTokens.Domain.ArtScrim.dark else ColorTokens.Domain.ArtScrim.light
     return BandPalette(
         solid = base.copy(alpha = 1f),
-        text = MaterialTheme.colorScheme.onSurface,
+        text = theme.textPrimary,
+        supporting = theme.textSecondary,
         elevated = theme.surfaceOverlay
     )
 }
@@ -506,8 +506,8 @@ private fun MoreCard(count: Int, size: DpSize, shape: Shape, palette: BandPalett
         Text(
             text = stringResource(R.string.notif_band_stack_more, count),
             color = palette.text,
-            fontSize = (Band.imageSizeDp * Band.moreFontSizeRatio).sp,
-            fontWeight = FontWeight(Band.titleFontWeight),
+            style = LocalArgosyType.current.caption,
+            fontWeight = FontWeight.SemiBold,
             maxLines = 1,
             softWrap = false
         )
@@ -552,12 +552,6 @@ private fun GlyphDisc(art: NoticeBandArt, accent: Color, palette: BandPalette) {
         contentAlignment = Alignment.Center
     ) {
         when (art) {
-            NoticeBandArt.Mark -> Icon(
-                painter = painterResource(R.drawable.ic_helm),
-                contentDescription = null,
-                tint = palette.text,
-                modifier = Modifier.size(glyphSize)
-            )
             is NoticeBandArt.Glyph -> Icon(
                 imageVector = art.vector,
                 contentDescription = null,
@@ -690,21 +684,10 @@ private fun NoticeBandLines(text: NoticeBandText, palette: BandPalette) {
         color = palette.solid,
         blurRadius = with(LocalDensity.current) { Band.textShadowBlurDp.dp.toPx() }
     )
-    val locale = LocalConfiguration.current.locales[0]
-    val titleStyle = MaterialTheme.typography.labelMedium.copy(
-        fontSize = Band.titleFontSizeSp.sp,
-        lineHeight = Band.titleLineHeightSp.sp,
-        fontWeight = FontWeight(Band.titleFontWeight),
-        letterSpacing = Band.titleLetterSpacingSp.sp,
-        shadow = shadow
-    )
-    val subtitleStyle = MaterialTheme.typography.bodySmall.copy(
-        fontSize = Band.subtitleFontSizeSp.sp,
-        lineHeight = Band.subtitleLineHeightSp.sp,
-        fontWeight = FontWeight(Band.subtitleFontWeight),
-        letterSpacing = Band.subtitleLetterSpacingSp.sp,
-        shadow = shadow
-    )
+    val locale = ConfigurationCompat.getLocales(LocalConfiguration.current)[0] ?: Locale.getDefault()
+    val type = LocalArgosyType.current
+    val titleStyle = type.groupHeader.copy(shadow = shadow)
+    val subtitleStyle = type.caption.copy(shadow = shadow)
     Column(verticalArrangement = Arrangement.Center) {
         Text(
             text = text.title.uppercase(locale),
@@ -717,7 +700,7 @@ private fun NoticeBandLines(text: NoticeBandText, palette: BandPalette) {
             NoticeSubtitleText(
                 subtitle = subtitle,
                 glyph = text.subtitleGlyph,
-                color = palette.text.copy(alpha = Band.subtitleAlpha),
+                color = palette.supporting,
                 style = subtitleStyle
             )
         }
@@ -756,9 +739,10 @@ private fun NoticeSubtitleText(subtitle: String, glyph: InputButton?, color: Col
 
 @Composable
 private fun NotificationBadge(text: String, tint: Color, modifier: Modifier = Modifier) {
+    val theme = LocalArgosyTheme.current
     val pill = RoundedCornerShape(Dimens.radiusPill)
     val fill = tint.copy(alpha = ComponentDefaults.Notification.badgeFillAlpha)
-        .compositeOver(MaterialTheme.colorScheme.surfaceVariant)
+        .compositeOver(theme.surfaceOverlay)
     Box(
         modifier = modifier
             .height(ComponentDefaults.Notification.badgeHeightDp.dp)
@@ -771,10 +755,9 @@ private fun NotificationBadge(text: String, tint: Color, modifier: Modifier = Mo
     ) {
         Text(
             text = text,
-            style = MaterialTheme.typography.labelSmall,
-            fontSize = ComponentDefaults.Notification.badgeFontSizeSp.sp,
+            style = LocalArgosyType.current.caption,
             fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface,
+            color = theme.textPrimary,
             softWrap = false,
             maxLines = 1
         )

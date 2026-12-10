@@ -183,7 +183,8 @@ fun CollectionDetailScreen(
             onSearchQueryChange = { viewModel.browser.updateSearchQuery(it) },
             onSearchFieldTap = { viewModel.browser.openSearchKeyboard() },
             onCloseKeyboard = { viewModel.browser.closeSearchKeyboard() },
-            onReset = { viewModel.browser.clearCurrentCategoryFilters() }
+            onReset = { viewModel.browser.clearCurrentCategoryFilters() },
+            onClearAll = { viewModel.browser.clearAllFilters() }
         )
     }
 

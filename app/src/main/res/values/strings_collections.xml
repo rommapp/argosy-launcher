@@ -353,6 +353,23 @@
     <!-- Inline section-header button. Verb: start every paused download in the queue.
          Distinct key from downloads_hint_start_all (footer hint). -->
     <string name="downloads_action_start_all">Start All</string>
+    <!-- Main action of a download held back because storage is short. Verb phrase: opens the
+         storage settings where games can be deleted. -->
+    <string name="downloads_action_free_space">Free Up Space</string>
+    <!-- Screen reader label of the trash button beside a download that has not finished. -->
+    <string name="downloads_row_cancel_cd">Cancel download</string>
+    <!-- Screen reader label of the trash button beside a finished download. It removes the entry
+         from the list and keeps the game. -->
+    <string name="downloads_row_remove_cd">Remove from list</string>
+    <!-- Title of the confirmation shown before cancelling a download that has fetched data. -->
+    <string name="downloads_cancel_dialog_title">Cancel Download</string>
+    <!-- %1$s is the game's title, %2$s an already-formatted byte amount, for example "1.2 GB". -->
+    <string name="downloads_cancel_dialog_message">Cancel \"%1$s\" and discard the %2$s already downloaded?</string>
+    <!-- Button. Verb phrase: cancel the download and discard what was fetched. -->
+    <string name="downloads_cancel_dialog_confirm">Cancel Download</string>
+    <!-- Button. Verb: leave the download running. -->
+    <string name="downloads_cancel_dialog_keep">Keep</string>
+    <string name="downloads_item_bytes" translatable="false">%1$s / %2$s</string>
 
     <!-- === downloads/DownloadsViewModel.kt: DownloadGroup.aggregate() === -->
     <!-- Status message for a multi-file download group; %1$d is files completed so far,

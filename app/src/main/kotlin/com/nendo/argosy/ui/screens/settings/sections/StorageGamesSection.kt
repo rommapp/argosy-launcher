@@ -1,8 +1,7 @@
 package com.nendo.argosy.ui.screens.settings.sections
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -11,12 +10,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.SwapVert
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -24,32 +20,41 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.data.storage.PlatformUsage
 import com.nendo.argosy.data.storage.StorageCategory
 import com.nendo.argosy.data.storage.WalkState
+import com.nendo.argosy.ui.common.ChartPalette
 import com.nendo.argosy.ui.components.ActionPreference
-import com.nendo.argosy.ui.components.SegmentedMeterBar
+import com.nendo.argosy.ui.components.InputButton
+import com.nendo.argosy.ui.components.StepMeterBar
+import com.nendo.argosy.ui.components.StorageSizeScale
 import com.nendo.argosy.ui.components.SwitchPreference
+import com.nendo.argosy.ui.components.storageTrackColor
 import com.nendo.argosy.ui.components.storageVolumeColors
-import com.nendo.argosy.ui.primitives.FocusIndicators
-import com.nendo.argosy.ui.primitives.argosyFocusIndicators
+import com.nendo.argosy.ui.primitives.ActionButton
+import com.nendo.argosy.ui.primitives.ArgosyRow
+import com.nendo.argosy.ui.primitives.BusyIndicator
+import com.nendo.argosy.ui.primitives.GroupHeader
+import com.nendo.argosy.ui.primitives.RowChevron
+import com.nendo.argosy.ui.primitives.RowText
+import com.nendo.argosy.ui.primitives.RowValue
+import com.nendo.argosy.ui.primitives.rowPaddingHorizontal
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.StorageGamesSortMode
-import com.nendo.argosy.ui.primitives.BusyIndicator
-import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.screens.settings.components.SectionPaneLayout
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.util.clickableNoFocus
-import com.nendo.argosy.ui.util.pressScale
+import com.nendo.argosy.ui.theme.LocalArgosyType
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.util.formatBytes
 
 internal sealed class StorageGamesItem(
@@ -69,8 +74,8 @@ internal sealed class StorageGamesItem(
         override val isFocusable = false
     }
 
-    data object PlatformsHeader : StorageGamesItem("platformsHeader", "platforms") {
-        override val isFocusable = false
+    class PlatformsHeader(val sortable: Boolean) : StorageGamesItem("platformsHeader", "platforms") {
+        override val isFocusable = sortable
     }
 
     data object EmptyState : StorageGamesItem("emptyState", "platforms") {
@@ -82,17 +87,22 @@ internal sealed class StorageGamesItem(
         section = "platforms"
     )
 
+    data object ScaleLine : StorageGamesItem("scaleLine", "platforms") {
+        override val isFocusable = false
+    }
+
     companion object {
         fun buildItems(platforms: List<PlatformUsage>): List<StorageGamesItem> = buildList {
             add(TotalsHeader)
             add(IntegrityToggle)
             add(LocalOnly)
             add(PlatformsSpacer)
-            add(PlatformsHeader)
+            add(PlatformsHeader(sortable = platforms.isNotEmpty()))
             if (platforms.isEmpty()) {
                 add(EmptyState)
             } else {
                 platforms.forEach { add(PlatformRow(it)) }
+                add(ScaleLine)
             }
         }
     }
@@ -171,12 +181,12 @@ fun StorageGamesSection(uiState: SettingsUiState, viewModel: SettingsViewModel) 
         platforms.takeIf { it.isNotEmpty() }?.sumOf { it.downloadedCount }
             ?: uiState.storage.downloadedGamesCount
     }
+    val scale = remember(platforms) { StorageSizeScale.forLargest(platforms.maxOfOrNull { it.bytes } ?: 0L) }
 
-    val neutral = MaterialTheme.colorScheme.onSurfaceVariant
-    val primary = MaterialTheme.colorScheme.primary
-    val secondary = MaterialTheme.colorScheme.primary
-    val volumeColors = remember(attribution.volumes, neutral, primary, secondary) {
-        storageVolumeColors(attribution.volumes, neutral, primary, secondary)
+    val theme = LocalArgosyTheme.current
+    val neutral = theme.textSecondary
+    val volumeColors = remember(attribution.volumes, neutral, theme.isDark) {
+        storageVolumeColors(attribution.volumes, neutral, ChartPalette.series(theme.isDark))
     }
     val volumeOrder = remember(attribution.volumes) { attribution.volumes.map { it.key } }
 
@@ -195,7 +205,6 @@ fun StorageGamesSection(uiState: SettingsUiState, viewModel: SettingsViewModel) 
         focusToListIndex = { layout.focusToListIndex(it, Unit) },
         itemKey = { it.key },
         isNavItem = { it is StorageGamesItem.PlatformsSpacer },
-        isHeader = { it is StorageGamesItem.PlatformsHeader },
         onSectionTap = { viewModel.setFocusIndex(it.focusStartIndex) },
         modifier = Modifier.fillMaxSize().padding(Dimens.spacingMd),
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
@@ -223,30 +232,47 @@ fun StorageGamesSection(uiState: SettingsUiState, viewModel: SettingsViewModel) 
                     uiState.storage.localOnlyGamesCount
                 ),
                 isFocused = isFocused(item),
+                trailingContent = { RowChevron(focused = isFocused(item)) },
                 onClick = { openFrom(item) { viewModel.openStorageLocalOnlyGames() } }
             )
 
             StorageGamesItem.PlatformsSpacer -> Spacer(modifier = Modifier.height(Dimens.spacingMd))
 
-            StorageGamesItem.PlatformsHeader -> PlatformsHeaderRow(
+            is StorageGamesItem.PlatformsHeader -> PlatformsHeaderRow(
                 sortMode = sortMode,
+                sortable = item.sortable,
+                isFocused = isFocused(item),
                 onToggleSort = { viewModel.toggleGamesSortMode() }
             )
 
-            StorageGamesItem.EmptyState -> GamesEmptyState(
-                isComputing = snapshot == null ||
-                    gamesWalk is WalkState.Walking || gamesWalk is WalkState.Pending
+            StorageGamesItem.EmptyState -> StorageEmptyState(
+                title = stringResource(
+                    if (snapshot == null || gamesWalk is WalkState.Walking || gamesWalk is WalkState.Pending) {
+                        R.string.settings_storage_games_empty_computing_title
+                    } else {
+                        R.string.settings_storage_games_empty_title
+                    }
+                ),
+                message = stringResource(
+                    if (snapshot == null || gamesWalk is WalkState.Walking || gamesWalk is WalkState.Pending) {
+                        R.string.settings_storage_games_empty_computing_message
+                    } else {
+                        R.string.settings_storage_games_empty_message
+                    }
+                )
             )
 
             is StorageGamesItem.PlatformRow -> PlatformUsageRow(
                 usage = item.usage,
-                totalGamesBytes = totalGamesBytes,
+                scale = scale,
                 volumeColors = volumeColors,
                 volumeOrder = volumeOrder,
                 neutralColor = neutral,
                 isFocused = isFocused(item),
                 onClick = { openFrom(item) { viewModel.openStoragePlatformGames(item.usage.platformId) } }
             )
+
+            StorageGamesItem.ScaleLine -> StorageScaleLine(scale)
         }
     }
 }
@@ -258,28 +284,28 @@ private fun GamesTotalsHeader(
     isWorking: Boolean
 ) {
     val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusContainer))
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f))
-            .padding(Dimens.spacingMd),
-        verticalAlignment = Alignment.CenterVertically
+        modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens.spacingSm),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
     ) {
         Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = stringResource(R.string.settings_storage_games_totals_used, formatBytes(totalBytes)),
+                style = type.sectionTitle,
+                color = theme.textPrimary,
+                maxLines = 1
+            )
             Text(
                 text = pluralStringResource(
                     R.plurals.settings_storage_games_totals_count,
                     downloadedCount,
                     downloadedCount
                 ),
-                style = MaterialTheme.typography.titleMedium,
-                color = theme.textPrimary
-            )
-            Text(
-                text = stringResource(R.string.settings_storage_games_totals_used, formatBytes(totalBytes)),
-                style = MaterialTheme.typography.bodyMedium,
-                color = theme.textSecondary
+                style = type.fact,
+                color = theme.textSecondary,
+                maxLines = 1
             )
         }
         if (isWorking) {
@@ -291,89 +317,60 @@ private fun GamesTotalsHeader(
 @Composable
 private fun PlatformsHeaderRow(
     sortMode: StorageGamesSortMode,
+    sortable: Boolean,
+    isFocused: Boolean,
     onToggleSort: () -> Unit
 ) {
-    val theme = LocalArgosyTheme.current
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
+    GroupHeader(
+        title = stringResource(R.string.settings_storage_games_section_platforms),
+        ruled = true
     ) {
-        GroupHeader(stringResource(R.string.settings_storage_games_section_platforms))
-        Row(
-            modifier = Modifier
-                .clip(RoundedCornerShape(Dimens.radiusSmall))
-                .clickableNoFocus(onClick = onToggleSort)
-                .padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingXs),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
-        ) {
-            Icon(
-                imageVector = Icons.Default.SwapVert,
-                contentDescription = stringResource(R.string.settings_storage_games_sort_toggle_description),
-                tint = theme.textSecondary,
-                modifier = Modifier.size(Dimens.iconXs)
-            )
-            Text(
-                text = when (sortMode) {
-                    StorageGamesSortMode.PLATFORM ->
-                        stringResource(R.string.settings_storage_games_sort_platform)
-                    StorageGamesSortMode.SIZE ->
-                        stringResource(R.string.settings_storage_games_sort_size)
-                },
-                style = MaterialTheme.typography.labelSmall,
-                color = theme.textSecondary
+        if (sortable) {
+            ActionButton(
+                label = stringResource(
+                    R.string.settings_storage_sort_button,
+                    stringResource(
+                        when (sortMode) {
+                            StorageGamesSortMode.PLATFORM -> R.string.settings_storage_games_sort_platform
+                            StorageGamesSortMode.SIZE -> R.string.settings_storage_games_sort_size
+                        }
+                    )
+                ),
+                icon = Icons.Default.SwapVert,
+                glyph = InputButton.X,
+                focused = isFocused,
+                onClick = onToggleSort
             )
         }
     }
 }
 
 @Composable
-private fun GamesEmptyState(isComputing: Boolean) {
+internal fun StorageEmptyState(title: String, message: String, modifier: Modifier = Modifier) {
     val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusContainer))
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f))
-            .padding(Dimens.spacingMd),
+            .padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingLg),
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
     ) {
-        Text(
-            text = if (isComputing) {
-                stringResource(R.string.settings_storage_games_empty_computing_title)
-            } else {
-                stringResource(R.string.settings_storage_games_empty_title)
-            },
-            style = MaterialTheme.typography.titleSmall,
-            color = theme.textPrimary
-        )
-        Text(
-            text = if (isComputing) {
-                stringResource(R.string.settings_storage_games_empty_computing_message)
-            } else {
-                stringResource(R.string.settings_storage_games_empty_message)
-            },
-            style = MaterialTheme.typography.bodySmall,
-            color = theme.textSecondary
-        )
+        Text(text = title, style = type.row, color = theme.textPrimary)
+        Text(text = message, style = type.body, color = theme.textSecondary)
     }
 }
 
 @Composable
 private fun PlatformUsageRow(
     usage: PlatformUsage,
-    totalGamesBytes: Long,
+    scale: StorageSizeScale,
     volumeColors: Map<String, Color>,
     volumeOrder: List<String>,
     neutralColor: Color,
     isFocused: Boolean,
     onClick: () -> Unit
 ) {
-    val theme = LocalArgosyTheme.current
-    val interaction = remember { MutableInteractionSource() }
-    val shape = RoundedCornerShape(Dimens.radiusControl)
-    val trackColor = MaterialTheme.colorScheme.surfaceVariant
+    val trackColor = storageTrackColor()
     val segments = remember(usage, volumeColors, volumeOrder, neutralColor) {
         buildList {
             volumeOrder.forEach { key ->
@@ -386,51 +383,60 @@ private fun PlatformUsageRow(
             if (isEmpty() && usage.bytes > 0L) add(neutralColor to usage.bytes)
         }
     }
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .pressScale(interaction)
-            .argosyFocusIndicators(
-                focused = isFocused,
-                indicators = FocusIndicators.ListRow,
-                tint = theme.accent,
-                shape = shape
+    ArgosyRow(
+        focused = isFocused,
+        restFill = true,
+        minHeight = Dimens.settingsItemMinHeight,
+        onClick = onClick,
+        below = {
+            StepMeterBar(
+                scale = scale,
+                bytes = usage.bytes,
+                segments = segments,
+                trackColor = trackColor,
+                modifier = Modifier.padding(vertical = Dimens.spacingXs)
             )
-            .clip(shape)
-            .clickableNoFocus(interactionSource = interaction, onClick = onClick)
-            .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm),
-        verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
+        }
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = usage.name,
-                style = MaterialTheme.typography.titleSmall,
-                color = theme.textPrimary,
-                maxLines = 1,
-                modifier = Modifier.weight(1f)
-            )
-            Spacer(modifier = Modifier.width(Dimens.spacingMd))
-            Column(horizontalAlignment = Alignment.End) {
+        RowText(
+            label = usage.name,
+            supporting = pluralStringResource(
+                R.plurals.settings_storage_games_platform_count,
+                usage.downloadedCount,
+                usage.downloadedCount
+            ),
+            focused = isFocused,
+            supportingStyle = LocalArgosyType.current.fact,
+            labelMaxLines = 1,
+            supportingMaxLines = 1,
+            modifier = Modifier.weight(1f)
+        )
+        RowValue(text = formatBytes(usage.bytes), focused = isFocused)
+        RowChevron(focused = isFocused)
+    }
+}
+
+@Composable
+private fun StorageScaleLine(scale: StorageSizeScale) {
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
+    val steps = scale.stepEnds
+    if (steps.isEmpty()) return
+    Box(modifier = Modifier.fillMaxWidth().padding(horizontal = rowPaddingHorizontal)) {
+        steps.forEachIndexed { index, end ->
+            Box(
+                modifier = Modifier.fillMaxWidth((index + 1).toFloat() / steps.size),
+                contentAlignment = Alignment.CenterEnd
+            ) {
                 Text(
-                    text = pluralStringResource(
-                        R.plurals.settings_storage_games_platform_count,
-                        usage.downloadedCount,
-                        usage.downloadedCount
-                    ),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = theme.textPrimary
-                )
-                Text(
-                    text = formatBytes(usage.bytes),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = theme.textSecondary
+                    text = formatBytes(end),
+                    style = type.caption,
+                    color = theme.textFaint,
+                    textAlign = TextAlign.End,
+                    maxLines = 1,
+                    modifier = Modifier.widthIn(max = ComponentDefaults.StorageScale.platformValueWidth.dp)
                 )
             }
         }
-        SegmentedMeterBar(
-            totalBytes = totalGamesBytes,
-            segments = segments,
-            trackColor = trackColor
-        )
     }
 }

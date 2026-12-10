@@ -1,7 +1,6 @@
 package com.nendo.argosy.ui.screens.downloads
 
 import android.content.Context
-import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nendo.argosy.R
@@ -32,10 +31,11 @@ data class DownloadGroup(val items: List<DownloadProgress>) {
 
     val isGroup: Boolean get() = items.size > 1
 
-    /** One synthesized record per game: summed bytes, dominant state, n-of-m label. */
-    fun aggregate(context: Context): DownloadProgress {
-        if (!isGroup) return primary
-        val state = when {
+    val isMedia: Boolean get() = primary.platformSlug == MEDIA_SLUG
+
+    val state: DownloadState
+        get() = when {
+            !isGroup -> primary.state
             items.any { it.state == DownloadState.DOWNLOADING } -> DownloadState.DOWNLOADING
             items.any { it.state == DownloadState.RETRYING } -> DownloadState.RETRYING
             items.any { it.state == DownloadState.WAITING_FOR_NETWORK } -> DownloadState.WAITING_FOR_NETWORK
@@ -47,6 +47,12 @@ data class DownloadGroup(val items: List<DownloadProgress>) {
             items.any { it.state == DownloadState.FAILED } -> DownloadState.FAILED
             else -> DownloadState.COMPLETED
         }
+
+    /**
+     * One synthesized record per game: summed bytes, dominant state, n-of-m label.
+     */
+    fun aggregate(context: Context): DownloadProgress {
+        if (!isGroup) return primary
         val done = items.count { it.state == DownloadState.COMPLETED }
         return primary.copy(
             bytesDownloaded = items.sumOf { it.bytesDownloaded },
@@ -67,7 +73,9 @@ data class DownloadsUiState(
     val downloadState: DownloadQueueState = DownloadQueueState(),
     val focusedDownloadId: Long? = null,
     val maxActiveSlots: Int = 1,
-    val showFailedActionDialog: Boolean = false,
+    val focusArea: DownloadsFocusArea = DownloadsFocusArea.ROW,
+    val pendingCancelId: Long? = null,
+    val isLoaded: Boolean = false,
     val isTouchMode: Boolean = false
 ) {
     val activeItems: List<DownloadProgress>
@@ -125,74 +133,51 @@ data class DownloadsUiState(
         get() = orderedGroups.firstOrNull { g -> g.items.any { it.id == focusedDownloadId } }
             ?: orderedGroups.firstOrNull()
 
-    val focusedIndex: Int
-        get() = orderedGroups.indexOfFirst { g -> g.items.any { it.id == focusedDownloadId } }
-            .takeIf { it >= 0 } ?: 0
-
-    /**
-     * Position of the focused group in the rendered list, counting the section headers above it.
-     */
-    val focusedListIndex: Int
-        get() {
-            val active = activeGroups.size
-            val queued = queuedGroups.size
-            val index = focusedIndex
-            var headers = 0
-            if (active > 0) headers++
-            if (index >= active && queued > 0) headers++
-            if (index >= active + queued) headers++
-            return index + headers
-        }
-
-    val focusedItem: DownloadProgress?
-        get() = focusedGroup?.primary
-
-    val showTouchControls: Boolean
-        get() = isTouchMode && focusedItem != null
-
-    val isFocusedItemCompleted: Boolean
-        get() = focusedItem?.let { it.id in completedItems.map { c -> c.id } } ?: false
-
-    val isFocusedItemFailed: Boolean
-        get() = focusedItem?.state == DownloadState.FAILED
-
-    val canToggle: Boolean
-        get() = focusedItem?.let { !isFocusedItemCompleted && it.state in TOGGLEABLE_STATES } ?: false
-
-    val canCancel: Boolean
-        get() = focusedItem != null && !isFocusedItemCompleted
-
-    val canRemove: Boolean
-        get() = focusedItem != null && isFocusedItemCompleted
-
-    val canView: Boolean
-        get() = focusedItem?.let {
-            isFocusedItemCompleted && !isFocusedItemFailed && it.platformSlug != MEDIA_SLUG
-        } ?: false
-
-    val hasFinishedItems: Boolean
-        get() = completedItems.isNotEmpty()
-
     val canStartAll: Boolean
         get() = downloadState.hasPaused
 
-    @get:StringRes
-    val toggleLabelRes: Int
-        get() = when (focusedItem?.state) {
-            DownloadState.DOWNLOADING, DownloadState.RETRYING,
-            DownloadState.WAITING_FOR_NETWORK -> R.string.downloads_action_pause
-            DownloadState.PAUSED, DownloadState.WAITING_FOR_STORAGE -> R.string.downloads_action_resume
-            DownloadState.QUEUED -> R.string.downloads_action_pause
-            else -> R.string.downloads_action_toggle
+    val focusLayout: DownloadsFocusLayout
+        get() = DownloadsFocusLayout(
+            activeIds = activeGroups.map { it.primary.id },
+            queuedIds = queuedGroups.map { it.primary.id },
+            finishedIds = completedGroups.map { it.primary.id },
+            hasStartAll = canStartAll
+        )
+
+    /**
+     * The stop that holds focus. A header button that has left the screen hands focus back to the
+     * focused download's row.
+     */
+    val focusedStop: DownloadsStop?
+        get() {
+            val header = when (focusArea) {
+                DownloadsFocusArea.START_ALL -> DownloadsStop.StartAll
+                DownloadsFocusArea.CLEAR_FINISHED -> DownloadsStop.ClearFinished
+                DownloadsFocusArea.ROW, DownloadsFocusArea.ROW_CANCEL -> null
+            }
+            if (header != null && focusLayout.has(header)) return header
+            return focusedGroup?.let { DownloadsStop.Row(it.primary.id) }
         }
 
-    @get:StringRes
-    val confirmLabelRes: Int
-        get() = when {
-            isFocusedItemFailed -> R.string.downloads_action_options
-            isFocusedItemCompleted -> R.string.downloads_action_view
-            else -> toggleLabelRes
-        }
+    val focusedRowId: Long?
+        get() = (focusedStop as? DownloadsStop.Row)?.id
+
+    val isCancelFocused: Boolean
+        get() = focusArea == DownloadsFocusArea.ROW_CANCEL && focusedRowId != null
+
+    val focusedListIndex: Int
+        get() = focusedStop?.let { focusLayout.listIndexOf(it) } ?: 0
+
+    /**
+     * The download whose cancel is waiting on its confirmation. Null once that download has finished.
+     */
+    val pendingCancelGroup: DownloadGroup?
+        get() = pendingCancelId?.let { groupOf(it) }?.takeUnless { isFinished(it) }
+
+    fun groupOf(rowId: Long): DownloadGroup? =
+        orderedGroups.firstOrNull { g -> g.items.any { it.id == rowId } }
+
+    fun isFinished(group: DownloadGroup): Boolean = group in completedGroups
 }
 
 @HiltViewModel
@@ -204,8 +189,6 @@ class DownloadsViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow(DownloadsUiState())
     val uiState: StateFlow<DownloadsUiState> = _uiState.asStateFlow()
-
-    val state: StateFlow<DownloadQueueState> = downloadManager.state
 
     private val _mediaDownloads = MutableStateFlow<List<DownloadProgress>>(emptyList())
 
@@ -232,25 +215,25 @@ class DownloadsViewModel @Inject constructor(
                     }
                 )
 
-                val currentFocusedId = _uiState.value.focusedDownloadId
                 val allItems = buildList {
                     addAll(merged.activeDownloads)
                     addAll(merged.queue)
                     addAll(merged.completed)
                 }
 
-                val newFocusedId = when {
-                    allItems.isEmpty() -> null
-                    currentFocusedId != null && allItems.any { it.id == currentFocusedId } -> currentFocusedId
-                    else -> allItems.firstOrNull()?.id
-                }
-
-                _uiState.update {
-                    it.copy(
+                _uiState.update { current ->
+                    val currentFocusedId = current.focusedDownloadId
+                    val newFocusedId = when {
+                        allItems.isEmpty() -> null
+                        currentFocusedId != null && allItems.any { it.id == currentFocusedId } -> currentFocusedId
+                        else -> allItems.firstOrNull()?.id
+                    }
+                    current.copy(
                         downloadState = merged,
                         focusedDownloadId = newFocusedId,
                         maxActiveSlots = maxActive,
-                        isTouchMode = it.isTouchMode && newFocusedId == currentFocusedId
+                        isLoaded = true,
+                        isTouchMode = current.isTouchMode && newFocusedId == currentFocusedId
                     )
                 }
             }
@@ -307,19 +290,48 @@ class DownloadsViewModel @Inject constructor(
         val completed: List<MediaDownloadProgress>
     )
 
-    private fun moveFocus(delta: Int): Boolean {
-        val currentState = _uiState.value
-        val groups = currentState.orderedGroups
-        if (groups.isEmpty()) return false
-
-        val currentIndex = currentState.focusedIndex
-        val newIndex = (currentIndex + delta).coerceIn(0, groups.size - 1)
-
-        if (newIndex != currentIndex) {
-            _uiState.update { it.copy(focusedDownloadId = groups[newIndex].primary.id, isTouchMode = false) }
-            return true
+    private fun focus(stop: DownloadsStop, area: DownloadsFocusArea? = null, touch: Boolean = false) {
+        _uiState.update { state ->
+            when (stop) {
+                DownloadsStop.StartAll ->
+                    state.copy(focusArea = DownloadsFocusArea.START_ALL, isTouchMode = touch)
+                DownloadsStop.ClearFinished ->
+                    state.copy(focusArea = DownloadsFocusArea.CLEAR_FINISHED, isTouchMode = touch)
+                is DownloadsStop.Row -> state.copy(
+                    focusedDownloadId = stop.id,
+                    focusArea = area ?: DownloadsFocusArea.ROW,
+                    isTouchMode = touch
+                )
+            }
         }
-        return false
+    }
+
+    private fun moveFocus(delta: Int): Boolean {
+        val state = _uiState.value
+        val from = state.focusedStop ?: return false
+        val next = state.focusLayout.step(from, delta) ?: return false
+        focus(next)
+        return true
+    }
+
+    private fun moveToCancel(): Boolean {
+        val state = _uiState.value
+        val rowId = state.focusedRowId ?: return false
+        if (state.focusArea != DownloadsFocusArea.ROW) return false
+        focus(DownloadsStop.Row(rowId), area = DownloadsFocusArea.ROW_CANCEL)
+        return true
+    }
+
+    private fun moveToRow(): Boolean {
+        val state = _uiState.value
+        val rowId = state.focusedRowId ?: return false
+        if (!state.isCancelFocused) return false
+        focus(DownloadsStop.Row(rowId))
+        return true
+    }
+
+    private fun returnFocusToRow() {
+        _uiState.update { it.copy(focusArea = DownloadsFocusArea.ROW) }
     }
 
     private fun exitTouchMode() {
@@ -328,24 +340,36 @@ class DownloadsViewModel @Inject constructor(
         }
     }
 
-    fun handleRowTap(downloadId: Long) {
-        _uiState.update {
-            val sameRow = it.focusedDownloadId == downloadId
-            it.copy(focusedDownloadId = downloadId, isTouchMode = !(sameRow && it.isTouchMode))
+    fun tapRow(rowId: Long, onNavigateToGame: (Long) -> Unit, onFreeSpace: () -> Unit) {
+        focus(DownloadsStop.Row(rowId), touch = true)
+        activateRow(rowId, onNavigateToGame, onFreeSpace)
+    }
+
+    fun tapCancel(rowId: Long) {
+        focus(DownloadsStop.Row(rowId), area = DownloadsFocusArea.ROW_CANCEL, touch = true)
+        requestCancel(rowId)
+    }
+
+    /**
+     * Runs the main action of the row's state. False when that state has none.
+     */
+    fun activateRow(rowId: Long, onNavigateToGame: (Long) -> Unit, onFreeSpace: () -> Unit): Boolean {
+        val state = _uiState.value
+        val group = state.groupOf(rowId) ?: return false
+        when (downloadMainAction(group.state, state.isFinished(group), group.isMedia)) {
+            DownloadMainAction.PAUSE,
+            DownloadMainAction.RESUME,
+            DownloadMainAction.RETRY -> toggleGroup(group)
+            DownloadMainAction.FREE_SPACE -> onFreeSpace()
+            DownloadMainAction.VIEW -> onNavigateToGame(group.primary.gameId)
+            DownloadMainAction.NONE -> return false
         }
+        return true
     }
 
-    private fun isMediaItem(item: DownloadProgress) = item.platformSlug == MEDIA_SLUG
-
-    fun openFocusedGame(onNavigateToGame: (Long) -> Unit) {
-        val item = _uiState.value.focusedItem ?: return
-        if (!isMediaItem(item)) onNavigateToGame(item.gameId)
-    }
-
-    fun toggleFocusedItem() {
-        val group = _uiState.value.focusedGroup ?: return
+    private fun toggleGroup(group: DownloadGroup) {
         for (item in group.items) {
-            if (isMediaItem(item)) {
+            if (group.isMedia) {
                 val itemId = mediaItemIdsByRowId[item.id] ?: continue
                 when (item.state) {
                     DownloadState.DOWNLOADING -> mediaDownloadManager.pauseActiveDownload()
@@ -366,32 +390,38 @@ class DownloadsViewModel @Inject constructor(
         }
     }
 
-    fun cancelFocusedItem() {
-        val group = _uiState.value.focusedGroup ?: return
+    /**
+     * The row's trash button. A finished row leaves the list, a download with nothing fetched is
+     * cancelled at once, and any other cancel waits on [confirmCancel].
+     */
+    fun requestCancel(rowId: Long) {
+        val state = _uiState.value
+        val group = state.groupOf(rowId) ?: return
+        when {
+            state.isFinished(group) -> group.items.forEach { removeFromCompleted(it.id) }
+            cancelNeedsConfirmation(group.items) -> _uiState.update { it.copy(pendingCancelId = rowId) }
+            else -> cancelGroup(group)
+        }
+    }
+
+    fun confirmCancel() {
+        val group = _uiState.value.pendingCancelGroup
+        _uiState.update { it.copy(pendingCancelId = null) }
+        group?.let { cancelGroup(it) }
+    }
+
+    fun dismissCancel() {
+        _uiState.update { it.copy(pendingCancelId = null) }
+    }
+
+    private fun cancelGroup(group: DownloadGroup) {
         for (item in group.items) {
             when {
-                isMediaItem(item) ->
+                group.isMedia ->
                     mediaItemIdsByRowId[item.id]?.let { mediaDownloadManager.cancelDownload(it) }
                 else -> downloadManager.cancelDownload(item.rommId)
             }
         }
-    }
-
-    fun cancelDownload(rommId: Long) {
-        downloadManager.cancelDownload(rommId)
-    }
-
-    fun pauseDownload(rommId: Long) {
-        downloadManager.pauseDownload(rommId)
-    }
-
-    fun resumeDownload(gameId: Long) {
-        downloadManager.resumeDownload(gameId)
-    }
-
-    fun clearCompleted() {
-        downloadManager.clearCompleted()
-        mediaDownloadManager.clearCompletedDownloads()
     }
 
     fun clearFinished() {
@@ -399,7 +429,7 @@ class DownloadsViewModel @Inject constructor(
         mediaDownloadManager.clearCompletedDownloads()
     }
 
-    fun removeFromCompleted(downloadId: Long) {
+    private fun removeFromCompleted(downloadId: Long) {
         val mediaItemId = mediaItemIdsByRowId[downloadId]
         if (mediaItemId != null) {
             mediaDownloadManager.removeFromCompleted(mediaItemId)
@@ -408,114 +438,82 @@ class DownloadsViewModel @Inject constructor(
         downloadManager.removeFromCompleted(downloadId)
     }
 
-    fun retryDownload(downloadId: Long) {
-        downloadManager.retryDownload(downloadId)
-    }
-
     fun startAllPaused() {
         downloadManager.resumeAllPaused()
     }
 
-    fun showFailedActionDialog() {
-        _uiState.update { it.copy(showFailedActionDialog = true) }
-    }
-
-    fun dismissFailedActionDialog() {
-        _uiState.update { it.copy(showFailedActionDialog = false) }
-    }
-
     fun createInputHandler(
         onBack: () -> Unit,
-        onNavigateToGame: (Long) -> Unit
+        onNavigateToGame: (Long) -> Unit,
+        onFreeSpace: () -> Unit
     ): InputHandler = object : InputHandler {
         override fun onUp(): InputResult {
             exitTouchMode()
             return if (moveFocus(-1)) InputResult.HANDLED else InputResult.UNHANDLED
         }
+
         override fun onDown(): InputResult {
             exitTouchMode()
             return if (moveFocus(1)) InputResult.HANDLED else InputResult.UNHANDLED
         }
+
         override fun onLeft(): InputResult {
             exitTouchMode()
-            return InputResult.UNHANDLED
+            return if (moveToRow()) InputResult.HANDLED else InputResult.UNHANDLED
         }
+
         override fun onRight(): InputResult {
             exitTouchMode()
-            return InputResult.UNHANDLED
+            return if (moveToCancel()) InputResult.HANDLED else InputResult.UNHANDLED
         }
+
         override fun onConfirm(): InputResult {
             exitTouchMode()
             val state = _uiState.value
-            if (state.focusedItem == null) return InputResult.UNHANDLED
-
-            return when {
-                state.isFocusedItemFailed -> {
-                    showFailedActionDialog()
+            return when (val stop = state.focusedStop) {
+                null -> InputResult.UNHANDLED
+                DownloadsStop.StartAll -> {
+                    startAllPaused()
+                    returnFocusToRow()
                     InputResult.HANDLED
                 }
-                state.isFocusedItemCompleted -> {
-                    openFocusedGame(onNavigateToGame)
+                DownloadsStop.ClearFinished -> {
+                    clearFinished()
+                    returnFocusToRow()
                     InputResult.HANDLED
                 }
-                state.canToggle -> {
-                    toggleFocusedItem()
-                    InputResult.HANDLED
+                is DownloadsStop.Row -> when {
+                    state.isCancelFocused -> {
+                        requestCancel(stop.id)
+                        InputResult.HANDLED
+                    }
+                    activateRow(stop.id, onNavigateToGame, onFreeSpace) -> InputResult.HANDLED
+                    else -> InputResult.UNHANDLED
                 }
-                else -> InputResult.UNHANDLED
             }
         }
+
         override fun onBack(): InputResult {
             exitTouchMode()
             onBack()
             return InputResult.HANDLED
         }
+
         override fun onMenu(): InputResult {
             exitTouchMode()
             return InputResult.UNHANDLED
         }
-        override fun onSecondaryAction(): InputResult {
-            exitTouchMode()
-            if (_uiState.value.hasFinishedItems) {
-                clearFinished()
-                return InputResult.HANDLED
-            }
-            return InputResult.UNHANDLED
-        }
-        override fun onNextTrigger(): InputResult {
-            exitTouchMode()
-            if (!_uiState.value.canStartAll) return InputResult.UNHANDLED
-            startAllPaused()
-            return InputResult.HANDLED
-        }
+
         override fun onContextMenu(): InputResult {
             exitTouchMode()
-            val state = _uiState.value
-            return when {
-                state.canRemove -> {
-                    state.focusedItem?.let { removeFromCompleted(it.id) }
-                    InputResult.HANDLED
-                }
-                state.canCancel -> {
-                    cancelFocusedItem()
-                    InputResult.HANDLED
-                }
-                else -> InputResult.UNHANDLED
-            }
+            val rowId = _uiState.value.focusedRowId ?: return InputResult.UNHANDLED
+            requestCancel(rowId)
+            return InputResult.HANDLED
         }
     }
 }
 
 private const val MEDIA_SLUG = "media"
-
-private val TOGGLEABLE_STATES = setOf(
-    DownloadState.DOWNLOADING,
-    DownloadState.RETRYING,
-    DownloadState.WAITING_FOR_NETWORK,
-    DownloadState.QUEUED,
-    DownloadState.PAUSED,
-    DownloadState.WAITING_FOR_STORAGE
-)
 
 private const val MEDIA_ROW_ID_BASE = -1_000_000_000_000L
 

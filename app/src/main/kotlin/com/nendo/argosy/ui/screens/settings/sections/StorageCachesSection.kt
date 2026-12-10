@@ -1,26 +1,18 @@
 package com.nendo.argosy.ui.screens.settings.sections
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DeleteSweep
+import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.Sync
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -30,18 +22,26 @@ import com.nendo.argosy.data.storage.StorageSnapshot
 import com.nendo.argosy.ui.components.ActionPreference
 import com.nendo.argosy.ui.components.CyclePreference
 import com.nendo.argosy.ui.components.SwitchPreference
+import com.nendo.argosy.ui.primitives.ArgosyRow
+import com.nendo.argosy.ui.primitives.GroupHeader
+import com.nendo.argosy.ui.primitives.RowChevron
+import com.nendo.argosy.ui.primitives.RowText
+import com.nendo.argosy.ui.primitives.RowValue
 import com.nendo.argosy.ui.screens.settings.CachesClearTarget
 import com.nendo.argosy.ui.screens.settings.ConnectionStatus
+import com.nendo.argosy.ui.screens.settings.SettingsSection
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
-import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.screens.settings.components.SectionPaneLayout
 import com.nendo.argosy.ui.screens.settings.delegates.SyncSettingsDelegate
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.screens.settings.search.SearchableSetting
 import com.nendo.argosy.ui.theme.Dimens
-import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.util.formatBytes
+
+private const val GROUP_CACHING = "caching"
+private const val GROUP_CLEARABLE = "clearable"
+private const val GROUP_KEPT = "kept"
 
 internal data class StorageCachesLayoutState(
     val steamVisible: Boolean,
@@ -62,24 +62,16 @@ internal sealed class StorageCachesItem(
 ) {
     val isFocusable: Boolean get() = this is SearchableSetting
 
-    class Header(
-        key: String,
-        section: String,
-        val titleRes: Int,
-        visibleWhen: (StorageCachesLayoutState) -> Boolean = { true }
-    ) : StorageCachesItem(key, section, visibleWhen)
+    class Header(key: String, section: String, val titleRes: Int) : StorageCachesItem(key, section)
 
-    class SectionSpacer(
-        key: String,
-        section: String,
-        visibleWhen: (StorageCachesLayoutState) -> Boolean = { true }
-    ) : StorageCachesItem(key, section, visibleWhen)
+    class SectionSpacer(key: String, section: String) : StorageCachesItem(key, section)
 
     class InfoRow(
         key: String,
-        section: String,
+        @StringRes override val labelRes: Int,
+        val destination: SettingsSection? = null,
         visibleWhen: (StorageCachesLayoutState) -> Boolean = { true }
-    ) : StorageCachesItem(key, section, visibleWhen)
+    ) : StorageCachesItem(key, GROUP_KEPT, visibleWhen), SearchableSetting
 
     sealed class Row(
         key: String,
@@ -88,33 +80,42 @@ internal sealed class StorageCachesItem(
         visibleWhen: (StorageCachesLayoutState) -> Boolean = { true }
     ) : StorageCachesItem(key, section, visibleWhen), SearchableSetting
 
+    data object StateCacheToggle :
+        Row("stateCacheToggle", GROUP_CACHING, R.string.settings_caches_state_toggle_title)
+    data object ScreenshotsToggle :
+        Row("screenshotsToggle", GROUP_CACHING, R.string.settings_caches_screenshots_title)
+    data object BoxArtToggle : Row("boxArtToggle", GROUP_CACHING, R.string.settings_caches_box_art_title)
+    data object SaveCacheLimit :
+        Row("cachesSaveCacheLimit", GROUP_CACHING, R.string.settings_caches_save_limit_title)
+
     data object PendingUploads : Row(
         "pendingUploads",
-        "sync",
+        GROUP_CLEARABLE,
         R.string.settings_caches_pending_uploads_search_label,
         { it.pendingUploadsVisible }
     )
-    data object SaveCacheClear : Row("saveCacheClear", "sync", R.string.settings_caches_save_cache_title)
-    data object StateCacheClear : Row("stateCacheClear", "sync", R.string.settings_caches_state_cache_title)
-    data object PathCacheClear : Row("pathCacheClear", "sync", R.string.settings_caches_path_cache_title)
-    data object StateCacheToggle : Row("stateCacheToggle", "sync", R.string.settings_caches_state_toggle_title)
-    data object SaveCacheLimit : Row("cachesSaveCacheLimit", "sync", R.string.settings_caches_save_limit_title)
-
-    data object ImageCacheClear : Row("imageCacheClear", "media", R.string.settings_caches_image_cache_title)
-    data object ValidateImageCache : Row("validateImageCache", "media", R.string.settings_caches_validate_title)
-    data object ScreenshotsToggle : Row("screenshotsToggle", "media", R.string.settings_caches_screenshots_title)
-    data object BoxArtToggle : Row("boxArtToggle", "media", R.string.settings_caches_box_art_title)
+    data object SaveCacheClear :
+        Row("saveCacheClear", GROUP_CLEARABLE, R.string.settings_caches_save_cache_title)
+    data object StateCacheClear :
+        Row("stateCacheClear", GROUP_CLEARABLE, R.string.settings_caches_state_cache_title)
+    data object PathCacheClear :
+        Row("pathCacheClear", GROUP_CLEARABLE, R.string.settings_caches_path_cache_title)
+    data object ImageCacheClear :
+        Row("imageCacheClear", GROUP_CLEARABLE, R.string.settings_caches_image_cache_title)
     data object RomExtractionClear :
-        Row("romExtractionClear", "media", R.string.settings_caches_rom_extraction_title)
-    data object RomStagingClear : Row("romStagingClear", "media", R.string.settings_caches_rom_staging_title)
-    data object SfxCacheClear : Row("sfxCacheClear", "media", R.string.settings_caches_sfx_title)
+        Row("romExtractionClear", GROUP_CLEARABLE, R.string.settings_caches_rom_extraction_title)
+    data object RomStagingClear :
+        Row("romStagingClear", GROUP_CLEARABLE, R.string.settings_caches_rom_staging_title)
+    data object SfxCacheClear : Row("sfxCacheClear", GROUP_CLEARABLE, R.string.settings_caches_sfx_title)
     data object EmulatorApksClear :
-        Row("emulatorApksClear", "media", R.string.settings_caches_emulator_apks_title)
+        Row("emulatorApksClear", GROUP_CLEARABLE, R.string.settings_caches_emulator_apks_title)
     data object MiscDownloadsClear :
-        Row("miscDownloadsClear", "media", R.string.settings_caches_misc_downloads_title)
-
-    data object ShadersCatalogClear : Row("shadersCatalogClear", "system", R.string.settings_caches_shaders_title)
-    data object FramesClear : Row("framesClear", "system", R.string.settings_caches_frames_title)
+        Row("miscDownloadsClear", GROUP_CLEARABLE, R.string.settings_caches_misc_downloads_title)
+    data object ShadersCatalogClear :
+        Row("shadersCatalogClear", GROUP_CLEARABLE, R.string.settings_caches_shaders_title)
+    data object FramesClear : Row("framesClear", GROUP_CLEARABLE, R.string.settings_caches_frames_title)
+    data object ValidateImageCache :
+        Row("validateImageCache", GROUP_CLEARABLE, R.string.settings_caches_validate_title)
 
     companion object {
         const val KEY_ARTWORK_CACHE_INFO = "artworkCacheInfo"
@@ -127,27 +128,31 @@ internal sealed class StorageCachesItem(
 
         val ALL: List<StorageCachesItem>
             get() = listOf(
-                Header("syncHeader", "sync", R.string.settings_caches_section_sync),
+                Header("cachingHeader", GROUP_CACHING, R.string.settings_caches_section_caching),
+                StateCacheToggle, ScreenshotsToggle, BoxArtToggle, SaveCacheLimit,
+                SectionSpacer("clearableSpacer", GROUP_CLEARABLE),
+                Header("clearableHeader", GROUP_CLEARABLE, R.string.settings_caches_section_clearable),
                 PendingUploads, SaveCacheClear, StateCacheClear, PathCacheClear,
-                StateCacheToggle, SaveCacheLimit,
-                SectionSpacer("mediaSpacer", "media"),
-                Header("mediaHeader", "media", R.string.settings_caches_section_media),
-                ImageCacheClear, ValidateImageCache,
-                InfoRow(KEY_ARTWORK_CACHE_INFO, "media"),
-                ScreenshotsToggle, BoxArtToggle,
-                RomExtractionClear, RomStagingClear, SfxCacheClear, EmulatorApksClear, MiscDownloadsClear,
-                SectionSpacer("systemSpacer", "system"),
-                Header("systemHeader", "system", R.string.settings_caches_section_system),
-                InfoRow(KEY_BIOS_INFO, "system"),
-                InfoRow(KEY_CORES_INFO, "system"),
-                ShadersCatalogClear,
-                InfoRow(KEY_SHADERS_CUSTOM_INFO, "system"),
-                FramesClear,
-                InfoRow(KEY_FONTS_INFO, "system"),
-                InfoRow(KEY_DATABASE_INFO, "system"),
-                SectionSpacer("steamSpacer", "steam", { it.steamVisible }),
-                Header("steamHeader", "steam", R.string.settings_caches_section_steam, { it.steamVisible }),
-                InfoRow(KEY_STEAM_TOTAL_INFO, "steam", { it.steamVisible })
+                ImageCacheClear, RomExtractionClear, RomStagingClear, SfxCacheClear,
+                EmulatorApksClear, MiscDownloadsClear, ShadersCatalogClear, FramesClear,
+                ValidateImageCache,
+                SectionSpacer("keptSpacer", GROUP_KEPT),
+                Header("keptHeader", GROUP_KEPT, R.string.settings_caches_section_kept),
+                InfoRow(KEY_ARTWORK_CACHE_INFO, R.string.settings_caches_info_artwork_title),
+                InfoRow(KEY_BIOS_INFO, R.string.settings_caches_info_bios_title, SettingsSection.BIOS),
+                InfoRow(
+                    KEY_CORES_INFO,
+                    R.string.settings_caches_info_cores_title,
+                    SettingsSection.BUILTIN_EMULATOR
+                ),
+                InfoRow(KEY_SHADERS_CUSTOM_INFO, R.string.settings_caches_info_shaders_title),
+                InfoRow(KEY_FONTS_INFO, R.string.settings_caches_info_fonts_title, SettingsSection.THEME),
+                InfoRow(KEY_DATABASE_INFO, R.string.settings_caches_info_database_title),
+                InfoRow(
+                    KEY_STEAM_TOTAL_INFO,
+                    R.string.settings_caches_info_steam_total_title,
+                    visibleWhen = { it.steamVisible }
+                )
             )
     }
 }
@@ -159,10 +164,9 @@ internal val storageCachesLayout = SettingsLayout<StorageCachesItem, StorageCach
     sectionOf = { it.section },
     sectionTitleRes = {
         when (it) {
-            "sync" -> R.string.settings_caches_section_sync
-            "media" -> R.string.settings_caches_section_media
-            "system" -> R.string.settings_caches_section_system
-            "steam" -> R.string.settings_caches_section_steam
+            GROUP_CACHING -> R.string.settings_caches_section_caching
+            GROUP_CLEARABLE -> R.string.settings_caches_section_clearable
+            GROUP_KEPT -> R.string.settings_caches_section_kept
             else -> null
         }
     }
@@ -225,11 +229,23 @@ fun StorageCachesSection(uiState: SettingsUiState, viewModel: SettingsViewModel)
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
     ) { item ->
         when (item) {
-            is StorageCachesItem.Header -> GroupHeader(stringResource(item.titleRes))
+            is StorageCachesItem.Header -> GroupHeader(stringResource(item.titleRes), ruled = true)
 
             is StorageCachesItem.SectionSpacer -> Spacer(modifier = Modifier.height(Dimens.spacingMd))
 
-            is StorageCachesItem.InfoRow -> CachesInfoRow(item, uiState)
+            is StorageCachesItem.InfoRow -> {
+                val destination = item.destination
+                CachesInfoRow(
+                    item = item,
+                    uiState = uiState,
+                    isFocused = isFocused(item),
+                    onOpen = if (destination != null) {
+                        { viewModel.navigateToSection(destination) }
+                    } else {
+                        null
+                    }
+                )
+            }
 
             is StorageCachesItem.PendingUploads -> ActionPreference(
                 icon = Icons.Default.Sync,
@@ -251,7 +267,7 @@ fun StorageCachesSection(uiState: SettingsUiState, viewModel: SettingsViewModel)
             is StorageCachesItem.SaveCacheClear -> {
                 val totalCached = syncSettings.saveCacheCount + syncSettings.stateCacheCount
                 val pendingUploads = syncSettings.pendingUploadsCount
-                ActionPreference(
+                CacheClearRow(
                     title = stringResource(item.labelRes),
                     subtitle = when {
                         syncSettings.isResettingSaveCache ->
@@ -268,18 +284,18 @@ fun StorageCachesSection(uiState: SettingsUiState, viewModel: SettingsViewModel)
                         )
                         else -> stringResource(R.string.settings_caches_save_cache_empty)
                     },
-                    trailingText = formatBytes(categoryBytes(snapshot, StorageCategory.SAVE_STATE_CACHE)),
+                    size = formatBytes(categoryBytes(snapshot, StorageCategory.SAVE_STATE_CACHE)),
                     isFocused = isFocused(item),
                     isEnabled = !syncSettings.isResettingSaveCache && totalCached > 0 && pendingUploads == 0,
-                    isDangerous = true,
-                    onClick = { viewModel.requestResetSaveCache() }
+                    isDanger = true,
+                    onClear = { viewModel.requestResetSaveCache() }
                 )
             }
 
             is StorageCachesItem.StateCacheClear -> {
                 val stateCount = syncSettings.stateCacheCount
                 val pendingUploads = syncSettings.pendingUploadsCount
-                ActionPreference(
+                CacheClearRow(
                     title = stringResource(item.labelRes),
                     subtitle = when {
                         syncSettings.isClearingStateCache ->
@@ -296,17 +312,18 @@ fun StorageCachesSection(uiState: SettingsUiState, viewModel: SettingsViewModel)
                         )
                         else -> stringResource(R.string.settings_caches_state_cache_empty)
                     },
+                    size = null,
                     isFocused = isFocused(item),
                     isEnabled = !syncSettings.isClearingStateCache && stateCount > 0 && pendingUploads == 0,
-                    isDangerous = true,
-                    onClick = { viewModel.requestClearStateCache() }
+                    isDanger = true,
+                    onClear = { viewModel.requestClearStateCache() }
                 )
             }
 
             is StorageCachesItem.PathCacheClear -> {
                 val pathCount = syncSettings.pathCacheCount
                 val pendingUploads = syncSettings.pendingUploadsCount
-                ActionPreference(
+                CacheClearRow(
                     title = stringResource(item.labelRes),
                     subtitle = when {
                         syncSettings.isClearingPathCache ->
@@ -323,9 +340,10 @@ fun StorageCachesSection(uiState: SettingsUiState, viewModel: SettingsViewModel)
                         )
                         else -> stringResource(R.string.settings_caches_path_cache_empty)
                     },
+                    size = null,
                     isFocused = isFocused(item),
                     isEnabled = !syncSettings.isClearingPathCache && pathCount > 0 && pendingUploads == 0,
-                    onClick = { viewModel.requestClearPathCache() }
+                    onClear = { viewModel.requestClearPathCache() }
                 )
             }
 
@@ -361,26 +379,25 @@ fun StorageCachesSection(uiState: SettingsUiState, viewModel: SettingsViewModel)
                 )
             }
 
-            is StorageCachesItem.ImageCacheClear -> ActionPreference(
-                title = stringResource(item.labelRes),
-                subtitle = if (isBusy(CachesClearTarget.IMAGE_CACHE)) {
-                    stringResource(R.string.settings_caches_image_cache_busy)
-                } else {
-                    val imageFiles = categoryFiles(snapshot, StorageCategory.IMAGE_CACHE)
-                    pluralStringResource(
-                        R.plurals.settings_caches_image_cache_subtitle,
-                        imageFiles,
-                        imageFiles
-                    )
-                },
-                trailingText = formatBytes(categoryBytes(snapshot, StorageCategory.IMAGE_CACHE)),
-                isFocused = isFocused(item),
-                isEnabled = !isBusy(CachesClearTarget.IMAGE_CACHE) &&
-                    !syncSettings.isImageCacheMigrating && !uiState.storage.isValidatingCache,
-                onClick = { viewModel.requestCachesClear(CachesClearTarget.IMAGE_CACHE) }
-            )
+            is StorageCachesItem.ImageCacheClear -> {
+                val imageFiles = categoryFiles(snapshot, StorageCategory.IMAGE_CACHE)
+                CacheClearRow(
+                    title = stringResource(item.labelRes),
+                    subtitle = if (isBusy(CachesClearTarget.IMAGE_CACHE)) {
+                        stringResource(R.string.settings_caches_image_cache_busy)
+                    } else {
+                        pluralStringResource(R.plurals.settings_caches_image_cache_subtitle, imageFiles, imageFiles)
+                    },
+                    size = formatBytes(categoryBytes(snapshot, StorageCategory.IMAGE_CACHE)),
+                    isFocused = isFocused(item),
+                    isEnabled = !isBusy(CachesClearTarget.IMAGE_CACHE) &&
+                        !syncSettings.isImageCacheMigrating && !uiState.storage.isValidatingCache,
+                    onClear = { viewModel.requestCachesClear(CachesClearTarget.IMAGE_CACHE) }
+                )
+            }
 
             is StorageCachesItem.ValidateImageCache -> ActionPreference(
+                icon = Icons.Default.Checklist,
                 title = stringResource(item.labelRes),
                 subtitle = if (uiState.storage.isValidatingCache) {
                     stringResource(R.string.settings_caches_validate_busy)
@@ -408,102 +425,145 @@ fun StorageCachesSection(uiState: SettingsUiState, viewModel: SettingsViewModel)
                 onToggle = { viewModel.toggleBoxArtCache() }
             )
 
-            is StorageCachesItem.RomExtractionClear -> ActionPreference(
-                title = stringResource(item.labelRes),
-                subtitle = if (isBusy(CachesClearTarget.ROM_EXTRACTION)) {
-                    stringResource(R.string.settings_caches_rom_extraction_busy)
-                } else {
-                    stringResource(R.string.settings_caches_rom_extraction_subtitle)
-                },
-                trailingText = formatBytes(categoryBytes(snapshot, StorageCategory.ROM_EXTRACTION)),
+            is StorageCachesItem.RomExtractionClear -> TargetClearRow(
+                item = item,
+                target = CachesClearTarget.ROM_EXTRACTION,
+                category = StorageCategory.ROM_EXTRACTION,
+                busyRes = R.string.settings_caches_rom_extraction_busy,
+                subtitleRes = R.string.settings_caches_rom_extraction_subtitle,
+                snapshot = snapshot,
                 isFocused = isFocused(item),
-                isEnabled = !isBusy(CachesClearTarget.ROM_EXTRACTION),
-                onClick = { viewModel.requestCachesClear(CachesClearTarget.ROM_EXTRACTION) }
+                isBusy = isBusy(CachesClearTarget.ROM_EXTRACTION),
+                viewModel = viewModel
             )
 
-            is StorageCachesItem.RomStagingClear -> ActionPreference(
-                title = stringResource(item.labelRes),
-                subtitle = if (isBusy(CachesClearTarget.ROM_STAGING)) {
-                    stringResource(R.string.settings_caches_rom_staging_busy)
-                } else {
-                    stringResource(R.string.settings_caches_rom_staging_subtitle)
-                },
-                trailingText = formatBytes(categoryBytes(snapshot, StorageCategory.ROM_STAGING)),
+            is StorageCachesItem.RomStagingClear -> TargetClearRow(
+                item = item,
+                target = CachesClearTarget.ROM_STAGING,
+                category = StorageCategory.ROM_STAGING,
+                busyRes = R.string.settings_caches_rom_staging_busy,
+                subtitleRes = R.string.settings_caches_rom_staging_subtitle,
+                snapshot = snapshot,
                 isFocused = isFocused(item),
-                isEnabled = !isBusy(CachesClearTarget.ROM_STAGING),
-                onClick = { viewModel.requestCachesClear(CachesClearTarget.ROM_STAGING) }
+                isBusy = isBusy(CachesClearTarget.ROM_STAGING),
+                viewModel = viewModel
             )
 
-            is StorageCachesItem.SfxCacheClear -> ActionPreference(
-                title = stringResource(item.labelRes),
-                subtitle = if (isBusy(CachesClearTarget.SFX_CACHE)) {
-                    stringResource(R.string.settings_caches_sfx_busy)
-                } else {
-                    stringResource(R.string.settings_caches_sfx_subtitle)
-                },
-                trailingText = formatBytes(categoryBytes(snapshot, StorageCategory.SFX_CACHE)),
+            is StorageCachesItem.SfxCacheClear -> TargetClearRow(
+                item = item,
+                target = CachesClearTarget.SFX_CACHE,
+                category = StorageCategory.SFX_CACHE,
+                busyRes = R.string.settings_caches_sfx_busy,
+                subtitleRes = R.string.settings_caches_sfx_subtitle,
+                snapshot = snapshot,
                 isFocused = isFocused(item),
-                isEnabled = !isBusy(CachesClearTarget.SFX_CACHE),
-                onClick = { viewModel.requestCachesClear(CachesClearTarget.SFX_CACHE) }
+                isBusy = isBusy(CachesClearTarget.SFX_CACHE),
+                viewModel = viewModel
             )
 
-            is StorageCachesItem.EmulatorApksClear -> ActionPreference(
-                title = stringResource(item.labelRes),
-                subtitle = if (isBusy(CachesClearTarget.EMULATOR_APKS)) {
-                    stringResource(R.string.settings_caches_emulator_apks_busy)
-                } else {
-                    stringResource(R.string.settings_caches_emulator_apks_subtitle)
-                },
-                trailingText = formatBytes(categoryBytes(snapshot, StorageCategory.EMULATOR_APKS)),
+            is StorageCachesItem.EmulatorApksClear -> TargetClearRow(
+                item = item,
+                target = CachesClearTarget.EMULATOR_APKS,
+                category = StorageCategory.EMULATOR_APKS,
+                busyRes = R.string.settings_caches_emulator_apks_busy,
+                subtitleRes = R.string.settings_caches_emulator_apks_subtitle,
+                snapshot = snapshot,
                 isFocused = isFocused(item),
-                isEnabled = !isBusy(CachesClearTarget.EMULATOR_APKS),
-                onClick = { viewModel.requestCachesClear(CachesClearTarget.EMULATOR_APKS) }
+                isBusy = isBusy(CachesClearTarget.EMULATOR_APKS),
+                viewModel = viewModel
             )
 
-            is StorageCachesItem.MiscDownloadsClear -> ActionPreference(
-                title = stringResource(item.labelRes),
-                subtitle = if (isBusy(CachesClearTarget.MISC_DOWNLOADS)) {
-                    stringResource(R.string.settings_caches_misc_downloads_busy)
-                } else {
-                    stringResource(R.string.settings_caches_misc_downloads_subtitle)
-                },
-                trailingText = formatBytes(categoryBytes(snapshot, StorageCategory.MISC_DOWNLOADS)),
+            is StorageCachesItem.MiscDownloadsClear -> TargetClearRow(
+                item = item,
+                target = CachesClearTarget.MISC_DOWNLOADS,
+                category = StorageCategory.MISC_DOWNLOADS,
+                busyRes = R.string.settings_caches_misc_downloads_busy,
+                subtitleRes = R.string.settings_caches_misc_downloads_subtitle,
+                snapshot = snapshot,
                 isFocused = isFocused(item),
-                isEnabled = !isBusy(CachesClearTarget.MISC_DOWNLOADS),
-                onClick = { viewModel.requestCachesClear(CachesClearTarget.MISC_DOWNLOADS) }
+                isBusy = isBusy(CachesClearTarget.MISC_DOWNLOADS),
+                viewModel = viewModel
             )
 
-            is StorageCachesItem.ShadersCatalogClear -> ActionPreference(
-                title = stringResource(item.labelRes),
-                subtitle = if (isBusy(CachesClearTarget.SHADERS_CATALOG)) {
-                    stringResource(R.string.settings_caches_shaders_busy)
-                } else {
-                    stringResource(R.string.settings_caches_shaders_subtitle)
-                },
-                trailingText = formatBytes(categoryBytes(snapshot, StorageCategory.SHADERS_CATALOG)),
+            is StorageCachesItem.ShadersCatalogClear -> TargetClearRow(
+                item = item,
+                target = CachesClearTarget.SHADERS_CATALOG,
+                category = StorageCategory.SHADERS_CATALOG,
+                busyRes = R.string.settings_caches_shaders_busy,
+                subtitleRes = R.string.settings_caches_shaders_subtitle,
+                snapshot = snapshot,
                 isFocused = isFocused(item),
-                isEnabled = !isBusy(CachesClearTarget.SHADERS_CATALOG),
-                onClick = { viewModel.requestCachesClear(CachesClearTarget.SHADERS_CATALOG) }
+                isBusy = isBusy(CachesClearTarget.SHADERS_CATALOG),
+                viewModel = viewModel
             )
 
-            is StorageCachesItem.FramesClear -> ActionPreference(
-                title = stringResource(item.labelRes),
-                subtitle = if (isBusy(CachesClearTarget.FRAMES)) {
-                    stringResource(R.string.settings_caches_frames_busy)
-                } else {
-                    stringResource(R.string.settings_caches_frames_subtitle)
-                },
-                trailingText = formatBytes(categoryBytes(snapshot, StorageCategory.FRAMES)),
+            is StorageCachesItem.FramesClear -> TargetClearRow(
+                item = item,
+                target = CachesClearTarget.FRAMES,
+                category = StorageCategory.FRAMES,
+                busyRes = R.string.settings_caches_frames_busy,
+                subtitleRes = R.string.settings_caches_frames_subtitle,
+                snapshot = snapshot,
                 isFocused = isFocused(item),
-                isEnabled = !isBusy(CachesClearTarget.FRAMES),
-                onClick = { viewModel.requestCachesClear(CachesClearTarget.FRAMES) }
+                isBusy = isBusy(CachesClearTarget.FRAMES),
+                viewModel = viewModel
             )
         }
     }
 }
 
 @Composable
-private fun CachesInfoRow(item: StorageCachesItem.InfoRow, uiState: SettingsUiState) {
+private fun TargetClearRow(
+    item: StorageCachesItem.Row,
+    target: CachesClearTarget,
+    category: StorageCategory,
+    @StringRes busyRes: Int,
+    @StringRes subtitleRes: Int,
+    snapshot: StorageSnapshot?,
+    isFocused: Boolean,
+    isBusy: Boolean,
+    viewModel: SettingsViewModel
+) {
+    CacheClearRow(
+        title = stringResource(item.labelRes),
+        subtitle = stringResource(if (isBusy) busyRes else subtitleRes),
+        size = formatBytes(categoryBytes(snapshot, category)),
+        isFocused = isFocused,
+        isEnabled = !isBusy,
+        onClear = { viewModel.requestCachesClear(target) }
+    )
+}
+
+@Composable
+private fun CacheClearRow(
+    title: String,
+    subtitle: String,
+    size: String?,
+    isFocused: Boolean,
+    isEnabled: Boolean,
+    onClear: () -> Unit,
+    isDanger: Boolean = false
+) {
+    ActionPreference(
+        title = title,
+        subtitle = subtitle,
+        isFocused = isFocused,
+        isDangerous = isDanger,
+        isEnabled = isEnabled,
+        trailingText = size,
+        trailingButtonLabel = stringResource(R.string.settings_caches_clear_button),
+        trailingButtonIcon = Icons.Default.DeleteSweep,
+        onClick = onClear
+    )
+}
+
+@Composable
+private fun CachesInfoRow(
+    item: StorageCachesItem.InfoRow,
+    uiState: SettingsUiState,
+    isFocused: Boolean,
+    onOpen: (() -> Unit)?
+) {
     val snapshot = uiState.attribution.snapshot
     val (title, subtitle, value) = when (item.key) {
         StorageCachesItem.KEY_ARTWORK_CACHE_INFO -> Triple(
@@ -550,32 +610,14 @@ private fun CachesInfoRow(item: StorageCachesItem.InfoRow, uiState: SettingsUiSt
         )
         else -> Triple(item.key, "", "")
     }
-    val theme = LocalArgosyTheme.current
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusControl))
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f))
-            .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm),
-        verticalAlignment = Alignment.CenterVertically
+    ArgosyRow(
+        focused = isFocused,
+        restFill = true,
+        minHeight = Dimens.settingsItemMinHeight,
+        onClick = onOpen
     ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.bodyMedium,
-                color = theme.textPrimary
-            )
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = theme.textSecondary
-            )
-        }
-        Spacer(modifier = Modifier.width(Dimens.spacingMd))
-        Text(
-            text = value,
-            style = MaterialTheme.typography.bodyMedium,
-            color = theme.textSecondary
-        )
+        RowText(label = title, supporting = subtitle, focused = isFocused, modifier = Modifier.weight(1f))
+        RowValue(text = value, focused = isFocused)
+        if (onOpen != null) RowChevron(focused = isFocused)
     }
 }

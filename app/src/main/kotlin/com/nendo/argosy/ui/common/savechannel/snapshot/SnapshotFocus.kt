@@ -38,8 +38,23 @@ internal object SnapshotFocus {
         else -> row to -1
     }
 
+    private fun openAt(state: SnapshotViewState, row: SnapshotStop, tileIndex: Int): SnapshotExpandedUi? {
+        if (row != SnapshotStop.MineTiles && row != SnapshotStop.CommunityTiles) return null
+        val isMine = row == SnapshotStop.MineTiles
+        return state.expanded?.takeIf { it.isMine == isMine && openIndex(state, isMine) == tileIndex }
+    }
+
+    private fun focusRow(state: SnapshotViewState, row: SnapshotStop, tileIndex: Int): SnapshotViewState =
+        when (row) {
+            SnapshotStop.MineTiles -> state.copy(stop = row, mineIndex = tileIndex)
+            SnapshotStop.CommunityTiles -> state.copy(stop = row, communityIndex = tileIndex)
+            else -> state.copy(stop = row)
+        }
+
     /**
-     * Up and down through one row per channel, then the backups and the community channels.
+     * Up and down through one row per channel, then the backups and the community channels. An
+     * open channel's saves sit under its row: down from the row enters them, up from the first
+     * returns to it, and the row below is entered from the last.
      */
     fun moveVertical(state: SnapshotViewState, delta: Int): SnapshotViewState {
         val rows = buildList {
@@ -52,33 +67,35 @@ internal object SnapshotFocus {
             }
         }
         if (rows.isEmpty()) return state
-        val current = rows.indexOf(currentRow(state)).coerceAtLeast(0)
-        val (stop, index) = rows[(current + delta).mod(rows.size)]
-        return when (stop) {
-            SnapshotStop.MineTiles -> state.copy(stop = stop, mineIndex = index)
-            SnapshotStop.CommunityTiles -> state.copy(stop = stop, communityIndex = index)
-            else -> state.copy(stop = stop)
+        val (row, tileIndex) = currentRow(state)
+        val open = openAt(state, row, tileIndex)?.takeIf { it.stopCount > 0 }
+        if (open != null && state.stop == SnapshotStop.Cards) {
+            val next = open.focusIndex + delta
+            if (next < 0) return focusRow(state, row, tileIndex)
+            if (next < open.stopCount) return state.copy(expanded = open.copy(focusIndex = next))
+        } else if (open != null && delta > 0) {
+            return state.copy(stop = SnapshotStop.Cards, expanded = open.copy(focusIndex = 0))
         }
+        val current = rows.indexOf(row to tileIndex).coerceAtLeast(0)
+        val (targetRow, targetIndex) = rows[(current + delta).mod(rows.size)]
+        val targetOpen = openAt(state, targetRow, targetIndex)?.takeIf { it.stopCount > 0 }
+        if (delta < 0 && targetOpen != null) {
+            return state.copy(
+                stop = SnapshotStop.Cards,
+                expanded = targetOpen.copy(focusIndex = targetOpen.stopCount - 1)
+            )
+        }
+        return focusRow(state, targetRow, targetIndex)
     }
 
     /**
-     * Left and right along a channel's row: right from an open channel's tile enters its cards,
-     * and left from the first card returns to the tile.
+     * Right from an open channel's row enters its saves, and left from a save returns to the row.
      */
     fun moveHorizontal(state: SnapshotViewState, delta: Int): SnapshotViewState {
         val (row, tileIndex) = currentRow(state)
-        if (row != SnapshotStop.MineTiles && row != SnapshotStop.CommunityTiles) return state
-        val isMine = row == SnapshotStop.MineTiles
-        val open = state.expanded?.takeIf { it.isMine == isMine && openIndex(state, isMine) == tileIndex }
-        if (open == null || open.stopCount == 0) return state
+        val open = openAt(state, row, tileIndex)?.takeIf { it.stopCount > 0 } ?: return state
         if (state.stop == SnapshotStop.Cards) {
-            val next = open.focusIndex + delta
-            return when {
-                next < 0 -> if (isMine) state.copy(stop = row, mineIndex = tileIndex)
-                else state.copy(stop = row, communityIndex = tileIndex)
-                next >= open.stopCount -> state
-                else -> state.copy(expanded = open.copy(focusIndex = next))
-            }
+            return if (delta < 0) focusRow(state, row, tileIndex) else state
         }
         return if (delta > 0) state.copy(stop = SnapshotStop.Cards, expanded = open.copy(focusIndex = 0)) else state
     }

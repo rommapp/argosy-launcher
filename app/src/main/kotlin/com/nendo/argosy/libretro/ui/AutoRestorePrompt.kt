@@ -1,35 +1,16 @@
 package com.nendo.argosy.libretro.ui
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Restore
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
+import com.nendo.argosy.ui.components.Modal
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.primitives.ActionButton
@@ -75,62 +56,26 @@ fun AutoRestorePrompt(
         }
     }
 
-    val isDarkTheme = isSystemInDarkTheme()
-    val overlayColor = if (isDarkTheme) Color.Black.copy(alpha = 0.7f) else Color.White.copy(alpha = 0.5f)
-
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(overlayColor)
-            .padding(bottom = gripReserveBottomInset())
-            .focusProperties { canFocus = false },
-        contentAlignment = Alignment.Center
-    ) {
-        Surface(
-            modifier = Modifier
-                .widthIn(max = 300.dp)
-                .padding(32.dp)
-                .focusProperties { canFocus = false },
-            shape = RoundedCornerShape(16.dp),
-            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f),
-            tonalElevation = 8.dp
-        ) {
-            Column(
-                modifier = Modifier.padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                Text(
-                    text = stringResource(R.string.ingame_autorestore_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    ActionButton(
-                        label = stringResource(R.string.ingame_autorestore_confirm),
-                        icon = Icons.Default.Restore,
-                        focused = focusedIndex == 0,
-                        primary = true,
-                        onClick = onRestore,
-                        modifier = Modifier.weight(1f)
-                    )
-                    ActionButton(
-                        label = stringResource(R.string.ingame_autorestore_decline),
-                        icon = Icons.Default.Close,
-                        focused = focusedIndex == 1,
-                        onClick = onSkip,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-            }
+    Modal(
+        title = stringResource(R.string.ingame_autorestore_title),
+        centered = true,
+        contentPadding = PaddingValues(bottom = gripReserveBottomInset()),
+        actions = {
+            ActionButton(
+                label = stringResource(R.string.ingame_autorestore_confirm),
+                icon = Icons.Default.Restore,
+                focused = focusedIndex == 0,
+                primary = true,
+                onClick = onRestore
+            )
+            ActionButton(
+                label = stringResource(R.string.ingame_autorestore_decline),
+                icon = Icons.Default.Close,
+                focused = focusedIndex == 1,
+                onClick = onSkip
+            )
         }
-    }
+    ) {}
 
     return inputHandler
 }

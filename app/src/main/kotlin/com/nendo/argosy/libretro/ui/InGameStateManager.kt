@@ -22,11 +22,16 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Restore
+import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -56,6 +61,10 @@ import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.Modal
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
+import com.nendo.argosy.ui.primitives.ActionButton
+import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.util.clickableNoFocus
 
 enum class StateManagerViewMode { SPLIT, CAROUSEL }
@@ -97,35 +106,67 @@ fun InGameStateManager(
     val currentOnLoadConfirm = rememberUpdatedState(onLoadConfirm)
     val currentOnLoadCancel = rememberUpdatedState(onLoadCancel)
     val effectiveModeState = remember { mutableStateOf(viewMode) }
+    val actionFocus = remember { mutableIntStateOf(NO_ACTION_FOCUS) }
 
     val inputHandler = remember {
         object : InputHandler {
+            private fun focusedSlotActions(): List<StateSlotAction> {
+                val slot = currentSlots.value.getOrNull(currentFocusedIndex.value) ?: return emptyList()
+                return stateSlotActions(isOccupied = slot.file != null, loadAllowed = currentLoadAllowed.value)
+            }
+
+            private fun runAction(action: StateSlotAction) {
+                val slot = currentSlots.value.getOrNull(currentFocusedIndex.value) ?: return
+                when (action) {
+                    StateSlotAction.LOAD -> currentOnLoadRequest.value(slot.slotNumber)
+                    StateSlotAction.SAVE -> currentOnSave.value(slot.slotNumber)
+                    StateSlotAction.DELETE -> currentOnDeleteRequest.value(slot.slotNumber)
+                }
+            }
+
+            private fun moveActionFocus(delta: Int): InputResult {
+                val last = focusedSlotActions().lastIndex
+                if (last < 0) return InputResult.HANDLED
+                actionFocus.intValue = (actionFocus.intValue.coerceAtMost(last) + delta).coerceIn(0, last)
+                return InputResult.HANDLED
+            }
+
             override fun onUp(): InputResult {
                 if (currentShowDelete.value || currentShowLoadConfirm.value) return InputResult.HANDLED
+                if (actionFocus.intValue != NO_ACTION_FOCUS) {
+                    actionFocus.intValue = NO_ACTION_FOCUS
+                    return InputResult.HANDLED
+                }
                 val mode = currentViewMode.value
                 if (mode == StateManagerViewMode.SPLIT) {
                     val idx = currentFocusedIndex.value
                     val newIndex = (idx - SPLIT_GRID_COLUMNS).coerceAtLeast(0)
                     if (newIndex != idx) currentOnFocusChange.value(newIndex)
-                } else {
                 }
                 return InputResult.HANDLED
             }
 
             override fun onDown(): InputResult {
                 if (currentShowDelete.value || currentShowLoadConfirm.value) return InputResult.HANDLED
-                val mode = currentViewMode.value
-                if (mode == StateManagerViewMode.SPLIT) {
-                    val idx = currentFocusedIndex.value
-                    val lastIndex = currentSlots.value.lastIndex
-                    val newIndex = (idx + SPLIT_GRID_COLUMNS).coerceAtMost(lastIndex)
-                    if (newIndex != idx) currentOnFocusChange.value(newIndex)
+                if (actionFocus.intValue != NO_ACTION_FOCUS) return InputResult.HANDLED
+                val idx = currentFocusedIndex.value
+                val lastIndex = currentSlots.value.lastIndex
+                val newIndex = if (currentViewMode.value == StateManagerViewMode.SPLIT) {
+                    (idx + SPLIT_GRID_COLUMNS).coerceAtMost(lastIndex)
+                } else {
+                    idx
+                }
+                if (newIndex != idx) {
+                    currentOnFocusChange.value(newIndex)
+                } else if (focusedSlotActions().isNotEmpty()) {
+                    actionFocus.intValue = 0
                 }
                 return InputResult.HANDLED
             }
 
             override fun onLeft(): InputResult {
                 if (currentShowDelete.value || currentShowLoadConfirm.value) return InputResult.HANDLED
+                if (actionFocus.intValue != NO_ACTION_FOCUS) return moveActionFocus(-1)
                 val idx = currentFocusedIndex.value
                 val atLeftEdge = if (effectiveModeState.value == StateManagerViewMode.SPLIT) {
                     idx % SPLIT_GRID_COLUMNS == 0
@@ -139,6 +180,7 @@ fun InGameStateManager(
 
             override fun onRight(): InputResult {
                 if (currentShowDelete.value || currentShowLoadConfirm.value) return InputResult.HANDLED
+                if (actionFocus.intValue != NO_ACTION_FOCUS) return moveActionFocus(1)
                 val idx = currentFocusedIndex.value
                 val lastIndex = currentSlots.value.lastIndex
                 val newIndex = (idx + 1).coerceAtMost(lastIndex)
@@ -153,6 +195,11 @@ fun InGameStateManager(
                 }
                 if (currentShowLoadConfirm.value) {
                     currentOnLoadConfirm.value()
+                    return InputResult.HANDLED
+                }
+                if (actionFocus.intValue != NO_ACTION_FOCUS) {
+                    val actions = focusedSlotActions()
+                    actions.getOrNull(actionFocus.intValue.coerceAtMost(actions.lastIndex))?.let { runAction(it) }
                     return InputResult.HANDLED
                 }
                 val slot = currentSlots.value.getOrNull(currentFocusedIndex.value) ?: return InputResult.HANDLED
@@ -215,22 +262,20 @@ fun InGameStateManager(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.9f))
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                    .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
                     text = stringResource(R.string.ingame_states_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
+                    style = LocalArgosyType.current.sectionTitle,
+                    color = LocalArgosyTheme.current.textPrimary
                 )
                 if (channelName != null) {
-                    Spacer(modifier = Modifier.width(8.dp))
+                    Spacer(modifier = Modifier.width(Dimens.spacingSm))
                     Text(
                         text = stringResource(R.string.ingame_states_channel, channelName),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        style = LocalArgosyType.current.fact,
+                        color = LocalArgosyTheme.current.textSecondary
                     )
                 }
             }
@@ -255,14 +300,26 @@ fun InGameStateManager(
                 }
             }
 
-            val footerHints = buildFooterHints(isOccupied, effectiveMode, loadAllowed)
+            if (focusedSlot != null) {
+                StateSlotActionRow(
+                    actions = stateSlotActions(isOccupied = isOccupied, loadAllowed = loadAllowed),
+                    isOccupied = isOccupied,
+                    focusedAction = actionFocus.intValue,
+                    onAction = { action ->
+                        when (action) {
+                            StateSlotAction.LOAD -> onLoadRequest(focusedSlot.slotNumber)
+                            StateSlotAction.SAVE -> onSave(focusedSlot.slotNumber)
+                            StateSlotAction.DELETE -> onDeleteRequest(focusedSlot.slotNumber)
+                        }
+                    }
+                )
+            }
+
+            val footerHints = buildFooterHints(effectiveMode)
             HintClusterRowWithState(
                 hints = footerHints,
                 onHintClick = { button ->
                     when (button) {
-                        InputButton.A -> if (isOccupied && loadAllowed) focusedSlot?.let { onLoadRequest(it.slotNumber) }
-                        InputButton.X -> focusedSlot?.let { onSave(it.slotNumber) }
-                        InputButton.Y -> if (isOccupied) focusedSlot?.let { onDeleteRequest(it.slotNumber) }
                         InputButton.SELECT -> onViewModeToggle()
                         InputButton.B -> onDismiss()
                         else -> {}
@@ -437,8 +494,7 @@ private fun SplitLayout(
             columns = GridCells.Fixed(SPLIT_GRID_COLUMNS),
             modifier = Modifier
                 .weight(0.6f)
-                .fillMaxHeight()
-                .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.95f)),
+                .fillMaxHeight(),
             contentPadding = PaddingValues(12.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -664,33 +720,72 @@ private fun slotLabel(slotNumber: Int): String {
 }
 
 @Composable
-private fun buildFooterHints(
-    isOccupied: Boolean,
-    viewMode: StateManagerViewMode,
-    loadAllowed: Boolean
-): List<FooterHintItem> {
+private fun buildFooterHints(viewMode: StateManagerViewMode): List<FooterHintItem> {
     val modeLabel = when (viewMode) {
         StateManagerViewMode.SPLIT -> stringResource(R.string.ingame_states_footer_mode_carousel)
         StateManagerViewMode.CAROUSEL -> stringResource(R.string.ingame_states_footer_mode_grid)
     }
-    val loadLabel = stringResource(R.string.ingame_states_footer_load)
-    val saveOverLabel = stringResource(R.string.ingame_states_footer_save_over)
-    val deleteLabel = stringResource(R.string.ingame_states_footer_delete)
-    val saveLabel = stringResource(R.string.ingame_states_footer_save)
     val backLabel = stringResource(R.string.ingame_states_footer_back)
-    return buildList {
-        if (isOccupied) {
-            if (loadAllowed) {
-                add(FooterHintItem(InputButton.A, loadLabel))
+    return listOf(
+        FooterHintItem(InputButton.SELECT, modeLabel),
+        FooterHintItem(InputButton.B, backLabel)
+    )
+}
+
+internal enum class StateSlotAction { LOAD, SAVE, DELETE }
+
+internal fun stateSlotActions(isOccupied: Boolean, loadAllowed: Boolean): List<StateSlotAction> = buildList {
+    if (isOccupied && loadAllowed) add(StateSlotAction.LOAD)
+    add(StateSlotAction.SAVE)
+    if (isOccupied) add(StateSlotAction.DELETE)
+}
+
+@Composable
+private fun StateSlotActionRow(
+    actions: List<StateSlotAction>,
+    isOccupied: Boolean,
+    focusedAction: Int,
+    onAction: (StateSlotAction) -> Unit
+) {
+    val focused = if (focusedAction == NO_ACTION_FOCUS) NO_ACTION_FOCUS else focusedAction.coerceAtMost(actions.lastIndex)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm),
+        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm, Alignment.End),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        actions.forEachIndexed { index, action ->
+            when (action) {
+                StateSlotAction.LOAD -> ActionButton(
+                    label = stringResource(R.string.ingame_states_footer_load),
+                    icon = Icons.Default.Restore,
+                    focused = index == focused,
+                    onClick = { onAction(action) }
+                )
+                StateSlotAction.SAVE -> ActionButton(
+                    label = if (isOccupied) {
+                        stringResource(R.string.ingame_states_footer_save_over)
+                    } else {
+                        stringResource(R.string.ingame_states_footer_save)
+                    },
+                    icon = Icons.Default.Save,
+                    glyph = InputButton.X,
+                    focused = index == focused,
+                    onClick = { onAction(action) }
+                )
+                StateSlotAction.DELETE -> ActionButton(
+                    label = stringResource(R.string.ingame_states_footer_delete),
+                    icon = Icons.Default.Delete,
+                    glyph = InputButton.Y,
+                    destructive = true,
+                    focused = index == focused,
+                    onClick = { onAction(action) }
+                )
             }
-            add(FooterHintItem(InputButton.X, saveOverLabel))
-            add(FooterHintItem(InputButton.Y, deleteLabel))
-        } else {
-            add(FooterHintItem(InputButton.X, saveLabel))
         }
-        add(FooterHintItem(InputButton.SELECT, modeLabel))
-        add(FooterHintItem(InputButton.B, backLabel))
     }
 }
 
 private const val SPLIT_GRID_COLUMNS = 3
+private const val NO_ACTION_FOCUS = -1

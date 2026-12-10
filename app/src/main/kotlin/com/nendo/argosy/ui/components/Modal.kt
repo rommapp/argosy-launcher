@@ -3,6 +3,7 @@ package com.nendo.argosy.ui.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -31,7 +32,8 @@ import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 /**
  * The one modal chrome, drawn in an [Overlay] of [tier]. [centered] centres the content column
  * and draws the A and B hints as action buttons, B first, ahead of any [actions]. It captures no
- * input; the caller pairs it with a modal input handler.
+ * input; the caller pairs it with a modal input handler. [contentPadding] insets the modal from
+ * the screen edges.
  */
 @Composable
 fun Modal(
@@ -49,9 +51,9 @@ fun Modal(
     footerHints: List<Pair<InputButton, String>>? = null,
     onHintClick: ((InputButton) -> Unit)? = null,
     actions: (@Composable RowScope.() -> Unit)? = null,
+    contentPadding: PaddingValues = PaddingValues(),
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val sidePadding = ComponentDefaults.Overlay.modalPaddingDp.dp
     val hints = footerHints.orEmpty()
     val buttonHints = if (centered) {
         hints.filter { it.first.isActionHint() }.sortedBy { it.first == InputButton.A }
@@ -63,18 +65,14 @@ fun Modal(
         visible = visible,
         tier = tier,
         maxWidth = baseWidth,
-        fillHeight = fillHeight
+        fillHeight = fillHeight,
+        contentPadding = contentPadding
     ) {
         Column(
             modifier = modifier
                 .fillMaxWidth()
                 .then(if (fillHeight || tier != OverlayTier.List) Modifier.fillMaxHeight() else Modifier)
-                .padding(
-                    start = sidePadding,
-                    end = sidePadding,
-                    top = ComponentDefaults.Overlay.modalPaddingTopDp.dp,
-                    bottom = sidePadding
-                )
+                .modalChromePadding()
         ) {
             Column(
                 modifier = Modifier
@@ -109,12 +107,17 @@ fun Modal(
     }
 }
 
+internal fun Modifier.modalChromePadding(): Modifier {
+    val side = ComponentDefaults.Overlay.modalPaddingDp.dp
+    return padding(start = side, end = side, top = ComponentDefaults.Overlay.modalPaddingTopDp.dp, bottom = side)
+}
+
 @Composable
-private fun ModalHeading(
+internal fun ModalHeading(
     title: String?,
-    subtitle: String?,
-    subtitleColor: Color?,
-    titleContent: (@Composable () -> Unit)?
+    subtitle: String? = null,
+    subtitleColor: Color? = null,
+    titleContent: (@Composable () -> Unit)? = null
 ) {
     val theme = LocalArgosyTheme.current
     val type = LocalArgosyType.current

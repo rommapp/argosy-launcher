@@ -76,7 +76,8 @@ enum class GameStorageLocation { INTERNAL, REMOVABLE, MIXED, UNKNOWN }
 data class GameStorageFile(
     val path: String,
     val bytes: Long,
-    val location: GameStorageLocation
+    val location: GameStorageLocation,
+    val bucket: GameStorageBucket = GameStorageBucket.BASE
 )
 
 data class GameStorageBreakdown(
@@ -186,9 +187,9 @@ class GameStorageBreakdownUseCase @Inject constructor(
         val entries = mutableListOf<GameStorageFile>()
         val internalKey = volumes.firstOrNull { it.type == StorageVolumeType.INTERNAL }?.key
 
-        fun record(path: String, size: Long) {
+        fun record(path: String, size: Long, bucket: GameStorageBucket = GameStorageBucket.BASE) {
             val canonical = StoragePathUtils.canonicalize(path)
-            entries += GameStorageFile(canonical, size, locationOf(canonical, volumes, internalKey))
+            entries += GameStorageFile(canonical, size, locationOf(canonical, volumes, internalKey), bucket)
         }
 
         fun add(bucket: GameStorageBucket, size: Long, rommFileId: Long?) {
@@ -200,7 +201,7 @@ class GameStorageBreakdownUseCase @Inject constructor(
         files.forEach { f: GameFileEntity ->
             val bucket = bucketForFile(f.category, f.filePath.count { c -> c == '/' } > rootDepth)
             add(bucket, f.fileSize, f.rommFileId)
-            f.localPath?.let { record(it, f.fileSize) }
+            f.localPath?.let { record(it, f.fileSize, bucket) }
         }
 
         val countedPaths = files.mapNotNull { it.localPath }

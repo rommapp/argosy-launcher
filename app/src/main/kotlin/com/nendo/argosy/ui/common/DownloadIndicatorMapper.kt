@@ -5,16 +5,22 @@ import androidx.annotation.StringRes
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.screens.home.GameDownloadIndicator
 
-fun DownloadState.toIndicator(progressPercent: Float, extractionPercent: Float): GameDownloadIndicator =
-    when (this) {
-        DownloadState.DOWNLOADING,
-        DownloadState.RETRYING,
-        DownloadState.WAITING_FOR_NETWORK -> GameDownloadIndicator(isDownloading = true, progress = progressPercent)
-        DownloadState.EXTRACTING,
-        DownloadState.MOVING -> GameDownloadIndicator(isExtracting = true, progress = extractionPercent)
-        DownloadState.PAUSED -> GameDownloadIndicator(isPaused = true, progress = progressPercent)
-        DownloadState.QUEUED -> GameDownloadIndicator(isQueued = true)
-        else -> GameDownloadIndicator.NONE
+fun DownloadState.toIndicator(
+    progressPercent: Float,
+    extractionPercent: Float,
+    isAwaitingServer: Boolean = false
+): GameDownloadIndicator =
+    when (shownState(isAwaitingServer)) {
+        DownloadShownState.DOWNLOADING -> GameDownloadIndicator(isDownloading = true, progress = progressPercent)
+        DownloadShownState.STALLED ->
+            GameDownloadIndicator(isDownloading = true, isStalled = true, progress = progressPercent)
+        DownloadShownState.EXTRACTING -> GameDownloadIndicator(isExtracting = true, progress = extractionPercent)
+        DownloadShownState.PAUSED -> GameDownloadIndicator(isPaused = true, progress = progressPercent)
+        DownloadShownState.QUEUED -> GameDownloadIndicator(isQueued = true)
+        DownloadShownState.NEEDS_ATTENTION ->
+            GameDownloadIndicator(needsAttention = true, progress = progressPercent)
+        DownloadShownState.NOT_DOWNLOADED,
+        DownloadShownState.INSTALLED -> GameDownloadIndicator.NONE
     }
 
 @get:StringRes

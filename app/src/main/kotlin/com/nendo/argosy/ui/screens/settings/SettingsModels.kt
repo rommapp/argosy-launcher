@@ -290,7 +290,7 @@ data class DisplayState(
         com.nendo.argosy.data.preferences.LibraryLayout.GRID,
     val libraryListStyle: com.nendo.argosy.data.preferences.LibraryListStyle =
         com.nendo.argosy.data.preferences.LibraryListStyle.RELAXED,
-    val backgroundBlur: Int = 0,
+    val homeArtBlur: Int = 0,
     val backgroundSaturation: Int = 100,
     val backgroundOpacity: Int = 100,
     val useGameBackground: Boolean = true,
@@ -1260,7 +1260,8 @@ data class StoragePlatformGamesState(
     val removeOriginalConfirm: com.nendo.argosy.ui.common.GameConfirm.RemoveOriginal? = null,
     val categoryDeleteConfirm: GameStorageCategoryDeleteConfirm? = null,
     val locationFilter: StorageLocationFilter = StorageLocationFilter.ALL,
-    val sort: StorageGameSort = StorageGameSort.SIZE
+    val sort: StorageGameSort = StorageGameSort.SIZE,
+    val focusZone: StoragePlatformFocusZone = StoragePlatformFocusZone.LIST
 ) {
     val showsLocationTabs: Boolean
         get() = localOnly || StorageLocationFilter.entries.count { filter ->
@@ -1270,6 +1271,13 @@ data class StoragePlatformGamesState(
     val visibleGames: List<com.nendo.argosy.domain.usecase.storage.GameStorageBreakdown>
         get() = sort.order(if (showsLocationTabs) games.filter(locationFilter::matches) else games)
 }
+
+/**
+ * Where focus sits on the platform games screen. LIST is the game list, which the settings focus
+ * index walks; DETAIL is the focused game's content groups, stepped by
+ * `highlightedCategoryIndex`, whose last stop is Delete Game.
+ */
+enum class StoragePlatformFocusZone { SORT, TABS, LIST, DETAIL }
 
 enum class StorageGameSort {
     SIZE,
@@ -1331,6 +1339,11 @@ enum class PlayTimeScrub { CALENDAR, WEEKDAY, HOUR }
 enum class PlayTimeFigure { CALENDAR, WAVEFORM }
 
 /**
+ * The figures of the Play Time screen, in strip order. One shows at a time.
+ */
+enum class PlayTimeTab { CALENDAR, HOURS, PLATFORMS, DEVICES, GAMES }
+
+/**
  * Which drill-in list the shared Play Time list section is rendering; the section enum
  * decides it, the list items are shaped the same way for all three.
  */
@@ -1385,6 +1398,7 @@ data class PlayTimeState(
     val hasLoaded: Boolean = false,
     val scrubs: Map<PlayTimeScrub, Int> = emptyMap(),
     val engagedFigure: PlayTimeFigure? = null,
+    val tab: PlayTimeTab = PlayTimeTab.CALENDAR,
     val summary: PlayTimeSummaryUi? = null,
     val days: List<com.nendo.argosy.data.model.PlayDay> = emptyList(),
     val currentStreak: Int = 0,

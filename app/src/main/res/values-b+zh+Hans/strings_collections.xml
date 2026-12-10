@@ -192,6 +192,13 @@
     <string name="downloads_action_retry">重试</string>
     <string name="downloads_action_clear_finished">清除已完成</string>
     <string name="downloads_action_start_all">全部开始</string>
+    <string name="downloads_action_free_space">释放空间</string>
+    <string name="downloads_row_cancel_cd">取消下载</string>
+    <string name="downloads_row_remove_cd">从列表中移除</string>
+    <string name="downloads_cancel_dialog_title">取消下载</string>
+    <string name="downloads_cancel_dialog_message">取消“%1$s”并丢弃已下载的%2$s？</string>
+    <string name="downloads_cancel_dialog_confirm">取消下载</string>
+    <string name="downloads_cancel_dialog_keep">保留</string>
 
 
     <plurals name="downloads_group_progress">

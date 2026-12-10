@@ -216,6 +216,16 @@
     <!-- Tail of that banner's second line. %1$d is how many achievements this game has
          already given up, %2$d how many it holds in total. -->
     <string name="ingame_raconnect_earned">%1$d/%2$d earned</string>
+    <!-- First word of the second line of the banner shown when an achievement unlocks in the
+         relaxed mode. Past participle; the points follow it. -->
+    <string name="ingame_ra_unlock_unlocked">Unlocked</string>
+    <!-- Same word for an achievement unlocked in the strict RetroAchievements mode. -->
+    <string name="ingame_ra_unlock_hardcore">Hardcore</string>
+    <!-- Points an unlocked achievement is worth, after that word. -->
+    <plurals name="ingame_ra_unlock_points">
+        <item quantity="one">%d pt</item>
+        <item quantity="other">%d pts</item>
+    </plurals>
 
     <!-- In-game notices from the quick-save hotkey. "Save states" is a noun: the save-state
          feature. "off" means unavailable right now. Titles stay within 16 characters, second
@@ -534,6 +544,8 @@
     <string name="ingame_settings_limit_hotkeys_title">Limit Hotkeys to Player 1</string>
     <!-- Second line under that row. -->
     <string name="ingame_settings_limit_hotkeys_subtitle">Only player 1 controller can trigger hotkeys</string>
+    <!-- Spoken label of the arrow button that closes in-game settings and returns to the menu. -->
+    <string name="ingame_settings_back_description">Back</string>
     <!-- Row title. Noun phrase: the controller's Select button reaching the app as Back. "Select"
          and "Back" are button names. -->
     <string name="ingame_settings_select_as_back_title">Select as Back</string>

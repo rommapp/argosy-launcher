@@ -220,7 +220,7 @@ private fun OverAppNoticeBand(
         corner = placement.corner,
         text = NoticeBandText(title = shown.title, subtitle = shown.body),
         art = shown.images.takeIf { it.isNotEmpty() }?.let { NoticeBandArt.Images(it, shown.imageTotal) }
-            ?: NoticeBandArt.Mark,
+            ?: shown.type.severity().fallbackArt(),
         accent = shown.accentColor?.let { Color(it) } ?: shown.type.severity().accentColor(),
         bar = frame.holdBar(durationMs = shown.duration.ms, restartKey = shown),
         modifier = Modifier.padding(placement.bandEdgeInsets())

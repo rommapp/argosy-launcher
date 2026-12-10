@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_storage_total_used">%1$s used</string>
+    <string name="settings_storage_sort_button">Sort: %1$s</string>
+    <string name="settings_storage_detail_delete_game">Delete Game</string>
+    <string name="settings_storage_detail_delete_group">Delete</string>
+    <string name="settings_caches_section_caching">Caching</string>
+    <string name="settings_caches_section_clearable">Caches</string>
+    <string name="settings_caches_section_kept">Kept by Argosy</string>
+    <string name="settings_caches_clear_button">Clear</string>
+    <string name="settings_shell_modal_reset_library_hold">Hold to Reset</string>
+    <string name="settings_shell_modal_purge_platform_hold">Hold to Purge</string>
+    <string name="settings_play_time_tab_calendar">Calendar</string>
+    <string name="settings_play_time_tab_hours">Hours</string>
+    <string name="settings_play_time_tab_platforms">Platforms</string>
+    <string name="settings_play_time_tab_devices">Devices</string>
+    <string name="settings_play_time_tab_games">Games</string>
+    <string name="settings_play_time_number_total">Total Time</string>
+    <string name="settings_play_time_number_days">Days Played</string>
+    <string name="settings_play_time_number_sessions">Sessions</string>
+    <string name="settings_play_time_number_streak">Current Streak</string>
+    <string name="settings_play_time_fact_busiest_day">Busiest Day</string>
+    <string name="settings_play_time_fact_longest_streak">Longest Streak</string>
+    <string name="settings_play_time_fact_per_day_played">Per Day Played</string>
+    <string name="settings_play_time_fact_busiest_hour">Busiest Hour</string>
+    <string name="settings_play_time_fact_platforms">Platforms</string>
+    <string name="settings_play_time_fact_most_played_on">Most Played On</string>
+    <string name="settings_play_time_fact_typical_session">Typical Session</string>
+    <string name="settings_play_time_fact_longest_session">Longest Session</string>
+    <string name="settings_play_time_list_delete_records">Delete Records</string>
+    <string name="settings_play_time_list_sort_button">Sort: %1$s</string>
+    <string name="settings_play_time_list_device_detail">%1$s, last played %2$s</string>
+    <string name="ui_monthly_recap_music_heading">Music</string>
+    <string name="ui_monthly_recap_full_month">The Full Month</string>
+    <string name="ui_monthly_recap_longest_session_fact">Longest session %1$s</string>
+    <string name="ui_monthly_recap_number_time">Time Played</string>
+    <string name="ui_monthly_recap_number_sessions">Sessions</string>
+    <string name="ui_monthly_recap_number_days">Days Played</string>
+    <string name="ui_monthly_recap_top_unlocks_heading">Top Unlocks</string>
+    <string name="ui_recap_unlock_tier_unlocked">Unlocked</string>
+    <string name="ui_recap_unlock_points">%1$d pts</string>
+</resources>

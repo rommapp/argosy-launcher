@@ -46,7 +46,7 @@ import coil.request.ImageRequest
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.common.rememberFileImageModel
 import com.nendo.argosy.ui.common.stackedScreenshotBackdrop
-import com.nendo.argosy.ui.components.gamelist.DownloadStateMark
+import com.nendo.argosy.ui.components.gamelist.GameDownloadMark
 import com.nendo.argosy.ui.quickmenu.FavoritesSort
 import com.nendo.argosy.ui.quickmenu.MostPlayedRange
 import com.nendo.argosy.ui.quickmenu.QuickMenuGameUi
@@ -164,8 +164,8 @@ fun QuickMenuCover(path: String?, title: String, modifier: Modifier = Modifier, 
 
 @Composable
 fun NotDownloadedMark(game: QuickMenuGameUi, indicator: GameDownloadIndicator, size: Dp = Dimens.iconSm) {
-    if (indicator.isShown || game.needsInstall) {
-        DownloadStateMark(indicator = indicator, isDownloaded = false, needsInstall = game.needsInstall)
+    if (indicator.hasMark || game.needsInstall) {
+        GameDownloadMark(indicator = indicator, isDownloaded = false, needsInstall = game.needsInstall)
         return
     }
     if (game.isDownloaded) return

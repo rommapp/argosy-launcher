@@ -1275,10 +1275,9 @@ class SettingsViewModel @Inject constructor(
 
     fun adjustGripReservePercent(delta: Int) = routeAdjustGripReservePercent(this, delta)
 
-    fun adjustBackgroundBlur(delta: Int) = routeAdjustBackgroundBlur(this, delta)
+    fun adjustHomeArtBlur(delta: Int) = routeAdjustHomeArtBlur(this, delta)
     fun adjustBackgroundSaturation(delta: Int) = routeAdjustBackgroundSaturation(this, delta)
     fun adjustBackgroundOpacity(delta: Int) = routeAdjustBackgroundOpacity(this, delta)
-    fun cycleBackgroundBlur() = routeCycleBackgroundBlur(this)
     fun cycleBackgroundSaturation() = routeCycleBackgroundSaturation(this)
     fun cycleBackgroundOpacity() = routeCycleBackgroundOpacity(this)
 
@@ -1380,6 +1379,7 @@ class SettingsViewModel @Inject constructor(
     fun refreshPlaySessionsFromRomm() = playTimeDelegate.refreshFromRomm(viewModelScope)
     fun setPlayTimeScrub(scrub: PlayTimeScrub, index: Int) = playTimeDelegate.setScrub(scrub, index)
     fun setPlayTimeEngagedFigure(figure: PlayTimeFigure?) = playTimeDelegate.setEngagedFigure(figure)
+    fun setPlayTimeTab(tab: PlayTimeTab) = playTimeDelegate.setTab(tab)
 
     fun scrubPlayTime(scrub: PlayTimeScrub, direction: Int, step: Int = 1) {
         val playTime = _uiState.value.playTime
@@ -1486,25 +1486,17 @@ class SettingsViewModel @Inject constructor(
     fun setStoragePlatformHighlightedCategory(index: Int) =
         storagePlatformGamesDelegate.setHighlightedCategory(index)
 
-    fun onStoragePlatformCoverTap(gameIndex: Int, gameId: Long) {
+    fun setStoragePlatformFocusZone(zone: StoragePlatformFocusZone) =
+        storagePlatformGamesDelegate.setFocusZone(zone)
+
+    fun onStoragePlatformGameTap(gameIndex: Int) {
         setFocusIndex(gameIndex)
-        storagePlatformGamesDelegate.setHighlightedCategory(0)
-        storagePlatformGamesDelegate.requestDeleteConfirm(gameId)
+        storagePlatformGamesDelegate.setFocusZone(StoragePlatformFocusZone.DETAIL)
     }
 
-    fun onStoragePlatformCategoryTap(
-        gameIndex: Int,
-        categoryIndex: Int,
-        gameId: Long,
-        bucket: com.nendo.argosy.domain.usecase.storage.GameStorageBucket
-    ) {
-        setFocusIndex(gameIndex)
-        storagePlatformGamesDelegate.setHighlightedCategory(categoryIndex)
-        if (bucket == com.nendo.argosy.domain.usecase.storage.GameStorageBucket.BASE) {
-            storagePlatformGamesDelegate.requestDeleteConfirm(gameId)
-        } else {
-            storagePlatformGamesDelegate.requestCategoryDeleteConfirm(gameId, bucket)
-        }
+    fun onStoragePlatformDetailTap(stopIndex: Int) {
+        storagePlatformGamesDelegate.setFocusZone(StoragePlatformFocusZone.DETAIL)
+        storagePlatformGamesDelegate.setHighlightedCategory(stopIndex)
     }
 
     fun requestStoragePlatformCategoryDelete(

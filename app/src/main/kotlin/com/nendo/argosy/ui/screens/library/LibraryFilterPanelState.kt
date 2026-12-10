@@ -14,9 +14,15 @@ enum class FilterPanelPress { UP, DOWN, LEFT, RIGHT, CONFIRM, BACK, PAGE_UP, PAG
 sealed interface FilterPanelOutcome {
     data class Moved(val panel: FilterPanelState) : FilterPanelOutcome
     data object Confirm : FilterPanelOutcome
+    data object ClearAll : FilterPanelOutcome
     data object Close : FilterPanelOutcome
 }
 
+/**
+ * The filter drawer's cursor and what it filters. [onClearAll] puts the cursor on the Clear All
+ * row under the categories; it counts only while that row is drawn and the categories hold focus,
+ * which [isClearAllFocused] answers.
+ */
 data class FilterPanelState(
     val activeFilters: ActiveFilters = ActiveFilters(),
     val filterOptions: FilterOptions = FilterOptions(),
@@ -24,10 +30,17 @@ data class FilterPanelState(
     val optionIndex: Int = 0,
     val recentSearches: List<String> = emptyList(),
     val hiddenGameCount: Int = 0,
-    val inOptions: Boolean = false
+    val inOptions: Boolean = false,
+    val onClearAll: Boolean = false
 ) {
     val currentFilterCategory: FilterCategory
         get() = FilterCategory.entries.getOrElse(categoryIndex) { FilterCategory.SOURCE }
+
+    val showsClearAll: Boolean
+        get() = activeFilters.activeCount > 0
+
+    val isClearAllFocused: Boolean
+        get() = onClearAll && !inOptions && showsClearAll
 
     val filterLeadingStops: Int
         get() = if (currentFilterCategory == FilterCategory.SEARCH) 1 else 0
@@ -111,20 +124,29 @@ data class FilterPanelState(
     /**
      * What [press] does to the two-column panel: Up and Down move in the column that holds
      * focus, Right or Confirm enters the options, Left or Back returns to the categories and
-     * then closes.
+     * then closes. Down from the last category reaches Clear All while any filter is on.
      */
-    fun pressed(press: FilterPanelPress): FilterPanelOutcome = if (inOptions) {
-        when (press) {
+    fun pressed(press: FilterPanelPress): FilterPanelOutcome = when {
+        inOptions -> when (press) {
             FilterPanelPress.UP -> FilterPanelOutcome.Moved(movedOption(-1))
             FilterPanelPress.DOWN -> FilterPanelOutcome.Moved(movedOption(1))
             FilterPanelPress.PAGE_UP -> FilterPanelOutcome.Moved(movedOption(-FILTER_OPTION_PAGE))
             FilterPanelPress.PAGE_DOWN -> FilterPanelOutcome.Moved(movedOption(FILTER_OPTION_PAGE))
             FilterPanelPress.CONFIRM -> FilterPanelOutcome.Confirm
-            FilterPanelPress.LEFT, FilterPanelPress.BACK -> FilterPanelOutcome.Moved(copy(inOptions = false))
+            FilterPanelPress.LEFT, FilterPanelPress.BACK ->
+                FilterPanelOutcome.Moved(copy(inOptions = false, onClearAll = false))
             FilterPanelPress.RIGHT -> FilterPanelOutcome.Moved(this)
         }
-    } else {
-        when (press) {
+        isClearAllFocused -> when (press) {
+            FilterPanelPress.UP -> FilterPanelOutcome.Moved(copy(onClearAll = false))
+            FilterPanelPress.CONFIRM -> FilterPanelOutcome.ClearAll
+            FilterPanelPress.LEFT, FilterPanelPress.BACK -> FilterPanelOutcome.Close
+            FilterPanelPress.DOWN,
+            FilterPanelPress.RIGHT,
+            FilterPanelPress.PAGE_UP,
+            FilterPanelPress.PAGE_DOWN -> FilterPanelOutcome.Moved(this)
+        }
+        else -> when (press) {
             FilterPanelPress.UP -> FilterPanelOutcome.Moved(movedCategory(-1))
             FilterPanelPress.DOWN -> FilterPanelOutcome.Moved(movedCategory(1))
             FilterPanelPress.RIGHT, FilterPanelPress.CONFIRM ->
@@ -137,14 +159,18 @@ data class FilterPanelState(
     fun movedCategory(delta: Int): FilterPanelState {
         val categories = availableCategories
         val current = categories.indexOfFirst { it == currentFilterCategory }
+        if (delta > 0 && current == categories.lastIndex && showsClearAll) return copy(onClearAll = true)
         val target = categories.getOrElse((current + delta).coerceIn(0, categories.size - 1)) {
             FilterCategory.SOURCE
         }
         return withCategory(target)
     }
 
-    fun withCategory(category: FilterCategory): FilterPanelState =
-        copy(categoryIndex = FilterCategory.entries.indexOf(category), optionIndex = currentChoiceIn(category))
+    fun withCategory(category: FilterCategory): FilterPanelState = copy(
+        categoryIndex = FilterCategory.entries.indexOf(category),
+        optionIndex = currentChoiceIn(category),
+        onClearAll = false
+    )
 
     private fun currentChoiceIn(category: FilterCategory): Int = when (category) {
         FilterCategory.SORT -> selectedSortIndex

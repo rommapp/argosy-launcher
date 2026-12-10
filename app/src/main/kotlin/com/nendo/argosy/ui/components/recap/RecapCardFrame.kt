@@ -42,7 +42,8 @@ internal fun RecapCardFrame(
     maxWidth: Dp,
     cursor: RecapCursor,
     header: @Composable ColumnScope.() -> Unit,
-    actions: @Composable RowScope.() -> Unit,
+    actions: (@Composable RowScope.() -> Unit)?,
+    headerAction: (@Composable () -> Unit)? = null,
     body: @Composable ColumnScope.() -> Unit
 ) {
     val scrollState = rememberScrollState()
@@ -58,12 +59,16 @@ internal fun RecapCardFrame(
                 .fillMaxWidth()
                 .padding(vertical = Dimens.spacingLg)
         ) {
-            Column(
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = Dimens.spacingLg),
-                content = header
-            )
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
+            ) {
+                Column(modifier = Modifier.weight(1f), content = header)
+                if (headerAction != null) headerAction()
+            }
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -76,15 +81,17 @@ internal fun RecapCardFrame(
                     .verticalScroll(scrollState),
                 content = body
             )
-            Spacer(modifier = Modifier.height(Dimens.spacingLg))
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd, Alignment.End),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = Dimens.spacingLg),
-                content = actions
-            )
+            if (actions != null) {
+                Spacer(modifier = Modifier.height(Dimens.spacingLg))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd, Alignment.End),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = Dimens.spacingLg),
+                    content = actions
+                )
+            }
         }
     }
 }

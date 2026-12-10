@@ -24,6 +24,27 @@ data class SyncMonitorRow(
     val error: String? = null
 )
 
+data class SyncMonitorFocus(val onHeader: Boolean, val index: Int)
+
+internal fun stepSyncMonitorFocus(current: SyncMonitorFocus, rowCount: Int, delta: Int): SyncMonitorFocus = when {
+    rowCount <= 0 -> current
+    current.onHeader -> if (delta > 0) current.copy(onHeader = false) else current
+    delta < 0 && current.index == 0 -> current.copy(onHeader = true)
+    else -> current.copy(index = (current.index + delta).coerceIn(0, rowCount - 1))
+}
+
+enum class SyncMonitorRowLine { GAMES, GAMES_WITH_NEW, WAITING, PROGRESS, STARTING, FAILED }
+
+internal fun syncMonitorRowLine(row: SyncMonitorRow): SyncMonitorRowLine = when {
+    !row.syncEnabled -> SyncMonitorRowLine.GAMES
+    row.state == PlatformSyncState.QUEUED -> SyncMonitorRowLine.WAITING
+    row.state == PlatformSyncState.SYNCING && row.gamesTotal > 0 -> SyncMonitorRowLine.PROGRESS
+    row.state == PlatformSyncState.SYNCING -> SyncMonitorRowLine.STARTING
+    row.state == PlatformSyncState.FAILED -> SyncMonitorRowLine.FAILED
+    row.state == PlatformSyncState.DONE && row.added > 0 -> SyncMonitorRowLine.GAMES_WITH_NEW
+    else -> SyncMonitorRowLine.GAMES
+}
+
 /**
  * [followActive] tracks the syncing row on its own until the user moves, at which point their
  * choice of row outranks it. Landing back on the active row hands following back, so the mode is
@@ -37,10 +58,23 @@ data class SyncMonitorUiState(
     val enabledRows: List<SyncMonitorRow> = emptyList(),
     val disabledRows: List<SyncMonitorRow> = emptyList(),
     val focusedIndex: Int = 0,
+    val headerFocused: Boolean = false,
     val followActive: Boolean = true,
     val lastSyncedAt: Instant? = null
 ) {
     val rows: List<SyncMonitorRow> get() = enabledRows + disabledRows
+
+    /**
+     * Whether the header's Sync Everything button holds focus. With no rows it is the only
+     * stop, so it holds focus without being chosen.
+     */
+    val isHeaderFocused: Boolean get() = headerFocused || rows.isEmpty()
+
+    /**
+     * The lazy list index of the focused row, past the header item of the disabled group.
+     */
+    val focusedListIndex: Int
+        get() = if (focusedIndex >= enabledRows.size && disabledRows.isNotEmpty()) focusedIndex + 1 else focusedIndex
 
     val activeIndex: Int
         get() = rows.indexOfFirst { it.state == PlatformSyncState.SYNCING }

@@ -1,8 +1,8 @@
 package com.nendo.argosy.ui.screens.settings.sections
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -10,11 +10,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Cached
 import androidx.compose.material.icons.filled.CloudQueue
+import androidx.compose.material.icons.filled.DeleteForever
+import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Image
@@ -25,7 +25,6 @@ import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.outlined.LibraryMusic
 import androidx.compose.material.icons.outlined.Movie
 import androidx.compose.material.icons.outlined.MusicNote
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -33,7 +32,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -48,20 +46,21 @@ import com.nendo.argosy.ui.components.ActionPreference
 import com.nendo.argosy.ui.components.CategoryTile
 import com.nendo.argosy.ui.components.CyclePreference
 import com.nendo.argosy.ui.components.InfoPreference
+import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.ListSection
 import com.nendo.argosy.ui.components.SliderPreference
 import com.nendo.argosy.ui.components.SwitchPreference
-import androidx.compose.material3.MaterialTheme
+import com.nendo.argosy.ui.common.ChartPalette
+import com.nendo.argosy.ui.components.StorageChartSlot
 import com.nendo.argosy.ui.components.VolumeMeterCategory
 import com.nendo.argosy.ui.dualscreen.BreakdownRow
 import com.nendo.argosy.ui.dualscreen.PresentOnCompanion
 import com.nendo.argosy.ui.dualscreen.PresentationSlot
 import com.nendo.argosy.ui.dualscreen.SlotOwner
 import com.nendo.argosy.ui.components.VolumeMeterHero
+import com.nendo.argosy.ui.components.storageChartColor
 import com.nendo.argosy.ui.components.storageComputedLabel
-import com.nendo.argosy.ui.components.volumeMeterCategoryColors
-import com.nendo.argosy.ui.primitives.FocusIndicators
-import com.nendo.argosy.ui.primitives.argosyFocusIndicators
+import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.screens.settings.ConnectionStatus
 import com.nendo.argosy.ui.screens.settings.SettingsSection
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
@@ -73,8 +72,8 @@ import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.screens.settings.search.SearchableSetting
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.util.clickableNoFocus
-import com.nendo.argosy.ui.util.pressScale
 import com.nendo.argosy.util.formatBytes
 
 internal data class StorageLayoutState(
@@ -152,8 +151,12 @@ internal sealed class StorageItem(
         R.string.settings_storage_remote_installs_title,
         { !it.remoteInstallsLocked }
     )
-    data object RemoteInstallsLocked :
-        StorageItem("remoteInstallsLocked", "downloads", { it.remoteInstallsLocked })
+    data object RemoteInstallsLocked : Row(
+        "remoteInstallsLocked",
+        "downloads",
+        R.string.settings_storage_remote_installs_title,
+        { it.remoteInstallsLocked }
+    )
     data object AutoStartDownloads :
         Row("autoStartDownloads", "downloads", R.string.settings_storage_auto_start_title)
     data object Threshold : Row("threshold", "downloads", R.string.settings_storage_threshold_title)
@@ -179,7 +182,7 @@ internal sealed class StorageItem(
 
         val ALL: List<StorageItem>
             get() = listOf(
-                VolumeHero, RecomputeRow, GamesTile, MediaTile, MusicTile, CachesTile, SteamTile,
+                RecomputeRow, VolumeHero, GamesTile, MediaTile, MusicTile, CachesTile, SteamTile,
                 LocationsSpacer, LocationsHeader,
                 GlobalRomPath, ImageCache, MusicLocation, BiosFolder, BuiltinSavePath, BuiltinStatePath,
                 DownloadsSpacer, DownloadsHeader, MaxDownloads, RemoteInstalls, RemoteInstallsLocked,
@@ -304,51 +307,39 @@ internal fun RecomputeRow(
     isRefreshing: Boolean,
     isFocused: Boolean,
     onRefresh: () -> Unit,
-    onDeepRescan: () -> Unit
+    onDeepRescan: () -> Unit,
+    total: String? = null,
+    glyph: InputButton? = null
 ) {
     val theme = LocalArgosyTheme.current
-    val interaction = remember { MutableInteractionSource() }
-    val shape = RoundedCornerShape(Dimens.radiusControl)
+    val type = LocalArgosyType.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .pressScale(interaction)
-            .argosyFocusIndicators(
-                focused = isFocused,
-                indicators = FocusIndicators.ListRow,
-                tint = theme.accent,
-                shape = shape
-            )
-            .clip(shape)
             .clickableNoFocus(
-                interactionSource = interaction,
                 onClick = { if (!isRefreshing) onRefresh() },
                 onLongClick = { if (!isRefreshing) onDeepRescan() }
             )
-            .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm),
-        verticalAlignment = Alignment.CenterVertically
+            .padding(horizontal = Dimens.spacingSm),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
     ) {
+        Column(modifier = Modifier.weight(1f)) {
+            if (total != null) {
+                Text(text = total, style = type.sectionTitle, color = theme.textPrimary, maxLines = 1)
+            }
+            Text(text = label, style = type.fact, color = theme.textSecondary, maxLines = 1)
+        }
         if (isRefreshing) {
             BusyIndicator(modifier = Modifier.size(Dimens.iconSm), tint = theme.textFaint)
-        } else {
-            Icon(
-                imageVector = Icons.Default.Refresh,
-                contentDescription = null,
-                tint = theme.textSecondary,
-                modifier = Modifier.size(Dimens.iconSm)
-            )
         }
-        Spacer(modifier = Modifier.width(Dimens.spacingSm))
-        Text(
-            text = stringResource(R.string.settings_storage_recompute_title),
-            style = MaterialTheme.typography.bodyMedium,
-            color = theme.textPrimary,
-            modifier = Modifier.weight(1f)
-        )
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodySmall,
-            color = theme.textFaint
+        ActionButton(
+            label = stringResource(R.string.settings_storage_recompute_title),
+            icon = Icons.Default.Refresh,
+            glyph = glyph,
+            focused = isFocused,
+            enabled = !isRefreshing,
+            onClick = onRefresh
         )
     }
 }
@@ -406,10 +397,10 @@ fun StorageSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
         snapshot?.gamesPerPlatform?.takeIf { it.isNotEmpty() }?.sumOf { it.downloadedCount }
             ?: storage.downloadedGamesCount
     }
-    val primary = MaterialTheme.colorScheme.primary
-    val secondary = MaterialTheme.colorScheme.primary
-    val categoryColors = remember(primary, secondary) {
-        volumeMeterCategoryColors(primary, secondary, 6)
+    val isDark = LocalArgosyTheme.current.isDark
+    val categoryColors = remember(isDark) {
+        val series = ChartPalette.series(isDark)
+        StorageChartSlot.entries.associateWith { storageChartColor(series, it) }
     }
     val appsVisible = appsBytes > 0L
     val heroCategories = remember(
@@ -424,14 +415,14 @@ fun StorageSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
         buildList {
             add(VolumeMeterCategory(
                 label = context.getString(R.string.settings_storage_meter_games),
-                color = categoryColors[0],
+                color = categoryColors.getValue(StorageChartSlot.GAMES),
                 bytes = gamesBytes,
                 perVolume = groupPerVolume(snapshot, setOf(StorageCategory.GAMES))
             ))
             if (mediaVisible) {
                 add(VolumeMeterCategory(
                     label = context.getString(R.string.settings_storage_meter_media),
-                    color = categoryColors[5],
+                    color = categoryColors.getValue(StorageChartSlot.MEDIA),
                     bytes = mediaBytes,
                     perVolume = groupPerVolume(snapshot, setOf(StorageCategory.MEDIA))
                 ))
@@ -439,7 +430,7 @@ fun StorageSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
             if (steamVisible) {
                 add(VolumeMeterCategory(
                     label = context.getString(R.string.settings_storage_meter_steam),
-                    color = categoryColors[1],
+                    color = categoryColors.getValue(StorageChartSlot.STEAM),
                     bytes = steamBytes,
                     perVolume = groupPerVolume(snapshot, setOf(StorageCategory.STEAM))
                 ))
@@ -447,20 +438,20 @@ fun StorageSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
             if (appsVisible) {
                 add(VolumeMeterCategory(
                     label = context.getString(R.string.settings_storage_meter_apps),
-                    color = categoryColors[2],
+                    color = categoryColors.getValue(StorageChartSlot.APPS),
                     bytes = appsBytes,
                     perVolume = groupPerVolume(snapshot, setOf(StorageCategory.ANDROID_APPS))
                 ))
             }
             add(VolumeMeterCategory(
                 label = context.getString(R.string.settings_storage_meter_caches),
-                color = categoryColors[3],
+                color = categoryColors.getValue(StorageChartSlot.CACHES),
                 bytes = cachesBytes,
                 perVolume = groupPerVolume(snapshot, CACHES_CATEGORIES)
             ))
             add(VolumeMeterCategory(
                 label = context.getString(R.string.settings_storage_meter_music),
-                color = categoryColors[4],
+                color = categoryColors.getValue(StorageChartSlot.MUSIC),
                 bytes = musicBytes,
                 perVolume = groupPerVolume(snapshot, setOf(StorageCategory.MUSIC))
             ))
@@ -490,14 +481,14 @@ fun StorageSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
     ) { item ->
         when (item) {
-            is StorageItem.Header -> GroupHeader(stringResource(item.titleRes))
+            is StorageItem.Header -> GroupHeader(stringResource(item.titleRes), ruled = true)
 
             is StorageItem.SectionSpacer -> Spacer(modifier = Modifier.height(Dimens.spacingMd))
 
             StorageItem.VolumeHero -> VolumeMeterHero(
                 volumes = attribution.volumes,
                 categories = heroCategories,
-                modifier = Modifier.padding(bottom = Dimens.spacingSm)
+                modifier = Modifier.padding(horizontal = Dimens.spacingSm).padding(bottom = Dimens.spacingSm)
             )
 
             is StorageItem.RecomputeRow -> RecomputeRow(
@@ -505,7 +496,12 @@ fun StorageSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                 isRefreshing = attribution.isRefreshing,
                 isFocused = isFocused(item),
                 onRefresh = { viewModel.refreshStorageAttribution() },
-                onDeepRescan = { viewModel.refreshStorageAttribution(deep = true) }
+                onDeepRescan = { viewModel.refreshStorageAttribution(deep = true) },
+                glyph = InputButton.X,
+                total = stringResource(
+                    R.string.settings_storage_total_used,
+                    formatBytes(attribution.volumes.sumOf { (it.totalBytes - it.availableBytes).coerceAtLeast(0L) })
+                )
             )
 
             is StorageItem.GamesTile -> CategoryTile(
@@ -669,14 +665,14 @@ fun StorageSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                 onAdjust = { viewModel.adjustMaxConcurrentDownloads(it) }
             )
 
-            StorageItem.RemoteInstallsLocked -> InfoPreference(
-                title = stringResource(R.string.settings_storage_remote_installs_title),
+            is StorageItem.RemoteInstallsLocked -> InfoPreference(
+                title = stringResource(item.labelRes),
                 value = stringResource(R.string.settings_storage_remote_installs_locked_value),
                 subtitle = stringResource(
                     R.string.settings_storage_remote_installs_locked_subtitle,
                     RomMCapabilities.DEVICE_INSTALL_MIN_VERSION
                 ),
-                isFocused = false
+                isFocused = isFocused(item)
             )
 
             is StorageItem.RemoteInstalls -> SwitchPreference(
@@ -742,6 +738,7 @@ fun StorageSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
             is StorageItem.ResetLibrary -> {
                 val isPurging = storage.isPurgingAll
                 ActionPreference(
+                    icon = Icons.Default.DeleteSweep,
                     title = stringResource(item.labelRes),
                     subtitle = if (isPurging) {
                         stringResource(R.string.settings_storage_reset_library_busy)
@@ -756,6 +753,7 @@ fun StorageSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
             }
 
             is StorageItem.HardReset -> ActionPreference(
+                icon = Icons.Default.DeleteForever,
                 title = stringResource(item.labelRes),
                 subtitle = if (storage.isHardResetting) {
                     stringResource(R.string.settings_storage_hard_reset_busy)

@@ -1,14 +1,11 @@
 package com.nendo.argosy.libretro.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
@@ -16,8 +13,10 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import com.nendo.argosy.ui.primitives.OverlayPanel
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.overlayDim
 import com.nendo.argosy.R
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.libretro.shader.ShaderChainManager
@@ -38,9 +37,7 @@ fun InGameShaderChainScreen(
     manager: ShaderChainManager,
     onDismiss: () -> Unit
 ): InputHandler {
-    val isDarkTheme = isSystemInDarkTheme()
-    val overlayColor = if (isDarkTheme) Color.Black.copy(alpha = 0.7f)
-                       else Color.White.copy(alpha = 0.5f)
+    val overlayColor = overlayDim(LocalArgosyTheme.current.isDark, opensOverModal = false)
 
     val currentOnDismiss = rememberUpdatedState(onDismiss)
     val pickerFooter = remember { FooterHostController() }
@@ -136,13 +133,12 @@ fun InGameShaderChainScreen(
             .focusProperties { canFocus = false },
         contentAlignment = Alignment.Center
     ) {
-        Surface(
+        OverlayPanel(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(Dimens.spacingLg)
                 .focusProperties { canFocus = false },
-            shape = RoundedCornerShape(Dimens.radiusContainer),
-            color = MaterialTheme.colorScheme.surface
+            shape = RoundedCornerShape(Dimens.radiusContainer)
         ) {
             Column(
                 modifier = Modifier

@@ -1,28 +1,18 @@
 package com.nendo.argosy.ui.common.savechannel
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
@@ -31,8 +21,20 @@ import com.nendo.argosy.ui.common.ScreenshotImage
 import com.nendo.argosy.ui.common.displayName
 import com.nendo.argosy.ui.common.sizeFormatted
 import com.nendo.argosy.ui.common.slotLabel
+import com.nendo.argosy.ui.primitives.rowFrameModifier
+import com.nendo.argosy.ui.primitives.rowGap
+import com.nendo.argosy.ui.primitives.rowLabelColor
+import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
+import com.nendo.argosy.ui.theme.generated.DimensionTokens
 import com.nendo.argosy.util.formatSaveTimestamp
 import java.io.File
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+
+private const val STATE_THUMB_ASPECT = 4f / 3f
 
 @Composable
 fun StateSlotRow(
@@ -43,103 +45,89 @@ fun StateSlotRow(
     clickModifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     val isEmpty = entry.localCacheId == null && entry.serverStateId == null
-    val textAlpha = if (isEmpty) 0.45f else 1f
+    val thumbShape = RoundedCornerShape(Dimens.radiusSmall)
 
     Row(
         modifier = modifier
-            .fillMaxWidth()
-            .saveRowFocus(isSelected)
             .then(clickModifier)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+            .then(rowFrameModifier(focused = isSelected, minHeight = Dimens.menuRowHeightLg)),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
+        horizontalArrangement = Arrangement.spacedBy(rowGap)
     ) {
-        val screenshotFile = entry.screenshotPath?.let { File(it) }
-            ?.takeIf { it.exists() }
+        val screenshotFile = entry.screenshotPath?.let { File(it) }?.takeIf { it.exists() }
 
         Box(
             modifier = Modifier
-                .size(width = 64.dp, height = 48.dp)
-                .clip(RoundedCornerShape(4.dp))
-                .background(MaterialTheme.colorScheme.surfaceVariant),
+                .width(DimensionTokens.Layout.saveHistoryThumbWidth.dp)
+                .aspectRatio(STATE_THUMB_ASPECT)
+                .clip(thumbShape)
+                .background(theme.surfaceSunken),
             contentAlignment = Alignment.Center
         ) {
             if (screenshotFile != null) {
                 ScreenshotImage(
                     model = screenshotFile,
                     contentDescription = entry.displayName(context),
-                    modifier = Modifier
-                        .size(width = 64.dp, height = 48.dp)
+                    modifier = Modifier.fillMaxSize()
                 )
             } else {
-                Text(
-                    text = entry.slotLabel(context),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                        .copy(alpha = 0.5f)
-                )
+                Text(text = entry.slotLabel(context), style = type.caption, color = theme.textFaint)
             }
         }
 
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = entry.displayName(context),
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onSurface
-                    .copy(alpha = textAlpha),
+                style = type.row,
+                color = if (isEmpty) theme.textDisabled else rowLabelColor(isSelected),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            if (!isEmpty) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
+            if (isEmpty) {
+                Text(
+                    text = stringResource(R.string.ui_state_slot_row_empty),
+                    style = type.fact,
+                    color = theme.textDisabled,
+                    maxLines = 1
+                )
+            } else {
+                Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {
                     Text(
-                        text = formatSaveTimestamp(
-                            context,
-                            entry.timestamp.toEpochMilli()
-                        ),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        text = formatSaveTimestamp(context, entry.timestamp.toEpochMilli()),
+                        style = type.fact,
+                        color = theme.textSecondary,
+                        maxLines = 1
                     )
                     Text(
                         text = entry.sizeFormatted(context),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        style = type.fact,
+                        color = theme.textSecondary,
+                        maxLines = 1
                     )
                 }
-            } else {
-                Text(
-                    text = stringResource(R.string.ui_state_slot_row_empty),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                        .copy(alpha = 0.5f)
-                )
             }
         }
 
         if (!isEmpty) {
-            val syncLabel = when (entry.syncStatus) {
-                UnifiedStateEntry.SyncStatus.SYNCED ->
-                    stringResource(R.string.ui_state_slot_row_tag_synced)
-                UnifiedStateEntry.SyncStatus.PENDING_UPLOAD ->
-                    stringResource(R.string.ui_state_slot_row_tag_pending)
-                UnifiedStateEntry.SyncStatus.SERVER_ONLY ->
-                    stringResource(R.string.ui_state_slot_row_tag_server)
-                UnifiedStateEntry.SyncStatus.LOCAL_ONLY ->
-                    stringResource(R.string.ui_state_slot_row_tag_local)
-            }
-            val syncColor = when (entry.syncStatus) {
-                UnifiedStateEntry.SyncStatus.SYNCED -> Color(0xFF4CAF50)
-                else -> MaterialTheme.colorScheme.onSurfaceVariant
-            }
             Text(
-                text = syncLabel,
-                style = MaterialTheme.typography.labelSmall,
-                color = syncColor
+                text = stringResource(
+                    when (entry.syncStatus) {
+                        UnifiedStateEntry.SyncStatus.SYNCED -> R.string.ui_state_slot_row_tag_synced
+                        UnifiedStateEntry.SyncStatus.PENDING_UPLOAD -> R.string.ui_state_slot_row_tag_pending
+                        UnifiedStateEntry.SyncStatus.SERVER_ONLY -> R.string.ui_state_slot_row_tag_server
+                        UnifiedStateEntry.SyncStatus.LOCAL_ONLY -> R.string.ui_state_slot_row_tag_local
+                    }
+                ),
+                style = type.caption,
+                color = if (entry.syncStatus == UnifiedStateEntry.SyncStatus.SYNCED) {
+                    theme.statusGood
+                } else {
+                    theme.textSecondary
+                },
+                maxLines = 1
             )
         }
     }

@@ -1,42 +1,31 @@
 package com.nendo.argosy.ui.components
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
+import android.content.Context
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.PhoneAndroid
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import android.content.Context
 import com.nendo.argosy.R
 import com.nendo.argosy.data.sync.ConflictInfo
 import com.nendo.argosy.domain.model.SnapshotConflictChoice
 import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.ui.common.subtitleRes
-import com.nendo.argosy.ui.primitives.FocusIndicators
-import com.nendo.argosy.ui.primitives.argosyFocusIndicators
+import com.nendo.argosy.ui.primitives.ArgosyRow
+import com.nendo.argosy.ui.primitives.RowIcon
+import com.nendo.argosy.ui.primitives.RowText
+import com.nendo.argosy.ui.primitives.rowValueColor
 import com.nendo.argosy.ui.theme.Dimens
-import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.util.clickableNoFocus
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import java.time.Duration
 import java.time.Instant
 
@@ -56,45 +45,27 @@ fun BackgroundSyncConflictDialog(
     val localIsNewer = conflictInfo.localTimestamp.isAfter(conflictInfo.serverTimestamp)
 
     Modal(
-        title = stringResource(R.string.ui_background_conflict_title),
-        baseWidth = 400.dp,
+        baseWidth = Dimens.modalWidth,
         onDismiss = onSkip,
         titleContent = {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Bottom
-            ) {
-                GameTitle(
-                    title = conflictInfo.gameName,
-                    titleStyle = MaterialTheme.typography.titleMedium,
-                    titleColor = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.weight(1f)
-                )
-                Spacer(modifier = Modifier.width(Dimens.spacingMd))
-                Text(
-                    text = conflictInfo.channelName
-                        ?: stringResource(R.string.ui_background_conflict_default_slot),
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
-                )
-            }
+            ConflictHeading(
+                gameName = conflictInfo.gameName,
+                channel = conflictInfo.channelName
+                    ?: stringResource(R.string.ui_background_conflict_default_slot)
+            )
         }
     ) {
-        Text(
-            text = if (conflictInfo.isHashConflict) {
+        ConflictMessage(
+            if (conflictInfo.isHashConflict) {
                 stringResource(R.string.ui_background_conflict_message_local_changed)
             } else {
                 stringResource(R.string.ui_background_conflict_message_server_newer)
-            },
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            }
         )
 
         Spacer(modifier = Modifier.height(Dimens.spacingMd))
 
-        if (snapshotConflict) Column(verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)) {
+        if (snapshotConflict) Column {
             SnapshotConflictChoice.entries.forEachIndexed { index, choice ->
                 ConflictChoiceRow(
                     label = stringResource(choice.labelRes),
@@ -107,9 +78,10 @@ fun BackgroundSyncConflictDialog(
                 label = stringResource(R.string.ui_background_conflict_choice_skip),
                 subtitle = stringResource(R.string.ui_background_conflict_choice_skip_subtitle),
                 isFocused = focusIndex == SnapshotConflictChoice.entries.size,
-                onClick = onSkip
+                onClick = onSkip,
+                icon = Icons.AutoMirrored.Filled.ArrowForward
             )
-        } else Column(verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)) {
+        } else Column {
             ConflictChoiceRow(
                 icon = Icons.Default.PhoneAndroid,
                 label = stringResource(R.string.ui_background_conflict_choice_local),
@@ -128,6 +100,7 @@ fun BackgroundSyncConflictDialog(
                 onClick = onKeepServer
             )
             ConflictChoiceRow(
+                icon = Icons.AutoMirrored.Filled.ArrowForward,
                 label = stringResource(R.string.ui_background_conflict_choice_skip),
                 subtitle = stringResource(R.string.ui_background_conflict_choice_skip_subtitle),
                 isFocused = focusIndex == 2,
@@ -147,63 +120,23 @@ internal fun ConflictChoiceRow(
     timestamp: String? = null,
     isNewer: Boolean = false
 ) {
-    val theme = LocalArgosyTheme.current
-    val shape = RoundedCornerShape(Dimens.radiusControl)
-    val labelColor = when {
-        isFocused -> theme.focusLabel
-        isNewer -> theme.accentInk
-        else -> MaterialTheme.colorScheme.onSurface
-    }
-    val metaColor = when {
-        isFocused -> theme.focusLabel.copy(alpha = 0.65f)
-        isNewer -> theme.accentInk
-        else -> MaterialTheme.colorScheme.onSurfaceVariant
-    }
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .argosyFocusIndicators(
-                focused = isFocused,
-                indicators = FocusIndicators.NavRow,
-                shape = shape
-            )
-            .clip(shape)
-            .background(MaterialTheme.colorScheme.surfaceVariant)
-            .clickableNoFocus(onClick = onClick)
-            .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm),
-        verticalAlignment = Alignment.CenterVertically
+    val type = LocalArgosyType.current
+    ArgosyRow(
+        focused = isFocused,
+        minHeight = if (subtitle != null) Dimens.menuRowHeightLg else Dimens.menuRowHeight,
+        onClick = onClick
     ) {
-        if (icon != null) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = labelColor,
-                modifier = Modifier.size(Dimens.iconMd)
-            )
-            Spacer(modifier = Modifier.width(Dimens.spacingSm))
-        }
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = if (isNewer) FontWeight.Bold else FontWeight.Normal,
-                color = labelColor
-            )
-            if (subtitle != null) {
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = metaColor
-                )
-            }
-        }
+        if (icon != null) RowIcon(icon = icon, focused = isFocused, size = Dimens.iconSm)
+        RowText(
+            label = label,
+            supporting = subtitle,
+            focused = isFocused,
+            labelStyle = if (isNewer) type.row.copy(fontWeight = FontWeight.Bold) else type.row,
+            supportingStyle = type.caption,
+            modifier = Modifier.weight(1f)
+        )
         if (timestamp != null) {
-            Text(
-                text = timestamp,
-                style = MaterialTheme.typography.bodySmall,
-                color = metaColor
-            )
+            Text(text = timestamp, style = type.fact, color = rowValueColor(isFocused), maxLines = 1)
         }
     }
 }

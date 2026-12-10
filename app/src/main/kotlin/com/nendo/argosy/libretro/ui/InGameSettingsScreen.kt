@@ -8,7 +8,6 @@ import com.nendo.argosy.libretro.coreoptions.CoreControlDef
 import com.nendo.argosy.data.local.entity.HotkeyEntity
 import com.nendo.argosy.data.repository.ControllerInfo
 import com.nendo.argosy.data.repository.InputSource
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,18 +17,17 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Gamepad
 import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.SortByAlpha
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -42,14 +40,26 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
+import com.nendo.argosy.data.local.entity.SelectAsBackMode
 import com.nendo.argosy.ui.components.CyclePreference
+import com.nendo.argosy.ui.components.FocusedScroll
+import com.nendo.argosy.ui.components.Modal
 import com.nendo.argosy.ui.components.NavigationPreference
+import com.nendo.argosy.ui.primitives.ArgosyRow
+import com.nendo.argosy.ui.primitives.EnumForm
+import com.nendo.argosy.ui.primitives.GroupHeader
+import com.nendo.argosy.ui.primitives.IconActionButton
+import com.nendo.argosy.ui.primitives.OptionItem
+import com.nendo.argosy.ui.primitives.RowText
+import com.nendo.argosy.ui.primitives.StepperControl
+import com.nendo.argosy.ui.primitives.enumForm
+import com.nendo.argosy.ui.primitives.rowFrameModifier
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.components.SectionFocusedScroll
 import com.nendo.argosy.ui.components.SwitchPreference
 import com.nendo.argosy.ui.screens.settings.CoreOptionViewItem
@@ -79,7 +89,6 @@ import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.data.preferences.GripReserveMode
 import com.nendo.argosy.ui.theme.GRIP_RESERVE_DEFAULT_PERCENT
-import com.nendo.argosy.ui.util.touchOnly
 import com.nendo.argosy.ui.util.scrollEdgeFade
 
 
@@ -302,6 +311,16 @@ private fun hudSwitchAction(item: InGameHudItem, enabled: Boolean): InGameContro
     InGameHudItem.LAST_SAVE -> InGameControlsAction.SetHudShowLastSave(enabled)
 }
 
+internal data class InGameOptionList(
+    val title: String,
+    val options: List<String>,
+    val selectedIndex: Int,
+    val onSelect: (Int) -> Unit
+)
+
+internal fun controllerTypeForm(port: ControllerPortOption): EnumForm? =
+    if (port.options.size < 2) null else enumForm(port.options)
+
 internal data class InGameControlsVisibility(
     val hasAnalogStick: Boolean,
     val hasRumble: Boolean,
@@ -356,6 +375,9 @@ fun InGameSettingsScreen(
     var showInputMappingModal by remember { mutableStateOf(false) }
     var showHotkeysModal by remember { mutableStateOf(false) }
     var showGripSettingsModal by remember { mutableStateOf(false) }
+    var stripFocused by remember { mutableStateOf(false) }
+    var optionList by remember { mutableStateOf<InGameOptionList?>(null) }
+    var optionListFocus by remember { mutableIntStateOf(0) }
 
     val currentOnDismiss = rememberUpdatedState(onDismiss)
     val currentControlsState = rememberUpdatedState(controlsState)
@@ -367,6 +389,16 @@ fun InGameSettingsScreen(
     val currentPerGameSupported = rememberUpdatedState(perGameSettingsSupported)
     val currentPerGameEnabled = rememberUpdatedState(perGameSettingsEnabled)
     val currentOnTogglePerGame = rememberUpdatedState(onTogglePerGameSettings)
+    val controllerTypeTitles = controlsState.controllerPorts.associate { port ->
+        port.port to stringResource(R.string.ingame_settings_controller_type_title, port.port + 1)
+    }
+    val currentControllerTypeTitles = rememberUpdatedState(controllerTypeTitles)
+    val hudCornerTitle = stringResource(R.string.ingame_settings_hud_corner_title)
+    val hudCornerLabels = HudCorner.entries.map { stringResource(it.labelRes) }
+    val currentHudCornerLabels = rememberUpdatedState(hudCornerLabels)
+    val selectAsBackTitle = stringResource(R.string.ingame_settings_select_as_back_title)
+    val selectAsBackLabels = SelectAsBackMode.entries.map { stringResource(it.labelRes) }
+    val currentSelectAsBackLabels = rememberUpdatedState(selectAsBackLabels)
 
     val selectablePorts = remember(controlsState.controllerPorts) {
         controlsState.controllerPorts.mapTo(mutableSetOf()) { it.port }
@@ -429,10 +461,35 @@ fun InGameSettingsScreen(
             null
         }
 
+    fun hudCornerList(): InGameOptionList = InGameOptionList(
+        title = hudCornerTitle,
+        options = currentHudCornerLabels.value,
+        selectedIndex = hudCornerFromStored(currentControlsState.value.hudCorner).ordinal,
+        onSelect = { currentOnControlsAction.value(InGameControlsAction.SetHudCorner(HudCorner.entries[it])) }
+    )
+
+    fun selectAsBackList(): InGameOptionList = InGameOptionList(
+        title = selectAsBackTitle,
+        options = currentSelectAsBackLabels.value,
+        selectedIndex = SelectAsBackMode.entries.indexOf(currentControlsState.value.selectAsBack),
+        onSelect = { currentOnControlsAction.value(InGameControlsAction.SetSelectAsBack(SelectAsBackMode.entries[it])) }
+    )
+
+    fun listFormAdjust(direction: Int): InputResult =
+        if (direction < 0) InputResult.UNHANDLED else InputResult.handled(SoundType.SILENT)
+
     fun handleHudConfirm(item: InGameHudItem): InputResult {
         val action = currentOnControlsAction.value
         val enabled = hudSwitchValue(item, currentControlsState.value)
-            ?: return InputResult.handled(SoundType.SILENT)
+        if (enabled == null) {
+            if (enumForm(currentHudCornerLabels.value) != EnumForm.List) {
+                return InputResult.handled(SoundType.SILENT)
+            }
+            val list = hudCornerList()
+            optionListFocus = list.selectedIndex
+            optionList = list
+            return InputResult.HANDLED
+        }
         hudSwitchAction(item, !enabled)?.let { action(it) }
         return InputResult.HANDLED
     }
@@ -441,6 +498,7 @@ fun InGameSettingsScreen(
         val action = currentOnControlsAction.value
         val state = currentControlsState.value
         if (hudSwitchValue(item, state) != null) return InputResult.handled(SoundType.SILENT)
+        if (enumForm(currentHudCornerLabels.value) == EnumForm.List) return listFormAdjust(direction)
         return stepOption(HudCorner.entries, hudCornerFromStored(state.hudCorner), direction) {
             action(InGameControlsAction.SetHudCorner(it))
         }
@@ -449,19 +507,91 @@ fun InGameSettingsScreen(
     fun isTabEnabled(tab: InGameSettingsTab): Boolean =
         tab != InGameSettingsTab.CORE_OPTIONS || currentCoreOptionsSupported.value
 
-    fun coreOptionKeyAt(index: Int): String? {
-        val offset = if (currentPerGameSupported.value) 1 else 0
-        if (offset == 1 && index == 0) return null
-        return currentCoreOptions.value.getOrNull(index - offset)?.key
-    }
-
     fun openControllerOrder() {
         currentOnControlsAction.value(InGameControlsAction.ShowControllerOrder)
+    }
+
+    fun openOptionList(list: InGameOptionList) {
+        optionListFocus = list.selectedIndex.coerceIn(0, list.options.lastIndex.coerceAtLeast(0))
+        optionList = list
+    }
+
+    fun handleOptionList(move: Int = 0, confirm: Boolean = false, back: Boolean = false): InputResult {
+        val open = optionList ?: return InputResult.HANDLED
+        when {
+            back -> optionList = null
+            confirm -> {
+                optionList = null
+                open.onSelect(optionListFocus)
+            }
+            move != 0 && open.options.isNotEmpty() ->
+                optionListFocus = (optionListFocus + move).mod(open.options.size)
+        }
+        return InputResult.HANDLED
+    }
+
+    fun coreOptionAt(index: Int): CoreOptionViewItem? {
+        val offset = if (currentPerGameSupported.value) 1 else 0
+        if (offset == 1 && index == 0) return null
+        return currentCoreOptions.value.getOrNull(index - offset)
+    }
+
+    fun openCoreOptionList(option: CoreOptionViewItem) {
+        val currentIndex = option.currentValueIndex()
+        openOptionList(
+            InGameOptionList(
+                title = option.displayName,
+                options = option.pickLabels(),
+                selectedIndex = currentIndex,
+                onSelect = { currentOnCoreOptionCycle.value(option.key, it - currentIndex) }
+            )
+        )
+    }
+
+    fun stepCoreOption(direction: Int): InputResult {
+        val option = coreOptionAt(focusedIndex) ?: return InputResult.UNHANDLED
+        if (coreOptionForm(option) != EnumForm.Pill) return InputResult.UNHANDLED
+        val target = option.currentValueIndex() + direction
+        if (target !in option.values.indices) return InputResult.handled(SoundType.BOUNDARY)
+        currentOnCoreOptionCycle.value(option.key, direction)
+        return InputResult.HANDLED
+    }
+
+    fun controllerPortAt(item: InGameControlsItem.ControllerType): ControllerPortOption? =
+        currentControlsState.value.controllerPorts.firstOrNull { it.port == item.port }
+
+    fun openControllerTypeList(port: ControllerPortOption, title: String) {
+        openOptionList(
+            InGameOptionList(
+                title = title,
+                options = port.options,
+                selectedIndex = port.selectedIndex,
+                onSelect = {
+                    currentOnControlsAction.value(InGameControlsAction.SelectControllerType(port.port, it))
+                }
+            )
+        )
+    }
+
+    fun switchTabBounded(direction: Int): Boolean {
+        val tabs = InGameSettingsTab.entries
+        var index = tabs.indexOf(currentTab) + direction
+        while (index in tabs.indices) {
+            if (isTabEnabled(tabs[index])) {
+                currentTab = tabs[index]
+                focusedIndex = 0
+                return true
+            }
+            index += direction
+        }
+        return false
     }
 
     fun cycleControlsItem(direction: Int): Boolean {
         return when (val item = controlsLayout.itemAtFocusIndex(focusedIndex, controlsVisibility)) {
             is InGameControlsItem.ControllerType -> {
+                val port = controllerPortAt(item)
+                if (port == null || controllerTypeForm(port) != EnumForm.Pill) return false
                 currentOnControlsAction.value(InGameControlsAction.CycleControllerType(item.port, direction))
                 true
             }
@@ -470,7 +600,8 @@ fun InGameSettingsScreen(
                 true
             }
             InGameControlsItem.SelectAsBack -> {
-                val modes = com.nendo.argosy.data.local.entity.SelectAsBackMode.entries
+                if (enumForm(currentSelectAsBackLabels.value) == EnumForm.List) return false
+                val modes = SelectAsBackMode.entries
                 val current = modes.indexOf(currentControlsState.value.selectAsBack)
                 val next = (current + direction).coerceIn(0, modes.lastIndex)
                 if (next != current) currentOnControlsAction.value(InGameControlsAction.SetSelectAsBack(modes[next]))
@@ -488,12 +619,17 @@ fun InGameSettingsScreen(
             InGameControlsItem.GameSpecificControls -> action(InGameControlsAction.SetGameSpecificControls(!state.gameSpecificControls))
             InGameControlsItem.Rumble -> action(InGameControlsAction.SetRumble(!state.rumbleEnabled))
             InGameControlsItem.Motion -> action(InGameControlsAction.SetMotion(!state.motionEnabled))
-            InGameControlsItem.GyroAimSensitivity -> action(InGameControlsAction.StepGyroAimSensitivity(1))
             InGameControlsItem.GyroAimInvertX -> action(InGameControlsAction.SetGyroAimInvertX(!state.gyroAimInvertX))
             InGameControlsItem.GyroAimInvertY -> action(InGameControlsAction.SetGyroAimInvertY(!state.gyroAimInvertY))
             InGameControlsItem.ControllerOrder -> openControllerOrder()
-            is InGameControlsItem.ControllerType ->
-                action(InGameControlsAction.CycleControllerType(item.port, 1))
+            InGameControlsItem.SelectAsBack ->
+                if (enumForm(currentSelectAsBackLabels.value) == EnumForm.List) openOptionList(selectAsBackList())
+            is InGameControlsItem.ControllerType -> {
+                val port = controllerPortAt(item)
+                if (port != null && controllerTypeForm(port) == EnumForm.List) {
+                    openControllerTypeList(port, currentControllerTypeTitles.value[port.port].orEmpty())
+                }
+            }
             InGameControlsItem.InputMapping -> showInputMappingModal = true
             InGameControlsItem.ControllerGrip -> showGripSettingsModal = true
             InGameControlsItem.AnalogAsDpad -> action(InGameControlsAction.SetAnalogAsDpad(!state.analogAsDpad))
@@ -538,6 +674,12 @@ fun InGameSettingsScreen(
     val inputHandler = remember {
         object : InputHandler {
             override fun onUp(): InputResult {
+                if (optionList != null) return handleOptionList(move = -1)
+                if (stripFocused) return InputResult.HANDLED
+                if (focusedIndex == 0) {
+                    stripFocused = true
+                    return InputResult.HANDLED
+                }
                 val newIndex = com.nendo.argosy.ui.input.InputDispatcher.computeWrappedIndex(
                     focusedIndex, -1, getMaxFocusIndex(), menuWrapMode
                 )
@@ -546,6 +688,11 @@ fun InGameSettingsScreen(
             }
 
             override fun onDown(): InputResult {
+                if (optionList != null) return handleOptionList(move = 1)
+                if (stripFocused) {
+                    stripFocused = false
+                    return InputResult.HANDLED
+                }
                 val newIndex = com.nendo.argosy.ui.input.InputDispatcher.computeWrappedIndex(
                     focusedIndex, 1, getMaxFocusIndex(), menuWrapMode
                 )
@@ -554,13 +701,15 @@ fun InGameSettingsScreen(
             }
 
             override fun onLeft(): InputResult {
+                if (optionList != null) return InputResult.HANDLED
+                if (stripFocused) {
+                    return if (switchTabBounded(-1)) InputResult.HANDLED else InputResult.UNHANDLED
+                }
                 if (currentTab == InGameSettingsTab.CORE_OPTIONS) {
                     if (currentPerGameSupported.value && focusedIndex == 0) {
                         return InputResult.handled(SoundType.SILENT)
                     }
-                    val key = coreOptionKeyAt(focusedIndex) ?: return InputResult.UNHANDLED
-                    currentOnCoreOptionCycle.value(key, -1)
-                    return InputResult.HANDLED
+                    return stepCoreOption(-1)
                 }
                 if (currentTab == InGameSettingsTab.CONTROLS) {
                     return if (cycleControlsItem(-1)) InputResult.HANDLED else InputResult.UNHANDLED
@@ -573,12 +722,16 @@ fun InGameSettingsScreen(
             }
 
             override fun onRight(): InputResult {
+                if (optionList != null) return InputResult.HANDLED
+                if (stripFocused) {
+                    return if (switchTabBounded(1)) InputResult.HANDLED else InputResult.handled(SoundType.BOUNDARY)
+                }
                 if (currentTab == InGameSettingsTab.CORE_OPTIONS) {
                     if (currentPerGameSupported.value && focusedIndex == 0) {
                         return InputResult.handled(SoundType.SILENT)
                     }
-                    coreOptionKeyAt(focusedIndex)?.let { currentOnCoreOptionCycle.value(it, 1) }
-                    return InputResult.HANDLED
+                    val stepped = stepCoreOption(1)
+                    return if (stepped.handled) stepped else InputResult.handled(SoundType.SILENT)
                 }
                 if (currentTab == InGameSettingsTab.CONTROLS) {
                     cycleControlsItem(1)
@@ -593,6 +746,11 @@ fun InGameSettingsScreen(
             }
 
             override fun onConfirm(): InputResult {
+                if (optionList != null) return handleOptionList(confirm = true)
+                if (stripFocused) {
+                    stripFocused = false
+                    return InputResult.HANDLED
+                }
                 when (currentTab) {
                     InGameSettingsTab.VIDEO -> {
                         val hudItem = getHudItemAtIndex(focusedIndex)
@@ -610,13 +768,18 @@ fun InGameSettingsScreen(
                         if (currentPerGameSupported.value && focusedIndex == 0) {
                             currentOnTogglePerGame.value(!currentPerGameEnabled.value)
                         } else {
-                            coreOptionKeyAt(focusedIndex)?.let { currentOnCoreOptionCycle.value(it, 1) }
+                            val option = coreOptionAt(focusedIndex)
+                            if (option == null || coreOptionForm(option) != EnumForm.List) {
+                                return InputResult.handled(SoundType.SILENT)
+                            }
+                            openCoreOptionList(option)
                         }
                 }
                 return InputResult.HANDLED
             }
 
             override fun onSecondaryAction(): InputResult {
+                if (optionList != null || stripFocused) return InputResult.HANDLED
                 if (currentTab == InGameSettingsTab.CONTROLS) {
                     val item = controlsLayout.itemAtFocusIndex(focusedIndex, controlsVisibility)
                     if (item !is InGameControlsItem.ControllerType) return InputResult.UNHANDLED
@@ -637,19 +800,33 @@ fun InGameSettingsScreen(
             }
 
             override fun onBack(): InputResult {
+                if (optionList != null) return handleOptionList(back = true)
                 currentOnDismiss.value()
                 return InputResult.HANDLED
             }
 
             override fun onPrevSection(): InputResult {
-                switchTab(-1)
+                if (optionList == null) switchTab(-1)
                 return InputResult.HANDLED
             }
 
             override fun onNextSection(): InputResult {
-                switchTab(1)
+                if (optionList == null) switchTab(1)
                 return InputResult.HANDLED
             }
+
+            private fun swallowedByOptionList(): InputResult =
+                if (optionList != null) InputResult.HANDLED else InputResult.UNHANDLED
+
+            override fun onMenu(): InputResult = swallowedByOptionList()
+            override fun onContextMenu(): InputResult = swallowedByOptionList()
+            override fun onSelect(): InputResult = swallowedByOptionList()
+            override fun onPrevTrigger(): InputResult = swallowedByOptionList()
+            override fun onNextTrigger(): InputResult = swallowedByOptionList()
+            override fun onLeftStickClick(): InputResult = swallowedByOptionList()
+            override fun onRightStickClick(): InputResult = swallowedByOptionList()
+            override fun onLongConfirm(): InputResult = swallowedByOptionList()
+            override fun onLongSelect(): InputResult = swallowedByOptionList()
         }
     }
 
@@ -664,16 +841,19 @@ fun InGameSettingsScreen(
                 .fillMaxSize()
                 .focusProperties { canFocus = false }
         ) {
+            val rowFocus = if (stripFocused) -1 else focusedIndex
             SettingsTabHeader(
                 currentTab = currentTab,
+                stripFocused = stripFocused,
                 isTabEnabled = { isTabEnabled(it) },
                 onTabSelect = { tab ->
                     currentTab = tab
                     focusedIndex = 0
                 },
+                onBack = onDismiss,
                 modifier = Modifier.fillMaxWidth()
             )
-            HorizontalDivider()
+            HorizontalDivider(color = LocalArgosyTheme.current.hairlineLow)
 
             val currentListState = when (currentTab) {
                 InGameSettingsTab.VIDEO -> videoListState
@@ -691,7 +871,7 @@ fun InGameSettingsScreen(
                     InGameSettingsTab.VIDEO -> {
                         LibretroSettingsSection(
                             accessor = accessor,
-                            focusedIndex = focusedIndex,
+                            focusedIndex = rowFocus,
                             platformSlug = platformSlug,
                             canEnableBFI = canEnableBFI,
                             listState = videoListState,
@@ -704,8 +884,9 @@ fun InGameSettingsScreen(
                                     InGameHudRow(
                                         item = item,
                                         state = controlsState,
-                                        isFocused = focusedIndex == videoLibretroCount + item.ordinal,
-                                        onAction = onControlsAction
+                                        isFocused = rowFocus == videoLibretroCount + item.ordinal,
+                                        onAction = onControlsAction,
+                                        onOpenList = { openOptionList(it) }
                                     )
                                 }
                             }
@@ -715,8 +896,9 @@ fun InGameSettingsScreen(
                     InGameSettingsTab.CONTROLS -> {
                         InGameControlsSection(
                             state = controlsState,
-                            focusedIndex = focusedIndex,
+                            focusedIndex = rowFocus,
                             visibility = controlsVisibility,
+                            onOpenList = { openOptionList(it) },
                             onAction = { action ->
                                 when (action) {
                                     InGameControlsAction.ShowControllerOrder -> openControllerOrder()
@@ -733,8 +915,9 @@ fun InGameSettingsScreen(
                     InGameSettingsTab.CORE_OPTIONS -> {
                         InGameCoreOptionsSection(
                             options = coreOptions,
-                            focusedIndex = focusedIndex,
-                            onCycle = { onCoreOptionCycle(it, 1) },
+                            focusedIndex = rowFocus,
+                            onStep = onCoreOptionCycle,
+                            onOpenList = { openCoreOptionList(it) },
                             onReset = onCoreOptionReset,
                             listState = coreOptionsListState,
                             perGameToggleVisible = perGameSettingsSupported,
@@ -745,6 +928,18 @@ fun InGameSettingsScreen(
                 }
             }
 
+        }
+
+        optionList?.let { list ->
+            InGameOptionListModal(
+                list = list,
+                focusedIndex = optionListFocus,
+                onSelect = { index ->
+                    optionList = null
+                    list.onSelect(index)
+                },
+                onDismiss = { optionList = null }
+            )
         }
 
         if (showInputMappingModal) {
@@ -809,6 +1004,7 @@ private fun InGameControlsSection(
     state: InGameControlsState,
     focusedIndex: Int,
     visibility: InGameControlsVisibility,
+    onOpenList: (InGameOptionList) -> Unit,
     onAction: (InGameControlsAction) -> Unit,
     listState: LazyListState
 ) {
@@ -838,15 +1034,10 @@ private fun InGameControlsSection(
                     if (item.section != "controllers") {
                         Spacer(modifier = Modifier.height(Dimens.spacingMd))
                     }
-                    Text(
-                        text = stringResource(item.titleRes),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(
-                            start = Dimens.spacingSm,
-                            top = Dimens.spacingXs,
-                            bottom = Dimens.spacingXs
-                        )
+                    GroupHeader(
+                        title = stringResource(item.titleRes),
+                        ruled = true,
+                        modifier = Modifier.padding(vertical = Dimens.spacingXs)
                     )
                 }
 
@@ -878,13 +1069,31 @@ private fun InGameControlsSection(
                     onToggle = { onAction(InGameControlsAction.SetMotion(it)) }
                 )
 
-                InGameControlsItem.GyroAimSensitivity -> CyclePreference(
-                    title = stringResource(R.string.ingame_settings_gyro_sensitivity_title),
-                    subtitle = stringResource(R.string.ingame_settings_gyro_sensitivity_subtitle),
-                    value = stringResource(R.string.ingame_settings_percent_value, state.gyroAimSensitivity),
-                    isFocused = isFocused(item),
-                    onClick = { onAction(InGameControlsAction.StepGyroAimSensitivity(1)) }
-                )
+                InGameControlsItem.GyroAimSensitivity -> {
+                    val focused = isFocused(item)
+                    ArgosyRow(
+                        focused = focused,
+                        restFill = true,
+                        minHeight = Dimens.settingsItemMinHeight
+                    ) {
+                        RowText(
+                            label = stringResource(R.string.ingame_settings_gyro_sensitivity_title),
+                            supporting = stringResource(R.string.ingame_settings_gyro_sensitivity_subtitle),
+                            focused = focused,
+                            modifier = Modifier.weight(1f)
+                        )
+                        StepperControl(
+                            display = stringResource(
+                                R.string.ingame_settings_percent_value,
+                                state.gyroAimSensitivity
+                            ),
+                            focused = focused,
+                            numericValue = state.gyroAimSensitivity,
+                            onDecrement = { onAction(InGameControlsAction.StepGyroAimSensitivity(-1)) },
+                            onIncrement = { onAction(InGameControlsAction.StepGyroAimSensitivity(1)) }
+                        )
+                    }
+                }
 
                 InGameControlsItem.GyroAimInvertX -> SwitchPreference(
                     title = stringResource(R.string.ingame_settings_gyro_invert_x_title),
@@ -902,19 +1111,14 @@ private fun InGameControlsSection(
                     onToggle = { onAction(InGameControlsAction.SetGyroAimInvertY(it)) }
                 )
 
-                InGameControlsItem.SelectAsBack -> SegmentedPreference(
+                InGameControlsItem.SelectAsBack -> InGameEnumRow(
                     title = stringResource(R.string.ingame_settings_select_as_back_title),
                     subtitle = stringResource(R.string.ingame_settings_select_as_back_subtitle),
-                    options = com.nendo.argosy.data.local.entity.SelectAsBackMode.entries.map {
-                        stringResource(it.labelRes)
-                    },
-                    selectedIndex = com.nendo.argosy.data.local.entity.SelectAsBackMode.entries.indexOf(state.selectAsBack),
+                    options = SelectAsBackMode.entries.map { stringResource(it.labelRes) },
+                    selectedIndex = SelectAsBackMode.entries.indexOf(state.selectAsBack),
                     isFocused = isFocused(item),
-                    onSelect = {
-                        onAction(InGameControlsAction.SetSelectAsBack(
-                            com.nendo.argosy.data.local.entity.SelectAsBackMode.entries[it]
-                        ))
-                    }
+                    onOpenList = onOpenList,
+                    onSelect = { onAction(InGameControlsAction.SetSelectAsBack(SelectAsBackMode.entries[it])) }
                 )
 
                 InGameControlsItem.ControllerOrder -> NavigationPreference(
@@ -938,11 +1142,16 @@ private fun InGameControlsSection(
                     if (portState != null) {
                         val focused = isFocused(item)
                         val autoName = portState.autoIndex?.let { portState.options.getOrNull(it) }
+                        val title = stringResource(
+                            R.string.ingame_settings_controller_type_title,
+                            item.port + 1
+                        )
+                        val form = controllerTypeForm(portState)
+                        val selectType: (Int) -> Unit = { index ->
+                            onAction(InGameControlsAction.SelectControllerType(item.port, index))
+                        }
                         CyclePreference(
-                            title = stringResource(
-                                R.string.ingame_settings_controller_type_title,
-                                item.port + 1
-                            ),
+                            title = title,
                             value = if (portState.followsAuto && autoName != null) {
                                 stringResource(R.string.ingame_settings_controller_type_auto, autoName)
                             } else {
@@ -960,11 +1169,15 @@ private fun InGameControlsSection(
                             },
                             showResetButton = portState.isOverridden && focused,
                             onReset = { onAction(InGameControlsAction.ResetControllerType(item.port)) },
-                            onClick = { onAction(InGameControlsAction.CycleControllerType(item.port, 1)) },
-                            options = portState.options,
-                            onSelect = { index ->
-                                onAction(InGameControlsAction.SelectControllerType(item.port, index))
-                            }
+                            onClick = {
+                                if (form == EnumForm.List) {
+                                    onOpenList(
+                                        InGameOptionList(title, portState.options, portState.selectedIndex, selectType)
+                                    )
+                                }
+                            },
+                            options = portState.options.takeIf { form == EnumForm.Pill },
+                            onSelect = selectType
                         )
                     }
                 }
@@ -1076,16 +1289,71 @@ private fun InGameControlsSection(
 
 @Composable
 private fun InGameHudHeader() {
-    Text(
-        text = stringResource(R.string.ingame_settings_hud_header),
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(
-            start = Dimens.spacingSm,
-            top = Dimens.spacingXs,
-            bottom = Dimens.spacingXs
-        )
+    GroupHeader(
+        title = stringResource(R.string.ingame_settings_hud_header),
+        ruled = true,
+        modifier = Modifier.padding(vertical = Dimens.spacingXs)
     )
+}
+
+@Composable
+private fun InGameEnumRow(
+    title: String,
+    options: List<String>,
+    selectedIndex: Int,
+    isFocused: Boolean,
+    onOpenList: (InGameOptionList) -> Unit,
+    onSelect: (Int) -> Unit,
+    subtitle: String? = null
+) {
+    if (enumForm(options) == EnumForm.Pill) {
+        SegmentedPreference(
+            title = title,
+            subtitle = subtitle,
+            options = options,
+            selectedIndex = selectedIndex,
+            isFocused = isFocused,
+            onSelect = onSelect
+        )
+        return
+    }
+    CyclePreference(
+        title = title,
+        value = options.getOrNull(selectedIndex).orEmpty(),
+        isFocused = isFocused,
+        subtitle = subtitle,
+        onClick = { onOpenList(InGameOptionList(title, options, selectedIndex, onSelect)) }
+    )
+}
+
+@Composable
+private fun InGameOptionListModal(
+    list: InGameOptionList,
+    focusedIndex: Int,
+    onSelect: (Int) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val listState = rememberLazyListState()
+    FocusedScroll(listState = listState, focusedIndex = focusedIndex)
+    Modal(title = list.title, onDismiss = onDismiss) {
+        LazyColumn(
+            state = listState,
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f, fill = false)
+                .scrollEdgeFade(listState, length = Dimens.spacingMd),
+            verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
+        ) {
+            itemsIndexed(list.options, key = { index, _ -> index }) { index, option ->
+                OptionItem(
+                    label = option,
+                    isFocused = index == focusedIndex,
+                    isSelected = index == list.selectedIndex,
+                    onClick = { onSelect(index) }
+                )
+            }
+        }
+    }
 }
 
 @Composable
@@ -1093,7 +1361,8 @@ private fun InGameHudRow(
     item: InGameHudItem,
     state: InGameControlsState,
     isFocused: Boolean,
-    onAction: (InGameControlsAction) -> Unit
+    onAction: (InGameControlsAction) -> Unit,
+    onOpenList: (InGameOptionList) -> Unit
 ) {
     when (item) {
         InGameHudItem.ENABLED -> SwitchPreference(
@@ -1104,11 +1373,12 @@ private fun InGameHudRow(
             onToggle = { onAction(InGameControlsAction.SetHudEnabled(it)) }
         )
 
-        InGameHudItem.CORNER -> SegmentedPreference(
+        InGameHudItem.CORNER -> InGameEnumRow(
             title = stringResource(R.string.ingame_settings_hud_corner_title),
             options = HudCorner.entries.map { stringResource(it.labelRes) },
             selectedIndex = hudCornerFromStored(state.hudCorner).ordinal,
             isFocused = isFocused,
+            onOpenList = onOpenList,
             onSelect = { index -> onAction(InGameControlsAction.SetHudCorner(HudCorner.entries[index])) }
         )
 
@@ -1153,59 +1423,71 @@ private fun InGameHudRow(
 @Composable
 private fun SettingsTabHeader(
     currentTab: InGameSettingsTab,
+    stripFocused: Boolean,
     isTabEnabled: (InGameSettingsTab) -> Boolean,
     onTabSelect: (InGameSettingsTab) -> Unit,
+    onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Row(
         modifier = modifier
-            .padding(horizontal = Dimens.spacingLg, vertical = Dimens.spacingSm)
+            .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm)
             .focusProperties { canFocus = false },
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingLg)
+        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm),
+        verticalAlignment = Alignment.CenterVertically
     ) {
+        IconActionButton(
+            icon = Icons.AutoMirrored.Filled.ArrowBack,
+            contentDescription = stringResource(R.string.ingame_settings_back_description),
+            onClick = onBack
+        )
         InGameSettingsTab.entries.forEach { tab ->
             val enabled = isTabEnabled(tab)
-            SettingsTabIndicator(
+            SettingsTab(
                 label = stringResource(tab.labelRes),
                 isSelected = tab == currentTab,
+                isFocused = stripFocused && tab == currentTab,
                 isEnabled = enabled,
-                onClick = { if (enabled) onTabSelect(tab) }
+                onClick = { onTabSelect(tab) },
+                modifier = Modifier.weight(1f)
             )
         }
     }
 }
 
 @Composable
-private fun SettingsTabIndicator(
+private fun SettingsTab(
     label: String,
     isSelected: Boolean,
+    isFocused: Boolean,
     isEnabled: Boolean,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.touchOnly(onClick = onClick)
+    val theme = LocalArgosyTheme.current
+    Box(
+        modifier = modifier.then(
+            rowFrameModifier(
+                focused = isFocused,
+                enabled = isEnabled,
+                restFill = isSelected,
+                radius = Dimens.radiusSmall,
+                minHeight = Dimens.buttonHeight,
+                onClick = onClick
+            )
+        ),
+        contentAlignment = Alignment.Center
     ) {
         Text(
             text = label,
-            style = MaterialTheme.typography.labelMedium,
+            style = LocalArgosyType.current.body,
             color = when {
-                !isEnabled -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)
-                isSelected -> MaterialTheme.colorScheme.primary
-                else -> MaterialTheme.colorScheme.onSurfaceVariant
+                !isEnabled -> theme.textDisabled
+                isFocused -> theme.focusLabel
+                isSelected -> theme.textPrimary
+                else -> theme.textSecondary
             },
-            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
-        )
-        Spacer(modifier = Modifier.height(4.dp))
-        Box(
-            modifier = Modifier
-                .width(32.dp)
-                .height(2.dp)
-                .background(
-                    if (isSelected) MaterialTheme.colorScheme.primary
-                    else Color.Transparent,
-                    RoundedCornerShape(1.dp)
-                )
+            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal
         )
     }
 }

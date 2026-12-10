@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.FilterAltOff
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Text
@@ -64,7 +65,8 @@ fun LibraryFilterDrawer(
     onSearchQueryChange: (String) -> Unit,
     onSearchFieldFocused: () -> Unit,
     onSearchFieldTap: () -> Unit,
-    onReset: () -> Unit
+    onReset: () -> Unit,
+    onClearAll: () -> Unit
 ) {
     val tokens = ComponentDefaults.FilterDrawer
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
@@ -83,7 +85,8 @@ fun LibraryFilterDrawer(
                 onSearchQueryChange = onSearchQueryChange,
                 onSearchFieldFocused = onSearchFieldFocused,
                 onSearchFieldTap = onSearchFieldTap,
-                onReset = onReset
+                onReset = onReset,
+                onClearAll = onClearAll
             )
         }
     }
@@ -98,7 +101,8 @@ private fun FilterDrawerContent(
     onSearchQueryChange: (String) -> Unit,
     onSearchFieldFocused: () -> Unit,
     onSearchFieldTap: () -> Unit,
-    onReset: () -> Unit
+    onReset: () -> Unit,
+    onClearAll: () -> Unit
 ) {
     val tokens = ComponentDefaults.FilterDrawer
     val theme = LocalArgosyTheme.current
@@ -140,6 +144,7 @@ private fun FilterDrawerContent(
             FilterCategoryColumn(
                 panel = panel,
                 onCategorySelect = onCategorySelect,
+                onClearAll = onClearAll,
                 modifier = Modifier.width(tokens.categoryColumnWidthDp.dp).fillMaxHeight()
             )
             Box(
@@ -172,6 +177,7 @@ private fun FilterDrawerContent(
 private fun FilterCategoryColumn(
     panel: FilterPanelState,
     onCategorySelect: (FilterCategory) -> Unit,
+    onClearAll: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val theme = LocalArgosyTheme.current
@@ -190,11 +196,21 @@ private fun FilterCategoryColumn(
                 OptionItem(
                     label = stringResource(category.labelRes),
                     value = categoryValue(panel, category).takeIf { it.isNotBlank() },
-                    isFocused = isCurrent && !panel.inOptions,
+                    isFocused = isCurrent && !panel.inOptions && !panel.isClearAllFocused,
                     labelMaxLines = 1,
                     onClick = { onCategorySelect(category) }
                 )
             }
+        }
+        if (panel.showsClearAll) {
+            Spacer(modifier = Modifier.height(Dimens.spacingMd))
+            OptionItem(
+                label = stringResource(R.string.library_filter_clear_all),
+                icon = Icons.Default.FilterAltOff,
+                isFocused = panel.isClearAllFocused,
+                labelMaxLines = 1,
+                onClick = onClearAll
+            )
         }
     }
 }

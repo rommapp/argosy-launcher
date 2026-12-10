@@ -1,10 +1,16 @@
 package com.nendo.argosy.ui.screens.syncmonitor
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.foundation.background
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -16,15 +22,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ErrorOutline
-import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -34,12 +38,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -48,22 +52,31 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import coil.compose.AsyncImage
 import com.nendo.argosy.R
 import com.nendo.argosy.data.remote.romm.PlatformSyncState
-import com.nendo.argosy.ui.components.FooterHints
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.PlatformIconAssets
 import com.nendo.argosy.ui.components.animateScrollToItemCentered
-import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.components.withNavBarClearance
 import com.nendo.argosy.ui.input.LocalInputDispatcher
 import com.nendo.argosy.ui.navigation.Screen
+import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.primitives.ArgosyProgressBar
+import com.nendo.argosy.ui.primitives.ArgosyRow
+import com.nendo.argosy.ui.primitives.GroupHeader
+import com.nendo.argosy.ui.primitives.IconActionButton
+import com.nendo.argosy.ui.primitives.InputGlyph
 import com.nendo.argosy.ui.primitives.ProgressBarStyle
+import com.nendo.argosy.ui.primitives.rowLabelColor
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.progressColor
+import com.nendo.argosy.ui.theme.LocalArgosyType
+import com.nendo.argosy.ui.theme.generated.ColorTokens
 import com.nendo.argosy.ui.theme.generated.MotionTokens
+import com.nendo.argosy.ui.theme.progressColor
+import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.util.clickableNoFocus
 import com.nendo.argosy.util.formatRelativeTime
+
+private const val DISABLED_HEADER_KEY = "disabled-header"
 
 @Composable
 fun SyncMonitorScreen(
@@ -88,120 +101,129 @@ fun SyncMonitorScreen(
 
     val uiState by viewModel.uiState.collectAsState()
     val listState = rememberLazyListState()
-    val theme = LocalArgosyTheme.current
     val reduced = reducedMotion()
 
-    LaunchedEffect(uiState.focusedIndex, uiState.rows.size) {
-        if (uiState.hasRows) listState.animateScrollToItemCentered(uiState.focusedIndex, reduced)
+    LaunchedEffect(uiState.focusedListIndex, uiState.isHeaderFocused, uiState.rows.size) {
+        if (!uiState.hasRows) return@LaunchedEffect
+        if (uiState.isHeaderFocused) {
+            if (reduced) listState.scrollToItem(0) else listState.animateScrollToItem(0)
+        } else {
+            listState.animateScrollToItemCentered(uiState.focusedListIndex, reduced)
+        }
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        Column(modifier = Modifier.fillMaxSize().padding(Dimens.spacingLg)) {
-            SyncMonitorHeader(uiState)
+    Column(modifier = Modifier.fillMaxSize().padding(Dimens.spacingLg)) {
+        SyncMonitorHeader(state = uiState, onBack = onBack, onSyncAll = viewModel::syncAll)
 
-            Spacer(Modifier.height(Dimens.spacingMd))
+        Spacer(Modifier.height(Dimens.spacingMd))
 
-            if (!uiState.hasRows) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text(
-                        text = if (uiState.isConnected) {
-                            stringResource(R.string.syncmonitor_empty_idle)
-                        } else {
-                            stringResource(R.string.syncmonitor_empty_disconnected)
-                        },
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = theme.textSecondary
+        if (!uiState.hasRows) {
+            SyncMonitorEmpty(isConnected = uiState.isConnected)
+        } else {
+            LazyColumn(
+                state = listState,
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(bottom = withNavBarClearance(Dimens.spacingLg)),
+                verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
+            ) {
+                itemsIndexed(uiState.enabledRows, key = { _, row -> row.platformId }) { index, row ->
+                    PlatformRow(
+                        row = row,
+                        focused = !uiState.isHeaderFocused && index == uiState.focusedIndex,
+                        canAct = uiState.canSyncRow(row),
+                        onFocus = { viewModel.focusRow(index) },
+                        onAct = {
+                            viewModel.focusRow(index)
+                            viewModel.activateFocusedRow()
+                        }
                     )
                 }
-            } else {
-                LazyColumn(
-                    state = listState,
-                    modifier = Modifier.fillMaxWidth(),
-                    contentPadding = PaddingValues(bottom = withNavBarClearance(Dimens.spacingLg)),
-                    verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
-                ) {
-                    itemsIndexed(
-                        uiState.enabledRows,
-                        key = { _, row -> row.platformId }
-                    ) { index, row ->
+
+                if (uiState.disabledRows.isNotEmpty()) {
+                    item(key = DISABLED_HEADER_KEY) {
+                        GroupHeader(
+                            title = stringResource(R.string.syncmonitor_group_disabled),
+                            modifier = Modifier.padding(top = Dimens.spacingMd, bottom = Dimens.spacingXs),
+                            ruled = true,
+                            dimmed = true
+                        )
+                    }
+                    itemsIndexed(uiState.disabledRows, key = { _, row -> row.platformId }) { index, row ->
+                        val rowIndex = uiState.enabledRows.size + index
                         PlatformRow(
                             row = row,
-                            focused = index == uiState.focusedIndex,
-                            actionEnabled = uiState.canSyncRow(row),
-                            onClick = { viewModel.focusRow(index) },
-                            onAction = {
-                                viewModel.focusRow(index)
+                            focused = !uiState.isHeaderFocused && rowIndex == uiState.focusedIndex,
+                            canAct = true,
+                            onFocus = { viewModel.focusRow(rowIndex) },
+                            onAct = {
+                                viewModel.focusRow(rowIndex)
                                 viewModel.activateFocusedRow()
                             }
                         )
                     }
-
-                    if (uiState.disabledRows.isNotEmpty()) {
-                        item(key = "disabled-header") {
-                            Text(
-                                text = stringResource(R.string.syncmonitor_group_disabled),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = theme.textFaint,
-                                modifier = Modifier.padding(
-                                    start = Dimens.spacingSm,
-                                    top = Dimens.spacingMd,
-                                    bottom = Dimens.spacingXs
-                                )
-                            )
-                        }
-                        itemsIndexed(
-                            uiState.disabledRows,
-                            key = { _, row -> row.platformId }
-                        ) { index, row ->
-                            val listIndex = uiState.enabledRows.size + index
-                            PlatformRow(
-                                row = row,
-                                focused = listIndex == uiState.focusedIndex,
-                                actionEnabled = true,
-                                onClick = { viewModel.focusRow(listIndex) },
-                                onAction = {
-                                    viewModel.focusRow(listIndex)
-                                    viewModel.activateFocusedRow()
-                                }
-                            )
-                        }
-                    }
                 }
             }
-        }
-
-        Box(modifier = Modifier.align(Alignment.BottomCenter)) {
-            FooterHints(
-                hints = buildHints(uiState),
-                onHintClick = { button ->
-                    when (button) {
-                        InputButton.A -> viewModel.activateFocusedRow()
-                        InputButton.Y -> viewModel.syncAll()
-                        InputButton.B -> onBack()
-                        else -> Unit
-                    }
-                }
-            )
         }
     }
 }
 
 @Composable
-private fun SyncMonitorHeader(state: SyncMonitorUiState) {
+private fun SyncMonitorEmpty(isConnected: Boolean) {
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Text(
+            text = stringResource(
+                if (isConnected) R.string.syncmonitor_empty_idle else R.string.syncmonitor_empty_disconnected
+            ),
+            style = LocalArgosyType.current.body,
+            color = LocalArgosyTheme.current.textSecondary
+        )
+    }
+}
+
+@Composable
+private fun SyncMonitorHeader(
+    state: SyncMonitorUiState,
+    onBack: () -> Unit,
+    onSyncAll: () -> Unit
+) {
     val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     Column(modifier = Modifier.fillMaxWidth()) {
-        Text(
-            text = stringResource(R.string.syncmonitor_title),
-            style = MaterialTheme.typography.titleLarge,
-            color = theme.textPrimary,
-            fontWeight = FontWeight.Bold
-        )
-        Spacer(Modifier.height(Dimens.spacingXs))
-        Text(
-            text = headerSubtitle(state),
-            style = MaterialTheme.typography.bodyMedium,
-            color = if (state.failedCount > 0) warningColor() else theme.textSecondary
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
+        ) {
+            IconActionButton(
+                icon = Icons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = stringResource(R.string.syncmonitor_footer_back),
+                onClick = onBack
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.syncmonitor_title),
+                    style = type.screenTitle,
+                    color = theme.textPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = verdict(state),
+                    style = type.body,
+                    color = if (!state.isSyncing && state.failedCount > 0) theme.statusCritical else theme.textSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            ActionButton(
+                label = stringResource(R.string.syncmonitor_action_sync_everything),
+                onClick = onSyncAll,
+                focused = state.isHeaderFocused,
+                enabled = state.canSyncAll,
+                glyph = InputButton.Y,
+                icon = Icons.Default.Sync
+            )
+        }
         Spacer(Modifier.height(Dimens.spacingXs))
         Text(
             text = stringResource(
@@ -210,7 +232,7 @@ private fun SyncMonitorHeader(state: SyncMonitorUiState) {
                 state.totalGames,
                 state.totalDownloaded
             ),
-            style = MaterialTheme.typography.bodySmall,
+            style = type.fact,
             color = theme.textFaint
         )
         if (state.isSyncing) {
@@ -233,9 +255,10 @@ private fun SyncMonitorHeader(state: SyncMonitorUiState) {
 }
 
 @Composable
-private fun headerSubtitle(state: SyncMonitorUiState): String = when {
+private fun verdict(state: SyncMonitorUiState): String = when {
     state.isSyncing ->
         state.rows.getOrNull(state.activeIndex)?.name
+            ?.let { stringResource(R.string.syncmonitor_verdict_syncing, it) }
             ?: stringResource(R.string.syncmonitor_progress_starting)
     state.failedCount > 0 ->
         stringResource(R.string.syncmonitor_finished_with_failures, state.failedCount)
@@ -251,232 +274,140 @@ private fun headerSubtitle(state: SyncMonitorUiState): String = when {
 private fun PlatformRow(
     row: SyncMonitorRow,
     focused: Boolean,
-    actionEnabled: Boolean,
-    onClick: () -> Unit,
-    onAction: () -> Unit
+    canAct: Boolean,
+    onFocus: () -> Unit,
+    onAct: () -> Unit
 ) {
     val theme = LocalArgosyTheme.current
-    val background = when {
-        focused -> theme.accent.copy(alpha = 0.15f)
-        row.state == PlatformSyncState.SYNCING -> theme.surfaceOverlay
-        else -> theme.surfaceOverlay.copy(alpha = 0.6f)
-    }
+    val type = LocalArgosyType.current
     val context = LocalContext.current
     val iconUri = remember(row.slug) { PlatformIconAssets.resolveAssetUri(context, row.slug) }
+    val failed = row.syncEnabled && row.state == PlatformSyncState.FAILED
+    val syncing = row.syncEnabled && row.state == PlatformSyncState.SYNCING
 
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(Dimens.menuRowHeightLg)
-            .clip(RoundedCornerShape(Dimens.radiusControl))
-            .background(background)
-            .clickableNoFocus(onClick = onClick)
+    val ownProgress: @Composable ColumnScope.() -> Unit = {
+        Spacer(Modifier.height(Dimens.spacingXs))
+        InterpolatedProgressBar(
+            target = if (row.gamesTotal > 0) row.gamesDone.toFloat() / row.gamesTotal else 0f,
+            style = ProgressBarStyle.Active,
+            modifier = Modifier.fillMaxWidth()
+        )
+    }
+
+    ArgosyRow(
+        focused = focused,
+        minHeight = Dimens.menuRowHeightLg,
+        onClick = if (focused) onAct else onFocus,
+        below = if (syncing) ownProgress else null
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = Dimens.spacingMd),
-            horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            if (iconUri != null) {
-                AsyncImage(
-                    model = iconUri,
-                    contentDescription = null,
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier.size(Dimens.iconLg)
-                )
-            } else {
-                Box(
-                    modifier = Modifier.size(Dimens.iconLg),
-                    contentAlignment = Alignment.Center
-                ) {
-                    StateIcon(row.state)
-                }
-            }
-
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = row.name,
-                    style = MaterialTheme.typography.titleSmall,
-                    color = if (row.syncEnabled) theme.textPrimary else theme.textSecondary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = rowSubtitle(row),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = subtitleColor(row),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-
-            RowTrailing(row)
-
-            ActionPill(row = row, focused = focused, enabled = actionEnabled, onClick = onAction)
+        if (iconUri != null) {
+            AsyncImage(
+                model = iconUri,
+                contentDescription = null,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier
+                    .size(Dimens.iconLg)
+                    .alpha(if (row.syncEnabled) 1f else ColorTokens.Text.disabledAlpha)
+            )
+        } else {
+            Spacer(Modifier.size(Dimens.iconLg))
         }
 
-        if (row.state == PlatformSyncState.SYNCING) {
-            InterpolatedProgressBar(
-                target = if (row.gamesTotal > 0) row.gamesDone.toFloat() / row.gamesTotal else 0f,
-                style = ProgressBarStyle.Active,
-                modifier = Modifier.fillMaxWidth().align(Alignment.BottomCenter)
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = row.name,
+                style = type.row,
+                color = if (row.syncEnabled) rowLabelColor(focused) else theme.textDisabled,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = rowLine(row),
+                style = type.body,
+                color = when {
+                    !row.syncEnabled -> theme.textDisabled
+                    failed -> theme.statusCritical
+                    else -> theme.textSecondary
+                },
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         }
+
+        if (row.syncEnabled) RowStateIcon(row.state)
+
+        if (focused && canAct) {
+            Row(
+                modifier = Modifier.clickableNoFocus(onClick = onAct),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
+            ) {
+                InputGlyph(button = InputButton.A)
+                Text(
+                    text = stringResource(
+                        if (row.syncEnabled) R.string.syncmonitor_action_sync else R.string.syncmonitor_action_enable
+                    ),
+                    style = type.body,
+                    color = theme.textSecondary,
+                    maxLines = 1
+                )
+            }
+        }
     }
 }
 
 @Composable
-private fun ActionPill(
-    row: SyncMonitorRow,
-    focused: Boolean,
-    enabled: Boolean,
-    onClick: () -> Unit
-) {
+private fun rowLine(row: SyncMonitorRow): String = when (syncMonitorRowLine(row)) {
+    SyncMonitorRowLine.GAMES -> stringResource(R.string.syncmonitor_row_games, row.games)
+    SyncMonitorRowLine.GAMES_WITH_NEW -> stringResource(R.string.syncmonitor_row_games_new, row.games, row.added)
+    SyncMonitorRowLine.WAITING -> stringResource(R.string.syncmonitor_state_waiting)
+    SyncMonitorRowLine.PROGRESS -> stringResource(R.string.syncmonitor_state_syncing_of, row.gamesDone, row.gamesTotal)
+    SyncMonitorRowLine.STARTING -> stringResource(R.string.syncmonitor_progress_starting)
+    SyncMonitorRowLine.FAILED -> row.error ?: stringResource(R.string.syncmonitor_state_failed)
+}
+
+@Composable
+private fun RowStateIcon(state: PlatformSyncState) {
     val theme = LocalArgosyTheme.current
-    val tint = when {
-        !enabled -> theme.textFaint
-        focused -> theme.accent
+    val icon = when (state) {
+        PlatformSyncState.IDLE -> return
+        PlatformSyncState.QUEUED -> Icons.Default.MoreHoriz
+        PlatformSyncState.SYNCING -> Icons.Default.Sync
+        PlatformSyncState.DONE, PlatformSyncState.ALREADY_SYNCED -> Icons.Default.CheckCircle
+        PlatformSyncState.FAILED -> Icons.Default.ErrorOutline
+    }
+    val tint: Color = when (state) {
+        PlatformSyncState.SYNCING -> theme.progressColor
+        PlatformSyncState.DONE, PlatformSyncState.ALREADY_SYNCED -> theme.statusGood
+        PlatformSyncState.FAILED -> theme.statusCritical
         else -> theme.textSecondary
     }
-    Row(
-        modifier = Modifier
-            .clip(RoundedCornerShape(Dimens.radiusPill))
-            .background(tint.copy(alpha = if (enabled) 0.12f else 0.05f))
-            .clickableNoFocus(enabled = enabled, onClick = onClick)
-            .padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingXs),
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            imageVector = if (row.syncEnabled) Icons.Default.Sync else Icons.Default.Check,
-            contentDescription = null,
-            tint = tint,
-            modifier = Modifier.size(Dimens.iconXs)
-        )
-        Text(
-            text = if (row.syncEnabled) {
-                stringResource(R.string.syncmonitor_action_sync)
-            } else {
-                stringResource(R.string.syncmonitor_action_enable)
-            },
-            style = MaterialTheme.typography.labelSmall,
-            color = tint
-        )
-    }
-}
-
-@Composable
-private fun rowSubtitle(row: SyncMonitorRow): String = when {
-    !row.syncEnabled -> stringResource(
-        R.string.syncmonitor_row_excluded,
-        row.games,
-        row.downloaded
-    )
-    row.state == PlatformSyncState.QUEUED -> stringResource(R.string.syncmonitor_state_queued)
-    row.state == PlatformSyncState.SYNCING && row.gamesTotal > 0 -> stringResource(
-        R.string.syncmonitor_state_syncing,
-        row.gamesDone,
-        row.gamesTotal
-    )
-    row.state == PlatformSyncState.SYNCING -> stringResource(R.string.syncmonitor_progress_starting)
-    row.state == PlatformSyncState.FAILED ->
-        row.error ?: stringResource(R.string.syncmonitor_state_failed)
-    else -> stringResource(
-        R.string.syncmonitor_row_summary,
-        row.games,
-        row.downloaded,
-        row.withSaves
-    )
-}
-
-@Composable
-private fun subtitleColor(row: SyncMonitorRow): Color {
-    val theme = LocalArgosyTheme.current
-    return when {
-        !row.syncEnabled -> theme.textFaint
-        row.state == PlatformSyncState.SYNCING -> progressColor()
-        row.state == PlatformSyncState.FAILED -> warningColor()
-        else -> theme.textSecondary
-    }
-}
-
-@Composable
-private fun successColor(): Color = LocalArgosyTheme.current.statusGood
-
-@Composable
-private fun warningColor(): Color = LocalArgosyTheme.current.statusWarning
-
-@Composable
-private fun infoColor(): Color = LocalArgosyTheme.current.statusInfo
-
-@Composable
-private fun progressColor(): Color = LocalArgosyTheme.current.progressColor
-
-@Composable
-private fun stateColor(state: PlatformSyncState): Color {
-    val theme = LocalArgosyTheme.current
-    return when (state) {
-        PlatformSyncState.IDLE -> theme.textSecondary
-        PlatformSyncState.QUEUED -> theme.textFaint
-        PlatformSyncState.SYNCING -> progressColor()
-        PlatformSyncState.DONE -> successColor()
-        PlatformSyncState.ALREADY_SYNCED -> theme.textFaint
-        PlatformSyncState.FAILED -> warningColor()
-    }
-}
-
-@Composable
-private fun StateIcon(state: PlatformSyncState) {
+    val turning = state == PlatformSyncState.SYNCING && !reducedMotion()
     Icon(
-        imageVector = when (state) {
-            PlatformSyncState.IDLE, PlatformSyncState.QUEUED -> Icons.Default.Schedule
-            PlatformSyncState.SYNCING -> Icons.Default.Sync
-            PlatformSyncState.DONE -> Icons.Default.CheckCircle
-            PlatformSyncState.ALREADY_SYNCED -> Icons.Default.Check
-            PlatformSyncState.FAILED -> Icons.Default.ErrorOutline
-        },
+        imageVector = icon,
         contentDescription = null,
-        tint = stateColor(state),
-        modifier = Modifier.size(Dimens.iconSm)
-    )
-}
-
-@Composable
-private fun RowTrailing(row: SyncMonitorRow) {
-    if (row.state != PlatformSyncState.DONE) return
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        if (row.added > 0) CountBadge(R.string.syncmonitor_badge_added, row.added, successColor())
-        if (row.updated > 0) {
-            CountBadge(R.string.syncmonitor_badge_updated, row.updated, infoColor())
-        }
-        if (row.removed > 0) {
-            CountBadge(R.string.syncmonitor_badge_removed, row.removed, warningColor())
-        }
-    }
-}
-
-@Composable
-private fun CountBadge(labelRes: Int, count: Int, color: Color) {
-    Text(
-        text = stringResource(labelRes, count),
-        style = MaterialTheme.typography.labelSmall,
-        color = color,
+        tint = tint,
         modifier = Modifier
-            .clip(RoundedCornerShape(Dimens.radiusPill))
-            .background(color.copy(alpha = 0.15f))
-            .padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingXs)
+            .size(Dimens.iconSm)
+            .then(if (turning) Modifier.rotate(turningAngle()) else Modifier)
     )
 }
 
-/**
- * Eases toward each new value instead of jumping to it, so a bar fed by network responses reads
- * as motion rather than as a series of steps. It never runs ahead of the value it was given.
- */
+@Composable
+private fun turningAngle(): Float {
+    val transition = rememberInfiniteTransition(label = "sync-row-turn")
+    val angle by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = -360f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(MotionTokens.Tween.spinMs, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "sync-row-angle"
+    )
+    return angle
+}
+
 @Composable
 private fun InterpolatedProgressBar(
     target: Float,
@@ -488,21 +419,4 @@ private fun InterpolatedProgressBar(
         animatable.animateTo(targetValue = target, animationSpec = MotionTokens.Spring.focusReduced)
     }
     ArgosyProgressBar(progress = animatable.value, style = style, modifier = modifier)
-}
-
-@Composable
-private fun buildHints(state: SyncMonitorUiState): List<Pair<InputButton, String>> {
-    val syncAllLabel = stringResource(R.string.syncmonitor_footer_sync_all)
-    val syncOneLabel = stringResource(R.string.syncmonitor_action_sync)
-    val enableLabel = stringResource(R.string.syncmonitor_action_enable)
-    val backLabel = stringResource(R.string.syncmonitor_footer_back)
-    val focused = state.focusedRow
-    return buildList {
-        when {
-            focused != null && !focused.syncEnabled -> add(InputButton.A to enableLabel)
-            state.canSyncFocused -> add(InputButton.A to syncOneLabel)
-        }
-        if (state.canSyncAll) add(InputButton.Y to syncAllLabel)
-        add(InputButton.B to backLabel)
-    }
 }

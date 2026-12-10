@@ -26,7 +26,9 @@ data class GameDownloadIndicator(
     val isExtracting: Boolean = false,
     val isPaused: Boolean = false,
     val isQueued: Boolean = false,
-    val progress: Float = 0f
+    val progress: Float = 0f,
+    val isStalled: Boolean = false,
+    val needsAttention: Boolean = false
 ) {
     /**
      * Whether work is moving right now. Paused is not active: nothing is progressing, and a cover
@@ -39,6 +41,8 @@ data class GameDownloadIndicator(
      * because a paused transfer still has bytes on disk worth showing - it is stilled, not gone.
      */
     val isShown: Boolean get() = isActive || isPaused
+
+    val hasMark: Boolean get() = isShown || needsAttention
 
     companion object {
         val NONE = GameDownloadIndicator()
@@ -382,6 +386,7 @@ data class HomeUiState(
     val showCreateCollectionDialog: Boolean = false,
     val repairedCoverPaths: Map<Long, String> = emptyMap(),
     val backgroundBlur: Int = 0,
+    val homeArtBlur: Int = 0,
     val backgroundSaturation: Int = 100,
     val backgroundOpacity: Int = 100,
     val useGameBackground: Boolean = true,

@@ -76,6 +76,7 @@ import com.nendo.argosy.data.preferences.SystemIconPosition
 import com.nendo.argosy.ui.common.LocalRunningGames
 import com.nendo.argosy.ui.common.rememberBox3dImageModel
 import com.nendo.argosy.ui.common.rememberFileImageModel
+import com.nendo.argosy.ui.common.shownState
 import com.nendo.argosy.ui.screens.home.GameDownloadIndicator
 import com.nendo.argosy.ui.screens.home.HomeGameUi
 import com.nendo.argosy.ui.theme.Dimens
@@ -270,11 +271,11 @@ fun GameCard(
                 contentAlignment = Alignment.Center
             ) {
                 art()
-                if (downloadIndicator.isShown) {
-                    DownloadProgressBadge(
+                if (downloadIndicator.hasMark) {
+                    DownloadStateBadge(
+                        state = downloadIndicator.shownState(),
                         progress = downloadIndicator.progress,
-                        badgeSize = Dimens.iconLg,
-                        paused = downloadIndicator.isPaused
+                        badgeSize = Dimens.iconLg
                     )
                 }
             }
@@ -441,12 +442,12 @@ private fun CoverContent(
 ) {
     val imageData = rememberFileImageModel(effectiveCoverPath)
 
-    if (downloadIndicator.isShown && imageData != null) {
+    if (downloadIndicator.hasMark && imageData != null) {
         DownloadProgressCover(
             imageData = imageData,
+            state = downloadIndicator.shownState(),
             progress = downloadIndicator.progress,
             badgeSize = Dimens.iconLg,
-            paused = downloadIndicator.isPaused,
             modifier = Modifier.fillMaxSize()
         )
     } else {

@@ -1,6 +1,5 @@
 package com.nendo.argosy.ui.screens.settings.sections
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,9 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -20,7 +16,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -29,17 +24,23 @@ import com.nendo.argosy.data.storage.MediaLibraryUsage
 import com.nendo.argosy.data.storage.MediaLocationUsage
 import com.nendo.argosy.data.storage.StorageCategory
 import com.nendo.argosy.data.storage.WalkState
+import com.nendo.argosy.ui.common.ChartPalette
 import com.nendo.argosy.ui.components.SegmentedMeterBar
 import com.nendo.argosy.ui.components.storageComputedLabel
+import com.nendo.argosy.ui.components.storageTrackColor
 import com.nendo.argosy.ui.components.storageVolumeColors
-import com.nendo.argosy.ui.screens.settings.SettingsUiState
-import com.nendo.argosy.ui.screens.settings.SettingsViewModel
+import com.nendo.argosy.ui.primitives.ArgosyRow
 import com.nendo.argosy.ui.primitives.BusyIndicator
 import com.nendo.argosy.ui.primitives.GroupHeader
+import com.nendo.argosy.ui.primitives.RowText
+import com.nendo.argosy.ui.primitives.RowValue
+import com.nendo.argosy.ui.screens.settings.SettingsUiState
+import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.components.SectionPaneLayout
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.util.formatBytes
 
 private const val MEDIA_SECTION = "media"
@@ -48,15 +49,13 @@ internal sealed class StorageMediaItem(
     val key: String,
     open val isFocusable: Boolean = true
 ) {
+    data object RecomputeRow : StorageMediaItem("mediaRecompute")
+
     data object TotalsHeader : StorageMediaItem("mediaTotalsHeader") {
         override val isFocusable = false
     }
 
-    data object RecomputeRow : StorageMediaItem("mediaRecompute")
-
-    data object ArtworkCache : StorageMediaItem("mediaArtworkCache") {
-        override val isFocusable = false
-    }
+    data object ArtworkCache : StorageMediaItem("mediaArtworkCache")
 
     data object LibrariesHeader : StorageMediaItem("mediaLibrariesHeader") {
         override val isFocusable = false
@@ -72,23 +71,19 @@ internal sealed class StorageMediaItem(
 
     class LibraryRow(val usage: MediaLibraryUsage) : StorageMediaItem(
         key = "mediaLibrary_${usage.libraryId}_${usage.name}"
-    ) {
-        override val isFocusable = false
-    }
+    )
 
     class LocationRow(val usage: MediaLocationUsage) : StorageMediaItem(
         key = "mediaLocation_${usage.path}"
-    ) {
-        override val isFocusable = false
-    }
+    )
 
     companion object {
         fun buildItems(
             libraries: List<MediaLibraryUsage>,
             locations: List<MediaLocationUsage>
         ): List<StorageMediaItem> = buildList {
-            add(TotalsHeader)
             add(RecomputeRow)
+            add(TotalsHeader)
             add(ArtworkCache)
             add(LibrariesHeader)
             if (libraries.isEmpty()) {
@@ -141,6 +136,7 @@ fun StorageMediaSection(uiState: SettingsUiState, viewModel: SettingsViewModel) 
     val snapshot = attribution.snapshot
     val walkProgress by viewModel.attributionDelegate.walkProgress.collectAsState()
     val mediaWalk = walkProgress[StorageCategory.MEDIA]
+    val isWalking = mediaWalk is WalkState.Walking || mediaWalk is WalkState.Pending
 
     val libraries = snapshot?.mediaPerLibrary.orEmpty()
     val locations = snapshot?.mediaLocations.orEmpty()
@@ -158,11 +154,10 @@ fun StorageMediaSection(uiState: SettingsUiState, viewModel: SettingsViewModel) 
     val offlineBytes = remember(libraries) { libraries.sumOf { it.offlineBytes } }
     val artworkUsage = snapshot?.categories?.get(StorageCategory.REMOTE_IMAGE_CACHE)
 
-    val neutral = MaterialTheme.colorScheme.onSurfaceVariant
-    val primary = MaterialTheme.colorScheme.primary
-    val secondary = MaterialTheme.colorScheme.primary
-    val volumeColors = remember(attribution.volumes, neutral, primary, secondary) {
-        storageVolumeColors(attribution.volumes, neutral, primary, secondary)
+    val theme = LocalArgosyTheme.current
+    val neutral = theme.textSecondary
+    val volumeColors = remember(attribution.volumes, neutral, theme.isDark) {
+        storageVolumeColors(attribution.volumes, neutral, ChartPalette.series(theme.isDark))
     }
     val volumeOrder = remember(attribution.volumes) { attribution.volumes.map { it.key } }
 
@@ -182,51 +177,59 @@ fun StorageMediaSection(uiState: SettingsUiState, viewModel: SettingsViewModel) 
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
     ) { item ->
         when (item) {
-            StorageMediaItem.TotalsHeader -> MediaTotalsHeader(
-                downloadedCount = downloadedCount,
-                totalBytes = totalBytes,
-                offlineBytes = offlineBytes,
-                isWorking = mediaWalk is WalkState.Walking || mediaWalk is WalkState.Pending
-            )
-
             StorageMediaItem.RecomputeRow -> RecomputeRow(
                 label = storageComputedLabel(snapshot?.computedAt, attribution.isRefreshing),
                 isRefreshing = attribution.isRefreshing,
                 isFocused = isFocused(item),
                 onRefresh = { viewModel.refreshStorageAttribution() },
-                onDeepRescan = { viewModel.refreshStorageAttribution(deep = true) }
+                onDeepRescan = { viewModel.refreshStorageAttribution(deep = true) },
+                total = stringResource(R.string.settings_storage_media_totals_used, formatBytes(totalBytes))
+            )
+
+            StorageMediaItem.TotalsHeader -> MediaTotalsHeader(
+                downloadedCount = downloadedCount,
+                offlineBytes = offlineBytes,
+                isWorking = isWalking
             )
 
             StorageMediaItem.ArtworkCache -> {
-                val theme = LocalArgosyTheme.current
                 val artworkFileCount = artworkUsage?.fileCount ?: 0
-                MediaDetailRow(
+                MediaInfoRow(
                     title = stringResource(R.string.settings_storage_media_artwork_title),
                     subtitle = stringResource(R.string.settings_storage_media_artwork_subtitle),
-                    trailingPrimary = formatBytes(artworkUsage?.bytes ?: 0L),
-                    trailingSecondary = pluralStringResource(
+                    value = formatBytes(artworkUsage?.bytes ?: 0L),
+                    fact = pluralStringResource(
                         R.plurals.settings_storage_media_artwork_files,
                         artworkFileCount,
                         artworkFileCount
                     ),
-                    titleColor = theme.textPrimary,
-                    trailingColor = theme.textSecondary
+                    isFocused = isFocused(item)
                 )
             }
 
             StorageMediaItem.LibrariesHeader ->
-                GroupHeader(stringResource(R.string.settings_storage_media_section_libraries))
+                GroupHeader(stringResource(R.string.settings_storage_media_section_libraries), ruled = true)
 
-            StorageMediaItem.LibrariesEmpty -> MediaEmptyState(
-                isComputing = snapshot == null ||
-                    mediaWalk is WalkState.Walking || mediaWalk is WalkState.Pending
+            StorageMediaItem.LibrariesEmpty -> StorageEmptyState(
+                title = stringResource(
+                    if (snapshot == null || isWalking) {
+                        R.string.settings_storage_media_empty_computing_title
+                    } else {
+                        R.string.settings_storage_media_empty_title
+                    }
+                ),
+                message = stringResource(
+                    if (snapshot == null || isWalking) {
+                        R.string.settings_storage_media_empty_computing_message
+                    } else {
+                        R.string.settings_storage_media_empty_message
+                    }
+                )
             )
 
-            StorageMediaItem.LocationsHeader -> {
-                Column {
-                    Spacer(modifier = Modifier.height(Dimens.spacingMd))
-                    GroupHeader(stringResource(R.string.settings_storage_media_section_locations))
-                }
+            StorageMediaItem.LocationsHeader -> Column {
+                Spacer(modifier = Modifier.height(Dimens.spacingMd))
+                GroupHeader(stringResource(R.string.settings_storage_media_section_locations), ruled = true)
             }
 
             is StorageMediaItem.LibraryRow -> MediaLibraryRow(
@@ -234,10 +237,11 @@ fun StorageMediaSection(uiState: SettingsUiState, viewModel: SettingsViewModel) 
                 totalMediaBytes = totalBytes,
                 volumeColors = volumeColors,
                 volumeOrder = volumeOrder,
-                neutralColor = neutral
+                neutralColor = neutral,
+                isFocused = isFocused(item)
             )
 
-            is StorageMediaItem.LocationRow -> MediaLocationRow(usage = item.usage)
+            is StorageMediaItem.LocationRow -> MediaLocationRow(usage = item.usage, isFocused = isFocused(item))
         }
     }
 }
@@ -245,18 +249,15 @@ fun StorageMediaSection(uiState: SettingsUiState, viewModel: SettingsViewModel) 
 @Composable
 private fun MediaTotalsHeader(
     downloadedCount: Int,
-    totalBytes: Long,
     offlineBytes: Long,
     isWorking: Boolean
 ) {
     val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusContainer))
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f))
-            .padding(Dimens.spacingMd),
-        verticalAlignment = Alignment.CenterVertically
+        modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens.spacingSm),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
@@ -265,12 +266,7 @@ private fun MediaTotalsHeader(
                     downloadedCount,
                     downloadedCount
                 ),
-                style = MaterialTheme.typography.titleMedium,
-                color = theme.textPrimary
-            )
-            Text(
-                text = stringResource(R.string.settings_storage_media_totals_used, formatBytes(totalBytes)),
-                style = MaterialTheme.typography.bodyMedium,
+                style = type.fact,
                 color = theme.textSecondary
             )
             if (offlineBytes > 0L) {
@@ -279,7 +275,7 @@ private fun MediaTotalsHeader(
                         R.string.settings_storage_media_totals_offline,
                         formatBytes(offlineBytes)
                     ),
-                    style = MaterialTheme.typography.bodySmall,
+                    style = type.fact,
                     color = theme.textFaint
                 )
             }
@@ -291,47 +287,17 @@ private fun MediaTotalsHeader(
 }
 
 @Composable
-private fun MediaEmptyState(isComputing: Boolean) {
-    val theme = LocalArgosyTheme.current
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusContainer))
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f))
-            .padding(Dimens.spacingMd),
-        verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
-    ) {
-        Text(
-            text = if (isComputing) {
-                stringResource(R.string.settings_storage_media_empty_computing_title)
-            } else {
-                stringResource(R.string.settings_storage_media_empty_title)
-            },
-            style = MaterialTheme.typography.titleSmall,
-            color = theme.textPrimary
-        )
-        Text(
-            text = if (isComputing) {
-                stringResource(R.string.settings_storage_media_empty_computing_message)
-            } else {
-                stringResource(R.string.settings_storage_media_empty_message)
-            },
-            style = MaterialTheme.typography.bodySmall,
-            color = theme.textSecondary
-        )
-    }
-}
-
-@Composable
 private fun MediaLibraryRow(
     usage: MediaLibraryUsage,
     totalMediaBytes: Long,
     volumeColors: Map<String, Color>,
     volumeOrder: List<String>,
-    neutralColor: Color
+    neutralColor: Color,
+    isFocused: Boolean
 ) {
     val theme = LocalArgosyTheme.current
-    val trackColor = MaterialTheme.colorScheme.surfaceVariant
+    val type = LocalArgosyType.current
+    val trackColor = storageTrackColor()
     val segments = remember(usage, volumeColors, volumeOrder, neutralColor) {
         buildList {
             volumeOrder.forEach { key ->
@@ -344,72 +310,64 @@ private fun MediaLibraryRow(
             if (isEmpty() && usage.bytes > 0L) add(neutralColor to usage.bytes)
         }
     }
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm),
-        verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = usage.name,
-                style = MaterialTheme.typography.titleSmall,
-                color = theme.textPrimary,
-                maxLines = 1,
-                modifier = Modifier.weight(1f)
-            )
-            Spacer(modifier = Modifier.width(Dimens.spacingMd))
-            Column(horizontalAlignment = Alignment.End) {
-                Text(
-                    text = pluralStringResource(
-                        R.plurals.settings_storage_media_library_count,
-                        usage.downloadedCount,
-                        usage.downloadedCount
-                    ),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = theme.textPrimary
+    ArgosyRow(
+        focused = isFocused,
+        restFill = true,
+        minHeight = Dimens.settingsItemMinHeight,
+        below = {
+            Column(
+                modifier = Modifier.padding(vertical = Dimens.spacingXs),
+                verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
+            ) {
+                SegmentedMeterBar(
+                    totalBytes = totalMediaBytes,
+                    segments = segments,
+                    trackColor = trackColor
                 )
-                Text(
-                    text = formatBytes(usage.bytes),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = theme.textSecondary
-                )
+                if (usage.offlineCount > 0) {
+                    Text(
+                        text = pluralStringResource(
+                            R.plurals.settings_storage_media_library_offline,
+                            usage.offlineCount,
+                            usage.offlineCount,
+                            formatBytes(usage.offlineBytes)
+                        ),
+                        style = type.fact,
+                        color = theme.textFaint
+                    )
+                }
+                if (usage.missingCount > 0) {
+                    Text(
+                        text = pluralStringResource(
+                            R.plurals.settings_storage_media_library_missing,
+                            usage.missingCount,
+                            usage.missingCount
+                        ),
+                        style = type.fact,
+                        color = theme.statusCritical
+                    )
+                }
             }
         }
-        SegmentedMeterBar(
-            totalBytes = totalMediaBytes,
-            segments = segments,
-            trackColor = trackColor
+    ) {
+        RowText(
+            label = usage.name,
+            supporting = pluralStringResource(
+                R.plurals.settings_storage_media_library_count,
+                usage.downloadedCount,
+                usage.downloadedCount
+            ),
+            focused = isFocused,
+            supportingStyle = type.fact,
+            labelMaxLines = 1,
+            modifier = Modifier.weight(1f)
         )
-        if (usage.offlineCount > 0) {
-            Text(
-                text = pluralStringResource(
-                    R.plurals.settings_storage_media_library_offline,
-                    usage.offlineCount,
-                    usage.offlineCount,
-                    formatBytes(usage.offlineBytes)
-                ),
-                style = MaterialTheme.typography.bodySmall,
-                color = theme.textFaint
-            )
-        }
-        if (usage.missingCount > 0) {
-            Text(
-                text = pluralStringResource(
-                    R.plurals.settings_storage_media_library_missing,
-                    usage.missingCount,
-                    usage.missingCount
-                ),
-                style = MaterialTheme.typography.bodySmall,
-                color = theme.statusCritical
-            )
-        }
+        RowValue(text = formatBytes(usage.bytes), focused = isFocused)
     }
 }
 
 @Composable
-private fun MediaLocationRow(usage: MediaLocationUsage) {
-    val theme = LocalArgosyTheme.current
+private fun MediaLocationRow(usage: MediaLocationUsage, isFocused: Boolean) {
     val subtitle = when {
         !usage.isAvailable -> stringResource(
             R.string.settings_storage_media_location_offline,
@@ -426,63 +384,38 @@ private fun MediaLocationRow(usage: MediaLocationUsage) {
             usage.fileCount
         )
     }
-    MediaDetailRow(
+    MediaInfoRow(
         title = formatStoragePath(usage.path),
         subtitle = subtitle,
-        trailingPrimary = if (usage.isAvailable) {
+        value = if (usage.isAvailable) {
             formatBytes(usage.bytes)
         } else {
             stringResource(R.string.settings_storage_media_location_unavailable)
         },
-        trailingSecondary = null,
-        titleColor = theme.textPrimary,
-        trailingColor = if (usage.isAvailable) theme.textSecondary else theme.textFaint
+        fact = null,
+        isFocused = isFocused
     )
 }
 
 @Composable
-private fun MediaDetailRow(
+private fun MediaInfoRow(
     title: String,
     subtitle: String,
-    trailingPrimary: String,
-    trailingSecondary: String?,
-    titleColor: Color,
-    trailingColor: Color
+    value: String,
+    fact: String?,
+    isFocused: Boolean
 ) {
     val theme = LocalArgosyTheme.current
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusControl))
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f))
-            .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm),
-        verticalAlignment = Alignment.CenterVertically
+    ArgosyRow(
+        focused = isFocused,
+        restFill = true,
+        minHeight = Dimens.settingsItemMinHeight
     ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.bodyMedium,
-                color = titleColor
-            )
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = theme.textSecondary
-            )
-        }
-        Spacer(modifier = Modifier.width(Dimens.spacingMd))
+        RowText(label = title, supporting = subtitle, focused = isFocused, modifier = Modifier.weight(1f))
         Column(horizontalAlignment = Alignment.End) {
-            Text(
-                text = trailingPrimary,
-                style = MaterialTheme.typography.bodyMedium,
-                color = trailingColor
-            )
-            if (trailingSecondary != null) {
-                Text(
-                    text = trailingSecondary,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = theme.textFaint
-                )
+            RowValue(text = value, focused = isFocused)
+            if (fact != null) {
+                Text(text = fact, style = LocalArgosyType.current.caption, color = theme.textFaint)
             }
         }
     }

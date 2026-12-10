@@ -1,6 +1,7 @@
 package com.nendo.argosy.ui.screens.common
 
 import com.nendo.argosy.data.download.DownloadManager
+import com.nendo.argosy.data.download.DownloadProgress
 import com.nendo.argosy.data.download.DownloadState
 import com.nendo.argosy.ui.common.toIndicator
 import com.nendo.argosy.ui.screens.home.GameDownloadIndicator
@@ -32,27 +33,25 @@ class DownloadIndicatorSource @Inject constructor(
             val indicators = mutableMapOf<Long, GameDownloadIndicator>()
 
             downloadState.activeDownloads.forEach { download ->
-                indicators[download.gameId] = when (download.state) {
-                    DownloadState.EXTRACTING,
-                    DownloadState.MOVING -> GameDownloadIndicator(
-                        isExtracting = true,
-                        progress = download.extractionPercent
-                    )
-                    else -> GameDownloadIndicator(
-                        isDownloading = true,
-                        progress = download.progressPercent
-                    )
+                val indicator = download.toIndicator()
+                indicators[download.gameId] = if (indicator.hasMark) {
+                    indicator
+                } else {
+                    GameDownloadIndicator(isDownloading = true, progress = download.progressPercent)
                 }
             }
 
             downloadState.queue.forEach { download ->
                 if (download.gameId in indicators) return@forEach
-                val indicator = download.state.toIndicator(
-                    download.progressPercent, download.extractionPercent
-                )
-                if (indicator.isShown) {
+                val indicator = download.toIndicator()
+                if (indicator.hasMark) {
                     indicators[download.gameId] = indicator
                 }
+            }
+
+            downloadState.completed.forEach { download ->
+                if (download.state != DownloadState.FAILED || download.gameId in indicators) return@forEach
+                indicators[download.gameId] = download.toIndicator()
             }
 
             indicators
@@ -62,5 +61,8 @@ class DownloadIndicatorSource @Inject constructor(
         rommIndicators
             .stateIn(scope, SharingStarted.WhileSubscribed(SUBSCRIPTION_GRACE_MS), emptyMap())
 }
+
+private fun DownloadProgress.toIndicator(): GameDownloadIndicator =
+    state.toIndicator(progressPercent, extractionPercent, isAwaitingServer)
 
 private const val SUBSCRIPTION_GRACE_MS = 5_000L

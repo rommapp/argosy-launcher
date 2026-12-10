@@ -85,7 +85,7 @@ object DimensionTokens {
         const val inGameMenuMaxHeightPct = 90
         const val inGameMenuBroadWidthPct = 85
         const val inGameMenuBroadWidthPctWide = 65
-        const val inGameMenuRailWidth = 72
+        const val inGameMenuRailWidth = 200
         const val inGameQuickHistoryThumbWidth = 96
         const val inGameQuickHistoryThumbHeight = 72
         const val mediaPosterWidth = 160
@@ -133,6 +133,9 @@ object DimensionTokens {
         const val saveChannelCardWidth = 136
         const val saveChannelRowHeight = 252
         const val saveChannelModalWidth = 680
+        const val savesDrawerWidth = 480
+        const val saveHistoryThumbWidth = 88
+        const val saveHistoryRailWidth = 20
         const val saveTimelineColumnWidth = 88
         const val saveTimelineLaneHeight = 84
         const val saveTimelineLabelWidth = 184

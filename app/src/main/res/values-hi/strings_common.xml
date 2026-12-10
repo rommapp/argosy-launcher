@@ -1240,6 +1240,10 @@
     <string name="gamelist_row_cd_downloaded">डाउनलोड हो गया</string>
     <string name="gamelist_row_cd_download_paused">डाउनलोड रुका हुआ है</string>
     <string name="gamelist_row_cd_download_queued">डाउनलोड कतार में है</string>
+    <string name="ui_download_mark_downloading">डाउनलोड हो रहा है</string>
+    <string name="ui_download_mark_stalled">डाउनलोड प्रतीक्षा में है</string>
+    <string name="ui_download_mark_extracting">एक्सट्रैक्ट हो रहा है</string>
+    <string name="ui_download_mark_needs_attention">डाउनलोड पर ध्यान देना ज़रूरी है</string>
     <string name="gamelist_row_cd_needs_install">इंस्टॉल के लिए तैयार</string>
     <string name="gamelist_row_cd_save_synced">सेव सिंक हैं</string>
     <string name="gamelist_row_cd_save_local_ahead">इस डिवाइस पर नया सेव है</string>

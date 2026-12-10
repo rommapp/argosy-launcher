@@ -1,13 +1,10 @@
 package com.nendo.argosy.ui.common.savechannel
 
 import androidx.compose.foundation.background
-import com.nendo.argosy.ui.util.clickableNoFocus
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -18,68 +15,90 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.AccountTree
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Circle
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.CloudDownload
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.MoreHoriz
+import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.Save
-import com.nendo.argosy.ui.primitives.BusyIndicator
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material.icons.filled.SaveAs
+import androidx.compose.material.icons.filled.Sync
+import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.data.repository.SaveSyncApiClient
-import com.nendo.argosy.ui.input.ModalPresenceEffect
-import com.nendo.argosy.ui.theme.Dimens
-import com.nendo.argosy.ui.components.FocusedScroll
-import com.nendo.argosy.ui.components.FooterHintsWithState
-import com.nendo.argosy.ui.components.FooterHintItem
-import com.nendo.argosy.ui.components.InputButton
-import com.nendo.argosy.ui.components.Modal
-import com.nendo.argosy.ui.components.Scrim
-import com.nendo.argosy.ui.components.TextEntryFocus
-import com.nendo.argosy.ui.components.TextEntryModal
-import com.nendo.argosy.ui.primitives.ArgosyProgressBar
-import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.primitives.ProgressBarStyle
 import com.nendo.argosy.ui.common.StateScreenshotViewer
+import com.nendo.argosy.ui.common.displayName
 import com.nendo.argosy.ui.common.savechannel.snapshot.SnapshotChannelView
 import com.nendo.argosy.ui.common.savechannel.snapshot.SnapshotEntryOverlays
 import com.nendo.argosy.ui.common.savechannel.snapshot.SnapshotOverlays
 import com.nendo.argosy.ui.common.savechannel.snapshot.SnapshotViewActions
 import com.nendo.argosy.ui.common.savechannel.snapshot.SnapshotViewState
-import com.nendo.argosy.ui.common.displayName
+import com.nendo.argosy.ui.components.FocusedScroll
+import com.nendo.argosy.ui.components.InputButton
+import com.nendo.argosy.ui.components.Modal
+import com.nendo.argosy.ui.components.TextEntryFocus
+import com.nendo.argosy.ui.components.TextEntryModal
+import com.nendo.argosy.ui.primitives.ActionButton
+import com.nendo.argosy.ui.primitives.ArgosyProgressBar
+import com.nendo.argosy.ui.primitives.ArgosyRow
+import com.nendo.argosy.ui.primitives.BusyIndicator
+import com.nendo.argosy.ui.primitives.GroupHeader
+import com.nendo.argosy.ui.primitives.Overlay
+import com.nendo.argosy.ui.primitives.OverlayTier
+import com.nendo.argosy.ui.primitives.ProgressBarStyle
+import com.nendo.argosy.ui.primitives.RowChosenMark
+import com.nendo.argosy.ui.primitives.RowIcon
+import com.nendo.argosy.ui.primitives.RowText
+import com.nendo.argosy.ui.primitives.rowLabelColor
+import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
+import com.nendo.argosy.ui.theme.generated.DimensionTokens
+import com.nendo.argosy.ui.util.clickableNoFocus
 import com.nendo.argosy.util.formatSaveSize
 import com.nendo.argosy.util.formatSaveTimestamp
 
-private val SLOT_PICKER_LIST_MAX_HEIGHT =
-    com.nendo.argosy.ui.theme.generated.DimensionTokens.Layout.slotPickerListMaxHeight.dp
-private const val MIN_VISIBLE_ITEMS = 4
-private const val LIST_HEIGHT_FRACTION = 0.6f
+private val SLOT_PICKER_LIST_MAX_HEIGHT = DimensionTokens.Layout.slotPickerListMaxHeight.dp
+private val SAVES_DRAWER_WIDTH = DimensionTokens.Layout.savesDrawerWidth.dp
 private const val HEADER_PATH_SEGMENTS = 2
-private const val ACTIVE_PILL_FILL_ALPHA = 0.18f
+private const val SLOT_COLUMN_WEIGHT = 0.4f
+private const val HISTORY_COLUMN_WEIGHT = 0.6f
 
+private data class SaveDrawerAction(
+    val button: InputButton,
+    val label: String,
+    val icon: ImageVector,
+    val destructive: Boolean = false
+)
+
+/**
+ * The saves view for a game: a drawer at 16:9 and a takeover at 4:3. [onSync] is drawn as the
+ * Sync button while the shoulder button syncs, which is when the States tab is absent.
+ */
 @Composable
 fun SaveChannelModal(
     state: SaveChannelState,
@@ -96,217 +115,401 @@ fun SaveChannelModal(
     onHintClick: (InputButton) -> Unit = {},
     onDismiss: () -> Unit = {},
     coverPath: String? = null,
-    snapshotActions: SnapshotViewActions? = null
+    snapshotActions: SnapshotViewActions? = null,
+    onSync: (() -> Unit)? = null
 ) {
     if (!state.isVisible) return
     val snapshotView = state.snapshot?.takeIf { snapshotActions != null }
+    val sidePadding = ComponentDefaults.Overlay.modalPaddingDp.dp
 
-    ModalPresenceEffect()
-    val isDarkTheme = LocalArgosyTheme.current.isDark
-    val overlayColor = if (isDarkTheme) {
-        Color.Black.copy(alpha = 0.7f)
-    } else {
-        Color.White.copy(alpha = 0.5f)
-    }
-
-    Scrim(
-        color = overlayColor,
-        modifier = Modifier
-            .fillMaxSize()
-            .clickableNoFocus(onClick = onDismiss),
-        contentAlignment = Alignment.Center
-    ) {
-        val theme = LocalArgosyTheme.current
-        val panelShape = RoundedCornerShape(Dimens.radiusContainer)
+    Overlay(onDismiss = onDismiss, tier = OverlayTier.Rich, maxWidth = SAVES_DRAWER_WIDTH) {
         Column(
             modifier = Modifier
-                .padding(horizontal = Dimens.spacingLg)
-                .widthIn(max = Dimens.saveChannelModalWidth)
-                .fillMaxWidth()
-                .clip(panelShape)
-                .background(theme.surfaceBase)
-                .border(Dimens.borderThin, theme.hairlineLow, panelShape)
-                .clickableNoFocus {}
-                .padding(horizontal = Dimens.spacingLg, vertical = Dimens.spacingMd)
+                .fillMaxSize()
+                .padding(
+                    start = sidePadding,
+                    end = sidePadding,
+                    top = ComponentDefaults.Overlay.modalPaddingTopDp.dp,
+                    bottom = sidePadding
+                )
         ) {
-            ModalHeader(
+            DrawerHeader(
                 savePath = savePath,
                 activeChannel = state.activeChannel,
-                showActiveChannel = state.snapshot == null
+                showActiveChannel = state.snapshot == null,
+                isSyncing = state.isSyncing,
+                onSync = onSync?.takeIf { state.snapshot == null && !state.supportsStates }
             )
 
             if (state.showsStatesTab) {
                 Spacer(modifier = Modifier.height(Dimens.spacingMd))
-                TabRow(
-                    selectedTab = state.selectedTab,
-                    onTabSwitch = onTabSwitch
-                )
-            } else {
-                Spacer(modifier = Modifier.height(Dimens.spacingSm))
+                TabRow(selectedTab = state.selectedTab, onTabSwitch = onTabSwitch)
             }
-
-            HorizontalDivider(color = theme.hairlineLow)
-
-            Spacer(modifier = Modifier.height(Dimens.spacingMd))
+            Spacer(modifier = Modifier.height(Dimens.spacingSm))
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(Dimens.borderThin)
+                    .background(LocalArgosyTheme.current.hairlineHigh)
+            )
+            Spacer(modifier = Modifier.height(Dimens.spacingSm))
 
             if (state.isLoadingServer) {
                 ArgosyProgressBar(progress = null, style = ProgressBarStyle.Working)
                 Spacer(modifier = Modifier.height(Dimens.spacingSm))
             }
 
-            val itemHeight = Dimens.settingsItemMinHeight
-            val listHeight = maxOf(
-                itemHeight * MIN_VISIBLE_ITEMS,
-                androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp * LIST_HEIGHT_FRACTION
-            )
-
-            if (state.isLoading) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f, fill = false)
-                        .heightIn(
-                            min = itemHeight * 2,
-                            max = listHeight
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    BusyIndicator()
-                }
-            } else {
-                when (state.selectedTab) {
-                    SaveTab.SAVES -> if (snapshotView != null && snapshotActions != null) {
-                        SnapshotChannelView(
-                            state = snapshotView,
-                            coverPath = coverPath,
-                            maxHeight = listHeight,
-                            actions = snapshotActions
-                        )
-                    } else {
-                        SavesTabContent(
-                            state = state,
-                            maxHeight = listHeight,
-                            onSlotClick = onSlotClick,
-                            onHistoryClick = onHistoryClick
-                        )
-                    }
-                    SaveTab.STATES -> StatesTabContent(
+            Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
+                when {
+                    state.isLoading -> BusyIndicator(modifier = Modifier.align(Alignment.Center))
+                    state.selectedTab == SaveTab.STATES -> StatesTabContent(state = state, onStateClick = onStateClick)
+                    snapshotView != null && snapshotActions != null -> SnapshotChannelView(
+                        state = snapshotView,
+                        coverPath = coverPath,
+                        actions = snapshotActions
+                    )
+                    else -> SavesTabContent(
                         state = state,
-                        maxHeight = listHeight,
-                        onStateClick = onStateClick
+                        onSlotClick = onSlotClick,
+                        onHistoryClick = onHistoryClick
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(Dimens.spacingMd))
-
-            val hints = if (snapshotView != null && state.selectedTab == SaveTab.SAVES) {
-                buildSnapshotFooterHints(state, snapshotView)
+            val actions = if (snapshotView != null && state.selectedTab == SaveTab.SAVES) {
+                snapshotDrawerActions(snapshotView)
             } else {
-                buildFooterHints(state)
+                legacyDrawerActions(state)
             }
-            FooterHintsWithState(hints = hints, onHintClick = onHintClick)
+            DrawerActions(actions = actions, onHintClick = onHintClick)
         }
+    }
 
-        if (snapshotView != null && snapshotActions != null && state.selectedTab == SaveTab.SAVES) {
-            SnapshotOverlays(state = snapshotView, coverPath = coverPath, actions = snapshotActions)
-            SnapshotEntryOverlays(state = snapshotView, actions = snapshotActions)
-        }
+    if (snapshotView != null && snapshotActions != null && state.selectedTab == SaveTab.SAVES) {
+        SnapshotOverlays(state = snapshotView, coverPath = coverPath, actions = snapshotActions)
+        SnapshotEntryOverlays(state = snapshotView, actions = snapshotActions)
+    }
 
-        if (state.showRestoreConfirmation &&
-            state.restoreSelectedEntry != null) {
-            RestoreConfirmationOverlay(onHintClick = onHintClick)
-        }
+    if (state.showRestoreConfirmation && state.restoreSelectedEntry != null) {
+        RestoreConfirmationOverlay(onHintClick = onHintClick)
+    }
 
-        if (state.showRenameDialog) {
-            RenameChannelOverlay(
-                mode = state.renameMode,
-                text = state.renameText,
-                focus = state.renameFocus,
-                onTextChange = onRenameTextChange,
-                onConfirm = onRenameConfirm,
-                onCancel = onRenameCancel
+    if (state.showRenameDialog) {
+        RenameChannelOverlay(
+            mode = state.renameMode,
+            text = state.renameText,
+            focus = state.renameFocus,
+            onTextChange = onRenameTextChange,
+            onConfirm = onRenameConfirm,
+            onCancel = onRenameCancel
+        )
+    }
+
+    if (state.showDeleteConfirmation && state.deleteTarget != null) {
+        DeleteConfirmationOverlay(target = state.deleteTarget, onHintClick = onHintClick)
+    }
+
+    if (state.showVersionMismatchDialog && state.versionMismatchState != null) {
+        VersionMismatchOverlay(
+            savedCoreId = state.versionMismatchState.coreId,
+            savedVersion = state.versionMismatchState.coreVersion,
+            currentCoreId = state.currentCoreId,
+            currentVersion = state.currentCoreVersion,
+            onHintClick = onHintClick
+        )
+    }
+
+    if (state.showStateDeleteConfirmation && state.stateDeleteTarget != null) {
+        StateDeleteConfirmationOverlay(
+            slotNumber = state.stateDeleteTarget.slotNumber,
+            onHintClick = onHintClick
+        )
+    }
+
+    if (state.showStateReplaceAutoConfirmation && state.stateReplaceAutoTarget != null) {
+        StateReplaceAutoConfirmationOverlay(
+            slotNumber = state.stateReplaceAutoTarget.slotNumber,
+            onHintClick = onHintClick
+        )
+    }
+
+    if (state.showMigrateConfirmation && state.migrateChannelName != null) {
+        MigrateConfirmationOverlay(channelName = state.migrateChannelName, onHintClick = onHintClick)
+    }
+
+    if (state.showSlotPicker) {
+        SlotPickerOverlay(
+            items = state.slotPickerItems,
+            selectedIndex = state.slotPickerIndex,
+            onItemClick = onSlotPickerClick,
+            onHintClick = onHintClick
+        )
+    }
+
+    if (state.showScreenshotPreview && state.screenshotPreviewEntry != null) {
+        StateScreenshotViewer(
+            screenshotPath = state.screenshotPreviewEntry.screenshotPath ?: "",
+            slotLabel = state.screenshotPreviewEntry.displayName(LocalContext.current),
+            timestampFormatted = state.screenshotPreviewEntry.timestampFormatted,
+            onDismiss = onDismissScreenshotPreview
+        )
+    }
+
+    if (state.showDeleteLegacyConfirmation && state.deleteLegacyChannelName != null) {
+        DeleteLegacyConfirmationOverlay(
+            channelName = state.deleteLegacyChannelName,
+            saveCount = state.saveSlots.firstOrNull {
+                it.channelName == state.deleteLegacyChannelName
+            }?.saveCount ?: 0,
+            onHintClick = onHintClick
+        )
+    }
+}
+
+@Composable
+private fun DrawerHeader(
+    savePath: String?,
+    activeChannel: String?,
+    showActiveChannel: Boolean,
+    isSyncing: Boolean,
+    onSync: (() -> Unit)?
+) {
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
+    ) {
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
+        ) {
+            Text(
+                text = stringResource(R.string.ui_save_channel_title),
+                style = type.screenTitle,
+                color = theme.textPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
+            if (savePath != null) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Folder,
+                        contentDescription = null,
+                        tint = theme.textFaint,
+                        modifier = Modifier.size(Dimens.iconXs)
+                    )
+                    Text(
+                        text = formatTruncatedPath(savePath, maxSegments = HEADER_PATH_SEGMENTS),
+                        style = type.caption,
+                        color = theme.textFaint,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
         }
-
-        if (state.showDeleteConfirmation && state.deleteTarget != null) {
-            DeleteConfirmationOverlay(
-                target = state.deleteTarget,
-                onHintClick = onHintClick
-            )
-        }
-
-        if (state.showVersionMismatchDialog &&
-            state.versionMismatchState != null) {
-            VersionMismatchOverlay(
-                savedCoreId = state.versionMismatchState.coreId,
-                savedVersion = state.versionMismatchState.coreVersion,
-                currentCoreId = state.currentCoreId,
-                currentVersion = state.currentCoreVersion,
-                onHintClick = onHintClick
-            )
-        }
-
-        if (state.showStateDeleteConfirmation &&
-            state.stateDeleteTarget != null) {
-            StateDeleteConfirmationOverlay(
-                slotNumber = state.stateDeleteTarget.slotNumber,
-                onHintClick = onHintClick
-            )
-        }
-
-        if (state.showStateReplaceAutoConfirmation &&
-            state.stateReplaceAutoTarget != null) {
-            StateReplaceAutoConfirmationOverlay(
-                slotNumber = state.stateReplaceAutoTarget.slotNumber,
-                onHintClick = onHintClick
-            )
-        }
-
-        if (state.showMigrateConfirmation &&
-            state.migrateChannelName != null) {
-            MigrateConfirmationOverlay(
-                channelName = state.migrateChannelName,
-                onHintClick = onHintClick
-            )
-        }
-
-        if (state.showSlotPicker) {
-            SlotPickerOverlay(
-                items = state.slotPickerItems,
-                selectedIndex = state.slotPickerIndex,
-                onItemClick = onSlotPickerClick,
-                onHintClick = onHintClick
-            )
-        }
-
-        if (state.showScreenshotPreview &&
-            state.screenshotPreviewEntry != null) {
-            StateScreenshotViewer(
-                screenshotPath = state.screenshotPreviewEntry.screenshotPath ?: "",
-                slotLabel = state.screenshotPreviewEntry.displayName(LocalContext.current),
-                timestampFormatted = state.screenshotPreviewEntry.timestampFormatted,
-                onDismiss = onDismissScreenshotPreview
-            )
-        }
-
-        if (state.showDeleteLegacyConfirmation &&
-            state.deleteLegacyChannelName != null) {
-            DeleteLegacyConfirmationOverlay(
-                channelName = state.deleteLegacyChannelName,
-                saveCount = state.saveSlots.firstOrNull {
-                    it.channelName == state.deleteLegacyChannelName
-                }?.saveCount ?: 0,
-                onHintClick = onHintClick
+        if (showActiveChannel) ActiveSaveIndicator(activeChannel = activeChannel)
+        if (onSync != null) {
+            ActionButton(
+                label = stringResource(
+                    if (isSyncing) R.string.save_channels_drawer_status_syncing
+                    else R.string.save_channels_drawer_action_sync
+                ),
+                onClick = onSync,
+                enabled = !isSyncing,
+                icon = Icons.Default.Sync
             )
         }
     }
 }
 
 @Composable
+private fun TabRow(selectedTab: SaveTab, onTabSwitch: (SaveTab) -> Unit) {
+    val theme = LocalArgosyTheme.current
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingLg)
+    ) {
+        SaveTab.entries.forEach { tab ->
+            val isActive = tab == selectedTab
+            Text(
+                text = stringResource(
+                    when (tab) {
+                        SaveTab.SAVES -> R.string.ui_save_channel_tab_saves
+                        SaveTab.STATES -> R.string.ui_save_channel_tab_states
+                    }
+                ),
+                style = LocalArgosyType.current.row,
+                fontWeight = if (isActive) FontWeight.Bold else FontWeight.Normal,
+                color = if (isActive) theme.textPrimary else theme.textFaint,
+                maxLines = 1,
+                modifier = Modifier.clickableNoFocus { onTabSwitch(tab) }
+            )
+        }
+    }
+}
+
+@Composable
+private fun ActiveSaveIndicator(activeChannel: String?) {
+    val theme = LocalArgosyTheme.current
+    Text(
+        text = SaveSyncApiClient.syncKeyOf(activeChannel),
+        style = LocalArgosyType.current.caption,
+        color = theme.textSecondary,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier
+            .background(
+                theme.textPrimary.copy(alpha = ComponentDefaults.RowFrame.restFillAlpha),
+                RoundedCornerShape(Dimens.radiusSmall)
+            )
+            .padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingXs)
+    )
+}
+
+@Composable
+private fun DrawerActions(actions: List<SaveDrawerAction>, onHintClick: (InputButton) -> Unit) {
+    if (actions.isEmpty()) return
+    Spacer(modifier = Modifier.height(Dimens.spacingSm))
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm, Alignment.End),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        actions.forEach { action ->
+            ActionButton(
+                label = action.label,
+                onClick = { onHintClick(action.button) },
+                glyph = action.button,
+                icon = action.icon,
+                destructive = action.destructive
+            )
+        }
+    }
+}
+
+@Composable
+private fun snapshotDrawerActions(snapshot: SnapshotViewState): List<SaveDrawerAction> {
+    if (snapshot.hasOverlay) return emptyList()
+    val timeline = SaveDrawerAction(
+        InputButton.Y,
+        stringResource(R.string.save_channels_footer_timeline),
+        Icons.Default.AccountTree
+    )
+    val channelActions = SaveDrawerAction(
+        InputButton.X,
+        stringResource(R.string.save_channels_footer_channel_actions),
+        Icons.Default.MoreHoriz
+    )
+    return listOfNotNull(
+        timeline.takeIf { !snapshot.showsTimeline },
+        channelActions.takeIf { snapshot.focusedTile != null }
+    )
+}
+
+@Composable
+private fun legacyDrawerActions(state: SaveChannelState): List<SaveDrawerAction> {
+    if (state.showSlotPicker) return emptyList()
+    val delete = Icons.Default.Delete
+    val migrate = SaveDrawerAction(
+        InputButton.A,
+        stringResource(R.string.ui_save_channel_footer_migrate),
+        Icons.AutoMirrored.Filled.ArrowForward
+    )
+    val deleteLegacy = SaveDrawerAction(
+        InputButton.Y,
+        stringResource(R.string.ui_save_channel_footer_delete_legacy_slot),
+        delete,
+        destructive = true
+    )
+    val activate = SaveDrawerAction(
+        InputButton.A,
+        stringResource(R.string.ui_save_channel_footer_activate),
+        Icons.Default.Check
+    )
+    val rename = SaveDrawerAction(
+        InputButton.X,
+        stringResource(R.string.ui_save_channel_footer_rename),
+        Icons.Default.Edit
+    )
+    val deleteSlot = SaveDrawerAction(
+        InputButton.Y,
+        stringResource(R.string.ui_save_channel_footer_delete_slot),
+        delete,
+        destructive = true
+    )
+    val deleteArchived = SaveDrawerAction(
+        InputButton.Y,
+        stringResource(R.string.ui_save_channel_footer_delete_archived),
+        delete,
+        destructive = true
+    )
+    val restoreSave = SaveDrawerAction(
+        InputButton.A,
+        stringResource(R.string.ui_save_channel_footer_restore_save),
+        Icons.Default.Restore
+    )
+    val deleteVersion = SaveDrawerAction(
+        InputButton.Y,
+        stringResource(R.string.ui_save_channel_footer_delete_version),
+        delete,
+        destructive = true
+    )
+    val saveAs = SaveDrawerAction(
+        InputButton.X,
+        stringResource(R.string.ui_save_channel_footer_save_as),
+        Icons.Default.SaveAs
+    )
+    val restoreState = SaveDrawerAction(
+        InputButton.A,
+        stringResource(R.string.ui_save_channel_footer_restore_state),
+        Icons.Default.Restore
+    )
+    val previewState = SaveDrawerAction(
+        InputButton.X,
+        stringResource(R.string.ui_save_channel_footer_preview_state),
+        Icons.Default.Visibility
+    )
+    val deleteState = SaveDrawerAction(
+        InputButton.Y,
+        stringResource(R.string.ui_save_channel_footer_delete_state),
+        delete,
+        destructive = true
+    )
+    val downloadState = SaveDrawerAction(
+        InputButton.A,
+        stringResource(R.string.ui_save_channel_footer_download_state),
+        Icons.Default.CloudDownload
+    )
+    val focusedState = state.focusedStateEntry
+    return when {
+        state.selectedTab == SaveTab.STATES && focusedState != null && focusedState.localCacheId != null ->
+            listOfNotNull(deleteState, previewState.takeIf { focusedState.screenshotPath != null }, restoreState)
+        state.selectedTab == SaveTab.STATES ->
+            listOfNotNull(downloadState.takeIf { focusedState?.serverStateId != null })
+        state.saveFocusColumn == SaveFocusColumn.HISTORY -> listOfNotNull(
+            deleteVersion.takeIf { state.canDeleteVersion },
+            saveAs.takeIf { state.canLockAsSlot },
+            restoreSave
+        )
+        state.focusedSlot?.isMigrationCandidate == true -> listOf(deleteLegacy, migrate)
+        else -> listOfNotNull(
+            deleteSlot.takeIf { state.canDeleteSlot },
+            deleteArchived.takeIf { state.canDeleteArchived },
+            rename.takeIf { state.canRenameSlot },
+            activate
+        )
+    }
+}
+
+@Composable
 private fun SavesTabContent(
     state: SaveChannelState,
-    maxHeight: androidx.compose.ui.unit.Dp,
     onSlotClick: (Int) -> Unit,
     onHistoryClick: (Int) -> Unit
 ) {
@@ -322,104 +525,50 @@ private fun SavesTabContent(
     }
 
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(max = maxHeight)
+        modifier = Modifier.fillMaxSize(),
+        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
     ) {
-        Column(
-            modifier = Modifier
-                .weight(0.4f)
-                .fillMaxHeight()
-        ) {
-            Text(
-                text = stringResource(R.string.ui_save_channel_slots_heading),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(
-                    horizontal = Dimens.spacingMd, vertical = 4.dp
-                )
-            )
-
-            LazyColumn(
-                state = slotListState,
-                contentPadding = PaddingValues(
-                    horizontal = Dimens.spacingSm, vertical = 4.dp
-                ),
-                verticalArrangement = Arrangement.spacedBy(2.dp)
-            ) {
+        Column(modifier = Modifier.weight(SLOT_COLUMN_WEIGHT).fillMaxHeight()) {
+            GroupHeader(title = stringResource(R.string.ui_save_channel_slots_heading), ruled = true)
+            Spacer(modifier = Modifier.height(Dimens.spacingXs))
+            LazyColumn(state = slotListState) {
                 itemsIndexed(state.saveSlots, key = { _, slot -> slot.slotKey }) { index, slot ->
                     val isSelected = index == state.selectedSlotIndex &&
                         state.saveFocusColumn == SaveFocusColumn.SLOTS
                     when {
-                        slot.isCreateAction -> NewSlotRow(
-                            isSelected = isSelected,
-                            onClick = { onSlotClick(index) }
-                        )
+                        slot.isCreateAction -> NewSlotRow(isSelected = isSelected, onClick = { onSlotClick(index) })
                         slot.isMigrationCandidate -> MigrationSlotRow(
                             slot = slot,
                             isSelected = isSelected,
                             onClick = { onSlotClick(index) }
                         )
-                        else -> SlotRow(
-                            slot = slot,
-                            isSelected = isSelected,
-                            onClick = { onSlotClick(index) }
-                        )
+                        else -> SlotRow(slot = slot, isSelected = isSelected, onClick = { onSlotClick(index) })
                     }
                 }
             }
         }
 
-        VerticalDivider(
-            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.15f)
-        )
-
-        Column(
-            modifier = Modifier
-                .weight(0.6f)
-                .fillMaxHeight()
-        ) {
+        Column(modifier = Modifier.weight(HISTORY_COLUMN_WEIGHT).fillMaxHeight()) {
             val slotName = state.saveSlots.getOrNull(state.selectedSlotIndex)
-                ?.let {
-                    if (it.isCreateAction) null else it.displayName
-                }
-            Text(
-                text = if (slotName != null) {
+                ?.let { if (it.isCreateAction) null else it.displayName }
+            GroupHeader(
+                title = if (slotName != null) {
                     stringResource(R.string.ui_save_channel_history_heading_named, slotName)
                 } else {
                     stringResource(R.string.ui_save_channel_history_heading)
                 },
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(
-                    horizontal = Dimens.spacingMd, vertical = 4.dp
-                )
+                ruled = true
             )
+            Spacer(modifier = Modifier.height(Dimens.spacingXs))
 
             if (state.saveHistory.isEmpty()) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(Dimens.spacingLg),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = stringResource(R.string.ui_save_channel_history_empty),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                EmptyMessage(stringResource(R.string.ui_save_channel_history_empty))
             } else {
-                LazyColumn(
-                    state = historyListState,
-                    contentPadding = PaddingValues(
-                        horizontal = Dimens.spacingSm, vertical = 4.dp
-                    ),
-                    verticalArrangement = Arrangement.spacedBy(2.dp)
-                ) {
+                LazyColumn(state = historyListState) {
                     itemsIndexed(state.saveHistory, key = { _, item -> item.historyKey }) { index, item ->
                         HistoryRow(
                             item = item,
+                            lines = saveHistoryNodeLines(index, state.saveHistory.size),
                             isSelected = index == state.selectedHistoryIndex &&
                                 state.saveFocusColumn == SaveFocusColumn.HISTORY,
                             onClick = { onHistoryClick(index) }
@@ -432,134 +581,39 @@ private fun SavesTabContent(
 }
 
 @Composable
-private fun ModalHeader(
-    savePath: String?,
-    activeChannel: String?,
-    showActiveChannel: Boolean
-) {
-    val theme = LocalArgosyTheme.current
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
+private fun EmptyMessage(text: String) {
+    Box(
+        modifier = Modifier.fillMaxSize().padding(Dimens.spacingLg),
+        contentAlignment = Alignment.Center
     ) {
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
-        ) {
-            Text(
-                text = stringResource(R.string.ui_save_channel_title),
-                style = MaterialTheme.typography.titleLarge,
-                color = theme.textPrimary,
-                maxLines = 1
-            )
-            if (savePath != null) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Folder,
-                        contentDescription = null,
-                        tint = theme.textFaint,
-                        modifier = Modifier.size(Dimens.iconXs)
-                    )
-                    Text(
-                        text = formatTruncatedPath(savePath, maxSegments = HEADER_PATH_SEGMENTS),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = theme.textFaint,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-            }
-        }
-        if (showActiveChannel) ActiveSaveIndicator(activeChannel = activeChannel)
+        Text(
+            text = text,
+            style = LocalArgosyType.current.body,
+            color = LocalArgosyTheme.current.textSecondary
+        )
     }
 }
 
 @Composable
-private fun TabRow(
-    selectedTab: SaveTab,
-    onTabSwitch: (SaveTab) -> Unit
-) {
-    val theme = LocalArgosyTheme.current
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingLg)
-    ) {
-        SaveTab.entries.forEach { tab ->
-            val isActive = tab == selectedTab
-            val label = when (tab) {
-                SaveTab.SAVES -> stringResource(R.string.ui_save_channel_tab_saves)
-                SaveTab.STATES -> stringResource(R.string.ui_save_channel_tab_states)
-            }
-            Column(
-                modifier = Modifier.width(IntrinsicSize.Max).clickableNoFocus { onTabSwitch(tab) },
-                verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
-            ) {
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.titleSmall,
-                    color = if (isActive) theme.textPrimary else theme.textSecondary,
-                    maxLines = 1
-                )
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(Dimens.borderMedium)
-                        .clip(RoundedCornerShape(Dimens.radiusPill))
-                        .background(if (isActive) theme.accent else Color.Transparent)
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun StatesTabContent(
-    state: SaveChannelState,
-    maxHeight: androidx.compose.ui.unit.Dp,
-    onStateClick: (Int) -> Unit
-) {
+private fun StatesTabContent(state: SaveChannelState, onStateClick: (Int) -> Unit) {
     val listState = rememberLazyListState()
 
     FocusedScroll(listState = listState, focusedIndex = state.focusIndex)
 
     if (state.statesEntries.isEmpty()) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(max = maxHeight)
-                .padding(Dimens.spacingLg),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = stringResource(R.string.ui_save_channel_states_empty),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-    } else {
-        Text(
-            text = stringResource(
+        EmptyMessage(stringResource(R.string.ui_save_channel_states_empty))
+        return
+    }
+    Column(modifier = Modifier.fillMaxSize()) {
+        GroupHeader(
+            title = stringResource(
                 R.string.ui_save_channel_states_heading_named,
                 SaveSyncApiClient.syncKeyOf(state.activeChannel)
             ),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingXs)
+            ruled = true
         )
-        LazyColumn(
-            state = listState,
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(max = maxHeight),
-            contentPadding = PaddingValues(
-                horizontal = Dimens.spacingSm, vertical = 4.dp
-            ),
-            verticalArrangement = Arrangement.spacedBy(2.dp)
-        ) {
+        Spacer(modifier = Modifier.height(Dimens.spacingXs))
+        LazyColumn(state = listState, modifier = Modifier.fillMaxWidth()) {
             itemsIndexed(
                 state.statesEntries,
                 key = { _, entry -> "state_${entry.slotNumber}" }
@@ -578,119 +632,56 @@ private fun StatesTabContent(
 }
 
 @Composable
-private fun SlotRow(
-    slot: SaveSlotItem,
-    isSelected: Boolean,
-    onClick: () -> Unit
-) {
-    val accentColor = LocalArgosyTheme.current.accentInk
-    val textColor = if (slot.isActive) accentColor
-        else MaterialTheme.colorScheme.onSurface
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .saveRowFocus(isSelected)
-            .clickableNoFocus(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        if (slot.isActive) {
-            Icon(
-                imageVector = Icons.Filled.Circle,
-                contentDescription = null,
-                tint = accentColor,
-                modifier = Modifier.size(8.dp)
-            )
-        }
-        Text(
-            text = slot.displayName,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = if (slot.isActive) FontWeight.Bold
-                else FontWeight.Normal,
-            color = textColor,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+private fun SlotRow(slot: SaveSlotItem, isSelected: Boolean, onClick: () -> Unit) {
+    ArgosyRow(focused = isSelected, onClick = onClick) {
+        RowText(
+            label = slot.displayName,
+            focused = isSelected,
+            chosen = slot.isActive,
+            labelMaxLines = 1,
             modifier = Modifier.weight(1f)
         )
         if (slot.saveCount > 0) {
             Text(
                 text = "${slot.saveCount}",
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = LocalArgosyType.current.fact,
+                color = LocalArgosyTheme.current.textSecondary
             )
         }
+        if (slot.isActive) RowChosenMark()
     }
 }
 
 @Composable
-private fun NewSlotRow(
-    isSelected: Boolean,
-    onClick: () -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .saveRowFocus(isSelected)
-            .clickableNoFocus(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
-    ) {
-        Icon(
-            imageVector = Icons.Filled.Add,
-            contentDescription = null,
-            tint = LocalArgosyTheme.current.accentInk,
-            modifier = Modifier.size(18.dp)
+private fun NewSlotRow(isSelected: Boolean, onClick: () -> Unit) {
+    ArgosyRow(focused = isSelected, onClick = onClick) {
+        RowIcon(icon = Icons.Filled.Add, focused = isSelected, size = Dimens.iconSm)
+        RowText(
+            label = stringResource(R.string.ui_save_channel_slot_new),
+            focused = isSelected,
+            labelMaxLines = 1,
+            modifier = Modifier.weight(1f)
         )
+    }
+}
+
+@Composable
+private fun MigrationSlotRow(slot: SaveSlotItem, isSelected: Boolean, onClick: () -> Unit) {
+    val theme = LocalArgosyTheme.current
+    ArgosyRow(focused = isSelected, onClick = onClick) {
+        RowIcon(icon = Icons.Filled.Save, focused = isSelected, tint = theme.textFaint, size = Dimens.iconSm)
         Text(
-            text = stringResource(R.string.ui_save_channel_slot_new),
-            style = MaterialTheme.typography.bodyMedium,
-            color = LocalArgosyTheme.current.accentInk
+            text = slot.displayName,
+            style = LocalArgosyType.current.row,
+            color = if (isSelected) rowLabelColor(focused = true) else theme.textFaint,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
         )
-    }
-}
-
-@Composable
-private fun MigrationSlotRow(
-    slot: SaveSlotItem,
-    isSelected: Boolean,
-    onClick: () -> Unit
-) {
-    val dimmedColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f)
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .saveRowFocus(isSelected)
-            .clickableNoFocus(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.weight(1f),
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            Icon(
-                imageVector = Icons.Filled.Save,
-                contentDescription = null,
-                tint = dimmedColor,
-                modifier = Modifier.size(14.dp)
-            )
-            Text(
-                text = slot.displayName,
-                style = MaterialTheme.typography.bodyMedium,
-                color = dimmedColor
-            )
-        }
         Text(
             text = stringResource(R.string.ui_save_channel_slot_legacy_tag),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-                .copy(alpha = 0.6f)
+            style = LocalArgosyType.current.caption,
+            color = theme.textFaint
         )
     }
 }
@@ -698,98 +689,54 @@ private fun MigrationSlotRow(
 @Composable
 private fun HistoryRow(
     item: SaveHistoryItem,
+    lines: SaveHistoryNodeLines,
     isSelected: Boolean,
     onClick: () -> Unit
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .saveRowFocus(isSelected)
-            .clickableNoFocus(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
+    ArgosyRow(focused = isSelected, minHeight = Dimens.menuRowHeightLg, onClick = onClick) {
+        SaveHistoryNode(lines = lines, current = item.isActiveRestorePoint)
         Column(modifier = Modifier.weight(1f)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
             ) {
                 Text(
                     text = formatSaveTimestamp(LocalContext.current, item.timestamp),
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onSurface
+                    style = type.row,
+                    color = rowLabelColor(isSelected),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false)
                 )
                 if (item.isActiveRestorePoint) {
-                    Icon(
-                        imageVector = Icons.Filled.CheckCircle,
-                        contentDescription = stringResource(
-                            R.string.ui_save_channel_history_active_point
-                        ),
-                        tint = LocalArgosyTheme.current.accentInk,
-                        modifier = Modifier.size(14.dp)
+                    RowChosenMark(
+                        contentDescription = stringResource(R.string.ui_save_channel_history_active_point)
                     )
                 }
                 if (item.isLatest) {
                     Text(
                         text = stringResource(R.string.ui_save_channel_history_latest),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = LocalArgosyTheme.current.accentInk
+                        style = type.caption,
+                        color = theme.textSecondary,
+                        maxLines = 1
                     )
                 }
             }
-            Text(
-                text = formatSaveSize(item.size),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            Text(text = formatSaveSize(item.size), style = type.fact, color = theme.textSecondary, maxLines = 1)
         }
-
-        val syncTag = if (item.isSynced) {
-            stringResource(R.string.ui_save_channel_history_tag_synced)
-        } else {
-            stringResource(R.string.ui_save_channel_history_tag_local)
-        }
-        val syncColor = if (item.isSynced) Color(0xFF4CAF50)
-            else MaterialTheme.colorScheme.onSurfaceVariant
         Text(
-            text = syncTag,
-            style = MaterialTheme.typography.labelSmall,
-            color = syncColor
+            text = stringResource(
+                if (item.isSynced) R.string.ui_save_channel_history_tag_synced
+                else R.string.ui_save_channel_history_tag_local
+            ),
+            style = type.caption,
+            color = if (item.isSynced) theme.statusGood else theme.textSecondary,
+            maxLines = 1
         )
     }
 }
-
-
-@Composable
-private fun ActiveSaveIndicator(activeChannel: String?) {
-    val accent = LocalArgosyTheme.current.accent
-    val shape = RoundedCornerShape(Dimens.radiusPill)
-    Row(
-        modifier = Modifier
-            .clip(shape)
-            .background(accent.copy(alpha = ACTIVE_PILL_FILL_ALPHA))
-            .padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingXs),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
-    ) {
-        Box(
-            modifier = Modifier
-                .size(Dimens.dotSm)
-                .clip(CircleShape)
-                .background(accent)
-        )
-        Text(
-            text = SaveSyncApiClient.syncKeyOf(activeChannel),
-            style = MaterialTheme.typography.labelMedium,
-            color = LocalArgosyTheme.current.accentInk,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
-    }
-}
-
 
 private fun formatTruncatedPath(path: String, maxSegments: Int = 3): String {
     val segments = path.split("/").filter { it.isNotEmpty() }
@@ -801,156 +748,72 @@ private fun formatTruncatedPath(path: String, maxSegments: Int = 3): String {
 }
 
 @Composable
-private fun buildSnapshotFooterHints(
-    state: SaveChannelState,
-    snapshot: SnapshotViewState
-): List<FooterHintItem> = buildList {
-    if (snapshot.hasOverlay) return@buildList
-    if (snapshot.focusedTile != null) {
-        add(FooterHintItem(InputButton.X, stringResource(R.string.save_channels_footer_channel_actions)))
-    }
-    add(FooterHintItem(InputButton.Y, stringResource(R.string.save_channels_footer_timeline)))
+private fun SaveConfirmPanel(
+    title: String,
+    confirmLabel: String,
+    cancelLabel: String,
+    onHintClick: (InputButton) -> Unit,
+    confirmIcon: ImageVector = Icons.Default.Check,
+    destructive: Boolean = false,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Modal(
+        title = title,
+        actions = {
+            ActionButton(
+                label = cancelLabel,
+                onClick = { onHintClick(InputButton.B) },
+                glyph = InputButton.B,
+                icon = Icons.Default.Close
+            )
+            ActionButton(
+                label = confirmLabel,
+                onClick = { onHintClick(InputButton.A) },
+                primary = !destructive,
+                glyph = InputButton.A,
+                icon = confirmIcon,
+                destructive = destructive
+            )
+        },
+        content = content
+    )
 }
 
 @Composable
-private fun buildFooterHints(state: SaveChannelState): List<FooterHintItem> {
-    val hints = mutableListOf<FooterHintItem>()
-
-    if (state.showSlotPicker) return emptyList()
-
-    when (state.selectedTab) {
-        SaveTab.SAVES -> {
-            when (state.saveFocusColumn) {
-                SaveFocusColumn.SLOTS -> {
-                    val focused = state.focusedSlot
-                    if (focused?.isMigrationCandidate == true) {
-                        hints.add(
-                            FooterHintItem(
-                                InputButton.A,
-                                stringResource(R.string.ui_save_channel_footer_migrate)
-                            )
-                        )
-                        hints.add(
-                            FooterHintItem(
-                                InputButton.Y,
-                                stringResource(R.string.ui_save_channel_footer_delete_legacy_slot)
-                            )
-                        )
-                    } else {
-                        hints.add(
-                            FooterHintItem(
-                                InputButton.A,
-                                stringResource(R.string.ui_save_channel_footer_activate)
-                            )
-                        )
-                        if (state.canRenameSlot) {
-                            hints.add(
-                                FooterHintItem(
-                                    InputButton.X,
-                                    stringResource(R.string.ui_save_channel_footer_rename)
-                                )
-                            )
-                        }
-                        if (state.canDeleteSlot) {
-                            hints.add(
-                                FooterHintItem(
-                                    InputButton.Y,
-                                    stringResource(R.string.ui_save_channel_footer_delete_slot)
-                                )
-                            )
-                        }
-                        if (state.canDeleteArchived) {
-                            hints.add(
-                                FooterHintItem(
-                                    InputButton.Y,
-                                    stringResource(R.string.ui_save_channel_footer_delete_archived)
-                                )
-                            )
-                        }
-                    }
-                }
-                SaveFocusColumn.HISTORY -> {
-                    hints.add(
-                        FooterHintItem(
-                            InputButton.A,
-                            stringResource(R.string.ui_save_channel_footer_restore_save)
-                        )
-                    )
-                    if (state.canDeleteVersion) {
-                        hints.add(
-                            FooterHintItem(
-                                InputButton.Y,
-                                stringResource(R.string.ui_save_channel_footer_delete_version)
-                            )
-                        )
-                    }
-                    if (state.canLockAsSlot) {
-                        hints.add(
-                            FooterHintItem(
-                                InputButton.X,
-                                stringResource(R.string.ui_save_channel_footer_save_as)
-                            )
-                        )
-                    }
-                }
-            }
-        }
-        SaveTab.STATES -> {
-            val focused = state.focusedStateEntry
-            if (focused != null && focused.localCacheId != null) {
-                hints.add(
-                    FooterHintItem(
-                        InputButton.A,
-                        stringResource(R.string.ui_save_channel_footer_restore_state)
-                    )
-                )
-                if (focused.screenshotPath != null) {
-                    hints.add(
-                        FooterHintItem(
-                            InputButton.X,
-                            stringResource(R.string.ui_save_channel_footer_preview_state)
-                        )
-                    )
-                }
-                hints.add(
-                    FooterHintItem(
-                        InputButton.Y,
-                        stringResource(R.string.ui_save_channel_footer_delete_state)
-                    )
-                )
-            } else if (focused?.serverStateId != null) {
-                hints.add(
-                    FooterHintItem(
-                        InputButton.A,
-                        stringResource(R.string.ui_save_channel_footer_download_state)
-                    )
-                )
-            }
-        }
-    }
-
-    return hints
+private fun ConfirmMessage(text: String) {
+    Text(
+        text = text,
+        style = LocalArgosyType.current.body,
+        color = LocalArgosyTheme.current.textSecondary,
+        modifier = Modifier.padding(horizontal = ComponentDefaults.Overlay.modalTitleInsetDp.dp)
+    )
 }
 
-
+@Composable
+private fun ConfirmNote(text: String, warning: Boolean = false) {
+    val theme = LocalArgosyTheme.current
+    Text(
+        text = text,
+        style = LocalArgosyType.current.caption,
+        color = if (warning) theme.statusWarning else theme.textFaint,
+        modifier = Modifier.padding(
+            start = ComponentDefaults.Overlay.modalTitleInsetDp.dp,
+            end = ComponentDefaults.Overlay.modalTitleInsetDp.dp,
+            top = Dimens.spacingSm
+        )
+    )
+}
 
 @Composable
 private fun RestoreConfirmationOverlay(onHintClick: (InputButton) -> Unit) {
-    Modal(centered = true,
+    SaveConfirmPanel(
         title = stringResource(R.string.ui_save_channel_restore_title),
-        footerHints = listOf(
-            InputButton.A to stringResource(R.string.ui_save_channel_restore_confirm),
-            InputButton.B to stringResource(R.string.ui_save_channel_restore_cancel)
-        ),
-        onHintClick = onHintClick
+        confirmLabel = stringResource(R.string.ui_save_channel_restore_confirm),
+        cancelLabel = stringResource(R.string.ui_save_channel_restore_cancel),
+        onHintClick = onHintClick,
+        confirmIcon = Icons.Default.Restore
     ) {
-        Text(
-            text = stringResource(R.string.ui_save_channel_restore_message),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.align(Alignment.CenterHorizontally)
-        )
+        ConfirmMessage(stringResource(R.string.ui_save_channel_restore_message))
     }
 }
 
@@ -1003,18 +866,15 @@ private fun SlotPickerOverlay(
     val listState = rememberLazyListState()
     FocusedScroll(listState = listState, focusedIndex = selectedIndex)
 
-    Modal(centered = true,
+    SaveConfirmPanel(
         title = stringResource(R.string.ui_save_channel_slot_picker_title),
-        footerHints = listOf(
-            InputButton.A to stringResource(R.string.ui_save_channel_slot_picker_confirm),
-            InputButton.B to stringResource(R.string.ui_save_channel_slot_picker_cancel)
-        ),
+        confirmLabel = stringResource(R.string.ui_save_channel_slot_picker_confirm),
+        cancelLabel = stringResource(R.string.ui_save_channel_slot_picker_cancel),
         onHintClick = onHintClick
     ) {
         LazyColumn(
             state = listState,
-            modifier = Modifier.heightIn(max = SLOT_PICKER_LIST_MAX_HEIGHT),
-            verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
+            modifier = Modifier.heightIn(max = SLOT_PICKER_LIST_MAX_HEIGHT)
         ) {
             itemsIndexed(items, key = { _, item -> item.pickerKey }) { index, item ->
                 SlotPickerRow(
@@ -1028,48 +888,28 @@ private fun SlotPickerOverlay(
 }
 
 @Composable
-private fun SlotPickerRow(
-    item: SlotPickerItem,
-    isSelected: Boolean,
-    onClick: () -> Unit
-) {
-    val labelColor = when {
-        item.isBlocked -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f)
-        item.isNewSave -> LocalArgosyTheme.current.accentInk
-        else -> MaterialTheme.colorScheme.onSurface
-    }
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .saveRowFocus(isSelected)
-            .clickableNoFocus(onClick = onClick)
-            .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.weight(1f),
-            horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
-        ) {
-            Icon(
-                imageVector = if (item.isNewSave) Icons.Filled.Add else Icons.Filled.Save,
-                contentDescription = null,
-                tint = labelColor,
-                modifier = Modifier.size(if (item.isNewSave) Dimens.iconSm else Dimens.iconXs)
-            )
-            Text(
-                text = item.displayName,
-                style = MaterialTheme.typography.bodyMedium,
-                color = labelColor
-            )
-        }
+private fun SlotPickerRow(item: SlotPickerItem, isSelected: Boolean, onClick: () -> Unit) {
+    val theme = LocalArgosyTheme.current
+    ArgosyRow(focused = isSelected, onClick = onClick) {
+        RowIcon(
+            icon = if (item.isNewSave) Icons.Filled.Add else Icons.Filled.Save,
+            focused = isSelected,
+            tint = if (item.isBlocked) theme.textDisabled else null,
+            size = Dimens.iconSm
+        )
+        Text(
+            text = item.displayName,
+            style = LocalArgosyType.current.row,
+            color = if (item.isBlocked) theme.textDisabled else rowLabelColor(isSelected),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
+        )
         if (item.isBlocked) {
             Text(
                 text = stringResource(R.string.ui_save_channel_slot_picker_has_save_tag),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                style = LocalArgosyType.current.caption,
+                color = theme.textFaint
             )
         }
     }
@@ -1077,28 +917,15 @@ private fun SlotPickerRow(
 
 @Composable
 private fun MigrateConfirmationOverlay(channelName: String, onHintClick: (InputButton) -> Unit) {
-    Modal(centered = true,
+    SaveConfirmPanel(
         title = stringResource(R.string.ui_save_channel_migrate_title),
-        footerHints = listOf(
-            InputButton.A to stringResource(R.string.ui_save_channel_migrate_confirm),
-            InputButton.B to stringResource(R.string.ui_save_channel_migrate_cancel)
-        ),
-        onHintClick = onHintClick
+        confirmLabel = stringResource(R.string.ui_save_channel_migrate_confirm),
+        cancelLabel = stringResource(R.string.ui_save_channel_migrate_cancel),
+        onHintClick = onHintClick,
+        confirmIcon = Icons.AutoMirrored.Filled.ArrowForward
     ) {
-        Text(
-            text = stringResource(R.string.ui_save_channel_migrate_message, channelName),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.align(Alignment.CenterHorizontally)
-        )
-        Text(
-            text = stringResource(R.string.ui_save_channel_migrate_note),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.align(Alignment.CenterHorizontally)
-        )
+        ConfirmMessage(stringResource(R.string.ui_save_channel_migrate_message, channelName))
+        ConfirmNote(stringResource(R.string.ui_save_channel_migrate_note))
     }
 }
 
@@ -1108,33 +935,23 @@ private fun DeleteLegacyConfirmationOverlay(
     saveCount: Int,
     onHintClick: (InputButton) -> Unit
 ) {
-    Modal(centered = true,
+    SaveConfirmPanel(
         title = stringResource(R.string.ui_save_channel_delete_legacy_title),
-        footerHints = listOf(
-            InputButton.A to stringResource(R.string.ui_save_channel_delete_legacy_confirm),
-            InputButton.B to stringResource(R.string.ui_save_channel_delete_legacy_cancel)
-        ),
-        onHintClick = onHintClick
+        confirmLabel = stringResource(R.string.ui_save_channel_delete_legacy_confirm),
+        cancelLabel = stringResource(R.string.ui_save_channel_delete_legacy_cancel),
+        onHintClick = onHintClick,
+        confirmIcon = Icons.Default.Delete,
+        destructive = true
     ) {
-        Text(
-            text = pluralStringResource(
+        ConfirmMessage(
+            pluralStringResource(
                 R.plurals.ui_save_channel_delete_legacy_message,
                 saveCount,
                 channelName,
                 saveCount
-            ),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.align(Alignment.CenterHorizontally)
+            )
         )
-        Text(
-            text = stringResource(R.string.ui_save_channel_delete_legacy_note),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.align(Alignment.CenterHorizontally)
-        )
+        ConfirmNote(stringResource(R.string.ui_save_channel_delete_legacy_note))
     }
 }
 
@@ -1168,28 +985,16 @@ private fun DeleteConfirmationOverlay(target: SaveDeleteTarget, onHintClick: (In
         is SaveDeleteTarget.Version -> localDeleteNote(target.onServer)
         is SaveDeleteTarget.Archived -> localDeleteNote(target.allOnServer)
     }
-    Modal(centered = true,
+    SaveConfirmPanel(
         title = title,
-        footerHints = listOf(
-            InputButton.A to stringResource(R.string.ui_save_channel_delete_slot_confirm),
-            InputButton.B to stringResource(R.string.ui_save_channel_delete_slot_cancel)
-        ),
-        onHintClick = onHintClick
+        confirmLabel = stringResource(R.string.ui_save_channel_delete_slot_confirm),
+        cancelLabel = stringResource(R.string.ui_save_channel_delete_slot_cancel),
+        onHintClick = onHintClick,
+        confirmIcon = Icons.Default.Delete,
+        destructive = true
     ) {
-        Text(
-            text = message,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.align(Alignment.CenterHorizontally)
-        )
-        Text(
-            text = note,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.align(Alignment.CenterHorizontally)
-        )
+        ConfirmMessage(message)
+        ConfirmNote(note)
     }
 }
 
@@ -1201,55 +1006,49 @@ fun VersionMismatchOverlay(
     currentVersion: String?,
     onHintClick: (InputButton) -> Unit
 ) {
-    Modal(centered = true,
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
+    val inset = Modifier.padding(horizontal = ComponentDefaults.Overlay.modalTitleInsetDp.dp)
+    SaveConfirmPanel(
         title = stringResource(R.string.ui_save_channel_version_mismatch_title),
-        footerHints = listOf(
-            InputButton.A to stringResource(R.string.ui_save_channel_version_mismatch_confirm),
-            InputButton.B to stringResource(R.string.ui_save_channel_version_mismatch_cancel)
-        ),
-        onHintClick = onHintClick
+        confirmLabel = stringResource(R.string.ui_save_channel_version_mismatch_confirm),
+        cancelLabel = stringResource(R.string.ui_save_channel_version_mismatch_cancel),
+        onHintClick = onHintClick,
+        confirmIcon = Icons.Default.Restore
     ) {
         Text(
             text = stringResource(R.string.ui_save_channel_version_mismatch_saved_with),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.align(Alignment.CenterHorizontally)
+            style = type.caption,
+            color = theme.textFaint,
+            modifier = inset
         )
         Text(
             text = "${
                 savedCoreId ?: stringResource(R.string.ui_save_channel_version_mismatch_saved_core_unknown)
             } ${savedVersion ?: ""}".trim(),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.align(Alignment.CenterHorizontally)
+            style = type.body,
+            color = theme.textPrimary,
+            modifier = inset
         )
 
         Spacer(modifier = Modifier.height(Dimens.spacingSm))
 
         Text(
             text = stringResource(R.string.ui_save_channel_version_mismatch_current),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.align(Alignment.CenterHorizontally)
+            style = type.caption,
+            color = theme.textFaint,
+            modifier = inset
         )
         Text(
             text = "${
                 currentCoreId ?: stringResource(R.string.ui_save_channel_version_mismatch_current_core_unknown)
             } ${currentVersion ?: ""}".trim(),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.align(Alignment.CenterHorizontally)
+            style = type.body,
+            color = theme.textPrimary,
+            modifier = inset
         )
 
-        Spacer(modifier = Modifier.height(Dimens.radiusContainer))
-
-        Text(
-            text = stringResource(R.string.ui_save_channel_version_mismatch_warning),
-            style = MaterialTheme.typography.bodySmall,
-            color = LocalArgosyTheme.current.statusWarning,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.align(Alignment.CenterHorizontally)
-        )
+        ConfirmNote(stringResource(R.string.ui_save_channel_version_mismatch_warning), warning = true)
     }
 }
 
@@ -1260,54 +1059,28 @@ private fun StateDeleteConfirmationOverlay(slotNumber: Int, onHintClick: (InputB
     } else {
         stringResource(R.string.ui_save_channel_delete_state_target_slot, slotNumber)
     }
-    Modal(centered = true,
+    SaveConfirmPanel(
         title = stringResource(R.string.ui_save_channel_delete_state_title),
-        footerHints = listOf(
-            InputButton.A to stringResource(R.string.ui_save_channel_delete_state_confirm),
-            InputButton.B to stringResource(R.string.ui_save_channel_delete_state_cancel)
-        ),
-        onHintClick = onHintClick
+        confirmLabel = stringResource(R.string.ui_save_channel_delete_state_confirm),
+        cancelLabel = stringResource(R.string.ui_save_channel_delete_state_cancel),
+        onHintClick = onHintClick,
+        confirmIcon = Icons.Default.Delete,
+        destructive = true
     ) {
-        Text(
-            text = stringResource(R.string.ui_save_channel_delete_state_message, slotLabel),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.align(Alignment.CenterHorizontally)
-        )
-        Text(
-            text = stringResource(R.string.ui_save_channel_delete_state_note),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.align(Alignment.CenterHorizontally)
-        )
+        ConfirmMessage(stringResource(R.string.ui_save_channel_delete_state_message, slotLabel))
+        ConfirmNote(stringResource(R.string.ui_save_channel_delete_state_note))
     }
 }
 
 @Composable
 private fun StateReplaceAutoConfirmationOverlay(slotNumber: Int, onHintClick: (InputButton) -> Unit) {
-    Modal(centered = true,
+    SaveConfirmPanel(
         title = stringResource(R.string.ui_save_channel_replace_auto_title),
-        footerHints = listOf(
-            InputButton.A to stringResource(R.string.ui_save_channel_replace_auto_confirm),
-            InputButton.B to stringResource(R.string.ui_save_channel_replace_auto_cancel)
-        ),
+        confirmLabel = stringResource(R.string.ui_save_channel_replace_auto_confirm),
+        cancelLabel = stringResource(R.string.ui_save_channel_replace_auto_cancel),
         onHintClick = onHintClick
     ) {
-        Text(
-            text = stringResource(R.string.ui_save_channel_replace_auto_message, slotNumber),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.align(Alignment.CenterHorizontally)
-        )
-        Text(
-            text = stringResource(R.string.ui_save_channel_replace_auto_note),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.align(Alignment.CenterHorizontally)
-        )
+        ConfirmMessage(stringResource(R.string.ui_save_channel_replace_auto_message, slotNumber))
+        ConfirmNote(stringResource(R.string.ui_save_channel_replace_auto_note))
     }
 }

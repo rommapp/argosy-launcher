@@ -9,20 +9,16 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Save
-import com.nendo.argosy.ui.primitives.BusyIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -34,28 +30,35 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.common.ScreenshotImage
 import com.nendo.argosy.ui.common.rememberFileImageModel
-import com.nendo.argosy.ui.primitives.FocusIndicators
-import com.nendo.argosy.ui.primitives.argosyFocusIndicators
+import com.nendo.argosy.ui.common.savechannel.SaveHistoryNode
+import com.nendo.argosy.ui.common.savechannel.SaveHistoryNodeLines
+import com.nendo.argosy.ui.primitives.ArgosyRow
+import com.nendo.argosy.ui.primitives.BusyIndicator
+import com.nendo.argosy.ui.primitives.RowChevron
+import com.nendo.argosy.ui.primitives.RowIcon
+import com.nendo.argosy.ui.primitives.RowText
+import com.nendo.argosy.ui.primitives.rowIconTint
+import com.nendo.argosy.ui.primitives.rowLabelColor
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.util.clickableNoFocus
+import com.nendo.argosy.ui.theme.LocalArgosyType
+import com.nendo.argosy.ui.theme.generated.ColorTokens
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
+import com.nendo.argosy.ui.theme.generated.DimensionTokens
 import com.nendo.argosy.util.formatRelativeTime
 
 internal const val THUMB_ASPECT = 4f / 3f
-private const val CHIP_FILL_ALPHA = 0.18f
-private const val MUTED_ALPHA = 0.7f
-private const val BADGE_SCRIM_ALPHA = 0.85f
-private val TileFocus = FocusIndicators(ring = true, fill = true)
+private val HISTORY_THUMB_WIDTH = DimensionTokens.Layout.saveHistoryThumbWidth.dp
 
 @Composable
 internal fun snapshotRelativeTime(iso: String?): String? {
@@ -84,8 +87,8 @@ internal fun SnapshotThumb(
     Box(
         modifier = modifier
             .aspectRatio(THUMB_ASPECT)
-            .clip(shape ?: RoundedCornerShape(Dimens.radiusControl))
-            .background(theme.surfaceRaised),
+            .clip(shape ?: RoundedCornerShape(Dimens.radiusSmall))
+            .background(theme.surfaceSunken),
         contentAlignment = Alignment.Center
     ) {
         if (model != null && screenshotUrl != null) {
@@ -118,29 +121,20 @@ internal fun SnapshotChip(text: String, color: Color, outlined: Boolean = false)
     val shape = RoundedCornerShape(Dimens.radiusSmall)
     Text(
         text = text,
-        style = MaterialTheme.typography.labelSmall,
+        style = LocalArgosyType.current.caption,
         color = color,
         maxLines = 1,
         modifier = Modifier
             .clip(shape)
             .then(
-                if (outlined) Modifier.border(Dimens.borderThin, color, shape)
-                else Modifier.background(color.copy(alpha = CHIP_FILL_ALPHA))
+                if (outlined) {
+                    Modifier.border(Dimens.borderThin, color, shape)
+                } else {
+                    Modifier.background(
+                        LocalArgosyTheme.current.textPrimary.copy(alpha = ComponentDefaults.RowFrame.restFillAlpha)
+                    )
+                }
             )
-            .padding(horizontal = Dimens.spacingXs)
-    )
-}
-
-@Composable
-internal fun SnapshotOverlayBadge(text: String, color: Color, modifier: Modifier = Modifier) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.labelSmall,
-        color = color,
-        maxLines = 1,
-        modifier = modifier
-            .clip(RoundedCornerShape(Dimens.radiusSmall))
-            .background(LocalArgosyTheme.current.surfaceBase.copy(alpha = BADGE_SCRIM_ALPHA))
             .padding(horizontal = Dimens.spacingXs)
     )
 }
@@ -148,16 +142,16 @@ internal fun SnapshotOverlayBadge(text: String, color: Color, modifier: Modifier
 @Composable
 internal fun SnapshotEyebrow(text: String, modifier: Modifier = Modifier) {
     Text(
-        text = text.uppercase(),
-        style = MaterialTheme.typography.labelMedium,
-        color = LocalArgosyTheme.current.textSecondary,
+        text = text,
+        style = LocalArgosyType.current.caption,
+        color = LocalArgosyTheme.current.textFaint,
         maxLines = 1,
         modifier = modifier
     )
 }
 
 @Composable
-internal fun SnapshotChannelTile(
+internal fun SnapshotChannelRow(
     tile: SnapshotTileUi,
     coverPath: String?,
     isFocused: Boolean,
@@ -166,145 +160,85 @@ internal fun SnapshotChannelTile(
     onLongClick: () -> Unit
 ) {
     val theme = LocalArgosyTheme.current
-    val shape = RoundedCornerShape(Dimens.radiusContainer)
+    val type = LocalArgosyType.current
     val time = snapshotRelativeTime(tile.savedAt)
     val device = tile.device?.takeIf { time != null }?.label()
-    Column(
-        modifier = Modifier
-            .width(Dimens.saveChannelTileWidth)
-            .fillMaxHeight()
-            .argosyFocusIndicators(focused = isFocused, indicators = TileFocus, shape = shape)
-            .clip(shape)
-            .clickableNoFocus(onClick = onClick, onLongClick = onLongClick)
-            .padding(Dimens.spacingXs),
-        verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
+    val fact = when {
+        time == null -> stringResource(R.string.save_channels_tile_subtitle_empty)
+        device == null -> time
+        else -> stringResource(R.string.save_channels_row_fact_joined, time, device)
+    }
+    ArgosyRow(
+        focused = isFocused,
+        minHeight = Dimens.menuRowHeightLg,
+        onClick = onClick,
+        onLongClick = onLongClick
     ) {
-        StackedThumb(tile, coverPath)
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        SnapshotThumb(
+            url = tile.thumbnailUrl,
+            fallbackPath = coverPath,
+            modifier = Modifier.width(HISTORY_THUMB_WIDTH)
+        )
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
+        ) {
             Text(
                 text = tile.label,
-                style = MaterialTheme.typography.titleSmall,
-                color = theme.textPrimary,
+                style = type.row,
+                color = rowLabelColor(isFocused),
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f)
+                overflow = TextOverflow.Ellipsis
             )
-            if (isExpanded) {
-                Icon(
-                    imageVector = Icons.Filled.ChevronRight,
-                    contentDescription = null,
-                    tint = theme.textSecondary,
-                    modifier = Modifier.size(Dimens.iconSm)
-                )
-            }
-        }
-        Column {
             Text(
-                text = time ?: stringResource(R.string.save_channels_tile_subtitle_empty),
-                style = MaterialTheme.typography.bodySmall,
+                text = fact,
+                style = type.fact,
                 color = theme.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            if (device != null) {
-                Text(
-                    text = device,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = theme.textFaint,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
+            TileChips(tile)
         }
-        TileChips(tile)
-    }
-}
-
-@Composable
-internal fun SnapshotNewSaveTile(isFocused: Boolean, onClick: () -> Unit) {
-    val theme = LocalArgosyTheme.current
-    val shape = RoundedCornerShape(Dimens.radiusContainer)
-    val sheetShape = RoundedCornerShape(Dimens.radiusControl)
-    Column(
-        modifier = Modifier
-            .width(Dimens.saveChannelTileWidth)
-            .fillMaxHeight()
-            .argosyFocusIndicators(focused = isFocused, indicators = TileFocus, shape = shape)
-            .clip(shape)
-            .clickableNoFocus(onClick = onClick)
-            .padding(Dimens.spacingXs),
-        verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = Dimens.spacingXs, end = Dimens.spacingXs)
-                .aspectRatio(THUMB_ASPECT)
-                .clip(sheetShape)
-                .background(theme.surfaceOverlay)
-                .border(Dimens.borderThin, theme.hairlineHigh, sheetShape),
-            contentAlignment = Alignment.Center
-        ) {
+        if (isExpanded) {
             Icon(
-                imageVector = Icons.Filled.Add,
+                imageVector = Icons.Filled.ExpandMore,
                 contentDescription = null,
-                tint = if (isFocused) theme.accentInk else theme.textSecondary,
-                modifier = Modifier.size(Dimens.iconXl)
+                tint = rowIconTint(isFocused),
+                modifier = Modifier.size(Dimens.iconSm)
             )
+        } else {
+            RowChevron(focused = isFocused)
         }
-        Text(
-            text = stringResource(R.string.save_channels_section_mine_new),
-            style = MaterialTheme.typography.titleSmall,
-            color = theme.textPrimary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
     }
 }
 
 @Composable
-private fun StackedThumb(tile: SnapshotTileUi, coverPath: String?) {
-    val theme = LocalArgosyTheme.current
-    val offset = Dimens.spacingXs
-    val sheetShape = RoundedCornerShape(Dimens.radiusControl)
-    Box(modifier = Modifier.fillMaxWidth()) {
-        Box(
-            modifier = Modifier
-                .matchParentSize()
-                .padding(start = offset, bottom = offset)
-                .clip(sheetShape)
-                .background(theme.surfaceOverlay)
-                .border(Dimens.borderThin, theme.hairlineHigh, sheetShape)
+internal fun SnapshotNewChannelRow(isFocused: Boolean, onClick: () -> Unit) {
+    ArgosyRow(focused = isFocused, onClick = onClick) {
+        RowIcon(icon = Icons.Filled.Add, focused = isFocused, size = Dimens.iconSm)
+        RowText(
+            label = stringResource(R.string.save_channels_section_mine_new),
+            focused = isFocused,
+            labelMaxLines = 1,
+            modifier = Modifier.weight(1f)
         )
-        SnapshotThumb(
-            url = tile.thumbnailUrl,
-            fallbackPath = coverPath,
-            modifier = Modifier.fillMaxWidth().padding(top = offset, end = offset)
-        )
-        if (tile.isDeviceChannel) {
-            SnapshotOverlayBadge(
-                text = stringResource(R.string.save_channels_tile_chip_this_device),
-                color = theme.accentInk,
-                modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .padding(top = offset + Dimens.spacingXs, start = Dimens.spacingXs)
-            )
-        }
     }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun TileChips(tile: SnapshotTileUi) {
-    if (!tile.isHardcore && !tile.isShared && !tile.hasOnlyOlderSaves) return
+    if (!tile.isDeviceChannel && !tile.isHardcore && !tile.isShared && !tile.hasOnlyOlderSaves) return
     val theme = LocalArgosyTheme.current
-    val semantic = LocalArgosyTheme.current
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs),
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
     ) {
+        if (tile.isDeviceChannel) {
+            SnapshotChip(stringResource(R.string.save_channels_tile_chip_this_device), theme.textPrimary)
+        }
         if (tile.isHardcore) {
-            SnapshotChip(stringResource(R.string.save_channels_tile_chip_hardcore), semantic.statusWarning)
+            SnapshotChip(stringResource(R.string.save_channels_tile_chip_hardcore), theme.statusWarning)
         }
         if (tile.isShared) {
             val shared = if (tile.isOwn || tile.ownerName == null) {
@@ -312,7 +246,7 @@ private fun TileChips(tile: SnapshotTileUi) {
             } else {
                 stringResource(R.string.save_channels_tile_chip_by_owner, tile.ownerName)
             }
-            SnapshotChip(shared, semantic.statusGood)
+            SnapshotChip(shared, theme.statusGood)
         }
         if (tile.hasOnlyOlderSaves) {
             SnapshotChip(stringResource(R.string.save_channels_tile_chip_no_snapshots), theme.textSecondary, outlined = true)
@@ -321,59 +255,49 @@ private fun TileChips(tile: SnapshotTileUi) {
 }
 
 @Composable
-internal fun SnapshotCard(
+internal fun SnapshotHistoryRow(
     card: SnapshotCardUi,
+    lines: SaveHistoryNodeLines,
     coverPath: String?,
+    showThumb: Boolean,
     isFocused: Boolean,
     onClick: () -> Unit
 ) {
     val theme = LocalArgosyTheme.current
-    val semantic = LocalArgosyTheme.current
-    val shape = RoundedCornerShape(Dimens.radiusContainer)
+    val type = LocalArgosyType.current
     val muted = card.isBranch || card.isOlderClient
     val subtitle = if (card.isOlderClient) card.fileName.orEmpty() else (card.device ?: SnapshotDeviceUi.Unknown).label()
-    Column(
-        modifier = Modifier
-            .width(Dimens.saveChannelCardWidth)
-            .fillMaxHeight()
-            .clip(shape)
-            .background(theme.surfaceOverlay)
-            .argosyFocusIndicators(focused = isFocused, indicators = TileFocus, shape = shape)
-            .border(Dimens.borderThin, theme.hairlineLow, shape)
-            .clickableNoFocus(onClick = onClick)
-    ) {
-        Box {
+    ArgosyRow(focused = isFocused, minHeight = Dimens.menuRowHeightLg, onClick = onClick) {
+        SaveHistoryNode(lines = lines, hollow = card.isBranch, current = card.isCurrent)
+        if (showThumb) {
             SnapshotThumb(
                 url = card.thumbnailUrl,
                 fallbackPath = coverPath,
-                modifier = Modifier.fillMaxWidth().alpha(if (muted) MUTED_ALPHA else 1f),
-                shape = RectangleShape
+                modifier = Modifier
+                    .width(HISTORY_THUMB_WIDTH)
+                    .alpha(if (muted) ColorTokens.Text.faintAlpha else 1f)
             )
-            if (card.isCurrent) {
-                SnapshotOverlayBadge(
-                    text = stringResource(R.string.save_channels_card_badge_current),
-                    color = theme.accentInk,
-                    modifier = Modifier.align(Alignment.TopStart).padding(Dimens.spacingXs)
-                )
-            }
         }
         Column(
-            modifier = Modifier.padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingXs),
+            modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
+            ) {
                 Text(
                     text = snapshotRelativeTime(card.savedAt).orEmpty(),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = if (muted) theme.textSecondary else theme.textPrimary,
+                    style = type.row,
+                    color = if (muted && !isFocused) theme.textFaint else rowLabelColor(isFocused),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f, fill = false)
                 )
                 card.snapshotId?.let {
                     Text(
                         text = stringResource(R.string.save_channels_card_caption_id, it),
-                        style = MaterialTheme.typography.labelSmall,
+                        style = type.caption,
                         color = theme.textFaint,
                         maxLines = 1
                     )
@@ -381,13 +305,13 @@ internal fun SnapshotCard(
             }
             Text(
                 text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = theme.textSecondary.copy(alpha = if (muted) MUTED_ALPHA else 1f),
+                style = type.fact,
+                color = if (muted) theme.textFaint else theme.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            SnapshotCardBadges(card, semantic.statusWarning, showCurrent = false)
         }
+        SnapshotCardBadges(card, theme.statusWarning)
     }
 }
 
@@ -405,7 +329,7 @@ internal fun SnapshotCardBadges(card: SnapshotCardUi, hardcoreColor: Color, show
             SnapshotChip(stringResource(R.string.save_channels_card_badge_older_client), theme.textSecondary, outlined = true)
         }
         if (current) {
-            SnapshotChip(stringResource(R.string.save_channels_card_badge_current), theme.accentInk)
+            SnapshotChip(stringResource(R.string.save_channels_card_badge_current), theme.textPrimary)
         }
         if (card.isBranch) {
             SnapshotChip(stringResource(R.string.save_channels_card_badge_branch), theme.textSecondary, outlined = true)
@@ -420,27 +344,22 @@ internal fun SnapshotCardBadges(card: SnapshotCardUi, hardcoreColor: Color, show
 }
 
 @Composable
-internal fun SnapshotLoadMoreCard(isFocused: Boolean, isLoading: Boolean, onClick: () -> Unit) {
-    val theme = LocalArgosyTheme.current
-    val shape = RoundedCornerShape(Dimens.radiusContainer)
-    Box(
-        modifier = Modifier
-            .width(Dimens.saveChannelCardWidth)
-            .fillMaxHeight()
-            .clip(shape)
-            .background(theme.surfaceOverlay)
-            .argosyFocusIndicators(focused = isFocused, indicators = TileFocus, shape = shape)
-            .border(Dimens.borderThin, theme.hairlineLow, shape)
-            .clickableNoFocus(enabled = !isLoading, onClick = onClick),
-        contentAlignment = Alignment.Center
-    ) {
+internal fun SnapshotLoadMoreRow(
+    lines: SaveHistoryNodeLines,
+    isFocused: Boolean,
+    isLoading: Boolean,
+    onClick: () -> Unit
+) {
+    ArgosyRow(focused = isFocused, onClick = if (isLoading) null else onClick) {
+        SaveHistoryNode(lines = lines, hollow = true)
         if (isLoading) {
             BusyIndicator(modifier = Modifier.size(Dimens.iconSm))
         } else {
-            Text(
-                text = stringResource(R.string.save_channels_card_load_more),
-                style = MaterialTheme.typography.labelLarge,
-                color = theme.textPrimary
+            RowText(
+                label = stringResource(R.string.save_channels_card_load_more),
+                focused = isFocused,
+                labelMaxLines = 1,
+                modifier = Modifier.weight(1f)
             )
         }
     }
@@ -454,34 +373,21 @@ internal fun SnapshotBackupRow(
     onClick: () -> Unit
 ) {
     val theme = LocalArgosyTheme.current
-    val shape = RoundedCornerShape(Dimens.radiusControl)
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .argosyFocusIndicators(focused = isFocused, indicators = FocusIndicators.ListRow, shape = shape)
-            .clip(shape)
-            .clickableNoFocus(onClick = onClick)
-            .padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingXs),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
-    ) {
-        SnapshotThumb(backup.thumbnailUrl, coverPath, Modifier.width(Dimens.saveSyncRowCover))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = backup.fileName,
-                style = MaterialTheme.typography.bodyMedium,
-                color = theme.textPrimary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            snapshotRelativeTime(backup.savedAt)?.let {
-                Text(text = it, style = MaterialTheme.typography.bodySmall, color = theme.textSecondary)
-            }
-        }
+    ArgosyRow(focused = isFocused, minHeight = Dimens.menuRowHeightLg, onClick = onClick) {
+        SnapshotThumb(backup.thumbnailUrl, coverPath, Modifier.width(HISTORY_THUMB_WIDTH))
+        RowText(
+            label = backup.fileName,
+            supporting = snapshotRelativeTime(backup.savedAt),
+            focused = isFocused,
+            labelMaxLines = 1,
+            supportingMaxLines = 1,
+            modifier = Modifier.weight(1f)
+        )
         Text(
             text = stringResource(R.string.save_channels_backup_action_copy_to),
-            style = MaterialTheme.typography.labelMedium,
-            color = if (isFocused) theme.accentInk else theme.textSecondary
+            style = LocalArgosyType.current.body,
+            color = if (isFocused) theme.textPrimary else theme.textSecondary,
+            maxLines = 1
         )
     }
 }

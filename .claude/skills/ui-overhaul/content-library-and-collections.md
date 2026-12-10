@@ -84,6 +84,9 @@ content-general.md.
   shows the focused category's options at once, with no drilling in. Up and Down move in
   a column, Right or Confirm enters the options, Left or Back returns. Picks apply live,
   and the games stay visible on the left. The 4:3 full cover is not drawn.
+- PROPOSED: Clear All is a row under the categories, set apart by a gap and drawn only
+  while a filter is on. Down from the last category reaches it and Confirm or a tap
+  clears every filter and the sort. No draft draws it.
 
 ## Options panel
 

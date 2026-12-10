@@ -31,4 +31,10 @@
 
     <string name="syncmonitor_footer_sync_all">Alle synchronisieren</string>
     <string name="syncmonitor_footer_back">Zurück</string>
+    <string name="syncmonitor_verdict_syncing">Syncing %1$s</string>
+    <string name="syncmonitor_action_sync_everything">Sync Everything</string>
+    <string name="syncmonitor_row_games">%1$d games</string>
+    <string name="syncmonitor_row_games_new">%1$d games, %2$d new</string>
+    <string name="syncmonitor_state_waiting">Waiting</string>
+    <string name="syncmonitor_state_syncing_of">%1$d of %2$d</string>
 </resources>

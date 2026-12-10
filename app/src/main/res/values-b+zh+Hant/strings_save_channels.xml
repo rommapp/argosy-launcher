@@ -107,4 +107,7 @@
     <string name="save_channels_notice_hardcore_kept">已保留硬核存檔</string>
     <string name="save_channels_notice_offline">無法連線至伺服器</string>
     <string name="save_channels_notice_history_failed">無法載入歷史記錄</string>
+    <string name="save_channels_drawer_action_sync">Sync</string>
+    <string name="save_channels_drawer_status_syncing">Syncing</string>
+    <string name="save_channels_delete_confirm_cancel">Cancel</string>
 </resources>

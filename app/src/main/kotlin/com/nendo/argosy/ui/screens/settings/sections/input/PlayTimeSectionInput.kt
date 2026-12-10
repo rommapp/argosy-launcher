@@ -14,7 +14,7 @@ import com.nendo.argosy.ui.screens.settings.sections.playTimeHorizontalScrubOf
 import com.nendo.argosy.ui.screens.settings.sections.playTimeItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.playTimeMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.playTimeScrubStep
-import com.nendo.argosy.ui.screens.settings.sections.playTimeSections
+import com.nendo.argosy.ui.screens.settings.sections.playTimeSteppedTab
 import com.nendo.argosy.ui.screens.settings.sections.playTimeVerticalScrubOf
 
 internal class PlayTimeSectionInput(
@@ -64,6 +64,7 @@ internal class PlayTimeSectionInput(
 
     private fun horizontal(direction: Int): InputResult {
         val item = focusedItem()
+        if (item == PlayTimeItem.TabRow) return stepTab(direction, wrap = false)
         val figure = playTimeFigureOf(item)
         if (figure != null && figure != viewModel.uiState.value.playTime.engagedFigure) {
             return InputResult.handled(SoundType.BOUNDARY)
@@ -75,21 +76,20 @@ internal class PlayTimeSectionInput(
         return InputResult.UNHANDLED
     }
 
-    override fun onPrevSection(): InputResult {
-        disengage()
-        if (viewModel.jumpToPrevSection(playTimeSections(layoutInfo()))) {
-            return InputResult.HANDLED
-        }
-        return InputResult.UNHANDLED
+    private fun stepTab(direction: Int, wrap: Boolean): InputResult {
+        val state = viewModel.uiState.value
+        val info = layoutInfo()
+        if (!info.state.hasData) return InputResult.UNHANDLED
+        val target = playTimeSteppedTab(state.playTime.tab, direction, wrap)
+            ?: return InputResult.handled(SoundType.BOUNDARY)
+        viewModel.setPlayTimeTab(target)
+        viewModel.setFocusIndex(info.layout.focusIndexOf(PlayTimeItem.TabRow, info.state))
+        return InputResult.HANDLED
     }
 
-    override fun onNextSection(): InputResult {
-        disengage()
-        if (viewModel.jumpToNextSection(playTimeSections(layoutInfo()))) {
-            return InputResult.HANDLED
-        }
-        return InputResult.UNHANDLED
-    }
+    override fun onPrevSection(): InputResult = stepTab(-1, wrap = true)
+
+    override fun onNextSection(): InputResult = stepTab(1, wrap = true)
 
     override fun onContextMenu(): InputResult {
         val state = viewModel.uiState.value

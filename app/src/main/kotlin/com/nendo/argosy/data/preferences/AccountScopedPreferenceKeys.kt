@@ -102,6 +102,7 @@ object AccountScopedPreferenceKeys {
         "font_body_name",
         "font_body_scale",
         "background_blur",
+        "home_art_blur",
         "background_saturation",
         "background_opacity",
         "use_game_background",

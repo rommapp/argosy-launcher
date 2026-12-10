@@ -1,72 +1,63 @@
 package com.nendo.argosy.ui.screens.settings.sections
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
-import com.nendo.argosy.ui.components.volumeMeterCategoryColors
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.VideogameAsset
-import coil.compose.AsyncImage
+import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
+import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.domain.usecase.storage.GameStorageBreakdown
 import com.nendo.argosy.domain.usecase.storage.GameStorageBucket
 import com.nendo.argosy.domain.usecase.storage.GameStorageBucketRow
-import com.nendo.argosy.domain.usecase.storage.GameStorageFile
-import com.nendo.argosy.domain.usecase.storage.GameStorageLocation
-import com.nendo.argosy.ui.common.labelRes
-import com.nendo.argosy.ui.common.rememberFileImageModel
-import com.nendo.argosy.ui.common.storageSourceLabelRes
-import com.nendo.argosy.ui.primitives.FocusIndicators
-import com.nendo.argosy.ui.primitives.argosyFocusIndicators
-import com.nendo.argosy.ui.primitives.InputGlyph
-import com.nendo.argosy.ui.primitives.SegmentedControl
+import com.nendo.argosy.ui.components.FocusedScroll
 import com.nendo.argosy.ui.components.InputButton
-import com.nendo.argosy.ui.screens.settings.StorageLocationFilter
+import com.nendo.argosy.ui.components.LocalNavBarOverlayInset
+import com.nendo.argosy.ui.components.Modal
+import com.nendo.argosy.ui.input.InputHandler
+import com.nendo.argosy.ui.input.InputResult
+import com.nendo.argosy.ui.input.ModalInputEffect
+import com.nendo.argosy.ui.primitives.ActionButton
+import com.nendo.argosy.ui.primitives.ArgosyRow
+import com.nendo.argosy.ui.primitives.OverlayTier
+import com.nendo.argosy.ui.primitives.RowText
+import com.nendo.argosy.ui.primitives.RowValue
+import com.nendo.argosy.ui.primitives.SegmentedControl
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
+import com.nendo.argosy.ui.screens.settings.StorageGameSort
+import com.nendo.argosy.ui.screens.settings.StorageLocationFilter
+import com.nendo.argosy.ui.screens.settings.StoragePlatformFocusZone
 import com.nendo.argosy.ui.screens.settings.StoragePlatformGamesState
-import com.nendo.argosy.ui.screens.settings.components.SectionPaneLayout
+import com.nendo.argosy.ui.screens.settings.components.LocalSettingsTouchFocus
+import com.nendo.argosy.ui.screens.settings.components.SettingsRowTapArea
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
+import com.nendo.argosy.ui.screens.settings.sections.input.StoragePlatformGamesSectionInput
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.util.clickableNoFocus
-import com.nendo.argosy.ui.util.pressScale
+import com.nendo.argosy.ui.theme.LocalArgosyType
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
+import com.nendo.argosy.ui.util.scrollEdgeFade
 import com.nendo.argosy.util.formatBytes
-import com.nendo.argosy.util.formatPlayTime
-import com.nendo.argosy.util.formatRelativeTime
-import com.nendo.argosy.ui.screens.settings.StorageGameSort
-import androidx.compose.material.icons.filled.SwapVert
-import androidx.compose.ui.platform.LocalContext
-import java.time.Instant
 
 @StringRes
 internal fun bucketDisplayLabelRes(bucket: GameStorageBucket): Int = when (bucket) {
@@ -122,80 +113,202 @@ internal fun createStoragePlatformGamesLayoutInfo(state: SettingsUiState): Stora
         )
     )
 
-internal fun storagePlatformGamesItemAtFocusIndex(index: Int, info: StoragePlatformGamesLayoutInfo): StoragePlatformGamesItem? =
-    info.layout.itemAtFocusIndex(index, Unit)
-
 internal fun storagePlatformGamesMaxFocusIndex(info: StoragePlatformGamesLayoutInfo): Int =
     info.layout.maxFocusIndex(Unit)
 
-internal fun storagePlatformGamesSections(info: StoragePlatformGamesLayoutInfo) =
-    info.layout.buildSections(Unit)
+internal sealed interface StoragePlatformDetailStop {
+    data class Group(val row: GameStorageBucketRow) : StoragePlatformDetailStop
+    data object DeleteGame : StoragePlatformDetailStop
+}
+
+internal fun storagePlatformDetailStops(game: GameStorageBreakdown): List<StoragePlatformDetailStop> =
+    game.buckets.map { StoragePlatformDetailStop.Group(it) } + StoragePlatformDetailStop.DeleteGame
+
+internal fun storagePlatformFocusedGame(state: SettingsUiState): GameStorageBreakdown? =
+    state.storagePlatformGames.visibleGames.getOrNull(state.focusedIndex)
+
+internal fun storagePlatformZoneAbove(state: StoragePlatformGamesState): StoragePlatformFocusZone? {
+    val sortShown = state.games.isNotEmpty()
+    return when (state.focusZone) {
+        StoragePlatformFocusZone.LIST -> when {
+            sortShown -> StoragePlatformFocusZone.SORT
+            state.showsLocationTabs -> StoragePlatformFocusZone.TABS
+            else -> null
+        }
+        StoragePlatformFocusZone.SORT -> StoragePlatformFocusZone.TABS.takeIf { state.showsLocationTabs }
+        else -> null
+    }
+}
+
+internal fun storagePlatformZoneBelow(state: StoragePlatformGamesState): StoragePlatformFocusZone? {
+    val list = StoragePlatformFocusZone.LIST.takeIf { state.visibleGames.isNotEmpty() }
+    return when (state.focusZone) {
+        StoragePlatformFocusZone.TABS -> if (state.games.isNotEmpty()) StoragePlatformFocusZone.SORT else list
+        StoragePlatformFocusZone.SORT -> list
+        else -> null
+    }
+}
+
+internal fun groupTrashIsDanger(bucket: GameStorageBucket): Boolean =
+    bucket == GameStorageBucket.UPDATES || bucket == GameStorageBucket.DLC
+
+internal fun activateStoragePlatformFocus(vm: SettingsViewModel, state: SettingsUiState): InputResult {
+    val platformGames = state.storagePlatformGames
+    val game = storagePlatformFocusedGame(state)
+    return when (platformGames.focusZone) {
+        StoragePlatformFocusZone.SORT -> {
+            vm.cycleStoragePlatformGamesSort()
+            InputResult.HANDLED
+        }
+        StoragePlatformFocusZone.TABS -> InputResult.handled(SoundType.SILENT)
+        StoragePlatformFocusZone.LIST -> {
+            if (game == null) return InputResult.handled(SoundType.SILENT)
+            vm.setStoragePlatformFocusZone(StoragePlatformFocusZone.DETAIL)
+            InputResult.HANDLED
+        }
+        StoragePlatformFocusZone.DETAIL -> {
+            if (game == null) return InputResult.handled(SoundType.SILENT)
+            val stops = storagePlatformDetailStops(game)
+            when (val stop = stops[platformGames.highlightedCategoryIndex.coerceIn(0, stops.lastIndex)]) {
+                is StoragePlatformDetailStop.Group -> {
+                    if (!stop.row.selectable) return InputResult.handled(SoundType.SILENT)
+                    vm.requestStoragePlatformCategoryDelete(game.gameId, stop.row.bucket)
+                    InputResult.handled(SoundType.OPEN_MODAL)
+                }
+                StoragePlatformDetailStop.DeleteGame -> {
+                    vm.requestStoragePlatformGameDelete(game.gameId)
+                    InputResult.handled(SoundType.OPEN_MODAL)
+                }
+            }
+        }
+    }
+}
 
 @Composable
 fun StoragePlatformGamesSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
     val state = uiState.storagePlatformGames
     val visibleGames = remember(state.games, state.locationFilter, state.sort) { state.visibleGames }
     val showsLocationTabs = remember(state.games, state.localOnly) { state.showsLocationTabs }
-    val allItems = remember(visibleGames) {
-        StoragePlatformGamesItem.buildItems(visibleGames)
-    }
-    val layout = remember(allItems) { createStoragePlatformGamesLayout(allItems) }
-    val visibleItems = remember(layout) { layout.visibleItems(Unit) }
-    val sections = remember(layout) { layout.buildSections(Unit) }
+    val focusedGame = visibleGames.getOrNull(uiState.focusedIndex)
+    val zone = state.focusZone
 
-    Column(modifier = Modifier.fillMaxSize()) {
-        if (showsLocationTabs) {
-            LocationFilterTabs(
-                selected = state.locationFilter,
-                onSelect = viewModel::setStorageLocationFilter,
-                modifier = Modifier.padding(horizontal = Dimens.spacingMd).padding(top = Dimens.spacingMd)
-            )
-        }
-        if (state.games.isNotEmpty()) {
-            GameListHeader(
-                games = visibleGames,
-                sort = state.sort,
-                onCycleSort = viewModel::cycleStoragePlatformGamesSort,
-                modifier = Modifier.padding(horizontal = Dimens.spacingMd).padding(top = Dimens.spacingMd)
-            )
-        }
-        key(state.sort, state.locationFilter) { SectionPaneLayout(
-            items = visibleItems,
-            sections = sections,
-            focusedIndex = uiState.focusedIndex,
-            focusToListIndex = { layout.focusToListIndex(it, Unit) },
-            itemKey = { it.key },
-            isNavItem = { false },
-            onSectionTap = { viewModel.setFocusIndex(it.focusStartIndex) },
-            modifier = Modifier.fillMaxWidth().weight(1f).padding(Dimens.spacingMd),
-            verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
-        ) { item ->
-            when (item) {
-                StoragePlatformGamesItem.EmptyState -> PlatformGamesEmptyState(state)
-
-                is StoragePlatformGamesItem.GameCard -> {
-                    val game = state.games.firstOrNull { it.gameId == item.gameId }
-                    if (game != null) {
-                        val gameIndex = layout.focusIndexOf(item, Unit)
-                        val isActive = uiState.focusedIndex == gameIndex
-                        val highlighted = state.highlightedCategoryIndex
-                            .coerceIn(0, (game.buckets.size - 1).coerceAtLeast(0))
-                        GameStorageCard(
-                            game = game,
-                            coverPath = state.coverPaths[game.gameId],
-                            isActive = isActive,
-                            highlightedCategoryIndex = highlighted,
-                            onCoverClick = { viewModel.onStoragePlatformCoverTap(gameIndex, game.gameId) },
-                            onCategoryClick = { bucketIndex ->
-                                game.buckets.getOrNull(bucketIndex)?.let { row ->
-                                    viewModel.onStoragePlatformCategoryTap(gameIndex, bucketIndex, game.gameId, row.bucket)
-                                }
-                            }
+    BoxWithConstraints(modifier = Modifier.fillMaxSize().padding(Dimens.spacingMd)) {
+        val split = maxWidth >= ComponentDefaults.StorageScale.splitMinWidth.dp
+        Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {
+            if (showsLocationTabs) {
+                LocationFilterTabs(
+                    selected = state.locationFilter,
+                    focused = zone == StoragePlatformFocusZone.TABS,
+                    onSelect = viewModel::setStorageLocationFilter
+                )
+            }
+            if (state.games.isNotEmpty()) {
+                GameListHeader(
+                    games = visibleGames,
+                    sort = state.sort,
+                    sortFocused = zone == StoragePlatformFocusZone.SORT,
+                    onCycleSort = viewModel::cycleStoragePlatformGamesSort
+                )
+            }
+            if (visibleGames.isEmpty()) {
+                PlatformGamesEmptyState(state)
+            } else {
+                Row(
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                    horizontalArrangement = Arrangement.spacedBy(Dimens.spacingLg)
+                ) {
+                    PlatformGameList(
+                        games = visibleGames,
+                        focusedIndex = uiState.focusedIndex,
+                        listFocused = zone == StoragePlatformFocusZone.LIST,
+                        showPlatform = state.localOnly,
+                        onGameTap = viewModel::onStoragePlatformGameTap,
+                        modifier = Modifier
+                            .fillMaxHeight()
+                            .weight(if (split) ComponentDefaults.StorageScale.listPaneRatio else 1f)
+                    )
+                    if (split && focusedGame != null) {
+                        StoragePlatformGameDetail(
+                            game = focusedGame,
+                            coverPath = state.coverPaths[focusedGame.gameId],
+                            focusedStop = state.highlightedCategoryIndex.takeIf { zone == StoragePlatformFocusZone.DETAIL },
+                            onStopTap = viewModel::onStoragePlatformDetailTap,
+                            onDeleteGroup = { viewModel.requestStoragePlatformCategoryDelete(focusedGame.gameId, it) },
+                            onDeleteGame = { viewModel.requestStoragePlatformGameDelete(focusedGame.gameId) },
+                            modifier = Modifier
+                                .fillMaxHeight()
+                                .weight(1f - ComponentDefaults.StorageScale.listPaneRatio)
                         )
                     }
                 }
             }
-        } }
+        }
+        if (!split && focusedGame != null) {
+            PlatformGameDetailModal(
+                visible = zone == StoragePlatformFocusZone.DETAIL,
+                game = focusedGame,
+                coverPath = state.coverPaths[focusedGame.gameId],
+                focusedStop = state.highlightedCategoryIndex,
+                viewModel = viewModel
+            )
+        }
+    }
+}
+
+@Composable
+private fun PlatformGameDetailModal(
+    visible: Boolean,
+    game: GameStorageBreakdown,
+    coverPath: String?,
+    focusedStop: Int,
+    viewModel: SettingsViewModel
+) {
+    val handler = remember(viewModel) { detailModalHandler(viewModel) }
+    ModalInputEffect(active = visible, handler = handler)
+    Modal(
+        visible = visible,
+        tier = OverlayTier.Takeover,
+        fillHeight = true,
+        onDismiss = { viewModel.setStoragePlatformFocusZone(StoragePlatformFocusZone.LIST) }
+    ) {
+        StoragePlatformGameDetail(
+            game = game,
+            coverPath = coverPath,
+            focusedStop = focusedStop,
+            onStopTap = viewModel::onStoragePlatformDetailTap,
+            onDeleteGroup = { viewModel.requestStoragePlatformCategoryDelete(game.gameId, it) },
+            onDeleteGame = { viewModel.requestStoragePlatformGameDelete(game.gameId) },
+            modifier = Modifier.fillMaxWidth().weight(1f)
+        )
+    }
+}
+
+private fun detailModalHandler(viewModel: SettingsViewModel): InputHandler {
+    val section = StoragePlatformGamesSectionInput(viewModel)
+    return object : InputHandler {
+        override fun onUp(): InputResult = section.onUp()
+        override fun onDown(): InputResult = section.onDown()
+        override fun onLeft(): InputResult = section.onLeft()
+        override fun onRight(): InputResult = section.onRight()
+        override fun onSecondaryAction(): InputResult = section.onSecondaryAction()
+        override fun onConfirm(): InputResult = activateStoragePlatformFocus(viewModel, viewModel.uiState.value)
+
+        override fun onBack(): InputResult {
+            viewModel.setStoragePlatformFocusZone(StoragePlatformFocusZone.LIST)
+            return InputResult.handled(SoundType.CLOSE_MODAL)
+        }
+
+        override fun onMenu(): InputResult = InputResult.HANDLED
+        override fun onContextMenu(): InputResult = InputResult.HANDLED
+        override fun onPrevSection(): InputResult = InputResult.HANDLED
+        override fun onNextSection(): InputResult = InputResult.HANDLED
+        override fun onPrevTrigger(): InputResult = InputResult.HANDLED
+        override fun onNextTrigger(): InputResult = InputResult.HANDLED
+        override fun onSelect(): InputResult = InputResult.HANDLED
+        override fun onLeftStickClick(): InputResult = InputResult.HANDLED
+        override fun onRightStickClick(): InputResult = InputResult.HANDLED
+        override fun onLongConfirm(): InputResult = InputResult.HANDLED
+        override fun onLongSelect(): InputResult = InputResult.HANDLED
     }
 }
 
@@ -210,14 +323,15 @@ private fun StorageGameSort.labelRes(): Int = when (this) {
 private fun GameListHeader(
     games: List<GameStorageBreakdown>,
     sort: StorageGameSort,
-    onCycleSort: () -> Unit,
-    modifier: Modifier = Modifier
+    sortFocused: Boolean,
+    onCycleSort: () -> Unit
 ) {
     val theme = LocalArgosyTheme.current
     val totalBytes = remember(games) { games.sumOf { it.totalBytes } }
     Row(
-        modifier = modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
+        modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens.spacingSm),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
     ) {
         Text(
             text = pluralStringResource(
@@ -226,30 +340,18 @@ private fun GameListHeader(
                 games.size,
                 formatBytes(totalBytes)
             ),
-            style = MaterialTheme.typography.bodyMedium,
+            style = LocalArgosyType.current.fact,
             color = theme.textSecondary,
+            maxLines = 1,
             modifier = Modifier.weight(1f)
         )
-        Row(
-            modifier = Modifier
-                .clip(RoundedCornerShape(Dimens.radiusSmall))
-                .clickableNoFocus(onClick = onCycleSort)
-                .padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingXs),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
-        ) {
-            Icon(
-                imageVector = Icons.Default.SwapVert,
-                contentDescription = stringResource(R.string.settings_storage_games_sort_toggle_description),
-                tint = theme.textSecondary,
-                modifier = Modifier.size(Dimens.iconXs)
-            )
-            Text(
-                text = stringResource(sort.labelRes()),
-                style = MaterialTheme.typography.labelSmall,
-                color = theme.textSecondary
-            )
-        }
+        ActionButton(
+            label = stringResource(R.string.settings_storage_sort_button, stringResource(sort.labelRes())),
+            icon = Icons.Default.SwapVert,
+            glyph = InputButton.X,
+            focused = sortFocused,
+            onClick = onCycleSort
+        )
     }
 }
 
@@ -264,323 +366,86 @@ private fun StorageLocationFilter.tabLabelRes(): Int = when (this) {
 @Composable
 private fun LocationFilterTabs(
     selected: StorageLocationFilter,
-    onSelect: (StorageLocationFilter) -> Unit,
-    modifier: Modifier = Modifier
+    focused: Boolean,
+    onSelect: (StorageLocationFilter) -> Unit
 ) {
     val filters = StorageLocationFilter.entries
     val labels = filters.map { stringResource(it.tabLabelRes()) }
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
-    ) {
-        SegmentedControl(
-            options = labels,
-            selectedIndex = filters.indexOf(selected),
-            onSelect = { onSelect(filters[it]) },
-            modifier = Modifier.weight(1f)
-        )
-    }
+    SegmentedControl(
+        options = labels,
+        selectedIndex = filters.indexOf(selected),
+        onSelect = { onSelect(filters[it]) },
+        focused = focused,
+        modifier = Modifier.fillMaxWidth()
+    )
 }
 
 @Composable
 private fun PlatformGamesEmptyState(state: StoragePlatformGamesState) {
-    val theme = LocalArgosyTheme.current
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusContainer))
-            .background(theme.surfaceRaised.copy(alpha = 0.3f))
-            .padding(Dimens.spacingMd),
+    StorageEmptyState(
+        title = if (state.isLoading) {
+            stringResource(R.string.settings_storage_platform_games_loading)
+        } else {
+            stringResource(R.string.settings_storage_platform_games_empty_title)
+        },
+        message = if (state.localOnly && state.locationFilter != StorageLocationFilter.ALL) {
+            stringResource(R.string.settings_storage_local_only_tab_empty_message)
+        } else if (state.showsLocationTabs && state.locationFilter != StorageLocationFilter.ALL) {
+            stringResource(R.string.settings_storage_platform_games_tab_empty_message, state.platformName)
+        } else if (state.localOnly) {
+            stringResource(R.string.settings_storage_local_only_empty_message)
+        } else {
+            stringResource(R.string.settings_storage_platform_games_empty_message, state.platformName)
+        }
+    )
+}
+
+@Composable
+private fun PlatformGameList(
+    games: List<GameStorageBreakdown>,
+    focusedIndex: Int,
+    listFocused: Boolean,
+    showPlatform: Boolean,
+    onGameTap: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val listState = rememberLazyListState()
+    val touchFocus = LocalSettingsTouchFocus.current
+    val context = LocalContext.current
+    FocusedScroll(listState = listState, focusedIndex = focusedIndex, isTouchMode = touchFocus.isTouchMode)
+    LazyColumn(
+        state = listState,
+        modifier = modifier.scrollEdgeFade(listState),
+        contentPadding = PaddingValues(bottom = LocalNavBarOverlayInset.current),
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
     ) {
-        Text(
-            text = if (state.isLoading) {
-                stringResource(R.string.settings_storage_platform_games_loading)
-            } else {
-                stringResource(R.string.settings_storage_platform_games_empty_title)
-            },
-            style = MaterialTheme.typography.titleSmall,
-            color = theme.textPrimary
-        )
-        Text(
-            text = if (state.localOnly && state.locationFilter != StorageLocationFilter.ALL) {
-                stringResource(R.string.settings_storage_local_only_tab_empty_message)
-            } else if (state.showsLocationTabs && state.locationFilter != StorageLocationFilter.ALL) {
-                stringResource(R.string.settings_storage_platform_games_tab_empty_message, state.platformName)
-            } else if (state.localOnly) {
-                stringResource(R.string.settings_storage_local_only_empty_message)
-            } else {
-                stringResource(R.string.settings_storage_platform_games_empty_message, state.platformName)
-            },
-            style = MaterialTheme.typography.bodySmall,
-            color = theme.textSecondary
-        )
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun GameStorageCard(
-    game: GameStorageBreakdown,
-    coverPath: String?,
-    isActive: Boolean,
-    highlightedCategoryIndex: Int,
-    onCoverClick: () -> Unit,
-    onCategoryClick: (Int) -> Unit
-) {
-    val theme = LocalArgosyTheme.current
-    val shape = RoundedCornerShape(Dimens.radiusControl)
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .argosyFocusIndicators(
-                focused = isActive,
-                indicators = FocusIndicators.ListRow,
-                tint = theme.accent,
-                shape = shape
-            )
-            .clip(shape)
-            .padding(Dimens.spacingSm),
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
-    ) {
-        GameCover(coverPath = coverPath, onClick = onCoverClick)
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(Dimens.radiusSmall))
-                    .clickableNoFocus(onClick = onCoverClick),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = game.title,
-                    style = MaterialTheme.typography.titleSmall,
-                    color = theme.textPrimary,
-                    maxLines = 2,
-                    modifier = Modifier.weight(1f)
-                )
-                Spacer(modifier = Modifier.width(Dimens.spacingMd))
-                Text(
-                    text = formatBytes(game.totalBytes),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = theme.textSecondary
-                )
+        itemsIndexed(games, key = { _, game -> game.gameId }) { index, game ->
+            val focused = listFocused && index == focusedIndex
+            val groups = remember(game.buckets, context) {
+                game.buckets.joinToString(GROUP_SEPARATOR) { context.getString(bucketDisplayLabelRes(it.bucket)) }
             }
-            game.platformName?.let { platform ->
-                Text(
-                    text = platform,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = theme.textSecondary
-                )
-            }
-            PlayHistoryLine(lastPlayed = game.lastPlayed, playTimeMinutes = game.playTimeMinutes)
-            val bucketColors = rememberBucketColors()
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm),
-                verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
-            ) {
-                game.buckets.forEachIndexed { index, row ->
-                    CategoryPill(
-                        row = row,
-                        color = bucketColors[row.bucket] ?: theme.accent,
-                        highlighted = isActive && index == highlightedCategoryIndex,
-                        onClick = { onCategoryClick(index) }
+            SettingsRowTapArea(index) {
+                ArgosyRow(
+                    focused = focused,
+                    restFill = true,
+                    minHeight = Dimens.settingsItemMinHeight,
+                    onClick = { onGameTap(index) }
+                ) {
+                    RowText(
+                        label = game.title,
+                        supporting = groups,
+                        overline = game.platformName.takeIf { showPlatform },
+                        focused = focused,
+                        supportingStyle = LocalArgosyType.current.fact,
+                        labelMaxLines = 2,
+                        supportingMaxLines = 1,
+                        modifier = Modifier.weight(1f)
                     )
-                }
-                game.source.storageSourceLabelRes?.let { InfoTag(text = stringResource(it), color = theme.textSecondary) }
-                InfoTag(
-                    text = stringResource(game.location.labelRes),
-                    color = if (game.location == GameStorageLocation.UNKNOWN) {
-                        LocalArgosyTheme.current.statusWarning
-                    } else {
-                        theme.textSecondary
-                    }
-                )
-                if (game.unsyncedSaves > 0) {
-                    InfoTag(
-                        text = pluralStringResource(
-                            R.plurals.settings_storage_platform_games_unsynced_saves,
-                            game.unsyncedSaves,
-                            game.unsyncedSaves
-                        ),
-                        color = LocalArgosyTheme.current.statusWarning
-                    )
+                    RowValue(text = formatBytes(game.totalBytes), focused = focused)
                 }
             }
-            if (isActive && game.files.isNotEmpty()) {
-                GameFileList(game.files)
-            }
         }
     }
 }
 
-@Composable
-private fun PlayHistoryLine(lastPlayed: Instant?, playTimeMinutes: Int) {
-    val theme = LocalArgosyTheme.current
-    val context = LocalContext.current
-    val text = if (lastPlayed == null) {
-        stringResource(R.string.settings_storage_platform_games_never_played)
-    } else {
-        val played = stringResource(
-            R.string.settings_storage_platform_games_last_played,
-            formatRelativeTime(context, lastPlayed)
-        )
-        if (playTimeMinutes > 0) {
-            listOf(
-                played,
-                stringResource(R.string.settings_storage_platform_games_play_time, formatPlayTime(context, playTimeMinutes))
-            ).joinToString(PLAY_HISTORY_SEPARATOR)
-        } else {
-            played
-        }
-    }
-    Text(
-        text = text,
-        style = MaterialTheme.typography.bodySmall,
-        color = theme.textSecondary
-    )
-}
-
-private const val PLAY_HISTORY_SEPARATOR = " · "
-
-@Composable
-private fun InfoTag(text: String, color: Color) {
-    val shape = RoundedCornerShape(Dimens.radiusControl)
-    Text(
-        text = text,
-        style = MaterialTheme.typography.labelMedium,
-        color = color,
-        modifier = Modifier
-            .clip(shape)
-            .border(width = Dimens.borderThin, color = color.copy(alpha = 0.5f), shape = shape)
-            .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingXs)
-    )
-}
-
-@Composable
-private fun GameFileList(files: List<GameStorageFile>) {
-    val theme = LocalArgosyTheme.current
-    Column(verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)) {
-        files.forEach { file ->
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
-            ) {
-                Text(
-                    text = file.path,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (file.location == GameStorageLocation.UNKNOWN) {
-                        LocalArgosyTheme.current.statusWarning
-                    } else {
-                        theme.textSecondary
-                    },
-                    modifier = Modifier.weight(1f)
-                )
-                Text(
-                    text = formatBytes(file.bytes),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = theme.textSecondary
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun GameCover(coverPath: String?, onClick: () -> Unit) {
-    val theme = LocalArgosyTheme.current
-    val shape = RoundedCornerShape(Dimens.radiusSmall)
-    val model = rememberFileImageModel(coverPath)
-    val modifier = Modifier
-        .size(width = Dimens.storageGameCoverWidth, height = Dimens.storageGameCoverHeight)
-        .clip(shape)
-        .clickableNoFocus(onClick = onClick)
-    if (model != null) {
-        AsyncImage(
-            model = model,
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = modifier
-        )
-    } else {
-        Box(
-            modifier = modifier.background(theme.surfaceOverlay),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = Icons.Filled.VideogameAsset,
-                contentDescription = null,
-                tint = theme.textFaint,
-                modifier = Modifier.size(Dimens.iconMd)
-            )
-        }
-    }
-}
-
-@Composable
-private fun CategoryPill(
-    row: GameStorageBucketRow,
-    color: Color,
-    highlighted: Boolean,
-    onClick: () -> Unit
-) {
-    val theme = LocalArgosyTheme.current
-    val interaction = remember { MutableInteractionSource() }
-    val shape = RoundedCornerShape(Dimens.radiusControl)
-    val statsLabel = pluralStringResource(
-        R.plurals.settings_storage_bucket_stats,
-        row.fileCount,
-        row.fileCount,
-        formatBytes(row.totalBytes)
-    )
-    val onFill = if (color.luminance() > 0.5f) theme.surfaceBase else theme.textPrimary
-    val fillColor = if (highlighted) color else Color.Transparent
-    val borderColor = if (highlighted) color else color.copy(alpha = 0.5f)
-    val labelColor = if (highlighted) onFill else color
-    val statsColor = if (highlighted) onFill.copy(alpha = 0.85f) else theme.textSecondary
-    Column(
-        modifier = Modifier
-            .pressScale(interaction)
-            .clip(shape)
-            .background(fillColor)
-            .border(width = Dimens.borderThin, color = borderColor, shape = shape)
-            .clickableNoFocus(interactionSource = interaction, onClick = onClick)
-            .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingXs),
-        horizontalAlignment = Alignment.Start
-    ) {
-        Text(
-            text = stringResource(bucketDisplayLabelRes(row.bucket)),
-            style = MaterialTheme.typography.labelMedium,
-            color = labelColor
-        )
-        Text(
-            text = statsLabel,
-            style = MaterialTheme.typography.labelSmall,
-            color = statsColor,
-            textAlign = TextAlign.Start
-        )
-    }
-}
-
-@Composable
-private fun rememberBucketColors(): Map<GameStorageBucket, Color> {
-    val theme = LocalArgosyTheme.current
-    val primary = MaterialTheme.colorScheme.primary
-    val secondary = MaterialTheme.colorScheme.primary
-    return remember(theme.statusCritical, primary, secondary) {
-        val nonBase = listOf(
-            GameStorageBucket.UPDATES, GameStorageBucket.DLC, GameStorageBucket.HACKS,
-            GameStorageBucket.SOUNDTRACK, GameStorageBucket.OTHER
-        )
-        val palette = volumeMeterCategoryColors(primary, secondary, nonBase.size)
-        buildMap {
-            put(GameStorageBucket.BASE, theme.statusCritical)
-            nonBase.forEachIndexed { index, bucket -> put(bucket, palette[index]) }
-        }
-    }
-}
+private const val GROUP_SEPARATOR = " · "

@@ -290,11 +290,7 @@ fun TouchEditorToolbar(
     onTogglePreviewOrientation: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
-    Surface(
-        modifier = modifier,
-        color = Color(0xCC101010),
-        shape = RoundedCornerShape(12.dp)
-    ) {
+    com.nendo.argosy.ui.primitives.OverlayPanel(modifier = modifier) {
         Row(
             modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -454,7 +450,7 @@ private fun DragWidget(
             text = label,
             color = Color.White.copy(alpha = alpha),
             modifier = Modifier.align(Alignment.Center),
-            style = TextStyle(fontWeight = FontWeight.Bold, fontSize = 11.sp)
+            style = com.nendo.argosy.ui.theme.LocalArgosyType.current.caption.copy(fontWeight = FontWeight.Bold)
         )
     }
 }

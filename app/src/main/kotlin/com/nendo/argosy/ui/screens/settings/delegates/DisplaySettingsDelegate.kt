@@ -447,13 +447,13 @@ class DisplaySettingsDelegate @Inject constructor(
         }
     }
 
-    fun adjustBackgroundBlur(scope: CoroutineScope, delta: Int) {
-        val current = _state.value.backgroundBlur
+    fun adjustHomeArtBlur(scope: CoroutineScope, delta: Int) {
+        val current = _state.value.homeArtBlur
         val newValue = (current + delta).coerceIn(0, 100)
         if (newValue != current) {
             scope.launch {
-                preferencesRepository.setBackgroundBlur(newValue)
-                _state.update { it.copy(backgroundBlur = newValue) }
+                preferencesRepository.setHomeArtBlur(newValue)
+                _state.update { it.copy(homeArtBlur = newValue) }
             }
         }
     }

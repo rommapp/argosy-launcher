@@ -200,6 +200,7 @@ data class LibraryUiState(
     val filterCategoryIndex: Int = 0,
     val filterOptionIndex: Int = 0,
     val filterInOptions: Boolean = false,
+    val filterOnClearAll: Boolean = false,
     val syncOverlayState: SyncOverlayState? = null,
     val discPickerState: DiscPickerState? = null,
     val discPickerFocusIndex: Int = 0,
@@ -292,7 +293,8 @@ data class LibraryUiState(
             optionIndex = filterOptionIndex,
             recentSearches = recentSearches,
             hiddenGameCount = hiddenGameCount,
-            inOptions = filterInOptions
+            inOptions = filterInOptions,
+            onClearAll = filterOnClearAll
         )
 
     val currentFilterCategory: FilterCategory

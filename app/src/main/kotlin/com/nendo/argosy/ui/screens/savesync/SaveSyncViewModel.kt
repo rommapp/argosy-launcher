@@ -241,8 +241,10 @@ class SaveSyncViewModel @Inject constructor(
             }
             .sortedByDescending { it.lastSyncedAt ?: Instant.MIN }
 
-        val rows = listOfNotNull(OtherDevicesRow.takeIf { allOtherDevices.isNotEmpty() }) +
-            attentionRows + inProgressRows + gameRows
+        val rows = listOfNotNull(
+            ScanRow.takeIf { isConnected },
+            OtherDevicesRow.takeIf { allOtherDevices.isNotEmpty() }
+        ) + attentionRows + inProgressRows + gameRows
         val resolvedFocus = resolveFocusKey(focusedKey, rows)
 
         val accessNotice = if (inaccessibleLocations.isNotEmpty()) {
@@ -326,6 +328,7 @@ class SaveSyncViewModel @Inject constructor(
                 is AttentionRow -> resolveAttention(row.conflictId, uiState.value.attentionAction.toResolution())
                 is GameSaveRow -> onNavigateToGame(row.gameId)
                 OtherDevicesRow -> toggleOtherDevices()
+                ScanRow -> forceSaveCheck()
                 is InProgressRow, null -> Unit
             }
             return InputResult.HANDLED
@@ -406,7 +409,8 @@ class SaveSyncViewModel @Inject constructor(
     private fun resolveFocusKey(focusedKey: String?, rows: List<SaveSyncRow>): String? {
         if (focusedKey == null) {
             emptyFallbackJob?.cancel()
-            return (rows.firstOrNull { it != OtherDevicesRow } ?: rows.firstOrNull())?.key
+            val content = rows.firstOrNull { it != OtherDevicesRow && it != ScanRow }
+            return (content ?: rows.firstOrNull { it != ScanRow } ?: rows.firstOrNull())?.key
         }
         if (rows.any { it.key == focusedKey }) {
             emptyFallbackJob?.cancel()

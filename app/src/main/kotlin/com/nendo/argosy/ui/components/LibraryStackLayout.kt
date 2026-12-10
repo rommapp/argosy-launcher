@@ -182,11 +182,19 @@ fun libraryStackPlacements(
 
 /**
  * What fits in a gap [gapWidth] wide: nothing below [namesMin], the row's name and place from
- * there, and the current game's facts from [factsMin].
+ * there, and the current game's facts from [factsMin]. [namesLine] and [factsLine] are the
+ * measured widths, padding included, of the widest line each form writes without wrapping; a
+ * gap narrower than its form's line takes the next form down.
  */
-fun libraryStackText(gapWidth: Float, namesMin: Float, factsMin: Float): LibraryStackText = when {
-    gapWidth >= factsMin -> LibraryStackText.FACTS
-    gapWidth >= namesMin -> LibraryStackText.NAMES
+fun libraryStackText(
+    gapWidth: Float,
+    namesMin: Float,
+    factsMin: Float,
+    namesLine: Float = 0f,
+    factsLine: Float = 0f
+): LibraryStackText = when {
+    gapWidth >= maxOf(factsMin, factsLine) -> LibraryStackText.FACTS
+    gapWidth >= maxOf(namesMin, namesLine) -> LibraryStackText.NAMES
     else -> LibraryStackText.NONE
 }
 

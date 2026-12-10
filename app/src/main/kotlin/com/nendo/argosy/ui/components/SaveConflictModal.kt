@@ -1,34 +1,31 @@
 package com.nendo.argosy.ui.components
 
-import androidx.compose.foundation.background
+import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Cloud
-import androidx.compose.material.icons.filled.CloudDownload
+import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import android.content.Context
 import com.nendo.argosy.R
 import com.nendo.argosy.domain.model.SnapshotConflictChoice
 import com.nendo.argosy.ui.common.labelRes
@@ -36,7 +33,8 @@ import com.nendo.argosy.ui.common.subtitleRes
 import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.generated.ColorTokens
+import com.nendo.argosy.ui.theme.LocalArgosyType
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import java.time.Duration
 import java.time.Instant
 
@@ -66,42 +64,40 @@ fun SaveConflictModal(
 ) {
     val localIsNewer = info.localTimestamp.isAfter(info.serverTimestamp)
     val context = LocalContext.current
+    val buttons: @Composable RowScope.() -> Unit = {
+        ActionButton(
+            label = stringResource(R.string.ui_save_conflict_skip),
+            onClick = onKeepLocal,
+            icon = Icons.AutoMirrored.Filled.ArrowForward,
+            focused = focusedButton == 0
+        )
+        ActionButton(
+            label = stringResource(
+                if (info.isHardcoreDowngrade) R.string.ui_save_conflict_hardcore_replace else R.string.ui_save_conflict_overwrite
+            ),
+            onClick = onOverwrite,
+            icon = Icons.Default.CloudUpload,
+            focused = focusedButton == 1,
+            primary = true,
+            destructive = true
+        )
+    }
 
     Modal(
-        title = stringResource(
-            if (info.isHardcoreDowngrade) R.string.ui_save_conflict_hardcore_title else R.string.ui_save_conflict_title
-        ),
-        baseWidth = 400.dp,
+        baseWidth = Dimens.modalWidth,
         onDismiss = onKeepLocal,
         titleContent = {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Bottom
-            ) {
-                GameTitle(
-                    title = info.gameName,
-                    titleStyle = MaterialTheme.typography.titleMedium,
-                    titleColor = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.weight(1f)
-                )
-                Spacer(modifier = Modifier.width(Dimens.spacingMd))
-                Text(
-                    text = info.channelName
-                        ?: stringResource(R.string.ui_save_conflict_default_slot),
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
-                )
-            }
-        }
+            ConflictHeading(
+                gameName = info.gameName,
+                channel = info.channelName ?: stringResource(R.string.ui_save_conflict_default_slot)
+            )
+        },
+        actions = if (info.snapshotConflict) null else buttons
     ) {
-        Text(
-            text = stringResource(
+        ConflictMessage(
+            stringResource(
                 if (info.isHardcoreDowngrade) R.string.ui_save_conflict_hardcore_message else R.string.ui_save_conflict_message
-            ),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         )
 
         Spacer(modifier = Modifier.height(Dimens.spacingMd))
@@ -122,47 +118,63 @@ fun SaveConflictModal(
             )
         }
 
-        Spacer(modifier = Modifier.height(Dimens.spacingLg))
-
-        if (info.snapshotConflict) Column(verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)) {
-            SnapshotConflictChoice.entries.forEachIndexed { index, choice ->
+        if (info.snapshotConflict) {
+            Spacer(modifier = Modifier.height(Dimens.spacingMd))
+            Column {
+                SnapshotConflictChoice.entries.forEachIndexed { index, choice ->
+                    ConflictChoiceRow(
+                        label = stringResource(choice.labelRes),
+                        subtitle = stringResource(choice.subtitleRes),
+                        isFocused = focusedButton == index,
+                        onClick = { onSnapshotChoice(choice) }
+                    )
+                }
                 ConflictChoiceRow(
-                    label = stringResource(choice.labelRes),
-                    subtitle = stringResource(choice.subtitleRes),
-                    isFocused = focusedButton == index,
-                    onClick = { onSnapshotChoice(choice) }
+                    label = stringResource(R.string.ui_save_conflict_skip),
+                    isFocused = focusedButton == SnapshotConflictChoice.entries.size,
+                    onClick = onKeepLocal,
+                    icon = Icons.AutoMirrored.Filled.ArrowForward
                 )
             }
-            ConflictChoiceRow(
-                label = stringResource(R.string.ui_save_conflict_skip),
-                isFocused = focusedButton == SnapshotConflictChoice.entries.size,
-                onClick = onKeepLocal
-            )
-        } else Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
-        ) {
-            ActionButton(
-                label = stringResource(R.string.ui_save_conflict_skip),
-                onClick = onKeepLocal,
-                icon = Icons.AutoMirrored.Filled.ArrowForward,
-                focused = focusedButton == 0,
-                modifier = Modifier.weight(1f)
-            )
-
-            ActionButton(
-                label = stringResource(
-                    if (info.isHardcoreDowngrade) R.string.ui_save_conflict_hardcore_replace else R.string.ui_save_conflict_overwrite
-                ),
-                onClick = onOverwrite,
-                icon = Icons.Default.CloudDownload,
-                focused = focusedButton == 1,
-                primary = true,
-                accentColor = LocalArgosyTheme.current.statusCritical,
-                modifier = Modifier.weight(1f)
-            )
         }
     }
+}
+
+@Composable
+internal fun ConflictHeading(gameName: String, channel: String) {
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = ComponentDefaults.Overlay.modalTitleInsetDp.dp),
+        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd),
+        verticalAlignment = Alignment.Bottom
+    ) {
+        GameTitle(
+            title = gameName,
+            titleStyle = type.sectionTitle,
+            titleColor = theme.textPrimary,
+            modifier = Modifier.weight(1f)
+        )
+        Text(
+            text = channel,
+            style = type.fact,
+            color = theme.textSecondary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+@Composable
+internal fun ConflictMessage(text: String) {
+    Text(
+        text = text,
+        style = LocalArgosyType.current.body,
+        color = LocalArgosyTheme.current.textSecondary,
+        modifier = Modifier.padding(horizontal = ComponentDefaults.Overlay.modalTitleInsetDp.dp)
+    )
 }
 
 @Composable
@@ -173,45 +185,34 @@ private fun SaveSourceRow(
     isNewer: Boolean,
     subtitle: String? = null
 ) {
-    val tint = if (isNewer) LocalArgosyTheme.current.accentInk
-    else MaterialTheme.colorScheme.onSurfaceVariant
-
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
+    val strength = if (isNewer) theme.textPrimary else theme.textSecondary
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusControl))
-            .background(MaterialTheme.colorScheme.surfaceVariant)
-            .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm),
-        verticalAlignment = Alignment.CenterVertically
+            .padding(horizontal = ComponentDefaults.Overlay.modalTitleInsetDp.dp, vertical = Dimens.spacingXs),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
     ) {
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = tint,
-            modifier = Modifier.size(Dimens.iconMd)
+            tint = strength,
+            modifier = Modifier.size(Dimens.iconSm)
         )
-        Spacer(modifier = Modifier.width(Dimens.spacingSm))
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = label,
-                style = MaterialTheme.typography.bodyMedium,
+                style = type.body,
                 fontWeight = if (isNewer) FontWeight.Bold else FontWeight.Normal,
-                color = tint
+                color = strength
             )
             if (subtitle != null) {
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                Text(text = subtitle, style = type.caption, color = theme.textFaint)
             }
         }
-        Text(
-            text = timestamp,
-            style = MaterialTheme.typography.bodySmall,
-            color = if (isNewer) LocalArgosyTheme.current.accentInk
-            else MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        Text(text = timestamp, style = type.fact, color = strength)
     }
 }
 

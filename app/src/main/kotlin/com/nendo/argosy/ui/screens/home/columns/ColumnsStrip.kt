@@ -58,7 +58,9 @@ import androidx.compose.ui.zIndex
 import com.nendo.argosy.data.model.HeroFocusSpec
 import com.nendo.argosy.domain.model.HomeColumnLabel
 import com.nendo.argosy.ui.common.LocalRunningGames
-import com.nendo.argosy.ui.components.DownloadProgressBadge
+import com.nendo.argosy.ui.common.fillMoves
+import com.nendo.argosy.ui.common.shownState
+import com.nendo.argosy.ui.components.DownloadStateBadge
 import com.nendo.argosy.ui.components.DownloadWaterFill
 import com.nendo.argosy.ui.components.GameStatusBadges
 import com.nendo.argosy.ui.screens.home.ColumnsState
@@ -280,7 +282,7 @@ private fun ColumnWindow(
             if (download.isShown) {
                 DownloadWaterFill(
                     progress = download.progress,
-                    paused = download.isPaused,
+                    paused = !download.shownState().fillMoves,
                     waveAmplitudePx = { it * Tokens.waterAmplitudeRatio },
                     modifier = Modifier.matchParentSize()
                 ) {
@@ -295,10 +297,10 @@ private fun ColumnWindow(
                     if (dim > 0f) drawRect(shade.copy(alpha = dim))
                 }
             )
-            if (download.isShown) {
-                DownloadProgressBadge(
+            if (download.hasMark) {
+                DownloadStateBadge(
+                    state = download.shownState(),
                     progress = download.progress,
-                    paused = download.isPaused,
                     badgeSize = if (isFocused) Dimens.iconXl else Dimens.iconLg,
                     modifier = Modifier.align(Alignment.Center)
                 )

@@ -153,9 +153,7 @@ internal fun routeObserveDelegateStates(vm: SettingsViewModel) {
                     )
                 val clampedFocus = state.focusedIndex.coerceAtMost(maxIndex).coerceAtLeast(0)
                 val focusedBuckets = storagePlatformGames.visibleGames.getOrNull(clampedFocus)?.buckets?.size ?: 0
-                val clampedCategory = storagePlatformGames.highlightedCategoryIndex
-                    .coerceAtMost((focusedBuckets - 1).coerceAtLeast(0))
-                    .coerceAtLeast(0)
+                val clampedCategory = storagePlatformGames.highlightedCategoryIndex.coerceIn(0, focusedBuckets)
                 updated.copy(
                     focusedIndex = clampedFocus,
                     storagePlatformGames = storagePlatformGames.copy(highlightedCategoryIndex = clampedCategory)
@@ -625,7 +623,7 @@ internal fun routeLoadSettings(vm: SettingsViewModel) {
             gridDensity = prefs.gridDensity,
             libraryLayout = prefs.libraryLayout,
             libraryListStyle = prefs.libraryListStyle,
-            backgroundBlur = prefs.backgroundBlur,
+            homeArtBlur = prefs.homeArtBlur,
             backgroundSaturation = prefs.backgroundSaturation,
             backgroundOpacity = prefs.backgroundOpacity,
             useGameBackground = prefs.useGameBackground,

@@ -939,48 +939,24 @@ private fun VariantSelectorModal(
     onSelect: (CheatVariantInfo) -> Unit,
     onDismiss: () -> Unit
 ) {
-    val isDarkTheme = isSystemInDarkTheme()
-    val overlayColor = if (isDarkTheme) Color.Black.copy(alpha = 0.7f) else Color.White.copy(alpha = 0.5f)
-
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(overlayColor)
-            .clickableNoFocus(onClick = onDismiss),
-        contentAlignment = Alignment.Center
+    com.nendo.argosy.ui.components.Modal(
+        title = stringResource(R.string.ingame_cheats_variant_modal_title),
+        onDismiss = onDismiss
     ) {
-        Surface(
+        LazyColumn(
+            verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs),
             modifier = Modifier
-                .widthIn(max = 400.dp)
-                .padding(Dimens.spacingLg)
-                .clickableNoFocus { },
-            shape = RoundedCornerShape(Dimens.radiusContainer),
-            color = MaterialTheme.colorScheme.surface,
-            tonalElevation = 4.dp
+                .weight(1f, fill = false)
+                .focusProperties { canFocus = false }
         ) {
-            Column(modifier = Modifier.padding(Dimens.spacingLg)) {
-                Text(
-                    text = stringResource(R.string.ingame_cheats_variant_modal_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.padding(bottom = Dimens.spacingMd)
+            itemsIndexed(variants, key = { _, v -> "${v.region}|${v.version}" }) { index, variant ->
+                val isSelected = variant.region == selectedRegion && variant.version == selectedVersion
+                VariantRow(
+                    variant = variant,
+                    isFocused = index == focusedIndex,
+                    isSelected = isSelected,
+                    onSelect = { onSelect(variant) }
                 )
-                LazyColumn(
-                    verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs),
-                    modifier = Modifier
-                        .heightIn(max = 300.dp)
-                        .focusProperties { canFocus = false }
-                ) {
-                    itemsIndexed(variants, key = { _, v -> "${v.region}|${v.version}" }) { index, variant ->
-                        val isSelected = variant.region == selectedRegion && variant.version == selectedVersion
-                        VariantRow(
-                            variant = variant,
-                            isFocused = index == focusedIndex,
-                            isSelected = isSelected,
-                            onSelect = { onSelect(variant) }
-                        )
-                    }
-                }
             }
         }
     }
@@ -993,71 +969,20 @@ private fun VariantRow(
     isSelected: Boolean,
     onSelect: () -> Unit
 ) {
-    val backgroundColor = if (isFocused) {
-        MaterialTheme.colorScheme.primaryContainer
-    } else {
-        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.2f)
-    }
-    val contentColor = when {
-        isFocused -> MaterialTheme.colorScheme.onPrimaryContainer
-        isSelected -> MaterialTheme.colorScheme.primary
-        else -> MaterialTheme.colorScheme.onSurface
-    }
-    val secondaryColor = if (isFocused) {
-        MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
-    } else {
-        MaterialTheme.colorScheme.onSurfaceVariant
-    }
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusControl))
-            .background(backgroundColor)
-            .clickableNoFocus(onClick = onSelect)
-            .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = if (variant.region.isBlank()) {
-                    stringResource(R.string.ingame_cheats_variant_unknown_region)
-                } else {
-                    variant.region
-                },
-                style = MaterialTheme.typography.bodyLarge,
-                color = contentColor
-            )
-            if (variant.version.isNotBlank()) {
-                Text(
-                    text = variant.version,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = secondaryColor
-                )
-            }
-        }
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = pluralStringResource(
-                    R.plurals.ingame_cheats_variant_count,
-                    variant.cheatCount,
-                    variant.cheatCount
-                ),
-                style = MaterialTheme.typography.labelMedium,
-                color = secondaryColor
-            )
-            if (isSelected) {
-                Icon(
-                    imageVector = Icons.Default.Check,
-                    contentDescription = null,
-                    tint = if (isFocused) contentColor else MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(Dimens.iconSm)
-                )
-            }
-        }
-    }
+    com.nendo.argosy.ui.primitives.OptionItem(
+        label = if (variant.region.isBlank()) {
+            stringResource(R.string.ingame_cheats_variant_unknown_region)
+        } else {
+            variant.region
+        },
+        subtext = variant.version.takeIf { it.isNotBlank() },
+        value = pluralStringResource(
+            R.plurals.ingame_cheats_variant_count,
+            variant.cheatCount,
+            variant.cheatCount
+        ),
+        isFocused = isFocused,
+        isSelected = isSelected,
+        onClick = onSelect
+    )
 }

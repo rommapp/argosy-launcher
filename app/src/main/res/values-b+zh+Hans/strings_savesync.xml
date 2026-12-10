@@ -96,4 +96,14 @@
     <plurals name="savesync_presentation_versions">
         <item quantity="other">保留了 %d 个存档版本</item>
     </plurals>
+    <string name="savesync_screen_title">Save Sync</string>
+    <string name="savesync_action_scan">Scan RomM</string>
+    <string name="savesync_verdict_conflicts">Conflicts: %1$d</string>
+    <string name="savesync_verdict_syncing">Syncing</string>
+    <string name="savesync_verdict_up_to_date">Up to date</string>
+    <string name="savesync_devices_this">%1$s, this device</string>
+    <string name="savesync_devices_other">%1$s, %2$s</string>
+    <string name="savesync_devices_more">%1$d more</string>
+    <string name="savesync_devices_modal_title">Devices</string>
+    <string name="savesync_device_saves">Saves: %1$d</string>
 </resources>

@@ -228,4 +228,12 @@
     <string name="save_channels_notice_hardcore_kept">Hardcore save kept</string>
     <string name="save_channels_notice_offline">Server unreachable</string>
     <string name="save_channels_notice_history_failed">Couldn\'t load history</string>
+
+    <!-- Button in the saves view header: syncs this game's saves with the server now. Verb. -->
+    <string name="save_channels_drawer_action_sync">Sync</string>
+    <!-- The same button while that sync runs. Verb in the continuous form. -->
+    <string name="save_channels_drawer_status_syncing">Syncing</string>
+    <!-- Button beside the hold-to-delete button of a channel: leaves the channel alone. Verb. -->
+    <string name="save_channels_delete_confirm_cancel">Cancel</string>
+    <string name="save_channels_row_fact_joined" translatable="false">%1$s &#183; %2$s</string>
 </resources>

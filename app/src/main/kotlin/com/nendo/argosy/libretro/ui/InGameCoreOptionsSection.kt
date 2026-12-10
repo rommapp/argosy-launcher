@@ -14,14 +14,26 @@ import com.nendo.argosy.ui.components.CyclePreference
 import com.nendo.argosy.ui.components.FocusedScroll
 import com.nendo.argosy.ui.components.InfoPreference
 import com.nendo.argosy.ui.components.SwitchPreference
+import com.nendo.argosy.ui.primitives.EnumForm
+import com.nendo.argosy.ui.primitives.enumForm
 import com.nendo.argosy.ui.screens.settings.CoreOptionViewItem
 import com.nendo.argosy.ui.theme.Dimens
+
+internal fun CoreOptionViewItem.pickLabels(): List<String> = values.map { displayValueFor(it) }
+
+internal fun CoreOptionViewItem.currentValueIndex(): Int = values.indexOf(currentValue).coerceAtLeast(0)
+
+internal fun coreOptionForm(option: CoreOptionViewItem): EnumForm? {
+    if (option.isHeldByDualScreen || option.values.size < 2) return null
+    return enumForm(option.pickLabels())
+}
 
 @Composable
 internal fun InGameCoreOptionsSection(
     options: List<CoreOptionViewItem>,
     focusedIndex: Int,
-    onCycle: (String) -> Unit,
+    onStep: (String, Int) -> Unit,
+    onOpenList: (CoreOptionViewItem) -> Unit,
     onReset: (String) -> Unit,
     listState: LazyListState,
     perGameToggleVisible: Boolean = false,
@@ -65,15 +77,35 @@ internal fun InGameCoreOptionsSection(
                 )
                 return@itemsIndexed
             }
-            CyclePreference(
-                title = option.displayName,
-                value = option.displayValue,
-                isFocused = isFocused,
-                onClick = { onCycle(option.key) },
-                subtitle = option.description,
-                showResetButton = option.isOverridden && isFocused,
-                onReset = { onReset(option.key) }
-            )
+            val currentIndex = option.currentValueIndex()
+            when (coreOptionForm(option)) {
+                EnumForm.Pill -> CyclePreference(
+                    title = option.displayName,
+                    value = option.displayValue,
+                    isFocused = isFocused,
+                    subtitle = option.description,
+                    showResetButton = option.isOverridden && isFocused,
+                    onReset = { onReset(option.key) },
+                    options = option.pickLabels(),
+                    selectedIndex = currentIndex,
+                    onSelect = { onStep(option.key, it - currentIndex) }
+                )
+                EnumForm.List -> CyclePreference(
+                    title = option.displayName,
+                    value = option.displayValue,
+                    isFocused = isFocused,
+                    onClick = { onOpenList(option) },
+                    subtitle = option.description,
+                    showResetButton = option.isOverridden && isFocused,
+                    onReset = { onReset(option.key) }
+                )
+                null -> InfoPreference(
+                    title = option.displayName,
+                    value = option.displayValue,
+                    isFocused = isFocused,
+                    subtitle = option.description
+                )
+            }
         }
     }
 }

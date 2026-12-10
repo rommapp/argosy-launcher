@@ -46,8 +46,7 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.res.stringResource
 import androidx.annotation.StringRes
 import com.nendo.argosy.core.notification.NotificationText
-import com.nendo.argosy.libretro.ui.RAConnectionStatus
-import com.nendo.argosy.libretro.ui.toInGameNotice
+import com.nendo.argosy.libretro.ui.RANoticeStack
 import com.nendo.argosy.ui.notification.InGameNotice
 import com.nendo.argosy.ui.notification.InGameNoticeHost
 import com.nendo.argosy.ui.notification.InGameNoticeOverlay
@@ -791,7 +790,6 @@ open class LibretroActivity : ComponentActivity() {
             cheatManager.loadCheats(hardcoreMode)
             achievementBridge.start(gameId, romPath, hardcoreMode, retroView)
             observeRaSessionMode()
-            observeRaNotices()
             observeInGameAchievements()
             offerRaSignIn()
         }
@@ -864,15 +862,6 @@ open class LibretroActivity : ComponentActivity() {
 
     private fun showLauncherNotice(notice: com.nendo.argosy.core.notification.ResolvedNotice) {
         runOnUiThread { inGameNotices.show(notice.asInGameNotice()) }
-    }
-
-    private fun observeRaNotices() {
-        lifecycleScope.launch {
-            snapshotFlow { achievementBridge.currentUnlock }.collect { unlock ->
-                unlock ?: return@collect
-                inGameNotices.show(unlock.toInGameNotice()) { achievementBridge.showNextUnlock() }
-            }
-        }
     }
 
     /**
@@ -2123,9 +2112,11 @@ open class LibretroActivity : ComponentActivity() {
                         phase = launchStatus,
                         placement = overlayPlacements[OverlayKind.LAUNCH_STATUS]
                     )
-                    RAConnectionStatus(
+                    RANoticeStack(
                         connectionInfo = achievementBridge.connectionInfo,
-                        onDismissed = achievementBridge::dismissConnectionInfo,
+                        onConnectionDismissed = achievementBridge::dismissConnectionInfo,
+                        unlock = achievementBridge.currentUnlock,
+                        onUnlockDismissed = achievementBridge::showNextUnlock,
                         isSecondaryDisplay = onSecondaryDisplayState,
                         modifier = Modifier
                             .align(Alignment.TopCenter)

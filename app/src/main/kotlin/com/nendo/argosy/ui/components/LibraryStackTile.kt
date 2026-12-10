@@ -48,6 +48,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -109,6 +110,9 @@ internal fun LibraryStackTileBox(
     }
     val namesMinPx = with(density) { tokens.gapNamesMinDp.dp.toPx() }
     val factsMinPx = with(density) { tokens.gapFactsMinDp.dp.toPx() }
+    val gapLinePx = rememberStackGapLineWidthPx(stack.gameIds.size)
+    val namesLinePx = gapLinePx + with(density) { (tokens.gapPaddingDp.dp * 2).toPx() }
+    val factsLinePx = gapLinePx + with(density) { (tokens.gapPaddingDp.dp + tokens.gapFactsPaddingDp.dp).toPx() }
     val currentStep by rememberUpdatedState(onStep)
     val swipe = if (isEngaged && onStep != null) {
         Modifier.pointerInput(stepPx) {
@@ -209,7 +213,7 @@ internal fun LibraryStackTileBox(
                     }
                 }
             }
-            val text = libraryStackText(geometry.gapWidth, namesMinPx, factsMinPx)
+            val text = libraryStackText(geometry.gapWidth, namesMinPx, factsMinPx, namesLinePx, factsLinePx)
             if (text == LibraryStackText.NONE) {
                 TileKindBadge(icon = stack.kind.badgeIcon, modifier = Modifier.align(Alignment.BottomEnd))
             } else {
@@ -253,6 +257,20 @@ private val LibraryStackKind.badgeIcon: ImageVector
         LibraryStackKind.LIBRARY_LINK -> Icons.Filled.FilterAlt
         LibraryStackKind.COLLECTION -> Icons.Filled.CollectionsBookmark
     }
+
+@Composable
+private fun rememberStackGapLineWidthPx(count: Int): Float {
+    val type = LocalArgosyType.current
+    val measurer = rememberTextMeasurer()
+    val countLine = pluralStringResource(R.plurals.home_grid_stack_count, count, count)
+    val lastPlaceLine = stringResource(R.string.home_grid_stack_position, count, count)
+    return remember(measurer, type, countLine, lastPlaceLine) {
+        maxOf(
+            measurer.measure(countLine, type.caption, softWrap = false, maxLines = 1).size.width,
+            measurer.measure(lastPlaceLine, type.fact, softWrap = false, maxLines = 1).size.width
+        ).toFloat()
+    }
+}
 
 @Composable
 private fun rememberSteppedPosition(target: Int): Int {

@@ -52,21 +52,22 @@ import com.nendo.argosy.ui.util.clickableNoFocus
 
 /**
  * The games of one set: header, jump list, grid or list, and the read-only pane. [empty] is
- * drawn in place of the games when the set holds none. It moves no focus and takes no input of
- * its own; the host drives [GamesViewState.focus] through a [GamesViewNavigator]. On a
- * horizontal grid [GamesViewCallbacks.onColumnsChange] reports rows.
+ * drawn in place of an empty set. The host drives [GamesViewState.focus] through a
+ * [GamesViewNavigator]. On a horizontal grid [GamesViewCallbacks.onColumnsChange] reports rows.
+ * [topEndReserved] is the top-end width the host draws over; the header and top title clear it.
  */
 @Composable
 fun GamesView(
     state: GamesViewState,
     callbacks: GamesViewCallbacks,
     modifier: Modifier = Modifier,
+    topEndReserved: Dp = 0.dp,
     empty: @Composable () -> Unit = {}
 ) {
     val tokens = ComponentDefaults.GamesView
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val jumpShown = state.jumpLabels.size >= GAMES_VIEW_MIN_JUMP_LABELS && state.items.isNotEmpty()
-        val jumpWidth = if (state.hasWordLabels) tokens.jumpListWordWidthDp.dp else tokens.jumpListLetterWidthDp.dp
+        val jumpWidth = gamesViewJumpListWidth(state.jumpLabels)
         val contentStart = if (jumpShown) {
             tokens.jumpListInsetStartDp.dp + jumpWidth + Dimens.spacingSm
         } else {
@@ -149,7 +150,7 @@ fun GamesView(
                     .align(Alignment.TopStart)
                     .padding(
                         start = maxWidth * tokens.topTitleInsetStartRatio,
-                        end = maxWidth * tokens.topTitleInsetEndRatio,
+                        end = maxOf(maxWidth * tokens.topTitleInsetEndRatio, topEndReserved),
                         top = tokens.headerInsetTopDp.dp
                     )
                     .fillMaxWidth()
@@ -174,7 +175,7 @@ fun GamesView(
                     .padding(
                         start = tokens.headerInsetStartDp.dp,
                         top = tokens.headerInsetTopDp.dp,
-                        end = tokens.headerInsetStartDp.dp
+                        end = maxOf(tokens.headerInsetStartDp.dp, topEndReserved)
                     )
             )
         }

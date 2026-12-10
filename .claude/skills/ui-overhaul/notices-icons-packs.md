@@ -18,17 +18,16 @@ download state, the Downloads screen, and exportable UI configurations.
   inside the rounded end. In cover mode it expands out past the band.
 - DECIDED: The band never shows the Argosy mark. Its art is contextual, meaning a user
   avatar, game art, or an icon for the action, as the battery notices already do.
-- PROPOSED: Remove the `Mark` case from `NoticeBandArt` so each call site picks. Four sites
-  fall back to it today. They are `NotificationHost.kt` (two), `OverAppNoticeWindow.kt` and
-  `InGameNoticeHost.kt`.
+- PROPOSED, built: `NoticeBandArt` has no `Mark` case. The four sites that fell back to it
+  (`NotificationHost.kt` twice, `OverAppNoticeWindow.kt` and `InGameNoticeHost.kt`) draw the
+  glyph of the notice's severity (`NotificationSeverity.fallbackArt`).
 
 ### RetroAchievements notices
 
 - DECIDED: RetroAchievements notices in a game, the connection notice and an achievement
   unlock, sit at top centre in the connection banner's form. They do not use the notice
-  band and do not follow its corner setting. Shipped code breaks this. Since commit
-  `8172c5bbc` an unlock draws in the band (`libretro/ui/InGameRaNotices.kt:23`), and only
-  the connection banner is pinned top centre (`LibretroActivity.kt:2104`).
+  band and do not follow its corner setting. Both draw through `RANoticeStack`
+  (`libretro/ui/RAConnectionStatus.kt`), which `LibretroActivity` pins top centre.
 - DECIDED: A notice surface is tinted with its own status colour and follows the theme. It
   is the theme's overlay colour at 92 percent opacity with 15 percent of the notice colour
   laid over it. Carried from the shipped banner (`RAConnectionStatus.kt:144`,

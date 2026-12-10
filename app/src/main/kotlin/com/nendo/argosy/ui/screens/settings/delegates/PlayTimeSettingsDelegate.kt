@@ -18,6 +18,7 @@ import com.nendo.argosy.ui.screens.settings.PlayTimeScrub
 import com.nendo.argosy.ui.screens.settings.PlayTimeSessionUi
 import com.nendo.argosy.ui.screens.settings.PlayTimeState
 import com.nendo.argosy.ui.screens.settings.PlayTimeSummaryUi
+import com.nendo.argosy.ui.screens.settings.PlayTimeTab
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -84,6 +85,10 @@ class PlayTimeSettingsDelegate @Inject constructor(
 
     fun setEngagedFigure(figure: PlayTimeFigure?) {
         _state.update { it.copy(engagedFigure = figure) }
+    }
+
+    fun setTab(tab: PlayTimeTab) {
+        _state.update { if (it.tab == tab) it else it.copy(tab = tab, engagedFigure = null) }
     }
 
     fun scrub(scrub: PlayTimeScrub, direction: Int, size: Int, initial: Int?, step: Int = 1) {

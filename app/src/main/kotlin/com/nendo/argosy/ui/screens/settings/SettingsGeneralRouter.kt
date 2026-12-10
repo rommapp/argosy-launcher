@@ -391,13 +391,13 @@ internal fun routeAdjustGripReservePercent(vm: SettingsViewModel, delta: Int) {
     vm.displayDelegate.adjustGripReservePercent(vm.viewModelScope, delta)
 }
 
-internal fun routeAdjustBackgroundBlur(vm: SettingsViewModel, delta: Int) {
-    val current = vm.uiState.value.display.backgroundBlur
+internal fun routeAdjustHomeArtBlur(vm: SettingsViewModel, delta: Int) {
+    val current = vm.uiState.value.display.homeArtBlur
     val wouldBe = (current + delta).coerceIn(0, 100)
     if (wouldBe == current && delta != 0) {
         vm.hapticManager.vibrate(HapticPattern.BOUNDARY_HIT)
     }
-    vm.displayDelegate.adjustBackgroundBlur(vm.viewModelScope, delta)
+    vm.displayDelegate.adjustHomeArtBlur(vm.viewModelScope, delta)
 }
 
 internal fun routeAdjustPresentationBackgroundBlur(vm: SettingsViewModel, delta: Int) {
@@ -433,12 +433,6 @@ internal fun routeAdjustHomeLayoutField(vm: SettingsViewModel, field: HomeLayout
         vm.hapticManager.vibrate(HapticPattern.BOUNDARY_HIT)
     }
     vm.setHomeLayout(adjustHomeLayoutField(settings, field, direction))
-}
-
-internal fun routeCycleBackgroundBlur(vm: SettingsViewModel) {
-    val current = vm._uiState.value.display.backgroundBlur
-    val next = if (current >= 100) 0 else current + 10
-    vm.displayDelegate.adjustBackgroundBlur(vm.viewModelScope, next - current)
 }
 
 internal fun routeCycleBackgroundSaturation(vm: SettingsViewModel) {

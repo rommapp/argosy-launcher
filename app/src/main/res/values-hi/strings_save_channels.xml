@@ -107,4 +107,7 @@
     <string name="save_channels_notice_hardcore_kept">हार्डकोर सेव बनी रही</string>
     <string name="save_channels_notice_offline">सर्वर से संपर्क नहीं हो सका</string>
     <string name="save_channels_notice_history_failed">इतिहास लोड नहीं हो सका</string>
+    <string name="save_channels_drawer_action_sync">Sync</string>
+    <string name="save_channels_drawer_status_syncing">Syncing</string>
+    <string name="save_channels_delete_confirm_cancel">Cancel</string>
 </resources>

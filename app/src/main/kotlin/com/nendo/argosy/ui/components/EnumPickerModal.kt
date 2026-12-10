@@ -12,9 +12,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -26,8 +24,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -48,7 +44,6 @@ import com.nendo.argosy.ui.primitives.OverlayBackdrop
 import com.nendo.argosy.ui.primitives.OverlayPanel
 import com.nendo.argosy.ui.theme.CanvasPopup
 import com.nendo.argosy.ui.theme.Dimens
-import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.gripReserveBottomInset
 import com.nendo.argosy.ui.theme.motionEnter
@@ -121,7 +116,6 @@ fun EnumPickerModal(
     ModalInputEffect(active = visible, handler = inputHandler)
 
     CanvasPopup(properties = PopupProperties(focusable = false)) {
-        val theme = LocalArgosyTheme.current
         val duration = Motion.durationDrawer / 2
         AnimatedVisibility(
             visibleState = visibleState,
@@ -147,13 +141,8 @@ fun EnumPickerModal(
                         .clickableNoFocus { },
                 ) {
                     OverlayPanel {
-                        Column(modifier = Modifier.padding(Dimens.spacingLg)) {
-                            Text(
-                                text = title,
-                                style = MaterialTheme.typography.titleMedium,
-                                color = theme.textPrimary,
-                            )
-                            Spacer(Modifier.height(Dimens.spacingMd))
+                        Column(modifier = Modifier.modalChromePadding()) {
+                            ModalHeading(title = title)
                             val listState = rememberLazyListState()
                             FocusedScroll(listState = listState, focusedIndex = focusedIndex)
                             LazyColumn(

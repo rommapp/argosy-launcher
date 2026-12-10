@@ -23,6 +23,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.automirrored.filled.CallSplit
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.PhoneAndroid
+import com.nendo.argosy.ui.primitives.OptionItem
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.PushPin
@@ -76,7 +81,8 @@ internal fun SnapshotOverlays(state: SnapshotViewState, coverPath: String?, acti
                     label = action.label(),
                     isFocused = state.labelEntry == null && state.confirm == null && menu.focusIndex == index,
                     isDestructive = action == SnapshotChannelAction.DELETE,
-                    onClick = { actions.tapOverlayRow(index) }
+                    onClick = { actions.tapOverlayRow(index) },
+                    icon = action.icon
                 )
             }
         }
@@ -161,8 +167,8 @@ private fun SnapshotDetailOverlay(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(Dimens.radiusContainer))
-                        .background(theme.surfaceRaised)
+                        .clip(RoundedCornerShape(Dimens.radiusControl))
+                        .background(theme.surfaceSunken)
                         .padding(Dimens.spacingSm),
                     verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
                 ) {
@@ -174,7 +180,12 @@ private fun SnapshotDetailOverlay(
                     }
                 }
             }
-            HorizontalDivider(color = theme.hairlineLow)
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(Dimens.borderThin)
+                    .background(theme.hairlineHigh)
+            )
             val actionRows: @Composable (Int) -> Unit = { from ->
                 Column(verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)) {
                     detail.actions.forEachIndexed { index, action ->
@@ -217,7 +228,7 @@ private fun DetailRow(label: String, value: String) {
         SnapshotEyebrow(label)
         Text(
             text = value,
-            style = MaterialTheme.typography.bodyMedium,
+            style = LocalArgosyType.current.body,
             color = LocalArgosyTheme.current.textPrimary,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis
@@ -235,7 +246,7 @@ private fun CoreStates(core: SnapshotCoreStatesUi) {
     ) {
         Text(
             text = core.core,
-            style = MaterialTheme.typography.bodyMedium,
+            style = LocalArgosyType.current.body,
             color = theme.textPrimary,
             maxLines = 1
         )
@@ -258,7 +269,7 @@ private fun CoreStates(core: SnapshotCoreStatesUi) {
 
 @Composable
 private fun StatesNote(text: String) {
-    Text(text = text, style = MaterialTheme.typography.bodySmall, color = LocalArgosyTheme.current.textSecondary)
+    Text(text = text, style = LocalArgosyType.current.caption, color = LocalArgosyTheme.current.textSecondary)
 }
 
 @Composable
@@ -269,31 +280,23 @@ internal fun SnapshotOverlayRow(
     isDestructive: Boolean = false,
     icon: ImageVector? = null
 ) {
-    val theme = LocalArgosyTheme.current
-    val shape = RoundedCornerShape(Dimens.radiusControl)
-    val labelColor = if (isDestructive) theme.statusCritical else theme.textPrimary
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = Dimens.menuRowHeight)
-            .argosyFocusIndicators(focused = isFocused, indicators = FocusIndicators.ListRow, shape = shape)
-            .clip(shape)
-            .clickableNoFocus(onClick = onClick)
-            .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingXs),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
-    ) {
-        if (icon != null) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = if (isDestructive) labelColor else theme.textSecondary,
-                modifier = Modifier.size(Dimens.iconSm)
-            )
-        }
-        Text(text = label, style = MaterialTheme.typography.bodyMedium, color = labelColor)
-    }
+    OptionItem(
+        label = label,
+        icon = icon,
+        isFocused = isFocused,
+        isDangerous = isDestructive,
+        onClick = onClick
+    )
 }
+
+private val SnapshotChannelAction.icon: ImageVector
+    get() = when (this) {
+        SnapshotChannelAction.USE_ON_DEVICE -> Icons.Filled.PhoneAndroid
+        SnapshotChannelAction.RENAME -> Icons.Filled.Edit
+        SnapshotChannelAction.SHARE -> Icons.Filled.Share
+        SnapshotChannelAction.STOP_SHARING -> Icons.Outlined.Share
+        SnapshotChannelAction.DELETE -> Icons.Filled.Delete
+    }
 
 private val SnapshotDetailAction.icon: ImageVector
     get() = when (this) {

@@ -8,6 +8,7 @@ import com.nendo.argosy.ui.common.GameConfirm
 import com.nendo.argosy.ui.screens.common.GameActionsDelegate
 import com.nendo.argosy.ui.screens.settings.GameStorageCategoryDeleteConfirm
 import com.nendo.argosy.ui.screens.settings.StorageLocationFilter
+import com.nendo.argosy.ui.screens.settings.StoragePlatformFocusZone
 import com.nendo.argosy.ui.screens.settings.StoragePlatformGamesState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -43,7 +44,16 @@ class StoragePlatformGamesDelegate @Inject constructor(
         reload(scope)
     }
 
-    fun cycleSort() = _state.update { it.copy(sort = it.sort.next(), highlightedCategoryIndex = 0) }
+    fun cycleSort() = _state.update {
+        it.copy(sort = it.sort.next(), highlightedCategoryIndex = 0, focusZone = it.focusZone.leavingDetail())
+    }
+
+    fun setFocusZone(zone: StoragePlatformFocusZone) = _state.update {
+        if (it.focusZone == zone) it else it.copy(focusZone = zone, highlightedCategoryIndex = 0)
+    }
+
+    private fun StoragePlatformFocusZone.leavingDetail(): StoragePlatformFocusZone =
+        if (this == StoragePlatformFocusZone.DETAIL) StoragePlatformFocusZone.LIST else this
 
     fun reload(scope: CoroutineScope, onPlatformEmpty: (() -> Unit)? = null) {
         val current = _state.value
@@ -68,14 +78,20 @@ class StoragePlatformGamesDelegate @Inject constructor(
 
     fun setHighlightedCategory(index: Int) = _state.update { it.copy(highlightedCategoryIndex = index) }
 
-    fun setLocationFilter(filter: StorageLocationFilter) =
-        _state.update { it.copy(locationFilter = filter, highlightedCategoryIndex = 0) }
+    fun setLocationFilter(filter: StorageLocationFilter) = _state.update {
+        it.copy(
+            locationFilter = filter,
+            highlightedCategoryIndex = 0,
+            focusZone = it.focusZone.leavingDetail()
+        )
+    }
 
     fun cycleLocationFilter(delta: Int) = _state.update {
         val entries = StorageLocationFilter.entries
         it.copy(
             locationFilter = entries[(it.locationFilter.ordinal + delta).mod(entries.size)],
-            highlightedCategoryIndex = 0
+            highlightedCategoryIndex = 0,
+            focusZone = it.focusZone.leavingDetail()
         )
     }
 
@@ -108,7 +124,9 @@ class StoragePlatformGamesDelegate @Inject constructor(
     }
 
     fun confirmRemoveOriginal(gameId: Long, scope: CoroutineScope, onPlatformEmpty: () -> Unit) {
-        _state.update { it.copy(removeOriginalConfirm = null) }
+        _state.update {
+            it.copy(removeOriginalConfirm = null, focusZone = it.focusZone.leavingDetail(), highlightedCategoryIndex = 0)
+        }
         scope.launch {
             gameActions.removeOriginal(gameId)
             reload(scope, onPlatformEmpty)
@@ -151,7 +169,9 @@ class StoragePlatformGamesDelegate @Inject constructor(
     fun dismissCategoryDeleteConfirm() = _state.update { it.copy(categoryDeleteConfirm = null) }
 
     fun confirmDeleteGame(gameId: Long, withSoundtrack: Boolean, scope: CoroutineScope, onPlatformEmpty: () -> Unit) {
-        _state.update { it.copy(deleteConfirm = null) }
+        _state.update {
+            it.copy(deleteConfirm = null, focusZone = it.focusZone.leavingDetail(), highlightedCategoryIndex = 0)
+        }
         scope.launch {
             gameActions.deleteLocalFile(gameId, withSoundtrack)
             reload(scope, onPlatformEmpty)

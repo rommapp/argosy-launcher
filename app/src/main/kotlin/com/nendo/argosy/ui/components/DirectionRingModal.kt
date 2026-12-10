@@ -188,15 +188,10 @@ fun DirectionRingModal(
                 Box(modifier = Modifier.clickableNoFocus { }) {
                     OverlayPanel {
                         Column(
-                            modifier = Modifier.padding(Dimens.spacingLg),
+                            modifier = Modifier.modalChromePadding(),
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
-                            Text(
-                                text = stringResource(R.string.ui_direction_ring_title),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = theme.textPrimary,
-                            )
-                            Spacer(Modifier.height(Dimens.spacingMd))
+                            ModalHeading(title = stringResource(R.string.ui_direction_ring_title))
                             DirectionRing(
                                 angle = workingAngle,
                                 onAngleChange = { workingAngle = it },

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="ingame_settings_back_description">Назад</string>
     <string name="ingame_netplay_quality_excellent">Отличное</string>
     <string name="ingame_netplay_quality_good">Хорошее</string>
     <string name="ingame_netplay_quality_fair">Среднее</string>
@@ -97,6 +98,14 @@
     <string name="ingame_raconnect_hardcore">Режим Хардкор</string>
     <string name="ingame_raconnect_casual">Казуальный режим</string>
     <string name="ingame_raconnect_unavailable_title">RetroAchievements недоступны</string>
+    <string name="ingame_ra_unlock_unlocked">Открыто</string>
+    <string name="ingame_ra_unlock_hardcore">Хардкор</string>
+    <plurals name="ingame_ra_unlock_points">
+        <item quantity="one">%d очко</item>
+        <item quantity="few">%d очка</item>
+        <item quantity="many">%d очков</item>
+        <item quantity="other">%d очка</item>
+    </plurals>
     <string name="ingame_raconnect_earned">%1$d/%2$d получено</string>
 
     <string name="ingame_hotkey_quicksave_netplay_title">Нет состояний</string>

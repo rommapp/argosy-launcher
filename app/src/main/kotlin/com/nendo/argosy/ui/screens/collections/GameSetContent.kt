@@ -128,7 +128,8 @@ internal fun GameSetFilterHost(
     onSearchQueryChange: (String) -> Unit,
     onSearchFieldTap: () -> Unit,
     onCloseKeyboard: () -> Unit,
-    onReset: () -> Unit
+    onReset: () -> Unit,
+    onClearAll: () -> Unit
 ) {
     val searchFieldFocus = remember { FocusRequester() }
     ControllerKeyboardSession(
@@ -155,6 +156,7 @@ internal fun GameSetFilterHost(
         onSearchQueryChange = onSearchQueryChange,
         onSearchFieldFocused = onCloseKeyboard,
         onSearchFieldTap = onSearchFieldTap,
-        onReset = onReset
+        onReset = onReset,
+        onClearAll = onClearAll
     )
 }

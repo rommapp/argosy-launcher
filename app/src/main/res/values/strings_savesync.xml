@@ -244,4 +244,27 @@
         <item quantity="one">%d save version kept</item>
         <item quantity="other">%d save versions kept</item>
     </plurals>
+
+    <!-- Title of the screen listing every game's saves and their sync state. "Save" is a noun. -->
+    <string name="savesync_screen_title">Save Sync</string>
+    <!-- Header button: asks the server for saves this device has not seen yet. Verb phrase.
+         "RomM" is the server software's name; leave it untranslated. -->
+    <string name="savesync_action_scan">Scan RomM</string>
+    <!-- Header status when saves disagree between this device and the server. %1$d is how many. -->
+    <string name="savesync_verdict_conflicts">Conflicts: %1$d</string>
+    <!-- Header status while saves are being uploaded or downloaded. -->
+    <string name="savesync_verdict_syncing">Syncing</string>
+    <!-- Header status when every save matches the server. Adjective phrase. -->
+    <string name="savesync_verdict_up_to_date">Up to date</string>
+    <!-- Names the handheld in use in the header's device list. %1$s is its name. -->
+    <string name="savesync_devices_this">%1$s, this device</string>
+    <!-- Names another device in that list. %1$s is its name, %2$s how long ago it last synced. -->
+    <string name="savesync_devices_other">%1$s, %2$s</string>
+    <!-- Closes that list when more devices exist than are named. %1$d is how many are left. -->
+    <string name="savesync_devices_more">%1$d more</string>
+    <string name="savesync_devices_joined" translatable="false">%1$s &#183; %2$s</string>
+    <!-- Title of the list of every device that has uploaded saves. Plural noun. -->
+    <string name="savesync_devices_modal_title">Devices</string>
+    <!-- How many save files one device holds, in that list. "Saves" is a plural noun. -->
+    <string name="savesync_device_saves">Saves: %1$d</string>
 </resources>

@@ -535,6 +535,7 @@ fun HomeScreen(
         }
         val defaultHeaderHeight = Dimens.headerHeight
         var headerBlockHeight by remember { mutableStateOf(defaultHeaderHeight) }
+        var headerBlockWidth by remember { mutableStateOf(0.dp) }
         var dockHeight by remember { mutableStateOf(0.dp) }
         val gridPickerUi = uiState.customGrid.pickerUi()
         val localDensity = LocalDensity.current
@@ -637,7 +638,7 @@ fun HomeScreen(
                 CarouselBackdrop(
                     art = effectiveBackgroundPath?.let { CarouselArt(it, backgroundIsScreenshot, runningFrameKey) },
                     look = CarouselArtLook(
-                        blur = backgroundBlurDp,
+                        blur = uiState.homeArtBlur.backgroundBlurDp,
                         saturation = saturationFraction,
                         opacity = opacityFraction
                     ),
@@ -918,6 +919,7 @@ fun HomeScreen(
                             viewModel = viewModel,
                             dimsArt = showArtLayer,
                             bottomInset = footerHeight,
+                            statusWidth = headerBlockWidth,
                             downloadIndicatorFor = { downloadIndicators.value[it] ?: GameDownloadIndicator.NONE },
                             onConfirm = { inputHandler.onConfirm() }
                         )
@@ -1043,6 +1045,8 @@ fun HomeScreen(
                 .onSizeChanged { size ->
                     val measured = with(localDensity) { size.height.toDp() }
                     if (measured != headerBlockHeight) headerBlockHeight = measured
+                    val measuredWidth = with(localDensity) { size.width.toDp() }
+                    if (measuredWidth != headerBlockWidth) headerBlockWidth = measuredWidth
                 }
         ) {
             val runningUnderCursor = uiState.focusedGame?.id

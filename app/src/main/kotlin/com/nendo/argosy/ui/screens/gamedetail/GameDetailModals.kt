@@ -491,7 +491,8 @@ internal fun GameDetailModals(
         },
         onDismiss = viewModel::dismissSaveCacheDialog,
         coverPath = com.nendo.argosy.ui.common.rememberResolvedCoverPath(game.id, game.coverPath),
-        snapshotActions = viewModel.snapshotViewActions
+        snapshotActions = viewModel.snapshotViewActions,
+        onSync = { inputHandler.onNextSection() }
     )
 
     PermissionRequiredModal(

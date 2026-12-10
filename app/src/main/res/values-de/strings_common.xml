@@ -1240,6 +1240,10 @@
     <string name="gamelist_row_cd_downloaded">Heruntergeladen</string>
     <string name="gamelist_row_cd_download_paused">Download pausiert</string>
     <string name="gamelist_row_cd_download_queued">Download in Warteschlange</string>
+    <string name="ui_download_mark_downloading">Wird heruntergeladen</string>
+    <string name="ui_download_mark_stalled">Download wartet</string>
+    <string name="ui_download_mark_extracting">Wird entpackt</string>
+    <string name="ui_download_mark_needs_attention">Download braucht Aufmerksamkeit</string>
     <string name="gamelist_row_cd_needs_install">Bereit zur Installation</string>
     <string name="gamelist_row_cd_save_synced">Spielstände synchronisiert</string>
     <string name="gamelist_row_cd_save_local_ahead">Neuerer Spielstand auf diesem Gerät</string>

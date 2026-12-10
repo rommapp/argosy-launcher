@@ -145,9 +145,14 @@ class SyncMonitorViewModel @Inject constructor(
         var moved = false
         _uiState.update { state ->
             if (state.rows.isEmpty()) return@update state
-            val next = (state.focusedIndex + delta).coerceIn(0, state.rows.lastIndex)
-            moved = next != state.focusedIndex
-            state.copy(focusedIndex = next, followActive = next == state.activeIndex)
+            val current = SyncMonitorFocus(onHeader = state.headerFocused, index = state.focusedIndex)
+            val next = stepSyncMonitorFocus(current, state.rows.size, delta)
+            moved = next != current
+            state.copy(
+                headerFocused = next.onHeader,
+                focusedIndex = next.index,
+                followActive = if (next.onHeader) state.followActive else next.index == state.activeIndex
+            )
         }
         return moved
     }
@@ -155,7 +160,7 @@ class SyncMonitorViewModel @Inject constructor(
     fun focusRow(index: Int) {
         _uiState.update { state ->
             if (index !in state.rows.indices) return@update state
-            state.copy(focusedIndex = index, followActive = index == state.activeIndex)
+            state.copy(headerFocused = false, focusedIndex = index, followActive = index == state.activeIndex)
         }
     }
 
@@ -193,6 +198,11 @@ class SyncMonitorViewModel @Inject constructor(
 
         override fun onConfirm(): InputResult {
             val state = _uiState.value
+            if (state.isHeaderFocused) {
+                if (!state.canSyncAll) return InputResult.handled(SoundType.BOUNDARY)
+                syncAll()
+                return InputResult.HANDLED
+            }
             val row = state.focusedRow ?: return InputResult.UNHANDLED
             if (!row.syncEnabled || state.canSyncFocused) {
                 activateFocusedRow()

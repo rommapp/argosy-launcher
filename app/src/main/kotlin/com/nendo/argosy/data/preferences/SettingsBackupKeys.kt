@@ -68,6 +68,7 @@ object SettingsBackupKeys {
 
     private val BACKGROUND = listOf(
         SettingsBackupKey("background_blur", SettingsBackupType.INT),
+        SettingsBackupKey("home_art_blur", SettingsBackupType.INT),
         SettingsBackupKey("background_saturation", SettingsBackupType.INT),
         SettingsBackupKey("background_opacity", SettingsBackupType.INT),
         SettingsBackupKey("use_game_background", SettingsBackupType.BOOLEAN),

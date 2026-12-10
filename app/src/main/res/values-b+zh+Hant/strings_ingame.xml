@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="ingame_settings_back_description">返回</string>
     <string name="ingame_netplay_quality_excellent">極佳</string>
     <string name="ingame_netplay_quality_good">良好</string>
     <string name="ingame_netplay_quality_fair">普通</string>
@@ -91,6 +92,11 @@
     <string name="ingame_raconnect_hardcore">硬核模式</string>
     <string name="ingame_raconnect_casual">一般模式</string>
     <string name="ingame_raconnect_unavailable_title">RetroAchievements無法使用</string>
+    <string name="ingame_ra_unlock_unlocked">已解鎖</string>
+    <string name="ingame_ra_unlock_hardcore">硬核</string>
+    <plurals name="ingame_ra_unlock_points">
+        <item quantity="other">%d分</item>
+    </plurals>
     <string name="ingame_raconnect_earned">已達成%1$d/%2$d</string>
 
     <string name="ingame_hotkey_quicksave_netplay_title">即時存檔無法使用</string>

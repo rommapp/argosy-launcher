@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="ingame_settings_back_description">वापस</string>
     <string name="ingame_netplay_quality_excellent">उत्कृष्ट</string>
     <string name="ingame_netplay_quality_good">अच्छा</string>
     <string name="ingame_netplay_quality_fair">ठीक-ठाक</string>
@@ -93,6 +94,12 @@
     <string name="ingame_raconnect_hardcore">हार्डकोर मोड</string>
     <string name="ingame_raconnect_casual">कैज़ुअल मोड</string>
     <string name="ingame_raconnect_unavailable_title">RetroAchievements उपलब्ध नहीं</string>
+    <string name="ingame_ra_unlock_unlocked">अनलॉक</string>
+    <string name="ingame_ra_unlock_hardcore">हार्डकोर</string>
+    <plurals name="ingame_ra_unlock_points">
+        <item quantity="one">%d अंक</item>
+        <item quantity="other">%d अंक</item>
+    </plurals>
     <string name="ingame_raconnect_earned">%1$d/%2$d अर्जित</string>
 
     <string name="ingame_hotkey_quicksave_netplay_title">सेव स्टेट बंद</string>

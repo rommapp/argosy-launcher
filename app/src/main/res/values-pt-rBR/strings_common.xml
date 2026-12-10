@@ -1241,6 +1241,10 @@
     <string name="gamelist_row_cd_downloaded">Baixado</string>
     <string name="gamelist_row_cd_download_paused">Download pausado</string>
     <string name="gamelist_row_cd_download_queued">Download na fila</string>
+    <string name="ui_download_mark_downloading">Baixando</string>
+    <string name="ui_download_mark_stalled">Download em espera</string>
+    <string name="ui_download_mark_extracting">Extraindo</string>
+    <string name="ui_download_mark_needs_attention">O download precisa de atenção</string>
     <string name="gamelist_row_cd_needs_install">Pronto para instalar</string>
     <string name="gamelist_row_cd_save_synced">Saves sincronizados</string>
     <string name="gamelist_row_cd_save_local_ahead">Save mais novo neste dispositivo</string>

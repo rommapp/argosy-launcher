@@ -153,6 +153,21 @@ object ComponentDefaults {
     object DownloadItem {
         const val rowHeight = 92
         const val thumbSize = 64
+        const val cancelRestAlpha = 0.55f
+    }
+
+    object DownloadMark {
+        const val ringStrokeRatio = 0.12f
+        const val stilledAlpha = 0.5f
+        const val badgeFillAlpha = 0.85f
+        const val labelMinSizeDp = 28
+    }
+
+    object RaNotice {
+        const val widthDp = 320
+        const val badgeSizeDp = 36
+        const val badgeFrameDp = 2
+        const val countdownDp = 2
     }
 
     object GameListRow {
@@ -190,6 +205,20 @@ object ComponentDefaults {
     object StorageLegend {
         const val swatchSize = 10
         const val gap = 12
+    }
+
+    object StorageScale {
+        const val minFillRatio = 0.04f
+        const val tickAlpha = 0.45f
+        const val platformValueWidth = 132
+        const val listPaneRatio = 0.42f
+        const val splitMinWidth = 720
+    }
+
+    object RecapRank {
+        const val firstAlpha = 1f
+        const val secondAlpha = 0.7f
+        const val thirdAlpha = 0.45f
     }
 
     object CategoryTile {
@@ -248,6 +277,7 @@ object ComponentDefaults {
 
     object Background {
         const val blur = 40
+        const val homeArtBlur = 0
         const val saturation = 100f
         const val opacity = 100
         const val useGameBackground = true
@@ -312,6 +342,7 @@ object ComponentDefaults {
         const val coverRestingHeightDp = 159
         const val coverGapDp = 14
         const val coverFloorDp = 49
+        const val coverNavBarClearDp = 8
         const val coverGlowReserveDp = 28
         const val coverHeaderClearDp = 16
         const val coverRestingAlpha = 0.55f
@@ -1213,30 +1244,19 @@ object ComponentDefaults {
     object Notification {
         const val surfaceAlpha = 0.92f
         const val tintAlpha = 0.15f
-        const val bodyAlpha = 0.7f
-        const val badgeHeightDp = 16
+        const val badgeHeightDp = 18
         const val badgeMinWidthDp = 22
-        const val badgeFontSizeSp = 10
         const val badgeFillAlpha = 0.3f
         const val bodyGlyphSizeRatio = 1.1f
     }
 
     object NoticeBand {
-        const val textHeightDp = 26
+        const val textHeightDp = 32
         const val imageSizeDp = 38
         const val imageGapDp = 8
         const val trailingPaddingDp = 20
         const val edgeInsetDp = 20
         const val maxWidthRatio = 0.4f
-        const val titleFontSizeSp = 12
-        const val titleLineHeightSp = 14
-        const val titleFontWeight = 600
-        const val titleLetterSpacingSp = 0.5f
-        const val subtitleFontSizeSp = 11
-        const val subtitleLineHeightSp = 13
-        const val subtitleFontWeight = 400
-        const val subtitleLetterSpacingSp = 0.25f
-        const val subtitleAlpha = 0.8f
         const val pillPaddingDp = 8
         const val pillArtPaddingDp = 4
         const val pillEdgeMarginDp = 12
@@ -1246,7 +1266,6 @@ object ComponentDefaults {
         const val glyphSizeRatio = 0.58f
         const val coverHeightRatio = 1.4f
         const val coverReferenceWidthDp = 120
-        const val moreFontSizeRatio = 0.32f
         const val stackLayerOffsetDp = 10
         const val stackShiftDp = 4
         const val stackRotationDeg = -14
@@ -1309,6 +1328,7 @@ object ComponentDefaults {
         const val jumpListInsetBottomDp = 26
         const val jumpListLetterWidthDp = 23
         const val jumpListWordWidthDp = 46
+        const val jumpListWordMaxWidthDp = 96
         const val jumpListGapDp = 8
         const val jumpListLetterGapDp = 3
         const val neutralFocusAlpha = 0.45f

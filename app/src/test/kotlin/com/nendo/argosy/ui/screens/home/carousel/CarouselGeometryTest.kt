@@ -48,6 +48,30 @@ class CarouselGeometryTest {
     }
 
     @Test
+    fun `a bar taller than the floor margin lifts the covers clear of it`() {
+        val bar = tokens.coverFloorDp + 20f
+        val cleared = carouselGeometry(
+            width = 1280f, height = 720f, bottomInset = 0f, showsData = true, overlayInset = bar
+        )
+
+        assertEquals(720f - bar - tokens.coverNavBarClearDp, cleared.coverFloor, 0.01f)
+        assertEquals(wide.focusedCoverHeight, cleared.focusedCoverHeight, 0.01f)
+    }
+
+    @Test
+    fun `a bar shorter than the floor margin, or none, leaves the covers where they rest`() {
+        val low = carouselGeometry(
+            width = 1280f, height = 720f, bottomInset = 0f, showsData = true, overlayInset = 10f
+        )
+        val none = carouselGeometry(
+            width = 1280f, height = 720f, bottomInset = 0f, showsData = true, overlayInset = 0f
+        )
+
+        assertEquals(wide.coverFloor, low.coverFloor, 0.01f)
+        assertEquals(wide.coverFloor, none.coverFloor, 0.01f)
+    }
+
+    @Test
     fun `a short surface shrinks the covers so they stay below the section list`() {
         val short = carouselGeometry(width = 800f, height = 300f, bottomInset = 0f, showsData = true)
 

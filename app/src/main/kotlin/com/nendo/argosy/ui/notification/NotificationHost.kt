@@ -38,6 +38,7 @@ import com.nendo.argosy.ui.notification.NoticeHoldFrame
 import com.nendo.argosy.ui.notification.NotificationSeverity
 import com.nendo.argosy.ui.notification.accentColor
 import com.nendo.argosy.ui.notification.bandEdgeInsets
+import com.nendo.argosy.ui.notification.fallbackArt
 import com.nendo.argosy.ui.notification.holdBar
 import com.nendo.argosy.ui.notification.runNoticeHold
 
@@ -160,7 +161,7 @@ private fun TransientNotificationBand(
     val art = when {
         notification.images.isNotEmpty() -> NoticeBandArt.Images(notification.images)
         platformIconUri != null -> NoticeBandArt.Asset(platformIconUri)
-        else -> NoticeBandArt.Mark
+        else -> notification.type.severity().fallbackArt()
     }
 
     NoticeBand(
@@ -192,7 +193,7 @@ private fun PersistentNotificationBand(
             title = notification.title.resolve(),
             subtitle = notification.subtitle?.resolve()
         ),
-        art = platformIconUri?.let { NoticeBandArt.Asset(it) } ?: NoticeBandArt.Mark,
+        art = platformIconUri?.let { NoticeBandArt.Asset(it) } ?: NotificationSeverity.PROGRESS.fallbackArt(),
         accent = NotificationSeverity.PROGRESS.accentColor(),
         bar = notification.progress?.let { NoticeBandBar.Progress(it.fraction) } ?: NoticeBandBar.Indeterminate,
         badge = if (alsoRunning > 0) stringResource(R.string.notif_band_progress_also_running, alsoRunning) else null

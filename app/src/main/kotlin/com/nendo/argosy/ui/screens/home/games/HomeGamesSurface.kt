@@ -38,6 +38,7 @@ internal fun HomeGamesSurface(
     viewModel: HomeViewModel,
     dimsArt: Boolean,
     bottomInset: Dp,
+    statusWidth: Dp,
     downloadIndicatorFor: (Long) -> GameDownloadIndicator,
     onConfirm: () -> Unit,
     modifier: Modifier = Modifier
@@ -109,6 +110,7 @@ internal fun HomeGamesSurface(
             ),
             callbacks = callbacks,
             modifier = Modifier.padding(bottom = bottomInset),
+            topEndReserved = statusWidth,
             empty = { HomeRowFallbackContent(uiState, onSync = { viewModel.syncFromRomm() }) }
         )
     }

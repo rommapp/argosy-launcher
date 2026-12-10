@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="ingame_settings_back_description">Atrás</string>
     <string name="ingame_netplay_quality_excellent">Excelente</string>
     <string name="ingame_netplay_quality_good">Buena</string>
     <string name="ingame_netplay_quality_fair">Aceptable</string>
@@ -95,6 +96,13 @@
     <string name="ingame_raconnect_hardcore">Modo Hardcore</string>
     <string name="ingame_raconnect_casual">Modo Casual</string>
     <string name="ingame_raconnect_unavailable_title">RetroAchievements no disponible</string>
+    <string name="ingame_ra_unlock_unlocked">Logro</string>
+    <string name="ingame_ra_unlock_hardcore">Hardcore</string>
+    <plurals name="ingame_ra_unlock_points">
+        <item quantity="one">%d pt</item>
+        <item quantity="many">%d pts</item>
+        <item quantity="other">%d pts</item>
+    </plurals>
     <string name="ingame_raconnect_earned">%1$d/%2$d obtenidos</string>
 
     <string name="ingame_hotkey_quicksave_netplay_title">Estados apagados</string>

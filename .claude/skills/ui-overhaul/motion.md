@@ -189,6 +189,11 @@ checking on a device.
   end-weighted lines.
 - PROPOSED: Changing game slides the art and text in from the side pressed. Changing
   section slides the cover row and text vertically.
+- PROPOSED: The art behind the carousel and the Games layout is drawn sharp under the
+  scrim, as the Home Draft draws it and as "Blur sits behind overlays" (section 2) reads.
+  The player can still add blur. It starts at none and is stored apart from the blur
+  other screens read.
+- PROPOSED: The covers rest above an auto-hiding nav bar when it would reach them.
 
 ## Carousel Home section list and focus
 

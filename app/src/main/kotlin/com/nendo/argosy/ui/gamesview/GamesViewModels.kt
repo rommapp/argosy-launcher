@@ -142,8 +142,6 @@ data class GamesViewState(
         }
 
     val showsPane: Boolean get() = settings.showPane && paneAllowed
-
-    val hasWordLabels: Boolean get() = jumpLabels.any { it.length > 1 }
 }
 
 /**

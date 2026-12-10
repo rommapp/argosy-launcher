@@ -209,6 +209,54 @@ class LibraryStackLayoutTest {
     }
 
     @Test
+    fun `a gap narrower than its widest line shows no text`() {
+        assertEquals(
+            LibraryStackText.NONE,
+            libraryStackText(70f, namesMin = 64f, factsMin = 154f, namesLine = 71f, factsLine = 86f)
+        )
+        assertEquals(
+            LibraryStackText.NAMES,
+            libraryStackText(71f, namesMin = 64f, factsMin = 154f, namesLine = 71f, factsLine = 86f)
+        )
+    }
+
+    @Test
+    fun `a line narrower than the floor leaves the floor in charge`() {
+        assertEquals(
+            LibraryStackText.NONE,
+            libraryStackText(63f, namesMin = 64f, factsMin = 154f, namesLine = 40f, factsLine = 55f)
+        )
+        assertEquals(
+            LibraryStackText.FACTS,
+            libraryStackText(154f, namesMin = 64f, factsMin = 154f, namesLine = 40f, factsLine = 55f)
+        )
+    }
+
+    @Test
+    fun `a gap wide enough for facts but not their widest line falls back to names`() {
+        assertEquals(
+            LibraryStackText.NAMES,
+            libraryStackText(160f, namesMin = 64f, factsMin = 154f, namesLine = 150f, factsLine = 165f)
+        )
+        assertEquals(
+            LibraryStackText.FACTS,
+            libraryStackText(165f, namesMin = 64f, factsMin = 154f, namesLine = 150f, factsLine = 165f)
+        )
+        assertEquals(
+            LibraryStackText.NONE,
+            libraryStackText(160f, namesMin = 64f, factsMin = 154f, namesLine = 161f, factsLine = 176f)
+        )
+    }
+
+    @Test
+    fun `a wider gap never shows less text`() {
+        val forms = (0..400).map { width ->
+            libraryStackText(width.toFloat(), namesMin = 64f, factsMin = 154f, namesLine = 90f, factsLine = 170f)
+        }
+        forms.zipWithNext().forEach { (narrower, wider) -> assertTrue(wider.ordinal >= narrower.ordinal) }
+    }
+
+    @Test
     fun `an out of range focus is clamped to the last card`() {
         assertEquals(4, placed(99, cards = 5).front().index)
     }

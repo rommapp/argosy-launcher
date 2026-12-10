@@ -2178,9 +2178,9 @@
     <!-- Spoken description of the button that flips the list order. Verb phrase. -->
     <string name="settings_storage_games_sort_toggle_description">Toggle sort order</string>
     <!-- Current order: the consoles in their usual order. Noun phrase. -->
-    <string name="settings_storage_games_sort_platform">Platform order</string>
+    <string name="settings_storage_games_sort_platform">Platform Order</string>
     <!-- Current order: the biggest first. Adjective phrase. -->
-    <string name="settings_storage_games_sort_size">Largest first</string>
+    <string name="settings_storage_games_sort_size">Largest First</string>
 
     <!-- Heading shown while the sizes are still being worked out. -->
     <string name="settings_storage_games_empty_computing_title">Computing storage usage...</string>
@@ -2291,12 +2291,12 @@
         <item quantity="other">%1$d games, %2$s</item>
     </plurals>
     <!-- Current order of the game list: the biggest first. Adjective phrase. -->
-    <string name="settings_storage_platform_games_sort_size">Largest first</string>
+    <string name="settings_storage_platform_games_sort_size">Largest First</string>
     <!-- Current order of the game list: alphabetical by title. -->
     <string name="settings_storage_platform_games_sort_title">A to Z</string>
     <!-- Current order of the game list: games not played for the longest time first, never
          played games at the top. -->
-    <string name="settings_storage_platform_games_sort_least_played">Least recently played</string>
+    <string name="settings_storage_platform_games_sort_least_played">Least Recently Played</string>
     <!-- On a game's storage card. %1$s is a relative date such as "Yesterday" or "Mar 4". -->
     <string name="settings_storage_platform_games_last_played">Last played: %1$s</string>
     <!-- On a game's storage card for a game that has never been launched. -->
@@ -2365,8 +2365,8 @@
     <!-- Settings search result for that row, without the count. "Saves" are game save files. -->
     <string name="settings_caches_pending_uploads_search_label">Saves waiting to upload</string>
 
-    <!-- Row that empties the stored save copies. Verb phrase. -->
-    <string name="settings_caches_save_cache_title">Reset Save Cache</string>
+    <!-- Row for the stored save copies, with a button that empties them. Noun phrase. -->
+    <string name="settings_caches_save_cache_title">Save Cache</string>
     <!-- Second line of that row while it is running. -->
     <string name="settings_caches_save_cache_busy">Resetting...</string>
     <!-- Second line of that row when saves are still waiting to go up. -->
@@ -2383,8 +2383,8 @@
     <!-- Second line of that row when nothing is held. -->
     <string name="settings_caches_save_cache_empty">No cached entries</string>
 
-    <!-- Row that empties the stored state snapshots. Verb phrase. -->
-    <string name="settings_caches_state_cache_title">Clear State Cache</string>
+    <!-- Row for the stored state snapshots, with a button that empties them. Noun phrase. -->
+    <string name="settings_caches_state_cache_title">State Cache</string>
     <!-- Second line of that row while it is running. -->
     <string name="settings_caches_state_cache_busy">Clearing...</string>
     <!-- Second line of that row when saves are still waiting to go up. -->
@@ -2400,8 +2400,8 @@
     <!-- Second line of that row when none are. -->
     <string name="settings_caches_state_cache_empty">No cached states</string>
 
-    <!-- Row that forgets where each emulator keeps its saves. Verb phrase. -->
-    <string name="settings_caches_path_cache_title">Clear Save Path Cache</string>
+    <!-- Row for the record of where each emulator keeps its saves, with a button that forgets it. Noun phrase. -->
+    <string name="settings_caches_path_cache_title">Save Path Cache</string>
     <!-- Second line of that row while it is running. -->
     <string name="settings_caches_path_cache_busy">Clearing...</string>
     <!-- Second line of that row when saves are still waiting to go up. -->

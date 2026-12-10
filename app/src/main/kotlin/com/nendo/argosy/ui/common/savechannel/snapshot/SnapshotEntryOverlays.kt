@@ -3,8 +3,12 @@ package com.nendo.argosy.ui.common.savechannel.snapshot
 import android.view.KeyEvent
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Text
+import com.nendo.argosy.ui.components.InputButton
+import com.nendo.argosy.ui.primitives.ActionButton
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -139,13 +143,21 @@ private fun SnapshotDeleteOverlay(confirm: SnapshotConfirmUi.Delete, actions: Sn
     }
     ModalInputEffect(active = true, handler = modalHandler)
 
-    Modal(centered = true,
+    Modal(
         title = stringResource(R.string.save_channels_delete_confirm_title, confirm.label),
-        onDismiss = actions::dismissConfirm
+        onDismiss = actions::dismissConfirm,
+        actions = {
+            ActionButton(
+                label = stringResource(R.string.save_channels_delete_confirm_cancel),
+                onClick = actions::dismissConfirm,
+                glyph = InputButton.B,
+                icon = Icons.Default.Close
+            )
+        }
     ) {
         Text(
             text = stringResource(R.string.save_channels_delete_confirm_body, confirm.pinnedCount, confirm.olderSaveCount),
-            style = MaterialTheme.typography.bodyMedium,
+            style = LocalArgosyType.current.body,
             color = theme.textSecondary
         )
         Spacer(modifier = Modifier.height(Dimens.spacingMd))

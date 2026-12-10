@@ -11,6 +11,7 @@ import com.nendo.argosy.ui.screens.settings.sections.playTimeListFocusedGameId
 import com.nendo.argosy.ui.screens.settings.sections.playTimeListKindOf
 import com.nendo.argosy.ui.screens.settings.sections.playTimeListMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.playTimeListSections
+import com.nendo.argosy.ui.screens.settings.sections.playTimeListSortFocused
 
 internal class PlayTimeListSectionInput(
     private val viewModel: SettingsViewModel
@@ -35,7 +36,11 @@ internal class PlayTimeListSectionInput(
         }
     }
 
-    override fun onConfirm(): InputResult = InputResult.handled(SoundType.SILENT)
+    override fun onConfirm(): InputResult {
+        if (!playTimeListSortFocused(viewModel.uiState.value)) return InputResult.handled(SoundType.SILENT)
+        viewModel.togglePlayTimeGamesSortMode()
+        return InputResult.HANDLED
+    }
 
     override fun onPrevSection(): InputResult {
         val kind = kind() ?: return InputResult.UNHANDLED

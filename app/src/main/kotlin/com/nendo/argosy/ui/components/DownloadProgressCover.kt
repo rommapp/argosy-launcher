@@ -6,19 +6,9 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -34,14 +24,11 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
-import com.nendo.argosy.R
-import com.nendo.argosy.ui.primitives.ArgosyProgressBar
-import com.nendo.argosy.ui.primitives.ProgressBarStyle
-import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.common.DownloadShownState
+import com.nendo.argosy.ui.common.fillMoves
+import com.nendo.argosy.ui.common.fillsCover
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.generated.MotionTokens
 import com.nendo.argosy.ui.theme.loopingFloat
@@ -51,73 +38,20 @@ import kotlin.math.sin
 private const val TWO_PI = (2.0 * Math.PI).toFloat()
 
 /**
- * The download badge on its own, for artwork the water fill cannot be drawn over.
- *
- * A 3D box is a perspective render rather than a rectangle, so clipping a rising waterline to it
- * would cut across the shape. The badge still says what the fill would have: how far along, or that
- * it is waiting.
- */
-@Composable
-fun DownloadProgressBadge(
-    progress: Float,
-    badgeSize: Dp,
-    modifier: Modifier = Modifier,
-    paused: Boolean = false
-) {
-    Box(
-        modifier = modifier
-            .size(badgeSize)
-            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.85f), CircleShape),
-        contentAlignment = Alignment.Center
-    ) {
-        ArgosyProgressBar(
-            progress = progress,
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = Dimens.spacingXs)
-                .width(badgeSize / 2),
-            style = if (paused) ProgressBarStyle.Paused else ProgressBarStyle.Active
-        )
-        if (paused) {
-            Icon(
-                imageVector = Icons.Default.Pause,
-                contentDescription = stringResource(R.string.ui_download_badge_paused),
-                tint = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.size(badgeSize / 2)
-            )
-        } else {
-            Text(
-                text = "${(progress * 100).toInt()}%",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-        }
-    }
-}
-
-/**
- * A cover filling up as its download proceeds.
- *
- * [paused] stills it: the surface goes flat and the badge shows a pause mark instead of a
- * percentage. Motion is what says "this is moving", so a paused transfer that kept rippling would
- * claim progress it is not making, while a cover with no fill at all would lose the fact that a
- * part-finished copy is waiting.
+ * A cover in a download's shown [state] under its [DownloadStateBadge]. A state with a part-finished
+ * copy draws the water fill at [progress], flat when stalled or paused; a download that needs
+ * attention keeps the cover in full colour.
  */
 @Composable
 fun DownloadProgressCover(
     imageData: Any,
+    state: DownloadShownState,
     progress: Float,
     badgeSize: Dp,
-    modifier: Modifier = Modifier,
-    paused: Boolean = false
+    modifier: Modifier = Modifier
 ) {
     Box(modifier = modifier, contentAlignment = Alignment.Center) {
-        DownloadWaterFill(
-            progress = progress,
-            paused = paused,
-            waveAmplitudePx = { ComponentDefaults.DownloadCover.waveAmplitudeDp.toFloat() },
-            modifier = Modifier.fillMaxSize()
-        ) {
+        val cover: @Composable () -> Unit = {
             AsyncImage(
                 model = imageData,
                 contentDescription = null,
@@ -125,30 +59,19 @@ fun DownloadProgressCover(
                 modifier = Modifier.fillMaxSize()
             )
         }
-        Box(
-            modifier = Modifier
-                .size(badgeSize)
-                .background(
-                    MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
-                    CircleShape
-                ),
-            contentAlignment = Alignment.Center
-        ) {
-            if (paused) {
-                Icon(
-                    imageVector = Icons.Default.Pause,
-                    contentDescription = stringResource(R.string.ui_download_cover_paused),
-                    tint = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.size(badgeSize / 2)
-                )
-            } else {
-                Text(
-                    text = "${(progress * 100).toInt()}%",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
+        if (state.fillsCover) {
+            DownloadWaterFill(
+                progress = progress,
+                paused = !state.fillMoves,
+                waveAmplitudePx = { ComponentDefaults.DownloadCover.waveAmplitudeDp.toFloat() },
+                modifier = Modifier.fillMaxSize()
+            ) {
+                cover()
             }
+        } else {
+            cover()
         }
+        DownloadStateBadge(state = state, progress = progress, badgeSize = badgeSize)
     }
 }
 

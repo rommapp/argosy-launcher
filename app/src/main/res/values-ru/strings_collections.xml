@@ -216,6 +216,13 @@
     <string name="downloads_action_retry">Повторить</string>
     <string name="downloads_action_clear_finished">Очистить завершённые</string>
     <string name="downloads_action_start_all">Запустить все</string>
+    <string name="downloads_action_free_space">Освободить место</string>
+    <string name="downloads_row_cancel_cd">Отменить загрузку</string>
+    <string name="downloads_row_remove_cd">Убрать из списка</string>
+    <string name="downloads_cancel_dialog_title">Отменить загрузку</string>
+    <string name="downloads_cancel_dialog_message">Отменить \"%1$s\" и удалить уже загруженные %2$s?</string>
+    <string name="downloads_cancel_dialog_confirm">Отменить загрузку</string>
+    <string name="downloads_cancel_dialog_keep">Оставить</string>
 
 
     <plurals name="downloads_group_progress">

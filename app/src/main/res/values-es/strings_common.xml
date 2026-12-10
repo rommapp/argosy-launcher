@@ -1282,6 +1282,10 @@
     <string name="gamelist_row_cd_downloaded">Descargado</string>
     <string name="gamelist_row_cd_download_paused">Descarga en pausa</string>
     <string name="gamelist_row_cd_download_queued">Descarga en cola</string>
+    <string name="ui_download_mark_downloading">Descargando</string>
+    <string name="ui_download_mark_stalled">Descarga en espera</string>
+    <string name="ui_download_mark_extracting">Extrayendo</string>
+    <string name="ui_download_mark_needs_attention">La descarga requiere atención</string>
     <string name="gamelist_row_cd_needs_install">Listo para instalar</string>
     <string name="gamelist_row_cd_save_synced">Partidas sincronizadas</string>
     <string name="gamelist_row_cd_save_local_ahead">Partida más reciente en este dispositivo</string>

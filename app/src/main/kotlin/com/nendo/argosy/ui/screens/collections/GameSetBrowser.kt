@@ -302,6 +302,10 @@ class GameSetBrowser private constructor(
                 confirmFilterSelection()
                 InputResult.HANDLED
             }
+            FilterPanelOutcome.ClearAll -> {
+                clearAllFilters()
+                InputResult.HANDLED
+            }
             FilterPanelOutcome.Close -> {
                 rememberSearchQuery()
                 toggleFilterMenu()
@@ -327,6 +331,11 @@ class GameSetBrowser private constructor(
     }
 
     fun clearCurrentCategoryFilters() = setFilters(_filter.value.panel.clearedCategoryFilters())
+
+    fun clearAllFilters() {
+        updatePanel { it.copy(onClearAll = false) }
+        setFilters(ActiveFilters())
+    }
 
     fun openSearchPanel() {
         if (!_filter.value.showFilterMenu) toggleFilterMenu()

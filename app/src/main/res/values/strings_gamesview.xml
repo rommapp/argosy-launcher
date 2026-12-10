@@ -105,6 +105,9 @@
     <string name="library_filter_pick_one">Pick One</string>
     <string name="library_filter_pick_any">Pick Any Number</string>
     <string name="library_filter_search_header">Titles in This Set</string>
+    <!-- Row under the filter categories that turns every filter off and puts the sort back to its
+         default. -->
+    <string name="library_filter_clear_all">Clear All</string>
     <!-- Direction of the chosen sort, under its name. -->
     <string name="library_filter_sort_ascending">Ascending</string>
     <string name="library_filter_sort_descending">Descending</string>

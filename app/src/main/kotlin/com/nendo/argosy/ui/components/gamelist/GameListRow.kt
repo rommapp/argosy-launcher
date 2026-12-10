@@ -16,15 +16,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.HourglassEmpty
 import androidx.compose.material.icons.filled.InstallMobile
-import androidx.compose.material.icons.filled.PauseCircle
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import com.nendo.argosy.ui.primitives.ArgosyProgressBar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -45,6 +41,8 @@ import com.nendo.argosy.domain.model.SaveListState
 import com.nendo.argosy.ui.common.GameListDetails
 import com.nendo.argosy.ui.common.RunningGameUi
 import com.nendo.argosy.ui.common.rememberFileImageModel
+import com.nendo.argosy.ui.common.shownState
+import com.nendo.argosy.ui.components.DownloadStateMark
 import com.nendo.argosy.ui.components.GameTitle
 import com.nendo.argosy.ui.components.RunningLineLabels
 import com.nendo.argosy.ui.components.RunningSubLine
@@ -289,7 +287,7 @@ private fun TitleLine(
             modifier = Modifier.weight(1f)
         )
         saveState?.let { SaveStateMark(it) }
-        DownloadStateMark(
+        GameDownloadMark(
             indicator = downloadIndicator,
             isDownloaded = isDownloaded,
             needsInstall = needsInstall
@@ -361,45 +359,21 @@ private fun SaveStateMark(state: SaveListState) {
 }
 
 @Composable
-internal fun DownloadStateMark(
+internal fun GameDownloadMark(
     indicator: GameDownloadIndicator,
     isDownloaded: Boolean,
     needsInstall: Boolean
 ) {
-    val size = Modifier.size(Dimens.iconSm)
-    val primary = MaterialTheme.colorScheme.primary
-    val muted = MaterialTheme.colorScheme.onSurfaceVariant
-    when {
-        indicator.isDownloading || indicator.isExtracting -> ArgosyProgressBar(
-            progress = indicator.progress,
-            modifier = Modifier.width(Dimens.iconLg),
-            tint = primary
-        )
-        indicator.isPaused -> Icon(
-            Icons.Default.PauseCircle,
-            contentDescription = stringResource(R.string.gamelist_row_cd_download_paused),
-            tint = muted,
-            modifier = size
-        )
-        indicator.isQueued -> Icon(
-            Icons.Default.HourglassEmpty,
-            contentDescription = stringResource(R.string.gamelist_row_cd_download_queued),
-            tint = muted,
-            modifier = size
-        )
-        needsInstall -> Icon(
+    if (needsInstall && !indicator.hasMark) {
+        Icon(
             Icons.Default.InstallMobile,
             contentDescription = stringResource(R.string.gamelist_row_cd_needs_install),
             tint = LocalArgosyTheme.current.accentInk,
-            modifier = size
+            modifier = Modifier.size(Dimens.iconSm)
         )
-        isDownloaded -> Icon(
-            Icons.Default.CheckCircle,
-            contentDescription = stringResource(R.string.gamelist_row_cd_downloaded),
-            tint = LocalArgosyTheme.current.accentInk,
-            modifier = size
-        )
+        return
     }
+    DownloadStateMark(state = indicator.shownState(isDownloaded), progress = indicator.progress)
 }
 
 @Composable

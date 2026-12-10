@@ -132,6 +132,7 @@ class UserPreferencesRepository @Inject constructor(
             uploadScreenshotsEnabled = sync.uploadScreenshotsEnabled,
             boxArtCacheEnabled = sync.boxArtCacheEnabled,
             backgroundBlur = display.backgroundBlur,
+            homeArtBlur = display.homeArtBlur,
             backgroundSaturation = display.backgroundSaturation,
             backgroundOpacity = display.backgroundOpacity,
             useGameBackground = display.useGameBackground,
@@ -390,6 +391,7 @@ class UserPreferencesRepository @Inject constructor(
     suspend fun setGripReserveEnabled(enabled: Boolean) = displayPrefs.setGripReserveEnabled(enabled)
     suspend fun setGripReservePercent(percent: Int) = displayPrefs.setGripReservePercent(percent)
     suspend fun setBackgroundBlur(blur: Int) = displayPrefs.setBackgroundBlur(blur)
+    suspend fun setHomeArtBlur(blur: Int) = displayPrefs.setHomeArtBlur(blur)
     suspend fun setBackgroundSaturation(saturation: Int) = displayPrefs.setBackgroundSaturation(saturation)
     suspend fun setBackgroundOpacity(opacity: Int) = displayPrefs.setBackgroundOpacity(opacity)
     suspend fun setUseGameBackground(use: Boolean) = displayPrefs.setUseGameBackground(use)
@@ -1039,6 +1041,7 @@ data class UserPreferences(
     val stateCacheEnabled: Boolean = true,
     val saveCacheLimit: Int = 10,
     val backgroundBlur: Int = 40,
+    val homeArtBlur: Int = com.nendo.argosy.ui.theme.generated.ComponentDefaults.Background.homeArtBlur,
     val backgroundSaturation: Int = 100,
     val backgroundOpacity: Int = 100,
     val useGameBackground: Boolean = true,

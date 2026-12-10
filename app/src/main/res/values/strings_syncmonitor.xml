@@ -59,4 +59,17 @@
     <string name="syncmonitor_footer_sync_all">Sync all</string>
     <!-- Footer hint: leaves the screen. Verb. -->
     <string name="syncmonitor_footer_back">Back</string>
+
+    <!-- Header line while a sync runs. %1$s is the name of the platform being synced. -->
+    <string name="syncmonitor_verdict_syncing">Syncing %1$s</string>
+    <!-- Header button: syncs every enabled platform. Verb phrase, title case. -->
+    <string name="syncmonitor_action_sync_everything">Sync Everything</string>
+    <!-- Row line for a platform at rest: how many games the library holds for it. -->
+    <string name="syncmonitor_row_games">%1$d games</string>
+    <!-- Row line for a platform that gained games in this sync. %2$d is how many arrived. -->
+    <string name="syncmonitor_row_games_new">%1$d games, %2$d new</string>
+    <!-- Row status: queued behind another platform in a running sync. Adjective. -->
+    <string name="syncmonitor_state_waiting">Waiting</string>
+    <!-- Row status while running: games processed of the total this platform reports. -->
+    <string name="syncmonitor_state_syncing_of">%1$d of %2$d</string>
 </resources>

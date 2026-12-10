@@ -39,6 +39,7 @@ import androidx.compose.ui.platform.LocalContext
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.nendo.argosy.ui.common.alwaysCrossfade
+import com.nendo.argosy.ui.common.shownState
 import com.nendo.argosy.ui.components.boxart.UnbadgedBoxArtBorder
 import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
@@ -119,9 +120,9 @@ fun MediaCard(
         } else if (downloadIndicator.isShown) {
             DownloadProgressCover(
                 imageData = media.posterUrl,
+                state = downloadIndicator.shownState(),
                 progress = downloadIndicator.progress,
                 badgeSize = Dimens.iconLg,
-                paused = downloadIndicator.isPaused,
                 modifier = Modifier.fillMaxSize()
             )
         } else {

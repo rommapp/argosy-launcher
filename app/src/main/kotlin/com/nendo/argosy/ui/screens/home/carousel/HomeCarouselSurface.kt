@@ -1,5 +1,7 @@
 package com.nendo.argosy.ui.screens.home.carousel
 
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
@@ -12,6 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -23,6 +26,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.domain.model.CarouselDataLevel
+import com.nendo.argosy.ui.components.LocalNavBarOverlayInset
 import com.nendo.argosy.ui.screens.home.GameDownloadIndicator
 import com.nendo.argosy.ui.screens.home.HomeRow
 import com.nendo.argosy.ui.screens.home.HomeRowItem
@@ -30,7 +34,9 @@ import com.nendo.argosy.ui.screens.home.HomeUiState
 import com.nendo.argosy.ui.screens.home.homeRowFallback
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
+import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
+import com.nendo.argosy.ui.theme.motionSpec
 
 private val Tokens = ComponentDefaults.HomeCarousel
 
@@ -154,12 +160,18 @@ internal fun HomeCarouselSurface(
     placeholder: @Composable () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val barInset by animateDpAsState(
+        targetValue = LocalNavBarOverlayInset.current,
+        animationSpec = motionSpec(tween<Dp>(Tokens.coverMoveMs, easing = Motion.argosyEase)),
+        label = "carousel-bar-inset"
+    )
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val geometry = carouselGeometry(
             width = maxWidth.value,
             height = maxHeight.value,
             bottomInset = bottomInset.value,
-            showsData = state.showsData
+            showsData = state.showsData,
+            overlayInset = barInset.value
         )
         val reserve = Tokens.coverGlowReserveDp.dp
         val sectionTravel = Tokens.launchSectionTravelDp.dp

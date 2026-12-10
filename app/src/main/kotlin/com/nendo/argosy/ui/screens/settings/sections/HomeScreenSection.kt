@@ -367,11 +367,11 @@ fun HomeScreenSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
 
                 is HomeScreenItem.Blur -> SliderPreference(
                     title = stringResource(item.labelRes),
-                    value = display.backgroundBlur / 10,
+                    value = display.homeArtBlur / 10,
                     minValue = 0,
                     maxValue = 10,
                     isFocused = isFocused(item),
-                    onAdjust = { viewModel.adjustBackgroundBlur(it * SettingsInputHandler.SLIDER_STEP) }
+                    onAdjust = { viewModel.adjustHomeArtBlur(it * SettingsInputHandler.SLIDER_STEP) }
                 )
 
                 is HomeScreenItem.Saturation -> SliderPreference(

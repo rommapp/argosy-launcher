@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Storage overview head: the space in use across every storage volume. %1$s is a size such as "212 GB". -->
+    <string name="settings_storage_total_used">%1$s used</string>
+    <!-- Button that changes the list order. %1$s is the current order, such as "Largest First". -->
+    <string name="settings_storage_sort_button">Sort: %1$s</string>
+    <!-- Button under a game's file list that removes every downloaded file of that game. -->
+    <string name="settings_storage_detail_delete_game">Delete Game</string>
+    <!-- Button on one group of a game's files (updates, DLC) that removes that group. Verb. -->
+    <string name="settings_storage_detail_delete_group">Delete</string>
+    <!-- Group header over the settings that decide what Argosy caches. -->
+    <string name="settings_caches_section_caching">Caching</string>
+    <!-- Group header over the caches that can be cleared. Noun, plural. -->
+    <string name="settings_caches_section_clearable">Caches</string>
+    <!-- Group header over storage Argosy keeps and does not offer to clear. -->
+    <string name="settings_caches_section_kept">Kept by Argosy</string>
+    <!-- Button on a cache row that empties that cache. Verb. -->
+    <string name="settings_caches_clear_button">Clear</string>
+    <!-- Confirm button that resets the library only after being held down. -->
+    <string name="settings_shell_modal_reset_library_hold">Hold to Reset</string>
+    <!-- Confirm button that deletes a whole platform's games only after being held down. -->
+    <string name="settings_shell_modal_purge_platform_hold">Hold to Purge</string>
+
+    <!-- Play Time tab: the calendar of days played. -->
+    <string name="settings_play_time_tab_calendar">Calendar</string>
+    <!-- Play Time tab: the hours of the week the player plays in. -->
+    <string name="settings_play_time_tab_hours">Hours</string>
+    <string name="settings_play_time_tab_platforms">Platforms</string>
+    <string name="settings_play_time_tab_devices">Devices</string>
+    <string name="settings_play_time_tab_games">Games</string>
+    <!-- Label over the total time played in the period shown. -->
+    <string name="settings_play_time_number_total">Total Time</string>
+    <!-- Label over a count such as "123 of 182": days with any play out of the days shown. -->
+    <string name="settings_play_time_number_days">Days Played</string>
+    <!-- Label over the number of play sessions. -->
+    <string name="settings_play_time_number_sessions">Sessions</string>
+    <!-- Label over the run of consecutive days played up to today. -->
+    <string name="settings_play_time_number_streak">Current Streak</string>
+    <string name="settings_play_time_fact_busiest_day">Busiest Day</string>
+    <string name="settings_play_time_fact_longest_streak">Longest Streak</string>
+    <!-- Label over the average time played on a day that had any play. -->
+    <string name="settings_play_time_fact_per_day_played">Per Day Played</string>
+    <string name="settings_play_time_fact_busiest_hour">Busiest Hour</string>
+    <!-- Label over the number of platforms played. -->
+    <string name="settings_play_time_fact_platforms">Platforms</string>
+    <!-- Label over the name of the device with the most play time. -->
+    <string name="settings_play_time_fact_most_played_on">Most Played On</string>
+    <!-- Label over the median length of a play session. -->
+    <string name="settings_play_time_fact_typical_session">Typical Session</string>
+    <string name="settings_play_time_fact_longest_session">Longest Session</string>
+    <!-- Button that deletes the play history kept for the focused game. -->
+    <string name="settings_play_time_list_delete_records">Delete Records</string>
+    <!-- Button that changes the list order. %1$s is the current order, such as "Hours". -->
+    <string name="settings_play_time_list_sort_button">Sort: %1$s</string>
+    <!-- Fact line of a device row whose name another device shares. %1$s is a session count such as "12 sessions", %2$s a relative time such as "3 days ago". -->
+    <string name="settings_play_time_list_device_detail">%1$s, last played %2$s</string>
+
+    <!-- Monthly recap group header over the month's listening. -->
+    <string name="ui_monthly_recap_music_heading">Music</string>
+    <!-- Monthly recap heading over the second part, which lists everything from the month. -->
+    <string name="ui_monthly_recap_full_month">The Full Month</string>
+    <!-- Monthly recap fact. %1$s is a duration such as "2h 10m". -->
+    <string name="ui_monthly_recap_longest_session_fact">Longest session %1$s</string>
+    <string name="ui_monthly_recap_number_time">Time Played</string>
+    <string name="ui_monthly_recap_number_sessions">Sessions</string>
+    <string name="ui_monthly_recap_number_days">Days Played</string>
+    <!-- Monthly recap group header over the three achievements worth the most points. -->
+    <string name="ui_monthly_recap_top_unlocks_heading">Top Unlocks</string>
+    <!-- First word of an achievement's fact line when it was earned outside hardcore mode. State, not a button. -->
+    <string name="ui_recap_unlock_tier_unlocked">Unlocked</string>
+    <!-- Achievement points, abbreviated. %1$d is the number. -->
+    <string name="ui_recap_unlock_points">%1$d pts</string>
+</resources>

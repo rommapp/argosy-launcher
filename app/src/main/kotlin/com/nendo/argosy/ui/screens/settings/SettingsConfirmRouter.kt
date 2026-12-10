@@ -114,10 +114,7 @@ import com.nendo.argosy.ui.screens.settings.sections.StorageGamesItem
 import com.nendo.argosy.ui.screens.settings.sections.createStorageGamesLayoutInfo
 import com.nendo.argosy.ui.screens.settings.sections.storageGamesItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.storageGamesMaxFocusIndex
-import com.nendo.argosy.domain.usecase.storage.GameStorageBucket
-import com.nendo.argosy.ui.screens.settings.sections.StoragePlatformGamesItem
 import com.nendo.argosy.ui.screens.settings.sections.createStoragePlatformGamesLayoutInfo
-import com.nendo.argosy.ui.screens.settings.sections.storagePlatformGamesItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.storagePlatformGamesMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.StorageMediaItem
 import com.nendo.argosy.ui.screens.settings.sections.createStorageMediaLayoutInfo
@@ -798,6 +795,7 @@ private fun routeStorageGamesConfirm(vm: SettingsViewModel, state: SettingsUiSta
         }
         is StorageGamesItem.PlatformRow -> vm.openStoragePlatformGames(item.usage.platformId)
         StorageGamesItem.LocalOnly -> vm.openStorageLocalOnlyGames()
+        is StorageGamesItem.PlatformsHeader -> vm.toggleGamesSortMode()
         else -> {}
     }
     return InputResult.HANDLED
@@ -812,21 +810,8 @@ private fun routeStorageMediaConfirm(vm: SettingsViewModel, state: SettingsUiSta
     return InputResult.HANDLED
 }
 
-private fun routeStoragePlatformGamesConfirm(vm: SettingsViewModel, state: SettingsUiState): InputResult {
-    val info = createStoragePlatformGamesLayoutInfo(state)
-    val item = storagePlatformGamesItemAtFocusIndex(state.focusedIndex, info)
-    if (item !is StoragePlatformGamesItem.GameCard) return InputResult.HANDLED
-    val game = state.storagePlatformGames.games.firstOrNull { it.gameId == item.gameId }
-    val buckets = game?.buckets ?: return InputResult.HANDLED
-    if (buckets.isEmpty()) return InputResult.HANDLED
-    val index = state.storagePlatformGames.highlightedCategoryIndex.coerceIn(0, buckets.size - 1)
-    if (buckets[index].bucket == GameStorageBucket.BASE) {
-        vm.requestStoragePlatformGameDelete(item.gameId)
-    } else {
-        vm.requestStoragePlatformCategoryDelete(item.gameId, buckets[index].bucket)
-    }
-    return InputResult.handled(SoundType.OPEN_MODAL)
-}
+private fun routeStoragePlatformGamesConfirm(vm: SettingsViewModel, state: SettingsUiState): InputResult =
+    com.nendo.argosy.ui.screens.settings.sections.activateStoragePlatformFocus(vm, state)
 
 private fun routeStorageCachesConfirm(vm: SettingsViewModel, state: SettingsUiState): InputResult {
     val isOnline = state.server.connectionStatus == ConnectionStatus.ONLINE
@@ -876,6 +861,10 @@ private fun routeStorageCachesConfirm(vm: SettingsViewModel, state: SettingsUiSt
         StorageCachesItem.MiscDownloadsClear -> vm.requestCachesClear(CachesClearTarget.MISC_DOWNLOADS)
         StorageCachesItem.ShadersCatalogClear -> vm.requestCachesClear(CachesClearTarget.SHADERS_CATALOG)
         StorageCachesItem.FramesClear -> vm.requestCachesClear(CachesClearTarget.FRAMES)
+        is StorageCachesItem.InfoRow -> {
+            val destination = item.destination ?: return InputResult.handled(SoundType.SILENT)
+            vm.navigateToSection(destination)
+        }
         else -> {}
     }
     return InputResult.HANDLED
@@ -1489,6 +1478,10 @@ private fun routeDismissTopOverlay(vm: SettingsViewModel): Boolean {
         state.storagePlatformGames.deleteConfirm != null -> { vm.dismissStoragePlatformGameDelete(); true }
         state.storagePlatformGames.removeOriginalConfirm != null -> { vm.dismissStoragePlatformRemoveOriginal(); true }
         state.storagePlatformGames.categoryDeleteConfirm != null -> { vm.dismissStoragePlatformCategoryDelete(); true }
+        state.currentSection == SettingsSection.STORAGE_PLATFORM_GAMES &&
+            state.storagePlatformGames.focusZone == StoragePlatformFocusZone.DETAIL -> {
+            vm.setStoragePlatformFocusZone(StoragePlatformFocusZone.LIST); true
+        }
         state.playTime.deleteConfirm != null -> { vm.dismissPlayTimeGameDelete(); true }
         state.emulators.showSavePathModal -> { vm.dismissSavePathModal(); true }
         state.emulators.showMemcardPicker -> { vm.dismissMemcardPicker(); true }

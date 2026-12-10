@@ -23,8 +23,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Monitor
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -39,7 +40,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
@@ -53,7 +53,9 @@ import com.nendo.argosy.ui.primitives.ArgosyProgressBar
 import com.nendo.argosy.ui.primitives.InputGlyph
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.Motion
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 
 const val SCREEN_SET_PROMPT_MS = 5000L
 
@@ -116,20 +118,21 @@ fun ScreenSetPrompt(
 private fun PromptBar(remaining: Float) {
     val theme = LocalArgosyTheme.current
     val accent = theme.accent
-    val baseColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.92f)
-    val backgroundColor = accent.copy(alpha = 0.15f).compositeOver(baseColor)
+    val type = LocalArgosyType.current
+    val baseColor = theme.surfaceOverlay.copy(alpha = ComponentDefaults.Notification.surfaceAlpha)
+    val backgroundColor = accent.copy(alpha = ComponentDefaults.Notification.tintAlpha).compositeOver(baseColor)
     val fraction by animateFloatAsState(targetValue = remaining, label = "screenSetPromptCountdown")
 
     Column(
         modifier = Modifier
             .widthIn(max = Dimens.modalWidth - Dimens.headerHeight + Dimens.spacingSm)
-            .clip(RoundedCornerShape(Dimens.spacingSm + Dimens.borderMedium))
+            .clip(RoundedCornerShape(Dimens.radiusContainer))
             .background(backgroundColor)
             .padding(Dimens.spacingSm)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
-                painter = painterResource(R.drawable.ic_helm),
+                imageVector = Icons.Filled.Monitor,
                 contentDescription = null,
                 tint = accent,
                 modifier = Modifier.size(Dimens.iconMd)
@@ -140,9 +143,9 @@ private fun PromptBar(remaining: Float) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = stringResource(R.string.notif_new_display_title),
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    style = type.body,
+                    fontWeight = FontWeight.SemiBold,
+                    color = theme.textPrimary,
                     maxLines = 1
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -150,7 +153,7 @@ private fun PromptBar(remaining: Float) {
                     Spacer(modifier = Modifier.width(Dimens.spacingXs))
                     Text(
                         text = stringResource(R.string.notif_new_display_action),
-                        style = MaterialTheme.typography.labelSmall,
+                        style = type.caption,
                         color = theme.textSecondary,
                         maxLines = 1
                     )

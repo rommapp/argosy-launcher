@@ -17,7 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
+import com.nendo.argosy.ui.primitives.BusyIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -109,10 +109,9 @@ internal fun PlayTimeMessageCard(title: String, message: String, isWorking: Bool
             )
         }
         if (isWorking) {
-            CircularProgressIndicator(
+            BusyIndicator(
                 modifier = Modifier.size(Dimens.iconSm),
-                strokeWidth = Dimens.borderMedium,
-                color = theme.textFaint
+                tint = theme.textFaint
             )
         }
     }

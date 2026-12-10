@@ -28,14 +28,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.layout.onSizeChanged
@@ -56,6 +50,7 @@ import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.generated.TypographyTokens
 import com.nendo.argosy.ui.util.clickableNoFocus
+import com.nendo.argosy.ui.util.scrollEdgeFade
 
 /**
  * The row of section names with trigger arrows either side, shared by the single-screen home and the
@@ -221,31 +216,11 @@ fun SectionBreadcrumb(
             ) {
                 val itemMaxWidth = (maxWidth - fadeWidth * 2).coerceAtLeast(0.dp)
                 LazyRow(
-                    modifier = Modifier
-                        .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-                        .drawWithContent {
-                            drawContent()
-                            val fade = fadeWidth.toPx().coerceAtMost(size.width / 2)
-                            drawRect(
-                                brush = Brush.horizontalGradient(
-                                    listOf(Color.Transparent, Color.Black),
-                                    startX = 0f,
-                                    endX = fade
-                                ),
-                                size = Size(fade, size.height),
-                                blendMode = BlendMode.DstIn
-                            )
-                            drawRect(
-                                brush = Brush.horizontalGradient(
-                                    listOf(Color.Black, Color.Transparent),
-                                    startX = size.width - fade,
-                                    endX = size.width
-                                ),
-                                topLeft = Offset(size.width - fade, 0f),
-                                size = Size(fade, size.height),
-                                blendMode = BlendMode.DstIn
-                            )
-                        },
+                    modifier = Modifier.scrollEdgeFade(
+                        breadcrumbListState,
+                        Orientation.Horizontal,
+                        length = fadeWidth
+                    ),
                     state = breadcrumbListState,
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs),

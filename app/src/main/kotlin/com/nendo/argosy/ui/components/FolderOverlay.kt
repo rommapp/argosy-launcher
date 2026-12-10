@@ -150,8 +150,7 @@ private fun FolderPanel(
         } else {
             null
         },
-        inlineFooterHints = true,
-        onFooterHintClick = { button -> if (button == InputButton.X) onRemoveFocused?.invoke() }
+        onHintClick ={ button -> if (button == InputButton.X) onRemoveFocused?.invoke() }
     ) {
         if (members.isEmpty()) {
             Text(

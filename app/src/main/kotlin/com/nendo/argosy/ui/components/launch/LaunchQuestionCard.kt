@@ -28,7 +28,7 @@ import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.scrollToItemCentered
-import com.nendo.argosy.ui.primitives.GlassPanel
+import com.nendo.argosy.ui.primitives.OverlayPanel
 import com.nendo.argosy.ui.primitives.RowButton
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
@@ -63,7 +63,7 @@ fun LaunchQuestionCard(
         listState.scrollToItemCentered(listIndex, animate)
     }
 
-    GlassPanel(
+    OverlayPanel(
         modifier = modifier
             .padding(Dimens.spacingLg)
             .widthIn(max = Dimens.modalWidthLg)

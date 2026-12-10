@@ -58,7 +58,7 @@ import com.nendo.argosy.ui.input.LocalInputDispatcher
 import com.nendo.argosy.ui.input.ModalInputEffect
 import com.nendo.argosy.ui.navigation.Screen
 import com.nendo.argosy.ui.primitives.FocusIndicators
-import com.nendo.argosy.ui.primitives.ModalScaffold
+import com.nendo.argosy.ui.primitives.Overlay
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.screens.gamedetail.components.OptionItem
 import com.nendo.argosy.ui.screens.music.MusicLoadingState
@@ -121,7 +121,6 @@ fun MusicStatsScreen(
         hints = statsFooterHints(uiState, selectSwaps),
         onHintClick = { button ->
             when (button) {
-                InputButton.LT_RT -> inputHandler.onNextTrigger()
                 InputButton.Y -> inputHandler.onSecondaryAction()
                 InputButton.SELECT -> if (selectSwaps) {
                     DualScreenManagerHolder.instance?.swapRoles()
@@ -227,7 +226,7 @@ private fun ShelfList(uiState: MusicStatsUiState, viewModel: MusicStatsViewModel
         state = listState,
         contentPadding = PaddingValues(
             top = Dimens.spacingSm,
-            bottom = withNavBarClearance(Dimens.footerHeight + Dimens.spacingLg)
+            bottom = withNavBarClearance(Dimens.spacingLg)
         ),
         modifier = Modifier.fillMaxSize()
     ) {
@@ -293,12 +292,10 @@ private fun EmptyTab(tab: MusicStatsTab) {
 
 @Composable
 private fun statsFooterHints(uiState: MusicStatsUiState, selectSwaps: Boolean): List<Pair<InputButton, String>> {
-    val views = stringResource(R.string.music_stats_footer_views)
     val play = stringResource(R.string.music_stats_footer_play)
     val options = stringResource(R.string.music_stats_footer_options)
     val swapScreens = stringResource(R.string.music_stats_footer_swap_screens)
     return buildList {
-        add(InputButton.LT_RT to views)
         if (uiState.canPlayFocused && !uiState.page.loadFailed) {
             add(InputButton.Y to play)
             if (!selectSwaps) add(InputButton.SELECT to options)
@@ -326,7 +323,7 @@ private fun StatsOptionsModalHost(
     if (options == null) return
     val shelf = uiState.optionsShelf ?: return
     val theme = LocalArgosyTheme.current
-    ModalScaffold(visible = true, onDismiss = onDismiss) {
+    Overlay(visible = true, onDismiss = onDismiss) {
         Column(modifier = Modifier.padding(Dimens.spacingLg)) {
             Text(
                 text = optionsTitle(shelf, options.itemIndex, uiState.yearMonth),

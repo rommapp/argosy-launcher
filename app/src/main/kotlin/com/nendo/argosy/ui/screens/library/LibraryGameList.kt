@@ -127,7 +127,7 @@ internal fun LibraryGameList(
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val showArtwork = isCompact && maxWidth > maxHeight
         val artworkTop = headerPadding + Dimens.spacingXs
-        val artworkBottom = withNavBarClearance(Dimens.footerHeight)
+        val artworkBottom = withNavBarClearance(Dimens.spacingMd)
         val artworkWidth = minOf(
             (maxHeight - artworkTop - artworkBottom) * ComponentDefaults.GameListRow.compactArtworkAspectRatio +
                 Dimens.spacingMd,
@@ -145,7 +145,7 @@ internal fun LibraryGameList(
                     start = Dimens.spacingMd,
                     end = if (showArtwork) 0.dp else Dimens.spacingMd + sidebarWidth,
                     top = if (isCompact) headerPadding + Dimens.spacingXs else Dimens.headerHeightLg,
-                    bottom = withNavBarClearance(if (isCompact) Dimens.footerHeight else Dimens.headerHeightLg)
+                    bottom = withNavBarClearance(if (isCompact) Dimens.spacingMd else Dimens.headerHeightLg)
                 ),
                 verticalArrangement = Arrangement.spacedBy(if (isCompact) Dimens.spacingXs else Dimens.spacingSm),
                 modifier = Modifier

@@ -55,7 +55,8 @@ import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.QuickDetailRow
 import com.nendo.argosy.ui.components.QuickNoticeRow
 import com.nendo.argosy.ui.components.QuickRowFrame
-import com.nendo.argosy.ui.components.QuickSectionHeader
+import com.nendo.argosy.ui.components.quickPanelHeaderPadding
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.components.QuickToggleRow
 import com.nendo.argosy.ui.components.QuickValueText
 import com.nendo.argosy.ui.components.animateScrollToItemCentered
@@ -213,10 +214,30 @@ private fun ConnectionsRow(
                 isFocused = isFocused,
                 onAction = { actions.onRowClick(row) }
             )
-            QuickConnectionsRow.SavedHeader -> GroupHeader(R.string.ui_quick_connections_saved)
-            QuickConnectionsRow.NearbyHeader -> GroupHeader(R.string.ui_quick_connections_nearby)
-            QuickConnectionsRow.PairedHeader -> GroupHeader(R.string.ui_quick_connections_paired)
-            QuickConnectionsRow.FoundHeader -> GroupHeader(R.string.ui_quick_connections_nearby_controllers)
+            QuickConnectionsRow.SavedHeader -> GroupHeader(
+                title = stringResource(R.string.ui_quick_connections_saved),
+                modifier = Modifier.connectionsHeaderPadding(),
+                ruled = true,
+                inset = false
+            )
+            QuickConnectionsRow.NearbyHeader -> GroupHeader(
+                title = stringResource(R.string.ui_quick_connections_nearby),
+                modifier = Modifier.connectionsHeaderPadding(),
+                ruled = true,
+                inset = false
+            )
+            QuickConnectionsRow.PairedHeader -> GroupHeader(
+                title = stringResource(R.string.ui_quick_connections_paired),
+                modifier = Modifier.connectionsHeaderPadding(),
+                ruled = true,
+                inset = false
+            )
+            QuickConnectionsRow.FoundHeader -> GroupHeader(
+                title = stringResource(R.string.ui_quick_connections_nearby_controllers),
+                modifier = Modifier.connectionsHeaderPadding(),
+                ruled = true,
+                inset = false
+            )
             QuickConnectionsRow.NearbyPlaceholder -> PlaceholderText(R.string.ui_quick_connections_no_networks)
             QuickConnectionsRow.PairedPlaceholder -> PlaceholderText(R.string.ui_quick_connections_no_paired)
             QuickConnectionsRow.ForgetDeviceHint -> PlaceholderText(R.string.ui_quick_connections_forget_device_hint)
@@ -456,13 +477,8 @@ private fun FocusedAction(
     }
 }
 
-@Composable
-private fun GroupHeader(@StringRes titleRes: Int) {
-    Column {
-        Spacer(modifier = Modifier.height(Dimens.spacingSm))
-        QuickSectionHeader(title = stringResource(titleRes))
-    }
-}
+private fun Modifier.connectionsHeaderPadding(): Modifier =
+    padding(top = Dimens.spacingSm).quickPanelHeaderPadding()
 
 @Composable
 private fun PermissionNotice(

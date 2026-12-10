@@ -140,7 +140,7 @@ fun ManagePinsScreen(
                             start = Dimens.spacingLg,
                             end = Dimens.spacingLg,
                             top = Dimens.spacingSm,
-                            bottom = Dimens.footerClearance
+                            bottom = Dimens.spacingMd
                         ),
                         verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
                     ) {

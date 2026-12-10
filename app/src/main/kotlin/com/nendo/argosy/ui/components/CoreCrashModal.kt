@@ -21,6 +21,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.primitives.ArgosyProgressBar
+import com.nendo.argosy.ui.screens.gamedetail.components.OptionItem
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.util.clickableNoFocus
@@ -105,43 +106,12 @@ fun CoreCrashModal(
 
         Column(verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)) {
             prompt.options.forEachIndexed { index, option ->
-                CoreCrashOptionRow(
+                OptionItem(
                     label = option.label,
-                    focused = index == focusedIndex,
+                    isFocused = index == focusedIndex,
                     onClick = { onSelect(index) }
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun CoreCrashOptionRow(
-    label: String,
-    focused: Boolean,
-    onClick: () -> Unit
-) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(44.dp)
-            .clip(RoundedCornerShape(Dimens.radiusControl))
-            .background(
-                if (focused) LocalArgosyTheme.current.accent.copy(alpha = 0.15f) else Color.Transparent
-            )
-            .clickableNoFocus { onClick() }
-            .padding(horizontal = Dimens.spacingMd),
-        contentAlignment = Alignment.CenterStart
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = if (focused) FontWeight.Bold else FontWeight.Normal,
-            color = if (focused) {
-                LocalArgosyTheme.current.focusLabel
-            } else {
-                MaterialTheme.colorScheme.onSurface
-            }
-        )
     }
 }

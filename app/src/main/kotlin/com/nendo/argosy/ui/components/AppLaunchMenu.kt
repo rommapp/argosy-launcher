@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.coil.AppIconData
+import com.nendo.argosy.ui.screens.gamedetail.components.OptionItem
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.focusLabelFor
@@ -72,38 +73,6 @@ sealed interface AppMenuRow {
 }
 
 @Composable
-fun AppLaunchMenuRow(number: Int, isFocused: Boolean, onClick: () -> Unit) {
-    val accent = LocalArgosyTheme.current.accent
-    val background = if (isFocused) accent.copy(alpha = 0.15f) else Color.Transparent
-    val content = if (isFocused) {
-        LocalArgosyTheme.current.focusLabel
-    } else {
-        MaterialTheme.colorScheme.onSurface
-    }
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickableNoFocus(onClick = onClick)
-            .background(background)
-            .padding(horizontal = Dimens.spacingMd, vertical = Dimens.radiusContainer),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            imageVector = Icons.Default.Tv,
-            contentDescription = null,
-            tint = content,
-            modifier = Modifier.size(Dimens.iconMd)
-        )
-        Spacer(modifier = Modifier.width(Dimens.radiusContainer))
-        Text(
-            text = stringResource(R.string.library_apps_menu_open_on_screen, number),
-            style = MaterialTheme.typography.bodyLarge,
-            color = content
-        )
-    }
-}
-
-@Composable
 fun AppMenuItemRow(
     row: AppMenuRow,
     isFocused: Boolean,
@@ -114,7 +83,12 @@ fun AppMenuItemRow(
     onClick: () -> Unit = {}
 ) {
     if (row is AppMenuRow.OpenOnScreen) {
-        AppLaunchMenuRow(number = row.number, isFocused = isFocused, onClick = onClick)
+        OptionItem(
+            label = stringResource(R.string.library_apps_menu_open_on_screen, row.number),
+            icon = Icons.Default.Tv,
+            isFocused = isFocused,
+            onClick = onClick
+        )
         return
     }
     val item = (row as AppMenuRow.Action).item
@@ -142,48 +116,13 @@ fun AppMenuItemRow(
             Icons.Default.Delete to stringResource(R.string.library_apps_menu_uninstall)
     }
 
-    val theme = LocalArgosyTheme.current
-    val isDangerous = item == AppContextMenuItem.UNINSTALL
-    val backgroundColor = when {
-        isFocused && isDangerous -> theme.statusCritical.copy(alpha = 0.15f)
-        isFocused -> theme.accent.copy(alpha = 0.15f)
-        else -> Color.Transparent
-    }
-    val dangerFocusLabel = theme.focusLabelFor(theme.statusCritical, backgroundColor.compositeOver(theme.surfaceOverlay))
-    val contentColor = when {
-        isFocused && isDangerous -> dangerFocusLabel
-        isFocused -> theme.focusLabel
-        isDangerous -> theme.statusCritical
-        else -> MaterialTheme.colorScheme.onSurface
-    }
-    val iconColor = when {
-        isFocused && isDangerous -> dangerFocusLabel
-        isFocused -> theme.focusLabel
-        isDangerous -> theme.statusCritical
-        else -> MaterialTheme.colorScheme.onSurfaceVariant
-    }
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickableNoFocus(onClick = onClick)
-            .background(backgroundColor)
-            .padding(horizontal = Dimens.spacingMd, vertical = Dimens.radiusContainer),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = iconColor,
-            modifier = Modifier.size(Dimens.iconMd)
-        )
-        Spacer(modifier = Modifier.width(Dimens.radiusContainer))
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyLarge,
-            color = contentColor
-        )
-    }
+    OptionItem(
+        label = label,
+        icon = icon,
+        isFocused = isFocused,
+        isDangerous = item == AppContextMenuItem.UNINSTALL,
+        onClick = onClick
+    )
 }
 
 @Composable
@@ -196,7 +135,7 @@ fun AppLaunchMenu(
     onSelect: (Int) -> Unit,
     onDismiss: () -> Unit
 ) {
-    CenteredModal(title = appLabel, onDismiss = onDismiss) {
+    Modal(centered = true, title = appLabel, onDismiss = onDismiss) {
         rows.forEachIndexed { index, row ->
             AppMenuItemRow(
                 row = row,
@@ -224,63 +163,30 @@ fun CompanionAppDrawer(
     LaunchedEffect(focusIndex) {
         if (focusIndex in apps.indices) listState.animateScrollToItemCentered(focusIndex, reduced)
     }
-    CenteredModal(title = stringResource(R.string.dual_companion_app_drawer_title), onDismiss = onDismiss) {
+    Modal(centered = true, title = stringResource(R.string.dual_companion_app_drawer_title), onDismiss = onDismiss) {
         LazyColumn(
             state = listState,
             modifier = Modifier.heightIn(max = APP_DRAWER_MAX_HEIGHT)
         ) {
             items(apps.size, key = { apps[it].packageName }) { index ->
                 val entry = apps[index]
-                AppDrawerRow(
-                    entry = entry,
+                OptionItem(
+                    label = entry.label,
+                    labelMaxLines = 1,
                     isFocused = index == focusIndex,
-                    onClick = { onLaunch(entry.packageName) },
-                    onLongPress = onLongPress?.let { press -> { press(entry.packageName) } }
+                    leading = {
+                        AsyncImage(
+                            model = AppIconData(entry.packageName),
+                            contentDescription = null,
+                            modifier = Modifier
+                                .size(Dimens.iconLg)
+                                .clip(RoundedCornerShape(Dimens.radiusSmall))
+                        )
+                    },
+                    onLongClick = onLongPress?.let { press -> { press(entry.packageName) } },
+                    onClick = { onLaunch(entry.packageName) }
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun AppDrawerRow(
-    entry: AppDrawerEntry,
-    isFocused: Boolean,
-    onClick: () -> Unit,
-    onLongPress: (() -> Unit)?
-) {
-    val accent = LocalArgosyTheme.current.accent
-    val background = if (isFocused) accent.copy(alpha = 0.15f) else Color.Transparent
-    val content = if (isFocused) {
-        LocalArgosyTheme.current.focusLabel
-    } else {
-        MaterialTheme.colorScheme.onSurface
-    }
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(background)
-            .let { base ->
-                if (onLongPress == null) base.clickableNoFocus(onClick = onClick)
-                else base.clickableNoFocus(onClick = onClick, onLongClick = onLongPress)
-            }
-            .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        AsyncImage(
-            model = AppIconData(entry.packageName),
-            contentDescription = null,
-            modifier = Modifier
-                .size(Dimens.iconLg)
-                .clip(RoundedCornerShape(Dimens.radiusControl))
-        )
-        Spacer(modifier = Modifier.width(Dimens.radiusContainer))
-        Text(
-            text = entry.label,
-            style = MaterialTheme.typography.bodyLarge,
-            color = content,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
     }
 }

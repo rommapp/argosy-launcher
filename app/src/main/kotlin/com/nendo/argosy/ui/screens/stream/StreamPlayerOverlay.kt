@@ -16,7 +16,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
+import com.nendo.argosy.ui.primitives.BusyIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -45,11 +45,7 @@ fun StreamPlayerOverlay(
     when {
         state.stage == StreamPlayerStage.LAUNCHING -> Centered {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(Dimens.iconMd),
-                    strokeWidth = Dimens.borderMedium,
-                    color = theme.accent
-                )
+                BusyIndicator(modifier = Modifier.size(Dimens.iconMd))
                 Spacer(Modifier.width(Dimens.spacingMd))
                 Column {
                     Text(

@@ -32,8 +32,6 @@ import com.nendo.argosy.data.preferences.SystemIconPosition
 import com.nendo.argosy.data.preferences.ThemeMode
 import com.nendo.argosy.ui.common.LocalCoverGlowSource
 import com.nendo.argosy.ui.common.coverGlowSource
-import com.nendo.argosy.ui.components.FooterStyleConfig
-import com.nendo.argosy.ui.components.LocalFooterStyle
 import com.nendo.argosy.ui.theme.backdrop.LocalBackdropStamps
 import com.nendo.argosy.ui.theme.backdrop.LocalSurfaceBackdrop
 import com.nendo.argosy.ui.theme.backdrop.backdropStampProvider
@@ -246,7 +244,7 @@ fun ArgosyDarkTheme(
 
 /**
  * Scales the content to the reference canvas and provides the launcher's CompositionLocals
- * (LocalMotionTier, LocalUiScale, LocalArgosyTheme, LocalBoxArtStyle, LocalFooterStyle) for
+ * (LocalMotionTier, LocalUiScale, LocalArgosyTheme, LocalBoxArtStyle) for
  * [ALauncherTheme] and the secondary-display theme.
  */
 @Composable
@@ -294,10 +292,6 @@ private fun ProvideScaledThemeLocals(
         platformIndicatorContent = themeState.platformIndicatorContent
     )
 
-    val footerStyle = FooterStyleConfig(
-        useAccentColor = themeState.useAccentColorFooter
-    )
-
     val configuration = LocalConfiguration.current
     val aspectRatioClass = aspectRatioClassOf(configuration.screenWidthDp, configuration.screenHeightDp)
 
@@ -312,8 +306,7 @@ private fun ProvideScaledThemeLocals(
             screenWidthDp = configuration.screenWidthDp,
             screenHeightDp = configuration.screenHeightDp,
             isSecondaryDisplay = isSecondaryDisplay
-        ),
-        compactFooter = themeState.compactFooter
+        )
     )
 
     val context = LocalContext.current
@@ -348,7 +341,6 @@ private fun ProvideScaledThemeLocals(
         LocalBackdropStamps provides stampProvider,
         LocalCoverGlowSource provides glowSource,
         LocalBoxArtStyle provides boxArtStyle,
-        LocalFooterStyle provides footerStyle,
         content = content
     )
 }

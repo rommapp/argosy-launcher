@@ -39,7 +39,7 @@ import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.ModalInputEffect
-import com.nendo.argosy.ui.primitives.ModalScaffold
+import com.nendo.argosy.ui.primitives.Overlay
 import com.nendo.argosy.ui.screens.media.MediaResumePrompt
 import com.nendo.argosy.ui.screens.media.formatPosition
 import com.nendo.argosy.ui.theme.Dimens
@@ -153,7 +153,7 @@ fun MediaResumeModalContent(
 
     val subtitle = content.subtitle
 
-    ModalScaffold(visible = prompt != null, onDismiss = onDismiss, modifier = modifier) {
+    Overlay(visible = prompt != null, onDismiss = onDismiss, modifier = modifier) {
         Column(modifier = Modifier.padding(Dimens.spacingLg)) {
             Text(
                 text = content.title,

@@ -114,6 +114,7 @@ fun GameConfirmModal(
             title = stringResource(R.string.common_game_confirm_hide_title, confirm.title),
             message = stringResource(R.string.common_game_confirm_hide_message),
             confirmLabel = stringResource(R.string.common_game_confirm_hide_confirm),
+            destructive = true,
             onConfirm = { onConfirm(false) },
             onDismiss = onDismiss
         )

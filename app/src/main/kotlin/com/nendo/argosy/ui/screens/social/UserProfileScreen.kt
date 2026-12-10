@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.CircularProgressIndicator
+import com.nendo.argosy.ui.primitives.BusyIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,7 +37,7 @@ import com.nendo.argosy.data.social.UserProfileData
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import com.nendo.argosy.ui.components.FooterHintsWithState
-import com.nendo.argosy.ui.components.FooterSpacer
+import com.nendo.argosy.ui.components.NavBarClearanceSpacer
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.components.FooterHintItem
@@ -290,9 +290,7 @@ fun UserProfileScreen(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
                 ) {
-                    CircularProgressIndicator(
-                        color = MaterialTheme.colorScheme.primary
-                    )
+                    BusyIndicator()
                 }
             } else if (profile == null) {
                 Box(
@@ -394,6 +392,6 @@ fun UserProfileScreen(
                 add(FooterHintItem(InputButton.B, stringResource(R.string.social_userprofile_hint_back)))
             }
         )
-        FooterSpacer()
+        NavBarClearanceSpacer()
     }
 }

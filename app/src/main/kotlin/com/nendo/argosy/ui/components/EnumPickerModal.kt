@@ -43,9 +43,9 @@ import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.ModalInputEffect
-import com.nendo.argosy.ui.primitives.FocusIndicators
-import com.nendo.argosy.ui.primitives.GlassPanel
-import com.nendo.argosy.ui.primitives.argosyFocusIndicators
+import com.nendo.argosy.ui.primitives.OverlayBackdrop
+import com.nendo.argosy.ui.primitives.OverlayPanel
+import com.nendo.argosy.ui.screens.gamedetail.components.OptionItem
 import com.nendo.argosy.ui.theme.CanvasPopup
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
@@ -54,7 +54,7 @@ import com.nendo.argosy.ui.theme.gripReserveBottomInset
 import com.nendo.argosy.ui.theme.motionEnter
 import com.nendo.argosy.ui.theme.motionExit
 import com.nendo.argosy.ui.util.clickableNoFocus
-import com.nendo.argosy.ui.util.verticalEdgeFade
+import com.nendo.argosy.ui.util.scrollEdgeFade
 
 /** V2 enum option picker: self-contained full-list modal, current value pre-focused + marked. */
 @Composable
@@ -134,8 +134,7 @@ fun EnumPickerModal(
                     scaleOut(targetScale = 0.96f, animationSpec = tween(duration, easing = Motion.argosyEase))
             ),
         ) {
-            ModalBackdrop(
-                color = Color.Black.copy(alpha = 0.55f),
+            OverlayBackdrop(
                 onDismiss = onDismiss,
                 modifier = modifier,
                 contentPadding = PaddingValues(bottom = gripReserveBottomInset()),
@@ -147,7 +146,7 @@ fun EnumPickerModal(
                         .heightIn(max = maxPanelHeight)
                         .clickableNoFocus { },
                 ) {
-                    GlassPanel {
+                    OverlayPanel {
                         Column(modifier = Modifier.padding(Dimens.spacingLg)) {
                             Text(
                                 text = title,
@@ -159,14 +158,14 @@ fun EnumPickerModal(
                             FocusedScroll(listState = listState, focusedIndex = focusedIndex)
                             LazyColumn(
                                 state = listState,
-                                modifier = Modifier.weight(1f, fill = false).verticalEdgeFade(listState, fadeHeight = Dimens.spacingMd),
+                                modifier = Modifier.weight(1f, fill = false).scrollEdgeFade(listState, length =Dimens.spacingMd),
                                 verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs),
                             ) {
                                 itemsIndexed(options, key = { index, _ -> index }) { index, option ->
-                                    EnumPickerRow(
+                                    OptionItem(
                                         label = option,
-                                        focused = index == focusedIndex,
-                                        selected = index == selectedIndex,
+                                        isFocused = index == focusedIndex,
+                                        isSelected = index == selectedIndex,
                                         onClick = { onSelect(index) },
                                     )
                                 }
@@ -175,50 +174,6 @@ fun EnumPickerModal(
                     }
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun EnumPickerRow(
-    label: String,
-    focused: Boolean,
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
-    val theme = LocalArgosyTheme.current
-    val shape = RoundedCornerShape(Dimens.radiusControl)
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = Dimens.settingsItemMinHeight)
-            .argosyFocusIndicators(
-                focused = focused,
-                indicators = FocusIndicators.ListRow,
-                shape = shape,
-            )
-            .clickableNoFocus(onClick = onClick)
-            .padding(horizontal = Dimens.spacingMd),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm),
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyMedium,
-            color = when {
-                focused -> theme.focusLabel
-                selected -> theme.accentInk
-                else -> theme.textPrimary
-            },
-            modifier = Modifier.weight(1f),
-        )
-        if (selected) {
-            Icon(
-                imageVector = Icons.Default.Check,
-                contentDescription = null,
-                tint = theme.accentInk,
-                modifier = Modifier.size(Dimens.iconSm),
-            )
         }
     }
 }

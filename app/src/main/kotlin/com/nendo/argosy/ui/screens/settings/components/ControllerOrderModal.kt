@@ -54,10 +54,10 @@ import com.nendo.argosy.core.input.ControllerDetector
 import com.nendo.argosy.core.input.isPhysicalGamepad
 import com.nendo.argosy.ui.common.ControllerArt
 import com.nendo.argosy.ui.components.BatteryIcon
-import com.nendo.argosy.ui.components.FooterBarWithState
 import com.nendo.argosy.ui.components.FooterHintItem
 import com.nendo.argosy.ui.components.FooterHintsWithState
-import com.nendo.argosy.ui.components.FooterSpacer
+import com.nendo.argosy.ui.components.HintClusterRowWithState
+import com.nendo.argosy.ui.components.NavBarClearanceSpacer
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.input.GamepadEvent
 import com.nendo.argosy.ui.input.InputResult
@@ -154,10 +154,10 @@ fun ControllerOrderModal(
         )
         val onHintClick: (InputButton) -> Unit = { button -> if (button == InputButton.Y) controller.clearAll() }
         if (drawsOwnFooter) {
-            FooterBarWithState(hints = hints, onHintClick = onHintClick, forceVisible = true)
+            HintClusterRowWithState(hints = hints, onHintClick = onHintClick)
         } else {
             FooterHintsWithState(hints = hints, onHintClick = onHintClick)
-            FooterSpacer()
+            NavBarClearanceSpacer()
         }
     }
 }

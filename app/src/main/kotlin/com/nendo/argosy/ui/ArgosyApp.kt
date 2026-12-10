@@ -62,8 +62,8 @@ import com.nendo.argosy.ui.components.revealOnBottomEdgeTouch
 import com.nendo.argosy.ui.components.FooterHost
 import com.nendo.argosy.ui.components.FooterHostController
 import com.nendo.argosy.ui.components.LocalFooterHost
-import com.nendo.argosy.ui.components.LocalFooterHostVisible
-import com.nendo.argosy.ui.components.isBarVisible
+import com.nendo.argosy.ui.components.frostedVisualChromeHeight
+import com.nendo.argosy.ui.components.hintClusterReserve
 import com.nendo.argosy.ui.components.LocalNavBarClearance
 import com.nendo.argosy.ui.components.LocalFrostedBackdrop
 import com.nendo.argosy.ui.components.frostedBackdropSource
@@ -1141,7 +1141,6 @@ fun ArgosyApp(
         LocalXYIconsSwapped provides uiState.xyIconsSwapped,
         LocalSwapStartSelect provides uiState.swapStartSelect,
         LocalFooterHost provides footerHostController,
-        LocalFooterHostVisible provides (!presentationShowsHints && !navRingState.footerYieldsToBar),
         LocalFrostedBackdrop provides frostedBackdrop,
         com.nendo.argosy.ui.common.LocalLauncherChrome provides launcherChrome,
         com.nendo.argosy.ui.common.LocalImageCacheManager provides viewModel.imageCacheManager,
@@ -1218,7 +1217,7 @@ fun ArgosyApp(
                     .windowInsetsPadding(WindowInsets.launcherContent)
                     .clipToBounds()
                     .padding(bottom = bottomReserved)
-                    .revealOnBottomEdgeTouch(edgeHeight = Dimens.footerHeight) { windowPosition ->
+                    .revealOnBottomEdgeTouch(edgeHeight = frostedVisualChromeHeight) { windowPosition ->
                         val ringAtPress = viewModel.navRingState.value
                         val pressOnFooterHint = footerHostController.hasTappableHintAt(windowPosition)
                         val claimsPress = NavBarVisibility.revealClaimsPress(
@@ -1359,17 +1358,6 @@ fun ArgosyApp(
                         navRingState.destinations.size > 1 && !homeAppBarOwnsBottom && !setupActive &&
                         navBarHeight > 0.dp
                     val navBarOverlayInset = if (navBarOverlays) navBarHeight + Dimens.spacingSm else 0.dp
-                    val navBarLift by androidx.compose.animation.core.animateDpAsState(
-                        targetValue = if (
-                            navRingState.isAlwaysVisible && !presentationShowsHints && footerHostController.isBarVisible
-                        ) {
-                            Dimens.footerHeight
-                        } else {
-                            0.dp
-                        },
-                        animationSpec = tween(Motion.durationSlide),
-                        label = "navBarLift"
-                    )
                     CompositionLocalProvider(
                         LocalTransientHomeStatusVisible provides (
                             currentRoute == Screen.Home.route && maxWidth <= maxHeight &&
@@ -1414,7 +1402,7 @@ fun ArgosyApp(
                         onInteract = { viewModel.showNavBar() },
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
-                            .padding(bottom = Dimens.spacingSm + navBarLift)
+                            .padding(bottom = Dimens.spacingSm)
                             .onSizeChanged { size ->
                                 if (size.height > 0) navBarHeight = with(density) { size.height.toDp() }
                             },
@@ -1472,7 +1460,11 @@ fun ArgosyApp(
             )
             com.nendo.argosy.ui.common.OverlayCornerLayer(
                 requests = overlayRequests,
-                bottomReserve = Dimens.footerHeight,
+                bottomReserve = if (footerHostController.showsClusters && !presentationShowsHints) {
+                    hintClusterReserve
+                } else {
+                    0.dp
+                },
                 modifier = Modifier.padding(bottom = keyboardHeight)
             ) { placements ->
                 CompositionLocalProvider(
@@ -1745,11 +1737,9 @@ private fun AppSplashScreen(@StringRes statusRes: Int?) {
                 color = androidx.compose.material3.MaterialTheme.colorScheme.onBackground,
                 letterSpacing = 8.sp
             )
-            androidx.compose.material3.CircularProgressIndicator(
+            com.nendo.argosy.ui.primitives.BusyIndicator(
                 modifier = Modifier.size(Dimens.iconLg),
-                color = androidx.compose.material3.MaterialTheme.colorScheme.onBackground,
-                trackColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground.copy(alpha = 0.2f),
-                strokeWidth = Dimens.borderMedium
+                tint = androidx.compose.material3.MaterialTheme.colorScheme.onBackground
             )
             if (statusRes != null) {
                 androidx.compose.material3.Text(

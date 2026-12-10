@@ -53,12 +53,12 @@ import com.nendo.argosy.ui.theme.backdrop.BackdropRole
 import com.nendo.argosy.ui.components.ScreenBackdropLayer
 import com.nendo.argosy.domain.model.MusicSelection
 import com.nendo.argosy.ui.components.FooterHints
-import com.nendo.argosy.ui.components.FooterSpacer
+import com.nendo.argosy.ui.components.NavBarClearanceSpacer
 import com.nendo.argosy.ui.components.music.MusicPlaylistPermissionModal
 import com.nendo.argosy.ui.components.music.MusicPlaylistPickerDialogs
 import com.nendo.argosy.ui.components.music.MusicPlaylistPickerState
 import com.nendo.argosy.ui.components.music.PlaylistPickerList
-import com.nendo.argosy.ui.primitives.ModalScaffold
+import com.nendo.argosy.ui.primitives.Overlay
 import com.nendo.argosy.ui.screens.music.MusicModalInput
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.nowplaying.DiscArt
@@ -159,11 +159,10 @@ fun NowPlayingScreen(
             }
             NowPlayingFooter(
                 state = state,
-                bumpersSeek = !quickNavigation,
                 selectSwaps = selectSwaps,
                 viewModel = viewModel
             )
-            FooterSpacer()
+            NavBarClearanceSpacer()
         }
         state.navigation.options?.let { options ->
             NowPlayingOptionsModal(state = state, options = options, viewModel = viewModel)
@@ -196,7 +195,7 @@ private fun AddToPlaylistModal(
     viewModel: NowPlayingViewModel
 ) {
     val theme = LocalArgosyTheme.current
-    ModalScaffold(visible = true, onDismiss = viewModel::closePlaylistPicker) {
+    Overlay(visible = true, onDismiss = viewModel::closePlaylistPicker) {
         Column(modifier = Modifier.padding(Dimens.spacingLg)) {
             Text(
                 text = stringResource(R.string.music_library_playlists_title),
@@ -224,32 +223,19 @@ private fun AddToPlaylistModal(
 @Composable
 private fun NowPlayingFooter(
     state: NowPlayingUiState,
-    bumpersSeek: Boolean,
     selectSwaps: Boolean,
     viewModel: NowPlayingViewModel
 ) {
-    val previousHint = stringResource(R.string.now_playing_hint_previous)
-    val nextHint = stringResource(R.string.now_playing_hint_next)
-    val skipHint = stringResource(R.string.now_playing_hint_skip)
     val queueHint = stringResource(R.string.now_playing_hint_queue)
-    val optionsHint = stringResource(R.string.now_playing_hint_options)
     val swapHint = stringResource(R.string.now_playing_hint_swap_screens)
     val hints = buildList {
-        if (state.hasQueue) {
-            if (bumpersSeek) add(InputButton.LB_RB to skipHint)
-            add(InputButton.LT to previousHint)
-            add(InputButton.RT to nextHint)
-        }
         if (state.showsQueue) add(InputButton.X to queueHint)
-        add(InputButton.SELECT to if (selectSwaps) swapHint else optionsHint)
+        if (selectSwaps) add(InputButton.SELECT to swapHint)
     }
     FooterHints(
         hints = hints,
         onHintClick = { button ->
             when (button) {
-                InputButton.LB_RB -> viewModel.seekBy(1)
-                InputButton.LT -> viewModel.skipPrevious()
-                InputButton.RT -> viewModel.skipNext()
                 InputButton.X -> viewModel.focusQueue()
                 InputButton.SELECT -> if (selectSwaps) {
                     DualScreenManagerHolder.instance?.swapRoles()

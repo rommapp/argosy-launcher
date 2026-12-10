@@ -34,7 +34,7 @@ import com.nendo.argosy.ui.screens.settings.CachesClearTarget
 import com.nendo.argosy.ui.screens.settings.ConnectionStatus
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
-import com.nendo.argosy.ui.screens.settings.components.SectionHeader
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.screens.settings.components.SectionPaneLayout
 import com.nendo.argosy.ui.screens.settings.delegates.SyncSettingsDelegate
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
@@ -225,7 +225,7 @@ fun StorageCachesSection(uiState: SettingsUiState, viewModel: SettingsViewModel)
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
     ) { item ->
         when (item) {
-            is StorageCachesItem.Header -> SectionHeader(stringResource(item.titleRes))
+            is StorageCachesItem.Header -> GroupHeader(stringResource(item.titleRes))
 
             is StorageCachesItem.SectionSpacer -> Spacer(modifier = Modifier.height(Dimens.spacingMd))
 

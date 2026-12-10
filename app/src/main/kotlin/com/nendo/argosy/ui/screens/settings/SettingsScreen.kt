@@ -66,7 +66,7 @@ import com.nendo.argosy.ui.common.androidNameRes
 import com.nendo.argosy.ui.components.CustomTileMenuModal
 import com.nendo.argosy.ui.components.FooterHints
 import com.nendo.argosy.ui.screens.settings.components.ControllerOrderModal
-import com.nendo.argosy.ui.components.FooterSpacer
+import com.nendo.argosy.ui.components.NavBarClearanceSpacer
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.TextEntryModal
 import com.nendo.argosy.ui.components.liftedReorderHints
@@ -814,8 +814,6 @@ fun SettingsScreen(
                         InputButton.A -> { inputHandler.onConfirm() }
                         InputButton.X -> { inputHandler.onContextMenu() }
                         InputButton.Y -> { inputHandler.onSecondaryAction() }
-                        InputButton.LB_RB -> { inputHandler.onNextSection() }
-                        InputButton.LT_RT -> { inputHandler.onNextTrigger() }
                         InputButton.SELECT -> { inputHandler.onSelect() }
                         InputButton.B -> { inputHandler.onBack() }
                         else -> Unit
@@ -2027,7 +2025,7 @@ private fun SettingsFooter(
             onHintClick = onHintClick,
             forced = true
         )
-        FooterSpacer()
+        NavBarClearanceSpacer()
         return
     }
     if (uiState.currentSection == SettingsSection.SHADER_STACK && shaderStack.isReordering) {
@@ -2040,28 +2038,23 @@ private fun SettingsFooter(
             onHintClick = onHintClick,
             forced = true
         )
-        FooterSpacer()
+        NavBarClearanceSpacer()
         return
     }
 
     val navigateHint = stringResource(R.string.settings_shell_footer_navigate)
     val navigateVerticalHint = stringResource(R.string.settings_shell_footer_navigate_vertical)
-    val previewShapeHint = stringResource(R.string.settings_shell_footer_preview_shape)
-    val previewGameHint = stringResource(R.string.settings_shell_footer_preview_game)
-    val shaderHint = stringResource(R.string.settings_shell_footer_shader)
     val reorderHint = stringResource(R.string.settings_shell_footer_reorder)
     val adjustShaderStackHint = stringResource(R.string.settings_shell_footer_adjust_shaderstack)
     val resetShaderStackHint = stringResource(R.string.settings_shell_footer_reset_shaderstack)
     val removeShaderStackHint = stringResource(R.string.settings_shell_footer_remove_shaderstack)
     val removeFrameHint = stringResource(R.string.settings_shell_footer_remove_frame)
     val addShaderStackHint = stringResource(R.string.settings_shell_footer_add_shaderstack)
-    val platformBuiltinHint = stringResource(R.string.settings_shell_footer_platform_builtin)
     val resetToDefaultBuiltinVideoHint = stringResource(R.string.settings_shell_footer_reset_to_default_builtinvideo)
     val resetToDefaultStorageHint = stringResource(R.string.settings_shell_footer_reset_to_default_storage)
     val sampleHint = stringResource(R.string.settings_shell_footer_sample)
     val resetToDefaultThemeSoundsHint = stringResource(R.string.settings_shell_footer_reset_to_default_themesounds)
     val resetToDefaultThemeMusicHint = stringResource(R.string.settings_shell_footer_reset_to_default_thememusic)
-    val platformCoreOptionsHint = stringResource(R.string.settings_shell_footer_platform_coreoptions)
     val resetToDefaultCoreOptionsHint = stringResource(R.string.settings_shell_footer_reset_to_default_coreoptions)
     val forceSyncHint = stringResource(R.string.settings_shell_footer_force_sync)
     val foldersScanHint = stringResource(R.string.settings_shell_footer_folders_scan)
@@ -2075,7 +2068,6 @@ private fun SettingsFooter(
     val playTimeSortHint = stringResource(R.string.settings_shell_footer_play_time_sort)
     val playTimeDeleteHint = stringResource(R.string.settings_shell_footer_play_time_delete)
     val categoryHint = stringResource(R.string.settings_shell_footer_category)
-    val mainGroupHint = stringResource(R.string.settings_shell_footer_main_group)
     val deleteHint = stringResource(R.string.settings_shell_footer_delete)
     val adjustPlatformDetailHint = stringResource(R.string.settings_shell_footer_adjust_platformdetail)
     val updateEmulatorHint = stringResource(R.string.settings_shell_footer_update_emulator)
@@ -2084,7 +2076,6 @@ private fun SettingsFooter(
     val openLabelHint = stringResource(R.string.settings_shell_footer_open_label)
     val selectLabelHint = stringResource(R.string.settings_shell_footer_select_label)
     val selectDefaultHint = stringResource(R.string.settings_shell_footer_select_default)
-    val displayHint = stringResource(R.string.settings_shell_footer_display)
     val enableHint = stringResource(R.string.settings_shell_footer_enable)
     val platformsReorderHint = stringResource(R.string.settings_shell_footer_platforms_reorder)
     val updateHint = stringResource(R.string.settings_shell_footer_update)
@@ -2092,19 +2083,12 @@ private fun SettingsFooter(
     val resetBuiltinControlsOverrideHint = stringResource(R.string.settings_shell_footer_reset_builtincontrols_override)
     val resetBuiltinSavesOverrideHint = stringResource(R.string.settings_shell_footer_reset_builtinsaves_override)
     val backHint = stringResource(R.string.settings_shell_footer_back)
-    val localOnlyLocationHint = stringResource(R.string.settings_shell_footer_local_only_location)
     val unassignShortcutHint = stringResource(R.string.settings_shell_footer_unassign_shortcut)
     val resetSystemComboHint = stringResource(R.string.settings_shell_footer_reset_system_combo)
-    val launchTargetsScreenHint = stringResource(R.string.settings_shell_footer_launch_targets_screen)
     val launchTargetsResetHint = stringResource(R.string.settings_shell_footer_launch_targets_reset)
     val networkForgetHint = stringResource(R.string.settings_shell_footer_network_forget)
-    val networkGroupHint = stringResource(R.string.settings_shell_footer_network_group)
-    val emulatorOptionsFilesHint = stringResource(R.string.settings_emulator_options_footer_files)
     val performanceProfileOptionsHint = stringResource(R.string.settings_shell_footer_performance_profile_options)
     val launchTargetRows = remember(uiState.launchTargets) { launchTargetsLayout(uiState.launchTargets) }
-    val emulatorOptionsSectionCount = remember(uiState.emulatorOptions) {
-        emulatorOptionsSections(uiState.emulatorOptions).size
-    }
     val inPerformanceProfiles = uiState.currentSection == SettingsSection.PERFORMANCE_PROFILES
     val focusedPerformanceItem = remember(inPerformanceProfiles, uiState.focusedIndex, uiState.performanceProfiles) {
         if (inPerformanceProfiles) {
@@ -2120,22 +2104,14 @@ private fun SettingsFooter(
             uiState.currentSection != SettingsSection.PLAY_TIME) {
             add(InputButton.DPAD to navigateHint)
         }
-        if (uiState.currentSection == SettingsSection.MAIN && !uiState.settingsSearch.isActive) {
-            add((if (uiState.controls.quickNavigation) InputButton.LT_RT else InputButton.LB_RB) to mainGroupHint)
-        }
         if (uiState.currentSection == SettingsSection.SHADER_STACK &&
             shaderStack.entries.isNotEmpty() &&
             shaderStack.selectedShaderParams.isNotEmpty()
         ) {
             add(InputButton.DPAD_VERTICAL to navigateVerticalHint)
         }
-        if (uiState.currentSection == SettingsSection.BOX_ART) {
-            add(InputButton.LB_RB to previewShapeHint)
-            add(InputButton.LT_RT to previewGameHint)
-        }
         if (uiState.currentSection == SettingsSection.SHADER_STACK) {
             if (shaderStack.entries.isNotEmpty()) {
-                add(InputButton.LB_RB to shaderHint)
                 if (shaderStack.selectedShaderParams.isNotEmpty()) {
                     add(InputButton.DPAD_HORIZONTAL to adjustShaderStackHint)
                     add(InputButton.A to resetShaderStackHint)
@@ -2144,10 +2120,6 @@ private fun SettingsFooter(
                 add(InputButton.X to removeShaderStackHint)
             }
             add(InputButton.SELECT to addShaderStackHint)
-        }
-        if (uiState.currentSection in BUILTIN_PLATFORM_CONTEXT_SECTIONS &&
-            uiState.builtinVideo.availablePlatforms.isNotEmpty()) {
-            add(InputButton.LB_RB to platformBuiltinHint)
         }
         if (uiState.currentSection == SettingsSection.BUILTIN_SAVES) {
             if (focusedBuiltinFolderRow(uiState)?.resettable == true) {
@@ -2158,14 +2130,6 @@ private fun SettingsFooter(
         }
         if (customFrameFocused) {
             add(InputButton.Y to removeFrameHint)
-        }
-        if (uiState.currentSection == SettingsSection.EMULATOR_OPTIONS &&
-            emulatorOptionsSectionCount >= 2
-        ) {
-            add(InputButton.LB_RB to emulatorOptionsFilesHint)
-        }
-        if (uiState.currentSection == SettingsSection.NETWORK_BLUETOOTH) {
-            add(InputButton.LB_RB to networkGroupHint)
         }
         if (networkForgetFocused) {
             add(InputButton.X to networkForgetHint)
@@ -2202,7 +2166,6 @@ private fun SettingsFooter(
         }
         if (uiState.currentSection == SettingsSection.CORE_OPTIONS &&
             uiState.coreOptions.availablePlatforms.isNotEmpty()) {
-            add(InputButton.LB_RB to platformCoreOptionsHint)
             val focusedCoreItem = coreOptionsItemAtFocusIndex(
                 uiState.focusedIndex, uiState.coreOptions
             )
@@ -2253,9 +2216,6 @@ private fun SettingsFooter(
             }
         }
         if (uiState.currentSection == SettingsSection.LAUNCH_TARGETS && !uiState.launchTargets.pickerOpen) {
-            if (launchTargetRows.jumpSections.size >= 2) {
-                add(InputButton.LB_RB to launchTargetsScreenHint)
-            }
             if (launchTargetRows.entryAt(uiState.focusedIndex)?.isSet == true) {
                 add(InputButton.Y to launchTargetsResetHint)
             }
@@ -2290,9 +2250,6 @@ private fun SettingsFooter(
                     add(InputButton.DPAD_HORIZONTAL to categoryHint)
                 }
                 add(InputButton.Y to deleteHint)
-            }
-            if (uiState.storagePlatformGames.showsLocationTabs) {
-                add(InputButton.LT_RT to localOnlyLocationHint)
             }
             add(InputButton.X to sortHint)
         }
@@ -2351,11 +2308,6 @@ private fun SettingsFooter(
             val focusedItem = com.nendo.argosy.ui.screens.settings.sections.emulatorsItemAtFocusIndex(
                 uiState.focusedIndex, emuLayoutInfo
             )
-            if (focusedItem is com.nendo.argosy.ui.screens.settings.sections.EmulatorsItem.PlatformItem &&
-                focusedItem.config.showDisplayTargetOption
-            ) {
-                add(InputButton.LB_RB to displayHint)
-            }
             if (focusedItem is com.nendo.argosy.ui.screens.settings.sections.EmulatorsItem.PlatformItem) {
                 if (!focusedItem.config.platform.syncEnabled) {
                     add(InputButton.Y to enableHint)
@@ -2418,7 +2370,7 @@ private fun SettingsFooter(
     }
 
     FooterHints(hints = hints, onHintClick = onHintClick)
-    FooterSpacer()
+    NavBarClearanceSpacer()
 }
 
 @Composable

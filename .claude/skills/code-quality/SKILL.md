@@ -83,8 +83,8 @@ you - pushes in the composition that opens the modal, never deferred to a lifecy
 event), (B) the host
 handler guarding the modal's visibility state in EVERY nav method (up/down/left/right/
 confirm/back AND prev/next section/trigger - partial guards leak the unguarded
-directions), or (C) a handler the host stores and delegates to. `Modal`/`CenteredModal`/
-`ModalScaffold` are pure visuals - they capture NOTHING by themselves.
+directions), or (C) a handler the host stores and delegates to. `Modal` and `Overlay`
+are pure visuals - they capture NOTHING by themselves.
 Mechanism-B guards MUST return `InputResult.HANDLED`, never UNHANDLED: the app-level
 fallback treats an unhandled result as "no modal here" and runs global actions (LEFT
 opens the drawer, Menu toggles it) straight over the modal. A guard that returns
@@ -585,7 +585,7 @@ Before duplicating code, check for existing shared utilities:
 | Long-press scale animation | `rememberLongPressAnimationState`, `Modifier.longPressGraphicsLayer`, `Modifier.longPressGesture` | `ui/common/LongPressAnimation.kt` |
 | GameEntity -> UI model | Check existing `toUi()` extensions | Model files or `*Mapper.kt` |
 | PlatformEntity -> UI model | `toHomePlatformUi()` | `ui/screens/home/HomeModels.kt` |
-| Modal dialogs | `Modal`, `CenteredModal` | `ui/components/` |
+| Modal dialogs | `Modal` (chrome), `Overlay` / `OverlayPanel` (container and surface) | `ui/components/Modal.kt`, `ui/primitives/Overlay.kt` |
 | Gradient extraction | `GradientColorExtractor` | `ui/common/GradientColorExtractor.kt` |
 | Completion status icons/colors | Extension properties | `ui/common/CompletionStatusUi.kt` |
 

@@ -34,7 +34,7 @@ import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.data.preferences.MusicRepeatMode
 import com.nendo.argosy.ui.audio.AmbientPlaybackState
-import com.nendo.argosy.ui.components.FooterHint
+import com.nendo.argosy.ui.components.HintCluster
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.nowplaying.DiscArt
 import com.nendo.argosy.ui.components.nowplaying.NowPlayingProgress
@@ -177,19 +177,16 @@ private fun StagePositionLine(playback: AmbientPlaybackState) {
 
 @Composable
 private fun StageHintLine(hints: List<NowPlayingStageHint>) {
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingLg),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        hints.forEach { hint ->
+    HintCluster(
+        hints = hints.map { hint ->
             val (button, label) = when (hint) {
-                NowPlayingStageHint.SKIP_SECONDS -> InputButton.LB_RB to R.string.now_playing_stage_hint_skip
-                NowPlayingStageHint.TRACK -> InputButton.LT_RT to R.string.now_playing_stage_hint_track
+                NowPlayingStageHint.SKIP_SECONDS -> InputButton.RB to R.string.now_playing_stage_hint_skip
+                NowPlayingStageHint.TRACK -> InputButton.RT to R.string.now_playing_stage_hint_track
                 NowPlayingStageHint.QUEUE -> InputButton.X to R.string.now_playing_stage_hint_queue
                 NowPlayingStageHint.STYLE -> InputButton.SELECT to R.string.now_playing_stage_hint_style
                 NowPlayingStageHint.SWAP_SCREENS -> InputButton.SELECT to R.string.now_playing_stage_hint_swap
             }
-            FooterHint(button = button, action = stringResource(label))
+            button to stringResource(label)
         }
-    }
+    )
 }

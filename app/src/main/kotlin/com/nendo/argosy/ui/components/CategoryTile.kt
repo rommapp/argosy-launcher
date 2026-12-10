@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material3.CircularProgressIndicator
+import com.nendo.argosy.ui.primitives.BusyIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -94,10 +94,9 @@ fun CategoryTile(
             )
             Spacer(modifier = Modifier.width(Dimens.spacingXs))
             if (isWorking) {
-                CircularProgressIndicator(
+                BusyIndicator(
                     modifier = Modifier.size(Dimens.iconSm),
-                    strokeWidth = Dimens.borderMedium,
-                    color = theme.textFaint
+                    tint = theme.textFaint
                 )
             } else {
                 Icon(

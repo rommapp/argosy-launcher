@@ -15,7 +15,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
+import com.nendo.argosy.ui.primitives.BusyIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -130,7 +130,7 @@ fun PlatformFiltersModal(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
                     ) {
-                        CircularProgressIndicator(modifier = Modifier.size(Dimens.iconLg))
+                        BusyIndicator(modifier = Modifier.size(Dimens.iconLg))
                         Text(
                             text = stringResource(R.string.settings_platform_filters_loading),
                             style = MaterialTheme.typography.bodyMedium,

@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.PathEffect
 import com.nendo.argosy.data.preferences.BackdropEdgeStyle
 import com.nendo.argosy.data.preferences.BackdropVertexIcon
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
+import com.nendo.argosy.ui.util.hexagonPath
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.max
@@ -276,7 +277,7 @@ private fun drawCellLayer(canvas: Canvas, config: BackdropConfig, color: Color, 
                     canvas.drawCircle(Offset.Zero, cell * DOT_RADIUS_RATIO * params.scale, fillPaint(color))
                 BackdropCellShape.HEX_OUTLINE ->
                     canvas.drawPath(
-                        hexPath(cell * HEX_RADIUS_RATIO * params.scale),
+                        hexagonPath(cell * HEX_RADIUS_RATIO * params.scale),
                         strokePaint(color, max(1f, cell * HEX_STROKE_RATIO))
                     )
                 BackdropCellShape.PLATFORM_STAMPS -> {
@@ -290,14 +291,4 @@ private fun drawCellLayer(canvas: Canvas, config: BackdropConfig, color: Color, 
             canvas.restore()
         }
     }
-}
-
-private fun hexPath(radius: Float): Path = Path().apply {
-    for (k in 0 until 6) {
-        val angle = Math.toRadians(60.0 * k - 30.0)
-        val x = radius * cos(angle).toFloat()
-        val y = radius * sin(angle).toFloat()
-        if (k == 0) moveTo(x, y) else lineTo(x, y)
-    }
-    close()
 }

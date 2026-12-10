@@ -59,7 +59,7 @@ import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.UpdateCheckState
 import com.nendo.argosy.ui.screens.settings.AboutUpdateAction
 import com.nendo.argosy.data.update.BuildChannel
-import com.nendo.argosy.ui.screens.settings.components.SectionHeader
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.screens.settings.dialogs.LicensesDialog
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.screens.settings.search.SearchableSetting
@@ -258,7 +258,7 @@ fun AboutSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
     ) { item ->
             when (item) {
-                is AboutItem.Header -> SectionHeader(stringResource(item.titleRes))
+                is AboutItem.Header -> GroupHeader(stringResource(item.titleRes))
 
                 is AboutItem.VersionInfo -> VersionInfoRow(
                     argosyVersion = uiState.appVersion,

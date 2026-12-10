@@ -36,7 +36,7 @@ import com.nendo.argosy.R
 import com.nendo.argosy.domain.model.PermissionTier
 import com.nendo.argosy.ui.primitives.ArgosyIndeterminateProgressBar
 import com.nendo.argosy.ui.primitives.FocusIndicators
-import com.nendo.argosy.ui.primitives.PanelSectionHeader
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
@@ -62,7 +62,7 @@ fun PermissionTierHeader(
     note: String? = null,
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
-        PanelSectionHeader(title = stringResource(tier.labelRes()))
+        GroupHeader(title = stringResource(tier.labelRes()), ruled = true, inset = false)
         if (note != null) {
             Text(
                 text = note,

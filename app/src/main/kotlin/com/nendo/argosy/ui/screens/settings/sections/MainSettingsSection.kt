@@ -57,7 +57,7 @@ import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import com.nendo.argosy.ui.screens.settings.components.LocalSettingsTouchFocus
-import com.nendo.argosy.ui.screens.settings.components.SectionHeader
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.screens.settings.search.SettingsSearchResultsList
 import com.nendo.argosy.ui.screens.settings.search.SettingsSearchRow
@@ -450,7 +450,7 @@ fun MainSettingsSection(uiState: SettingsUiState, viewModel: SettingsViewModel) 
                     if (item.key != "launcherHeader") {
                         Spacer(modifier = Modifier.height(Dimens.spacingSm))
                     }
-                    SectionHeader(stringResource(item.titleRes))
+                    GroupHeader(stringResource(item.titleRes))
                 }
                 MainSettingsItem.Search -> SettingsSearchRow(
                     query = search.query,

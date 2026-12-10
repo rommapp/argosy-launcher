@@ -37,6 +37,7 @@ import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.screens.settings.search.SearchableSetting
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 
@@ -70,8 +71,6 @@ internal sealed class InterfaceItem(
         Row("reducedMotion", SECTION_GENERAL, R.string.settings_interface_reduced_motion)
     data object ScreenOrientation :
         Row("screenOrientation", SECTION_GENERAL, R.string.settings_interface_screen_orientation_title)
-    data object CompactFooter :
-        Row("compactFooter", SECTION_GENERAL, R.string.settings_interface_compact_footer_title)
     data object HideSystemNavigationBar :
         Row("hideSystemNavigationBar", SECTION_GENERAL, R.string.settings_interface_hide_system_nav_bar_title)
     data object HideSystemStatusBar :
@@ -150,7 +149,7 @@ internal sealed class InterfaceItem(
         val ALL: List<InterfaceItem>
             get() = listOf(
                 Header("generalHeader", SECTION_GENERAL, R.string.settings_interface_section_general),
-                Language, ReducedMotion, UiScale, CompactFooter, HideSystemNavigationBar, HideSystemStatusBar,
+                Language, ReducedMotion, UiScale, HideSystemNavigationBar, HideSystemStatusBar,
                 ControllerGrip, ScreenOrientation,
                 Header("screensHeader", SECTION_SCREENS, R.string.settings_interface_section_screens),
                 HomeScreen, LibraryView, BoxArt, Presentation, LockScreenArt,
@@ -270,7 +269,11 @@ fun InterfaceSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
     ) { item ->
             when (item) {
-                is InterfaceItem.Header -> InterfaceSectionHeader(stringResource(item.titleRes))
+                is InterfaceItem.Header -> GroupHeader(
+                    title = stringResource(item.titleRes),
+                    modifier = Modifier.padding(vertical = Dimens.spacingXs),
+                    inset = false
+                )
 
                 is InterfaceItem.Language -> CyclePreference(
                     title = stringResource(item.labelRes),
@@ -319,14 +322,6 @@ fun InterfaceSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                     },
                     onSelect = { index -> viewModel.setScreenOrientation(ScreenOrientationMode.entries[index]) },
                     pickerRequestToken = pickerToken(item)
-                )
-
-                is InterfaceItem.CompactFooter -> SwitchPreference(
-                    title = stringResource(item.labelRes),
-                    subtitle = stringResource(R.string.settings_interface_compact_footer_subtitle),
-                    isEnabled = display.compactFooter,
-                    isFocused = isFocused(item),
-                    onToggle = { viewModel.setCompactFooter(it) }
                 )
 
                 is InterfaceItem.HideSystemNavigationBar -> SwitchPreference(
@@ -514,12 +509,3 @@ fun InterfaceSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
     }
 }
 
-@Composable
-private fun InterfaceSectionHeader(title: String) {
-    Text(
-        text = title.uppercase(),
-        style = MaterialTheme.typography.labelMedium,
-        color = LocalArgosyTheme.current.accentInk,
-        modifier = Modifier.padding(vertical = Dimens.spacingXs)
-    )
-}

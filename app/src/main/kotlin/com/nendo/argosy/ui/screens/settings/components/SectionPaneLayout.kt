@@ -30,7 +30,7 @@ import com.nendo.argosy.ui.theme.AspectRatioClass
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.SurfaceRole
-import com.nendo.argosy.ui.util.verticalEdgeFade
+import com.nendo.argosy.ui.util.scrollEdgeFade
 import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.util.clickableNoFocus
 
@@ -138,7 +138,7 @@ fun <Item> SectionPaneLayout(
                     .weight(0.75f)
                     .fillMaxHeight()
                     .padding(start = Dimens.spacingMd)
-                    .verticalEdgeFade(contentListState, fadeHeight = Dimens.spacingMd, top = !headerLock)
+                    .scrollEdgeFade(contentListState, length = Dimens.spacingMd, start =!headerLock)
                     .stickyHeaderMaskViewport(headerMask),
                 contentPadding = endPadding,
                 verticalArrangement = verticalArrangement
@@ -164,7 +164,7 @@ fun <Item> SectionPaneLayout(
         LazyColumn(
             state = listState,
             modifier = modifier
-                .verticalEdgeFade(listState, fadeHeight = Dimens.spacingMd, top = false)
+                .scrollEdgeFade(listState, length = Dimens.spacingMd, start =false)
                 .stickyHeaderMaskViewport(headerMask),
             contentPadding = endPadding,
             verticalArrangement = verticalArrangement

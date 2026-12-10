@@ -23,6 +23,7 @@ import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.screens.settings.search.SearchableSetting
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 
@@ -178,7 +179,11 @@ fun AmbientLedSection(
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
     ) { item ->
             when (item) {
-                is AmbientLedItem.Header -> AmbientLedSectionHeader(stringResource(item.titleRes))
+                is AmbientLedItem.Header -> GroupHeader(
+                    title = stringResource(item.titleRes),
+                    modifier = Modifier.padding(vertical = Dimens.spacingXs),
+                    inset = false
+                )
 
                 is AmbientLedItem.Enable -> SwitchPreference(
                     title = stringResource(item.labelRes),
@@ -307,12 +312,3 @@ fun AmbientLedSection(
     }
 }
 
-@Composable
-private fun AmbientLedSectionHeader(title: String) {
-    Text(
-        text = title.uppercase(),
-        style = MaterialTheme.typography.labelMedium,
-        color = LocalArgosyTheme.current.accentInk,
-        modifier = Modifier.padding(vertical = Dimens.spacingXs)
-    )
-}

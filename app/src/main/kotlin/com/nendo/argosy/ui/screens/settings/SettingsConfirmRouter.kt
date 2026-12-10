@@ -935,7 +935,6 @@ private fun routeInterfaceConfirm(vm: SettingsViewModel, state: SettingsUiState)
             return InputResult.handled(SoundType.OPEN_MODAL)
         }
         InterfaceItem.ReducedMotion -> vm.setReduceAnimations(!state.display.reduceAnimations)
-        InterfaceItem.CompactFooter -> vm.setCompactFooter(!state.display.compactFooter)
         InterfaceItem.HideSystemNavigationBar ->
             vm.setHideSystemNavigationBar(!state.display.hideSystemNavigationBar)
         InterfaceItem.HideSystemStatusBar -> vm.setHideSystemStatusBar(!state.display.hideSystemStatusBar)
@@ -1029,7 +1028,6 @@ private fun routeThemeConfirm(vm: SettingsViewModel, state: SettingsUiState): In
     when (themeItemAtFocusIndex(state.focusedIndex)) {
         ThemeItem.Mode, ThemeItem.Material, ThemeItem.MaterialStrength -> return InputResult.handled(SoundType.SILENT)
         ThemeItem.TintBleed -> vm.cycleSurfaceTintBleed()
-        ThemeItem.AccentFooter -> vm.setUseAccentColorFooter(!state.display.useAccentColorFooter)
         ThemeItem.Backdrop -> vm.navigateToThemeBackdrop()
         ThemeItem.Fonts -> vm.navigateToThemeFonts()
         ThemeItem.IconPack -> {

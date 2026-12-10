@@ -47,7 +47,6 @@ import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.primitives.ArgosyToggle
 import com.nendo.argosy.ui.primitives.ArgosyTrackSlider
-import com.nendo.argosy.ui.primitives.EnumValueControl
 import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.SegmentedControl
 import com.nendo.argosy.ui.primitives.StepperControl
@@ -326,14 +325,13 @@ private fun EditorCardValue(
             val value = card.display?.text()
                 ?: stringResource(card.options[card.selected.coerceIn(0, card.options.lastIndex)])
             if (showsAffordances) {
-                EnumValueControl(
-                    value = value,
+                StepperControl(
+                    display = value,
                     focused = focused,
-                    onPrev = { onStep(-1) },
-                    onNext = { onStep(1) },
-                    onOpen = onActivate,
-                    selectedIndex = card.selected,
-                    optionCount = card.options.size
+                    onDecrement = { onStep(-1) },
+                    onIncrement = { onStep(1) },
+                    numericValue = card.selected,
+                    modifier = Modifier.clickableNoFocus(onClick = onActivate)
                 )
             } else {
                 EditorValueText(value, focused)

@@ -59,7 +59,8 @@ import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.InstallMobile
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.CircularProgressIndicator
+import com.nendo.argosy.ui.primitives.ArgosyTextField
+import com.nendo.argosy.ui.primitives.BusyIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -118,7 +119,7 @@ import com.nendo.argosy.ui.components.withNavBarClearance
 import com.nendo.argosy.ui.components.ActiveFilterChipRow
 import com.nendo.argosy.ui.components.ActiveFilterChipUi
 import com.nendo.argosy.ui.components.AddToCollectionModal
-import com.nendo.argosy.ui.components.FooterHint
+import com.nendo.argosy.ui.components.HintCluster
 import androidx.compose.ui.text.style.TextAlign
 import com.nendo.argosy.ui.components.AlphabetSidebar
 import com.nendo.argosy.ui.components.Scrim
@@ -153,7 +154,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import com.nendo.argosy.ui.components.animateScrollToItemCentered
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Search
@@ -232,7 +232,7 @@ fun LibraryScreen(
     } else {
         defaultHeaderHeightPx
     }
-    val footerHeight = withNavBarClearance(Dimens.footerHeight)
+    val footerHeight = withNavBarClearance(0.dp)
     val footerHeightPx = with(density) { footerHeight.toPx() }.toInt()
 
     LaunchedEffect(uiState.games.size) {
@@ -381,7 +381,7 @@ fun LibraryScreen(
                             modifier = Modifier.fillMaxSize(),
                             contentAlignment = Alignment.Center
                         ) {
-                            CircularProgressIndicator(modifier = Modifier.size(Dimens.spacingXxl))
+                            BusyIndicator(modifier = Modifier.size(Dimens.spacingXxl))
                         }
                     }
                     uiState.isPlatformGrid -> {
@@ -555,7 +555,6 @@ fun LibraryScreen(
                     LibraryFooter(
                         focusedGame = uiState.focusedGame,
                         isViewingHidden = isViewingHidden,
-                        canSwitchPlatform = uiState.platforms.isNotEmpty(),
                         isSectionRailFocused = uiState.isSectionRailFocused,
                         quickNavigation = quickNavigation,
                         canJumpSection = uiState.sectionLabels.size > 1,
@@ -572,12 +571,6 @@ fun LibraryScreen(
                                     else viewModel.toggleFavorite(it.id)
                                 }
                                 InputButton.X -> viewModel.toggleFilterMenu()
-                                InputButton.LT_RT -> if (quickNavigation) {
-                                    viewModel.nextPlatform()
-                                } else {
-                                    viewModel.jumpToAdjacentSection(1)
-                                }
-                                InputButton.LB_RB -> viewModel.nextPlatform()
                                 InputButton.RIGHT_STICK_VERTICAL -> viewModel.jumpToAdjacentSection(1)
                                 InputButton.SELECT -> if (com.nendo.argosy.ui.dualscreen.selectSwapsRoles()) {
                                     com.nendo.argosy.DualScreenManagerHolder.instance?.swapRoles()
@@ -1232,7 +1225,6 @@ private fun LibraryPlatformGridFooter(
 private fun LibraryFooter(
     focusedGame: LibraryGameUi?,
     isViewingHidden: Boolean = false,
-    canSwitchPlatform: Boolean = false,
     isSectionRailFocused: Boolean = false,
     quickNavigation: Boolean = true,
     canJumpSection: Boolean = false,
@@ -1245,13 +1237,8 @@ private fun LibraryFooter(
         InputButton.B to stringResource(R.string.library_footer_hint_rail_back)
     )
     val hints = if (isSectionRailFocused) railHints else buildList {
-        if (canSwitchPlatform) {
-            val platformButtons = if (quickNavigation) InputButton.LT_RT else InputButton.LB_RB
-            add(platformButtons to stringResource(R.string.library_footer_hint_switch_platform))
-        }
-        if (canJumpSection) {
-            val sectionButton = if (quickNavigation) InputButton.RIGHT_STICK_VERTICAL else InputButton.LT_RT
-            add(sectionButton to stringResource(R.string.library_footer_hint_jump_section))
+        if (canJumpSection && quickNavigation) {
+            add(InputButton.RIGHT_STICK_VERTICAL to stringResource(R.string.library_footer_hint_jump_section))
         }
         add(
             InputButton.A to stringResource(
@@ -1351,7 +1338,7 @@ internal fun FilteredEmptyState(title: String, body: String, filterHint: String?
             )
             if (filterHint != null) {
                 Spacer(modifier = Modifier.height(Dimens.spacingMd))
-                FooterHint(button = InputButton.X, action = filterHint)
+                HintCluster(hints = listOf(InputButton.X to filterHint))
             }
         }
     }
@@ -1492,14 +1479,17 @@ internal fun FilterMenuOverlay(
             }
 
             if (isSearchCategory) {
-                FilterSearchField(
-                    query = searchQuery,
-                    isFocused = uiState.isFilterSearchFieldFocused,
-                    focusRequester = searchFieldFocus,
-                    onQueryChange = onSearchQueryChange,
-                    onFieldFocused = onSearchFieldFocused,
-                    onTap = onSearchFieldTap
-                )
+                ControllerKeyboardTapTarget(onTap = onSearchFieldTap, modifier = Modifier.fillMaxWidth()) {
+                    ArgosyTextField(
+                        value = searchQuery,
+                        onValueChange = onSearchQueryChange,
+                        focused = uiState.isFilterSearchFieldFocused,
+                        placeholder = stringResource(R.string.library_filter_search_placeholder),
+                        leadingIcon = Icons.Default.Search,
+                        focusRequester = searchFieldFocus,
+                        onFocusChanged = { if (it.isFocused) onSearchFieldFocused() }
+                    )
+                }
 
                 if (options.isNotEmpty()) {
                     Text(
@@ -1587,67 +1577,6 @@ internal fun FilterMenuOverlay(
                         },
                         InputButton.B to stringResource(R.string.library_filter_hint_close_options)
                     )
-                }
-            )
-        }
-    }
-}
-
-@Composable
-private fun FilterSearchField(
-    query: String,
-    isFocused: Boolean,
-    focusRequester: FocusRequester,
-    onQueryChange: (String) -> Unit,
-    onFieldFocused: () -> Unit,
-    onTap: () -> Unit
-) {
-    val focusAccent = LocalArgosyTheme.current.accent
-    ControllerKeyboardTapTarget(onTap = onTap, modifier = Modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(Dimens.radiusControl))
-                .background(
-                    if (isFocused) focusAccent.copy(alpha = 0.15f)
-                        .compositeOver(MaterialTheme.colorScheme.surfaceVariant)
-                    else MaterialTheme.colorScheme.surfaceVariant
-                )
-                .padding(Dimens.spacingMd),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
-        ) {
-            Icon(
-                imageVector = Icons.Default.Search,
-                contentDescription = null,
-                tint = if (isFocused) LocalArgosyTheme.current.focusLabel
-                       else MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(Dimens.iconSm)
-            )
-            BasicTextField(
-                value = query,
-                onValueChange = onQueryChange,
-                modifier = Modifier
-                    .weight(1f)
-                    .focusRequester(focusRequester)
-                    .onFocusChanged { if (it.isFocused) onFieldFocused() },
-                textStyle = TextStyle(
-                    color = MaterialTheme.colorScheme.onSurface,
-                    fontSize = MaterialTheme.typography.bodyMedium.fontSize
-                ),
-                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                singleLine = true,
-                decorationBox = { innerTextField ->
-                    Box {
-                        if (query.isEmpty()) {
-                            Text(
-                                text = stringResource(R.string.library_filter_search_placeholder),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                            )
-                        }
-                        innerTextField()
-                    }
                 }
             )
         }

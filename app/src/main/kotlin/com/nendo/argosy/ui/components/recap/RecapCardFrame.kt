@@ -29,12 +29,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.nendo.argosy.ui.primitives.GlassPanel
+import com.nendo.argosy.ui.primitives.OverlayPanel
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
-import com.nendo.argosy.ui.util.verticalEdgeFade
+import com.nendo.argosy.ui.util.scrollEdgeFade
 import kotlinx.coroutines.flow.collectLatest
 
 @Composable
@@ -47,7 +47,7 @@ internal fun RecapCardFrame(
 ) {
     val scrollState = rememberScrollState()
     RecapBodyScrollEffect(scrollState, cursor)
-    GlassPanel(
+    OverlayPanel(
         modifier = Modifier
             .padding(Dimens.spacingLg)
             .widthIn(max = maxWidth)
@@ -68,10 +68,10 @@ internal fun RecapCardFrame(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f, fill = false)
-                    .verticalEdgeFade(
+                    .scrollEdgeFade(
                         scrollState,
-                        fadeHeight = ComponentDefaults.UnlockRecap.bodyFadeHeightDp.dp,
-                        top = false
+                        length = ComponentDefaults.UnlockRecap.bodyFadeHeightDp.dp,
+                        start = false
                     )
                     .verticalScroll(scrollState),
                 content = body

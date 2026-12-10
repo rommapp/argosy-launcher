@@ -78,16 +78,6 @@ internal class ThemeSoundsSectionInput(
                 viewModel.adjustSoundVolume(direction)
                 return InputResult.HANDLED
             }
-            ThemeSoundsItem.UiSoundsToggle -> {
-                val target = direction > 0
-                if (target == state.sounds.enabled) return InputResult.handled(SoundType.SILENT)
-                viewModel.setSoundEnabled(target)
-                if (target) {
-                    viewModel.soundManager.setEnabled(true)
-                    viewModel.soundManager.playSound(SoundType.TOGGLE)
-                }
-                return InputResult.toggled(target, SoundType.SILENT)
-            }
             else -> {}
         }
         return InputResult.UNHANDLED

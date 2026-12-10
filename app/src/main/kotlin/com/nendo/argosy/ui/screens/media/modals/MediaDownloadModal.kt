@@ -44,7 +44,7 @@ import com.nendo.argosy.ui.components.FocusedScroll
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.ModalInputEffect
-import com.nendo.argosy.ui.primitives.ModalScaffold
+import com.nendo.argosy.ui.primitives.Overlay
 import com.nendo.argosy.ui.screens.media.MediaDownloadOption
 import com.nendo.argosy.ui.screens.media.MediaDownloadPrompt
 import com.nendo.argosy.ui.screens.media.MediaDownloadStep
@@ -160,10 +160,10 @@ fun MediaDownloadModalContent(
 
     val screenHeight = LocalConfiguration.current.screenHeightDp.dp
 
-    ModalScaffold(visible = true, onDismiss = onDismiss, modifier = modifier) {
+    Overlay(visible = true, onDismiss = onDismiss, modifier = modifier) {
         Column(
             modifier = Modifier
-                .heightIn(max = screenHeight - (Dimens.footerHeight + Dimens.spacingLg) * 2)
+                .heightIn(max = screenHeight - Dimens.spacingLg * 2)
                 .padding(Dimens.spacingLg)
         ) {
             Text(

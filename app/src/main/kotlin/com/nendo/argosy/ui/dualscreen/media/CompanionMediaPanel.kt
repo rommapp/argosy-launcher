@@ -50,6 +50,7 @@ import com.nendo.argosy.ui.screens.media.components.MediaProgressBar
 import com.nendo.argosy.ui.screens.media.components.MediaSeasonTabs
 import com.nendo.argosy.ui.screens.media.episodeLabel
 import com.nendo.argosy.ui.screens.media.runtimeLabel
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.backdrop.BackdropRole
@@ -171,13 +172,25 @@ private fun TitleBody(state: CompanionMediaState, bottomInset: Dp, onTitleTapped
             }
         }
         if (state.cast.isNotEmpty()) {
-            item(key = "cast-header") { SectionHeader(stringResource(R.string.dual_media_cast_header)) }
+            item(key = "cast-header") {
+                GroupHeader(
+                    title = stringResource(R.string.dual_media_cast_header),
+                    modifier = Modifier.mediaPanelHeaderPadding(),
+                    inset = false
+                )
+            }
             item(key = "cast") {
                 MediaCastRail(cast = state.cast, focusedIndex = 0, isSectionFocused = false, onSelect = {})
             }
         }
         if (state.related.isNotEmpty()) {
-            item(key = "related-header") { SectionHeader(stringResource(R.string.dual_media_related_header)) }
+            item(key = "related-header") {
+                GroupHeader(
+                    title = stringResource(R.string.dual_media_related_header),
+                    modifier = Modifier.mediaPanelHeaderPadding(),
+                    inset = false
+                )
+            }
             items(items = state.related, key = { it.itemId }) { title ->
                 MediaEpisodeRow(
                     episode = title,
@@ -191,22 +204,12 @@ private fun TitleBody(state: CompanionMediaState, bottomInset: Dp, onTitleTapped
     }
 }
 
-@Composable
-private fun SectionHeader(label: String) {
-    Text(
-        text = label,
-        style = MaterialTheme.typography.labelLarge,
-        color = LocalArgosyTheme.current.textSecondary,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.padding(
-            start = Dimens.spacingLg,
-            end = Dimens.spacingLg,
-            top = Dimens.spacingSm,
-            bottom = Dimens.spacingXs
-        )
-    )
-}
+private fun Modifier.mediaPanelHeaderPadding(): Modifier = padding(
+    start = Dimens.spacingLg,
+    end = Dimens.spacingLg,
+    top = Dimens.spacingSm,
+    bottom = Dimens.spacingXs
+)
 
 @Composable
 private fun NowPlayingHero(

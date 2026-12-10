@@ -35,7 +35,6 @@ fun GameNativeFoldersModal(
         subtitle = stringResource(R.string.settings_gamenative_folders_subtitle),
         baseWidth = Dimens.modalWidthXl,
         onDismiss = onDismiss,
-        inlineFooterHints = true,
         footerHints = listOf(
             InputButton.DPAD_HORIZONTAL to stringResource(R.string.settings_gamenative_folders_hint_set),
             InputButton.A to stringResource(R.string.settings_gamenative_folders_hint_select),

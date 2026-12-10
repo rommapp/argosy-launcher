@@ -49,7 +49,8 @@ import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.LocalGamepadInputHandler
 import com.nendo.argosy.ui.input.ModalInputEffect
-import com.nendo.argosy.ui.primitives.GlassPanel
+import com.nendo.argosy.ui.primitives.OverlayBackdrop
+import com.nendo.argosy.ui.primitives.OverlayPanel
 import com.nendo.argosy.ui.primitives.InputGlyph
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
@@ -179,14 +180,13 @@ fun DirectionRingModal(
                     scaleOut(targetScale = 0.96f, animationSpec = tween(duration, easing = Motion.argosyEase))
             ),
         ) {
-            ModalBackdrop(
-                color = Color.Black.copy(alpha = 0.55f),
+            OverlayBackdrop(
                 onDismiss = onDismiss,
                 modifier = modifier,
                 contentPadding = PaddingValues(bottom = gripReserveBottomInset()),
             ) {
                 Box(modifier = Modifier.clickableNoFocus { }) {
-                    GlassPanel {
+                    OverlayPanel {
                         Column(
                             modifier = Modifier.padding(Dimens.spacingLg),
                             horizontalAlignment = Alignment.CenterHorizontally,
@@ -202,24 +202,6 @@ fun DirectionRingModal(
                                 onAngleChange = { workingAngle = it },
                                 onCommit = { currentOnCommit(it) },
                             )
-                            Spacer(Modifier.height(Dimens.spacingMd))
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd),
-                            ) {
-                                RingHint(
-                                    InputButton.DPAD,
-                                    stringResource(R.string.ui_direction_ring_rotate)
-                                )
-                                RingHint(
-                                    InputButton.A,
-                                    stringResource(R.string.ui_direction_ring_set)
-                                )
-                                RingHint(
-                                    InputButton.B,
-                                    stringResource(R.string.ui_direction_ring_cancel)
-                                )
-                            }
                         }
                     }
                 }
@@ -279,19 +261,6 @@ private fun DirectionRing(
             text = "${angle.roundToInt().mod(360)}$DEGREE_SIGN",
             style = MaterialTheme.typography.titleSmall,
             color = theme.textSecondary,
-        )
-    }
-}
-
-@Composable
-private fun RingHint(button: InputButton, label: String) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        InputGlyph(button = button, size = Dimens.iconSm)
-        Spacer(Modifier.width(Dimens.spacingXs))
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodySmall,
-            color = LocalArgosyTheme.current.textSecondary,
         )
     }
 }

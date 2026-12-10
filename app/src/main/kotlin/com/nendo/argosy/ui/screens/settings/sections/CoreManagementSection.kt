@@ -20,7 +20,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Sync
-import androidx.compose.material3.CircularProgressIndicator
+import com.nendo.argosy.ui.primitives.BusyIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -402,10 +402,9 @@ private fun CoreChipContent(
     ) {
         when {
             isDownloading -> {
-                CircularProgressIndicator(
+                BusyIndicator(
                     modifier = Modifier.size(14.dp),
-                    color = textColor,
-                    strokeWidth = 2.dp
+                    tint = textColor
                 )
             }
             core.isActive -> {

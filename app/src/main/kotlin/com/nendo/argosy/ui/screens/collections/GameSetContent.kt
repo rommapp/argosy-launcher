@@ -124,7 +124,7 @@ private fun GameSetPopulated(
     val sidebarWidth = if (showSidebar) AlphabetSidebarWidth else 0.dp
     val reduced = reducedMotion()
     val density = LocalDensity.current
-    val bottomInset = withNavBarClearance(Dimens.footerHeight)
+    val bottomInset = withNavBarClearance(0.dp)
     val bottomInsetPx = with(density) { bottomInset.toPx() }.toInt()
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {

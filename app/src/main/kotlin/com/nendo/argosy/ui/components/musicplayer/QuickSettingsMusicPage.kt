@@ -17,7 +17,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.QueueMusic
@@ -27,7 +26,6 @@ import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -41,14 +39,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -68,14 +63,17 @@ import com.nendo.argosy.ui.components.nowplaying.displayTitle
 import com.nendo.argosy.ui.components.quickPercentLabel
 import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.primitives.FocusIndicators
-import com.nendo.argosy.ui.primitives.PanelSectionHeader
+import com.nendo.argosy.ui.primitives.ArgosyTextField
+import com.nendo.argosy.ui.primitives.BusyIndicator
+import com.nendo.argosy.ui.primitives.GroupHeader
+import com.nendo.argosy.ui.components.quickPanelHeaderPadding
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.util.clickableNoFocus
-import com.nendo.argosy.ui.util.verticalEdgeFade
+import com.nendo.argosy.ui.util.scrollEdgeFade
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.isActive
@@ -348,7 +346,7 @@ private fun TrackList(
     }
     val showGame = remember(tracks) { tracks.mapTo(HashSet()) { it.gameTitle }.size > 1 }
     Column(modifier = modifier.fillMaxWidth()) {
-        PanelSectionHeader(
+        GroupHeader(
             title = stringResource(
                 R.string.ui_quick_settings_music_up_next,
                 stringResource(
@@ -357,19 +355,16 @@ private fun TrackList(
                     state.playback.count
                 )
             ),
-            modifier = Modifier.padding(
-                start = Dimens.spacingMd,
-                end = Dimens.spacingMd,
-                top = Dimens.spacingMd,
-                bottom = Dimens.spacingXs
-            )
+            modifier = Modifier.quickPanelHeaderPadding(),
+            ruled = true,
+            inset = false
         )
         LazyColumn(
             state = listState,
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
-                .verticalEdgeFade(listState, fadeHeight = Dimens.spacingLg)
+                .scrollEdgeFade(listState, length = Dimens.spacingLg)
         ) {
             itemsIndexed(tracks, key = { position, track -> "$position:${track.id}" }) { position, track ->
                 TrackRow(
@@ -604,18 +599,20 @@ private fun MusicBrowseList(
 
     Column(modifier = Modifier.fillMaxSize()) {
         BrowseHeader(kind = browse.kind, onBack = { viewModel.closeBrowse() })
-        MusicSearchField(
-            query = browse.query,
+        ArgosyTextField(
+            value = browse.query,
+            onValueChange = { viewModel.updateQuery(it) },
+            modifier = Modifier.padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingXs),
+            focused = browse.isSearchFocused,
             placeholder = stringResource(
                 when (browse.kind) {
                     MusicBrowseKind.PLAYLISTS -> R.string.ui_quick_settings_music_search_playlists
                     MusicBrowseKind.SOUNDTRACKS -> R.string.ui_quick_settings_music_search_soundtracks
                 }
             ),
-            isFocused = browse.isSearchFocused,
+            leadingIcon = Icons.Default.Search,
             focusRequester = focusRequester,
-            onQueryChange = { viewModel.updateQuery(it) },
-            onTap = { viewModel.focusSearch() }
+            onFocusChanged = { if (it.isFocused) viewModel.focusSearch() }
         )
         browse.notice?.let { notice ->
             val isSignIn = notice == MusicBrowseNotice.SIGN_IN_FOR_PLAYLISTS
@@ -639,7 +636,7 @@ private fun MusicBrowseList(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
                 ) {
-                    CircularProgressIndicator(modifier = Modifier.size(Dimens.iconLg))
+                    BusyIndicator(modifier = Modifier.size(Dimens.iconLg))
                 }
                 browse.status == MusicBrowseStatus.FAILED -> Column(
                     modifier = Modifier.fillMaxWidth().padding(top = Dimens.spacingSm)
@@ -682,7 +679,7 @@ private fun MusicBrowseList(
                                     .padding(Dimens.spacingSm),
                                 contentAlignment = Alignment.Center
                             ) {
-                                CircularProgressIndicator(modifier = Modifier.size(Dimens.iconMd))
+                                BusyIndicator(modifier = Modifier.size(Dimens.iconMd))
                             }
                         }
                     }
@@ -751,60 +748,6 @@ private fun BrowseHeader(kind: MusicBrowseKind, onBack: () -> Unit) {
 }
 
 @Composable
-private fun MusicSearchField(
-    query: String,
-    placeholder: String,
-    isFocused: Boolean,
-    focusRequester: FocusRequester,
-    onQueryChange: (String) -> Unit,
-    onTap: () -> Unit
-) {
-    val theme = LocalArgosyTheme.current
-    val shape = RoundedCornerShape(Dimens.radiusControl)
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingXs)
-            .clip(shape)
-            .background(theme.surfaceRaised)
-            .argosyFocusIndicators(focused = isFocused, indicators = FocusIndicators.ListRow, shape = shape)
-            .clickableNoFocus(onClick = onTap)
-            .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            imageVector = Icons.Default.Search,
-            contentDescription = null,
-            tint = if (isFocused) theme.accentInk else theme.textSecondary,
-            modifier = Modifier.size(Dimens.iconSm)
-        )
-        Spacer(modifier = Modifier.width(Dimens.spacingSm))
-        Box(modifier = Modifier.weight(1f)) {
-            if (query.isEmpty()) {
-                Text(
-                    text = placeholder,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = theme.textSecondary
-                )
-            }
-            BasicTextField(
-                value = query,
-                onValueChange = onQueryChange,
-                textStyle = TextStyle(
-                    color = theme.textPrimary,
-                    fontSize = MaterialTheme.typography.bodyMedium.fontSize
-                ),
-                cursorBrush = SolidColor(theme.accent),
-                singleLine = true,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .focusRequester(focusRequester)
-            )
-        }
-    }
-}
-
-@Composable
 private fun BrowseRow(
     row: MusicBrowseRowUi,
     isFocused: Boolean,
@@ -868,7 +811,7 @@ private fun BrowseRow(
                 }
             }
             when {
-                isPending -> CircularProgressIndicator(modifier = Modifier.size(Dimens.iconSm))
+                isPending -> BusyIndicator(modifier = Modifier.size(Dimens.iconSm))
                 isActive -> Icon(
                     imageVector = Icons.Default.GraphicEq,
                     contentDescription = stringResource(R.string.ui_quick_settings_music_now_playing),

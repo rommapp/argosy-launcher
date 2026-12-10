@@ -89,7 +89,7 @@ fun MediaDetailMenu(
     LazyColumn(
         state = listState,
         modifier = modifier.fillMaxHeight(),
-        contentPadding = PaddingValues(bottom = Dimens.footerHeight + Dimens.spacingXl),
+        contentPadding = PaddingValues(bottom = Dimens.spacingXl),
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs),
         horizontalAlignment = if (isCompact) Alignment.CenterHorizontally else Alignment.Start
     ) {

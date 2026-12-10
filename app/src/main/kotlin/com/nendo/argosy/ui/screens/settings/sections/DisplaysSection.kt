@@ -39,6 +39,7 @@ import com.nendo.argosy.ui.screens.settings.components.SectionPaneLayout
 import com.nendo.argosy.ui.screens.settings.screenRole
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.screens.settings.search.SearchableSetting
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 
@@ -355,7 +356,11 @@ fun DisplaysSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
     ) { item ->
         when (item) {
-            is DisplaysItem.Header -> DisplaysSectionHeader(stringResource(item.titleRes))
+            is DisplaysItem.Header -> GroupHeader(
+                title = stringResource(item.titleRes),
+                modifier = Modifier.padding(vertical = Dimens.spacingXs),
+                inset = false
+            )
             is DisplaysItem.SectionSpacer -> Spacer(modifier = Modifier.height(Dimens.spacingMd))
 
             is DisplaysItem.ScreenDimmer -> SwitchPreference(
@@ -520,12 +525,3 @@ fun DisplaysSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
     }
 }
 
-@Composable
-private fun DisplaysSectionHeader(title: String) {
-    Text(
-        text = title.uppercase(),
-        style = MaterialTheme.typography.labelMedium,
-        color = LocalArgosyTheme.current.accentInk,
-        modifier = Modifier.padding(vertical = Dimens.spacingXs)
-    )
-}

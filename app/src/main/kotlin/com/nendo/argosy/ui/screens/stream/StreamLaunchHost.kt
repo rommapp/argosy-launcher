@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.CircularProgressIndicator
+import com.nendo.argosy.ui.primitives.BusyIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,9 +25,9 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.input.ModalInputEffect
-import com.nendo.argosy.ui.primitives.EnumValueControl
+import com.nendo.argosy.ui.primitives.StepperControl
 import com.nendo.argosy.ui.primitives.ModalActionButton
-import com.nendo.argosy.ui.primitives.ModalScaffold
+import com.nendo.argosy.ui.primitives.Overlay
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.util.clickableNoFocus
@@ -38,7 +38,7 @@ fun StreamLaunchHost(controller: StreamLaunchController) {
     val handler = remember(controller) { controller.inputHandler() }
     val current = state
     ModalInputEffect(active = current != null, handler = handler)
-    ModalScaffold(
+    Overlay(
         visible = current != null,
         onDismiss = { if (current?.step != StreamLaunchStep.Starting) controller.dismiss() },
         maxWidth = Dimens.modalWidthLg
@@ -146,18 +146,17 @@ private fun PickerRow(
             color = if (focused) theme.accentInk else theme.textPrimary,
             modifier = Modifier.weight(1f)
         )
-        EnumValueControl(
-            value = value,
+        StepperControl(
+            display = value,
             focused = focused,
-            onPrev = {
+            onDecrement = {
                 onFocus()
                 onCycle(-1)
             },
-            onNext = {
+            onIncrement = {
                 onFocus()
                 onCycle(1)
-            },
-            onOpen = onFocus
+            }
         )
     }
 }
@@ -210,11 +209,7 @@ private fun optionLabel(option: StreamOptionUi, freshStart: Boolean): String {
 private fun Progress(label: String) {
     val theme = LocalArgosyTheme.current
     Row(verticalAlignment = Alignment.CenterVertically) {
-        CircularProgressIndicator(
-            modifier = Modifier.size(Dimens.iconSm),
-            strokeWidth = Dimens.borderMedium,
-            color = theme.accent
-        )
+        BusyIndicator(modifier = Modifier.size(Dimens.iconSm))
         Spacer(Modifier.width(Dimens.spacingSm))
         Text(text = label, style = MaterialTheme.typography.bodyMedium, color = theme.textSecondary)
     }

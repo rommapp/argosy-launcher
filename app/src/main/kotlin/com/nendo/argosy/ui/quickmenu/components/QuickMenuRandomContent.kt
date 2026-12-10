@@ -55,7 +55,7 @@ import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.primitives.actionButtonLabelColor
 import com.nendo.argosy.ui.primitives.ArgosyToggle
-import com.nendo.argosy.ui.primitives.EnumValueControl
+import com.nendo.argosy.ui.primitives.StepperControl
 import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.quickmenu.QuickMenuFormFactor
@@ -360,14 +360,12 @@ private class RandomControls(
                 onTap = { onStop(RandomStop.PLATFORM) },
                 modifier = modifier
             ) {
-                EnumValueControl(
-                    value = random.platformName ?: stringResource(R.string.ui_quick_menu_random_platform_all),
+                StepperControl(
+                    display = random.platformName ?: stringResource(R.string.ui_quick_menu_random_platform_all),
                     focused = focused(RandomStop.PLATFORM),
-                    onPrev = { onCyclePlatform(-1) },
-                    onNext = { onCyclePlatform(1) },
-                    onOpen = { onStop(RandomStop.PLATFORM) },
-                    selectedIndex = random.platformIndex,
-                    optionCount = random.platforms.size + 1
+                    onDecrement = { onCyclePlatform(-1) },
+                    onIncrement = { onCyclePlatform(1) },
+                    numericValue = random.platformIndex
                 )
             }
         }

@@ -186,7 +186,7 @@ fun GameDetailMenu(
 
     LazyColumn(
         state = listState,
-        contentPadding = PaddingValues(bottom = Dimens.footerClearance),
+        contentPadding = PaddingValues(bottom = Dimens.spacingMd),
         modifier = modifier
             .fillMaxHeight()
             .padding(end = if (isCompact) Dimens.spacingXs else Dimens.spacingMd),

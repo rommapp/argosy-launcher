@@ -43,8 +43,12 @@ import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.ModalInputEffect
+import com.nendo.argosy.ui.primitives.ArgosyRow
 import com.nendo.argosy.ui.primitives.FocusIndicators
-import com.nendo.argosy.ui.primitives.GlassPanel
+import com.nendo.argosy.ui.primitives.RowText
+import com.nendo.argosy.ui.primitives.RowValue
+import com.nendo.argosy.ui.primitives.OverlayBackdrop
+import com.nendo.argosy.ui.primitives.OverlayPanel
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.theme.CanvasPopup
 import com.nendo.argosy.ui.theme.Dimens
@@ -83,24 +87,14 @@ fun MultiSelectPreference(
         }
     }
 
-    Row(
-        modifier = preferenceModifier(isFocused, onClick = { pickerVisible = true }),
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd),
-        verticalAlignment = Alignment.CenterVertically
+    ArgosyRow(
+        focused = isFocused,
+        restFill = true,
+        minHeight = Dimens.settingsItemMinHeight,
+        onClick = { pickerVisible = true }
     ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleMedium,
-            color = preferenceContentColor(isFocused),
-            modifier = Modifier.weight(1f)
-        )
-        Text(
-            text = value,
-            style = MaterialTheme.typography.bodyMedium,
-            color = if (isFocused) preferenceContentColor(true) else LocalArgosyTheme.current.accentInk,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
+        RowText(label = title, focused = isFocused, modifier = Modifier.weight(1f))
+        RowValue(text = value, focused = isFocused, chosen = true, onOpen = { pickerVisible = true })
     }
 
     MultiSelectPickerModal(
@@ -186,8 +180,7 @@ private fun MultiSelectPickerModal(
             enter = fadeIn(animationSpec = tween(duration, easing = Motion.argosyEase)),
             exit = fadeOut(animationSpec = tween(duration, easing = Motion.argosyEase))
         ) {
-            ModalBackdrop(
-                color = Color.Black.copy(alpha = MODAL_SCRIM_ALPHA),
+            OverlayBackdrop(
                 onDismiss = onDismiss,
                 contentPadding = PaddingValues(bottom = gripReserveBottomInset())
             ) {
@@ -197,7 +190,7 @@ private fun MultiSelectPickerModal(
                         .heightIn(max = maxHeight * MODAL_MAX_HEIGHT_SHARE)
                         .clickableNoFocus { }
                 ) {
-                    GlassPanel {
+                    OverlayPanel {
                         Column(modifier = Modifier.padding(Dimens.spacingLg)) {
                             Text(
                                 text = title,

@@ -60,6 +60,7 @@ import com.nendo.argosy.ui.theme.SurfaceRole
 import com.nendo.argosy.ui.theme.generated.ColorTokens
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.forOverlay
+import com.nendo.argosy.ui.theme.overlayPanelPaint
 import com.nendo.argosy.ui.theme.surfaceDim
 import com.nendo.argosy.ui.theme.surfacePaint
 import com.nendo.argosy.ui.theme.surfaceScrim
@@ -81,7 +82,10 @@ fun rememberFrostedBackdrop(): FrostedBackdrop {
     val source = rememberGraphicsLayer()
     val blurred = rememberGraphicsLayer()
     val radius = with(LocalDensity.current) {
-        glassSampleRadius(Motion.blurRadiusDrawer.toPx(), ComponentDefaults.SurfaceMaterial.glassSampleDownscale)
+        glassSampleRadius(
+            ComponentDefaults.Overlay.panelBlurDp.dp.toPx(),
+            ComponentDefaults.SurfaceMaterial.glassSampleDownscale
+        )
     }
     blurred.renderEffect = remember(radius) { BlurEffect(radius, radius, TileMode.Clamp) }
     return remember(source, blurred) { FrostedBackdrop(source, blurred) }
@@ -243,9 +247,7 @@ fun Scrim(
     content: @Composable BoxScope.() -> Unit
 ) {
     val shade = color.compositeOver(LocalBackdropShade.current)
-    val presence = LocalModalPresence.current
-    val opensOverModal = remember(presence) { presence?.isModalShown() == true }
-    val materials = LocalSurfaceMaterials.current.forOverlay(opensOverModal)
+    val materials = LocalSurfaceMaterials.current.forOverlay(opensOverModal())
     Box(modifier = modifier.background(color).marksGlass(false), contentAlignment = contentAlignment) {
         CompositionLocalProvider(
             LocalBackdropShade provides shade,
@@ -253,6 +255,44 @@ fun Scrim(
         ) { content() }
     }
 }
+
+/**
+ * Whether a modal was already on screen when the calling overlay first composed. Read it before
+ * the overlay marks its own presence.
+ */
+@Composable
+fun opensOverModal(): Boolean {
+    val presence = LocalModalPresence.current
+    return remember(presence) { presence?.isModalShown() == true }
+}
+
+@Composable
+fun overlayPanelColor(): Color = if (LocalArgosyTheme.current.isDark) {
+    ColorTokens.Domain.OverlayPanel.dark
+} else {
+    ColorTokens.Domain.OverlayPanel.light
+}
+
+/**
+ * Paints this element as an overlay panel of [shape]: dark glass over the blurred backdrop, with
+ * the fallbacks of [overlayPanelPaint]. [shade] is the dimming drawn over the sample, which for a
+ * panel inside an overlay leaves out that overlay's own dim.
+ */
+@Composable
+fun Modifier.overlayPanel(
+    shape: Shape,
+    opensOverModal: Boolean = false,
+    shade: Color = LocalBackdropShade.current
+): Modifier = paintSurface(
+    overlayPanelPaint(
+        base = overlayPanelColor(),
+        canBlur = Build.VERSION.SDK_INT >= ComponentDefaults.SurfaceMaterial.glassMinSdk,
+        opensOverModal = opensOverModal
+    ),
+    shape,
+    mask = null,
+    shade = shade
+)
 
 @Composable
 fun Modifier.frostedSurface(

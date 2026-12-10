@@ -2,19 +2,14 @@ package com.nendo.argosy.ui.primitives
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,19 +25,26 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.core.input.SoundType
+import com.nendo.argosy.ui.components.Modal
+import com.nendo.argosy.ui.components.overlayPanelColor
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.ModalInputEffect
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.focusLabelFor
-import com.nendo.argosy.ui.theme.generated.ColorTokens
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.util.clickableNoFocus
 
-/** V2 warning/confirm modal: symmetric fill-less bases, focus is the fill, red marks danger. */
+/**
+ * The confirm modal. Cancel is index 0 of [focusedIndex] and the confirm button is rightmost; a
+ * [destructive] confirm is red and takes a red focus fill.
+ */
 @Composable
 fun ArgosyConfirmModal(
     title: String,
@@ -61,53 +63,43 @@ fun ArgosyConfirmModal(
 ) {
     val theme = LocalArgosyTheme.current
     val confirmIndex = if (neutralLabel != null) 2 else 1
-    ModalScaffold(visible = visible, onDismiss = if (working == null) onDismiss else ({}), modifier = modifier) {
-        Column(modifier = Modifier.padding(Dimens.spacingLg)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                color = theme.textPrimary,
-            )
-            Spacer(Modifier.height(Dimens.spacingSm))
-            Text(
-                text = message,
-                style = MaterialTheme.typography.bodyMedium,
-                color = theme.textSecondary,
-            )
-            Spacer(Modifier.height(Dimens.spacingLg))
+    val confirmTint = if (destructive) theme.statusCritical else theme.accent
+    Modal(
+        title = title,
+        modifier = modifier,
+        visible = visible,
+        onDismiss = onDismiss.takeIf { working == null },
+        actions = {
             if (working != null) {
-                ConfirmWorkingRow(label = working, tint = if (destructive) theme.statusCritical else theme.accent)
+                ConfirmWorkingRow(label = working, tint = confirmTint)
             } else {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm, Alignment.End),
-                ) {
-                    ModalActionButton(
-                        label = cancelLabel,
-                        tint = theme.accent,
-                        restLabelColor = theme.textPrimary,
-                        focused = focusedIndex == 0,
-                        onClick = onDismiss,
-                    )
-                    if (neutralLabel != null) {
-                        ModalActionButton(
-                            label = neutralLabel,
-                            tint = theme.accent,
-                            restLabelColor = theme.textPrimary,
-                            focused = focusedIndex == 1,
-                            onClick = { onNeutral?.invoke() },
-                        )
-                    }
-                    ModalActionButton(
-                        label = confirmLabel,
-                        tint = if (destructive) LocalArgosyTheme.current.statusCritical else theme.accent,
-                        restLabelColor = if (destructive) LocalArgosyTheme.current.statusCritical else theme.textPrimary,
-                        focused = focusedIndex == confirmIndex,
-                        onClick = onConfirm,
+                ActionButton(
+                    label = cancelLabel,
+                    focused = focusedIndex == 0,
+                    onClick = onDismiss,
+                )
+                if (neutralLabel != null) {
+                    ActionButton(
+                        label = neutralLabel,
+                        focused = focusedIndex == 1,
+                        onClick = { onNeutral?.invoke() },
                     )
                 }
+                ActionButton(
+                    label = confirmLabel,
+                    focused = focusedIndex == confirmIndex,
+                    destructive = destructive,
+                    onClick = onConfirm,
+                )
             }
-        }
+        },
+    ) {
+        Text(
+            text = message,
+            style = LocalArgosyType.current.body,
+            color = theme.textSecondary,
+            modifier = Modifier.padding(horizontal = ComponentDefaults.Overlay.modalTitleInsetDp.dp),
+        )
     }
 }
 
@@ -120,10 +112,9 @@ private fun ConfirmWorkingRow(label: String, tint: Color) {
         horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm, Alignment.End),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        CircularProgressIndicator(
+        BusyIndicator(
             modifier = Modifier.size(Dimens.iconSm),
-            strokeWidth = Dimens.borderMedium,
-            color = tint,
+            tint = tint,
         )
         Text(
             text = label,
@@ -229,7 +220,6 @@ fun ArgosyConfirmModalHost(
     )
 }
 
-/** V2 modal action button: fill-less base, focus wash + tinted border, danger carried by tint. */
 @Composable
 internal fun ModalActionButton(
     label: String,
@@ -240,37 +230,13 @@ internal fun ModalActionButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
-    val theme = LocalArgosyTheme.current
-    val shape = RoundedCornerShape(Dimens.radiusControl)
-    val focusedBackground = tint.copy(alpha = 0.2f).compositeOver(theme.surfaceOverlay)
-    val background by animateColorAsState(
-        targetValue = if (focused) focusedBackground else theme.surfaceOverlay,
-        animationSpec = Motion.focusColorSpec,
-        label = "confirm-bg",
+    val critical = LocalArgosyTheme.current.statusCritical
+    ActionButton(
+        label = label,
+        onClick = onClick,
+        modifier = modifier,
+        focused = focused,
+        enabled = enabled,
+        destructive = tint == critical || restLabelColor == critical,
     )
-    val labelColor by animateColorAsState(
-        targetValue = when {
-            !enabled -> restLabelColor.copy(alpha = 0.4f)
-            focused -> theme.focusLabelFor(tint, focusedBackground)
-            else -> restLabelColor
-        },
-        animationSpec = Motion.focusColorSpec,
-        label = "confirm-label",
-    )
-    Box(
-        modifier = modifier
-            .heightIn(min = Dimens.buttonHeight)
-            .clip(shape)
-            .background(background)
-            .border(
-                width = Dimens.borderThin,
-                color = if (focused) tint else theme.hairlineLow,
-                shape = shape,
-            )
-            .clickableNoFocus(enabled = enabled, onClick = onClick)
-            .padding(horizontal = Dimens.buttonPaddingH, vertical = Dimens.buttonPaddingV),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(text = label, style = MaterialTheme.typography.titleSmall, color = labelColor, maxLines = 1)
-    }
 }

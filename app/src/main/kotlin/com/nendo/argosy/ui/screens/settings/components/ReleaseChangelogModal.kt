@@ -44,7 +44,7 @@ import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.LocalInputDispatcher
 import com.nendo.argosy.ui.primitives.FocusIndicators
-import com.nendo.argosy.ui.primitives.ModalScaffold
+import com.nendo.argosy.ui.primitives.Overlay
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.screens.settings.ChangelogRelease
@@ -53,7 +53,7 @@ import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.progressColor
 import com.nendo.argosy.ui.util.clickableNoFocus
-import com.nendo.argosy.ui.util.verticalEdgeFade
+import com.nendo.argosy.ui.util.scrollEdgeFade
 import kotlinx.coroutines.launch
 import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
@@ -179,7 +179,7 @@ fun ReleaseChangelogModal(
 
     com.nendo.argosy.ui.input.ModalInputEffect(active = state.visible, handler = inputHandler, inputDispatcher = inputDispatcher)
 
-    ModalScaffold(
+    Overlay(
         visible = state.visible,
         onDismiss = onDismiss,
         maxWidth = Dimens.modalWidthXl
@@ -209,7 +209,7 @@ fun ReleaseChangelogModal(
             ) {
                 LazyColumn(
                     state = listState,
-                    modifier = Modifier.verticalEdgeFade(listState, fadeHeight = Dimens.spacingMd),
+                    modifier = Modifier.scrollEdgeFade(listState, length =Dimens.spacingMd),
                     verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
                 ) {
                     itemsIndexed(state.releases, key = { _, release -> release.tag }) { index, release ->
@@ -246,7 +246,7 @@ fun ReleaseChangelogModal(
                         shape = paneShape
                     )
                     .clickableNoFocus { pane = ChangelogPane.LOG }
-                    .verticalEdgeFade(logScroll, fadeHeight = Dimens.spacingMd)
+                    .scrollEdgeFade(logScroll, length =Dimens.spacingMd)
                     .padding(Dimens.spacingMd)
                     .verticalScroll(logScroll)
             ) {

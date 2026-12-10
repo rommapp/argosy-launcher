@@ -103,6 +103,27 @@ fun surfacePaint(
     )
 }
 
+/**
+ * The paint for an overlay panel whose glass colour is [base]. It is glass in every material:
+ * [base] at the panel alpha over a blurred sample. A device that cannot blur, or a panel with no
+ * sample recorded, draws the near-opaque unblurred fill. A panel opened over a modal is opaque.
+ */
+fun overlayPanelPaint(base: Color, canBlur: Boolean, opensOverModal: Boolean): SurfacePaint {
+    if (opensOverModal) return SurfacePaint(base, samplesBackdrop = false)
+    val unblurred = base.copy(alpha = base.alpha * ComponentDefaults.Overlay.panelUnblurredFillAlpha)
+    if (!canBlur) return SurfacePaint(unblurred, samplesBackdrop = false)
+    return SurfacePaint(
+        fill = base.copy(alpha = base.alpha * ComponentDefaults.Overlay.panelFillAlpha),
+        samplesBackdrop = true,
+        unsampledFill = unblurred
+    )
+}
+
+fun overlayDim(isDark: Boolean, opensOverModal: Boolean): Color {
+    val alpha = if (opensOverModal) ComponentDefaults.Overlay.dimOverModalAlpha else ComponentDefaults.Overlay.dimAlpha
+    return (if (isDark) Color.Black else Color.White).copy(alpha = alpha)
+}
+
 fun surfaceScrim(materials: SurfaceMaterials, isDark: Boolean, nested: Boolean): Color {
     val alpha = when {
         nested && isDark -> Defaults.nestedScrimAlphaDark

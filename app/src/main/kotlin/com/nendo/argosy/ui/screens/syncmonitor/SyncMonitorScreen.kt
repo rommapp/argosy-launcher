@@ -117,7 +117,7 @@ fun SyncMonitorScreen(
                 LazyColumn(
                     state = listState,
                     modifier = Modifier.fillMaxWidth(),
-                    contentPadding = PaddingValues(bottom = withNavBarClearance(Dimens.footerHeight + Dimens.spacingLg)),
+                    contentPadding = PaddingValues(bottom = withNavBarClearance(Dimens.spacingLg)),
                     verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
                 ) {
                     itemsIndexed(

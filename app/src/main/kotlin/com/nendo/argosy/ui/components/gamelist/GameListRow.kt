@@ -24,7 +24,7 @@ import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
+import com.nendo.argosy.ui.primitives.ArgosyProgressBar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -370,11 +370,10 @@ internal fun DownloadStateMark(
     val primary = MaterialTheme.colorScheme.primary
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     when {
-        indicator.isDownloading || indicator.isExtracting -> CircularProgressIndicator(
-            progress = { indicator.progress.coerceIn(0f, 1f) },
-            modifier = size,
-            color = primary,
-            strokeWidth = Dimens.borderMedium
+        indicator.isDownloading || indicator.isExtracting -> ArgosyProgressBar(
+            progress = indicator.progress,
+            modifier = Modifier.width(Dimens.iconLg),
+            tint = primary
         )
         indicator.isPaused -> Icon(
             Icons.Default.PauseCircle,

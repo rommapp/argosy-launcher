@@ -33,7 +33,7 @@ import com.nendo.argosy.ui.screens.settings.PlayTimeScrub
 import com.nendo.argosy.ui.screens.settings.PlayTimeState
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
-import com.nendo.argosy.ui.screens.settings.components.SectionHeader
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.screens.settings.components.SectionPaneLayout
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.theme.Dimens
@@ -279,7 +279,7 @@ fun PlayTimeSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
         headerLock = true
     ) { item ->
         when (item) {
-            is PlayTimeItem.Header -> SectionHeader(stringResource(item.titleRes))
+            is PlayTimeItem.Header -> GroupHeader(stringResource(item.titleRes))
             is PlayTimeItem.SectionSpacer -> Spacer(modifier = Modifier.height(Dimens.spacingMd))
 
             PlayTimeItem.LoadingState -> PlayTimeMessageCard(

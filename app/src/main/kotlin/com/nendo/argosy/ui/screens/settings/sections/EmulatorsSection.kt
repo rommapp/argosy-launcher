@@ -159,7 +159,7 @@ fun EmulatorsSection(
         ) { item ->
                 when (item) {
                     is EmulatorsItem.SectionHeader ->
-                        com.nendo.argosy.ui.screens.settings.components.SectionHeader(
+                        com.nendo.argosy.ui.primitives.GroupHeader(
                             stringResource(item.titleRes)
                         )
 

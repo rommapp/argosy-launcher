@@ -42,7 +42,6 @@ import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.SoundFeedbackManager
 import com.nendo.argosy.ui.input.stepOption
-import com.nendo.argosy.ui.screens.settings.sections.input.toggleLeftRight
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -652,8 +651,6 @@ class QuickSettingsController(
                 stepLevel(snapshot.screenBrightness, delta, ::setScreenBrightness)
             QuickSettingsItem.SecondScreenBrightness ->
                 stepLevel(snapshot.secondaryBrightness ?: 0f, delta, ::setSecondaryBrightness)
-            QuickSettingsItem.SwapDisplays ->
-                toggleLeftRight(delta, snapshot.isRolesSwapped) { swapDisplays() }
             QuickSettingsItem.ScreenOrientation -> stepOption(
                 ScreenOrientationMode.entries,
                 snapshot.screenOrientation,
@@ -663,15 +660,7 @@ class QuickSettingsController(
             QuickSettingsItem.Led -> stepLed(snapshot, delta)
             QuickSettingsItem.SystemVolume ->
                 stepVolume(snapshot.systemVolume, delta)
-            QuickSettingsItem.UISounds ->
-                toggleLeftRight(delta, snapshot.soundEnabled, ::setSoundEnabled)
             QuickSettingsItem.Haptic -> stepHaptic(snapshot, delta)
-            QuickSettingsItem.SwapAB ->
-                toggleLeftRight(delta, snapshot.swapAB, ::setSwapAB)
-            QuickSettingsItem.SwapXY ->
-                toggleLeftRight(delta, snapshot.swapXY, ::setSwapXY)
-            QuickSettingsItem.SwapStartSelect ->
-                toggleLeftRight(delta, snapshot.swapStartSelect, ::setSwapStartSelect)
             QuickSettingsItem.Performance -> stepOption(
                 snapshot.performanceModes,
                 snapshot.performanceMode ?: PerformanceMode.BALANCED,
@@ -687,11 +676,7 @@ class QuickSettingsController(
                 stepOption(tuning.pickOrder, tuning.profileId ?: PerformanceProfile.STOCK_ID, delta, ::pickProfile)
             } ?: InputResult.UNHANDLED
             is QuickSettingsItem.CpuLimit, QuickSettingsItem.GpuLimit -> stepLimit(snapshot, item, delta)
-            QuickSettingsItem.AutoTuning ->
-                toggleLeftRight(delta, snapshot.tuning?.autoOn == true, ::setAuto)
             QuickSettingsItem.AutoTarget -> stepAutoTarget(snapshot, delta)
-            QuickSettingsItem.HudOverlay ->
-                toggleLeftRight(delta, snapshot.hudEnabled, ::setHudEnabled)
             else -> InputResult.UNHANDLED
         }
     }

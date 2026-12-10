@@ -43,8 +43,8 @@ import com.nendo.argosy.ui.components.playtime.ShareEntry
 import com.nendo.argosy.ui.components.playtime.SummaryFact
 import com.nendo.argosy.ui.components.playtime.buildShareSegments
 import com.nendo.argosy.ui.primitives.ActionButton
-import com.nendo.argosy.ui.primitives.GlassPanel
-import com.nendo.argosy.ui.primitives.RuledSectionHeader
+import com.nendo.argosy.ui.primitives.OverlayPanel
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
@@ -89,7 +89,7 @@ fun MonthlyRecapCard(
  */
 @Composable
 fun MonthlyRecapCompactCard(state: MonthlyRecapCardState, onClose: () -> Unit) {
-    GlassPanel(
+    OverlayPanel(
         modifier = Modifier
             .padding(Dimens.spacingLg)
             .widthIn(max = ComponentDefaults.UnlockRecap.cardMaxWidthDp.dp)
@@ -173,9 +173,11 @@ private fun DigestContent(digest: MonthlyDigest, cursor: RecapCursor, short: Boo
 @Composable
 private fun SectionHeading(title: String, trailing: String? = null) {
     Spacer(modifier = Modifier.height(Dimens.spacingLg))
-    RuledSectionHeader(
+    GroupHeader(
         title = title,
         modifier = Modifier.padding(horizontal = Dimens.spacingLg),
+        ruled = true,
+        inset = false,
         trailing = {
             if (trailing != null) {
                 Text(

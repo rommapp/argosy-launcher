@@ -2,7 +2,7 @@ package com.nendo.argosy.ui.screens.settings.components
 
 import androidx.compose.foundation.background
 import com.nendo.argosy.ui.util.clickableNoFocus
-import com.nendo.argosy.ui.util.verticalEdgeFade
+import com.nendo.argosy.ui.util.scrollEdgeFade
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -75,7 +75,7 @@ fun RegionPickerPopup(
             state = listState,
             modifier = Modifier
                 .heightIn(max = Dimens.headerHeightLg + Dimens.headerHeightLg + Dimens.iconSm)
-                .verticalEdgeFade(listState, fadeHeight = Dimens.spacingLg),
+                .scrollEdgeFade(listState, length =Dimens.spacingLg),
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
         ) {
             itemsIndexed(regions, key = { _, region -> region }) { index, region ->
@@ -147,7 +147,7 @@ fun RegionPriorityPopup(
             state = listState,
             modifier = Modifier
                 .heightIn(max = Dimens.headerHeightLg + Dimens.headerHeightLg + Dimens.iconSm)
-                .verticalEdgeFade(listState, fadeHeight = Dimens.spacingLg)
+                .scrollEdgeFade(listState, length =Dimens.spacingLg)
                 .dragReorderContainer(dragState),
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
         ) {

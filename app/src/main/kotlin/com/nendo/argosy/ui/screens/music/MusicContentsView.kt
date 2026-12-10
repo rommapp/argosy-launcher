@@ -315,7 +315,7 @@ private fun CoverPane(
             AlbumStepper(
                 contents = contents,
                 onSelectAlbum = onSelectAlbum,
-                modifier = Modifier.padding(bottom = withNavBarClearance(Dimens.footerHeight + Dimens.spacingMd))
+                modifier = Modifier.padding(bottom = withNavBarClearance(Dimens.spacingMd))
             )
         }
     }
@@ -385,7 +385,7 @@ private fun TrackList(
     onTrackOptions: (Int) -> Unit,
     onMoveTrack: (Int) -> Unit,
     onEndMove: () -> Unit,
-    bottomClearance: Dp = Dimens.footerHeight + Dimens.spacingLg
+    bottomClearance: Dp = Dimens.spacingLg
 ) {
     when {
         contents.tracksLoading -> MusicLoadingState()

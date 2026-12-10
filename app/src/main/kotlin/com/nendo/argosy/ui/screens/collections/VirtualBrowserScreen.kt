@@ -61,6 +61,8 @@ import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.animateScrollToItemCentered
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.components.keyboard.ControllerKeyboardSession
+import com.nendo.argosy.ui.components.keyboard.ControllerKeyboardTapTarget
+import com.nendo.argosy.ui.primitives.ArgosyTextField
 import com.nendo.argosy.ui.input.LocalInputDispatcher
 import com.nendo.argosy.ui.navigation.Screen
 import androidx.compose.ui.graphics.compositeOver
@@ -220,17 +222,12 @@ fun VirtualBrowserScreen(
                 } else {
                     emptyList()
                 }
-                val jumpHint = if (uiState.sectionLabels.size > 1) {
-                    listOf(InputButton.LT_RT to stringResource(R.string.collections_browser_hint_jump))
-                } else {
-                    emptyList()
-                }
                 val refreshHint = listOf(
                     InputButton.START to stringResource(
                         if (uiState.isRefreshing) R.string.collections_browser_hint_refreshing else R.string.collections_browser_hint_refresh
                     )
                 )
-                baseHints + pinHint + jumpHint + refreshHint
+                baseHints + pinHint + refreshHint
             }
             FooterHints(
                 hints = hints,
@@ -302,16 +299,16 @@ private fun VirtualBrowserHeader(
         Spacer(modifier = Modifier.width(Dimens.spacingSm))
 
         if (isSearchActive) {
-            CollectionSearchField(
-                query = searchQuery,
-                placeholder = stringResource(R.string.collections_browser_search_placeholder, title),
-                isFocused = isSearchStopFocused,
-                focusRequester = searchFieldFocus,
-                onQueryChange = onSearchChange,
-                onFieldFocused = onSearchFieldFocused,
-                onTap = onSearchOpen,
-                modifier = Modifier.weight(1f)
-            )
+            ControllerKeyboardTapTarget(onTap = onSearchOpen, modifier = Modifier.weight(1f)) {
+                ArgosyTextField(
+                    value = searchQuery,
+                    onValueChange = onSearchChange,
+                    focused = isSearchStopFocused,
+                    placeholder = stringResource(R.string.collections_browser_search_placeholder, title),
+                    focusRequester = searchFieldFocus,
+                    onFocusChanged = { if (it.isFocused) onSearchFieldFocused() }
+                )
+            }
             IconButton(onClick = onSearchClose) {
                 Icon(
                     Icons.Default.Close,

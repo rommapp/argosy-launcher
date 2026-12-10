@@ -147,8 +147,7 @@ fun GripControllerModal(
                 InputButton.B to stringResource(R.string.settings_grip_controller_hint_back)
             )
         },
-        inlineFooterHints = true,
-        onFooterHintClick = { button ->
+        onHintClick ={ button ->
             when (button) {
                 InputButton.A -> if (!capturing && onAddRow) capturing = true
                 InputButton.Y -> if (!capturing && !onAddRow) removeFocused()

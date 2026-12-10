@@ -75,8 +75,7 @@ fun ShortcutCaptureModal(
         footerHints = listOf(
             InputButton.B to stringResource(R.string.settings_navigation_shortcut_capture_hint_cancel)
         ),
-        inlineFooterHints = true,
-        onFooterHintClick = { button -> if (button == InputButton.B) onDismiss() }
+        onHintClick ={ button -> if (button == InputButton.B) onDismiss() }
     ) {
         ShortcutListeningRow(rejectedKey)
     }

@@ -41,7 +41,7 @@ import com.nendo.argosy.ui.primitives.ArgosyConfirmModalHost
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.ModalInputEffect
-import com.nendo.argosy.ui.primitives.ModalScaffold
+import com.nendo.argosy.ui.primitives.Overlay
 import com.nendo.argosy.ui.screens.gamedetail.components.OptionItem
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
@@ -111,7 +111,7 @@ fun MusicOptionsModalHost(
     val content = options?.takeIf { it.ownsInput } ?: return
     val theme = LocalArgosyTheme.current
     val picker = content.picker
-    ModalScaffold(visible = true, onDismiss = onDismiss) {
+    Overlay(visible = true, onDismiss = onDismiss) {
         Column(modifier = Modifier.padding(Dimens.spacingLg)) {
             Text(
                 text = if (picker != null) stringResource(R.string.music_library_playlists_title) else content.title,
@@ -173,7 +173,7 @@ fun MusicFilterModalHost(
 
     val content = filter ?: return
     val theme = LocalArgosyTheme.current
-    ModalScaffold(visible = true, onDismiss = onDismiss) {
+    Overlay(visible = true, onDismiss = onDismiss) {
         Column(modifier = Modifier.padding(Dimens.spacingLg)) {
             Text(
                 text = stringResource(R.string.music_library_filter_title),

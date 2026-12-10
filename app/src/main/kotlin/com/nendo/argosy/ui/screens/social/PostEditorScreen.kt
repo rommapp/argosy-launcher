@@ -27,7 +27,8 @@ import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.SportsEsports
-import androidx.compose.material3.CircularProgressIndicator
+import com.nendo.argosy.ui.primitives.ArgosyTextField
+import com.nendo.argosy.ui.primitives.BusyIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -59,7 +60,7 @@ import coil.compose.AsyncImage
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.common.rememberFileImageModel
 import com.nendo.argosy.ui.components.FooterHints
-import com.nendo.argosy.ui.components.FooterSpacer
+import com.nendo.argosy.ui.components.NavBarClearanceSpacer
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.Modal
@@ -576,7 +577,7 @@ private fun PostEditorFooter(
         add(InputButton.B to if (hasContent) discardLabel else backLabel)
     }
     FooterHints(hints = hints, onHintClick = onHintClick)
-    FooterSpacer()
+    NavBarClearanceSpacer()
 }
 
 @Composable
@@ -595,7 +596,7 @@ private fun PostConfirmDialog(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                CircularProgressIndicator(modifier = Modifier.size(24.dp))
+                BusyIndicator(modifier = Modifier.size(Dimens.iconMd))
                 Text(
                     text = stringResource(R.string.social_postconfirm_posting),
                     style = MaterialTheme.typography.bodyMedium,
@@ -693,45 +694,13 @@ private fun PostGamePickerDialog(
             add(InputButton.B to stringResource(R.string.social_postgamepicker_hint_cancel))
         }
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(8.dp))
-                .background(
-                    if (searchFocused) MaterialTheme.colorScheme.surfaceVariant
-                    else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-                )
-                .then(
-                    if (searchFocused) Modifier.border(
-                        2.dp,
-                        MaterialTheme.colorScheme.primary,
-                        RoundedCornerShape(8.dp)
-                    )
-                    else Modifier
-                )
-                .padding(12.dp)
-        ) {
-            if (query.isEmpty()) {
-                Text(
-                    text = stringResource(R.string.social_postgamepicker_search_placeholder),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                )
-            }
-            BasicTextField(
-                value = query,
-                onValueChange = onQueryChange,
-                textStyle = TextStyle(
-                    color = MaterialTheme.colorScheme.onSurface,
-                    fontSize = MaterialTheme.typography.bodyMedium.fontSize
-                ),
-                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                singleLine = true,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .focusRequester(searchFocusRequester)
-            )
-        }
+        ArgosyTextField(
+            value = query,
+            onValueChange = onQueryChange,
+            focused = searchFocused,
+            placeholder = stringResource(R.string.social_postgamepicker_search_placeholder),
+            focusRequester = searchFocusRequester
+        )
 
         Spacer(modifier = Modifier.height(8.dp))
 

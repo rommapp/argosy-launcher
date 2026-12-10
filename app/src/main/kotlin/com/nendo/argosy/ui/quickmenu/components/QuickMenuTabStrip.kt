@@ -35,18 +35,14 @@ enum class TabStripPlacement { TOP, BOTTOM }
 
 /**
  * The section tabs. [TabStripPlacement.TOP] labels every tab and underlines the selected one;
- * [TabStripPlacement.BOTTOM] is the phone bar, labelling the selected tab only. [showGlyphs] draws
- * the bumper glyphs at the ends.
+ * [TabStripPlacement.BOTTOM] is the phone bar, labelling the selected tab only.
  */
 @Composable
 fun QuickMenuTabStrip(
     selectedOrb: QuickMenuOrb,
     placement: TabStripPlacement,
-    showGlyphs: Boolean,
     showRunningDot: Boolean,
     onTabClick: (QuickMenuOrb) -> Unit,
-    onPrev: () -> Unit,
-    onNext: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Row(
@@ -56,7 +52,6 @@ fun QuickMenuTabStrip(
         horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        if (showGlyphs) InputGlyph(button = InputButton.LB, modifier = Modifier.clickableNoFocus(onClick = onPrev))
         QuickMenuOrb.entries.forEach { orb ->
             val isSelected = orb == selectedOrb
             val dot = showRunningDot && orb == QuickMenuOrb.RECENT
@@ -66,7 +61,6 @@ fun QuickMenuTabStrip(
                 TabStripPlacement.BOTTOM -> BottomTab(orb, isSelected, dot, { onTabClick(orb) }, tabModifier)
             }
         }
-        if (showGlyphs) InputGlyph(button = InputButton.RB, modifier = Modifier.clickableNoFocus(onClick = onNext))
     }
 }
 

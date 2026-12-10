@@ -44,7 +44,7 @@ import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.components.JellyfinConfigForm
 import com.nendo.argosy.ui.screens.settings.components.JellyfinSignInForm
-import com.nendo.argosy.ui.screens.settings.components.SectionHeader
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.screens.settings.components.SectionPaneLayout
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.screens.settings.search.SearchableSetting
@@ -352,7 +352,7 @@ private fun JellyfinContent(uiState: SettingsUiState, viewModel: SettingsViewMod
                 if (item.key != "jellyfinServerHeader") {
                     Spacer(modifier = Modifier.height(Dimens.spacingSm))
                 }
-                SectionHeader(stringResource(item.titleRes))
+                GroupHeader(stringResource(item.titleRes))
             }
 
             is JellyfinItem.MediaServer -> NavigationPreference(

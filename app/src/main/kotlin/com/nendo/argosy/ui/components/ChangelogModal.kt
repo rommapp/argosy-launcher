@@ -49,7 +49,7 @@ fun ChangelogModal(
         }
     }
 
-    CenteredModal(
+    Modal(centered = true,
         title = stringResource(R.string.ui_changelog_title, entry.version),
         baseWidth = Dimens.modalWidthLg,
         onDismiss = if (hasRequiredAction) null else onDismiss,

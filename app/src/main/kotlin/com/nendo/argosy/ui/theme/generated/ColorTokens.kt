@@ -78,6 +78,10 @@ object ColorTokens {
             val dark = Color(0xFF1C1E26)
             val light = Color(0xFFE9EBF0)
         }
+        object OverlayPanel {
+            val dark = Color(0xFF06070A)
+            val light = Color(0xFFF4F5F8)
+        }
         object PresentationScrim {
             val dark = Color(0xFF0E1116)
             val light = Color(0xFFF6F8FB)

@@ -20,7 +20,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.PersonAdd
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -43,7 +42,8 @@ import com.nendo.argosy.ui.screens.settings.AccountsState
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.components.LocalSettingsTouchFocus
-import com.nendo.argosy.ui.screens.settings.components.SectionHeader
+import com.nendo.argosy.ui.primitives.BusyIndicator
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.screens.settings.components.SettingsRowTapArea
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
@@ -145,7 +145,7 @@ fun AccountsSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
         items(rows, key = { it.first.key }) { (item, focusIndex) ->
             SettingsRowTapArea(focusIndex) {
                 when (item) {
-                    is AccountsItem.Header -> SectionHeader(stringResource(item.titleRes))
+                    is AccountsItem.Header -> GroupHeader(stringResource(item.titleRes))
                     is AccountsItem.Gap -> Spacer(modifier = Modifier.height(Dimens.spacingLg))
                     is AccountsItem.NeedsSyncNotice ->
                         NeedsSyncCard(stringResource(item.titleRes), item.titles)
@@ -342,10 +342,7 @@ private fun AccountsLoadingCard() {
         horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        CircularProgressIndicator(
-            modifier = Modifier.size(Dimens.iconMd),
-            color = MaterialTheme.colorScheme.primary
-        )
+        BusyIndicator(modifier = Modifier.size(Dimens.iconMd))
         Text(
             text = stringResource(R.string.settings_accounts_loading),
             style = MaterialTheme.typography.bodyMedium,
@@ -378,10 +375,7 @@ private fun AccountSwitchProgressPane(state: AccountsState) {
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        CircularProgressIndicator(
-            modifier = Modifier.size(Dimens.iconXl),
-            color = MaterialTheme.colorScheme.primary
-        )
+        BusyIndicator(modifier = Modifier.size(Dimens.iconXl))
         Text(
             text = stringResource(R.string.settings_accounts_switch_message),
             style = MaterialTheme.typography.bodySmall,
@@ -420,7 +414,7 @@ private fun AccountPairingPane(uiState: SettingsUiState, viewModel: SettingsView
                     .padding(Dimens.spacingLg),
                 contentAlignment = Alignment.Center
             ) {
-                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                BusyIndicator()
             }
         }
 

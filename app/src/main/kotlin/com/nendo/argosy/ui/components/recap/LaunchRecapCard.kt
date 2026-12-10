@@ -43,8 +43,8 @@ import com.nendo.argosy.ui.components.GameTitle
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.LaunchCancelButton
 import com.nendo.argosy.ui.primitives.ActionButton
-import com.nendo.argosy.ui.primitives.GlassPanel
-import com.nendo.argosy.ui.primitives.RuledSectionHeader
+import com.nendo.argosy.ui.primitives.OverlayPanel
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.Motion
@@ -82,9 +82,11 @@ fun LaunchRecapCard(
             if (spotlight != null) {
                 if (!short) {
                     Spacer(modifier = Modifier.height(Dimens.spacingLg))
-                    RuledSectionHeader(
+                    GroupHeader(
                         title = stringResource(R.string.ui_launch_recap_unlocks_section),
                         modifier = Modifier.padding(horizontal = Dimens.spacingLg),
+                        ruled = true,
+                        inset = false,
                         trailing = { SectionCount(recap.unlocks.size) }
                     )
                 }
@@ -113,7 +115,7 @@ fun LaunchRecapCompactCard(
     onStart: () -> Unit,
     onCancel: () -> Unit
 ) {
-    GlassPanel(
+    OverlayPanel(
         modifier = Modifier
             .padding(Dimens.spacingLg)
             .widthIn(max = ComponentDefaults.UnlockRecap.cardMaxWidthDp.dp)

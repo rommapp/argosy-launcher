@@ -18,7 +18,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
+import com.nendo.argosy.ui.primitives.BusyIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -112,9 +112,8 @@ fun NetplayConnectionProgressOverlay(
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 if (!isTerminal && state.stage != NetplayProgressStage.Ready) {
-                    CircularProgressIndicator(
+                    BusyIndicator(
                         modifier = Modifier.size(36.dp),
-                        color = MaterialTheme.colorScheme.primary
                     )
                 }
                 Text(
@@ -159,9 +158,8 @@ fun NetplayReconnectingOverlay(lastRttMs: Int? = null) {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                CircularProgressIndicator(
+                BusyIndicator(
                     modifier = Modifier.size(32.dp),
-                    color = MaterialTheme.colorScheme.primary
                 )
                 Text(
                     text = detail,

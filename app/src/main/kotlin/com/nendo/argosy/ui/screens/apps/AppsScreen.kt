@@ -37,7 +37,7 @@ import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.outlined.Devices
 import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material3.CircularProgressIndicator
+import com.nendo.argosy.ui.primitives.BusyIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -76,7 +76,7 @@ import com.nendo.argosy.ui.navigation.Screen
 import com.nendo.argosy.ui.components.AppContextMenuItem
 import com.nendo.argosy.ui.components.AppMenuRow
 import com.nendo.argosy.ui.components.FooterHints
-import com.nendo.argosy.ui.components.FooterSpacer
+import com.nendo.argosy.ui.components.NavBarClearanceSpacer
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.Scrim
 import com.nendo.argosy.ui.components.animateScrollToItemCentered
@@ -223,10 +223,7 @@ fun AppsScreen(
                             .fillMaxWidth(),
                         contentAlignment = Alignment.Center
                     ) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(Dimens.spacingXxl),
-                            color = MaterialTheme.colorScheme.primary
-                        )
+                        BusyIndicator(modifier = Modifier.size(Dimens.spacingXxl))
                     }
                 }
                 uiState.apps.isEmpty() -> {
@@ -324,7 +321,7 @@ fun AppsScreen(
                     }
                 }
             )
-            FooterSpacer()
+            NavBarClearanceSpacer()
         }
 
         if (uiState.showContextMenu) {

@@ -43,7 +43,7 @@ import com.nendo.argosy.ui.common.builtinCoreSubtitle
 import com.nendo.argosy.ui.components.FocusedScroll
 import com.nendo.argosy.ui.components.FooterHints
 import com.nendo.argosy.ui.components.InputButton
-import com.nendo.argosy.ui.components.ModalBackdrop
+import com.nendo.argosy.ui.primitives.Overlay
 import com.nendo.argosy.core.emulator.EmulatorDownloadState
 import com.nendo.argosy.ui.screens.settings.EmulatorPickerInfo
 import com.nendo.argosy.ui.screens.settings.EmulatorUpdateInfo
@@ -142,17 +142,10 @@ fun EmulatorPickerPopup(
     )
 
     ModalPresenceEffect()
-    val overlayColor = materialScrim()
-
-    ModalBackdrop(color = overlayColor, onDismiss = onDismiss) {
-        val popupMaxHeight = maxHeight * 0.85f
+    Overlay(onDismiss = onDismiss) {
         Column(
             modifier = Modifier
                 .width(Dimens.modalWidthLg)
-                .heightIn(max = popupMaxHeight)
-                .clip(RoundedCornerShape(Dimens.radiusContainer))
-                .surfaceMaterial(SurfaceRole.PANEL, RoundedCornerShape(Dimens.radiusContainer))
-                .clickableNoFocus(enabled = false) {}
                 .padding(Dimens.spacingLg),
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
         ) {

@@ -1,0 +1,564 @@
+<title>Argosy Dual Screen Draft</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700;800&family=JetBrains+Mono:wght@400&display=swap">
+<style>
+/* Layout: a two-screen device. One screen presents the focused game with no controls, the other holds a Home
+   layout and takes the input. Sizes inside a screen use --u, one hundredth of the large screen's width, so text
+   keeps its physical size on the small screen. Single dark look by choice. */
+:root {
+  color-scheme: dark;
+  --bg: #050608;
+  --fg: #F2F3F5;
+  --fg-dim: rgba(242,243,245,0.74);
+  --accent: #5FD4B8;
+  --gold: #F2B45A;
+  --ui: "Hanken Grotesk", system-ui, sans-serif;
+  --num: "JetBrains Mono", ui-monospace, monospace;
+  --ease: cubic-bezier(.2,.8,.2,1);
+}
+html, body { height: 100%; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--ui);
+  padding-block: 12px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 10px; box-sizing: border-box; margin: 0;
+}
+.note, .bar, .help { max-width: 1100px; width: 100%; margin: 0 auto; }
+.note { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+.note h1 { margin: 0; font-size: 18px; font-weight: 800; }
+.note p, .help { margin: 0; font-size: 13px; color: var(--fg-dim); }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; }
+.bar button { height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: rgba(242,243,245,.08); color: var(--fg); font: 700 13px var(--ui); cursor: pointer; }
+.bar button i { font-style: normal; font-weight: 400; color: var(--fg-dim); margin-right: 6px; }
+
+.dev { width: min(100%, 1100px, calc((100dvh - 150px) / 1.06)); margin: 0 auto; display: flex; flex-direction: column; align-items: center; outline: none; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.hinge { order: 2; width: 100%; height: 0; padding-top: 1.6%; }
+.scr { position: relative; overflow: hidden; background: #08090C; border-radius: 8px; container-type: inline-size; }
+.scr.big { width: 100%; aspect-ratio: 16 / 9; }
+.scr.small { width: 62%; aspect-ratio: 4 / 3; }
+.in { position: absolute; inset: 0; --u: 1cqw; }
+.scr.small .in { --u: 1.6cqw; }
+.dev.nt * { transition: none !important; }
+
+.bg { position: absolute; inset: 0; background: #08090C center/cover no-repeat; transition: opacity 420ms linear; }
+.bg.b { opacity: 0; }
+.shade { position: absolute; inset: 0; }
+.cin .shade { background:
+  radial-gradient(ellipse 46% 60% at 66% 50%, rgba(5,6,8,.62) 0%, rgba(5,6,8,.34) 60%, rgba(5,6,8,0) 100%),
+  linear-gradient(to right, rgba(5,6,8,.86) 0%, rgba(5,6,8,.6) 40%, rgba(5,6,8,.34) 100%); }
+.scr.small .cin .shade { background: linear-gradient(to bottom, rgba(5,6,8,.5) 0%, rgba(5,6,8,.82) 46%, rgba(5,6,8,.92) 100%); }
+.jour .shade { background: linear-gradient(to right, rgba(5,6,8,.96) 0%, rgba(5,6,8,.86) 42%, rgba(5,6,8,.15) 80%, rgba(5,6,8,.15) 100%); }
+.scr.small .jour .shade { background: linear-gradient(to right, rgba(5,6,8,.96) 0%, rgba(5,6,8,.88) 60%, rgba(5,6,8,.4) 100%); }
+.logo .shade { background: linear-gradient(to bottom, rgba(5,6,8,.1) 0%, rgba(5,6,8,.7) 100%); }
+
+/* Presentation: the focused game, no controls */
+.show { position: absolute; inset: 0; transition: opacity 180ms linear; }
+.pi { width: calc(1.9 * var(--u)); height: calc(1.9 * var(--u)); object-fit: contain; flex: none; }
+.sub { display: flex; align-items: center; gap: calc(.8 * var(--u)); font-size: calc(1.5 * var(--u)); font-weight: 600; white-space: nowrap; }
+.sub.pill { align-self: flex-start; padding: calc(.5 * var(--u)) calc(1.4 * var(--u)); border-radius: 99px; background: rgba(8,9,12,.6); }
+.ttl { margin: calc(.6 * var(--u)) 0 0; font-size: calc(4.6 * var(--u)); line-height: 1.02; font-weight: 800; letter-spacing: -0.015em; }
+.ttl.sm { font-size: calc(3.7 * var(--u)); }
+.ttl span { display: block; }
+.ttl .ser { font-size: calc(1.9 * var(--u)); line-height: 1.2; font-weight: 700; letter-spacing: 0; color: var(--fg-dim); margin-bottom: calc(.3 * var(--u)); }
+.devl { margin-top: calc(1 * var(--u)); font-size: calc(1.7 * var(--u)); color: var(--fg-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.run { margin-top: calc(.9 * var(--u)); display: flex; align-items: center; gap: calc(.8 * var(--u)); font-size: calc(1.6 * var(--u)); font-weight: 700; color: var(--accent); }
+.run::before { content: ""; width: calc(.9 * var(--u)); height: calc(.9 * var(--u)); border-radius: 50%; background: var(--accent); }
+.run i { font-style: normal; font-weight: 400; font-family: var(--num); font-size: calc(1.3 * var(--u)); color: var(--fg-dim); }
+.rail { display: flex; flex-wrap: wrap; row-gap: calc(.5 * var(--u)); font-size: calc(1.7 * var(--u)); font-weight: 600; }
+.rail.dim { font-size: calc(1.5 * var(--u)); color: var(--fg-dim); }
+.rail span { display: flex; align-items: center; gap: calc(.6 * var(--u)); white-space: nowrap; padding-right: calc(1.3 * var(--u)); margin-right: calc(1.3 * var(--u)); border-right: 1px solid rgba(242,243,245,.25); }
+.rail span:last-child { border-right: 0; padding-right: 0; margin-right: 0; }
+.rail svg, .jb svg { width: calc(1.7 * var(--u)); height: calc(1.7 * var(--u)); flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.c-acc { color: var(--accent); } .c-gold { color: var(--gold); } .c-red { color: #FF7A7A; }
+.jb { display: flex; align-items: center; gap: calc(1 * var(--u)); font-size: calc(1.4 * var(--u)); color: var(--fg-dim); white-space: nowrap; }
+.trk { flex: 1; min-width: calc(8 * var(--u)); height: calc(.5 * var(--u)); border-radius: 99px; background: rgba(242,243,245,.14); overflow: hidden; }
+.trk b { display: block; height: 100%; border-radius: 99px; background: var(--accent); }
+.trk.gold b { background: var(--gold); }
+.fr { align-self: flex-start; display: flex; align-items: center; gap: calc(.8 * var(--u)); font-size: calc(1.4 * var(--u)); font-weight: 600; }
+.fr.pill { padding: calc(.5 * var(--u)) calc(1.4 * var(--u)); border-radius: 99px; background: rgba(8,9,12,.6); }
+.fr em { display: flex; }
+.fr em b { width: calc(2 * var(--u)); height: calc(2 * var(--u)); border-radius: 50%; margin-right: calc(-.6 * var(--u)); border: calc(.18 * var(--u)) solid #0B0C10; }
+.fr em b:last-child { margin-right: 0; }
+
+.cin .hero { position: absolute; inset: calc(3.4 * var(--u)) calc(3.75 * var(--u)) calc(7 * var(--u)); display: flex; align-items: center; gap: calc(4 * var(--u)); }
+.cin .cov { flex: 0 0 31%; height: 100%; display: flex; align-items: center; }
+.cin .cov img { display: block; max-width: 100%; max-height: 100%; border-radius: calc(.8 * var(--u)); box-shadow: 0 calc(1.2 * var(--u)) calc(4 * var(--u)) rgba(0,0,0,.55); }
+.cin .meta { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.cin .meta .rail { margin-top: calc(1.1 * var(--u)); }
+.cin .meta .rail.first { margin-top: calc(1.7 * var(--u)); }
+.cin .meta .jb, .cin .meta .fr { margin-top: calc(1.7 * var(--u)); }
+.cin .cov .noart { width: 100%; aspect-ratio: 3 / 4; border-radius: calc(.8 * var(--u)); background: #14161C; display: flex; align-items: center; justify-content: center; text-align: center; padding: calc(1 * var(--u)); box-sizing: border-box; font-size: calc(1.6 * var(--u)); font-weight: 700; color: var(--fg-dim); }
+.scr.small .cin .hero { display: grid; grid-template-columns: auto 1fr; align-content: center; align-items: center; column-gap: calc(2.4 * var(--u)); row-gap: calc(1.8 * var(--u)); inset: calc(2.4 * var(--u)) calc(3 * var(--u)) calc(6 * var(--u)); }
+.scr.small .cin .meta { display: contents; }
+.scr.small .cin .cov { height: calc(15 * var(--u)); width: auto; }
+.scr.small .cin .cov img { height: 100%; width: auto; max-width: none; }
+.scr.small .cin .cov .noart { height: 100%; width: auto; }
+.scr.small .cin .restb { grid-column: 1 / 3; }
+.scr.small .cin .meta .rail.first { margin-top: 0; }
+.scr.small .ttl { font-size: calc(3.7 * var(--u)); } .scr.small .ttl.sm { font-size: calc(3 * var(--u)); }
+
+.jour .col { position: absolute; left: 0; top: 0; bottom: 0; width: 56%; box-sizing: border-box; padding: calc(4 * var(--u)) 0 calc(8 * var(--u)) calc(3.75 * var(--u)); display: flex; flex-direction: column; gap: calc(1.5 * var(--u)); }
+.scr.small .jour .col { width: 82%; padding: calc(3 * var(--u)) 0 calc(7 * var(--u)) calc(3 * var(--u)); gap: calc(1.2 * var(--u)); }
+.jour .ttl { margin: 0; } .jour .devl, .jour .run { margin-top: 0; }
+.jour .sp { flex: 1; }
+.card { border-radius: calc(1.2 * var(--u)); background: rgba(8,9,12,.72); padding: calc(1.6 * var(--u)); display: flex; flex-direction: column; gap: calc(1 * var(--u)); }
+.card .hd { display: flex; justify-content: space-between; font-size: calc(1.2 * var(--u)); font-weight: 700; letter-spacing: .08em; color: var(--fg-dim); }
+.card .hd b { color: var(--accent); font-family: var(--num); font-weight: 400; letter-spacing: 0; }
+.card .pl { display: flex; justify-content: space-between; font-size: calc(1.5 * var(--u)); font-weight: 600; }
+.card .pl i { font-style: normal; font-weight: 400; color: var(--fg-dim); }
+.card .trk { flex: none; }
+.card .jb .trk { flex: 1; }
+
+.logo .mid { position: absolute; inset: calc(3 * var(--u)) calc(3.75 * var(--u)) calc(6 * var(--u)); display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(5,6,8,.75) 0%, rgba(5,6,8,.52) 50%, rgba(5,6,8,0) 100%); }
+.logo .ttl { margin: 0; text-align: center; font-size: calc(6.4 * var(--u)); max-width: 70%; }
+.logo .ttl.sm { font-size: calc(5 * var(--u)); }
+.logo .ttl .ser { font-size: calc(2.4 * var(--u)); }
+.scr.small .logo .ttl { font-size: calc(5 * var(--u)); max-width: 90%; } .scr.small .logo .ttl.sm { font-size: calc(4 * var(--u)); }
+
+.hints { position: absolute; left: 0; right: 0; bottom: 0; height: calc(5.4 * var(--u)); padding: 0 calc(3.75 * var(--u)); display: flex; align-items: center; justify-content: flex-end; gap: calc(2.6 * var(--u)); font-size: calc(1.35 * var(--u)); font-weight: 600; color: var(--fg-dim); background: linear-gradient(to top, rgba(5,6,8,.8), rgba(5,6,8,0)); }
+.hints span { display: flex; align-items: center; gap: calc(.7 * var(--u)); white-space: nowrap; }
+.hints b { min-width: calc(2.2 * var(--u)); height: calc(2.2 * var(--u)); padding: 0 calc(.5 * var(--u)); box-sizing: border-box; border-radius: 99px; background: rgba(242,243,245,.16); color: var(--fg); font-size: calc(1.15 * var(--u)); font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.scr.small .hints { gap: calc(1.8 * var(--u)); padding: 0 calc(3 * var(--u)); }
+
+/* Control: a Home layout with the game data removed */
+.cscrim { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(5,6,8,.84), rgba(5,6,8,.9)); }
+.tabs { position: absolute; left: calc(4 * var(--u)); top: calc(2.6 * var(--u)); display: flex; align-items: baseline; gap: calc(2.6 * var(--u)); white-space: nowrap; }
+.tabs b { font-size: calc(1.7 * var(--u)); font-weight: 600; color: rgba(242,243,245,.5); cursor: pointer; }
+.tabs b.on { font-size: calc(2.6 * var(--u)); font-weight: 800; color: var(--fg); letter-spacing: -0.01em; }
+.clock { position: absolute; right: calc(4 * var(--u)); top: calc(3 * var(--u)); font-size: calc(1.6 * var(--u)); font-weight: 600; }
+.row { position: absolute; left: calc(4 * var(--u)); bottom: 13%; height: 62%; display: flex; align-items: flex-end; gap: calc(1.6 * var(--u)); transition: transform 280ms var(--ease); }
+.cc { flex: none; height: 81.25%; aspect-ratio: 3 / 4; border-radius: calc(.7 * var(--u)); background: #14161C center/cover no-repeat; cursor: pointer; transition: height 280ms var(--ease), opacity 200ms linear, box-shadow 200ms linear; }
+.cc.past { opacity: 0; pointer-events: none; }
+.cc.on { height: 100%; box-shadow: 0 0 0 calc(.28 * var(--u)) var(--accent), 0 0 calc(2.4 * var(--u)) calc(.3 * var(--u)) rgba(95,212,184,.5); }
+.pos { position: absolute; left: calc(4 * var(--u)); right: calc(4 * var(--u)); bottom: calc(2.2 * var(--u)); display: flex; align-items: baseline; gap: calc(1.6 * var(--u)); font-family: var(--num); font-size: calc(1.2 * var(--u)); color: var(--fg-dim); white-space: nowrap; }
+.pos b { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-family: var(--ui); font-size: calc(1.9 * var(--u)); font-weight: 700; color: var(--fg); }
+
+.ghead { position: absolute; left: calc(6.4 * var(--u)); top: calc(2.4 * var(--u)); }
+.ghead h2 { margin: 0; font-size: calc(2.6 * var(--u)); line-height: 1.1; font-weight: 800; letter-spacing: -0.01em; }
+.ghead p { margin: calc(.3 * var(--u)) 0 0; font-family: var(--num); font-size: calc(1.15 * var(--u)); color: var(--fg-dim); }
+.jl { position: absolute; left: calc(1.4 * var(--u)); top: calc(9 * var(--u)); bottom: calc(2 * var(--u)); width: calc(3 * var(--u)); display: flex; flex-direction: column; justify-content: space-between; align-items: center; font-family: var(--num); font-size: calc(1.05 * var(--u)); color: rgba(242,243,245,.36); }
+.jl b { font-weight: 400; } .jl b.has { color: rgba(242,243,245,.8); } .jl b.cur { color: var(--fg); font-weight: 700; }
+.gv { position: absolute; left: calc(6.4 * var(--u)); right: calc(3.4 * var(--u)); top: calc(8.6 * var(--u)); bottom: 0; overflow: hidden; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 9%, #000 88%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 9%, #000 88%, transparent 100%); }
+.gg { display: grid; grid-template-columns: repeat(var(--cols, 4), 1fr); gap: calc(1.7 * var(--u)); padding: calc(2 * var(--u)) calc(.5 * var(--u)); transition: transform 260ms var(--ease); }
+.gc { aspect-ratio: 3 / 4; border-radius: calc(.6 * var(--u)); background: #14161C center/cover no-repeat; cursor: pointer; transition: box-shadow 200ms linear; }
+.gc.on { box-shadow: 0 0 0 calc(.28 * var(--u)) var(--accent), 0 0 calc(2.4 * var(--u)) calc(.3 * var(--u)) rgba(95,212,184,.5); }
+.noc { display: flex; align-items: flex-end; padding: calc(1 * var(--u)); box-sizing: border-box; font-size: calc(1.4 * var(--u)); font-weight: 700; line-height: 1.15; color: var(--fg-dim); }
+.scr.small .row { height: 56%; bottom: 16%; }
+/* In game: the game fills one screen, the touch dashboard takes the other */
+.gamev .shade, .gamev .hints, .gamev .show { display: none; }
+.dashv .bg { inset: -6%; filter: blur(calc(2.4 * var(--u))); }
+.dashv .cscrim { background: rgba(5,6,8,.5); }
+.dash { position: absolute; inset: 0; display: flex; }
+.dash svg { width: calc(2 * var(--u)); height: calc(2 * var(--u)); flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.drail { flex: none; width: calc(24 * var(--u)); box-sizing: border-box; background: rgba(8,9,12,.78); padding: calc(1.8 * var(--u)) calc(1.2 * var(--u)) calc(8 * var(--u)); display: flex; flex-direction: column; gap: calc(.5 * var(--u)); }
+.rhead { display: flex; align-items: center; gap: calc(1.2 * var(--u)); padding: 0 calc(.6 * var(--u)) calc(1.6 * var(--u)); }
+.rhead img { width: calc(5 * var(--u)); border-radius: calc(.5 * var(--u)); display: block; }
+.rhead b { display: block; font-size: calc(1.6 * var(--u)); line-height: 1.15; font-weight: 700; }
+.rhead i { display: block; margin-top: calc(.3 * var(--u)); font-style: normal; font-size: calc(1.2 * var(--u)); color: var(--fg-dim); }
+.ri { height: calc(5 * var(--u)); border-radius: calc(1.2 * var(--u)); display: flex; align-items: center; gap: calc(1.4 * var(--u)); padding: 0 calc(1.4 * var(--u)); font-size: calc(1.55 * var(--u)); font-weight: 600; color: var(--fg-dim); cursor: pointer; white-space: nowrap; }
+.ri.on { background: rgba(125,222,198,.2); color: var(--fg); }
+.ri u { margin-left: auto; text-decoration: none; font-family: var(--num); font-weight: 400; font-size: calc(1.2 * var(--u)); }
+.ri u.gold { color: var(--gold); }
+.ri.quit { margin-top: auto; color: #FF7A7A; }
+.scr.small .drail { width: calc(9.6 * var(--u)); padding: calc(1.2 * var(--u)) calc(.8 * var(--u)) calc(7.4 * var(--u)); gap: calc(.2 * var(--u)); }
+.scr.small .rhead, .scr.small .ri u, .scr.small .ri.wideonly { display: none; }
+.sl { border-radius: calc(1.2 * var(--u)); background: rgba(8,9,12,.72); padding: calc(1.4 * var(--u)) calc(1.8 * var(--u)) calc(1.8 * var(--u)); }
+.slr { display: flex; align-items: center; gap: calc(1.1 * var(--u)); margin-top: calc(.8 * var(--u)); font-size: calc(1.5 * var(--u)); font-weight: 600; }
+.slr span { flex: none; width: calc(10 * var(--u)); }
+.slr .slt { flex: 1; margin-top: 0; }
+.slr u { flex: none; width: calc(4 * var(--u)); text-align: right; text-decoration: none; font-family: var(--num); font-weight: 400; font-size: calc(1.3 * var(--u)); color: var(--fg-dim); }
+.slh u { margin-left: auto; text-decoration: none; font-family: var(--num); font-weight: 400; font-size: calc(1.3 * var(--u)); color: var(--fg-dim); }
+.slt { position: relative; height: calc(3.4 * var(--u)); margin-top: calc(.6 * var(--u)); cursor: pointer; }
+.slt::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: calc(.7 * var(--u)); margin-top: calc(-.35 * var(--u)); border-radius: 99px; background: rgba(242,243,245,.14); }
+.slt b { position: absolute; left: 0; top: 50%; height: calc(.7 * var(--u)); margin-top: calc(-.35 * var(--u)); border-radius: 99px; background: var(--accent); pointer-events: none; }
+.slt i { position: absolute; top: 50%; width: calc(2.4 * var(--u)); height: calc(2.4 * var(--u)); margin: calc(-1.2 * var(--u)) 0 0 calc(-1.2 * var(--u)); border-radius: 50%; background: var(--fg); pointer-events: none; }
+.scr.small .ri { height: calc(4 * var(--u)); flex-direction: column; justify-content: center; gap: calc(.2 * var(--u)); padding: 0; font-size: calc(1.05 * var(--u)); border-radius: calc(1 * var(--u)); }
+.dmain { flex: 1; min-width: 0; position: relative; box-sizing: border-box; padding: calc(2.2 * var(--u)) calc(3 * var(--u)) 0; display: flex; flex-direction: column; gap: calc(1.7 * var(--u)); overflow: hidden; -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 80%, transparent 90%); mask-image: linear-gradient(to bottom, #000 0, #000 80%, transparent 90%); }
+.dclock { align-self: flex-end; margin: calc(-.8 * var(--u)) 0 calc(-1 * var(--u)); font-size: calc(1.4 * var(--u)); font-weight: 600; }
+.sh { display: flex; align-items: center; gap: calc(2.2 * var(--u)); }
+.sh img { width: calc(7 * var(--u)); border-radius: calc(.5 * var(--u)); display: block; flex: none; }
+.scr.big .sh img { display: none; }
+.sh .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: calc(.5 * var(--u)); font-size: calc(1.3 * var(--u)); color: var(--fg-dim); }
+.sh .tx b { font-size: calc(2.2 * var(--u)); font-weight: 800; color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sync { display: flex; align-items: center; gap: calc(.7 * var(--u)); }
+.sync em { width: calc(1.7 * var(--u)); height: calc(1.7 * var(--u)); border-radius: 50%; background: #3FBF7F; color: #fff; display: flex; align-items: center; justify-content: center; }
+.sync em svg { width: calc(1.2 * var(--u)); height: calc(1.2 * var(--u)); stroke-width: 3; }
+.acts { flex: none; width: 34%; display: flex; flex-direction: column; gap: calc(.9 * var(--u)); }
+.acts.rowed { width: auto; flex-direction: row; }
+.acts.rowed .ab { flex: 1; }
+.ab { height: calc(4.6 * var(--u)); border-radius: calc(1 * var(--u)); background: rgba(242,243,245,.1); display: flex; align-items: center; justify-content: center; gap: calc(.9 * var(--u)); font-size: calc(1.5 * var(--u)); font-weight: 700; cursor: pointer; white-space: nowrap; }
+.ab.pri { background: var(--accent); color: #06231C; }
+.lbl { display: flex; justify-content: space-between; font-size: calc(1.25 * var(--u)); color: var(--fg-dim); margin-bottom: calc(.9 * var(--u)); }
+.sts { display: grid; grid-template-columns: repeat(var(--sc, 3), 1fr); gap: calc(1.4 * var(--u)) calc(1 * var(--u)); }
+.st { cursor: pointer; font-size: calc(1.15 * var(--u)); color: var(--fg-dim); }
+.st div { position: relative; aspect-ratio: 16 / 10; border-radius: calc(.8 * var(--u)); background: #14161C center/cover no-repeat; margin-bottom: calc(.5 * var(--u)); overflow: hidden; }
+.st div i { position: absolute; left: calc(.6 * var(--u)); top: calc(.6 * var(--u)); padding: calc(.1 * var(--u)) calc(.6 * var(--u)); border-radius: calc(.4 * var(--u)); background: var(--accent); color: #06231C; font-style: normal; font-size: calc(1.05 * var(--u)); font-weight: 700; }
+.st.arm div { box-shadow: inset 0 0 0 calc(.25 * var(--u)) var(--accent); }
+.st.arm div::after { content: "Tap to load"; position: absolute; inset: 0; background: rgba(5,6,8,.72); display: flex; align-items: center; justify-content: center; color: var(--accent); font-size: calc(1.4 * var(--u)); font-weight: 700; }
+.st.arm div i { display: none; }
+.cards { display: flex; gap: calc(1 * var(--u)); }
+.dc { flex: 1; border-radius: calc(1.2 * var(--u)); background: rgba(8,9,12,.72); padding: calc(1.1 * var(--u)) calc(1.5 * var(--u)); cursor: pointer; display: flex; align-items: center; gap: calc(1.2 * var(--u)); font-size: calc(1.2 * var(--u)); color: var(--fg-dim); }
+.dc b { display: block; font-size: calc(1.5 * var(--u)); font-weight: 600; color: var(--fg); margin-bottom: calc(.2 * var(--u)); }
+.dc .bdg { width: calc(4.2 * var(--u)); height: calc(4.2 * var(--u)); border-radius: calc(.6 * var(--u)); background: linear-gradient(135deg, #F2B45A, #8A5A1E); flex: none; }
+.dc .bdg.off { background: rgba(242,243,245,.1); }
+.dc .gr { flex: 1; min-width: 0; }
+.dc .pts { font-family: var(--num); color: var(--gold); }
+.dh { display: flex; align-items: baseline; justify-content: space-between; }
+.dh h3 { margin: 0; font-size: calc(2.4 * var(--u)); font-weight: 800; letter-spacing: -0.01em; }
+.dh b { font-size: calc(2 * var(--u)); font-weight: 700; color: var(--gold); }
+.hdg { font-size: calc(1.2 * var(--u)); font-weight: 700; letter-spacing: .08em; color: var(--fg-dim); }
+.tl { display: flex; flex-direction: column; gap: calc(.8 * var(--u)); }
+.dock { position: absolute; left: 0; right: 0; bottom: 0; height: calc(7.4 * var(--u)); display: flex; align-items: center; justify-content: center; gap: calc(1.8 * var(--u)); background: linear-gradient(to top, rgba(5,6,8,.9), rgba(5,6,8,0)); }
+.dock b { width: calc(4.4 * var(--u)); height: calc(4.4 * var(--u)); border-radius: calc(1.1 * var(--u)); display: flex; align-items: center; justify-content: center; font-size: calc(1.6 * var(--u)); font-weight: 800; color: rgba(255,255,255,.9); }
+/* Editing Home: the live grid stays on the control screen, the editor's controls move to the other one */
+.editv .show { display: none; }
+.editv .shade { background: rgba(5,6,8,.74); }
+.edp { position: absolute; inset: 0; box-sizing: border-box; padding: calc(2.6 * var(--u)) calc(3 * var(--u)) calc(6.6 * var(--u)); display: flex; flex-direction: column; align-items: center; gap: calc(1.8 * var(--u)); }
+.lvp { flex: none; display: flex; padding: calc(.4 * var(--u)); border-radius: 99px; background: rgba(12,14,18,.6); }
+.lvp b { padding: calc(.7 * var(--u)) calc(1.9 * var(--u)); border-radius: 99px; font-size: calc(1.4 * var(--u)); font-weight: 700; color: var(--fg-dim); cursor: pointer; white-space: nowrap; }
+.lvp b.on { background: rgba(242,243,245,.16); color: var(--fg); }
+.prev { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; gap: calc(2.6 * var(--u)); }
+.prev img { height: 100%; border-radius: calc(.8 * var(--u)); display: block; box-shadow: 0 calc(1 * var(--u)) calc(3.4 * var(--u)) rgba(0,0,0,.5); }
+.prev .emp { height: 80%; aspect-ratio: 3 / 4; border-radius: calc(.8 * var(--u)); border: calc(.18 * var(--u)) dashed rgba(242,243,245,.3); box-sizing: border-box; }
+.prev span b { display: block; font-size: calc(2.4 * var(--u)); line-height: 1.1; font-weight: 800; max-width: calc(30 * var(--u)); }
+.prev span i { display: block; margin-top: calc(.6 * var(--u)); font-style: normal; font-size: calc(1.4 * var(--u)); color: var(--fg-dim); }
+.thumbs { flex: 1; min-height: 0; display: flex; align-items: center; gap: calc(1.6 * var(--u)); }
+.thumbs i { height: 70%; aspect-ratio: 4 / 3; border-radius: calc(.8 * var(--u)); background: #14161C center/cover no-repeat; position: relative; font-style: normal; opacity: .6; }
+.thumbs i.on { opacity: 1; box-shadow: 0 0 0 calc(.28 * var(--u)) var(--accent); }
+.thumbs i::after { content: attr(data-p); position: absolute; left: calc(.8 * var(--u)); bottom: calc(.6 * var(--u)); font-family: var(--num); font-size: calc(1.2 * var(--u)); }
+.estrip { flex: none; display: flex; justify-content: center; gap: calc(.9 * var(--u)); max-width: 100%; }
+.ecard { min-width: calc(10.6 * var(--u)); box-sizing: border-box; padding: calc(.9 * var(--u)) calc(1.4 * var(--u)); border-radius: calc(1 * var(--u)); background: rgba(12,14,18,.6); cursor: pointer; }
+.ecard i { display: block; font-style: normal; font-size: calc(1 * var(--u)); font-weight: 700; letter-spacing: .1em; color: var(--fg-dim); white-space: nowrap; }
+.ecard b { display: block; margin-top: calc(.25 * var(--u)); font-size: calc(1.45 * var(--u)); font-weight: 700; white-space: nowrap; }
+.ecard.foc { background: rgba(60,120,104,.62); }
+.ecard.danger b { color: #FF8A80; }
+.scr.small .ecard { min-width: calc(9 * var(--u)); padding: calc(.8 * var(--u)) calc(1 * var(--u)); }
+.edg { position: absolute; inset: calc(3 * var(--u)); display: grid; gap: calc(1.2 * var(--u)); }
+.et { border-radius: calc(.7 * var(--u)); background: #14161C center/cover no-repeat; cursor: pointer; transition: box-shadow 200ms linear; }
+.et.emp { background: none; border: calc(.15 * var(--u)) dashed rgba(242,243,245,.24); box-sizing: border-box; }
+.et.on { box-shadow: 0 0 0 calc(.28 * var(--u)) var(--accent), 0 0 calc(2.4 * var(--u)) calc(.3 * var(--u)) rgba(95,212,184,.5); }
+.hide { display: none !important; }
+</style>
+
+<div class="note"><h1>Dual-screen draft</h1><p id="roles"></p></div>
+<div class="bar">
+  <button id="bview" type="button"></button>
+  <button id="bhome" type="button"></button>
+  <button id="bshow" type="button"></button>
+  <button id="bswap" type="button"></button>
+</div>
+
+<div class="dev" id="dev" tabindex="0">
+  <div class="scr big" id="pres"><div class="in cin" id="pin">
+    <div class="bg a" id="pa"></div><div class="bg b" id="pb"></div>
+    <div class="shade"></div>
+    <div class="show" id="show"></div>
+    <div class="edp hide" id="edp"></div>
+    <div class="hints" id="hints"></div>
+  </div></div>
+  <div class="hinge"></div>
+  <div class="scr small" id="ctrl"><div class="in" id="cin">
+    <div class="bg a" id="ca"></div><div class="bg b" id="cb"></div>
+    <div class="cscrim"></div>
+    <div id="car">
+      <div class="tabs" id="tabs"></div>
+      <div class="clock">9:41</div>
+      <div class="row" id="row"></div>
+      <div class="pos" id="pos"></div>
+    </div>
+    <div id="grid" class="hide">
+      <div class="ghead"><h2>All Games</h2><p id="gsub"></p></div>
+      <div class="clock">9:41</div>
+      <div class="jl" id="jl"></div>
+      <div class="gv" id="gv"><div class="gg" id="gg"></div></div>
+    </div>
+    <div id="dash" class="dash hide"></div>
+    <div id="edg" class="edg hide"></div>
+  </div></div>
+</div>
+<p class="help">Arrow keys move the focus, Q and E change section, or tap a cover. The play values are placeholders.</p>
+
+<script src="romm_games.js"></script>
+<script>
+(function () {
+  var GAMES = ROMM.map(function (g, i) {
+    var o = {}; for (var k in g) o[k] = g[k];
+    o.playMin = g.played ? ((i * 37) % 40 + 2) * 45 : 0;
+    o.mainHr = (i % 4 === 3) ? 0 : (i * 13) % 50 + 8;
+    o.earned = g.played && g.ach ? Math.floor(g.ach * ((i * 7) % 10) / 10) : 0;
+    o.friends = i % 5 === 1 ? 2 : (i % 7 === 3 ? 1 : 0);
+    o.running = i === 0;
+    return o;
+  });
+  var SLUG = { "PlayStation": "psx", "Nintendo GameCube": "ngc", "Nintendo Entertainment System": "nes", "Nintendo Switch": "switch", "Super Nintendo Entertainment System": "snes", "Game Boy": "gb", "Nintendo 3DS": "3ds", "Switch2": "switch-2", "Game Boy Advance": "gba", "PlayStation 2": "ps2", "Nintendo 64": "n64", "Sega Mega Drive/Genesis": "genesis", "Nintendo DS": "nds", "Dreamcast": "dc" };
+  var IC = {
+    cal: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+    pad: '<rect x="3" y="7" width="18" height="10" rx="5"/><path d="M8 10v4M6 12h4M15.5 12h.01M18 12h.01"/>',
+    tag: '<path d="M4 4h8l8 8-8 8-8-8z"/><path d="M8.5 8.5h.01"/>',
+    globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 3 3 14 0 17M12 3.5c-3 3-3 14 0 17"/>',
+    star: '<path d="M12 4l2.4 5 5.4.7-4 3.8 1 5.4-4.8-2.6-4.8 2.6 1-5.4-4-3.8 5.4-.7z"/>',
+    cup: '<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8.5 20h7"/>',
+    clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+    flag: '<path d="M6 21V4M6 5h11l-2 4 2 4H6"/>',
+    layers: '<path d="M12 4l8 4-8 4-8-4zM4 12l8 4 8-4M4 16l8 4 8-4"/>',
+    book: '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11"/>',
+    map: '<path d="M9 5l-5 2v12l5-2 6 2 5-2V5l-5 2zM9 5v12M15 7v12"/>',
+    wand: '<path d="M5 19L16 8M14 6l4 4M18 3v3M16.5 4.5h3M6 5v2M5 6h2"/>',
+    disc: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2"/>',
+    tune: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
+    exit: '<path d="M10 5H6a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h4M14 8l4 4-4 4M18 12H9"/>',
+    save: '<path d="M12 4v10M8 10l4 4 4-4M5 19h14"/>',
+    cam: '<rect x="3.5" y="7" width="17" height="12" rx="2"/><circle cx="12" cy="13" r="3.2"/><path d="M9 7l1.2-2h3.6L15 7"/>',
+    check: '<path d="M6 12.5l4 4 8-9"/>',
+    sun: '<circle cx="12" cy="12" r="3.6"/><path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2M6 6l1.4 1.4M16.6 16.6L18 18M6 18l1.4-1.4M16.6 7.4L18 6"/>',
+    vol: '<path d="M4 10v4h3l5 4V6l-5 4zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>'
+  };
+  function svg(k, c) { return '<svg viewBox="0 0 24 24"' + (c ? ' class="' + c + '"' : "") + ">" + IC[k] + "</svg>"; }
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+  function hrs(min) { return min >= 60 ? Math.round(min / 60) + "h" : min + "m"; }
+
+  var FAMILY = ["Pokémon", "Pokemon"], KEEP = ["Dragon Quest", "Final Fantasy", "Super Mario", "Legend of Zelda", "Mega Man", "Sonic the Hedgehog", "Street Fighter", "Mortal Kombat", "Resident Evil", "Metal Gear", "Kingdom Hearts", "Castlevania"];
+  function parseTitle(t) {
+    var c = t.indexOf(":");
+    if (c > 0 && c < t.length - 1) return { series: t.slice(0, c).trim(), entry: t.slice(c + 1).trim() };
+    for (var i = 0; i < FAMILY.length; i++) if (t.length > FAMILY[i].length + 1 && t.toLowerCase().indexOf(FAMILY[i].toLowerCase()) === 0 && t.charAt(FAMILY[i].length) === " ") return { series: t.slice(0, FAMILY[i].length), entry: t.slice(FAMILY[i].length).trim() };
+    return { series: null, entry: t };
+  }
+  function endWeighted(t) {
+    var p = t; KEEP.forEach(function (k) { p = p.split(k).join(k.replace(/ /g, " ")); });
+    var w = p.split(" "), best = 1, diff = Infinity;
+    if (w.length <= 1) return [t];
+    for (var s = 1; s < w.length; s++) { var a = w.slice(0, s).join(" ").length, b = w.slice(s).join(" ").length; if (b >= a && b - a < diff) { diff = b - a; best = s; } }
+    return [w.slice(0, best).join(" "), w.slice(best).join(" ")];
+  }
+  function titleHtml(name, cap) {
+    var tp = parseTitle(name), e = tp.entry, lines = e.length > cap ? endWeighted(e) : [e];
+    return '<h2 class="ttl' + (e.length > cap * 1.5 ? " sm" : "") + '">' + (tp.series ? '<span class="ser">' + esc(tp.series) + "</span>" : "") + lines.map(function (l) { return "<span>" + esc(l) + "</span>"; }).join("") + "</h2>";
+  }
+
+  var SECS = [];
+  GAMES.forEach(function (g) { var s = SECS.filter(function (x) { return x.n === g.group; })[0]; if (!s) { s = { n: g.group, g: [] }; SECS.push(s); } s.g.push(g); });
+  var ALL = GAMES.slice().sort(function (a, b) { return a.name.localeCompare(b.name); });
+  function letter(g) { var c = g.name.charAt(0).toUpperCase(); return c >= "A" && c <= "Z" ? c : "#"; }
+
+  var S = { view: "browse", home: "car", show: "cin", swap: false, sec: 0, i: 0, gi: 0, d: "session", arm: -1, lv: 0, et: 6, ec: 0 };
+  var VIEWS = { browse: "Browsing", game: "In game", edit: "Editing Home" };
+  var LEVELS = ["Tile", "Page", "All pages"], EMPTY = { 3: 1, 8: 1, 11: 1, 14: 1, 22: 1, 27: 1, 30: 1, 31: 1 };
+  var ECARDS = [
+    [["Width", "1"], ["Height", "1"], ["Look", "Cover"], ["Folder", "None"], ["Remove", "Hold", 1]],
+    [["Backdrop", "Game art"], ["Blur", "40"], ["Dim", "40"], ["Music", "Off"], ["Delete page", "Hold", 1]],
+    [["Columns", "5"], ["Rows", "3"], ["Empty slots", "Shown"], ["Auto fit", "On"], ["New games", "Add to page"]]
+  ];
+  function edCols() { return ctrl.classList.contains("small") ? 5 : 8; }
+  function edCells() { return edCols() * (ctrl.classList.contains("small") ? 3 : 4); }
+  function edGame(n) { if (EMPTY[n]) return null; var k = n; for (var e in EMPTY) if (+e < n) k--; return GAMES[k % GAMES.length]; }
+  function editSync() {
+    var n = edCells(), c = edCols(), h = "", g = edGame(S.et), cards = S.lv === 0 && !g ? [["Add tile", "Games"]] : ECARDS[S.lv];
+    if (S.et >= n) S.et = n - 1;
+    g = edGame(S.et);
+    for (var k = 0; k < n; k++) { var t = edGame(k); h += '<div class="et' + (t ? "" : " emp") + (k === S.et && S.lv === 0 ? " on" : "") + '" data-et="' + k + '"' + (t && t.cover ? ' style="background-image:url(&quot;' + t.cover + '&quot;)"' : "") + "></div>"; }
+    var edg = document.getElementById("edg"); edg.style.gridTemplateColumns = "repeat(" + c + ", 1fr)"; edg.style.gridTemplateRows = "repeat(" + (n / c) + ", 1fr)"; edg.innerHTML = h;
+    var mid = S.lv === 2 ? '<div class="thumbs">' + [0, 1, 2].map(function (p) { var b = GAMES[p * 5 + 1]; return '<i data-p="' + (p + 1) + '"' + (p === 0 ? ' class="on"' : "") + ' style="background-image:url(&quot;' + (b.bg || b.cover) + '&quot;)"></i>'; }).join("") + "</div>"
+      : S.lv === 1 ? '<div class="prev"><span><b>Page 1</b><i>11 tiles, 4 empty slots</i></span></div>'
+      : '<div class="prev">' + (g ? (g.cover ? '<img alt="" src="' + g.cover + '">' : "") + "<span><b>" + esc(g.name) + "</b><i>" + esc(g.plat) + "</i></span>" : '<div class="emp"></div><span><b>Empty slot</b><i>Column ' + (S.et % c + 1) + ", row " + (Math.floor(S.et / c) + 1) + "</i></span>") + "</div>";
+    if (S.ec >= cards.length) S.ec = 0;
+    document.getElementById("edp").innerHTML = '<div class="lvp">' + LEVELS.map(function (l, i) { return '<b data-lv="' + i + '"' + (i === S.lv ? ' class="on"' : "") + ">" + l + "</b>"; }).join("") + "</div>" + mid +
+      '<div class="estrip">' + cards.map(function (cd, i) { return '<div class="ecard' + (i === S.ec ? " foc" : "") + (cd[2] ? " danger" : "") + '" data-ec="' + i + '"><i>' + cd[0].toUpperCase() + "</i><b>" + cd[1] + "</b></div>"; }).join("") + "</div>";
+    var url = (g || GAMES[1]).bg || (g || GAMES[1]).cover;
+    if (url !== lastBg) { flipP = !flipP; setBg(document.getElementById("pa"), document.getElementById("pb"), flipP, url); flipC = !flipC; setBg(document.getElementById("ca"), document.getElementById("cb"), flipC, url); lastBg = url; }
+    pin.className = "in editv"; document.getElementById("cin").className = "in";
+    document.getElementById("hints").innerHTML = "<span><b>LT</b><b>RT</b>Level</span><span><b>Start</b>Done</span>";
+  }
+  var RAIL = [["session", "Session", "pad"], ["states", "States", "layers"], ["trophies", "Trophies", "cup", "12/56", "gold"], ["manual", "Manual", "book", "p. 14"], ["guide", "Guide", "map", "32%"], ["device", "Device", "sun"], ["cheats", "Cheats", "wand"], ["disc", "Next Disc", "disc", "", "", "wideonly"], ["settings", "Settings", "tune"]];
+  var WHEN = ["Just now", "12 min. ago", "1 hr. ago", "Yesterday", "2 days ago", "Dec 6", "Dec 4", "Nov 30"];
+  var TROPHY = [["Warehouse Gold", "Earn a gold medal in the Hangar", 10, 1], ["Secret Tape", "Collect the secret tape in School II", 5, 1], ["Sick Score", "Score 250,000 points in one run", 25, 1], ["Gap Hunter", "Find every gap in Marseille", 25, 0], ["Perfect Balance", "Hold a manual for ten seconds", 10, 0], ["Career Complete", "Finish the career with one skater", 50, 0]];
+  var DV = [70, 60, 45, 30];
+  function actions(rowed) { return '<div class="acts' + (rowed ? " rowed" : "") + '"><div class="ab pri">' + svg("save") + 'Save State</div><div class="ab">' + svg("cam") + "Screenshot</div></div>"; }
+  function stateTiles(g, n) {
+    var shots = g.shots && g.shots.length ? g.shots : [g.bg || g.cover], h = "";
+    for (var k = 0; k < n; k++) h += '<div class="st' + (S.arm === k ? " arm" : "") + '" data-st="' + k + '"><div style="background-image:url(&quot;' + shots[k % shots.length] + '&quot;)">' + (k === 0 ? "<i>Latest</i>" : "") + "</div>" + WHEN[k] + "</div>";
+    return h;
+  }
+  function trophyRow(t) { return '<div class="dc"><span class="bdg' + (t[3] ? "" : " off") + '"></span><span class="gr"><b>' + t[0] + "</b>" + t[1] + '</span><span class="pts">' + t[2] + "</span></div>"; }
+  function dashHtml() {
+    var g = GAMES[0], wide = !ctrl.classList.contains("small"), m;
+    var rail = '<div class="drail"><div class="rhead"><img alt="" src="' + g.cover + '"><span><b>' + esc(g.name) + "</b><i>" + esc(g.plat) + "</i></span></div>" +
+      RAIL.map(function (r) { return '<div class="ri' + (r[0] === S.d ? " on" : "") + (r[5] ? " " + r[5] : "") + '" data-d="' + r[0] + '">' + svg(r[2]) + r[1] + (r[3] ? '<u class="' + (r[4] || "") + '">' + r[3] + "</u>" : "") + "</div>"; }).join("") +
+      '<div class="ri quit">' + svg("exit") + "Quit</div></div>";
+    if (S.d === "device") {
+      m = '<div class="dh"><h3>Device</h3></div>' + ["TOP SCREEN", "BOTTOM SCREEN"].map(function (name, s) { return '<div class="sl"><div class="hdg">' + name + "</div>" + [["sun", "Brightness"], ["vol", "Volume"]].map(function (r, k) { var n = s * 2 + k; return '<div class="slr" data-sl="' + n + '">' + svg(r[0]) + "<span>" + r[1] + '</span><div class="slt"><b style="width:' + DV[n] + '%"></b><i style="left:' + DV[n] + '%"></i></div><u>' + DV[n] + "%</u></div>"; }).join("") + "</div>"; }).join("");
+    } else if (S.d === "states") {
+      m = '<div class="dh"><h3>Save States</h3></div>' + actions(true) + '<div class="sts" style="--sc:' + (wide ? 4 : 3) + '">' + stateTiles(g, 8) + "</div>";
+    } else if (S.d === "trophies") {
+      m = '<div class="dh"><h3>Trophies</h3><b>12/56</b></div><div class="trk gold" style="flex:none"><b style="width:21%"></b></div><div class="tl"><div class="hdg">UNLOCKED</div>' + TROPHY.filter(function (t) { return t[3]; }).map(trophyRow).join("") + '<div class="hdg">LOCKED</div>' + TROPHY.filter(function (t) { return !t[3]; }).map(trophyRow).join("") + "</div>";
+    } else {
+      m = '<div class="sh"><img alt="" src="' + g.cover + '"><div class="tx"><b>' + (wide ? "Session" : esc(g.name)) + '</b><span class="sync"><em>' + svg("check") + "</em>Saves synced</span><span>Total 14h 20m</span><span>This session 42m</span></div>" + actions(false) + "</div>" +
+        '<div><div class="lbl"><span>Recent states</span><span>Tap twice to load</span></div><div class="sts">' + stateTiles(g, 3) + "</div></div>" +
+        '<div class="cards"><div class="dc">' + svg("book") + '<span><b>Manual</b>Resume on page 14</span></div><div class="dc">' + svg("map") + "<span><b>Guide</b>32% read</span></div></div>" +
+        '<div class="dc"><span class="bdg"></span><span class="gr"><b>Sick Score</b>Latest achievement</span><span class="pts">12/56</span></div>';
+    }
+    var apps = [["#E5484D", "Y"], ["#3E63DD", "B"], ["#30A46C", "S"], ["#8E4EC6", "D"], ["#F2B45A", "F"]];
+    return rail + '<div class="dmain"><div class="dclock">9:41</div>' + m + '</div><div class="dock">' + apps.map(function (a) { return '<b style="background:' + a[0] + '">' + a[1] + "</b>"; }).join("") + "</div>";
+  }
+  var dev = document.getElementById("dev"), pres = document.getElementById("pres"), ctrl = document.getElementById("ctrl");
+  var pin = document.getElementById("pin"), show = document.getElementById("show");
+  var row = document.getElementById("row"), gg = document.getElementById("gg"), gv = document.getElementById("gv");
+  var STATUS = { incomplete: "Incomplete", completed_100: "100% complete" };
+  function tile(cls, g, n) { return '<div class="' + cls + (g.cover ? "" : " noc") + '" data-n="' + n + '"' + (g.cover ? ' style="background-image:url(&quot;' + g.cover + '&quot;)">' : ">" + esc(g.name)) + "</div>"; }
+  var SHOWS = { cin: "Cinematic", logo: "Logo Only" }, HOMES = { car: "Carousel", grid: "Games grid" };
+
+  function cur() { return S.home === "car" ? SECS[S.sec].g[S.i] : ALL[S.gi]; }
+  function sub(g, pill) { return '<div class="sub' + (pill ? " pill" : "") + '">' + (SLUG[g.plat] ? '<img class="pi" alt="" src="platforms/' + SLUG[g.plat] + '.svg">' : "") + esc(g.plat) + "</div>"; }
+  function facts(g) { var a = []; if (g.year) a.push(svg("cal") + g.year); if (g.players) a.push(svg("pad") + esc(g.players)); if (g.genre) a.push(svg("tag") + esc(String(g.genre).split(",")[0])); return a; }
+  function ratings(g) { var a = []; if (g.rating) a.push(svg("globe", "c-acc") + Math.round(g.rating) + "%"); if (g.userRating > 0) a.push(svg("star", "c-gold") + g.userRating + "/10"); return a; }
+  function rail(items, cls) { return items.length ? '<div class="rail ' + (cls || "") + '">' + items.map(function (x) { return "<span>" + x + "</span>"; }).join("") + "</div>" : ""; }
+  function runLine(g) { return g.running ? '<div class="run">Running <i>42m</i></div>' : ""; }
+  function friends(g, pill) { if (!g.friends) return ""; var cs = ["#7C9CF5", "#E58BB4"], d = ""; for (var n = 0; n < g.friends; n++) d += '<b style="background:' + cs[n] + '"></b>'; return '<div class="fr' + (pill ? " pill" : "") + '"><em>' + d + "</em>" + (g.friends === 1 ? "1 friend played" : g.friends + " friends played") + "</div>"; }
+  function journey(g) { return g.playMin && g.mainHr ? Math.min(1, g.playMin / 60 / g.mainHr) : null; }
+
+  function cinematic(g) {
+    var j = journey(g), prog = [];
+    if (j == null && g.playMin) prog.push(svg("pad") + "Played " + hrs(g.playMin));
+    if (j == null && g.mainHr) prog.push(svg("clock") + g.mainHr + "h");
+    if (g.ach) prog.push(svg("cup", "c-gold") + g.earned + "/" + g.ach);
+    if (g.playMin && STATUS[g.status]) prog.push(svg("flag") + STATUS[g.status]);
+    var rows = [rail(facts(g)), rail(ratings(g)), rail(prog)].filter(Boolean).map(function (r, n) { return n ? r : r.replace('class="rail ', 'class="rail first '); }).join("");
+    return '<div class="hero"><div class="cov">' + (g.cover ? '<img alt="" src="' + g.cover + '">' : '<div class="noart">' + esc(g.name) + "</div>") + '</div><div class="meta"><div class="headb">' + sub(g) + titleHtml(g.name, pres.classList.contains("small") ? 16 : 22) + (g.developer ? '<div class="devl">' + esc(g.developer) + "</div>" : "") + runLine(g) + '</div><div class="restb">' + rows +
+      (j != null ? '<div class="jb">' + svg("pad", "c-acc") + '<div class="trk"><b style="width:' + Math.round(j * 100) + '%"></b></div>' + hrs(g.playMin) + " of " + g.mainHr + "h main story</div>" : "") + friends(g, true) + "</div></div></div>";
+  }
+  function journal(g) {
+    var j = journey(g), card = "";
+    if (g.playMin || g.mainHr || g.ach) {
+      card = '<div class="card"><div class="hd">JOURNEY' + (j != null ? "<b>" + Math.round(j * 100) + "%</b>" : "") + "</div>" +
+        (j != null ? '<div class="trk"><b style="width:' + Math.round(j * 100) + '%"></b></div>' : "") +
+        (g.playMin || g.mainHr ? '<div class="pl"><span>' + (g.playMin ? "Played " + hrs(g.playMin) : "") + "</span><i>" + (g.mainHr ? "Main story " + g.mainHr + "h" : "") + "</i></div>" : "") +
+        (g.ach ? '<div class="jb">' + svg("cup", "c-gold") + '<div class="trk gold"><b style="width:' + Math.round(g.earned / g.ach * 100) + '%"></b></div>' + g.earned + "/" + g.ach + "</div>" : "") + "</div>";
+    }
+    return '<div class="col">' + sub(g, true) + "<div>" + titleHtml(g.name, 18) + (g.developer ? '<div class="devl" style="margin-top:calc(.8 * var(--u))">' + esc(g.developer) + "</div>" : "") + "</div>" + runLine(g) + rail(facts(g), "dim") + '<div class="sp"></div>' + rail(ratings(g)) + card + friends(g, false) + "</div>";
+  }
+  function logo(g) { return '<div class="mid">' + titleHtml(g.name, 16) + "</div>"; }
+
+  var flipP = false, flipC = false, lastBg = null;
+  function setBg(a, b, flip, url) { var on = flip ? a : b, off = flip ? b : a; on.style.backgroundImage = 'url("' + url + '")'; on.style.opacity = 1; off.style.opacity = 0; }
+  function present() {
+    var game = S.view === "game", g = game ? GAMES[0] : cur(), url = g.bg || g.cover;
+    if (game) {
+      if (url !== lastBg) { flipP = !flipP; setBg(document.getElementById("pa"), document.getElementById("pb"), flipP, url); flipC = !flipC; setBg(document.getElementById("ca"), document.getElementById("cb"), flipC, url); lastBg = url; }
+      pin.className = "in gamev"; document.getElementById("cin").className = "in dashv";
+      document.getElementById("dash").innerHTML = dashHtml();
+      return;
+    }
+    document.getElementById("cin").className = "in";
+    if (url !== lastBg) {
+      flipP = !flipP; setBg(document.getElementById("pa"), document.getElementById("pb"), flipP, url);
+      flipC = !flipC; setBg(document.getElementById("ca"), document.getElementById("cb"), flipC, url);
+      lastBg = url;
+    }
+    pin.className = "in " + S.show;
+    show.innerHTML = S.show === "cin" ? cinematic(g) : S.show === "jour" ? journal(g) : logo(g);
+    document.getElementById("hints").innerHTML = "<span><b>Y</b>Favorite</span><span><b>X</b>Options</span>" + (S.home === "car" ? "<span><b>LB</b><b>RB</b>Section</span>" : "<span><b>LB</b><b>RB</b>Jump</span>");
+  }
+
+  function buildCar() {
+    document.getElementById("tabs").innerHTML = SECS.map(function (s, n) { return '<b data-s="' + n + '"' + (n === S.sec ? ' class="on"' : "") + ">" + esc(s.n) + "</b>"; }).join("");
+    row.innerHTML = SECS[S.sec].g.map(function (g, n) { return tile("cc", g, n); }).join("");
+  }
+  function syncCar() {
+    var list = SECS[S.sec].g, kids = row.children;
+    for (var n = 0; n < kids.length; n++) { kids[n].classList.toggle("on", n === S.i); kids[n].classList.toggle("past", n < S.i); }
+    var h = ctrl.clientHeight * (ctrl.classList.contains("small") ? .56 : .62), w = h * .8125 * .75, u = ctrl.clientWidth / 100 * (ctrl.classList.contains("small") ? 1.6 : 1);
+    row.style.transform = "translateX(" + (-S.i * (w + 1.6 * u)) + "px)";
+    document.getElementById("pos").innerHTML = "<b>" + esc(list[S.i].name) + "</b>" + (S.i + 1) + " / " + list.length;
+  }
+  function cols() { return ctrl.classList.contains("small") ? 4 : 7; }
+  function buildGrid() {
+    gg.style.setProperty("--cols", cols());
+    gg.innerHTML = ALL.map(function (g, n) { return tile("gc", g, n); }).join("");
+    document.getElementById("gsub").textContent = ALL.length + " games, A to Z";
+    var has = {}; ALL.forEach(function (g) { has[letter(g)] = 1; });
+    document.getElementById("jl").innerHTML = "ABCDEFGHIJKLMNOPQRSTUVWXYZ#".split("").map(function (c) { return '<b data-c="' + c + '"' + (has[c] ? ' class="has"' : "") + ">" + c + "</b>"; }).join("");
+  }
+  function syncGrid() {
+    var kids = gg.children, el = kids[S.gi];
+    for (var n = 0; n < kids.length; n++) kids[n].classList.toggle("on", n === S.gi);
+    var y = gv.clientHeight / 2 - (el.offsetTop + el.offsetHeight / 2), min = gv.clientHeight - gg.offsetHeight;
+    gg.style.transform = "translateY(" + Math.max(Math.min(0, min), Math.min(0, y)) + "px)";
+    var c = letter(ALL[S.gi]); Array.prototype.forEach.call(document.getElementById("jl").children, function (b) { b.classList.toggle("cur", b.dataset.c === c); });
+  }
+  function sync() { if (S.view === "edit") { editSync(); return; } if (S.view === "game") { present(); return; } if (S.home === "car") syncCar(); else syncGrid(); present(); }
+  function layout() {
+    var game = S.view === "game", edit = S.view === "edit";
+    document.getElementById("edg").classList.toggle("hide", !edit);
+    document.getElementById("edp").classList.toggle("hide", !edit);
+    pres.className = "scr " + (S.swap ? "small" : "big"); ctrl.className = "scr " + (S.swap ? "big" : "small");
+    pres.style.order = S.swap ? 3 : 1; ctrl.style.order = S.swap ? 1 : 3;
+    document.getElementById("car").classList.toggle("hide", game || edit || S.home !== "car");
+    document.getElementById("grid").classList.toggle("hide", game || edit || S.home !== "grid");
+    document.getElementById("dash").classList.toggle("hide", !game);
+    document.getElementById("bhome").classList.toggle("hide", game || edit);
+    document.getElementById("bshow").classList.toggle("hide", game || edit);
+    document.getElementById("bview").innerHTML = "<i>View</i>" + VIEWS[S.view];
+    document.getElementById("bhome").innerHTML = "<i>Home</i>" + HOMES[S.home];
+    document.getElementById("bshow").innerHTML = "<i>Showcase</i>" + SHOWS[S.show];
+    document.getElementById("bswap").innerHTML = (game ? "<i>Dashboard on</i>" : "<i>Control on</i>") + (S.swap ? "large screen" : "small screen");
+    document.getElementById("roles").textContent = edit ? (S.swap ? "Grid above, editor controls below. The pad stays with the grid." : "Editor controls above, grid below. The pad stays with the grid.") : game ? (S.swap ? "Dashboard above, game below. The dashboard is touch only." : "Game above, dashboard below. The dashboard is touch only.") : (S.swap ? "Control screen above, presentation screen below." : "Presentation screen above, control screen below.");
+    if (!game && !edit) { if (S.home === "car") buildCar(); else buildGrid(); }
+    sync();
+  }
+
+  function move(dx, dy) {
+    if (S.view === "game") return;
+    if (S.view === "edit") { var ec = edCols(), en = edCells(), nt = S.et + dx + dy * ec; if (nt >= 0 && nt < en && !(dx && Math.floor(nt / ec) !== Math.floor(S.et / ec))) S.et = nt; S.lv = 0; sync(); return; }
+    if (S.home === "car") { if (dx) { var n = SECS[S.sec].g.length; S.i = Math.max(0, Math.min(n - 1, S.i + dx)); } if (dy) sect(dy); else sync(); }
+    else { var c = cols(), t = S.gi + dx + dy * c; if (t >= 0 && t < ALL.length && !(dx && Math.floor(t / c) !== Math.floor(S.gi / c))) S.gi = t; sync(); }
+  }
+  function sect(d) {
+    if (S.view === "game") return;
+    if (S.view === "edit") { S.lv = Math.max(0, Math.min(2, S.lv + d)); S.ec = 0; sync(); return; }
+    if (S.home === "car") { S.sec = (S.sec + d + SECS.length) % SECS.length; S.i = 0; buildCar(); sync(); return; }
+    var c = letter(ALL[S.gi]), t = S.gi;
+    if (d > 0) { while (t < ALL.length - 1 && letter(ALL[t]) === c) t++; } else { while (t > 0 && letter(ALL[t]) === c) t--; var p = letter(ALL[t]); while (t > 0 && letter(ALL[t - 1]) === p) t--; }
+    S.gi = t; sync();
+  }
+  dev.addEventListener("keydown", function (e) {
+    var k = e.key, hit = true;
+    if (k === "ArrowLeft") move(-1, 0); else if (k === "ArrowRight") move(1, 0); else if (k === "ArrowUp") move(0, -1); else if (k === "ArrowDown") move(0, 1);
+    else if (k === "q" || k === "Q") sect(-1); else if (k === "e" || k === "E") sect(1); else hit = false;
+    if (hit) e.preventDefault();
+  });
+  dev.addEventListener("click", function (e) {
+    var t = e.target; dev.focus({ preventScroll: true });
+    if (S.view === "edit") {
+      var a = t.closest("[data-et]"), b = t.closest("[data-lv]"), c2 = t.closest("[data-ec]");
+      if (a) { S.et = +a.dataset.et; S.lv = 0; S.ec = 0; } else if (b) { S.lv = +b.dataset.lv; S.ec = 0; } else if (c2) S.ec = +c2.dataset.ec;
+      sync(); return;
+    }
+    if (S.view === "game") {
+      var r = t.closest("[data-d]"), s = t.closest("[data-st]");
+      var sl = t.closest(".slt");
+      if (sl) { var bx = sl.getBoundingClientRect(); DV[+sl.parentNode.dataset.sl] = Math.max(0, Math.min(100, Math.round((e.clientX - bx.left) / bx.width * 20) * 5)); sync(); }
+      else if (r && /^(session|states|trophies|device)$/.test(r.dataset.d)) { S.d = r.dataset.d; S.arm = -1; sync(); }
+      else if (s) { S.arm = S.arm === +s.dataset.st ? -1 : +s.dataset.st; sync(); }
+      return;
+    }
+    if (t.classList.contains("cc")) { S.i = +t.dataset.n; sync(); }
+    else if (t.classList.contains("gc")) { S.gi = +t.dataset.n; sync(); }
+    else if (t.dataset.s != null) { S.sec = +t.dataset.s; S.i = 0; buildCar(); sync(); }
+  });
+  function cycle(o, v) { var k = Object.keys(o); return k[(k.indexOf(v) + 1) % k.length]; }
+  document.getElementById("bview").addEventListener("click", function () { S.view = cycle(VIEWS, S.view); lastBg = null; layout(); dev.focus({ preventScroll: true }); });
+  document.getElementById("bhome").addEventListener("click", function () { S.home = cycle(HOMES, S.home); layout(); dev.focus({ preventScroll: true }); });
+  document.getElementById("bshow").addEventListener("click", function () { S.show = cycle(SHOWS, S.show); layout(); dev.focus({ preventScroll: true }); });
+  document.getElementById("bswap").addEventListener("click", function () { S.swap = !S.swap; layout(); dev.focus({ preventScroll: true }); });
+  window.addEventListener("resize", sync);
+
+  var h = location.hash.slice(1);
+  if (h) {
+    dev.classList.add("nt");
+    h.split("&").forEach(function (p) { var kv = p.split("="), k = kv[0], v = kv[1]; if (k === "swap") S.swap = v === "1"; else if (k === "i" || k === "gi" || k === "sec" || k === "arm" || k === "lv" || k === "et" || k === "ec") S[k] = +v; else if (k in S) S[k] = v; });
+  }
+  layout();
+  dev.focus({ preventScroll: true });
+})();
+</script>

@@ -69,7 +69,7 @@ import com.nendo.argosy.ui.components.preferenceSecondaryColor
 import com.nendo.argosy.ui.primitives.SegmentedControl
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.components.LocalSettingsTouchFocus
-import com.nendo.argosy.ui.screens.settings.components.SectionHeader
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.screens.settings.components.SectionPaneLayout
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
@@ -434,7 +434,7 @@ private fun GroupTitle(row: QuickConnectionsRow, list: ConnectionsList) {
     val titleRes = networkGroupTitleRes(row, list) ?: return
     Column {
         Spacer(modifier = Modifier.height(Dimens.spacingSm))
-        SectionHeader(stringResource(titleRes))
+        GroupHeader(stringResource(titleRes))
     }
 }
 

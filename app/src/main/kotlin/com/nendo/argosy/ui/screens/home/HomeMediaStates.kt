@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Inbox
-import androidx.compose.material3.CircularProgressIndicator
+import com.nendo.argosy.ui.primitives.BusyIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -54,10 +54,9 @@ internal fun MediaRowLoading(modifier: Modifier = Modifier) {
         modifier = modifier.fillMaxWidth().height(Dimens.mediaPosterHeight),
         contentAlignment = Alignment.Center
     ) {
-        CircularProgressIndicator(
+        BusyIndicator(
             modifier = Modifier.size(Dimens.iconXl),
-            color = MaterialTheme.colorScheme.onSurface,
-            trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f)
+            tint = MaterialTheme.colorScheme.onSurface
         )
     }
 }

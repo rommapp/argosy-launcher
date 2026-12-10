@@ -48,6 +48,7 @@ import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.delegates.DisplaySettingsDelegate
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.screens.settings.search.SearchableSetting
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
@@ -329,7 +330,11 @@ fun HomeScreenSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
     ) { item ->
             when (item) {
-                is HomeScreenItem.Header -> HomeScreenSectionHeader(stringResource(item.titleRes))
+                is HomeScreenItem.Header -> GroupHeader(
+                    title = stringResource(item.titleRes),
+                    modifier = Modifier.padding(vertical = Dimens.spacingXs),
+                    inset = false
+                )
 
                 is HomeScreenItem.Background -> SegmentedPreference(
                     title = stringResource(item.labelRes),
@@ -543,16 +548,6 @@ private fun recentNewGamesLabel(context: android.content.Context, limit: Int): S
         R.plurals.settings_home_screen_recent_new_games_up_to,
         limit,
         limit
-    )
-}
-
-@Composable
-private fun HomeScreenSectionHeader(title: String) {
-    Text(
-        text = title.uppercase(),
-        style = MaterialTheme.typography.labelMedium,
-        color = LocalArgosyTheme.current.accentInk,
-        modifier = Modifier.padding(vertical = Dimens.spacingXs)
     )
 }
 

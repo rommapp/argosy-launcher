@@ -431,7 +431,7 @@ fun PlatformDetailSection(
         ) { item ->
             when (item) {
                 is PlatformDetailItem.Header ->
-                    com.nendo.argosy.ui.screens.settings.components.SectionHeader(
+                    com.nendo.argosy.ui.primitives.GroupHeader(
                         stringResource(item.titleRes)
                     )
 

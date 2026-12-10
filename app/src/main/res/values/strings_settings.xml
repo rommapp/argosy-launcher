@@ -349,10 +349,6 @@
 
     <!-- Row title. Noun phrase: the colour used to pick things out. -->
     <string name="settings_theme_accent_color_title">Accent Color</string>
-    <!-- Row title. Noun phrase: whether the bar along the bottom takes the accent colour. -->
-    <string name="settings_theme_accent_footer_title">Accent Color Footer</string>
-    <!-- Second line of that row. -->
-    <string name="settings_theme_accent_footer_subtitle">Use accent color for footer background</string>
     <!-- Row title. Noun phrase: how much of the accent colour bleeds into panels and cards. -->
     <string name="settings_theme_tint_bleed_title">Surface Tint</string>
 
@@ -407,11 +403,6 @@
     <!-- Row title. Accessibility setting: fewer animations across the interface. -->
     <string name="settings_interface_reduced_motion">Reduced motion</string>
     <string name="settings_interface_reduced_motion_subtitle">Cuts animations, video previews and looping effects for smoother performance on slower devices</string>
-    <!-- Row title. Adjective phrase: a shorter bar along the bottom of the screen. -->
-    <string name="settings_interface_compact_footer_title">Compact Footer</string>
-    <!-- Second line of that row. "Control guide bar" is the strip that says what each button
-         does. -->
-    <string name="settings_interface_compact_footer_subtitle">Use a thinner control guide bar</string>
     <!-- Row title. Verb phrase: take Android's own navigation buttons or gesture bar off the
          screen. Not Argosy's in-app nav bar, which has its own setting. -->
     <string name="settings_interface_hide_system_nav_bar_title">Hide System Navigation Bar</string>

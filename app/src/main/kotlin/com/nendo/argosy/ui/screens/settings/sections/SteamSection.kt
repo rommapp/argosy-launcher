@@ -31,10 +31,8 @@ import androidx.compose.material.icons.filled.GetApp
 import androidx.compose.material.icons.filled.LinkOff
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -74,6 +72,9 @@ import com.nendo.argosy.ui.components.keyboard.KeyboardFieldType
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.ModalInputEffect
+import com.nendo.argosy.ui.primitives.ArgosyTextField
+import com.nendo.argosy.ui.primitives.BusyIndicator
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.primitives.ModalActionButton
 import com.nendo.argosy.ui.screens.settings.InstalledSteamLauncher
 import com.nendo.argosy.ui.screens.settings.NotInstalledSteamLauncher
@@ -278,7 +279,10 @@ fun SteamSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
     ) { item ->
             when (item) {
-                is SteamItem.Header -> SectionHeader(stringResource(item.titleRes))
+                is SteamItem.Header -> GroupHeader(
+                    title = stringResource(item.titleRes),
+                    modifier = Modifier.padding(top = Dimens.spacingSm)
+                )
                 is SteamItem.SectionSpacer -> Spacer(modifier = Modifier.height(Dimens.spacingLg))
 
                 SteamItem.PreLogin -> SteamPreLoginPane(
@@ -622,10 +626,7 @@ private fun ConnectingContent(
             .padding(Dimens.spacingXl),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        CircularProgressIndicator(
-            modifier = Modifier.size(48.dp),
-            color = MaterialTheme.colorScheme.primary
-        )
+        BusyIndicator(modifier = Modifier.size(Dimens.iconXl))
 
         Spacer(modifier = Modifier.height(Dimens.spacingMd))
 
@@ -817,16 +818,6 @@ private fun generateQrCode(content: String, size: Int): Bitmap? {
     }
 }
 
-@Composable
-private fun SectionHeader(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.labelSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-        modifier = Modifier.padding(start = Dimens.spacingSm, top = Dimens.spacingSm)
-    )
-}
-
 private const val ADD_GAME_ROW_FIELD = 0
 private const val ADD_GAME_ROW_BUTTONS = 1
 
@@ -923,7 +914,6 @@ internal fun AddSteamGameDialog(uiState: SettingsUiState, viewModel: SettingsVie
     }
     ModalInputEffect(active = true, handler = inputHandler)
 
-    val fieldShape = RoundedCornerShape(Dimens.radiusControl)
     Modal(
         title = stringResource(R.string.settings_steam_add_game_title),
         onDismiss = { if (!isAddingGame) viewModel.dismissAddSteamGameDialog() }
@@ -947,25 +937,17 @@ internal fun AddSteamGameDialog(uiState: SettingsUiState, viewModel: SettingsVie
             modifier = Modifier.fillMaxWidth(),
             enabled = !isAddingGame
         ) {
-            OutlinedTextField(
+            ArgosyTextField(
                 value = uiState.steam.addGameAppId,
                 onValueChange = { viewModel.setAddGameAppId(it) },
-                label = { Text(stringResource(R.string.settings_steam_add_game_field_label)) },
-                placeholder = { Text(stringResource(R.string.settings_steam_add_game_field_hint)) },
-                singleLine = true,
+                focused = focusRow == ADD_GAME_ROW_FIELD,
                 enabled = !isAddingGame,
+                label = stringResource(R.string.settings_steam_add_game_field_label),
+                placeholder = stringResource(R.string.settings_steam_add_game_field_hint),
                 isError = uiState.steam.addGameError != null,
-                shape = fieldShape,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { if (canAdd) viewModel.confirmAddSteamGame() }),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .onFocusChanged { if (it.isFocused) keyboardDismissed = true }
-                    .then(
-                        if (focusRow == ADD_GAME_ROW_FIELD) {
-                            Modifier.background(theme.accent.copy(alpha = 0.15f), fieldShape)
-                        } else Modifier
-                    )
+                onFocusChanged = { if (it.isFocused) keyboardDismissed = true }
             )
         }
         if (uiState.steam.addGameError != null) {
@@ -990,10 +972,7 @@ internal fun AddSteamGameDialog(uiState: SettingsUiState, viewModel: SettingsVie
                 enabled = !isAddingGame
             )
             if (isAddingGame) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(Dimens.iconMd),
-                    strokeWidth = Dimens.borderMedium
-                )
+                BusyIndicator(modifier = Modifier.size(Dimens.iconMd))
             } else {
                 ModalActionButton(
                     label = stringResource(R.string.settings_steam_add_game_confirm),

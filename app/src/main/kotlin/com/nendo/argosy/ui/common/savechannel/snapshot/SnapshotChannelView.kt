@@ -37,7 +37,7 @@ import com.nendo.argosy.ui.components.animateScrollToItemCentered
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.primitives.ArgosyProgressBar
 import com.nendo.argosy.ui.primitives.ProgressBarStyle
-import com.nendo.argosy.ui.primitives.RuledSectionHeader
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 
@@ -101,7 +101,12 @@ private fun SnapshotSections(
             }
             if (showsMineHeader(state)) {
                 item(key = ROW_MINE_HEADER) {
-                    SectionHeader(title = stringResource(R.string.save_channels_section_mine_title))
+                    GroupHeader(
+                        title = stringResource(R.string.save_channels_section_mine_title),
+                        modifier = Modifier.padding(horizontal = Dimens.spacingSm + Dimens.spacingXs),
+                        ruled = true,
+                        inset = false
+                    )
                 }
             }
             if (state.mine.isEmpty() && !state.canCreateChannel) {
@@ -128,9 +133,15 @@ private fun SnapshotSections(
             }
             if (state.backups.isNotEmpty()) {
                 item(key = ROW_BACKUPS_HEADER) {
-                    SectionHeader(
+                    GroupHeader(
                         title = stringResource(R.string.save_channels_section_backups_title),
-                        modifier = Modifier.padding(top = Dimens.spacingMd)
+                        modifier = Modifier.padding(
+                            top = Dimens.spacingMd,
+                            start = Dimens.spacingSm + Dimens.spacingXs,
+                            end = Dimens.spacingSm + Dimens.spacingXs
+                        ),
+                        ruled = true,
+                        inset = false
                     )
                 }
                 itemsIndexed(state.backups, key = { _, backup -> "$ROW_BACKUP_PREFIX${backup.saveId}" }) { index, backup ->
@@ -144,9 +155,15 @@ private fun SnapshotSections(
             }
             if (state.community.isNotEmpty()) {
                 item(key = ROW_COMMUNITY_HEADER) {
-                    SectionHeader(
+                    GroupHeader(
                         title = stringResource(R.string.save_channels_section_community_title),
-                        modifier = Modifier.padding(top = Dimens.spacingMd)
+                        modifier = Modifier.padding(
+                            top = Dimens.spacingMd,
+                            start = Dimens.spacingSm + Dimens.spacingXs,
+                            end = Dimens.spacingSm + Dimens.spacingXs
+                        ),
+                        ruled = true,
+                        inset = false
                     )
                 }
                 itemsIndexed(state.community, key = { _, tile -> "$ROW_COMMUNITY_PREFIX${tile.channelId}" }) { index, tile ->
@@ -188,14 +205,6 @@ private fun stopKey(state: SnapshotViewState): String? =
         }
         is SnapshotStop.Backup -> state.backups.getOrNull(stop.index)?.let { "$ROW_BACKUP_PREFIX${it.saveId}" }
     }
-
-@Composable
-private fun SectionHeader(title: String, modifier: Modifier = Modifier) {
-    RuledSectionHeader(
-        title = title,
-        modifier = modifier.padding(horizontal = Dimens.spacingSm + Dimens.spacingXs)
-    )
-}
 
 @Composable
 private fun ChannelRow(

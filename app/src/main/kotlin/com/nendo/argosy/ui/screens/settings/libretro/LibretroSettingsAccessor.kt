@@ -7,7 +7,6 @@ import com.nendo.argosy.core.emulator.LibretroSettingDef
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.data.local.entity.PlatformLibretroSettingsEntity
 import com.nendo.argosy.ui.input.InputResult
-import com.nendo.argosy.ui.primitives.SEGMENTED_MAX_OPTIONS
 import com.nendo.argosy.ui.screens.settings.BuiltinVideoState
 
 sealed interface SettingDisplayValue {
@@ -36,8 +35,10 @@ interface LibretroSettingsAccessor {
     fun onAction(setting: LibretroSettingDef) { cycle(setting, 1) }
 }
 
+private const val SHORT_CYCLE_MAX_OPTIONS = 4
+
 val LibretroSettingDef.isSegmented: Boolean
-    get() = (type as? LibretroSettingDef.SettingType.Cycle)?.options?.size in 2..SEGMENTED_MAX_OPTIONS
+    get() = (type as? LibretroSettingDef.SettingType.Cycle)?.options?.size in 2..SHORT_CYCLE_MAX_OPTIONS
 
 fun LibretroSettingsAccessor.isAtSegmentEnd(setting: LibretroSettingDef, direction: Int): Boolean {
     val cycle = setting.type as? LibretroSettingDef.SettingType.Cycle ?: return false

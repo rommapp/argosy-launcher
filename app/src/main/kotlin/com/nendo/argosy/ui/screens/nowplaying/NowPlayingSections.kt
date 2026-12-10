@@ -21,10 +21,10 @@ import com.nendo.argosy.ui.components.SwitchPreference
 import com.nendo.argosy.ui.components.animateScrollToItemCentered
 import com.nendo.argosy.ui.components.nowplaying.QueueTrackRow
 import com.nendo.argosy.ui.components.nowplaying.labelRes
-import com.nendo.argosy.ui.primitives.PanelSectionHeader
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.reducedMotion
-import com.nendo.argosy.ui.util.verticalEdgeFade
+import com.nendo.argosy.ui.util.scrollEdgeFade
 import kotlinx.coroutines.flow.collectLatest
 
 @Composable
@@ -44,16 +44,18 @@ internal fun RunningOrder(
             .collectLatest { if (anchor in tracks.indices) listState.animateScrollToItemCentered(anchor, reduced) }
     }
     Column(modifier = modifier.fillMaxWidth()) {
-        PanelSectionHeader(
+        GroupHeader(
             title = stringResource(R.string.now_playing_running_order),
-            modifier = Modifier.padding(top = Dimens.spacingMd, bottom = Dimens.spacingXs)
+            modifier = Modifier.padding(top = Dimens.spacingMd, bottom = Dimens.spacingXs),
+            ruled = true,
+            inset = false
         )
         LazyColumn(
             state = listState,
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
-                .verticalEdgeFade(listState, fadeHeight = Dimens.spacingLg)
+                .scrollEdgeFade(listState, length = Dimens.spacingLg)
         ) {
             itemsIndexed(tracks, key = { position, track -> "$position:${track.id}" }) { position, track ->
                 QueueTrackRow(

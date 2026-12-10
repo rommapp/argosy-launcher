@@ -47,7 +47,7 @@ import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.components.PlatformFiltersModal
 import com.nendo.argosy.ui.screens.settings.components.RegionPriorityPopup
-import com.nendo.argosy.ui.screens.settings.components.SectionHeader
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.screens.settings.components.SyncFiltersModal
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.screens.settings.search.SearchableSetting
@@ -218,7 +218,7 @@ fun SyncSettingsSection(
                     }
                     is SyncSettingsItem.MediaHeader -> {
                         Spacer(modifier = Modifier.height(Dimens.spacingMd))
-                        SectionHeader(stringResource(R.string.settings_sync_section_media))
+                        GroupHeader(stringResource(R.string.settings_sync_section_media))
                     }
                     is SyncSettingsItem.CacheScreenshots -> {
                         SwitchPreference(
@@ -279,7 +279,7 @@ fun SyncSettingsSection(
                     }
                     is SyncSettingsItem.DownloadDefaultsHeader -> {
                         Spacer(modifier = Modifier.height(Dimens.spacingMd))
-                        SectionHeader(stringResource(R.string.settings_sync_section_download_defaults))
+                        GroupHeader(stringResource(R.string.settings_sync_section_download_defaults))
                     }
                     is SyncSettingsItem.CategoryDefault -> {
                         val included = uiState.syncSettings.downloadDefaults[item.categoryKey]

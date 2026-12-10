@@ -21,7 +21,7 @@ import com.nendo.argosy.ui.components.SegmentedPreference
 import com.nendo.argosy.ui.components.SwitchPreference
 import com.nendo.argosy.ui.screens.settings.ARCHITECTURE_OPTIONS
 import com.nendo.argosy.ui.screens.settings.components.LocalSettingsTouchFocus
-import com.nendo.argosy.ui.screens.settings.components.SectionHeader
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.screens.settings.components.settingsRowItem
 import com.nendo.argosy.ui.screens.settings.EmulatorState
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
@@ -207,7 +207,7 @@ fun BuiltinEmulatorSection(
             }
             item(key = "builtin_hud_header") {
                 Spacer(modifier = Modifier.height(Dimens.spacingMd))
-                SectionHeader(stringResource(R.string.settings_builtin_section_hud))
+                GroupHeader(stringResource(R.string.settings_builtin_section_hud))
             }
             settingsRowItem(
                 key = BuiltinEmulatorItem.HUD_ENABLED.key,

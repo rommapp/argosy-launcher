@@ -517,20 +517,6 @@ class DisplaySettingsDelegate @Inject constructor(
         }
     }
 
-    fun setUseAccentColorFooter(scope: CoroutineScope, use: Boolean) {
-        scope.launch {
-            preferencesRepository.setUseAccentColorFooter(use)
-            _state.update { it.copy(useAccentColorFooter = use) }
-        }
-    }
-
-    fun setCompactFooter(scope: CoroutineScope, enabled: Boolean) {
-        scope.launch {
-            preferencesRepository.setCompactFooter(enabled)
-            _state.update { it.copy(compactFooter = enabled) }
-        }
-    }
-
     fun setHideSystemNavigationBar(scope: CoroutineScope, hide: Boolean) {
         scope.launch {
             preferencesRepository.setHideSystemNavigationBar(hide)

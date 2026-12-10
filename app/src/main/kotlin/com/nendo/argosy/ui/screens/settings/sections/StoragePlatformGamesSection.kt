@@ -274,14 +274,12 @@ private fun LocationFilterTabs(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
     ) {
-        InputGlyph(InputButton.LT)
         SegmentedControl(
             options = labels,
             selectedIndex = filters.indexOf(selected),
             onSelect = { onSelect(filters[it]) },
             modifier = Modifier.weight(1f)
         )
-        InputGlyph(InputButton.RT)
     }
 }
 

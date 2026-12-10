@@ -8,19 +8,19 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.data.social.SocialUser
 import com.nendo.argosy.data.social.UserProfileData
-import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.primitives.BusyIndicator
+import com.nendo.argosy.ui.primitives.GroupHeader
+import com.nendo.argosy.ui.theme.Dimens
 
 @Composable
 fun ProfileTabContent(
@@ -51,9 +51,7 @@ fun ProfileTabContent(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center
         ) {
-            CircularProgressIndicator(
-                color = MaterialTheme.colorScheme.primary
-            )
+            BusyIndicator()
         }
         return
     }
@@ -93,7 +91,11 @@ fun ProfileTabContent(
 
             if (mostPlayed.isNotEmpty()) {
                 item {
-                    SectionHeader(stringResource(R.string.social_profiletab_most_played_header))
+                    GroupHeader(
+                        title = stringResource(R.string.social_profiletab_most_played_header),
+                        modifier = Modifier.padding(start = Dimens.spacingXs, top = Dimens.spacingXs),
+                        inset = false
+                    )
                 }
 
                 mostPlayed.forEachIndexed { index, game ->
@@ -113,14 +115,3 @@ fun ProfileTabContent(
 }
 
 private const val PROFILE_DISPLAY_SECTIONS = 3
-
-@Composable
-private fun SectionHeader(title: String) {
-    Text(
-        text = title,
-        style = MaterialTheme.typography.labelMedium,
-        color = LocalArgosyTheme.current.accentInk,
-        fontWeight = FontWeight.SemiBold,
-        modifier = Modifier.padding(start = 4.dp, top = 4.dp)
-    )
-}

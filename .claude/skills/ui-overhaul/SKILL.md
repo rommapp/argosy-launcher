@@ -74,6 +74,8 @@ Then by what you are building:
 | Theme packs and customization | `notices-icons-packs.md` |
 | Anything on a dual-screen device | `dual-screen.md`, with the `dual-screen` skill for the mechanics |
 | Whether a screen was reviewed at all | `coverage.md` |
+| What the build has done to each view | `ledger.md` |
+| What earlier cycles left for your screen | `owed.md` |
 
 The files cite each other by section number, from the document they were written out
 of. The numbers map like this:
@@ -108,6 +110,11 @@ returns the full source.
 - Settings and Box Art: https://claude.ai/artifact/7mJD9CKRmhXmwv2Lih8zVC
 - Dual-screen (browsing, the in-game dashboard, editing Home):
   https://claude.ai/artifact/6Lq9qdCHDsv2UocyAzJ7Xi
+
+The source of each draft is also in `drafts/` beside this file (`home.html`,
+`columns-feel-lab.html`, `grid.html`, `custom.html`, `details.html`, `library.html`,
+`settings.html`, `ds.html`), as plain HTML, CSS and script with sizes in canvas units.
+Read the CSS there for exact values. The game data file they load is not included.
 
 The canvas, https://claude.ai/artifact/BPsuR7tiuLoZPLVsAgPfbF, covers the screens with
 no draft: saves, save sync, library sync, Storage, Play Time, the monthly recap, Social,

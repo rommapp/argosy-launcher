@@ -56,6 +56,7 @@ import com.nendo.argosy.ui.components.friends.shownExternalNetplay
 import com.nendo.argosy.ui.theme.generated.ColorTokens
 import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.util.clickableNoFocus
 
@@ -155,7 +156,7 @@ fun FriendsTabContent(
         contentPadding = PaddingValues(horizontal = Dimens.spacingLg, vertical = Dimens.spacingMd)
     ) {
         if (receivedRequests.isNotEmpty()) {
-            item(key = "friends_hdr_incoming") { RequestsSectionHeader(text = stringResource(R.string.social_friends_header_incoming)) }
+            item(key = "friends_hdr_incoming") { GroupHeader(modifier = Modifier.padding(vertical = Dimens.spacingXs), inset = false, title =stringResource(R.string.social_friends_header_incoming)) }
             itemsIndexed(receivedRequests, key = { _, friend -> friend.id }) { index, friend ->
                 RequestCard(
                     friend = friend,
@@ -170,7 +171,7 @@ fun FriendsTabContent(
 
         if (sentRequests.isNotEmpty()) {
             val base = receivedRequests.size
-            item(key = "friends_hdr_sent") { RequestsSectionHeader(text = stringResource(R.string.social_friends_header_sent)) }
+            item(key = "friends_hdr_sent") { GroupHeader(modifier = Modifier.padding(vertical = Dimens.spacingXs), inset = false, title =stringResource(R.string.social_friends_header_sent)) }
             itemsIndexed(sentRequests, key = { _, friend -> friend.id }) { index, friend ->
                 RequestCard(
                     friend = friend,
@@ -186,7 +187,7 @@ fun FriendsTabContent(
         if (friends.isNotEmpty()) {
             val base = receivedRequests.size + sentRequests.size
             if (hasRequests) {
-                item(key = "friends_hdr_accepted") { RequestsSectionHeader(text = stringResource(R.string.social_friends_header_accepted)) }
+                item(key = "friends_hdr_accepted") { GroupHeader(modifier = Modifier.padding(vertical = Dimens.spacingXs), inset = false, title =stringResource(R.string.social_friends_header_accepted)) }
             }
             itemsIndexed(friends, key = { _, friend -> friend.id }) { index, friend ->
                 FriendCard(
@@ -201,17 +202,6 @@ fun FriendsTabContent(
             }
         }
     }
-}
-
-@Composable
-private fun RequestsSectionHeader(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.titleSmall,
-        fontWeight = FontWeight.SemiBold,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(vertical = Dimens.spacingXs)
-    )
 }
 
 @Composable

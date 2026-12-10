@@ -34,6 +34,7 @@ import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.components.SectionPaneLayout
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.screens.settings.search.SearchableSetting
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 
@@ -150,7 +151,11 @@ fun ThemeFontsSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
     ) { item ->
         when (item) {
-            is ThemeFontsItem.Header -> ThemeFontsSectionHeader(stringResource(item.titleRes))
+            is ThemeFontsItem.Header -> GroupHeader(
+                title = stringResource(item.titleRes),
+                modifier = Modifier.padding(vertical = Dimens.spacingXs),
+                inset = false
+            )
             is ThemeFontsItem.SectionSpacer -> Spacer(modifier = Modifier.height(Dimens.spacingMd))
 
             is ThemeFontsItem.DisplaySlot -> ActionPreference(
@@ -216,16 +221,6 @@ fun ThemeFontsSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
             ThemeFontsItem.Preview -> FontPreviewPanel()
         }
     }
-}
-
-@Composable
-private fun ThemeFontsSectionHeader(title: String) {
-    Text(
-        text = title.uppercase(),
-        style = MaterialTheme.typography.labelMedium,
-        color = LocalArgosyTheme.current.accentInk,
-        modifier = Modifier.padding(vertical = Dimens.spacingXs)
-    )
 }
 
 @Composable

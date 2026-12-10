@@ -95,7 +95,7 @@ fun QuickOptionsModal(title: String, options: List<QuickOption>, onDismiss: () -
     }
     ModalInputEffect(active = true, handler = inputHandler)
 
-    NestedModal(title = title, onDismiss = onDismiss) {
+    Modal(centered = true, title = title, onDismiss = onDismiss) {
         val listState = rememberLazyListState()
         FocusedScroll(listState = listState, focusedIndex = focusIndex.intValue)
         LazyColumn(

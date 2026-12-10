@@ -28,7 +28,6 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -58,7 +57,8 @@ import com.nendo.argosy.ui.screens.settings.RASettingsState
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.components.LocalSettingsTouchFocus
-import com.nendo.argosy.ui.screens.settings.components.SectionHeader
+import com.nendo.argosy.ui.primitives.ArgosyTextField
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.screens.settings.components.settingsRowItem
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.screens.settings.search.SearchableSetting
@@ -236,7 +236,7 @@ private fun RALoggedInContent(
         if (raState.pendingAchievementsCount > 0) {
             item {
                 Spacer(modifier = Modifier.height(Dimens.spacingMd))
-                SectionHeader(stringResource(R.string.settings_ra_section_pending_sync))
+                GroupHeader(stringResource(R.string.settings_ra_section_pending_sync))
             }
             item {
                 Row(
@@ -264,7 +264,7 @@ private fun RALoggedInContent(
 
         item {
             Spacer(modifier = Modifier.height(Dimens.spacingMd))
-            SectionHeader(stringResource(R.string.settings_ra_section_account))
+            GroupHeader(stringResource(R.string.settings_ra_section_account))
         }
         settingsRowItem(focusIndex = logoutIndex) {
             ActionPreference(
@@ -332,7 +332,7 @@ private fun RALoggedInContent(
         if (raState.canPushToRetroArch) {
             item {
                 Spacer(modifier = Modifier.height(Dimens.spacingMd))
-                SectionHeader(stringResource(R.string.settings_ra_section_retroarch))
+                GroupHeader(stringResource(R.string.settings_ra_section_retroarch))
             }
             val pushIndex = raFocusIndexOf(RAItem.PushToRetroArch, layoutState)
             settingsRowItem(focusIndex = pushIndex) {
@@ -434,7 +434,7 @@ private fun LazyListScope.raProxyItems(
     val proxyFieldIndex = raFocusIndexOf(RAItem.ProxyField, layoutState)
     item {
         Spacer(modifier = Modifier.height(Dimens.spacingMd))
-        SectionHeader(stringResource(R.string.settings_ra_section_offline_proxy))
+        GroupHeader(stringResource(R.string.settings_ra_section_offline_proxy))
     }
     settingsRowItem(focusIndex = proxyToggleIndex) {
         SwitchPreference(
@@ -447,7 +447,6 @@ private fun LazyListScope.raProxyItems(
     }
     if (raState.proxyEnabled) {
         settingsRowItem(focusIndex = proxyFieldIndex) {
-            val inputShape = RoundedCornerShape(Dimens.radiusControl)
             var keyboardOpen by remember { mutableStateOf(false) }
             LaunchedEffect(raState.focusField) {
                 if (raState.focusField == proxyFieldIndex) {
@@ -470,22 +469,14 @@ private fun LazyListScope.raProxyItems(
                 onTap = { viewModel.raDelegate.setFocusField(proxyFieldIndex) },
                 modifier = Modifier.fillMaxWidth()
             ) {
-                OutlinedTextField(
+                ArgosyTextField(
                     value = raState.proxyAddress,
                     onValueChange = { viewModel.setRAProxyAddress(it) },
-                    label = { Text(stringResource(R.string.settings_ra_proxy_address_label)) },
-                    placeholder = { Text("127.0.0.1:8080") },
-                    singleLine = true,
+                    focused = focusedIndex == proxyFieldIndex,
+                    label = stringResource(R.string.settings_ra_proxy_address_label),
+                    placeholder = "127.0.0.1:8080",
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
-                    shape = inputShape,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .onFocusChanged { if (it.isFocused) keyboardOpen = false }
-                        .then(
-                            if (focusedIndex == proxyFieldIndex)
-                                Modifier.background(LocalArgosyTheme.current.accent.copy(alpha = 0.15f), inputShape)
-                            else Modifier
-                        )
+                    onFocusChanged = { if (it.isFocused) keyboardOpen = false }
                 )
             }
         }
@@ -498,7 +489,6 @@ private fun RALoginForm(
     focusedIndex: Int,
     viewModel: SettingsViewModel
 ) {
-    val inputShape = RoundedCornerShape(Dimens.radiusControl)
     var keyboardField by remember { mutableStateOf<Int?>(null) }
 
     LaunchedEffect(raState.focusField) {
@@ -569,23 +559,13 @@ private fun RALoginForm(
             },
             modifier = Modifier.fillMaxWidth()
         ) {
-            OutlinedTextField(
+            ArgosyTextField(
                 value = raState.loginUsername,
                 onValueChange = { viewModel.setRALoginUsername(it) },
-                label = { Text(stringResource(R.string.settings_ra_login_username_label)) },
-                leadingIcon = {
-                    Icon(Icons.Default.Person, contentDescription = null)
-                },
-                singleLine = true,
-                shape = inputShape,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .onFocusChanged { if (it.isFocused) keyboardField = null }
-                    .then(
-                        if (focusedIndex == RA_LOGIN_USERNAME_FIELD)
-                            Modifier.background(LocalArgosyTheme.current.accent.copy(alpha = 0.15f), inputShape)
-                        else Modifier
-                    )
+                focused = focusedIndex == RA_LOGIN_USERNAME_FIELD,
+                label = stringResource(R.string.settings_ra_login_username_label),
+                leadingIcon = Icons.Default.Person,
+                onFocusChanged = { if (it.isFocused) keyboardField = null }
             )
         }
 
@@ -596,22 +576,14 @@ private fun RALoginForm(
             },
             modifier = Modifier.fillMaxWidth()
         ) {
-            OutlinedTextField(
+            ArgosyTextField(
                 value = raState.loginPassword,
                 onValueChange = { viewModel.setRALoginPassword(it) },
-                label = { Text(stringResource(R.string.settings_ra_login_password_label)) },
-                singleLine = true,
+                focused = focusedIndex == RA_LOGIN_PASSWORD_FIELD,
+                label = stringResource(R.string.settings_ra_login_password_label),
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                shape = inputShape,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .onFocusChanged { if (it.isFocused) keyboardField = null }
-                    .then(
-                        if (focusedIndex == RA_LOGIN_PASSWORD_FIELD)
-                            Modifier.background(LocalArgosyTheme.current.accent.copy(alpha = 0.15f), inputShape)
-                        else Modifier
-                    )
+                onFocusChanged = { if (it.isFocused) keyboardField = null }
             )
         }
 

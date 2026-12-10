@@ -130,8 +130,6 @@
     <string name="settings_theme_mode_system">सिस्टम</string>
 
     <string name="settings_theme_accent_color_title">एक्सेंट कलर</string>
-    <string name="settings_theme_accent_footer_title">एक्सेंट कलर फ़ुटर</string>
-    <string name="settings_theme_accent_footer_subtitle">फ़ुटर बैकग्राउंड के लिए एक्सेंट कलर का उपयोग करें</string>
     <string name="settings_theme_tint_bleed_title">सरफ़ेस टिंट</string>
     <string name="settings_theme_section_surfaces">सरफ़ेस</string>
     <string name="settings_theme_material_title">मटीरियल</string>
@@ -159,8 +157,6 @@
     <string name="settings_interface_ui_scale_large">बड़ा</string>
     <string name="settings_interface_reduced_motion">कम मोशन</string>
     <string name="settings_interface_reduced_motion_subtitle">धीमे डिवाइस पर बेहतर प्रदर्शन के लिए एनिमेशन, वीडियो प्रीव्यू और लूप होने वाले इफ़ेक्ट बंद करता है</string>
-    <string name="settings_interface_compact_footer_title">कॉम्पैक्ट फ़ुटर</string>
-    <string name="settings_interface_compact_footer_subtitle">पतली कंट्रोल गाइड बार का उपयोग करें</string>
     <string name="settings_interface_hide_system_nav_bar_title">सिस्टम नेविगेशन बार छिपाएँ</string>
     <string name="settings_interface_hide_system_nav_bar_subtitle">Android के बैक, होम और हाल के ऐप्स बटन या जेस्चर बार छिपाता है। दिखाने के लिए किनारे से स्वाइप करें</string>
     <string name="settings_interface_hide_system_status_bar_title">सिस्टम स्टेटस बार छिपाएँ</string>

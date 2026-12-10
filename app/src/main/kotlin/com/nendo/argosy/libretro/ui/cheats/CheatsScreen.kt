@@ -20,7 +20,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.CircularProgressIndicator
+import com.nendo.argosy.ui.primitives.BusyIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -50,7 +50,7 @@ import com.nendo.argosy.R
 import com.nendo.argosy.libretro.scanner.MemoryMatch
 import com.nendo.argosy.libretro.scanner.MemoryScanner
 import com.nendo.argosy.libretro.scanner.NarrowResult
-import com.nendo.argosy.ui.components.FooterBar
+import com.nendo.argosy.ui.components.HintClusterRow
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
@@ -349,7 +349,6 @@ fun CheatsScreen(
     val hintFilter = stringResource(R.string.ingame_cheats_footer_filter)
     val hintAdjust = stringResource(R.string.ingame_cheats_footer_adjust)
     val hintReset = stringResource(R.string.ingame_cheats_footer_reset)
-    val hintTab = stringResource(R.string.ingame_cheats_footer_tab)
     val hintBack = stringResource(R.string.ingame_cheats_footer_back)
 
     fun buildFooterHints(): List<Pair<InputButton, String>> = buildList {
@@ -398,7 +397,6 @@ fun CheatsScreen(
                 }
             }
         }
-        add(InputButton.LB_RB to hintTab)
         add(InputButton.B to hintBack)
     }
 
@@ -609,10 +607,10 @@ fun CheatsScreen(
                 LoadingOverlay()
             }
         }
-        FooterBar(
+        HintClusterRow(
             hints = buildFooterHints(),
             onHintClick = { button ->
-                if (isLoading) return@FooterBar
+                if (isLoading) return@HintClusterRow
                 when (button) {
                     InputButton.B -> {
                         if (currentTab == CheatsTab.DISCOVER && showingResults) {
@@ -758,10 +756,8 @@ private fun LoadingOverlay() {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
         ) {
-            CircularProgressIndicator(
+            BusyIndicator(
                 modifier = Modifier.size(32.dp),
-                color = MaterialTheme.colorScheme.primary,
-                strokeWidth = 3.dp
             )
             Text(
                 text = stringResource(R.string.ingame_cheats_loading),

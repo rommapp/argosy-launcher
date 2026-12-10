@@ -7,59 +7,60 @@ import org.junit.Test
 
 class FooterHostControllerTest {
 
-    private fun entry(vararg buttons: InputButton, reservesSpace: Boolean = true, forced: Boolean = false) = FooterEntry(
+    private fun entry(vararg buttons: InputButton, forced: Boolean = false) = FooterEntry(
         hints = buttons.map { FooterHintItem(it, it.name) },
-        style = FooterStyleConfig(),
-        variant = FooterVariant.STANDARD,
         onHintClick = null,
-        trailingContent = null,
-        forced = forced,
-        reservesSpace = reservesSpace
+        forced = forced
     )
 
     private fun FooterHostController.push(entry: FooterEntry): Long = allocateId().also { set(it, entry) }
 
     @Test
-    fun `an entry that does not reserve space leaves the bar's space to the entry below`() {
+    fun `the most recently registered entry is the one drawn`() {
         val controller = FooterHostController()
-        controller.push(entry(InputButton.A, InputButton.Y))
-        val overlay = entry(InputButton.B, reservesSpace = false)
-        controller.push(overlay)
+        controller.push(entry(InputButton.Y))
+        val overlay = entry(InputButton.B)
+        val overlayId = controller.push(overlay)
 
-        assertTrue(controller.isBarVisible)
         assertEquals(overlay, controller.top)
+        assertFalse(controller.showsClusters)
 
-        controller.push(entry(reservesSpace = false))
-        assertTrue(controller.isBarVisible)
+        controller.remove(overlayId)
+        assertTrue(controller.showsClusters)
     }
 
     @Test
-    fun `an entry that does not reserve space over a screen with no hints holds no space`() {
+    fun `clusters show only for a hint the rules allow`() {
         val controller = FooterHostController()
-        controller.push(entry())
-        controller.push(entry(InputButton.B, reservesSpace = false))
-
-        assertFalse(controller.isBarVisible)
-    }
-
-    @Test
-    fun `the topmost entry that reserves space decides, forced or with a hint that is not obvious`() {
-        val controller = FooterHostController()
-        assertFalse(controller.isBarVisible)
+        assertFalse(controller.showsClusters)
 
         val screen = controller.push(entry(InputButton.Y))
-        assertTrue(controller.isBarVisible)
+        assertTrue(controller.showsClusters)
 
-        controller.set(screen, entry(InputButton.A, InputButton.B))
-        assertFalse(controller.isBarVisible)
+        controller.set(screen, entry(InputButton.A, InputButton.B, InputButton.DPAD, InputButton.LB, InputButton.RT))
+        assertFalse(controller.showsClusters)
 
         controller.set(screen, entry())
-        assertFalse(controller.isBarVisible)
+        assertFalse(controller.showsClusters)
 
         controller.set(screen, entry(forced = true))
-        assertTrue(controller.isBarVisible)
+        assertFalse(controller.showsClusters)
+
+        controller.set(screen, entry(InputButton.A, forced = true))
+        assertTrue(controller.showsClusters)
+
+        controller.set(screen, entry(InputButton.LB, InputButton.RT, forced = true))
+        assertFalse(controller.showsClusters)
 
         controller.remove(screen)
-        assertFalse(controller.isBarVisible)
+        assertFalse(controller.showsClusters)
+    }
+
+    @Test
+    fun `leading or trailing content keeps the corner in use without a hint`() {
+        val controller = FooterHostController()
+        controller.push(FooterEntry(hints = emptyList(), onHintClick = null, trailingContent = {}))
+
+        assertTrue(controller.showsClusters)
     }
 }

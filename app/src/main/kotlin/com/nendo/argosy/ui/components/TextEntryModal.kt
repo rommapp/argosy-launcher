@@ -11,7 +11,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -36,6 +35,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import com.nendo.argosy.ui.components.keyboard.ControllerKeyboardSession
 import com.nendo.argosy.ui.components.keyboard.ControllerKeyboardTapTarget
 import com.nendo.argosy.ui.components.keyboard.KeyboardFieldType
+import com.nendo.argosy.ui.primitives.ArgosyTextField
 import com.nendo.argosy.ui.primitives.ModalActionButton
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
@@ -169,7 +169,6 @@ fun TextEntryModal(
         }
     )
 
-    val fieldShape = RoundedCornerShape(Dimens.radiusControl)
     Modal(title = title, onDismiss = onDismiss) {
         if (message != null) {
             Text(text = message, style = MaterialTheme.typography.bodySmall, color = theme.textSecondary)
@@ -183,35 +182,26 @@ fun TextEntryModal(
             modifier = Modifier.fillMaxWidth(),
             enabled = enabled
         ) {
-            OutlinedTextField(
+            ArgosyTextField(
                 value = fieldValue,
                 onValueChange = { next ->
                     val changed = next.text != fieldValue.text
                     fieldValue = next
                     if (changed) onTextChange(next.text)
                 },
-                label = { Text(label) },
-                placeholder = placeholder?.let { { Text(it) } },
-                singleLine = true,
+                focused = focus?.row == TextEntryRow.FIELD,
                 enabled = enabled,
+                label = label,
+                placeholder = placeholder,
+                isError = errorMessage != null,
                 visualTransformation = visualTransformation,
-                shape = fieldShape,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .focusRequester(focusRequester)
-                    .onFocusChanged {
-                        systemKeyboardActive = it.isFocused
-                        if (it.isFocused) closeKeyboard()
-                    }
-                    .then(
-                        if (focus?.row == TextEntryRow.FIELD) {
-                            Modifier.background(theme.accent.copy(alpha = 0.15f), fieldShape)
-                        } else {
-                            Modifier
-                        }
-                    ),
                 keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = { submit() })
+                keyboardActions = KeyboardActions(onDone = { submit() }),
+                focusRequester = focusRequester,
+                onFocusChanged = {
+                    systemKeyboardActive = it.isFocused
+                    if (it.isFocused) closeKeyboard()
+                }
             )
         }
         val shownStatus = errorMessage ?: statusMessage

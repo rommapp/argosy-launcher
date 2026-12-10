@@ -23,7 +23,7 @@ import com.nendo.argosy.ui.components.liftedReorderHints
 import com.nendo.argosy.ui.components.rememberDragReorderState
 import com.nendo.argosy.ui.navigation.NavRing
 import com.nendo.argosy.ui.theme.Dimens
-import com.nendo.argosy.ui.util.verticalEdgeFade
+import com.nendo.argosy.ui.util.scrollEdgeFade
 
 @Composable
 fun NavRingPopup(
@@ -69,7 +69,7 @@ fun NavRingPopup(
             state = listState,
             modifier = Modifier
                 .heightIn(max = Dimens.headerHeightLg + Dimens.headerHeightLg + Dimens.iconSm)
-                .verticalEdgeFade(listState, fadeHeight = Dimens.spacingLg)
+                .scrollEdgeFade(listState, length =Dimens.spacingLg)
                 .dragReorderContainer(dragState),
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
         ) {

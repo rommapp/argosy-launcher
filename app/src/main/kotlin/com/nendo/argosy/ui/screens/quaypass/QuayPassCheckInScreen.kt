@@ -55,7 +55,7 @@ import coil.compose.AsyncImage
 import com.nendo.argosy.R
 import com.nendo.argosy.data.quaypass.QuayPassService
 import com.nendo.argosy.ui.components.FocusedScroll
-import com.nendo.argosy.ui.components.FooterBar
+import com.nendo.argosy.ui.components.HintClusterRow
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.NavBarClearanceSpacer
 import com.nendo.argosy.ui.components.friends.SocialAvatar
@@ -218,7 +218,7 @@ fun QuayPassCheckInScreen(
                 focusedCard.requestReceived -> stringResource(R.string.quaypass_checkin_footer_accept)
                 else -> stringResource(R.string.quaypass_checkin_footer_add_friend)
             }
-            FooterBar(
+            HintClusterRow(
                 hints = buildList {
                     if (primaryAction != null) add(InputButton.A to primaryAction)
                     add(InputButton.Y to stringResource(R.string.quaypass_checkin_footer_greeting))

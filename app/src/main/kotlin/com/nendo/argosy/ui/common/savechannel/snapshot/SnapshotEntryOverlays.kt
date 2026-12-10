@@ -16,7 +16,7 @@ import com.nendo.argosy.R
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.ui.components.GamepadHoldTracker
 import com.nendo.argosy.ui.components.HoldToConfirmButton
-import com.nendo.argosy.ui.components.NestedModal
+import com.nendo.argosy.ui.components.Modal
 import com.nendo.argosy.ui.components.TextEntryModal
 import com.nendo.argosy.ui.input.GamepadEvent
 import com.nendo.argosy.ui.input.InputHandler
@@ -139,7 +139,7 @@ private fun SnapshotDeleteOverlay(confirm: SnapshotConfirmUi.Delete, actions: Sn
     }
     ModalInputEffect(active = true, handler = modalHandler)
 
-    NestedModal(
+    Modal(centered = true,
         title = stringResource(R.string.save_channels_delete_confirm_title, confirm.label),
         onDismiss = actions::dismissConfirm
     ) {

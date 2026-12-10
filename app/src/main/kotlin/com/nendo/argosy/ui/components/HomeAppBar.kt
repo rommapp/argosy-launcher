@@ -85,7 +85,8 @@ import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.CanvasPopup
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
-import com.nendo.argosy.ui.util.horizontalEdgeFade
+import androidx.compose.foundation.gestures.Orientation
+import com.nendo.argosy.ui.util.scrollEdgeFade
 import com.nendo.argosy.ui.util.touchOnly
 
 const val APP_BAR_NOTHING_FOCUSED = -2
@@ -206,7 +207,7 @@ fun CompanionAppBar(
                     LazyRow(
                         state = listState,
                         modifier = Modifier.requiredSize(widths.appsWidth.dp + ringOutset * 2, slot + ringOutset * 2)
-                            .horizontalEdgeFade(listState, fadeWidth = padding),
+                            .scrollEdgeFade(listState, Orientation.Horizontal, length = padding),
                         contentPadding = PaddingValues(ringOutset),
                         horizontalArrangement = Arrangement.spacedBy(gap),
                         userScrollEnabled = reorder == null && widths.appsWidth <

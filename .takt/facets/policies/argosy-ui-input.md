@@ -7,10 +7,11 @@ Sources: code-quality, menu-patterns and dual-screen skills. All rules are block
 
 - A new modal, dialog or overlay captures input through exactly one mechanism:
   `ModalInputEffect`/`pushModal` pushed on open, host guards in every navigation method returning
-  `InputResult.HANDLED`, or a stored handler the host delegates to. Rendering `Modal`,
-  `CenteredModal` or `ModalScaffold` alone captures nothing. Missing capture is REJECT.
+  `InputResult.HANDLED`, or a stored handler the host delegates to. Rendering `Modal` or
+  `Overlay` alone captures nothing. Missing capture is REJECT.
 - Handlers check modals first, deepest first, for every direction and Back.
-- A stacked second modal uses `NestedModal`, not a second `Modal`.
+- A stacked second modal is another `Modal`; `Overlay` detects the modal beneath it and paints
+  opaque with the lighter dim.
 - Opening a modal resets its focus to 0 (a picker may preselect the current value) and keeps the
   underlying list's focus.
 - An `InputHandler` subscribes on `DisposableEffect`/resume and unsubscribes on dispose.

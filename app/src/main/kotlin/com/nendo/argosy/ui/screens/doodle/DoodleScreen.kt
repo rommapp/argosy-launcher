@@ -20,7 +20,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
+import com.nendo.argosy.ui.primitives.ArgosyTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
@@ -59,7 +59,7 @@ import coil.compose.AsyncImage
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.common.rememberFileImageModel
 import com.nendo.argosy.ui.components.FooterHints
-import com.nendo.argosy.ui.components.FooterSpacer
+import com.nendo.argosy.ui.components.NavBarClearanceSpacer
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.Modal
@@ -733,7 +733,7 @@ private fun DoodleFooter(
         hints = hints,
         onHintClick = onHintClick
     )
-    FooterSpacer()
+    NavBarClearanceSpacer()
 }
 
 @Composable
@@ -824,45 +824,13 @@ private fun GamePickerDialog(
             add(InputButton.B to stringResource(R.string.doodle_game_picker_footer_cancel))
         }
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(8.dp))
-                .background(
-                    if (searchFocused) MaterialTheme.colorScheme.surfaceVariant
-                    else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-                )
-                .then(
-                    if (searchFocused) Modifier.border(
-                        2.dp,
-                        MaterialTheme.colorScheme.primary,
-                        RoundedCornerShape(8.dp)
-                    )
-                    else Modifier
-                )
-                .padding(12.dp)
-        ) {
-            if (query.isEmpty()) {
-                Text(
-                    text = stringResource(R.string.doodle_game_picker_search_placeholder),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                )
-            }
-            BasicTextField(
-                value = query,
-                onValueChange = onQueryChange,
-                textStyle = TextStyle(
-                    color = MaterialTheme.colorScheme.onSurface,
-                    fontSize = MaterialTheme.typography.bodyMedium.fontSize
-                ),
-                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                singleLine = true,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .focusRequester(searchFocusRequester)
-            )
-        }
+        ArgosyTextField(
+            value = query,
+            onValueChange = onQueryChange,
+            focused = searchFocused,
+            placeholder = stringResource(R.string.doodle_game_picker_search_placeholder),
+            focusRequester = searchFocusRequester
+        )
 
         Spacer(modifier = Modifier.height(8.dp))
 

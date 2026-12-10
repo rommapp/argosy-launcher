@@ -79,8 +79,6 @@ data class DisplayPreferences(
     val presentationStyle: com.nendo.argosy.domain.model.PresentationStyle =
         com.nendo.argosy.domain.model.PresentationStyle(),
     val presentationBackgroundBlur: Int = 0,
-    val useAccentColorFooter: Boolean = false,
-    val compactFooter: Boolean = false,
     val hideSystemNavigationBar: Boolean = true,
     val hideSystemStatusBar: Boolean = true,
     val screenOrientation: ScreenOrientationMode = ScreenOrientationMode.AUTO,
@@ -205,8 +203,6 @@ class DisplayPreferencesRepository @Inject constructor(
         val HOME_LAYOUT_CONFIG = stringPreferencesKey("home_layout_config")
         val PRESENTATION_STYLE = stringPreferencesKey("presentation_style")
         val PRESENTATION_BACKGROUND_BLUR = intPreferencesKey("presentation_background_blur")
-        val USE_ACCENT_COLOR_FOOTER = booleanPreferencesKey("use_accent_color_footer")
-        val COMPACT_FOOTER = booleanPreferencesKey("compact_footer")
         val HIDE_SYSTEM_NAVIGATION_BAR = booleanPreferencesKey("hide_system_navigation_bar")
         val HIDE_SYSTEM_STATUS_BAR = booleanPreferencesKey("hide_system_status_bar")
         val SCREEN_ORIENTATION = stringPreferencesKey("screen_orientation")
@@ -329,8 +325,6 @@ class DisplayPreferencesRepository @Inject constructor(
                 prefs[Keys.PRESENTATION_STYLE]
             ),
             presentationBackgroundBlur = prefs[Keys.PRESENTATION_BACKGROUND_BLUR] ?: 0,
-            useAccentColorFooter = prefs[Keys.USE_ACCENT_COLOR_FOOTER] ?: false,
-            compactFooter = prefs[Keys.COMPACT_FOOTER] ?: false,
             hideSystemNavigationBar = prefs[Keys.HIDE_SYSTEM_NAVIGATION_BAR] ?: true,
             hideSystemStatusBar = prefs[Keys.HIDE_SYSTEM_STATUS_BAR] ?: true,
             screenOrientation = ScreenOrientationMode.fromString(prefs[Keys.SCREEN_ORIENTATION]),
@@ -652,14 +646,6 @@ class DisplayPreferencesRepository @Inject constructor(
 
     suspend fun setPresentationBackgroundBlur(blur: Int) {
         dataStore.edit { it[Keys.PRESENTATION_BACKGROUND_BLUR] = blur.coerceIn(0, 100) }
-    }
-
-    suspend fun setUseAccentColorFooter(use: Boolean) {
-        dataStore.edit { it[Keys.USE_ACCENT_COLOR_FOOTER] = use }
-    }
-
-    suspend fun setCompactFooter(enabled: Boolean) {
-        dataStore.edit { it[Keys.COMPACT_FOOTER] = enabled }
     }
 
     suspend fun setHideSystemNavigationBar(hide: Boolean) {

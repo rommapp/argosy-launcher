@@ -46,7 +46,7 @@ internal class ThemeBackdropSectionInput(
     private fun adjust(direction: Int): InputResult {
         val state = viewModel.uiState.value
         return when (themeBackdropItemAtFocusIndex(state.focusedIndex, layoutState())) {
-            ThemeBackdropItem.Enabled -> { viewModel.setBackdropEnabled(direction > 0); InputResult.HANDLED }
+            ThemeBackdropItem.Enabled -> InputResult.UNHANDLED
             ThemeBackdropItem.Preset -> { viewModel.cycleBackdropPreset(direction); InputResult.HANDLED }
             ThemeBackdropItem.Density -> {
                 viewModel.adjustBackdropCellSize(direction * ComponentDefaults.SurfaceBackdrop.cellSizeStepDp)

@@ -44,7 +44,7 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.components.FooterHints
-import com.nendo.argosy.ui.components.FooterSpacer
+import com.nendo.argosy.ui.components.NavBarClearanceSpacer
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.core.game.AchievementUi
 import com.nendo.argosy.ui.common.achievements.AchievementCommentsController
@@ -176,7 +176,7 @@ fun AchievementListOverlay(
                             stringResource(R.string.gamedetail_achievement_list_footer_back)
                     )
                 )
-                FooterSpacer()
+                NavBarClearanceSpacer()
             }
         }
     }

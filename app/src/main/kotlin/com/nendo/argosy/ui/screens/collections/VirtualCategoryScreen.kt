@@ -149,9 +149,6 @@ fun VirtualCategoryScreen(
                         if (uiState.isPinned) R.string.collections_category_hint_unpin else R.string.collections_category_hint_pin
                     )
                 )
-                if (uiState.sectionLabels.size > 1) {
-                    add(InputButton.LT_RT to stringResource(R.string.collections_category_hint_jump))
-                }
                 when {
                     selectSwapsRoles ->
                         add(InputButton.SELECT to stringResource(R.string.collections_category_hint_swap_screens))
@@ -171,7 +168,6 @@ fun VirtualCategoryScreen(
                     InputButton.B -> { inputHandler.onBack() }
                     InputButton.X -> { inputHandler.onContextMenu() }
                     InputButton.Y -> { inputHandler.onSecondaryAction() }
-                    InputButton.LT_RT -> { inputHandler.onNextTrigger() }
                     InputButton.SELECT -> if (selectHintSwaps) {
                         com.nendo.argosy.DualScreenManagerHolder.instance?.swapRoles()
                     } else {

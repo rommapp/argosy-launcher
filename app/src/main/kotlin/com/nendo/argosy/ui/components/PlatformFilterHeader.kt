@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
+import com.nendo.argosy.ui.primitives.ArgosyTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.Close
@@ -100,51 +100,21 @@ fun PlatformFilterHeader(
     ) {
         if (searchActive) {
             Row(
-                modifier = Modifier
-                    .weight(1f)
-                    .clip(RoundedCornerShape(Dimens.radiusControl))
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
-                    .focusBorder(headerFocused && headerIndex == PLATFORM_HEADER_SEARCH, MaterialTheme.colorScheme.primary, Dimens.borderMedium, Dimens.radiusControl)
-                    .padding(Dimens.spacingSm),
+                modifier = Modifier.weight(1f),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
             ) {
-                Icon(
-                    imageVector = Icons.Default.Search,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(Dimens.iconSm)
-                )
                 ControllerKeyboardTapTarget(
                     onTap = { keyboardOpen = true },
                     modifier = Modifier.weight(1f)
                 ) {
-                    BasicTextField(
+                    ArgosyTextField(
                         value = searchQuery,
                         onValueChange = onSearchQueryChange,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .onFocusChanged { if (it.isFocused) keyboardOpen = false },
-                        textStyle = TextStyle(
-                            color = MaterialTheme.colorScheme.onSurface,
-                            fontSize = MaterialTheme.typography.bodyMedium.fontSize
-                        ),
-                        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                        singleLine = true,
-                        decorationBox = { innerTextField ->
-                            Box {
-                                if (searchQuery.isEmpty()) {
-                                    Text(
-                                        text = stringResource(
-                                            R.string.ui_platform_filter_search_placeholder
-                                        ),
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                                    )
-                                }
-                                innerTextField()
-                            }
-                        }
+                        focused = headerFocused && headerIndex == PLATFORM_HEADER_SEARCH,
+                        placeholder = stringResource(R.string.ui_platform_filter_search_placeholder),
+                        leadingIcon = Icons.Default.Search,
+                        onFocusChanged = { if (it.isFocused) keyboardOpen = false }
                     )
                 }
                 Icon(

@@ -26,8 +26,6 @@ object SettingsBackupKeys {
         SettingsBackupKey("font_display_scale", SettingsBackupType.INT),
         SettingsBackupKey("font_body_scale", SettingsBackupType.INT),
         SettingsBackupKey("game_detail_theme", SettingsBackupType.BOOLEAN),
-        SettingsBackupKey("use_accent_color_footer", SettingsBackupType.BOOLEAN),
-        SettingsBackupKey("compact_footer", SettingsBackupType.BOOLEAN),
         SettingsBackupKey("hide_system_navigation_bar", SettingsBackupType.BOOLEAN),
         SettingsBackupKey("hide_system_status_bar", SettingsBackupType.BOOLEAN),
         SettingsBackupKey("screen_orientation", SettingsBackupType.STRING),

@@ -130,7 +130,6 @@ fun HomeLayoutPreview(
         )
         val edge = Dimens.spacingLg * scale
         val headerHeight = Dimens.headerHeight * scale
-        val footerHeight = Dimens.footerHeight * scale
         val infoHeight = preview.titleHeight + Dimens.spacingXs * scale + preview.barHeight
         val frameWidth = maxWidth
         val frameHeight = maxHeight
@@ -145,7 +144,7 @@ fun HomeLayoutPreview(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(top = headerHeight, bottom = footerHeight)
+                .padding(top = headerHeight)
         ) {
             when (settings.selected) {
                 HomeLayoutKind.COLUMNS -> ColumnsSchematic(
@@ -164,7 +163,7 @@ fun HomeLayoutPreview(
                     config = settings.carousel,
                     preview = preview,
                     availableWidth = frameWidth,
-                    availableHeight = frameHeight - headerHeight - footerHeight -
+                    availableHeight = frameHeight - headerHeight -
                         Dimens.spacingLg * scale - Dimens.spacingXl * scale -
                         if (settings.carousel.rowAlignment == HomeRowAlignment.CENTER) {
                             infoHeight
@@ -189,13 +188,6 @@ fun HomeLayoutPreview(
                 )
             }
         }
-
-        PreviewFooter(
-            preview = preview,
-            footerHeight = footerHeight,
-            edge = edge,
-            modifier = Modifier.align(Alignment.BottomCenter)
-        )
     }
 }
 
@@ -226,30 +218,6 @@ private fun PreviewHeader(
             widthFraction = ComponentDefaults.HomeLayoutPreview.subtitleBarWidthRatio,
             alignment = Alignment.CenterEnd,
             modifier = Modifier.weight(1f)
-        )
-    }
-}
-
-@Composable
-private fun PreviewFooter(
-    preview: HomeLayoutPreviewMetrics,
-    footerHeight: Dp,
-    edge: Dp,
-    modifier: Modifier = Modifier
-) {
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(footerHeight)
-            .padding(horizontal = edge),
-        contentAlignment = Alignment.Center
-    ) {
-        PreviewBar(
-            height = preview.barHeight,
-            color = preview.text,
-            widthFraction = ComponentDefaults.HomeLayoutPreview.footerBarWidthRatio,
-            alignment = Alignment.Center,
-            modifier = Modifier.fillMaxWidth()
         )
     }
 }

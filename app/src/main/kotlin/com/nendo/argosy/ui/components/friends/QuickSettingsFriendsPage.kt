@@ -35,7 +35,8 @@ import com.nendo.argosy.data.social.Friend
 import com.nendo.argosy.data.social.PresenceStatus
 import com.nendo.argosy.data.social.SocialUser
 import com.nendo.argosy.ui.components.QuickRowFrame
-import com.nendo.argosy.ui.components.QuickSectionHeader
+import com.nendo.argosy.ui.components.quickPanelHeaderPadding
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.components.QuickToggleRow
 import com.nendo.argosy.ui.components.animateScrollToItemCentered
 import com.nendo.argosy.ui.primitives.ActionButton
@@ -225,11 +226,17 @@ private fun ActionChoice(
 @Composable
 private fun FriendSectionLabel(position: Int, onlineCount: Int, offlineCount: Int) {
     when {
-        position == 0 && onlineCount > 0 -> QuickSectionHeader(
-            title = stringResource(R.string.ui_drawer_friends_online, onlineCount)
+        position == 0 && onlineCount > 0 -> GroupHeader(
+            title = stringResource(R.string.ui_drawer_friends_online, onlineCount),
+            modifier = Modifier.quickPanelHeaderPadding(),
+            ruled = true,
+            inset = false
         )
-        position == onlineCount && offlineCount > 0 -> QuickSectionHeader(
-            title = stringResource(R.string.ui_drawer_friends_offline, offlineCount)
+        position == onlineCount && offlineCount > 0 -> GroupHeader(
+            title = stringResource(R.string.ui_drawer_friends_offline, offlineCount),
+            modifier = Modifier.quickPanelHeaderPadding(),
+            ruled = true,
+            inset = false
         )
     }
 }

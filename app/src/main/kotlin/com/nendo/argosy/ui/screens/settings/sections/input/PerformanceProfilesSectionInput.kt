@@ -40,12 +40,7 @@ internal class PerformanceProfilesSectionInput(
     private fun adjustList(state: SettingsUiState, direction: Int): InputResult {
         val performance = state.performanceProfiles
         return when (performanceProfilesItemAtFocusIndex(state.focusedIndex, performance)) {
-            PerformanceProfilesItem.Tuning -> {
-                val target = direction > 0
-                if (target == performance.tuningEnabled) return InputResult.handled(SoundType.SILENT)
-                viewModel.setPerformanceTuning(target)
-                InputResult.toggled(target)
-            }
+            PerformanceProfilesItem.Tuning -> InputResult.UNHANDLED
             PerformanceProfilesItem.DefaultProfile -> {
                 viewModel.cyclePerformanceDefault(direction)
                 InputResult.HANDLED

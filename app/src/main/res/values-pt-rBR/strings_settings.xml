@@ -309,10 +309,6 @@
 
     <!-- Row title. Noun phrase: the colour used to pick things out. -->
     <string name="settings_theme_accent_color_title">Cor de Destaque</string>
-    <!-- Row title. Noun phrase: whether the bar along the bottom takes the accent colour. -->
-    <string name="settings_theme_accent_footer_title">Rodapé de Destaque</string>
-    <!-- Second line of that row. -->
-    <string name="settings_theme_accent_footer_subtitle">Usar cor de destaque no fundo do rodapé</string>
     <!-- Row title. Noun phrase: how much of the accent colour bleeds into panels and cards. -->
     <string name="settings_theme_tint_bleed_title">Tint de Superfície</string>
     <string name="settings_theme_section_surfaces">Superfícies</string>
@@ -353,11 +349,6 @@
     <string name="settings_interface_ui_scale_large">Grande</string>
     <string name="settings_interface_reduced_motion">Movimento reduzido</string>
     <string name="settings_interface_reduced_motion_subtitle">Remove animações, prévias em vídeo e efeitos em loop para um desempenho mais suave em aparelhos mais lentos</string>
-    <!-- Row title. Adjective phrase: a shorter bar along the bottom of the screen. -->
-    <string name="settings_interface_compact_footer_title">Rodapé Compacto</string>
-    <!-- Second line of that row. "Control guide bar" is the strip that says what each button
-         does. -->
-    <string name="settings_interface_compact_footer_subtitle">Usar uma barra de guia de controles mais fina</string>
     <!-- Row title. Verb phrase: take Android\'s own navigation buttons or gesture bar off the
          screen. Not Argosy\'s in-app nav bar, which has its own setting. -->
     <string name="settings_interface_hide_system_nav_bar_title">Ocultar Barra de Navegação do Sistema</string>

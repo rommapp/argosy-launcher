@@ -139,8 +139,6 @@ class UserPreferencesRepository @Inject constructor(
             homeLayout = display.homeLayout,
             presentationStyle = display.presentationStyle,
             presentationBackgroundBlur = display.presentationBackgroundBlur,
-            useAccentColorFooter = display.useAccentColorFooter,
-            compactFooter = display.compactFooter,
             hideSystemNavigationBar = display.hideSystemNavigationBar,
             hideSystemStatusBar = display.hideSystemStatusBar,
             screenOrientation = display.screenOrientation,
@@ -393,8 +391,6 @@ class UserPreferencesRepository @Inject constructor(
     suspend fun setPresentationStyle(style: com.nendo.argosy.domain.model.PresentationStyle) =
         displayPrefs.setPresentationStyle(style)
     suspend fun setPresentationBackgroundBlur(blur: Int) = displayPrefs.setPresentationBackgroundBlur(blur)
-    suspend fun setUseAccentColorFooter(use: Boolean) = displayPrefs.setUseAccentColorFooter(use)
-    suspend fun setCompactFooter(enabled: Boolean) = displayPrefs.setCompactFooter(enabled)
     suspend fun setHideSystemNavigationBar(hide: Boolean) = displayPrefs.setHideSystemNavigationBar(hide)
     suspend fun setHideSystemStatusBar(hide: Boolean) = displayPrefs.setHideSystemStatusBar(hide)
     suspend fun setScreenOrientation(mode: ScreenOrientationMode) = displayPrefs.setScreenOrientation(mode)
@@ -1040,8 +1036,6 @@ data class UserPreferences(
     val presentationStyle: com.nendo.argosy.domain.model.PresentationStyle =
         com.nendo.argosy.domain.model.PresentationStyle(),
     val presentationBackgroundBlur: Int = 0,
-    val useAccentColorFooter: Boolean = false,
-    val compactFooter: Boolean = false,
     val hideSystemNavigationBar: Boolean = true,
     val hideSystemStatusBar: Boolean = true,
     val screenOrientation: ScreenOrientationMode = ScreenOrientationMode.AUTO,

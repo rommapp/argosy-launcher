@@ -51,6 +51,7 @@ import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.screens.settings.search.SearchableSetting
 import com.nendo.argosy.ui.theme.BoxArtStyleConfig
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalBoxArtStyle
@@ -303,7 +304,11 @@ fun BoxArtSection(
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
         ) { item ->
                 when (item) {
-                    is BoxArtItem.Header -> BoxArtSectionHeader(stringResource(item.titleRes))
+                    is BoxArtItem.Header -> GroupHeader(
+                        title = stringResource(item.titleRes),
+                        modifier = Modifier.padding(vertical = Dimens.spacingXs),
+                        inset = false
+                    )
 
                     is BoxArtItem.Shape -> SegmentedPreference(
                         title = stringResource(item.labelRes),
@@ -618,16 +623,6 @@ fun BoxArtSection(
             }
         }
     }
-}
-
-@Composable
-private fun BoxArtSectionHeader(title: String) {
-    Text(
-        text = title.uppercase(),
-        style = MaterialTheme.typography.labelMedium,
-        color = LocalArgosyTheme.current.accentInk,
-        modifier = Modifier.padding(vertical = Dimens.spacingXs)
-    )
 }
 
 private fun BoxArtCornerRadius.displayName(context: android.content.Context): String = context.getString(

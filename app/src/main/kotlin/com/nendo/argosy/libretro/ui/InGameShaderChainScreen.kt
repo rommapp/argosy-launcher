@@ -21,7 +21,7 @@ import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.R
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.libretro.shader.ShaderChainManager
-import com.nendo.argosy.ui.components.FooterBar
+import com.nendo.argosy.ui.components.HintClusterRow
 import com.nendo.argosy.ui.components.FooterHost
 import com.nendo.argosy.ui.components.FooterHostController
 import com.nendo.argosy.ui.components.LocalFooterHost
@@ -162,7 +162,8 @@ fun InGameShaderChainScreen(
 
                 if (manager.shaderStack.showShaderPicker) {
                     FooterHost(controller = pickerFooter)
-                } else FooterBar(
+                } else HintClusterRow(
+                    remapped = manager.shaderStack.isReordering,
                     hints = buildShaderChainFooterHints(
                         reordering = manager.shaderStack.isReordering,
                         hasEntries = manager.shaderStack.entries.isNotEmpty()
@@ -190,7 +191,6 @@ private fun buildShaderChainFooterHints(
     reordering: Boolean,
     hasEntries: Boolean
 ): List<Pair<InputButton, String>> {
-    val shaderLabel = stringResource(R.string.ingame_shader_footer_shader)
     val reorderLabel = stringResource(R.string.ingame_shader_footer_reorder)
     val moveLabel = stringResource(R.string.ingame_shader_footer_move)
     val cancelLabel = stringResource(R.string.ingame_shader_footer_cancel)
@@ -207,7 +207,6 @@ private fun buildShaderChainFooterHints(
     if (reordering) return liftedHints
     return buildList {
         if (hasEntries) {
-            add(InputButton.LB_RB to shaderLabel)
             add(InputButton.Y to reorderLabel)
             add(InputButton.X to removeLabel)
         }

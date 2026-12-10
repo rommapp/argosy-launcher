@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -49,6 +48,8 @@ import com.nendo.argosy.ui.components.ActionPreference
 import com.nendo.argosy.ui.components.animateScrollToItemCentered
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.primitives.ActionButton
+import com.nendo.argosy.ui.primitives.BusyIndicator
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.screens.settings.components.SectionPaneLayout
 import com.nendo.argosy.ui.components.SwitchPreference
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
@@ -192,7 +193,10 @@ fun SocialSection(
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
         ) { item ->
                     when (item) {
-                        is SocialItem.Header -> SectionHeader(stringResource(item.titleRes))
+                        is SocialItem.Header -> GroupHeader(
+                            title = stringResource(item.titleRes),
+                            modifier = Modifier.padding(top = Dimens.spacingMd, bottom = Dimens.spacingXs)
+                        )
 
                         is SocialItem.SectionSpacer -> Spacer(modifier = Modifier.height(Dimens.spacingLg))
 
@@ -419,10 +423,7 @@ private fun ConnectingContent() {
             .padding(Dimens.spacingXl),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        CircularProgressIndicator(
-            modifier = Modifier.size(48.dp),
-            color = MaterialTheme.colorScheme.primary
-        )
+        BusyIndicator(modifier = Modifier.size(Dimens.iconXl))
 
         Spacer(modifier = Modifier.height(Dimens.spacingMd))
 
@@ -604,20 +605,6 @@ private fun generateQrCode(content: String, size: Int): Bitmap? {
     } catch (e: Exception) {
         null
     }
-}
-
-@Composable
-private fun SectionHeader(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.labelMedium,
-        color = LocalArgosyTheme.current.accentInk,
-        modifier = Modifier.padding(
-            start = Dimens.spacingSm,
-            top = Dimens.spacingMd,
-            bottom = Dimens.spacingXs
-        )
-    )
 }
 
 @Composable

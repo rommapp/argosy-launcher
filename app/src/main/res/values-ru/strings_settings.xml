@@ -133,8 +133,6 @@
     <string name="settings_theme_mode_system">Системная</string>
 
     <string name="settings_theme_accent_color_title">Акцентный цвет</string>
-    <string name="settings_theme_accent_footer_title">Акцентный цвет панели</string>
-    <string name="settings_theme_accent_footer_subtitle">Использовать акцентный цвет для фона нижней панели</string>
     <string name="settings_theme_tint_bleed_title">Оттенок поверхностей</string>
     <string name="settings_theme_section_surfaces">Поверхности</string>
     <string name="settings_theme_material_title">Материал</string>
@@ -162,8 +160,6 @@
     <string name="settings_interface_ui_scale_large">Крупный</string>
     <string name="settings_interface_reduced_motion">Меньше анимации</string>
     <string name="settings_interface_reduced_motion_subtitle">Отключает анимации, видеопревью и зацикленные эффекты для более плавной работы на медленных устройствах</string>
-    <string name="settings_interface_compact_footer_title">Компактная панель</string>
-    <string name="settings_interface_compact_footer_subtitle">Использовать более тонкую панель подсказок</string>
     <string name="settings_interface_hide_system_nav_bar_title">Скрывать системную панель навигации</string>
     <string name="settings_interface_hide_system_nav_bar_subtitle">Скрывает кнопки Android «Назад», «Домой» и «Недавние» или панель жестов. Проведите от края экрана, чтобы показать их</string>
     <string name="settings_interface_hide_system_status_bar_title">Скрывать системную строку состояния</string>

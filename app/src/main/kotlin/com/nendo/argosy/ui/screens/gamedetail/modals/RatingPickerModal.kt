@@ -22,7 +22,7 @@ import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.theme.generated.ColorTokens
 import androidx.compose.ui.unit.dp
-import com.nendo.argosy.ui.components.CenteredModal
+import com.nendo.argosy.ui.components.Modal
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.primitives.StepperControl
@@ -43,7 +43,7 @@ fun RatingPickerModal(
         RatingType.PROGRESS -> stringResource(R.string.gamedetail_rating_picker_title_progress)
     }
 
-    CenteredModal(
+    Modal(centered = true,
         title = title,
         baseWidth = 420.dp,
         onDismiss = onDismiss,

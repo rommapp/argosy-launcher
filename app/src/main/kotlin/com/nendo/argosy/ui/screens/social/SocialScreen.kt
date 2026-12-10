@@ -4,7 +4,6 @@ import com.nendo.argosy.R
 import com.nendo.argosy.core.notification.NotificationText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -32,7 +31,8 @@ import androidx.compose.material.icons.filled.Comment
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
+import com.nendo.argosy.ui.primitives.ArgosyTextField
+import com.nendo.argosy.ui.primitives.BusyIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -90,7 +90,7 @@ import com.nendo.argosy.ui.screens.doodle.GamePickerItem
 import com.nendo.argosy.ui.screens.doodle.CanvasSize
 import com.nendo.argosy.ui.screens.doodle.DoodlePreview
 import com.nendo.argosy.ui.components.FooterHintsWithState
-import com.nendo.argosy.ui.components.FooterSpacer
+import com.nendo.argosy.ui.components.NavBarClearanceSpacer
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.components.FooterHintItem
 import com.nendo.argosy.ui.components.InputButton
@@ -431,7 +431,7 @@ fun SocialScreen(
                     }
                 }
             )
-            FooterSpacer()
+            NavBarClearanceSpacer()
         }
 
         if (uiState.showAvatarModal) {
@@ -616,7 +616,7 @@ private fun LoadingContent(message: String) {
         contentAlignment = Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            CircularProgressIndicator()
+            BusyIndicator()
             Spacer(modifier = Modifier.height(16.dp))
             Text(
                 text = message,
@@ -1488,45 +1488,13 @@ private fun CommunitySearchDialog(
             add(InputButton.B to stringResource(R.string.social_communitysearch_hint_close))
         }
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(8.dp))
-                .background(
-                    if (searchFocused) MaterialTheme.colorScheme.surfaceVariant
-                    else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-                )
-                .then(
-                    if (searchFocused) Modifier.border(
-                        2.dp,
-                        MaterialTheme.colorScheme.primary,
-                        RoundedCornerShape(8.dp)
-                    )
-                    else Modifier
-                )
-                .padding(12.dp)
-        ) {
-            if (query.isEmpty()) {
-                Text(
-                    text = stringResource(R.string.social_communitysearch_placeholder),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                )
-            }
-            BasicTextField(
-                value = query,
-                onValueChange = onQueryChange,
-                textStyle = TextStyle(
-                    color = MaterialTheme.colorScheme.onSurface,
-                    fontSize = MaterialTheme.typography.bodyMedium.fontSize
-                ),
-                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                singleLine = true,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .focusRequester(searchFocusRequester)
-            )
-        }
+        ArgosyTextField(
+            value = query,
+            onValueChange = onQueryChange,
+            focused = searchFocused,
+            placeholder = stringResource(R.string.social_communitysearch_placeholder),
+            focusRequester = searchFocusRequester
+        )
 
         Spacer(modifier = Modifier.height(8.dp))
 

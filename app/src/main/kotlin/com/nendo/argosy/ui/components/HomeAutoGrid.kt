@@ -39,7 +39,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import com.nendo.argosy.ui.util.verticalEdgeFade
+import com.nendo.argosy.ui.util.scrollEdgeFade
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
@@ -186,7 +186,7 @@ fun HomeAutoGrid(
                     verticalArrangement = spacing,
                     modifier = Modifier
                         .fillMaxSize()
-                        .verticalEdgeFade(gridState, fadeHeight = Dimens.spacingXl)
+                        .scrollEdgeFade(gridState, length =Dimens.spacingXl)
                 ) {
                     itemsIndexed(items, key = { _, item -> item.key }) { index, item -> cell(index, item) }
                 }
@@ -198,7 +198,7 @@ fun HomeAutoGrid(
                     verticalArrangement = spacing,
                     modifier = Modifier
                         .fillMaxSize()
-                        .verticalEdgeFade(gridState, fadeHeight = Dimens.spacingXl)
+                        .scrollEdgeFade(gridState, length =Dimens.spacingXl)
                 ) {
                     itemsIndexed(items, key = { _, item -> item.key }) { index, item -> cell(index, item) }
                 }

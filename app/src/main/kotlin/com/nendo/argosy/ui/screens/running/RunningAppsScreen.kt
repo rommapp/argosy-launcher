@@ -51,7 +51,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.EmojiEvents
-import androidx.compose.material3.CircularProgressIndicator
+import com.nendo.argosy.ui.primitives.BusyIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -101,7 +101,7 @@ import com.nendo.argosy.ui.common.rememberResolvedBackgroundPath
 import com.nendo.argosy.ui.common.rememberResolvedCoverPath
 import com.nendo.argosy.ui.components.CustomTileMenuModal
 import com.nendo.argosy.ui.components.FooterHints
-import com.nendo.argosy.ui.components.FooterSpacer
+import com.nendo.argosy.ui.components.NavBarClearanceSpacer
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.animateScrollToItemCentered
 import com.nendo.argosy.ui.input.LocalInputDispatcher
@@ -224,10 +224,7 @@ fun RunningAppsContent(
 
             when {
                 uiState.isLoading -> CenteredContent {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(Dimens.iconLg),
-                        color = MaterialTheme.colorScheme.primary
-                    )
+                    BusyIndicator(modifier = Modifier.size(Dimens.iconLg))
                 }
                 uiState.apps.isEmpty() -> CenteredContent {
                     Text(
@@ -285,7 +282,7 @@ fun RunningAppsContent(
                 )
             }
             Box(modifier = Modifier.onGloballyPositioned { footerHeight = it.size.height.toFloat() }) {
-                FooterSpacer()
+                NavBarClearanceSpacer()
             }
         }
 
@@ -356,7 +353,6 @@ private fun runningFooterHints(hasApps: Boolean, player: ResumePlayerUiState): L
             add(InputButton.X to stringResource(R.string.running_hint_close))
             add(InputButton.Y to stringResource(R.string.running_hint_close_all))
         }
-        if (player.showsCard) add(InputButton.LT_RT to stringResource(R.string.running_player_hint_track))
     }
 
 @Composable
@@ -699,10 +695,7 @@ private fun CloseStatus(stage: MakeRoomStage, isGame: Boolean) {
                     modifier = Modifier.size(Dimens.iconMd)
                 )
             } else {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(Dimens.iconMd),
-                    color = MaterialTheme.colorScheme.primary
-                )
+                BusyIndicator(modifier = Modifier.size(Dimens.iconMd))
             }
             Text(
                 text = stringResource(

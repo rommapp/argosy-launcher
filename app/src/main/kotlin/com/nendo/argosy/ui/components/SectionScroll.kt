@@ -27,13 +27,8 @@ import kotlin.math.abs
 private const val FAR_JUMP_VIEWPORTS = 2
 
 @Composable
-private fun footerOverlapPx(): Int {
-    val footerVisible = LocalFooterHostVisible.current && LocalFooterHost.current.isBarVisible
-    val density = LocalDensity.current
-    val footerPx = with(density) { Dimens.footerClearance.roundToPx() }
-    val navBarPx = with(density) { LocalNavBarClearance.current.roundToPx() }
-    return (if (footerVisible) footerPx else 0) + navBarPx
-}
+private fun footerOverlapPx(): Int =
+    with(LocalDensity.current) { LocalNavBarClearance.current.roundToPx() }
 
 private fun farJumpSnapIndex(index: Int, visibleCount: Int, first: Int, last: Int): Int? {
     val near = visibleCount.coerceAtLeast(1) * FAR_JUMP_VIEWPORTS

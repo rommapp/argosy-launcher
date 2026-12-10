@@ -19,7 +19,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Restore
-import androidx.compose.material3.CircularProgressIndicator
+import com.nendo.argosy.ui.primitives.BusyIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -91,7 +91,6 @@ fun ArtPickerModal(
         }
     }
 
-    val slotHint = stringResource(R.string.gamedetail_art_picker_footer_slot)
     val searchHint = stringResource(R.string.gamedetail_art_picker_footer_search)
     val fileHint = stringResource(R.string.gamedetail_art_picker_footer_from_file)
 
@@ -101,15 +100,13 @@ fun ArtPickerModal(
         baseWidth = DimensionTokens.Layout.modalWidthXl.dp,
         onDismiss = onDismiss,
         footerHints = listOfNotNull(
-            InputButton.LB_RB to slotHint,
             (InputButton.X to searchHint).takeIf { canSearch },
             InputButton.Y to fileHint
         ),
-        onFooterHintClick = { button ->
+        onHintClick = { button ->
             when (button) {
                 InputButton.X -> onSearch()
                 InputButton.Y -> onChooseFile()
-                InputButton.LB_RB -> onSelectSlot(slot.stepped(1))
                 else -> {}
             }
         }
@@ -351,7 +348,7 @@ private fun LoadingState() {
             .height(ComponentDefaults.ArtPicker.stateHeightDp.dp),
         contentAlignment = Alignment.Center
     ) {
-        CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+        BusyIndicator()
     }
 }
 

@@ -47,7 +47,7 @@ import com.nendo.argosy.DualScreenManagerHolder
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.common.LocalRunningGames
 import com.nendo.argosy.ui.components.EnumPickerModal
-import com.nendo.argosy.ui.components.FooterBar
+import com.nendo.argosy.ui.components.HintClusterRow
 import com.nendo.argosy.ui.components.FooterHints
 import com.nendo.argosy.ui.components.GameActionEntry
 import com.nendo.argosy.ui.components.GameActionsMenu
@@ -146,11 +146,8 @@ fun QuickMenuOverlay(
         QuickMenuTabStrip(
             selectedOrb = uiState.selectedOrb,
             placement = placement,
-            showGlyphs = uiState.showsCursor,
             showRunningDot = uiState.hasRunningGame,
-            onTabClick = onTabClick,
-            onPrev = { viewModel.moveSection(-1) },
-            onNext = { viewModel.moveSection(1) }
+            onTabClick = onTabClick
         )
     }
     val content: @Composable (Modifier) -> Unit = { contentModifier ->
@@ -209,7 +206,7 @@ fun QuickMenuOverlay(
                 ) {
                     DragHandle()
                     content(Modifier.fillMaxWidth().weight(1f))
-                    if (hints.isNotEmpty()) FooterBar(hints = hints, onHintClick = onHintClick)
+                    HintClusterRow(hints = hints, onHintClick = onHintClick)
                     tabStrip(TabStripPlacement.BOTTOM)
                 }
             }
@@ -330,7 +327,7 @@ private fun QuickMenuSheet(
                     .clip(RoundedCornerShape(topStart = Dimens.radiusContainer, topEnd = Dimens.radiusContainer))
                     .background(MaterialTheme.colorScheme.surface)
                     .clickableNoFocus {}
-                    .padding(top = Dimens.spacingSm, bottom = Dimens.footerClearance),
+                    .padding(top = Dimens.spacingSm, bottom = Dimens.spacingMd),
                 content = content
             )
         }

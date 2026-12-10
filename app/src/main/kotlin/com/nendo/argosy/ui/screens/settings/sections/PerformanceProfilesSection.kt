@@ -46,7 +46,7 @@ import com.nendo.argosy.ui.screens.settings.PerformanceProfileRow
 import com.nendo.argosy.ui.screens.settings.PerformanceProfilesState
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
-import com.nendo.argosy.ui.screens.settings.components.SectionHeader
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.screens.settings.components.SectionPaneLayout
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.theme.Dimens
@@ -192,7 +192,7 @@ fun PerformanceProfilesSection(uiState: SettingsUiState, viewModel: SettingsView
             }
 
             PerformanceProfilesItem.ProfilesHeader ->
-                SectionHeader(stringResource(R.string.settings_perf_profiles_header))
+                GroupHeader(stringResource(R.string.settings_perf_profiles_header))
 
             is PerformanceProfilesItem.Profile -> ProfileRow(
                 row = item.row,

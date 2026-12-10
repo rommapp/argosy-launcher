@@ -128,8 +128,6 @@
     <string name="settings_theme_mode_system">跟随系统</string>
 
     <string name="settings_theme_accent_color_title">强调色</string>
-    <string name="settings_theme_accent_footer_title">底栏使用强调色</string>
-    <string name="settings_theme_accent_footer_subtitle">底栏背景使用强调色</string>
     <string name="settings_theme_tint_bleed_title">表面色调</string>
     <string name="settings_theme_section_surfaces">表面</string>
     <string name="settings_theme_material_title">材质</string>
@@ -157,8 +155,6 @@
     <string name="settings_interface_ui_scale_large">大</string>
     <string name="settings_interface_reduced_motion">减少动态效果</string>
     <string name="settings_interface_reduced_motion_subtitle">关闭动画、视频预览和循环效果，让较慢的设备运行更流畅</string>
-    <string name="settings_interface_compact_footer_title">紧凑底栏</string>
-    <string name="settings_interface_compact_footer_subtitle">使用更薄的操作提示栏</string>
     <string name="settings_interface_hide_system_nav_bar_title">隐藏系统导航栏</string>
     <string name="settings_interface_hide_system_nav_bar_subtitle">隐藏 Android 的返回、主屏幕和最近任务按钮或手势条。从边缘滑动即可显示</string>
     <string name="settings_interface_hide_system_status_bar_title">隐藏系统状态栏</string>

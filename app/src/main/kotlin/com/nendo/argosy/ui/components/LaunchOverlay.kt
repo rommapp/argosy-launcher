@@ -144,8 +144,7 @@ fun LaunchOverlay(
     progress?.step?.let { step ->
         val cancelHint = stringResource(R.string.ui_launch_overlay_hint_cancel)
         FooterHints(
-            hints = if (step.showsCancelHint(appPromptShowing)) listOf(InputButton.B to cancelHint) else emptyList(),
-            reservesSpace = false
+            hints = if (step.showsCancelHint(appPromptShowing)) listOf(InputButton.B to cancelHint) else emptyList()
         )
     }
 

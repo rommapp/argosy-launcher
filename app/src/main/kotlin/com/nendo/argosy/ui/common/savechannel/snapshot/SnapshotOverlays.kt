@@ -43,7 +43,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import com.nendo.argosy.R
-import com.nendo.argosy.ui.components.NestedModal
+import com.nendo.argosy.ui.components.Modal
 import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.theme.Dimens
@@ -69,7 +69,7 @@ internal fun SnapshotOverlays(state: SnapshotViewState, coverPath: String?, acti
         )
     }
     state.channelMenu?.let { menu ->
-        NestedModal(title = menu.label, onDismiss = actions::closeOverlay) {
+        Modal(centered = true, title = menu.label, onDismiss = actions::closeOverlay) {
             menu.actions.forEachIndexed { index, action ->
                 SnapshotOverlayRow(
                     label = action.label(),
@@ -81,7 +81,7 @@ internal fun SnapshotOverlays(state: SnapshotViewState, coverPath: String?, acti
         }
     }
     state.copyPicker?.let { picker ->
-        NestedModal(title = stringResource(R.string.save_channels_copy_picker_title), onDismiss = actions::closeOverlay) {
+        Modal(centered = true, title = stringResource(R.string.save_channels_copy_picker_title), onDismiss = actions::closeOverlay) {
             LazyColumn(
                 modifier = Modifier.heightIn(max = PICKER_MAX_HEIGHT),
                 verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
@@ -120,7 +120,7 @@ private fun SnapshotDetailOverlay(
     val card = detail.card
     val time = snapshotRelativeTime(card.savedAt).orEmpty()
     val title = card.snapshotId?.let { stringResource(R.string.save_channels_detail_title, time, it) } ?: time
-    NestedModal(title = title, baseWidth = Dimens.modalWidthXl, onDismiss = actions::closeOverlay) {
+    Modal(centered = true, title = title, baseWidth = Dimens.modalWidthXl, onDismiss = actions::closeOverlay) {
         Column(
             modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)

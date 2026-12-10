@@ -475,7 +475,7 @@ private fun ControllerListContent(
             InputButton.A to stringResource(R.string.settings_input_mapping_controller_select_hint),
             InputButton.B to stringResource(R.string.settings_input_mapping_controller_back_hint)
         ),
-        onFooterHintClick = { button -> if (button == InputButton.B) onDismiss() }
+        onHintClick = { button -> if (button == InputButton.B) onDismiss() }
     ) {
         if (controllers.isEmpty()) {
             Box(
@@ -593,7 +593,6 @@ private fun PlatformMappingContent(
     Modal(
         title = controller.name,
         fillHeight = true,
-        inlineFooterHints = true,
         titleContent = {
             Text(
                 text = controller.name,
@@ -630,7 +629,7 @@ private fun PlatformMappingContent(
         baseWidth = 450.dp,
         onDismiss = onDismiss,
         footerHints = footerHints,
-        onFooterHintClick = { button -> if (button == InputButton.B) onDismiss() }
+        onHintClick = { button -> if (button == InputButton.B) onDismiss() }
     ) {
         LazyColumn(
             state = listState,
@@ -756,7 +755,7 @@ private fun RecordingOverlay(
         baseWidth = 350.dp,
         onDismiss = onDismiss,
         footerHints = listOf(InputButton.B to stringResource(R.string.settings_input_mapping_recording_back_hint)),
-        onFooterHintClick = { button -> if (button == InputButton.B) onDismiss() }
+        onHintClick = { button -> if (button == InputButton.B) onDismiss() }
     ) {
         Box(
             modifier = Modifier

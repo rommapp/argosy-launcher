@@ -3,7 +3,6 @@ package com.nendo.argosy.ui.dualscreen
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -18,13 +17,13 @@ class PresentationControlHintsTest {
     val compose = createComposeRule()
 
     @Test
-    fun forcedHoldHintAppearsAndCollapsesWhenForceIsRemoved() {
+    fun confirmHintIsDrawnOnlyWhileItsModeIsForced() {
         val hints = mutableStateOf(listOf(CompanionHint(InputButton.A, "Hold to reorder", forced = true)))
         compose.setContent { MaterialTheme { PresentationControlHints(hints.value) } }
 
         compose.onNodeWithText("Hold to reorder").assertIsDisplayed()
         compose.runOnIdle { hints.value = hints.value.map { it.copy(forced = false) } }
-        compose.onNodeWithText("Hold to reorder").assertIsNotDisplayed()
+        compose.onNodeWithText("Hold to reorder").assertDoesNotExist()
     }
 
     @Test
@@ -46,7 +45,7 @@ class PresentationControlHintsTest {
         val hints = mutableStateOf(listOf(CompanionHint(InputButton.B, "Back")))
         compose.setContent { MaterialTheme { PresentationControlHints(hints.value) } }
 
-        compose.onNodeWithText("Back").assertIsNotDisplayed()
+        compose.onNodeWithText("Back").assertDoesNotExist()
         compose.runOnIdle { hints.value = listOf(CompanionHint(InputButton.Y, "Favorite")) }
         compose.onNodeWithText("Favorite").assertIsDisplayed()
     }

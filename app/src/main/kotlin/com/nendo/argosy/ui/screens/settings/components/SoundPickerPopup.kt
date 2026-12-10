@@ -31,7 +31,7 @@ import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.ui.components.FocusedScroll
 import com.nendo.argosy.ui.components.FooterHints
 import com.nendo.argosy.ui.components.InputButton
-import com.nendo.argosy.ui.components.ModalBackdrop
+import com.nendo.argosy.ui.primitives.Overlay
 import com.nendo.argosy.ui.input.ModalPresenceEffect
 import com.nendo.argosy.ui.input.SoundPreset
 import com.nendo.argosy.core.input.SoundType
@@ -59,18 +59,10 @@ fun SoundPickerPopup(
     )
 
     ModalPresenceEffect()
-    val overlayColor = materialScrim()
-
-    ModalBackdrop(color = overlayColor, onDismiss = onDismiss) {
-        val maxModalHeight = maxHeight * 0.85f
-
+    Overlay(onDismiss = onDismiss) {
         Column(
             modifier = Modifier
                 .width(Dimens.modalWidthLg)
-                .heightIn(max = maxModalHeight)
-                .clip(RoundedCornerShape(Dimens.radiusContainer))
-                .surfaceMaterial(SurfaceRole.PANEL, RoundedCornerShape(Dimens.radiusContainer))
-                .clickableNoFocus(enabled = false) {}
                 .padding(Dimens.spacingLg),
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
         ) {

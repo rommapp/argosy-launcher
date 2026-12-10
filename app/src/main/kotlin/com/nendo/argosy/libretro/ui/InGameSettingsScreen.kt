@@ -49,8 +49,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.components.CyclePreference
-import com.nendo.argosy.ui.components.FooterBar
-import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.NavigationPreference
 import com.nendo.argosy.ui.components.SectionFocusedScroll
 import com.nendo.argosy.ui.components.SwitchPreference
@@ -82,7 +80,7 @@ import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.data.preferences.GripReserveMode
 import com.nendo.argosy.ui.theme.GRIP_RESERVE_DEFAULT_PERCENT
 import com.nendo.argosy.ui.util.touchOnly
-import com.nendo.argosy.ui.util.verticalEdgeFade
+import com.nendo.argosy.ui.util.scrollEdgeFade
 
 
 enum class InGameSettingsTab(@StringRes val labelRes: Int) {
@@ -693,7 +691,7 @@ fun InGameSettingsScreen(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
-                    .verticalEdgeFade(currentListState, fadeHeight = Dimens.spacingXl)
+                    .scrollEdgeFade(currentListState, length =Dimens.spacingXl)
                     .focusProperties { canFocus = false }
             ) {
                 when (currentTab) {
@@ -754,18 +752,6 @@ fun InGameSettingsScreen(
                 }
             }
 
-            FooterBar(
-                hints = buildSettingsFooterHints(currentTab),
-                onHintClick = { button ->
-                    when (button) {
-                        InputButton.B -> currentOnDismiss.value()
-                        InputButton.LB_RB -> {
-                            switchTab(1)
-                        }
-                        else -> {}
-                    }
-                }
-            )
         }
 
         if (showInputMappingModal) {
@@ -823,36 +809,6 @@ fun InGameSettingsScreen(
     }
 
     return inputHandler
-}
-
-@Composable
-private fun buildSettingsFooterHints(tab: InGameSettingsTab): List<Pair<InputButton, String>> {
-    val tabLabel = stringResource(R.string.ingame_settings_footer_tab)
-    val backLabel = stringResource(R.string.ingame_settings_footer_back)
-    val videoAdjust = stringResource(R.string.ingame_settings_footer_video_adjust)
-    val videoSelect = stringResource(R.string.ingame_settings_footer_video_select)
-    val controlsAdjust = stringResource(R.string.ingame_settings_footer_controls_adjust)
-    val controlsSelect = stringResource(R.string.ingame_settings_footer_controls_select)
-    val coreOptionsAdjust = stringResource(R.string.ingame_settings_footer_core_options_adjust)
-    val coreOptionsSelect = stringResource(R.string.ingame_settings_footer_core_options_select)
-    return buildList {
-        add(InputButton.LB_RB to tabLabel)
-        when (tab) {
-            InGameSettingsTab.VIDEO -> {
-                add(InputButton.DPAD_HORIZONTAL to videoAdjust)
-                add(InputButton.A to videoSelect)
-            }
-            InGameSettingsTab.CONTROLS -> {
-                add(InputButton.DPAD_HORIZONTAL to controlsAdjust)
-                add(InputButton.A to controlsSelect)
-            }
-            InGameSettingsTab.CORE_OPTIONS -> {
-                add(InputButton.DPAD_HORIZONTAL to coreOptionsAdjust)
-                add(InputButton.A to coreOptionsSelect)
-            }
-        }
-        add(InputButton.B to backLabel)
-    }
 }
 
 @Composable

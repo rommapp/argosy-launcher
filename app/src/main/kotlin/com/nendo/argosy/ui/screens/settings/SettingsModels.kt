@@ -303,8 +303,6 @@ data class DisplayState(
     val presentationBackgroundBlur: Int = 0,
     val box3dCapableGames: Int = 0,
     val libraryBoxArt3d: Boolean = false,
-    val useAccentColorFooter: Boolean = false,
-    val compactFooter: Boolean = false,
     val hideSystemNavigationBar: Boolean = true,
     val hideSystemStatusBar: Boolean = true,
     val screenOrientation: com.nendo.argosy.data.preferences.ScreenOrientationMode =

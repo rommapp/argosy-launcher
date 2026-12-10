@@ -27,6 +27,34 @@ class SurfaceMaterialsTest {
         assertEquals(glass, glass.forOverlay(opensOverModal = false))
     }
 
+    @Test
+    fun `an overlay panel is glass where the device blurs and near opaque where it cannot`() {
+        val overlay = ComponentDefaults.Overlay
+        val base = ColorTokens.Domain.OverlayPanel.dark
+
+        val glass = overlayPanelPaint(base, canBlur = true, opensOverModal = false)
+        val unblurred = overlayPanelPaint(base, canBlur = false, opensOverModal = false)
+
+        assertTrue(glass.samplesBackdrop)
+        assertEquals(overlay.panelFillAlpha, glass.fill.alpha, TOLERANCE)
+        assertEquals(overlay.panelUnblurredFillAlpha, glass.unsampledFill.alpha, TOLERANCE)
+        assertFalse(unblurred.samplesBackdrop)
+        assertEquals(overlay.panelUnblurredFillAlpha, unblurred.fill.alpha, TOLERANCE)
+    }
+
+    @Test
+    fun `an overlay panel opened over a modal is opaque and the dim beside it is lighter`() {
+        val stacked = overlayPanelPaint(ColorTokens.Domain.OverlayPanel.dark, canBlur = true, opensOverModal = true)
+
+        assertFalse(stacked.samplesBackdrop)
+        assertEquals(1f, stacked.fill.alpha, TOLERANCE)
+        assertTrue(
+            overlayDim(isDark = true, opensOverModal = true).alpha <
+                overlayDim(isDark = true, opensOverModal = false).alpha
+        )
+        assertEquals(Color.White.red, overlayDim(isDark = false, opensOverModal = false).red, TOLERANCE)
+    }
+
     private val defaults = ComponentDefaults.SurfaceMaterial
     private val glow = BackdropConfig(enabled = true, preset = BackdropPreset.COVER_GLOW)
     private val dots = BackdropConfig(enabled = true, preset = BackdropPreset.DOTS)

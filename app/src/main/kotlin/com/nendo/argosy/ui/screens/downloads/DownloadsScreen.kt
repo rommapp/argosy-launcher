@@ -73,6 +73,7 @@ import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.primitives.ArgosyConfirmModalHost
 import com.nendo.argosy.ui.primitives.ArgosyProgressBar
 import com.nendo.argosy.ui.primitives.ProgressBarStyle
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.common.rememberCoverAspectRatio
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
@@ -165,7 +166,7 @@ fun DownloadsScreen(
                 start = Dimens.spacingLg,
                 end = Dimens.spacingLg,
                 top = Dimens.spacingLg,
-                bottom = withNavBarClearance(Dimens.footerHeight + Dimens.spacingLg)
+                bottom = withNavBarClearance(Dimens.spacingLg)
             ),
             verticalArrangement = Arrangement.spacedBy(Dimens.radiusContainer)
         ) {
@@ -196,7 +197,7 @@ fun DownloadsScreen(
                             else -> R.string.downloads_section_header_active
                         }
                     )
-                    SectionHeader(
+                    DownloadsGroupHeader(
                         title = headerText,
                         speedSuffix = if (totalSpeed > 0) formatSpeed(totalSpeed) else null,
                         action = if (queuedGroups.isEmpty()) startAllAction else null
@@ -220,7 +221,7 @@ fun DownloadsScreen(
 
             if (queuedGroups.isNotEmpty()) {
                 item {
-                    SectionHeader(
+                    DownloadsGroupHeader(
                         title = stringResource(R.string.downloads_section_header_queued),
                         action = startAllAction
                     )
@@ -243,7 +244,7 @@ fun DownloadsScreen(
 
             if (completedGroups.isNotEmpty()) {
                 item {
-                    SectionHeader(
+                    DownloadsGroupHeader(
                         title = stringResource(R.string.downloads_section_header_finished),
                         action = if (uiState.isTouchMode) {
                             {
@@ -284,9 +285,6 @@ fun DownloadsScreen(
                 if (uiState.hasFinishedItems) {
                     add(InputButton.Y to stringResource(R.string.downloads_hint_clear_finished))
                 }
-                if (uiState.canStartAll) {
-                    add(InputButton.RT to stringResource(R.string.downloads_hint_start_all))
-                }
                 add(InputButton.B to stringResource(R.string.downloads_hint_back))
             }
 
@@ -297,7 +295,6 @@ fun DownloadsScreen(
                         InputButton.A -> { inputHandler.onConfirm() }
                         InputButton.X -> { inputHandler.onContextMenu() }
                         InputButton.Y -> { inputHandler.onSecondaryAction() }
-                        InputButton.RT -> { inputHandler.onNextTrigger() }
                         InputButton.B -> { inputHandler.onBack() }
                         else -> Unit
                     }
@@ -365,23 +362,18 @@ private fun GroupFileRows(group: DownloadGroup) {
 }
 
 @Composable
-private fun SectionHeader(
+private fun DownloadsGroupHeader(
     title: String,
     speedSuffix: String? = null,
     action: (@Composable () -> Unit)? = null
 ) {
-    Row(
+    GroupHeader(
+        title = title,
         modifier = Modifier
             .fillMaxWidth()
             .padding(bottom = Dimens.spacingSm),
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm),
-        verticalAlignment = Alignment.CenterVertically
+        inset = false
     ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleMedium,
-            color = LocalArgosyTheme.current.accentInk
-        )
         if (speedSuffix != null) {
             Text(
                 text = speedSuffix,

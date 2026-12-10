@@ -33,7 +33,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.nendo.argosy.DualScreenManagerHolder
-import com.nendo.argosy.ui.components.FooterBar
+import com.nendo.argosy.ui.components.HintClusterRow
 import com.nendo.argosy.ui.dualscreen.PresentOnCompanion
 import com.nendo.argosy.ui.dualscreen.PresentationSlot
 import com.nendo.argosy.ui.dualscreen.SlotOwner
@@ -137,7 +137,7 @@ fun SetupScreen(
         val swapMode = selectSwapModeState()
         val testingButtons = state.page == SetupPage.BUTTON_CHECK && state.buttonCheck.testing
         if (state.page != SetupPage.PLATFORMS && !testingButtons && swapMode != null && setupSwapAllowed(state)) {
-            FooterBar(
+            HintClusterRow(
                 hints = listOf(InputButton.SELECT to stringResource(setupSwapFooterLabel(swapMode))),
                 onHintClick = { if (it == InputButton.SELECT) DualScreenManagerHolder.instance?.swapRoles() }
             )

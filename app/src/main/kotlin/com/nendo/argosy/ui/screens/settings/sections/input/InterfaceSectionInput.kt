@@ -65,9 +65,6 @@ internal class InterfaceSectionInput(
                 viewModel.cycleScreenOrientation(direction)
                 return InputResult.HANDLED
             }
-            InterfaceItem.CompactFooter -> return toggleLeftRight(direction, state.display.compactFooter) {
-                viewModel.setCompactFooter(it)
-            }
             InterfaceItem.HideSystemNavigationBar ->
                 return toggleLeftRight(direction, state.display.hideSystemNavigationBar) {
                     viewModel.setHideSystemNavigationBar(it)

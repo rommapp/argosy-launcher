@@ -40,7 +40,7 @@ import com.nendo.argosy.domain.model.MusicArt
 import com.nendo.argosy.domain.model.MusicMonthTotals
 import com.nendo.argosy.domain.music.MusicStatsCalendar
 import com.nendo.argosy.ui.components.animateScrollToItemCentered
-import com.nendo.argosy.ui.primitives.EnumValueControl
+import com.nendo.argosy.ui.primitives.StepperControl
 import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.screens.music.rememberMusicArtModel
@@ -62,13 +62,11 @@ fun MusicStatsMonthHeader(
     val theme = LocalArgosyTheme.current
     val separator = stringResource(R.string.music_library_separator)
     Column(modifier = modifier.padding(horizontal = Dimens.spacingLg, vertical = Dimens.spacingSm)) {
-        EnumValueControl(
-            value = formatMonthYear(MusicStatsCalendar.toYearMonth(yearMonth)),
+        StepperControl(
+            display = formatMonthYear(MusicStatsCalendar.toYearMonth(yearMonth)),
             focused = isFocused,
-            onPrev = { onStep(-1) },
-            onNext = { onStep(1) },
-            onOpen = {},
-            valueColor = theme.textPrimary
+            onDecrement = { onStep(-1) },
+            onIncrement = { onStep(1) }
         )
         if (totals != null && totals.playCount + totals.trackCount > 0) {
             Text(

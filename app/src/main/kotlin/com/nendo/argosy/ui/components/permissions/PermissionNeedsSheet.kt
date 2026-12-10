@@ -41,7 +41,7 @@ import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.ModalInputEffect
 import com.nendo.argosy.ui.primitives.ModalActionButton
-import com.nendo.argosy.ui.primitives.ModalScaffold
+import com.nendo.argosy.ui.primitives.Overlay
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 
@@ -155,7 +155,7 @@ fun PermissionSheetHost(controller: PermissionSheetController) {
     }
     ModalInputEffect(active = shown != null, handler = handler)
 
-    ModalScaffold(visible = shown != null, onDismiss = { controller.answer(false) }) {
+    Overlay(visible = shown != null, onDismiss = { controller.answer(false) }) {
         if (shown != null) {
             PermissionNeedsSheet(
                 request = shown,

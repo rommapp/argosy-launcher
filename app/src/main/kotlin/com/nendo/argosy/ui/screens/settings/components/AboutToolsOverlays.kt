@@ -36,7 +36,7 @@ import com.nendo.argosy.ui.dualscreen.SlotOwner
 import com.nendo.argosy.ui.input.ModalInputEffect
 import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.primitives.ArgosyConfirmModalHost
-import com.nendo.argosy.ui.primitives.ModalScaffold
+import com.nendo.argosy.ui.primitives.Overlay
 import com.nendo.argosy.ui.screens.settings.delegates.AboutToolsDelegate
 import com.nendo.argosy.ui.screens.settings.delegates.ControllerTestPad
 import com.nendo.argosy.ui.screens.settings.delegates.DisplayInfoState
@@ -94,7 +94,7 @@ private fun ControllerTestOverlay(open: Boolean, pad: ControllerTestPad?, tools:
             )
         )
     }
-    ModalScaffold(visible = open, onDismiss = tools::closeControllerTest, maxWidth = Dimens.modalWidthXl) {
+    Overlay(visible = open, onDismiss = tools::closeControllerTest, maxWidth = Dimens.modalWidthXl) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(Dimens.spacingLg),
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
@@ -188,8 +188,8 @@ private fun DisplayInfoModal(info: DisplayInfoState?, tools: AboutToolsDelegate)
     var lastShown by remember { mutableStateOf<DisplayInfoState?>(null) }
     SideEffect { info?.let { lastShown = it } }
     val listState = rememberLazyListState()
-    ModalScaffold(visible = info != null, onDismiss = tools::closeDisplayInfo, maxWidth = Dimens.modalWidthLg) {
-        val shown = info ?: lastShown ?: return@ModalScaffold
+    Overlay(visible = info != null, onDismiss = tools::closeDisplayInfo, maxWidth = Dimens.modalWidthLg) {
+        val shown = info ?: lastShown ?: return@Overlay
         FocusedScroll(listState = listState, focusedIndex = shown.focusIndex)
         Column(
             modifier = Modifier.fillMaxWidth().padding(Dimens.spacingLg),

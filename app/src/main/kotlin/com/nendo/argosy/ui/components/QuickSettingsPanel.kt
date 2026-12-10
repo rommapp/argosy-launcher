@@ -79,6 +79,7 @@ import com.nendo.argosy.ui.components.tuning.gpuMhz
 import com.nendo.argosy.ui.components.tuning.joinCpuGhz
 import java.util.Locale
 import androidx.compose.ui.platform.LocalContext
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.primitives.InputGlyph
 import com.nendo.argosy.ui.theme.AccentHue
 import com.nendo.argosy.ui.theme.Dimens
@@ -192,7 +193,7 @@ fun QuickSettingsPanel(
                         }
                     }
                     FooterHints(hints = footerHints, onHintClick = onHintClick)
-                    FooterSpacer()
+                    NavBarClearanceSpacer()
                 }
                 QuickSettingsRail(
                     pages = pages,
@@ -266,36 +267,8 @@ private fun QuickSettingsRail(
                 )
             }
         }
-        if (pages.size > 1) {
-            Spacer(modifier = Modifier.weight(1f))
-            PagingHint()
-        }
     }
 }
-
-@Composable
-private fun PagingHint() {
-    val mute = LocalArgosyTheme.current.textFaint
-    val strokeWidth = Dimens.borderThin
-    Box(
-        modifier = Modifier
-            .size(Dimens.quickPanelRailWidth - Dimens.spacingSm)
-            .drawBehind {
-                val inset = size.width * PAGING_SLASH_INSET
-                drawLine(
-                    color = mute,
-                    start = Offset(size.width - inset, inset),
-                    end = Offset(inset, size.height - inset),
-                    strokeWidth = strokeWidth.toPx()
-                )
-            }
-    ) {
-        InputGlyph(button = InputButton.LB, tint = mute, size = Dimens.iconMd, modifier = Modifier.align(Alignment.TopStart))
-        InputGlyph(button = InputButton.RB, tint = mute, size = Dimens.iconMd, modifier = Modifier.align(Alignment.BottomEnd))
-    }
-}
-
-private const val PAGING_SLASH_INSET = 0.3f
 
 @Composable
 private fun QuickSettingsRailItem(
@@ -382,7 +355,12 @@ private fun QuickSettingsItemRow(
         QuickSettingsItem.ActivityRecent ->
             QuickActivityRow(item = item, state = state.activity, isFocused = isFocused, onFocus = focus, onOpenRoute = onOpenRoute)
 
-        is QuickSettingsItem.Header -> QuickSectionHeader(title = stringResource(item.headerGroup.titleRes))
+        is QuickSettingsItem.Header -> GroupHeader(
+            title = stringResource(item.headerGroup.titleRes),
+            modifier = Modifier.quickPanelHeaderPadding(),
+            ruled = true,
+            inset = false
+        )
 
         QuickSettingsItem.Theme -> QuickSegmentedRow(
             icon = when (state.themeMode) {

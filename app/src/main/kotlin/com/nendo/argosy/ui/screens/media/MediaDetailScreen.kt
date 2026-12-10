@@ -138,7 +138,6 @@ fun MediaDetailScreen(
                         InputButton.B -> inputHandler.onBack()
                         InputButton.Y -> inputHandler.onSecondaryAction()
                         InputButton.X -> inputHandler.onContextMenu()
-                        InputButton.LB_RB -> inputHandler.onNextSection()
                         else -> Unit
                     }
                 }
@@ -286,7 +285,7 @@ private fun MediaExtraRails(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(top = Dimens.spacingSm, bottom = Dimens.footerHeight + Dimens.spacingMd)
+            .padding(top = Dimens.spacingSm, bottom = Dimens.spacingMd)
             .verticalScroll(scrollState),
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
     ) {
@@ -431,7 +430,7 @@ private fun MediaEpisodeList(
         state = listState,
         modifier = Modifier
             .fillMaxSize()
-            .padding(bottom = Dimens.footerHeight + Dimens.spacingMd),
+            .padding(bottom = Dimens.spacingMd),
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
     ) {
         itemsIndexed(
@@ -457,7 +456,6 @@ private fun MediaEpisodeList(
 
 @Composable
 private fun buildDetailHints(uiState: MediaDetailUiState): List<Pair<InputButton, String>> {
-    val siblingLabel = stringResource(R.string.media_detail_footer_sibling_title)
     val optionsLabel = stringResource(R.string.media_detail_footer_options)
     val episodeUnwatchedLabel = stringResource(R.string.media_detail_footer_episode_unwatched)
     val episodeWatchedLabel = stringResource(R.string.media_detail_footer_episode_watched)
@@ -466,7 +464,6 @@ private fun buildDetailHints(uiState: MediaDetailUiState): List<Pair<InputButton
     val confirmLabel = confirmHint(uiState)
     val backLabel = stringResource(R.string.media_detail_footer_back)
     return buildList {
-        if (uiState.hasSiblingTitles) add(InputButton.LB_RB to siblingLabel)
         add(InputButton.X to optionsLabel)
         if (uiState.section == MediaDetailSection.EPISODES) {
             val played = uiState.focusedEpisode?.played == true

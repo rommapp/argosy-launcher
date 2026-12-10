@@ -130,7 +130,7 @@ fun CollectionsScreen(
                 start = Dimens.spacingLg,
                 end = Dimens.spacingLg,
                 top = Dimens.spacingLg,
-                bottom = withNavBarClearance(Dimens.footerHeight + Dimens.spacingLg)
+                bottom = withNavBarClearance(Dimens.spacingLg)
             ),
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
         ) {

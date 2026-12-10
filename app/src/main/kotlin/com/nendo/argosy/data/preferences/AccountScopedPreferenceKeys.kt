@@ -110,7 +110,6 @@ object AccountScopedPreferenceKeys {
         "home_layout_config",
         "presentation_style",
         "presentation_background_blur",
-        "use_accent_color_footer",
         "icon_pack",
         "installed_only_home",
         "recent_new_games_limit",

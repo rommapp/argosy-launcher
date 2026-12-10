@@ -64,7 +64,7 @@ import com.nendo.argosy.ui.theme.motionEnter
 import com.nendo.argosy.ui.theme.motionExit
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.util.clickableNoFocus
-import com.nendo.argosy.ui.util.verticalEdgeFade
+import com.nendo.argosy.ui.util.scrollEdgeFade
 import androidx.annotation.StringRes
 import kotlinx.coroutines.flow.collectLatest
 
@@ -486,7 +486,7 @@ private fun InGameMenuList(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f, fill = false)
-                .verticalEdgeFade(menuGridState, fadeHeight = Dimens.spacingXl),
+                .scrollEdgeFade(menuGridState, length =Dimens.spacingXl),
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs),
             horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
         ) {

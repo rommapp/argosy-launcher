@@ -21,7 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CloudDownload
-import androidx.compose.material3.CircularProgressIndicator
+import com.nendo.argosy.ui.primitives.BusyIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -256,10 +256,9 @@ private fun FrameListItem(
         )
 
         when {
-            isDownloading -> CircularProgressIndicator(
+            isDownloading -> BusyIndicator(
                 modifier = Modifier.size(20.dp),
-                strokeWidth = 2.dp,
-                color = contentColor
+                tint = contentColor
             )
             isSelected -> Icon(
                 imageVector = Icons.Default.Check,

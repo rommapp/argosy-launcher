@@ -10,11 +10,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -38,6 +39,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.nendo.argosy.R
+import com.nendo.argosy.ui.primitives.ArgosyProgressBar
+import com.nendo.argosy.ui.primitives.ProgressBarStyle
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.generated.MotionTokens
@@ -67,10 +70,13 @@ fun DownloadProgressBadge(
             .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.85f), CircleShape),
         contentAlignment = Alignment.Center
     ) {
-        CircularProgressIndicator(
-            progress = { progress.coerceIn(0f, 1f) },
-            strokeWidth = Dimens.borderMedium,
-            modifier = Modifier.size(badgeSize)
+        ArgosyProgressBar(
+            progress = progress,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = Dimens.spacingXs)
+                .width(badgeSize / 2),
+            style = if (paused) ProgressBarStyle.Paused else ProgressBarStyle.Active
         )
         if (paused) {
             Icon(

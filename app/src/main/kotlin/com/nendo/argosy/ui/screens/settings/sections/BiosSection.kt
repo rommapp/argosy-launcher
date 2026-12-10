@@ -27,7 +27,7 @@ import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.CircularProgressIndicator
+import com.nendo.argosy.ui.primitives.BusyIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -67,7 +67,7 @@ import com.nendo.argosy.ui.input.ModalInputEffect
 import com.nendo.argosy.ui.input.ModalPresenceEffect
 import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.primitives.ArgosyProgressBar
-import com.nendo.argosy.ui.primitives.ModalScaffold
+import com.nendo.argosy.ui.primitives.Overlay
 import com.nendo.argosy.ui.screens.settings.components.LocalSettingsTouchFocus
 import com.nendo.argosy.ui.screens.settings.components.settingsRowItems
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
@@ -419,7 +419,7 @@ internal fun DistributeResultModal(
 
     ModalInputEffect(active = true, handler = inputHandler)
 
-    ModalScaffold(
+    Overlay(
         visible = true,
         onDismiss = onDismiss,
         maxWidth = Dimens.modalWidth
@@ -581,7 +581,7 @@ internal fun BiosDownloadFailureModal(
 
     ModalInputEffect(active = true, handler = inputHandler)
 
-    ModalScaffold(
+    Overlay(
         visible = true,
         onDismiss = onDismiss,
         maxWidth = Dimens.modalWidth
@@ -892,10 +892,9 @@ private fun BiosSummaryCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
             ) {
-                CircularProgressIndicator(
+                BusyIndicator(
                     modifier = Modifier.size(Dimens.spacingMd),
-                    strokeWidth = Dimens.borderMedium,
-                    color = contentColor
+                    tint = contentColor
                 )
                 Text(
                     text = stringResource(R.string.settings_bios_summary_distributing),

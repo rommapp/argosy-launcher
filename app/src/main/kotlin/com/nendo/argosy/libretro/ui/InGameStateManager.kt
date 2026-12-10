@@ -50,10 +50,10 @@ import com.nendo.argosy.libretro.SaveStateManager
 import com.nendo.argosy.ui.common.ScreenshotImage
 import com.nendo.argosy.util.formatSaveSize
 import com.nendo.argosy.util.formatSaveTimestamp
-import com.nendo.argosy.ui.components.FooterBarWithState
+import com.nendo.argosy.ui.components.HintClusterRowWithState
 import com.nendo.argosy.ui.components.FooterHintItem
 import com.nendo.argosy.ui.components.InputButton
-import com.nendo.argosy.ui.components.NestedModal
+import com.nendo.argosy.ui.components.Modal
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.util.clickableNoFocus
@@ -256,7 +256,7 @@ fun InGameStateManager(
             }
 
             val footerHints = buildFooterHints(isOccupied, effectiveMode, loadAllowed)
-            FooterBarWithState(
+            HintClusterRowWithState(
                 hints = footerHints,
                 onHintClick = { button ->
                     when (button) {
@@ -272,7 +272,7 @@ fun InGameStateManager(
         }
 
         if (showDeleteConfirmation) {
-            NestedModal(
+            Modal(centered = true,
                 title = stringResource(R.string.ingame_states_delete_title),
                 onDismiss = onDeleteCancel,
                 footerHints = listOf(
@@ -291,7 +291,7 @@ fun InGameStateManager(
         }
 
         if (showLoadConfirmation) {
-            NestedModal(
+            Modal(centered = true,
                 title = stringResource(R.string.ingame_states_load_title),
                 onDismiss = onLoadCancel,
                 footerHints = listOf(

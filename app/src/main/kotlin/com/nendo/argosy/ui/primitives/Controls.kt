@@ -32,8 +32,8 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -48,17 +48,18 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.ui.components.surfaceMaterial
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.SurfaceRole
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.reducedMotion
@@ -67,7 +68,10 @@ import com.nendo.argosy.ui.theme.trackGradientEnd
 import androidx.compose.ui.graphics.Brush
 import com.nendo.argosy.ui.util.clickableNoFocus
 
-/** V2 boxy toggle: rounded-square track + narrow vertical knob, knob right = on. */
+/**
+ * A boxy track with a narrow knob that sits right while on. A tap or Confirm flips it; Left and
+ * Right never do.
+ */
 @Composable
 fun ArgosyToggle(
     checked: Boolean,
@@ -121,113 +125,10 @@ fun ArgosyToggle(
     }
 }
 
-enum class TriangleDirection { Left, Right }
-
-/** Filled d-pad-style triangle, the V2 enum cue (never a text chevron). */
-@Composable
-fun FilledTriangle(
-    direction: TriangleDirection,
-    tint: Color,
-    modifier: Modifier = Modifier,
-    size: androidx.compose.ui.unit.Dp = 10.dp,
-) {
-    Canvas(modifier = modifier.size(size)) {
-        val w = this.size.width
-        val h = this.size.height
-        val path = Path().apply {
-            when (direction) {
-                TriangleDirection.Left -> {
-                    moveTo(w, 0f); lineTo(w, h); lineTo(0f, h / 2f)
-                }
-                TriangleDirection.Right -> {
-                    moveTo(0f, 0f); lineTo(0f, h); lineTo(w, h / 2f)
-                }
-            }
-            close()
-        }
-        drawPath(path, color = tint)
-    }
-}
-
-/** V2 enum inline: filled triangles flank the value; triangles cycle, the value opens the list. */
-@Composable
-fun EnumValueControl(
-    value: String,
-    focused: Boolean,
-    onPrev: () -> Unit,
-    onNext: () -> Unit,
-    onOpen: () -> Unit,
-    modifier: Modifier = Modifier,
-    valueColor: Color? = null,
-    selectedIndex: Int? = null,
-    optionCount: Int? = null,
-) {
-    val theme = LocalArgosyTheme.current
-    val triangleTint = if (focused) theme.accentInk else theme.textFaint
-    val flashTint = lerp(theme.accent, Color.White, 0.5f)
-    val leftFlash = remember { Animatable(0f) }
-    val rightFlash = remember { Animatable(0f) }
-    var direction by remember { mutableIntStateOf(0) }
-    var lastIndex by remember { mutableIntStateOf(selectedIndex ?: -1) }
-    LaunchedEffect(selectedIndex) {
-        val current = selectedIndex ?: return@LaunchedEffect
-        val previous = lastIndex
-        lastIndex = current
-        if (previous < 0 || previous == current) return@LaunchedEffect
-        val count = optionCount ?: 0
-        val rawDelta = current - previous
-        direction = when {
-            count > 1 && rawDelta == count - 1 -> -1
-            count > 1 && rawDelta == -(count - 1) -> 1
-            else -> if (rawDelta > 0) 1 else -1
-        }
-        val flash = if (direction < 0) leftFlash else rightFlash
-        flash.snapTo(1f)
-        flash.animateTo(0f, tween(Motion.durationContent, easing = Motion.argosyEase))
-    }
-    Row(
-        modifier = modifier,
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm),
-    ) {
-        FilledTriangle(
-            direction = TriangleDirection.Left,
-            tint = lerp(triangleTint, flashTint, leftFlash.value),
-            size = Dimens.dotSm,
-            modifier = Modifier.clickableNoFocus(onClick = onPrev),
-        )
-        AnimatedContent(
-            targetState = value,
-            transitionSpec = {
-                if (direction == 0) {
-                    fadeIn(tween(Motion.durationMicro, easing = Motion.argosyEase)) togetherWith
-                        fadeOut(tween(Motion.durationMicro, easing = Motion.argosyEase))
-                } else {
-                    (slideInHorizontally(tween(Motion.durationMicro, easing = Motion.argosyEase)) { it / 3 * direction } +
-                        fadeIn(tween(Motion.durationMicro, easing = Motion.argosyEase))) togetherWith
-                        (slideOutHorizontally(tween(Motion.durationMicro, easing = Motion.argosyEase)) { -it / 3 * direction } +
-                            fadeOut(tween(Motion.durationMicro, easing = Motion.argosyEase)))
-                }
-            },
-            label = "enum-value",
-        ) { shown ->
-            Text(
-                text = shown,
-                style = MaterialTheme.typography.bodyMedium,
-                color = valueColor ?: (if (focused) theme.focusLabel else theme.accentInk),
-                modifier = Modifier.clickableNoFocus(onClick = onOpen),
-            )
-        }
-        FilledTriangle(
-            direction = TriangleDirection.Right,
-            tint = lerp(triangleTint, flashTint, rightFlash.value),
-            size = Dimens.dotSm,
-            modifier = Modifier.clickableNoFocus(onClick = onNext),
-        )
-    }
-}
-
-/** V2 stepper: `- value +`, adjust only (A never adjusts). */
+/**
+ * The stepper: a minus sign, the value and a plus sign. Left, Right and a tap on a sign adjust
+ * it; Confirm never does. [numericValue] drives the direction of the value's slide.
+ */
 @Composable
 fun StepperControl(
     display: String,
@@ -257,11 +158,11 @@ fun StepperControl(
     Row(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd),
+        horizontalArrangement = Arrangement.spacedBy(ComponentDefaults.Stepper.gapDp.dp),
     ) {
         Text(
             text = "-",
-            style = MaterialTheme.typography.titleMedium,
+            style = LocalArgosyType.current.row,
             color = lerp(signTint, flashTint, minusFlash.value),
             modifier = Modifier.clickableNoFocus(onClick = onDecrement).padding(horizontal = Dimens.spacingXs),
         )
@@ -282,30 +183,30 @@ fun StepperControl(
         ) { shown ->
             Text(
                 text = shown,
-                style = MaterialTheme.typography.bodyMedium,
-                color = if (focused) theme.focusLabel else theme.textPrimary,
+                style = LocalArgosyType.current.body,
+                color = theme.textPrimary,
+                textAlign = TextAlign.Center,
                 maxLines = 1,
                 softWrap = false,
+                modifier = Modifier.widthIn(min = ComponentDefaults.Stepper.valueMinWidthDp.dp),
             )
         }
         Text(
             text = "+",
-            style = MaterialTheme.typography.titleMedium,
+            style = LocalArgosyType.current.row,
             color = lerp(signTint, flashTint, plusFlash.value),
             modifier = Modifier.clickableNoFocus(onClick = onIncrement).padding(horizontal = Dimens.spacingXs),
         )
     }
 }
 
-const val SEGMENTED_MAX_OPTIONS = 4
-
-fun segmentedInlineWidth(count: Int): Dp =
-    segmentedTrackWidth(ComponentDefaults.Segmented.minSegmentWidthDp.toFloat(), count)
-
+/**
+ * The width a sliding pill needs to show every one of [options] at equal segment widths.
+ */
 @Composable
 fun segmentedInlineWidth(options: List<String>): Dp {
     val measurer = rememberTextMeasurer()
-    val style = MaterialTheme.typography.labelMedium
+    val style = LocalArgosyType.current.body
     val density = LocalDensity.current
     val longest = remember(options, style, density) {
         options.maxOfOrNull { measurer.measure(it, style).size.width } ?: 0
@@ -322,10 +223,11 @@ private fun segmentedTrackWidth(segment: Float, count: Int): Dp {
 }
 
 /**
- * Pill track of equal segments for an enum of up to four options. [focused] marks the owning row:
- * the selected segment turns solid accent while it holds focus. Selection moves on Left/Right and
- * tap; confirm never touches it. [trackRole] paints the track in the current surface material;
- * null keeps it opaque.
+ * The sliding pill: a track of equal segments, one per option of an enum whose options fit the
+ * width budget of [enumForm]. [focused] marks the owning row: the selected segment is dark with
+ * an accent label at rest and solid accent while the row holds focus. Selection moves on Left,
+ * Right and tap; Confirm never touches it. [trackRole] paints the track in the current surface
+ * material; null keeps it opaque.
  */
 @Composable
 fun SegmentedControl(
@@ -342,7 +244,7 @@ fun SegmentedControl(
     val pill = RoundedCornerShape(Dimens.radiusPill)
     val gap = ComponentDefaults.Segmented.gapDp.dp
     val selectedFill = if (focused) theme.accent else theme.surfaceBase
-    val selectedLabel = if (focused) MaterialTheme.colorScheme.onPrimary else theme.accentInk
+    val selectedLabel = if (focused) theme.onAccent else theme.accentInk
     val count = options.size.coerceAtLeast(1)
     BoxWithConstraints(
         modifier = modifier
@@ -402,7 +304,7 @@ fun SegmentedControl(
                 ) {
                     Text(
                         text = label,
-                        style = MaterialTheme.typography.labelMedium,
+                        style = LocalArgosyType.current.body,
                         color = labelColor,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -414,7 +316,10 @@ fun SegmentedControl(
     }
 }
 
-/** V2 track slider: squared track + boxy flush thumb at the fill end (no lollipop). */
+/**
+ * The slider: a squared track with a boxy thumb flush at the fill end. Left, Right, a tap and a
+ * drag adjust it. A [locked] slider shows a full faint track and takes no input.
+ */
 @Composable
 fun ArgosyTrackSlider(
     value: Float,

@@ -30,7 +30,7 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Circle
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Save
-import androidx.compose.material3.CircularProgressIndicator
+import com.nendo.argosy.ui.primitives.BusyIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -56,7 +56,7 @@ import com.nendo.argosy.ui.components.FocusedScroll
 import com.nendo.argosy.ui.components.FooterHintsWithState
 import com.nendo.argosy.ui.components.FooterHintItem
 import com.nendo.argosy.ui.components.InputButton
-import com.nendo.argosy.ui.components.NestedModal
+import com.nendo.argosy.ui.components.Modal
 import com.nendo.argosy.ui.components.Scrim
 import com.nendo.argosy.ui.components.TextEntryFocus
 import com.nendo.argosy.ui.components.TextEntryModal
@@ -171,7 +171,7 @@ fun SaveChannelModal(
                         ),
                     contentAlignment = Alignment.Center
                 ) {
-                    CircularProgressIndicator()
+                    BusyIndicator()
                 }
             } else {
                 when (state.selectedTab) {
@@ -929,19 +929,6 @@ private fun buildFooterHints(state: SaveChannelState): List<FooterHintItem> {
         }
     }
 
-    if (state.supportsStates) {
-        val tabLabel = if (state.selectedTab == SaveTab.SAVES) {
-            stringResource(R.string.ui_save_channel_footer_tab_states)
-        } else {
-            stringResource(R.string.ui_save_channel_footer_tab_saves)
-        }
-        hints.add(FooterHintItem(InputButton.RB, tabLabel))
-    } else {
-        hints.add(
-            FooterHintItem(InputButton.RB, stringResource(R.string.ui_save_channel_footer_sync))
-        )
-    }
-
     return hints
 }
 
@@ -949,7 +936,7 @@ private fun buildFooterHints(state: SaveChannelState): List<FooterHintItem> {
 
 @Composable
 private fun RestoreConfirmationOverlay(onHintClick: (InputButton) -> Unit) {
-    NestedModal(
+    Modal(centered = true,
         title = stringResource(R.string.ui_save_channel_restore_title),
         footerHints = listOf(
             InputButton.A to stringResource(R.string.ui_save_channel_restore_confirm),
@@ -1016,7 +1003,7 @@ private fun SlotPickerOverlay(
     val listState = rememberLazyListState()
     FocusedScroll(listState = listState, focusedIndex = selectedIndex)
 
-    NestedModal(
+    Modal(centered = true,
         title = stringResource(R.string.ui_save_channel_slot_picker_title),
         footerHints = listOf(
             InputButton.A to stringResource(R.string.ui_save_channel_slot_picker_confirm),
@@ -1090,7 +1077,7 @@ private fun SlotPickerRow(
 
 @Composable
 private fun MigrateConfirmationOverlay(channelName: String, onHintClick: (InputButton) -> Unit) {
-    NestedModal(
+    Modal(centered = true,
         title = stringResource(R.string.ui_save_channel_migrate_title),
         footerHints = listOf(
             InputButton.A to stringResource(R.string.ui_save_channel_migrate_confirm),
@@ -1121,7 +1108,7 @@ private fun DeleteLegacyConfirmationOverlay(
     saveCount: Int,
     onHintClick: (InputButton) -> Unit
 ) {
-    NestedModal(
+    Modal(centered = true,
         title = stringResource(R.string.ui_save_channel_delete_legacy_title),
         footerHints = listOf(
             InputButton.A to stringResource(R.string.ui_save_channel_delete_legacy_confirm),
@@ -1181,7 +1168,7 @@ private fun DeleteConfirmationOverlay(target: SaveDeleteTarget, onHintClick: (In
         is SaveDeleteTarget.Version -> localDeleteNote(target.onServer)
         is SaveDeleteTarget.Archived -> localDeleteNote(target.allOnServer)
     }
-    NestedModal(
+    Modal(centered = true,
         title = title,
         footerHints = listOf(
             InputButton.A to stringResource(R.string.ui_save_channel_delete_slot_confirm),
@@ -1214,7 +1201,7 @@ fun VersionMismatchOverlay(
     currentVersion: String?,
     onHintClick: (InputButton) -> Unit
 ) {
-    NestedModal(
+    Modal(centered = true,
         title = stringResource(R.string.ui_save_channel_version_mismatch_title),
         footerHints = listOf(
             InputButton.A to stringResource(R.string.ui_save_channel_version_mismatch_confirm),
@@ -1273,7 +1260,7 @@ private fun StateDeleteConfirmationOverlay(slotNumber: Int, onHintClick: (InputB
     } else {
         stringResource(R.string.ui_save_channel_delete_state_target_slot, slotNumber)
     }
-    NestedModal(
+    Modal(centered = true,
         title = stringResource(R.string.ui_save_channel_delete_state_title),
         footerHints = listOf(
             InputButton.A to stringResource(R.string.ui_save_channel_delete_state_confirm),
@@ -1300,7 +1287,7 @@ private fun StateDeleteConfirmationOverlay(slotNumber: Int, onHintClick: (InputB
 
 @Composable
 private fun StateReplaceAutoConfirmationOverlay(slotNumber: Int, onHintClick: (InputButton) -> Unit) {
-    NestedModal(
+    Modal(centered = true,
         title = stringResource(R.string.ui_save_channel_replace_auto_title),
         footerHints = listOf(
             InputButton.A to stringResource(R.string.ui_save_channel_replace_auto_confirm),

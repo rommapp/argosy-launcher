@@ -132,8 +132,6 @@
     <string name="settings_theme_mode_system">Système</string>
 
     <string name="settings_theme_accent_color_title">Couleur d\'accent</string>
-    <string name="settings_theme_accent_footer_title">Couleur d\'accent du pied de page</string>
-    <string name="settings_theme_accent_footer_subtitle">Utiliser la couleur d\'accent pour le fond du pied de page</string>
     <string name="settings_theme_tint_bleed_title">Teinte de surface</string>
     <string name="settings_theme_section_surfaces">Surfaces</string>
     <string name="settings_theme_material_title">Matière</string>
@@ -161,8 +159,6 @@
     <string name="settings_interface_ui_scale_large">Grande</string>
     <string name="settings_interface_reduced_motion">Animations réduites</string>
     <string name="settings_interface_reduced_motion_subtitle">Supprime les animations, les aperçus vidéo et les effets en boucle pour plus de fluidité sur les appareils lents</string>
-    <string name="settings_interface_compact_footer_title">Pied de page compact</string>
-    <string name="settings_interface_compact_footer_subtitle">Utiliser une barre de contrôle plus fine</string>
     <string name="settings_interface_hide_system_nav_bar_title">Masquer la barre de navigation système</string>
     <string name="settings_interface_hide_system_nav_bar_subtitle">Masque les boutons Retour, Accueil et Récents d\'Android ou la barre de gestes. Balayez depuis le bord pour les afficher</string>
     <string name="settings_interface_hide_system_status_bar_title">Masquer la barre d\'état système</string>

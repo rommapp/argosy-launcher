@@ -1,6 +1,5 @@
 package com.nendo.argosy.libretro.ui.cheats
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,10 +8,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,18 +17,17 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.annotation.StringRes
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.components.SwitchPreference
-import com.nendo.argosy.ui.screens.settings.components.SectionHeader
+import com.nendo.argosy.ui.components.keyboard.ControllerKeyboardTapTarget
+import com.nendo.argosy.ui.primitives.ArgosyTextField
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.reducedMotion
-import com.nendo.argosy.ui.util.touchOnly
 
 sealed class CheatListItem {
     data class Header(@StringRes val titleRes: Int) : CheatListItem()
@@ -138,11 +134,27 @@ fun AvailableTab(
     }
 
     Column(modifier = modifier.padding(Dimens.spacingSm)) {
-        SearchBar(
-            query = searchQuery,
-            isFocused = searchFieldFocused,
-            onClick = onSearchClick
-        )
+        ControllerKeyboardTapTarget(onTap = onSearchClick, modifier = Modifier.fillMaxWidth()) {
+            ArgosyTextField(
+                value = searchQuery,
+                onValueChange = {},
+                focused = searchFieldFocused,
+                readOnly = true,
+                placeholder = stringResource(R.string.ingame_cheats_available_search_placeholder),
+                leadingIcon = Icons.Default.Search,
+                trailing = if (searchQuery.isEmpty()) {
+                    null
+                } else {
+                    {
+                        Text(
+                            text = stringResource(R.string.ingame_cheats_available_search_clear),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
+            )
+        }
 
         Row(
             modifier = Modifier
@@ -201,7 +213,7 @@ fun AvailableTab(
                 }) { index ->
                     when (val item = listItems[index]) {
                         is CheatListItem.Header -> {
-                            SectionHeader(title = stringResource(item.titleRes))
+                            GroupHeader(title = stringResource(item.titleRes))
                         }
                         is CheatListItem.Cheat -> {
                             SwitchPreference(
@@ -214,61 +226,6 @@ fun AvailableTab(
                     }
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun SearchBar(
-    query: String,
-    isFocused: Boolean,
-    onClick: () -> Unit
-) {
-    val shape = RoundedCornerShape(Dimens.radiusContainer)
-    val backgroundColor = if (isFocused) {
-        MaterialTheme.colorScheme.primaryContainer
-    } else {
-        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-    }
-    val contentColor = if (isFocused) {
-        MaterialTheme.colorScheme.onPrimaryContainer
-    } else {
-        MaterialTheme.colorScheme.onSurfaceVariant
-    }
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .background(backgroundColor, shape)
-            .touchOnly(onClick = onClick)
-            .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm + Dimens.spacingXs),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
-    ) {
-        Icon(
-            Icons.Default.Search,
-            contentDescription = null,
-            tint = contentColor
-        )
-        Text(
-            text = if (query.isEmpty()) {
-                stringResource(R.string.ingame_cheats_available_search_placeholder)
-            } else {
-                query
-            },
-            style = MaterialTheme.typography.bodyLarge,
-            color = if (query.isEmpty()) contentColor.copy(alpha = 0.6f) else contentColor,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f)
-        )
-        if (query.isNotEmpty()) {
-            Text(
-                text = stringResource(R.string.ingame_cheats_available_search_clear),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary
-            )
         }
     }
 }

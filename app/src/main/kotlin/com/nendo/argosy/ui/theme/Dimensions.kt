@@ -1,19 +1,10 @@
 package com.nendo.argosy.ui.theme
 
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.generated.DimensionTokens
 
 object Dimens {
-    private val footerHeightBase: Int
-        @Composable get() = if (LocalUiScale.current.compactFooter) {
-            DimensionTokens.Layout.footerHeightCompact
-        } else {
-            DimensionTokens.Layout.footerHeight
-        }
-
     val spacingXs: Dp get() = DimensionTokens.Spacing.Xs.base.dp
     val spacingSm: Dp get() = DimensionTokens.Spacing.Sm.base.dp
     val spacingMd: Dp get() = DimensionTokens.Spacing.Md.base.dp
@@ -93,11 +84,6 @@ object Dimens {
     val headerHeight: Dp get() = DimensionTokens.Layout.headerHeight.dp
     val headerHeightLg: Dp get() = DimensionTokens.Layout.headerHeightLg.dp
     val breadcrumbMaxWidth: Dp get() = DimensionTokens.Layout.breadcrumbMaxWidth.dp
-    val footerHeight: Dp @Composable get() = maxOf(
-        footerHeightBase,
-        ComponentDefaults.FrostedSurface.minimumTouchTargetDp
-    ).dp
-    val footerClearance: Dp @Composable get() = footerHeight + spacingMd
     val modalWidth: Dp get() = DimensionTokens.Layout.modalWidth.dp
     val modalWidthLg: Dp get() = DimensionTokens.Layout.modalWidthLg.dp
     val quickPanelWidthWide: Dp get() = DimensionTokens.Layout.quickPanelWidthWide.dp

@@ -141,9 +141,6 @@ fun CollectionDetailScreen(
                     )
                 )
             }
-            if (uiState.sectionLabels.size > 1) {
-                add(InputButton.LT_RT to stringResource(R.string.collections_detail_hint_jump))
-            }
             when {
                 selectSwapsRoles ->
                     add(InputButton.SELECT to stringResource(R.string.collections_detail_hint_swap_screens))
@@ -164,7 +161,6 @@ fun CollectionDetailScreen(
                     InputButton.B -> { inputHandler.onBack() }
                     InputButton.X -> { inputHandler.onContextMenu() }
                     InputButton.Y -> { inputHandler.onSecondaryAction() }
-                    InputButton.LT_RT -> { inputHandler.onNextTrigger() }
                     InputButton.SELECT -> if (selectHintSwaps) {
                         com.nendo.argosy.DualScreenManagerHolder.instance?.swapRoles()
                     } else {

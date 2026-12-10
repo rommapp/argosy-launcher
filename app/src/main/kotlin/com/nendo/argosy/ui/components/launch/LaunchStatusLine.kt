@@ -20,7 +20,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.CircularProgressIndicator
+import com.nendo.argosy.ui.primitives.BusyIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -108,10 +108,9 @@ private fun StatusPill(phase: LaunchStatusPhase, reduced: Boolean) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
     ) {
-        CircularProgressIndicator(
+        BusyIndicator(
             modifier = Modifier.size(Dimens.iconSm),
-            color = color,
-            strokeWidth = Spec.spinnerStrokeDp.dp
+            tint = color
         )
         AnimatedContent(
             targetState = phase,

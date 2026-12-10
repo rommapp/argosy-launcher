@@ -23,10 +23,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Timer
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.ui.focus.focusProperties
@@ -59,6 +57,10 @@ import com.nendo.argosy.libretro.coreoptions.CoreControlDef
 import com.nendo.argosy.ui.components.FocusedScroll
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.Modal
+import com.nendo.argosy.ui.primitives.ArgosyProgressBar
+import com.nendo.argosy.ui.primitives.ArgosyToggle
+import com.nendo.argosy.ui.primitives.GroupHeader
+import com.nendo.argosy.ui.primitives.ProgressBarStyle
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.Motion
@@ -389,14 +391,13 @@ private fun MenuListContent(
         subtitle = subtitle,
         baseWidth = 520.dp,
         onDismiss = onDismiss,
-        inlineFooterHints = true,
         footerHints = listOf(
             InputButton.A to stringResource(R.string.settings_hotkeys_hint_record),
             InputButton.B to stringResource(R.string.settings_hotkeys_hint_back),
             InputButton.X to stringResource(R.string.settings_hotkeys_hint_hold_delay),
             InputButton.Y to stringResource(R.string.settings_hotkeys_hint_clear)
         ),
-        onFooterHintClick = { button -> if (button == InputButton.B) onDismiss() }
+        onHintClick = { button -> if (button == InputButton.B) onDismiss() }
     ) {
         LazyColumn(
             state = listState,
@@ -405,7 +406,16 @@ private fun MenuListContent(
         ) {
             itemsIndexed(rows) { _, row ->
                 when (row) {
-                    is MenuRow.Header -> SectionHeaderRow(row.title, row.dimmed)
+                    is MenuRow.Header -> GroupHeader(
+                        title = row.title,
+                        modifier = Modifier.padding(
+                            top = Dimens.spacingSm,
+                            bottom = Dimens.spacingXs,
+                            start = Dimens.spacingXs
+                        ),
+                        dimmed = row.dimmed,
+                        inset = false
+                    )
                     is MenuRow.Placeholder -> PlaceholderRow(row.text)
                     is MenuRow.ScopeToggle -> {
                         val fIndex = focusableRows.indexOf(row)
@@ -487,27 +497,11 @@ private fun ScopeToggleRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-        Switch(
+        ArgosyToggle(
             checked = enabled,
-            onCheckedChange = { onToggle() },
-            modifier = Modifier.focusProperties { canFocus = false },
-            interactionSource = remember { MutableInteractionSource() }
+            onToggle = { onToggle() }
         )
     }
-}
-
-@Composable
-private fun SectionHeaderRow(title: String, dimmed: Boolean) {
-    Text(
-        text = title,
-        style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = if (dimmed) 0.4f else 1f),
-        modifier = Modifier.padding(
-            top = Dimens.spacingSm,
-            bottom = Dimens.spacingXs,
-            start = Dimens.spacingXs
-        )
-    )
 }
 
 @Composable
@@ -687,7 +681,7 @@ internal fun RecordingContent(
         baseWidth = 350.dp,
         onDismiss = onCancel,
         footerHints = listOf(InputButton.B to stringResource(R.string.settings_hotkeys_hint_cancel)),
-        onFooterHintClick = { button -> if (button == InputButton.B) onCancel() }
+        onHintClick = { button -> if (button == InputButton.B) onCancel() }
     ) {
         Box(
             modifier = Modifier
@@ -699,20 +693,10 @@ internal fun RecordingContent(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(Dimens.spacingLg)
             ) {
-                Box(contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(
-                        progress = { animatedProgress },
-                        modifier = Modifier.size(80.dp),
-                        color = if (isComplete) {
-                            MaterialTheme.colorScheme.primary
-                        } else if (heldKeys.isNotEmpty()) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.outlineVariant
-                        },
-                        trackColor = MaterialTheme.colorScheme.surfaceVariant,
-                        strokeWidth = 6.dp
-                    )
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
+                ) {
                     if (isComplete) {
                         Icon(
                             imageVector = Icons.Default.CheckCircle,
@@ -727,6 +711,14 @@ internal fun RecordingContent(
                             color = MaterialTheme.colorScheme.onSurface
                         )
                     }
+                    ArgosyProgressBar(
+                        progress = animatedProgress,
+                        style = if (isComplete || heldKeys.isNotEmpty()) {
+                            ProgressBarStyle.Active
+                        } else {
+                            ProgressBarStyle.Paused
+                        }
+                    )
                 }
 
                 Column(

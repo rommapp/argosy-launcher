@@ -45,7 +45,7 @@ import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.ModalInputEffect
 import com.nendo.argosy.ui.primitives.ActionButton
-import com.nendo.argosy.ui.primitives.EnumValueControl
+import com.nendo.argosy.ui.primitives.StepperControl
 import kotlinx.coroutines.launch
 
 @Composable
@@ -144,12 +144,11 @@ fun TouchLayoutEditorModal(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                EnumValueControl(
-                    value = platformSlug,
+                StepperControl(
+                    display = platformSlug,
                     focused = false,
-                    onPrev = { platformIndex = (platformIndex - 1 + supported.size) % supported.size },
-                    onNext = { platformIndex = (platformIndex + 1) % supported.size },
-                    onOpen = {},
+                    onDecrement = { platformIndex = (platformIndex - 1 + supported.size) % supported.size },
+                    onIncrement = { platformIndex = (platformIndex + 1) % supported.size },
                     modifier = Modifier.width(180.dp)
                 )
 

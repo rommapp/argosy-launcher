@@ -25,7 +25,6 @@ import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.outlined.LibraryMusic
 import androidx.compose.material.icons.outlined.Movie
 import androidx.compose.material.icons.outlined.MusicNote
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -67,7 +66,8 @@ import com.nendo.argosy.ui.screens.settings.ConnectionStatus
 import com.nendo.argosy.ui.screens.settings.SettingsSection
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
-import com.nendo.argosy.ui.screens.settings.components.SectionHeader
+import com.nendo.argosy.ui.primitives.BusyIndicator
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.screens.settings.components.SectionPaneLayout
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.screens.settings.search.SearchableSetting
@@ -329,11 +329,7 @@ internal fun RecomputeRow(
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (isRefreshing) {
-            CircularProgressIndicator(
-                modifier = Modifier.size(Dimens.iconSm),
-                strokeWidth = Dimens.borderMedium,
-                color = theme.textFaint
-            )
+            BusyIndicator(modifier = Modifier.size(Dimens.iconSm), tint = theme.textFaint)
         } else {
             Icon(
                 imageVector = Icons.Default.Refresh,
@@ -494,7 +490,7 @@ fun StorageSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
     ) { item ->
         when (item) {
-            is StorageItem.Header -> SectionHeader(stringResource(item.titleRes))
+            is StorageItem.Header -> GroupHeader(stringResource(item.titleRes))
 
             is StorageItem.SectionSpacer -> Spacer(modifier = Modifier.height(Dimens.spacingMd))
 

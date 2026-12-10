@@ -4,8 +4,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 
 data class UiScaleConfig(
     val aspectRatioClass: AspectRatioClass = AspectRatioClass.STANDARD,
-    val bottomReservedFraction: Float = 0f,
-    val compactFooter: Boolean = false
+    val bottomReservedFraction: Float = 0f
 )
 
 enum class AspectRatioClass {

@@ -40,10 +40,10 @@ import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.markdown.ReleaseNotesBody
 import com.nendo.argosy.ui.input.ModalInputEffect
 import com.nendo.argosy.ui.primitives.ActionButton
-import com.nendo.argosy.ui.primitives.ModalScaffold
+import com.nendo.argosy.ui.primitives.Overlay
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.util.verticalEdgeFade
+import com.nendo.argosy.ui.util.scrollEdgeFade
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
@@ -92,12 +92,12 @@ fun UpdatePromptOverlay(idle: Boolean) {
     var lastShown by remember { mutableStateOf<UpdatePromptState?>(null) }
     SideEffect { open?.let { lastShown = it } }
 
-    ModalScaffold(
+    Overlay(
         visible = open != null,
         onDismiss = { controller.activate(UpdatePromptAction.LATER) },
         maxWidth = Dimens.modalWidthLg
     ) {
-        val shown = open ?: lastShown ?: return@ModalScaffold
+        val shown = open ?: lastShown ?: return@Overlay
         UpdatePromptContent(
             state = shown,
             onAction = { action ->
@@ -155,7 +155,7 @@ private fun UpdatePromptContent(
                 .fillMaxHeight(NOTES_HEIGHT_FRACTION)
                 .clip(panelShape)
                 .border(width = Dimens.borderThin, color = theme.hairlineLow, shape = panelShape)
-                .verticalEdgeFade(scroll, fadeHeight = Dimens.spacingMd)
+                .scrollEdgeFade(scroll, length =Dimens.spacingMd)
                 .padding(Dimens.spacingMd)
                 .verticalScroll(scroll)
         ) {

@@ -1,71 +1,42 @@
 package com.nendo.argosy.ui.components
 
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
-import com.nendo.argosy.ui.util.clickableNoFocus
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RectangleShape
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.layout
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.nendo.argosy.ui.icons.InputIcons
 import com.nendo.argosy.ui.input.ButtonGlyphSwaps
 import com.nendo.argosy.ui.input.ControllerPosition
 import com.nendo.argosy.ui.input.LocalABIconsSwapped
-import com.nendo.argosy.ui.input.LocalXYIconsSwapped
 import com.nendo.argosy.ui.input.LocalSwapStartSelect
+import com.nendo.argosy.ui.input.LocalXYIconsSwapped
 import com.nendo.argosy.ui.input.positionUnder
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.text.style.TextOverflow
-import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.primitives.InputGlyph
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalUiScale
-import com.nendo.argosy.ui.theme.Motion
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
-import com.nendo.argosy.ui.theme.generated.TypographyTokens
-import kotlin.math.roundToInt
+import com.nendo.argosy.ui.util.clickableNoFocus
 
-data class FooterStyleConfig(
-    val useAccentColor: Boolean = false
-)
-
-val LocalFooterStyle = staticCompositionLocalOf { FooterStyleConfig() }
-
-private val footerTextStyle
-    @Composable get() = chromeTextStyle(
-        MaterialTheme.typography.bodySmall,
-        TypographyTokens.bodySmall,
-        ComponentDefaults.FrostedSurface.footerLabelFontSizeSp.sp
-    )
+private val Cluster = ComponentDefaults.HintCluster
 
 data class FooterHintItem(
     val button: InputButton,
@@ -76,23 +47,23 @@ data class FooterHintItem(
 enum class InputButton {
     A, B, X, Y,
     DPAD, DPAD_UP, DPAD_DOWN, DPAD_LEFT, DPAD_RIGHT, DPAD_HORIZONTAL, DPAD_VERTICAL,
-    LB, RB, LB_RB, LT, RT, LT_RT,
+    LB, RB, LT, RT,
     RIGHT_STICK_VERTICAL, LEFT_STICK_CLICK, RIGHT_STICK_CLICK,
     START, SELECT
 }
 
-private enum class HintCategory { DPAD, BUMPER, SHOULDER_MENU, FACE }
+enum class HintSide { LEFT, RIGHT }
 
-private fun InputButton.category(): HintCategory = when (this) {
-    InputButton.DPAD, InputButton.DPAD_UP, InputButton.DPAD_DOWN,
-    InputButton.DPAD_LEFT, InputButton.DPAD_RIGHT,
-    InputButton.DPAD_HORIZONTAL, InputButton.DPAD_VERTICAL -> HintCategory.DPAD
-    InputButton.LB, InputButton.RB, InputButton.LB_RB -> HintCategory.BUMPER
-    InputButton.LT, InputButton.RT, InputButton.LT_RT, InputButton.RIGHT_STICK_VERTICAL,
-    InputButton.LEFT_STICK_CLICK, InputButton.RIGHT_STICK_CLICK,
-    InputButton.START, InputButton.SELECT -> HintCategory.SHOULDER_MENU
-    InputButton.A, InputButton.B, InputButton.X, InputButton.Y -> HintCategory.FACE
+data class HintClusters<T>(val left: List<T>, val right: List<T>) {
+    val isEmpty: Boolean get() = left.isEmpty() && right.isEmpty()
 }
+
+@Composable
+private fun currentGlyphSwaps(): ButtonGlyphSwaps = ButtonGlyphSwaps(
+    ab = LocalABIconsSwapped.current,
+    xy = LocalXYIconsSwapped.current,
+    startSelect = LocalSwapStartSelect.current
+)
 
 /**
  * The single icon-side resolution of A/B, X/Y and Start/Select swaps. Call this; never copy the
@@ -100,12 +71,7 @@ private fun InputButton.category(): HintCategory = when (this) {
  */
 @Composable
 fun InputButton.toPainter(): Painter? {
-    val swaps = ButtonGlyphSwaps(
-        ab = LocalABIconsSwapped.current,
-        xy = LocalXYIconsSwapped.current,
-        startSelect = LocalSwapStartSelect.current
-    )
-    positionUnder(swaps)?.let { return it.glyph() }
+    positionUnder(currentGlyphSwaps())?.let { return it.glyph() }
     return when (this) {
         InputButton.A, InputButton.B, InputButton.X, InputButton.Y,
         InputButton.START, InputButton.SELECT -> null
@@ -118,10 +84,8 @@ fun InputButton.toPainter(): Painter? {
         InputButton.DPAD_VERTICAL -> InputIcons.DpadVertical
         InputButton.LB -> InputIcons.BumperLeft
         InputButton.RB -> InputIcons.BumperRight
-        InputButton.LB_RB -> null
         InputButton.LT -> InputIcons.TriggerLeft
         InputButton.RT -> InputIcons.TriggerRight
-        InputButton.LT_RT -> null
         InputButton.RIGHT_STICK_VERTICAL -> InputIcons.RightStickVertical
         InputButton.LEFT_STICK_CLICK -> InputIcons.LeftStickPress
         InputButton.RIGHT_STICK_CLICK -> InputIcons.RightStickPress
@@ -138,417 +102,207 @@ private fun ControllerPosition.glyph(): Painter = when (this) {
     ControllerPosition.MENU_RIGHT -> InputIcons.Menu
 }
 
-private fun InputButton.isComposite(): Boolean = this == InputButton.LB_RB || this == InputButton.LT_RT
-
-private fun InputButton.isDpadButton(): Boolean = when (this) {
-    InputButton.DPAD, InputButton.DPAD_UP, InputButton.DPAD_DOWN,
-    InputButton.DPAD_LEFT, InputButton.DPAD_RIGHT,
-    InputButton.DPAD_HORIZONTAL, InputButton.DPAD_VERTICAL -> true
+/**
+ * Whether [button] is drawn as no hint. Shoulders and triggers never are. Confirm, back and the
+ * d-pad are not while they keep their plain meaning; [remapped] marks a mode that gives them
+ * another one.
+ */
+fun isNeverHinted(button: InputButton, remapped: Boolean = false): Boolean = when (button) {
+    InputButton.LB, InputButton.RB, InputButton.LT, InputButton.RT -> true
+    InputButton.A, InputButton.B,
+    InputButton.DPAD, InputButton.DPAD_HORIZONTAL, InputButton.DPAD_VERTICAL -> !remapped
     else -> false
 }
 
-@Composable
-fun FooterHint(
-    button: InputButton,
-    action: String,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true
-) {
-    val footerStyle = LocalFooterStyle.current
-    val disabledAlpha = 0.38f
-    val theme = LocalArgosyTheme.current
-    val iconColor = when {
-        footerStyle.useAccentColor -> contrastingFrostedContent(MaterialTheme.colorScheme.primary)
-        theme.isDark -> MaterialTheme.colorScheme.primary
-        else -> theme.accentInk
-    }.let { if (enabled) it else it.copy(alpha = disabledAlpha) }
-    val textColor = if (footerStyle.useAccentColor) {
-        contrastingFrostedContent(MaterialTheme.colorScheme.primary)
-    } else {
-        MaterialTheme.colorScheme.onSurfaceVariant
-    }.let { if (enabled) it else it.copy(alpha = disabledAlpha) }
-
-    Row(
-        modifier = modifier,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        if (button.isComposite()) {
-            CompositeButtonIcon(button, iconColor)
-        } else {
-            button.toPainter()?.let { painter ->
-                Icon(
-                    painter = painter,
-                    contentDescription = button.name,
-                    tint = iconColor,
-                    modifier = Modifier.size(Dimens.iconSm + Dimens.borderMedium)
-                )
-            }
-        }
-        Spacer(modifier = Modifier.width(Dimens.spacingXs))
-        Text(
-            text = action,
-            style = footerTextStyle,
-            color = textColor,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
+/**
+ * The screen side of the hand that presses this button under [swaps].
+ */
+fun InputButton.hintSide(swaps: ButtonGlyphSwaps): HintSide = when (positionUnder(swaps)) {
+    ControllerPosition.MENU_LEFT -> HintSide.LEFT
+    ControllerPosition.MENU_RIGHT,
+    ControllerPosition.TOP, ControllerPosition.LEFT,
+    ControllerPosition.RIGHT, ControllerPosition.BOTTOM -> HintSide.RIGHT
+    null -> when (this) {
+        InputButton.RIGHT_STICK_VERTICAL, InputButton.RIGHT_STICK_CLICK -> HintSide.RIGHT
+        else -> HintSide.LEFT
     }
 }
 
-@Composable
-private fun CompositeButtonIcon(button: InputButton, iconColor: Color) {
-    when (button) {
-        InputButton.LB_RB -> {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    painter = InputIcons.BumperLeft,
-                    contentDescription = "LB",
-                    tint = iconColor,
-                    modifier = Modifier.size(Dimens.iconSm + Dimens.borderMedium)
-                )
-                Text(
-                    text = "/",
-                    style = footerTextStyle,
-                    color = iconColor,
-                    modifier = Modifier.padding(horizontal = Dimens.borderMedium)
-                )
-                Icon(
-                    painter = InputIcons.BumperRight,
-                    contentDescription = "RB",
-                    tint = iconColor,
-                    modifier = Modifier.size(Dimens.iconSm + Dimens.borderMedium)
-                )
-            }
-        }
-        InputButton.LT_RT -> {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    painter = InputIcons.TriggerLeft,
-                    contentDescription = "LT",
-                    tint = iconColor,
-                    modifier = Modifier.size(Dimens.iconSm + Dimens.borderMedium)
-                )
-                Text(
-                    text = "/",
-                    style = footerTextStyle,
-                    color = iconColor,
-                    modifier = Modifier.padding(horizontal = Dimens.borderMedium)
-                )
-                Icon(
-                    painter = InputIcons.TriggerRight,
-                    contentDescription = "RT",
-                    tint = iconColor,
-                    modifier = Modifier.size(Dimens.iconSm + Dimens.borderMedium)
-                )
-            }
-        }
-        else -> {}
-    }
+private fun InputButton.keepPriority(): Int = when (this) {
+    InputButton.X, InputButton.Y -> 3
+    InputButton.RIGHT_STICK_VERTICAL, InputButton.LEFT_STICK_CLICK, InputButton.RIGHT_STICK_CLICK -> 2
+    InputButton.START, InputButton.SELECT -> 1
+    else -> 0
 }
 
-@Composable
-private fun <T> filterHintsByWidth(
+fun <T> cappedHints(
     hints: List<T>,
-    measuredWidth: Int,
-    trailingWidth: Int = 0,
-    tappable: Boolean,
-    buttonOf: (T) -> InputButton,
-    labelOf: (T) -> String,
-    priorityOf: (T) -> Int
+    remapped: Boolean = false,
+    max: Int = Cluster.maxHints,
+    buttonOf: (T) -> InputButton
 ): List<T> {
-    val density = LocalDensity.current
-    val textMeasurer = rememberTextMeasurer()
-    val textStyle = footerTextStyle
-    val iconSize = Dimens.iconSm + Dimens.borderMedium
-    val iconPadding = Dimens.spacingXs
-    val compositePadding = Dimens.borderMedium * 2
-    val gap = with(density) { Dimens.spacingLg.roundToPx() }
-    val padding = with(density) { (Dimens.spacingMd * 2).roundToPx() }
-    val windowWidth = with(density) { LocalConfiguration.current.screenWidthDp.dp.roundToPx() }
-    val available = (measuredWidth.takeIf { it > 0 } ?: windowWidth) - padding - trailingWidth -
-        if (trailingWidth > 0) gap else 0
-    val widths = hints.map { hint ->
-        val textWidth = textMeasurer.measure(labelOf(hint), textStyle, softWrap = false).size.width
-        val glyphWidth = with(density) {
-            if (buttonOf(hint).isComposite()) {
-                (iconSize * 2 + compositePadding).roundToPx() +
-                    textMeasurer.measure("/", textStyle).size.width
-            } else {
-                iconSize.roundToPx()
-            }
-        }
-        (textWidth + glyphWidth + with(density) { iconPadding.roundToPx() })
-            .coerceAtLeast(if (tappable) with(density) { minimumTouchTarget.roundToPx() } else 0)
-    }
-    return fittingFooterHintIndices(widths, hints.map(priorityOf), available, gap).map(hints::get)
+    val shown = hints.filterNot { isNeverHinted(buttonOf(it), remapped) }
+    if (shown.size <= max) return shown
+    return shown.indices
+        .sortedByDescending { buttonOf(shown[it]).keepPriority() }
+        .take(max)
+        .sorted()
+        .map(shown::get)
 }
 
-internal fun fittingFooterHintIndices(
-    widths: List<Int>,
-    priorities: List<Int>,
-    available: Int,
-    gap: Int
-): List<Int> {
-    val sorted = widths.indices.sortedByDescending { priorities[it] }
-    var used = 0
-    val fitting = mutableListOf<Int>()
-    for (index in sorted) {
-        val width = widths[index] + if (fitting.isEmpty()) 0 else gap
-        if (used + width > available) break
-        used += width
-        fitting += index
-    }
-    return fitting.ifEmpty { sorted.take(1) }.sorted()
-}
-
-private fun InputButton.faceButtonPriority(): Int = when (this) {
-    InputButton.Y -> 0
-    InputButton.X -> 1
-    InputButton.B -> 2
-    InputButton.A -> 3
-    else -> 0
-}
-
-private fun InputButton.hidePriority(): Int = when (this) {
-    InputButton.X, InputButton.Y -> 4
-    InputButton.LB, InputButton.RB, InputButton.LB_RB,
-    InputButton.LT, InputButton.RT, InputButton.LT_RT, InputButton.RIGHT_STICK_VERTICAL,
-    InputButton.LEFT_STICK_CLICK, InputButton.RIGHT_STICK_CLICK -> 3
-    InputButton.START, InputButton.SELECT -> 2
-    InputButton.A, InputButton.B -> 1
-    else -> 0
+fun <T> clusterHints(
+    hints: List<T>,
+    swaps: ButtonGlyphSwaps,
+    remapped: Boolean = false,
+    max: Int = Cluster.maxHints,
+    buttonOf: (T) -> InputButton
+): HintClusters<T> {
+    val (left, right) = hints.partition { buttonOf(it).hintSide(swaps) == HintSide.LEFT }
+    return HintClusters(
+        left = cappedHints(left, remapped, max, buttonOf),
+        right = cappedHints(right, remapped, max, buttonOf)
+    )
 }
 
 /**
- * Whether the focused control already communicates this hint, so the bar can collapse.
- *
- * Keyed on the button alone, never on the label: every caller pairs "Back", "Select" and
- * "Close" with A, B or the d-pad anyway, and a translated label would match nothing.
+ * The height a bottom corner gives up to a hint cluster, measured from the screen edge.
  */
-internal fun isObviousHint(button: InputButton): Boolean =
-    button == InputButton.A || button == InputButton.B || button.isDpadButton()
+val hintClusterReserve: Dp
+    get() = minimumTouchTarget + Cluster.edgeMargin.dp
 
+/**
+ * One cluster of hints. Buttons that never get a hint are dropped and the rest capped at three.
+ * Draws nothing when no hint is left.
+ */
 @Composable
-private fun footerCollapseProgress(quiet: Boolean): Float {
-    val progress by animateFloatAsState(
-        targetValue = if (quiet) 1f else 0f,
-        animationSpec = tween(durationMillis = Motion.durationContent, easing = Motion.argosyEase),
-        label = "footerCollapse"
-    )
-    return progress
+fun HintCluster(
+    hints: List<Pair<InputButton, String>>,
+    modifier: Modifier = Modifier,
+    onHintClick: ((InputButton) -> Unit)? = null
+) {
+    val items = remember(hints) { hints.map { FooterHintItem(it.first, it.second) } }
+    HintPills(hints = cappedHints(items) { it.button }, modifier = modifier, onHintClick = onHintClick)
 }
 
-private fun Modifier.footerCollapse(progress: Float): Modifier =
-    layout { measurable, constraints ->
-        val placeable = measurable.measure(constraints)
-        layout(placeable.width, (placeable.height * (1f - progress)).roundToInt()) {
-            if (progress < 1f) placeable.placeRelative(0, 0)
-        }
-    }.graphicsLayer { alpha = 1f - progress }
-
+/**
+ * The bottom-left and bottom-right clusters for [hints] across the full width, each on the side
+ * of the hand that presses its buttons. Takes no space when both are empty.
+ */
 @Composable
-private fun footerSurfaceColor(): Color = if (LocalFooterStyle.current.useAccentColor) {
-    MaterialTheme.colorScheme.primary
-} else {
-    frostedSurfaceColor()
-}
-
-private val footerVerticalPadding
-    @Composable get() = if (LocalUiScale.current.compactFooter) Dimens.spacingXs else Dimens.spacingSm
-
-@Composable
-fun FooterBar(
+fun HintClusterRow(
     hints: List<Pair<InputButton, String>>,
     modifier: Modifier = Modifier,
     onHintClick: ((InputButton) -> Unit)? = null,
-    trailingContent: @Composable (() -> Unit)? = null,
-    forceVisible: Boolean = false
+    remapped: Boolean = false
 ) {
-    val backgroundColor = footerSurfaceColor()
-    var measuredWidth by remember { mutableIntStateOf(0) }
-    var trailingWidth by remember { mutableIntStateOf(0) }
-
-    val quiet = !forceVisible && hints.all { isObviousHint(it.first) }
-    var displayHints by remember { mutableStateOf(hints) }
-    if (!quiet) displayHints = hints
-    val collapseProgress = footerCollapseProgress(quiet)
-
-    val filteredHints = filterHintsByWidth(
-        displayHints,
-        measuredWidth = measuredWidth,
-        trailingWidth = if (trailingContent != null) trailingWidth else 0,
-        tappable = onHintClick != null,
-        buttonOf = { it.first },
-        labelOf = { it.second },
-        priorityOf = { it.first.hidePriority() }
+    HintClusterRowWithState(
+        hints = remember(hints) { hints.map { FooterHintItem(it.first, it.second) } },
+        modifier = modifier,
+        onHintClick = onHintClick,
+        remapped = remapped
     )
-
-    val dpadHints = filteredHints.filter { it.first.category() == HintCategory.DPAD }
-    val bumperHints = filteredHints.filter { it.first.category() == HintCategory.BUMPER }
-    val shoulderHints = filteredHints.filter { it.first.category() == HintCategory.SHOULDER_MENU }
-    val faceHints = filteredHints.filter { it.first.category() == HintCategory.FACE }
-        .sortedBy { it.first.faceButtonPriority() }
-
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .onSizeChanged { measuredWidth = it.width }
-            .footerCollapse(collapseProgress)
-            .heightIn(min = Dimens.footerHeight)
-            .frostedSurface(
-                shape = RectangleShape,
-                color = backgroundColor
-            )
-            .padding(horizontal = Dimens.spacingMd),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingLg)) {
-            dpadHints.forEach { (button, action) ->
-                TappableFooterHint(button, action, onHintClick)
-            }
-            bumperHints.forEach { (button, action) ->
-                TappableFooterHint(button, action, onHintClick)
-            }
-        }
-
-        Spacer(modifier = Modifier.weight(1f))
-
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(Dimens.spacingLg),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            shoulderHints.forEach { (button, action) ->
-                TappableFooterHint(button, action, onHintClick)
-            }
-            faceHints.forEach { (button, action) ->
-                TappableFooterHint(button, action, onHintClick)
-            }
-            if (trailingContent != null) {
-                Box(Modifier.onSizeChanged { trailingWidth = it.width }) { trailingContent() }
-            }
-        }
-    }
 }
 
+/**
+ * [HintClusterRow] carrying per-hint enabled state, with [leadingContent] ahead of the left
+ * cluster and [trailingContent] after the right one. [remapped] is [isNeverHinted]'s.
+ */
 @Composable
-fun FooterBarWithState(
+fun HintClusterRowWithState(
     hints: List<FooterHintItem>,
     modifier: Modifier = Modifier,
     onHintClick: ((InputButton) -> Unit)? = null,
-    trailingContent: @Composable (() -> Unit)? = null,
-    leadingContent: @Composable (() -> Unit)? = null,
-    forceVisible: Boolean = false
+    leadingContent: (@Composable () -> Unit)? = null,
+    trailingContent: (@Composable () -> Unit)? = null,
+    remapped: Boolean = false
 ) {
-    val backgroundColor = footerSurfaceColor()
-    var measuredWidth by remember { mutableIntStateOf(0) }
-    var trailingWidth by remember { mutableIntStateOf(0) }
-    var leadingWidth by remember { mutableIntStateOf(0) }
-
-    val quiet = !forceVisible && leadingContent == null && hints.all { isObviousHint(it.button) }
-    var displayHints by remember { mutableStateOf(hints) }
-    if (!quiet) displayHints = hints
-    val collapseProgress = footerCollapseProgress(quiet)
-
-    val filteredHints = filterHintsByWidth(
-        displayHints,
-        measuredWidth = measuredWidth,
-        trailingWidth = (if (trailingContent != null) trailingWidth else 0) +
-            (if (leadingContent != null) leadingWidth else 0),
-        tappable = onHintClick != null,
-        buttonOf = { it.button },
-        labelOf = { it.action },
-        priorityOf = { it.button.hidePriority() }
-    )
-
-    val dpadHints = filteredHints.filter { it.button.category() == HintCategory.DPAD }
-    val bumperHints = filteredHints.filter { it.button.category() == HintCategory.BUMPER }
-    val shoulderHints = filteredHints.filter { it.button.category() == HintCategory.SHOULDER_MENU }
-    val faceHints = filteredHints.filter { it.button.category() == HintCategory.FACE }
-        .sortedBy { it.button.faceButtonPriority() }
-
+    val swaps = currentGlyphSwaps()
+    val clusters = remember(hints, swaps, remapped) { clusterHints(hints, swaps, remapped) { it.button } }
+    if (clusters.isEmpty && leadingContent == null && trailingContent == null) return
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .onSizeChanged { measuredWidth = it.width }
-            .footerCollapse(collapseProgress)
-            .heightIn(min = Dimens.footerHeight)
-            .frostedSurface(
-                shape = RectangleShape,
-                color = backgroundColor
-            )
-            .padding(horizontal = Dimens.spacingMd),
+            .padding(
+                start = Cluster.edgeMargin.dp,
+                end = Cluster.edgeMargin.dp,
+                bottom = Cluster.edgeMargin.dp
+            ),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Row(
-            horizontalArrangement = Arrangement.spacedBy(Dimens.spacingLg),
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Cluster.hintGap.dp)
         ) {
-            if (leadingContent != null) {
-                Box(Modifier.onSizeChanged { leadingWidth = it.width }) { leadingContent() }
-            }
-            dpadHints.forEach { hint ->
-                TappableFooterHint(hint.button, hint.action, onHintClick, hint.enabled)
-            }
-            bumperHints.forEach { hint ->
-                TappableFooterHint(hint.button, hint.action, onHintClick, hint.enabled)
-            }
+            leadingContent?.invoke()
+            HintPills(hints = clusters.left, onHintClick = onHintClick)
         }
-
         Spacer(modifier = Modifier.weight(1f))
-
         Row(
-            horizontalArrangement = Arrangement.spacedBy(Dimens.spacingLg),
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Cluster.hintGap.dp)
         ) {
-            shoulderHints.forEach { hint ->
-                TappableFooterHint(hint.button, hint.action, onHintClick, hint.enabled)
-            }
-            faceHints.forEach { hint ->
-                TappableFooterHint(hint.button, hint.action, onHintClick, hint.enabled)
-            }
-            if (trailingContent != null) {
-                Box(Modifier.onSizeChanged { trailingWidth = it.width }) { trailingContent() }
-            }
+            HintPills(hints = clusters.right, onHintClick = onHintClick)
+            trailingContent?.invoke()
         }
     }
 }
 
 @Composable
-private fun TappableFooterHint(
-    button: InputButton,
-    action: String,
-    onHintClick: ((InputButton) -> Unit)?,
-    enabled: Boolean = true
+private fun HintPills(
+    hints: List<FooterHintItem>,
+    modifier: Modifier = Modifier,
+    onHintClick: ((InputButton) -> Unit)?
 ) {
-    val tappable = onHintClick != null && enabled
+    if (hints.isEmpty()) return
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Cluster.hintGap.dp)
+    ) {
+        hints.forEach { hint -> HintPill(hint, onHintClick) }
+    }
+}
+
+@Composable
+private fun HintPill(hint: FooterHintItem, onHintClick: ((InputButton) -> Unit)?) {
+    val theme = LocalArgosyTheme.current
+    val tappable = onHintClick != null && hint.enabled
     val tracker = LocalFooterHintTracker.current
     val trackKey = remember { Any() }
     DisposableEffect(tracker, tappable) {
         onDispose { tracker?.untrackTappableHint(trackKey) }
     }
-    val clickModifier = if (tappable) {
+    val touchTarget = if (tappable) {
         Modifier
             .onGloballyPositioned { tracker?.trackTappableHint(trackKey, it) }
-            .clickableNoFocus { onHintClick?.invoke(button) }
+            .clickableNoFocus { onHintClick?.invoke(hint.button) }
             .sizeIn(minWidth = minimumTouchTarget, minHeight = minimumTouchTarget)
     } else {
         Modifier
     }
-
-    FooterHint(
-        button = button,
-        action = action,
-        modifier = clickModifier.padding(vertical = footerVerticalPadding),
-        enabled = enabled
-    )
-}
-
-@Composable
-fun SubtleFooterBar(
-    hints: List<Pair<InputButton, String>>,
-    modifier: Modifier = Modifier,
-    onHintClick: ((InputButton) -> Unit)? = null,
-    forceVisible: Boolean = false
-) {
-    FooterBar(hints = hints, modifier = modifier, onHintClick = onHintClick, forceVisible = forceVisible)
+    val content = if (hint.enabled) {
+        theme.textSecondary
+    } else {
+        theme.textSecondary.copy(alpha = Cluster.disabledContentAlpha)
+    }
+    Box(modifier = touchTarget, contentAlignment = Alignment.Center) {
+        Row(
+            modifier = Modifier
+                .height(Cluster.pillHeight.dp)
+                .clip(CircleShape)
+                .background(theme.surfaceOverlay.copy(alpha = Cluster.pillFillAlpha))
+                .padding(horizontal = Cluster.pillPaddingH.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            InputGlyph(button = hint.button, size = Cluster.glyphSize.dp, tint = content)
+            Spacer(modifier = Modifier.width(Cluster.glyphGap.dp))
+            Text(
+                text = hint.action,
+                style = LocalArgosyType.current.caption,
+                color = content,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
 }

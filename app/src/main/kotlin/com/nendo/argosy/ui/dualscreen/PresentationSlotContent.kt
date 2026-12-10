@@ -59,7 +59,7 @@ import com.nendo.argosy.ui.common.OverlayKind
 import com.nendo.argosy.ui.common.OverlayRequest
 import com.nendo.argosy.ui.common.rememberFileImageModel
 import com.nendo.argosy.ui.common.toRunningGamesUi
-import com.nendo.argosy.ui.components.FooterBarWithState
+import com.nendo.argosy.ui.components.HintClusterRowWithState
 import com.nendo.argosy.ui.components.FooterHintItem
 import com.nendo.argosy.ui.components.LocalFrostedBackdrop
 import com.nendo.argosy.ui.components.rememberFrostedBackdrop
@@ -223,7 +223,6 @@ private fun PresentationSlotBody(
             val noticePreferences by manager.notificationManager.preferences.collectAsState()
             OverlayCornerLayer(
                 requests = listOf(OverlayRequest(OverlayKind.NOTICES, noticePreferences.corner)),
-                bottomReserve = Dimens.footerHeight,
                 modifier = Modifier.padding(bottom = hintsHeight)
             ) { placements ->
                 placements[OverlayKind.NOTICES]?.let { placement ->
@@ -349,7 +348,7 @@ private fun PresentationSlotScene(
 internal fun PresentationControlHints(hints: List<CompanionHint>) {
     val items = remember(hints) { hints.map { FooterHintItem(it.button, it.label) } }
     val forced = remember(hints) { hints.any { it.forced } }
-    FooterBarWithState(hints = items, forceVisible = forced)
+    HintClusterRowWithState(hints = items, remapped = forced)
 }
 
 private fun dashboardActions(manager: com.nendo.argosy.DualScreenManager) =

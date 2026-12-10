@@ -1,40 +1,34 @@
 package com.nendo.argosy.ui.screens.gamedetail.components
 
-import androidx.compose.foundation.background
-import com.nendo.argosy.ui.util.clickableNoFocus
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
+import com.nendo.argosy.ui.primitives.ArgosyRow
+import com.nendo.argosy.ui.primitives.RowChosenMark
+import com.nendo.argosy.ui.primitives.RowIcon
+import com.nendo.argosy.ui.primitives.RowText
+import com.nendo.argosy.ui.primitives.rowGap
+import com.nendo.argosy.ui.primitives.rowIconTint
+import com.nendo.argosy.ui.primitives.rowSupportingColor
 import com.nendo.argosy.ui.theme.Dimens
-import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.focusLabelFor
-import com.nendo.argosy.ui.theme.generated.ColorTokens
+import com.nendo.argosy.ui.theme.LocalArgosyType
 
+/**
+ * The menu row: bare at rest, filled on focus. [series] sits above the label and [subtext] under
+ * it. [value] trails the label, and drops under it when the two do not fit one line. [isSelected]
+ * marks the chosen row of a list with the accent and a check, which replaces [trailingIcon].
+ * [isDangerous] draws the row in the critical colour. [leading] is drawn ahead of [icon], for a
+ * row led by a picture.
+ */
 @Composable
 fun OptionItem(
     label: String,
@@ -51,77 +45,51 @@ fun OptionItem(
     isDangerous: Boolean = false,
     isSelected: Boolean = false,
     isEnabled: Boolean = true,
+    labelMaxLines: Int = Int.MAX_VALUE,
+    leading: (@Composable () -> Unit)? = null,
+    onLongClick: (() -> Unit)? = null,
     onClick: (() -> Unit)? = null
 ) {
-    val disabledAlpha = 0.38f
-    val theme = LocalArgosyTheme.current
-    val backgroundColor = when {
-        !isEnabled -> Color.Transparent
-        isDangerous && isFocused -> theme.statusCritical.copy(alpha = 0.15f)
-        isFocused -> theme.accent.copy(alpha = 0.15f)
-        else -> Color.Transparent
-    }
-    val contentColor = when {
-        !isEnabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = disabledAlpha)
-        isDangerous && isFocused ->
-            theme.focusLabelFor(theme.statusCritical, backgroundColor.compositeOver(theme.surfaceOverlay))
-        isDangerous -> theme.statusCritical
-        isFocused -> theme.focusLabel
-        isSelected -> theme.accentInk
-        else -> MaterialTheme.colorScheme.onSurface
-    }
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusControl))
-            .background(backgroundColor, RoundedCornerShape(Dimens.radiusControl))
-            .then(if (onClick != null && isEnabled) Modifier.clickableNoFocus(onClick = onClick) else Modifier)
-            .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens.radiusContainer)
+    val focused = isFocused && isEnabled
+    ArgosyRow(
+        focused = focused,
+        enabled = isEnabled,
+        critical = isDangerous,
+        onClick = onClick,
+        onLongClick = onLongClick
     ) {
+        if (leading != null) leading()
         if (icon != null) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = iconTint ?: contentColor,
-                modifier = Modifier.width(Dimens.iconSm)
+            RowIcon(
+                icon = icon,
+                focused = focused,
+                critical = isDangerous,
+                tint = iconTint,
+                size = Dimens.iconSm
             )
         }
         val labelBlock: @Composable () -> Unit = {
-            Column {
-                series?.let {
-                    Text(
-                        text = it,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = contentColor
-                )
-                subtext?.let {
-                    Text(
-                        text = it,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = LocalArgosyTheme.current.accentInk
-                    )
-                }
-            }
+            RowText(
+                label = label,
+                overline = series,
+                supporting = subtext,
+                supportingStyle = LocalArgosyType.current.caption,
+                labelMaxLines = labelMaxLines,
+                focused = focused,
+                critical = isDangerous,
+                chosen = isSelected
+            )
         }
         if (value != null && !isSelected && trailingIcon == null) {
             LabelWithValue(
                 modifier = Modifier.weight(1f),
-                gap = Dimens.radiusContainer,
+                gap = rowGap,
                 label = labelBlock,
                 value = {
                     Text(
                         text = stringResource(R.string.gamedetail_option_item_value, value),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = LocalArgosyType.current.body,
+                        color = rowSupportingColor(),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -133,27 +101,24 @@ fun OptionItem(
             }
         }
         if (statusIcon != null) {
-            Icon(
-                imageVector = statusIcon,
-                contentDescription = statusDescription,
-                tint = if (isFocused) contentColor else MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(Dimens.iconXs)
+            RowIcon(
+                icon = statusIcon,
+                focused = focused,
+                size = Dimens.iconXs,
+                contentDescription = statusDescription
             )
         }
         if (isSelected) {
-            Icon(
-                imageVector = Icons.Default.Check,
-                contentDescription =
-                    stringResource(R.string.gamedetail_option_item_current_description),
-                tint = theme.accentInk,
-                modifier = Modifier.width(Dimens.iconSm)
+            RowChosenMark(
+                contentDescription = stringResource(R.string.gamedetail_option_item_current_description)
             )
         } else if (trailingIcon != null) {
-            Icon(
-                imageVector = trailingIcon,
-                contentDescription = null,
-                tint = trailingTint ?: contentColor,
-                modifier = Modifier.width(Dimens.iconSm)
+            RowIcon(
+                icon = trailingIcon,
+                focused = focused,
+                critical = isDangerous,
+                tint = trailingTint ?: rowIconTint(focused, isDangerous),
+                size = Dimens.iconSm
             )
         }
     }

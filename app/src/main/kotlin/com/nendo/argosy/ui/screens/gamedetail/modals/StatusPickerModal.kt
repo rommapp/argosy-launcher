@@ -10,7 +10,7 @@ import com.nendo.argosy.R
 import com.nendo.argosy.domain.model.CompletionStatus
 import com.nendo.argosy.ui.common.color
 import com.nendo.argosy.ui.common.icon
-import com.nendo.argosy.ui.components.CenteredModal
+import com.nendo.argosy.ui.components.Modal
 import com.nendo.argosy.ui.components.FocusedScroll
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.screens.gamedetail.components.OptionItem
@@ -28,7 +28,7 @@ fun StatusPickerModal(
         it.apiValue == effectiveSelection
     }.coerceAtLeast(0)
 
-    CenteredModal(
+    Modal(centered = true,
         title = stringResource(R.string.gamedetail_status_picker_title),
         baseWidth = 320.dp,
         onDismiss = onDismiss,

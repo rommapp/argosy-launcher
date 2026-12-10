@@ -140,8 +140,6 @@
     <string name="settings_theme_mode_system">System</string>
 
     <string name="settings_theme_accent_color_title">Akzentfarbe</string>
-    <string name="settings_theme_accent_footer_title">Akzentfarbe für Footer</string>
-    <string name="settings_theme_accent_footer_subtitle">Akzentfarbe als Footer-Hintergrund verwenden</string>
     <string name="settings_theme_tint_bleed_title">Oberflächentönung</string>
     <string name="settings_theme_section_surfaces">Oberflächen</string>
     <string name="settings_theme_material_title">Material</string>
@@ -169,8 +167,6 @@
     <string name="settings_interface_ui_scale_large">Groß</string>
     <string name="settings_interface_reduced_motion">Bewegung reduzieren</string>
     <string name="settings_interface_reduced_motion_subtitle">Schaltet Animationen, Videovorschauen und Endlos-Effekte ab, damit langsamere Geräte flüssiger laufen</string>
-    <string name="settings_interface_compact_footer_title">Kompakter Footer</string>
-    <string name="settings_interface_compact_footer_subtitle">Schmalere Bedienleiste verwenden</string>
     <string name="settings_interface_hide_system_nav_bar_title">System-Navigationsleiste ausblenden</string>
     <string name="settings_interface_hide_system_nav_bar_subtitle">Blendet die Android-Tasten für Zurück, Startbildschirm und Übersicht oder die Gestenleiste aus. Vom Rand wischen, um sie anzuzeigen</string>
     <string name="settings_interface_hide_system_status_bar_title">System-Statusleiste ausblenden</string>

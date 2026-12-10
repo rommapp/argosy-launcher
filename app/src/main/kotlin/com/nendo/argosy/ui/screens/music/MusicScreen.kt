@@ -53,7 +53,7 @@ import com.nendo.argosy.ui.components.music.MusicPlaylistPickerDialogs
 import com.nendo.argosy.ui.components.withNavBarClearance
 import com.nendo.argosy.ui.input.LocalInputDispatcher
 import com.nendo.argosy.ui.navigation.Screen
-import com.nendo.argosy.ui.primitives.EnumValueControl
+import com.nendo.argosy.ui.primitives.StepperControl
 import com.nendo.argosy.ui.screens.home.homeColumnsSlotCount
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
@@ -138,15 +138,14 @@ fun MusicScreen(
     FooterHints(
         hints = musicFooterHints(
             uiState,
-            jumpButton = if (quickNavigation) InputButton.RIGHT_STICK_VERTICAL else InputButton.LB_RB,
+            stickJumps = quickNavigation,
             selectSwaps = selectSwaps
         ),
         onHintClick = { button ->
             when (button) {
                 InputButton.DPAD_VERTICAL -> inputHandler.onDown()
                 InputButton.A -> inputHandler.onConfirm()
-                InputButton.RIGHT_STICK_VERTICAL, InputButton.LB_RB -> inputHandler.onRightStickDown()
-                InputButton.LT_RT -> inputHandler.onNextTrigger()
+                InputButton.RIGHT_STICK_VERTICAL -> inputHandler.onRightStickDown()
                 InputButton.Y -> inputHandler.onSecondaryAction()
                 InputButton.X -> inputHandler.onContextMenu()
                 InputButton.SELECT -> if (selectSwaps) {
@@ -322,13 +321,11 @@ private fun MusicHeader(uiState: MusicUiState, onCycleGrouping: (Int) -> Unit, o
                 color = theme.textSecondary,
                 modifier = Modifier.padding(end = Dimens.spacingSm)
             )
-            EnumValueControl(
-                value = stringResource(uiState.grouping.labelRes),
+            StepperControl(
+                display = stringResource(uiState.grouping.labelRes),
                 focused = false,
-                onPrev = { onCycleGrouping(-1) },
-                onNext = { onCycleGrouping(1) },
-                onOpen = { onCycleGrouping(1) },
-                valueColor = theme.textPrimary
+                onDecrement = { onCycleGrouping(-1) },
+                onIncrement = { onCycleGrouping(1) }
             )
         }
     }
@@ -342,7 +339,7 @@ private fun MusicDetails(uiState: MusicUiState, modifier: Modifier = Modifier) {
         modifier = modifier.padding(
             start = Dimens.spacingLg,
             end = Dimens.spacingLg,
-            bottom = withNavBarClearance(Dimens.footerHeight)
+            bottom = withNavBarClearance(0.dp)
         )
     ) {
         Text(
@@ -388,10 +385,9 @@ private fun MusicDetails(uiState: MusicUiState, modifier: Modifier = Modifier) {
 @Composable
 private fun musicFooterHints(
     uiState: MusicUiState,
-    jumpButton: InputButton,
+    stickJumps: Boolean,
     selectSwaps: Boolean
 ): List<Pair<InputButton, String>> {
-    val groupBy = stringResource(R.string.music_library_footer_group_by)
     val flip = stringResource(R.string.music_library_footer_flip)
     val jump = stringResource(R.string.music_library_footer_jump)
     val play = stringResource(R.string.music_library_footer_play)
@@ -416,8 +412,9 @@ private fun musicFooterHints(
             uiState.hasNoSources || uiState.sources == null -> Unit
             else -> {
                 if (uiState.canFlip) add(InputButton.DPAD_VERTICAL to flip)
-                if (uiState.columns.size > uiState.slotCount) add(jumpButton to jump)
-                add(InputButton.LT_RT to groupBy)
+                if (stickJumps && uiState.columns.size > uiState.slotCount) {
+                    add(InputButton.RIGHT_STICK_VERTICAL to jump)
+                }
                 if (uiState.showsColumns) add(InputButton.Y to play)
                 add(InputButton.X to filter)
                 if (uiState.showsColumns) add(InputButton.SELECT to if (selectSwaps) swapScreens else options)

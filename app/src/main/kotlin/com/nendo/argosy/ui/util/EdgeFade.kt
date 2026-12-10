@@ -2,8 +2,8 @@ package com.nendo.argosy.ui.util
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
@@ -18,145 +18,95 @@ import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.generated.MotionTokens
 
-/** Fades list content at the edges, but only toward directions that can still scroll. */
-fun Modifier.verticalEdgeFade(
-    listState: LazyListState,
-    fadeHeight: Dp,
-    top: Boolean = true,
-    bottom: Boolean = true,
-): Modifier = composed {
-    val topAlpha by animateFloatAsState(
-        targetValue = if (top && listState.canScrollBackward) 1f else 0f,
-        animationSpec = tween(MotionTokens.Tween.microMs),
-        label = "fade-top",
-    )
-    val bottomAlpha by animateFloatAsState(
-        targetValue = if (bottom && listState.canScrollForward) 1f else 0f,
-        animationSpec = tween(MotionTokens.Tween.microMs),
-        label = "fade-bottom",
-    )
-    edgeFadeDraw(fadeHeight, { topAlpha }, { bottomAlpha })
-}
+internal data class EdgeFadeAmounts(val leading: Float, val trailing: Float)
 
-/** ScrollState variant for plain scrollable columns. */
-fun Modifier.verticalEdgeFade(
-    gridState: androidx.compose.foundation.lazy.grid.LazyGridState,
-    fadeHeight: Dp,
-    top: Boolean = true,
-    bottom: Boolean = true,
-): Modifier = composed {
-    val topAlpha by animateFloatAsState(
-        targetValue = if (top && gridState.canScrollBackward) 1f else 0f,
-        animationSpec = tween(MotionTokens.Tween.microMs),
-        label = "grid-fade-top",
-    )
-    val bottomAlpha by animateFloatAsState(
-        targetValue = if (bottom && gridState.canScrollForward) 1f else 0f,
-        animationSpec = tween(MotionTokens.Tween.microMs),
-        label = "grid-fade-bottom",
-    )
-    edgeFadeDraw(fadeHeight, { topAlpha }, { bottomAlpha })
-}
+internal fun edgeFadeTargets(
+    canScrollBackward: Boolean,
+    canScrollForward: Boolean,
+    start: Boolean,
+    end: Boolean
+): EdgeFadeAmounts = EdgeFadeAmounts(
+    leading = if (start && canScrollBackward) 1f else 0f,
+    trailing = if (end && canScrollForward) 1f else 0f
+)
 
-fun Modifier.verticalEdgeFade(
-    scrollState: ScrollState,
-    fadeHeight: Dp,
-    top: Boolean = true,
-    bottom: Boolean = true,
-): Modifier = composed {
-    val topAlpha by animateFloatAsState(
-        targetValue = if (top && scrollState.canScrollBackward) 1f else 0f,
-        animationSpec = tween(MotionTokens.Tween.microMs),
-        label = "fade-top",
-    )
-    val bottomAlpha by animateFloatAsState(
-        targetValue = if (bottom && scrollState.canScrollForward) 1f else 0f,
-        animationSpec = tween(MotionTokens.Tween.microMs),
-        label = "fade-bottom",
-    )
-    edgeFadeDraw(fadeHeight, { topAlpha }, { bottomAlpha })
-}
+internal fun edgeFadeLengthPx(lengthPx: Float, extentPx: Float): Float =
+    lengthPx.coerceAtMost(extentPx / 2f).coerceAtLeast(0f)
 
-fun Modifier.horizontalEdgeFade(
-    listState: LazyListState,
-    fadeWidth: Dp,
+/**
+ * Fades a scroll area out at each edge that still has content past it and leaves the other edge
+ * sharp. [state] is the scroll state of the lazy column, row or grid, or of a plain scrolling
+ * container. [start] and [end] switch an edge off for a host that covers it with something else.
+ * A horizontal fade follows the layout direction.
+ */
+fun Modifier.scrollEdgeFade(
+    state: ScrollableState,
+    orientation: Orientation = Orientation.Vertical,
+    length: Dp = ComponentDefaults.ScrollEdgeFade.lengthDp.dp,
+    start: Boolean = true,
+    end: Boolean = true
 ): Modifier = composed {
-    val startAlpha by animateFloatAsState(
-        targetValue = if (listState.canScrollBackward) 1f else 0f,
+    val targets = edgeFadeTargets(state.canScrollBackward, state.canScrollForward, start, end)
+    val leading by animateFloatAsState(
+        targetValue = targets.leading,
         animationSpec = tween(MotionTokens.Tween.microMs),
-        label = "fade-start",
+        label = "edge-fade-leading"
     )
-    val endAlpha by animateFloatAsState(
-        targetValue = if (listState.canScrollForward) 1f else 0f,
+    val trailing by animateFloatAsState(
+        targetValue = targets.trailing,
         animationSpec = tween(MotionTokens.Tween.microMs),
-        label = "fade-end",
+        label = "edge-fade-trailing"
     )
     graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
         .drawWithContent {
             drawContent()
-            val fadePx = fadeWidth.toPx().coerceAtMost(size.width / 2f)
-            val leftAlpha = if (layoutDirection == LayoutDirection.Ltr) startAlpha else endAlpha
-            val rightAlpha = if (layoutDirection == LayoutDirection.Ltr) endAlpha else startAlpha
-            drawHorizontalEdge(leftAlpha, fadePx, left = true)
-            drawHorizontalEdge(rightAlpha, fadePx, left = false)
+            if (orientation == Orientation.Vertical) {
+                val fadePx = edgeFadeLengthPx(length.toPx(), size.height)
+                drawVerticalEdge(leading, fadePx, top = true)
+                drawVerticalEdge(trailing, fadePx, top = false)
+            } else {
+                val fadePx = edgeFadeLengthPx(length.toPx(), size.width)
+                val ltr = layoutDirection == LayoutDirection.Ltr
+                drawHorizontalEdge(if (ltr) leading else trailing, fadePx, left = true)
+                drawHorizontalEdge(if (ltr) trailing else leading, fadePx, left = false)
+            }
         }
 }
 
-private fun Modifier.edgeFadeDraw(
-    fadeHeight: Dp,
-    topAlpha: () -> Float,
-    bottomAlpha: () -> Float,
-): Modifier = graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
-    .drawWithContent {
-        drawContent()
-        val fadePx = fadeHeight.toPx().coerceAtMost(size.height / 2f)
-        drawEdge(topAlpha(), fadePx, top = true)
-        drawEdge(bottomAlpha(), fadePx, top = false)
-    }
-
-private fun ContentDrawScope.drawHorizontalEdge(alpha: Float, fadePx: Float, left: Boolean) {
-    if (alpha <= 0f) return
+private fun ContentDrawScope.drawHorizontalEdge(amount: Float, fadePx: Float, left: Boolean) {
+    if (amount <= 0f || fadePx <= 0f) return
     val solid = Color.Black
-    val faded = Color.Black.copy(alpha = 1f - alpha)
+    val faded = Color.Black.copy(alpha = 1f - amount)
     val startX = if (left) 0f else size.width - fadePx
     drawRect(
         brush = Brush.horizontalGradient(
             colors = if (left) listOf(faded, solid) else listOf(solid, faded),
             startX = startX,
-            endX = startX + fadePx,
+            endX = startX + fadePx
         ),
         topLeft = Offset(startX, 0f),
         size = Size(fadePx, size.height),
-        blendMode = BlendMode.DstIn,
+        blendMode = BlendMode.DstIn
     )
 }
 
-private fun ContentDrawScope.drawEdge(alpha: Float, fadePx: Float, top: Boolean) {
-    if (alpha <= 0f) return
+private fun ContentDrawScope.drawVerticalEdge(amount: Float, fadePx: Float, top: Boolean) {
+    if (amount <= 0f || fadePx <= 0f) return
     val solid = Color.Black
-    val faded = Color.Black.copy(alpha = 1f - alpha)
-    if (top) {
-        drawRect(
-            brush = Brush.verticalGradient(
-                colors = listOf(faded, solid),
-                startY = 0f,
-                endY = fadePx,
-            ),
-            size = Size(size.width, fadePx),
-            blendMode = BlendMode.DstIn,
-        )
-    } else {
-        drawRect(
-            brush = Brush.verticalGradient(
-                colors = listOf(solid, faded),
-                startY = size.height - fadePx,
-                endY = size.height,
-            ),
-            topLeft = Offset(0f, size.height - fadePx),
-            size = Size(size.width, fadePx),
-            blendMode = BlendMode.DstIn,
-        )
-    }
+    val faded = Color.Black.copy(alpha = 1f - amount)
+    val startY = if (top) 0f else size.height - fadePx
+    drawRect(
+        brush = Brush.verticalGradient(
+            colors = if (top) listOf(faded, solid) else listOf(solid, faded),
+            startY = startY,
+            endY = startY + fadePx
+        ),
+        topLeft = Offset(0f, startY),
+        size = Size(size.width, fadePx),
+        blendMode = BlendMode.DstIn
+    )
 }

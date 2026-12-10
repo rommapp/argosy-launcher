@@ -256,7 +256,7 @@ private fun PickerBody(
                 else -> PickerList(ui = ui, compact = compact, onSelectRow = onSelectRow)
             }
         }
-        FooterSpacer()
+        NavBarClearanceSpacer()
     }
 }
 

@@ -38,7 +38,7 @@ import com.nendo.argosy.ui.screens.settings.PlayTimeListKind
 import com.nendo.argosy.ui.screens.settings.SettingsSection
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
-import com.nendo.argosy.ui.screens.settings.components.SectionHeader
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.screens.settings.components.SectionPaneLayout
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.theme.Dimens
@@ -296,7 +296,7 @@ private fun ListHeaderRow(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        SectionHeader(
+        GroupHeader(
             when (kind) {
                 PlayTimeListKind.PLATFORMS -> stringResource(R.string.settings_play_time_platforms_list_header)
                 PlayTimeListKind.DEVICES -> stringResource(R.string.settings_play_time_devices_list_header)

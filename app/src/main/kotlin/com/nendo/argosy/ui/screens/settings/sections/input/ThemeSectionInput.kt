@@ -73,10 +73,6 @@ internal class ThemeSectionInput(
                 viewModel.adjustSurfaceMaterialStrength(direction * ComponentDefaults.SurfaceMaterial.strengthStep)
                 return InputResult.HANDLED
             }
-            ThemeItem.AccentFooter -> {
-                viewModel.setUseAccentColorFooter(direction > 0)
-                return InputResult.HANDLED
-            }
             ThemeItem.IconPack -> {
                 if (state.display.iconPacks.isEmpty()) return InputResult.handled(SoundType.BOUNDARY)
                 viewModel.cycleIconPack(direction)

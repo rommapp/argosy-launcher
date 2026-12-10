@@ -29,7 +29,6 @@ import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.ui.components.FocusedScroll
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.Modal
-import com.nendo.argosy.ui.components.NestedModal
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.LocalInputDispatcher
@@ -108,7 +107,7 @@ fun SteamBackupsModal(
         subtitle = gameTitle,
         onDismiss = { delegate.dismiss() },
         footerHints = if (backupFocused) listOf(InputButton.Y to deleteHint) else null,
-        onFooterHintClick = { button ->
+        onHintClick = { button ->
             if (button == InputButton.Y) delegate.requestDeleteFocused()
         }
     ) {
@@ -155,7 +154,7 @@ fun SteamBackupsModal(
     }
 
     state.pendingDelete?.let { row ->
-        NestedModal(
+        Modal(centered = true,
             title = stringResource(R.string.gamedetail_steam_backups_delete_title),
             onDismiss = { delegate.cancelDelete() },
             footerHints = listOf(

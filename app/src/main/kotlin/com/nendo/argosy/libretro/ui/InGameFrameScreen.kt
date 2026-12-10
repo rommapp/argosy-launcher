@@ -15,7 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material3.CircularProgressIndicator
+import com.nendo.argosy.ui.primitives.BusyIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -34,7 +34,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.libretro.frame.FrameManager
-import com.nendo.argosy.ui.components.FooterBar
+import com.nendo.argosy.ui.components.HintClusterRow
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
@@ -182,8 +182,7 @@ fun InGameFrameScreen(
                     modifier = Modifier.size(64.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(
-                            color = MaterialTheme.colorScheme.primary,
+                        BusyIndicator(
                             modifier = Modifier.size(32.dp)
                         )
                     }
@@ -223,7 +222,8 @@ fun InGameFrameScreen(
             )
         }
 
-        FooterBar(
+        HintClusterRow(
+            remapped = adjusting,
             hints = buildFrameFooterHints(
                 canDownload = manager.installRefresh.let {
                     !isOffline && !manager.selectedFrameInstalled && !manager.isDownloading
@@ -358,14 +358,12 @@ private fun buildFrameFooterHints(
     val downloadLabel = stringResource(R.string.ingame_frame_footer_download)
     val cancelLabel = stringResource(R.string.ingame_frame_footer_cancel)
     val moveLabel = stringResource(R.string.ingame_frame_footer_move)
-    val zoomLabel = stringResource(R.string.ingame_frame_footer_zoom)
     val adjustLabel = stringResource(R.string.ingame_frame_footer_adjust)
     val resetLabel = stringResource(R.string.ingame_frame_footer_reset)
     val doneLabel = stringResource(R.string.ingame_frame_footer_done)
     return buildList {
         if (adjusting) {
             add(InputButton.DPAD to moveLabel)
-            add(InputButton.LT_RT to zoomLabel)
             add(InputButton.X to resetLabel)
             add(InputButton.A to selectLabel)
             add(InputButton.B to doneLabel)

@@ -14,7 +14,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
-import com.nendo.argosy.ui.components.CenteredModal
+import com.nendo.argosy.ui.components.Modal
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.components.InputButton
 
@@ -25,7 +25,7 @@ fun MissingDiscModal(
 ) {
     val discNumbers = missingDiscNumbers.joinToString(", ")
 
-    CenteredModal(
+    Modal(centered = true,
         title = stringResource(R.string.gamedetail_missing_disc_title),
         onDismiss = onDismiss,
         footerHints = listOf(

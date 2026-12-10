@@ -57,6 +57,7 @@ import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.ModalInputEffect
 import com.nendo.argosy.ui.primitives.ArgosyToggle
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.util.clickableNoFocus
@@ -198,13 +199,16 @@ fun BgmPlaylistManagerScreen(
                         start = Dimens.spacingLg,
                         end = Dimens.spacingLg,
                         top = Dimens.spacingSm,
-                        bottom = Dimens.footerClearance
+                        bottom = Dimens.spacingMd
                     ),
                     verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
                 ) {
                     if (sourceCount > 0) {
                         item(key = "sources-header") {
-                            BgmPlaylistGroupHeader(stringResource(R.string.settings_shell_bgm_synced_folders))
+                            GroupHeader(
+                                title = stringResource(R.string.settings_shell_bgm_synced_folders),
+                                modifier = Modifier.padding(vertical = Dimens.spacingXs)
+                            )
                         }
                         itemsIndexed(uiState.folderSources, key = { _, row -> "source-${row.id}" }) { index, row ->
                             BgmFolderSourceRow(
@@ -215,7 +219,10 @@ fun BgmPlaylistManagerScreen(
                             )
                         }
                         item(key = "tracks-header") {
-                            BgmPlaylistGroupHeader(stringResource(R.string.settings_shell_bgm_tracks))
+                            GroupHeader(
+                                title = stringResource(R.string.settings_shell_bgm_tracks),
+                                modifier = Modifier.padding(vertical = Dimens.spacingXs)
+                            )
                         }
                     }
                     itemsIndexed(uiState.entries, key = { _, row -> "$trackKeyPrefix${row.id}" }) { index, row ->
@@ -341,16 +348,6 @@ private fun BgmPlaylistHeader(
             )
         }
     }
-}
-
-@Composable
-private fun BgmPlaylistGroupHeader(title: String) {
-    Text(
-        text = title,
-        style = MaterialTheme.typography.labelSmall,
-        color = LocalArgosyTheme.current.accentInk,
-        modifier = Modifier.padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingXs)
-    )
 }
 
 @Composable

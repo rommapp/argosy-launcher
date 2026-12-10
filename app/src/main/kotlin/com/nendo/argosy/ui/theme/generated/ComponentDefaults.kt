@@ -94,7 +94,6 @@ object ComponentDefaults {
         val defaultView = DefaultView.HOME
         val gridDensity = GridDensity.NORMAL
         const val installedOnlyHome = false
-        const val useAccentColorFooter = false
     }
 
     object Focus {
@@ -109,8 +108,22 @@ object ComponentDefaults {
 
     object ActionButton {
         const val restFillAlpha = 0.82f
-        const val restRimAlpha = 0.9f
         const val disabledFillAlpha = 0.6f
+        const val iconSize = 20
+        const val iconGap = 10
+        const val iconOnlySize = 44
+    }
+
+    object HintCluster {
+        const val pillHeight = 32
+        const val pillPaddingH = 12
+        const val glyphSize = 18
+        const val glyphGap = 6
+        const val hintGap = 8
+        const val edgeMargin = 16
+        const val maxHints = 3
+        const val pillFillAlpha = 0.92f
+        const val disabledContentAlpha = 0.4f
     }
 
     object Toggle {
@@ -219,7 +232,6 @@ object ComponentDefaults {
 
     object HoldButton {
         const val height = 44
-        const val radius = 8
         const val fillAlpha = 0.3f
         const val holdDurationMs = 5000f
         const val tickMs = 50
@@ -817,6 +829,33 @@ object ComponentDefaults {
         const val gapDp = 2
         const val trackPaddingDp = 2
         const val minSegmentWidthDp = 56
+        const val budgetCharsWide = 40
+        const val budgetCharsNarrow = 30
+        const val optionPaddingChars = 3
+        const val optionMinChars = 7
+    }
+
+    object RowFrame {
+        const val restFillAlpha = 0.022f
+        const val disabledContentAlpha = 0.4f
+        const val gapDp = 10
+        const val paddingHorizontalDp = 12
+        const val paddingVerticalDp = 7
+        const val pillMaxRowShareRatio = 0.5f
+        const val valueMaxWidthDp = 240
+    }
+
+    object Stepper {
+        const val gapDp = 12
+        const val valueMinWidthDp = 30
+    }
+
+    object HueSlider {
+        const val barHeightDp = 12
+        const val thumbWidthDp = 6
+        const val thumbHeightDp = 18
+        const val swatchSizeDp = 16
+        const val steps = 36
     }
 
     object SwitchedSlider {
@@ -892,7 +931,6 @@ object ComponentDefaults {
         const val navigationMaxWidthDp = 480
         const val statusBatteryFontSizeRatio = 0.75f
         const val statusPaddingHorizontalDp = 24
-        const val footerLabelFontSizeSp = 14
     }
 
     object SurfaceMaterial {
@@ -924,6 +962,28 @@ object ComponentDefaults {
         const val nestedScrimAlphaLight = 0.35f
         const val translucentScrimRatio = 0.7f
         const val headerFadeDp = 24
+    }
+
+    object Overlay {
+        const val panelFillAlpha = 0.72f
+        const val panelUnblurredFillAlpha = 0.94f
+        const val panelBlurDp = 33
+        const val dimAlpha = 0.5f
+        const val dimOverModalAlpha = 0.35f
+        const val focusFillAlpha = 0.24f
+        const val dangerFocusFillAlpha = 0.2f
+        const val drawerMaxWidthRatio = 0.4f
+        const val modalMaxWidthRatio = 0.9f
+        const val modalMaxHeightRatio = 0.85f
+        const val modalWidthDp = 460
+        const val modalPaddingTopDp = 22
+        const val modalPaddingDp = 15
+        const val modalTitleInsetDp = 10
+        const val modalActionsGapDp = 18
+        const val fadeMs = 200
+        const val slideMs = 280
+        const val modalEnterOffsetDp = 15
+        const val drawerEnterOffsetDp = 38
     }
 
     object Notification {
@@ -986,7 +1046,6 @@ object ComponentDefaults {
     }
 
     object LaunchStatus {
-        const val spinnerStrokeDp = 2
         const val enterOffsetDp = 8
         const val fadeMs = 220
         const val textSwapMs = 180
@@ -1001,6 +1060,26 @@ object ComponentDefaults {
         const val echoFullExtraLineDp = 30
         const val echoFullMaxLines = 3
         const val counterNearLimitPercent = 10f
+    }
+
+    object TextField {
+        const val minHeightDp = 40
+        const val paddingHorizontalDp = 13
+        const val paddingVerticalDp = 9
+        const val iconGapDp = 10
+    }
+
+    object ScrollEdgeFade {
+        const val lengthDp = 48
+    }
+
+    object BusyIndicator {
+        const val sizeDp = 40
+        const val cycleMs = 1400
+        const val restAlpha = 0.25f
+        const val peakAlpha = 1f
+        const val waveWidthRatio = 0.5f
+        const val hexGapRatio = 0.14f
     }
 
     object PairingCode {

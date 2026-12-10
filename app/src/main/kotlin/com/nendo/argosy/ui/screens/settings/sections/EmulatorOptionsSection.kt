@@ -38,7 +38,7 @@ import com.nendo.argosy.ui.screens.settings.EmulatorOtherKeyUi
 import com.nendo.argosy.ui.screens.settings.EmulatorPlayTimeUi
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
-import com.nendo.argosy.ui.screens.settings.components.SectionHeader
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.screens.settings.components.SectionPaneLayout
 import com.nendo.argosy.ui.screens.settings.components.StatRow
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
@@ -342,7 +342,7 @@ private fun EmulatorOptionsRowContent(
             icon = Icons.Default.Refresh,
             onClick = onRetry
         )
-        EmulatorOptionsRow.AccessHeader -> SectionHeader(stringResource(R.string.settings_emulator_options_section_access))
+        EmulatorOptionsRow.AccessHeader -> GroupHeader(stringResource(R.string.settings_emulator_options_section_access))
         EmulatorOptionsRow.Access -> AccessSummary(state)
         EmulatorOptionsRow.NoAccess -> InfoPreference(
             title = stringResource(R.string.settings_emulator_options_no_access_title),
@@ -350,7 +350,7 @@ private fun EmulatorOptionsRowContent(
             isFocused = false,
             subtitle = stringResource(R.string.settings_emulator_options_no_access_message)
         )
-        is EmulatorOptionsRow.FileHeader -> SectionHeader(row.file.id.substringAfterLast('/'))
+        is EmulatorOptionsRow.FileHeader -> GroupHeader(row.file.id.substringAfterLast('/'))
         is EmulatorOptionsRow.FileInfo -> FileSummary(row.file)
         is EmulatorOptionsRow.Option, is EmulatorOptionsRow.Undo -> Unit
         is EmulatorOptionsRow.PlayTime -> InfoPreference(

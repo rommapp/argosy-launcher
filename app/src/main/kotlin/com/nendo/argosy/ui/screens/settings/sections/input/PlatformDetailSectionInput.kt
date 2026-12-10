@@ -134,18 +134,6 @@ internal class PlatformDetailSectionInput(
                 viewModel.cycleDisplayTarget(config, direction)
                 InputResult.HANDLED
             }
-            PlatformDetailItem.CombineContent -> {
-                viewModel.togglePlatformCombineContent(config.platform.id, direction > 0)
-                InputResult.handled(SoundType.TOGGLE)
-            }
-            PlatformDetailItem.DecompressNsw -> {
-                viewModel.togglePlatformDecompressNsw(config.platform.id, direction > 0)
-                InputResult.handled(SoundType.TOGGLE)
-            }
-            PlatformDetailItem.SkipFullSync -> {
-                viewModel.togglePlatformSkipFullSync(config.platform.id, direction > 0)
-                InputResult.handled(SoundType.TOGGLE)
-            }
             else -> InputResult.UNHANDLED
         }
     }

@@ -33,7 +33,6 @@ import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.ui.components.FocusedScroll
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.Modal
-import com.nendo.argosy.ui.components.NestedModal
 import com.nendo.argosy.ui.components.TEXT_ENTRY_CANCEL_BUTTON
 import com.nendo.argosy.ui.components.TEXT_ENTRY_CONFIRM_BUTTON
 import com.nendo.argosy.ui.components.TextEntryModal
@@ -190,7 +189,7 @@ fun SpeedrunSplitsModal(
                 InputButton.B to stringResource(R.string.gamedetail_speedrun_footer_close)
             )
         },
-        onFooterHintClick = { button ->
+        onHintClick = { button ->
             when (button) {
                 InputButton.A -> inputHandler.onConfirm()
                 InputButton.B -> inputHandler.onBack()
@@ -314,7 +313,7 @@ fun SpeedrunSplitsModal(
     }
 
     when (val import = state.import) {
-        is SpeedrunImport.Loading -> NestedModal(
+        is SpeedrunImport.Loading -> Modal(centered = true,
             title = stringResource(R.string.gamedetail_speedrun_import_loading_title)
         ) {
             Text(
@@ -323,7 +322,7 @@ fun SpeedrunSplitsModal(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-        is SpeedrunImport.Importing -> NestedModal(
+        is SpeedrunImport.Importing -> Modal(centered = true,
             title = stringResource(R.string.gamedetail_speedrun_import_importing_title)
         ) {
             Text(
@@ -332,7 +331,7 @@ fun SpeedrunSplitsModal(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-        is SpeedrunImport.Failed -> NestedModal(
+        is SpeedrunImport.Failed -> Modal(centered = true,
             title = stringResource(R.string.gamedetail_speedrun_import_failed_title),
             onDismiss = { delegate.dismiss() },
             footerHints = listOf(
@@ -346,7 +345,7 @@ fun SpeedrunSplitsModal(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-        is SpeedrunImport.Preview -> NestedModal(
+        is SpeedrunImport.Preview -> Modal(centered = true,
             title = import.entry.label,
             onDismiss = { delegate.dismiss() },
             footerHints = listOf(
@@ -384,7 +383,7 @@ fun SpeedrunSplitsModal(
         is SpeedrunImport.Options -> {
             val importListState = rememberLazyListState()
             FocusedScroll(listState = importListState, focusedIndex = import.focusIndex)
-            NestedModal(
+            Modal(centered = true,
                 title = stringResource(R.string.gamedetail_speedrun_import_options_title),
                 onDismiss = { delegate.dismiss() },
                 footerHints = listOf(
@@ -430,7 +429,7 @@ fun SpeedrunSplitsModal(
             focus = prompt.focus,
             placeholder = stringResource(R.string.gamedetail_speedrun_prompt_placeholder)
         )
-        is SpeedrunPrompt.ConfirmDelete -> NestedModal(
+        is SpeedrunPrompt.ConfirmDelete -> Modal(centered = true,
             title = stringResource(
                 R.string.gamedetail_speedrun_confirm_delete_title,
                 prompt.title

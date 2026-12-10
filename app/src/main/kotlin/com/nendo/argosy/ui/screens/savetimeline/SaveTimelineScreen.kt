@@ -40,7 +40,7 @@ import com.nendo.argosy.ui.common.rememberResolvedCoverPath
 import com.nendo.argosy.ui.common.savechannel.snapshot.SnapshotEntryOverlays
 import com.nendo.argosy.ui.common.savechannel.snapshot.SnapshotOverlays
 import com.nendo.argosy.ui.components.FooterHints
-import com.nendo.argosy.ui.components.FooterSpacer
+import com.nendo.argosy.ui.components.NavBarClearanceSpacer
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.input.LocalInputDispatcher
 import com.nendo.argosy.ui.navigation.Screen
@@ -113,7 +113,7 @@ fun SaveTimelineScreen(
                     )
                 }
             }
-            FooterSpacer()
+            NavBarClearanceSpacer()
         }
         snapshot?.let { view ->
             SnapshotOverlays(state = view, coverPath = coverPath, actions = viewModel.viewActions)
@@ -121,11 +121,9 @@ fun SaveTimelineScreen(
         }
     }
 
-    val jumpLabel = stringResource(R.string.save_channels_timeline_footer_jump)
     val channelLabel = stringResource(R.string.save_channels_timeline_footer_channel)
     val hints = buildList {
         if (overlayOpen) return@buildList
-        if (state.focusedNode != null) add(InputButton.LB_RB to jumpLabel)
         if (state.focusedLane != null) add(InputButton.X to channelLabel)
     }
     FooterHints(

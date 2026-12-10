@@ -48,7 +48,7 @@ import com.nendo.argosy.ui.components.ScreenNumberChip
 import com.nendo.argosy.ui.components.preferenceContentColor
 import com.nendo.argosy.ui.components.preferenceModifier
 import com.nendo.argosy.ui.components.preferenceSecondaryColor
-import com.nendo.argosy.ui.primitives.RuledSectionHeader
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.screens.settings.LaunchTargetAppEntry
 import com.nendo.argosy.ui.screens.settings.LaunchTargetBlock
 import com.nendo.argosy.ui.screens.settings.LaunchTargetEntry
@@ -188,9 +188,11 @@ private fun ScreenHeading(screen: LaunchTargetScreen, isHere: Boolean) {
     ) {
         ScreenNumberChip(number = screen.number)
         Spacer(modifier = Modifier.width(Dimens.spacingSm))
-        RuledSectionHeader(
+        GroupHeader(
             title = role,
             modifier = Modifier.weight(1f),
+            ruled = true,
+            inset = false,
             trailing = {
                 if (isHere) {
                     CoreTag(text = stringResource(R.string.settings_launch_targets_this_screen), color = theme.textSecondary)

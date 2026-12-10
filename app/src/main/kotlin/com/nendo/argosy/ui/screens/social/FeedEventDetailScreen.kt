@@ -23,7 +23,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -33,7 +32,8 @@ import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
+import com.nendo.argosy.ui.primitives.ArgosyTextField
+import com.nendo.argosy.ui.primitives.BusyIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -76,7 +76,7 @@ import com.nendo.argosy.data.social.FeedEventDto
 import com.nendo.argosy.data.social.FeedEventType
 import com.nendo.argosy.data.social.SocialRepository
 import com.nendo.argosy.ui.components.FooterHints
-import com.nendo.argosy.ui.components.FooterSpacer
+import com.nendo.argosy.ui.components.NavBarClearanceSpacer
 import com.nendo.argosy.ui.components.friends.SocialAvatar
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.components.InputButton
@@ -349,7 +349,7 @@ fun FeedEventDetailScreen(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
                 ) {
-                    CircularProgressIndicator()
+                    BusyIndicator()
                 }
             } else {
                 uiState.event?.let { event ->
@@ -420,7 +420,7 @@ fun FeedEventDetailScreen(
                 }
             }
         )
-        FooterSpacer()
+        NavBarClearanceSpacer()
     }
 }
 
@@ -1027,59 +1027,36 @@ private fun CommentInput(
         }
     }
 
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(
-                if (isCommentInputFocused) LocalArgosyTheme.current.accent.copy(alpha = 0.15f)
-                    .compositeOver(MaterialTheme.colorScheme.surface)
-                else MaterialTheme.colorScheme.surfaceVariant,
-                RoundedCornerShape(8.dp)
-            )
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        BasicTextField(
-            value = commentText,
-            onValueChange = onCommentTextChange,
-            modifier = Modifier
-                .weight(1f)
-                .focusRequester(commentFocusRequester),
-            textStyle = MaterialTheme.typography.bodyMedium.copy(
-                color = MaterialTheme.colorScheme.onSurface
-            ),
-            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-            keyboardActions = KeyboardActions(onSend = { onSubmitComment() }),
-            decorationBox = { innerTextField ->
-                if (commentText.isEmpty()) {
-                    Text(
-                        text = stringResource(R.string.social_eventdetail_comment_input_placeholder),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
-                    )
-                }
-                innerTextField()
+    ArgosyTextField(
+        value = commentText,
+        onValueChange = onCommentTextChange,
+        focused = isCommentInputFocused,
+        placeholder = stringResource(R.string.social_eventdetail_comment_input_placeholder),
+        singleLine = false,
+        maxLines = COMMENT_INPUT_MAX_LINES,
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+        keyboardActions = KeyboardActions(onSend = { onSubmitComment() }),
+        focusRequester = commentFocusRequester,
+        trailing = {
+            IconButton(
+                onClick = onSubmitComment,
+                enabled = commentText.isNotBlank()
+            ) {
+                Icon(
+                    Icons.Default.Send,
+                    contentDescription = stringResource(R.string.social_eventdetail_comment_send_desc),
+                    tint = if (commentText.isNotBlank()) {
+                        LocalArgosyTheme.current.accentInk
+                    } else {
+                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
+                    }
+                )
             }
-        )
-
-        IconButton(
-            onClick = onSubmitComment,
-            enabled = commentText.isNotBlank()
-        ) {
-            Icon(
-                Icons.Default.Send,
-                contentDescription = stringResource(R.string.social_eventdetail_comment_send_desc),
-                tint = if (commentText.isNotBlank()) {
-                    LocalArgosyTheme.current.accentInk
-                } else {
-                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
-                }
-            )
         }
-    }
+    )
 }
+
+private const val COMMENT_INPUT_MAX_LINES = 4
 
 @Composable
 private fun CommentCard(

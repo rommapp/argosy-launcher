@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.SwapVert
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -43,7 +42,8 @@ import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.StorageGamesSortMode
-import com.nendo.argosy.ui.screens.settings.components.SectionHeader
+import com.nendo.argosy.ui.primitives.BusyIndicator
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.screens.settings.components.SectionPaneLayout
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.theme.Dimens
@@ -283,11 +283,7 @@ private fun GamesTotalsHeader(
             )
         }
         if (isWorking) {
-            CircularProgressIndicator(
-                modifier = Modifier.size(Dimens.iconSm),
-                strokeWidth = Dimens.borderMedium,
-                color = theme.textFaint
-            )
+            BusyIndicator(modifier = Modifier.size(Dimens.iconSm), tint = theme.textFaint)
         }
     }
 }
@@ -303,7 +299,7 @@ private fun PlatformsHeaderRow(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        SectionHeader(stringResource(R.string.settings_storage_games_section_platforms))
+        GroupHeader(stringResource(R.string.settings_storage_games_section_platforms))
         Row(
             modifier = Modifier
                 .clip(RoundedCornerShape(Dimens.radiusSmall))

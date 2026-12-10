@@ -28,6 +28,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.input.ModalPresenceEffect
+import com.nendo.argosy.ui.primitives.Overlay
+import com.nendo.argosy.ui.screens.gamedetail.components.OptionItem
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.focusLabelFor
@@ -55,23 +57,15 @@ fun GameActionsMenu(
     onDismiss: () -> Unit
 ) {
     ModalPresenceEffect()
-    val isDarkTheme = LocalArgosyTheme.current.isDark
-    val overlayColor = if (isDarkTheme) Color.Black.copy(alpha = 0.7f) else Color.White.copy(alpha = 0.5f)
     val listState = rememberLazyListState()
     val listIndex = if (focusIndex < options.size) focusIndex else focusIndex + 1
     FocusedScroll(listState = listState, focusedIndex = listIndex)
 
-    ModalBackdrop(color = overlayColor, onDismiss = onDismiss) {
+    Overlay(onDismiss = onDismiss) {
         Column(
             modifier = Modifier
-                .background(
-                    MaterialTheme.colorScheme.surface,
-                    RoundedCornerShape(Dimens.radiusContainer)
-                )
-                .clickableNoFocus(enabled = false) {}
                 .padding(Dimens.spacingLg)
                 .width(Dimens.modalWidth)
-                .heightIn(max = maxHeight * 0.85f)
         ) {
             Text(
                 text = stringResource(R.string.library_quickmenu_title),
@@ -85,12 +79,12 @@ fun GameActionsMenu(
                 modifier = Modifier.weight(1f, fill = false)
             ) {
                 itemsIndexed(options, key = { index, _ -> "option:$index" }) { index, entry ->
-                    GameActionItem(
+                    OptionItem(
                         icon = entry.icon,
                         label = entry.label,
                         isFocused = focusIndex == index,
                         isEnabled = entry.isEnabled,
-                        note = entry.note,
+                        subtext = entry.note,
                         onClick = entry.onClick
                     )
                 }
@@ -103,79 +97,16 @@ fun GameActionsMenu(
                     }
                 }
                 itemsIndexed(dangerousOptions, key = { index, _ -> "danger:$index" }) { index, entry ->
-                    GameActionItem(
+                    OptionItem(
                         icon = entry.icon,
                         label = entry.label,
                         isFocused = focusIndex == options.size + index,
                         isDangerous = entry.isDangerous,
                         isEnabled = entry.isEnabled,
-                        note = entry.note,
+                        subtext = entry.note,
                         onClick = entry.onClick
                     )
                 }
-            }
-        }
-    }
-}
-
-@Composable
-private fun GameActionItem(
-    icon: ImageVector? = null,
-    label: String,
-    isFocused: Boolean = false,
-    isDangerous: Boolean = false,
-    isEnabled: Boolean = true,
-    note: String? = null,
-    onClick: () -> Unit
-) {
-    val theme = LocalArgosyTheme.current
-    val backgroundColor = when {
-        isDangerous && isFocused -> theme.statusCritical.copy(alpha = 0.15f)
-        isFocused -> theme.accent.copy(alpha = 0.15f)
-        else -> Color.Transparent
-    }
-    val baseColor = when {
-        isDangerous && isFocused ->
-            theme.focusLabelFor(theme.statusCritical, backgroundColor.compositeOver(MaterialTheme.colorScheme.surface))
-        isDangerous -> theme.statusCritical
-        isFocused -> theme.focusLabel
-        else -> MaterialTheme.colorScheme.onSurface
-    }
-    val contentColor = if (isEnabled) {
-        baseColor
-    } else {
-        baseColor.copy(alpha = ComponentDefaults.QuickPanel.disabledContentAlpha)
-    }
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickableNoFocus(enabled = isEnabled, onClick = onClick)
-            .background(backgroundColor, RoundedCornerShape(Dimens.radiusControl))
-            .padding(horizontal = Dimens.radiusContainer, vertical = Dimens.spacingSm + Dimens.borderMedium),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens.radiusContainer)
-    ) {
-        if (icon != null) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = contentColor,
-                modifier = Modifier.size(Dimens.iconSm)
-            )
-        }
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.bodyMedium,
-                color = contentColor
-            )
-            if (note != null) {
-                Text(
-                    text = note,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
             }
         }
     }

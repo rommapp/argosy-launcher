@@ -45,7 +45,7 @@ fun AlphabetSidebar(
     modifier: Modifier = Modifier,
     focusedLetter: String? = null,
     topPadding: Dp = Dimens.headerHeightLg,
-    bottomPadding: Dp = Dimens.footerHeight
+    bottomPadding: Dp = 0.dp
 ) {
     val listState = rememberLazyListState()
     val anchorLetter = focusedLetter ?: currentLetter

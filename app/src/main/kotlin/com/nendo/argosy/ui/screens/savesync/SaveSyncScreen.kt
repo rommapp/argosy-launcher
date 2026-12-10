@@ -62,12 +62,14 @@ import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.animateScrollToItemCentered
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.components.withNavBarClearance
+import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.input.LocalInputDispatcher
 import com.nendo.argosy.ui.navigation.Screen
 import com.nendo.argosy.ui.primitives.ArgosyProgressBar
 import com.nendo.argosy.ui.screens.gamedetail.components.SaveStatusInfo
 import com.nendo.argosy.ui.screens.gamedetail.components.SaveStatusRow
 import com.nendo.argosy.ui.screens.gamedetail.components.mapSaveSyncStatus
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.util.clickableNoFocus
@@ -126,7 +128,7 @@ fun SaveSyncScreen(
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = Dimens.spacingLg, end = Dimens.spacingLg, top = Dimens.spacingLg, bottom = withNavBarClearance(Dimens.footerHeight + Dimens.spacingLg)),
+            contentPadding = PaddingValues(start = Dimens.spacingLg, end = Dimens.spacingLg, top = Dimens.spacingLg, bottom = withNavBarClearance(Dimens.spacingLg)),
             verticalArrangement = Arrangement.spacedBy(Dimens.radiusContainer)
         ) {
             item { ThisDeviceRow(uiState.deviceCard) }
@@ -151,7 +153,13 @@ fun SaveSyncScreen(
             }
 
             if (uiState.attentionRows.isNotEmpty()) {
-                item { SectionHeader(stringResource(R.string.savesync_section_attention)) }
+                item {
+                    GroupHeader(
+                        title = stringResource(R.string.savesync_section_attention),
+                        modifier = Modifier.saveSyncHeaderPadding(),
+                        inset = false
+                    )
+                }
                 itemsIndexed(uiState.attentionRows, key = { _, row -> row.key }) { _, row ->
                     AttentionRowCard(
                         row = row,
@@ -166,7 +174,13 @@ fun SaveSyncScreen(
             }
 
             if (uiState.inProgressRows.isNotEmpty()) {
-                item { SectionHeader(stringResource(R.string.savesync_section_in_progress)) }
+                item {
+                    GroupHeader(
+                        title = stringResource(R.string.savesync_section_in_progress),
+                        modifier = Modifier.saveSyncHeaderPadding(),
+                        inset = false
+                    )
+                }
                 itemsIndexed(uiState.inProgressRows, key = { _, row -> row.key }) { _, row ->
                     InProgressRowCard(
                         row = row,
@@ -176,7 +190,13 @@ fun SaveSyncScreen(
             }
 
             if (uiState.gameRows.isNotEmpty()) {
-                item { SectionHeader(stringResource(R.string.savesync_section_games)) }
+                item {
+                    GroupHeader(
+                        title = stringResource(R.string.savesync_section_games),
+                        modifier = Modifier.saveSyncHeaderPadding(),
+                        inset = false
+                    )
+                }
                 itemsIndexed(uiState.gameRows, key = { _, row -> row.key }) { _, row ->
                     Box(modifier = Modifier.clickableNoFocus { viewModel.tapGameRow(row, onNavigateToGame) }) {
                         GameSaveRowCard(
@@ -556,15 +576,8 @@ private fun AccessNoticeCard(notice: SaveAccessNoticeUi) {
     }
 }
 
-@Composable
-private fun SectionHeader(title: String) {
-    Text(
-        text = title,
-        style = MaterialTheme.typography.titleMedium,
-        color = LocalArgosyTheme.current.accentInk,
-        modifier = Modifier.padding(top = Dimens.spacingSm, bottom = Dimens.spacingXs)
-    )
-}
+private fun Modifier.saveSyncHeaderPadding(): Modifier =
+    padding(top = Dimens.spacingSm, bottom = Dimens.spacingXs)
 
 @Composable
 private fun EmptyState(isConnected: Boolean) {
@@ -674,19 +687,19 @@ private fun AttentionRowCard(
                 ) {
                     ActionButton(
                         label = stringResource(R.string.savesync_attention_button_keep_local),
-                        isSelected = isFocused && selectedAction == AttentionAction.KEEP_LOCAL,
+                        focused = isFocused && selectedAction == AttentionAction.KEEP_LOCAL,
                         onClick = { onActionClick(AttentionAction.KEEP_LOCAL) },
                         modifier = Modifier.weight(1f)
                     )
                     ActionButton(
                         label = stringResource(R.string.savesync_attention_button_keep_server),
-                        isSelected = isFocused && selectedAction == AttentionAction.KEEP_SERVER,
+                        focused = isFocused && selectedAction == AttentionAction.KEEP_SERVER,
                         onClick = { onActionClick(AttentionAction.KEEP_SERVER) },
                         modifier = Modifier.weight(1f)
                     )
                     ActionButton(
                         label = stringResource(R.string.savesync_attention_button_skip),
-                        isSelected = isFocused && selectedAction == AttentionAction.SKIP,
+                        focused = isFocused && selectedAction == AttentionAction.SKIP,
                         onClick = { onActionClick(AttentionAction.SKIP) },
                         modifier = Modifier.weight(1f)
                     )
@@ -733,35 +746,6 @@ private fun ConflictSide(
                 color = LocalArgosyTheme.current.accentInk
             )
         }
-    }
-}
-
-@Composable
-private fun ActionButton(
-    label: String,
-    isSelected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val containerColor = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface
-    val contentColor = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
-    val borderColor = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusSmall))
-            .background(containerColor)
-            .border(width = Dimens.borderMedium, color = borderColor, shape = RoundedCornerShape(Dimens.radiusSmall))
-            .clickableNoFocus(onClick = onClick)
-            .padding(vertical = Dimens.spacingSm, horizontal = Dimens.spacingMd),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.SemiBold,
-            color = contentColor
-        )
     }
 }
 

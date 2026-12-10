@@ -20,7 +20,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Save
-import androidx.compose.material3.CircularProgressIndicator
+import com.nendo.argosy.ui.primitives.BusyIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -435,7 +435,7 @@ internal fun SnapshotLoadMoreCard(isFocused: Boolean, isLoading: Boolean, onClic
         contentAlignment = Alignment.Center
     ) {
         if (isLoading) {
-            CircularProgressIndicator(modifier = Modifier.size(Dimens.iconSm), strokeWidth = Dimens.borderMedium)
+            BusyIndicator(modifier = Modifier.size(Dimens.iconSm))
         } else {
             Text(
                 text = stringResource(R.string.save_channels_card_load_more),

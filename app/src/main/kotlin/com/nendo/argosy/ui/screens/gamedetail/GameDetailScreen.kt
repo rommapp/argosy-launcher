@@ -66,7 +66,7 @@ import com.nendo.argosy.ui.common.rememberFileImageModel
 import com.nendo.argosy.ui.common.stackedScreenshotBackdrop
 import coil.request.ImageRequest
 import com.nendo.argosy.ui.components.FooterHints
-import com.nendo.argosy.ui.components.FooterSpacer
+import com.nendo.argosy.ui.components.NavBarClearanceSpacer
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.SyncOverlay
 import com.nendo.argosy.ui.input.LocalInputDispatcher
@@ -821,7 +821,6 @@ private fun GameDetailContent(
             ) {
                 val canShowPlayOptions = uiState.downloadStatus == GameDownloadStatus.DOWNLOADED &&
                     game.isBuiltInEmulator
-                val prevNextGameHint = stringResource(R.string.gamedetail_footer_prev_next_game)
                 val sectionScrollHint = stringResource(R.string.gamedetail_footer_section_scroll)
                 val playSyncingHint = stringResource(R.string.gamedetail_footer_play_syncing)
                 val playDownloadedHint = stringResource(R.string.gamedetail_footer_play_downloaded)
@@ -867,7 +866,6 @@ private fun GameDetailContent(
                     stringResource(R.string.gamedetail_footer_shortcut_favorite)
                 FooterHints(
                     hints = buildList {
-                        add(InputButton.LB_RB to prevNextGameHint)
                         add(InputButton.RIGHT_STICK_VERTICAL to scrollContentHint)
                         if (focusedItem == MenuItem.Screenshots || focusedItem == MenuItem.Achievements || focusedItem == MenuItem.RelatedGames) {
                             add(InputButton.DPAD_HORIZONTAL to sectionScrollHint)
@@ -931,13 +929,11 @@ private fun GameDetailContent(
                                 else if (uiState.hasSocialAccount) viewModel.togglePrivacy()
                             }
                             InputButton.Y -> viewModel.toggleFavorite()
-                            InputButton.LB -> viewModel.navigateToPreviousGame()
-                            InputButton.RB -> viewModel.navigateToNextGame()
                             else -> {}
                         }
                     }
                 )
-                FooterSpacer()
+                NavBarClearanceSpacer()
             }
         }
 

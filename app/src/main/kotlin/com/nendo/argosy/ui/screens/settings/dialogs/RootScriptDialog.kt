@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
+import com.nendo.argosy.ui.primitives.BusyIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -34,7 +34,7 @@ import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.ModalInputEffect
 import com.nendo.argosy.ui.primitives.ActionButton
-import com.nendo.argosy.ui.primitives.ModalScaffold
+import com.nendo.argosy.ui.primitives.Overlay
 import com.nendo.argosy.ui.screens.settings.RootScriptDialogState
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
@@ -126,7 +126,7 @@ fun RootScriptDialog(
 
     ModalInputEffect(active = true, handler = inputHandler)
 
-    ModalScaffold(
+    Overlay(
         visible = true,
         onDismiss = { if (state !is RootScriptDialogState.Running) onDismiss() },
         maxWidth = Dimens.modalWidthLg
@@ -236,7 +236,7 @@ private fun RunningContent() {
         horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        CircularProgressIndicator(color = theme.accent)
+        BusyIndicator()
         Text(
             text = stringResource(R.string.settings_root_script_dialog_running),
             style = MaterialTheme.typography.titleMedium,

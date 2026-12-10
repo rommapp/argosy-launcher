@@ -38,7 +38,7 @@ import com.nendo.argosy.ui.components.GameCard
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.animateScrollToItemCentered
 import com.nendo.argosy.ui.primitives.ActionButton
-import com.nendo.argosy.ui.primitives.EnumValueControl
+import com.nendo.argosy.ui.primitives.StepperControl
 import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.InputGlyph
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
@@ -400,14 +400,13 @@ fun QuickMenuSectionHeader(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
         ) {
-            EnumValueControl(
-                value = value,
+            StepperControl(
+                display = value,
                 focused = isFocused,
-                onPrev = onPrev,
-                onNext = onNext,
-                onOpen = onOpen,
-                selectedIndex = selectedIndex,
-                optionCount = optionCount
+                onDecrement = onPrev,
+                onIncrement = onNext,
+                numericValue = selectedIndex,
+                modifier = Modifier.clickableNoFocus(onClick = onOpen)
             )
             if (showGlyph) InputGlyph(button = InputButton.X)
         }

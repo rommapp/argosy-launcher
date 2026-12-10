@@ -30,7 +30,7 @@ import com.nendo.argosy.R
 import com.nendo.argosy.domain.model.FolderSpace
 import com.nendo.argosy.ui.components.FocusedScroll
 import com.nendo.argosy.ui.primitives.ArgosyProgressBar
-import com.nendo.argosy.ui.primitives.PanelSectionHeader
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.screens.setup.components.SetupChoiceRow
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
@@ -93,8 +93,10 @@ internal fun FoldersPage(state: SetupUiState, viewModel: SetupViewModel) {
         ) {
             items(listItems, key = { it.key }) { item ->
                 when (item) {
-                    is FolderListItem.Header -> PanelSectionHeader(
-                        title = stringResource(if (item.games) R.string.setup_folders_group_games else R.string.setup_folders_group_covers)
+                    is FolderListItem.Header -> GroupHeader(
+                        title = stringResource(if (item.games) R.string.setup_folders_group_games else R.string.setup_folders_group_covers),
+                        ruled = true,
+                        inset = false
                     )
                     is FolderListItem.Rom -> RomFolderRow(choices, item.kind, focus == SetupTarget.RomFolder(item.kind)) {
                         viewModel.tap(SetupTarget.RomFolder(item.kind))

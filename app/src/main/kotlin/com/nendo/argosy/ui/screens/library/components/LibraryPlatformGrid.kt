@@ -91,7 +91,7 @@ fun LibraryPlatformGrid(
             start = Dimens.spacingMd,
             end = Dimens.spacingMd,
             top = LibraryPlatformGridHeaderHeight,
-            bottom = withNavBarClearance(Dimens.footerClearance)
+            bottom = withNavBarClearance(Dimens.spacingMd)
         ),
         horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm),
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm),

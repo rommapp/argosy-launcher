@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,7 +34,8 @@ import com.nendo.argosy.ui.components.storageComputedLabel
 import com.nendo.argosy.ui.components.storageVolumeColors
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
-import com.nendo.argosy.ui.screens.settings.components.SectionHeader
+import com.nendo.argosy.ui.primitives.BusyIndicator
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.screens.settings.components.SectionPaneLayout
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.theme.Dimens
@@ -215,7 +215,7 @@ fun StorageMediaSection(uiState: SettingsUiState, viewModel: SettingsViewModel) 
             }
 
             StorageMediaItem.LibrariesHeader ->
-                SectionHeader(stringResource(R.string.settings_storage_media_section_libraries))
+                GroupHeader(stringResource(R.string.settings_storage_media_section_libraries))
 
             StorageMediaItem.LibrariesEmpty -> MediaEmptyState(
                 isComputing = snapshot == null ||
@@ -225,7 +225,7 @@ fun StorageMediaSection(uiState: SettingsUiState, viewModel: SettingsViewModel) 
             StorageMediaItem.LocationsHeader -> {
                 Column {
                     Spacer(modifier = Modifier.height(Dimens.spacingMd))
-                    SectionHeader(stringResource(R.string.settings_storage_media_section_locations))
+                    GroupHeader(stringResource(R.string.settings_storage_media_section_locations))
                 }
             }
 
@@ -285,11 +285,7 @@ private fun MediaTotalsHeader(
             }
         }
         if (isWorking) {
-            CircularProgressIndicator(
-                modifier = Modifier.size(Dimens.iconSm),
-                strokeWidth = Dimens.borderMedium,
-                color = theme.textFaint
-            )
+            BusyIndicator(modifier = Modifier.size(Dimens.iconSm), tint = theme.textFaint)
         }
     }
 }

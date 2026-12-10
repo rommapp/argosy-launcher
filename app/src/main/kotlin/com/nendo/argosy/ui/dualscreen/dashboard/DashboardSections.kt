@@ -65,7 +65,7 @@ import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.generated.DimensionTokens
 import com.nendo.argosy.ui.util.touchOnly
-import com.nendo.argosy.ui.util.verticalEdgeFade
+import com.nendo.argosy.ui.util.scrollEdgeFade
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import java.io.File
@@ -94,7 +94,7 @@ private fun StackedSession(content: DashboardContent, showsCover: Boolean) {
         modifier = Modifier
             .fillMaxSize()
             .padding(bottom = content.bottomInset)
-            .verticalEdgeFade(listState, fadeHeight = Dimens.spacingSm + Dimens.spacingXs, top = false),
+            .scrollEdgeFade(listState, length = Dimens.spacingSm + Dimens.spacingXs, start = false),
         contentPadding = PaddingValues(Dimens.spacingLg),
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
     ) {
@@ -140,7 +140,7 @@ internal fun StatesSection(content: DashboardContent, wide: Boolean) {
             modifier = Modifier
                 .weight(1f)
                 .padding(bottom = content.bottomInset)
-                .verticalEdgeFade(gridState, fadeHeight = Dimens.spacingSm + Dimens.spacingXs, top = false)
+                .scrollEdgeFade(gridState, length = Dimens.spacingSm + Dimens.spacingXs, start = false)
         ) {
             items(states, key = { it.slotNumber }) { quickState ->
                 StateTile(
@@ -220,7 +220,7 @@ internal fun TrophiesSection(content: DashboardContent) {
                     emptyTextRes = R.string.ingame_achievements_empty,
                     modifier = Modifier
                         .fillMaxSize()
-                        .verticalEdgeFade(listState, fadeHeight = Dimens.spacingSm + Dimens.spacingXs, top = false),
+                        .scrollEdgeFade(listState, length = Dimens.spacingSm + Dimens.spacingXs, start = false),
                     contentPadding = PaddingValues(
                         start = Dimens.spacingLg,
                         end = Dimens.spacingLg,
@@ -417,20 +417,20 @@ private fun RecentStates(content: DashboardContent) {
 
 @Composable
 private fun SaveButton(content: DashboardContent, modifier: Modifier) {
-    ActionButton(
+    com.nendo.argosy.ui.primitives.ActionButton(
         label = stringResource(R.string.dual_companion_quick_action_save_state),
         primary = true,
         modifier = modifier,
-        onTap = content.actions.onQuickSave
+        onClick = content.actions.onQuickSave
     )
 }
 
 @Composable
 private fun ScreenshotButton(content: DashboardContent, modifier: Modifier) {
-    ActionButton(
+    com.nendo.argosy.ui.primitives.ActionButton(
         label = stringResource(R.string.dual_companion_quick_action_screenshot),
         modifier = modifier,
-        onTap = content.actions.onScreenshot
+        onClick = content.actions.onScreenshot
     )
 }
 
@@ -655,45 +655,6 @@ private fun ProgressBar(fraction: Float, modifier: Modifier = Modifier) {
                 .fillMaxHeight()
                 .clip(RoundedCornerShape(Dimens.radiusPill))
                 .background(ColorTokens.Domain.trophyAmber)
-        )
-    }
-}
-
-@Composable
-private fun ActionButton(
-    label: String,
-    onTap: () -> Unit,
-    modifier: Modifier = Modifier,
-    primary: Boolean = false,
-    enabled: Boolean = true
-) {
-    val theme = LocalArgosyTheme.current
-    val colors = MaterialTheme.colorScheme
-    Box(
-        modifier = modifier
-            .heightIn(min = DimensionTokens.Layout.buttonHeight.dp + Dimens.spacingSm)
-            .clip(RoundedCornerShape(Dimens.radiusContainer))
-            .background(
-                when {
-                    !enabled -> theme.surfaceRaised.copy(alpha = CARD_ALPHA)
-                    primary -> theme.accent
-                    else -> theme.surfaceRaised
-                }
-            )
-            .then(if (enabled) Modifier.touchOnly(onTap) else Modifier),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.SemiBold,
-            color = when {
-                !enabled -> theme.textFaint
-                primary -> colors.onPrimary
-                else -> theme.textPrimary
-            },
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
         )
     }
 }

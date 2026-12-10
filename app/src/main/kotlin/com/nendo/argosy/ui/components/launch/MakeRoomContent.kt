@@ -26,7 +26,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material3.CircularProgressIndicator
+import com.nendo.argosy.ui.primitives.BusyIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -327,10 +327,7 @@ private fun MakeRoomStatus(
                     )
                 }
                 MakeRoomStage.SAVING -> {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(Dimens.iconMd),
-                        color = MaterialTheme.colorScheme.primary
-                    )
+                    BusyIndicator(modifier = Modifier.size(Dimens.iconMd))
                     StatusText(stringResource(R.string.ui_launch_overlay_makeroom_saving))
                 }
                 MakeRoomStage.CLOSED -> {

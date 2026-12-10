@@ -7,10 +7,12 @@ description: Menu system patterns for building settings screens, modals, and pre
 
 Standardized patterns for constructing menus across the Argosy launcher, covering preference item types, input behavior, visibility/disabled handling, footer hints, modals, and section navigation.
 
-> V2 NOTE: `design-handoff/CONTROL-FOUNDATIONS.md` is the design authority and the V2
-> components are SHIPPED: `CyclePreference` renders `EnumValueControl` and opens
-> `EnumPickerModal` on A, `SliderPreference` renders `StepperControl`, and the private
-> `InputButton.hidePriority()` in `FooterHint.kt` implements the V2 shed order. Non-negotiables from the spec:
+> NOTE: the `ui-overhaul` skill is the design authority for rows and controls. Every row sits
+> on one frame (`ArgosyRow` / `rowFrameModifier`, `ui/primitives/RowFrame.kt`). An enum is a
+> sliding pill (`SegmentedControl`) when `enumForm` (`ui/primitives/EnumForm.kt`) says its
+> options fit the width budget, and a value with a down chevron that opens `EnumPickerModal`
+> when they do not. `SliderPreference` renders `StepperControl`, and the private
+> `InputButton.hidePriority()` in `FooterHint.kt` implements the shed order. Non-negotiables:
 > A/Confirm means enter/commit/toggle, NEVER adjust; focus never moves an element
 > (fill/ring/halo/gapped border only); inline affordances are always visible on every row;
 > menu rows are 40dp (52 two-line).
@@ -26,29 +28,28 @@ not an M3 switch.
 | Input | Behavior |
 |-------|----------|
 | A / Tap | Toggle state |
-| LEFT / RIGHT | left=off, right=on (V2) |
+| LEFT / RIGHT | Nothing. The handler returns UNHANDLED so the press is free for navigation |
 
 **Examples:** Haptic feedback, sync toggles, screen dimmer
 
 ---
 
-### 2. Enum (CyclePreference)
-One control, two access paths (V2).
+### 2. Enum (CyclePreference, SegmentedPreference)
+One setting, one of two forms, chosen by width (`enumForm`): an option costs its character
+count plus 3 and never less than 7, and a pill's options total 40 or less in a wide host and
+30 or less in a narrow one (the quick panel, 4:3).
 
-| Input | Behavior |
-|-------|----------|
-| A / Tap value | OPEN full option list as a modal - A never adjusts |
-| LEFT / RIGHT / Tap triangle | Cycle one option (wrap behavior configurable per item) |
+| Form | Input | Behavior |
+|------|-------|----------|
+| Sliding pill | LEFT / RIGHT / Tap segment | Move the selection one option; A does nothing |
+| List | A / Tap | OPEN the full option list as a modal - A never adjusts |
 
-**Visual (V2):** small FILLED triangles `< value >` that rhyme with the d-pad glyphs, never
-text chevrons. Tint accent on focus; pressed direction flashes.
+The cycling form with a triangle on either side of the value is dropped. Do not build it.
 
-**Wrap Configuration:** `CyclePreference` takes no wrap parameter. Wrap is decided by the
-section's own input handler when it cycles the value.
-
-**Shipped:** `CyclePreference` (`ui/components/PreferenceItem.kt`) renders
-`EnumValueControl` (`ui/primitives/Controls.kt`) inline and opens `EnumPickerModal`
-(`ui/components/EnumPickerModal.kt`) on A/Tap.
+**Shipped:** `CyclePreference` and `SegmentedPreference` (`ui/components/PreferenceItem.kt`)
+both render through `enumForm`: `SegmentedControl` (`ui/primitives/Controls.kt`) for the pill,
+`RowValue` with a down chevron plus `EnumPickerModal` (`ui/components/EnumPickerModal.kt`) for
+the list. A `pickerRequestToken` bump opens the list from the gamepad; the pill ignores it.
 
 **Examples:** Theme mode, controller layout, border style
 
@@ -395,11 +396,8 @@ what is NOT obvious from the focused control.
   non-obvious bound buttons (X/Y, triggers).
 - A / B / d-pad / Back are LOW priority: alone they never justify a bar. If they are the only
   candidates, show no bar (it collapses by sliding below the edge, never blanks).
-- One app-root bottom bar (singleton). No modal or drawer owns its own footer.
-  **Exception:** a modal may render its hints inline when it sits above an overlay that
-  covers the root footer bar, because the root bar is not visible there. Pass
-  `inlineFooterHints = true` with `footerHints` to `Modal`. A modal the root bar is still
-  visible under keeps its hints in the root bar.
+- One app-root bottom bar (singleton). A modal draws the `footerHints` it is given inside its
+  own panel through `HintCluster`, with A, B and d-pad hints left out.
 
 ### Space-Constrained Filtering (Auto-Hide Order, V2)
 Shed the OBVIOUS guides first; never drop a non-obvious hint to keep an obvious one:
@@ -484,19 +482,20 @@ val hints = buildList {
 
 ### Modal Types
 
-| Component | Purpose | Overlay Alpha |
-|-----------|---------|---------------|
-| `Modal` | Standard modal (supports `inlineFooterHints` + `footerHints`) | 0.7 dark / 0.5 light |
-| `CenteredModal` | Center-aligned content | 0.7 dark / 0.5 light |
-| `NestedModal` | Secondary modal on top | 0.5 dark / 0.35 light |
-| `ModalScaffold` (`ui/primitives/ModalScaffold.kt`) | V2 scrim + GlassPanel shell; pure visuals, captures no input | 0.55 black |
-| `ArgosyConfirmModalHost` (`ui/primitives/ConfirmModal.kt`) | V2 confirm modal host; pushes onto the modal input stack in the composition that opens it | - |
+| Component | Purpose |
+|-----------|---------|
+| `Overlay` (`ui/primitives/Overlay.kt`) | The one overlay container. `OverlayTier.List` is a centred modal, `Rich` a drawer on the end edge (full screen when it wants more than 40 percent of the width), `Takeover` full screen. Marks modal presence, captures no input |
+| `OverlayPanel` (same file) | The overlay surface alone (dark glass, container radius), for a card or a popup that animates itself |
+| `OverlayBackdrop` (same file) | The dim and tap-outside layer alone, for a popup that animates itself |
+| `Modal` (`ui/components/Modal.kt`) | The one modal chrome on `Overlay`: title, subtitle, content, action row, `footerHints`. `centered = true` centres the content and draws A and B hints as buttons |
+| `ArgosyConfirmModalHost` (`ui/primitives/ConfirmModal.kt`) | Confirm modal host on `Modal`; pushes onto the modal input stack in the composition that opens it |
 
-The alphas above are the Solid material. Scrims come from `materialScrim()` / `materialDim()`
-(`ui/components/FrostedSurface.kt`), which lighten them by `surfaceMaterial.translucentScrimRatio`
-when Theme > Surfaces > Material is Translucent or Glass. Panel, row, focus, header and chrome
-fills come from `Modifier.surfaceMaterial(role, shape)` or `materialColor(role)`; never write
-`background(colorScheme.surface)` or `accent.copy(alpha).compositeOver(surface)` for a new surface.
+Every figure is in `components.overlay` in `tokens.json`. The panel is glass on every Material
+setting: `color.domain.overlayPanel` at `panelFillAlpha` over the blurred backdrop. It falls back
+to `panelUnblurredFillAlpha` where the device cannot blur or no backdrop is recorded, and paints
+opaque when it opens over another modal. The dim (`dimAlpha`) is drawn beside the panel and not
+under it. Row, focus, header and chrome fills still come from `Modifier.surfaceMaterial(role, shape)`
+or `materialColor(role)`; never write `background(colorScheme.surface)` for a new surface.
 
 ### Current Input-Routing Infrastructure (settings)
 
@@ -515,7 +514,7 @@ fills come from `Modifier.surfaceMaterial(role, shape)` or `materialColor(role)`
   shared handler `SettingsInputHandler` installs for every section in its `lightHandler`
   loop. A section that only needs
   standard up/down/confirm needs NO new handler file - add it to that list instead.
-- `ModalScaffold` is visuals only; pair it with one of the capture mechanisms from the
+- `Overlay` and `Modal` are visuals only; pair them with one of the capture mechanisms from the
   code-quality skill (modal input capture rules).
 
 ### Modal State Pattern
@@ -576,11 +575,12 @@ if (showOuterModal) {
     }
 }
 if (showNestedModal) {
-    NestedModal(title = stringResource(R.string.my_nested_title), onDismiss = { dismissNested() }) {
+    Modal(title = stringResource(R.string.my_nested_title), onDismiss = { dismissNested() }) {
         NestedContent()
     }
 }
 ```
+The second `Modal` detects the one beneath it, paints opaque and uses the lighter dim.
 
 ### Modal Input Summary
 
@@ -769,11 +769,11 @@ press for it is wired in `SettingsConfirmRouter`.
 | `ui/components/ExpandablePreference.kt` | ExpandablePreference |
 | `ui/components/EnumPickerModal.kt` | Full-list picker opened by CyclePreference on A |
 | `ui/components/FooterHint.kt` | Footer hint system (InputButton, FooterBar, filterHintsByWidth) |
-| `ui/components/Modal.kt` | Modal, CenteredModal, NestedModal |
+| `ui/components/Modal.kt` | Modal (the one modal chrome) |
 | `ui/components/SectionScroll.kt` | FocusedScroll, SectionFocusedScroll |
 | `ui/primitives/Controls.kt` | EnumValueControl, StepperControl (V2 inline affordances) |
 | `ui/primitives/ConfirmModal.kt` | ArgosyConfirmModalHost |
-| `ui/primitives/ModalScaffold.kt` | V2 modal shell (visuals only) |
+| `ui/primitives/Overlay.kt` | Overlay, OverlayPanel, OverlayBackdrop (visuals only) |
 | `ui/primitives/Focus.kt` | FocusIndicators presets, argosyFocusIndicators |
 | `ui/screens/settings/menu/SettingsLayout.kt` | Layout manager |
 | `ui/screens/settings/components/SectionPaneLayout.kt` | Section render shell (split-pane / sticky-header list) |

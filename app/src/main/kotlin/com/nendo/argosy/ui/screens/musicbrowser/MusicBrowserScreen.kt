@@ -22,7 +22,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.GraphicEq
@@ -32,7 +31,8 @@ import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.MusicOff
-import androidx.compose.material3.CircularProgressIndicator
+import com.nendo.argosy.ui.primitives.ArgosyTextField
+import com.nendo.argosy.ui.primitives.BusyIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -78,7 +78,7 @@ import com.nendo.argosy.ui.common.rememberFileImageModel
 import com.nendo.argosy.ui.components.FocusedScroll
 import com.nendo.argosy.ui.components.FooterHints
 import com.nendo.argosy.ui.components.InputButton
-import com.nendo.argosy.ui.components.ModalBackdrop
+import com.nendo.argosy.ui.primitives.Overlay
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.ModalInputEffect
@@ -257,12 +257,15 @@ fun MusicBrowserScreen(
                 onBack = onDismiss
             )
 
-            MusicSearchField(
-                query = uiState.searchQuery,
-                isSearchFocused = uiState.focusedIndex == -1,
+            ArgosyTextField(
+                value = uiState.searchQuery,
+                onValueChange = { viewModel.updateSearch(it) },
+                modifier = Modifier.padding(horizontal = Dimens.spacingLg, vertical = Dimens.spacingXs),
+                focused = uiState.focusedIndex == -1,
+                placeholder = stringResource(R.string.media_music_search_placeholder),
+                leadingIcon = Icons.Default.Search,
                 focusRequester = focusRequester,
-                onQueryChange = { viewModel.updateSearch(it) },
-                onTap = { viewModel.focusSearch() }
+                onFocusChanged = { if (it.isFocused) viewModel.focusSearch() }
             )
 
             MusicFilterChips(
@@ -302,7 +305,7 @@ fun MusicBrowserScreen(
                             start = Dimens.spacingLg,
                             end = Dimens.spacingLg,
                             top = Dimens.spacingSm,
-                            bottom = Dimens.footerClearance
+                            bottom = Dimens.spacingMd
                         ),
                         verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
                     ) {
@@ -357,7 +360,7 @@ fun MusicBrowserScreen(
                                         .padding(Dimens.spacingMd),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    CircularProgressIndicator(modifier = Modifier.size(Dimens.iconMd))
+                                    BusyIndicator(modifier = Modifier.size(Dimens.iconMd))
                                 }
                             }
                         }
@@ -380,18 +383,12 @@ fun MusicBrowserScreen(
         val hints = if (uiState.facetPicker != null || uiState.isUnsupported || uiState.isOffline) {
             emptyList()
         } else {
-            val filtersLabel = stringResource(R.string.media_music_footer_filters)
-            val gameLabel = stringResource(R.string.media_music_footer_game)
             val stopLabel = stringResource(R.string.media_music_footer_stop)
             val previewLabel = stringResource(R.string.media_music_footer_preview)
             val assignLabel = stringResource(R.string.media_music_footer_assign)
             val removeLabel = stringResource(R.string.media_music_footer_remove)
             val addLabel = stringResource(R.string.media_music_footer_add)
             buildList {
-                add(InputButton.LB to filtersLabel)
-                if (uiState.groups.size > 1) {
-                    add(InputButton.LT_RT to gameLabel)
-                }
                 if (focusedTrack != null) {
                     val previewing = uiState.previewingId == focusedTrack.romFileId
                     add(InputButton.X to if (previewing) stopLabel else previewLabel)
@@ -413,8 +410,6 @@ fun MusicBrowserScreen(
                     InputButton.A -> inputHandler.onConfirm()
                     InputButton.B -> inputHandler.onBack()
                     InputButton.X -> inputHandler.onContextMenu()
-                    InputButton.LB -> inputHandler.onPrevSection()
-                    InputButton.LT_RT -> inputHandler.onNextTrigger()
                     else -> {}
                 }
             }
@@ -472,61 +467,6 @@ private fun MusicBrowserHeader(
                 style = MaterialTheme.typography.labelLarge,
                 color = LocalArgosyTheme.current.accentInk,
                 modifier = Modifier.padding(horizontal = Dimens.spacingMd)
-            )
-        }
-    }
-}
-
-@Composable
-private fun MusicSearchField(
-    query: String,
-    isSearchFocused: Boolean,
-    focusRequester: FocusRequester,
-    onQueryChange: (String) -> Unit,
-    onTap: () -> Unit
-) {
-    val focusAccent = LocalArgosyTheme.current.accent
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = Dimens.spacingLg, vertical = Dimens.spacingXs)
-            .clip(RoundedCornerShape(Dimens.radiusControl))
-            .background(
-                if (isSearchFocused) focusAccent.copy(alpha = 0.15f).compositeOver(MaterialTheme.colorScheme.surfaceVariant)
-                else MaterialTheme.colorScheme.surfaceVariant
-            )
-            .clickableNoFocus(onClick = onTap)
-            .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            Icons.Default.Search,
-            contentDescription = null,
-            tint = if (isSearchFocused) LocalArgosyTheme.current.accentInk
-            else MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(Dimens.iconSm)
-        )
-        Spacer(modifier = Modifier.width(Dimens.spacingSm))
-        Box(modifier = Modifier.weight(1f)) {
-            if (query.isEmpty()) {
-                Text(
-                    text = stringResource(R.string.media_music_search_placeholder),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                )
-            }
-            BasicTextField(
-                value = query,
-                onValueChange = onQueryChange,
-                textStyle = TextStyle(
-                    color = MaterialTheme.colorScheme.onSurface,
-                    fontSize = MaterialTheme.typography.bodyLarge.fontSize
-                ),
-                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                singleLine = true,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .focusRequester(focusRequester)
             )
         }
     }
@@ -705,10 +645,7 @@ private fun MusicTrackRow(
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (isDownloading) {
-            CircularProgressIndicator(
-                modifier = Modifier.size(Dimens.iconMd),
-                strokeWidth = Dimens.borderMedium
-            )
+            BusyIndicator(modifier = Modifier.size(Dimens.iconMd))
         } else {
             Icon(
                 imageVector = if (isPreviewing) Icons.Default.GraphicEq else Icons.Outlined.MusicNote,
@@ -778,7 +715,7 @@ private fun MusicTrackRow(
 @Composable
 private fun MusicBrowserLoading() {
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        CircularProgressIndicator()
+        BusyIndicator()
     }
 }
 
@@ -841,23 +778,15 @@ private fun FacetPickerPopup(
     onDismiss: () -> Unit
 ) {
     val listState = rememberLazyListState()
-    val isDarkTheme = LocalArgosyTheme.current.isDark
-    val overlayColor = if (isDarkTheme) Color.Black.copy(alpha = 0.7f) else Color.White.copy(alpha = 0.5f)
     val focusAccent = LocalArgosyTheme.current.accent
     val focusedContent = LocalArgosyTheme.current.focusLabel
 
     FocusedScroll(listState = listState, focusedIndex = picker.focusIndex)
 
-    ModalBackdrop(color = overlayColor, onDismiss = onDismiss) {
-        val maxModalHeight = maxHeight * 0.85f
-
+    Overlay(onDismiss = onDismiss) {
         Column(
             modifier = Modifier
                 .width(Dimens.modalWidthLg)
-                .heightIn(max = maxModalHeight)
-                .clip(RoundedCornerShape(Dimens.radiusContainer))
-                .background(MaterialTheme.colorScheme.surface)
-                .clickableNoFocus(enabled = false) {}
                 .padding(Dimens.spacingLg),
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
         ) {
@@ -874,7 +803,7 @@ private fun FacetPickerPopup(
                         .padding(Dimens.spacingXl),
                     contentAlignment = Alignment.Center
                 ) {
-                    CircularProgressIndicator()
+                    BusyIndicator()
                 }
             } else {
                 LazyColumn(

@@ -11,36 +11,20 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class InterfaceCompactFooterLayoutTest {
+class InterfaceRowLayoutTest {
 
     private val layoutState = InterfaceLayoutState(display = DisplayState())
 
     @Test
-    fun `compact footer row sits directly after ui scale`() {
-        assertEquals(
-            InterfaceItem.ALL.indexOf(InterfaceItem.UiScale) + 1,
-            InterfaceItem.ALL.indexOf(InterfaceItem.CompactFooter)
-        )
-    }
-
-    @Test
-    fun `compact footer row is focusable and reachable at its focus index`() {
-        assertTrue(InterfaceItem.CompactFooter.isFocusable)
-        val index = interfaceFocusIndexOf(InterfaceItem.CompactFooter, layoutState)
-        assertEquals(interfaceFocusIndexOf(InterfaceItem.UiScale, layoutState) + 1, index)
-        assertEquals(InterfaceItem.CompactFooter, interfaceItemAtFocusIndex(index, layoutState))
-    }
-
-    @Test
-    fun `the rows after compact footer keep their order behind it`() {
-        val compactIndex = interfaceFocusIndexOf(InterfaceItem.CompactFooter, layoutState)
+    fun `the screen rows keep their declared order after ui scale`() {
+        val scaleIndex = interfaceFocusIndexOf(InterfaceItem.UiScale, layoutState)
         val laterRows = listOf(
             InterfaceItem.HomeScreen,
             InterfaceItem.LibraryView,
             InterfaceItem.BoxArt
         ).map { interfaceFocusIndexOf(it, layoutState) }
 
-        assertTrue("all sit after compact footer", laterRows.all { it > compactIndex })
+        assertTrue("all sit after ui scale", laterRows.all { it > scaleIndex })
         assertEquals("and in the order they are declared", laterRows.sorted(), laterRows)
     }
 
@@ -121,9 +105,9 @@ class InterfaceCompactFooterLayoutTest {
     }
 
     @Test
-    fun `the system bar rows follow compact footer in the general group`() {
+    fun `the system bar rows follow ui scale in the general group`() {
         val order = listOf(
-            InterfaceItem.CompactFooter,
+            InterfaceItem.UiScale,
             InterfaceItem.HideSystemNavigationBar,
             InterfaceItem.HideSystemStatusBar,
             InterfaceItem.ControllerGrip
@@ -132,8 +116,8 @@ class InterfaceCompactFooterLayoutTest {
         assertEquals(order.first() + 1, order[1])
         assertEquals(order[1] + 1, order[2])
         assertEquals(order[2] + 1, order[3])
-        assertEquals(InterfaceItem.CompactFooter.section, InterfaceItem.HideSystemNavigationBar.section)
-        assertEquals(InterfaceItem.CompactFooter.section, InterfaceItem.HideSystemStatusBar.section)
+        assertEquals(InterfaceItem.UiScale.section, InterfaceItem.HideSystemNavigationBar.section)
+        assertEquals(InterfaceItem.UiScale.section, InterfaceItem.HideSystemStatusBar.section)
     }
 
     @Test

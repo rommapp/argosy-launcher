@@ -130,7 +130,7 @@ fun FilePickerModal(
         ) {
             Column(
                 modifier = Modifier
-                    .heightIn(max = screenHeight - (Dimens.footerHeight + Dimens.spacingLg) * 2)
+                    .heightIn(max = screenHeight - Dimens.spacingLg * 2)
                     .padding(Dimens.spacingLg)
             ) {
                 Text(
@@ -220,10 +220,6 @@ fun FilePickerModal(
                         if (hasFolders) {
                             InputButton.DPAD_HORIZONTAL to
                                 stringResource(R.string.gamedetail_file_picker_footer_fold)
-                        } else null,
-                        if (hasFolders) {
-                            InputButton.LB_RB to
-                                stringResource(R.string.gamedetail_file_picker_footer_jump_group)
                         } else null,
                         InputButton.X to stringResource(R.string.gamedetail_file_picker_footer_confirm)
                     )

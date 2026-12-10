@@ -27,11 +27,11 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.CircularProgressIndicator
+import com.nendo.argosy.ui.primitives.ArgosyTextField
+import com.nendo.argosy.ui.primitives.BusyIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -78,7 +78,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.components.FooterHints
-import com.nendo.argosy.ui.components.FooterSpacer
+import com.nendo.argosy.ui.components.NavBarClearanceSpacer
 import com.nendo.argosy.ui.components.GameCard
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.RecentSearchesList
@@ -95,8 +95,6 @@ import com.nendo.argosy.ui.util.clickableNoFocus
 private const val SEARCH_SLOT_OWNER = "search"
 
 private const val FOCUS_TINT_ALPHA = 0.15f
-
-private const val PLACEHOLDER_ALPHA = 0.6f
 
 private const val ROW_TILE_FOCUS_SCALE = 1f
 
@@ -231,18 +229,7 @@ fun SearchScreen(
             }
         }
 
-        SearchFooter(
-            resultCount = uiState.resultCount,
-            showGroupJump = uiState.hasBothKinds && !uiState.dualScreen,
-            onHintClick = { button ->
-                when (button) {
-                    InputButton.A -> { activeHandler.onConfirm() }
-                    InputButton.B -> { activeHandler.onBack() }
-                    InputButton.LB_RB -> { viewModel.toggleGroup() }
-                    else -> Unit
-                }
-            }
-        )
+        SearchFooter(resultCount = uiState.resultCount)
     }
 }
 
@@ -308,7 +295,6 @@ private fun SearchHeader(
     onFieldFocused: () -> Unit,
     onTap: () -> Unit
 ) {
-    val fieldShape = RoundedCornerShape(Dimens.radiusContainer)
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -317,73 +303,24 @@ private fun SearchHeader(
         verticalAlignment = Alignment.CenterVertically
     ) {
         ControllerKeyboardTapTarget(onTap = onTap, modifier = Modifier.weight(1f)) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .then(
-                        if (isFocused) {
-                            Modifier.border(Dimens.borderMedium, MaterialTheme.colorScheme.primary, fieldShape)
-                        } else {
-                            Modifier
-                        }
-                    )
-                    .background(
-                        if (isFocused) {
-                            LocalArgosyTheme.current.accent.copy(alpha = FOCUS_TINT_ALPHA)
-                                .compositeOver(MaterialTheme.colorScheme.surfaceVariant)
-                        } else {
-                            MaterialTheme.colorScheme.surfaceVariant
-                        },
-                        fieldShape
-                    )
-                    .padding(horizontal = Dimens.spacingMd, vertical = Dimens.radiusContainer),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    Icons.Default.Search,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(Dimens.iconSm)
-                )
-                Spacer(modifier = Modifier.width(Dimens.radiusContainer))
-
-                Box(modifier = Modifier.weight(1f)) {
-                    if (query.isEmpty()) {
-                        Text(
-                            text = if (mediaSearchable) {
-                                stringResource(R.string.library_search_placeholder_games_and_media)
-                            } else {
-                                stringResource(R.string.library_search_placeholder_games)
-                            },
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                .copy(alpha = PLACEHOLDER_ALPHA)
-                        )
-                    }
-                    BasicTextField(
-                        value = query,
-                        onValueChange = onQueryChange,
-                        textStyle = TextStyle(
-                            color = MaterialTheme.colorScheme.onSurface,
-                            fontSize = MaterialTheme.typography.bodyLarge.fontSize
-                        ),
-                        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                        singleLine = true,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .focusRequester(focusRequester)
-                            .onFocusChanged { if (it.isFocused) onFieldFocused() }
-                    )
-                }
-
-                if (isSearching) {
-                    Spacer(modifier = Modifier.width(Dimens.radiusContainer))
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(Dimens.iconSm),
-                        strokeWidth = Dimens.borderMedium
-                    )
-                }
-            }
+            ArgosyTextField(
+                value = query,
+                onValueChange = onQueryChange,
+                focused = isFocused,
+                placeholder = if (mediaSearchable) {
+                    stringResource(R.string.library_search_placeholder_games_and_media)
+                } else {
+                    stringResource(R.string.library_search_placeholder_games)
+                },
+                leadingIcon = Icons.Default.Search,
+                trailing = if (isSearching) {
+                    { BusyIndicator(modifier = Modifier.size(Dimens.iconSm)) }
+                } else {
+                    null
+                },
+                focusRequester = focusRequester,
+                onFocusChanged = { if (it.isFocused) onFieldFocused() }
+            )
         }
     }
 }
@@ -732,29 +669,14 @@ private fun LoadingState() {
             .padding(Dimens.spacingXl),
         contentAlignment = Alignment.Center
     ) {
-        CircularProgressIndicator()
+        BusyIndicator()
     }
 }
 
 @Composable
-private fun SearchFooter(
-    resultCount: Int,
-    showGroupJump: Boolean,
-    onHintClick: ((InputButton) -> Unit)? = null
-) {
-    val groupJumpHint = stringResource(R.string.library_search_hint_group_jump)
-    val selectHint = stringResource(R.string.library_search_hint_select)
-    val backHint = stringResource(R.string.library_search_hint_back)
-    val hints = remember(showGroupJump, groupJumpHint, selectHint, backHint) {
-        buildList {
-            if (showGroupJump) add(InputButton.LB_RB to groupJumpHint)
-            add(InputButton.A to selectHint)
-            add(InputButton.B to backHint)
-        }
-    }
+private fun SearchFooter(resultCount: Int) {
     FooterHints(
-        hints = hints,
-        onHintClick = onHintClick,
+        hints = emptyList(),
         trailingContent = if (resultCount > 0) {
             {
                 Text(
@@ -771,7 +693,7 @@ private fun SearchFooter(
             null
         }
     )
-    FooterSpacer()
+    NavBarClearanceSpacer()
 }
 
 private const val WEIGHT_FILL = 1f

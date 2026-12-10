@@ -39,10 +39,10 @@ import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material.icons.filled.Usb
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.CircularProgressIndicator
+import com.nendo.argosy.ui.primitives.ArgosyTextField
+import com.nendo.argosy.ui.primitives.BusyIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -76,7 +76,7 @@ import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.ui.common.rememberStorageAccessRequest
 import androidx.compose.runtime.CompositionLocalProvider
 import com.nendo.argosy.ui.components.FooterHints
-import com.nendo.argosy.ui.components.FooterSpacer
+import com.nendo.argosy.ui.components.NavBarClearanceSpacer
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.LocalFrostedBackdrop
 import com.nendo.argosy.ui.components.Modal
@@ -313,7 +313,6 @@ private fun FileBrowserPermissionFooter(
             InputButton.A to stringResource(R.string.ui_file_browser_permission_footer_grant),
             InputButton.B to stringResource(R.string.ui_file_browser_permission_footer_back)
         ),
-        forced = true,
         onHintClick = { button ->
             when (button) {
                 InputButton.A -> onGrant()
@@ -322,7 +321,7 @@ private fun FileBrowserPermissionFooter(
             }
         }
     )
-    FooterSpacer()
+    NavBarClearanceSpacer()
 }
 
 @Composable
@@ -579,10 +578,7 @@ private fun FilePaneContent(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(Dimens.iconLg),
-                    color = MaterialTheme.colorScheme.primary
-                )
+                BusyIndicator(modifier = Modifier.size(Dimens.iconLg))
             }
         }
         errorRes != null -> {
@@ -626,7 +622,7 @@ private fun FilePaneContent(
                     start = Dimens.spacingSm,
                     end = Dimens.spacingSm,
                     top = Dimens.spacingSm,
-                    bottom = Dimens.footerClearance
+                    bottom = Dimens.spacingMd
                 )
             ) {
                 itemsIndexed(entries, key = { _, e -> e.path }) { index, entry ->
@@ -762,8 +758,8 @@ private fun FileBrowserFooter(
         if (FileBrowserAction.USE_FOLDER in actions) add(InputButton.X to useFolderHint)
     }
 
-    FooterHints(hints = hints, forced = true, onHintClick = onHint)
-    FooterSpacer()
+    FooterHints(hints = hints, onHintClick = onHint)
+    NavBarClearanceSpacer()
 }
 
 private const val FOLDER_ROW_FIELD = 0
@@ -872,7 +868,6 @@ private fun CreateFolderDialog(
     }
     ModalInputEffect(active = true, handler = inputHandler)
 
-    val fieldShape = RoundedCornerShape(Dimens.radiusControl)
     Modal(
         title = stringResource(R.string.ui_file_browser_new_folder_title),
         onDismiss = onDismiss
@@ -881,27 +876,19 @@ private fun CreateFolderDialog(
             onTap = reopenKeyboard,
             modifier = Modifier.fillMaxWidth()
         ) {
-            OutlinedTextField(
+            ArgosyTextField(
                 value = folderName,
                 onValueChange = onFolderNameChange,
-                label = { Text(stringResource(R.string.ui_file_browser_new_folder_field_label)) },
-                singleLine = true,
+                focused = focusRow == FOLDER_ROW_FIELD,
+                label = stringResource(R.string.ui_file_browser_new_folder_field_label),
                 isError = errorRes != null,
-                shape = fieldShape,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { if (canCreate) onConfirm() }),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .focusRequester(focusRequester)
-                    .onFocusChanged {
-                        systemKeyboardActive = it.isFocused
-                        if (it.isFocused) keyboardDismissed = true
-                    }
-                    .then(
-                        if (focusRow == FOLDER_ROW_FIELD) {
-                            Modifier.background(theme.accent.copy(alpha = 0.15f), fieldShape)
-                        } else Modifier
-                    )
+                focusRequester = focusRequester,
+                onFocusChanged = {
+                    systemKeyboardActive = it.isFocused
+                    if (it.isFocused) keyboardDismissed = true
+                }
             )
         }
         if (errorRes != null) {

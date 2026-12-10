@@ -5,7 +5,6 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -30,12 +28,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.InputGlyph
+import com.nendo.argosy.ui.primitives.actionButtonLabelColor
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import kotlinx.coroutines.delay
 
@@ -177,13 +178,8 @@ fun HoldToConfirmButton(
     )
 
     val tint = theme.statusCritical
-    val shape = RoundedCornerShape(ComponentDefaults.HoldButton.radius.dp)
-    val contentAlpha = if (enabled) 1f else 0.4f
-    val labelColor = when {
-        !enabled -> theme.textPrimary.copy(alpha = contentAlpha)
-        isFocused || held -> tint
-        else -> theme.textPrimary
-    }
+    val shape = RoundedCornerShape(Dimens.radiusControl)
+    val labelColor = actionButtonLabelColor(focused = isFocused, enabled = enabled, destructive = true)
 
     Box(
         modifier = modifier
@@ -196,12 +192,6 @@ fun HoldToConfirmButton(
                 shape = shape
             )
             .clip(shape)
-            .background(theme.surfaceOverlay)
-            .border(
-                width = Dimens.borderThin,
-                color = if (isFocused && enabled) tint else theme.hairlineLow,
-                shape = shape
-            )
             .pointerInput(enabled) {
                 detectTapGestures(
                     onPress = {
@@ -228,20 +218,16 @@ fun HoldToConfirmButton(
         }
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs),
-            modifier = Modifier.padding(horizontal = Dimens.spacingMd)
+            horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm),
+            modifier = Modifier.padding(horizontal = Dimens.buttonPaddingH)
         ) {
-            InputGlyph(
-                button = InputButton.A,
-                size = Dimens.iconSm,
-                tint = labelColor.copy(alpha = 0.7f * contentAlpha)
-            )
             Text(
                 text = label,
-                style = MaterialTheme.typography.titleSmall,
+                style = LocalArgosyType.current.body.copy(fontWeight = FontWeight.Bold),
                 color = labelColor,
                 maxLines = 1
             )
+            InputGlyph(button = InputButton.A, size = Dimens.iconSm, tint = labelColor)
         }
     }
 }

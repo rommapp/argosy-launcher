@@ -25,7 +25,7 @@ import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.components.NavidromeConfigForm
 import com.nendo.argosy.ui.screens.settings.components.NavidromeSignInForm
-import com.nendo.argosy.ui.screens.settings.components.SectionHeader
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.screens.settings.components.SectionPaneLayout
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.screens.settings.search.SearchableSetting
@@ -154,7 +154,7 @@ private fun NavidromeContent(uiState: SettingsUiState, viewModel: SettingsViewMo
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
     ) { item ->
         when (item) {
-            is NavidromeItem.Header -> SectionHeader(stringResource(item.titleRes))
+            is NavidromeItem.Header -> GroupHeader(stringResource(item.titleRes))
 
             is NavidromeItem.MusicServer -> NavigationPreference(
                 icon = Icons.Default.Dns,

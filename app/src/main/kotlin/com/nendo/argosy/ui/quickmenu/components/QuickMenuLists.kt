@@ -67,7 +67,6 @@ import com.nendo.argosy.util.formatRelativeTimeShort
 private const val FOCUSED_TILE_Z = 1f
 private const val RESTING_TILE_Z = 0f
 private const val HERO_ASPECT = 16f / 10f
-private const val FLAT_TILE_SCALE = 1f
 
 @Composable
 fun MostPlayedList(
@@ -353,7 +352,6 @@ fun QuickMenuCoverGrid(
                         game = game.toCard(hideFavoriteMark),
                         isFocused = tileFocused,
                         modifier = Modifier.fillMaxWidth().aspectRatio(aspectRatio),
-                        focusScale = FLAT_TILE_SCALE,
                         downloadIndicator = indicator,
                         showDownloadedIndicator = false,
                         alphaOverride = if (dimmed) ComponentDefaults.QuickMenu.dimmedTileAlpha else null

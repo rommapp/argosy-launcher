@@ -766,9 +766,9 @@ private fun routePlayTimeConfirm(vm: SettingsViewModel, state: SettingsUiState):
         return InputResult.handled(SoundType.TOGGLE)
     }
     when (focused) {
-        PlayTimeItem.PlatformsTile -> vm.navigateToPlayTimePlatforms()
-        PlayTimeItem.DevicesTile -> vm.navigateToPlayTimeDevices()
-        PlayTimeItem.MosaicCard, PlayTimeItem.GamesTile -> vm.navigateToPlayTimeGames()
+        PlayTimeItem.PlatformsCard -> vm.navigateToPlayTimePlatforms()
+        PlayTimeItem.DevicesCard -> vm.navigateToPlayTimeDevices()
+        PlayTimeItem.MosaicCard -> vm.navigateToPlayTimeGames()
         PlayTimeItem.LastMonthRecap -> {
             vm.openLastMonthRecap()
             return InputResult.handled(SoundType.OPEN_MODAL)
@@ -795,7 +795,7 @@ private fun routeStorageGamesConfirm(vm: SettingsViewModel, state: SettingsUiSta
         }
         is StorageGamesItem.PlatformRow -> vm.openStoragePlatformGames(item.usage.platformId)
         StorageGamesItem.LocalOnly -> vm.openStorageLocalOnlyGames()
-        is StorageGamesItem.PlatformsHeader -> vm.toggleGamesSortMode()
+        is StorageGamesItem.TotalsHeader -> vm.toggleGamesSortMode()
         else -> {}
     }
     return InputResult.HANDLED
@@ -1502,7 +1502,6 @@ private fun routeDismissTopOverlay(vm: SettingsViewModel): Boolean {
         state.controls.shortcutCaptureTarget != null -> { vm.cancelShortcutCapture(); true }
         state.controls.systemComboCaptureTarget != null -> { vm.cancelSystemComboCapture(); true }
         state.controls.showNavRingModal -> { vm.backNavRing(); true }
-        vm.shaderChainManager.shaderStack.isReordering -> { vm.cancelShaderLift(); true }
         state.accounts.pairing.active -> { vm.cancelAddAccount(); true }
         state.accounts.switchInProgress -> true
         state.clientCert.passwordEntry != null -> { vm.closeClientCertPassword(); true }

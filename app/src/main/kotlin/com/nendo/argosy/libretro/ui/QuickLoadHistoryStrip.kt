@@ -13,8 +13,8 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
@@ -121,7 +121,7 @@ private fun QuickLoadHistoryThumb(
         } else {
             Text(
                 text = stringResource(R.string.ingame_quickload_preview_no_screenshot),
-                style = MaterialTheme.typography.labelSmall,
+                style = LocalArgosyType.current.caption,
                 color = Color.White.copy(alpha = PLACEHOLDER_TEXT_ALPHA),
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(Dimens.spacingXs)
@@ -130,7 +130,7 @@ private fun QuickLoadHistoryThumb(
         if (slot.timestamp != null) {
             Text(
                 text = formatSaveTimestamp(LocalContext.current, slot.timestamp),
-                style = MaterialTheme.typography.labelSmall,
+                style = LocalArgosyType.current.caption,
                 color = Color.White,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

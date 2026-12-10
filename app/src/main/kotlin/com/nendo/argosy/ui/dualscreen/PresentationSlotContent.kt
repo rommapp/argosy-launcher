@@ -487,16 +487,13 @@ private fun PresentationDock(
             manager.appMenuRowsFor(manager.focusableDisplays())
         }
         var pinned by remember(packageName) { mutableStateOf(false) }
-        var hidden by remember(packageName) { mutableStateOf(false) }
         LaunchedEffect(packageName) {
             pinned = manager.isAppPinned(packageName)
-            hidden = manager.isAppHidden(packageName)
         }
         com.nendo.argosy.ui.components.AppLaunchMenu(
             appLabel = manager.appLabel(packageName),
             rows = rows,
             focusIndex = -1,
-            isAppHidden = hidden,
             isOnSecondaryHome = pinned,
             onSelect = { index ->
                 val row = rows.getOrNull(index)

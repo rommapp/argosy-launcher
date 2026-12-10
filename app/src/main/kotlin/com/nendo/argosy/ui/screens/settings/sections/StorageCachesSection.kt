@@ -2,21 +2,39 @@ package com.nendo.argosy.ui.screens.settings.sections
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.Sync
+import androidx.compose.material3.Text
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
+import com.nendo.argosy.ui.theme.LocalUiScale
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
+import com.nendo.argosy.ui.util.scrollEdgeFade
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
+import com.nendo.argosy.ui.components.FocusedScroll
+import com.nendo.argosy.ui.components.LocalNavBarOverlayInset
+import com.nendo.argosy.ui.screens.settings.components.LocalSettingsTouchFocus
+import com.nendo.argosy.ui.screens.settings.components.settingsRowItems
 import com.nendo.argosy.data.storage.StorageCategory
 import com.nendo.argosy.data.storage.StorageSnapshot
 import com.nendo.argosy.ui.components.ActionPreference
@@ -61,6 +79,8 @@ internal sealed class StorageCachesItem(
     val visibleWhen: (StorageCachesLayoutState) -> Boolean = { true }
 ) {
     val isFocusable: Boolean get() = this is SearchableSetting
+
+    data object TotalsHead : StorageCachesItem("cachesTotals", GROUP_CACHING)
 
     class Header(key: String, section: String, val titleRes: Int) : StorageCachesItem(key, section)
 
@@ -128,10 +148,11 @@ internal sealed class StorageCachesItem(
 
         val ALL: List<StorageCachesItem>
             get() = listOf(
+                TotalsHead,
                 Header("cachingHeader", GROUP_CACHING, R.string.settings_caches_section_caching),
                 StateCacheToggle, ScreenshotsToggle, BoxArtToggle, SaveCacheLimit,
                 SectionSpacer("clearableSpacer", GROUP_CLEARABLE),
-                Header("clearableHeader", GROUP_CLEARABLE, R.string.settings_caches_section_clearable),
+                Header("clearableHeader", GROUP_CLEARABLE, R.string.settings_caches_section_can_be_cleared),
                 PendingUploads, SaveCacheClear, StateCacheClear, PathCacheClear,
                 ImageCacheClear, RomExtractionClear, RomStagingClear, SfxCacheClear,
                 EmulatorApksClear, MiscDownloadsClear, ShadersCatalogClear, FramesClear,
@@ -165,7 +186,7 @@ internal val storageCachesLayout = SettingsLayout<StorageCachesItem, StorageCach
     sectionTitleRes = {
         when (it) {
             GROUP_CACHING -> R.string.settings_caches_section_caching
-            GROUP_CLEARABLE -> R.string.settings_caches_section_clearable
+            GROUP_CLEARABLE -> R.string.settings_caches_section_can_be_cleared
             GROUP_KEPT -> R.string.settings_caches_section_kept
             else -> null
         }
@@ -188,6 +209,59 @@ internal fun storageCachesMaxFocusIndex(info: StorageCachesLayoutInfo): Int =
 
 internal fun storageCachesSections(info: StorageCachesLayoutInfo) =
     info.layout.buildSections(info.state)
+
+internal enum class StorageCachesColumn { KEPT, CLEARABLE }
+
+internal fun storageCachesColumnOf(item: StorageCachesItem): StorageCachesColumn =
+    if (item.section == GROUP_CLEARABLE) StorageCachesColumn.CLEARABLE else StorageCachesColumn.KEPT
+
+internal fun storageCachesColumnItems(
+    info: StorageCachesLayoutInfo,
+    column: StorageCachesColumn
+): List<StorageCachesItem> =
+    info.layout.visibleItems(info.state)
+        .filter { it !is StorageCachesItem.TotalsHead && storageCachesColumnOf(it) == column }
+        .dropWhile { it is StorageCachesItem.SectionSpacer }
+
+internal fun storageCachesColumnFocusIndices(info: StorageCachesLayoutInfo, column: StorageCachesColumn): List<Int> =
+    info.layout.focusableItems(info.state)
+        .withIndex()
+        .filter { storageCachesColumnOf(it.value) == column }
+        .map { it.index }
+
+internal fun storageCachesColumnStep(
+    info: StorageCachesLayoutInfo,
+    focusedIndex: Int,
+    step: (position: Int, lastPosition: Int) -> Int
+): Int? {
+    val item = storageCachesItemAtFocusIndex(focusedIndex, info) ?: return null
+    val indices = storageCachesColumnFocusIndices(info, storageCachesColumnOf(item))
+    val position = indices.indexOf(focusedIndex)
+    if (position < 0) return null
+    return indices[step(position, indices.lastIndex).coerceIn(0, indices.lastIndex)]
+}
+
+internal fun storageCachesCrossTarget(
+    info: StorageCachesLayoutInfo,
+    focusedIndex: Int,
+    toward: StorageCachesColumn
+): Int? {
+    val item = storageCachesItemAtFocusIndex(focusedIndex, info) ?: return null
+    val from = storageCachesColumnOf(item)
+    if (from == toward) return null
+    val position = storageCachesColumnFocusIndices(info, from).indexOf(focusedIndex)
+    val target = storageCachesColumnFocusIndices(info, toward)
+    if (position < 0 || target.isEmpty()) return null
+    return target[position.coerceAtMost(target.lastIndex)]
+}
+
+internal fun storageCachesColumnAnchor(
+    info: StorageCachesLayoutInfo,
+    column: StorageCachesColumn,
+    focusedIndex: Int
+): Int = storageCachesCrossTarget(info, focusedIndex, column)
+    ?: focusedIndex.takeIf { storageCachesItemAtFocusIndex(it, info)?.let(::storageCachesColumnOf) == column }
+    ?: -1
 
 private fun categoryBytes(snapshot: StorageSnapshot?, category: StorageCategory): Long =
     snapshot?.categories?.get(category)?.bytes ?: 0L
@@ -216,19 +290,25 @@ fun StorageCachesSection(uiState: SettingsUiState, viewModel: SettingsViewModel)
 
     fun isBusy(target: CachesClearTarget): Boolean = target in caches.busyClears
 
-    SectionPaneLayout(
-        items = visibleItems,
-        sections = sections,
-        focusedIndex = uiState.focusedIndex,
-        focusToListIndex = { storageCachesLayout.focusToListIndex(it, layoutState) },
-        itemKey = { it.key },
-        isNavItem = { it is StorageCachesItem.SectionSpacer },
-        isHeader = { it is StorageCachesItem.Header },
-        onSectionTap = { viewModel.setFocusIndex(it.focusStartIndex) },
-        modifier = Modifier.fillMaxSize().padding(Dimens.spacingMd),
-        verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
-    ) { item ->
+    val twoColumns = LocalUiScale.current.aspectRatioClass.isWide
+    LaunchedEffect(twoColumns) { viewModel.storageCachesDelegate.setTwoColumns(twoColumns) }
+
+    val itemContent: @Composable (StorageCachesItem) -> Unit = { item ->
         when (item) {
+            StorageCachesItem.TotalsHead -> {
+                val files = cachesGroupFileCount(snapshot)
+                Text(
+                    text = listOf(
+                        pluralStringResource(R.plurals.settings_storage_caches_tile_count, files, files),
+                        formatBytes(cachesGroupBytes(snapshot))
+                    ).joinToString(STORAGE_FACT_SEPARATOR),
+                    style = LocalArgosyType.current.fact,
+                    color = LocalArgosyTheme.current.textSecondary,
+                    maxLines = 1,
+                    modifier = Modifier.padding(horizontal = Dimens.spacingSm)
+                )
+            }
+
             is StorageCachesItem.Header -> GroupHeader(stringResource(item.titleRes), ruled = true)
 
             is StorageCachesItem.SectionSpacer -> Spacer(modifier = Modifier.height(Dimens.spacingMd))
@@ -510,6 +590,82 @@ fun StorageCachesSection(uiState: SettingsUiState, viewModel: SettingsViewModel)
             )
         }
     }
+
+    if (!twoColumns) {
+        SectionPaneLayout(
+            items = visibleItems,
+            sections = sections,
+            focusedIndex = uiState.focusedIndex,
+            focusToListIndex = { storageCachesLayout.focusToListIndex(it, layoutState) },
+            itemKey = { it.key },
+            isNavItem = { it is StorageCachesItem.SectionSpacer },
+            isHeader = { it is StorageCachesItem.Header },
+            onSectionTap = { viewModel.setFocusIndex(it.focusStartIndex) },
+            modifier = Modifier.fillMaxSize().padding(Dimens.spacingMd),
+            verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm),
+            itemContent = itemContent
+        )
+        return
+    }
+
+    val info = remember(layoutState) { StorageCachesLayoutInfo(storageCachesLayout, layoutState) }
+    Column(
+        modifier = Modifier.fillMaxSize().padding(Dimens.spacingMd),
+        verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
+    ) {
+        itemContent(StorageCachesItem.TotalsHead)
+        Row(
+            modifier = Modifier.fillMaxWidth().weight(1f),
+            horizontalArrangement = Arrangement.spacedBy(Dimens.spacingLg)
+        ) {
+            StorageCachesColumn.entries.forEach { column ->
+                CachesColumn(
+                    column = column,
+                    info = info,
+                    focusedIndex = uiState.focusedIndex,
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    itemContent = itemContent
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun CachesColumn(
+    column: StorageCachesColumn,
+    info: StorageCachesLayoutInfo,
+    focusedIndex: Int,
+    modifier: Modifier = Modifier,
+    itemContent: @Composable (StorageCachesItem) -> Unit
+) {
+    val items = remember(info, column) { storageCachesColumnItems(info, column) }
+    val anchor = storageCachesColumnAnchor(info, column, focusedIndex)
+    val anchorListIndex = remember(items, anchor, info) {
+        items.indexOf(storageCachesItemAtFocusIndex(anchor, info))
+    }
+    val frame = ComponentDefaults.SettingsFrame
+    val bottomInset = LocalNavBarOverlayInset.current
+    val listState = rememberLazyListState()
+    FocusedScroll(
+        listState = listState,
+        focusedIndex = anchorListIndex,
+        isTouchMode = LocalSettingsTouchFocus.current.isTouchMode
+    )
+    LazyColumn(
+        state = listState,
+        modifier = modifier.scrollEdgeFade(listState, length = frame.fadeBottomDp.dp),
+        contentPadding = PaddingValues(bottom = bottomInset + frame.contentBottomDp.dp),
+        verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
+    ) {
+        settingsRowItems(
+            items = items,
+            key = { it.key },
+            focusIndexOf = { if (it.isFocusable) info.layout.focusIndexOf(it, info.state) else -1 }
+        ) { item ->
+            itemContent(item)
+        }
+    }
 }
 
 @Composable
@@ -544,17 +700,31 @@ private fun CacheClearRow(
     onClear: () -> Unit,
     isDanger: Boolean = false
 ) {
-    ActionPreference(
-        title = title,
-        subtitle = subtitle,
-        isFocused = isFocused,
-        isDangerous = isDanger,
-        isEnabled = isEnabled,
-        trailingText = size,
-        trailingButtonLabel = stringResource(R.string.settings_caches_clear_button),
-        trailingButtonIcon = Icons.Default.DeleteSweep,
+    ArgosyRow(
+        focused = isFocused,
+        enabled = isEnabled,
+        critical = isDanger,
+        restFill = true,
+        minHeight = Dimens.settingsItemMinHeight,
         onClick = onClear
-    )
+    ) {
+        RowText(
+            label = title,
+            supporting = subtitle,
+            focused = isFocused,
+            critical = isDanger,
+            supportingStyle = LocalArgosyType.current.fact,
+            modifier = Modifier.weight(1f)
+        )
+        if (size != null) RowValue(text = size, focused = isFocused)
+        StorageTrashChip(
+            focused = isFocused,
+            danger = isDanger,
+            description = stringResource(R.string.settings_caches_clear_button),
+            onClick = onClear,
+            enabled = isEnabled
+        )
+    }
 }
 
 @Composable

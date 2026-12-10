@@ -71,4 +71,16 @@
     <string name="syncmonitor_pane_on_device">On this device</string>
     <string name="syncmonitor_pane_with_saves">With saves</string>
     <string name="syncmonitor_pane_added">Added</string>
+    <string name="syncmonitor_verdict_up_to_date">Up to date</string>
+    <string name="syncmonitor_verdict_syncing_word">Syncing</string>
+    <string name="syncmonitor_verdict_waiting">Waiting</string>
+    <string name="syncmonitor_header_facts">%1$,d games · %2$,d platforms</string>
+    <string name="syncmonitor_header_facts_synced">Synced %1$s · %2$,d games · %3$,d platforms</string>
+    <string name="syncmonitor_header_progress">%1$s · %2$d of %3$d platforms</string>
+    <string name="syncmonitor_row_done">Done</string>
+    <string name="syncmonitor_row_progress">%1$,d of %2$,d games</string>
+    <string name="syncmonitor_action_sync_now">Sync Now</string>
+    <string name="syncmonitor_pane_background">Continues in the background</string>
+    <string name="syncmonitor_detail_close">Close</string>
+    <string name="syncmonitor_pane_added_value">%1$,d games</string>
 </resources>

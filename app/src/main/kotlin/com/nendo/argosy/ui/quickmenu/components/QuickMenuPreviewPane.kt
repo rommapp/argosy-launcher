@@ -10,9 +10,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,8 +22,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,21 +31,18 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.common.rememberFileImageModel
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.PlayArrow
-import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.quickmenu.PLAY_STRIP_MIN_WEEKS
 import com.nendo.argosy.ui.quickmenu.QuickMenuOrb
 import com.nendo.argosy.ui.quickmenu.QuickMenuPreview
 import com.nendo.argosy.ui.quickmenu.SaveStatusUi
 import com.nendo.argosy.ui.quickmenu.SaveSyncState
+import com.nendo.argosy.ui.screens.home.BAND_FACT_SEPARATOR
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.Motion
@@ -84,12 +82,15 @@ fun QuickMenuPreviewPane(
         label = "quickMenuPreview"
     ) { shown ->
         val screenshot = shown.extras?.screenshotPath?.takeIf { shown.section == QuickMenuOrb.RECENT }
-        Box(modifier = Modifier.fillMaxSize()) {
-            QuickMenuBackdrop(
-                path = shown.game.backdropPath,
-                isScreenshot = shown.game.backdropIsScreenshotOrArt,
-                modifier = Modifier.fillMaxSize()
-            )
+        val surface = if (large) Modifier else Modifier.background(LocalArgosyTheme.current.surfaceRaised)
+        Box(modifier = Modifier.fillMaxSize().then(surface)) {
+            if (large) {
+                QuickMenuBackdrop(
+                    path = shown.game.backdropPath,
+                    isScreenshot = shown.game.backdropIsScreenshotOrArt,
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
             BoxWithConstraints(
                 modifier = Modifier
                     .fillMaxSize()
@@ -97,18 +98,8 @@ fun QuickMenuPreviewPane(
                     .padding(if (large) Dimens.spacingXl else Dimens.spacingLg)
             ) {
                 val sideWidth = maxWidth * QuickMenuTokens.previewCoverWidthRatio
-                Row(
-                    modifier = Modifier.fillMaxSize(),
-                    horizontalArrangement = Arrangement.spacedBy(Dimens.spacingLg),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    PreviewDetails(
-                        preview = shown,
-                        large = large,
-                        onPrimary = onPrimary,
-                        showPrimaryButton = showPrimaryButton,
-                        modifier = Modifier.weight(1f)
-                    )
+                val tap = if (large) Modifier.clickableNoFocus(onClick = onPrimary) else Modifier
+                val art: @Composable () -> Unit = {
                     if (screenshot != null) {
                         AsyncImage(
                             model = rememberFileImageModel(screenshot),
@@ -118,7 +109,7 @@ fun QuickMenuPreviewPane(
                                 .width(sideWidth * 2)
                                 .aspectRatio(SCREENSHOT_ASPECT)
                                 .clip(RoundedCornerShape(Dimens.radiusContainer))
-                                .clickableNoFocus(onClick = onPrimary)
+                                .then(tap)
                         )
                     } else {
                         QuickMenuCover(
@@ -127,8 +118,35 @@ fun QuickMenuPreviewPane(
                             modifier = Modifier
                                 .width(sideWidth)
                                 .aspectRatio(RandomTokens.coverAspectRatio)
-                                .clickableNoFocus(onClick = onPrimary)
+                                .then(tap)
                         )
+                    }
+                }
+                if (large) {
+                    Row(
+                        modifier = Modifier.fillMaxSize(),
+                        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingLg),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
+                        ) {
+                            PreviewHeading(preview = shown, large = true)
+                            SectionBody(preview = shown, large = true)
+                        }
+                        art()
+                    }
+                } else {
+                    Column(
+                        modifier = Modifier.fillMaxSize(),
+                        verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
+                    ) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingLg)) {
+                            PreviewHeading(preview = shown, large = false, modifier = Modifier.weight(1f))
+                            art()
+                        }
+                        SectionBody(preview = shown, large = false)
                     }
                 }
             }
@@ -138,92 +156,50 @@ fun QuickMenuPreviewPane(
 
 private const val SCREENSHOT_ASPECT = 4f / 3f
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun PreviewDetails(
-    preview: QuickMenuPreview,
-    large: Boolean,
-    onPrimary: () -> Unit,
-    showPrimaryButton: Boolean,
-    modifier: Modifier = Modifier
-) {
+private fun PreviewHeading(preview: QuickMenuPreview, large: Boolean, modifier: Modifier = Modifier) {
     val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     val game = preview.game
-    val titleStyle: TextStyle = if (large) MaterialTheme.typography.displaySmall else MaterialTheme.typography.headlineSmall
-    val metaLine = listOfNotNull(game.year?.toString(), game.genre).joinToString(" | ")
+    val state = stringResource(
+        when {
+            preview.isRunning -> R.string.ui_quick_menu_recent_running_chip
+            game.isDownloaded -> R.string.ui_quick_menu_preview_installed
+            else -> R.string.ui_quick_menu_preview_not_downloaded
+        }
+    )
+    val removed = if (preview.isRemoved) {
+        stringResource(
+            if (preview.section == QuickMenuOrb.FAVORITES) R.string.ui_quick_menu_favorites_removed
+            else R.string.ui_quick_menu_top_new_dismissed
+        )
+    } else {
+        null
+    }
+    val facts = listOfNotNull(
+        game.platformName ?: stringResource(R.string.ui_quick_menu_row_platform_unknown),
+        game.year?.toString(),
+        game.genre,
+        game.rating?.let { stringResource(R.string.ui_quick_menu_preview_rating, it.toInt()) },
+        state,
+        removed
+    ).joinToString(BAND_FACT_SEPARATOR)
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {
         Text(
-            text = eyebrowText(preview),
-            style = MaterialTheme.typography.labelMedium,
+            text = facts,
+            style = type.fact,
             color = theme.textSecondary,
-            maxLines = 1
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
         )
         Text(
             text = game.title,
-            style = titleStyle,
+            style = if (large) type.hero else type.screenTitle,
             color = theme.textPrimary,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis
         )
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm),
-            verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
-        ) {
-            QuickMenuChip(
-                text = game.platformName ?: stringResource(R.string.ui_quick_menu_row_platform_unknown),
-                tone = ChipTone.ACCENT
-            )
-            when {
-                preview.isRunning -> QuickMenuChip(stringResource(R.string.ui_quick_menu_recent_running_chip), ChipTone.RUNNING)
-                game.isDownloaded -> QuickMenuChip(stringResource(R.string.ui_quick_menu_preview_installed), ChipTone.SUCCESS)
-                else -> QuickMenuChip(stringResource(R.string.ui_quick_menu_preview_not_downloaded))
-            }
-            if (preview.isRemoved) {
-                QuickMenuChip(
-                    text = stringResource(
-                        if (preview.section == QuickMenuOrb.FAVORITES) R.string.ui_quick_menu_favorites_removed
-                        else R.string.ui_quick_menu_top_new_dismissed
-                    )
-                )
-            }
-        }
-        val rating = game.rating
-        if (metaLine.isNotEmpty() || rating != null) {
-            Text(
-                text = listOfNotNull(
-                    metaLine.takeIf { it.isNotEmpty() },
-                    rating?.let { stringResource(R.string.ui_quick_menu_preview_rating, it.toInt()) }
-                ).joinToString(" | "),
-                style = MaterialTheme.typography.bodyMedium,
-                color = theme.textSecondary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-        SectionBody(preview = preview, large = large)
-        if (showPrimaryButton) {
-            ActionButton(
-                label = stringResource(
-                    if (preview.isRunning) R.string.ui_quick_menu_recent_action_resume
-                    else R.string.ui_quick_menu_recent_action_play
-                ),
-                onClick = onPrimary,
-                icon = Icons.Default.PlayArrow,
-                primary = true
-            )
-        }
     }
-}
-
-@Composable
-private fun eyebrowText(preview: QuickMenuPreview): String = when (preview.section) {
-    QuickMenuOrb.RANDOM -> stringResource(R.string.ui_quick_menu_random_eyebrow)
-    QuickMenuOrb.MOST_PLAYED -> preview.rank?.let { stringResource(R.string.ui_quick_menu_most_played_eyebrow, it) }
-        ?: stringResource(R.string.ui_quick_menu_orb_most_played)
-    QuickMenuOrb.TOP_UNPLAYED -> stringResource(R.string.ui_quick_menu_top_new_eyebrow)
-    QuickMenuOrb.RECENT -> stringResource(R.string.ui_quick_menu_recent_eyebrow)
-    QuickMenuOrb.FAVORITES -> stringResource(R.string.ui_quick_menu_orb_favorites)
-    QuickMenuOrb.SEARCH -> stringResource(R.string.ui_quick_menu_orb_search)
 }
 
 @Composable
@@ -236,14 +212,18 @@ private fun SectionBody(preview: QuickMenuPreview, large: Boolean) {
             game.description?.let {
                 Text(
                     text = it,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = LocalArgosyType.current.body,
                     color = theme.textPrimary,
                     maxLines = if (large) RandomTokens.descriptionMaxLines else 2,
                     overflow = TextOverflow.Ellipsis
                 )
             }
             if (preview.section == QuickMenuOrb.TOP_UNPLAYED) {
-                QuickMenuChip(text = topNewReasonText(preview.reason), tone = ChipTone.ACCENT)
+                Text(
+                    text = topNewReasonText(preview.reason),
+                    style = LocalArgosyType.current.fact,
+                    color = theme.textSecondary
+                )
             }
         }
         QuickMenuOrb.MOST_PLAYED -> {
@@ -270,7 +250,7 @@ private fun SectionBody(preview: QuickMenuPreview, large: Boolean) {
                             busiestStart.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)),
                             formatPlayTime(context, stats.weeklyMinutes[busiestIndex].toInt())
                         ),
-                        style = MaterialTheme.typography.labelSmall,
+                        style = LocalArgosyType.current.fact,
                         color = theme.textSecondary
                     )
                 }
@@ -280,7 +260,7 @@ private fun SectionBody(preview: QuickMenuPreview, large: Boolean) {
             game.lastPlayed?.let { lastPlayed ->
                 Text(
                     text = stringResource(R.string.ui_quick_menu_recent_last_played, formatRelativeTime(context, lastPlayed)),
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = LocalArgosyType.current.body,
                     color = theme.textSecondary
                 )
             }
@@ -307,15 +287,34 @@ private fun PlayStats(
     val context = LocalContext.current
     val total = totalMinutes.takeIf { it > 0 }
     if (total == null && lastPlayed == null) {
-        QuickMenuChip(text = stringResource(R.string.ui_quick_menu_preview_never_played))
+        Text(
+            text = stringResource(R.string.ui_quick_menu_preview_never_played),
+            style = LocalArgosyType.current.fact,
+            color = LocalArgosyTheme.current.textSecondary
+        )
         return
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXl)) {
-        total?.let { StatBlock(value = formatPlayTime(context, it.toInt()), label = totalLabel) }
-        sessionCount?.takeIf { it > 0 }?.let {
-            StatBlock(value = it.toString(), label = stringResource(R.string.ui_quick_menu_preview_sessions))
+    val blocks = listOfNotNull(
+        total?.let { formatPlayTime(context, it.toInt()) to totalLabel },
+        sessionCount?.takeIf { it > 0 }?.let { it.toString() to stringResource(R.string.ui_quick_menu_preview_sessions) },
+        lastPlayed?.let { formatRelativeTime(context, it) to lastPlayedLabel }
+    )
+    Row(
+        modifier = Modifier.height(IntrinsicSize.Min),
+        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingLg),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        blocks.forEachIndexed { index, (value, label) ->
+            if (index > 0) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxHeight()
+                        .width(Dimens.borderThin)
+                        .background(LocalArgosyTheme.current.hairlineHigh)
+                )
+            }
+            StatBlock(value = value, label = label)
         }
-        lastPlayed?.let { StatBlock(value = formatRelativeTime(context, it), label = lastPlayedLabel) }
     }
 }
 
@@ -341,7 +340,7 @@ private fun SaveStatusLine(status: SaveStatusUi) {
         )
         Text(
             text = stringResource(textRes, savedAt),
-            style = MaterialTheme.typography.bodyMedium,
+            style = LocalArgosyType.current.body,
             color = theme.textPrimary
         )
     }

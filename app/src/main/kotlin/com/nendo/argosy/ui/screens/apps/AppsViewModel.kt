@@ -166,7 +166,7 @@ class AppsViewModel @Inject constructor(
                 .mapNotNull { it.packageName }
                 .toSet()
 
-            val listed = allApps.filter { app -> !app.isSystemApp || app.packageName in visibleSystemApps }
+            val listed = allApps.filter { app -> AppListFilter.isListed(app, visibleSystemApps) }
             val (games, others) = AppListFilter.ordered(listed, prefs.appOrder).partition { app ->
                 isInGamesGroup(app.packageName, app.declaresGameCategory, prefs.gameApps, prefs.nonGameApps)
             }
@@ -326,7 +326,7 @@ class AppsViewModel @Inject constructor(
                     _events.emit(AppsEvent.RequestUninstall(app.packageName))
                 }
             }
-            AppContextMenuItem.TOGGLE_VISIBILITY, AppContextMenuItem.REORDER -> Unit
+            AppContextMenuItem.REORDER -> Unit
         }
         dismissContextMenu()
     }

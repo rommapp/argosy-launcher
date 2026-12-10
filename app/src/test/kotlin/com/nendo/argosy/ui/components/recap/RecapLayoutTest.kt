@@ -1,5 +1,6 @@
 package com.nendo.argosy.ui.components.recap
 
+import androidx.compose.ui.graphics.Color
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -54,6 +55,44 @@ class RecapLayoutTest {
     fun `a body scroll stops at either end`() {
         assertEquals(1000, RecapLayout.bodyScrollTarget(from = 950, direction = 1, steps = 1, stepPx = 150f, maxValue = 1000))
         assertEquals(0, RecapLayout.bodyScrollTarget(from = 50, direction = -1, steps = 1, stepPx = 150f, maxValue = 1000))
+    }
+
+    @Test
+    fun `at 16 by 9 the two top lists split the card evenly`() {
+        assertEquals(0.5f, RecapLayout.topGamesShare(narrow = false, narrowShare = 0.46f), 0f)
+    }
+
+    @Test
+    fun `at 4 by 3 top games gives width to the unlock rows and neither list collapses`() {
+        assertEquals(0.46f, RecapLayout.topGamesShare(narrow = true, narrowShare = 0.46f), 0f)
+        assertEquals(0.25f, RecapLayout.topGamesShare(narrow = true, narrowShare = 0f), 0f)
+        assertEquals(0.75f, RecapLayout.topGamesShare(narrow = true, narrowShare = 1f), 0f)
+    }
+
+    @Test
+    fun `an award line colours its kind wherever the language puts it`() {
+        val line = recapAwardsLine(
+            listOf(
+                RecapAwardLine(text = "Mastered Metroid Fusion", kind = "Mastered", color = Color.Red),
+                RecapAwardLine(text = "Metroid Fusion: Beaten", kind = "Beaten", color = Color.Blue)
+            ),
+            separator = " | "
+        )
+
+        assertEquals("Mastered Metroid Fusion | Metroid Fusion: Beaten", line.text)
+        assertEquals(listOf(0 to 8, 42 to 48), line.spanStyles.map { it.start to it.end })
+        assertEquals(listOf(Color.Red, Color.Blue), line.spanStyles.map { it.item.color })
+    }
+
+    @Test
+    fun `an award whose kind is not in its text is written plain`() {
+        val line = recapAwardsLine(
+            listOf(RecapAwardLine(text = "Metroid Fusion", kind = "Mastered", color = Color.Red)),
+            separator = " | "
+        )
+
+        assertEquals("Metroid Fusion", line.text)
+        assertTrue(line.spanStyles.isEmpty())
     }
 
     @Test

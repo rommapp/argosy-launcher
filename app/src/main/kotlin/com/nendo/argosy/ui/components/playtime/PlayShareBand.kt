@@ -5,13 +5,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -19,21 +19,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
-import com.nendo.argosy.ui.components.PlatformIconAssets
-import com.nendo.argosy.ui.components.SegmentedMeterBar
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 
 /**
- * One segment of a proportional band and its legend row. [platformSlug] fetches the platform
- * glyph when the app has one; [badge] is a pill after the name.
+ * One segment of a proportional band and its row beneath it. [detail] is a fact after the name,
+ * such as the last-played date that tells two devices of one name apart.
  */
 data class ShareSegment(
     val label: String,
@@ -41,94 +37,97 @@ data class ShareSegment(
     val color: Color,
     val valueLabel: String,
     val shareLabel: String,
-    val platformSlug: String? = null,
-    val badge: String? = null
+    val detail: String? = null
 )
 
 /**
- * A slim proportional band with surface gaps between segments and a legend beneath it. Legend
- * text stays in text ink; the swatch beside it carries the identity.
+ * A proportional band with a gap between segments and one row per segment beneath it. Row text
+ * stays in text ink; the dot beside it carries the identity.
  */
 @Composable
 fun PlayShareBand(
-    title: String?,
     segments: List<ShareSegment>,
     modifier: Modifier = Modifier
 ) {
-    val theme = LocalArgosyTheme.current
-    val total = remember(segments) { segments.sumOf { it.valueMs } }
-    val fills = remember(segments) { segments.map { it.color to it.valueMs } }
-    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {
-        if (title != null) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.labelMedium,
-                color = theme.textSecondary,
-                maxLines = 1
-            )
+    val chart = ComponentDefaults.PlayTimeChart
+    val drawn = remember(segments) { segments.filter { it.valueMs > 0L } }
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(chart.figureGap.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(chart.shareBandHeight.dp)
+                .clip(RoundedCornerShape(Dimens.radiusSmall)),
+            horizontalArrangement = Arrangement.spacedBy(chart.shareBandGap.dp)
+        ) {
+            drawn.forEach { segment ->
+                Box(
+                    modifier = Modifier
+                        .weight(segment.valueMs.toFloat())
+                        .fillMaxHeight()
+                        .background(segment.color)
+                )
+            }
         }
-        SegmentedMeterBar(
-            totalBytes = total,
-            segments = fills,
-            trackColor = MaterialTheme.colorScheme.surfaceVariant
-        )
-        Column(verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)) {
-            segments.forEach { segment -> ShareLegendRow(segment) }
+        Column {
+            segments.forEach { segment -> ShareRow(segment) }
         }
     }
 }
 
 @Composable
-private fun ShareLegendRow(segment: ShareSegment) {
+private fun ShareRow(segment: ShareSegment) {
     val theme = LocalArgosyTheme.current
-    val context = LocalContext.current
-    val swatch = ComponentDefaults.PlayTimeChart.legendSwatch.dp
-    val glyph = segment.platformSlug?.let { slug ->
-        remember(slug) { PlatformIconAssets.resolveAssetUri(context, slug) }
-    }
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {
-        Box(modifier = Modifier.size(swatch).clip(CircleShape).background(segment.color))
-        if (glyph != null) {
-            AsyncImage(
-                model = glyph,
-                contentDescription = null,
-                contentScale = ContentScale.Fit,
-                modifier = Modifier.size(Dimens.iconSm)
-            )
-        }
-        Text(
-            text = segment.label,
-            style = MaterialTheme.typography.bodyMedium,
-            color = theme.textPrimary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f)
-        )
-        if (segment.badge != null) {
+    val type = LocalArgosyType.current
+    val chart = ComponentDefaults.PlayTimeChart
+    Row(
+        modifier = Modifier.fillMaxWidth().height(chart.shareRowHeight.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(chart.shareRowGap.dp)
+    ) {
+        Box(modifier = Modifier.size(chart.legendSwatch.dp).clip(CircleShape).background(segment.color))
+        Row(
+            modifier = Modifier.weight(1f),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(chart.shareRowGap.dp)
+        ) {
             Text(
-                text = segment.badge,
-                style = MaterialTheme.typography.labelSmall,
+                text = segment.label,
+                style = type.body,
                 color = theme.textPrimary,
                 maxLines = 1,
-                modifier = Modifier
-                    .clip(RoundedCornerShape(Dimens.radiusPill))
-                    .background(theme.surfaceRaised)
-                    .padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingXs)
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false)
             )
+            if (segment.detail != null) {
+                Text(
+                    text = segment.detail,
+                    style = type.fact,
+                    color = theme.textFaint,
+                    maxLines = 1
+                )
+            }
         }
         Text(
             text = segment.valueLabel,
-            style = MaterialTheme.typography.bodyMedium,
+            style = type.body.copy(
+                fontFamily = type.fact.fontFamily,
+                fontFeatureSettings = type.fact.fontFeatureSettings
+            ),
             color = theme.textPrimary,
-            maxLines = 1
+            maxLines = 1,
+            textAlign = TextAlign.End,
+            modifier = Modifier.width(chart.shareValueWidth.dp)
         )
         Text(
             text = segment.shareLabel,
-            style = MaterialTheme.typography.bodySmall,
-            color = theme.textSecondary,
+            style = type.fact,
+            color = theme.textFaint,
             maxLines = 1,
             textAlign = TextAlign.End,
-            modifier = Modifier.width(ComponentDefaults.PlayTimeChart.legendShareWidth.dp)
+            modifier = Modifier.width(chart.legendShareWidth.dp)
         )
     }
 }

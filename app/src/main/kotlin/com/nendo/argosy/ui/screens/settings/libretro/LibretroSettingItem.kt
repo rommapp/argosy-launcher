@@ -11,6 +11,14 @@ import com.nendo.argosy.ui.components.CyclePreference
 import com.nendo.argosy.ui.components.NavigationPreference
 import com.nendo.argosy.ui.components.SegmentedPreference
 import com.nendo.argosy.ui.components.SwitchPreference
+import com.nendo.argosy.ui.primitives.EnumForm
+import com.nendo.argosy.ui.primitives.enumForm
+
+/**
+ * Opens an enum's option list in the host: title, option labels, selected index, and the
+ * callback for the picked index. A host that cannot show the shared picker supplies one.
+ */
+typealias LibretroEnumListOpener = (String, List<String>, Int, (Int) -> Unit) -> Unit
 
 @Composable
 fun LibretroSettingItem(
@@ -21,7 +29,8 @@ fun LibretroSettingItem(
     enablePicker: Boolean = true,
     pickerRequestToken: Int = 0,
     inSession: Boolean = false,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onOpenList: LibretroEnumListOpener? = null
 ) {
     val displayValue = accessor.getDisplayValue(setting)
     val hasOverride = accessor.hasOverride(setting)
@@ -67,31 +76,56 @@ fun LibretroSettingItem(
     } else if (setting.isSegmented) {
         val cycleType = setting.type as LibretroSettingDef.SettingType.Cycle
         val current = cycleType.options.indexOf(accessor.getValue(setting))
+        val title = stringResource(setting.title)
+        val labels = cycleType.labels.map { stringResource(it) }
+        val select: (Int) -> Unit = { index -> accessor.cycle(setting, index - current.coerceAtLeast(0)) }
+        if (onOpenList != null && enumForm(labels) == EnumForm.List) {
+            CyclePreference(
+                title = title,
+                subtitle = subtitle,
+                value = labels.getOrNull(current).orEmpty(),
+                isFocused = isFocused,
+                showResetButton = isPerPlatform && hasOverride && isFocused,
+                onClick = { onOpenList(title, labels, current.coerceAtLeast(0), select) },
+                onReset = { accessor.reset(setting) }
+            )
+            return
+        }
         SegmentedPreference(
-            title = stringResource(setting.title),
+            title = title,
             subtitle = subtitle,
-            options = cycleType.labels.map { stringResource(it) },
+            options = labels,
             selectedIndex = current,
             isFocused = isFocused,
-            onSelect = { index -> accessor.cycle(setting, index - current.coerceAtLeast(0)) },
+            onSelect = select,
             onReset = if (isPerPlatform && hasOverride && isFocused) ({ accessor.reset(setting) }) else null
         )
     } else {
         val cycleType = setting.type as? LibretroSettingDef.SettingType.Cycle
+        val title = stringResource(setting.title)
         val cycleOptions = cycleType?.labels
-            ?.takeIf { enablePicker && it.size > 1 }
+            ?.takeIf { (enablePicker || onOpenList != null) && it.size > 1 }
             ?.map { stringResource(it) }
+        val hostedList = onOpenList != null && cycleOptions != null &&
+            enumForm(cycleOptions) == EnumForm.List
         val resolvedValue = displayValue.resolve()
         val cycleValue = cycleType?.labelResFor(resolvedValue)?.let { stringResource(it) } ?: resolvedValue
         CyclePreference(
-            title = stringResource(setting.title),
+            title = title,
             subtitle = subtitle,
             value = cycleValue,
             isFocused = isFocused,
             showResetButton = isPerPlatform && hasOverride && isFocused,
-            onClick = { accessor.cycle(setting, 1) },
+            onClick = {
+                if (hostedList && onOpenList != null && cycleOptions != null && cycleType != null) {
+                    val current = cycleType.options.indexOf(accessor.getValue(setting)).coerceAtLeast(0)
+                    onOpenList(title, cycleOptions, current) { index -> accessor.cycle(setting, index - current) }
+                } else {
+                    accessor.cycle(setting, 1)
+                }
+            },
             onReset = { accessor.reset(setting) },
-            options = cycleOptions,
+            options = cycleOptions.takeUnless { hostedList },
             onSelect = cycleOptions?.let { _ ->
                 { index: Int ->
                     val current = cycleType.options

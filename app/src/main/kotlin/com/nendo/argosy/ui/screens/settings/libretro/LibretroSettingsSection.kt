@@ -69,7 +69,8 @@ fun LibretroSettingsSection(
     leadingHeader: String? = null,
     leadingFocusCount: Int = 0,
     leadingRow: @Composable (index: Int, isFocused: Boolean) -> Unit = { _, _ -> },
-    inSession: Boolean = false
+    inSession: Boolean = false,
+    onOpenList: LibretroEnumListOpener? = null
 ) {
     val isPerPlatform = platformSlug != null
     val leadingListCount = if (leadingFocusCount > 0) leadingFocusCount + 1 else 0
@@ -210,7 +211,8 @@ fun LibretroSettingsSection(
                         isPerPlatform = isPerPlatform,
                         enablePicker = enablePicker,
                         pickerRequestToken = pickerTokenFor(item.def),
-                        inSession = inSession
+                        inSession = inSession,
+                        onOpenList = onOpenList
                     )
                 }
             }

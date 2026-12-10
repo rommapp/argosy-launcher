@@ -45,6 +45,22 @@
 
     <!-- Tab label in the shader chain stack. %1$d is the 1-based position, %2$s the shader name. -->
     <string name="settings_shell_shaderstack_tab_label">%1$d. %2$s</string>
+    <!-- Screen title of the custom shader manager. -->
+    <string name="settings_shell_shaderstack_title">Custom Shaders</string>
+    <!-- Shown beside the title when the shader chain applies to every platform without its own chain. -->
+    <string name="settings_shell_shaderstack_scope_global">Global</string>
+    <!-- Accessibility description for the back arrow of the custom shader manager. -->
+    <string name="settings_shell_shaderstack_back_desc">Back</string>
+    <!-- Last tab of the shader chain. Opens the list of shaders that can be added. Verb phrase. -->
+    <string name="settings_shell_shaderstack_add_tab">Add Shader</string>
+    <!-- Options menu of a shader in the chain: moves it one place earlier in the chain. -->
+    <string name="settings_shell_shaderstack_option_move_left">Move Left</string>
+    <!-- Options menu of a shader in the chain: moves it one place later in the chain. -->
+    <string name="settings_shell_shaderstack_option_move_right">Move Right</string>
+    <!-- Options menu of a shader in the chain: takes it out of the chain. Verb. -->
+    <string name="settings_shell_shaderstack_option_remove">Remove</string>
+    <!-- Button hint: sets the focused shader value back to its default. Verb. -->
+    <string name="settings_shell_shaderstack_hint_reset">Reset</string>
     <!-- Accessibility description for the live shader preview image. Noun phrase. -->
     <string name="settings_shell_shaderstack_preview_desc">Shader preview</string>
     <string name="settings_shell_shaderstack_no_preview">No preview</string>

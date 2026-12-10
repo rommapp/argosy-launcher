@@ -11,26 +11,27 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ChatBubbleOutline
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -39,37 +40,46 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import coil.compose.AsyncImage
 import com.nendo.argosy.R
 import com.nendo.argosy.data.quaypass.QuayPassService
-import com.nendo.argosy.ui.components.FocusedScroll
 import com.nendo.argosy.ui.components.HintClusterRow
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.NavBarClearanceSpacer
+import com.nendo.argosy.ui.components.animateScrollToItemCentered
 import com.nendo.argosy.ui.components.friends.SocialAvatar
 import com.nendo.argosy.ui.input.LocalInputDispatcher
 import com.nendo.argosy.ui.navigation.Screen
-import com.nendo.argosy.ui.quaypass.QuayPassIcons
+import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
+import com.nendo.argosy.ui.quaypass.QuayPassIcons
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.generated.MotionTokens
+import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.util.clickableNoFocus
 import com.nendo.argosy.util.formatClockDateTime
 import java.time.Instant
+
+private const val COVER_ASPECT = 3f / 4f
+private const val BLOCKED_CARD_ALPHA = 0.45f
 
 @Composable
 fun QuayPassCheckInScreen(
@@ -78,11 +88,10 @@ fun QuayPassCheckInScreen(
 ) {
     val cards by viewModel.cards.collectAsState()
     val serviceState by viewModel.serviceState.collectAsState()
-    val running = serviceState == QuayPassService.QuayPassRunState.RUNNING
     val ticketBalance by viewModel.ticketBalance.collectAsState()
     val greeting by viewModel.greeting.collectAsState()
     val uiState by viewModel.uiState.collectAsState()
-    val listState = rememberLazyListState()
+    val gridState = rememberLazyGridState()
     val inputDispatcher = LocalInputDispatcher.current
     var arrivalTrigger by remember { mutableIntStateOf(0) }
     var arrivalPopup by remember { mutableStateOf<ArrivalPopup?>(null) }
@@ -112,122 +121,67 @@ fun QuayPassCheckInScreen(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    FocusedScroll(listState = listState, focusedIndex = uiState.focusedIndex)
+    val reduced = reducedMotion()
+    LaunchedEffect(uiState.focusedIndex, cards.size) {
+        if (uiState.focusedIndex in cards.indices) {
+            gridState.animateScrollToItemCentered(uiState.focusedIndex, reduced)
+        }
+    }
 
-    Surface(
-        modifier = Modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background
-    ) {
-      Box(modifier = Modifier.fillMaxSize()) {
+    Box(modifier = Modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(Dimens.spacingMd)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
+            CheckInHeader(
+                serviceState = serviceState,
+                ticketBalance = ticketBalance,
+                greetingFocused = uiState.greetingFocused,
+                onGreeting = { if (!uiState.arrivalSequenceRunning) viewModel.openGreetingEditor() }
+            )
+            if (cards.isEmpty()) {
+                EmptyState(modifier = Modifier.weight(1f))
+            } else {
+                Box(modifier = Modifier.weight(1f)) {
+                    LazyVerticalGrid(
+                        columns = GridCells.Fixed(ComponentDefaults.CheckIn.columns),
+                        state = gridState,
+                        contentPadding = PaddingValues(horizontal = Dimens.spacingLg, vertical = Dimens.spacingSm),
+                        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm),
+                        verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
                     ) {
-                        Icon(
-                            imageVector = if (running) QuayPassIcons.Encounter else QuayPassIcons.Off,
-                            contentDescription = null,
-                            tint = LocalArgosyTheme.current.accentInk,
-                            modifier = Modifier.size(Dimens.iconLg)
-                        )
-                        Text(
-                            text = stringResource(R.string.quaypass_checkin_header_title),
-                            style = MaterialTheme.typography.headlineMedium,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
-                    TicketBalanceChip(ticketBalance)
-                }
-                Text(
-                    text = when (serviceState) {
-                        QuayPassService.QuayPassRunState.RUNNING ->
-                            stringResource(R.string.quaypass_checkin_state_running)
-                        QuayPassService.QuayPassRunState.DISABLED ->
-                            stringResource(R.string.quaypass_checkin_state_disabled)
-                        QuayPassService.QuayPassRunState.NOT_LINKED ->
-                            stringResource(R.string.quaypass_checkin_state_not_linked)
-                        QuayPassService.QuayPassRunState.AWAITING_REGISTRATION ->
-                            stringResource(R.string.quaypass_checkin_state_awaiting_registration)
-                        QuayPassService.QuayPassRunState.AWAITING_CREDENTIAL ->
-                            stringResource(R.string.quaypass_checkin_state_awaiting_credential)
-                        QuayPassService.QuayPassRunState.KEY_EXPIRED ->
-                            stringResource(R.string.quaypass_checkin_state_key_expired)
-                        QuayPassService.QuayPassRunState.CREDENTIAL_REJECTED ->
-                            stringResource(R.string.quaypass_checkin_state_credential_rejected)
-                        QuayPassService.QuayPassRunState.BLUETOOTH_OFF ->
-                            stringResource(R.string.quaypass_checkin_state_bluetooth_off)
-                        QuayPassService.QuayPassRunState.PERMISSIONS_MISSING ->
-                            stringResource(R.string.quaypass_checkin_state_permissions_missing)
-                        QuayPassService.QuayPassRunState.BLE_UNSUPPORTED ->
-                            stringResource(R.string.quaypass_checkin_state_ble_unsupported)
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f)
-                )
-                Spacer(Modifier.height(Dimens.spacingMd))
-
-                if (cards.isEmpty()) {
-                    EmptyState()
-                } else {
-                    Box(modifier = Modifier.fillMaxSize()) {
-                        LazyColumn(
-                            state = listState,
-                            contentPadding = PaddingValues(vertical = Dimens.spacingSm),
-                            verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
-                        ) {
-                            itemsIndexed(
-                                cards,
-                                key = { _, card -> card.key }
-                            ) { index, card ->
-                                CheckInCardView(
-                                    card = card,
-                                    isFocused = index == uiState.focusedIndex,
-                                    visible = card.key !in uiState.pendingArrivals,
-                                    snapReveal = card.key in uiState.rushedArrivals,
-                                    showTicketAward = card.key in uiState.revealedArrivals,
-                                    ticketAward = uiState.ticketAwardPerEncounter,
-                                    onClick = { viewModel.onCardTapped(index) }
-                                )
-                            }
-                        }
-                        if (uiState.arrivalSequenceRunning) {
-                            Box(
-                                modifier = Modifier
-                                    .matchParentSize()
-                                    .clickableNoFocus { viewModel.rushArrivals() }
+                        itemsIndexed(cards, key = { _, card -> card.key }) { index, card ->
+                            CheckInCardView(
+                                card = card,
+                                isFocused = index == uiState.focusedIndex && !uiState.greetingFocused,
+                                visible = card.key !in uiState.pendingArrivals,
+                                snapReveal = card.key in uiState.rushedArrivals,
+                                showTicketAward = card.key in uiState.revealedArrivals,
+                                ticketAward = uiState.ticketAwardPerEncounter,
+                                onClick = { viewModel.onCardTapped(index) }
                             )
                         }
+                    }
+                    if (uiState.arrivalSequenceRunning) {
+                        Box(
+                            modifier = Modifier
+                                .matchParentSize()
+                                .clickableNoFocus { viewModel.rushArrivals() }
+                        )
                     }
                 }
             }
 
             val focusedCard = cards.getOrNull(uiState.focusedIndex)
             val primaryAction = when {
-                uiState.arrivalSequenceRunning || focusedCard == null -> null
+                uiState.greetingFocused || uiState.arrivalSequenceRunning || focusedCard == null -> null
                 focusedCard.isBlocked || focusedCard.isFriend || focusedCard.requestSent -> null
                 focusedCard.requestReceived -> stringResource(R.string.quaypass_checkin_footer_accept)
                 else -> stringResource(R.string.quaypass_checkin_footer_add_friend)
             }
             HintClusterRow(
-                hints = buildList {
-                    if (primaryAction != null) add(InputButton.A to primaryAction)
-                    add(InputButton.Y to stringResource(R.string.quaypass_checkin_footer_greeting))
-                    add(InputButton.B to stringResource(R.string.quaypass_checkin_footer_back))
-                    add(InputButton.DPAD_VERTICAL to stringResource(R.string.quaypass_checkin_footer_scroll))
-                },
+                hints = listOfNotNull(primaryAction?.let { InputButton.A to it }),
                 onHintClick = { button ->
-                    if (button == InputButton.Y) viewModel.openGreetingEditor()
-                }
+                    if (button == InputButton.A) viewModel.onCardTapped(uiState.focusedIndex)
+                },
+                remapped = true
             )
             NavBarClearanceSpacer()
         }
@@ -240,7 +194,6 @@ fun QuayPassCheckInScreen(
             },
             onFinished = {}
         )
-      }
     }
 
     if (uiState.showGreetingEditor) {
@@ -256,9 +209,78 @@ fun QuayPassCheckInScreen(
 }
 
 @Composable
-private fun EmptyState() {
+private fun CheckInHeader(
+    serviceState: QuayPassService.QuayPassRunState,
+    ticketBalance: Int,
+    greetingFocused: Boolean,
+    onGreeting: () -> Unit
+) {
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
+    val running = serviceState == QuayPassService.QuayPassRunState.RUNNING
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(Dimens.spacingLg),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
+    ) {
+        Icon(
+            imageVector = if (running) QuayPassIcons.Encounter else QuayPassIcons.Off,
+            contentDescription = null,
+            tint = theme.textSecondary,
+            modifier = Modifier.size(Dimens.iconMd)
+        )
+        Text(
+            text = stringResource(R.string.quaypass_checkin_header_title),
+            style = type.screenTitle,
+            color = theme.textPrimary
+        )
+        Text(
+            text = stringResource(serviceState.statusRes),
+            style = type.body,
+            color = theme.textSecondary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier
+                .weight(1f)
+                .padding(start = Dimens.spacingSm)
+        )
+        TicketBalanceChip(ticketBalance)
+        ActionButton(
+            label = stringResource(R.string.quaypass_checkin_footer_greeting),
+            onClick = onGreeting,
+            focused = greetingFocused,
+            glyph = InputButton.Y,
+            icon = Icons.Default.ChatBubbleOutline
+        )
+    }
+}
+
+private val QuayPassService.QuayPassRunState.statusRes: Int
+    get() = when (this) {
+        QuayPassService.QuayPassRunState.RUNNING -> R.string.quaypass_checkin_state_running
+        QuayPassService.QuayPassRunState.DISABLED -> R.string.quaypass_checkin_state_disabled
+        QuayPassService.QuayPassRunState.NOT_LINKED -> R.string.quaypass_checkin_state_not_linked
+        QuayPassService.QuayPassRunState.AWAITING_REGISTRATION ->
+            R.string.quaypass_checkin_state_awaiting_registration
+        QuayPassService.QuayPassRunState.AWAITING_CREDENTIAL ->
+            R.string.quaypass_checkin_state_awaiting_credential
+        QuayPassService.QuayPassRunState.KEY_EXPIRED -> R.string.quaypass_checkin_state_key_expired
+        QuayPassService.QuayPassRunState.CREDENTIAL_REJECTED ->
+            R.string.quaypass_checkin_state_credential_rejected
+        QuayPassService.QuayPassRunState.BLUETOOTH_OFF -> R.string.quaypass_checkin_state_bluetooth_off
+        QuayPassService.QuayPassRunState.PERMISSIONS_MISSING ->
+            R.string.quaypass_checkin_state_permissions_missing
+        QuayPassService.QuayPassRunState.BLE_UNSUPPORTED -> R.string.quaypass_checkin_state_ble_unsupported
+    }
+
+@Composable
+private fun EmptyState(modifier: Modifier = Modifier) {
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     Box(
-        modifier = Modifier.fillMaxSize(),
+        modifier = modifier.fillMaxWidth(),
         contentAlignment = Alignment.Center
     ) {
         Column(
@@ -267,12 +289,13 @@ private fun EmptyState() {
         ) {
             Text(
                 text = stringResource(R.string.quaypass_checkin_empty_title),
-                style = MaterialTheme.typography.titleMedium
+                style = type.row,
+                color = theme.textPrimary
             )
             Text(
                 text = stringResource(R.string.quaypass_checkin_empty_message),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f)
+                style = type.body,
+                color = theme.textSecondary
             )
         }
     }
@@ -288,32 +311,34 @@ private fun CheckInCardView(
     ticketAward: Int,
     onClick: () -> Unit
 ) {
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     val avatarBitmap = remember(card.avatarPngBase64) { decodePngAvatar(card.avatarPngBase64) }
     val cardShape = RoundedCornerShape(Dimens.radiusContainer)
     val cardAlpha by animateFloatAsState(
         targetValue = when {
             !visible -> 0f
-            card.isBlocked -> 0.45f
+            card.isBlocked -> BLOCKED_CARD_ALPHA
             else -> 1f
         },
         animationSpec = if (snapReveal) snap() else MotionTokens.Tween.page,
         label = "arrival-fade"
     )
-    Card(
+    Box(
         modifier = Modifier
             .fillMaxWidth()
+            .height(ComponentDefaults.CheckIn.cardHeightDp.dp)
             .graphicsLayer { alpha = cardAlpha }
-            .argosyFocusIndicators(
-                focused = isFocused,
-                indicators = FocusIndicators.Ring,
-                shape = cardShape
-            )
-            .clickableNoFocus(onClick = onClick),
-        shape = cardShape
+            .clip(cardShape)
+            .background(theme.surfaceRaised)
+            .argosyFocusIndicators(focused = isFocused, indicators = FocusIndicators.ListRow, shape = cardShape)
+            .clickableNoFocus(onClick = onClick)
     ) {
         Row(
-            modifier = Modifier.padding(Dimens.spacingMd),
-            verticalAlignment = Alignment.CenterVertically
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(Dimens.spacingMd),
+            horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
         ) {
             if (avatarBitmap != null) {
                 Image(
@@ -325,79 +350,46 @@ private fun CheckInCardView(
                         .clip(CircleShape)
                 )
             } else {
-                SocialAvatar(
-                    displayName = card.username,
-                    avatarColor = null,
-                    size = Dimens.avatarXl
-                )
+                SocialAvatar(displayName = card.username, avatarColor = null, size = Dimens.avatarXl)
             }
-            Spacer(Modifier.width(Dimens.spacingMd))
             Column(modifier = Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = card.displayName
-                            ?: stringResource(R.string.quaypass_checkin_card_name_fallback, card.username),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Medium
-                    )
-                    if (card.isFriend) {
-                        Spacer(Modifier.width(Dimens.spacingSm))
-                        FriendBadge()
-                    }
-                }
-                if (card.displayName != null) {
-                    Text(
-                        text = stringResource(R.string.quaypass_checkin_card_username_subtitle, card.username),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                val relationshipLabel = when {
+                Text(
+                    text = card.displayName
+                        ?: stringResource(R.string.quaypass_checkin_card_name_fallback, card.username),
+                    style = type.row.copy(fontWeight = FontWeight.Bold),
+                    color = theme.textPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                val relationship = when {
                     card.isBlocked -> stringResource(R.string.quaypass_checkin_card_blocked)
+                    card.isFriend -> stringResource(R.string.quaypass_checkin_card_friend_badge)
                     card.requestReceived -> stringResource(R.string.quaypass_checkin_card_request_received)
                     card.requestSent -> stringResource(R.string.quaypass_checkin_card_request_sent)
+                    card.displayName != null ->
+                        stringResource(R.string.quaypass_checkin_card_username_subtitle, card.username)
                     else -> null
                 }
-                if (relationshipLabel != null) {
+                if (relationship != null) {
                     Text(
-                        text = relationshipLabel,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = if (card.requestReceived) LocalArgosyTheme.current.accentInk
-                        else MaterialTheme.colorScheme.onSurfaceVariant
+                        text = relationship,
+                        style = type.fact,
+                        color = if (isFocused) theme.textPrimary else theme.textSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
                 if (!card.greeting.isNullOrBlank()) {
-                    Spacer(Modifier.height(Dimens.spacingXs))
+                    Spacer(Modifier.height(Dimens.spacingSm))
                     Text(
-                        text = card.greeting,
-                        style = MaterialTheme.typography.bodyMedium
+                        text = card.greeting.orEmpty(),
+                        style = type.body,
+                        color = theme.textSecondary,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
-                if (!card.lastGameTitle.isNullOrBlank()) {
-                    Spacer(Modifier.height(Dimens.spacingXs))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        if (card.coverThumbUrl != null) {
-                            AsyncImage(
-                                model = card.coverThumbUrl,
-                                contentDescription = null,
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier
-                                    .size(Dimens.iconLg)
-                                    .clip(RoundedCornerShape(Dimens.radiusSmall))
-                            )
-                            Spacer(Modifier.width(Dimens.spacingXs))
-                        }
-                        Text(
-                            text = stringResource(
-                                R.string.quaypass_checkin_card_last_played,
-                                card.lastGameTitle.orEmpty()
-                            ),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-                Spacer(Modifier.height(Dimens.spacingXs))
+                Spacer(Modifier.weight(1f))
                 val encountered = formatTimestamp(LocalContext.current, card.encounteredAt)
                 Text(
                     text = if (card.meetCount > 1) {
@@ -405,40 +397,69 @@ private fun CheckInCardView(
                     } else {
                         encountered
                     },
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    style = type.fact,
+                    color = theme.textFaint,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
-            if (showTicketAward) {
-                Spacer(Modifier.width(Dimens.spacingSm))
-                TicketAwardChip(ticketAward)
+            if (!card.lastGameTitle.isNullOrBlank()) {
+                LastGame(title = card.lastGameTitle.orEmpty(), coverUrl = card.coverThumbUrl)
             }
+        }
+        if (showTicketAward) {
+            TicketAwardChip(
+                amount = ticketAward,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(Dimens.spacingSm)
+            )
         }
     }
 }
 
 @Composable
-private fun FriendBadge(modifier: Modifier = Modifier) {
-    Text(
-        text = stringResource(R.string.quaypass_checkin_card_friend_badge),
-        style = MaterialTheme.typography.labelSmall,
-        fontWeight = FontWeight.SemiBold,
-        color = MaterialTheme.colorScheme.onPrimaryContainer,
-        modifier = modifier
-            .background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(Dimens.radiusSmall))
-            .padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingXs)
-    )
+private fun LastGame(title: String, coverUrl: String?) {
+    val theme = LocalArgosyTheme.current
+    val width = ComponentDefaults.CheckIn.coverWidthDp.dp
+    Column(
+        modifier = Modifier.width(width),
+        verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
+    ) {
+        val coverModifier = Modifier
+            .fillMaxWidth()
+            .aspectRatio(COVER_ASPECT)
+            .clip(RoundedCornerShape(Dimens.radiusSmall))
+            .background(theme.surfaceOverlay)
+        if (coverUrl != null) {
+            AsyncImage(
+                model = coverUrl,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = coverModifier
+            )
+        } else {
+            Box(modifier = coverModifier)
+        }
+        Text(
+            text = title,
+            style = LocalArgosyType.current.fact,
+            color = theme.textFaint,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
 }
 
 @Composable
 private fun TicketAwardChip(amount: Int, modifier: Modifier = Modifier) {
+    val theme = LocalArgosyTheme.current
     Text(
         text = stringResource(R.string.quaypass_checkin_card_ticket_award, amount),
-        style = MaterialTheme.typography.labelMedium,
-        fontWeight = FontWeight.SemiBold,
-        color = MaterialTheme.colorScheme.onPrimaryContainer,
+        style = LocalArgosyType.current.fact,
+        color = theme.statusWarning,
         modifier = modifier
-            .background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(Dimens.radiusControl))
+            .background(theme.surfaceSunken, RoundedCornerShape(Dimens.radiusSmall))
             .padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingXs)
     )
 }

@@ -14,6 +14,7 @@ import com.nendo.argosy.data.social.QuayPassCheckin
 import com.nendo.argosy.data.social.SocialRepository
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.generated.MotionTokens
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
@@ -56,8 +57,24 @@ data class ArrivalPopup(
     val avatarPngBase64: String?
 )
 
+internal fun checkInGridStep(index: Int, dx: Int, dy: Int, count: Int, columns: Int): Int? {
+    if (index !in 0 until count || columns < 1) return null
+    if (dx != 0) {
+        val target = index + dx
+        return target.takeIf { it in 0 until count && it / columns == index / columns }
+    }
+    val target = index + dy * columns
+    return when {
+        target < 0 -> null
+        target < count -> target
+        index / columns < (count - 1) / columns -> count - 1
+        else -> null
+    }
+}
+
 data class QuayPassCheckInUiState(
     val focusedIndex: Int = 0,
+    val greetingFocused: Boolean = false,
     val pendingArrivals: List<String> = emptyList(),
     val revealedArrivals: Set<String> = emptySet(),
     val rushedArrivals: Set<String> = emptySet(),
@@ -197,15 +214,39 @@ class QuayPassCheckInViewModel @Inject constructor(
     }
 
     fun createInputHandler(onExit: () -> Unit): InputHandler = object : InputHandler {
-        override fun onUp(): InputResult =
-            if (moveFocus(-1)) InputResult.HANDLED else InputResult.UNHANDLED
+        override fun onUp(): InputResult {
+            if (_uiState.value.greetingFocused) return InputResult.HANDLED
+            if (!stepGrid(dx = 0, dy = -1)) _uiState.update { it.copy(greetingFocused = true) }
+            return InputResult.HANDLED
+        }
 
-        override fun onDown(): InputResult =
-            if (moveFocus(1)) InputResult.HANDLED else InputResult.UNHANDLED
+        override fun onDown(): InputResult {
+            if (_uiState.value.greetingFocused) {
+                if (cards.value.isNotEmpty()) _uiState.update { it.copy(greetingFocused = false) }
+                return InputResult.HANDLED
+            }
+            stepGrid(dx = 0, dy = 1)
+            return InputResult.HANDLED
+        }
 
-        override fun onConfirm(): InputResult =
-            if (activateCard(_uiState.value.focusedIndex)) InputResult.HANDLED
-            else InputResult.UNHANDLED
+        override fun onLeft(): InputResult {
+            if (_uiState.value.greetingFocused) return InputResult.UNHANDLED
+            return if (stepGrid(dx = -1, dy = 0)) InputResult.HANDLED else InputResult.UNHANDLED
+        }
+
+        override fun onRight(): InputResult {
+            if (!_uiState.value.greetingFocused) stepGrid(dx = 1, dy = 0)
+            return InputResult.HANDLED
+        }
+
+        override fun onConfirm(): InputResult {
+            val state = _uiState.value
+            if (state.greetingFocused) {
+                if (!state.arrivalSequenceRunning) openGreetingEditor()
+                return InputResult.HANDLED
+            }
+            return if (activateCard(state.focusedIndex)) InputResult.HANDLED else InputResult.UNHANDLED
+        }
 
         override fun onSecondaryAction(): InputResult {
             if (!_uiState.value.arrivalSequenceRunning) openGreetingEditor()
@@ -222,16 +263,21 @@ class QuayPassCheckInViewModel @Inject constructor(
 
     fun dismissGreetingEditor() = _uiState.update { it.copy(showGreetingEditor = false) }
 
-    fun moveFocus(delta: Int): Boolean {
-        val count = cards.value.size
-        if (count == 0) return false
-        _uiState.update { it.copy(focusedIndex = (it.focusedIndex + delta).mod(count)) }
+    private fun stepGrid(dx: Int, dy: Int): Boolean {
+        val target = checkInGridStep(
+            index = _uiState.value.focusedIndex,
+            dx = dx,
+            dy = dy,
+            count = cards.value.size,
+            columns = ComponentDefaults.CheckIn.columns
+        ) ?: return false
+        _uiState.update { it.copy(focusedIndex = target) }
         return true
     }
 
     fun onCardTapped(index: Int) {
         if (index in cards.value.indices) {
-            _uiState.update { it.copy(focusedIndex = index) }
+            _uiState.update { it.copy(focusedIndex = index, greetingFocused = false) }
         }
         activateCard(index)
     }

@@ -70,4 +70,39 @@
     <string name="ui_recap_unlock_tier_unlocked">Unlocked</string>
     <!-- Achievement points, abbreviated. %1$d is the number. -->
     <string name="ui_recap_unlock_points">%1$d pts</string>
+    <!-- Label of the button that changes the list order. The current order follows it as a separate text. Verb. -->
+    <string name="settings_storage_sort_label">Sort</string>
+    <!-- Last line of a file group that holds more files than are listed. %d is how many are not listed. -->
+    <plurals name="settings_storage_detail_more_files">
+        <item quantity="one">%d more</item>
+        <item quantity="other">%d more</item>
+    </plurals>
+    <!-- Group header over the caches that can be cleared. -->
+    <string name="settings_caches_section_can_be_cleared">Can Be Cleared</string>
+    <!-- Label over the total time played in the period shown. -->
+    <string name="settings_play_time_number_time_played">Time Played</string>
+    <!-- Monthly recap heading over the first part: the headline numbers and the top lists. -->
+    <string name="ui_monthly_recap_highlights">Highlights</string>
+    <!-- Follows the number of days played, such as "20 of 30". %1$d is the days in the month. -->
+    <string name="ui_monthly_recap_days_of">of %1$d</string>
+    <!-- Monthly recap group header over every achievement unlocked in the month. Noun, plural. -->
+    <string name="ui_monthly_recap_unlocks_heading">Unlocks</string>
+    <!-- Title of the Play Time card that shows time per platform. %d is how many platforms have play. -->
+    <plurals name="settings_play_time_platforms_card_title">
+        <item quantity="one">%d Platform</item>
+        <item quantity="other">%d Platforms</item>
+    </plurals>
+    <!-- Title of the Play Time card that shows time per device. %d is how many devices have play. -->
+    <plurals name="settings_play_time_devices_card_title">
+        <item quantity="one">%d Device</item>
+        <item quantity="other">%d Devices</item>
+    </plurals>
+    <!-- Fact after a device name that another device shares. %1$s is a date such as "Dec 7". -->
+    <string name="settings_play_time_share_last_played">Last played %1$s</string>
+    <!-- Two facts after a device name. %1$s is "This device", %2$s is "Last played Dec 7". -->
+    <string name="settings_play_time_share_detail_both">%1$s · %2$s</string>
+    <!-- Fact line of the row for the device in hand. %1$s is the row's other facts, such as "12 sessions". -->
+    <string name="settings_play_time_list_detail_this_device">This device · %1$s</string>
+    <!-- Line over a Play Time list. %1$s is a count such as "141 games", %2$s the time played such as "83h". -->
+    <string name="settings_play_time_list_head_fact">%1$s · %2$s</string>
 </resources>

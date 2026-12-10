@@ -26,7 +26,6 @@ import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -72,9 +71,12 @@ import com.nendo.argosy.ui.screens.setup.components.SetupCompanionState
 import com.nendo.argosy.ui.screens.setup.components.SetupScreenBlock
 import com.nendo.argosy.ui.screens.setup.components.SetupStepBody
 import com.nendo.argosy.ui.screens.setup.components.screenRoleLabelRes
+import com.nendo.argosy.ui.screens.setup.components.setupLabelStyle
+import com.nendo.argosy.ui.screens.setup.components.setupRowTitleStyle
 import com.nendo.argosy.ui.theme.AccentHue
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.theme.ThemeState
@@ -164,13 +166,13 @@ internal fun DefaultHomePage(state: SetupUiState, viewModel: SetupViewModel) {
     SetupPageBody(state = state, viewModel = viewModel) {
         Text(
             text = stringResource(if (state.facts.defaultHome) R.string.setup_home_body_set else R.string.setup_home_body),
-            style = MaterialTheme.typography.bodyMedium,
+            style = LocalArgosyType.current.body,
             color = theme.textPrimary,
         )
         if (!state.facts.defaultHome) {
             Text(
                 text = stringResource(R.string.setup_home_decline_note),
-                style = MaterialTheme.typography.bodySmall,
+                style = LocalArgosyType.current.caption,
                 color = theme.textSecondary,
                 modifier = Modifier.padding(top = Dimens.spacingMd),
             )
@@ -239,7 +241,7 @@ private fun ColumnScope.ScreenSketch(screens: List<ScreenAssignment>, focus: Set
     }
     Text(
         text = stringResource(R.string.setup_screens_line),
-        style = MaterialTheme.typography.bodySmall,
+        style = LocalArgosyType.current.caption,
         color = LocalArgosyTheme.current.textSecondary,
         modifier = Modifier.padding(top = Dimens.spacingSm),
     )
@@ -314,7 +316,7 @@ private fun LayoutChoiceCard(
         ) {
             Text(
                 text = stringResource(if (nintendo) R.string.setup_controller_nintendo else R.string.setup_controller_xbox),
-                style = MaterialTheme.typography.titleSmall,
+                style = setupRowTitleStyle(),
                 color = if (focused || selected) theme.accentInk else theme.textPrimary,
             )
             Icon(
@@ -328,7 +330,7 @@ private fun LayoutChoiceCard(
             text = stringResource(
                 if (nintendo) R.string.setup_controller_nintendo_detail else R.string.setup_controller_xbox_detail
             ),
-            style = MaterialTheme.typography.bodySmall,
+            style = LocalArgosyType.current.caption,
             color = theme.textSecondary,
         )
     }
@@ -404,7 +406,7 @@ private fun ThemedLookPreview(themeMode: ThemeMode, primaryColor: Int?, content:
 private fun LookLabel(text: String) {
     Text(
         text = text,
-        style = MaterialTheme.typography.labelMedium,
+        style = setupLabelStyle(),
         color = LocalArgosyTheme.current.textSecondary,
         modifier = Modifier.padding(top = Dimens.spacingSm, bottom = Dimens.spacingXs),
     )
@@ -476,7 +478,7 @@ private fun AccentSwatches(selected: Int?, focused: Boolean, onSelect: (Int?) ->
                     .background(if (color == null) theme.surfaceOverlay else Color(color))
                     .border(
                         width = if (active) Dimens.borderMedium else Dimens.borderThin,
-                        color = if (active) Color.White else theme.hairlineHigh,
+                        color = if (active) theme.textPrimary else theme.hairlineHigh,
                         shape = CircleShape,
                     )
                     .clickableNoFocus { onSelect(color) },
@@ -532,7 +534,7 @@ internal fun LibraryLookPage(state: SetupUiState, viewModel: SetupViewModel) {
         )
         Text(
             text = stringResource(R.string.setup_look_more_in_settings),
-            style = MaterialTheme.typography.bodySmall,
+            style = LocalArgosyType.current.caption,
             color = LocalArgosyTheme.current.textSecondary,
             modifier = Modifier.padding(top = Dimens.spacingMd),
         )

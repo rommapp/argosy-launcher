@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -44,6 +43,7 @@ import com.nendo.argosy.R
 import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.generated.DimensionTokens
@@ -220,7 +220,7 @@ private fun LeadText(lead: SetupStepLead, rail: SetupRailState, modifier: Modifi
             Text(
                 text = stringResource(R.string.setup_lead_eyebrow, rail.stepNumber, rail.stepCount)
                     .uppercase(Locale.getDefault()),
-                style = MaterialTheme.typography.labelMedium.copy(
+                style = setupLabelStyle().copy(
                     letterSpacing = ComponentDefaults.QuickPanel.sectionLabelTrackingSp.sp,
                 ),
                 color = theme.textSecondary,
@@ -228,13 +228,13 @@ private fun LeadText(lead: SetupStepLead, rail: SetupRailState, modifier: Modifi
         }
         Text(
             text = stringResource(lead.title),
-            style = MaterialTheme.typography.headlineSmall,
+            style = LocalArgosyType.current.sectionTitle,
             color = theme.textPrimary,
         )
         if (lead.purpose != null) {
             Text(
                 text = stringResource(lead.purpose),
-                style = MaterialTheme.typography.bodyMedium,
+                style = LocalArgosyType.current.body,
                 color = theme.textSecondary,
             )
         }
@@ -245,7 +245,7 @@ private fun LeadText(lead: SetupStepLead, rail: SetupRailState, modifier: Modifi
 private fun CompanionContextNote() {
     Text(
         text = stringResource(R.string.setup_lead_context_on_other_screen),
-        style = MaterialTheme.typography.bodySmall,
+        style = LocalArgosyType.current.caption,
         color = LocalArgosyTheme.current.textSecondary,
         modifier = Modifier.padding(top = Dimens.spacingMd),
     )
@@ -281,7 +281,7 @@ private fun ContextStrip(context: @Composable () -> Unit) {
 @Composable
 private fun ContextText(context: @Composable () -> Unit) {
     CompositionLocalProvider(LocalContentColor provides LocalArgosyTheme.current.textSecondary) {
-        ProvideTextStyle(MaterialTheme.typography.bodySmall) {
+        ProvideTextStyle(LocalArgosyType.current.caption) {
             context()
         }
     }

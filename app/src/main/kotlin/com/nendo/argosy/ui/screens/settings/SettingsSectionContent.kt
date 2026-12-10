@@ -123,7 +123,14 @@ internal fun SettingsSectionContent(
         SettingsSection.CORE_MANAGEMENT -> CoreManagementSection(uiState, viewModel)
         SettingsSection.CORE_OPTIONS -> CoreOptionsSection(uiState, viewModel)
         SettingsSection.BIOS -> BiosSection(uiState, viewModel)
-        SettingsSection.SHADER_STACK -> ShaderStackSection(viewModel.shaderChainManager)
+        SettingsSection.SHADER_STACK -> ShaderStackSection(
+            manager = viewModel.shaderChainManager,
+            onBack = { viewModel.navigateBack() },
+            scopeLabel = uiState.builtinVideo.currentPlatformContext?.platformName
+                ?: androidx.compose.ui.res.stringResource(
+                    com.nendo.argosy.R.string.settings_shell_shaderstack_scope_global
+                )
+        )
         SettingsSection.FRAME_PICKER -> FrameSection(uiState, viewModel)
         SettingsSection.PERMISSIONS -> PermissionsSection(uiState, viewModel)
         SettingsSection.DRIVERS -> DriversSection(uiState, viewModel)

@@ -46,7 +46,7 @@ class PlayTimeSettingsDelegate @Inject constructor(
 
     fun load(scope: CoroutineScope) {
         loadJob?.cancel()
-        _state.update { it.copy(isLoading = !it.hasLoaded, engagedFigure = null) }
+        _state.update { it.copy(isLoading = !it.hasLoaded, engagedFigure = null, deleteRecordsFocusIndex = null) }
         loadJob = scope.launch {
             val snapshot = playStatsRepository.loadSnapshot(
                 ComponentDefaults.PlayTimeChart.calendarWeeks * DAYS_IN_WEEK
@@ -76,7 +76,17 @@ class PlayTimeSettingsDelegate @Inject constructor(
     }
 
     fun setGamesSortMode(mode: PlayTimeGamesSortMode) {
-        _state.update { it.copy(gamesSortMode = mode) }
+        _state.update { it.copy(gamesSortMode = mode, deleteRecordsFocusIndex = null) }
+    }
+
+    /**
+     * Puts focus on the Delete Records button beside the game row at [rowFocusIndex], or
+     * returns it to the rows when null.
+     */
+    fun setDeleteRecordsFocus(rowFocusIndex: Int?) {
+        _state.update {
+            if (it.deleteRecordsFocusIndex == rowFocusIndex) it else it.copy(deleteRecordsFocusIndex = rowFocusIndex)
+        }
     }
 
     fun setScrub(scrub: PlayTimeScrub, index: Int) {

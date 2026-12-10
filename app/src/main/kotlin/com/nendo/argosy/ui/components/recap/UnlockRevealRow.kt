@@ -78,18 +78,19 @@ fun UnlockRevealRow(
     onCurrent: (Int) -> Unit,
     modifier: Modifier = Modifier,
     short: Boolean = false,
-    revealOnVisible: Boolean = false
+    revealOnVisible: Boolean = false,
+    large: Boolean = false
 ) {
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
-        val tileSize = if (short) {
-            ComponentDefaults.UnlockRecap.shortTileSizeDp.dp
-        } else {
-            ComponentDefaults.UnlockRecap.tileSizeDp.dp
+        val tileSize = when {
+            short -> ComponentDefaults.UnlockRecap.shortTileSizeDp.dp
+            large -> ComponentDefaults.UnlockRecap.largeTileSizeDp.dp
+            else -> ComponentDefaults.UnlockRecap.tileSizeDp.dp
         }
-        val rowHeight = if (short) {
-            ComponentDefaults.UnlockRecap.shortRowHeightDp.dp
-        } else {
-            ComponentDefaults.UnlockRecap.rowHeightDp.dp
+        val rowHeight = when {
+            short -> ComponentDefaults.UnlockRecap.shortRowHeightDp.dp
+            large -> ComponentDefaults.UnlockRecap.largeRowHeightDp.dp
+            else -> ComponentDefaults.UnlockRecap.rowHeightDp.dp
         }
         val gap = Dimens.spacingMd
         val edge = Dimens.spacingLg

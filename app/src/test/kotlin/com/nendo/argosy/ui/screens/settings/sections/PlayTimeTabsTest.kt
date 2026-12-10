@@ -75,12 +75,34 @@ class PlayTimeTabsTest {
         val state = PlayTimeLayoutState(isLoading = false, isEmpty = false, tab = PlayTimeTab.DEVICES)
         val visible = playTimeLayout.visibleItems(state)
 
-        assertTrue(visible.contains(PlayTimeItem.DeviceBand))
-        assertTrue(visible.contains(PlayTimeItem.DevicesTile))
+        assertTrue(visible.contains(PlayTimeItem.DevicesCard))
         assertFalse(visible.contains(PlayTimeItem.CalendarCard))
         assertFalse(visible.contains(PlayTimeItem.WaveformCard))
-        assertFalse(visible.contains(PlayTimeItem.PlatformBand))
+        assertFalse(visible.contains(PlayTimeItem.PlatformsCard))
         assertFalse(visible.contains(PlayTimeItem.MosaicCard))
+    }
+
+    @Test
+    fun `every tab's figure is one focus stop that A acts on`() {
+        PlayTimeTab.entries.forEach { tab ->
+            val state = PlayTimeLayoutState(isLoading = false, isEmpty = false, tab = tab)
+            val figure = playTimeLayout.focusableItems(state)[1]
+
+            assertTrue(playTimeConfirmActionOf(figure) != null)
+        }
+    }
+
+    @Test
+    fun `the platform, device and game figures open their full lists`() {
+        assertEquals(PlayTimeConfirmAction.OPEN, playTimeConfirmActionOf(PlayTimeItem.PlatformsCard))
+        assertEquals(PlayTimeConfirmAction.OPEN, playTimeConfirmActionOf(PlayTimeItem.DevicesCard))
+        assertEquals(PlayTimeConfirmAction.OPEN, playTimeConfirmActionOf(PlayTimeItem.MosaicCard))
+    }
+
+    @Test
+    fun `the figure fills the height under the tabs less the foot and never collapses`() {
+        assertEquals(450f, playTimeFigureHeight(viewport = 494f, foot = 44f, min = 300f), 0f)
+        assertEquals(300f, playTimeFigureHeight(viewport = 320f, foot = 44f, min = 300f), 0f)
     }
 
     @Test
@@ -100,7 +122,7 @@ class PlayTimeTabsTest {
         assertTrue(visible.contains(PlayTimeItem.EmptyState))
         assertTrue(visible.contains(PlayTimeItem.RefreshFromRomm))
         assertFalse(visible.contains(PlayTimeItem.TabRow))
-        assertFalse(visible.contains(PlayTimeItem.TabFacts))
+        assertFalse(visible.contains(PlayTimeItem.MosaicCard))
     }
 
     @Test

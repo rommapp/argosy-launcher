@@ -28,7 +28,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -48,6 +47,7 @@ import com.nendo.argosy.ui.components.keyboard.ControllerKeyboard
 import com.nendo.argosy.ui.theme.AspectRatioClass
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.LocalMotionTier
 import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.theme.Motion
@@ -170,7 +170,7 @@ private fun SetupHeaderBand(
         ) {
             Text(
                 text = stringResource(pageTitle),
-                style = MaterialTheme.typography.titleMedium,
+                style = LocalArgosyType.current.row,
                 color = theme.textPrimary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

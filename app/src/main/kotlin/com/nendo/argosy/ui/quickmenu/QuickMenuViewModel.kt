@@ -2,6 +2,7 @@ package com.nendo.argosy.ui.quickmenu
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.ui.gameoptions.GameOptionsController
 import com.nendo.argosy.ui.gameoptions.buildGameOptions
 import com.nendo.argosy.ui.gameoptions.gameOptionsOpeningFocus
@@ -24,6 +25,7 @@ import javax.inject.Inject
 class QuickMenuViewModel @Inject constructor(
     private val loader: QuickMenuLoader,
     private val gameActions: GameActionsDelegate,
+    private val preferencesRepository: UserPreferencesRepository,
     downloadIndicatorSource: DownloadIndicatorSource
 ) : ViewModel() {
 
@@ -100,7 +102,8 @@ class QuickMenuViewModel @Inject constructor(
         val firstOpen = !hasOpened
         hasOpened = true
         gameOptions.close()
-        _uiState.update { it.opened(firstOpen) }
+        val confirmAction = preferencesRepository.gameConfirmAction
+        _uiState.update { it.opened(firstOpen).copy(confirmAction = confirmAction) }
         loadAll(firstOpen)
     }
 
@@ -186,6 +189,10 @@ class QuickMenuViewModel @Inject constructor(
             val next = if (isPill) state.pillHeaders + orb else state.pillHeaders - orb
             if (next == state.pillHeaders) state else state.copy(pillHeaders = next)
         }
+    }
+
+    fun setSearchColumns(columns: Int) {
+        _uiState.update { if (it.searchColumns == columns || columns < 1) it else it.copy(searchColumns = columns) }
     }
 
     fun setMini(mini: Boolean) {
@@ -297,7 +304,7 @@ class QuickMenuViewModel @Inject constructor(
 
     fun openActions(game: QuickMenuGameUi) {
         val menu = GameActionsMenuState(game, _uiState.value.selectedOrb)
-        val context = quickMenuGameOptionsContext(menu)
+        val context = quickMenuGameOptionsContext(menu, _uiState.value.confirmAction)
         _uiState.update { it.copy(actionsMenu = menu) }
         gameOptions.open(gameOptionsOpeningFocus(buildGameOptions(context), context))
     }

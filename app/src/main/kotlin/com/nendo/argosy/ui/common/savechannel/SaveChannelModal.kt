@@ -3,6 +3,7 @@ package com.nendo.argosy.ui.common.savechannel
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -46,13 +47,21 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.data.repository.SaveSyncApiClient
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import coil.compose.AsyncImage
 import com.nendo.argosy.ui.common.StateScreenshotViewer
+import com.nendo.argosy.ui.common.rememberFileImageModel
+import com.nendo.argosy.ui.theme.LocalBoxArtStyle
 import com.nendo.argosy.ui.common.displayName
 import com.nendo.argosy.ui.common.savechannel.snapshot.SnapshotChannelView
 import com.nendo.argosy.ui.common.savechannel.snapshot.SnapshotEntryOverlays
+import com.nendo.argosy.ui.common.savechannel.snapshot.SnapshotFocusPanel
 import com.nendo.argosy.ui.common.savechannel.snapshot.SnapshotOverlays
 import com.nendo.argosy.ui.common.savechannel.snapshot.SnapshotViewActions
 import com.nendo.argosy.ui.common.savechannel.snapshot.SnapshotViewState
@@ -84,9 +93,12 @@ import com.nendo.argosy.util.formatSaveTimestamp
 
 private val SLOT_PICKER_LIST_MAX_HEIGHT = DimensionTokens.Layout.slotPickerListMaxHeight.dp
 private val SAVES_DRAWER_WIDTH = DimensionTokens.Layout.savesDrawerWidth.dp
-private const val HEADER_PATH_SEGMENTS = 2
 private const val SLOT_COLUMN_WEIGHT = 0.4f
 private const val HISTORY_COLUMN_WEIGHT = 0.6f
+private const val SAVE_LIST_WEIGHT = 0.59f
+private const val SAVE_PANEL_WEIGHT = 0.41f
+
+private fun isWiderThanSavesDrawer(contentWidth: Dp): Boolean = contentWidth > SAVES_DRAWER_WIDTH
 
 private data class SaveDrawerAction(
     val button: InputButton,
@@ -123,7 +135,7 @@ fun SaveChannelModal(
     val sidePadding = ComponentDefaults.Overlay.modalPaddingDp.dp
 
     Overlay(onDismiss = onDismiss, tier = OverlayTier.Rich, maxWidth = SAVES_DRAWER_WIDTH) {
-        Column(
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(
@@ -133,8 +145,17 @@ fun SaveChannelModal(
                     bottom = sidePadding
                 )
         ) {
+        val panelView = snapshotView?.takeIf {
+            snapshotActions != null && state.selectedTab == SaveTab.SAVES &&
+                !it.isLoading && !it.loadFailed && isWiderThanSavesDrawer(maxWidth)
+        }
+        Row(
+            modifier = Modifier.fillMaxSize(),
+            horizontalArrangement = Arrangement.spacedBy(Dimens.spacingLg)
+        ) {
+        Column(modifier = Modifier.weight(SAVE_LIST_WEIGHT).fillMaxHeight()) {
             DrawerHeader(
-                savePath = savePath,
+                coverPath = coverPath,
                 activeChannel = state.activeChannel,
                 showActiveChannel = state.snapshot == null,
                 isSyncing = state.isSyncing,
@@ -182,6 +203,16 @@ fun SaveChannelModal(
                 legacyDrawerActions(state)
             }
             DrawerActions(actions = actions, onHintClick = onHintClick)
+        }
+        if (panelView != null && snapshotActions != null) {
+            SnapshotFocusPanel(
+                state = panelView,
+                coverPath = coverPath,
+                actions = snapshotActions,
+                modifier = Modifier.weight(SAVE_PANEL_WEIGHT)
+            )
+        }
+        }
         }
     }
 
@@ -268,7 +299,7 @@ fun SaveChannelModal(
 
 @Composable
 private fun DrawerHeader(
-    savePath: String?,
+    coverPath: String?,
     activeChannel: String?,
     showActiveChannel: Boolean,
     isSyncing: Boolean,
@@ -281,36 +312,36 @@ private fun DrawerHeader(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
     ) {
+        val cover = rememberFileImageModel(coverPath)
+        if (cover != null) {
+            AsyncImage(
+                model = cover,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .width(DimensionTokens.Layout.saveOverviewCoverWidth.dp)
+                    .aspectRatio(LocalBoxArtStyle.current.aspectRatio)
+                    .clip(RoundedCornerShape(Dimens.radiusSmall))
+            )
+        }
         Column(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
         ) {
             Text(
-                text = stringResource(R.string.ui_save_channel_title),
+                text = stringResource(R.string.save_channels_drawer_title),
                 style = type.screenTitle,
                 color = theme.textPrimary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            if (savePath != null) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Folder,
-                        contentDescription = null,
-                        tint = theme.textFaint,
-                        modifier = Modifier.size(Dimens.iconXs)
-                    )
-                    Text(
-                        text = formatTruncatedPath(savePath, maxSegments = HEADER_PATH_SEGMENTS),
-                        style = type.caption,
-                        color = theme.textFaint,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
+            if (isSyncing) {
+                Text(
+                    text = stringResource(R.string.save_channels_drawer_status_syncing),
+                    style = type.body,
+                    color = theme.textSecondary,
+                    maxLines = 1
+                )
             }
         }
         if (showActiveChannel) ActiveSaveIndicator(activeChannel = activeChannel)
@@ -735,15 +766,6 @@ private fun HistoryRow(
             color = if (item.isSynced) theme.statusGood else theme.textSecondary,
             maxLines = 1
         )
-    }
-}
-
-private fun formatTruncatedPath(path: String, maxSegments: Int = 3): String {
-    val segments = path.split("/").filter { it.isNotEmpty() }
-    return if (segments.size <= maxSegments) {
-        segments.joinToString("/")
-    } else {
-        "../" + segments.takeLast(maxSegments).joinToString("/")
     }
 }
 

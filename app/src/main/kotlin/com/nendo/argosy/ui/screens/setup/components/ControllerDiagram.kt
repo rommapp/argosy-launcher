@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -51,6 +50,7 @@ import com.nendo.argosy.ui.input.ControllerPosition
 import com.nendo.argosy.ui.input.intentButton
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
@@ -89,7 +89,7 @@ fun ControllerDiagram(
             holdProgress = holdProgress,
             faceSize = (if (mini) ComponentDefaults.Setup.miniFaceButtonDp else ComponentDefaults.Setup.faceButtonDp).dp,
             gap = if (mini) Dimens.spacingXs else Dimens.spacingSm,
-            style = if (mini) MaterialTheme.typography.labelMedium else MaterialTheme.typography.titleLarge,
+            style = if (mini) setupLabelStyle() else LocalArgosyType.current.sectionTitle,
         )
         if (!mini) {
             MenuPills(reading = reading, swaps = resolved, swapped = swapped, holdProgress = holdProgress)
@@ -160,7 +160,7 @@ internal fun MenuPills(
                 width = ComponentDefaults.Setup.menuPillWidthDp.dp,
                 height = ComponentDefaults.Setup.menuPillHeightDp.dp,
                 shape = RoundedCornerShape(Dimens.radiusPill),
-                style = MaterialTheme.typography.labelMedium,
+                style = setupLabelStyle(),
                 description = stringResource(position.descriptionRes(), label),
             )
         }

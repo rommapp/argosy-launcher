@@ -1,16 +1,9 @@
 package com.nendo.argosy.ui.screens.search
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -18,94 +11,68 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.foundation.lazy.grid.LazyGridState
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.itemsIndexed
-import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.Search
-import com.nendo.argosy.ui.primitives.ArgosyTextField
-import com.nendo.argosy.ui.primitives.BusyIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.flowWithLifecycle
 import com.nendo.argosy.DualScreenManagerHolder
+import com.nendo.argosy.R
+import com.nendo.argosy.ui.common.LocalRunningGames
+import com.nendo.argosy.ui.components.GameCard
+import com.nendo.argosy.ui.components.RecentSearchesList
+import com.nendo.argosy.ui.components.animateScrollToItemCentered
+import com.nendo.argosy.ui.components.keyboard.ControllerKeyboardSession
+import com.nendo.argosy.ui.components.keyboard.ControllerKeyboardTapTarget
 import com.nendo.argosy.ui.dualscreen.PresentOnCompanion
 import com.nendo.argosy.ui.dualscreen.PresentationSlot
 import com.nendo.argosy.ui.dualscreen.SlotOwner
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.filterNotNull
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.onFocusChanged
-import com.nendo.argosy.ui.components.keyboard.ControllerKeyboardSession
-import com.nendo.argosy.ui.components.keyboard.ControllerKeyboardTapTarget
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.zIndex
-import androidx.hilt.navigation.compose.hiltViewModel
-import coil.compose.AsyncImage
-import com.nendo.argosy.R
-import com.nendo.argosy.ui.components.FooterHints
-import com.nendo.argosy.ui.components.NavBarClearanceSpacer
-import com.nendo.argosy.ui.components.GameCard
-import com.nendo.argosy.ui.components.InputButton
-import com.nendo.argosy.ui.components.RecentSearchesList
-import com.nendo.argosy.ui.components.animateScrollToItemCentered
-import com.nendo.argosy.ui.theme.reducedMotion
+import com.nendo.argosy.ui.gameoptions.GameOptionsMenu
+import com.nendo.argosy.ui.gameoptions.buildGameOptions
+import com.nendo.argosy.ui.input.GamePress
 import com.nendo.argosy.ui.input.LocalInputDispatcher
 import com.nendo.argosy.ui.input.ModalInputEffect
 import com.nendo.argosy.ui.navigation.Screen
+import com.nendo.argosy.ui.primitives.ArgosyTextField
+import com.nendo.argosy.ui.primitives.BusyIndicator
+import com.nendo.argosy.ui.screens.home.GameDownloadIndicator
+import com.nendo.argosy.ui.screens.home.games.toGamesViewDetails
+import com.nendo.argosy.ui.screens.home.games.toGamesViewGame
+import com.nendo.argosy.ui.theme.AspectRatioClass
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalBoxArtStyle
+import com.nendo.argosy.ui.theme.LocalUiScale
+import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.util.clickableNoFocus
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.filterNotNull
 
 private const val SEARCH_SLOT_OWNER = "search"
 
-private const val FOCUS_TINT_ALPHA = 0.15f
-
 private const val ROW_TILE_FOCUS_SCALE = 1f
-
-private const val FOCUSED_TILE_Z = 1f
-
-private const val RESTING_TILE_Z = 0f
 
 @Composable
 fun SearchScreen(
     onGameSelect: (Long) -> Unit,
-    onMediaSelect: (String) -> Unit,
+    onGamePlay: (Long) -> Unit,
     onBack: () -> Unit,
     initialQuery: String? = null,
     viewModel: SearchViewModel = hiltViewModel()
@@ -115,30 +82,19 @@ fun SearchScreen(
     }
     val uiState by viewModel.uiState.collectAsState()
     val focusRequester = remember { FocusRequester() }
-    val gridState = rememberLazyGridState()
 
-    val configuration = LocalConfiguration.current
-    LaunchedEffect(configuration.screenWidthDp) {
-        viewModel.updateScreenWidth(configuration.screenWidthDp)
-    }
-
+    val actions = remember(onGameSelect, onGamePlay) { SearchGameActions(onSelect = onGameSelect, onPlay = onGamePlay) }
     val inputDispatcher = LocalInputDispatcher.current
-    val inputHandler = remember(onGameSelect, onMediaSelect, onBack) {
-        viewModel.createInputHandler(
-            onGameSelect = onGameSelect,
-            onMediaSelect = onMediaSelect,
-            onBack = onBack
-        )
-    }
-    val previewHandler = remember(onGameSelect) { viewModel.createPreviewInputHandler(onGameSelect) }
-    val dualScreenHandler = remember(onGameSelect) { viewModel.createDualScreenInputHandler(onGameSelect) }
+    val inputHandler = remember(actions, onBack) { viewModel.createInputHandler(actions, onBack) }
+    val previewHandler = remember(actions) { viewModel.createPreviewInputHandler(actions) }
+    val dualScreenHandler = remember(actions) { viewModel.createDualScreenInputHandler(actions) }
 
     val lifecycleOwner = LocalLifecycleOwner.current
     SearchOnPresentation(
         viewModel = viewModel,
         state = uiState,
         lifecycle = lifecycleOwner.lifecycle,
-        onGameSelect = onGameSelect
+        actions = actions
     )
     DisposableEffect(lifecycleOwner, inputHandler) {
         val observer = LifecycleEventObserver { _, event ->
@@ -153,13 +109,10 @@ fun SearchScreen(
         }
     }
 
+    val placeholder = stringResource(R.string.library_search_placeholder_games)
     ControllerKeyboardSession(
         open = uiState.showKeyboard,
-        label = if (uiState.mediaSearchable) {
-            stringResource(R.string.library_search_placeholder_games_and_media)
-        } else {
-            stringResource(R.string.library_search_placeholder_games)
-        },
+        label = placeholder,
         text = uiState.query,
         onTextChange = { viewModel.updateQuery(it) },
         onSubmit = { viewModel.submitQuery() },
@@ -169,7 +122,7 @@ fun SearchScreen(
         onTopEdge = { viewModel.enterPreview() },
         focusOutside = uiState.previewFocused,
         accessory = {
-            SearchPreviewRow(viewModel = viewModel, onGameSelect = onGameSelect)
+            SearchPreviewRow(viewModel = viewModel, actions = actions)
             SearchHistoryPanel(viewModel = viewModel)
         }
     )
@@ -178,59 +131,148 @@ fun SearchScreen(
         active = !uiState.dualScreen && uiState.showKeyboard && uiState.previewFocused,
         handler = previewHandler
     )
-    val dualScreenFocused = uiState.dualScreen && uiState.isAboveKeyboard
-    ModalInputEffect(active = dualScreenFocused, handler = dualScreenHandler)
-    val activeHandler = if (dualScreenFocused) dualScreenHandler else inputHandler
+    ModalInputEffect(active = uiState.dualScreen && uiState.isAboveKeyboard, handler = dualScreenHandler)
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-    ) {
-        SearchHeader(
-            query = uiState.query,
-            onQueryChange = { viewModel.updateQuery(it) },
-            isSearching = uiState.isSearching,
-            mediaSearchable = uiState.mediaSearchable,
-            focusRequester = focusRequester,
-            isFocused = uiState.isFieldFocused,
-            onFieldFocused = { if (uiState.showKeyboard) viewModel.closeKeyboard() },
-            onTap = { viewModel.focusKeyboard() }
+    Box(modifier = Modifier.fillMaxSize()) {
+        if (uiState.dualScreen) {
+            SearchControlScreen(
+                viewModel = viewModel,
+                state = uiState,
+                placeholder = placeholder,
+                focusRequester = focusRequester
+            )
+        } else {
+            SearchGames(
+                viewModel = viewModel,
+                state = uiState,
+                placeholder = placeholder,
+                focusRequester = focusRequester,
+                actions = actions
+            )
+        }
+        SearchGameOptions(viewModel = viewModel, state = uiState, actions = actions)
+    }
+}
+
+@Composable
+private fun SearchGames(
+    viewModel: SearchViewModel,
+    state: SearchUiState,
+    placeholder: String,
+    focusRequester: FocusRequester,
+    actions: SearchGameActions
+) {
+    val downloadIndicators = viewModel.downloadIndicators.collectAsState()
+    val recentCount = state.shownRecents.size
+    val stops = gameSearchStops(state.focusedIndex, recentCount)
+    val aspect = LocalUiScale.current.aspectRatioClass
+    val callbacks = remember(viewModel, actions, recentCount) {
+        GameSearchCallbacks(
+            onFieldClick = { viewModel.focusKeyboard() },
+            onRecentClick = { index -> viewModel.pressAt(index, GamePress.TOUCH_TAP, actions) },
+            onGameClick = { index -> viewModel.pressAt(recentCount + index, GamePress.TOUCH_TAP, actions) },
+            onGameLongClick = { index -> viewModel.pressAt(recentCount + index, GamePress.TOUCH_LONG_PRESS, actions) },
+            onColumnsChange = viewModel::updateColumns,
+            onQueryChange = viewModel::updateQuery,
+            onFieldFocused = { if (viewModel.uiState.value.showKeyboard) viewModel.closeKeyboard() },
+            downloadIndicatorFor = { downloadIndicators.value[it] ?: GameDownloadIndicator.NONE }
         )
+    }
+    GameSearchView(
+        state = GameSearchViewState(
+            query = state.query,
+            placeholder = placeholder,
+            countLabel = if (state.isLanding) {
+                null
+            } else {
+                pluralStringResource(R.plurals.library_search_result_count, state.resultCount, state.resultCount)
+            },
+            isSearching = state.isSearching,
+            fieldFocused = stops.fieldFocused,
+            recentsHeading = stringResource(R.string.library_search_heading_recent_searches),
+            recents = remember(state.shownRecents) { state.shownRecents.map { GameSearchRecent(it) } },
+            focusedRecent = stops.focusedRecent,
+            gamesHeading = if (state.isLanding) {
+                stringResource(R.string.library_search_heading_recently_played)
+            } else {
+                null
+            },
+            games = remember(state.shownGames) { state.shownGames.map { it.card.toGamesViewGame() } },
+            focusedGame = stops.focusedGame,
+            details = state.focusedGame?.card?.toGamesViewDetails(),
+            showFocus = state.optionsMenu == null,
+            paneAllowed = aspect != AspectRatioClass.TALL && aspect != AspectRatioClass.ULTRA_TALL,
+            emptyMessage = searchEmptyMessage(state)
+        ),
+        callbacks = callbacks,
+        modifier = Modifier.fillMaxSize(),
+        fieldFocusRequester = focusRequester
+    )
+}
 
+@Composable
+private fun searchEmptyMessage(state: SearchUiState): String? = when {
+    state.isLanding && state.shownRecents.isEmpty() -> pluralStringResource(
+        R.plurals.library_search_min_query_hint,
+        SearchViewModel.MIN_QUERY_LENGTH,
+        SearchViewModel.MIN_QUERY_LENGTH
+    )
+    !state.isLanding && !state.isSearching -> stringResource(R.string.library_search_no_results, state.query)
+    else -> null
+}
+
+@Composable
+private fun SearchControlScreen(
+    viewModel: SearchViewModel,
+    state: SearchUiState,
+    placeholder: String,
+    focusRequester: FocusRequester
+) {
+    Column(modifier = Modifier.fillMaxSize()) {
+        ControllerKeyboardTapTarget(
+            onTap = { viewModel.focusKeyboard() },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(Dimens.spacingMd)
+        ) {
+            ArgosyTextField(
+                value = state.query,
+                onValueChange = { viewModel.updateQuery(it) },
+                focused = state.isFieldFocused,
+                placeholder = placeholder,
+                leadingIcon = Icons.Default.Search,
+                trailing = if (state.isSearching) {
+                    { BusyIndicator(modifier = Modifier.size(Dimens.iconSm)) }
+                } else {
+                    null
+                },
+                focusRequester = focusRequester,
+                onFocusChanged = { if (it.isFocused && state.showKeyboard) viewModel.closeKeyboard() }
+            )
+        }
         Box(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
         ) {
-            when {
-                uiState.dualScreen -> if (!uiState.showKeyboard) SearchHistoryPanel(viewModel = viewModel)
-                uiState.isSearching -> LoadingState()
-                uiState.isLanding && uiState.hasLandingContent -> SearchLanding(
-                    state = uiState,
-                    onRecentSearchSelect = { viewModel.selectRecentSearch(it) },
-                    onOpen = { index -> viewModel.openAt(index, onGameSelect, onMediaSelect) }
-                )
-                uiState.isLanding -> EmptyState(
-                    message = pluralStringResource(
-                        R.plurals.library_search_min_query_hint,
-                        SearchViewModel.MIN_QUERY_LENGTH,
-                        SearchViewModel.MIN_QUERY_LENGTH
-                    )
-                )
-                !uiState.hasResults -> EmptyState(
-                    message = stringResource(R.string.library_search_no_results, uiState.query)
-                )
-                else -> SearchResults(
-                    state = uiState,
-                    gridState = gridState,
-                    onSelect = { index -> viewModel.openAt(index, onGameSelect, onMediaSelect) }
-                )
-            }
+            if (!state.showKeyboard) SearchHistoryPanel(viewModel = viewModel)
         }
-
-        SearchFooter(resultCount = uiState.resultCount)
     }
+}
+
+@Composable
+private fun SearchGameOptions(viewModel: SearchViewModel, state: SearchUiState, actions: SearchGameActions) {
+    val menu = state.optionsMenu
+    val running = menu != null && LocalRunningGames.current.isRunning(menu.game.gameId)
+    GameOptionsMenu(
+        controller = viewModel.gameOptions,
+        title = menu?.game?.title.orEmpty(),
+        rows = remember(menu, running) {
+            menu?.let { buildGameOptions(searchGameOptionsContext(it.game.card, it.confirmAction, running)) }.orEmpty()
+        },
+        onAction = { row -> viewModel.runGameOption(row, actions) },
+        onDismiss = viewModel::closeOptions
+    )
 }
 
 @Composable
@@ -238,7 +280,7 @@ private fun SearchOnPresentation(
     viewModel: SearchViewModel,
     state: SearchUiState,
     lifecycle: Lifecycle,
-    onGameSelect: (Long) -> Unit
+    actions: SearchGameActions
 ) {
     val manager = DualScreenManagerHolder.instance
     val owner = remember(viewModel) { SlotOwner.of(SEARCH_SLOT_OWNER, viewModel) }
@@ -254,14 +296,16 @@ private fun SearchOnPresentation(
     if (manager == null || !presentationUp) return
     PresentOnCompanion(owner = owner, slot = PresentationSlot.Search(owner, state.toPresentationState()))
 
-    val currentOnGameSelect by rememberUpdatedState(onGameSelect)
+    val currentActions by rememberUpdatedState(actions)
     LaunchedEffect(manager, owner, lifecycle) {
         manager.presentationTap
             .flowWithLifecycle(lifecycle)
             .filterNotNull()
             .filter { it.owner == owner }
             .collect { tap ->
-                if (manager.consumePresentationTap(tap)) viewModel.openCoverAt(tap.index, currentOnGameSelect)
+                if (manager.consumePresentationTap(tap)) {
+                    viewModel.pressCoverAt(tap.index, GamePress.TOUCH_TAP, currentActions)
+                }
             }
     }
 }
@@ -285,92 +329,7 @@ private fun SearchHistoryPanel(viewModel: SearchViewModel) {
 }
 
 @Composable
-private fun SearchHeader(
-    query: String,
-    onQueryChange: (String) -> Unit,
-    isSearching: Boolean,
-    mediaSearchable: Boolean,
-    focusRequester: FocusRequester,
-    isFocused: Boolean,
-    onFieldFocused: () -> Unit,
-    onTap: () -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surface)
-            .padding(Dimens.spacingMd),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        ControllerKeyboardTapTarget(onTap = onTap, modifier = Modifier.weight(1f)) {
-            ArgosyTextField(
-                value = query,
-                onValueChange = onQueryChange,
-                focused = isFocused,
-                placeholder = if (mediaSearchable) {
-                    stringResource(R.string.library_search_placeholder_games_and_media)
-                } else {
-                    stringResource(R.string.library_search_placeholder_games)
-                },
-                leadingIcon = Icons.Default.Search,
-                trailing = if (isSearching) {
-                    { BusyIndicator(modifier = Modifier.size(Dimens.iconSm)) }
-                } else {
-                    null
-                },
-                focusRequester = focusRequester,
-                onFocusChanged = { if (it.isFocused) onFieldFocused() }
-            )
-        }
-    }
-}
-
-@Composable
-private fun SearchLanding(
-    state: SearchUiState,
-    onRecentSearchSelect: (String) -> Unit,
-    onOpen: (Int) -> Unit
-) {
-    val searchCount = state.recentSearches.size
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(Dimens.spacingMd),
-        verticalArrangement = Arrangement.spacedBy(Dimens.spacingLg)
-    ) {
-        if (state.recentSearches.isNotEmpty()) {
-            RecentSearchesList(
-                heading = stringResource(R.string.library_search_heading_recent_searches),
-                searches = state.recentSearches,
-                focusedIndex = state.focusedIndex,
-                isFocused = state.focusedIndex in 0 until searchCount,
-                onRecentSearchSelect = onRecentSearchSelect,
-                modifier = Modifier.weight(1f, fill = false)
-            )
-        }
-        if (state.recentGames.isNotEmpty()) {
-            Column {
-                GroupHeading(text = stringResource(R.string.library_search_heading_recently_played))
-                BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-                    val columns = state.gameColumns
-                    val spacing = state.gridSpacingDp.dp
-                    val tileWidth = (maxWidth - spacing * (columns - 1)) / columns
-                    SearchCoverRow(
-                        games = state.recentGames,
-                        focusedIndex = state.focusedIndex - searchCount,
-                        tileWidth = tileWidth,
-                        tileHeight = tileWidth / LocalBoxArtStyle.current.aspectRatio,
-                        spacing = spacing,
-                        onClick = { index -> onOpen(searchCount + index) }
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun SearchPreviewRow(viewModel: SearchViewModel, onGameSelect: (Long) -> Unit) {
+private fun SearchPreviewRow(viewModel: SearchViewModel, actions: SearchGameActions) {
     val state by viewModel.uiState.collectAsState()
     val games = state.previewGames
     if (state.dualScreen || games.isEmpty()) return
@@ -381,7 +340,8 @@ private fun SearchPreviewRow(viewModel: SearchViewModel, onGameSelect: (Long) ->
         tileWidth = tileHeight * LocalBoxArtStyle.current.aspectRatio,
         tileHeight = tileHeight,
         spacing = Dimens.spacingSm,
-        onClick = { index -> viewModel.openPreviewAt(index, onGameSelect) },
+        onClick = { index -> viewModel.pressPreviewAt(index, GamePress.TOUCH_TAP, actions) },
+        onLongClick = { index -> viewModel.pressPreviewAt(index, GamePress.TOUCH_LONG_PRESS, actions) },
         modifier = Modifier
             .fillMaxWidth()
             .background(LocalArgosyTheme.current.surfaceBase)
@@ -397,6 +357,7 @@ private fun SearchCoverRow(
     tileHeight: Dp,
     spacing: Dp,
     onClick: (Int) -> Unit,
+    onLongClick: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val listState = rememberLazyListState()
@@ -417,283 +378,8 @@ private fun SearchCoverRow(
                 modifier = Modifier
                     .width(tileWidth)
                     .height(tileHeight)
-                    .clickableNoFocus { onClick(index) }
+                    .clickableNoFocus(onClick = { onClick(index) }, onLongClick = { onLongClick(index) })
             )
         }
     }
 }
-
-@Composable
-private fun SearchResults(
-    state: SearchUiState,
-    gridState: LazyGridState,
-    onSelect: (Int) -> Unit
-) {
-    val showHeadings = state.hasBothKinds
-    val spacing = state.gridSpacingDp.dp
-    val aspectRatio = LocalBoxArtStyle.current.aspectRatio
-    val focusedGridIndex = remember(
-        state.focusedIndex,
-        state.gameResults.size,
-        state.mediaResults.size,
-        showHeadings
-    ) {
-        listIndexOfFocus(state, showHeadings)
-    }
-
-    val reduced = reducedMotion()
-    LaunchedEffect(state.focusedIndex, focusedGridIndex) {
-        if (state.focusedIndex >= 0) gridState.animateScrollToItemCentered(focusedGridIndex, reduced)
-    }
-
-    LazyVerticalGrid(
-        columns = GridCells.Fixed(state.gameColumns),
-        state = gridState,
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(Dimens.spacingMd),
-        horizontalArrangement = Arrangement.spacedBy(spacing),
-        verticalArrangement = Arrangement.spacedBy(spacing)
-    ) {
-        if (showHeadings && state.gameResults.isNotEmpty()) {
-            item(key = "heading:games", span = { GridItemSpan(maxLineSpan) }) {
-                GroupHeading(text = stringResource(R.string.library_search_heading_games))
-            }
-        }
-        itemsIndexed(state.gameResults, key = { _, result -> result.key }) { index, result ->
-            val isFocused = index == state.focusedIndex
-            GameCard(
-                game = result.card,
-                isFocused = isFocused,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .aspectRatio(aspectRatio)
-                    .zIndex(if (isFocused) FOCUSED_TILE_Z else RESTING_TILE_Z)
-                    .clickableNoFocus { onSelect(index) }
-            )
-        }
-
-        if (showHeadings && state.mediaResults.isNotEmpty()) {
-            item(key = "heading:media", span = { GridItemSpan(maxLineSpan) }) {
-                GroupHeading(text = stringResource(R.string.library_search_heading_media))
-            }
-        }
-        itemsIndexed(
-            state.mediaResults,
-            key = { _, result -> result.key },
-            span = { _, _ -> GridItemSpan(maxLineSpan) }
-        ) { index, result ->
-            val focusIndex = state.gameResults.size + index
-            SearchResultRow(
-                isFocused = focusIndex == state.focusedIndex,
-                onClick = { onSelect(focusIndex) }
-            ) {
-                MediaResultContent(result = result)
-            }
-        }
-    }
-}
-
-/**
- * Where the focused result sits in the rendered list, which is not where it sits in the focus order
- * once headings are between the groups.
- */
-private fun listIndexOfFocus(state: SearchUiState, showHeadings: Boolean): Int {
-    val gamesHeading = if (showHeadings && state.gameResults.isNotEmpty()) 1 else 0
-    val mediaHeading = if (showHeadings && state.mediaResults.isNotEmpty()) 1 else 0
-    val focused = state.focusedIndex.coerceAtLeast(0)
-    return if (focused < state.gameResults.size) {
-        gamesHeading + focused
-    } else {
-        gamesHeading + state.gameResults.size + mediaHeading + (focused - state.gameResults.size)
-    }
-}
-
-@Composable
-private fun GroupHeading(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(
-            start = Dimens.spacingSm,
-            top = Dimens.spacingSm,
-            bottom = Dimens.spacingXs
-        )
-    )
-}
-
-@Composable
-private fun SearchResultRow(
-    isFocused: Boolean,
-    onClick: () -> Unit,
-    content: @Composable RowScope.() -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .then(
-                if (isFocused) {
-                    Modifier.border(
-                        Dimens.borderMedium,
-                        MaterialTheme.colorScheme.primary,
-                        RoundedCornerShape(Dimens.radiusControl)
-                    )
-                } else {
-                    Modifier
-                }
-            )
-            .background(
-                if (isFocused) {
-                    LocalArgosyTheme.current.accent.copy(alpha = FOCUS_TINT_ALPHA)
-                        .compositeOver(MaterialTheme.colorScheme.surface)
-                } else {
-                    MaterialTheme.colorScheme.surface
-                },
-                RoundedCornerShape(Dimens.radiusControl)
-            )
-            .clickableNoFocus { onClick() }
-            .padding(Dimens.radiusContainer),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        content()
-    }
-}
-
-/**
- * A title identifies itself by its library the way a game identifies itself by its platform. Where
- * the server holds no poster the kind stands in, because an unlabelled grey square in a mixed list is
- * the one row the reader cannot place.
- */
-@Composable
-private fun RowScope.MediaResultContent(result: SearchResultUi.Media) {
-    var posterFailed by remember(result.posterUrl) { mutableStateOf(false) }
-
-    Box(
-        modifier = Modifier
-            .size(Dimens.searchResultArtwork)
-            .clip(RoundedCornerShape(Dimens.radiusControl))
-            .background(MaterialTheme.colorScheme.surfaceVariant),
-        contentAlignment = Alignment.Center
-    ) {
-        if (result.posterUrl.isBlank() || posterFailed) {
-            Icon(
-                imageVector = Icons.Default.Movie,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(Dimens.iconMd)
-            )
-        } else {
-            AsyncImage(
-                model = result.posterUrl,
-                contentDescription = result.title,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize(),
-                onError = { posterFailed = true }
-            )
-        }
-    }
-
-    Spacer(modifier = Modifier.width(Dimens.spacingMd))
-
-    ResultLabels(
-        title = result.title,
-        primaryDetail = result.libraryName ?: stringResource(result.kindLabelRes),
-        details = listOfNotNull(result.releaseYear?.toString())
-    )
-}
-
-@Composable
-private fun RowScope.ResultLabels(
-    title: String,
-    primaryDetail: String,
-    details: List<String>
-) {
-    Column(modifier = Modifier.weight(WEIGHT_FILL)) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = primaryDetail,
-                style = MaterialTheme.typography.bodySmall,
-                color = LocalArgosyTheme.current.accentInk,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            details.forEach { detail ->
-                Text(
-                    text = "|",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Text(
-                    text = detail,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun EmptyState(message: String) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(Dimens.spacingXl),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = message,
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
-}
-
-@Composable
-private fun LoadingState() {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(Dimens.spacingXl),
-        contentAlignment = Alignment.Center
-    ) {
-        BusyIndicator()
-    }
-}
-
-@Composable
-private fun SearchFooter(resultCount: Int) {
-    FooterHints(
-        hints = emptyList(),
-        trailingContent = if (resultCount > 0) {
-            {
-                Text(
-                    text = pluralStringResource(
-                        R.plurals.library_search_result_count,
-                        resultCount,
-                        resultCount
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        } else {
-            null
-        }
-    )
-    NavBarClearanceSpacer()
-}
-
-private const val WEIGHT_FILL = 1f

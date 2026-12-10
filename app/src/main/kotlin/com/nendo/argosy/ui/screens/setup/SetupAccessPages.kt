@@ -10,7 +10,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -28,6 +27,7 @@ import com.nendo.argosy.ui.components.PermissionTierHeader
 import com.nendo.argosy.ui.screens.setup.components.SetupStepCard
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 
 @get:StringRes
 private val ArgosyPermission.setupEnablesRes: Int?
@@ -149,7 +149,7 @@ internal fun AccessibilitySteps(access: SetupAccessState, focus: SetupTarget?, o
         if (!access.accessibilityOn) {
             Text(
                 text = stringResource(R.string.setup_accessibility_lost),
-                style = MaterialTheme.typography.bodyMedium,
+                style = LocalArgosyType.current.body,
                 color = LocalArgosyTheme.current.textSecondary,
                 modifier = Modifier.padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm),
             )

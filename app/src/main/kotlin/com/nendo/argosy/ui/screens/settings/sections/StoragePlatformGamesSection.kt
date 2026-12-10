@@ -1,8 +1,16 @@
 package com.nendo.argosy.ui.screens.settings.sections
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import coil.compose.AsyncImage
+import com.nendo.argosy.ui.common.rememberFileImageModel
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -13,8 +21,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -30,13 +36,11 @@ import com.nendo.argosy.domain.usecase.storage.GameStorageBreakdown
 import com.nendo.argosy.domain.usecase.storage.GameStorageBucket
 import com.nendo.argosy.domain.usecase.storage.GameStorageBucketRow
 import com.nendo.argosy.ui.components.FocusedScroll
-import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.LocalNavBarOverlayInset
 import com.nendo.argosy.ui.components.Modal
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.ModalInputEffect
-import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.primitives.ArgosyRow
 import com.nendo.argosy.ui.primitives.OverlayTier
 import com.nendo.argosy.ui.primitives.RowText
@@ -219,6 +223,7 @@ fun StoragePlatformGamesSection(uiState: SettingsUiState, viewModel: SettingsVie
                 ) {
                     PlatformGameList(
                         games = visibleGames,
+                        coverPaths = state.coverPaths,
                         focusedIndex = uiState.focusedIndex,
                         listFocused = zone == StoragePlatformFocusZone.LIST,
                         showPlatform = state.localOnly,
@@ -230,7 +235,6 @@ fun StoragePlatformGamesSection(uiState: SettingsUiState, viewModel: SettingsVie
                     if (split && focusedGame != null) {
                         StoragePlatformGameDetail(
                             game = focusedGame,
-                            coverPath = state.coverPaths[focusedGame.gameId],
                             focusedStop = state.highlightedCategoryIndex.takeIf { zone == StoragePlatformFocusZone.DETAIL },
                             onStopTap = viewModel::onStoragePlatformDetailTap,
                             onDeleteGroup = { viewModel.requestStoragePlatformCategoryDelete(focusedGame.gameId, it) },
@@ -238,6 +242,11 @@ fun StoragePlatformGamesSection(uiState: SettingsUiState, viewModel: SettingsVie
                             modifier = Modifier
                                 .fillMaxHeight()
                                 .weight(1f - ComponentDefaults.StorageScale.listPaneRatio)
+                                .background(
+                                    LocalArgosyTheme.current.surfaceSunken,
+                                    RoundedCornerShape(Dimens.radiusContainer)
+                                )
+                                .padding(Dimens.spacingMd)
                         )
                     }
                 }
@@ -247,7 +256,6 @@ fun StoragePlatformGamesSection(uiState: SettingsUiState, viewModel: SettingsVie
             PlatformGameDetailModal(
                 visible = zone == StoragePlatformFocusZone.DETAIL,
                 game = focusedGame,
-                coverPath = state.coverPaths[focusedGame.gameId],
                 focusedStop = state.highlightedCategoryIndex,
                 viewModel = viewModel
             )
@@ -259,7 +267,6 @@ fun StoragePlatformGamesSection(uiState: SettingsUiState, viewModel: SettingsVie
 private fun PlatformGameDetailModal(
     visible: Boolean,
     game: GameStorageBreakdown,
-    coverPath: String?,
     focusedStop: Int,
     viewModel: SettingsViewModel
 ) {
@@ -273,7 +280,6 @@ private fun PlatformGameDetailModal(
     ) {
         StoragePlatformGameDetail(
             game = game,
-            coverPath = coverPath,
             focusedStop = focusedStop,
             onStopTap = viewModel::onStoragePlatformDetailTap,
             onDeleteGroup = { viewModel.requestStoragePlatformCategoryDelete(game.gameId, it) },
@@ -345,10 +351,8 @@ private fun GameListHeader(
             maxLines = 1,
             modifier = Modifier.weight(1f)
         )
-        ActionButton(
-            label = stringResource(R.string.settings_storage_sort_button, stringResource(sort.labelRes())),
-            icon = Icons.Default.SwapVert,
-            glyph = InputButton.X,
+        StorageSortButton(
+            value = stringResource(sort.labelRes()),
             focused = sortFocused,
             onClick = onCycleSort
         )
@@ -403,6 +407,7 @@ private fun PlatformGamesEmptyState(state: StoragePlatformGamesState) {
 @Composable
 private fun PlatformGameList(
     games: List<GameStorageBreakdown>,
+    coverPaths: Map<Long, String?>,
     focusedIndex: Int,
     listFocused: Boolean,
     showPlatform: Boolean,
@@ -428,16 +433,17 @@ private fun PlatformGameList(
                 ArgosyRow(
                     focused = focused,
                     restFill = true,
-                    minHeight = Dimens.settingsItemMinHeight,
+                    minHeight = ComponentDefaults.CategoryTile.minHeight.dp,
                     onClick = { onGameTap(index) }
                 ) {
+                    ListCover(coverPaths[game.gameId])
                     RowText(
                         label = game.title,
                         supporting = groups,
                         overline = game.platformName.takeIf { showPlatform },
                         focused = focused,
                         supportingStyle = LocalArgosyType.current.fact,
-                        labelMaxLines = 2,
+                        labelMaxLines = 1,
                         supportingMaxLines = 1,
                         modifier = Modifier.weight(1f)
                     )
@@ -448,4 +454,21 @@ private fun PlatformGameList(
     }
 }
 
-private const val GROUP_SEPARATOR = " · "
+@Composable
+private fun ListCover(coverPath: String?) {
+    val model = rememberFileImageModel(coverPath)
+    val modifier = Modifier
+        .size(
+            width = ComponentDefaults.StorageScale.listCoverWidth.dp,
+            height = ComponentDefaults.StorageScale.listCoverHeight.dp
+        )
+        .clip(RoundedCornerShape(Dimens.radiusSmall))
+        .background(LocalArgosyTheme.current.surfaceOverlay)
+    if (model != null) {
+        AsyncImage(model = model, contentDescription = null, contentScale = ContentScale.Crop, modifier = modifier)
+    } else {
+        Box(modifier = modifier)
+    }
+}
+
+private const val GROUP_SEPARATOR = STORAGE_FACT_SEPARATOR

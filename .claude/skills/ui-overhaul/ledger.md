@@ -21,7 +21,7 @@ Entry point paths are relative to `app/src/main/kotlin/com/nendo/argosy/`. Plan 
 | Custom tile menu | `ui/components/CustomTileMenuModal.kt` | `structure.md` (Tiles and shape) | rebuild | part rebuilt, custom grid cycle: row menu and Edit Home on every tile; rows as shipped |
 | Media tile setup | `ui/components/MediaTileSetupModal.kt` | `structure.md` (Widgets) | rebuild | |
 | Launch overlay (game art as the launch screen) | `ui/components/LaunchOverlay.kt` | `motion.md` (Launch) | rebuild | |
-| Monthly recap | `ui/components/recap/MonthlyRecapOverlay.kt` | `content-recap-and-play-time.md` | rebuild | part rebuilt, Storage and stats cycle: two parts, three numbers, top three unlocks, accent calendar, fact lines for the pills; still on its own scrim; not yet on a device; see `owed.md` |
+| Monthly recap | `ui/components/recap/MonthlyRecapOverlay.kt` | `content-recap-and-play-time.md` | rebuild | rebuilt from `RecapSplitBWide` and `RecapSplitBNarrow`, boards pass 2026-12-11: card at the board's size, headline beside the calendar, two top lists side by side at both widths, the reveal row and detail panel back under Unlocks in The Full Month, awards as a fact line; still on its own scrim; not compared with its boards on a device; see `owed.md` |
 
 ## Library and games
 
@@ -31,11 +31,11 @@ Entry point paths are relative to `app/src/main/kotlin/com/nendo/argosy/`. Plan 
 | Library platform landing | `ui/screens/library/LibraryLanding.kt` | `content-library-and-collections.md` (Landing) | rebuild | rebuilt, Library cycle |
 | Library games view, grid | `ui/gamesview/GamesViewContent.kt` | `content-library-and-collections.md` (Games view) | rebuild | rebuilt, Library cycle |
 | Library games view, list | `ui/gamesview/GamesViewContent.kt` | `content-library-and-collections.md` (Games view) | rebuild | rebuilt, Library cycle |
-| Collections (route `collections`) | `ui/screens/collections/CollectionsScreen.kt` | `content-library-and-collections.md` (Collections) | rebuild | rebuilt, Library cycle; cover focus stops and the jump list owed |
-| Collection detail (route `collection/{collectionId}`) | `ui/screens/collections/CollectionDetailScreen.kt` | `content-library-and-collections.md` (Collections) | rebuild | games on the games view body and the filter drawer, Library cycle; header, hints and options owed |
+| Collections (route `collections`) | `ui/screens/collections/CollectionsScreen.kt` | `content-library-and-collections.md` (Collections) | rebuild | rebuilt from the boards `SetsCollectionsWide` and `SetsGenresWide`: shelves with cover focus stops, the jump list on long sections, game buttons on a cover; not compiled, not yet on a device |
+| Collection detail (route `collection/{collectionId}`) | `ui/screens/collections/CollectionDetailScreen.kt` | `content-library-and-collections.md` (Collections) | rebuild | games on the games view body and the filter drawer, Library cycle; header on `GameSetHeader` (screen-title step, fact line, icon buttons), smaller screens cycle; hints and options owed; not compiled |
 | Virtual browser (route `virtual/{type}`) | `ui/screens/collections/VirtualBrowserScreen.kt` | `content-library-and-collections.md` (Collections) | rebuild | replaced by the Collections sections, Library cycle; the screen stays for restored routes until deleted |
-| Virtual category (route `virtual/{type}/{category}`) | `ui/screens/collections/VirtualCategoryScreen.kt` | `content-library-and-collections.md` (Collections) | rebuild | games on the games view body and the filter drawer, Library cycle; header, hints and options owed |
-| Search (route `search`) | `ui/screens/search/SearchScreen.kt` | `screens-standalone.md` (Game search) | rebuild | |
+| Virtual category (route `virtual/{type}/{category}`) | `ui/screens/collections/VirtualCategoryScreen.kt` | `content-library-and-collections.md` (Collections) | rebuild | games on the games view body and the filter drawer, Library cycle; header on `GameSetHeader`, download-all progress on `Modal`, smaller screens cycle; hints and options owed; not compiled |
+| Search (route `search`) | `ui/screens/search/SearchScreen.kt` (view in `GameSearchView.kt`) | `screens-standalone.md` (Game search) | rebuild | rebuilt from `boards/L3SearchWide.dc.html`, smaller screens cycle: the shared game search view on the games view, five covers across with a read-only pane, recent searches as a chip row, the standard game buttons with the short Options set; not compiled, not yet on a device |
 | Downloads (route `downloads`) | `ui/screens/downloads/DownloadsScreen.kt` (row and focus rules in `DownloadRowModel.kt`) | `notices-icons-packs.md` (Downloads screen) | rebuild | rebuilt, Downloads and notices cycle; not yet on a device |
 | Apps (route `apps`) | `ui/screens/apps/AppsScreen.kt` (group and focus rules in `AppsGroups.kt`) | `screens-resume-apps.md` (Apps) | rebuild | rebuilt, smaller screens cycle: Games and Apps groups, System Apps and Reorder header buttons, Add to Home on the top face button, the hidden list gone; not yet on a device |
 | Resume (route `running`) | `ui/screens/running/RunningAppsScreen.kt` | `screens-resume-apps.md` (Resume) | rebuild | rebuilt, smaller screens cycle: Close on the top face button, Close All in Options, Options on `Modal`, type steps; focus opens on the game in front over a game only; not yet on a device |
@@ -76,11 +76,11 @@ One row per `SettingsSection` value (`ui/screens/settings/SettingsModels.kt:101`
 | STORAGE_GAMES | `ui/screens/settings/sections/StorageGamesSection.kt` | `content-storage.md` (Games Storage) | rebuild | rebuilt, Storage and stats cycle: stepped bar with ticks and a scale line, Sort as a header button; not yet on a device |
 | STORAGE_MEDIA | `ui/screens/settings/sections/StorageMediaSection.kt` | `content-storage.md` (no rule; this is downloaded video, Music Storage is a view not yet built) | rebuild | restyled, Storage and stats cycle: rows on the shared frame, every row a focus stop; not yet on a device |
 | STORAGE_PLATFORM_GAMES | `ui/screens/settings/sections/StoragePlatformGamesSection.kt`, `StoragePlatformGameDetail.kt` | `content-storage.md` (Platform games) | rebuild | rebuilt, Storage and stats cycle: list and file groups side by side, a takeover modal when narrow; not yet on a device |
-| STORAGE_CACHES | `ui/screens/settings/sections/StorageCachesSection.kt` | `content-storage.md` (Caches & System) | rebuild | rebuilt, Storage and stats cycle: three groups, Clear button on every clearable row, information rows as focus stops; not yet on a device |
-| PLAY_TIME | `ui/screens/settings/sections/PlayTimeSection.kt`, `PlayTimeTabs.kt` | `content-recap-and-play-time.md` | rebuild | rebuilt, Storage and stats cycle: four numbers, tab strip, one figure at a time; figure cards keep Material type; not yet on a device |
-| PLAY_TIME_PLATFORMS | `ui/screens/settings/sections/PlayTimeListSection.kt` | `content-recap-and-play-time.md` | rebuild | restyled, Storage and stats cycle: head and header on the shared type; rows as shipped |
-| PLAY_TIME_DEVICES | `ui/screens/settings/sections/PlayTimeListSection.kt` | `content-recap-and-play-time.md` (Play Time devices) | rebuild | restyled, Storage and stats cycle: rows that share a name carry a last-played date; rows as shipped |
-| PLAY_TIME_GAMES | `ui/screens/settings/sections/PlayTimeListSection.kt` | `content-recap-and-play-time.md` (Play by Game) | rebuild | restyled, Storage and stats cycle: Sort and a red Delete Records button in the header; rows as shipped |
+| STORAGE_CACHES | `ui/screens/settings/sections/StorageCachesSection.kt` | `content-storage.md` (Caches & System) | rebuild | rebuilt, Storage and stats cycle: three groups, Clear button on every clearable row, information rows as focus stops; boards pass 2026-12-11: the two columns of `StorageCachesWide` at 16:9 with Left and Right between them; not compared with its board on a device |
+| PLAY_TIME | `ui/screens/settings/sections/PlayTimeSection.kt`, `PlayTimeTabs.kt`, `PlayTimeOverviewCards.kt` | `content-recap-and-play-time.md` | rebuild | rebuilt from the `PlayTime*` boards, boards pass 2026-12-11: every tab is one card that fills the height under the tabs, Platforms and Devices as a share band over rows, Games as captioned cover tiles beside their two numbers, Calendar and Hours sized from the card, 4:3 forms; on the shared type and fills; not compared with its boards on a device |
+| PLAY_TIME_PLATFORMS | `ui/screens/settings/sections/PlayTimeListSection.kt` | `content-recap-and-play-time.md` | rebuild | restyled, boards pass 2026-12-11: no board of its own, takes the Play by Game row and head line |
+| PLAY_TIME_DEVICES | `ui/screens/settings/sections/PlayTimeListSection.kt` | `content-recap-and-play-time.md` (Play Time devices) | rebuild | restyled, boards pass 2026-12-11: no board of its own, takes the Play by Game row; rows that share a name carry a last-played date |
+| PLAY_TIME_GAMES | `ui/screens/settings/sections/PlayTimeListSection.kt` | `content-recap-and-play-time.md` (Play by Game) | rebuild | rebuilt from `PlayByGameWide`, boards pass 2026-12-11: count and total with Sort in the head line, filled rows with cover, fact line, time and bar, a red Delete Records button under the list that Right reaches; not compared with its board on a device |
 | BIOS | `ui/screens/settings/sections/BiosSection.kt` | `content-settings.md` | rebuild | in the rail frame, Settings frame cycle; rows as shipped |
 | THEME | `ui/screens/settings/sections/ThemeSection.kt` | `content-settings.md`, `notices-icons-packs.md` (Customization and packs) | rebuild | in the rail frame, Settings frame cycle; rows as shipped |
 | AUDIO | `ui/screens/settings/sections/AudioSection.kt` | `content-settings.md` | rebuild | in the rail frame, Settings frame cycle; rows as shipped |
@@ -104,7 +104,7 @@ One row per `SettingsSection` value (`ui/screens/settings/SettingsModels.kt:101`
 | BUILTIN_VIDEO | `ui/screens/settings/sections/BuiltinVideoSection.kt` | `content-settings.md` | rebuild | in the rail frame, Settings frame cycle; rows as shipped |
 | BUILTIN_CONTROLS | `ui/screens/settings/sections/BuiltinControlsSection.kt` | `content-settings.md` | rebuild | in the rail frame, Settings frame cycle; rows as shipped |
 | BUILTIN_SAVES | `ui/screens/settings/sections/BuiltinSavesSection.kt` | `content-settings.md` | rebuild | in the rail frame, Settings frame cycle; rows as shipped |
-| SHADER_STACK (Custom Shaders) | `ui/screens/settings/sections/ShaderStackSection.kt` | `content-custom-shaders.md` | rebuild | full screen outside the rail frame, as shipped |
+| SHADER_STACK (Custom Shaders) | `ui/screens/settings/sections/ShaderStackSection.kt` | `content-custom-shaders.md` | rebuild | rebuilt from the boards `ShaderTabs*` and `ShaderChainInTopWide`: tab row, preview, values, catalogue in the values column, tab Options menu, 4:3 drawer; full screen outside the rail frame; not compiled, not yet on a device |
 | FRAME_PICKER | `ui/screens/settings/sections/FrameSection.kt` | `content-settings.md` | rebuild | full screen outside the rail frame, as shipped |
 | CORE_MANAGEMENT | `ui/screens/settings/sections/CoreManagementSection.kt` | `content-settings.md` | rebuild | in the rail frame, Settings frame cycle; rows as shipped |
 | CORE_OPTIONS | `ui/screens/settings/sections/CoreOptionsSection.kt` | `content-settings.md` | rebuild | in the rail frame, Settings frame cycle; rows as shipped |
@@ -126,10 +126,10 @@ One row per `SettingsSection` value (`ui/screens/settings/SettingsModels.kt:101`
 | View | Entry point | Rules in | Plan | State |
 |---|---|---|---|---|
 | Save sync (route `save_sync`) | `ui/screens/savesync/SaveSyncScreen.kt` | `content-saves-and-sync.md` (Overview of saves across all games) | rebuild | part rebuilt, saves and sync cycle: verdict, header Scan button, devices group and modal, shared rows; no detail pane; not yet on a device |
-| Library sync (route `sync_monitor`) | `ui/screens/syncmonitor/SyncMonitorScreen.kt` | `content-saves-and-sync.md` (Library sync screen) | rebuild | part rebuilt, saves and sync cycle: verdict, header Sync Everything button, state table rows; no detail pane or Enabled toggle; not yet on a device |
+| Library sync (route `sync_monitor`) | `ui/screens/syncmonitor/SyncMonitorScreen.kt` | `content-saves-and-sync.md` (Library sync screen) | rebuild | rebuilt from the four `LibrarySync*` boards: status word and fact line, header Sync Everything button, one-line rows with Done while a sync runs, detail pane with Sync Now at wide widths and a detail modal below them; no Enabled toggle, Stop, per-platform last sync or covers (`owed.md`); not compiled, not yet on a device |
 | Building your Library (route `building_library`) | `ui/screens/buildinglibrary/BuildingLibraryScreen.kt` | `content-saves-and-sync.md` (Building your Library) | restyle | |
 | Save timeline (route `save_timeline/{gameId}`) | `ui/screens/savetimeline/SaveTimelineScreen.kt` | `screens-standalone.md` (Save timeline), `content-saves-and-sync.md` (Save history) | delete (replaced by the saves drawer) | kept, saves and sync cycle: the saves view still opens it |
-| Save management, saves and states | `ui/common/savechannel/SaveChannelModal.kt` | `content-saves-and-sync.md` (Save history, Save pictures) | rebuild | part rebuilt, saves and sync cycle: drawer or takeover on `Overlay`, vertical save timeline, confirms on `Modal` with danger buttons; action row takes no gamepad focus; not yet on a device |
+| Save management, saves and states | `ui/common/savechannel/SaveChannelModal.kt` | `content-saves-and-sync.md` (Save history, Save pictures) | rebuild | part rebuilt, saves and sync cycle: drawer or takeover on `Overlay`, vertical save timeline, confirms on `Modal` with danger buttons; the 4:3 takeover draws the focused save's panel from `SavesTakeoverNarrow`, with the detail sheet still the way to act; action row takes no gamepad focus; not compiled, not yet on a device |
 | Save conflict at launch | `ui/components/SaveConflictModal.kt` (state in `ui/conflict/SaveConflictPrompts.kt`) | `content-saves-and-sync.md` (Save conflicts) | rebuild | restyled, saves and sync cycle: choices as shipped on `Modal` |
 | Background sync conflict | `ui/components/BackgroundSyncConflictDialog.kt` | `content-saves-and-sync.md` (Save conflicts) | rebuild | restyled, saves and sync cycle: choices as shipped on `Modal` |
 | Sync progress overlay | `ui/components/SyncOverlay.kt` | none | not reviewed | restyled, saves and sync cycle: content on `OverlayPanel`, blocked buttons in one row |
@@ -147,7 +147,7 @@ One row per `SettingsSection` value (`ui/screens/settings/SettingsModels.kt:101`
 | Social event detail (route `social/event/{eventId}`) | `ui/screens/social/FeedEventDetailScreen.kt` | `content-social.md` (Post page), `screens-standalone.md` (Social event detail) | rebuild | rebuilt as the post page, Social cycle; not yet on a device |
 | Create Post (route `post_editor`) | `ui/screens/social/PostEditorScreen.kt` | `content-social.md` (Create Post) | rebuild | rebuilt, Social cycle; game colour tint owed; not yet on a device |
 | Doodle editor (routes `doodle` and `doodle/avatar`) | `ui/screens/doodle/DoodleScreen.kt` | `content-social.md` (Doodle editor) | rebuild | rebuilt, Social cycle: layout and button map; not yet on a device |
-| QuayPass Check-In (route `quaypass`) | `ui/screens/quaypass/QuayPassCheckInScreen.kt` | `screens-standalone.md` (QuayPass Check-In) | rebuild | |
+| QuayPass Check-In (route `quaypass`) | `ui/screens/quaypass/QuayPassCheckInScreen.kt` | `screens-standalone.md` (QuayPass Check-In) | rebuild | rebuilt, smaller screens cycle: three cards across with the last game's cover, fill focus, Greeting header button; status wording as shipped; not yet on a device |
 
 ## Music and media
 
@@ -168,10 +168,10 @@ One row per `SettingsSection` value (`ui/screens/settings/SettingsModels.kt:101`
 |---|---|---|---|---|
 | Navigation drawer | `ui/components/MainDrawer.kt` | `structure.md` (Nav drawer), `motion.md` (Navigation drawer) | rebuild | rebuilt, nav drawer cycle |
 | Floating nav bar | `ui/components/FloatingNavBar.kt` | none | not reviewed | |
-| L3 menu (quick menu) shell and tab strip | `ui/quickmenu/QuickMenuOverlay.kt` | `content-in-game-and-l3-menus.md` (L3 menu) | rebuild | part rebuilt, smaller screens cycle: landscape takeover on `Overlay`, focusable tab strip with a fill, Select opens Options; the dual-screen panel and phone sheet as shipped; not yet on a device |
-| L3 menu, Search tab | `ui/quickmenu/components/QuickMenuSearchContent.kt` | `screens-standalone.md` (Game search), `content-in-game-and-l3-menus.md` | rebuild | |
-| L3 menu, Random tab | `ui/quickmenu/components/QuickMenuRandomContent.kt` | `content-in-game-and-l3-menus.md` (L3 menu) | rebuild | part rebuilt, smaller screens cycle: pool filters as stacked rows under a pool line, Platform as a list enum; the button row is still four buttons |
-| L3 menu, list tabs (Most played, Top unplayed, Recent, Favorites) | `ui/quickmenu/components/QuickMenuLists.kt` | `content-in-game-and-l3-menus.md` (L3 menu) | rebuild | part rebuilt, smaller screens cycle: header enums through `enumForm`, the focused game's line on the grid tabs; rows, pane and grid as shipped |
+| L3 menu (quick menu) shell and tab strip | `ui/quickmenu/QuickMenuOverlay.kt` | `content-in-game-and-l3-menus.md` (L3 menu) | rebuild | rebuilt, smaller screens cycle: every form a takeover on `Overlay`, focusable tab strip with a fill, the standard game buttons; the phone sheet's bottom strip takes no d-pad focus; Add to Collection owed; not yet on a device |
+| L3 menu, Search tab | `ui/quickmenu/components/QuickMenuSearchContent.kt` | `screens-standalone.md` (Game search), `content-in-game-and-l3-menus.md` | rebuild | rebuilt from `boards/L3SearchWide.dc.html`, smaller screens cycle: hosts `GameSearchView`; the field opens the Search screen, a focused recent search shows its results as tap-only covers, recently added games are a focusable grid; not compiled, not yet on a device |
+| L3 menu, Random tab | `ui/quickmenu/components/QuickMenuRandomContent.kt` | `content-in-game-and-l3-menus.md` (L3 menu) | rebuild | rebuilt, smaller screens cycle: Roll Again then the main action, pool filters as stacked rows under a pool line, Platform as a list enum; not yet on a device |
+| L3 menu, list tabs (Most played, Top unplayed, Recent, Favorites) | `ui/quickmenu/components/QuickMenuLists.kt` | `content-in-game-and-l3-menus.md` (L3 menu) | rebuild | rebuilt, smaller screens cycle: header enums through `enumForm`, the focused game's line on the grid tabs, rows and a read-only pane on the type steps, covers on the shared lift; not yet on a device |
 | Quick panel shell and Quick page | `ui/components/QuickSettingsPanel.kt` (over-app host `ui/quickpanel/QuickPanelOverlay.kt`) | `content-settings.md` (Quick panel), `containers-settings.md` (System overlays) | rebuild | rebuilt, quick panel cycle |
 | Quick panel, Friends page | `ui/components/friends/QuickSettingsFriendsPage.kt` | `content-settings.md` (Quick panel) | rebuild | |
 | Quick panel, Activity page | `ui/components/QuickActivityRows.kt` | `content-settings.md` (Quick panel) | rebuild | |
@@ -212,7 +212,7 @@ One row per `SettingsSection` value (`ui/screens/settings/SettingsModels.kt:101`
 | Licenses | `ui/screens/settings/dialogs/LicensesDialog.kt` | none | not reviewed | |
 | Root script | `ui/screens/settings/dialogs/RootScriptDialog.kt` | none | not reviewed | |
 | BIOS modals | `ui/screens/settings/sections/BiosSection.kt` | none | not reviewed | |
-| Stream launch dialog | `ui/screens/stream/StreamLaunchHost.kt` | `screens-standalone.md` (Streaming) | restyle | part restyled, smaller screens cycle: Start Fresh is a danger button, type steps; the copy fix owed |
+| Stream launch dialog | `ui/screens/stream/StreamLaunchHost.kt` | `screens-standalone.md` (Streaming) | restyle | restyled, smaller screens cycle: Start Fresh is a danger button, type steps, copy reworded in English |
 | Enum picker (an enum's full list) | `ui/components/EnumPickerModal.kt` | `input.md` (Enums), `containers-settings.md` (Tiers) | rebuild | |
 | Direction ring | `ui/components/DirectionRingModal.kt` | none | not reviewed | |
 | Text entry | `ui/components/TextEntryModal.kt` | `containers-settings.md` (text entry is a takeover), `input.md` (On-screen keyboard) | rebuild | |
@@ -282,7 +282,7 @@ One row per `SettingsSection` value (`ui/screens/settings/SettingsModels.kt:101`
 | Settings: platform settings | `ui/screens/settings/components/PlatformSettingsModal.kt` | none | not reviewed | |
 | Settings: region picker | `ui/screens/settings/components/RegionPickerPopup.kt` | none | not reviewed | |
 | Settings: save path | `ui/screens/settings/components/SavePathModal.kt` | none | not reviewed | |
-| Settings: shader picker | `ui/screens/settings/components/ShaderPickerModal.kt` | `content-custom-shaders.md` (Adding, moving and removing) | rebuild | |
+| Settings: shader catalogue | `ui/screens/settings/components/ShaderCatalogue.kt` | `content-custom-shaders.md` (Adding, moving and removing) | rebuild | rebuilt, Custom Shaders cycle: the modal is gone and the catalogue draws in the values column; `ShaderPickerModal.kt` is empty and to be deleted |
 | Settings: shortcut capture | `ui/screens/settings/components/ShortcutCaptureModal.kt` | none | not reviewed | |
 | Settings: sound picker | `ui/screens/settings/components/SoundPickerPopup.kt` | none | not reviewed | |
 | Settings: sync filters | `ui/screens/settings/components/SyncFiltersModal.kt` | none | not reviewed | |
@@ -299,24 +299,24 @@ Hosted by `libretro/LibretroActivity.kt` (`InGameOverlay`) unless a host is name
 
 | View | Entry point | Rules in | Plan | State |
 |---|---|---|---|---|
-| In-game menu | `libretro/ui/InGameMenu.kt` | `content-in-game-and-l3-menus.md` (In-game menu) | rebuild | part rebuilt, in-game cycle: glass panel, labelled rail of Resume and the sections, chevrons on section rows; facts and the Reset and Quit rule owed; not yet on a device |
-| In-game settings (Video, Controls, Core options) | `libretro/ui/InGameSettingsScreen.kt` | `content-in-game-and-l3-menus.md`, `content-settings.md` (Row set) | rebuild | part rebuilt, in-game cycle: focusable tab strip with a back arrow, pill or list enums, stepper, ruled headers; Video enum rows owed; not yet on a device |
-| In-game shader chain | `libretro/ui/InGameShaderChainScreen.kt` | `content-custom-shaders.md` | rebuild | restyled, in-game cycle: overlay panel and dim only |
+| In-game menu | `libretro/ui/InGameMenu.kt` | `content-in-game-and-l3-menus.md` (In-game menu) | rebuild | rebuilt to `boards/InGameMenuWide.dc.html`, in-game cycle: 372 panel, 196 labelled rail, chevrons, Speedrun toggle, Reset and Quit under a rule, live scrim; most row facts owed for want of data; not yet on a device |
+| In-game settings (Video, Controls, Core options) | `libretro/ui/InGameSettingsScreen.kt` | `content-in-game-and-l3-menus.md`, `content-settings.md` (Row set) | rebuild | rebuilt to `boards/InGameSettingsWide.dc.html`, in-game cycle: focusable hug-width tab strip with a back arrow, pill or list enums on all three tabs through the in-game list, stepper, ruled headers; not yet on a device |
+| In-game shader chain | `libretro/ui/InGameShaderChainScreen.kt` | `content-custom-shaders.md` | rebuild | rebuilt, Custom Shaders cycle: hosts the shared manager on the overlay panel with the shared chain input handler; not compiled, not yet in a running game |
 | In-game frame picker | `libretro/ui/InGameFrameScreen.kt` | none | not reviewed | restyled, in-game cycle: overlay panels and type steps |
-| In-game state manager | `libretro/ui/InGameStateManager.kt` | none | not reviewed | part restyled, in-game cycle: Load, Save and Delete as a focusable button row; slot cards and preview as shipped |
-| In-game achievements | `libretro/ui/InGameAchievements.kt` | none | not reviewed | |
+| In-game state manager | `libretro/ui/InGameStateManager.kt` | none | not reviewed | restyled, in-game cycle: Load, Save and Delete as a focusable button row; cards, preview and carousel on type steps and colour roles |
+| In-game achievements | `libretro/ui/InGameAchievements.kt` | none | not reviewed | header restyled, in-game cycle; the list is the shared `AchievementList` |
 | In-game documents (manual and guide reader) | `libretro/ui/InGameDocuments.kt` (state holder; the composable that draws it is not traced) | none | not reviewed | |
-| In-game netplay section | `libretro/ui/InGameNetplaySection.kt` | none | not reviewed | |
+| In-game netplay section | `libretro/ui/InGameNetplaySection.kt` | none | not reviewed | restyled, in-game cycle: action rows on `OptionItem`, header and peer card on type steps |
 | Disc menu | `libretro/ui/InGameMenu.kt` (`DiscMenu`) | none | not reviewed | restyled, in-game cycle: list modal on `Modal` and `OptionItem` |
-| Cheats (Cheats and Discover tabs, dialogs) | `libretro/ui/cheats/CheatsScreen.kt` | none | not reviewed | version picker on `Modal`, in-game cycle; the rest as shipped |
-| Quick load history strip | `libretro/ui/QuickLoadHistoryStrip.kt` | `content-in-game-and-l3-menus.md` (Quick load keeps its history button) | rebuild | |
+| Cheats (Cheats and Discover tabs, dialogs) | `libretro/ui/cheats/CheatsScreen.kt` | none | not reviewed | part restyled, in-game cycle: version picker on `Modal`, type steps and colour roles, Reset as a header button; layout as shipped |
+| Quick load history strip | `libretro/ui/QuickLoadHistoryStrip.kt` | `content-in-game-and-l3-menus.md` (Quick load keeps its history button) | rebuild | restyled, in-game cycle: captions on the type steps |
 | Netplay overlays, prompts and pickers | `libretro/ui/NetplayOverlays.kt` | none | not reviewed | restyled, in-game cycle: prompts and pickers on `Modal`, HUD text at the Caption step |
 | Speedrun panel | `libretro/ui/SpeedrunPanel.kt` | none | not reviewed | restyled, in-game cycle: overlay panel, type steps, timer in the fact face with tabular figures |
 | Auto restore prompt | `libretro/ui/AutoRestorePrompt.kt` | none | not reviewed | restyled, in-game cycle: same choices, order, default and timeout on `Modal` |
 | Game arrival | `libretro/ui/GameArrival.kt` | `motion.md` (Launch) | rebuild | |
 | RetroAchievements connection status | `libretro/ui/RAConnectionStatus.kt` | none | not reviewed | |
 | Save written indicator | `libretro/ui/SaveWrittenIndicator.kt` | `notices-icons-packs.md` (Save status) | rebuild | |
-| In-game status HUD | `ui/components/InGameStatusHud.kt` | none | not reviewed | |
+| In-game status HUD | `ui/components/InGameStatusHud.kt` | none | not reviewed | restyled, in-game cycle: Caption step and text roles |
 | In-game notices, achievement notices | `ui/notification/InGameNoticeHost.kt` for the band; `libretro/ui/RAConnectionStatus.kt` (`RANoticeStack`) for the connection banner and the unlock at top centre | `notices-icons-packs.md` (RetroAchievements notices) | rebuild | rebuilt, Downloads and notices cycle: the unlock left the band for the banner's form; not yet on a device |
 | On-screen touch controls | `libretro/touch/OnScreenControls.kt` | none | not reviewed | |
 | Touch layout editor, in game | `libretro/touch/TouchLayoutEditor.kt` | `screens-standalone.md` (Touch layout editor) | restyle | toolbar on the overlay panel and labels at the Caption step, in-game cycle; the four fixes owed |
@@ -339,7 +339,7 @@ The presentation surface is `ui/dualscreen/PresentationSlotContent.kt`, hosted b
 | Storage slot (Breakdown) | `ui/dualscreen/PresentationSlotContent.kt` (`BreakdownSlot`) | `dual-screen.md` (listed as shipped) | restyle | type on the named steps, dual-screen cycle; layout as shipped |
 | Saves slot | `ui/dualscreen/SaveGameSlot.kt` | `dual-screen.md` (listed as shipped) | restyle | type on the named steps, panels on the glass fill, accent from the theme, dual-screen cycle |
 | Media playback slot | `ui/dualscreen/media/CompanionMediaPanel.kt` | none | not reviewed | type on the named steps, dual-screen cycle; layout as shipped |
-| Search slot | `ui/screens/search/SearchPresentation.kt` | `dual-screen.md` (listed as shipped) | restyle | |
+| Search slot | `ui/screens/search/SearchPresentation.kt` | `dual-screen.md` (listed as shipped) | restyle | type on the named steps, smaller screens cycle; layout as shipped |
 | Library cover wall slot | `ui/screens/buildinglibrary/BuildingLibraryScreen.kt` (`LibraryCoverWall`) | none | not reviewed | |
 | Quick menu slot | `ui/quickmenu/QuickMenuPresentation.kt` | `dual-screen.md` (listed as shipped) | restyle | |
 | Now Playing stage slot | `ui/screens/nowplaying/NowPlayingStage.kt` | `dual-screen.md` (listed as shipped) | restyle | |
@@ -355,7 +355,7 @@ The presentation surface is `ui/dualscreen/PresentationSlotContent.kt`, hosted b
 
 | View | Entry point | Rules in | Plan | State |
 |---|---|---|---|---|
-| Setup and first run (route `first_run`) | `ui/screens/setup/SetupScreen.kt` | `screens-standalone.md` (Setup) | restyle | |
+| Setup and first run (route `first_run`) | `ui/screens/setup/SetupScreen.kt` | `screens-standalone.md` (Setup) | restyle | restyled, smaller screens cycle: type on the named steps, choice rows and step cards on the row frame, layout and steps as shipped; the device check of fill focus owed; not compiled |
 | File browser | `ui/filebrowser/FileBrowserScreen.kt` | none | not reviewed | |
 | Status bar items | `ui/components/SystemStatusBar.kt` | none | not reviewed | |
 

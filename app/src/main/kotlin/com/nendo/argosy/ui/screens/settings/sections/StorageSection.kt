@@ -60,7 +60,11 @@ import com.nendo.argosy.ui.dualscreen.SlotOwner
 import com.nendo.argosy.ui.components.VolumeMeterHero
 import com.nendo.argosy.ui.components.storageChartColor
 import com.nendo.argosy.ui.components.storageComputedLabel
+import androidx.compose.material3.Icon
+import androidx.compose.ui.text.font.FontWeight
 import com.nendo.argosy.ui.primitives.ActionButton
+import com.nendo.argosy.ui.primitives.InputGlyph
+import com.nendo.argosy.ui.primitives.actionButtonLabelColor
 import com.nendo.argosy.ui.screens.settings.ConnectionStatus
 import com.nendo.argosy.ui.screens.settings.SettingsSection
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
@@ -182,7 +186,7 @@ internal sealed class StorageItem(
 
         val ALL: List<StorageItem>
             get() = listOf(
-                RecomputeRow, VolumeHero, GamesTile, MediaTile, MusicTile, CachesTile, SteamTile,
+                RecomputeRow, VolumeHero, GamesTile, MusicTile, MediaTile, CachesTile, SteamTile,
                 LocationsSpacer, LocationsHeader,
                 GlobalRomPath, ImageCache, MusicLocation, BiosFolder, BuiltinSavePath, BuiltinStatePath,
                 DownloadsSpacer, DownloadsHeader, MaxDownloads, RemoteInstalls, RemoteInstallsLocked,
@@ -285,6 +289,10 @@ private val CACHES_CATEGORIES: Set<StorageCategory> = StorageCategory.entries.to
         StorageCategory.ANDROID_APPS
     )
 
+internal fun cachesGroupBytes(snapshot: StorageSnapshot?): Long = groupBytes(snapshot, CACHES_CATEGORIES)
+
+internal fun cachesGroupFileCount(snapshot: StorageSnapshot?): Int = groupFileCount(snapshot, CACHES_CATEGORIES)
+
 private fun groupBytes(snapshot: StorageSnapshot?, group: Set<StorageCategory>): Long =
     group.sumOf { snapshot?.categories?.get(it)?.bytes ?: 0L }
 
@@ -328,19 +336,33 @@ internal fun RecomputeRow(
             if (total != null) {
                 Text(text = total, style = type.sectionTitle, color = theme.textPrimary, maxLines = 1)
             }
-            Text(text = label, style = type.fact, color = theme.textSecondary, maxLines = 1)
         }
-        if (isRefreshing) {
-            BusyIndicator(modifier = Modifier.size(Dimens.iconSm), tint = theme.textFaint)
+        val labelColor = actionButtonLabelColor(focused = isFocused, enabled = !isRefreshing)
+        ActionButton(onClick = onRefresh, focused = isFocused, enabled = !isRefreshing) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
+            ) {
+                if (isRefreshing) {
+                    BusyIndicator(modifier = Modifier.size(Dimens.iconSm), tint = theme.textFaint)
+                } else {
+                    Icon(
+                        imageVector = Icons.Default.Refresh,
+                        contentDescription = null,
+                        tint = labelColor,
+                        modifier = Modifier.size(Dimens.iconSm)
+                    )
+                }
+                Text(
+                    text = stringResource(R.string.settings_storage_recompute_title),
+                    style = type.body.copy(fontWeight = FontWeight.Bold),
+                    color = labelColor,
+                    maxLines = 1
+                )
+                Text(text = label, style = type.fact, color = theme.textSecondary, maxLines = 1)
+                if (glyph != null) InputGlyph(button = glyph, size = Dimens.iconSm, tint = labelColor)
+            }
         }
-        ActionButton(
-            label = stringResource(R.string.settings_storage_recompute_title),
-            icon = Icons.Default.Refresh,
-            glyph = glyph,
-            focused = isFocused,
-            enabled = !isRefreshing,
-            onClick = onRefresh
-        )
     }
 }
 
@@ -497,16 +519,13 @@ fun StorageSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                 isFocused = isFocused(item),
                 onRefresh = { viewModel.refreshStorageAttribution() },
                 onDeepRescan = { viewModel.refreshStorageAttribution(deep = true) },
-                glyph = InputButton.X,
-                total = stringResource(
-                    R.string.settings_storage_total_used,
-                    formatBytes(attribution.volumes.sumOf { (it.totalBytes - it.availableBytes).coerceAtLeast(0L) })
-                )
+                glyph = InputButton.X
             )
 
             is StorageItem.GamesTile -> CategoryTile(
                 title = stringResource(item.labelRes),
                 icon = Icons.Default.SportsEsports,
+                swatch = categoryColors.getValue(StorageChartSlot.GAMES),
                 primaryStat = formatBytes(gamesBytes),
                 secondaryStat = pluralStringResource(
                     R.plurals.settings_storage_games_tile_count,
@@ -521,6 +540,7 @@ fun StorageSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
             is StorageItem.MediaTile -> CategoryTile(
                 title = stringResource(item.labelRes),
                 icon = Icons.Outlined.Movie,
+                swatch = categoryColors.getValue(StorageChartSlot.MEDIA),
                 primaryStat = formatBytes(mediaBytes),
                 secondaryStat = pluralStringResource(
                     R.plurals.settings_storage_media_tile_count,
@@ -535,6 +555,7 @@ fun StorageSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
             is StorageItem.MusicTile -> CategoryTile(
                 title = stringResource(item.labelRes),
                 icon = Icons.Outlined.MusicNote,
+                swatch = categoryColors.getValue(StorageChartSlot.MUSIC),
                 primaryStat = formatBytes(musicBytes),
                 secondaryStat = stringResource(R.string.settings_storage_music_tile_action),
                 isFocused = isFocused(item),
@@ -545,6 +566,7 @@ fun StorageSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
             is StorageItem.CachesTile -> CategoryTile(
                 title = stringResource(item.labelRes),
                 icon = Icons.Default.Cached,
+                swatch = categoryColors.getValue(StorageChartSlot.CACHES),
                 primaryStat = formatBytes(cachesBytes),
                 secondaryStat = pluralStringResource(
                     R.plurals.settings_storage_caches_tile_count,
@@ -559,6 +581,7 @@ fun StorageSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
             is StorageItem.SteamTile -> CategoryTile(
                 title = stringResource(item.labelRes),
                 icon = Icons.Default.CloudQueue,
+                swatch = categoryColors.getValue(StorageChartSlot.STEAM),
                 primaryStat = formatBytes(steamBytes),
                 secondaryStat = stringResource(R.string.settings_storage_steam_tile_subtitle),
                 isFocused = isFocused(item),

@@ -218,7 +218,11 @@ private fun GamesViewHorizontalGrid(state: GamesViewState, callbacks: GamesViewC
     val padding = contentPadding()
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val gap = tokens.gridGapDp.dp
-        val titleHeight = if (state.settings.showTitles) tokens.tileTitleHeightDp.dp else 0.dp
+        val titleHeight = when {
+            state.tileCaptions -> (tokens.tileTitleHeightDp + tokens.tilePlatformHeightDp).dp
+            state.settings.showTitles -> tokens.tileTitleHeightDp.dp
+            else -> 0.dp
+        }
         val lanesHeight = maxHeight - padding.calculateTopPadding() - padding.calculateBottomPadding()
         val cardHeight = ((lanesHeight - gap * (rows - 1)) / rows - titleHeight).coerceAtLeast(0.dp)
         val cardWidth = cardHeight * aspectRatio
@@ -370,8 +374,8 @@ private fun GamesViewTile(
     val downloadIndicator by remember(game.id) { derivedStateOf { indicatorFor(game.id) } }
     val neutral = isCursor && state.showFocus && !gamesFocused
     val coverShape = RoundedCornerShape(LocalBoxArtStyle.current.cornerRadiusDp)
-    val titlesUnder = state.settings.showTitles
-    val topTitleShown = !state.showsPane
+    val titlesUnder = state.settings.showTitles || state.tileCaptions
+    val topTitleShown = !state.showsPane && !state.tileCaptions
     Column(modifier = modifier.fillMaxWidth()) {
         GameCard(
             game = remember(game) { game.toCardUi() },
@@ -410,6 +414,18 @@ private fun GamesViewTile(
                     .height(tokens.tileTitleHeightDp.dp)
                     .padding(top = tokens.tileTitlePaddingTopDp.dp)
                     .alpha(if (isCursor && topTitleShown) 0f else 1f)
+            )
+        }
+        if (state.tileCaptions) {
+            Text(
+                text = game.platformName,
+                style = LocalArgosyType.current.caption,
+                color = theme.textFaint,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(tokens.tilePlatformHeightDp.dp)
             )
         }
     }

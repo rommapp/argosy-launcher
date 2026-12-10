@@ -82,7 +82,13 @@ import com.nendo.argosy.ui.navigation.Screen
 import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.primitives.ArgosyProgressBar
 import com.nendo.argosy.ui.primitives.ArgosyRow
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Sync
+import com.nendo.argosy.data.platform.PlatformDefinitions
 import com.nendo.argosy.ui.primitives.BusyIndicator
+import com.nendo.argosy.ui.primitives.FocusIndicators
+import com.nendo.argosy.ui.primitives.argosyFocusIndicators
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.primitives.IconActionButton
 import com.nendo.argosy.ui.primitives.RowChevron
@@ -163,14 +169,11 @@ fun SaveSyncScreen(
             state = uiState,
             forceCheck = forceCheck,
             scanFocused = focusedKey == ScanRow.key,
+            devicesFocused = focusedKey == OtherDevicesRow.key,
+            onOpenDevices = viewModel::toggleOtherDevices,
             onBack = onBack,
             onScan = viewModel::forceSaveCheck,
             onDismissResult = viewModel::dismissForceCheckStatus
-        )
-        DevicesGroup(
-            state = uiState,
-            focused = focusedKey == OtherDevicesRow.key,
-            onOpen = viewModel::toggleOtherDevices
         )
         uiState.accessNotice?.let { notice -> AccessNotice(notice) }
         Spacer(modifier = Modifier.height(Dimens.spacingSm))
@@ -269,6 +272,8 @@ private fun SaveSyncHeader(
     state: SaveSyncUiState,
     forceCheck: ForceSaveCheckUiState,
     scanFocused: Boolean,
+    devicesFocused: Boolean,
+    onOpenDevices: () -> Unit,
     onBack: () -> Unit,
     onScan: () -> Unit,
     onDismissResult: () -> Unit
@@ -301,14 +306,7 @@ private fun SaveSyncHeader(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
             ) {
-                if (idle && state.verdict == SaveSyncVerdict.CONFLICTS) {
-                    Icon(
-                        imageVector = Icons.Default.Warning,
-                        contentDescription = null,
-                        tint = theme.statusWarning,
-                        modifier = Modifier.size(Dimens.iconSm)
-                    )
-                }
+                if (idle) VerdictMark(state.verdict)
                 Text(
                     text = verdictText(state, forceCheck),
                     style = type.body,
@@ -330,10 +328,20 @@ private fun SaveSyncHeader(
                 }
             }
         }
+        DevicesPill(
+            state = state,
+            focused = devicesFocused,
+            onOpen = onOpenDevices,
+            modifier = Modifier.weight(1f, fill = false)
+        )
         if (state.scanRow != null) {
             ActionButton(
                 label = stringResource(R.string.savesync_action_scan),
                 onClick = onScan,
+                modifier = Modifier.background(
+                    theme.textPrimary.copy(alpha = ComponentDefaults.RowFrame.restFillAlpha),
+                    RoundedCornerShape(Dimens.radiusControl)
+                ),
                 focused = scanFocused,
                 enabled = !running,
                 glyph = InputButton.Y,
@@ -341,6 +349,29 @@ private fun SaveSyncHeader(
             )
         }
     }
+}
+
+@Composable
+private fun VerdictMark(verdict: SaveSyncVerdict) {
+    val theme = LocalArgosyTheme.current
+    val icon = when (verdict) {
+        SaveSyncVerdict.CONFLICTS -> Icons.Default.Warning
+        SaveSyncVerdict.SYNCING -> Icons.Default.Sync
+        SaveSyncVerdict.WAITING -> Icons.Default.Schedule
+        SaveSyncVerdict.UP_TO_DATE -> Icons.Default.CheckCircle
+        SaveSyncVerdict.NOT_CONNECTED -> Icons.Default.CloudOff
+        SaveSyncVerdict.LOADING -> return
+    }
+    Icon(
+        imageVector = icon,
+        contentDescription = null,
+        tint = when (verdict) {
+            SaveSyncVerdict.CONFLICTS -> theme.statusWarning
+            SaveSyncVerdict.UP_TO_DATE -> theme.statusGood
+            else -> theme.textSecondary
+        },
+        modifier = Modifier.size(Dimens.iconSm)
+    )
 }
 
 @Composable
@@ -390,7 +421,7 @@ private fun joined(parts: List<String>): String {
 }
 
 @Composable
-private fun DevicesGroup(state: SaveSyncUiState, focused: Boolean, onOpen: () -> Unit) {
+private fun DevicesPill(state: SaveSyncUiState, focused: Boolean, onOpen: () -> Unit, modifier: Modifier = Modifier) {
     val thisName = state.deviceCard.deviceName
     if (thisName == null && state.otherDevices.isEmpty()) return
     val context = LocalContext.current
@@ -407,23 +438,21 @@ private fun DevicesGroup(state: SaveSyncUiState, focused: Boolean, onOpen: () ->
     if (group.more > 0) parts.add(stringResource(R.string.savesync_devices_more, group.more))
     val openable = state.devicesRow != null
     val active = focused && openable
-    ArgosyRow(focused = active, onClick = if (openable) onOpen else null) {
-        Icon(
-            painter = state.deviceCard.kind.icon,
-            contentDescription = null,
-            tint = rowIconTint(active),
-            modifier = Modifier.size(Dimens.iconSm)
-        )
-        Text(
-            text = joined(parts),
-            style = LocalArgosyType.current.fact,
-            color = if (active) rowLabelColor(true) else LocalArgosyTheme.current.textSecondary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f)
-        )
-        if (openable) RowChevron(focused = active, direction = RowChevronDirection.Down)
-    }
+    val theme = LocalArgosyTheme.current
+    val shape = RoundedCornerShape(Dimens.radiusPill)
+    Text(
+        text = joined(parts),
+        style = LocalArgosyType.current.fact,
+        color = if (active) rowLabelColor(true) else theme.textSecondary,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = modifier
+            .background(theme.textPrimary.copy(alpha = ComponentDefaults.RowFrame.restFillAlpha), shape)
+            .argosyFocusIndicators(focused = active, indicators = FocusIndicators.Pill, shape = shape)
+            .clip(shape)
+            .then(if (openable) Modifier.clickableNoFocus(onClick = onOpen) else Modifier)
+            .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingXs)
+    )
 }
 
 @Composable
@@ -582,11 +611,34 @@ private fun EmptyState(isConnected: Boolean) {
 }
 
 @Composable
-private fun RowTitle(title: String, focused: Boolean) {
-    GameTitle(
-        title = title,
-        titleStyle = LocalArgosyType.current.row,
-        titleColor = rowLabelColor(focused)
+private fun RowTitle(title: String, platformSlug: String, focused: Boolean) {
+    val platform = remember(platformSlug) { PlatformDefinitions.getBySlug(platformSlug)?.shortName }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
+    ) {
+        GameTitle(
+            title = title,
+            titleStyle = LocalArgosyType.current.row,
+            titleColor = rowLabelColor(focused),
+            modifier = Modifier.weight(1f, fill = false)
+        )
+        if (platform != null) RowFact(platform)
+    }
+}
+
+@Composable
+private fun FactPill(text: String, modifier: Modifier = Modifier) {
+    val theme = LocalArgosyTheme.current
+    Text(
+        text = text,
+        style = LocalArgosyType.current.fact,
+        color = theme.textSecondary,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = modifier
+            .background(theme.surfaceSunken, RoundedCornerShape(Dimens.radiusPill))
+            .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingXs)
     )
 }
 
@@ -660,14 +712,14 @@ private fun AttentionRowItem(
             )
         }
     }
-    ArgosyRow(focused = isFocused, minHeight = Dimens.menuRowHeightLg, below = choices) {
+    ArgosyRow(focused = isFocused, restFill = true, minHeight = Dimens.menuRowHeightLg, below = choices) {
         GameCover(coverPath = row.coverPath)
         Column(modifier = Modifier.weight(1f)) {
-            RowTitle(title = row.title, focused = isFocused)
+            RowTitle(title = row.title, platformSlug = row.platformDisplayName, focused = isFocused)
             RowLine(stringResource(R.string.savesync_row_conflict))
         }
         StateMark(GameSaveState.CONFLICT)
-        RowFact(conflictSides(row))
+        FactPill(conflictSides(row))
     }
 }
 
@@ -679,12 +731,13 @@ private fun InProgressRowItem(row: InProgressRow, isFocused: Boolean) {
     }
     ArgosyRow(
         focused = isFocused,
+        restFill = true,
         minHeight = Dimens.menuRowHeightLg,
         below = if (row.progress > 0f) progress else null
     ) {
         GameCover(coverPath = row.coverPath)
         Column(modifier = Modifier.weight(1f)) {
-            RowTitle(title = row.title, focused = isFocused)
+            RowTitle(title = row.title, platformSlug = row.platformDisplayName, focused = isFocused)
             RowLine(row.statusLabel)
         }
         Icon(
@@ -737,10 +790,10 @@ private fun GameSaveRowItem(
     isFocused: Boolean,
     onClick: () -> Unit
 ) {
-    ArgosyRow(focused = isFocused, minHeight = Dimens.menuRowHeightLg, onClick = onClick) {
+    ArgosyRow(focused = isFocused, restFill = true, minHeight = Dimens.menuRowHeightLg, onClick = onClick) {
         GameCover(coverPath = row.coverPath)
         Column(modifier = Modifier.weight(1f)) {
-            RowTitle(title = row.title, focused = isFocused)
+            RowTitle(title = row.title, platformSlug = row.platformDisplayName, focused = isFocused)
             RowLine(stateLine(summary))
         }
         StateMark(summary.state)

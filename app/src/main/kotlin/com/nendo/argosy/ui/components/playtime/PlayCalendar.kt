@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -29,6 +28,7 @@ import com.nendo.argosy.data.model.PlayDay
 import com.nendo.argosy.ui.common.ChartPalette
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.util.clickableNoFocus
 import java.time.DayOfWeek
@@ -40,6 +40,7 @@ import java.util.Locale
 private const val DAYS_IN_WEEK = 7
 private const val LABELLED_ROW_STEP = 2
 private const val MARK_FRACTION = 0.4f
+private const val CELL_RADIUS_DIVISOR = 4
 
 data class CalendarGrid(
     val weeks: Int,
@@ -75,6 +76,16 @@ fun buildCalendarGrid(days: List<PlayDay>): CalendarGrid {
     return CalendarGrid(weeks = weeks, rows = rows, monthStarts = monthStarts)
 }
 
+/**
+ * The side of a square calendar cell that fits [columns] across [width] and a week down
+ * [height], each cell separated by [gap], held between [min] and [max].
+ */
+fun calendarCellSide(width: Float, height: Float, columns: Int, gap: Float, min: Float, max: Float): Float {
+    val byWidth = (width + gap) / columns.coerceAtLeast(1) - gap
+    val byHeight = (height + gap) / DAYS_IN_WEEK - gap
+    return minOf(byWidth, byHeight).coerceIn(min, max)
+}
+
 @Composable
 fun PlayCalendar(
     days: List<PlayDay>,
@@ -85,16 +96,16 @@ fun PlayCalendar(
     showSelection: Boolean,
     onCellTap: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    markedIndices: Set<Int> = emptySet()
+    markedIndices: Set<Int> = emptySet(),
+    cellSize: Dp = ComponentDefaults.PlayTimeChart.calendarCell.dp,
+    gap: Dp = ComponentDefaults.PlayTimeChart.surfaceGap.dp,
+    labelWidth: Dp = ComponentDefaults.PlayTimeChart.calendarLabelWidth.dp
 ) {
     val theme = LocalArgosyTheme.current
-    val track = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = ComponentDefaults.PlayTimeChart.calendarEmptyAlpha)
+    val track = theme.hairlineLow
     val levels = ComponentDefaults.PlayTimeChart.calendarLevels
     val floor = ComponentDefaults.PlayTimeChart.calendarRampFloor
-    val gap = ComponentDefaults.PlayTimeChart.surfaceGap.dp
-    val labelWidth = ComponentDefaults.PlayTimeChart.calendarLabelWidth.dp
-    val cellSize = ComponentDefaults.PlayTimeChart.calendarCell.dp
-    val shape = RoundedCornerShape(gap * 2)
+    val shape = RoundedCornerShape(minOf(Dimens.radiusSmall, cellSize / CELL_RADIUS_DIVISOR))
     val grid = remember(days) { buildCalendarGrid(days) }
     val cellLevels = remember(days) {
         val max = days.maxOfOrNull { it.activeMs } ?: 0L
@@ -111,7 +122,7 @@ fun PlayCalendar(
         DayOfWeek.entries.map { it.getDisplayName(TextStyle.SHORT, locale) }
     }
 
-    val labelStyle = MaterialTheme.typography.labelSmall
+    val labelStyle = LocalArgosyType.current.caption
     Row(modifier = modifier) {
         Column(verticalArrangement = Arrangement.spacedBy(gap)) {
             Spacer(modifier = Modifier.height(labelRowHeight(labelStyle) + gap))

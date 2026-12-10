@@ -10,16 +10,9 @@ The canvas boards reached the skill's `boards/` folder only on 2026-12-11, after
 screens were built from rule text alone. The owner rejected the Save Sync overview built
 that way. Each screen below must be compared against its boards and corrected.
 
-- Storage: `StorageOverview*`, `StorageGames*`, `StoragePlatform*`, `StorageCaches*`,
-  `StorageMusic*`.
-- Play Time and Play by Game: `PlayTimeCalendar*`, `PlayTimeHours*`, `PlayTimeGames*`,
-  `PlayTimePlatforms*`, `PlayTimeDevices*`, `PlayByGameWide`.
-- Monthly recap: `MonthlyRecap*`, `RecapSplitA*`, `RecapSplitB*`, `RecapSplitC*`. The skill
-  text says which split was chosen.
+- Storage: `StorageMusic*` (the view is not built). The overview, Games Storage, platform
+  games and Caches & System were compared and corrected.
 - In-game menu and settings: `InGameMenuWide`, `InGameSettingsWide`.
-- Custom Shaders: `ShaderTabs*`, `ShaderChainInTopWide`. Not yet rebuilt at all.
-- Collections: `SetsCollectionsWide`, `SetsGenresWide`.
-- Library sync: `LibrarySync*`.
 
 ## Seen on a device (Nova, 4:3, 2026-12-11)
 
@@ -56,7 +49,7 @@ Fixed in code and not yet seen on the device again.
 Actions that lost their only on-screen guide when the footer bar went. Each needs a
 control on its screen, built when that screen is rebuilt.
 
-- Custom Shaders: remove shader (X). Settings rows: reset (Y).
+- Settings rows: reset (Y).
 - Cheats: reset (X).
 - Review editor: delete (Y).
 - Settings rows whose left and right hints carried other actions: Steam folders and
@@ -179,6 +172,16 @@ Not checked on a device.
   and platform purge, the Play Time tab strip, and the recap's two lists side by side.
 - The chart colours on the storage bars are the eight `color.domain.chart` slots. They
   are not checked in the light theme.
+- Play Time, the recap and Caches & System were rebuilt from their boards on 2026-12-11
+  and no screen has been put beside its board. Check, at 16:9 and 4:3: the figure card
+  reaching the foot under the tabs with the Last Month row showing below it; the
+  calendar's square cells and the wave rows at the height the card leaves them; the card
+  and empty calendar cell fills against the Settings base (`RowFrame.restFillAlpha` and
+  `hairlineLow`, chosen without a device); the cover tiles' captions over bright art;
+  Right from a game row reaching Delete Records and A opening its prompt; the recap card
+  at its board size, the reveal starting when The Full Month scrolls into view, Left and
+  Right moving it; and Left and Right crossing the two Caches & System columns with each
+  column scrolling to its focused row.
 
 Storage, not built.
 
@@ -190,6 +193,11 @@ Storage, not built.
 - The Downloads screen has no header button that opens the download settings.
 - Custom Shaders on Caches & System has no chevron. The custom shader manager's entry
   point from a Settings row was not found.
+- Caches & System at 16:9 follows `StorageCachesWide`: Caching and Kept by Argosy in the
+  first column, Can Be Cleared in the second. Artwork Cache stays a Kept row with no trash,
+  since nothing clears it today; the board draws it as a clear. Local Save Cache keeps Left
+  and Right for its value, so Right crosses to the second column from every other row of
+  the first. The column headers do not pin while a column scrolls.
 - The platform games right side and the file list in Game Details are still two
   components.
 - Confirm prompts keep their shipped copy. They do not name the size removed or say
@@ -204,10 +212,23 @@ Play Time, not built.
 - The one-minute floor is applied in the screen to the session count and the typical and
   longest session. The hour waves and the totals per day still come from the repository
   without it (`PlayStatsRepository`).
-- Delete Records is a red header button with its glyph and a tap target. It acts on the
-  focused game and takes no focus, so a remote has no path to it.
-- The figure cards, the share bands, the mosaic and the list rows keep their Material
-  type and fills (`ui/components/playtime/`, `PlayTimeCharts.kt`).
+- Delete Records is a red button under the Play by Game list, at the trailing end where
+  the board draws its hint. Right from a game row moves focus to it and A opens the
+  prompt. PROPOSED, not ruled: the rule text asks for a footer hint and there is no footer
+  bar. Tapping a focused game row no longer opens the prompt; the button does.
+- Play by Game rows say "Platform, last played 2d ago" with a comma. The board joins the
+  two with a middle dot. The string is translated in eight locales and was left.
+- The Platforms and Devices lists have no board. They take the Play by Game row.
+- A figure card is one focus stop. The rows inside the Platforms and Devices cards take no
+  focus of their own, as the boards draw them; the full list behind A holds every row.
+- The Platforms and Devices cards carry their count in the title and no other number, as
+  drawn. The PROPOSED "most played device" number is the first row of the Devices card.
+- The Calendar card shows Busiest Day and Longest Streak, as drawn. Per Day Played is gone.
+- The cover tiles keep their own time-proportional layout, so the tile sizes follow the
+  player's data and not the board's sample.
+- The Scrub and Refresh hints the boards draw under the card stay in the footer host.
+- The day breakdown that opens beside the calendar while it is scrubbed has no board. At
+  4:3 it takes width from the grid, which then shows the most recent weeks.
 - The other screen shows nothing while the tab strip holds focus.
 - The drill-down into one platform or one device is OPEN and not built.
 - The X shortcut still refreshes from RomM and keeps its corner hint.
@@ -216,11 +237,18 @@ Monthly recap, not built.
 
 - The card still draws on its own scrim and `OverlayPanel`, not on `Overlay`, so it takes
   no glass sample and no overlay dim.
-- The "New" mark on a top game is still the share band's pill, not a state word.
-- The most played game's cover and line are gone from the headline. The top three covers
-  sit over the top games bar.
-- Award lines (Mastered, Beaten) are still pills.
-- The music block and the badge reveal row keep their Material type.
+- The badge reveal row and its detail panel are back. They sit in The Full Month, under
+  the Unlocks header and above the two-column list of every unlock, as `MonthlyRecapWide`
+  draws them under its Achievements header. The reveal starts when that part scrolls into
+  view. Left and Right move it. PROPOSED placement, not ruled.
+- The headline numbers are set at the Hero step, 40 units. The boards draw 56, which the
+  seven-step type scale does not hold.
+- A top game row has no platform line. `DigestGame` carries no platform.
+- The top games share bar is gone with the board's rows.
+- `MonthlyRecapWide` also draws the most played game's cover and a Longest Session number
+  in the headline. Split B does not, and Longest Session stays a fact beside The Full Month.
+- The music block keeps its Material type. So do the launch recap's title, meta line and
+  presence block.
 
 Cleanup.
 
@@ -234,11 +262,26 @@ Cleanup.
   `settings_play_time_games_sort_toggle_description`, the `settings_play_time_facts_`
   labels but `days_played_value` and `none`, the `settings_play_time_summary_` keys but
   `peak_value`, `settings_play_time_streak_current` and `_longest`,
-  `ui_monthly_recap_eyebrow`, `_hero_caption`, `_most_played`, the three `_stat_` labels
+  `ui_monthly_recap_hero_caption`, `_most_played`, the three `_stat_` labels
   and `ui_launch_recap_points`. The softcore tier label is read by `recapTierLabelRes` and
   no longer drawn.
-- Tokens with no reader left: `playTimeChart.factsTrimRatio`, `playTimeChart.factsColumns`
-  and `unlockRecap.calendarRingInsetDp`.
+- Unused after the boards pass, for removal from every locale: `settings_storage_total_used`,
+  `settings_storage_sort_button`, `settings_play_time_list_sort_button`,
+  `settings_caches_section_clearable`, `settings_play_time_number_total`,
+  `settings_play_time_fact_platforms`, `_fact_most_played_on` and `_fact_per_day_played`,
+  `settings_play_time_platform_band_title` and `_device_band_title`,
+  `settings_play_time_platforms_tile_title`, `_devices_tile_title` and `_games_tile_title`,
+  `settings_play_time_list_totals_played`, `settings_play_time_list_this_device`,
+  `settings_play_time_platforms_list_header`, `_devices_list_header` and
+  `_games_list_header`, and `settings_play_time_wave_peak`.
+- The six keys added in the boards pass hold their English text in all eight locales:
+  `settings_play_time_platforms_card_title`, `_devices_card_title`, `_share_last_played`,
+  `_share_detail_both`, `_list_detail_this_device` and `_list_head_fact`.
+- Tokens with no reader left: `playTimeChart.factsTrimRatio`, `playTimeChart.factsColumns`,
+  `playTimeChart.mosaicHeight`, `playTimeChart.calendarEmptyAlpha`,
+  `playTimeChart.legendRowsPerColumn` and `unlockRecap.calendarRingInsetDp`.
+- `PlayTimeSummaryUi` still carries the top platform and top device names, which no screen
+  reads since the Platforms and Devices tabs lost their extra number.
 - The storage group headers are still stored in capitals in `strings_settings.xml`.
 - `PlayStreakCalculator.trimmedMean` has no caller left in the UI.
 
@@ -254,7 +297,7 @@ The rail frame (`ui/screens/settings/frame/`) now hosts every section. What it l
   cover with no title does are both unscoped.
 - On a phone in portrait the rail is not a drawer. The screen shows the rail or the rows,
   whichever holds focus.
-- Custom Shaders and the frame picker draw full screen with no rail and no title.
+- The frame picker draws full screen with no rail and no title.
 - The Screen Layout map and Manage Cores take the whole width beside the rail. Their
   layouts are as shipped and were not fitted to the row column.
 - The Network and Bluetooth rows keep their own focus state, so a row still draws as
@@ -374,12 +417,29 @@ Library.
 
 Collections.
 
-- The covers of the open shelf are not focus stops. A shelf carries cover paths with no
-  game ids, so a cover has no game to act on.
-- Long sections have no jump list.
-- Collection detail and the category screen keep their shipped headers, hints and
-  options modal. They draw the games view body with no details pane, their jump list
-  takes touch only, and nothing there opens the view settings.
+- Rebuilt from `SetsCollectionsWide` and `SetsGenresWide`, not compiled and not yet on a
+  device. No 4:3 board exists; 4:3 is the same layout with less width.
+- A cover in the open shelf draws the tile focus (halo and lift) on a plain image, not the
+  Box Art frame with its marks. A shelf carries a game id and a cover path and nothing
+  else about the game.
+- The Options menu of a shelf cover is the short set (Play or Download, Details,
+  Favorite). Add to Collection, Hide, Delete and the rest of the Library's rows need the
+  Library's menu host, which this view model does not have.
+- Play from a cover goes through Game Details, as the L3 menu's Play does.
+- Pin (Y) and Refresh (X) are corner hints with no d-pad path. Pin is not in the
+  collection's Options menu.
+- A category shelf's facts are the game count, and play time while open. The board's
+  count of games is drawn without a thousands separator.
+- The jump list is drawn for a section of twenty shelves or more
+  (`collectionShelf.jumpListMinShelves`). The threshold is not a ruling.
+- An open shelf lists up to 32 covers, the number the overview query returns.
+- The open shelf and the current tab take a neutral fill while focus sits elsewhere. The
+  board's 14 unit shelf corner is the 12 unit container radius.
+- `CollectionsViewModel.kt` is about 690 lines. Its shelf-cover game menu wants a delegate.
+- Collection detail and the category screen keep their shipped hints and options modal.
+  They draw the games view body with no details pane, their jump list takes touch only,
+  and nothing there opens the view settings. Their headers are listed under the smaller
+  screens cycle.
 - The Collections screen lost pull to refresh. Refresh is the X hint.
 - `VirtualBrowserScreen` is reached only when a restored category route rebuilds the
   back stack. Nothing on screen opens it.
@@ -396,6 +456,41 @@ Cleanup.
   `collections_section_browse_by`, `collections_category_count`, the
   `collections_screen_hint_` keys but `refresh`, `refreshing`, `pin` and `unpin`, and the
   three `collections_browse_` labels once `VirtualBrowserScreen` goes.
+
+## From the Custom Shaders cycle
+
+The custom shader manager (`ui/screens/settings/sections/ShaderStackSection.kt`) was
+rebuilt from the `ShaderTabs*` boards and serves Settings and the in-game chain editor.
+Not compiled and not yet on a device.
+
+- The header carries a back arrow the boards do not draw. Touch had no other way back.
+- The tab row scrolls once a tab would be narrower than `shaderChain.tabMinWidthDp` (150).
+  The boards draw four tabs and no overflow.
+- Value rows use the shared stepper, not the board's bare chevrons. A row inside the
+  values pane takes a 4 unit corner under the nested radius rule; the boards draw 10.
+- At 4:3 the values drawer is the overlay glass panel, not the board's flat fill.
+- With the Add Shader tab focused and the catalogue not entered, the values column shows
+  the catalogue faded. No board draws that state.
+- The catalogue keeps rows no board draws: the libretro library categories, user sources,
+  Add from GitHub, Import File, and their status lines.
+- Removing a user source is X or a held confirm on its row, with a corner hint. It has no
+  row in a menu.
+- The preview adds the focused catalogue shader only when that shader is installed. A
+  shader that still needs its download shows the chain alone.
+- With Quick Navigation on, the triggers still shift the selected shader and the bumpers
+  still step the tabs. The mode's swap is not applied here.
+- The in-game editor has no scope label beside its title.
+- LB and RB step the tabs and stop at either end. The shipped tab row wrapped.
+- Unused in every locale after the rebuild: `settings_shell_shaderstack_tab_label`, the
+  `settings_shell_footer_` keys `navigate_vertical`, `reorder`, `adjust_shaderstack`,
+  `reset_shaderstack`, `remove_shaderstack`, `add_shaderstack`, `shaderstack_move` and
+  `shaderstack_cancel`, `settings_shader_picker_title`, `settings_shader_picker_hint_add`
+  and `_hint_cancel`, and every `ingame_shader_footer_` key. Not checked for other
+  readers.
+- The eight new `settings_shell_shaderstack_` keys and the five `collections_shelf_` keys
+  hold their English text in all eight locales.
+- `ShaderPickerModal.kt` and `sections/input/ShaderStackSectionInput.kt` are empty and
+  are to be deleted.
 
 ## From the custom grid cycle
 
@@ -567,24 +662,37 @@ Cleanup.
 The in-game stack under `libretro/ui/` is off raw Material `Surface` and on the shared
 overlay, modal, rows and type steps. Nothing here has run on a device. What it left behind.
 
-- In-game menu: rows carry no facts (slot, state count, achievement count), Reset and
-  Quit do not sit apart under a rule, and the scrim does not lighten while a video
-  setting holds focus. The two-column list is as shipped.
-- In-game settings: Up from the first row goes to the tab strip, so Up no longer wraps to
-  the last row. The Video tab's enum rows keep the value form with Left and Right.
+- In-game menu against `boards/InGameMenuWide.dc.html`: the panel is 372 wide and the
+  rail 196, Reset and Quit sit under a rule, Speedrun Timer is a toggle, the header is the
+  title over a fact line, and the scrim lightens on the Video tab. Missing, because the
+  menu is not passed the data: the platform in the fact line, and the facts on Quick
+  Save (slot), States (count), Achievements (earned of total), Walkthrough (pages) and
+  Quit (sync on exit). Quick Load shows the age of the newest quick save. Departures: the
+  panel takes the Container radius 12, not the board's 18; rows have no resting fill
+  (DECIDED, `motion.md`); Cheats stays hidden in hardcore where the board draws it with
+  "Off in hardcore"; the rule is not drawn in the two-column list.
+  `ingame_menu_stop_speedrun_timer` is unused in every locale.
+- In-game settings against `boards/InGameSettingsWide.dc.html`: tabs hug their labels and
+  the selected one is filled. Departures: the strip keeps a back arrow the board does not
+  draw (touch way back); HUD Corner is a list, since its four labels pass the pill budget
+  (DECIDED, `input.md`); a pill sits inline or under its label as the shared row decides,
+  where the board always stacks it; row height and list padding are the shared rows'.
+  Up from the first row goes to the tab strip, so Up no longer wraps to the last row.
 - State manager: the action row is reached with Down from the last grid row, or Down in
-  the carousel. The focused slot keeps its frame while the action row holds focus. Slot
-  cards, the preview pane and the carousel keep their Material type and colours.
+  the carousel. The focused slot keeps its frame while the action row holds focus. The
+  preview and carousel keep white text over their black picture backing.
 - Netplay prompts, the auto restore prompt and the disc menu now swallow a tap outside
   the panel. Before the port the tap fell through to the game.
 - The speedrun panel's current split is marked by the accent label alone.
-- Not ported, layout and look as shipped: the cheats screen and its dialogs apart from
-  the version picker, the in-game netplay section, the achievements list, the documents
-  reader, the quick load history strip, the status HUD, the RetroAchievements banner and
-  the on-screen touch controls. The touch layout editor's four proposed fixes
-  (`screens-standalone.md`) are not built.
-- The frame picker and the shader chain keep their hint rows. Cheats reset (X) still has
-  no control.
+- Cheats, the netplay section, the achievements header, the quick load strip and the
+  status HUD are on the type steps and colour roles with their layouts kept. The cheats
+  tab header, rows and dialogs were not read line by line; only their Material type and
+  colours were swapped. Cheats Reset is a header button on the Discover tab with its X
+  glyph; it takes touch and the shortcut and is not a d-pad focus stop.
+- Not ported: the documents reader (its composable is outside `libretro/ui/` and was not
+  traced), the RetroAchievements banner and the on-screen touch controls. The touch
+  layout editor's four proposed fixes (`screens-standalone.md`) are not built.
+- The frame picker keeps its hint row; Download, Adjust and Reset there have no control.
 - `ingame_settings_back_description` was translated by the build agent and wants a
   native check. The state manager's `ingame_states_footer_` keys now label buttons.
 - The netplay HUD keeps hand-set white text alphas over its fixed dark backing.
@@ -690,6 +798,13 @@ Save overview (`ui/screens/savesync/`).
   otherwise. Games with a save waiting stay in it, since focus order comes from the view
   model's three lists.
 - Counts use a "1" string and a "many" string each, to stay clear of plural forms.
+- After the pass that rebuilt the overview and the saves drawer to their boards
+  (`SaveSyncWide`, `SaveSyncNarrow`, `SavesDrawerWide`), still missing: the drawer's
+  status sentence with its device count ("Synced and up to date on 3 devices"), the
+  playthrough pills, play time on a save, branch pills that name the other channel, and a
+  device name on the conflict row's other side, which still reads "Server". The header
+  action keeps the top face button's glyph, since the screen's handler maps the action
+  there. The lines above this one predate that pass and were not rechecked against it.
 - Unused in every locale after the rebuild: the three `savesync_section_` keys, the
   `savesync_game_` keys, `savesync_conflict_side_local`, `savesync_conflict_side_summary`,
   `savesync_conflict_device_this`, `savesync_conflict_device_other`,
@@ -701,18 +816,43 @@ Save overview (`ui/screens/savesync/`).
 
 Library sync (`ui/screens/syncmonitor/`).
 
-- The pane beside the list (wide screens only) is read-only counts: no Enabled toggle,
-  no Last Sync per platform and no covers arriving. A on a row still syncs it,
-  or enables and syncs a disabled one, and the focused row carries that as its hint.
-  Nothing on this screen disables a platform.
-- The animated status icons are not built anywhere. Rows draw a still Material icon per
-  state, and the syncing one turns.
+Built from `LibrarySyncWide`, `LibrarySyncRunning`, `LibrarySyncNarrow` and
+`LibrarySyncNarrowDetail`. Not compiled, not run.
+
+- No Enabled toggle in the detail, and no Disabled word on a disabled row, which keeps its
+  game count. Nothing on this screen disables a platform. A disabled row's action is
+  Enable & Sync.
+- The detail has no Last Sync line and no covers arriving. The screen holds one last-sync
+  time for the whole library and no cover paths.
+- The header button never turns into Stop. The view model has no call that stops a sync.
+- The bar under the header is the syncing platform's own progress, not the pass's. The
+  "3 of 25 platforms" count shows only during a library pass (`countsPlatforms`), since a
+  single platform's sync leaves rows finished by earlier runs in the list.
+- At wide widths the pane's Sync Now button carries the Confirm glyph and takes touch.
+  Focus stays on the row, and Confirm on the row runs it. The proposed move of focus into
+  the pane is not built.
+- Below the pane width, Confirm or a tap on the focused row opens the detail as a modal
+  with Close and Sync Now. Before this pass Confirm synced the platform at every width.
+- The modal's title is the platform's name with no icon. The pane draws the icon.
+- The header keeps its back arrow, which the boards do not draw. It is the touch way back.
+- The title reads "Library" in English, the same as the Library screen. The eight
+  translated titles still say Library Sync.
+- A finished row draws its check and the word Done while the sync runs. The state table
+  gives the icon and the board gives the word.
+- The animated status icons are not built anywhere. Rows and the header draw a still
+  Material icon per state, and the syncing one turns.
 - The hex wave does not draw behind a running sync.
 - A row's "new" count is this run's added games, not "today". The updated and removed
-  counts and the per-row downloaded and with-saves counts are no longer shown.
+  counts are not shown.
+- "Continues in the background" is a sentence about what the app does, which the copy
+  rule (PROPOSED) keeps off a screen. The board draws it, so it is built.
 - Unused in every locale after the rebuild: `syncmonitor_row_summary`,
   `syncmonitor_row_excluded`, `syncmonitor_state_queued`, `syncmonitor_state_syncing`,
-  the three `syncmonitor_badge_` keys and `syncmonitor_footer_sync_all`.
+  the three `syncmonitor_badge_` keys, `syncmonitor_footer_sync_all`,
+  `syncmonitor_library_summary`, `syncmonitor_last_synced`, `syncmonitor_verdict_syncing`
+  and `syncmonitor_action_sync`.
+- The twelve `syncmonitor_` keys added in this pass hold their English text in all eight
+  locales. `syncmonitor_row_games_new` changed its order in English only.
 
 Saves view (`ui/common/savechannel/`).
 
@@ -727,6 +867,20 @@ Saves view (`ui/common/savechannel/`).
   takes touch and Back.
 - The branch pill names no source or destination. A save carries a branch flag and no
   channel name, so the row shows the Branch chip and a hollow node.
+- At 4:3 the takeover draws a panel beside the list (`SnapshotFocusPanel.kt`, from
+  `SavesTakeoverNarrow`): the picture, time and facts of the focused save, channel or
+  backup. A save's panel has one button, Save Actions, which opens the save's detail
+  sheet as Confirm on its row does. The sheet's actions are not buttons on the panel: the
+  list is worked out when the sheet opens (`SnapshotViewDelegate.openDetail`) and each
+  action runs from the open sheet's state. The button takes no gamepad focus of its own.
+- Not built from the saves boards, each for want of data or an existing function: the
+  game's name over the title (only the cover path reaches the view), the status sentence
+  with its device count, the playthrough pills with New, play time on a save, Play From
+  Here, Pin as a button on the panel or a hint on the row, and Add to a Playthrough on a
+  backup row, which reads Copy To.
+- The panel's picture is 4:3, as every save picture is. The board draws it wider.
+- The legacy saves view (servers without snapshots) and the States tab draw no panel.
+- `save_channels_panel_action_open` holds its English text in all eight locales.
 - The full-screen save timeline (`ui/screens/savetimeline/`, route `save_timeline`) is
   still reached from the Timeline row and the top face button of the saves view. It goes
   when the drawer's timeline carries the lanes and forks it draws.
@@ -746,9 +900,6 @@ Conflict prompts and the sync overlay.
 - `SyncOverlay` draws its content on `OverlayPanel` over the shared dim through `Scrim`.
   It is not on `Overlay`, which would mark modal presence and change stacking at launch.
 - The 45 keys added for this cycle hold their English text in all eight locales.
-- The saves drawer was not rebuilt to its boards (`SavesDrawerWide`, `SavesTakeoverNarrow`):
-  no game title and status sentence in its header, no playthrough pills with New, no play
-  time or device pills on a save, no Options, Pin, Play From Here or Add to a Playthrough.
 
 ## From the dual-screen cycle
 
@@ -833,10 +984,10 @@ Resume (`ui/screens/running/`, built from `boards/ResumeWide.dc.html`).
 
 Apps (`ui/screens/apps/`, built from `boards/AppsWide.dc.html`).
 
-- An app the player hid before this cycle shows again on the Apps page. Its package is
-  still in `hidden_apps`, which the Home tile menu, the dock menu and the dock drawer
-  still read and write (`AppShortcutActions`, `DualScreenManager`, `HomeViewModel`). Hide
-  has to leave those three before the key can go.
+- An app the player hid before this cycle shows again on the Apps page and in the dock
+  drawer. Hide is gone from the Home dock menu, the presentation dock menu and
+  `AppShortcutActions`. The `hidden_apps` key is still declared and backed up, and nothing
+  reads or writes it.
 - Group membership is stored as exceptions to what an app declares: `game_apps` and
   `non_game_apps`, both in the settings backup.
 - The header buttons are reached with Up from the top row and land on Reorder. Reorder
@@ -848,32 +999,36 @@ Apps (`ui/screens/apps/`, built from `boards/AppsWide.dc.html`).
   `library_apps_hint_open`, `library_apps_hint_back`, `library_apps_hint_swap_screens`,
   `library_apps_hint_open_hold_options`, `library_apps_hint_options`,
   `library_apps_hint_options_hold_swap_screens`, `library_apps_hint_show_apps` and
-  `library_apps_hint_show_hidden`. `library_apps_menu_show`, `_hide` and `_reorder` are
-  still read by the Home and dock menus.
+  `library_apps_hint_show_hidden`, `library_apps_menu_show` and `library_apps_menu_hide`.
 - The seven `library_apps_` keys added here hold their English text in all eight locales.
 - The icon and tile sizes are `components.appsGrid` in `tokens.json`.
 
 L3 menu (`ui/quickmenu/`, built from `boards/L3MostPlayedWide.dc.html`,
 `L3RandomWide.dc.html` and `L3FavoritesWide.dc.html`).
 
-- Built: the landscape form is a takeover on the shared `Overlay`, and its private blur
-  left `ArgosyApp.kt`. The top tab strip fills the selected tab, takes focus with Up from
-  a section and changes section on Left and Right. The Ranked By, Sort and Platform enums
-  are a pill or a value with a down chevron through `enumForm`. Select opens Options. The
-  corner hints for Favorite, Details, Remove and Not Interested are gone.
-- Random's button row is still Play, Roll Again, Details and Favorite. The rule wants
-  Roll Again then the main action, right-aligned, with Details and Favorite in Options.
-  `RandomState` and the Random tests in `QuickMenuStateTest.kt` pin the four stops.
-- The X and Y shortcuts still act (Details on Random and Recent, Not Interested on Top
-  New, Favorite everywhere) with no hint. X no longer cycles the Ranked By or Sort enum.
-- Confirm still plays on Random and Recent and opens Details on the other tabs. It does
-  not read the player's Confirm setting through `gamePressAction`, and a held Confirm
-  opens Options for a gamepad as well as a remote.
-- The list pane (`QuickMenuPreviewPane.kt`), the list rows, the cover grid, the chips and
-  the Search tab were not touched. They keep their Material type, and the pane was not
-  compared with its board. Covers still take the Box Art focus with no lift.
-- The dual-screen panel and the phone sheet keep their own opaque surface and are not on
-  `Overlay`. The phone sheet's bottom tab strip takes no d-pad focus.
+- Built: every form (landscape, the dual-screen panel, the phone sheet) is a takeover on
+  the shared `Overlay`, and the private blur left `ArgosyApp.kt`. The top tab strip fills
+  the selected tab, takes focus with Up from a section and changes section on Left and
+  Right. The Ranked By, Sort and Platform enums are a pill or a value with a down chevron
+  through `enumForm`. Random's row is Roll Again then the main action, right-aligned,
+  and focus opens on the main action.
+- A game takes the standard buttons: Confirm follows the player's setting through
+  `gamePressAction`, a gamepad hold runs the other one, and Select, a remote hold or a
+  long press open Options. On Random the main action is its own button and a gamepad
+  hold opens Details. X and Y do nothing; Favorite, Details and Not Interested are
+  Options rows.
+- The list pane has no art behind it, no chips and no buttons: a fact line, the title,
+  the cover, the three numbers with rules between them, the weekly bars and the busiest
+  week. It is read-only. The presentation screen's large form keeps its art and its tap.
+- The board draws a Details and a main action button in the pane. They are not built:
+  the pane is read-only by ruling.
+- List rows carry the rank, cover, name, bar and time on the type steps. Covers take
+  the shared lift.
+- The phone sheet's bottom tab strip takes no d-pad focus.
+- Options has no Add to Collection row. The quick menu's view model and
+  `GameActionsDelegate` hold no collection calls, so hosting the modal needs new ones.
+- The Recent hero card on the phone sheet and the Top New tile captions keep their
+  Material type.
 - The takeover does not mark modal presence, so R3 still swaps it for the quick panel. A
   picker or the Options menu opened over it therefore samples the screen behind the menu
   for its glass. Check it on a device.
@@ -886,18 +1041,80 @@ L3 menu (`ui/quickmenu/`, built from `boards/L3MostPlayedWide.dc.html`,
 - `quickMenu.sheetHeightRatio` and `quickMenu.sheetScrimAlpha` have no reader left.
   `ui_quick_menu_hint_favorite`, `_hint_unfavorite`, `_top_new_hint_not_interested`,
   `_top_new_hint_restore`, `_favorites_hint_remove`, `_favorites_hint_restore`,
-  `_recent_hint_details` and `_random_hint_details` are unused in every locale.
+  `_recent_hint_details`, `_random_hint_details`, the `_random_action_details`,
+  `_random_action_favorite` and `_random_action_favorited` labels and the pane's eyebrow
+  keys are unused in every locale.
 
-Not built in this cycle.
+Game search (`ui/screens/search/GameSearchView.kt`, built from
+`boards/L3SearchWide.dc.html`, hosted by the Search screen and the L3 menu's Search tab).
+Not compiled and not yet on a device.
 
-- Game search as the Search tab's grid with a pane (`boards/L3SearchWide.dc.html` was not
-  read). `ui/screens/search/` still returns media and is still its own route.
-- QuayPass Check-In as a grid of cards with a Greeting header button
-  (`boards/CheckInWide.dc.html` was not read). The screen is as shipped.
-- Setup and first run, the collection detail, virtual browser and category headers and
-  back buttons: not ported.
-- Streaming's third fix, the dialog copy. Start Fresh is a danger button and Save and
-  Exit lost its red.
+- One view on the shared games view: the field with the count, the recent searches as one
+  row of chips, covers five across with the title and platform under each, and the
+  read-only pane with the cover. The Search screen types into it; the Search tab's field
+  still opens the Search screen, where the keyboard is.
+- The board draws no landing. Built: the recent searches as a row of chips under the
+  field, and the recently played (Search screen) or recently added (Search tab) games as
+  the grid under a group header.
+- On the Search tab a focused recent search shows its query in the field, its count and
+  its results as covers. Those covers take a tap and no focus; Confirm on the chip opens
+  the Search screen with the query, where they do.
+- A game takes the standard buttons on both hosts. On the Search screen Play goes through
+  Game Details, as the L3 menu's Play does, and Options is the short set (Play or
+  Download, Details, Favorite).
+- The pane draws no Details or main action button: it is read-only by ruling. It has no
+  panel fill and takes the games view's width, where the board draws a filled 488 pane.
+- A cover's focus is the Box Art frame, where the board draws a fill behind the tile.
+- The count reads "N results" on the Search screen and "N games" on the Search tab, each
+  from its own shipped key. The board reads "N games".
+- Without the pane (a phone in portrait, the dual-screen panel, the narrow L3 menu) the
+  grid takes as many covers as fit.
+- The control screen of a dual-screen Search keeps its shipped field and history list.
+- `SearchViewModel` no longer holds the media half it stopped using. Unused in every
+  locale: `library_search_placeholder_games_and_media`, `library_search_heading_games`,
+  `library_search_heading_media`, `library_search_result_kind_series`,
+  `library_search_result_kind_movie` and the plural `ui_quick_menu_search_results_heading`.
+- Sizes are `components.gameSearch` and three keys added to `components.gamesView` in
+  `tokens.json`.
+
+Setup and first run (`ui/screens/setup/`), ported as far as the shared components need.
+
+- Type is on the `LocalArgosyType` steps. The 13-unit sans lines sit on Caption at 12,
+  since the Fact step is mono; row titles and field values keep their size on a weight
+  copy of Body and Row (`SetupType.kt`).
+- `SetupChoiceRow` and `SetupStepCard` draw through `rowFrameModifier`, so their padding
+  and disabled strength are the row frame's.
+- Focus is a fill on every setup row by code reading. The device check is still owed.
+
+Collection detail and the category screen.
+
+- Their headers are `GameSetHeader`: the back button, the name on the screen-title step,
+  the game count as a fact line and Search as an icon button. Neither button takes
+  gamepad focus; B and the filter button reach the same things.
+- The download-all progress is a `Modal`. It lost its download icon.
+- Their corner hints, their options modal and their touch-only jump list are as shipped.
+- `VirtualBrowserScreen` and its view model were left alone: `Screen.VirtualBrowser` has
+  no caller, and `RouteRestore.kt` alone puts the route on a back stack.
+
+QuayPass Check-In (`ui/screens/quaypass/`, built from `boards/CheckInWide.dc.html`).
+
+- Three cards across with fill focus, the last game's cover on each, the relationship
+  as a state word, and a Greeting header button reached with Up from the top row.
+  Nothing it sends changed.
+- A traveler with no relationship shows the username line, or nothing, where the board
+  draws "Traveler". No such string exists.
+- The header status lines keep their shipped wording. The rewrite as states is not done.
+- The meet line shows the shipped full date and time, where the board draws a relative
+  one.
+- `quaypass_checkin_card_last_played`, `quaypass_checkin_footer_back` and
+  `quaypass_checkin_footer_scroll` are no longer read by the screen and were not checked
+  for other readers.
+- Sizes are `components.checkIn` in `tokens.json`.
+
+Streaming.
+
+- All three fixes are in, and the five reworded strings match in all eight locales. The
+  translations were written without a native review.
 
 Removed.
 

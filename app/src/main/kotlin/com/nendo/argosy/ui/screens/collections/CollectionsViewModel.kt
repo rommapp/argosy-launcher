@@ -4,8 +4,14 @@ import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nendo.argosy.R
+import com.nendo.argosy.core.input.SoundType
+import com.nendo.argosy.data.model.CollectionCover
+import com.nendo.argosy.data.preferences.GameConfirmAction
+import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.remote.romm.RomMRepository
 import com.nendo.argosy.data.repository.CollectionRepository
+import com.nendo.argosy.data.repository.DownloadFileStatusRepository
+import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.domain.usecase.collection.CategoryWithCount
 import com.nendo.argosy.domain.usecase.collection.CollectionWithCount
 import com.nendo.argosy.domain.usecase.collection.GetCollectionsUseCase
@@ -17,9 +23,26 @@ import com.nendo.argosy.domain.usecase.collection.UnpinCollectionUseCase
 import com.nendo.argosy.ui.common.PresentationFocus
 import com.nendo.argosy.ui.common.PresentationShowcaseSource
 import com.nendo.argosy.ui.common.PresentationTarget
+import com.nendo.argosy.ui.common.needsAndroidInstall
+import com.nendo.argosy.ui.common.resolveDownloaded
+import com.nendo.argosy.ui.gameoptions.GameOptionId
+import com.nendo.argosy.ui.gameoptions.GameOptionRow
+import com.nendo.argosy.ui.gameoptions.GameOptionsContext
+import com.nendo.argosy.ui.gameoptions.GameOptionsController
+import com.nendo.argosy.ui.gameoptions.GameOptionsGame
+import com.nendo.argosy.ui.gameoptions.GameOptionsHost
+import com.nendo.argosy.ui.gameoptions.buildGameOptions
+import com.nendo.argosy.ui.gameoptions.gameOptionsOpeningFocus
+import com.nendo.argosy.ui.input.GamePress
+import com.nendo.argosy.ui.input.GamePressAction
+import com.nendo.argosy.ui.input.InputDispatcher
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
+import com.nendo.argosy.ui.input.gamePressAction
+import com.nendo.argosy.ui.input.holdPress
 import com.nendo.argosy.ui.screens.collections.dialogs.CollectionOption
+import com.nendo.argosy.ui.screens.common.GameActionsDelegate
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
@@ -47,14 +70,19 @@ enum class CollectionsTab(@StringRes val labelRes: Int, val kind: VirtualBrowseK
 }
 
 /**
- * Where focus sits on the Collections screen: on the section strip, or on row [index] of the
- * section in view.
+ * The game whose Options menu is open over a shelf, with what the menu's rows are built from.
  */
-data class CollectionsFocus(
-    val tab: CollectionsTab = CollectionsTab.YOURS,
-    val onStrip: Boolean = false,
-    val index: Int = 0
-)
+data class ShelfGameMenu(
+    val gameId: Long,
+    val title: String,
+    val game: GameOptionsGame,
+    val confirmAction: GameConfirmAction
+) {
+    val context: GameOptionsContext
+        get() = GameOptionsContext(host = GameOptionsHost.QUICK_MENU, game = game, confirmAction = confirmAction)
+
+    val rows: List<GameOptionRow> get() = buildGameOptions(context)
+}
 
 data class CollectionsUiState(
     val collections: List<CollectionWithCount> = emptyList(),
@@ -69,7 +97,8 @@ data class CollectionsUiState(
     val editingCollection: CollectionWithCount? = null,
     val pinnedCollectionIds: Set<Long> = emptySet(),
     val showOptionsModal: Boolean = false,
-    val optionsFocusedIndex: Int = 0
+    val optionsFocusedIndex: Int = 0,
+    val gameMenu: ShelfGameMenu? = null
 ) {
     val tabs: List<CollectionsTab>
         get() = CollectionsTab.entries.filter { it != CollectionsTab.SERIES || series.isNotEmpty() }
@@ -93,8 +122,11 @@ data class CollectionsUiState(
     val focusedIndex: Int
         get() = focus.index.coerceIn(0, (rowCount - 1).coerceAtLeast(0))
 
+    val isJumpListFocused: Boolean
+        get() = focus.onJumpList && !focus.onStrip && jumpStarts.isNotEmpty()
+
     val isRowFocused: Boolean
-        get() = !focus.onStrip && rowCount > 0
+        get() = !focus.onStrip && !isJumpListFocused && rowCount > 0
 
     val isNewCollectionItemFocused: Boolean
         get() = isRowFocused && tab == CollectionsTab.YOURS && focusedIndex == collections.size
@@ -104,6 +136,33 @@ data class CollectionsUiState(
 
     val focusedCategory: CategoryWithCount?
         get() = if (isRowFocused && tab != CollectionsTab.YOURS) categoriesOf(tab).getOrNull(focusedIndex) else null
+
+    val openShelfCovers: List<CollectionCover>
+        get() = when {
+            focus.onStrip -> emptyList()
+            tab == CollectionsTab.YOURS -> collections.getOrNull(focusedIndex)?.covers.orEmpty()
+            else -> categoriesOf(tab).getOrNull(focusedIndex)?.covers.orEmpty()
+        }
+
+    val focusedCoverIndex: Int?
+        get() = focus.cover?.takeIf { isRowFocused && it in openShelfCovers.indices }
+
+    val focusedCover: CollectionCover?
+        get() = focusedCoverIndex?.let(openShelfCovers::getOrNull)
+
+    val jumpStarts: List<ShelfJumpStart>
+        get() {
+            val categories = categoriesOf(tab)
+            if (categories.size < ComponentDefaults.CollectionShelf.jumpListMinShelves) return emptyList()
+            return shelfJumpStarts(categories.map { it.name })
+        }
+
+    val section: CollectionsSectionShape
+        get() = CollectionsSectionShape(
+            rowCount = rowCount,
+            coverCount = openShelfCovers.size,
+            jumpStarts = jumpStarts.map { it.index }
+        )
 
     val isFocusedCollectionPinned: Boolean
         get() = focusedCollection?.let { it.id in pinnedCollectionIds } ?: false
@@ -116,37 +175,6 @@ data class CollectionsUiState(
 
     val hasDialogOpen: Boolean
         get() = showCreateDialog || showDeleteDialog
-}
-
-/**
- * [this] after one d-pad step with [rowCount] rows in the section in view and [tabs] on the
- * strip, or null when the press moves nothing.
- */
-fun CollectionsFocus.moved(dx: Int, dy: Int, rowCount: Int, tabs: List<CollectionsTab>): CollectionsFocus? {
-    val tabIndex = tabs.indexOf(tab).coerceAtLeast(0)
-    if (onStrip) {
-        return when {
-            dy > 0 -> if (rowCount > 0) copy(onStrip = false) else null
-            dx != 0 -> tabs.getOrNull(tabIndex + dx)?.let { CollectionsFocus(tab = it, onStrip = true) }
-            else -> null
-        }
-    }
-    val current = index.coerceIn(0, (rowCount - 1).coerceAtLeast(0))
-    return when {
-        dy < 0 && current == 0 -> copy(onStrip = true, index = 0)
-        dy != 0 -> (current + dy).takeIf { it in 0 until rowCount }?.let { copy(index = it) }
-        else -> null
-    }
-}
-
-/**
- * [this] after a shoulder step of [delta] sections, wrapping around [tabs]. Focus stays on the
- * strip or the rows, wherever it was.
- */
-fun CollectionsFocus.stepped(delta: Int, tabs: List<CollectionsTab>): CollectionsFocus {
-    if (tabs.isEmpty()) return this
-    val next = tabs[(tabs.indexOf(tab).coerceAtLeast(0) + delta).mod(tabs.size)]
-    return CollectionsFocus(tab = next, onStrip = onStrip)
 }
 
 private data class CollectionData(
@@ -164,6 +192,12 @@ private data class DialogState(
     val optionsFocusedIndex: Int
 )
 
+private data class MiscState(
+    val isRefreshing: Boolean,
+    val pinnedIds: Set<Long>,
+    val gameMenu: ShelfGameMenu?
+)
+
 @HiltViewModel
 class CollectionsViewModel @Inject constructor(
     private val getCollectionsUseCase: GetCollectionsUseCase,
@@ -174,10 +208,16 @@ class CollectionsViewModel @Inject constructor(
     private val pinCollectionUseCase: PinCollectionUseCase,
     private val unpinCollectionUseCase: UnpinCollectionUseCase,
     private val collectionRepository: CollectionRepository,
+    private val gameRepository: GameRepository,
+    private val downloadFileStatusRepository: DownloadFileStatusRepository,
+    private val gameActions: GameActionsDelegate,
+    private val preferencesRepository: UserPreferencesRepository,
     showcaseSource: PresentationShowcaseSource
 ) : ViewModel() {
 
     private val presentation = PresentationFocus("collections.list", this, showcaseSource, viewModelScope)
+
+    val gameOptions = GameOptionsController()
 
     private val _focus = MutableStateFlow(CollectionsFocus())
     private val _showCreateDialog = MutableStateFlow(false)
@@ -188,6 +228,7 @@ class CollectionsViewModel @Inject constructor(
     private val _pinnedCollectionIds = MutableStateFlow<Set<Long>>(emptySet())
     private val _showOptionsModal = MutableStateFlow(false)
     private val _optionsFocusedIndex = MutableStateFlow(0)
+    private val _gameMenu = MutableStateFlow<ShelfGameMenu?>(null)
     private var lastRefreshTime = 0L
 
     init {
@@ -260,8 +301,8 @@ class CollectionsViewModel @Inject constructor(
         ) { create, delete, editing, showOptions, optionsIndex ->
             DialogState(create, delete, editing, showOptions, optionsIndex)
         }
-        val miscFlow = combine(_isRefreshing, _pinnedCollectionIds) { refreshing, pinnedIds ->
-            refreshing to pinnedIds
+        val miscFlow = combine(_isRefreshing, _pinnedCollectionIds, _gameMenu) { refreshing, pinnedIds, gameMenu ->
+            MiscState(refreshing, pinnedIds, gameMenu)
         }
         combine(dataFlow, _focus, dialogFlow, miscFlow) { data, focus, dialogs, misc ->
             CollectionsUiState(
@@ -270,14 +311,15 @@ class CollectionsViewModel @Inject constructor(
                 gameModes = data.gameModes,
                 series = data.series,
                 isLoading = false,
-                isRefreshing = misc.first,
+                isRefreshing = misc.isRefreshing,
                 focus = focus,
                 showCreateDialog = dialogs.showCreate,
                 showDeleteDialog = dialogs.showDelete,
                 editingCollection = dialogs.editing,
-                pinnedCollectionIds = misc.second,
+                pinnedCollectionIds = misc.pinnedIds,
                 showOptionsModal = dialogs.showOptionsModal,
-                optionsFocusedIndex = dialogs.optionsFocusedIndex
+                optionsFocusedIndex = dialogs.optionsFocusedIndex,
+                gameMenu = misc.gameMenu
             )
         }
     }.stateIn(
@@ -292,8 +334,22 @@ class CollectionsViewModel @Inject constructor(
 
     private fun move(dx: Int, dy: Int): Boolean {
         val state = uiState.value
-        val next = state.focus.copy(tab = state.tab).moved(dx, dy, state.rowCount, state.tabs) ?: return false
+        val current = state.focus.copy(
+            tab = state.tab,
+            index = state.focusedIndex,
+            cover = state.focusedCoverIndex,
+            onJumpList = state.isJumpListFocused
+        )
+        val next = current.moved(dx, dy, state.section, state.tabs) ?: return false
         _focus.value = next
+        return true
+    }
+
+    private fun jump(delta: Int): Boolean {
+        val state = uiState.value
+        if (state.focus.onStrip) return false
+        val target = shelfJumpTarget(state.focusedIndex, delta, state.section.jumpStarts) ?: return false
+        _focus.update { it.copy(index = target, cover = null) }
         return true
     }
 
@@ -307,7 +363,19 @@ class CollectionsViewModel @Inject constructor(
     }
 
     fun focusRow(index: Int) {
-        _focus.update { it.copy(onStrip = false, index = index) }
+        _focus.update { it.copy(onStrip = false, onJumpList = false, index = index, cover = null) }
+    }
+
+    fun focusCover(index: Int, cover: Int) {
+        _focus.update { it.copy(onStrip = false, onJumpList = false, index = index, cover = cover) }
+    }
+
+    /**
+     * A tap on a jump label: the shelves move to the first shelf under [label] and take focus.
+     */
+    fun jumpToLabel(label: String) {
+        val start = uiState.value.jumpStarts.firstOrNull { it.label == label } ?: return
+        focusRow(start.index)
     }
 
     fun showCreateDialog() {
@@ -427,16 +495,86 @@ class CollectionsViewModel @Inject constructor(
         val kind = state.tab.kind
         when {
             state.focus.onStrip -> move(0, 1)
+            state.isJumpListFocused -> move(1, 0)
             state.isNewCollectionItemFocused -> showCreateDialog()
             kind == null -> state.focusedCollection?.let { onCollectionClick(it.id) }
             else -> state.focusedCategory?.let { onCategoryClick(kind.route, it.name) }
         }
     }
 
+    /**
+     * Runs what [press] does to the cover under focus: Play or Details by the Confirm setting, or
+     * the game's Options menu.
+     */
+    fun pressCover(press: GamePress, onGameSelect: (Long) -> Unit, onGamePlay: (Long) -> Unit): InputResult {
+        val cover = uiState.value.focusedCover ?: return InputResult.handled(SoundType.BOUNDARY)
+        val confirmAction = preferencesRepository.gameConfirmAction
+        when (gamePressAction(confirmAction, press)) {
+            GamePressAction.PLAY -> onGamePlay(cover.gameId)
+            GamePressAction.DETAILS -> onGameSelect(cover.gameId)
+            GamePressAction.OPTIONS -> openGameMenu(cover.gameId, confirmAction)
+        }
+        return InputResult.HANDLED
+    }
+
+    private fun openGameMenu(gameId: Long, confirmAction: GameConfirmAction) {
+        viewModelScope.launch {
+            val menu = withContext(Dispatchers.IO) {
+                val game = gameRepository.getById(gameId) ?: return@withContext null
+                ShelfGameMenu(
+                    gameId = gameId,
+                    title = game.title,
+                    game = GameOptionsGame(
+                        isDownloaded = game.resolveDownloaded(downloadFileStatusRepository),
+                        needsInstall = game.needsAndroidInstall,
+                        isFavorite = game.isFavorite
+                    ),
+                    confirmAction = confirmAction
+                )
+            } ?: return@launch
+            if (uiState.value.focusedCover?.gameId != gameId) return@launch
+            _gameMenu.value = menu
+            gameOptions.open(gameOptionsOpeningFocus(menu.rows, menu.context))
+        }
+    }
+
+    fun closeGameMenu() {
+        gameOptions.close()
+        _gameMenu.value = null
+    }
+
+    /**
+     * Runs [row] of the open game Options menu. Play and Details close the menu; Favorite keeps
+     * it open on the flipped row.
+     */
+    fun runGameOption(row: GameOptionRow, onGameSelect: (Long) -> Unit, onGamePlay: (Long) -> Unit): InputResult {
+        val menu = _gameMenu.value ?: return InputResult.HANDLED
+        when (row.id) {
+            GameOptionId.RESUME, GameOptionId.PLAY, GameOptionId.DOWNLOAD -> {
+                closeGameMenu()
+                onGamePlay(menu.gameId)
+            }
+            GameOptionId.DETAILS -> {
+                closeGameMenu()
+                onGameSelect(menu.gameId)
+            }
+            GameOptionId.FAVORITE -> viewModelScope.launch {
+                val isFavorite = gameActions.toggleFavorite(menu.gameId) ?: return@launch
+                _gameMenu.update { open ->
+                    if (open?.gameId != menu.gameId) open else open.copy(game = open.game.copy(isFavorite = isFavorite))
+                }
+            }
+            else -> Unit
+        }
+        return InputResult.HANDLED
+    }
+
     fun createInputHandler(
         onBack: () -> Unit,
         onCollectionClick: (Long) -> Unit,
-        onCategoryClick: (String, String) -> Unit
+        onCategoryClick: (String, String) -> Unit,
+        onGameSelect: (Long) -> Unit,
+        onGamePlay: (Long) -> Unit
     ): InputHandler = object : InputHandler {
         private fun moved(dx: Int, dy: Int): InputResult {
             val state = uiState.value
@@ -465,6 +603,7 @@ class CollectionsViewModel @Inject constructor(
                 selectOption()
                 return InputResult.HANDLED
             }
+            if (state.focusedCover != null) return pressCover(GamePress.CONFIRM, onGameSelect, onGamePlay)
             openFocused(onCollectionClick, onCategoryClick)
             return InputResult.HANDLED
         }
@@ -475,6 +614,8 @@ class CollectionsViewModel @Inject constructor(
                 state.showCreateDialog -> hideCreateDialog()
                 state.showDeleteDialog -> hideDeleteDialog()
                 state.showOptionsModal -> hideOptionsModal()
+                state.isJumpListFocused -> move(1, 0)
+                state.focusedCover != null -> focusRow(state.focusedIndex)
                 else -> onBack()
             }
             return InputResult.HANDLED
@@ -491,10 +632,21 @@ class CollectionsViewModel @Inject constructor(
 
         override fun onNextSection(): InputResult = shoulder(1)
 
+        private fun trigger(delta: Int): InputResult {
+            val state = uiState.value
+            if (state.hasDialogOpen) return InputResult.UNHANDLED
+            if (state.showOptionsModal) return InputResult.HANDLED
+            return if (jump(delta)) InputResult.HANDLED else InputResult.handled(SoundType.BOUNDARY)
+        }
+
+        override fun onPrevTrigger(): InputResult = trigger(-1)
+
+        override fun onNextTrigger(): InputResult = trigger(1)
+
         override fun onSecondaryAction(): InputResult {
             val state = uiState.value
             if (state.showOptionsModal) return InputResult.HANDLED
-            if (state.focusedCollection != null) togglePinFocused()
+            if (state.focusedCover == null && state.focusedCollection != null) togglePinFocused()
             return InputResult.HANDLED
         }
 
@@ -509,6 +661,7 @@ class CollectionsViewModel @Inject constructor(
             val state = uiState.value
             if (state.showOptionsModal) return InputResult.HANDLED
             if (com.nendo.argosy.ui.dualscreen.selectSwapsRoles()) return InputResult.UNHANDLED
+            if (state.focusedCover != null) return pressCover(GamePress.SELECT, onGameSelect, onGamePlay)
             return openOptionsForFocused(state)
         }
 
@@ -518,6 +671,9 @@ class CollectionsViewModel @Inject constructor(
         override fun onLongConfirm(): InputResult {
             val state = uiState.value
             if (state.showOptionsModal) return InputResult.HANDLED
+            if (state.focusedCover != null) {
+                return pressCover(holdPress(InputDispatcher.currentConfirmSource), onGameSelect, onGamePlay)
+            }
             return openOptionsForFocused(state)
         }
 

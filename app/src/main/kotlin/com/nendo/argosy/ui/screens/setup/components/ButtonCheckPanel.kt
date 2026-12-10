@@ -13,7 +13,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.SportsEsports
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -38,6 +37,7 @@ import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.primitives.InputGlyph
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 
 /**
@@ -131,7 +131,7 @@ fun ButtonCheckLastPress(lastPress: InputButton?, testing: Boolean, modifier: Mo
         if (testing) {
             Text(
                 text = stringResource(R.string.setup_check_status_idle),
-                style = MaterialTheme.typography.bodyMedium,
+                style = LocalArgosyType.current.body,
                 color = theme.textSecondary,
                 modifier = modifier,
             )
@@ -145,14 +145,14 @@ fun ButtonCheckLastPress(lastPress: InputButton?, testing: Boolean, modifier: Mo
     ) {
         Text(
             text = stringResource(R.string.setup_check_status_last_label),
-            style = MaterialTheme.typography.bodyMedium,
+            style = LocalArgosyType.current.body,
             color = theme.textSecondary,
         )
         InputGlyph(button = lastPress, size = Dimens.iconMd, tint = theme.textPrimary)
         lastPress.checkActionRes(swapMode)?.let { action ->
             Text(
                 text = stringResource(action),
-                style = MaterialTheme.typography.bodyMedium,
+                style = LocalArgosyType.current.body,
                 color = theme.textPrimary,
             )
         }
@@ -224,7 +224,7 @@ fun ButtonCheckPanel(
             if (state.testing) {
                 Text(
                     text = stringResource(R.string.setup_check_testing_hint),
-                    style = MaterialTheme.typography.bodySmall,
+                    style = LocalArgosyType.current.caption,
                     color = theme.accentInk,
                 )
             }

@@ -1,10 +1,10 @@
 package com.nendo.argosy.ui.components.recap
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,31 +22,33 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.nendo.argosy.R
 import com.nendo.argosy.data.model.PlayDay
+import com.nendo.argosy.domain.model.DigestGame
 import com.nendo.argosy.domain.model.MonthlyDigest
 import com.nendo.argosy.domain.model.RecapAwardKind
 import com.nendo.argosy.domain.model.SessionUnlock
 import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.ui.common.tierColor
+import com.nendo.argosy.ui.components.GameTitle
 import com.nendo.argosy.ui.components.InputButton
-import com.nendo.argosy.ui.components.playtime.PlayShareBand
-import com.nendo.argosy.ui.components.playtime.ShareEntry
-import com.nendo.argosy.ui.components.playtime.buildShareSegments
 import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.primitives.OverlayPanel
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
+import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.util.formatMonthDay
 import com.nendo.argosy.util.formatMonthName
@@ -56,11 +58,10 @@ import java.time.ZoneId
 
 private const val TOP_GAMES = 3
 private const val SHORT_TOP_GAMES = 2
-private val RANK_STRENGTHS = listOf(
-    ComponentDefaults.RecapRank.firstAlpha,
-    ComponentDefaults.RecapRank.secondAlpha,
-    ComponentDefaults.RecapRank.thirdAlpha
-)
+private const val UNLOCK_COLUMNS = 2
+private const val RECAP_FACT_SEPARATOR = " · "
+
+private val MonthlyInset: Dp get() = Dimens.spacingXl
 
 @Composable
 fun MonthlyRecapCard(
@@ -71,19 +72,30 @@ fun MonthlyRecapCard(
 ) {
     BoxWithConstraints(contentAlignment = Alignment.Center) {
         val short = RecapLayout.isShort(maxHeight.value)
+        val narrow = !LocalUiScale.current.aspectRatioClass.isWide
+        val recap = ComponentDefaults.UnlockRecap
         RecapCardFrame(
-            maxWidth = ComponentDefaults.UnlockRecap.monthlyCardMaxWidthDp.dp,
+            maxWidth = recap.monthlyCardMaxWidthDp.dp,
             cursor = cursor,
             header = { MonthHeading(state.month) },
             actions = null,
-            headerAction = { DoneButton(onClose) }
+            headerAction = { DoneButton(onClose) },
+            margin = recap.monthlyCardMarginDp.dp,
+            inset = MonthlyInset,
+            verticalPadding = recap.monthlyCardPaddingVerticalDp.dp
         ) {
             when (state) {
                 is MonthlyRecapCardState.Empty ->
                     StatusLine(stringResource(R.string.ui_monthly_recap_empty, formatMonthName(state.month)))
                 is MonthlyRecapCardState.Failed ->
                     StatusLine(stringResource(R.string.ui_monthly_recap_failed, formatMonthName(state.month)))
-                is MonthlyRecapCardState.Ready -> DigestContent(state.digest, cursor, short, onCurrent)
+                is MonthlyRecapCardState.Ready -> DigestContent(
+                    digest = state.digest,
+                    cursor = cursor,
+                    short = short,
+                    narrow = narrow,
+                    onCurrent = onCurrent
+                )
             }
         }
     }
@@ -120,7 +132,7 @@ fun MonthlyRecapCompactCard(state: MonthlyRecapCardState, onClose: () -> Unit) {
             val digest = (state as? MonthlyRecapCardState.Ready)?.digest
             if (digest != null && digest.sessionCount > 0) {
                 Spacer(modifier = Modifier.height(Dimens.spacingMd))
-                HeadlineNumbers(digest)
+                HeadlineNumbers(digest, large = false)
             }
         }
     }
@@ -128,9 +140,11 @@ fun MonthlyRecapCompactCard(state: MonthlyRecapCardState, onClose: () -> Unit) {
 
 @Composable
 private fun MonthHeading(month: YearMonth) {
+    GroupHeader(title = stringResource(R.string.ui_monthly_recap_eyebrow), inset = false)
+    Spacer(modifier = Modifier.height(Dimens.spacingSm))
     Text(
         text = formatMonthYear(month),
-        style = LocalArgosyType.current.screenTitle,
+        style = LocalArgosyType.current.hero,
         color = LocalArgosyTheme.current.textPrimary,
         maxLines = 1
     )
@@ -142,36 +156,84 @@ private fun StatusLine(text: String) {
         text = text,
         style = LocalArgosyType.current.body,
         color = LocalArgosyTheme.current.textSecondary,
-        modifier = Modifier.padding(horizontal = Dimens.spacingLg, vertical = Dimens.spacingLg)
+        modifier = Modifier.padding(horizontal = MonthlyInset, vertical = Dimens.spacingLg)
     )
 }
 
 @Composable
-private fun DigestContent(digest: MonthlyDigest, cursor: RecapCursor, short: Boolean, onCurrent: (Int) -> Unit) {
-    val topUnlocks = remember(digest.unlocks) { RecapTopUnlocks.pick(digest.unlocks) }
-    if (digest.sessionCount > 0) {
-        Spacer(modifier = Modifier.height(Dimens.spacingLg))
-        Headline(digest)
-    }
-    if (digest.topGames.isNotEmpty() || topUnlocks.isNotEmpty()) {
-        Spacer(modifier = Modifier.height(Dimens.spacingLg))
-        TopLists(digest, topUnlocks, short)
-    }
-    val hasAchievements = digest.unlocks.isNotEmpty() || digest.awards.isNotEmpty()
-    if (hasAchievements || digest.music != null) {
-        FullMonthHeading(digest)
-    }
-    if (hasAchievements) {
-        AchievementsSection(digest, cursor, short, onCurrent)
-    }
-    digest.music?.let { music ->
-        FullMonthSectionHeading(stringResource(R.string.ui_monthly_recap_music_heading), playTime(music.listenedMs))
-        RecapMusicSection(music, short)
+private fun PartHeading(text: String, first: Boolean, trailing: String? = null) {
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
+    val top = if (first) Dimens.spacingMd else ComponentDefaults.UnlockRecap.monthlyPartGapDp.dp
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = MonthlyInset)
+            .padding(top = top, bottom = Dimens.spacingSm),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
+    ) {
+        Text(
+            text = text,
+            style = type.sectionTitle.copy(fontWeight = FontWeight.Bold),
+            color = theme.textPrimary,
+            maxLines = 1,
+            modifier = Modifier.weight(1f)
+        )
+        if (trailing != null) {
+            Text(text = trailing, style = type.fact, color = theme.textSecondary, maxLines = 1)
+        }
     }
 }
 
 @Composable
-private fun SectionHeading(title: String, trailing: String? = null, modifier: Modifier = Modifier) {
+private fun DigestContent(
+    digest: MonthlyDigest,
+    cursor: RecapCursor,
+    short: Boolean,
+    narrow: Boolean,
+    onCurrent: (Int) -> Unit
+) {
+    val topUnlocks = remember(digest.unlocks) { RecapTopUnlocks.pick(digest.unlocks) }
+    val topGames = remember(digest.topGames, short) {
+        digest.topGames.take(if (short) SHORT_TOP_GAMES else TOP_GAMES)
+    }
+    val hasHighlights = digest.sessionCount > 0 || topGames.isNotEmpty() || topUnlocks.isNotEmpty()
+    if (hasHighlights) {
+        PartHeading(stringResource(R.string.ui_monthly_recap_highlights), first = true)
+    }
+    if (digest.sessionCount > 0) Headline(digest, narrow)
+    if (topGames.isNotEmpty() || topUnlocks.isNotEmpty()) {
+        Spacer(modifier = Modifier.height(Dimens.spacingLg))
+        TopLists(topGames, topUnlocks, narrow)
+    }
+    val hasAchievements = digest.unlocks.isNotEmpty() || digest.awards.isNotEmpty()
+    if (hasAchievements || digest.music != null) {
+        PartHeading(
+            text = stringResource(R.string.ui_monthly_recap_full_month),
+            first = !hasHighlights,
+            trailing = digest.longestSessionMs.takeIf { it > 0L }?.let {
+                stringResource(R.string.ui_monthly_recap_longest_session_fact, playTime(it))
+            }
+        )
+    }
+    if (hasAchievements) UnlocksSection(digest, cursor, short, narrow, onCurrent)
+    digest.music?.let { music ->
+        Spacer(modifier = Modifier.height(Dimens.spacingLg))
+        ListHeading(
+            title = stringResource(R.string.ui_monthly_recap_music_heading),
+            trailing = playTime(music.listenedMs),
+            modifier = Modifier.padding(horizontal = MonthlyInset)
+        )
+        Spacer(modifier = Modifier.height(Dimens.spacingSm))
+        Box(modifier = Modifier.padding(horizontal = MonthlyInset - Dimens.spacingLg)) {
+            RecapMusicSection(music, short)
+        }
+    }
+}
+
+@Composable
+private fun ListHeading(title: String, modifier: Modifier = Modifier, trailing: String? = null) {
     GroupHeader(
         title = title,
         modifier = modifier,
@@ -191,61 +253,33 @@ private fun SectionHeading(title: String, trailing: String? = null, modifier: Mo
 }
 
 @Composable
-private fun FullMonthSectionHeading(title: String, trailing: String?) {
-    Spacer(modifier = Modifier.height(Dimens.spacingLg))
-    SectionHeading(title = title, trailing = trailing, modifier = Modifier.padding(horizontal = Dimens.spacingLg))
-    Spacer(modifier = Modifier.height(Dimens.spacingSm))
-}
-
-@Composable
-private fun FullMonthHeading(digest: MonthlyDigest) {
-    val theme = LocalArgosyTheme.current
-    val type = LocalArgosyType.current
-    Spacer(modifier = Modifier.height(Dimens.spacingLg + Dimens.spacingSm))
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens.spacingLg),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
-    ) {
-        Text(
-            text = stringResource(R.string.ui_monthly_recap_full_month),
-            style = type.sectionTitle,
-            color = theme.textPrimary,
-            maxLines = 1,
-            modifier = Modifier.weight(1f)
-        )
-        if (digest.longestSessionMs > 0L) {
-            Text(
-                text = stringResource(
-                    R.string.ui_monthly_recap_longest_session_fact,
-                    playTime(digest.longestSessionMs)
-                ),
-                style = type.fact,
-                color = theme.textSecondary,
-                maxLines = 1
-            )
-        }
-    }
-}
-
-@Composable
-private fun Headline(digest: MonthlyDigest) {
+private fun Headline(digest: MonthlyDigest, narrow: Boolean) {
+    val recap = ComponentDefaults.UnlockRecap
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = Dimens.spacingLg)
+            .padding(horizontal = MonthlyInset)
     ) {
-        if (maxWidth >= ComponentDefaults.UnlockRecap.monthlyStackWidthDp.dp) {
+        if (maxWidth >= recap.monthlyStackWidthDp.dp) {
             Row(
-                horizontalArrangement = Arrangement.spacedBy(Dimens.spacingLg),
-                verticalAlignment = Alignment.CenterVertically
+                horizontalArrangement = Arrangement.spacedBy(if (narrow) Dimens.spacingXl else Dimens.spacingXxl),
+                verticalAlignment = Alignment.Top
             ) {
-                HeadlineNumbers(digest, modifier = Modifier.weight(1f))
-                MonthCalendar(digest)
+                HeadlineNumbers(
+                    digest = digest,
+                    large = true,
+                    modifier = Modifier.weight(1f).padding(top = recap.monthlyNumbersTopDp.dp)
+                )
+                MonthCalendar(
+                    digest = digest,
+                    modifier = Modifier.width(
+                        if (narrow) recap.monthlyCalendarColumnNarrowDp.dp else recap.monthlyCalendarColumnDp.dp
+                    )
+                )
             }
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(Dimens.spacingLg)) {
-                HeadlineNumbers(digest)
+                HeadlineNumbers(digest, large = false)
                 MonthCalendar(digest)
             }
         }
@@ -253,56 +287,77 @@ private fun Headline(digest: MonthlyDigest) {
 }
 
 @Composable
-private fun HeadlineNumbers(digest: MonthlyDigest, modifier: Modifier = Modifier) {
+private fun HeadlineNumbers(digest: MonthlyDigest, large: Boolean, modifier: Modifier = Modifier) {
     Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)) {
         HeadlineNumber(
             label = stringResource(R.string.ui_monthly_recap_number_time),
             value = playTime(digest.totalActiveMs),
+            large = large,
             modifier = Modifier.weight(1f)
         )
         HeadlineNumber(
             label = stringResource(R.string.ui_monthly_recap_number_sessions),
             value = digest.sessionCount.toString(),
+            large = large,
             modifier = Modifier.weight(1f)
         )
         HeadlineNumber(
             label = stringResource(R.string.ui_monthly_recap_number_days),
-            value = stringResource(R.string.ui_monthly_recap_days_value, digest.daysPlayed, digest.days.size),
+            value = digest.daysPlayed.toString(),
+            suffix = stringResource(R.string.ui_monthly_recap_days_of, digest.days.size),
+            large = large,
             modifier = Modifier.weight(1f)
         )
     }
 }
 
 @Composable
-private fun HeadlineNumber(label: String, value: String, modifier: Modifier = Modifier) {
+private fun HeadlineNumber(
+    label: String,
+    value: String,
+    large: Boolean,
+    modifier: Modifier = Modifier,
+    suffix: String? = null
+) {
     val theme = LocalArgosyTheme.current
     val type = LocalArgosyType.current
-    Column(modifier = modifier) {
-        Text(text = label, style = type.caption, color = theme.textSecondary, maxLines = 1)
-        Text(
-            text = value,
-            style = type.fact.copy(
-                fontSize = type.sectionTitle.fontSize,
-                lineHeight = type.sectionTitle.lineHeight
-            ),
-            color = theme.textPrimary,
-            maxLines = 1
-        )
+    val size = if (large) type.hero else type.sectionTitle
+    val suffixSize = if (large) type.sectionTitle else type.fact
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)) {
+        Text(text = label, style = type.caption, color = theme.textFaint, maxLines = 1)
+        Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {
+            Text(
+                text = value,
+                style = type.fact.copy(fontSize = size.fontSize, lineHeight = size.lineHeight),
+                color = theme.textPrimary,
+                maxLines = 1,
+                modifier = Modifier.alignByBaseline()
+            )
+            if (suffix != null) {
+                Text(
+                    text = suffix,
+                    style = type.fact.copy(fontSize = suffixSize.fontSize, lineHeight = suffixSize.lineHeight),
+                    color = theme.textFaint,
+                    maxLines = 1,
+                    modifier = Modifier.alignByBaseline()
+                )
+            }
+        }
     }
 }
 
 @Composable
-private fun MonthCalendar(digest: MonthlyDigest) {
+private fun MonthCalendar(digest: MonthlyDigest, modifier: Modifier = Modifier) {
     val busiest = digest.busiestDayIndex
     val gap = ComponentDefaults.UnlockRecap.calendarGapDp.toFloat()
-    BoxWithConstraints {
+    BoxWithConstraints(modifier = modifier) {
         val cell = MonthGridLayout.cellDp(
             availableDp = maxWidth.value,
             gapDp = gap,
             minDp = ComponentDefaults.UnlockRecap.calendarCellMinDp.toFloat(),
             maxDp = ComponentDefaults.UnlockRecap.calendarCellMaxDp.toFloat()
         )
-        Column(modifier = Modifier.width(MonthGridLayout.widthDp(cell, gap).dp)) {
+        Column {
             MonthPlayGrid(
                 month = digest.month,
                 days = digest.days,
@@ -316,7 +371,7 @@ private fun MonthCalendar(digest: MonthlyDigest) {
 
 @Composable
 private fun BusiestDayCaption(day: PlayDay) {
-    Spacer(modifier = Modifier.height(Dimens.spacingXs))
+    Spacer(modifier = Modifier.height(Dimens.spacingSm))
     Text(
         text = stringResource(
             R.string.ui_monthly_recap_busiest_day,
@@ -331,131 +386,147 @@ private fun BusiestDayCaption(day: PlayDay) {
 }
 
 @Composable
-private fun TopLists(digest: MonthlyDigest, topUnlocks: List<SessionUnlock>, short: Boolean) {
+private fun TopLists(topGames: List<DigestGame>, topUnlocks: List<SessionUnlock>, narrow: Boolean) {
+    val recap = ComponentDefaults.UnlockRecap
+    val gamesWeight = RecapLayout.topGamesShare(narrow, recap.monthlyTopGamesNarrowShareRatio)
+    val rowGap = Arrangement.spacedBy(recap.rowGapDp.dp)
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens.spacingLg),
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingLg)
+        modifier = Modifier.fillMaxWidth().padding(horizontal = MonthlyInset),
+        horizontalArrangement = Arrangement.spacedBy(if (narrow) Dimens.spacingMd else Dimens.spacingXl)
     ) {
-        if (digest.topGames.isNotEmpty()) {
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {
-                SectionHeading(title = stringResource(R.string.ui_monthly_recap_top_games_heading))
-                if (!short) TopGameCovers(digest)
-                TopGamesBand(digest, short)
+        if (topGames.isNotEmpty()) {
+            Column(modifier = Modifier.weight(gamesWeight), verticalArrangement = rowGap) {
+                ListHeading(title = stringResource(R.string.ui_monthly_recap_top_games_heading))
+                Spacer(modifier = Modifier.height(Dimens.spacingXs))
+                topGames.forEach { game -> TopGameRow(game, narrow) }
             }
         }
         if (topUnlocks.isNotEmpty()) {
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {
-                SectionHeading(title = stringResource(R.string.ui_monthly_recap_top_unlocks_heading))
-                topUnlocks.forEach { unlock -> RecapTopUnlockRow(unlock) }
+            Column(modifier = Modifier.weight(1f - gamesWeight), verticalArrangement = rowGap) {
+                ListHeading(title = stringResource(R.string.ui_monthly_recap_top_unlocks_heading))
+                Spacer(modifier = Modifier.height(Dimens.spacingXs))
+                topUnlocks.forEach { unlock -> RecapTopUnlockRow(unlock, narrow = narrow) }
             }
         }
     }
 }
 
 @Composable
-private fun TopGameCovers(digest: MonthlyDigest) {
-    val covers = remember(digest.topGames) {
-        digest.topGames.take(TOP_GAMES).filter { it.coverPath != null }
-    }
-    if (covers.isEmpty()) return
-    Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {
-        covers.forEach { game ->
+private fun TopGameRow(game: DigestGame, narrow: Boolean) {
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
+    RecapRowSurface(narrow = narrow) {
+        val coverModifier = Modifier
+            .size(
+                ComponentDefaults.UnlockRecap.rowCoverWidthDp.dp,
+                ComponentDefaults.UnlockRecap.rowCoverHeightDp.dp
+            )
+            .clip(RoundedCornerShape(Dimens.radiusSmall))
+            .background(theme.surfaceSunken)
+        if (game.coverPath != null) {
             AsyncImage(
                 model = game.coverPath,
-                contentDescription = game.gameTitle,
+                contentDescription = null,
                 contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .size(
-                        ComponentDefaults.UnlockRecap.favoriteCoverWidthDp.dp,
-                        ComponentDefaults.UnlockRecap.favoriteCoverHeightDp.dp
-                    )
-                    .clip(RoundedCornerShape(Dimens.radiusSmall))
+                modifier = coverModifier
             )
+        } else {
+            Box(modifier = coverModifier)
         }
-    }
-}
-
-@Composable
-private fun TopGamesBand(digest: MonthlyDigest, short: Boolean) {
-    val theme = LocalArgosyTheme.current
-    val context = LocalContext.current
-    val newBadge = stringResource(R.string.ui_monthly_recap_top_games_new)
-    val othersLabel = stringResource(R.string.ui_monthly_recap_top_games_others)
-    val rankColors: List<Color> = remember(theme.accent) { RANK_STRENGTHS.map { theme.accent.copy(alpha = it) } }
-    val othersColor = theme.surfaceOverlay
-    val segments = remember(digest.topGames, short, rankColors, othersColor, newBadge, othersLabel, context) {
-        buildShareSegments(
-            entries = digest.topGames.map { game ->
-                ShareEntry(
-                    label = game.gameTitle,
-                    activeMs = game.activeMs,
-                    badge = newBadge.takeIf { game.isNewFavorite }
+        Column(modifier = Modifier.weight(1f)) {
+            GameTitle(
+                title = game.gameTitle,
+                titleStyle = type.row.copy(fontWeight = FontWeight.SemiBold),
+                titleColor = theme.textPrimary,
+                maxLines = 1
+            )
+            if (game.isNewFavorite) {
+                Text(
+                    text = stringResource(R.string.ui_monthly_recap_top_games_new),
+                    style = type.fact.copy(fontStyle = FontStyle.Italic),
+                    color = theme.textFaint,
+                    maxLines = 1
                 )
-            },
-            limit = if (short) SHORT_TOP_GAMES else TOP_GAMES,
-            series = rankColors,
-            othersLabel = othersLabel,
-            othersColor = othersColor,
-            valueLabel = { ms -> RecapPlayTime.of(context, ms) },
-            shareLabel = { percent -> context.getString(R.string.ui_monthly_recap_share_percent, percent) }
+            }
+        }
+        Text(
+            text = playTime(game.activeMs),
+            style = type.body.copy(
+                fontFamily = type.fact.fontFamily,
+                fontFeatureSettings = type.fact.fontFeatureSettings
+            ),
+            color = theme.textPrimary,
+            maxLines = 1
         )
     }
-    PlayShareBand(title = null, segments = segments)
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun AchievementsSection(
+private fun UnlocksSection(
     digest: MonthlyDigest,
     cursor: RecapCursor,
     short: Boolean,
+    narrow: Boolean,
     onCurrent: (Int) -> Unit
 ) {
+    val recap = ComponentDefaults.UnlockRecap
     val masteries = digest.awards.count { it.kind == RecapAwardKind.MASTERED }
-    val unlocked = pluralStringResource(R.plurals.ui_monthly_recap_unlocked_count, digest.unlocks.size, digest.unlocks.size)
-    val trailing = if (masteries > 0) {
-        stringResource(
-            R.string.ui_monthly_recap_achievements_trailing,
-            unlocked,
-            pluralStringResource(R.plurals.ui_monthly_recap_mastery_count, masteries, masteries)
-        )
-    } else {
-        unlocked
-    }
-    FullMonthSectionHeading(stringResource(R.string.ui_monthly_recap_achievements_heading), trailing)
-    val spotlight = RecapSpotlight.of(digest.unlocks, cursor.currentIndex)
-    if (spotlight != null) {
+    val points = digest.unlocks.sumOf { it.points ?: 0 }
+    val trailing = listOfNotNull(
+        pluralStringResource(R.plurals.ui_monthly_recap_unlocked_count, digest.unlocks.size, digest.unlocks.size),
+        stringResource(R.string.ui_recap_unlock_points, points).takeIf { points > 0 },
+        pluralStringResource(R.plurals.ui_monthly_recap_mastery_count, masteries, masteries).takeIf { masteries > 0 }
+    ).joinToString(RECAP_FACT_SEPARATOR)
+    ListHeading(
+        title = stringResource(R.string.ui_monthly_recap_unlocks_heading),
+        trailing = trailing,
+        modifier = Modifier.padding(horizontal = MonthlyInset)
+    )
+    RecapSpotlight.of(digest.unlocks, cursor.currentIndex)?.let { spotlight ->
+        Spacer(modifier = Modifier.height(Dimens.spacingSm))
         UnlockRevealRow(
             unlocks = digest.unlocks,
             currentIndex = spotlight.position - 1,
             scrubs = cursor.scrubs,
             onCurrent = onCurrent,
             short = short,
-            revealOnVisible = true
+            revealOnVisible = true,
+            large = !narrow
         )
         Spacer(modifier = Modifier.height(Dimens.spacingSm))
         UnlockDetailPanel(spotlight, short, showGame = true)
+        Spacer(modifier = Modifier.height(Dimens.spacingSm))
     }
-    if (digest.awards.isNotEmpty()) {
-        Spacer(modifier = Modifier.height(Dimens.spacingMd))
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm),
-            verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs),
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = Dimens.spacingLg)
-        ) {
-            digest.awards.forEach { award ->
-                RecapChip(
-                    text = stringResource(
-                        R.string.ui_monthly_recap_award_line,
-                        stringResource(award.kind.labelRes),
-                        award.gameTitle
-                    ),
-                    color = award.kind.tierColor
-                )
+    Spacer(modifier = Modifier.height(Dimens.spacingSm))
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = MonthlyInset),
+        verticalArrangement = Arrangement.spacedBy(recap.rowGapDp.dp)
+    ) {
+        digest.unlocks.chunked(UNLOCK_COLUMNS).forEach { pair ->
+            Row(horizontalArrangement = Arrangement.spacedBy(if (narrow) Dimens.spacingMd else Dimens.spacingXl)) {
+                pair.forEach { unlock ->
+                    RecapTopUnlockRow(unlock, modifier = Modifier.weight(1f), narrow = narrow)
+                }
+                repeat(UNLOCK_COLUMNS - pair.size) { Spacer(modifier = Modifier.weight(1f)) }
             }
         }
+    }
+    if (digest.awards.isNotEmpty()) {
+        val awards = digest.awards.map { award ->
+            val kind = stringResource(award.kind.labelRes)
+            RecapAwardLine(
+                text = stringResource(R.string.ui_monthly_recap_award_line, kind, award.gameTitle),
+                kind = kind,
+                color = award.kind.tierColor
+            )
+        }
+        Spacer(modifier = Modifier.height(Dimens.spacingMd))
+        Text(
+            text = recapAwardsLine(awards, RECAP_FACT_SEPARATOR),
+            style = LocalArgosyType.current.fact,
+            color = LocalArgosyTheme.current.textSecondary,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = MonthlyInset)
+        )
     }
 }
 

@@ -172,6 +172,15 @@ fun NavGraph(
                 },
                 onVirtualCategoryClick = { type, category ->
                     navController.navigate(Screen.VirtualCategory.createRoute(type, category))
+                },
+                onGameSelect = { gameId ->
+                    navController.navigate(Screen.GameDetail.createRoute(gameId))
+                },
+                onGamePlay = { gameId ->
+                    argosyViewModel.initiateGameLaunch(gameId)
+                    navController.navigate(Screen.GameDetail.createRoute(gameId)) {
+                        launchSingleTop = true
+                    }
                 }
             )
         }
@@ -430,8 +439,11 @@ fun NavGraph(
                 onGameSelect = { gameId ->
                     navController.navigate(Screen.GameDetail.createRoute(gameId))
                 },
-                onMediaSelect = { itemId ->
-                    navController.navigate(Screen.MediaDetail.createRoute(itemId))
+                onGamePlay = { gameId ->
+                    argosyViewModel.initiateGameLaunch(gameId)
+                    navController.navigate(Screen.GameDetail.createRoute(gameId)) {
+                        launchSingleTop = true
+                    }
                 },
                 onBack = { navController.popBackStack() }
             )

@@ -51,7 +51,8 @@ data class QuickMenuContentActions(
     val onRandomStop: (RandomStop) -> Unit,
     val onRandomHistoryTap: (Int) -> Unit,
     val onRandomCoverTap: () -> Unit,
-    val onSearchResultTap: (Long) -> Unit
+    val onSearchResultTap: (Long) -> Unit,
+    val onSearchColumns: (Int) -> Unit
 )
 
 /**
@@ -74,14 +75,14 @@ fun QuickMenuContent(
             QuickMenuOrb.SEARCH -> QuickMenuSearchContent(
                 search = uiState.search,
                 results = uiState.searchResults,
-                formFactor = formFactor,
+                paneAllowed = formFactor == QuickMenuFormFactor.LANDSCAPE && !uiState.mini,
                 focusIndex = focusIndex,
                 showCursor = showCursor,
-                gridSpacingDp = uiState.gridSpacingDp,
                 downloadIndicators = downloadIndicators,
                 onStopTap = actions.onItemTap,
                 onGameLongPress = actions.onItemLongPress,
-                onResultTap = actions.onSearchResultTap
+                onResultTap = actions.onSearchResultTap,
+                onColumnsChange = actions.onSearchColumns
             )
             QuickMenuOrb.RANDOM -> QuickMenuRandomContent(
                 random = uiState.random,

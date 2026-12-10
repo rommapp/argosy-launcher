@@ -11,7 +11,11 @@ import com.nendo.argosy.data.repository.InputSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -376,6 +380,12 @@ fun InGameSettingsScreen(
     var showHotkeysModal by remember { mutableStateOf(false) }
     var showGripSettingsModal by remember { mutableStateOf(false) }
     var stripFocused by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    val liveScrim = LocalInGameLiveScrim.current
+    DisposableEffect(liveScrim, currentTab) {
+        liveScrim?.value = currentTab == InGameSettingsTab.VIDEO
+        onDispose { liveScrim?.value = false }
+    }
     var optionList by remember { mutableStateOf<InGameOptionList?>(null) }
     var optionListFocus by remember { mutableIntStateOf(0) }
 
@@ -573,6 +583,21 @@ fun InGameSettingsScreen(
         )
     }
 
+    fun videoEnumList(setting: LibretroSettingDef): InGameOptionList? {
+        val cycle = setting.type as? LibretroSettingDef.SettingType.Cycle ?: return null
+        if (cycle.labels.size < 2) return null
+        val current = cycle.options.indexOf(accessor.getValue(setting)).coerceAtLeast(0)
+        return InGameOptionList(
+            title = context.getString(setting.title),
+            options = cycle.labels.map { context.getString(it) },
+            selectedIndex = current,
+            onSelect = { accessor.cycle(setting, it - current) }
+        )
+    }
+
+    fun videoListForm(setting: LibretroSettingDef): InGameOptionList? =
+        videoEnumList(setting)?.takeIf { enumForm(it.options) == EnumForm.List }
+
     fun switchTabBounded(direction: Int): Boolean {
         val tabs = InGameSettingsTab.entries
         var index = tabs.indexOf(currentTab) + direction
@@ -718,6 +743,7 @@ fun InGameSettingsScreen(
                 if (hudItem != null) return handleHudAdjust(hudItem, -1)
                 val setting = getSettingAtIndex(focusedIndex) ?: return InputResult.UNHANDLED
                 if (accessor.isActionItem(setting)) return InputResult.UNHANDLED
+                if (videoListForm(setting) != null) return listFormAdjust(-1)
                 return accessor.step(setting, -1)
             }
 
@@ -741,6 +767,7 @@ fun InGameSettingsScreen(
                 if (hudItem != null) return handleHudAdjust(hudItem, 1)
                 val setting = getSettingAtIndex(focusedIndex) ?: return InputResult.HANDLED
                 if (accessor.isActionItem(setting)) return InputResult.HANDLED
+                if (videoListForm(setting) != null) return listFormAdjust(1)
                 if (setting.type is LibretroSettingDef.SettingType.Cycle) return accessor.step(setting, 1)
                 return InputResult.HANDLED
             }
@@ -760,7 +787,11 @@ fun InGameSettingsScreen(
                             accessor.onAction(setting)
                         } else when (setting.type) {
                             is LibretroSettingDef.SettingType.Switch -> accessor.toggle(setting)
-                            is LibretroSettingDef.SettingType.Cycle -> return InputResult.handled(SoundType.SILENT)
+                            is LibretroSettingDef.SettingType.Cycle -> {
+                                val list = videoListForm(setting)
+                                    ?: return InputResult.handled(SoundType.SILENT)
+                                openOptionList(list)
+                            }
                         }
                     }
                     InGameSettingsTab.CONTROLS -> handleControlsConfirm()
@@ -877,6 +908,9 @@ fun InGameSettingsScreen(
                             listState = videoListState,
                             enablePicker = false,
                             inSession = true,
+                            onOpenList = { title, options, selectedIndex, onSelect ->
+                                openOptionList(InGameOptionList(title, options, selectedIndex, onSelect))
+                            },
                             trailingContent = { InGameHudHeader() },
                             trailingFocusCount = InGameHudItem.entries.size,
                             trailingItems = {
@@ -1433,7 +1467,7 @@ private fun SettingsTabHeader(
         modifier = modifier
             .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm)
             .focusProperties { canFocus = false },
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm),
+        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs / 2),
         verticalAlignment = Alignment.CenterVertically
     ) {
         IconActionButton(
@@ -1449,7 +1483,7 @@ private fun SettingsTabHeader(
                 isFocused = stripFocused && tab == currentTab,
                 isEnabled = enabled,
                 onClick = { onTabSelect(tab) },
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.width(IntrinsicSize.Max)
             )
         }
     }
@@ -1471,8 +1505,6 @@ private fun SettingsTab(
                 focused = isFocused,
                 enabled = isEnabled,
                 restFill = isSelected,
-                radius = Dimens.radiusSmall,
-                minHeight = Dimens.buttonHeight,
                 onClick = onClick
             )
         ),

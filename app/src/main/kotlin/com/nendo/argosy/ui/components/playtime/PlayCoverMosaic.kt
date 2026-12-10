@@ -6,14 +6,14 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
@@ -26,14 +26,14 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.nendo.argosy.ui.common.rememberFileImageModel
-import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.util.clickableNoFocus
 import java.time.Instant
@@ -101,34 +101,42 @@ fun foldMosaic(games: List<MosaicGame>, maxTiles: Int, minShare: Float): List<Mo
     )
 }
 
-private const val COLLAGE_SCRIM_ALPHA = 0.85f
+/**
+ * Whether a tile [heightPx] tall has room for its caption under [captionTopPx] of fade and
+ * [paddingPx] of inset, with [linesPx] of text.
+ */
+fun mosaicCaptionFits(heightPx: Float, captionTopPx: Float, paddingPx: Float, linesPx: Float): Boolean =
+    heightPx >= captionTopPx + paddingPx + linesPx
 
 /**
- * Top games as a squarified cover treemap: tile area is proportional to active time, each tile
- * drawing the game's cover through the same loader the home tiles use, or a tinted tile with the
- * title where no cover exists. While [isEngaged] the selected tile grows over its neighbours.
+ * Top games as a squarified cover treemap filling its bounds: tile area is proportional to
+ * active time, each cover cropped to fill its tile, with the title and [valueLabel] of its time
+ * on a fade at the foot. A game with no cover takes a tinted tile.
  */
 @Composable
 fun PlayCoverMosaic(
     tiles: List<MosaicTile>,
     othersLabel: String,
     othersCountLabel: String?,
+    valueLabel: (Long) -> String,
     onOpen: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val density = LocalDensity.current
-    val height = ComponentDefaults.PlayTimeChart.mosaicHeight.dp
-    val gap = ComponentDefaults.PlayTimeChart.surfaceGap.dp
-    val shape = RoundedCornerShape(Dimens.radiusSmall)
-    val fallbackTint = MaterialTheme.colorScheme.primary.copy(alpha = ComponentDefaults.PlayTimeChart.mosaicFallbackAlpha)
+    val theme = LocalArgosyTheme.current
+    val chart = ComponentDefaults.PlayTimeChart
+    val shape = RoundedCornerShape(chart.mosaicTileRadius.dp)
+    val fallbackTint = theme.accent.copy(alpha = chart.mosaicFallbackAlpha)
 
-    BoxWithConstraints(modifier = modifier.fillMaxWidth().height(height)) {
+    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val widthPx = with(density) { maxWidth.toPx() }
-        val heightPx = with(density) { height.toPx() }
-        val gapPx = with(density) { gap.toPx() }
+        val heightPx = with(density) { maxHeight.toPx() }
+        val gapPx = with(density) { chart.mosaicGap.dp.toPx() }
         val rects = remember(tiles, widthPx, heightPx, gapPx) {
-            Squarify.layout(tiles.map { it.activeMs.toFloat() }, TreemapRect(0f, 0f, widthPx, heightPx))
-                .map { it.inset(gapPx / 2f) }
+            Squarify.layout(
+                tiles.map { it.activeMs.toFloat() },
+                TreemapRect(-gapPx / 2f, -gapPx / 2f, widthPx + gapPx, heightPx + gapPx)
+            ).map { it.inset(gapPx / 2f) }
         }
         tiles.forEachIndexed { index, tile ->
             val rect = rects.getOrNull(index) ?: return@forEachIndexed
@@ -137,8 +145,8 @@ fun PlayCoverMosaic(
                 MosaicTileBox(
                     tile = tile,
                     rect = rect,
-                    othersLabel = othersLabel,
-                    othersCountLabel = othersCountLabel,
+                    title = if (tile.gameId == null) othersLabel else tile.title,
+                    fact = if (tile.gameId == null) othersCountLabel else valueLabel(tile.activeMs),
                     shape = shape,
                     fallbackTint = fallbackTint,
                     onTap = onOpen
@@ -152,115 +160,112 @@ fun PlayCoverMosaic(
 private fun MosaicTileBox(
     tile: MosaicTile,
     rect: TreemapRect,
-    othersLabel: String,
-    othersCountLabel: String?,
+    title: String,
+    fact: String?,
     shape: RoundedCornerShape,
     fallbackTint: Color,
     onTap: () -> Unit
 ) {
     val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     val density = LocalDensity.current
+    val chart = ComponentDefaults.PlayTimeChart
     val cover = rememberFileImageModel(tile.coverPath)
     val isOthers = tile.gameId == null
+    val captionFits = with(density) {
+        mosaicCaptionFits(
+            heightPx = rect.height,
+            captionTopPx = chart.mosaicCaptionTop.dp.toPx(),
+            paddingPx = chart.mosaicCaptionPadding.dp.toPx(),
+            linesPx = type.body.lineHeight.toPx() + type.fact.lineHeight.toPx()
+        )
+    }
     Box(
         modifier = Modifier
             .offset { IntOffset(rect.x.roundToInt(), rect.y.roundToInt()) }
             .size(with(density) { rect.width.toDp() }, with(density) { rect.height.toDp() })
             .clip(shape)
-            .background(if (cover != null) theme.surfaceBase else fallbackTint)
+            .background(if (cover != null || isOthers) theme.surfaceSunken else fallbackTint)
             .clickableNoFocus(onClick = onTap)
     ) {
         when {
-            isOthers -> OthersCollage(
-                covers = tile.foldedCovers,
-                widthPx = rect.width,
-                heightPx = rect.height,
-                label = othersLabel,
-                countLabel = othersCountLabel
-            )
+            isOthers -> OthersCollage(covers = tile.foldedCovers, widthPx = rect.width, heightPx = rect.height)
             cover != null -> AsyncImage(
                 model = cover,
                 contentDescription = null,
-                contentScale = ContentScale.Fit,
+                contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize()
             )
-            else -> Column(
-                modifier = Modifier.fillMaxSize().padding(Dimens.spacingXs),
-                verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontally
+        }
+        if (captionFits) {
+            Column(
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .fillMaxWidth()
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(
+                                Color.Transparent,
+                                theme.surfaceBase.copy(alpha = chart.mosaicCaptionFloorAlpha)
+                            )
+                        )
+                    )
+                    .padding(
+                        start = chart.mosaicCaptionPadding.dp,
+                        end = chart.mosaicCaptionPadding.dp,
+                        top = chart.mosaicCaptionTop.dp,
+                        bottom = chart.mosaicCaptionPadding.dp
+                    )
             ) {
                 Text(
-                    text = tile.title,
-                    style = MaterialTheme.typography.labelSmall,
+                    text = title,
+                    style = type.body.copy(fontWeight = FontWeight.SemiBold),
                     color = theme.textPrimary,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    textAlign = TextAlign.Center
+                    maxLines = if (isOthers) 1 else 2,
+                    overflow = TextOverflow.Ellipsis
                 )
+                if (fact != null) {
+                    Text(
+                        text = fact,
+                        style = type.fact,
+                        color = theme.textSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             }
         }
     }
 }
 
 @Composable
-private fun OthersCollage(
-    covers: List<String>,
-    widthPx: Float,
-    heightPx: Float,
-    label: String,
-    countLabel: String?
-) {
-    val theme = LocalArgosyTheme.current
+private fun OthersCollage(covers: List<String>, widthPx: Float, heightPx: Float) {
     val density = LocalDensity.current
-    val cell = ComponentDefaults.PlayTimeChart.mosaicCollageCell.dp
-    val cellPx = with(density) { cell.toPx() }
+    val chart = ComponentDefaults.PlayTimeChart
+    val cellPx = with(density) { chart.mosaicCollageCell.dp.toPx() }
     val columns = (widthPx / cellPx).toInt().coerceAtLeast(1)
     val rows = (heightPx / cellPx).toInt().coerceAtLeast(1)
-    val shown = remember(covers, columns, rows) { covers.take(columns * rows) }
-    Box(modifier = Modifier.fillMaxSize()) {
-        Column(modifier = Modifier.fillMaxSize().alpha(ComponentDefaults.PlayTimeChart.mosaicCollageAlpha)) {
-            shown.chunked(columns).forEach { row ->
-                Row {
-                    row.forEach { path ->
-                        key(path) {
-                            val model = rememberFileImageModel(path)
-                            AsyncImage(
-                                model = model,
-                                contentDescription = null,
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier.size(cell)
-                            )
-                        }
+    val shown = remember(covers, columns, rows) { covers.take(columns * rows).chunked(columns) }
+    Column(
+        modifier = Modifier.fillMaxSize().alpha(chart.mosaicCollageAlpha),
+        verticalArrangement = Arrangement.spacedBy(chart.surfaceGap.dp)
+    ) {
+        shown.forEach { row ->
+            Row(
+                modifier = Modifier.fillMaxWidth().weight(1f),
+                horizontalArrangement = Arrangement.spacedBy(chart.surfaceGap.dp)
+            ) {
+                row.forEach { path ->
+                    key(path) {
+                        AsyncImage(
+                            model = rememberFileImageModel(path),
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.weight(1f).fillMaxHeight()
+                        )
                     }
                 }
-            }
-        }
-        Column(
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .fillMaxWidth()
-                .background(
-                    Brush.verticalGradient(
-                        listOf(Color.Transparent, theme.surfaceBase.copy(alpha = COLLAGE_SCRIM_ALPHA))
-                    )
-                )
-                .padding(Dimens.spacingXs)
-        ) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelMedium,
-                color = theme.textPrimary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            if (countLabel != null) {
-                Text(
-                    text = countLabel,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = theme.textSecondary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+                repeat(columns - row.size) { Spacer(modifier = Modifier.weight(1f)) }
             }
         }
     }

@@ -105,4 +105,20 @@ class InGameRowFormsTest {
         assertFalse(inGameRailShows(InGameMenuAction.Quit))
         assertFalse(inGameOpensSection(InGameMenuAction.Resume))
     }
+
+    @Test
+    fun `reset and quit sit apart and nothing else does`() {
+        assertTrue(inGameSitsApart(InGameMenuAction.Reset))
+        assertTrue(inGameSitsApart(InGameMenuAction.Quit))
+        assertFalse(inGameSitsApart(InGameMenuAction.Resume))
+        assertFalse(inGameSitsApart(InGameMenuAction.Settings))
+    }
+
+    @Test
+    fun `rows at and after the rule shift one grid position`() {
+        assertEquals(2, menuGridPosition(position = 2, ruleBefore = 3))
+        assertEquals(4, menuGridPosition(position = 3, ruleBefore = 3))
+        assertEquals(6, menuGridPosition(position = 5, ruleBefore = 3))
+        assertEquals(5, menuGridPosition(position = 5, ruleBefore = -1))
+    }
 }

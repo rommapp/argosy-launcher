@@ -129,6 +129,16 @@
     <string name="collections_tab_series">Series</string>
     <!-- Shown in place of a section's shelves when it holds none. -->
     <string name="collections_section_empty">Nothing here yet</string>
+    <!-- Joins two facts on a shelf's fact line, such as "10 games" and "22h 10m". The dot is a separator. -->
+    <string name="collections_shelf_fact_join">%1$s &#183; %2$s</string>
+    <!-- Total play time of a shelf's games. %1$d hours, %2$d minutes. "h" and "m" are unit symbols. -->
+    <string name="collections_shelf_playtime_hours_minutes">%1$dh %2$dm</string>
+    <!-- Total play time of a shelf's games in whole hours. "h" is the unit symbol. -->
+    <string name="collections_shelf_playtime_hours">%1$dh</string>
+    <!-- Total play time of a shelf's games under an hour. "m" is the unit symbol. -->
+    <string name="collections_shelf_playtime_minutes">%1$dm</string>
+    <!-- Achievements earned across a shelf's games. %1$d earned, %2$d available. -->
+    <string name="collections_shelf_achievements">%1$d of %2$d</string>
 
     <!-- Title of the list that picks how platforms are ordered. Noun. -->
     <string name="ui_platform_filter_sort_title">Sort</string>

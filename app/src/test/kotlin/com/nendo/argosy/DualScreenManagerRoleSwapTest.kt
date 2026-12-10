@@ -632,24 +632,6 @@ class DualScreenManagerRoleSwapTest {
     }
 
     @Test
-    fun `hiding an app just before the activity is destroyed still toggles its visibility`() {
-        val appShortcutActions = mockk<com.nendo.argosy.ui.screens.common.AppShortcutActions>(relaxed = true)
-        manager = newManager(scope = testScope.backgroundScope, appShortcutActions = appShortcutActions)
-        val activityScope = bindToActivityScope()
-
-        manager.runAppMenuRow(
-            APP_PACKAGE,
-            com.nendo.argosy.ui.components.AppMenuRow.Action(
-                com.nendo.argosy.ui.components.AppContextMenuItem.TOGGLE_VISIBILITY
-            )
-        )
-        activityScope.cancel()
-        testScope.testScheduler.runCurrent()
-
-        io.mockk.coVerify(exactly = 1) { appShortcutActions.toggleHidden(APP_PACKAGE) }
-    }
-
-    @Test
     fun `opening an app on a chosen screen just before the activity is destroyed still records that screen`() {
         val appsRepository = mockk<com.nendo.argosy.data.repository.AppsRepository>(relaxed = true)
         manager = newManager(scope = testScope.backgroundScope, appsRepository = appsRepository)

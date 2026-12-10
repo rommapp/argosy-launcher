@@ -20,6 +20,12 @@ layout editor, streaming, the save timeline and the social event detail.
 - PROPOSED: The pane holds the facts, title, cover, state lines, description, and Details
   and the main action. Search stays live as the player types. Focus is a fill on the tile
   and on the field, with no border.
+- PROPOSED (built, not ruled on): The landing, which no board draws, is the recent
+  searches as one row of chips under the field and a grid of games under a group header.
+  The Search tab's field opens the Search screen, where the keyboard is; both draw the
+  one view (`ui/screens/search/GameSearchView.kt`). On the tab a focused recent search
+  shows its results as covers. The pane is read-only, so it draws no buttons, and a
+  cover's focus is the Box Art frame.
 - Rejected: a Search board with Games, Media and Music groups, a standalone grid of
   covers, and rows beside the pane. Search is a tab of the L3 menu.
 

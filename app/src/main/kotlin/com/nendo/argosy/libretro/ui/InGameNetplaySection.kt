@@ -197,23 +197,24 @@ private fun NetplaySessionHeader(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
         ) {
+            val theme = LocalArgosyTheme.current
+            val type = com.nendo.argosy.ui.theme.LocalArgosyType.current
             Icon(
                 imageVector = Icons.Filled.Groups,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = theme.textSecondary,
                 modifier = Modifier.size(Dimens.iconMd)
             )
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = stringResource(R.string.ingame_netplay_section_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
+                    style = type.sectionTitle,
+                    color = theme.textPrimary
                 )
                 Text(
                     text = stringResource(statusRes),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = type.body,
+                    color = theme.textSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -235,11 +236,13 @@ private fun NetplayPeerCard(
     peerConnected: Boolean,
     quality: NetplayQualityInfo?
 ) {
+    val theme = LocalArgosyTheme.current
+    val type = com.nendo.argosy.ui.theme.LocalArgosyType.current
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(Dimens.radiusControl))
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = PEER_CARD_FILL_ALPHA))
+            .background(theme.surfaceRaised)
             .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm),
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
     ) {
@@ -251,8 +254,8 @@ private fun NetplayPeerCard(
             }
             Text(
                 text = stringResource(waitingRes),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = type.body,
+                color = theme.textSecondary
             )
             return@Column
         }
@@ -267,16 +270,14 @@ private fun NetplayPeerCard(
         } ?: stringResource(R.string.ingame_netplay_quality_row_ping_unknown, qualityLabel)
         Text(
             text = peerText,
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Medium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = type.body,
+            color = theme.textPrimary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
         Text(
             text = pingText,
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.Bold,
+            style = type.fact,
             color = qualityColor(quality.label)
         )
     }
@@ -284,11 +285,11 @@ private fun NetplayPeerCard(
 
 @Composable
 private fun qualityColor(label: NetplayQualityLabel): Color {
-    val semantic = LocalArgosyTheme.current
+    val theme = LocalArgosyTheme.current
     return when (label) {
-        NetplayQualityLabel.Excellent, NetplayQualityLabel.Good -> semantic.statusGood
-        NetplayQualityLabel.Fair, NetplayQualityLabel.Poor -> semantic.statusWarning
-        NetplayQualityLabel.Bad -> MaterialTheme.colorScheme.error
+        NetplayQualityLabel.Excellent, NetplayQualityLabel.Good -> theme.statusGood
+        NetplayQualityLabel.Fair, NetplayQualityLabel.Poor -> theme.statusWarning
+        NetplayQualityLabel.Bad -> theme.statusCritical
     }
 }
 
@@ -298,33 +299,10 @@ private fun NetplayActionRow(
     isFocused: Boolean,
     onClick: () -> Unit
 ) {
-    val background = if (isFocused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant
-    val content = if (isFocused) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusControl))
-            .background(background)
-            .clickableNoFocus(onClick = onClick)
-            .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
-    ) {
-        Icon(
-            imageVector = action.icon,
-            contentDescription = null,
-            tint = content,
-            modifier = Modifier.size(Dimens.iconMd)
-        )
-        Text(
-            text = stringResource(action.labelRes),
-            style = MaterialTheme.typography.bodyLarge,
-            fontWeight = if (isFocused) FontWeight.Bold else FontWeight.Normal,
-            color = content,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
-    }
+    com.nendo.argosy.ui.primitives.OptionItem(
+        label = stringResource(action.labelRes),
+        icon = action.icon,
+        isFocused = isFocused,
+        onClick = onClick
+    )
 }
-
-private const val PEER_CARD_FILL_ALPHA = 0.6f

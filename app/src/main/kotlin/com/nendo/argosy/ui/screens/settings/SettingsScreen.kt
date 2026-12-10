@@ -673,7 +673,6 @@ fun SettingsScreen(
 
             SettingsFooter(
                 uiState = uiState,
-                shaderStack = viewModel.shaderChainManager.shaderStack,
                 customFrameFocused = uiState.currentSection == SettingsSection.FRAME_PICKER &&
                     viewModel.getFrameRegistry().getAllFrames()
                         .getOrNull(uiState.focusedIndex - 2)
@@ -1717,7 +1716,6 @@ private fun AccountModals(uiState: SettingsUiState, viewModel: SettingsViewModel
 @Composable
 private fun SettingsFooter(
     uiState: SettingsUiState,
-    shaderStack: ShaderStackState,
     customFrameFocused: Boolean = false,
     networkForgetFocused: Boolean = false,
     onHintClick: ((InputButton) -> Unit)? = null
@@ -1727,7 +1725,7 @@ private fun SettingsFooter(
         uiState.emulators.showAppPickerModal || uiState.emulators.showMemcardPicker) {
         return
     }
-    if (shaderStack.showShaderPicker) {
+    if (uiState.currentSection == SettingsSection.SHADER_STACK) {
         return
     }
     if (uiState.currentSection == SettingsSection.ACCOUNTS && uiState.accounts.switchInProgress) {
@@ -1748,28 +1746,9 @@ private fun SettingsFooter(
         NavBarClearanceSpacer()
         return
     }
-    if (uiState.currentSection == SettingsSection.SHADER_STACK && shaderStack.isReordering) {
-        FooterHints(
-            hints = liftedReorderHints(
-                move = stringResource(R.string.settings_shell_footer_shaderstack_move),
-                cancel = stringResource(R.string.settings_shell_footer_shaderstack_cancel),
-                moveButton = InputButton.DPAD_HORIZONTAL
-            ),
-            onHintClick = onHintClick,
-            forced = true
-        )
-        NavBarClearanceSpacer()
-        return
-    }
 
     val navigateHint = stringResource(R.string.settings_shell_footer_navigate)
-    val navigateVerticalHint = stringResource(R.string.settings_shell_footer_navigate_vertical)
-    val reorderHint = stringResource(R.string.settings_shell_footer_reorder)
-    val adjustShaderStackHint = stringResource(R.string.settings_shell_footer_adjust_shaderstack)
-    val resetShaderStackHint = stringResource(R.string.settings_shell_footer_reset_shaderstack)
-    val removeShaderStackHint = stringResource(R.string.settings_shell_footer_remove_shaderstack)
     val removeFrameHint = stringResource(R.string.settings_shell_footer_remove_frame)
-    val addShaderStackHint = stringResource(R.string.settings_shell_footer_add_shaderstack)
     val resetToDefaultBuiltinVideoHint = stringResource(R.string.settings_shell_footer_reset_to_default_builtinvideo)
     val resetToDefaultStorageHint = stringResource(R.string.settings_shell_footer_reset_to_default_storage)
     val sampleHint = stringResource(R.string.settings_shell_footer_sample)
@@ -1814,26 +1793,8 @@ private fun SettingsFooter(
 
     val hints = buildList {
         if (uiState.currentSection != SettingsSection.BOX_ART &&
-            uiState.currentSection != SettingsSection.SHADER_STACK &&
             uiState.currentSection != SettingsSection.PLAY_TIME) {
             add(InputButton.DPAD to navigateHint)
-        }
-        if (uiState.currentSection == SettingsSection.SHADER_STACK &&
-            shaderStack.entries.isNotEmpty() &&
-            shaderStack.selectedShaderParams.isNotEmpty()
-        ) {
-            add(InputButton.DPAD_VERTICAL to navigateVerticalHint)
-        }
-        if (uiState.currentSection == SettingsSection.SHADER_STACK) {
-            if (shaderStack.entries.isNotEmpty()) {
-                if (shaderStack.selectedShaderParams.isNotEmpty()) {
-                    add(InputButton.DPAD_HORIZONTAL to adjustShaderStackHint)
-                    add(InputButton.A to resetShaderStackHint)
-                }
-                add(InputButton.Y to reorderHint)
-                add(InputButton.X to removeShaderStackHint)
-            }
-            add(InputButton.SELECT to addShaderStackHint)
         }
         if (uiState.currentSection == SettingsSection.BUILTIN_SAVES) {
             if (focusedBuiltinFolderRow(uiState)?.resettable == true) {
@@ -1982,8 +1943,7 @@ private fun SettingsFooter(
                 else -> selectLabelHint
             }
             add(InputButton.A to aLabel)
-        } else if (uiState.currentSection != SettingsSection.SHADER_STACK &&
-            uiState.currentSection != SettingsSection.EMULATOR_OPTIONS &&
+        } else if (uiState.currentSection != SettingsSection.EMULATOR_OPTIONS &&
             uiState.currentSection != SettingsSection.PLAY_TIME &&
             uiState.currentSection != SettingsSection.PLAY_TIME_PLATFORMS &&
             uiState.currentSection != SettingsSection.PLAY_TIME_DEVICES &&

@@ -2200,9 +2200,8 @@ class DualScreenManager(
 
     suspend fun installedAppLabels(): List<Pair<String, String>> {
         val prefs = preferencesRepository.preferences.first()
-        return com.nendo.argosy.data.repository.AppListFilter.visibleThenHidden(
+        return com.nendo.argosy.data.repository.AppListFilter.listedThenSystem(
             appsRepository.getInstalledApps(includeSystemApps = true),
-            prefs.hiddenApps,
             prefs.visibleSystemApps,
             prefs.appOrder
         ).map { it.packageName to it.label }
@@ -2213,9 +2212,6 @@ class DualScreenManager(
 
     suspend fun isAppPinned(packageName: String): Boolean =
         appShortcutActions.isPinned(packageName)
-
-    suspend fun isAppHidden(packageName: String): Boolean =
-        appShortcutActions.isHidden(packageName)
 
     fun appMenuRowsFor(
         screens: List<com.nendo.argosy.util.AttachedScreen>
@@ -2238,11 +2234,6 @@ class DualScreenManager(
         )
         add(
             com.nendo.argosy.ui.components.AppMenuRow.Action(
-                com.nendo.argosy.ui.components.AppContextMenuItem.TOGGLE_VISIBILITY
-            )
-        )
-        add(
-            com.nendo.argosy.ui.components.AppMenuRow.Action(
                 com.nendo.argosy.ui.components.AppContextMenuItem.UNINSTALL
             )
         )
@@ -2255,8 +2246,6 @@ class DualScreenManager(
             is com.nendo.argosy.ui.components.AppMenuRow.Action -> when (row.item) {
                 com.nendo.argosy.ui.components.AppContextMenuItem.TOGGLE_SECONDARY_HOME ->
                     activityIndependentScope.launch { appShortcutActions.togglePinned(packageName) }
-                com.nendo.argosy.ui.components.AppContextMenuItem.TOGGLE_VISIBILITY ->
-                    activityIndependentScope.launch { appShortcutActions.toggleHidden(packageName) }
                 com.nendo.argosy.ui.components.AppContextMenuItem.UNINSTALL ->
                     activityContext.startActivity(appShortcutActions.uninstallIntent(packageName))
                 else -> Unit

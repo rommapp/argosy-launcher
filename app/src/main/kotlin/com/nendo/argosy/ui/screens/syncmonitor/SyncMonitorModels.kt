@@ -45,6 +45,43 @@ internal fun syncMonitorRowLine(row: SyncMonitorRow): SyncMonitorRowLine = when 
     else -> SyncMonitorRowLine.GAMES
 }
 
+internal fun syncMonitorRowFinishedInRun(row: SyncMonitorRow, isSyncing: Boolean): Boolean =
+    isSyncing && row.syncEnabled &&
+        (row.state == PlatformSyncState.DONE || row.state == PlatformSyncState.ALREADY_SYNCED)
+
+internal fun syncMonitorRowShowsStateIcon(row: SyncMonitorRow, isSyncing: Boolean): Boolean =
+    row.syncEnabled && when (row.state) {
+        PlatformSyncState.QUEUED, PlatformSyncState.SYNCING, PlatformSyncState.FAILED -> true
+        PlatformSyncState.DONE, PlatformSyncState.ALREADY_SYNCED -> isSyncing
+        PlatformSyncState.IDLE -> false
+    }
+
+internal fun syncMonitorRowOffersAction(row: SyncMonitorRow): Boolean =
+    !row.syncEnabled || (row.state != PlatformSyncState.SYNCING && row.state != PlatformSyncState.QUEUED)
+
+enum class SyncMonitorVerdict { SYNCING, FAILED, DISCONNECTED, WAITING, NEVER, UP_TO_DATE }
+
+internal fun syncMonitorVerdict(state: SyncMonitorUiState): SyncMonitorVerdict = when {
+    state.isSyncing -> SyncMonitorVerdict.SYNCING
+    state.failedCount > 0 -> SyncMonitorVerdict.FAILED
+    !state.isConnected -> SyncMonitorVerdict.DISCONNECTED
+    !state.isSettled -> SyncMonitorVerdict.WAITING
+    state.lastSyncedAt == null -> SyncMonitorVerdict.NEVER
+    else -> SyncMonitorVerdict.UP_TO_DATE
+}
+
+/**
+ * The buttons of the platform detail a narrow screen opens over the list. [ACT] is the
+ * rightmost and holds focus when the detail opens.
+ */
+enum class SyncDetailButton { CLOSE, ACT }
+
+internal fun stepSyncDetailButton(current: SyncDetailButton, delta: Int): SyncDetailButton = when {
+    delta < 0 -> SyncDetailButton.CLOSE
+    delta > 0 -> SyncDetailButton.ACT
+    else -> current
+}
+
 /**
  * [followActive] tracks the syncing row on its own until the user moves, at which point their
  * choice of row outranks it. Landing back on the active row hands following back, so the mode is
@@ -60,9 +97,25 @@ data class SyncMonitorUiState(
     val focusedIndex: Int = 0,
     val headerFocused: Boolean = false,
     val followActive: Boolean = true,
-    val lastSyncedAt: Instant? = null
+    val lastSyncedAt: Instant? = null,
+    val paneVisible: Boolean = true,
+    val detailPlatformId: Long? = null,
+    val detailFocus: SyncDetailButton = SyncDetailButton.ACT
 ) {
     val rows: List<SyncMonitorRow> get() = enabledRows + disabledRows
+
+    /**
+     * The platform whose detail is open over the list, where no pane sits beside it.
+     */
+    val detailRow: SyncMonitorRow?
+        get() = detailPlatformId?.let { id -> rows.firstOrNull { it.platformId == id } }
+
+    fun canActOn(row: SyncMonitorRow): Boolean = !row.syncEnabled || canSyncRow(row)
+
+    /**
+     * Whether finished rows count toward a total: a library pass, whose row list starts clean.
+     */
+    val countsPlatforms: Boolean get() = isSyncing && libraryBusy
 
     /**
      * Whether the header's Sync Everything button holds focus. With no rows it is the only

@@ -41,7 +41,7 @@
     <string name="stream_launch_title">Stream on %1$s</string>
     <string name="stream_launch_loading">Checking saves and states</string>
     <string name="stream_launch_starting">Starting the stream</string>
-    <string name="stream_launch_ready">The stream starts from your save on the server.</string>
+    <string name="stream_launch_ready">Starts from the save on the server.</string>
     <!-- Label of the picker for a save state (a snapshot of the running game) to resume from. Noun. -->
     <string name="stream_launch_state_label">State</string>
     <!-- Label of the picker for the game save (battery or memory save) to restore. Noun. -->
@@ -52,19 +52,19 @@
     <string name="stream_launch_option_by_owner">%1$s, by %2$s</string>
     <!-- %1$s is the game's name, %2$s is a time of day. -->
     <string name="stream_launch_busy_playing_since">%1$s has been playing since %2$s.</string>
-    <string name="stream_launch_busy_draining">The previous session is still shutting down. Try again in a moment.</string>
-    <string name="stream_launch_busy_fallback">Someone else is currently playing. Try again later.</string>
+    <string name="stream_launch_busy_draining">The previous session is still shutting down.</string>
+    <string name="stream_launch_busy_fallback">Someone else is playing.</string>
     <plurals name="stream_launch_card_found">
         <item quantity="one">This server box already has a memory card holding %d save file. Import it into your library, or start with a fresh card?</item>
         <item quantity="other">This server box already has a memory card holding %d save files. Import it into your library, or start with a fresh card?</item>
     </plurals>
     <!-- %1$s is a list of game codes. -->
     <string name="stream_launch_card_games">Games on this card: %1$s</string>
-    <string name="stream_launch_card_unreadable">RomM could not read the memory card on this server box, so it cannot tell whether it holds saves. Try again later, or start fresh and erase whatever is on it.</string>
+    <string name="stream_launch_card_unreadable">RomM could not read the memory card on this server box, so its saves are unknown. Start Fresh erases whatever is on it.</string>
     <!-- %1$s is the reason RomM gave. -->
     <string name="stream_launch_card_reason">Reason: %1$s</string>
     <string name="stream_launch_card_erase_warning">The existing card will be erased and cannot be recovered.</string>
-    <string name="stream_launch_notice_start_refused">This account cannot start streams on this server. A RomM admin can allow it by giving your group the Streaming read and write permissions.</string>
+    <string name="stream_launch_notice_start_refused">This account cannot start streams on this server. A RomM admin can grant its group the Streaming read and write permissions.</string>
     <string name="stream_launch_notice_refused">RomM could not start the stream with that save or state.</string>
     <string name="stream_launch_notice_not_found">RomM could not find this game for streaming.</string>
     <string name="stream_launch_notice_unreachable">RomM could not be reached.</string>

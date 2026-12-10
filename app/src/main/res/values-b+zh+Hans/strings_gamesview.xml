@@ -65,6 +65,11 @@
     <string name="collections_tab_game_modes">Game Modes</string>
     <string name="collections_tab_series">Series</string>
     <string name="collections_section_empty">Nothing here yet</string>
+    <string name="collections_shelf_fact_join">%1$s &#183; %2$s</string>
+    <string name="collections_shelf_playtime_hours_minutes">%1$dh %2$dm</string>
+    <string name="collections_shelf_playtime_hours">%1$dh</string>
+    <string name="collections_shelf_playtime_minutes">%1$dm</string>
+    <string name="collections_shelf_achievements">%1$d of %2$d</string>
     <string name="ui_platform_filter_sort_title">Sort</string>
     <string name="sort_local_and_recent">Local and Recent</string>
 </resources>

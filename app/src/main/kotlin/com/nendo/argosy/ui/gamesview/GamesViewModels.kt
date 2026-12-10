@@ -117,7 +117,9 @@ data class GamesViewCellBounds(
 /**
  * Everything the games view draws. [paneAllowed] is false where the pane leaves the screen
  * whatever the setting says, as on a control screen whose presentation screen shows the game.
- * [header] is null for a host that draws its own header above the view.
+ * [header] is null for a host that draws its own header above the view. [fixedColumns] pins the
+ * vertical grid's column count, [tileCaptions] puts the title and platform under every cover,
+ * and [paneCover] draws the focused game's cover in the pane.
  */
 data class GamesViewState(
     val header: GamesViewHeaderUi?,
@@ -134,7 +136,10 @@ data class GamesViewState(
     val showPlatformBadge: Boolean = false,
     val scrollTrigger: Int = 0,
     val coverOverrides: Map<Long, String> = emptyMap(),
-    val paneAllowed: Boolean = true
+    val paneAllowed: Boolean = true,
+    val fixedColumns: Int? = null,
+    val tileCaptions: Boolean = false,
+    val paneCover: Boolean = false
 ) {
     val focusedGame: GamesViewGame?
         get() = items.firstNotNullOfOrNull { item ->

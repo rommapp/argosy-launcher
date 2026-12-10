@@ -55,6 +55,7 @@ import com.nendo.argosy.ui.util.clickableNoFocus
  * drawn in place of an empty set. The host drives [GamesViewState.focus] through a
  * [GamesViewNavigator]. On a horizontal grid [GamesViewCallbacks.onColumnsChange] reports rows.
  * [topEndReserved] is the top-end width the host draws over; the header and top title clear it.
+ * [contentHeader] sits above the games, beside the pane.
  */
 @Composable
 fun GamesView(
@@ -62,6 +63,7 @@ fun GamesView(
     callbacks: GamesViewCallbacks,
     modifier: Modifier = Modifier,
     topEndReserved: Dp = 0.dp,
+    contentHeader: @Composable () -> Unit = {},
     empty: @Composable () -> Unit = {}
 ) {
     val tokens = ComponentDefaults.GamesView
@@ -78,6 +80,7 @@ fun GamesView(
         val columns = when {
             state.settings.isList -> 1
             state.settings.isHorizontal -> state.settings.density.horizontalRows()
+            state.fixedColumns != null -> state.fixedColumns.coerceAtLeast(1)
             else -> gamesViewColumns(
                 contentWidthDp = contentWidth.value,
                 coverWidthDp = state.settings.density.coverWidthDp(),
@@ -90,17 +93,20 @@ fun GamesView(
         val contentTop = if (header != null) tokens.contentTopDp.dp else 0.dp
         val sideTop = if (header != null) tokens.paneTopDp.dp else tokens.contentPaddingDp.dp
 
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(start = contentStart, top = contentTop, end = contentEnd)
         ) {
-            when {
-                state.isLoading -> Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    BusyIndicator()
+            contentHeader()
+            Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
+                when {
+                    state.isLoading -> Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        BusyIndicator()
+                    }
+                    state.items.isEmpty() -> empty()
+                    else -> GamesViewContent(state = state, callbacks = callbacks, columns = columns)
                 }
-                state.items.isEmpty() -> empty()
-                else -> GamesViewContent(state = state, callbacks = callbacks, columns = columns)
             }
         }
 
@@ -129,6 +135,7 @@ fun GamesView(
                 details = state.details?.takeIf { it.gameId == focusedGame.id },
                 isList = state.settings.isList,
                 downloadIndicator = callbacks.downloadIndicatorFor(focusedGame.id),
+                showCover = state.paneCover,
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .padding(

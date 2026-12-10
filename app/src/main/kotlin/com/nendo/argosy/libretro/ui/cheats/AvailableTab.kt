@@ -148,8 +148,8 @@ fun AvailableTab(
                     {
                         Text(
                             text = stringResource(R.string.ingame_cheats_available_search_clear),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.primary
+                            style = com.nendo.argosy.ui.theme.LocalArgosyType.current.caption,
+                            color = com.nendo.argosy.ui.theme.LocalArgosyTheme.current.accentInk
                         )
                     }
                 }
@@ -168,8 +168,8 @@ fun AvailableTab(
                     cheats.size,
                     cheats.size
                 ),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = com.nendo.argosy.ui.theme.LocalArgosyType.current.caption,
+                color = com.nendo.argosy.ui.theme.LocalArgosyTheme.current.textSecondary
             )
             Text(
                 text = stringResource(
@@ -177,8 +177,8 @@ fun AvailableTab(
                     enabledCount,
                     allCheats.size
                 ),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.primary
+                style = com.nendo.argosy.ui.theme.LocalArgosyType.current.caption,
+                color = com.nendo.argosy.ui.theme.LocalArgosyTheme.current.accentInk
             )
         }
 
@@ -195,8 +195,8 @@ fun AvailableTab(
                     } else {
                         stringResource(R.string.ingame_cheats_available_empty)
                     },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    style = com.nendo.argosy.ui.theme.LocalArgosyType.current.body,
+                    color = com.nendo.argosy.ui.theme.LocalArgosyTheme.current.textSecondary
                 )
             }
         } else {

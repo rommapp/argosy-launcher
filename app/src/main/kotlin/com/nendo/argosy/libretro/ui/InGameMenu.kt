@@ -46,7 +46,12 @@ import com.nendo.argosy.ui.components.animateScrollToItemCentered
 import com.nendo.argosy.ui.primitives.IconActionButton
 import com.nendo.argosy.ui.primitives.NavRow
 import com.nendo.argosy.ui.primitives.OptionItem
+import android.text.format.DateUtils
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.material3.HorizontalDivider
+import com.nendo.argosy.ui.primitives.ArgosyToggle
 import com.nendo.argosy.ui.primitives.RowChevron
+import com.nendo.argosy.ui.primitives.RowValue
 import com.nendo.argosy.ui.primitives.rowPaddingHorizontal
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
@@ -185,11 +190,11 @@ fun InGameMenu(
                 add(R.string.ingame_menu_quick_load to InGameMenuAction.QuickLoad)
                 add(R.string.ingame_menu_manage_states to InGameMenuAction.ManageStates)
             }
-            if (!isInNetplaySession && cheatsAvailable) {
-                add(R.string.ingame_menu_cheats to InGameMenuAction.Cheats)
-            }
             if (achievementsAvailable) {
                 add(R.string.ingame_menu_achievements to InGameMenuAction.Achievements)
+            }
+            if (!isInNetplaySession && cheatsAvailable) {
+                add(R.string.ingame_menu_cheats to InGameMenuAction.Cheats)
             }
             if (manualAvailable) {
                 add(R.string.ingame_menu_view_manual to InGameMenuAction.ViewManual)
@@ -210,12 +215,7 @@ fun InGameMenu(
                 add(R.string.ingame_menu_swap_screens to InGameMenuAction.SwapScreens)
             }
             if (speedrunAvailable && !isInNetplaySession) {
-                val speedrunLabel = if (speedrunArmed) {
-                    R.string.ingame_menu_stop_speedrun_timer
-                } else {
-                    R.string.ingame_menu_speedrun_timer
-                }
-                add(speedrunLabel to InGameMenuAction.ToggleSpeedrun)
+                add(R.string.ingame_menu_speedrun_timer to InGameMenuAction.ToggleSpeedrun)
             }
             if (touchControlsVisible) {
                 add(R.string.ingame_menu_touch_controls to InGameMenuAction.CustomizeTouchControls)
@@ -406,6 +406,7 @@ fun InGameMenu(
                 collapsed = collapsed,
                 openAction = openSection?.action,
                 focusedIndex = focusedIndex,
+                speedrunArmed = speedrunArmed,
                 hasQuickSave = hasQuickSave,
                 quickHistoryFocus = quickHistoryFocus,
                 quickHistoryIndex = quickHistoryIndex,
@@ -431,6 +432,7 @@ private fun InGameMenuList(
     collapsed: Boolean,
     openAction: InGameMenuAction?,
     focusedIndex: Int,
+    speedrunArmed: Boolean,
     hasQuickSave: Boolean,
     quickHistoryFocus: QuickHistoryFocus,
     quickHistoryIndex: Int,
@@ -448,9 +450,24 @@ private fun InGameMenuList(
         menuItems.withIndex().filter { !collapsed || inGameRailShows(it.value.second) }
     }
 
-    LaunchedEffect(focusedIndex, shownItems, gridColumns) {
+    val ruleBefore = remember(shownItems, collapsed, gridColumns) {
+        if (collapsed || gridColumns != 1) -1 else shownItems.indexOfFirst { inGameSitsApart(it.value.second) }
+    }
+    val quickLoadFact = remember(quickHistoryEntries) {
+        quickHistoryEntries.mapNotNull { it.timestamp }.maxOrNull()?.let { newest ->
+            DateUtils.getRelativeTimeSpanString(
+                newest,
+                System.currentTimeMillis(),
+                DateUtils.MINUTE_IN_MILLIS,
+                DateUtils.FORMAT_ABBREV_RELATIVE
+            ).toString()
+        }
+    }
+
+    LaunchedEffect(focusedIndex, shownItems, gridColumns, ruleBefore) {
         if (shownItems.isEmpty()) return@LaunchedEffect
-        val target = shownItems.indexOfFirst { it.index == focusedIndex }.coerceAtLeast(0)
+        val position = shownItems.indexOfFirst { it.index == focusedIndex }.coerceAtLeast(0)
+        val target = menuGridPosition(position, ruleBefore)
         snapshotFlow { menuGridState.layoutInfo.viewportSize.height }
             .collectLatest {
                 menuGridState.animateScrollToItemCentered(target, reduced)
@@ -463,23 +480,12 @@ private fun InGameMenuList(
             .padding(vertical = Dimens.spacingLg),
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd, Alignment.Top)
     ) {
-        AnimatedVisibility(
-            visible = !collapsed,
-            enter = motionEnter(
-                expandVertically(tween(Motion.durationSlide, easing = Motion.argosyEase)) +
-                    fadeIn(tween(Motion.durationContent))
-            ),
-            exit = motionExit(
-                shrinkVertically(tween(Motion.durationSlide, easing = Motion.argosyEase)) +
-                    fadeOut(tween(Motion.durationContent))
-            )
-        ) {
-            InGameMenuHeader(
-                gameName = gameName,
-                coreName = coreName,
-                hardcoreConfirmed = hardcoreConfirmed
-            )
-        }
+        InGameMenuHeader(
+            gameName = gameName,
+            coreName = coreName,
+            hardcoreConfirmed = hardcoreConfirmed,
+            collapsed = collapsed
+        )
 
         LazyVerticalGrid(
             columns = GridCells.Fixed(gridColumns),
@@ -491,10 +497,19 @@ private fun InGameMenuList(
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs),
             horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
         ) {
-            itemsIndexed(
-                items = shownItems,
-                key = { _: Int, item: IndexedValue<Pair<Int, InGameMenuAction>> -> item.value.second.toString() }
-            ) { _, indexed ->
+            shownItems.forEachIndexed { position, indexed ->
+                if (position == ruleBefore) {
+                    item(key = "apart-rule", span = { GridItemSpan(maxLineSpan) }) {
+                        HorizontalDivider(
+                            color = LocalArgosyTheme.current.hairlineLow,
+                            modifier = Modifier.padding(
+                                horizontal = Dimens.spacingLg,
+                                vertical = Dimens.spacingSm
+                            )
+                        )
+                    }
+                }
+                item(key = indexed.value.second.toString()) {
                 val index = indexed.index
                 val (labelRes, action) = indexed.value
                 val label = stringResource(labelRes)
@@ -510,6 +525,7 @@ private fun InGameMenuList(
                         stripFocusIndex = quickHistoryIndex.takeIf { historyFocus == QuickHistoryFocus.STRIP },
                         isFocused = rowFocused && historyFocus == QuickHistoryFocus.NONE,
                         collapsed = collapsed,
+                        fact = quickLoadFact,
                         entries = quickHistoryEntries,
                         onClick = onRowClick,
                         onHistoryClick = {
@@ -533,20 +549,33 @@ private fun InGameMenuList(
                         enabled = action != InGameMenuAction.QuickLoad,
                         minHeight = Dimens.spacingXxl,
                         trailing = {
-                            if (!collapsed && inGameOpensSection(action)) RowChevron(focused = rowFocused)
+                            when {
+                                collapsed -> Unit
+                                action == InGameMenuAction.ToggleSpeedrun -> ArgosyToggle(
+                                    checked = speedrunArmed,
+                                    onToggle = { onAction(action) },
+                                    focused = rowFocused
+                                )
+                                inGameOpensSection(action) -> RowChevron(focused = rowFocused)
+                            }
                         }
                     )
+                }
                 }
             }
         }
     }
 }
 
+internal fun menuGridPosition(position: Int, ruleBefore: Int): Int =
+    if (ruleBefore in 0..position) position + 1 else position
+
 @Composable
 private fun InGameMenuHeader(
     gameName: String,
     coreName: String?,
-    hardcoreConfirmed: Boolean
+    hardcoreConfirmed: Boolean,
+    collapsed: Boolean
 ) {
     Column(
         modifier = Modifier
@@ -556,33 +585,24 @@ private fun InGameMenuHeader(
     ) {
         val theme = LocalArgosyTheme.current
         val type = LocalArgosyType.current
-        if (hardcoreConfirmed) {
-            Text(
-                text = stringResource(R.string.ingame_menu_hardcore_badge),
-                style = type.caption,
-                fontWeight = FontWeight.Bold,
-                color = ColorTokens.Domain.AchievementTier.hardcore,
-                modifier = Modifier
-                    .padding(bottom = Dimens.spacingXs)
-                    .background(
-                        ColorTokens.Domain.AchievementTier.hardcore.copy(alpha = HARDCORE_BADGE_FILL_ALPHA),
-                        RoundedCornerShape(Dimens.radiusSmall)
-                    )
-                    .padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingXs)
-            )
-        }
+        val hardcoreLabel = stringResource(R.string.ingame_menu_hardcore_badge)
+        val facts = listOfNotNull(
+            coreName?.takeIf { it.isNotBlank() },
+            hardcoreLabel.takeIf { hardcoreConfirmed }
+        ).joinToString(FACT_SEPARATOR)
         Text(
             text = gameName,
-            style = type.sectionTitle,
+            style = if (collapsed) type.row else type.sectionTitle,
+            fontWeight = FontWeight.Bold,
             color = theme.textPrimary,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis
         )
-        if (!coreName.isNullOrBlank()) {
+        if (!collapsed && facts.isNotEmpty()) {
             Text(
-                text = coreName,
+                text = facts,
                 style = type.fact,
-                color = theme.textFaint,
+                color = theme.textSecondary,
                 maxLines = 1
             )
         }
@@ -677,6 +697,7 @@ private fun QuickLoadCell(
     stripFocusIndex: Int?,
     isFocused: Boolean,
     collapsed: Boolean,
+    fact: String?,
     entries: List<SaveStateManager.SlotInfo>,
     onClick: () -> Unit,
     onHistoryClick: () -> Unit,
@@ -687,6 +708,7 @@ private fun QuickLoadCell(
             text = text,
             isFocused = isFocused,
             collapsed = collapsed,
+            fact = fact,
             historyFocus = historyFocus,
             onClick = onClick,
             onHistoryClick = onHistoryClick
@@ -721,6 +743,7 @@ private fun QuickLoadRow(
     text: String,
     isFocused: Boolean,
     collapsed: Boolean,
+    fact: String?,
     historyFocus: QuickHistoryFocus,
     onClick: () -> Unit,
     onHistoryClick: () -> Unit
@@ -739,8 +762,10 @@ private fun QuickLoadRow(
             current = false,
             onClick = onClick,
             modifier = Modifier.weight(1f),
-            labelVisible = !collapsed,
-            minHeight = Dimens.spacingXxl
+            minHeight = Dimens.spacingXxl,
+            trailing = {
+                if (!collapsed && fact != null) RowValue(text = fact, focused = isFocused)
+            }
         )
         AnimatedVisibility(
             visible = !collapsed,
@@ -764,4 +789,4 @@ private fun QuickLoadRow(
     }
 }
 
-private const val HARDCORE_BADGE_FILL_ALPHA = 0.15f
+private const val FACT_SEPARATOR = " · "

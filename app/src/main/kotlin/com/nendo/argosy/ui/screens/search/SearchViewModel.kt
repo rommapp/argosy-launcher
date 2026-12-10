@@ -1,30 +1,38 @@
 package com.nendo.argosy.ui.screens.search
 
-import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.nendo.argosy.R
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.data.local.entity.GameEntity
-import com.nendo.argosy.data.local.entity.MediaItemEntity
-import com.nendo.argosy.data.local.entity.MediaItemType
+import com.nendo.argosy.data.preferences.GameConfirmAction
 import com.nendo.argosy.data.preferences.GridDensity
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.repository.DownloadFileStatusRepository
 import com.nendo.argosy.data.repository.GameRepository
-import com.nendo.argosy.data.repository.MediaRepository
 import com.nendo.argosy.data.repository.PlatformRepository
 import com.nendo.argosy.ui.common.toHomeGameUi
+import com.nendo.argosy.ui.gameoptions.GameOptionId
+import com.nendo.argosy.ui.gameoptions.GameOptionRow
+import com.nendo.argosy.ui.gameoptions.GameOptionsController
+import com.nendo.argosy.ui.gameoptions.buildGameOptions
+import com.nendo.argosy.ui.gameoptions.gameOptionsOpeningFocus
+import com.nendo.argosy.ui.input.GamePress
+import com.nendo.argosy.ui.input.GamePressAction
+import com.nendo.argosy.ui.input.InputDispatcher
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
+import com.nendo.argosy.ui.input.gamePressAction
+import com.nendo.argosy.ui.input.holdPress
 import com.nendo.argosy.ui.navigation.GameNavigationContext
+import com.nendo.argosy.ui.screens.common.DownloadIndicatorSource
+import com.nendo.argosy.ui.screens.common.GameActionsDelegate
+import com.nendo.argosy.ui.screens.home.GameDownloadIndicator
 import com.nendo.argosy.ui.screens.home.HomeGameUi
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.util.GridUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -47,58 +55,48 @@ sealed class SearchResultUi {
         val gameId: Long,
         val card: HomeGameUi
     ) : SearchResultUi()
-
-    data class Media(
-        override val key: String,
-        override val title: String,
-        val itemId: String,
-        val libraryName: String?,
-        val posterUrl: String,
-        @StringRes val kindLabelRes: Int,
-        val releaseYear: Int?
-    ) : SearchResultUi()
 }
 
 /**
- * What a press on a result opens. Named rather than inferred at the call site so the screen cannot
- * send a media item to game detail by reading the wrong half of a row.
+ * Where a press on a game goes. [onPlay] starts the game and [onSelect] opens its details.
  */
-sealed class SearchSelection {
-    data class OpenGame(val gameId: Long) : SearchSelection()
-    data class OpenMedia(val itemId: String) : SearchSelection()
-}
+class SearchGameActions(
+    val onSelect: (Long) -> Unit,
+    val onPlay: (Long) -> Unit
+)
+
+/**
+ * The Options menu open on [game]. [confirmAction] is the Confirm setting read when it opened.
+ */
+data class SearchOptionsMenu(
+    val game: SearchResultUi.Game,
+    val confirmAction: GameConfirmAction
+)
 
 data class SearchUiState(
     val query: String = "",
     val gameResults: List<SearchResultUi.Game> = emptyList(),
-    val mediaResults: List<SearchResultUi.Media> = emptyList(),
     val isSearching: Boolean = false,
-    val mediaSearchable: Boolean = false,
     val focusedIndex: Int = -1,
     val showKeyboard: Boolean = true,
     val recentSearches: List<String> = emptyList(),
     val recentGames: List<SearchResultUi.Game> = emptyList(),
     val gridDensity: GridDensity = GridDensity.NORMAL,
-    val screenWidthDp: Int = 0,
+    val columns: Int = ComponentDefaults.GameSearch.columns,
     val previewFocused: Boolean = false,
     val previewIndex: Int = 0,
     val dualScreen: Boolean = false,
     val historyFocused: Boolean = false,
-    val historyIndex: Int = 0
+    val historyIndex: Int = 0,
+    val optionsMenu: SearchOptionsMenu? = null
 ) {
     val isFieldFocused: Boolean get() = focusedIndex == SearchViewModel.SEARCH_FIELD_INDEX
 
-    val resultCount: Int get() = gameResults.size + mediaResults.size
+    val resultCount: Int get() = gameResults.size
 
-    val hasResults: Boolean get() = gameResults.isNotEmpty() || mediaResults.isNotEmpty()
-
-    val hasBothKinds: Boolean get() = gameResults.isNotEmpty() && mediaResults.isNotEmpty()
+    val hasResults: Boolean get() = gameResults.isNotEmpty()
 
     val isLanding: Boolean get() = query.length < SearchViewModel.MIN_QUERY_LENGTH
-
-    val hasLandingContent: Boolean get() = recentSearches.isNotEmpty() || recentGames.isNotEmpty()
-
-    val gameColumns: Int get() = GridUtils.getGameGridColumns(gridDensity, screenWidthDp)
 
     val gridSpacingDp: Int get() = GridUtils.getGridSpacingDp(gridDensity)
 
@@ -112,12 +110,23 @@ data class SearchUiState(
     val historyEntries: List<String>
         get() = recentSearches.filter { it.contains(query.trim(), ignoreCase = true) }
 
+    /**
+     * The recent searches the screen lists under the field. None once a query runs.
+     */
+    val shownRecents: List<String> get() = if (isLanding) recentSearches else emptyList()
+
+    /**
+     * The games of the screen's grid: recently played on the landing, the results after.
+     */
+    val shownGames: List<SearchResultUi.Game> get() = if (isLanding) recentGames else gameResults
+
+    val focusedGame: SearchResultUi.Game?
+        get() = gameSearchStops(focusedIndex, shownRecents.size).focusedGame
+            .takeIf { it >= 0 }
+            ?.let(shownGames::getOrNull)
+
     internal val focusRegions: List<FocusRegion>
-        get() = if (isLanding) {
-            listOf(FocusRegion(recentSearches.size, 1), FocusRegion(recentGames.size, recentGames.size))
-        } else {
-            listOf(FocusRegion(gameResults.size, gameColumns), FocusRegion(mediaResults.size, 1))
-        }
+        get() = gameSearchRegions(shownRecents.size, shownGames.size, columns)
 
     internal val presentationRegions: List<FocusRegion>
         get() = listOf(FocusRegion(coverGames.size, presentationColumns))
@@ -127,46 +136,34 @@ data class SearchUiState(
 class SearchViewModel @Inject constructor(
     private val gameRepository: GameRepository,
     private val platformRepository: PlatformRepository,
-    private val mediaRepository: MediaRepository,
     private val preferencesRepository: UserPreferencesRepository,
     private val downloadFileStatusRepository: DownloadFileStatusRepository,
-    private val gameNavigationContext: GameNavigationContext
+    private val gameNavigationContext: GameNavigationContext,
+    private val gameActions: GameActionsDelegate,
+    downloadIndicatorSource: DownloadIndicatorSource
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(SearchUiState())
     val uiState: StateFlow<SearchUiState> = _uiState.asStateFlow()
 
+    val downloadIndicators: StateFlow<Map<Long, GameDownloadIndicator>> = downloadIndicatorSource.indicators
+
+    val gameOptions = GameOptionsController()
+
     private val platformNames = MutableStateFlow<Map<Long, String>>(emptyMap())
-    private val libraryNames = MutableStateFlow<Map<String, String>>(emptyMap())
 
     private var searchJob: Job? = null
     private var openedWithQuery = false
 
     init {
-        observeNameLookups()
+        observePlatformNames()
         observeLanding()
     }
 
-    /**
-     * Platform and library names are read once and held, not fetched per result. Resolving them a row
-     * at a time is a database round trip per hit on every keystroke, which is the difference between
-     * a search that keeps up with typing and one that does not.
-     */
-    private fun observeNameLookups() {
+    private fun observePlatformNames() {
         viewModelScope.launch {
             platformRepository.observeAllPlatforms().collect { platforms ->
                 platformNames.value = platforms.associate { it.id to it.name }
-            }
-        }
-        viewModelScope.launch {
-            mediaRepository.isSignedIn.collect { signedIn ->
-                _uiState.update { it.copy(mediaSearchable = signedIn) }
-                if (!signedIn) clearMediaResults()
-            }
-        }
-        viewModelScope.launch {
-            mediaRepository.observeLibraries().collect { libraries ->
-                libraryNames.value = libraries.associate { it.libraryId to it.name }
             }
         }
     }
@@ -178,20 +175,22 @@ class SearchViewModel @Inject constructor(
                 .distinctUntilChanged()
                 .collect { (searches, density) ->
                     _uiState.update {
-                        it.copy(recentSearches = searches, gridDensity = density).withAboveKeyboardClamped()
+                        it.copy(recentSearches = searches, gridDensity = density)
+                            .withFocusClamped()
+                            .withAboveKeyboardClamped()
                     }
                 }
         }
         viewModelScope.launch {
             gameRepository.observeRecentlyPlayed(RECENT_GAMES_LIMIT).collect { games ->
                 val cards = withContext(Dispatchers.IO) { games.toGameResults() }
-                _uiState.update { it.copy(recentGames = cards).withAboveKeyboardClamped() }
+                _uiState.update { it.copy(recentGames = cards).withFocusClamped().withAboveKeyboardClamped() }
             }
         }
     }
 
-    fun updateScreenWidth(widthDp: Int) {
-        _uiState.update { if (it.screenWidthDp == widthDp) it else it.copy(screenWidthDp = widthDp) }
+    fun updateColumns(columns: Int) {
+        _uiState.update { if (it.columns == columns || columns < 1) it else it.copy(columns = columns) }
     }
 
     fun setDualScreen(enabled: Boolean) {
@@ -209,7 +208,7 @@ class SearchViewModel @Inject constructor(
     }
 
     fun updateQuery(query: String) {
-        _uiState.update { it.copy(query = query).withAboveKeyboardClamped() }
+        _uiState.update { it.copy(query = query).withFocusClamped().withAboveKeyboardClamped() }
         performSearch(query)
     }
 
@@ -247,11 +246,6 @@ class SearchViewModel @Inject constructor(
         }
     }
 
-    /**
-     * Both sides are asked at once and each is capped on its own, so neither can crowd the other out
-     * of the answer. Concatenating an unbounded game query with a capped media one would put a title
-     * behind however many games happened to match, which is the same as not finding it.
-     */
     private fun performSearch(query: String) {
         searchJob?.cancel()
 
@@ -259,9 +253,8 @@ class SearchViewModel @Inject constructor(
             _uiState.update {
                 it.copy(
                     gameResults = emptyList(),
-                    mediaResults = emptyList(),
                     isSearching = false,
-                    focusedIndex = -1,
+                    focusedIndex = SEARCH_FIELD_INDEX,
                     previewFocused = false,
                     previewIndex = 0
                 )
@@ -273,22 +266,13 @@ class SearchViewModel @Inject constructor(
             _uiState.update { it.copy(isSearching = true) }
             delay(DEBOUNCE_MS)
 
-            val mediaEnabled = _uiState.value.mediaSearchable
-            val results = withContext(Dispatchers.IO) {
-                coroutineScope {
-                    val games = async { searchGames(query) }
-                    val media = async { if (mediaEnabled) searchMedia(query) else emptyList() }
-                    games.await() to media.await()
-                }
-            }
+            val results = withContext(Dispatchers.IO) { searchGames(query) }
 
             _uiState.update { state ->
-                val noResults = results.first.isEmpty() && results.second.isEmpty()
                 val next = state.copy(
-                    gameResults = results.first,
-                    mediaResults = results.second,
+                    gameResults = results,
                     isSearching = false,
-                    focusedIndex = if (state.showKeyboard || state.dualScreen || noResults) -1 else 0
+                    focusedIndex = if (state.showKeyboard || state.dualScreen || results.isEmpty()) SEARCH_FIELD_INDEX else 0
                 ).withAboveKeyboardClamped()
                 if (next.previewFocused) next else next.copy(previewIndex = 0)
             }
@@ -296,7 +280,7 @@ class SearchViewModel @Inject constructor(
     }
 
     private suspend fun searchGames(query: String): List<SearchResultUi.Game> =
-        gameRepository.search(query).first().take(RESULTS_PER_KIND).toGameResults()
+        gameRepository.search(query).first().take(RESULTS_LIMIT).toGameResults()
 
     private suspend fun List<GameEntity>.toGameResults(): List<SearchResultUi.Game> {
         val names = platformNames.value
@@ -313,22 +297,6 @@ class SearchViewModel @Inject constructor(
                     platformDisplayName = names[game.platformId]
                 )
             )
-        }
-    }
-
-    private suspend fun searchMedia(query: String): List<SearchResultUi.Media> {
-        val names = libraryNames.value
-        return mediaRepository.search(query, RESULTS_PER_KIND)
-            .map { it.toSearchResult(names[it.libraryId]) }
-    }
-
-    private fun clearMediaResults() {
-        _uiState.update { state ->
-            if (state.mediaResults.isEmpty()) return@update state
-            state.copy(
-                mediaResults = emptyList(),
-                focusedIndex = state.focusedIndex.coerceAtMost(state.gameResults.lastIndex)
-            ).withAboveKeyboardClamped()
         }
     }
 
@@ -351,31 +319,6 @@ class SearchViewModel @Inject constructor(
             true
         }
         FocusTarget.Boundary -> false
-    }
-
-    /**
-     * Moves to the head of the other group. With many games matching, the titles among the results sit
-     * below all of them, and paging to the heading is the only way to reach them that does not cost a
-     * scroll through everything else.
-     */
-    fun jumpToGroup(forward: Boolean): Boolean {
-        val state = _uiState.value
-        if (state.dualScreen || !state.hasBothKinds) return false
-        val inGames = state.focusedIndex < state.gameResults.size
-        if (forward == !inGames) return false
-        val target = if (forward) state.gameResults.size else 0
-        _uiState.update { it.copy(focusedIndex = target, showKeyboard = false) }
-        return true
-    }
-
-    /**
-     * Moves to whichever group is not the focused one, for a tap on the paging hint. A tap has no
-     * direction to it, so it toggles where the shoulder buttons page.
-     */
-    fun toggleGroup() {
-        val state = _uiState.value
-        if (!state.hasBothKinds) return
-        jumpToGroup(forward = state.focusedIndex < state.gameResults.size)
     }
 
     fun focusKeyboard() {
@@ -424,13 +367,14 @@ class SearchViewModel @Inject constructor(
         return if (moved) InputResult.HANDLED else InputResult.handled(SoundType.BOUNDARY)
     }
 
-    fun openCoverAt(index: Int, onGameSelect: (Long) -> Unit) {
-        val state = _uiState.value
-        val covers = state.coverGames
-        val game = covers.getOrNull(index) ?: return
-        if (!state.isLanding) rememberQuery()
+    /**
+     * Runs [press] on the presentation cover at [index].
+     */
+    fun pressCoverAt(index: Int, press: GamePress, actions: SearchGameActions): InputResult {
+        val covers = _uiState.value.coverGames
+        val game = covers.getOrNull(index) ?: return InputResult.handled(SoundType.BOUNDARY)
         _uiState.update { it.copy(previewFocused = true, previewIndex = index, historyFocused = false) }
-        openGame(game.gameId, covers, onGameSelect)
+        return pressGame(game, covers, press, actions)
     }
 
     fun selectHistoryAt(index: Int) {
@@ -445,27 +389,21 @@ class SearchViewModel @Inject constructor(
         }
     }
 
-    fun openPreviewAt(index: Int, onGameSelect: (Long) -> Unit) {
+    /**
+     * Runs [press] on the game at [index] of the row above the keyboard. Play and Details close
+     * the keyboard and leave focus on that game in the grid.
+     */
+    fun pressPreviewAt(index: Int, press: GamePress, actions: SearchGameActions): InputResult {
         val state = _uiState.value
-        val game = state.previewGames.getOrNull(index) ?: return
-        rememberQuery()
-        _uiState.update {
-            it.copy(previewFocused = false, previewIndex = index, showKeyboard = false, focusedIndex = index)
+        val game = state.previewGames.getOrNull(index) ?: return InputResult.handled(SoundType.BOUNDARY)
+        if (gamePressAction(preferencesRepository.gameConfirmAction, press) == GamePressAction.OPTIONS) {
+            _uiState.update { it.copy(previewIndex = index) }
+        } else {
+            _uiState.update {
+                it.copy(previewFocused = false, previewIndex = index, showKeyboard = false, focusedIndex = index)
+            }
         }
-        openGame(game.gameId, state.gameResults, onGameSelect)
-    }
-
-    fun selectionAt(index: Int): SearchSelection? = when (val result = resultAt(index)) {
-        is SearchResultUi.Game -> SearchSelection.OpenGame(result.gameId)
-        is SearchResultUi.Media -> SearchSelection.OpenMedia(result.itemId)
-        null -> null
-    }
-
-    private fun resultAt(index: Int): SearchResultUi? {
-        val state = _uiState.value
-        if (index < 0) return null
-        return state.gameResults.getOrNull(index)
-            ?: state.mediaResults.getOrNull(index - state.gameResults.size)
+        return pressGame(game, state.gameResults, press, actions)
     }
 
     fun clearSearch() {
@@ -474,7 +412,6 @@ class SearchViewModel @Inject constructor(
             it.copy(
                 query = "",
                 gameResults = emptyList(),
-                mediaResults = emptyList(),
                 isSearching = false,
                 focusedIndex = SEARCH_FIELD_INDEX,
                 showKeyboard = true,
@@ -491,55 +428,90 @@ class SearchViewModel @Inject constructor(
         viewModelScope.launch { preferencesRepository.addLibraryRecentSearch(query) }
     }
 
-    private fun MediaItemEntity.toSearchResult(libraryName: String?) = SearchResultUi.Media(
-        key = "media:$itemId",
-        title = name,
-        itemId = itemId,
-        libraryName = libraryName,
-        posterUrl = mediaRepository.posterUrl(itemId, primaryImageTag),
-        kindLabelRes = if (MediaItemType.fromWire(itemType) == MediaItemType.SERIES) {
-            R.string.library_search_result_kind_series
-        } else {
-            R.string.library_search_result_kind_movie
-        },
-        releaseYear = productionYear
-    )
-
     private fun openGame(gameId: Long, group: List<SearchResultUi.Game>, onGameSelect: (Long) -> Unit) {
         gameNavigationContext.setContext(group.map { it.gameId })
         onGameSelect(gameId)
     }
 
-    private fun activate(index: Int, onGameSelect: (Long) -> Unit, onMediaSelect: (String) -> Unit) {
-        val state = _uiState.value
-        if (state.isLanding) {
-            val search = state.recentSearches.getOrNull(index)
-            if (search != null) {
-                selectRecentSearch(search)
-                return
-            }
-            val game = state.recentGames.getOrNull(index - state.recentSearches.size) ?: return
-            openGame(game.gameId, state.recentGames, onGameSelect)
-            return
-        }
-        when (val selection = selectionAt(index)) {
-            is SearchSelection.OpenGame -> {
+    private fun pressGame(
+        game: SearchResultUi.Game,
+        group: List<SearchResultUi.Game>,
+        press: GamePress,
+        actions: SearchGameActions
+    ): InputResult {
+        val confirmAction = preferencesRepository.gameConfirmAction
+        return when (gamePressAction(confirmAction, press)) {
+            GamePressAction.PLAY -> {
                 rememberQuery()
-                openGame(selection.gameId, state.gameResults, onGameSelect)
+                actions.onPlay(game.gameId)
+                InputResult.HANDLED
             }
-            is SearchSelection.OpenMedia -> {
+            GamePressAction.DETAILS -> {
                 rememberQuery()
-                onMediaSelect(selection.itemId)
+                openGame(game.gameId, group, actions.onSelect)
+                InputResult.handled(SoundType.SELECT)
             }
-            null -> Unit
+            GamePressAction.OPTIONS -> {
+                openOptions(game, confirmAction)
+                InputResult.handled(SoundType.OPEN_MODAL)
+            }
         }
     }
 
-    fun createInputHandler(
-        onGameSelect: (Long) -> Unit,
-        onMediaSelect: (String) -> Unit,
-        onBack: () -> Unit
-    ): InputHandler = object : InputHandler {
+    private fun openOptions(game: SearchResultUi.Game, confirmAction: GameConfirmAction) {
+        val context = searchGameOptionsContext(game.card, confirmAction, isRunning = false)
+        _uiState.update { it.copy(optionsMenu = SearchOptionsMenu(game, confirmAction)) }
+        gameOptions.open(gameOptionsOpeningFocus(buildGameOptions(context), context))
+    }
+
+    fun closeOptions() {
+        gameOptions.close()
+        _uiState.update { it.copy(optionsMenu = null) }
+    }
+
+    /**
+     * Runs [row] of the open Options menu, then closes the menu.
+     */
+    fun runGameOption(row: GameOptionRow, actions: SearchGameActions): InputResult {
+        val state = _uiState.value
+        val game = state.optionsMenu?.game ?: return InputResult.HANDLED
+        closeOptions()
+        when (row.id) {
+            GameOptionId.RESUME, GameOptionId.PLAY -> {
+                rememberQuery()
+                actions.onPlay(game.gameId)
+            }
+            GameOptionId.DETAILS -> {
+                rememberQuery()
+                openGame(game.gameId, state.shownGames, actions.onSelect)
+            }
+            GameOptionId.FAVORITE -> toggleFavorite(game.gameId)
+            else -> Unit
+        }
+        return InputResult.HANDLED
+    }
+
+    private fun toggleFavorite(gameId: Long) {
+        viewModelScope.launch {
+            val isFavorite = gameActions.toggleFavorite(gameId) ?: return@launch
+            _uiState.update { it.withFavorite(gameId, isFavorite) }
+        }
+    }
+
+    private fun activate(index: Int, press: GamePress, actions: SearchGameActions): InputResult {
+        val state = _uiState.value
+        val stops = gameSearchStops(index, state.shownRecents.size)
+        val recent = state.shownRecents.getOrNull(stops.focusedRecent)
+        if (recent != null) {
+            if (press != GamePress.CONFIRM && press != GamePress.TOUCH_TAP) return InputResult.UNHANDLED
+            selectRecentSearch(recent)
+            return InputResult.HANDLED
+        }
+        val game = state.shownGames.getOrNull(stops.focusedGame) ?: return InputResult.UNHANDLED
+        return pressGame(game, state.shownGames, press, actions)
+    }
+
+    fun createInputHandler(actions: SearchGameActions, onBack: () -> Unit): InputHandler = object : InputHandler {
         override fun onUp(): InputResult = moveVertically(FocusMove.UP)
 
         override fun onDown(): InputResult = moveVertically(FocusMove.DOWN)
@@ -559,29 +531,22 @@ class SearchViewModel @Inject constructor(
             return if (applyTarget(targetOf(FocusMove.RIGHT))) InputResult.HANDLED else InputResult.handled(SoundType.BOUNDARY)
         }
 
-        override fun onPrevSection(): InputResult {
-            return if (jumpToGroup(forward = false)) {
-                InputResult.HANDLED
-            } else {
-                InputResult.UNHANDLED
-            }
-        }
-
-        override fun onNextSection(): InputResult {
-            return if (jumpToGroup(forward = true)) {
-                InputResult.HANDLED
-            } else {
-                InputResult.UNHANDLED
-            }
-        }
-
         override fun onConfirm(): InputResult {
             if (_uiState.value.isFieldFocused) {
                 focusKeyboard()
                 return InputResult.HANDLED
             }
-            activate(_uiState.value.focusedIndex, onGameSelect, onMediaSelect)
-            return InputResult.HANDLED
+            return activate(_uiState.value.focusedIndex, GamePress.CONFIRM, actions)
+        }
+
+        override fun onLongConfirm(): InputResult {
+            if (_uiState.value.focusedGame == null) return InputResult.UNHANDLED
+            return activate(_uiState.value.focusedIndex, holdPress(InputDispatcher.currentConfirmSource), actions)
+        }
+
+        override fun onSelect(): InputResult {
+            if (_uiState.value.focusedGame == null) return InputResult.UNHANDLED
+            return activate(_uiState.value.focusedIndex, GamePress.SELECT, actions)
         }
 
         override fun onBack(): InputResult {
@@ -601,7 +566,7 @@ class SearchViewModel @Inject constructor(
      * Drives the result row above the open keyboard. It sits over the keyboard's own handler and
      * claims every button; Down or Back returns focus to the keyboard.
      */
-    fun createPreviewInputHandler(onGameSelect: (Long) -> Unit): InputHandler = object : InputHandler {
+    fun createPreviewInputHandler(actions: SearchGameActions): InputHandler = object : InputHandler {
         override fun onUp(): InputResult = InputResult.handled(SoundType.BOUNDARY)
 
         override fun onDown(): InputResult {
@@ -619,10 +584,14 @@ class SearchViewModel @Inject constructor(
             return InputResult.HANDLED
         }
 
-        override fun onConfirm(): InputResult {
-            openPreviewAt(_uiState.value.previewIndex, onGameSelect)
-            return InputResult.HANDLED
-        }
+        override fun onConfirm(): InputResult =
+            pressPreviewAt(_uiState.value.previewIndex, GamePress.CONFIRM, actions)
+
+        override fun onLongConfirm(): InputResult =
+            pressPreviewAt(_uiState.value.previewIndex, holdPress(InputDispatcher.currentConfirmSource), actions)
+
+        override fun onSelect(): InputResult =
+            pressPreviewAt(_uiState.value.previewIndex, GamePress.SELECT, actions)
 
         override fun onBack(): InputResult {
             exitPreview()
@@ -636,7 +605,6 @@ class SearchViewModel @Inject constructor(
         override fun onNextSection(): InputResult = InputResult.handled(SoundType.SILENT)
         override fun onPrevTrigger(): InputResult = InputResult.handled(SoundType.SILENT)
         override fun onNextTrigger(): InputResult = InputResult.handled(SoundType.SILENT)
-        override fun onSelect(): InputResult = InputResult.handled(SoundType.SILENT)
     }
 
     /**
@@ -644,7 +612,7 @@ class SearchViewModel @Inject constructor(
      * sits over the keyboard's own handler and claims every button. Back returns focus to the
      * keyboard.
      */
-    fun createDualScreenInputHandler(onGameSelect: (Long) -> Unit): InputHandler = object : InputHandler {
+    fun createDualScreenInputHandler(actions: SearchGameActions): InputHandler = object : InputHandler {
         override fun onUp(): InputResult = moveAboveKeyboard(FocusMove.UP)
         override fun onDown(): InputResult = moveAboveKeyboard(FocusMove.DOWN)
         override fun onLeft(): InputResult = moveAboveKeyboard(FocusMove.LEFT)
@@ -652,8 +620,21 @@ class SearchViewModel @Inject constructor(
 
         override fun onConfirm(): InputResult {
             val state = _uiState.value
-            if (state.historyFocused) selectHistoryAt(state.historyIndex) else openCoverAt(state.previewIndex, onGameSelect)
-            return InputResult.HANDLED
+            if (state.historyFocused) {
+                selectHistoryAt(state.historyIndex)
+                return InputResult.HANDLED
+            }
+            return pressCoverAt(state.previewIndex, GamePress.CONFIRM, actions)
+        }
+
+        override fun onLongConfirm(): InputResult = pressFocusedCover(holdPress(InputDispatcher.currentConfirmSource))
+
+        override fun onSelect(): InputResult = pressFocusedCover(GamePress.SELECT)
+
+        private fun pressFocusedCover(press: GamePress): InputResult {
+            val state = _uiState.value
+            if (state.historyFocused) return InputResult.handled(SoundType.SILENT)
+            return pressCoverAt(state.previewIndex, press, actions)
         }
 
         override fun onBack(): InputResult {
@@ -669,16 +650,14 @@ class SearchViewModel @Inject constructor(
         override fun onSecondaryAction(): InputResult = InputResult.handled(SoundType.SILENT)
         override fun onPrevTrigger(): InputResult = InputResult.handled(SoundType.SILENT)
         override fun onNextTrigger(): InputResult = InputResult.handled(SoundType.SILENT)
-        override fun onSelect(): InputResult = InputResult.handled(SoundType.SILENT)
     }
 
-    fun openAt(
-        index: Int,
-        onGameSelect: (Long) -> Unit,
-        onMediaSelect: (String) -> Unit
-    ) {
+    /**
+     * Moves focus to stop [index] of the screen and runs [press] on it, as a tap does.
+     */
+    fun pressAt(index: Int, press: GamePress, actions: SearchGameActions) {
         _uiState.update { it.copy(focusedIndex = index, showKeyboard = false, previewFocused = false) }
-        activate(index, onGameSelect, onMediaSelect)
+        activate(index, press, actions)
     }
 
     companion object {
@@ -687,11 +666,6 @@ class SearchViewModel @Inject constructor(
         const val PREVIEW_LIMIT = 12
         private const val RECENT_GAMES_LIMIT = 20
         private const val DEBOUNCE_MS = 300L
-
-        /**
-         * How many of each kind a search answers with. The cap is per kind rather than shared so a
-         * library of thousands of games cannot spend the whole answer before media is reached.
-         */
-        private const val RESULTS_PER_KIND = 40
+        private const val RESULTS_LIMIT = 40
     }
 }

@@ -1,10 +1,13 @@
 package com.nendo.argosy.ui.components.recap
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -19,6 +22,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
@@ -72,21 +76,41 @@ internal fun unlockFactLine(unlock: SessionUnlock): AnnotatedString {
 }
 
 @Composable
-internal fun RecapTopUnlockRow(unlock: SessionUnlock, modifier: Modifier = Modifier) {
+internal fun RecapRowSurface(
+    modifier: Modifier = Modifier,
+    narrow: Boolean = false,
+    content: @Composable RowScope.() -> Unit
+) {
+    val theme = LocalArgosyTheme.current
+    val recap = ComponentDefaults.UnlockRecap
+    val inset = if (narrow) recap.rowPaddingNarrowDp.dp else recap.rowPaddingDp.dp
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = recap.rowMinHeightDp.dp)
+            .background(
+                theme.textPrimary.copy(alpha = ComponentDefaults.RowFrame.restFillAlpha),
+                RoundedCornerShape(Dimens.radiusControl)
+            )
+            .padding(horizontal = inset, vertical = Dimens.spacingXs),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(inset),
+        content = content
+    )
+}
+
+@Composable
+internal fun RecapTopUnlockRow(unlock: SessionUnlock, modifier: Modifier = Modifier, narrow: Boolean = false) {
     val theme = LocalArgosyTheme.current
     val type = LocalArgosyType.current
-    val shape = RoundedCornerShape(Dimens.radiusSmall)
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
-    ) {
+    val shape = RoundedCornerShape(ComponentDefaults.UnlockRecap.rowBadgeRadiusDp.dp)
+    RecapRowSurface(modifier = modifier, narrow = narrow) {
         AsyncImage(
             model = unlock.badgePath,
             contentDescription = null,
             contentScale = ContentScale.Fit,
             modifier = Modifier
-                .size(ComponentDefaults.UnlockRecap.shortTileSizeDp.dp)
+                .size(ComponentDefaults.UnlockRecap.rowBadgeSizeDp.dp)
                 .border(Dimens.borderMedium, unlock.recapTierColor, shape)
                 .padding(Dimens.borderMedium)
                 .clip(shape)
@@ -94,7 +118,7 @@ internal fun RecapTopUnlockRow(unlock: SessionUnlock, modifier: Modifier = Modif
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = unlock.title.orEmpty(),
-                style = type.row,
+                style = type.row.copy(fontWeight = FontWeight.SemiBold),
                 color = theme.textPrimary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -103,7 +127,7 @@ internal fun RecapTopUnlockRow(unlock: SessionUnlock, modifier: Modifier = Modif
                 Text(
                     text = game,
                     style = type.caption,
-                    color = theme.textSecondary,
+                    color = theme.textFaint,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )

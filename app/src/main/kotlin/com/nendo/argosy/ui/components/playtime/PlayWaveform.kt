@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -24,9 +23,11 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 
 private const val HOURS = 24
@@ -101,14 +102,15 @@ fun PlayWaveform(
     selectedWeekday: Int?,
     selectedHour: Int?,
     onCellTap: (weekday: Int, hour: Int) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    rowHeight: Dp = ComponentDefaults.PlayTimeChart.waveRowHeight.dp,
+    labelWidth: Dp = ComponentDefaults.PlayTimeChart.waveLabelWidth.dp
 ) {
     val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     val density = LocalDensity.current
-    val accent = MaterialTheme.colorScheme.primary
-    val rowHeight = ComponentDefaults.PlayTimeChart.waveRowHeight.dp
+    val accent = theme.accent
     val rowGap = ComponentDefaults.PlayTimeChart.waveRowGap.dp
-    val labelWidth = ComponentDefaults.PlayTimeChart.waveLabelWidth.dp
     val minAmplitude = ComponentDefaults.PlayTimeChart.waveMinAmplitude.dp
     val restAlpha = ComponentDefaults.PlayTimeChart.waveRestAlpha
     val markerWidth = Dimens.borderThin
@@ -121,8 +123,8 @@ fun PlayWaveform(
                     Box(modifier = Modifier.height(rowHeight), contentAlignment = Alignment.CenterStart) {
                         Text(
                             text = label,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = if (index == selectedWeekday) theme.textPrimary else theme.textFaint,
+                            style = type.caption,
+                            color = if (index == selectedWeekday) theme.textPrimary else theme.textSecondary,
                             maxLines = 1
                         )
                     }
@@ -197,7 +199,7 @@ fun PlayWaveform(
                         Box(modifier = Modifier.height(rowHeight), contentAlignment = Alignment.Center) {
                             Text(
                                 text = peakLabel,
-                                style = MaterialTheme.typography.labelSmall,
+                                style = type.caption,
                                 color = theme.textPrimary,
                                 maxLines = 1
                             )
@@ -211,7 +213,7 @@ fun PlayWaveform(
             hourLabels.forEach { label ->
                 Text(
                     text = label,
-                    style = MaterialTheme.typography.labelSmall,
+                    style = type.fact,
                     color = theme.textFaint,
                     maxLines = 1,
                     textAlign = TextAlign.Start,
@@ -221,6 +223,13 @@ fun PlayWaveform(
         }
     }
 }
+
+/**
+ * The height of one weekday row when seven rows separated by [gap] share [height], held between
+ * [min] and [max].
+ */
+fun waveRowHeightFit(height: Float, gap: Float, min: Float, max: Float): Float =
+    ((height + gap) / DAYS - gap).coerceIn(min, max)
 
 fun waveformPeak(weekHourMs: List<List<Long>>): Pair<Int, Int>? {
     var best: Pair<Int, Int>? = null

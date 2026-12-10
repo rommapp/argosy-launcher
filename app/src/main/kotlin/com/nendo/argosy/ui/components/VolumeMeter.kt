@@ -256,8 +256,8 @@ private fun MeterCanvas(
     val height = ComponentDefaults.VolumeMeter.height.dp
     val radius = ComponentDefaults.VolumeMeter.radius.dp
     val gap = ComponentDefaults.VolumeMeter.segmentGap.dp
-    val tickWidth = Dimens.borderThin
-    val tickColor = LocalArgosyTheme.current.textPrimary.copy(alpha = ComponentDefaults.StorageScale.tickAlpha)
+    val tickWidth = Dimens.borderMedium
+    val tickColor = LocalArgosyTheme.current.surfaceBase
     Canvas(modifier = modifier.fillMaxWidth().height(height)) {
         val corner = CornerRadius(radius.toPx(), radius.toPx())
         drawRoundRect(color = trackColor, cornerRadius = corner)

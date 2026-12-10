@@ -64,7 +64,8 @@ fun InGameStatusHud(
                 .padding(Dimens.spacingSm)
                 .clip(RoundedCornerShape(Dimens.radiusSmall))
                 .background(
-                    MaterialTheme.colorScheme.surface.copy(alpha = HUD_BACKGROUND_ALPHA)
+                    com.nendo.argosy.ui.theme.LocalArgosyTheme.current.surfaceOverlay
+                        .copy(alpha = HUD_BACKGROUND_ALPHA)
                 )
                 .padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingXs),
             verticalAlignment = Alignment.CenterVertically,
@@ -86,7 +87,7 @@ private fun BatteryReadout(level: Int, isCharging: Boolean) {
     val color = when {
         isCharging -> ColorTokens.Domain.Battery.charging
         level <= BatteryThresholds.LOW_PERCENT -> ColorTokens.Domain.Battery.low
-        else -> MaterialTheme.colorScheme.onSurface.copy(alpha = HUD_TEXT_ALPHA)
+        else -> com.nendo.argosy.ui.theme.LocalArgosyTheme.current.textSecondary
     }
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -100,7 +101,7 @@ private fun BatteryReadout(level: Int, isCharging: Boolean) {
         )
         Text(
             text = "$level%",
-            style = MaterialTheme.typography.labelSmall,
+            style = LocalArgosyType.current.caption,
             color = color
         )
     }
@@ -111,10 +112,10 @@ private fun HudText(text: String, monospace: Boolean = false) {
     Text(
         text = text,
         style = if (monospace) {
-            MaterialTheme.typography.labelSmall.copy(fontFamily = LocalArgosyType.current.fact.fontFamily)
+            LocalArgosyType.current.caption.copy(fontFamily = LocalArgosyType.current.fact.fontFamily)
         } else {
-            MaterialTheme.typography.labelSmall
+            LocalArgosyType.current.caption
         },
-        color = MaterialTheme.colorScheme.onSurface.copy(alpha = HUD_TEXT_ALPHA)
+        color = com.nendo.argosy.ui.theme.LocalArgosyTheme.current.textSecondary
     )
 }

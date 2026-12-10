@@ -189,6 +189,91 @@ class SyncMonitorViewModel @Inject constructor(
         platformSyncQueue.enqueuePlatform(row.platformId, row.name)
     }
 
+    /**
+     * Tells the screen's input whether a detail pane sits beside the list. Without one, Confirm
+     * on a row opens the platform's detail over the list.
+     */
+    fun setPaneVisible(visible: Boolean) {
+        _uiState.update { state ->
+            if (state.paneVisible == visible) state
+            else state.copy(paneVisible = visible, detailPlatformId = state.detailPlatformId.takeUnless { visible })
+        }
+    }
+
+    fun openDetail() {
+        _uiState.update { state ->
+            val row = state.focusedRow
+            if (row == null || state.isHeaderFocused || state.paneVisible) state
+            else state.copy(detailPlatformId = row.platformId, detailFocus = SyncDetailButton.ACT)
+        }
+    }
+
+    fun closeDetail() {
+        _uiState.update { it.copy(detailPlatformId = null) }
+    }
+
+    fun focusDetailButton(button: SyncDetailButton) {
+        _uiState.update { it.copy(detailFocus = button) }
+    }
+
+    /**
+     * Runs the open detail's action on its platform and closes the detail. Returns false, and
+     * leaves the detail open, when the platform cannot be synced now.
+     */
+    fun actOnDetailRow(): Boolean {
+        val state = _uiState.value
+        val row = state.detailRow ?: return false
+        if (!state.canActOn(row)) return false
+        focusRow(state.rows.indexOf(row))
+        activateFocusedRow()
+        closeDetail()
+        return true
+    }
+
+    val detailInputHandler: InputHandler = object : InputHandler {
+        private fun moveButton(delta: Int): InputResult {
+            val current = _uiState.value.detailFocus
+            val next = stepSyncDetailButton(current, delta)
+            if (next == current) return InputResult.handled(SoundType.BOUNDARY)
+            focusDetailButton(next)
+            return InputResult.HANDLED
+        }
+
+        override fun onLeft(): InputResult = moveButton(-1)
+
+        override fun onRight(): InputResult = moveButton(1)
+
+        override fun onConfirm(): InputResult {
+            val state = _uiState.value
+            val offersAction = state.detailRow?.let(::syncMonitorRowOffersAction) == true
+            if (state.detailFocus == SyncDetailButton.CLOSE || !offersAction) {
+                closeDetail()
+                return InputResult.handled(SoundType.CLOSE_MODAL)
+            }
+            return if (actOnDetailRow()) InputResult.HANDLED else InputResult.handled(SoundType.BOUNDARY)
+        }
+
+        override fun onBack(): InputResult {
+            closeDetail()
+            return InputResult.handled(SoundType.CLOSE_MODAL)
+        }
+
+        override fun onUp(): InputResult = InputResult.HANDLED
+        override fun onDown(): InputResult = InputResult.HANDLED
+        override fun onMenu(): InputResult = InputResult.HANDLED
+        override fun onSecondaryAction(): InputResult = InputResult.HANDLED
+        override fun onContextMenu(): InputResult = InputResult.HANDLED
+        override fun onPrevSection(): InputResult = InputResult.HANDLED
+        override fun onNextSection(): InputResult = InputResult.HANDLED
+        override fun onPrevTrigger(): InputResult = InputResult.HANDLED
+        override fun onNextTrigger(): InputResult = InputResult.HANDLED
+        override fun onSelect(): InputResult = InputResult.HANDLED
+        override fun onLeftStickClick(): InputResult = InputResult.HANDLED
+        override fun onRightStickClick(): InputResult = InputResult.HANDLED
+        override fun onLongConfirm(): InputResult = InputResult.handled(SoundType.SILENT)
+        override fun onLongSelect(): InputResult = InputResult.HANDLED
+    }
+
     fun createInputHandler(onBack: () -> Unit): InputHandler = object : InputHandler {
         override fun onUp(): InputResult =
             if (moveFocus(-1)) InputResult.HANDLED else InputResult.handled(SoundType.BOUNDARY)
@@ -204,6 +289,10 @@ class SyncMonitorViewModel @Inject constructor(
                 return InputResult.HANDLED
             }
             val row = state.focusedRow ?: return InputResult.UNHANDLED
+            if (!state.paneVisible) {
+                openDetail()
+                return InputResult.HANDLED
+            }
             if (!row.syncEnabled || state.canSyncFocused) {
                 activateFocusedRow()
                 return InputResult.HANDLED

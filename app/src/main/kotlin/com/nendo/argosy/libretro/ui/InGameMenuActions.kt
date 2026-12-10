@@ -35,6 +35,9 @@ internal fun inGameOpensSection(action: InGameMenuAction): Boolean =
 internal fun inGameRailShows(action: InGameMenuAction): Boolean =
     action == InGameMenuAction.Resume || inGameOpensSection(action)
 
+internal fun inGameSitsApart(action: InGameMenuAction): Boolean =
+    action == InGameMenuAction.Reset || action == InGameMenuAction.Quit
+
 val InGameMenuAction.icon: ImageVector
     get() = when (this) {
         InGameMenuAction.SwapDisc -> Icons.Filled.Album

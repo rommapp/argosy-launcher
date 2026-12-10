@@ -2033,11 +2033,6 @@ class HomeViewModel @Inject constructor(
             )
             add(
                 com.nendo.argosy.ui.components.AppMenuRow.Action(
-                    com.nendo.argosy.ui.components.AppContextMenuItem.TOGGLE_VISIBILITY
-                )
-            )
-            add(
-                com.nendo.argosy.ui.components.AppMenuRow.Action(
                     com.nendo.argosy.ui.components.AppContextMenuItem.UNINSTALL
                 )
             )
@@ -2053,11 +2048,10 @@ class HomeViewModel @Inject constructor(
         }
         viewModelScope.launch {
             val pinned = appShortcutActions.isPinned(packageName)
-            val hidden = appShortcutActions.isHidden(packageName)
             _uiState.update { state ->
                 state.appBarMenu
                     ?.takeIf { it.packageName == packageName }
-                    ?.let { state.copy(appBarMenu = it.copy(isPinned = pinned, isHidden = hidden)) }
+                    ?.let { state.copy(appBarMenu = it.copy(isPinned = pinned)) }
                     ?: state
             }
         }
@@ -2082,8 +2076,6 @@ class HomeViewModel @Inject constructor(
                 com.nendo.argosy.ui.components.AppContextMenuItem.REORDER -> startDockReorder(packageName)
                 com.nendo.argosy.ui.components.AppContextMenuItem.TOGGLE_SECONDARY_HOME ->
                     viewModelScope.launch { appShortcutActions.togglePinned(packageName) }
-                com.nendo.argosy.ui.components.AppContextMenuItem.TOGGLE_VISIBILITY ->
-                    viewModelScope.launch { appShortcutActions.toggleHidden(packageName) }
                 com.nendo.argosy.ui.components.AppContextMenuItem.UNINSTALL ->
                     viewModelScope.launch {
                         _events.emit(

@@ -210,20 +210,16 @@ object ComponentDefaults {
 
     object StorageScale {
         const val minFillRatio = 0.04f
-        const val tickAlpha = 0.45f
-        const val platformValueWidth = 132
-        const val listPaneRatio = 0.42f
+        const val listPaneRatio = 0.43f
+        const val listCoverWidth = 38
+        const val listCoverHeight = 52
         const val splitMinWidth = 720
     }
 
-    object RecapRank {
-        const val firstAlpha = 1f
-        const val secondAlpha = 0.7f
-        const val thirdAlpha = 0.45f
-    }
-
     object CategoryTile {
-        const val minHeight = 52
+        const val minHeight = 68
+        const val chipSize = 40
+        const val swatchSize = 14
     }
 
     object PlayTimeChart {
@@ -237,6 +233,7 @@ object ComponentDefaults {
         const val waveRestAlpha = 0.55f
         const val waveEdgeAlpha = 0.6f
         const val calendarCell = 18
+        const val calendarCellMax = 37
         const val calendarLabelWidth = 30
         const val calendarLevels = 4
         const val calendarEmptyAlpha = 0.35f
@@ -251,12 +248,43 @@ object ComponentDefaults {
         const val mosaicFallbackAlpha = 0.25f
         const val mosaicCollageAlpha = 0.7f
         const val mosaicCollageCell = 40
-        const val listCoverWidth = 34
+        const val mosaicGap = 6
+        const val mosaicTileRadius = 8
+        const val mosaicFactsWidth = 170
+        const val mosaicCaptionTop = 48
+        const val mosaicCaptionPadding = 10
+        const val mosaicCaptionFloorAlpha = 0.92f
+        const val listCoverWidth = 38
+        const val listCoverHeight = 52
+        const val listRowHeight = 88
+        const val listBarHeight = 6
+        const val listBarInset = 6
+        const val listBarMinFillRatio = 0.02f
+        const val listFootHeight = 44
         const val legendSwatch = 10
         const val legendRowsPerColumn = 3
+        const val legendGap = 22
         const val factsColumns = 3
         const val factsTrimRatio = 0.1f
-        const val legendShareWidth = 44
+        const val factGap = 48
+        const val legendShareWidth = 48
+        const val figureFoot = 44
+        const val figureMinHeight = 300
+        const val figurePaddingHorizontal = 20
+        const val figurePaddingVertical = 18
+        const val figurePaddingNarrow = 16
+        const val figureGap = 18
+        const val figureEngagedFillAlpha = 0.06f
+        const val waveRowHeightMax = 40
+        const val waveLabelWidthWide = 44
+        const val calendarGap = 4
+        const val calendarLabelWidthWide = 36
+        const val calendarLabelWidthNarrow = 32
+        const val shareBandHeight = 16
+        const val shareBandGap = 2
+        const val shareRowHeight = 38
+        const val shareRowGap = 12
+        const val shareValueWidth = 96
     }
 
     object HoldButton {
@@ -994,8 +1022,21 @@ object ComponentDefaults {
 
     object UnlockRecap {
         const val cardMaxWidthDp = 520
-        const val monthlyCardMaxWidthDp = 640
+        const val monthlyCardMaxWidthDp = 1224
+        const val monthlyCardMarginDp = 28
+        const val monthlyCardPaddingVerticalDp = 28
         const val monthlyStackWidthDp = 560
+        const val monthlyNumbersTopDp = 46
+        const val monthlyCalendarColumnDp = 304
+        const val monthlyCalendarColumnNarrowDp = 248
+        const val monthlyTopGamesNarrowShareRatio = 0.46f
+        const val monthlyPartGapDp = 22
+        const val largeTileSizeDp = 96
+        const val largeRowHeightDp = 120
+        const val rowPaddingDp = 14
+        const val rowPaddingNarrowDp = 12
+        const val rowGapDp = 6
+        const val rowBadgeRadiusDp = 8
         const val shortHeightDp = 400
         const val rowHeightDp = 104
         const val shortRowHeightDp = 88
@@ -1020,9 +1061,13 @@ object ComponentDefaults {
         const val revealVisibleFraction = 0.6f
         const val favoriteCoverWidthDp = 64
         const val favoriteCoverHeightDp = 88
+        const val rowCoverWidthDp = 34
+        const val rowCoverHeightDp = 48
+        const val rowBadgeSizeDp = 40
+        const val rowMinHeightDp = 60
         const val calendarCellMinDp = 20
         const val calendarCellMaxDp = 24
-        const val calendarGapDp = 3
+        const val calendarGapDp = 4
         const val calendarRingInsetDp = 4
         const val calendarEmptyFillAlpha = 0.1f
         const val calendarOutsideFillAlpha = 0.035f
@@ -1049,6 +1094,12 @@ object ComponentDefaults {
     object AlphabetRail {
         const val widthDp = 40
         const val backgroundAlpha = 0.8f
+    }
+
+    object CheckIn {
+        const val columns = 3
+        const val cardHeightDp = 176
+        const val coverWidthDp = 78
     }
 
     object AppsGrid {
@@ -1275,6 +1326,7 @@ object ComponentDefaults {
         const val panelSaturation = 1.2f
         const val dimAlpha = 0.5f
         const val dimOverModalAlpha = 0.35f
+        const val liveDimAlpha = 0.25f
         const val focusFillAlpha = 0.24f
         const val dangerFocusFillAlpha = 0.2f
         const val drawerMaxWidthRatio = 0.4f
@@ -1426,6 +1478,16 @@ object ComponentDefaults {
         const val horizontalRowsMedium = 3
         const val horizontalRowsSmall = 4
         const val homeArtScrimAlpha = 0.8f
+        const val tilePlatformHeightDp = 18
+        const val paneCoverWidthDp = 120
+        const val paneCoverGapDp = 18
+    }
+
+    object GameSearch {
+        const val columns = 5
+        const val fieldGapDp = 6
+        const val recentChipMaxWidthDp = 240
+        const val recentChipGapDp = 6
     }
 
     object LibraryLanding {
@@ -1471,14 +1533,62 @@ object ComponentDefaults {
     }
 
     object CollectionShelf {
-        const val openHeightDp = 236
-        const val closedHeightDp = 64
-        const val openCoverHeightDp = 160
-        const val closedCoverAlpha = 0.35f
-        const val closedCoverWidthRatio = 2f
-        const val gapDp = 8
+        const val closedHeightDp = 84
+        const val closedCoverWidthDp = 96
+        const val closedCoverGapDp = 3
+        const val closedCoverAlpha = 0.62f
+        const val labelWidthDp = 440
+        const val labelScrimSolidRatio = 0.45f
+        const val labelGapDp = 5
+        const val paddingStartDp = 20
+        const val openPaddingTopDp = 14
+        const val openPaddingBottomDp = 16
+        const val openHeadingGapDp = 12
+        const val openFactGapDp = 14
+        const val openCoverHeightDp = 206
+        const val gapDp = 10
         const val coverGapDp = 10
         const val maxCovers = 12
+        const val newBorderAlpha = 0.14f
+        const val newDashDp = 4
+        const val newIconGapDp = 14
+        const val stripTopDp = 16
+        const val tabHeightDp = 38
+        const val tabPaddingDp = 14
+        const val tabGapDp = 4
+        const val tabCountGapDp = 8
+        const val shelvesTopDp = 18
+        const val jumpListStartDp = 34
+        const val jumpListWidthDp = 30
+        const val jumpListGapDp = 16
+        const val jumpListMinShelves = 20
+    }
+
+    object ShaderChain {
+        const val insetHorizontalDp = 40
+        const val insetHorizontalNarrowDp = 28
+        const val insetTopDp = 26
+        const val insetTopNarrowDp = 22
+        const val gapDp = 16
+        const val gapNarrowDp = 14
+        const val headerHeightDp = 40
+        const val tabHeightDp = 40
+        const val tabGapDp = 10
+        const val tabGapNarrowDp = 8
+        const val tabLabelGapDp = 10
+        const val tabMinWidthDp = 150
+        const val emptyTabWidthDp = 292
+        const val bodyGapDp = 20
+        const val previewWidthRatio = 0.58f
+        const val panePaddingDp = 8
+        const val paneFillAlpha = 0.05f
+        const val paneRestAlpha = 0.8f
+        const val rowHeightDp = 44
+        const val groupHeaderHeightDp = 26
+        const val groupHeaderGapDp = 8
+        const val drawerWidthDp = 340
+        const val footerHeightDp = 44
+        const val optionsWidthDp = 360
     }
 
     object SettingsFrame {

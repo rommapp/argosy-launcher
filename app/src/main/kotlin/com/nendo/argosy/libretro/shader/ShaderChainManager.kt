@@ -8,8 +8,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import com.nendo.argosy.R
-import com.nendo.argosy.ui.components.ListReorder
-import com.nendo.argosy.ui.components.ReorderStep
 import com.nendo.argosy.ui.components.TEXT_ENTRY_CANCEL_BUTTON
 import com.nendo.argosy.ui.components.TextEntryRow
 import com.nendo.argosy.ui.input.InputHandler
@@ -23,6 +21,15 @@ import com.nendo.argosy.ui.screens.settings.ShaderSourceEntryState
 import com.nendo.argosy.ui.screens.settings.ShaderSourceRemovalState
 import com.nendo.argosy.ui.screens.settings.ShaderStackEntry
 import com.nendo.argosy.ui.screens.settings.ShaderStackState
+import com.nendo.argosy.ui.screens.settings.ShaderTabOption
+import com.nendo.argosy.ui.screens.settings.isAddTabFocused
+import com.nendo.argosy.ui.screens.settings.shaderTabOptionEnabled
+import com.nendo.argosy.ui.screens.settings.shaderTabOptionOpeningFocus
+import com.nendo.argosy.ui.screens.settings.shaderTabOptionStep
+import com.nendo.argosy.ui.screens.settings.shaderTabStep
+import com.nendo.argosy.ui.screens.settings.swappedOrNull
+import com.nendo.argosy.ui.screens.settings.tabFocusIndex
+import com.nendo.argosy.ui.screens.settings.valuesFocused
 import com.swordfish.libretrodroid.ShaderConfig
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -79,6 +86,8 @@ class ShaderChainManager(
 
     val pickerInputHandler: InputHandler = ShaderPickerInputHandler(this)
 
+    val chainInputHandler: InputHandler = ShaderChainInputHandler(this)
+
     fun getShaderRegistry(): ShaderRegistry = shaderRegistry
 
     fun loadChain(chainJson: String) {
@@ -100,7 +109,9 @@ class ShaderChainManager(
             entries = entries,
             selectedIndex = 0,
             paramFocusIndex = 0,
-            reorder = null
+            addTabFocused = false,
+            inValues = false,
+            optionsFocusIndex = null
         )
         loadParamsForSelectedShader()
         syncPreInstalls()
@@ -122,7 +133,9 @@ class ShaderChainManager(
             entries = newEntries,
             selectedIndex = newEntries.size - 1,
             paramFocusIndex = 0,
-            showShaderPicker = false
+            showShaderPicker = false,
+            addTabFocused = false,
+            inValues = false
         )
         loadParamsForSelectedShader()
         notifyChainChanged()
@@ -130,7 +143,7 @@ class ShaderChainManager(
     }
 
     fun removeShaderFromStack() {
-        if (shaderStack.entries.isEmpty()) return
+        if (shaderStack.selectedEntry == null) return
         val newEntries = shaderStack.entries.toMutableList().apply {
             removeAt(shaderStack.selectedIndex)
         }
@@ -139,85 +152,154 @@ class ShaderChainManager(
         shaderStack = shaderStack.copy(
             entries = newEntries,
             selectedIndex = newIndex,
-            paramFocusIndex = 0
+            paramFocusIndex = 0,
+            addTabFocused = newEntries.isEmpty(),
+            inValues = false,
+            optionsFocusIndex = null
         )
         loadParamsForSelectedShader()
         notifyChainChanged()
         renderPreview()
     }
 
-    fun liftShader() {
-        if (shaderStack.isReordering) return
-        val reorder = ListReorder.lift(shaderStack.entries, shaderStack.selectedIndex) ?: return
-        shaderStack = shaderStack.copy(reorder = reorder)
-    }
-
-    fun moveHeldShader(delta: Int): Boolean {
-        val reorder = shaderStack.reorder ?: return false
-        return applyShaderStep(reorder.moveBy(shaderStack.entries, delta))
-    }
-
-    fun moveHeldShaderTo(index: Int): Boolean {
-        val reorder = shaderStack.reorder ?: return false
-        return applyShaderStep(reorder.moveTo(shaderStack.entries, index))
-    }
-
-    fun dropShader() {
-        val reorder = shaderStack.reorder ?: return
-        val changed = reorder.changedOrder(shaderStack.entries) != null
-        shaderStack = shaderStack.copy(reorder = null)
-        if (changed) notifyChainChanged()
-    }
-
-    fun cancelShaderLift() {
-        val reorder = shaderStack.reorder ?: return
-        val changed = reorder.changedOrder(shaderStack.entries) != null
-        shaderStack = shaderStack.copy(
-            entries = reorder.backup,
-            selectedIndex = reorder.originIndex,
-            reorder = null
-        )
-        if (changed) debouncedRenderPreview()
-    }
-
-    private fun applyShaderStep(step: ReorderStep<ShaderStackEntry>): Boolean {
-        if (!step.moved) return false
-        shaderStack = shaderStack.copy(
-            entries = step.items,
-            selectedIndex = step.reorder.heldIndex,
-            reorder = step.reorder
-        )
+    /**
+     * Shifts the selected shader [delta] places along the chain and keeps it selected. False at
+     * either end of the chain and while the Add Shader tab holds focus.
+     */
+    fun moveSelectedShader(delta: Int): Boolean {
+        if (shaderStack.isAddTabFocused) return false
+        val from = shaderStack.selectedIndex
+        val moved = shaderStack.entries.swappedOrNull(from, from + delta) ?: return false
+        shaderStack = shaderStack.copy(entries = moved, selectedIndex = from + delta)
+        notifyChainChanged()
         debouncedRenderPreview()
         return true
     }
 
-    fun selectShaderInStack(index: Int) {
-        if (index < 0 || index >= shaderStack.entries.size) return
-        if (index == shaderStack.selectedIndex) return
+    /**
+     * Puts the tab focus on tab [index], where the Add Shader tab follows the last shader, and
+     * leaves the values and the catalogue.
+     */
+    fun focusTab(index: Int) {
+        val entries = shaderStack.entries
+        if (index !in 0..entries.size) return
+        val wasPickerOpen = shaderStack.showShaderPicker
+        if (wasPickerOpen) dismissShaderPicker()
+        if (index == entries.size) {
+            shaderStack = shaderStack.copy(addTabFocused = true, inValues = false)
+            return
+        }
+        val changed = index != shaderStack.selectedIndex
         shaderStack = shaderStack.copy(
             selectedIndex = index,
-            paramFocusIndex = 0
+            paramFocusIndex = if (changed) 0 else shaderStack.paramFocusIndex,
+            addTabFocused = false
         )
-        loadParamsForSelectedShader()
+        if (changed) loadParamsForSelectedShader()
     }
 
-    fun cycleShaderTab(direction: Int) {
-        if (shaderStack.entries.isEmpty()) return
-        val newIndex = (shaderStack.selectedIndex + direction).let {
-            when {
-                it < 0 -> shaderStack.entries.size - 1
-                it >= shaderStack.entries.size -> 0
-                else -> it
+    /**
+     * Moves the tab focus [delta] tabs. False at either end of the row, which does not wrap.
+     */
+    fun moveTabFocus(delta: Int): Boolean {
+        val next = shaderTabStep(shaderStack.tabFocusIndex, delta, shaderStack.entries.size) ?: return false
+        focusTab(next)
+        return true
+    }
+
+    /**
+     * Confirm on the focused tab: the catalogue for the Add Shader tab, the values for a shader
+     * that has any. False when the shader has no values to enter.
+     */
+    fun enterFocusedTab(): Boolean {
+        if (shaderStack.isAddTabFocused) {
+            showShaderPicker()
+            return true
+        }
+        if (shaderStack.selectedShaderParams.isEmpty()) return false
+        shaderStack = shaderStack.copy(inValues = true)
+        return true
+    }
+
+    fun leaveValues() {
+        shaderStack = shaderStack.copy(inValues = false)
+    }
+
+    /**
+     * Back, one level at a time: the catalogue, then the Options menu, then the values. False
+     * when focus already sits on the tabs and the host leaves the screen.
+     */
+    fun back(): Boolean {
+        when {
+            shaderStack.showShaderPicker -> navigateBackInShaderPicker()
+            shaderStack.optionsFocusIndex != null -> closeTabOptions()
+            shaderStack.valuesFocused -> leaveValues()
+            else -> return false
+        }
+        return true
+    }
+
+    fun openTabOptions(): Boolean {
+        if (shaderStack.isAddTabFocused || shaderStack.showShaderPicker) return false
+        shaderStack = shaderStack.copy(
+            optionsFocusIndex = shaderTabOptionOpeningFocus(shaderStack.selectedIndex, shaderStack.entries.size)
+        )
+        return true
+    }
+
+    fun closeTabOptions() {
+        shaderStack = shaderStack.copy(optionsFocusIndex = null)
+    }
+
+    fun moveTabOptionsFocus(delta: Int): Boolean {
+        val current = shaderStack.optionsFocusIndex ?: return false
+        val next = shaderTabOptionStep(current, delta, shaderStack.selectedIndex, shaderStack.entries.size)
+        shaderStack = shaderStack.copy(optionsFocusIndex = next)
+        return next != current
+    }
+
+    /**
+     * Runs [option] on the selected shader. A move keeps the menu open on the same action while
+     * it can still run; Remove closes it.
+     */
+    fun runTabOption(option: ShaderTabOption): Boolean {
+        if (!shaderTabOptionEnabled(option, shaderStack.selectedIndex, shaderStack.entries.size)) return false
+        when (option) {
+            ShaderTabOption.MOVE_LEFT -> moveSelectedShader(-1)
+            ShaderTabOption.MOVE_RIGHT -> moveSelectedShader(1)
+            ShaderTabOption.REMOVE -> {
+                removeShaderFromStack()
+                return true
             }
         }
-        selectShaderInStack(newIndex)
+        val index = shaderStack.selectedIndex
+        val size = shaderStack.entries.size
+        if (shaderStack.optionsFocusIndex != null && !shaderTabOptionEnabled(option, index, size)) {
+            shaderStack = shaderStack.copy(optionsFocusIndex = shaderTabOptionOpeningFocus(index, size))
+        }
+        return true
     }
 
-    fun moveShaderParamFocus(delta: Int) {
-        if (shaderStack.selectedShaderParams.isEmpty()) return
+    fun confirmTabOption(): Boolean {
+        val option = shaderStack.optionsFocusIndex?.let(ShaderTabOption.entries::getOrNull) ?: return false
+        return runTabOption(option)
+    }
+
+    fun moveShaderParamFocus(delta: Int): Boolean {
+        if (shaderStack.selectedShaderParams.isEmpty()) return false
         val newIndex = (shaderStack.paramFocusIndex + delta)
             .coerceIn(0, shaderStack.maxParamFocusIndex)
+        if (newIndex == shaderStack.paramFocusIndex) return false
         shaderStack = shaderStack.copy(paramFocusIndex = newIndex)
+        return true
+    }
+
+    /**
+     * Touch on a value row: focus moves to value [index] and into the values.
+     */
+    fun focusShaderParam(index: Int) {
+        if (index !in shaderStack.selectedShaderParams.indices) return
+        shaderStack = shaderStack.copy(paramFocusIndex = index, inValues = true)
     }
 
     fun adjustShaderParam(direction: Int) {
@@ -264,9 +346,13 @@ class ShaderChainManager(
             shaderPickerCategory = null,
             shaderPickerCategoryFocusIndex = 0,
             failedShaderId = null,
-            importError = null
+            importError = null,
+            addTabFocused = true,
+            inValues = false,
+            optionsFocusIndex = null
         )
         refreshPickerSources()
+        debouncedRenderPreview()
     }
 
     fun dismissShaderPicker() {
@@ -277,6 +363,7 @@ class ShaderChainManager(
             sourceRemoval = null,
             showImportBrowser = false
         )
+        debouncedRenderPreview()
     }
 
     /**
@@ -293,10 +380,13 @@ class ShaderChainManager(
             shaderPickerFocusIndex = shaderStack.shaderPickerCategoryFocusIndex,
             failedShaderId = null
         )
+        debouncedRenderPreview()
     }
 
     fun setShaderPickerFocusIndex(index: Int) {
+        if (index == shaderStack.shaderPickerFocusIndex) return
         shaderStack = shaderStack.copy(shaderPickerFocusIndex = index)
+        debouncedRenderPreview()
     }
 
     /**
@@ -354,7 +444,7 @@ class ShaderChainManager(
             .coerceAtLeast(0)
         val newIndex = (shaderStack.shaderPickerFocusIndex + delta)
             .coerceIn(0, maxIndex)
-        shaderStack = shaderStack.copy(shaderPickerFocusIndex = newIndex)
+        setShaderPickerFocusIndex(newIndex)
     }
 
     fun jumpShaderPickerSection(direction: Int) {
@@ -367,7 +457,16 @@ class ShaderChainManager(
         } else {
             sectionStarts.firstOrNull { it > currentIndex } ?: sectionStarts.last()
         }
-        shaderStack = shaderStack.copy(shaderPickerFocusIndex = targetIndex)
+        setShaderPickerFocusIndex(targetIndex)
+    }
+
+    private fun previewChainConfig(): ShaderChainConfig {
+        val chain = getChainConfig()
+        if (!shaderStack.showShaderPicker) return chain
+        val focused = pickerRows().getOrNull(shaderStack.shaderPickerFocusIndex) as? ShaderPickerRow.Shader
+            ?: return chain
+        if (!shaderRegistry.isInstalled(focused.entry)) return chain
+        return chain.copy(entries = chain.entries + ShaderChainConfig.Entry(shaderId = focused.entry.id))
     }
 
     fun confirmShaderPickerSelection() {
@@ -397,8 +496,8 @@ class ShaderChainManager(
 
     fun renderPreview() {
         previewJob?.cancel()
+        val chain = previewChainConfig()
         previewJob = scope.launch(Dispatchers.Default) {
-            val chain = getChainConfig()
             val sourceBitmap = previewInputProvider()
             if (sourceBitmap == null) {
                 withContext(Dispatchers.Main) { previewBitmap = null }
@@ -497,12 +596,15 @@ class ShaderChainManager(
             category.isUserSource && category.status == ShaderRemoteStatus.FAILED ->
                 sourceFor(category.sourceKey)?.let { loadSource(it) }
             category.status != ShaderRemoteStatus.READY || category.presetCount == 0 -> Unit
-            else -> shaderStack = shaderStack.copy(
-                shaderPickerCategory = category.key,
-                shaderPickerCategoryFocusIndex = shaderStack.shaderPickerFocusIndex,
-                shaderPickerFocusIndex = 0,
-                failedShaderId = null
-            )
+            else -> {
+                shaderStack = shaderStack.copy(
+                    shaderPickerCategory = category.key,
+                    shaderPickerCategoryFocusIndex = shaderStack.shaderPickerFocusIndex,
+                    shaderPickerFocusIndex = 0,
+                    failedShaderId = null
+                )
+                debouncedRenderPreview()
+            }
         }
     }
 

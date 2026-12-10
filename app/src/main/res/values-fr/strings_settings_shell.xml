@@ -31,6 +31,14 @@
     <!-- ===== ShaderStackSection ===== -->
 
     <string name="settings_shell_shaderstack_tab_label">%1$d. %2$s</string>
+    <string name="settings_shell_shaderstack_title">Custom Shaders</string>
+    <string name="settings_shell_shaderstack_scope_global">Global</string>
+    <string name="settings_shell_shaderstack_back_desc">Back</string>
+    <string name="settings_shell_shaderstack_add_tab">Add Shader</string>
+    <string name="settings_shell_shaderstack_option_move_left">Move Left</string>
+    <string name="settings_shell_shaderstack_option_move_right">Move Right</string>
+    <string name="settings_shell_shaderstack_option_remove">Remove</string>
+    <string name="settings_shell_shaderstack_hint_reset">Reset</string>
     <string name="settings_shell_shaderstack_preview_desc">Aperçu du shader</string>
     <string name="settings_shell_shaderstack_no_preview">Aucun aperçu</string>
     <string name="settings_shell_shaderstack_empty">Aucun shader dans la chaîne</string>

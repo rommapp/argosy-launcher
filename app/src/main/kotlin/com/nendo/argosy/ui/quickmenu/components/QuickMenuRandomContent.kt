@@ -64,6 +64,7 @@ import com.nendo.argosy.ui.quickmenu.QuickMenuGameUi
 import com.nendo.argosy.ui.quickmenu.RANDOM_HISTORY_LIMIT
 import com.nendo.argosy.ui.quickmenu.RandomState
 import com.nendo.argosy.ui.quickmenu.RandomStop
+import com.nendo.argosy.ui.screens.home.BAND_FACT_SEPARATOR
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
@@ -211,16 +212,11 @@ private class RandomControls(
         val game = random.current
         val isRunning = game != null && LocalRunningGames.current.isRunning(game.id)
         val primaryAction = randomPrimaryAction(game, isRunning)
-        val isFavorite = game?.isFavorite == true
         Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {
             random.miniRow(touchMode = !showCursor).forEach { stop ->
                 val (icon, labelRes) = when (stop) {
                     RandomStop.PLAY -> primaryAction.icon to primaryAction.buttonLabelRes
                     RandomStop.ROLL -> Icons.Default.Shuffle to R.string.ui_quick_menu_random_action_reroll
-                    RandomStop.DETAILS -> Icons.Default.Info to R.string.ui_quick_menu_random_action_details
-                    RandomStop.FAVORITE ->
-                        if (isFavorite) Icons.Default.Favorite to R.string.ui_quick_menu_random_action_favorited
-                        else Icons.Default.FavoriteBorder to R.string.ui_quick_menu_random_action_favorite
                     RandomStop.HISTORY, RandomStop.PLATFORM, RandomStop.INSTALLED -> return@forEach
                 }
                 key(stop) {
@@ -242,69 +238,28 @@ private class RandomControls(
         val game = random.current
         val isRunning = game != null && LocalRunningGames.current.isRunning(game.id)
         val primaryAction = randomPrimaryAction(game, isRunning)
-        val playLabel = stringResource(primaryAction.buttonLabelRes)
-        val isFavorite = game?.isFavorite == true
-        val favoriteLabel = stringResource(
-            if (isFavorite) R.string.ui_quick_menu_random_action_favorited
-            else R.string.ui_quick_menu_random_action_favorite
-        )
-        val play: @Composable (Modifier) -> Unit = { modifier ->
-            ActionButton(
-                label = playLabel,
-                icon = primaryAction.icon,
-                onClick = { onStop(RandomStop.PLAY) },
-                focused = focused(RandomStop.PLAY),
-                primary = true,
-                enabled = random.isEnabled(RandomStop.PLAY),
-                modifier = modifier
-            )
-        }
-        val secondary: @Composable (Modifier) -> Unit = { modifier ->
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm, Alignment.End)
+        ) {
+            val fill = if (stacked) Modifier.weight(1f) else Modifier
             ActionButton(
                 label = stringResource(R.string.ui_quick_menu_random_action_reroll),
                 icon = Icons.Default.Shuffle,
                 onClick = { onStop(RandomStop.ROLL) },
                 focused = focused(RandomStop.ROLL),
                 enabled = random.isEnabled(RandomStop.ROLL),
-                modifier = modifier
+                modifier = fill
             )
-        }
-        val details: @Composable (Modifier) -> Unit = { modifier ->
             ActionButton(
-                label = stringResource(R.string.ui_quick_menu_random_action_details),
-                icon = Icons.Default.Info,
-                onClick = { onStop(RandomStop.DETAILS) },
-                focused = focused(RandomStop.DETAILS),
-                enabled = random.isEnabled(RandomStop.DETAILS),
-                glyph = InputButton.X.takeIf { showGlyphs },
-                modifier = modifier
+                label = stringResource(primaryAction.buttonLabelRes),
+                icon = primaryAction.icon,
+                onClick = { onStop(RandomStop.PLAY) },
+                focused = focused(RandomStop.PLAY),
+                primary = true,
+                enabled = random.isEnabled(RandomStop.PLAY),
+                modifier = fill
             )
-        }
-        val favorite: @Composable (Modifier) -> Unit = { modifier ->
-            ActionButton(
-                label = favoriteLabel,
-                icon = if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                onClick = { onStop(RandomStop.FAVORITE) },
-                focused = focused(RandomStop.FAVORITE),
-                enabled = random.isEnabled(RandomStop.FAVORITE),
-                glyph = InputButton.Y.takeIf { showGlyphs },
-                modifier = modifier
-            )
-        }
-        if (stacked) {
-            play(Modifier.fillMaxWidth())
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {
-                secondary(Modifier.weight(1f))
-                details(Modifier.weight(1f))
-                favorite(Modifier.weight(1f))
-            }
-        } else {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {
-                play(Modifier.weight(1f))
-                secondary(Modifier.weight(1f))
-                details(Modifier.weight(1f))
-                favorite(Modifier.weight(1f))
-            }
         }
     }
 
@@ -539,10 +494,11 @@ private fun RandomHeading(
 @Composable
 private fun rollMeta(random: RandomState, game: QuickMenuGameUi?, showRoll: Boolean = true): String? {
     if (random.mini) {
-        return game?.let { listOfNotNull(it.platformName, it.year?.toString(), it.genre).joinToString(" | ") }
+        return game?.let { listOfNotNull(it.platformName, it.year?.toString(), it.genre).joinToString(BAND_FACT_SEPARATOR) }
             ?.takeIf { it.isNotEmpty() }
     }
-    val facts = game?.let { listOfNotNull(it.year?.toString(), it.genre).joinToString(" | ") }?.takeIf { it.isNotEmpty() }
+    val facts = game?.let { listOfNotNull(it.year?.toString(), it.genre).joinToString(BAND_FACT_SEPARATOR) }
+        ?.takeIf { it.isNotEmpty() }
     if (!showRoll) return facts
     val roll = if (random.rollCount > 0) stringResource(R.string.ui_quick_menu_random_roll, random.rollNumber) else null
     val pool = random.poolSize?.takeIf { it > 0 }?.let { size ->

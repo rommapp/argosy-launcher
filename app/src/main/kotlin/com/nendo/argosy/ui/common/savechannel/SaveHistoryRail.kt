@@ -32,7 +32,13 @@ fun SaveHistoryNode(
 ) {
     val theme = LocalArgosyTheme.current
     val lineColor = theme.hairlineHigh
-    val nodeColor = if (current) theme.textPrimary else theme.textSecondary
+    val nodeColor = if (current) theme.accent else theme.textFaint
+    val nodeSize = if (current) {
+        DimensionTokens.Layout.saveHistoryNodeCurrent.dp
+    } else {
+        DimensionTokens.Layout.saveHistoryNode.dp
+    }
+    val lineWidth = DimensionTokens.Layout.saveHistoryLine.dp
     Box(
         modifier = modifier
             .width(DimensionTokens.Layout.saveHistoryRailWidth.dp)
@@ -40,8 +46,8 @@ fun SaveHistoryNode(
             .drawBehind {
                 val centerX = size.width / 2f
                 val centerY = size.height / 2f
-                val stroke = Dimens.borderMedium.toPx()
-                val radius = (if (current) Dimens.dotLg else Dimens.dotSm).toPx() / 2f + stroke
+                val stroke = lineWidth.toPx()
+                val radius = nodeSize.toPx() / 2f
                 val overshoot = size.height * 2f
                 if (lines.above) {
                     drawLine(lineColor, Offset(centerX, -overshoot), Offset(centerX, centerY - radius), stroke)

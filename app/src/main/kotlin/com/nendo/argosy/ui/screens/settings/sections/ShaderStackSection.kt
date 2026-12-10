@@ -1,197 +1,589 @@
 package com.nendo.argosy.ui.screens.settings.sections
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
-import com.nendo.argosy.ui.components.FocusedScroll
 import com.nendo.argosy.libretro.shader.ShaderChainManager
 import com.nendo.argosy.libretro.shader.ShaderSource
+import com.nendo.argosy.ui.components.FocusedScroll
+import com.nendo.argosy.ui.components.HintClusterRow
+import com.nendo.argosy.ui.components.InputButton
+import com.nendo.argosy.ui.components.NavBarClearanceSpacer
 import com.nendo.argosy.ui.components.TextEntryModal
+import com.nendo.argosy.ui.components.animateScrollToItemCentered
 import com.nendo.argosy.ui.filebrowser.FileBrowserMode
 import com.nendo.argosy.ui.filebrowser.FileBrowserScreen
 import com.nendo.argosy.ui.filebrowser.FileFilter
 import com.nendo.argosy.ui.primitives.ArgosyConfirmModal
-import com.nendo.argosy.ui.screens.settings.ShaderRemoteStatus
-import com.nendo.argosy.ui.screens.settings.ShaderParamDef
-import com.nendo.argosy.ui.screens.settings.ShaderStackEntry
-import com.nendo.argosy.ui.screens.settings.ShaderStackState
-import com.nendo.argosy.ui.screens.settings.components.LocalSettingsTouchFocus
-import com.nendo.argosy.ui.screens.settings.components.ShaderPickerModal
+import com.nendo.argosy.ui.primitives.ArgosyRow
+import com.nendo.argosy.ui.primitives.FocusIndicators
+import com.nendo.argosy.ui.primitives.OptionItem
+import com.nendo.argosy.ui.primitives.Overlay
+import com.nendo.argosy.ui.primitives.OverlayPanel
+import com.nendo.argosy.ui.primitives.OverlayTier
 import com.nendo.argosy.ui.primitives.StepperControl
-import com.nendo.argosy.ui.primitives.currentTabUnderline
+import com.nendo.argosy.ui.primitives.argosyFocusIndicators
+import com.nendo.argosy.ui.primitives.rowLabelColor
+import com.nendo.argosy.ui.screens.settings.ShaderParamDef
+import com.nendo.argosy.ui.screens.settings.ShaderPickerRow
+import com.nendo.argosy.ui.screens.settings.ShaderRemoteStatus
+import com.nendo.argosy.ui.screens.settings.ShaderStackState
+import com.nendo.argosy.ui.screens.settings.ShaderTabOption
+import com.nendo.argosy.ui.screens.settings.components.LocalSettingsTouchFocus
+import com.nendo.argosy.ui.screens.settings.components.ShaderCatalogue
+import com.nendo.argosy.ui.screens.settings.components.ShaderCatalogueStatus
+import com.nendo.argosy.ui.screens.settings.isAddTabFocused
+import com.nendo.argosy.ui.screens.settings.isOptionsOpen
+import com.nendo.argosy.ui.screens.settings.shaderTabOptionEnabled
+import com.nendo.argosy.ui.screens.settings.tabFocusIndex
+import com.nendo.argosy.ui.screens.settings.valuesFocused
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.LocalUiScale
-import com.nendo.argosy.ui.theme.Motion
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
+import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.util.clickableNoFocus
+import com.nendo.argosy.ui.util.scrollEdgeFade
 
+/**
+ * The custom shader manager: the chain as a tab row, the live preview and the selected shader's
+ * values, with the catalogue in the values column behind the Add Shader tab. [onBack] leaves the
+ * screen from the tab row. [scopeLabel] names what the chain applies to, when the host knows.
+ */
 @Composable
 fun ShaderStackSection(
-    manager: ShaderChainManager
+    manager: ShaderChainManager,
+    onBack: () -> Unit,
+    scopeLabel: String? = null
 ) {
-    val listState = rememberLazyListState()
-    val shaderStack = manager.shaderStack
-    val entries = shaderStack.entries
-    val params = shaderStack.selectedShaderParams
-    val previewBitmap = manager.previewBitmap
+    val stack = manager.shaderStack
+    val tokens = ComponentDefaults.ShaderChain
+    val wide = LocalUiScale.current.aspectRatioClass.isWide
+    val inset = if (wide) tokens.insetHorizontalDp.dp else tokens.insetHorizontalNarrowDp.dp
+    val columnFocused = stack.valuesFocused || stack.showShaderPicker
+    val tabsFocused = !columnFocused && !stack.isOptionsOpen
 
-    FocusedScroll(
-        listState = listState,
-        focusedIndex = shaderStack.paramFocusIndex,
-        isTouchMode = LocalSettingsTouchFocus.current.isTouchMode
-    )
-
-    val sideBySide = LocalUiScale.current.aspectRatioClass.isWide
-    val paramsPane: @Composable (Modifier) -> Unit = { paneModifier ->
-            Column(modifier = paneModifier) {
-                if (entries.isEmpty()) {
-                    ShaderStackEmptyState()
-                } else {
-                    ShaderTabBar(
-                        entries = entries,
-                        selectedIndex = shaderStack.selectedIndex,
-                        heldIndex = shaderStack.reorder?.heldIndex,
-                        onTabTap = { index ->
-                            if (shaderStack.isReordering) {
-                                manager.moveHeldShaderTo(index)
-                            } else {
-                                manager.selectShaderInStack(index)
-                            }
-                        },
-                        onTabLongPress = { index ->
-                            if (!shaderStack.isReordering) {
-                                manager.selectShaderInStack(index)
-                                manager.liftShader()
-                            }
-                        }
-                    )
-
-                    Spacer(modifier = Modifier.height(Dimens.spacingSm))
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    Spacer(modifier = Modifier.height(Dimens.spacingSm))
-
-                    if (params.isEmpty()) {
-                        ShaderNoParamsState(entries[shaderStack.selectedIndex].displayName)
+    Box(modifier = Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(
+                    start = inset,
+                    end = inset,
+                    top = if (wide) tokens.insetTopDp.dp else tokens.insetTopNarrowDp.dp
+                ),
+            verticalArrangement = Arrangement.spacedBy(if (wide) tokens.gapDp.dp else tokens.gapNarrowDp.dp)
+        ) {
+            ShaderChainHeader(
+                scopeLabel = scopeLabel,
+                onBack = { if (!manager.back()) onBack() }
+            )
+            ShaderTabRow(
+                stack = stack,
+                tabsFocused = tabsFocused,
+                gap = if (wide) tokens.tabGapDp.dp else tokens.tabGapNarrowDp.dp,
+                onTabTap = { index ->
+                    if (tabsFocused && index == stack.tabFocusIndex) {
+                        manager.enterFocusedTab()
                     } else {
-                        LazyColumn(
-                            state = listState,
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
-                        ) {
-                            itemsIndexed(
-                                params,
-                                key = { _, param -> param.name }
-                            ) { index, paramDef ->
-                                val entry = shaderStack.selectedEntry
-                                val currentValue = entry?.params?.get(paramDef.name)
-                                    ?.toFloatOrNull() ?: paramDef.initial
-                                ShaderParamItem(
-                                    paramDef = paramDef,
-                                    currentValue = currentValue,
-                                    isFocused = shaderStack.paramFocusIndex == index,
-                                    onClick = { manager.moveShaderParamFocus(index - shaderStack.paramFocusIndex) },
-                                    onAdjust = { delta ->
-                                        if (shaderStack.paramFocusIndex == index) manager.adjustShaderParam(delta)
-                                        else manager.moveShaderParamFocus(index - shaderStack.paramFocusIndex)
-                                    }
+                        manager.focusTab(index)
+                        manager.leaveValues()
+                    }
+                },
+                onTabLongPress = { index ->
+                    manager.focusTab(index)
+                    manager.leaveValues()
+                    manager.openTabOptions()
+                }
+            )
+            Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                if (wide) {
+                    Row(
+                        modifier = Modifier.fillMaxSize(),
+                        horizontalArrangement = Arrangement.spacedBy(tokens.bodyGapDp.dp)
+                    ) {
+                        ShaderPreviewPanel(
+                            previewBitmap = manager.previewBitmap,
+                            modifier = Modifier.weight(tokens.previewWidthRatio).fillMaxHeight()
+                        )
+                        Box(
+                            modifier = Modifier
+                                .weight(1f - tokens.previewWidthRatio)
+                                .fillMaxHeight()
+                                .alpha(if (columnFocused) 1f else tokens.paneRestAlpha)
+                                .background(
+                                    LocalArgosyTheme.current.textPrimary.copy(alpha = tokens.paneFillAlpha),
+                                    RoundedCornerShape(Dimens.radiusContainer)
                                 )
+                                .padding(tokens.panePaddingDp.dp)
+                        ) {
+                            ShaderColumn(manager = manager, stack = stack)
+                        }
+                    }
+                } else {
+                    ShaderPreviewPanel(
+                        previewBitmap = manager.previewBitmap,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                    androidx.compose.animation.AnimatedVisibility(
+                        visible = columnFocused,
+                        enter = fadeIn(),
+                        exit = fadeOut(),
+                        modifier = Modifier.align(Alignment.CenterEnd)
+                    ) {
+                        OverlayPanel(
+                            modifier = Modifier
+                                .width(tokens.drawerWidthDp.dp)
+                                .fillMaxHeight()
+                        ) {
+                            Box(modifier = Modifier.fillMaxSize().padding(tokens.panePaddingDp.dp)) {
+                                ShaderColumn(manager = manager, stack = stack)
                             }
                         }
                     }
                 }
             }
-    }
-
-    Box(modifier = Modifier.fillMaxSize()) {
-        val chromeModifier = Modifier
-            .fillMaxSize()
-            .padding(Dimens.spacingMd)
-        if (sideBySide) {
-            Row(modifier = chromeModifier, horizontalArrangement = Arrangement.spacedBy(Dimens.spacingLg)) {
-                paramsPane(Modifier.weight(0.4f).fillMaxHeight())
-                ShaderPreviewPanel(previewBitmap = previewBitmap, modifier = Modifier.weight(0.6f).fillMaxHeight())
-            }
-        } else {
-            Column(modifier = chromeModifier, verticalArrangement = Arrangement.spacedBy(Dimens.spacingLg)) {
-                ShaderPreviewPanel(previewBitmap = previewBitmap, modifier = Modifier.weight(0.4f).fillMaxWidth())
-                paramsPane(Modifier.weight(0.6f).fillMaxWidth())
-            }
+            ShaderChainHints(manager = manager, stack = stack)
+            NavBarClearanceSpacer()
         }
 
-        AnimatedVisibility(
-            visible = shaderStack.showShaderPicker,
-            enter = fadeIn(),
-            exit = fadeOut()
+        ShaderTabOptionsMenu(manager = manager, stack = stack)
+        ShaderSourceOverlays(manager = manager, shaderStack = stack)
+    }
+}
+
+@Composable
+private fun ShaderChainHeader(scopeLabel: String?, onBack: () -> Unit) {
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(ComponentDefaults.ShaderChain.headerHeightDp.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
+    ) {
+        Icon(
+            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+            contentDescription = stringResource(R.string.settings_shell_shaderstack_back_desc),
+            tint = theme.textSecondary,
+            modifier = Modifier
+                .clip(RoundedCornerShape(Dimens.radiusSmall))
+                .clickableNoFocus(onClick = onBack)
+                .size(Dimens.iconMd)
+        )
+        Text(
+            text = stringResource(R.string.settings_shell_shaderstack_title),
+            style = type.screenTitle,
+            color = theme.textPrimary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
+        )
+        if (scopeLabel != null) {
+            Text(
+                text = scopeLabel,
+                style = type.body.copy(fontWeight = FontWeight.SemiBold),
+                color = theme.textSecondary,
+                maxLines = 1
+            )
+        }
+    }
+}
+
+@Composable
+private fun ShaderTabRow(
+    stack: ShaderStackState,
+    tabsFocused: Boolean,
+    gap: Dp,
+    onTabTap: (Int) -> Unit,
+    onTabLongPress: (Int) -> Unit
+) {
+    val tokens = ComponentDefaults.ShaderChain
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
+    val entries = stack.entries
+    val focusIndex = stack.tabFocusIndex
+    val listState = rememberLazyListState()
+    val reduced = reducedMotion()
+    LaunchedEffect(focusIndex, entries.size) {
+        listState.animateScrollToItemCentered(focusIndex, reduced)
+    }
+    BoxWithConstraints(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(tokens.tabHeightDp.dp)
+    ) {
+        val count = entries.size + 1
+        val tabWidth = if (entries.isEmpty()) {
+            tokens.emptyTabWidthDp.dp.coerceAtMost(maxWidth)
+        } else {
+            ((maxWidth - gap * (count - 1)) / count).coerceAtLeast(tokens.tabMinWidthDp.dp)
+        }
+        LazyRow(
+            state = listState,
+            modifier = Modifier
+                .fillMaxSize()
+                .scrollEdgeFade(listState, orientation = Orientation.Horizontal),
+            horizontalArrangement = Arrangement.spacedBy(gap)
         ) {
+            itemsIndexed(entries, key = { index, entry -> "$index:${entry.shaderId}" }) { index, entry ->
+                val held = index == focusIndex
+                val focused = tabsFocused && held
+                ShaderTab(
+                    width = tabWidth,
+                    focused = focused,
+                    current = held,
+                    onClick = { onTabTap(index) },
+                    onLongClick = { onTabLongPress(index) }
+                ) {
+                    Text(
+                        text = (index + 1).toString(),
+                        style = type.fact,
+                        color = if (focused) theme.accentInk else theme.textSecondary,
+                        maxLines = 1
+                    )
+                    Text(
+                        text = entry.displayName,
+                        style = type.body.copy(fontWeight = if (held) FontWeight.Bold else FontWeight.SemiBold),
+                        color = if (held) theme.textPrimary else theme.textSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false)
+                    )
+                }
+            }
+            item(key = "add-shader") {
+                val held = focusIndex == entries.size
+                val focused = tabsFocused && held
+                ShaderTab(
+                    width = tabWidth,
+                    focused = focused,
+                    current = held,
+                    onClick = { onTabTap(entries.size) },
+                    onLongClick = null
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Add,
+                        contentDescription = null,
+                        tint = if (focused) theme.accentInk else theme.textSecondary,
+                        modifier = Modifier.size(Dimens.iconSm)
+                    )
+                    Text(
+                        text = stringResource(R.string.settings_shell_shaderstack_add_tab),
+                        style = type.body.copy(fontWeight = if (held) FontWeight.Bold else FontWeight.SemiBold),
+                        color = if (held) theme.textPrimary else theme.textSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false)
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ShaderTab(
+    width: Dp,
+    focused: Boolean,
+    current: Boolean,
+    onClick: () -> Unit,
+    onLongClick: (() -> Unit)?,
+    content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit
+) {
+    val shape = RoundedCornerShape(Dimens.radiusControl)
+    val restFill = LocalArgosyTheme.current.textPrimary.copy(alpha = ComponentDefaults.RowFrame.restFillAlpha)
+    Row(
+        modifier = Modifier
+            .width(width)
+            .fillMaxHeight()
+            .then(if (current && !focused) Modifier.background(restFill, shape) else Modifier)
+            .argosyFocusIndicators(focused = focused, indicators = FocusIndicators.TabRow, shape = shape)
+            .clip(shape)
+            .then(
+                if (onLongClick != null) {
+                    Modifier.clickableNoFocus(onClick = onClick, onLongClick = onLongClick)
+                } else {
+                    Modifier.clickableNoFocus(onClick = onClick)
+                }
+            )
+            .padding(horizontal = Dimens.spacingSm),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(
+            ComponentDefaults.ShaderChain.tabLabelGapDp.dp,
+            Alignment.CenterHorizontally
+        ),
+        content = content
+    )
+}
+
+@Composable
+private fun ShaderColumn(manager: ShaderChainManager, stack: ShaderStackState) {
+    val rowRadius = Dimens.radiusContainer - ComponentDefaults.ShaderChain.panePaddingDp.dp
+    when {
+        stack.entries.isEmpty() && !stack.showShaderPicker ->
+            ShaderColumnMessage(stringResource(R.string.settings_shell_shaderstack_empty))
+        stack.isAddTabFocused -> {
             val rows = remember(
-                shaderStack.pickerRevision,
-                shaderStack.remotePresets,
-                shaderStack.shaderPickerCategory,
-                shaderStack.shaderSources,
-                shaderStack.sourceStatuses
+                stack.pickerRevision,
+                stack.remotePresets,
+                stack.shaderPickerCategory,
+                stack.shaderSources,
+                stack.sourceStatuses
             ) {
                 manager.pickerRows()
             }
-            val installedIds = remember(shaderStack.pickerRevision, shaderStack.downloadingShaderId) {
+            val installedIds = remember(stack.pickerRevision, stack.downloadingShaderId) {
                 manager.pickerInstalledIds()
             }
-            ShaderPickerModal(
+            ShaderCatalogue(
                 rows = rows,
-                openCategory = shaderStack.shaderPickerCategory,
-                focusIndex = shaderStack.shaderPickerFocusIndex,
-                installedIds = installedIds,
-                downloadingShaderId = shaderStack.downloadingShaderId,
-                failedShaderId = shaderStack.failedShaderId,
-                libraryStatus = shaderStack.sourceStatuses[ShaderSource.LIBRETRO.key] ?: ShaderRemoteStatus.IDLE,
-                importing = shaderStack.importing,
-                importError = shaderStack.importError,
-                onConfirm = { manager.confirmShaderPickerSelection() },
-                onBack = { manager.navigateBackInShaderPicker() },
-                onDismiss = { manager.dismissShaderPicker() },
-                onRemoveSource = { manager.requestRemoveFocusedSource() },
-                onItemTap = { index -> manager.tapShaderPickerItem(index) }
+                openCategory = stack.shaderPickerCategory,
+                focusIndex = if (stack.showShaderPicker) stack.shaderPickerFocusIndex else -1,
+                status = ShaderCatalogueStatus(
+                    installedIds = installedIds,
+                    downloadingShaderId = stack.downloadingShaderId,
+                    failedShaderId = stack.failedShaderId,
+                    libraryStatus = stack.sourceStatuses[ShaderSource.LIBRETRO.key] ?: ShaderRemoteStatus.IDLE,
+                    importing = stack.importing,
+                    importError = stack.importError
+                ),
+                rowRadius = rowRadius,
+                onItemTap = { index ->
+                    if (stack.showShaderPicker) {
+                        manager.tapShaderPickerItem(index)
+                    } else {
+                        manager.showShaderPicker()
+                        manager.setShaderPickerFocusIndex(index)
+                    }
+                },
+                modifier = Modifier.fillMaxSize()
             )
         }
-
-        ShaderSourceOverlays(manager = manager, shaderStack = shaderStack)
+        stack.selectedShaderParams.isEmpty() ->
+            ShaderColumnMessage(stringResource(R.string.settings_shell_shaderstack_no_params))
+        else -> ShaderValues(manager = manager, stack = stack, rowRadius = rowRadius)
     }
 }
+
+@Composable
+private fun ShaderValues(manager: ShaderChainManager, stack: ShaderStackState, rowRadius: Dp) {
+    val listState = rememberLazyListState()
+    FocusedScroll(
+        listState = listState,
+        focusedIndex = stack.paramFocusIndex,
+        isTouchMode = LocalSettingsTouchFocus.current.isTouchMode
+    )
+    val entry = stack.selectedEntry
+    LazyColumn(
+        state = listState,
+        modifier = Modifier
+            .fillMaxSize()
+            .scrollEdgeFade(listState)
+    ) {
+        itemsIndexed(stack.selectedShaderParams, key = { _, param -> param.name }) { index, param ->
+            ShaderValueRow(
+                param = param,
+                currentValue = entry?.params?.get(param.name)?.toFloatOrNull() ?: param.initial,
+                focused = stack.valuesFocused && stack.paramFocusIndex == index,
+                radius = rowRadius,
+                onClick = { manager.focusShaderParam(index) },
+                onAdjust = { delta ->
+                    manager.focusShaderParam(index)
+                    manager.adjustShaderParam(delta)
+                }
+            )
+        }
+    }
+}
+
+@Composable
+private fun ShaderValueRow(
+    param: ShaderParamDef,
+    currentValue: Float,
+    focused: Boolean,
+    radius: Dp,
+    onClick: () -> Unit,
+    onAdjust: (Int) -> Unit
+) {
+    val isSectionLabel = param.min == param.max
+    ArgosyRow(
+        focused = focused,
+        radius = radius,
+        minHeight = ComponentDefaults.ShaderChain.rowHeightDp.dp,
+        onClick = onClick
+    ) {
+        Text(
+            text = formatParamDescription(param.description, isSectionLabel),
+            style = if (isSectionLabel) LocalArgosyType.current.groupHeader else LocalArgosyType.current.body,
+            color = if (isSectionLabel) LocalArgosyTheme.current.textSecondary else rowLabelColor(focused),
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
+        )
+        if (!isSectionLabel) {
+            StepperControl(
+                display = formatParamValue(currentValue, param.step),
+                focused = focused,
+                onDecrement = { onAdjust(-1) },
+                onIncrement = { onAdjust(1) },
+                numericValue = if (param.step > 0f) kotlin.math.round(currentValue / param.step).toInt() else null
+            )
+        }
+    }
+}
+
+@Composable
+private fun ShaderColumnMessage(text: String) {
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Text(
+            text = text,
+            style = LocalArgosyType.current.body,
+            color = LocalArgosyTheme.current.textSecondary
+        )
+    }
+}
+
+@Composable
+private fun ShaderChainHints(manager: ShaderChainManager, stack: ShaderStackState) {
+    val resetLabel = stringResource(R.string.settings_shell_shaderstack_hint_reset)
+    val removeSourceLabel = stringResource(R.string.settings_shader_picker_hint_remove_source)
+    val sourceFocused = stack.showShaderPicker && stack.sourceEntry == null && stack.sourceRemoval == null &&
+        remember(stack.shaderPickerFocusIndex, stack.shaderPickerCategory, stack.shaderSources, stack.pickerRevision) {
+            (manager.pickerRows().getOrNull(stack.shaderPickerFocusIndex) as? ShaderPickerRow.Category)
+                ?.category?.isUserSource == true
+        }
+    val hints = remember(stack.valuesFocused, sourceFocused, resetLabel, removeSourceLabel) {
+        buildList {
+            if (stack.valuesFocused) add(InputButton.Y to resetLabel)
+            if (sourceFocused) add(InputButton.X to removeSourceLabel)
+        }
+    }
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(ComponentDefaults.ShaderChain.footerHeightDp.dp),
+        contentAlignment = Alignment.CenterEnd
+    ) {
+        if (hints.isNotEmpty()) {
+            HintClusterRow(
+                hints = hints,
+                onHintClick = { button ->
+                    when (button) {
+                        InputButton.Y -> manager.resetShaderParam()
+                        InputButton.X -> manager.requestRemoveFocusedSource()
+                        else -> Unit
+                    }
+                }
+            )
+        }
+    }
+}
+
+@Composable
+private fun ShaderTabOptionsMenu(manager: ShaderChainManager, stack: ShaderStackState) {
+    Overlay(
+        onDismiss = { manager.closeTabOptions() },
+        visible = stack.isOptionsOpen,
+        tier = OverlayTier.List,
+        maxWidth = ComponentDefaults.ShaderChain.optionsWidthDp.dp
+    ) {
+        val entry = stack.selectedEntry ?: return@Overlay
+        val theme = LocalArgosyTheme.current
+        val type = LocalArgosyType.current
+        Column(modifier = Modifier.padding(Dimens.spacingSm)) {
+            Row(
+                modifier = Modifier.padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingSm),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(ComponentDefaults.ShaderChain.tabLabelGapDp.dp)
+            ) {
+                Text(
+                    text = (stack.selectedIndex + 1).toString(),
+                    style = type.fact,
+                    color = theme.textSecondary,
+                    maxLines = 1
+                )
+                Text(
+                    text = entry.displayName,
+                    style = type.row.copy(fontWeight = FontWeight.Bold),
+                    color = theme.textPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            ShaderTabOption.entries.forEachIndexed { index, option ->
+                OptionItem(
+                    label = stringResource(option.labelRes),
+                    icon = option.icon,
+                    isFocused = index == stack.optionsFocusIndex,
+                    isDangerous = option == ShaderTabOption.REMOVE,
+                    isEnabled = shaderTabOptionEnabled(option, stack.selectedIndex, stack.entries.size),
+                    onClick = { manager.runTabOption(option) }
+                )
+            }
+        }
+    }
+}
+
+private val ShaderTabOption.labelRes: Int
+    get() = when (this) {
+        ShaderTabOption.MOVE_LEFT -> R.string.settings_shell_shaderstack_option_move_left
+        ShaderTabOption.MOVE_RIGHT -> R.string.settings_shell_shaderstack_option_move_right
+        ShaderTabOption.REMOVE -> R.string.settings_shell_shaderstack_option_remove
+    }
+
+private val ShaderTabOption.icon: ImageVector
+    get() = when (this) {
+        ShaderTabOption.MOVE_LEFT -> Icons.AutoMirrored.Filled.ArrowBack
+        ShaderTabOption.MOVE_RIGHT -> Icons.AutoMirrored.Filled.ArrowForward
+        ShaderTabOption.REMOVE -> Icons.Default.DeleteOutline
+    }
 
 @Composable
 private fun ShaderSourceOverlays(
@@ -239,144 +631,6 @@ private fun ShaderSourceOverlays(
     }
 }
 
-@Composable
-private fun ShaderTabBar(
-    entries: List<ShaderStackEntry>,
-    selectedIndex: Int,
-    heldIndex: Int?,
-    onTabTap: (Int) -> Unit,
-    onTabLongPress: (Int) -> Unit
-) {
-    val scrollState = rememberScrollState()
-    val tabWidths = remember { mutableMapOf<Int, Int>() }
-    val spacingPx = with(androidx.compose.ui.platform.LocalDensity.current) { Dimens.spacingXs.roundToPx() }
-
-    LaunchedEffect(selectedIndex, tabWidths.size) {
-        if (tabWidths.size < entries.size) return@LaunchedEffect
-        var targetScroll = 0
-        for (i in 0 until selectedIndex) {
-            targetScroll += (tabWidths[i] ?: 0) + spacingPx
-        }
-        val selectedWidth = tabWidths[selectedIndex] ?: 0
-        val viewportWidth = scrollState.viewportSize
-        val centeredScroll = (targetScroll + selectedWidth / 2 - viewportWidth / 2)
-            .coerceIn(0, scrollState.maxValue)
-        scrollState.animateScrollTo(centeredScroll)
-    }
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .horizontalScroll(scrollState),
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
-    ) {
-        entries.forEachIndexed { index, entry ->
-            val isSelected = index == selectedIndex
-            val isHeld = index == heldIndex
-            val focusAccent = LocalArgosyTheme.current.accent
-            val bgColor = if (isHeld) {
-                focusAccent.copy(alpha = 0.3f)
-            } else {
-                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-            }
-            val textColor = if (isSelected) LocalArgosyTheme.current.accentInk else MaterialTheme.colorScheme.onSurfaceVariant
-
-            Box(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(Dimens.radiusControl))
-                    .background(bgColor)
-                    .currentTabUnderline(
-                        visible = isSelected && !isHeld,
-                        color = focusAccent,
-                        thickness = Dimens.borderThick,
-                        inset = Dimens.spacingMd
-                    )
-                    .then(
-                        if (isHeld) {
-                            Modifier.border(
-                                width = Dimens.borderThin,
-                                color = focusAccent,
-                                shape = RoundedCornerShape(Dimens.radiusControl)
-                            )
-                        } else {
-                            Modifier
-                        }
-                    )
-                    .clickableNoFocus(
-                        onClick = { onTabTap(index) },
-                        onLongClick = { onTabLongPress(index) }
-                    )
-                    .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm)
-                    .onSizeChanged { size -> tabWidths[index] = size.width }
-            ) {
-                Text(
-                    text = stringResource(
-                        R.string.settings_shell_shaderstack_tab_label,
-                        index + 1,
-                        entry.displayName
-                    ),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = textColor,
-                    maxLines = 1
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun ShaderParamItem(
-    paramDef: ShaderParamDef,
-    currentValue: Float,
-    isFocused: Boolean,
-    onClick: () -> Unit,
-    onAdjust: (Int) -> Unit
-) {
-    val bgColor = if (isFocused) {
-        LocalArgosyTheme.current.accent.copy(alpha = 0.15f)
-            .compositeOver(MaterialTheme.colorScheme.surface)
-    } else {
-        MaterialTheme.colorScheme.surface
-    }
-    val textColor = if (isFocused) {
-        LocalArgosyTheme.current.focusLabel
-    } else {
-        MaterialTheme.colorScheme.onSurface
-    }
-
-    val displayValue = formatParamValue(currentValue, paramDef.step)
-    val isSectionLabel = paramDef.min == paramDef.max
-    val displayName = formatParamDescription(paramDef.description, isSectionLabel)
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusControl))
-            .background(bgColor)
-            .clickableNoFocus(onClick = onClick)
-            .padding(Dimens.spacingMd),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            text = displayName,
-            style = if (isSectionLabel) MaterialTheme.typography.labelMedium
-                    else MaterialTheme.typography.titleMedium,
-            color = if (isSectionLabel) LocalArgosyTheme.current.accentInk else textColor,
-            modifier = Modifier.weight(1f)
-        )
-        if (!isSectionLabel) {
-            StepperControl(
-                display = displayValue,
-                focused = isFocused,
-                onDecrement = { onAdjust(-1) },
-                onIncrement = { onAdjust(1) },
-                numericValue = if (paramDef.step > 0f) kotlin.math.round(currentValue / paramDef.step).toInt() else null
-            )
-        }
-    }
-}
-
 private val BRACKET_LABEL = Regex("""^\s*\[?\s*(.+?)\s*]?\s*$""")
 
 private fun formatParamDescription(description: String, isSectionLabel: Boolean): String {
@@ -400,60 +654,37 @@ private fun ShaderPreviewPanel(
     previewBitmap: ImageBitmap?,
     modifier: Modifier = Modifier
 ) {
-    Box(
-        modifier = modifier
-            .clip(RoundedCornerShape(Dimens.radiusContainer))
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)),
-        contentAlignment = Alignment.Center
-    ) {
-        if (previewBitmap != null) {
+    val shape = RoundedCornerShape(Dimens.radiusContainer)
+    Box(modifier = modifier, contentAlignment = Alignment.Center) {
+        if (previewBitmap != null && previewBitmap.height > 0) {
             Image(
                 bitmap = previewBitmap,
                 contentDescription = stringResource(R.string.settings_shell_shaderstack_preview_desc),
                 modifier = Modifier
-                    .fillMaxSize()
-                    .clip(RoundedCornerShape(Dimens.radiusContainer)),
+                    .aspectRatio(
+                        previewBitmap.width.toFloat() / previewBitmap.height,
+                        matchHeightConstraintsFirst = true
+                    )
+                    .clip(shape),
                 contentScale = ContentScale.Fit
             )
         } else {
-            Text(
-                text = stringResource(R.string.settings_shell_shaderstack_no_preview),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        LocalArgosyTheme.current.textPrimary.copy(alpha = ComponentDefaults.ShaderChain.paneFillAlpha),
+                        shape
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = stringResource(R.string.settings_shell_shaderstack_no_preview),
+                    style = LocalArgosyType.current.body,
+                    color = LocalArgosyTheme.current.textSecondary
+                )
+            }
         }
-    }
-}
-
-@Composable
-private fun ShaderStackEmptyState() {
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(Dimens.spacingLg),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = stringResource(R.string.settings_shell_shaderstack_empty),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
-}
-
-@Composable
-private fun ShaderNoParamsState(shaderName: String) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(Dimens.spacingLg),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = stringResource(R.string.settings_shell_shaderstack_no_params),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
     }
 }
 

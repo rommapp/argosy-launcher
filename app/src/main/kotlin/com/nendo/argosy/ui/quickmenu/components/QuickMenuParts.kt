@@ -56,6 +56,7 @@ import com.nendo.argosy.ui.quickmenu.TopNewReason
 import com.nendo.argosy.ui.screens.home.GameDownloadIndicator
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.progressColor
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 
@@ -77,7 +78,7 @@ fun QuickMenuChip(text: String, tone: ChipTone = ChipTone.NEUTRAL, modifier: Mod
     val ink = if (tone == ChipTone.ACCENT) theme.accentInk else tint
     Text(
         text = text,
-        style = MaterialTheme.typography.labelSmall,
+        style = LocalArgosyType.current.caption,
         color = ink ?: theme.textPrimary,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
@@ -217,9 +218,15 @@ fun PlayStrip(weeks: List<Long>, busiestWeek: Int?, modifier: Modifier = Modifie
 @Composable
 fun StatBlock(value: String, label: String, modifier: Modifier = Modifier) {
     val theme = LocalArgosyTheme.current
-    Column(modifier = modifier) {
-        Text(text = value, style = MaterialTheme.typography.headlineSmall, color = theme.textPrimary, maxLines = 1)
-        Text(text = label, style = MaterialTheme.typography.labelSmall, color = theme.textSecondary, maxLines = 1)
+    val type = LocalArgosyType.current
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)) {
+        Text(text = label, style = type.fact, color = theme.textSecondary, maxLines = 1)
+        Text(
+            text = value,
+            style = type.screenTitle.copy(fontFeatureSettings = "tnum"),
+            color = theme.textPrimary,
+            maxLines = 1
+        )
     }
 }
 

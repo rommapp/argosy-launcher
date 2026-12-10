@@ -8,6 +8,14 @@ import com.nendo.argosy.ui.gameoptions.GameOptionsContext
 import com.nendo.argosy.ui.gameoptions.GameOptionsGame
 import com.nendo.argosy.ui.gameoptions.GameOptionsHost
 import com.nendo.argosy.ui.gameoptions.GameOptionsRunning
+import com.nendo.argosy.ui.input.GamePress
+import com.nendo.argosy.ui.input.GamePressAction
+import com.nendo.argosy.ui.input.gamePressAction
+import com.nendo.argosy.ui.screens.search.FocusMove
+import com.nendo.argosy.ui.screens.search.FocusRegion
+import com.nendo.argosy.ui.screens.search.FocusTarget
+import com.nendo.argosy.ui.screens.search.gameSearchRegions
+import com.nendo.argosy.ui.screens.search.moveAcross
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.util.GridUtils
 import java.time.Instant
@@ -28,8 +36,16 @@ val QuickMenuOrb.layout: QuickMenuLayout
         QuickMenuOrb.TOP_UNPLAYED, QuickMenuOrb.FAVORITES -> QuickMenuLayout.GRID
     }
 
-val QuickMenuOrb.confirmPlays: Boolean
-    get() = this == QuickMenuOrb.RANDOM || this == QuickMenuOrb.RECENT
+/**
+ * What [press] does to the focused game of [orb]. Every list follows the Confirm [setting];
+ * Random's main action is its own button, so a gamepad hold there opens Details.
+ */
+fun quickMenuPressAction(orb: QuickMenuOrb, setting: GameConfirmAction, press: GamePress): GamePressAction =
+    if (orb == QuickMenuOrb.RANDOM && press == GamePress.HOLD_GAMEPAD) {
+        GamePressAction.DETAILS
+    } else {
+        gamePressAction(setting, press)
+    }
 
 val QuickMenuOrb.hasHeaderControl: Boolean
     get() = this == QuickMenuOrb.MOST_PLAYED || this == QuickMenuOrb.FAVORITES
@@ -74,13 +90,13 @@ data class QuickMenuGameUi(
 
 data class RandomPlatform(val id: Long, val name: String)
 
-enum class RandomStop { PLAY, ROLL, DETAILS, FAVORITE, HISTORY, PLATFORM, INSTALLED }
+enum class RandomStop { PLAY, ROLL, HISTORY, PLATFORM, INSTALLED }
 
-private val RANDOM_BUTTONS = listOf(RandomStop.PLAY, RandomStop.ROLL, RandomStop.DETAILS, RandomStop.FAVORITE)
-
-private val RANDOM_SECONDARY_BUTTONS = listOf(RandomStop.ROLL, RandomStop.DETAILS, RandomStop.FAVORITE)
+private val RANDOM_BUTTONS = listOf(RandomStop.ROLL, RandomStop.PLAY)
 
 private val RANDOM_MINI_BUTTONS = listOf(RandomStop.ROLL)
+
+private val RANDOM_ENTRY_ORDER = listOf(RandomStop.PLAY, RandomStop.ROLL, RandomStop.PLATFORM)
 
 val RandomStop.isButton: Boolean get() = this in RANDOM_BUTTONS
 
@@ -148,7 +164,6 @@ data class RandomState(
     fun isEnabled(stop: RandomStop): Boolean = when (stop) {
         RandomStop.PLAY -> current != null && !isPoolEmpty
         RandomStop.ROLL -> isResolved && !isPoolEmpty
-        RandomStop.DETAILS, RandomStop.FAVORITE -> current != null
         RandomStop.HISTORY -> rolls.isNotEmpty()
         RandomStop.PLATFORM, RandomStop.INSTALLED -> true
     }
@@ -197,17 +212,16 @@ data class RandomState(
     fun focusingHistory(index: Int): RandomState =
         if (index !in rolls.indices) this else focusing(RandomStop.HISTORY).copy(historyFocus = index)
 
-    fun firstEnabledStop(): RandomStop =
-        (buttons + RandomStop.PLATFORM).first { isFocusable(it) }
+    fun firstEnabledStop(): RandomStop = RANDOM_ENTRY_ORDER.first { isFocusable(it) }
 
     fun entered(): RandomState = focusing(firstEnabledStop())
 
     /**
-     * Moves the cursor one stop. Null when the press goes nowhere. [portrait] puts Play on its own
-     * row above the other three buttons.
+     * Moves the cursor one stop. Null when the press goes nowhere. The buttons are one row, Roll
+     * Again then the main action.
      */
-    fun stepped(direction: FocusStep, portrait: Boolean): RandomState? = when (focus) {
-        RandomStop.PLAY, RandomStop.ROLL, RandomStop.DETAILS, RandomStop.FAVORITE -> steppedFromButton(direction, portrait)
+    fun stepped(direction: FocusStep): RandomState? = when (focus) {
+        RandomStop.PLAY, RandomStop.ROLL -> steppedFromButton(direction)
         RandomStop.HISTORY -> when (direction) {
             FocusStep.UP -> buttonAbove()?.let { focusing(it) }
             FocusStep.DOWN -> focusing(RandomStop.PLATFORM)
@@ -225,29 +239,17 @@ data class RandomState(
         }
     }
 
-    private fun steppedFromButton(direction: FocusStep, portrait: Boolean): RandomState? {
-        val playOwnRow = portrait && !mini
-        val onPlayRow = playOwnRow && focus == RandomStop.PLAY
-        return when (direction) {
-            FocusStep.UP -> if (playOwnRow && !onPlayRow && isFocusable(RandomStop.PLAY)) focusing(RandomStop.PLAY) else null
-            FocusStep.DOWN -> {
-                val secondRow = if (onPlayRow) RANDOM_SECONDARY_BUTTONS.firstOrNull { isFocusable(it) } else null
-                focusing(secondRow ?: if (isFocusable(RandomStop.HISTORY)) RandomStop.HISTORY else RandomStop.PLATFORM)
-            }
-            FocusStep.LEFT, FocusStep.RIGHT -> {
-                if (onPlayRow) return null
-                val row = when {
-                    mini -> RANDOM_MINI_BUTTONS
-                    portrait -> RANDOM_SECONDARY_BUTTONS
-                    else -> RANDOM_BUTTONS
-                }
-                val step = if (direction == FocusStep.LEFT) -1 else 1
-                generateSequence(row.indexOf(focus) + step) { it + step }
-                    .takeWhile { it in row.indices }
-                    .map { row[it] }
-                    .firstOrNull { isFocusable(it) }
-                    ?.let { focusing(it) }
-            }
+    private fun steppedFromButton(direction: FocusStep): RandomState? = when (direction) {
+        FocusStep.UP -> null
+        FocusStep.DOWN -> focusing(if (isFocusable(RandomStop.HISTORY)) RandomStop.HISTORY else RandomStop.PLATFORM)
+        FocusStep.LEFT, FocusStep.RIGHT -> {
+            val row = buttons
+            val step = if (direction == FocusStep.LEFT) -1 else 1
+            generateSequence(row.indexOf(focus) + step) { it + step }
+                .takeWhile { it in row.indices }
+                .map { row[it] }
+                .firstOrNull { isFocusable(it) }
+                ?.let { focusing(it) }
         }
     }
 
@@ -420,8 +422,9 @@ data class FavoritesState(
 data class RecentSearchUi(val query: String, val resultCount: Int, val coverPaths: List<String?>)
 
 /**
- * The Search tab's landing. With no [recentSearches] it lists [recentlyAdded] instead. Focus index
- * 0 is the search field and index n is row n - 1.
+ * The Search tab's landing. With no [recentSearches] it shows [recentlyAdded] as covers instead.
+ * Focus index 0 is the search field and index n is stop n - 1: a recent search in their one row,
+ * or a cover of the grid.
  */
 data class SearchTabState(
     val recentSearches: List<RecentSearchUi> = emptyList(),
@@ -431,6 +434,12 @@ data class SearchTabState(
     val showsRecentlyAdded: Boolean get() = isLoaded && recentSearches.isEmpty()
 
     val rowCount: Int get() = if (showsRecentlyAdded) recentlyAdded.size else recentSearches.size
+
+    internal fun focusRegions(columns: Int): List<FocusRegion> = if (showsRecentlyAdded) {
+        gameSearchRegions(recentCount = 0, gameCount = recentlyAdded.size, columns = columns)
+    } else {
+        gameSearchRegions(recentCount = recentSearches.size, gameCount = 0, columns = columns)
+    }
 }
 
 /**
@@ -507,10 +516,14 @@ data class GameActionsMenuState(
 )
 
 /**
- * What the quick menu's Options menu is built from. Confirm plays or opens Details by the list
- * the game sits in.
+ * What the quick menu's Options menu is built from. Confirm follows [confirmAction], and plays
+ * on Random.
  */
-fun quickMenuGameOptionsContext(menu: GameActionsMenuState, isRunning: Boolean = false): GameOptionsContext =
+fun quickMenuGameOptionsContext(
+    menu: GameActionsMenuState,
+    confirmAction: GameConfirmAction,
+    isRunning: Boolean = false
+): GameOptionsContext =
     GameOptionsContext(
         host = GameOptionsHost.QUICK_MENU,
         game = GameOptionsGame(
@@ -518,7 +531,7 @@ fun quickMenuGameOptionsContext(menu: GameActionsMenuState, isRunning: Boolean =
             needsInstall = menu.game.needsInstall,
             isFavorite = menu.game.isFavorite
         ),
-        confirmAction = if (menu.section.confirmPlays) GameConfirmAction.PLAY else GameConfirmAction.DETAILS,
+        confirmAction = if (menu.section == QuickMenuOrb.RANDOM) GameConfirmAction.PLAY else confirmAction,
         running = if (isRunning) GameOptionsRunning(canClose = false) else null,
         offersNotInterested = menu.section == QuickMenuOrb.TOP_UNPLAYED
     )
@@ -533,6 +546,7 @@ data class QuickMenuUiState(
     val focusIndices: Map<QuickMenuOrb, Int> = emptyMap(),
     val headerFocused: Set<QuickMenuOrb> = emptySet(),
     val pillHeaders: Set<QuickMenuOrb> = emptySet(),
+    val confirmAction: GameConfirmAction = GameConfirmAction.PLAY,
     val tabsFocused: Boolean = false,
     val formFactor: QuickMenuFormFactor = QuickMenuFormFactor.LANDSCAPE,
     val isTouchMode: Boolean = false,
@@ -544,6 +558,7 @@ data class QuickMenuUiState(
     val favorites: FavoritesState = FavoritesState(),
     val search: SearchTabState = SearchTabState(),
     val searchResults: SearchResultsPreview? = null,
+    val searchColumns: Int = ComponentDefaults.GameSearch.columns,
     val extras: QuickMenuPreviewExtras? = null,
     val picker: QuickMenuPicker? = null,
     val actionsMenu: GameActionsMenuState? = null
@@ -627,15 +642,8 @@ data class QuickMenuUiState(
         val horizontal = direction == FocusStep.LEFT || direction == FocusStep.RIGHT
         return when (orb.layout) {
             QuickMenuLayout.RANDOM ->
-                random.stepped(direction, formFactor == QuickMenuFormFactor.PORTRAIT)?.let { copy(random = it) }
-            QuickMenuLayout.SEARCH -> {
-                val index = focusIndexOf(orb)
-                when (direction) {
-                    FocusStep.UP -> (index - 1).takeIf { it >= SEARCH_FIELD_INDEX }?.let { withFocusIndex(orb, it) }
-                    FocusStep.DOWN -> (index + 1).takeIf { it <= search.rowCount }?.let { withFocusIndex(orb, it) }
-                    FocusStep.LEFT, FocusStep.RIGHT -> null
-                }
-            }
+                random.stepped(direction)?.let { copy(random = it) }
+            QuickMenuLayout.SEARCH -> steppedSearch(direction)
             QuickMenuLayout.LIST, QuickMenuLayout.GRID -> {
                 val columns = if (orb.layout == QuickMenuLayout.GRID) gridColumns else 1
                 val size = gamesOf(orb).size
@@ -651,6 +659,25 @@ data class QuickMenuUiState(
                     }
                 }
             }
+        }
+    }
+
+    private fun steppedSearch(direction: FocusStep): QuickMenuUiState? {
+        val orb = QuickMenuOrb.SEARCH
+        val index = focusIndexOf(orb)
+        if (index == SEARCH_FIELD_INDEX) {
+            return if (direction == FocusStep.DOWN && search.rowCount > 0) withFocusIndex(orb, SEARCH_FIELD_INDEX + 1) else null
+        }
+        val move = when (direction) {
+            FocusStep.UP -> FocusMove.UP
+            FocusStep.DOWN -> FocusMove.DOWN
+            FocusStep.LEFT -> FocusMove.LEFT
+            FocusStep.RIGHT -> FocusMove.RIGHT
+        }
+        return when (val target = moveAcross(search.focusRegions(searchColumns), index - 1, move)) {
+            is FocusTarget.Stop -> withFocusIndex(orb, target.index + 1)
+            FocusTarget.Field -> withFocusIndex(orb, SEARCH_FIELD_INDEX)
+            FocusTarget.Boundary -> null
         }
     }
 

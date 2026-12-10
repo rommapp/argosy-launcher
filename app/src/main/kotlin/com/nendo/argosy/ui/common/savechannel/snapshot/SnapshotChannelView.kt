@@ -32,6 +32,7 @@ import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.reducedMotion
+import com.nendo.argosy.ui.util.scrollEdgeFade
 
 private const val ROW_TIMELINE = "timeline"
 private const val ROW_NEW_CHANNEL = "new_channel"
@@ -78,7 +79,7 @@ private fun SnapshotSections(
             ArgosyProgressBar(progress = null, style = ProgressBarStyle.Working)
             Spacer(modifier = Modifier.height(Dimens.spacingSm))
         }
-        LazyColumn(state = listState, modifier = Modifier.fillMaxWidth()) {
+        LazyColumn(state = listState, modifier = Modifier.fillMaxWidth().scrollEdgeFade(listState)) {
             if (state.showsTimeline) {
                 item(key = ROW_TIMELINE) {
                     SnapshotOverlayRow(

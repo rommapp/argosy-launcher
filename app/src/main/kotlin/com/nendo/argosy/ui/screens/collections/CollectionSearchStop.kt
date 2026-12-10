@@ -5,13 +5,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.util.clickableNoFocus
 
 @Composable
@@ -23,7 +23,7 @@ internal fun CollectionSearchButton(
     Icon(
         Icons.Default.Search,
         contentDescription = contentDescription,
-        tint = MaterialTheme.colorScheme.onSurface,
+        tint = LocalArgosyTheme.current.textPrimary,
         modifier = Modifier
             .clip(CircleShape)
             .argosyFocusIndicators(

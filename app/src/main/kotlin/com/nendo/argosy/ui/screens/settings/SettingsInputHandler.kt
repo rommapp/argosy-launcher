@@ -22,7 +22,6 @@ import com.nendo.argosy.ui.screens.settings.sections.input.LightSectionsInput
 import com.nendo.argosy.ui.screens.settings.sections.input.NetworkSectionInput
 import com.nendo.argosy.ui.screens.settings.sections.input.PlayTimeListSectionInput
 import com.nendo.argosy.ui.screens.settings.sections.input.PlayTimeSectionInput
-import com.nendo.argosy.ui.screens.settings.sections.input.ShaderStackSectionInput
 import com.nendo.argosy.ui.screens.settings.sections.input.StorageCachesSectionInput
 import com.nendo.argosy.ui.screens.settings.sections.input.StorageGamesSectionInput
 import com.nendo.argosy.ui.screens.settings.sections.input.StorageMediaSectionInput
@@ -65,7 +64,6 @@ class SettingsInputHandler(
         put(SettingsSection.AMBIENT_LED, AmbientLedSectionInput(viewModel))
         put(SettingsSection.SCREENS, ScreensSectionInput(viewModel))
         put(SettingsSection.LAUNCH_TARGETS, LaunchTargetsSectionInput(viewModel))
-        put(SettingsSection.SHADER_STACK, ShaderStackSectionInput(viewModel))
         put(SettingsSection.CORE_OPTIONS, CoreOptionsSectionInput(viewModel))
         put(SettingsSection.STORAGE, StorageSectionInput(viewModel))
         put(SettingsSection.STORAGE_GAMES, StorageGamesSectionInput(viewModel))

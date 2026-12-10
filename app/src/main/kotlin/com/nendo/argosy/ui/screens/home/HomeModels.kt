@@ -300,8 +300,7 @@ data class AppBarLaunchMenu(
     val label: String,
     val rows: List<com.nendo.argosy.ui.components.AppMenuRow>,
     val focusIndex: Int = 0,
-    val isPinned: Boolean = false,
-    val isHidden: Boolean = false
+    val isPinned: Boolean = false
 )
 
 data class HomeUiState(

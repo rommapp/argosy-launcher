@@ -15,19 +15,19 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.VideogameAsset
+import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import coil.compose.AsyncImage
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import com.nendo.argosy.R
 import com.nendo.argosy.domain.usecase.storage.GameStorageBreakdown
 import com.nendo.argosy.domain.usecase.storage.GameStorageBucket
@@ -35,25 +35,26 @@ import com.nendo.argosy.domain.usecase.storage.GameStorageBucketRow
 import com.nendo.argosy.domain.usecase.storage.GameStorageFile
 import com.nendo.argosy.domain.usecase.storage.GameStorageLocation
 import com.nendo.argosy.ui.common.labelRes
-import com.nendo.argosy.ui.common.rememberFileImageModel
 import com.nendo.argosy.ui.common.storageSourceLabelRes
 import com.nendo.argosy.ui.components.FocusedScroll
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.LocalNavBarOverlayInset
 import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.primitives.ArgosyRow
-import com.nendo.argosy.ui.primitives.RowActionButton
-import com.nendo.argosy.ui.primitives.RowText
+import com.nendo.argosy.ui.primitives.GroupHeader
+import com.nendo.argosy.ui.primitives.InputGlyph
+import com.nendo.argosy.ui.primitives.actionButtonLabelColor
 import com.nendo.argosy.ui.primitives.rowPaddingHorizontal
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
+import com.nendo.argosy.ui.util.clickableNoFocus
 import com.nendo.argosy.ui.util.scrollEdgeFade
 import com.nendo.argosy.util.formatBytes
 import com.nendo.argosy.util.formatPlayTime
 import com.nendo.argosy.util.formatRelativeTime
 
-private const val FACT_SEPARATOR = " · "
+private const val MAX_GROUP_FILES = 3
 
 internal sealed interface StorageDetailEntry {
     val key: String
@@ -64,6 +65,10 @@ internal sealed interface StorageDetailEntry {
 
     data class File(val index: Int, val name: String, val file: GameStorageFile) : StorageDetailEntry {
         override val key: String get() = "file_$index"
+    }
+
+    data class More(val bucket: GameStorageBucket, val count: Int, val bytes: Long) : StorageDetailEntry {
+        override val key: String get() = "more_${bucket.name}"
     }
 
     data class DeleteGame(val stopIndex: Int) : StorageDetailEntry {
@@ -87,9 +92,15 @@ internal fun storageDetailEntries(game: GameStorageBreakdown, folder: String?): 
     var fileIndex = 0
     game.buckets.forEachIndexed { stopIndex, row ->
         add(StorageDetailEntry.Group(stopIndex, row))
-        game.files.filter { it.bucket == row.bucket }.forEach { file ->
+        val files = game.files.filter { it.bucket == row.bucket }
+        val shown = if (files.size > MAX_GROUP_FILES) files.take(MAX_GROUP_FILES - 1) else files
+        shown.forEach { file ->
             val name = if (folder != null) file.path.removePrefix("$folder/") else file.path
             add(StorageDetailEntry.File(fileIndex++, name, file))
+        }
+        val hidden = files.drop(shown.size)
+        if (hidden.isNotEmpty()) {
+            add(StorageDetailEntry.More(row.bucket, hidden.size, hidden.sumOf { it.bytes }))
         }
     }
     add(StorageDetailEntry.DeleteGame(game.buckets.size))
@@ -98,7 +109,6 @@ internal fun storageDetailEntries(game: GameStorageBreakdown, folder: String?): 
 @Composable
 internal fun StoragePlatformGameDetail(
     game: GameStorageBreakdown,
-    coverPath: String?,
     focusedStop: Int?,
     onStopTap: (Int) -> Unit,
     onDeleteGroup: (GameStorageBucket) -> Unit,
@@ -121,12 +131,12 @@ internal fun StoragePlatformGameDetail(
     FocusedScroll(listState = listState, focusedIndex = focusedEntry)
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {
-        DetailHeader(game = game, coverPath = coverPath, folder = folder)
+        DetailHeader(game = game, folder = folder)
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxWidth().weight(1f).scrollEdgeFade(listState),
             contentPadding = PaddingValues(bottom = LocalNavBarOverlayInset.current),
-            verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
+            verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
         ) {
             items(entries, key = { it.key }) { entry ->
                 when (entry) {
@@ -137,21 +147,27 @@ internal fun StoragePlatformGameDetail(
                         onDelete = { onDeleteGroup(entry.row.bucket) }
                     )
 
-                    is StorageDetailEntry.File -> FileRow(entry)
+                    is StorageDetailEntry.File -> FileRow(
+                        name = entry.name,
+                        bytes = entry.file.bytes,
+                        warn = entry.file.location == GameStorageLocation.UNKNOWN
+                    )
 
-                    is StorageDetailEntry.DeleteGame -> Row(
-                        modifier = Modifier.fillMaxWidth().padding(top = Dimens.spacingSm),
-                        horizontalArrangement = Arrangement.End
-                    ) {
-                        ActionButton(
-                            label = stringResource(R.string.settings_storage_detail_delete_game),
-                            icon = Icons.Default.Delete,
-                            glyph = InputButton.Y,
-                            destructive = true,
-                            focused = focusedStop == entry.stopIndex,
-                            onClick = onDeleteGame
-                        )
-                    }
+                    is StorageDetailEntry.More -> FileRow(
+                        name = pluralStringResource(
+                            R.plurals.settings_storage_detail_more_files,
+                            entry.count,
+                            entry.count
+                        ),
+                        bytes = entry.bytes,
+                        warn = false
+                    )
+
+                    is StorageDetailEntry.DeleteGame -> DeleteGameButton(
+                        totalBytes = game.totalBytes,
+                        focused = focusedStop == entry.stopIndex,
+                        onClick = onDeleteGame
+                    )
                 }
             }
         }
@@ -159,16 +175,22 @@ internal fun StoragePlatformGameDetail(
 }
 
 @Composable
-private fun DetailHeader(game: GameStorageBreakdown, coverPath: String?, folder: String?) {
+private fun DetailHeader(game: GameStorageBreakdown, folder: String?) {
     val theme = LocalArgosyTheme.current
     val type = LocalArgosyType.current
     val context = LocalContext.current
+    val fileCount = game.buckets.sumOf { it.fileCount }
     val facts = listOfNotNull(
         game.platformName,
-        formatBytes(game.totalBytes),
+        pluralStringResource(
+            R.plurals.settings_storage_bucket_stats,
+            fileCount,
+            fileCount,
+            formatBytes(game.totalBytes)
+        ),
         stringResource(game.location.labelRes),
         game.source.storageSourceLabelRes?.let { stringResource(it) }
-    ).joinToString(FACT_SEPARATOR)
+    ).joinToString(STORAGE_FACT_SEPARATOR)
     val lastPlayed = game.lastPlayed
     val history = if (lastPlayed == null) {
         stringResource(R.string.settings_storage_platform_games_never_played)
@@ -186,66 +208,57 @@ private fun DetailHeader(game: GameStorageBreakdown, coverPath: String?, folder:
             } else {
                 null
             }
-        ).joinToString(FACT_SEPARATOR)
+        ).joinToString(STORAGE_FACT_SEPARATOR)
     }
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = rowPaddingHorizontal),
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        DetailCover(coverPath)
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)) {
-            Text(text = game.title, style = type.sectionTitle, color = theme.textPrimary, maxLines = 2)
+    Column(verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)) {
+        Text(
+            text = game.title,
+            style = type.sectionTitle,
+            color = theme.textPrimary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        Text(
+            text = facts,
+            style = type.fact,
+            color = if (game.location == GameStorageLocation.UNKNOWN) theme.statusWarning else theme.textFaint
+        )
+        Text(text = history, style = type.fact, color = theme.textFaint)
+        if (game.unsyncedSaves > 0) {
             Text(
-                text = facts,
+                text = pluralStringResource(
+                    R.plurals.settings_storage_platform_games_unsynced_saves,
+                    game.unsyncedSaves,
+                    game.unsyncedSaves
+                ),
                 style = type.fact,
-                color = if (game.location == GameStorageLocation.UNKNOWN) theme.statusWarning else theme.textSecondary
+                color = theme.statusWarning
             )
-            Text(text = history, style = type.fact, color = theme.textSecondary)
-            if (game.unsyncedSaves > 0) {
-                Text(
-                    text = pluralStringResource(
-                        R.plurals.settings_storage_platform_games_unsynced_saves,
-                        game.unsyncedSaves,
-                        game.unsyncedSaves
-                    ),
-                    style = type.fact,
-                    color = theme.statusWarning
+        }
+        if (folder != null) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = Dimens.spacingSm)
+                    .background(theme.surfaceSunken, RoundedCornerShape(Dimens.radiusSmall))
+                    .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Folder,
+                    contentDescription = null,
+                    tint = theme.textFaint,
+                    modifier = Modifier.size(Dimens.iconSm)
                 )
-            }
-            if (folder != null) {
                 Text(
                     text = formatStoragePath(folder),
-                    style = type.caption,
-                    color = theme.textFaint
+                    style = type.fact,
+                    color = theme.textSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
-        }
-    }
-}
-
-@Composable
-private fun DetailCover(coverPath: String?) {
-    val theme = LocalArgosyTheme.current
-    val model = rememberFileImageModel(coverPath)
-    val modifier = Modifier
-        .size(width = Dimens.storageGameCoverWidth, height = Dimens.storageGameCoverHeight)
-        .clip(RoundedCornerShape(Dimens.radiusSmall))
-    if (model != null) {
-        AsyncImage(
-            model = model,
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = modifier
-        )
-    } else {
-        Box(modifier = modifier.background(theme.surfaceOverlay), contentAlignment = Alignment.Center) {
-            Icon(
-                imageVector = Icons.Filled.VideogameAsset,
-                contentDescription = null,
-                tint = theme.textFaint,
-                modifier = Modifier.size(Dimens.iconMd)
-            )
         }
     }
 }
@@ -257,51 +270,108 @@ private fun GroupRow(
     onTap: () -> Unit,
     onDelete: () -> Unit
 ) {
+    val theme = LocalArgosyTheme.current
     ArgosyRow(
         focused = focused,
+        restFill = true,
         minHeight = Dimens.settingsItemMinHeight,
         onClick = onTap
     ) {
-        RowText(
-            label = stringResource(bucketDisplayLabelRes(row.bucket)),
-            supporting = pluralStringResource(
+        GroupHeader(title = stringResource(bucketDisplayLabelRes(row.bucket)), inset = false)
+        Text(
+            text = pluralStringResource(
                 R.plurals.settings_storage_bucket_stats,
                 row.fileCount,
                 row.fileCount,
                 formatBytes(row.totalBytes)
             ),
-            focused = focused,
-            supportingStyle = LocalArgosyType.current.fact,
+            style = LocalArgosyType.current.fact,
+            color = if (focused) theme.textSecondary else theme.textFaint,
+            maxLines = 1,
             modifier = Modifier.weight(1f)
         )
         if (row.selectable) {
-            RowActionButton(
-                label = stringResource(R.string.settings_storage_detail_delete_group),
-                icon = Icons.Default.Delete,
+            StorageTrashChip(
                 focused = focused,
-                onClick = onDelete,
-                critical = groupTrashIsDanger(row.bucket)
+                danger = groupTrashIsDanger(row.bucket),
+                description = stringResource(R.string.settings_storage_detail_delete_group),
+                onClick = onDelete
             )
         }
     }
 }
 
 @Composable
-private fun FileRow(entry: StorageDetailEntry.File) {
+internal fun StorageTrashChip(
+    focused: Boolean,
+    danger: Boolean,
+    description: String,
+    onClick: () -> Unit,
+    enabled: Boolean = true
+) {
+    val theme = LocalArgosyTheme.current
+    Box(
+        modifier = Modifier
+            .size(Dimens.iconLg)
+            .background(
+                if (focused) theme.surfaceOverlay else Color.Transparent,
+                RoundedCornerShape(Dimens.radiusControl)
+            )
+            .clickableNoFocus(enabled = enabled, onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            imageVector = Icons.Default.Delete,
+            contentDescription = description,
+            tint = if (danger) theme.statusCritical else theme.textSecondary,
+            modifier = Modifier.size(Dimens.iconSm)
+        )
+    }
+}
+
+@Composable
+private fun FileRow(name: String, bytes: Long, warn: Boolean) {
     val theme = LocalArgosyTheme.current
     val type = LocalArgosyType.current
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(start = rowPaddingHorizontal + Dimens.spacingMd, end = rowPaddingHorizontal),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = rowPaddingHorizontal),
         horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
     ) {
         Text(
-            text = entry.name,
-            style = type.body,
-            color = if (entry.file.location == GameStorageLocation.UNKNOWN) theme.statusWarning else theme.textSecondary,
+            text = name,
+            style = type.fact,
+            color = if (warn) theme.statusWarning else theme.textSecondary,
             modifier = Modifier.weight(1f)
         )
-        Text(text = formatBytes(entry.file.bytes), style = type.fact, color = theme.textSecondary)
+        Text(text = formatBytes(bytes), style = type.fact, color = theme.textSecondary)
+    }
+}
+
+@Composable
+private fun DeleteGameButton(totalBytes: Long, focused: Boolean, onClick: () -> Unit) {
+    val type = LocalArgosyType.current
+    val labelColor = actionButtonLabelColor(focused = focused, destructive = true)
+    Row(modifier = Modifier.fillMaxWidth().padding(top = Dimens.spacingSm)) {
+        ActionButton(onClick = onClick, focused = focused, destructive = true) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Delete,
+                    contentDescription = null,
+                    tint = labelColor,
+                    modifier = Modifier.size(Dimens.iconSm)
+                )
+                Text(
+                    text = stringResource(R.string.settings_storage_detail_delete_game),
+                    style = type.body.copy(fontWeight = FontWeight.Bold),
+                    color = labelColor,
+                    maxLines = 1
+                )
+                Text(text = formatBytes(totalBytes), style = type.fact, color = labelColor, maxLines = 1)
+                InputGlyph(button = InputButton.Y, size = Dimens.iconSm, tint = labelColor)
+            }
+        }
     }
 }

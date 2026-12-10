@@ -2,6 +2,12 @@ package com.nendo.argosy.libretro.ui
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.mutableStateOf
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -26,6 +32,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.nendo.argosy.ui.components.Scrim
 import com.nendo.argosy.ui.components.overlayPanel
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
@@ -38,6 +45,12 @@ import com.nendo.argosy.ui.theme.generated.DimensionTokens
 import com.nendo.argosy.ui.theme.gripReserveBottomInset
 import com.nendo.argosy.ui.theme.motionSpec
 import com.nendo.argosy.ui.util.clickableNoFocus
+
+internal val LocalInGameLiveScrim = compositionLocalOf<MutableState<Boolean>?> { null }
+
+private class SectionHandlerSlot {
+    var handler: InputHandler? = null
+}
 
 @Composable
 internal fun InGameMenuPanel(
@@ -89,13 +102,20 @@ internal fun InGameMenuPanel(
     val overlayColor = overlayDim(theme.isDark, opensOverModal = false)
     val panelShape = RoundedCornerShape(topEnd = Dimens.radiusContainer, bottomEnd = Dimens.radiusContainer)
 
-    var sectionHandler: InputHandler? = null
+    val sectionSlot = remember { SectionHandlerSlot() }
+    if (openSection == null) sectionSlot.handler = null
+    val liveScrim = remember { mutableStateOf(false) }
+    val scrimAlpha by animateFloatAsState(
+        targetValue = if (collapsed && liveScrim.value) ComponentDefaults.Overlay.liveDimAlpha else overlayColor.alpha,
+        animationSpec = motionSpec(tween(Motion.durationContent)),
+        label = "inGameMenuScrim"
+    )
 
-    Box(
+    Scrim(
+        color = overlayColor.copy(alpha = scrimAlpha),
+        overModal = false,
         modifier = Modifier
             .fillMaxSize()
-            .background(overlayColor)
-            .padding(bottom = gripReserveBottomInset())
             .clickableNoFocus {
                 if (currentOpenSection.value != null) {
                     currentOnCloseSection.value()
@@ -107,6 +127,7 @@ internal fun InGameMenuPanel(
     ) {
         Row(
             modifier = Modifier
+                .padding(bottom = gripReserveBottomInset())
                 .width(panelWidth)
                 .fillMaxHeight()
                 .clip(panelShape)
@@ -134,18 +155,18 @@ internal fun InGameMenuPanel(
                         .fillMaxHeight()
                         .graphicsLayer { alpha = contentAlpha.value }
                 ) {
-                    sectionHandler = key(openSection) { sectionContent(openSection) }
+                    CompositionLocalProvider(LocalInGameLiveScrim provides liveScrim) {
+                        sectionSlot.handler = key(openSection) { sectionContent(openSection) }
+                    }
                 }
             }
         }
     }
 
-    val currentSectionHandler = rememberUpdatedState(sectionHandler)
-
     val shellHandler = remember {
         object : InputHandler {
             private fun forward(block: (InputHandler) -> InputResult): InputResult =
-                currentSectionHandler.value?.let(block) ?: InputResult.HANDLED
+                sectionSlot.handler?.let(block) ?: InputResult.HANDLED
 
             private fun forwardOrClose(block: (InputHandler) -> InputResult): InputResult {
                 if (!forward(block).handled) currentOnCloseSection.value()

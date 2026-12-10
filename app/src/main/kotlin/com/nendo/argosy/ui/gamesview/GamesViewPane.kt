@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -32,9 +33,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -42,11 +45,14 @@ import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.domain.model.SaveListState
 import com.nendo.argosy.ui.common.LocalRunningGames
+import com.nendo.argosy.ui.common.rememberResolvedCoverPath
 import com.nendo.argosy.ui.components.GameTitle
+import com.nendo.argosy.ui.components.gamelist.GameCoverImage
 import com.nendo.argosy.ui.screens.home.GameDownloadIndicator
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
+import com.nendo.argosy.ui.theme.LocalBoxArtStyle
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.motionDuration
@@ -62,7 +68,8 @@ internal fun GamesViewPane(
     details: GamesViewDetails?,
     isList: Boolean,
     downloadIndicator: GameDownloadIndicator,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    showCover: Boolean = false
 ) {
     val swapMs = motionDuration(ComponentDefaults.GamesView.paneSwapMs)
     AnimatedContent(
@@ -81,7 +88,8 @@ internal fun GamesViewPane(
             game = shown,
             details = details?.takeIf { it.gameId == shown.id },
             isList = isList,
-            downloadIndicator = if (shown.id == game.id) downloadIndicator else GameDownloadIndicator.NONE
+            downloadIndicator = if (shown.id == game.id) downloadIndicator else GameDownloadIndicator.NONE,
+            showCover = showCover
         )
     }
 }
@@ -91,29 +99,35 @@ private fun PaneBody(
     game: GamesViewGame,
     details: GamesViewDetails?,
     isList: Boolean,
-    downloadIndicator: GameDownloadIndicator
+    downloadIndicator: GameDownloadIndicator,
+    showCover: Boolean
 ) {
     val theme = LocalArgosyTheme.current
     val type = LocalArgosyType.current
     val tokens = ComponentDefaults.GamesView
     Column(modifier = Modifier.fillMaxWidth().fillMaxHeight()) {
-        if (!isList) {
-            Text(
-                text = gamesViewMetaLine(game),
-                style = type.fact,
-                color = theme.textSecondary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            Spacer(modifier = Modifier.height(Dimens.spacingXs))
+        Row(horizontalArrangement = Arrangement.spacedBy(tokens.paneCoverGapDp.dp)) {
+            Column(modifier = Modifier.weight(1f)) {
+                if (!isList) {
+                    Text(
+                        text = gamesViewMetaLine(game),
+                        style = type.fact,
+                        color = theme.textSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Spacer(modifier = Modifier.height(Dimens.spacingXs))
+                }
+                GameTitle(
+                    title = game.title,
+                    titleStyle = type.hero,
+                    titleColor = theme.textPrimary,
+                    maxLines = 2,
+                    adaptiveSize = true
+                )
+            }
+            if (showCover) PaneCover(game)
         }
-        GameTitle(
-            title = game.title,
-            titleStyle = type.hero,
-            titleColor = theme.textPrimary,
-            maxLines = 2,
-            adaptiveSize = true
-        )
         Spacer(modifier = Modifier.height(Dimens.spacingSm))
         PaneRatings(game)
         Spacer(modifier = Modifier.height(Dimens.spacingSm))
@@ -135,6 +149,21 @@ private fun PaneBody(
             facts.forEach { fact -> PaneFactRow(fact) }
         }
     }
+}
+
+@Composable
+private fun PaneCover(game: GamesViewGame) {
+    val boxArt = LocalBoxArtStyle.current
+    GameCoverImage(
+        title = game.title,
+        coverPath = rememberResolvedCoverPath(game.id, game.coverPath),
+        contentScale = ContentScale.Crop,
+        onLoadFailed = null,
+        modifier = Modifier
+            .width(ComponentDefaults.GamesView.paneCoverWidthDp.dp)
+            .aspectRatio(boxArt.aspectRatio)
+            .clip(RoundedCornerShape(boxArt.cornerRadiusDp))
+    )
 }
 
 @Composable

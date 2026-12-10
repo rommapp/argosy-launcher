@@ -231,9 +231,14 @@
 
     <!-- Button in the saves view header: syncs this game's saves with the server now. Verb. -->
     <string name="save_channels_drawer_action_sync">Sync</string>
+    <!-- Title of the saves view for one game. Plural noun, meaning save files. -->
+    <string name="save_channels_drawer_title">Saves</string>
     <!-- The same button while that sync runs. Verb in the continuous form. -->
     <string name="save_channels_drawer_status_syncing">Syncing</string>
     <!-- Button beside the hold-to-delete button of a channel: leaves the channel alone. Verb. -->
     <string name="save_channels_delete_confirm_cancel">Cancel</string>
+    <!-- Button under the focused save's picture: opens that save's list of actions.
+         "Save" is a noun, the save file. Title case. -->
+    <string name="save_channels_panel_action_open">Save Actions</string>
     <string name="save_channels_row_fact_joined" translatable="false">%1$s &#183; %2$s</string>
 </resources>

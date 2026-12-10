@@ -5,13 +5,12 @@ import androidx.compose.ui.graphics.Color
 private const val PERCENT = 100
 
 /**
- * One row a share band can show: a named total with an optional platform glyph and badge.
+ * One row a share band can show: a named total with an optional fact after the name.
  */
 data class ShareEntry(
     val label: String,
     val activeMs: Long,
-    val platformSlug: String? = null,
-    val badge: String? = null
+    val detail: String? = null
 )
 
 /**
@@ -36,8 +35,7 @@ fun buildShareSegments(
             color = series.getOrElse(index) { othersColor },
             valueLabel = valueLabel(entry.activeMs),
             shareLabel = shareLabel(percentOf(entry.activeMs, total)),
-            platformSlug = entry.platformSlug,
-            badge = entry.badge
+            detail = entry.detail
         )
     }
     val othersMs = entries.drop(limit).sumOf { it.activeMs }
@@ -50,6 +48,16 @@ fun buildShareSegments(
         shareLabel = shareLabel(percentOf(othersMs, total))
     )
 }
+
+/**
+ * The fact a device row carries after its name: [thisDevice] for the device in hand, and
+ * [lastPlayed] when another row shares the name. [both] writes the line that holds the two.
+ */
+fun shareEntryDetail(thisDevice: String?, lastPlayed: String?, both: (String, String) -> String): String? =
+    when {
+        thisDevice != null && lastPlayed != null -> both(thisDevice, lastPlayed)
+        else -> thisDevice ?: lastPlayed
+    }
 
 private fun percentOf(part: Long, whole: Long): Int =
     if (whole <= 0L) 0 else ((part * PERCENT) / whole).toInt()

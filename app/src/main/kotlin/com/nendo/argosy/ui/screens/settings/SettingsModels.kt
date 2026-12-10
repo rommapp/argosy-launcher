@@ -940,10 +940,11 @@ data class ShaderStackState(
     val importError: ShaderImportError? = null,
     val pickerRevision: Int = 0,
     val preInstallsSynced: Boolean = false,
-    val reorder: com.nendo.argosy.ui.components.ListReorder<ShaderStackEntry>? = null
+    val addTabFocused: Boolean = false,
+    val inValues: Boolean = false,
+    val optionsFocusIndex: Int? = null
 ) {
     val isEmpty: Boolean get() = entries.isEmpty()
-    val isReordering: Boolean get() = reorder != null
     val selectedEntry: ShaderStackEntry? get() = entries.getOrNull(selectedIndex)
     val maxParamFocusIndex: Int get() = (selectedShaderParams.size - 1).coerceAtLeast(0)
 }
@@ -1325,7 +1326,8 @@ enum class CachesClearTarget {
 
 data class StorageCachesState(
     val pendingClear: CachesClearTarget? = null,
-    val busyClears: Set<CachesClearTarget> = emptySet()
+    val busyClears: Set<CachesClearTarget> = emptySet(),
+    val twoColumns: Boolean = false
 )
 
 enum class PlayTimeGamesSortMode { HOURS, SESSIONS, RECENT }
@@ -1421,7 +1423,8 @@ data class PlayTimeState(
     val isPulling: Boolean = false,
     val uploadNotice: com.nendo.argosy.ui.common.DisplayText? = null,
     val pullNotice: com.nendo.argosy.ui.common.DisplayText? = null,
-    val deleteConfirm: PlayTimeDeleteConfirm? = null
+    val deleteConfirm: PlayTimeDeleteConfirm? = null,
+    val deleteRecordsFocusIndex: Int? = null
 ) {
     val isEmpty: Boolean get() = hasLoaded && sessionCount == 0
 }

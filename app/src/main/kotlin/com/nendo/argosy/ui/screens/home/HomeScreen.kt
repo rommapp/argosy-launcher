@@ -1123,7 +1123,6 @@ fun HomeScreen(
                 appLabel = menu.label,
                 rows = menu.rows,
                 focusIndex = menu.focusIndex,
-                isAppHidden = menu.isHidden,
                 isOnSecondaryHome = menu.isPinned,
                 onSelect = { index ->
                     viewModel.moveAppBarAppMenu(index - menu.focusIndex)

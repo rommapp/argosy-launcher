@@ -1,8 +1,13 @@
 package com.nendo.argosy.ui.components
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.ui.primitives.ArgosyRow
@@ -29,8 +34,10 @@ fun CategoryTile(
     isFocused: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    isWorking: Boolean = false
+    isWorking: Boolean = false,
+    swatch: Color? = null
 ) {
+    val theme = LocalArgosyTheme.current
     ArgosyRow(
         focused = isFocused,
         modifier = modifier,
@@ -38,7 +45,22 @@ fun CategoryTile(
         minHeight = ComponentDefaults.CategoryTile.minHeight.dp,
         onClick = onClick
     ) {
-        RowIcon(icon = icon, focused = isFocused)
+        Box(
+            modifier = Modifier
+                .size(ComponentDefaults.CategoryTile.chipSize.dp)
+                .background(theme.surfaceOverlay, RoundedCornerShape(Dimens.radiusControl)),
+            contentAlignment = Alignment.Center
+        ) {
+            if (swatch != null) {
+                Box(
+                    modifier = Modifier
+                        .size(ComponentDefaults.CategoryTile.swatchSize.dp)
+                        .background(swatch, RoundedCornerShape(ComponentDefaults.VolumeMeter.radius.dp))
+                )
+            } else {
+                RowIcon(icon = icon, focused = isFocused, size = Dimens.iconSm)
+            }
+        }
         RowText(
             label = title,
             supporting = secondaryStat,
@@ -52,7 +74,7 @@ fun CategoryTile(
         if (isWorking) {
             BusyIndicator(
                 modifier = Modifier.size(Dimens.iconSm),
-                tint = LocalArgosyTheme.current.textFaint
+                tint = theme.textFaint
             )
         } else {
             RowChevron(focused = isFocused)

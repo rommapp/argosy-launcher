@@ -26,7 +26,6 @@ data class AppPreferences(
     val betaUpdatesEnabled: Boolean = false,
     val debugUpdateChecksEnabled: Boolean = false,
     val closeEmulatorOnSessionEnd: Boolean = false,
-    val hiddenApps: Set<String> = emptySet(),
     val secondaryHomeApps: List<String> = emptyList(),
     val visibleSystemApps: Set<String> = emptySet(),
     val appOrder: List<String> = emptyList(),
@@ -113,11 +112,6 @@ class AppPreferencesRepository @Inject constructor(
             betaUpdatesEnabled = prefs[Keys.BETA_UPDATES_ENABLED] ?: false,
             debugUpdateChecksEnabled = prefs[Keys.DEBUG_UPDATE_CHECKS_ENABLED] ?: false,
             closeEmulatorOnSessionEnd = prefs[Keys.CLOSE_EMULATOR_ON_SESSION_END] ?: false,
-            hiddenApps = prefs[Keys.HIDDEN_APPS]
-                ?.split(",")
-                ?.filter { it.isNotBlank() }
-                ?.toSet()
-                ?: emptySet(),
             secondaryHomeApps = parseDockPins(prefs[Keys.SECONDARY_HOME_APPS]),
             visibleSystemApps = prefs[Keys.VISIBLE_SYSTEM_APPS]
                 ?.split(",")
@@ -248,13 +242,6 @@ class AppPreferencesRepository @Inject constructor(
 
     suspend fun setCloseEmulatorOnSessionEnd(enabled: Boolean) {
         dataStore.edit { it[Keys.CLOSE_EMULATOR_ON_SESSION_END] = enabled }
-    }
-
-    suspend fun setHiddenApps(apps: Set<String>) {
-        dataStore.edit { prefs ->
-            if (apps.isEmpty()) prefs.remove(Keys.HIDDEN_APPS)
-            else prefs[Keys.HIDDEN_APPS] = apps.joinToString(",")
-        }
     }
 
     suspend fun toggleDockPin(packageName: String): Boolean {

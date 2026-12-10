@@ -27,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -222,6 +223,7 @@ private fun RecapActions(onStart: () -> Unit, onCancel: () -> Unit) {
 @Composable
 internal fun UnlockDetailPanel(spotlight: RecapSpotlight, short: Boolean, showGame: Boolean) {
     val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     val fadeMs = motionDuration(Motion.durationContent)
     val descriptionLines = if (short) SHORT_LINES else DESCRIPTION_LINES
     AnimatedContent(
@@ -241,8 +243,8 @@ internal fun UnlockDetailPanel(spotlight: RecapSpotlight, short: Boolean, showGa
             shown.gameLine(showGame)?.let { gameTitle ->
                 Text(
                     text = gameTitle,
-                    style = MaterialTheme.typography.labelLarge,
-                    color = theme.textSecondary,
+                    style = type.body,
+                    color = theme.textFaint,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     textAlign = TextAlign.Center
@@ -251,7 +253,7 @@ internal fun UnlockDetailPanel(spotlight: RecapSpotlight, short: Boolean, showGa
             }
             Text(
                 text = unlock.title.orEmpty(),
-                style = MaterialTheme.typography.titleMedium,
+                style = type.sectionTitle.copy(fontWeight = FontWeight.Bold),
                 color = theme.textPrimary,
                 textAlign = TextAlign.Center,
                 maxLines = 1,
@@ -260,7 +262,7 @@ internal fun UnlockDetailPanel(spotlight: RecapSpotlight, short: Boolean, showGa
             Spacer(modifier = Modifier.height(Dimens.spacingXs))
             Text(
                 text = unlock.description.orEmpty(),
-                style = MaterialTheme.typography.bodyMedium,
+                style = type.body,
                 color = theme.textSecondary,
                 textAlign = TextAlign.Center,
                 minLines = descriptionLines,
@@ -270,7 +272,7 @@ internal fun UnlockDetailPanel(spotlight: RecapSpotlight, short: Boolean, showGa
             Spacer(modifier = Modifier.height(Dimens.spacingSm))
             Text(
                 text = unlockFactLine(unlock),
-                style = LocalArgosyType.current.fact,
+                style = type.fact,
                 color = theme.textSecondary,
                 textAlign = TextAlign.Center,
                 maxLines = 1,

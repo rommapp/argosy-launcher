@@ -20,6 +20,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Refresh
 import com.nendo.argosy.ui.primitives.BusyIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -392,12 +393,18 @@ fun CheatsScreen(
                     }
                     inWaiting -> Unit
                 }
-                if (hasSnapshot) {
-                    add(InputButton.X to hintReset)
-                }
             }
         }
         add(InputButton.B to hintBack)
+    }
+
+    fun resetDiscover() {
+        scanner.reset()
+        refreshScannerState()
+        showingResults = false
+        valueSearchText = ""
+        ramError = null
+        contentFocusIndex = getDiscoverFocusableIndices().firstOrNull() ?: 0
     }
 
     LaunchedEffect(Unit) {
@@ -569,12 +576,28 @@ fun CheatsScreen(
     }
 
     Column(modifier = Modifier.fillMaxSize().focusProperties { canFocus = false }) {
-        TabHeader(
-            currentTab = currentTab,
-            onTabSelect = ::setTab,
-            modifier = Modifier.fillMaxWidth()
-        )
-        HorizontalDivider()
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(end = Dimens.spacingMd),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            TabHeader(
+                currentTab = currentTab,
+                onTabSelect = ::setTab,
+                modifier = Modifier.weight(1f)
+            )
+            if (currentTab == CheatsTab.DISCOVER && hasSnapshot) {
+                com.nendo.argosy.ui.primitives.ActionButton(
+                    label = hintReset,
+                    icon = Icons.Default.Refresh,
+                    glyph = InputButton.X,
+                    enabled = !isLoading,
+                    onClick = { resetDiscover() }
+                )
+            }
+        }
+        HorizontalDivider(color = com.nendo.argosy.ui.theme.LocalArgosyTheme.current.hairlineLow)
         Box(modifier = Modifier.weight(1f).fillMaxWidth().focusProperties { canFocus = false }) {
             TabContent(
                 tab = currentTab,
@@ -633,14 +656,7 @@ fun CheatsScreen(
                                     }
                                 }
                             }
-                            CheatsTab.DISCOVER -> {
-                                scanner.reset()
-                                refreshScannerState()
-                                showingResults = false
-                                valueSearchText = ""
-                                ramError = null
-                                contentFocusIndex = getDiscoverFocusableIndices().firstOrNull() ?: 0
-                            }
+                            CheatsTab.DISCOVER -> resetDiscover()
                         }
                     }
                     InputButton.A -> {
@@ -748,7 +764,7 @@ private fun LoadingOverlay() {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.8f))
+            .background(com.nendo.argosy.ui.theme.LocalArgosyTheme.current.surfaceOverlay.copy(alpha = 0.8f))
             .focusProperties { canFocus = false },
         contentAlignment = Alignment.Center
     ) {
@@ -761,8 +777,8 @@ private fun LoadingOverlay() {
             )
             Text(
                 text = stringResource(R.string.ingame_cheats_loading),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface
+                style = com.nendo.argosy.ui.theme.LocalArgosyType.current.body,
+                color = com.nendo.argosy.ui.theme.LocalArgosyTheme.current.textPrimary
             )
         }
     }
@@ -802,11 +818,11 @@ private fun TabIndicator(
     ) {
         Text(
             text = label,
-            style = MaterialTheme.typography.labelMedium,
+            style = com.nendo.argosy.ui.theme.LocalArgosyType.current.caption,
             color = if (isSelected) {
-                MaterialTheme.colorScheme.primary
+                com.nendo.argosy.ui.theme.LocalArgosyTheme.current.accentInk
             } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
+                com.nendo.argosy.ui.theme.LocalArgosyTheme.current.textSecondary
             },
             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
         )
@@ -816,7 +832,7 @@ private fun TabIndicator(
                 .width(32.dp)
                 .height(2.dp)
                 .background(
-                    if (isSelected) MaterialTheme.colorScheme.primary
+                    if (isSelected) com.nendo.argosy.ui.theme.LocalArgosyTheme.current.accentInk
                     else Color.Transparent,
                     RoundedCornerShape(1.dp)
                 )
@@ -904,14 +920,14 @@ private fun VariantPicker(
     ) {
         Text(
             text = stringResource(R.string.ingame_cheats_variant_picker_title),
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onSurface,
+            style = com.nendo.argosy.ui.theme.LocalArgosyType.current.row,
+            color = com.nendo.argosy.ui.theme.LocalArgosyTheme.current.textPrimary,
             modifier = Modifier.padding(bottom = Dimens.spacingXs)
         )
         Text(
             text = stringResource(R.string.ingame_cheats_variant_picker_message),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = com.nendo.argosy.ui.theme.LocalArgosyType.current.caption,
+            color = com.nendo.argosy.ui.theme.LocalArgosyTheme.current.textSecondary,
             modifier = Modifier.padding(bottom = Dimens.spacingMd)
         )
         LazyColumn(

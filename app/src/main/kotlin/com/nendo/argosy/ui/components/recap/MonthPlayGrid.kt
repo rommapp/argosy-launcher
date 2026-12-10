@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -23,6 +22,7 @@ import com.nendo.argosy.data.model.PlayDay
 import com.nendo.argosy.ui.common.ChartPalette
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import java.time.YearMonth
 import java.time.format.TextStyle
@@ -59,11 +59,11 @@ fun MonthPlayGrid(
         days.map { ChartPalette.levelOf(it.activeMs, max, levels) }
     }
     val accent = theme.accent
-    val track = MaterialTheme.colorScheme.onSurface.copy(alpha = ComponentDefaults.UnlockRecap.calendarEmptyFillAlpha)
-    val outside = MaterialTheme.colorScheme.onSurface.copy(alpha = ComponentDefaults.UnlockRecap.calendarOutsideFillAlpha)
+    val track = theme.textPrimary.copy(alpha = ComponentDefaults.UnlockRecap.calendarEmptyFillAlpha)
+    val outside = theme.textPrimary.copy(alpha = ComponentDefaults.UnlockRecap.calendarOutsideFillAlpha)
     val gap = ComponentDefaults.UnlockRecap.calendarGapDp.dp
     val shape = RoundedCornerShape(Dimens.radiusSmall)
-    val textStyle = MaterialTheme.typography.labelLarge
+    val textStyle = LocalArgosyType.current.caption
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(gap)) {
         Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
@@ -71,7 +71,7 @@ fun MonthPlayGrid(
                 Text(
                     text = label,
                     style = textStyle,
-                    color = theme.textSecondary,
+                    color = theme.textFaint,
                     textAlign = TextAlign.Center,
                     maxLines = 1,
                     modifier = Modifier.width(cellSize)

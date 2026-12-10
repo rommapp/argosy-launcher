@@ -359,8 +359,8 @@ private fun CheatFormDialog(
     Modal(title = title, onDismiss = onDismiss) {
         Text(
             text = addressLabel,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.primary
+            style = com.nendo.argosy.ui.theme.LocalArgosyType.current.body,
+            color = com.nendo.argosy.ui.theme.LocalArgosyTheme.current.accentInk
         )
         Spacer(modifier = Modifier.height(Dimens.spacingMd))
         ArgosyTextField(
@@ -402,7 +402,7 @@ private fun CheatFormDialog(
                     VALUE_MIN,
                     VALUE_MAX
                 ),
-                style = MaterialTheme.typography.bodySmall,
+                style = com.nendo.argosy.ui.theme.LocalArgosyType.current.caption,
                 color = theme.statusCritical
             )
         }
@@ -479,7 +479,7 @@ private fun DestructiveRow(
     ) {
         Text(
             text = label,
-            style = MaterialTheme.typography.titleSmall,
+            style = com.nendo.argosy.ui.theme.LocalArgosyType.current.row,
             color = danger
         )
     }

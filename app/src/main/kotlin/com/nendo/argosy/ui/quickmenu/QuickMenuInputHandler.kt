@@ -3,7 +3,11 @@ package com.nendo.argosy.ui.quickmenu
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.ui.gameoptions.GameOptionId
 import com.nendo.argosy.ui.gameoptions.GameOptionRow
+import com.nendo.argosy.ui.input.GamePress
+import com.nendo.argosy.ui.input.GamePressAction
+import com.nendo.argosy.ui.input.InputDispatcher
 import com.nendo.argosy.ui.input.InputHandler
+import com.nendo.argosy.ui.input.holdPress
 import com.nendo.argosy.ui.input.InputResult
 
 /**
@@ -71,21 +75,17 @@ class QuickMenuInputHandler(
     }
 
     /**
-     * Acts on Search tab stop [index]: the field at [SEARCH_FIELD_INDEX], then the rows.
+     * Acts on Search tab stop [index], which [state] holds focus on: the field at
+     * [SEARCH_FIELD_INDEX], then a recent search or a game. [press] is what reached a game.
      */
-    fun confirmSearch(state: QuickMenuUiState, index: Int): InputResult {
+    fun confirmSearch(state: QuickMenuUiState, index: Int, press: GamePress = GamePress.CONFIRM): InputResult {
         if (index == SEARCH_FIELD_INDEX) {
             onOpenSearch(null)
             return InputResult.HANDLED
         }
-        val row = index - 1
-        if (state.search.showsRecentlyAdded) {
-            val game = state.search.recentlyAdded.getOrNull(row) ?: return InputResult.handled(SoundType.BOUNDARY)
-            onGameSelect(game.id)
-        } else {
-            val search = state.search.recentSearches.getOrNull(row) ?: return InputResult.handled(SoundType.BOUNDARY)
-            onOpenSearch(search.query)
-        }
+        if (state.search.showsRecentlyAdded) return pressGame(state, press)
+        val search = state.search.recentSearches.getOrNull(index - 1) ?: return InputResult.handled(SoundType.BOUNDARY)
+        onOpenSearch(search.query)
         return InputResult.HANDLED
     }
 
@@ -105,11 +105,6 @@ class QuickMenuInputHandler(
                 viewModel.rollAgain()
                 InputResult.handled(SoundType.TOGGLE)
             }
-            RandomStop.DETAILS -> {
-                current?.let { onGameSelect(it.id) }
-                InputResult.handled(SoundType.SELECT)
-            }
-            RandomStop.FAVORITE -> toggleFavorite(current)
             RandomStop.HISTORY -> {
                 viewModel.pickRandom(random.historyFocus)
                 InputResult.handled(SoundType.SELECT)
@@ -136,47 +131,39 @@ class QuickMenuInputHandler(
             viewModel.openPicker(picker)
             return InputResult.handled(SoundType.OPEN_MODAL)
         }
-        val game = state.focusedGame() ?: return InputResult.handled(SoundType.BOUNDARY)
-        if (state.selectedOrb.confirmPlays) onGamePlay(game.id) else onGameSelect(game.id)
-        return InputResult.HANDLED
+        return pressGame(state, GamePress.CONFIRM)
     }
 
-    override fun onContextMenu(): InputResult = whenVisible { state ->
-        outsideActionsMenu(state) {
-            when (state.selectedOrb) {
-                QuickMenuOrb.RANDOM, QuickMenuOrb.RECENT -> {
-                    val game = state.actionGame() ?: return@outsideActionsMenu InputResult.HANDLED
-                    onGameSelect(game.id)
-                    InputResult.handled(SoundType.SELECT)
-                }
-                QuickMenuOrb.TOP_UNPLAYED -> {
-                    val game = state.actionGame() ?: return@outsideActionsMenu InputResult.HANDLED
-                    viewModel.toggleNotInterested(game.id)
-                    InputResult.handled(SoundType.TOGGLE)
-                }
-                QuickMenuOrb.MOST_PLAYED, QuickMenuOrb.FAVORITES, QuickMenuOrb.SEARCH -> InputResult.HANDLED
+    /**
+     * Runs what [press] does to the game the cursor is on: Play or Details by the Confirm
+     * setting, or the Options menu.
+     */
+    fun pressGame(state: QuickMenuUiState, press: GamePress): InputResult {
+        val game = state.actionGame() ?: return InputResult.handled(SoundType.BOUNDARY)
+        return when (quickMenuPressAction(state.selectedOrb, state.confirmAction, press)) {
+            GamePressAction.PLAY -> {
+                onGamePlay(game.id)
+                InputResult.HANDLED
+            }
+            GamePressAction.DETAILS -> {
+                onGameSelect(game.id)
+                InputResult.handled(SoundType.SELECT)
+            }
+            GamePressAction.OPTIONS -> {
+                viewModel.openActions(game)
+                InputResult.handled(SoundType.OPEN_MODAL)
             }
         }
     }
 
-    override fun onSecondaryAction(): InputResult = whenVisible { state ->
-        outsideActionsMenu(state) {
-            if (state.selectedOrb == QuickMenuOrb.SEARCH) return@outsideActionsMenu InputResult.HANDLED
-            toggleFavorite(state.actionGame())
-        }
-    }
+    override fun onContextMenu(): InputResult = whenVisible { InputResult.HANDLED }
 
-    private fun toggleFavorite(game: QuickMenuGameUi?): InputResult {
-        game ?: return InputResult.HANDLED
-        viewModel.toggleFavorite(game.id)
-        return InputResult.handled(if (game.isFavorite) SoundType.UNFAVORITE else SoundType.FAVORITE)
-    }
+    override fun onSecondaryAction(): InputResult = whenVisible { InputResult.HANDLED }
 
     override fun onLongConfirm(): InputResult = whenVisible { state ->
         outsideActionsMenu(state) {
-            val game = state.actionGame() ?: return@outsideActionsMenu InputResult.HANDLED
-            viewModel.openActions(game)
-            InputResult.handled(SoundType.OPEN_MODAL)
+            if (state.actionGame() == null) return@outsideActionsMenu InputResult.HANDLED
+            pressGame(state, holdPress(InputDispatcher.currentConfirmSource))
         }
     }
 
@@ -236,9 +223,8 @@ class QuickMenuInputHandler(
 
     override fun onSelect(): InputResult = whenVisible { state ->
         outsideActionsMenu(state) {
-            val game = state.actionGame() ?: return@outsideActionsMenu InputResult.HANDLED
-            viewModel.openActions(game)
-            InputResult.handled(SoundType.OPEN_MODAL)
+            if (state.actionGame() == null) return@outsideActionsMenu InputResult.HANDLED
+            pressGame(state, GamePress.SELECT)
         }
     }
 }

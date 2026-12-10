@@ -1,214 +1,66 @@
 package com.nendo.argosy.libretro.ui
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.res.stringResource
-import com.nendo.argosy.ui.primitives.OverlayPanel
-import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.overlayDim
-import com.nendo.argosy.R
-import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.libretro.shader.ShaderChainManager
-import com.nendo.argosy.ui.components.HintClusterRow
-import com.nendo.argosy.ui.components.FooterHost
-import com.nendo.argosy.ui.components.FooterHostController
-import com.nendo.argosy.ui.components.LocalFooterHost
-import com.nendo.argosy.ui.components.InputButton
-import com.nendo.argosy.ui.components.liftedReorderHints
+import com.nendo.argosy.ui.components.Scrim
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
+import com.nendo.argosy.ui.primitives.OverlayPanel
 import com.nendo.argosy.ui.screens.settings.sections.ShaderStackSection
 import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.gripReserveBottomInset
+import com.nendo.argosy.ui.theme.overlayDim
 
 @Composable
 fun InGameShaderChainScreen(
     manager: ShaderChainManager,
     onDismiss: () -> Unit
 ): InputHandler {
-    val overlayColor = overlayDim(LocalArgosyTheme.current.isDark, opensOverModal = false)
-
     val currentOnDismiss = rememberUpdatedState(onDismiss)
-    val pickerFooter = remember { FooterHostController() }
 
-    val inputHandler = remember {
-        object : InputHandler {
-            private val stack get() = manager.shaderStack
-            private val picker get() = manager.pickerInputHandler.takeIf { stack.showShaderPicker }
-
-            override fun onUp(): InputResult {
-                picker?.let { return it.onUp() }
-                if (!stack.isReordering) manager.moveShaderParamFocus(-1)
-                return InputResult.HANDLED
-            }
-
-            override fun onDown(): InputResult {
-                picker?.let { return it.onDown() }
-                if (!stack.isReordering) manager.moveShaderParamFocus(1)
-                return InputResult.HANDLED
-            }
-
-            override fun onLeft(): InputResult {
-                picker?.let { return it.onLeft() }
-                if (stack.isReordering) return moveHeld(-1)
-                manager.adjustShaderParam(-1)
-                return InputResult.HANDLED
-            }
-
-            override fun onRight(): InputResult {
-                picker?.let { return it.onRight() }
-                if (stack.isReordering) return moveHeld(1)
-                manager.adjustShaderParam(1)
-                return InputResult.HANDLED
-            }
-
-            private fun moveHeld(delta: Int): InputResult =
-                if (manager.moveHeldShader(delta)) InputResult.HANDLED
-                else InputResult.handled(SoundType.BOUNDARY)
-
-            override fun onConfirm(): InputResult {
-                picker?.let { return it.onConfirm() }
-                if (stack.isReordering) manager.dropShader() else manager.resetShaderParam()
-                return InputResult.HANDLED
-            }
-
+    val inputHandler = remember(manager) {
+        val chain = manager.chainInputHandler
+        object : InputHandler by chain {
             override fun onBack(): InputResult {
-                picker?.let { return it.onBack() }
-                if (stack.isReordering) manager.cancelShaderLift() else currentOnDismiss.value()
+                val result = chain.onBack()
+                if (result.handled) return result
+                currentOnDismiss.value()
                 return InputResult.HANDLED
             }
-
-            override fun onPrevSection(): InputResult {
-                picker?.let { return it.onPrevSection() }
-                if (!stack.isReordering) manager.cycleShaderTab(-1)
-                return InputResult.HANDLED
-            }
-
-            override fun onNextSection(): InputResult {
-                picker?.let { return it.onNextSection() }
-                if (!stack.isReordering) manager.cycleShaderTab(1)
-                return InputResult.HANDLED
-            }
-
-            override fun onContextMenu(): InputResult {
-                picker?.let { return it.onContextMenu() }
-                if (!stack.isReordering) manager.removeShaderFromStack()
-                return InputResult.HANDLED
-            }
-
-            override fun onSecondaryAction(): InputResult {
-                picker?.let { return it.onSecondaryAction() }
-                if (stack.isReordering) manager.dropShader() else manager.liftShader()
-                return InputResult.HANDLED
-            }
-
-            override fun onSelect(): InputResult {
-                picker?.let { return it.onSelect() }
-                if (!stack.isReordering) manager.showShaderPicker()
-                return InputResult.HANDLED
-            }
-
-            override fun onPrevTrigger(): InputResult = InputResult.HANDLED
-
-            override fun onNextTrigger(): InputResult = InputResult.HANDLED
         }
     }
 
-    Box(
+    Scrim(
+        color = overlayDim(LocalArgosyTheme.current.isDark, opensOverModal = false),
+        overModal = false,
         modifier = Modifier
             .fillMaxSize()
-            .background(overlayColor)
-            .padding(bottom = gripReserveBottomInset())
             .focusProperties { canFocus = false },
         contentAlignment = Alignment.Center
     ) {
         OverlayPanel(
             modifier = Modifier
                 .fillMaxSize()
+                .padding(bottom = gripReserveBottomInset())
                 .padding(Dimens.spacingLg)
                 .focusProperties { canFocus = false },
             shape = RoundedCornerShape(Dimens.radiusContainer)
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .focusProperties { canFocus = false }
-            ) {
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxSize()
-                        .focusProperties { canFocus = false }
-                ) {
-                    CompositionLocalProvider(LocalFooterHost provides pickerFooter) {
-                        ShaderStackSection(manager = manager)
-                    }
-                }
-
-                if (manager.shaderStack.showShaderPicker) {
-                    FooterHost(controller = pickerFooter)
-                } else HintClusterRow(
-                    remapped = manager.shaderStack.isReordering,
-                    hints = buildShaderChainFooterHints(
-                        reordering = manager.shaderStack.isReordering,
-                        hasEntries = manager.shaderStack.entries.isNotEmpty()
-                    ),
-                    onHintClick = { button ->
-                        when (button) {
-                            InputButton.A -> inputHandler.onConfirm()
-                            InputButton.B -> inputHandler.onBack()
-                            InputButton.X -> inputHandler.onContextMenu()
-                            InputButton.Y -> inputHandler.onSecondaryAction()
-                            InputButton.SELECT -> inputHandler.onSelect()
-                            else -> {}
-                        }
-                    }
-                )
-            }
+            ShaderStackSection(
+                manager = manager,
+                onBack = { currentOnDismiss.value() }
+            )
         }
     }
 
     return inputHandler
-}
-
-@Composable
-private fun buildShaderChainFooterHints(
-    reordering: Boolean,
-    hasEntries: Boolean
-): List<Pair<InputButton, String>> {
-    val reorderLabel = stringResource(R.string.ingame_shader_footer_reorder)
-    val moveLabel = stringResource(R.string.ingame_shader_footer_move)
-    val cancelLabel = stringResource(R.string.ingame_shader_footer_cancel)
-    val adjustLabel = stringResource(R.string.ingame_shader_footer_adjust)
-    val addLabel = stringResource(R.string.ingame_shader_footer_add)
-    val removeLabel = stringResource(R.string.ingame_shader_footer_remove)
-    val resetLabel = stringResource(R.string.ingame_shader_footer_reset)
-    val backLabel = stringResource(R.string.ingame_shader_footer_back)
-    val liftedHints = liftedReorderHints(
-        move = moveLabel,
-        cancel = cancelLabel,
-        moveButton = InputButton.DPAD_HORIZONTAL
-    )
-    if (reordering) return liftedHints
-    return buildList {
-        if (hasEntries) {
-            add(InputButton.Y to reorderLabel)
-            add(InputButton.X to removeLabel)
-        }
-        add(InputButton.DPAD_HORIZONTAL to adjustLabel)
-        add(InputButton.SELECT to addLabel)
-        add(InputButton.A to resetLabel)
-        add(InputButton.B to backLabel)
-    }
 }

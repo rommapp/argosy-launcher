@@ -1,7 +1,9 @@
 package com.nendo.argosy.ui.screens.collections
 
-import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,8 +16,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -35,6 +39,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.pluralStringResource
@@ -47,15 +56,20 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import coil.compose.AsyncImage
 import com.nendo.argosy.R
+import com.nendo.argosy.data.model.CollectionCover
+import com.nendo.argosy.domain.model.CollectionSummary
 import com.nendo.argosy.ui.common.rememberFileImageModel
 import com.nendo.argosy.ui.components.FooterHints
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.animateScrollToItemCentered
 import com.nendo.argosy.ui.components.withNavBarClearance
+import com.nendo.argosy.ui.gameoptions.GameOptionsMenu
+import com.nendo.argosy.ui.gamesview.GamesViewJumpList
+import com.nendo.argosy.ui.input.GamePress
 import com.nendo.argosy.ui.input.LocalInputDispatcher
 import com.nendo.argosy.ui.navigation.Screen
+import com.nendo.argosy.ui.primitives.BusyIndicator
 import com.nendo.argosy.ui.primitives.FocusIndicators
-import com.nendo.argosy.ui.primitives.OptionItem
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.screens.collections.dialogs.CollectionOptionsModal
 import com.nendo.argosy.ui.screens.collections.dialogs.CreateCollectionDialog
@@ -72,12 +86,23 @@ import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.util.clickableNoFocus
 import com.nendo.argosy.ui.util.scrollEdgeFade
 
+private const val MINUTES_PER_HOUR = 60
+
 private class ShelfUi(
     val key: String,
     val name: String,
-    val gameCount: Int,
-    val coverPaths: List<String>,
-    val isPinned: Boolean
+    val summary: CollectionSummary,
+    val covers: List<CollectionCover>,
+    val isPinned: Boolean,
+    val isCollection: Boolean
+)
+
+private class ShelfActions(
+    val onShelfClick: (Int) -> Unit,
+    val onShelfLongClick: (Int) -> Unit,
+    val onCoverClick: (Int, Int) -> Unit,
+    val onCoverLongClick: (Int, Int) -> Unit,
+    val onNewCollection: () -> Unit
 )
 
 @Composable
@@ -85,14 +110,18 @@ fun CollectionsScreen(
     onBack: () -> Unit,
     onCollectionClick: (Long) -> Unit,
     onVirtualCategoryClick: (String, String) -> Unit,
+    onGameSelect: (Long) -> Unit,
+    onGamePlay: (Long) -> Unit,
     viewModel: CollectionsViewModel = hiltViewModel()
 ) {
     val inputDispatcher = LocalInputDispatcher.current
-    val inputHandler = remember(onBack, onCollectionClick, onVirtualCategoryClick) {
+    val inputHandler = remember(onBack, onCollectionClick, onVirtualCategoryClick, onGameSelect, onGamePlay) {
         viewModel.createInputHandler(
             onBack = onBack,
             onCollectionClick = onCollectionClick,
-            onCategoryClick = onVirtualCategoryClick
+            onCategoryClick = onVirtualCategoryClick,
+            onGameSelect = onGameSelect,
+            onGamePlay = onGamePlay
         )
     }
 
@@ -117,31 +146,60 @@ fun CollectionsScreen(
     val uiState by viewModel.uiState.collectAsState()
     val theme = LocalArgosyTheme.current
     val type = LocalArgosyType.current
-    val tokens = ComponentDefaults.GamesView
+    val frame = ComponentDefaults.GamesView
+    val tokens = ComponentDefaults.CollectionShelf
     val tab = uiState.tab
-    val showsFocus = !uiState.hasDialogOpen
+    val showsFocus = !uiState.hasDialogOpen && !uiState.showOptionsModal && uiState.gameMenu == null
     val shelves = remember(uiState.collections, uiState.genres, uiState.gameModes, uiState.series, tab, uiState.pinnedCollectionIds) {
         if (tab == CollectionsTab.YOURS) {
             uiState.collections.map {
-                ShelfUi("collection-${it.id}", it.name, it.summary.gameCount, it.coverPaths, it.id in uiState.pinnedCollectionIds)
+                ShelfUi("collection-${it.id}", it.name, it.summary, it.covers, it.id in uiState.pinnedCollectionIds, true)
             }
         } else {
             uiState.categoriesOf(tab).map {
-                ShelfUi("${tab.name}-${it.name}", it.name, it.summary.gameCount, it.coverPaths, false)
+                ShelfUi("${tab.name}-${it.name}", it.name, it.summary, it.covers, false, false)
             }
         }
+    }
+    val jumpStarts = remember(uiState.genres, uiState.gameModes, uiState.series, tab) { uiState.jumpStarts }
+    val actions = remember(viewModel, onCollectionClick, onVirtualCategoryClick, onGameSelect, onGamePlay) {
+        ShelfActions(
+            onShelfClick = { index ->
+                val state = viewModel.uiState.value
+                if (state.isRowFocused && state.focusedIndex == index && state.focusedCoverIndex == null) {
+                    viewModel.openFocused(onCollectionClick, onVirtualCategoryClick)
+                } else {
+                    viewModel.focusRow(index)
+                }
+            },
+            onShelfLongClick = viewModel::handleCollectionLongPress,
+            onCoverClick = { index, cover ->
+                val state = viewModel.uiState.value
+                if (state.isRowFocused && state.focusedIndex == index && state.focusedCoverIndex == cover) {
+                    viewModel.pressCover(GamePress.TOUCH_TAP, onGameSelect, onGamePlay)
+                } else {
+                    viewModel.focusCover(index, cover)
+                }
+            },
+            onCoverLongClick = { index, cover ->
+                viewModel.focusCover(index, cover)
+                viewModel.pressCover(GamePress.TOUCH_LONG_PRESS, onGameSelect, onGamePlay)
+            },
+            onNewCollection = viewModel::showCreateDialog
+        )
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(start = tokens.headerInsetStartDp.dp, top = tokens.headerInsetTopDp.dp, end = tokens.headerInsetStartDp.dp)
+                .padding(top = frame.headerInsetTopDp.dp)
         ) {
             Text(
                 text = stringResource(R.string.collections_screen_title),
                 style = type.screenTitle,
-                color = theme.textPrimary
+                color = theme.textPrimary,
+                modifier = Modifier.padding(horizontal = frame.headerInsetStartDp.dp)
             )
             CollectionsTabStrip(
                 tabs = uiState.tabs,
@@ -149,23 +207,54 @@ fun CollectionsScreen(
                 focused = showsFocus && uiState.focus.onStrip,
                 countOf = uiState::countOf,
                 onSelect = viewModel::selectTab,
-                modifier = Modifier.padding(top = Dimens.spacingSm, bottom = Dimens.spacingSm)
+                modifier = Modifier.padding(
+                    start = frame.headerInsetStartDp.dp,
+                    end = frame.headerInsetStartDp.dp,
+                    top = tokens.stripTopDp.dp,
+                    bottom = tokens.shelvesTopDp.dp
+                )
             )
-            CollectionShelves(
-                shelves = shelves,
-                showsNewCollection = tab == CollectionsTab.YOURS,
-                focusedIndex = if (showsFocus && uiState.isRowFocused) uiState.focusedIndex else -1,
-                onShelfClick = { index ->
-                    if (uiState.isRowFocused && uiState.focusedIndex == index) {
-                        viewModel.openFocused(onCollectionClick, onVirtualCategoryClick)
-                    } else {
-                        viewModel.focusRow(index)
+            Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                when {
+                    uiState.isLoading -> BusyIndicator(modifier = Modifier.align(Alignment.Center))
+                    shelves.isEmpty() && tab != CollectionsTab.YOURS -> Text(
+                        text = stringResource(R.string.collections_section_empty),
+                        style = type.body,
+                        color = theme.textSecondary,
+                        modifier = Modifier.align(Alignment.Center)
+                    )
+                    else -> Row(modifier = Modifier.fillMaxSize()) {
+                        if (jumpStarts.isNotEmpty()) {
+                            val labels = remember(jumpStarts) { jumpStarts.map { it.label } }
+                            val currentLabel = shelves.getOrNull(uiState.focusedIndex)
+                                ?.let { shelfJumpLabel(it.name) }
+                                .orEmpty()
+                            GamesViewJumpList(
+                                labels = labels,
+                                currentLabel = currentLabel,
+                                focusedIndex = labels.indexOf(currentLabel)
+                                    .takeIf { showsFocus && uiState.isJumpListFocused && it >= 0 },
+                                onLabelClick = viewModel::jumpToLabel,
+                                modifier = Modifier
+                                    .padding(start = tokens.jumpListStartDp.dp, end = tokens.jumpListGapDp.dp)
+                                    .width(tokens.jumpListWidthDp.dp)
+                                    .fillMaxHeight()
+                            )
+                        }
+                        CollectionShelves(
+                            shelves = shelves,
+                            showsNewCollection = tab == CollectionsTab.YOURS,
+                            openIndex = if (uiState.focus.onStrip) -1 else uiState.focusedIndex,
+                            shelfFocused = showsFocus && uiState.isRowFocused && uiState.focusedCoverIndex == null,
+                            coverFocusIndex = uiState.focusedCoverIndex.takeIf { showsFocus },
+                            actions = actions,
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(start = if (jumpStarts.isEmpty()) frame.headerInsetStartDp.dp else 0.dp)
+                        )
                     }
-                },
-                onShelfLongClick = viewModel::handleCollectionLongPress,
-                onNewCollection = viewModel::showCreateDialog,
-                modifier = Modifier.weight(1f)
-            )
+                }
+            }
         }
 
         Box(modifier = Modifier.align(Alignment.BottomCenter)) {
@@ -179,7 +268,7 @@ fun CollectionsScreen(
                         }
                     )
                 )
-                if (uiState.focusedCollection != null) {
+                if (uiState.focusedCollection != null && uiState.focusedCoverIndex == null) {
                     add(
                         InputButton.Y to stringResource(
                             if (uiState.isFocusedCollectionPinned) {
@@ -237,6 +326,15 @@ fun CollectionsScreen(
             onDismiss = { viewModel.hideOptionsModal() }
         )
     }
+
+    val gameMenu = uiState.gameMenu
+    GameOptionsMenu(
+        controller = viewModel.gameOptions,
+        title = gameMenu?.title.orEmpty(),
+        rows = remember(gameMenu) { gameMenu?.rows.orEmpty() },
+        onAction = { row -> viewModel.runGameOption(row, onGameSelect, onGamePlay) },
+        onDismiss = viewModel::closeGameMenu
+    )
 }
 
 @Composable
@@ -250,33 +348,38 @@ private fun CollectionsTabStrip(
 ) {
     val theme = LocalArgosyTheme.current
     val type = LocalArgosyType.current
+    val tokens = ComponentDefaults.CollectionShelf
     val shape = RoundedCornerShape(Dimens.radiusControl)
-    Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs)) {
+    val restFill = theme.textPrimary.copy(alpha = ComponentDefaults.RowFrame.restFillAlpha)
+    Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(tokens.tabGapDp.dp)) {
         tabs.forEach { tab ->
             val isCurrent = tab == current
+            val isFocused = focused && isCurrent
             Row(
                 modifier = Modifier
+                    .height(tokens.tabHeightDp.dp)
+                    .then(if (isCurrent && !isFocused) Modifier.background(restFill, shape) else Modifier)
                     .argosyFocusIndicators(
-                        focused = focused && isCurrent,
+                        focused = isFocused,
                         indicators = FocusIndicators.TabRow,
                         shape = shape
                     )
                     .clip(shape)
                     .clickableNoFocus { onSelect(tab) }
-                    .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm),
+                    .padding(horizontal = tokens.tabPaddingDp.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
+                horizontalArrangement = Arrangement.spacedBy(tokens.tabCountGapDp.dp)
             ) {
                 Text(
                     text = stringResource(tab.labelRes),
-                    style = type.row.copy(fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Normal),
+                    style = type.body.copy(fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.SemiBold),
                     color = if (isCurrent) theme.textPrimary else theme.textSecondary,
                     maxLines = 1
                 )
                 Text(
                     text = countOf(tab).toString(),
                     style = type.fact,
-                    color = theme.textSecondary,
+                    color = if (isCurrent) theme.textSecondary else theme.textFaint,
                     maxLines = 1
                 )
             }
@@ -288,51 +391,60 @@ private fun CollectionsTabStrip(
 private fun CollectionShelves(
     shelves: List<ShelfUi>,
     showsNewCollection: Boolean,
-    focusedIndex: Int,
-    onShelfClick: (Int) -> Unit,
-    onShelfLongClick: (Int) -> Unit,
-    onNewCollection: () -> Unit,
+    openIndex: Int,
+    shelfFocused: Boolean,
+    coverFocusIndex: Int?,
+    actions: ShelfActions,
     modifier: Modifier = Modifier
 ) {
     val tokens = ComponentDefaults.CollectionShelf
+    val inset = ComponentDefaults.GamesView.headerInsetStartDp.dp
     val listState = rememberLazyListState()
     val reduced = reducedMotion()
-    LaunchedEffect(focusedIndex, shelves.size) {
-        if (focusedIndex >= 0) listState.animateScrollToItemCentered(focusedIndex, reduced)
-    }
-    if (shelves.isEmpty() && !showsNewCollection) {
-        Box(modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            Text(
-                text = stringResource(R.string.collections_section_empty),
-                style = LocalArgosyType.current.body,
-                color = LocalArgosyTheme.current.textSecondary
-            )
-        }
-        return
+    LaunchedEffect(openIndex, shelves.size) {
+        if (openIndex >= 0) listState.animateScrollToItemCentered(openIndex, reduced)
     }
     LazyColumn(
         state = listState,
         modifier = modifier
-            .fillMaxWidth()
+            .fillMaxSize()
             .scrollEdgeFade(listState),
         contentPadding = PaddingValues(bottom = withNavBarClearance(ComponentDefaults.GamesView.contentBottomDp.dp)),
         verticalArrangement = Arrangement.spacedBy(tokens.gapDp.dp)
     ) {
         itemsIndexed(shelves, key = { _, shelf -> shelf.key }) { index, shelf ->
-            CollectionShelf(
-                shelf = shelf,
-                focused = index == focusedIndex,
-                onClick = { onShelfClick(index) },
-                onLongClick = { onShelfLongClick(index) }
-            )
+            val open = index == openIndex
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .animateContentSize(tween(motionDuration(Motion.durationFast)))
+            ) {
+                if (open) {
+                    OpenShelf(
+                        shelf = shelf,
+                        focused = shelfFocused,
+                        coverFocusIndex = coverFocusIndex,
+                        onClick = { actions.onShelfClick(index) },
+                        onLongClick = { actions.onShelfLongClick(index) },
+                        onCoverClick = { cover -> actions.onCoverClick(index, cover) },
+                        onCoverLongClick = { cover -> actions.onCoverLongClick(index, cover) }
+                    )
+                } else {
+                    ClosedShelf(
+                        shelf = shelf,
+                        onClick = { actions.onShelfClick(index) },
+                        onLongClick = { actions.onShelfLongClick(index) },
+                        modifier = Modifier.padding(end = inset)
+                    )
+                }
+            }
         }
         if (showsNewCollection) {
             item(key = "new-collection") {
-                OptionItem(
-                    label = stringResource(R.string.collections_new),
-                    icon = Icons.Default.Add,
-                    isFocused = focusedIndex == shelves.size,
-                    onClick = onNewCollection
+                NewCollectionRow(
+                    focused = shelfFocused && openIndex == shelves.size,
+                    onClick = actions.onNewCollection,
+                    modifier = Modifier.padding(end = inset)
                 )
             }
         }
@@ -340,106 +452,249 @@ private fun CollectionShelves(
 }
 
 @Composable
-private fun CollectionShelf(shelf: ShelfUi, focused: Boolean, onClick: () -> Unit, onLongClick: () -> Unit) {
+private fun ClosedShelf(shelf: ShelfUi, onClick: () -> Unit, onLongClick: () -> Unit, modifier: Modifier = Modifier) {
     val tokens = ComponentDefaults.CollectionShelf
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     val shape = RoundedCornerShape(Dimens.radiusContainer)
+    val covers = remember(shelf.covers) { shelf.covers.take(tokens.maxCovers) }
+    val scrim = theme.surfaceBase
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(tokens.closedHeightDp.dp)
+            .clip(shape)
+            .background(theme.surfaceRaised)
+            .clickableNoFocus(onClick = onClick, onLongClick = onLongClick)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .clipToBounds()
+                .wrapContentWidth(align = Alignment.Start, unbounded = true)
+                .alpha(tokens.closedCoverAlpha),
+            horizontalArrangement = Arrangement.spacedBy(tokens.closedCoverGapDp.dp)
+        ) {
+            covers.forEach { cover ->
+                AsyncImage(
+                    model = rememberFileImageModel(cover.path),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .width(tokens.closedCoverWidthDp.dp)
+                        .fillMaxHeight()
+                )
+            }
+        }
+        Column(
+            modifier = Modifier
+                .width(tokens.labelWidthDp.dp)
+                .fillMaxHeight()
+                .background(
+                    Brush.horizontalGradient(
+                        0f to scrim,
+                        tokens.labelScrimSolidRatio to scrim,
+                        1f to scrim.copy(alpha = 0f)
+                    )
+                )
+                .padding(horizontal = tokens.paddingStartDp.dp),
+            verticalArrangement = Arrangement.spacedBy(tokens.labelGapDp.dp, Alignment.CenterVertically)
+        ) {
+            Text(
+                text = shelf.name,
+                style = type.row.copy(fontWeight = FontWeight.Bold),
+                color = theme.textPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = shelfFacts(shelf, open = false),
+                style = type.fact,
+                color = theme.textFaint,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+@Composable
+private fun OpenShelf(
+    shelf: ShelfUi,
+    focused: Boolean,
+    coverFocusIndex: Int?,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+    onCoverClick: (Int) -> Unit,
+    onCoverLongClick: (Int) -> Unit
+) {
+    val tokens = ComponentDefaults.CollectionShelf
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
+    val shape = RoundedCornerShape(topStart = Dimens.radiusContainer, bottomStart = Dimens.radiusContainer)
     val coverShape = RoundedCornerShape(LocalBoxArtStyle.current.cornerRadiusDp)
     val coverRatio = LocalBoxArtStyle.current.aspectRatio
-    val height by animateDpAsState(
-        targetValue = if (focused) tokens.openHeightDp.dp else tokens.closedHeightDp.dp,
-        animationSpec = tween(motionDuration(Motion.durationFast)),
-        label = "collection-shelf-height"
-    )
-    val covers = remember(shelf.coverPaths) { shelf.coverPaths.take(tokens.maxCovers) }
-    val countText = pluralStringResource(R.plurals.collections_game_count, shelf.gameCount, shelf.gameCount)
-    Box(
+    val haloRoom = Dimens.spacingSm
+    val restFill = theme.textPrimary.copy(alpha = ComponentDefaults.RowFrame.restFillAlpha)
+    val listState = rememberLazyListState()
+    val reduced = reducedMotion()
+    LaunchedEffect(coverFocusIndex, shelf.key) {
+        listState.animateScrollToItemCentered(coverFocusIndex ?: 0, reduced)
+    }
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .height(height)
+            .then(if (focused) Modifier else Modifier.background(restFill, shape))
             .argosyFocusIndicators(focused = focused, indicators = FocusIndicators.ListRow, shape = shape)
             .clip(shape)
             .clickableNoFocus(onClick = onClick, onLongClick = onLongClick)
+            .padding(top = tokens.openPaddingTopDp.dp, bottom = tokens.openPaddingBottomDp.dp - haloRoom),
+        verticalArrangement = Arrangement.spacedBy(tokens.openHeadingGapDp.dp - haloRoom)
     ) {
-        if (focused) {
-            Column(modifier = Modifier.fillMaxSize().padding(Dimens.spacingMd)) {
-                ShelfHeading(shelf = shelf, countText = countText)
-                Row(
+        Row(
+            modifier = Modifier.padding(
+                start = tokens.paddingStartDp.dp,
+                end = ComponentDefaults.GamesView.headerInsetStartDp.dp
+            ),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(tokens.openFactGapDp.dp)
+        ) {
+            Text(
+                text = shelf.name,
+                style = type.sectionTitle.copy(fontWeight = FontWeight.Bold),
+                color = theme.textPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false)
+            )
+            Text(
+                text = shelfFacts(shelf, open = true),
+                style = type.fact,
+                color = theme.textSecondary,
+                maxLines = 1
+            )
+            if (shelf.isPinned) {
+                Icon(
+                    imageVector = Icons.Default.PushPin,
+                    contentDescription = stringResource(R.string.collections_pinned_description),
+                    tint = theme.textSecondary,
+                    modifier = Modifier.size(Dimens.iconXs)
+                )
+            }
+        }
+        LazyRow(
+            state = listState,
+            modifier = Modifier
+                .fillMaxWidth()
+                .scrollEdgeFade(listState, orientation = Orientation.Horizontal, end = false),
+            contentPadding = PaddingValues(
+                start = tokens.paddingStartDp.dp,
+                end = ComponentDefaults.GamesView.headerInsetStartDp.dp,
+                top = haloRoom,
+                bottom = haloRoom
+            ),
+            horizontalArrangement = Arrangement.spacedBy(tokens.coverGapDp.dp)
+        ) {
+            itemsIndexed(shelf.covers, key = { _, cover -> cover.gameId }) { index, cover ->
+                AsyncImage(
+                    model = rememberFileImageModel(cover.path),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
                     modifier = Modifier
-                        .padding(top = Dimens.spacingSm)
-                        .fillMaxWidth()
-                        .clipToBounds()
-                        .wrapContentWidth(align = Alignment.Start, unbounded = true),
-                    horizontalArrangement = Arrangement.spacedBy(tokens.coverGapDp.dp)
-                ) {
-                    covers.forEach { path ->
-                        AsyncImage(
-                            model = rememberFileImageModel(path),
-                            contentDescription = null,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier
-                                .height(tokens.openCoverHeightDp.dp)
-                                .aspectRatio(coverRatio)
-                                .clip(coverShape)
+                        .height(tokens.openCoverHeightDp.dp)
+                        .aspectRatio(coverRatio)
+                        .argosyFocusIndicators(
+                            focused = index == coverFocusIndex,
+                            indicators = FocusIndicators.Tile,
+                            shape = coverShape
                         )
-                    }
-                }
-            }
-        } else {
-            Row(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .clipToBounds()
-                    .wrapContentWidth(align = Alignment.Start, unbounded = true)
-                    .alpha(tokens.closedCoverAlpha),
-                horizontalArrangement = Arrangement.spacedBy(tokens.coverGapDp.dp)
-            ) {
-                covers.forEach { path ->
-                    AsyncImage(
-                        model = rememberFileImageModel(path),
-                        contentDescription = null,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier
-                            .fillMaxHeight()
-                            .aspectRatio(coverRatio * tokens.closedCoverWidthRatio)
-                    )
-                }
-            }
-            Box(
-                modifier = Modifier
-                    .fillMaxHeight()
-                    .padding(horizontal = Dimens.spacingMd),
-                contentAlignment = Alignment.CenterStart
-            ) {
-                ShelfHeading(shelf = shelf, countText = countText)
+                        .clip(coverShape)
+                        .clickableNoFocus(
+                            onClick = { onCoverClick(index) },
+                            onLongClick = { onCoverLongClick(index) }
+                        )
+                )
             }
         }
     }
 }
 
 @Composable
-private fun ShelfHeading(shelf: ShelfUi, countText: String) {
+private fun NewCollectionRow(focused: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val tokens = ComponentDefaults.CollectionShelf
     val theme = LocalArgosyTheme.current
-    val type = LocalArgosyType.current
+    val shape = RoundedCornerShape(Dimens.radiusContainer)
+    val outline = theme.textPrimary.copy(alpha = tokens.newBorderAlpha)
     Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
-    ) {
-        Text(
-            text = shelf.name,
-            style = type.row.copy(fontWeight = FontWeight.Bold),
-            color = theme.textPrimary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f, fill = false)
-        )
-        Text(text = countText, style = type.fact, color = theme.textSecondary, maxLines = 1)
-        if (shelf.isPinned) {
-            Icon(
-                imageVector = Icons.Default.PushPin,
-                contentDescription = stringResource(R.string.collections_pinned_description),
-                tint = theme.textSecondary,
-                modifier = Modifier.size(Dimens.iconXs)
+        modifier = modifier
+            .fillMaxWidth()
+            .height(tokens.closedHeightDp.dp)
+            .then(
+                if (focused) {
+                    Modifier
+                } else {
+                    Modifier.drawBehind {
+                        val dash = tokens.newDashDp.dp.toPx()
+                        drawRoundRect(
+                            color = outline,
+                            cornerRadius = CornerRadius(Dimens.radiusContainer.toPx()),
+                            style = Stroke(
+                                width = Dimens.borderThin.toPx(),
+                                pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash, dash))
+                            )
+                        )
+                    }
+                }
             )
-        }
+            .argosyFocusIndicators(focused = focused, indicators = FocusIndicators.ListRow, shape = shape)
+            .clip(shape)
+            .clickableNoFocus(onClick = onClick)
+            .padding(horizontal = tokens.paddingStartDp.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(tokens.newIconGapDp.dp)
+    ) {
+        Icon(
+            imageVector = Icons.Default.Add,
+            contentDescription = null,
+            tint = if (focused) theme.accentInk else theme.textSecondary,
+            modifier = Modifier.size(Dimens.iconMd)
+        )
+        Text(
+            text = stringResource(R.string.collections_new),
+            style = LocalArgosyType.current.row.copy(fontWeight = FontWeight.Bold),
+            color = theme.textPrimary,
+            maxLines = 1
+        )
+    }
+}
+
+@Composable
+private fun shelfFacts(shelf: ShelfUi, open: Boolean): String {
+    val summary = shelf.summary
+    val count = pluralStringResource(R.plurals.collections_game_count, summary.gameCount, summary.gameCount)
+    val playTime = if (shelfShowsPlayTime(shelf.isCollection, open) && summary.playTimeMinutes > 0) {
+        shelfPlayTime(summary.playTimeMinutes)
+    } else {
+        null
+    }
+    val achievements = if (shelf.isCollection && summary.totalAchievements > 0) {
+        stringResource(R.string.collections_shelf_achievements, summary.earnedAchievements, summary.totalAchievements)
+    } else {
+        null
+    }
+    var line = count
+    if (playTime != null) line = stringResource(R.string.collections_shelf_fact_join, line, playTime)
+    if (achievements != null) line = stringResource(R.string.collections_shelf_fact_join, line, achievements)
+    return line
+}
+
+@Composable
+private fun shelfPlayTime(minutes: Int): String {
+    val hours = minutes / MINUTES_PER_HOUR
+    val remainder = minutes % MINUTES_PER_HOUR
+    return when {
+        hours == 0 -> stringResource(R.string.collections_shelf_playtime_minutes, remainder)
+        remainder == 0 -> stringResource(R.string.collections_shelf_playtime_hours, hours)
+        else -> stringResource(R.string.collections_shelf_playtime_hours_minutes, hours, remainder)
     }
 }

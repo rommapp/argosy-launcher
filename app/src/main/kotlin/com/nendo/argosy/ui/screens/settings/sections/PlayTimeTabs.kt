@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -14,6 +14,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.data.repository.MIN_DISPLAY_MS
 import com.nendo.argosy.ui.components.playtime.SummaryFact
@@ -25,6 +26,7 @@ import com.nendo.argosy.ui.screens.settings.PlayTimeTab
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.util.formatMonthDay
 import java.time.ZoneId
 import java.time.format.TextStyle
@@ -64,9 +66,9 @@ internal fun PlayTimeNumbers(state: PlayTimeState, modifier: Modifier = Modifier
     val counted = remember(state.sessions) { playTimeCountedSessions(state.sessions) }
     val activeDays = remember(state.days) { state.days.count { it.activeMs > 0L } }
     val totalMs = remember(state.days) { state.days.sumOf { it.activeMs } }
-    Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {
+    Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)) {
         PlayTimeNumber(
-            label = stringResource(R.string.settings_play_time_number_total),
+            label = stringResource(R.string.settings_play_time_number_time_played),
             value = playTimeLabel(totalMs),
             modifier = Modifier.weight(1f)
         )
@@ -100,11 +102,14 @@ internal fun PlayTimeNumbers(state: PlayTimeState, modifier: Modifier = Modifier
 private fun PlayTimeNumber(label: String, value: String, modifier: Modifier = Modifier) {
     val theme = LocalArgosyTheme.current
     val type = LocalArgosyType.current
-    Column(modifier = modifier.padding(horizontal = Dimens.spacingSm)) {
-        Text(text = label, style = type.caption, color = theme.textSecondary, maxLines = 1)
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)) {
+        Text(text = label, style = type.caption, color = theme.textFaint, maxLines = 1)
         Text(
             text = value,
-            style = type.sectionTitle,
+            style = type.sectionTitle.copy(
+                fontFamily = type.fact.fontFamily,
+                fontFeatureSettings = type.fact.fontFeatureSettings
+            ),
             color = theme.textPrimary,
             maxLines = 1,
             textAlign = TextAlign.Center,
@@ -120,38 +125,35 @@ internal fun PlayTimeTabStrip(
     onSelect: (PlayTimeTab) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs)) {
+    Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {
         PlayTimeTab.entries.forEach { tab ->
             ChoiceChip(
                 label = stringResource(tab.labelRes()),
                 selected = tab == current,
                 focused = focused && tab == current,
-                onClick = { onSelect(tab) }
+                onClick = { onSelect(tab) },
+                modifier = Modifier.weight(1f).heightIn(min = Dimens.menuRowHeight)
             )
         }
     }
 }
 
 @Composable
-internal fun PlayTimeTabFacts(state: PlayTimeState, modifier: Modifier = Modifier) {
+internal fun PlayTimeTabFacts(state: PlayTimeState, modifier: Modifier = Modifier, stacked: Boolean = false) {
     val facts = playTimeTabFacts(state)
-    Row(
-        modifier = modifier.fillMaxWidth().padding(horizontal = Dimens.spacingSm),
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
-    ) {
-        facts.forEach { fact ->
-            SummaryFact(
-                label = fact.label,
-                value = fact.value,
-                detail = fact.detail,
-                modifier = Modifier.weight(1f),
-                labelStyle = LocalArgosyType.current.caption
-            )
+    val chart = ComponentDefaults.PlayTimeChart
+    if (stacked) {
+        Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(chart.figurePaddingHorizontal.dp)) {
+            facts.forEach { fact -> SummaryFact(label = fact.label, value = fact.value, detail = null) }
+        }
+    } else {
+        Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(chart.factGap.dp)) {
+            facts.forEach { fact -> SummaryFact(label = fact.label, value = fact.value, detail = null) }
         }
     }
 }
 
-private data class PlayTimeTabFact(val label: String, val value: String, val detail: String? = null)
+private data class PlayTimeTabFact(val label: String, val value: String)
 
 @Composable
 private fun playTimeTabFacts(state: PlayTimeState): List<PlayTimeTabFact> {
@@ -161,8 +163,6 @@ private fun playTimeTabFacts(state: PlayTimeState): List<PlayTimeTabFact> {
     val summary = state.summary
     return when (state.tab) {
         PlayTimeTab.CALENDAR -> {
-            val activeDays = state.days.count { it.activeMs > 0L }
-            val perActiveDay = if (activeDays == 0) 0L else state.days.sumOf { it.activeMs } / activeDays
             val busiest = state.days.maxByOrNull { it.activeMs }?.takeIf { it.activeMs > 0L }
             listOf(
                 PlayTimeTabFact(
@@ -176,10 +176,6 @@ private fun playTimeTabFacts(state: PlayTimeState): List<PlayTimeTabFact> {
                         state.longestStreak,
                         state.longestStreak
                     )
-                ),
-                PlayTimeTabFact(
-                    label = stringResource(R.string.settings_play_time_fact_per_day_played),
-                    value = playTimeLabel(perActiveDay)
                 )
             )
         }
@@ -195,23 +191,7 @@ private fun playTimeTabFacts(state: PlayTimeState): List<PlayTimeTabFact> {
                 } ?: none
             )
         )
-        PlayTimeTab.PLATFORMS -> listOf(
-            PlayTimeTabFact(
-                label = stringResource(R.string.settings_play_time_fact_platforms),
-                value = state.platforms.size.toString(),
-                detail = summary?.platformName
-            )
-        )
-        PlayTimeTab.DEVICES -> listOf(
-            PlayTimeTabFact(
-                label = stringResource(R.string.settings_play_time_fact_most_played_on),
-                value = when {
-                    summary == null -> none
-                    summary.isThisDevice -> stringResource(R.string.settings_play_time_this_device)
-                    else -> summary.deviceNameRes?.let { stringResource(it) } ?: summary.deviceName
-                }
-            )
-        )
+        PlayTimeTab.PLATFORMS, PlayTimeTab.DEVICES -> emptyList()
         PlayTimeTab.GAMES -> {
             val counted = playTimeCountedSessions(state.sessions)
             listOf(

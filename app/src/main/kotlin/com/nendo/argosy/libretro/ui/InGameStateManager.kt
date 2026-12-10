@@ -339,8 +339,8 @@ fun InGameStateManager(
             ) {
                 Text(
                     text = stringResource(R.string.ingame_states_delete_body),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = LocalArgosyType.current.body,
+                    color = LocalArgosyTheme.current.textSecondary,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -380,14 +380,14 @@ fun InGameStateManager(
                     if (focusedSlot?.timestamp != null) {
                         Text(
                             text = formatSaveTimestamp(LocalContext.current, focusedSlot.timestamp),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            style = LocalArgosyType.current.fact,
+                            color = LocalArgosyTheme.current.textSecondary
                         )
                     }
                     Text(
                         text = stringResource(R.string.ingame_states_load_body),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = LocalArgosyType.current.body,
+                        color = LocalArgosyTheme.current.textSecondary,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -438,7 +438,7 @@ private fun SplitLayout(
                         } else {
                             stringResource(R.string.ingame_states_preview_empty_slot)
                         },
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = LocalArgosyType.current.body,
                         color = Color.White.copy(alpha = 0.5f)
                     )
                 }
@@ -453,19 +453,19 @@ private fun SplitLayout(
                 ) {
                     Text(
                         text = slotLabel(focusedSlot.slotNumber),
-                        style = MaterialTheme.typography.titleSmall,
+                        style = LocalArgosyType.current.row,
                         fontWeight = FontWeight.Bold,
                         color = Color.White
                     )
                     if (focusedSlot.timestamp != null) {
                         Text(
                             text = formatSaveTimestamp(LocalContext.current, focusedSlot.timestamp),
-                            style = MaterialTheme.typography.bodySmall,
+                            style = LocalArgosyType.current.fact,
                             color = Color.White.copy(alpha = 0.7f)
                         )
                         Text(
                             text = formatSaveSize(focusedSlot.size),
-                            style = MaterialTheme.typography.labelSmall,
+                            style = LocalArgosyType.current.caption,
                             color = Color.White.copy(alpha = 0.5f)
                         )
                     }
@@ -547,7 +547,7 @@ private fun CarouselLayout(
                 } else {
                     stringResource(R.string.ingame_states_carousel_no_state)
                 },
-                style = MaterialTheme.typography.titleMedium,
+                style = LocalArgosyType.current.row,
                 color = Color.White.copy(alpha = 0.5f)
             )
         }
@@ -566,8 +566,8 @@ private fun CarouselLayout(
         ) {
             slots.forEachIndexed { index, slot ->
                 val dotColor = when {
-                    index == focusedIndex && slot.file != null -> MaterialTheme.colorScheme.primary
-                    index == focusedIndex -> MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
+                    index == focusedIndex && slot.file != null -> LocalArgosyTheme.current.accent
+                    index == focusedIndex -> LocalArgosyTheme.current.accent.copy(alpha = 0.5f)
                     slot.file != null -> Color.White.copy(alpha = 0.7f)
                     else -> Color.White.copy(alpha = 0.2f)
                 }
@@ -592,7 +592,7 @@ private fun CarouselLayout(
             ) {
                 Text(
                     text = slotLabel(focusedSlot.slotNumber),
-                    style = MaterialTheme.typography.titleSmall,
+                    style = LocalArgosyType.current.row,
                     fontWeight = FontWeight.Bold,
                     color = Color.White
                 )
@@ -600,19 +600,19 @@ private fun CarouselLayout(
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(
                             text = formatSaveTimestamp(LocalContext.current, focusedSlot.timestamp),
-                            style = MaterialTheme.typography.bodySmall,
+                            style = LocalArgosyType.current.fact,
                             color = Color.White.copy(alpha = 0.7f)
                         )
                         Text(
                             text = formatSaveSize(focusedSlot.size),
-                            style = MaterialTheme.typography.labelSmall,
+                            style = LocalArgosyType.current.caption,
                             color = Color.White.copy(alpha = 0.5f)
                         )
                     }
                 } else {
                     Text(
                         text = stringResource(R.string.ingame_states_carousel_empty),
-                        style = MaterialTheme.typography.bodySmall,
+                        style = LocalArgosyType.current.fact,
                         color = Color.White.copy(alpha = 0.4f)
                     )
                 }
@@ -629,11 +629,8 @@ private fun SlotCard(
     onDoubleAction: () -> Unit
 ) {
     val isEmpty = slot.file == null
-    val backgroundColor = when {
-        isFocused -> MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.8f)
-        isEmpty -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
-        else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f)
-    }
+    val theme = LocalArgosyTheme.current
+    val backgroundColor = if (isEmpty) theme.surfaceSunken else theme.surfaceRaised
 
     Column(
         modifier = Modifier
@@ -642,7 +639,7 @@ private fun SlotCard(
             .then(
                 if (isFocused) Modifier.border(
                     width = 2.dp,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = theme.accent,
                     shape = RoundedCornerShape(8.dp)
                 ) else Modifier
             )
@@ -656,7 +653,7 @@ private fun SlotCard(
                 .aspectRatio(4f / 3f)
                 .clip(RoundedCornerShape(4.dp))
                 .background(
-                    if (isEmpty) MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                    if (isEmpty) theme.surfaceSunken
                     else Color.Black
                 ),
             contentAlignment = Alignment.Center
@@ -675,8 +672,8 @@ private fun SlotCard(
             } else {
                 Text(
                     text = if (isEmpty) "--" else "?",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
+                    style = LocalArgosyType.current.caption,
+                    color = theme.textDisabled
                 )
             }
         }
@@ -685,10 +682,9 @@ private fun SlotCard(
 
         Text(
             text = slotLabel(slot.slotNumber),
-            style = MaterialTheme.typography.labelSmall,
+            style = LocalArgosyType.current.caption,
             fontWeight = if (isFocused) FontWeight.Bold else FontWeight.Normal,
-            color = if (isFocused) MaterialTheme.colorScheme.onSecondaryContainer
-                    else MaterialTheme.colorScheme.onSurfaceVariant,
+            color = if (isFocused) theme.textPrimary else theme.textSecondary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
@@ -696,15 +692,15 @@ private fun SlotCard(
         if (!isEmpty && slot.timestamp != null) {
             Text(
                 text = formatSaveTimestamp(LocalContext.current, slot.timestamp),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                style = LocalArgosyType.current.caption,
+                color = theme.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
             Text(
                 text = formatSaveSize(slot.size),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                style = LocalArgosyType.current.caption,
+                color = theme.textFaint,
                 maxLines = 1
             )
         }

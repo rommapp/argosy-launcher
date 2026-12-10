@@ -269,15 +269,6 @@ internal fun SnapshotHistoryRow(
     val subtitle = if (card.isOlderClient) card.fileName.orEmpty() else (card.device ?: SnapshotDeviceUi.Unknown).label()
     ArgosyRow(focused = isFocused, minHeight = Dimens.menuRowHeightLg, onClick = onClick) {
         SaveHistoryNode(lines = lines, hollow = card.isBranch, current = card.isCurrent)
-        if (showThumb) {
-            SnapshotThumb(
-                url = card.thumbnailUrl,
-                fallbackPath = coverPath,
-                modifier = Modifier
-                    .width(HISTORY_THUMB_WIDTH)
-                    .alpha(if (muted) ColorTokens.Text.faintAlpha else 1f)
-            )
-        }
         Column(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
@@ -294,24 +285,36 @@ internal fun SnapshotHistoryRow(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false)
                 )
-                card.snapshotId?.let {
+                if (card.isCurrent) {
                     Text(
-                        text = stringResource(R.string.save_channels_card_caption_id, it),
+                        text = stringResource(R.string.save_channels_card_badge_current),
                         style = type.caption,
-                        color = theme.textFaint,
+                        color = theme.accentInk,
                         maxLines = 1
                     )
                 }
             }
-            Text(
-                text = subtitle,
-                style = type.fact,
-                color = if (muted) theme.textFaint else theme.textSecondary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+            if (card.isOlderClient) {
+                Text(
+                    text = subtitle,
+                    style = type.fact,
+                    color = theme.textFaint,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            SnapshotCardBadges(card, theme.statusWarning, showCurrent = false)
+        }
+        if (!card.isOlderClient) SnapshotChip(subtitle, theme.textSecondary)
+        if (showThumb) {
+            SnapshotThumb(
+                url = card.thumbnailUrl,
+                fallbackPath = coverPath,
+                modifier = Modifier
+                    .width(HISTORY_THUMB_WIDTH)
+                    .alpha(if (muted) ColorTokens.Text.faintAlpha else 1f)
             )
         }
-        SnapshotCardBadges(card, theme.statusWarning)
     }
 }
 
@@ -373,7 +376,7 @@ internal fun SnapshotBackupRow(
     onClick: () -> Unit
 ) {
     val theme = LocalArgosyTheme.current
-    ArgosyRow(focused = isFocused, minHeight = Dimens.menuRowHeightLg, onClick = onClick) {
+    ArgosyRow(focused = isFocused, restFill = true, minHeight = Dimens.menuRowHeightLg, onClick = onClick) {
         SnapshotThumb(backup.thumbnailUrl, coverPath, Modifier.width(HISTORY_THUMB_WIDTH))
         RowText(
             label = backup.fileName,

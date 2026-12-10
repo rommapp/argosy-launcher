@@ -1,32 +1,38 @@
 package com.nendo.argosy.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import com.nendo.argosy.ui.primitives.FocusIndicators
-import com.nendo.argosy.ui.primitives.argosyFocusIndicators
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.nendo.argosy.ui.primitives.ArgosyRow
+import com.nendo.argosy.ui.primitives.RowText
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.util.clickableNoFocus
-import com.nendo.argosy.ui.util.pressScale
+import com.nendo.argosy.ui.theme.LocalArgosyType
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 
 /**
- * A titled horizontal bar: name and figures on top, fill fraction of [maxValue] below.
- * Focusable and tappable when [onClick] is given; a plain figure row otherwise.
+ * The share of [maxValue] that [value] fills, from 0 to 1. A row with any time keeps a visible
+ * sliver of [minFraction].
+ */
+fun playBarFraction(value: Long, maxValue: Long, minFraction: Float): Float = when {
+    value <= 0L || maxValue <= 0L -> 0f
+    else -> (value.toFloat() / maxValue).coerceIn(minFraction, 1f)
+}
+
+/**
+ * A Play Time list row: [leading] art, the name over its [detail] fact line, the time at the
+ * trailing end, and a bar under them filled to [value] of [maxValue].
  */
 @Composable
 fun PlayBarRow(
@@ -36,108 +42,58 @@ fun PlayBarRow(
     maxValue: Long,
     modifier: Modifier = Modifier,
     detail: String? = null,
-    badge: String? = null,
     isFocused: Boolean = false,
     leading: (@Composable () -> Unit)? = null,
     onClick: (() -> Unit)? = null
 ) {
     val theme = LocalArgosyTheme.current
-    val shape = RoundedCornerShape(Dimens.radiusControl)
-    val interaction = remember { MutableInteractionSource() }
-    val barColor = MaterialTheme.colorScheme.primary
-    val trackColor = MaterialTheme.colorScheme.surfaceVariant
-    val segments = remember(value, barColor) { listOf(barColor to value) }
-    val rowModifier = if (onClick != null) {
-        modifier
-            .fillMaxWidth()
-            .pressScale(interaction)
-            .argosyFocusIndicators(
-                focused = isFocused,
-                indicators = FocusIndicators.ListRow,
-                tint = theme.accent,
-                shape = shape
-            )
-            .clip(shape)
-            .clickableNoFocus(interactionSource = interaction, onClick = onClick)
-            .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm)
-    } else {
-        modifier
-            .fillMaxWidth()
-            .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingXs)
-    }
-    Column(
-        modifier = rowModifier,
-        verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            if (leading != null) {
-                leading()
-                Spacer(modifier = Modifier.width(Dimens.spacingSm))
-            }
-            Text(
-                text = name,
-                style = MaterialTheme.typography.titleSmall,
-                color = theme.textPrimary,
-                maxLines = 1,
-                modifier = Modifier.weight(1f)
-            )
-            if (badge != null) {
-                Spacer(modifier = Modifier.width(Dimens.spacingSm))
-                Text(
-                    text = badge,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = theme.textPrimary,
-                    maxLines = 1,
+    val type = LocalArgosyType.current
+    val chart = ComponentDefaults.PlayTimeChart
+    val fraction = playBarFraction(value, maxValue, chart.listBarMinFillRatio)
+    ArgosyRow(
+        focused = isFocused,
+        modifier = modifier,
+        restFill = true,
+        minHeight = chart.listRowHeight.dp,
+        onClick = onClick,
+        below = {
+            Spacer(modifier = Modifier.height(Dimens.spacingSm))
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = chart.listBarInset.dp)
+                    .height(chart.listBarHeight.dp)
+                    .clip(RoundedCornerShape(Dimens.radiusPill))
+                    .background(theme.hairlineLow)
+            ) {
+                Box(
                     modifier = Modifier
+                        .fillMaxWidth(fraction)
+                        .fillMaxHeight()
                         .clip(RoundedCornerShape(Dimens.radiusPill))
-                        .background(theme.surfaceRaised)
-                        .padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingXs)
+                        .background(theme.accent)
                 )
-            }
-            Spacer(modifier = Modifier.width(Dimens.spacingMd))
-            Column(horizontalAlignment = Alignment.End) {
-                Text(
-                    text = valueLabel,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = theme.textPrimary,
-                    maxLines = 1
-                )
-                if (detail != null) {
-                    Text(
-                        text = detail,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = theme.textSecondary,
-                        maxLines = 1
-                    )
-                }
             }
         }
-        SegmentedMeterBar(
-            totalBytes = maxValue,
-            segments = segments,
-            trackColor = trackColor
+    ) {
+        if (leading != null) leading()
+        RowText(
+            label = name,
+            modifier = Modifier.weight(1f),
+            supporting = detail,
+            focused = isFocused,
+            labelStyle = type.row.copy(fontWeight = FontWeight.SemiBold),
+            supportingStyle = type.fact,
+            labelMaxLines = 1,
+            supportingMaxLines = 1
         )
-    }
-}
-
-@Composable
-fun PlayStatTile(
-    label: String,
-    value: String,
-    modifier: Modifier = Modifier
-) {
-    val theme = LocalArgosyTheme.current
-    Column(modifier = modifier) {
         Text(
-            text = value,
-            style = MaterialTheme.typography.titleLarge,
+            text = valueLabel,
+            style = type.body.copy(
+                fontFamily = type.fact.fontFamily,
+                fontFeatureSettings = type.fact.fontFeatureSettings
+            ),
             color = theme.textPrimary,
-            maxLines = 1
-        )
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodySmall,
-            color = theme.textSecondary,
             maxLines = 1
         )
     }

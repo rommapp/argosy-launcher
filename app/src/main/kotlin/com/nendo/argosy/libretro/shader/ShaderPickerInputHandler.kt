@@ -6,8 +6,8 @@ import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 
 /**
- * Gamepad input for the shader picker while it is open, shared by every host that shows it. The
- * Add from GitHub entry and the source removal confirm sit above the picker and take input first.
+ * Gamepad input for the shader catalogue while it is open, shared by every host that shows it. The
+ * Add from GitHub entry and the source removal confirm sit above it and take input first.
  */
 class ShaderPickerInputHandler(private val manager: ShaderChainManager) : InputHandler {
 
@@ -77,7 +77,11 @@ class ShaderPickerInputHandler(private val manager: ShaderChainManager) : InputH
         }
     }
 
-    override fun onContextMenu(): InputResult {
+    override fun onContextMenu(): InputResult = removeFocusedSource()
+
+    override fun onLongConfirm(): InputResult = removeFocusedSource()
+
+    private fun removeFocusedSource(): InputResult {
         val blocked = stack.sourceEntry != null || stack.sourceRemoval != null
         return if (blocked || manager.requestRemoveFocusedSource()) {
             InputResult.HANDLED

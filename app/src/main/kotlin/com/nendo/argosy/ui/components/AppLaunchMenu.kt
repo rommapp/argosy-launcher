@@ -58,7 +58,6 @@ enum class AppContextMenuItem {
     APP_INFO,
     TOGGLE_HOME,
     TOGGLE_SECONDARY_HOME,
-    TOGGLE_VISIBILITY,
     REORDER,
     UNINSTALL
 }
@@ -76,7 +75,6 @@ sealed interface AppMenuRow {
 fun AppMenuItemRow(
     row: AppMenuRow,
     isFocused: Boolean,
-    isAppHidden: Boolean = false,
     isOnHome: Boolean = false,
     isOnSecondaryHome: Boolean = false,
     @StringRes reorderLabel: Int = R.string.dock_menu_reorder,
@@ -105,11 +103,6 @@ fun AppMenuItemRow(
         } else {
             Icons.Outlined.PushPin to stringResource(R.string.library_apps_menu_pin_to_app_bar)
         }
-        AppContextMenuItem.TOGGLE_VISIBILITY -> if (isAppHidden) {
-            Icons.Default.Visibility to stringResource(R.string.library_apps_menu_show)
-        } else {
-            Icons.Default.VisibilityOff to stringResource(R.string.library_apps_menu_hide)
-        }
         AppContextMenuItem.REORDER ->
             Icons.Default.SwapVert to stringResource(reorderLabel)
         AppContextMenuItem.UNINSTALL ->
@@ -130,7 +123,6 @@ fun AppLaunchMenu(
     appLabel: String,
     rows: List<AppMenuRow>,
     focusIndex: Int,
-    isAppHidden: Boolean = false,
     isOnSecondaryHome: Boolean = false,
     onSelect: (Int) -> Unit,
     onDismiss: () -> Unit
@@ -140,7 +132,6 @@ fun AppLaunchMenu(
             AppMenuItemRow(
                 row = row,
                 isFocused = index == focusIndex,
-                isAppHidden = isAppHidden,
                 isOnSecondaryHome = isOnSecondaryHome,
                 onClick = { onSelect(index) }
             )

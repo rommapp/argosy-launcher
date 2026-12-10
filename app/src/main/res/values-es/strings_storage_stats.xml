@@ -39,4 +39,26 @@
     <string name="ui_monthly_recap_top_unlocks_heading">Top Unlocks</string>
     <string name="ui_recap_unlock_tier_unlocked">Unlocked</string>
     <string name="ui_recap_unlock_points">%1$d pts</string>
+    <string name="settings_storage_sort_label">Sort</string>
+    <plurals name="settings_storage_detail_more_files">
+        <item quantity="one">%d more</item>
+        <item quantity="other">%d more</item>
+    </plurals>
+    <string name="settings_caches_section_can_be_cleared">Can Be Cleared</string>
+    <string name="settings_play_time_number_time_played">Time Played</string>
+    <string name="ui_monthly_recap_highlights">Highlights</string>
+    <string name="ui_monthly_recap_days_of">of %1$d</string>
+    <string name="ui_monthly_recap_unlocks_heading">Unlocks</string>
+    <plurals name="settings_play_time_platforms_card_title">
+        <item quantity="one">%d Platform</item>
+        <item quantity="other">%d Platforms</item>
+    </plurals>
+    <plurals name="settings_play_time_devices_card_title">
+        <item quantity="one">%d Device</item>
+        <item quantity="other">%d Devices</item>
+    </plurals>
+    <string name="settings_play_time_share_last_played">Last played %1$s</string>
+    <string name="settings_play_time_share_detail_both">%1$s · %2$s</string>
+    <string name="settings_play_time_list_detail_this_device">This device · %1$s</string>
+    <string name="settings_play_time_list_head_fact">%1$s · %2$s</string>
 </resources>

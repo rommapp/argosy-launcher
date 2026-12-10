@@ -50,9 +50,8 @@ internal class ModalInputRouter(private val viewModel: SettingsViewModel) {
         interceptGameNativeFoldersModal(state, method)?.let { return it }
         interceptEmulatorPicker(state, method)?.let { return it }
         interceptDownloadDefaultsModal(state, method)?.let { return it }
-        interceptShaderReorder(method)?.let { return it }
+        interceptShaderChain(state, method)?.let { return it }
         interceptPlatformReorder(state, method)?.let { return it }
-        interceptShaderPicker(method)?.let { return it }
         interceptScreenRoleModal(state, method)?.let { return it }
         interceptInstallerVariantPicker(state, method)?.let { return it }
         interceptInstallerAddModal(state, method)?.let { return it }
@@ -622,25 +621,28 @@ internal class ModalInputRouter(private val viewModel: SettingsViewModel) {
         }
     }
 
-    private fun interceptShaderReorder(method: InputMethod): InputResult? {
-        if (!viewModel.shaderChainManager.shaderStack.isReordering) return null
-        return when (method) {
-            InputMethod.LEFT -> moveHeldShader(-1)
-            InputMethod.RIGHT -> moveHeldShader(1)
-            InputMethod.CONFIRM, InputMethod.SECONDARY_ACTION -> {
-                viewModel.dropShader()
-                InputResult.handled(SoundType.SELECT)
-            }
-            InputMethod.BACK -> {
-                viewModel.cancelShaderLift()
-                InputResult.handled(SoundType.BACK)
-            }
-            else -> InputResult.HANDLED
+    private fun interceptShaderChain(state: SettingsUiState, method: InputMethod): InputResult? {
+        if (state.currentSection != SettingsSection.SHADER_STACK) return null
+        val handler = viewModel.shaderChainManager.chainInputHandler
+        val result = when (method) {
+            InputMethod.UP -> handler.onUp()
+            InputMethod.DOWN -> handler.onDown()
+            InputMethod.LEFT -> handler.onLeft()
+            InputMethod.RIGHT -> handler.onRight()
+            InputMethod.CONFIRM -> handler.onConfirm()
+            InputMethod.LONG_CONFIRM -> handler.onLongConfirm()
+            InputMethod.BACK -> return handler.onBack().takeIf { it.handled }
+            InputMethod.CONTEXT_MENU -> handler.onContextMenu()
+            InputMethod.SECONDARY_ACTION -> handler.onSecondaryAction()
+            InputMethod.PREV_SECTION -> handler.onPrevSection()
+            InputMethod.NEXT_SECTION -> handler.onNextSection()
+            InputMethod.PREV_TRIGGER -> handler.onPrevTrigger()
+            InputMethod.NEXT_TRIGGER -> handler.onNextTrigger()
+            InputMethod.SELECT -> handler.onSelect()
+            InputMethod.MENU, InputMethod.LEFT_STICK_CLICK, InputMethod.RIGHT_STICK_CLICK -> return null
         }
+        return if (result.handled) result else InputResult.HANDLED
     }
-
-    private fun moveHeldShader(delta: Int): InputResult =
-        if (viewModel.moveHeldShader(delta)) InputResult.HANDLED else InputResult.handled(SoundType.BOUNDARY)
 
     private fun interceptPlatformReorder(state: SettingsUiState, method: InputMethod): InputResult? {
         if (!state.emulators.isReorderingPlatforms) return null
@@ -661,22 +663,4 @@ internal class ModalInputRouter(private val viewModel: SettingsViewModel) {
 
     private fun moveHeldPlatform(delta: Int): InputResult =
         if (viewModel.moveHeldPlatform(delta)) InputResult.HANDLED else InputResult.handled(SoundType.BOUNDARY)
-
-    private fun interceptShaderPicker(method: InputMethod): InputResult? {
-        val manager = viewModel.shaderChainManager
-        if (!manager.shaderStack.showShaderPicker) return null
-        val handler = manager.pickerInputHandler
-        return when (method) {
-            InputMethod.UP -> handler.onUp()
-            InputMethod.DOWN -> handler.onDown()
-            InputMethod.LEFT -> handler.onLeft()
-            InputMethod.RIGHT -> handler.onRight()
-            InputMethod.PREV_SECTION -> handler.onPrevSection()
-            InputMethod.NEXT_SECTION -> handler.onNextSection()
-            InputMethod.CONFIRM -> handler.onConfirm()
-            InputMethod.BACK -> handler.onBack()
-            InputMethod.CONTEXT_MENU -> handler.onContextMenu()
-            else -> InputResult.HANDLED
-        }
-    }
 }

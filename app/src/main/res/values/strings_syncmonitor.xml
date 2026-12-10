@@ -5,7 +5,7 @@
 -->
 <resources>
     <!-- Screen title. Noun phrase. -->
-    <string name="syncmonitor_title">Library Sync</string>
+    <string name="syncmonitor_title">Library</string>
     <!-- Drawer entry for the screen. Noun phrase, same subject as the title. -->
     <string name="syncmonitor_drawer_title">Library Sync</string>
 
@@ -67,7 +67,7 @@
     <!-- Row line for a platform at rest: how many games the library holds for it. -->
     <string name="syncmonitor_row_games">%1$d games</string>
     <!-- Row line for a platform that gained games in this sync. %2$d is how many arrived. -->
-    <string name="syncmonitor_row_games_new">%1$d games, %2$d new</string>
+    <string name="syncmonitor_row_games_new">%2$d new · %1$d games</string>
     <!-- Row status: queued behind another platform in a running sync. Adjective. -->
     <string name="syncmonitor_state_waiting">Waiting</string>
     <!-- Row status while running: games processed of the total this platform reports. -->
@@ -85,4 +85,29 @@
     <string name="syncmonitor_pane_with_saves">With saves</string>
     <!-- Detail pane label: games the last sync added. -->
     <string name="syncmonitor_pane_added">Added</string>
+    <!-- Header status word when every platform is synced. State, sentence case. -->
+    <string name="syncmonitor_verdict_up_to_date">Up to date</string>
+    <!-- Header status word while a sync runs. The platform's name follows it. -->
+    <string name="syncmonitor_verdict_syncing_word">Syncing</string>
+    <!-- Header status word while platforms are queued and none has started. Adjective. -->
+    <string name="syncmonitor_verdict_waiting">Waiting</string>
+    <!-- Header facts: games in the library and platforms synced. -->
+    <string name="syncmonitor_header_facts">%1$,d games · %2$,d platforms</string>
+    <!-- Header facts after a sync. %1$s is the age of the last sync, such as "2 hours ago". -->
+    <string name="syncmonitor_header_facts_synced">Synced %1$s · %2$,d games · %3$,d platforms</string>
+    <!-- Header facts while the whole library syncs. %1$s is the platform in progress. -->
+    <string name="syncmonitor_header_progress">%1$s · %2$d of %3$d platforms</string>
+    <!-- Row word for a platform that finished in the running sync. Adjective. -->
+    <string name="syncmonitor_row_done">Done</string>
+    <!-- Row line while a platform syncs: games processed of the total it reports. -->
+    <string name="syncmonitor_row_progress">%1$,d of %2$,d games</string>
+    <!-- Detail button: syncs the one platform. Verb phrase, title case. -->
+    <string name="syncmonitor_action_sync_now">Sync Now</string>
+    <!-- Detail line while a sync runs. The sync does not stop when the screen is left. -->
+    <string name="syncmonitor_pane_background">Continues in the background</string>
+    <!-- Detail button on a narrow screen: closes the platform detail. Verb. -->
+    <string name="syncmonitor_detail_close">Close</string>
+    <!-- Detail value beside "Added": how many games the last sync added. -->
+    <string name="syncmonitor_pane_added_value">%1$,d games</string>
+    <string name="syncmonitor_pane_count" translatable="false">%1$,d</string>
 </resources>

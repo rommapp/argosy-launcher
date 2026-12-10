@@ -1262,7 +1262,7 @@ object ComponentDefaults {
         const val listPaneRatio = 0.52f
         const val dimmedTileAlpha = 0.35f
         const val previewCoverWidthRatio = 0.26f
-        const val playStripHeightDp = 44
+        const val playStripHeightDp = 110
         const val playStripRestAlpha = 0.45f
         const val chipTintAlpha = 0.22f
         const val historyTileAlpha = 0.5f

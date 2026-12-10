@@ -25,7 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
+import com.nendo.argosy.ui.common.groupedPluralResource
 import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.R
 import com.nendo.argosy.data.storage.PlatformUsage
@@ -229,7 +229,7 @@ fun StorageGamesSection(uiState: SettingsUiState, viewModel: SettingsViewModel) 
 
             StorageGamesItem.LocalOnly -> ActionPreference(
                 title = stringResource(R.string.settings_storage_games_local_only_title),
-                subtitle = pluralStringResource(
+                subtitle = groupedPluralResource(
                     R.plurals.settings_storage_games_local_only_subtitle,
                     uiState.storage.localOnlyGamesCount,
                     uiState.storage.localOnlyGamesCount
@@ -296,7 +296,7 @@ private fun GamesTotalsHeader(
     ) {
         Text(
             text = listOf(
-                pluralStringResource(R.plurals.settings_storage_games_totals_count, downloadedCount, downloadedCount),
+                groupedPluralResource(R.plurals.settings_storage_games_totals_count, downloadedCount, downloadedCount),
                 formatBytes(totalBytes)
             ).joinToString(STORAGE_FACT_SEPARATOR),
             style = type.fact,
@@ -412,7 +412,7 @@ private fun PlatformUsageRow(
         )
         Text(
             text = listOf(
-                pluralStringResource(
+                groupedPluralResource(
                     R.plurals.settings_storage_games_platform_count,
                     usage.downloadedCount,
                     usage.downloadedCount

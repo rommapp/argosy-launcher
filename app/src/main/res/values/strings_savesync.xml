@@ -308,4 +308,21 @@
     <string name="savesync_devices_modal_title">Devices</string>
     <!-- How many save files one device holds, in that list. "Saves" is a plural noun. -->
     <string name="savesync_device_saves">Saves: %1$d</string>
+    <!-- Group label over games with a save not yet sent to the server. "Upload" is a verb. -->
+    <string name="savesync_group_waiting">Waiting to Upload</string>
+    <!-- Trailing fact on a synced game last saved on another device: the handheld in use holds
+         that save too. "It" is the save. -->
+    <string name="savesync_row_this_device_has_it">This device has it</string>
+    <!-- Fact under one save in a game's detail: it was written on the handheld in use. Lowercase,
+         it sits mid-line after a time. -->
+    <string name="savesync_pane_fact_this_device">this device</string>
+    <!-- Fact under one save in that detail: it matches the server. Adjective, lowercase. -->
+    <string name="savesync_pane_fact_synced">synced</string>
+    <!-- Fact under one save in that detail: not yet sent to the server. "Upload" is a verb. -->
+    <string name="savesync_pane_fact_waiting">waiting to upload</string>
+    <!-- Fact under one save in that detail: the server holds a newer one. Lowercase. -->
+    <string name="savesync_pane_fact_server_newer">newer on the server</string>
+    <!-- Fact under the side of a disagreeing save that the highlighted choice keeps. Past
+         participle of "keep", lowercase. -->
+    <string name="savesync_pane_fact_kept">kept</string>
 </resources>

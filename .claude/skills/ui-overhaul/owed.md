@@ -19,6 +19,10 @@ that way. Each screen below must be compared against its boards and corrected.
 Faults seen in screenshots of the built screens. Each is confirmed on the device, not
 inferred.
 
+- Odin 3, 2026-12-11: the drawer opened with Select about seven seconds after a cold
+  launch draws but does not take input. Down and Back drive Home behind it; Select
+  closes it. Opened again once the app has settled, it takes input. Cause not found.
+
 - Save Sync overview: save channel names draw in orange while the app's accent on the
   device is teal. Find which colour they read and whether it is a rule or a stray token.
 - Downloads was only seen empty. No row, state or button on it has been seen on a device.
@@ -176,8 +180,9 @@ Not checked on a device.
   and no screen has been put beside its board. Check, at 16:9 and 4:3: the figure card
   reaching the foot under the tabs with the Last Month row showing below it; the
   calendar's square cells and the wave rows at the height the card leaves them; the card
-  and empty calendar cell fills against the Settings base (`RowFrame.restFillAlpha` and
-  `hairlineLow`, chosen without a device); the cover tiles' captions over bright art;
+  fill against the Settings base (`RowFrame.restFillAlpha`, chosen without a device) and
+  the empty calendar cell on it (`surfaceRaised`, chosen after the 16:9 comparison and not
+  seen since); the cover tiles' captions over bright art;
   Right from a game row reaching Delete Records and A opening its prompt; the recap card
   at its board size, the reveal starting when The Full Month scrolls into view, Left and
   Right moving it; and Left and Right crossing the two Caches & System columns with each
@@ -224,6 +229,10 @@ Play Time, not built.
 - The Platforms and Devices cards carry their count in the title and no other number, as
   drawn. The PROPOSED "most played device" number is the first row of the Devices card.
 - The Calendar card shows Busiest Day and Longest Streak, as drawn. Per Day Played is gone.
+- A played day draws its game's colour at full strength, as the board does. The four-step
+  ramp by time played is gone from `PlayCalendar`, so a short day and a long day look the
+  same; the selected day's time is in the card's header. `ui/dualscreen/SaveGameSlot.kt`
+  draws the same component and changed with it. The recap's month grid keeps its ramp.
 - The cover tiles keep their own time-proportional layout, so the tile sizes follow the
   player's data and not the board's sample.
 - The Scrub and Refresh hints the boards draw under the card stay in the footer host.
@@ -419,17 +428,20 @@ Collections.
 
 - Rebuilt from `SetsCollectionsWide` and `SetsGenresWide`, not compiled and not yet on a
   device. No 4:3 board exists; 4:3 is the same layout with less width.
-- A cover in the open shelf draws the tile focus (halo and lift) on a plain image, not the
-  Box Art frame with its marks. A shelf carries a game id and a cover path and nothing
-  else about the game.
+- A cover in the open shelf is the shared `GameCard`, so its focus is the Box Art frame the
+  games view covers take. It draws no platform badge and no download or favorite marks: a
+  shelf carries a game id and a cover path and nothing else about the game. The frame's
+  glow is cut at the shelf's own edge, 8 units out from the cover.
 - The Options menu of a shelf cover is the short set (Play or Download, Details,
   Favorite). Add to Collection, Hide, Delete and the rest of the Library's rows need the
   Library's menu host, which this view model does not have.
 - Play from a cover goes through Game Details, as the L3 menu's Play does.
 - Pin (Y) and Refresh (X) are corner hints with no d-pad path. Pin is not in the
   collection's Options menu.
-- A category shelf's facts are the game count, and play time while open. The board's
-  count of games is drawn without a thousands separator.
+- A category shelf's facts are the game count, and play time while open.
+- An open and a closed collection shelf build their fact line from one function. Play
+  time and the achievement count are left out when the collection's total is zero, so a
+  shelf of unplayed games with no achievements reads "10 games" open or closed.
 - The jump list is drawn for a section of twenty shelves or more
   (`collectionShelf.jumpListMinShelves`). The threshold is not a ruling.
 - An open shelf lists up to 32 covers, the number the overview query returns.
@@ -782,21 +794,29 @@ What it left behind.
 
 Save overview (`ui/screens/savesync/`).
 
-- The pane beside the list (wide screens only) is read-only: the focused game's
-  playthroughs, or a conflict's two sides. A conflict is still settled on its row with
-  Keep Local, Keep Server and Skip. The board's Keep toggle, outcome timeline, "Keep This
-  Save" and "Decide Later", and the 4:3 decision modal, are not built.
-- Rows show no platform name (only the slug reaches the screen), no "This device has it"
-  fact and no play time on a save ("0h 42m in"). The pane shows the cover nowhere and no
-  save picture. None of these is in the screen's state.
+- The pane beside the list (wide screens only) is read-only: the platform's name over the
+  title, then one entry per playthrough, or a conflict's two sides. An entry is the save's
+  time over a fact line of device, playthrough name and state. A conflict is still settled
+  on its row with Keep Local, Keep Server and Skip. The side the highlighted button keeps
+  reads "kept" and takes the accent node. The other side does not read "backup": nothing
+  on the screen says what a resolve does with the save it replaces. The board's Keep
+  toggle, "Keep This Save" and "Decide Later", and the 4:3 decision modal, are not built.
+- A synced game last saved on another device trails with "This device has it" while every
+  playthrough has a local copy with a known time. A game with several playthroughs shows
+  their count there, as before.
+- No play time on a save ("0h 42m in"). The pane shows the cover nowhere and no save
+  picture. None of these is in the screen's state.
 - A conflict's server side reads "Server": the conflict row carries no device name.
 - A playthrough whose channel was named after a save file still shows that name.
 - The access notice row takes no focus.
 - The devices modal shows each device's last sync and save count. How far behind a
   device is has no data.
-- The third group reads "Synced" only while every game in it is synced, and "Games"
-  otherwise. Games with a save waiting stay in it, since focus order comes from the view
-  model's three lists.
+- Games with a save waiting to upload are their own group, "Waiting to Upload", above the
+  last one. The name is PROPOSED: no board draws that group. The split and the focus order
+  are worked out in `SaveSyncUiState` from the view model's one list of games, and the
+  view model hands `resolveFocusKey` the same order, so focus opens on the top row.
+- The last group reads "Synced" only while every game in it is synced, and "Games"
+  otherwise, which a game with a newer save on the server makes it.
 - Counts use a "1" string and a "many" string each, to stay clear of plural forms.
 - After the pass that rebuilt the overview and the saves drawer to their boards
   (`SaveSyncWide`, `SaveSyncNarrow`, `SavesDrawerWide`), still missing: the drawer's
@@ -828,6 +848,8 @@ Built from `LibrarySyncWide`, `LibrarySyncRunning`, `LibrarySyncNarrow` and
 - The bar under the header is the syncing platform's own progress, not the pass's. The
   "3 of 25 platforms" count shows only during a library pass (`countsPlatforms`), since a
   single platform's sync leaves rows finished by earlier runs in the list.
+- Sync Everything and the pane's Sync Now take the raised fill (`ActionButton` with
+  `raised`), as Scan RomM does on the save overview.
 - At wide widths the pane's Sync Now button carries the Confirm glyph and takes touch.
   Focus stays on the row, and Confirm on the row runs it. The proposed move of focus into
   the pane is not built.
@@ -899,7 +921,10 @@ Conflict prompts and the sync overlay.
   no emulator user, restore failed) draw `LaunchQuestionCard`, which was not touched.
 - `SyncOverlay` draws its content on `OverlayPanel` over the shared dim through `Scrim`.
   It is not on `Overlay`, which would mark modal presence and change stacking at launch.
-- The 45 keys added for this cycle hold their English text in all eight locales.
+- The 45 keys added for this cycle hold their English text in all eight locales. So do the
+  seven added for the 16:9 board comparison: `savesync_group_waiting`,
+  `savesync_row_this_device_has_it` and the five `savesync_pane_fact_` keys.
+- `savesync_slot_conflict` is unused in every locale since the pane's entries changed.
 
 ## From the dual-screen cycle
 
@@ -1022,6 +1047,11 @@ L3 menu (`ui/quickmenu/`, built from `boards/L3MostPlayedWide.dc.html`,
   week. It is read-only. The presentation screen's large form keeps its art and its tap.
 - The board draws a Details and a main action button in the pane. They are not built:
   the pane is read-only by ruling.
+- The Most Played pane's Total is the focused row's own figure for the selected range. The
+  sessions, last played, weekly bars and busiest week still come from the sessions this
+  device recorded, so they can add up to less than an All Time total that RomM supplied.
+  Under Last 30 Days the label still reads Total.
+- The weekly bars are 110 units tall, the board's figure (`quickMenu.playStripHeightDp`).
 - List rows carry the rank, cover, name, bar and time on the type steps. Covers take
   the shared lift.
 - The phone sheet's bottom tab strip takes no d-pad focus.
@@ -1249,6 +1279,25 @@ Cleanup.
 - `PairingCodeInput` is a thin wrapper over `CodeEntryField` (`ui/primitives/`). Its two
   callers can call the primitive directly.
 - `SocialViewModel.legacyLaunchNetplayJoin` is still unused and still in the file.
+
+## From the 16:9 board comparison (2026-12-11)
+
+Six differences between the built screens and their boards were corrected in code. Not
+compiled, not run, and no screen has been put beside its board again.
+
+- Counts group their thousands through `ui/common/GroupedCounts.kt`, which adds the
+  grouping flag to a string's integer placeholders when it is formatted. It is called on
+  the library sync rows and detail, the Collections tabs, shelves and the two set
+  headers, every plural under `sections/Storage*.kt`, and the save count in the devices
+  list. The resources still say `%d`. Writing `%,d` into the keys themselves, in all nine
+  files each, would let the helper go; five `syncmonitor_` keys already do.
+- Not grouped: the counted group headers on library sync and the save overview, the
+  save overview's waiting, synced, conflict and playthrough counts, and "N more" devices.
+  None is expected to reach a thousand.
+- `tokens.json` changed (`quickMenu.playStripHeightDp`, 44 to 110) and the generated
+  Kotlin was not regenerated in the same change. Run `node scripts/gen-tokens.mjs`.
+- `playTimeChart.calendarLevels` was not checked for a reader left after `PlayCalendar`
+  stopped reading it. `calendarRampFloor` is still read by the recap's month grid.
 
 ## From the foundation cycle
 

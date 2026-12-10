@@ -24,7 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
+import com.nendo.argosy.ui.common.groupedPluralResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -154,7 +154,7 @@ internal fun StoragePlatformGameDetail(
                     )
 
                     is StorageDetailEntry.More -> FileRow(
-                        name = pluralStringResource(
+                        name = groupedPluralResource(
                             R.plurals.settings_storage_detail_more_files,
                             entry.count,
                             entry.count
@@ -182,7 +182,7 @@ private fun DetailHeader(game: GameStorageBreakdown, folder: String?) {
     val fileCount = game.buckets.sumOf { it.fileCount }
     val facts = listOfNotNull(
         game.platformName,
-        pluralStringResource(
+        groupedPluralResource(
             R.plurals.settings_storage_bucket_stats,
             fileCount,
             fileCount,
@@ -226,7 +226,7 @@ private fun DetailHeader(game: GameStorageBreakdown, folder: String?) {
         Text(text = history, style = type.fact, color = theme.textFaint)
         if (game.unsyncedSaves > 0) {
             Text(
-                text = pluralStringResource(
+                text = groupedPluralResource(
                     R.plurals.settings_storage_platform_games_unsynced_saves,
                     game.unsyncedSaves,
                     game.unsyncedSaves
@@ -279,7 +279,7 @@ private fun GroupRow(
     ) {
         GroupHeader(title = stringResource(bucketDisplayLabelRes(row.bucket)), inset = false)
         Text(
-            text = pluralStringResource(
+            text = groupedPluralResource(
                 R.plurals.settings_storage_bucket_stats,
                 row.fileCount,
                 row.fileCount,

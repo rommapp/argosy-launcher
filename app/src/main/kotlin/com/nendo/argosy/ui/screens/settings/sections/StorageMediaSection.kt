@@ -17,7 +17,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.pluralStringResource
+import com.nendo.argosy.ui.common.groupedPluralResource
 import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.R
 import com.nendo.argosy.data.storage.MediaLibraryUsage
@@ -198,7 +198,7 @@ fun StorageMediaSection(uiState: SettingsUiState, viewModel: SettingsViewModel) 
                     title = stringResource(R.string.settings_storage_media_artwork_title),
                     subtitle = stringResource(R.string.settings_storage_media_artwork_subtitle),
                     value = formatBytes(artworkUsage?.bytes ?: 0L),
-                    fact = pluralStringResource(
+                    fact = groupedPluralResource(
                         R.plurals.settings_storage_media_artwork_files,
                         artworkFileCount,
                         artworkFileCount
@@ -261,7 +261,7 @@ private fun MediaTotalsHeader(
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = pluralStringResource(
+                text = groupedPluralResource(
                     R.plurals.settings_storage_media_totals_count,
                     downloadedCount,
                     downloadedCount
@@ -326,7 +326,7 @@ private fun MediaLibraryRow(
                 )
                 if (usage.offlineCount > 0) {
                     Text(
-                        text = pluralStringResource(
+                        text = groupedPluralResource(
                             R.plurals.settings_storage_media_library_offline,
                             usage.offlineCount,
                             usage.offlineCount,
@@ -338,7 +338,7 @@ private fun MediaLibraryRow(
                 }
                 if (usage.missingCount > 0) {
                     Text(
-                        text = pluralStringResource(
+                        text = groupedPluralResource(
                             R.plurals.settings_storage_media_library_missing,
                             usage.missingCount,
                             usage.missingCount
@@ -352,7 +352,7 @@ private fun MediaLibraryRow(
     ) {
         RowText(
             label = usage.name,
-            supporting = pluralStringResource(
+            supporting = groupedPluralResource(
                 R.plurals.settings_storage_media_library_count,
                 usage.downloadedCount,
                 usage.downloadedCount
@@ -373,12 +373,12 @@ private fun MediaLocationRow(usage: MediaLocationUsage, isFocused: Boolean) {
             R.string.settings_storage_media_location_offline,
             formatBytes(usage.bytes)
         )
-        usage.isCurrentTarget -> pluralStringResource(
+        usage.isCurrentTarget -> groupedPluralResource(
             R.plurals.settings_storage_media_location_current,
             usage.fileCount,
             usage.fileCount
         )
-        else -> pluralStringResource(
+        else -> groupedPluralResource(
             R.plurals.settings_storage_media_location_stale,
             usage.fileCount,
             usage.fileCount

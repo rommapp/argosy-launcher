@@ -244,7 +244,7 @@ class SaveSyncViewModel @Inject constructor(
         val rows = listOfNotNull(
             ScanRow.takeIf { isConnected },
             OtherDevicesRow.takeIf { allOtherDevices.isNotEmpty() }
-        ) + attentionRows + inProgressRows + gameRows
+        ) + attentionRows + inProgressRows + gameRows.sortedByDescending { it.isWaitingToUpload }
         val resolvedFocus = resolveFocusKey(focusedKey, rows)
 
         val accessNotice = if (inaccessibleLocations.isNotEmpty()) {

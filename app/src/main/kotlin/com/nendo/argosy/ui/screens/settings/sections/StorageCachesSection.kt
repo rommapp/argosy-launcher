@@ -27,7 +27,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
+import com.nendo.argosy.ui.common.groupedPluralResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
@@ -299,7 +299,7 @@ fun StorageCachesSection(uiState: SettingsUiState, viewModel: SettingsViewModel)
                 val files = cachesGroupFileCount(snapshot)
                 Text(
                     text = listOf(
-                        pluralStringResource(R.plurals.settings_storage_caches_tile_count, files, files),
+                        groupedPluralResource(R.plurals.settings_storage_caches_tile_count, files, files),
                         formatBytes(cachesGroupBytes(snapshot))
                     ).joinToString(STORAGE_FACT_SEPARATOR),
                     style = LocalArgosyType.current.fact,
@@ -329,7 +329,7 @@ fun StorageCachesSection(uiState: SettingsUiState, viewModel: SettingsViewModel)
 
             is StorageCachesItem.PendingUploads -> ActionPreference(
                 icon = Icons.Default.Sync,
-                title = pluralStringResource(
+                title = groupedPluralResource(
                     R.plurals.settings_caches_pending_uploads_title,
                     syncSettings.pendingUploadsCount,
                     syncSettings.pendingUploadsCount
@@ -352,12 +352,12 @@ fun StorageCachesSection(uiState: SettingsUiState, viewModel: SettingsViewModel)
                     subtitle = when {
                         syncSettings.isResettingSaveCache ->
                             stringResource(R.string.settings_caches_save_cache_busy)
-                        pendingUploads > 0 -> pluralStringResource(
+                        pendingUploads > 0 -> groupedPluralResource(
                             R.plurals.settings_caches_save_cache_pending,
                             pendingUploads,
                             pendingUploads
                         )
-                        totalCached > 0 -> pluralStringResource(
+                        totalCached > 0 -> groupedPluralResource(
                             R.plurals.settings_caches_save_cache_count,
                             totalCached,
                             totalCached
@@ -380,12 +380,12 @@ fun StorageCachesSection(uiState: SettingsUiState, viewModel: SettingsViewModel)
                     subtitle = when {
                         syncSettings.isClearingStateCache ->
                             stringResource(R.string.settings_caches_state_cache_busy)
-                        pendingUploads > 0 -> pluralStringResource(
+                        pendingUploads > 0 -> groupedPluralResource(
                             R.plurals.settings_caches_state_cache_pending,
                             pendingUploads,
                             pendingUploads
                         )
-                        stateCount > 0 -> pluralStringResource(
+                        stateCount > 0 -> groupedPluralResource(
                             R.plurals.settings_caches_state_cache_count,
                             stateCount,
                             stateCount
@@ -408,12 +408,12 @@ fun StorageCachesSection(uiState: SettingsUiState, viewModel: SettingsViewModel)
                     subtitle = when {
                         syncSettings.isClearingPathCache ->
                             stringResource(R.string.settings_caches_path_cache_busy)
-                        pendingUploads > 0 -> pluralStringResource(
+                        pendingUploads > 0 -> groupedPluralResource(
                             R.plurals.settings_caches_path_cache_pending,
                             pendingUploads,
                             pendingUploads
                         )
-                        pathCount > 0 -> pluralStringResource(
+                        pathCount > 0 -> groupedPluralResource(
                             R.plurals.settings_caches_path_cache_count,
                             pathCount,
                             pathCount
@@ -439,7 +439,7 @@ fun StorageCachesSection(uiState: SettingsUiState, viewModel: SettingsViewModel)
                 val limits = SyncSettingsDelegate.SAVE_CACHE_LIMIT_VALUES
                 CyclePreference(
                     title = stringResource(item.labelRes),
-                    value = pluralStringResource(
+                    value = groupedPluralResource(
                         R.plurals.settings_caches_save_limit_value,
                         syncSettings.saveCacheLimit,
                         syncSettings.saveCacheLimit
@@ -466,7 +466,7 @@ fun StorageCachesSection(uiState: SettingsUiState, viewModel: SettingsViewModel)
                     subtitle = if (isBusy(CachesClearTarget.IMAGE_CACHE)) {
                         stringResource(R.string.settings_caches_image_cache_busy)
                     } else {
-                        pluralStringResource(R.plurals.settings_caches_image_cache_subtitle, imageFiles, imageFiles)
+                        groupedPluralResource(R.plurals.settings_caches_image_cache_subtitle, imageFiles, imageFiles)
                     },
                     size = formatBytes(categoryBytes(snapshot, StorageCategory.IMAGE_CACHE)),
                     isFocused = isFocused(item),
@@ -765,7 +765,7 @@ private fun CachesInfoRow(
             val databaseFiles = categoryFiles(snapshot, StorageCategory.DATABASE)
             Triple(
                 stringResource(R.string.settings_caches_info_database_title),
-                pluralStringResource(
+                groupedPluralResource(
                     R.plurals.settings_caches_info_database_subtitle,
                     databaseFiles,
                     databaseFiles

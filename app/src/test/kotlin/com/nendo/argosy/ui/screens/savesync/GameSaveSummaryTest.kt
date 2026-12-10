@@ -95,6 +95,29 @@ class GameSaveSummaryTest {
     }
 
     @Test
+    fun `a synced save from another device trails with this device has it`() {
+        val fromThor = summarizeGameSaves(listOf(slot(1, device = "Thor")))
+        assertEquals(GameRowTrailingFact.THIS_DEVICE_HAS_IT, gameRowTrailingFact(fromThor))
+
+        val fromHere = summarizeGameSaves(listOf(slot(1, device = "Nova", thisDevice = true)))
+        assertEquals(GameRowTrailingFact.NONE, gameRowTrailingFact(fromHere))
+
+        val serverOnly = summarizeGameSaves(listOf(slot(1, device = "Thor").copy(localUpdatedAt = null)))
+        assertEquals(GameRowTrailingFact.NONE, gameRowTrailingFact(serverOnly))
+
+        val serverNewer = summarizeGameSaves(
+            listOf(slot(1, status = SaveSyncEntity.STATUS_SERVER_NEWER, device = "Thor"))
+        )
+        assertEquals(GameRowTrailingFact.NONE, gameRowTrailingFact(serverNewer))
+    }
+
+    @Test
+    fun `several playthroughs trail with their count ahead of the device fact`() {
+        val summary = summarizeGameSaves(listOf(slot(1, device = "Thor"), slot(2, device = "Thor")))
+        assertEquals(GameRowTrailingFact.PLAYTHROUGHS, gameRowTrailingFact(summary))
+    }
+
+    @Test
     fun `no saves reads as none`() {
         val summary = summarizeGameSaves(emptyList())
         assertEquals(GameSaveState.NONE, summary.state)

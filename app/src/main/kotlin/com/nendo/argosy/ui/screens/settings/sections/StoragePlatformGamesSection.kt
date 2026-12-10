@@ -27,7 +27,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
+import com.nendo.argosy.ui.common.groupedPluralResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
@@ -340,7 +340,7 @@ private fun GameListHeader(
         horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
     ) {
         Text(
-            text = pluralStringResource(
+            text = groupedPluralResource(
                 R.plurals.settings_storage_platform_games_summary,
                 games.size,
                 games.size,

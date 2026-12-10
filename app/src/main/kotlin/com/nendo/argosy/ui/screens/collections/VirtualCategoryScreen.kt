@@ -24,6 +24,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.nendo.argosy.R
+import com.nendo.argosy.ui.common.groupedPluralResource
 import com.nendo.argosy.ui.components.FooterHints
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.LetterJumpOverlay
@@ -85,7 +86,7 @@ fun VirtualCategoryScreen(
         Column(modifier = Modifier.fillMaxSize()) {
             GameSetHeader(
                 title = uiState.categoryName,
-                facts = pluralStringResource(
+                facts = groupedPluralResource(
                     R.plurals.collections_category_header_game_count,
                     uiState.games.size,
                     uiState.games.size

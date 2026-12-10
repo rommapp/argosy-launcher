@@ -38,7 +38,8 @@ import com.nendo.argosy.ui.util.pressScale
 /**
  * The app's button. [primary] is the accent-filled look, whose focus border is drawn outside the
  * bounds by [gappedBorderOutset]. [destructive] is the critical look and wins over [primary].
- * [onArt] marks a button that sits directly on game art.
+ * [onArt] marks a button that sits directly on game art. The labelled form takes `raised`, the
+ * resting fill of a button with no row behind it, such as a page header action.
  */
 @Composable
 fun ActionButton(
@@ -85,6 +86,7 @@ fun ActionButton(
     icon: ImageVector? = null,
     destructive: Boolean = false,
     onArt: Boolean = false,
+    raised: Boolean = false,
 ) {
     val labelColor = actionButtonLabelColor(
         focused = focused,
@@ -92,9 +94,10 @@ fun ActionButton(
         enabled = enabled,
         destructive = destructive,
     )
+    val restFill = LocalArgosyTheme.current.textPrimary.copy(alpha = ComponentDefaults.RowFrame.restFillAlpha)
     ActionButton(
         onClick = onClick,
-        modifier = modifier,
+        modifier = if (raised) modifier.background(restFill, RoundedCornerShape(Dimens.radiusControl)) else modifier,
         focused = focused,
         primary = primary,
         accentColor = accentColor,

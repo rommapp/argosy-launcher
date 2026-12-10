@@ -14,13 +14,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLifecycleOwner
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.nendo.argosy.R
+import com.nendo.argosy.ui.common.groupedPluralResource
 import com.nendo.argosy.ui.components.FooterHints
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.LetterJumpOverlay
@@ -80,7 +80,7 @@ fun CollectionDetailScreen(
         Column(modifier = Modifier.fillMaxSize()) {
             GameSetHeader(
                 title = collectionName,
-                facts = pluralStringResource(
+                facts = groupedPluralResource(
                     R.plurals.collections_detail_header_game_count,
                     uiState.games.size,
                     uiState.games.size

@@ -64,6 +64,7 @@ import com.nendo.argosy.R
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.data.repository.SaveSyncApiClient
 import com.nendo.argosy.data.sync.SyncDirection
+import com.nendo.argosy.ui.common.groupedStringResource
 import com.nendo.argosy.ui.common.icon
 import com.nendo.argosy.ui.common.rememberFileImageModel
 import com.nendo.argosy.ui.common.savechannel.SaveHistoryNode
@@ -105,6 +106,7 @@ import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.util.clickableNoFocus
 import com.nendo.argosy.ui.util.scrollEdgeFade
 import com.nendo.argosy.util.formatRelativeTimeVerbose
+import com.nendo.argosy.util.formatSaveTimestamp
 import java.time.Instant
 
 private const val THIS_DEVICE_KEY = "this"
@@ -148,7 +150,8 @@ fun SaveSyncScreen(
         focusedListIndex,
         uiState.attentionRows.size,
         uiState.inProgressRows.size,
-        uiState.gameRows.size
+        uiState.waitingRows.size,
+        uiState.settledRows.size
     ) {
         if (listState.layoutInfo.totalItemsCount == 0) return@LaunchedEffect
         if (focusedListIndex == null) {
@@ -220,14 +223,34 @@ fun SaveSyncScreen(
                         }
                     }
 
-                    if (uiState.gameRows.isNotEmpty()) {
-                        item(key = "header:games") {
-                            SectionHeader(
-                                if (uiState.allGamesSynced) R.string.savesync_group_synced else R.string.savesync_group_games,
-                                uiState.gameRows.size
+                    val waitingRows = uiState.waitingRows
+                    if (waitingRows.isNotEmpty()) {
+                        item(key = "header:waiting") {
+                            SectionHeader(R.string.savesync_group_waiting, waitingRows.size)
+                        }
+                        itemsIndexed(waitingRows, key = { _, row -> row.key }) { _, row ->
+                            GameSaveRowItem(
+                                row = row,
+                                summary = summarizeGameSaves(row.slots, uiState.conflictsFor(row.gameId)),
+                                isFocused = row.key == focusedKey,
+                                onClick = { viewModel.tapGameRow(row, onNavigateToGame) }
                             )
                         }
-                        itemsIndexed(uiState.gameRows, key = { _, row -> row.key }) { _, row ->
+                    }
+
+                    val settledRows = uiState.settledRows
+                    if (settledRows.isNotEmpty()) {
+                        item(key = "header:games") {
+                            SectionHeader(
+                                if (uiState.settledGamesSynced) {
+                                    R.string.savesync_group_synced
+                                } else {
+                                    R.string.savesync_group_games
+                                },
+                                settledRows.size
+                            )
+                        }
+                        itemsIndexed(settledRows, key = { _, row -> row.key }) { _, row ->
                             GameSaveRowItem(
                                 row = row,
                                 summary = summarizeGameSaves(row.slots, uiState.conflictsFor(row.gameId)),
@@ -238,7 +261,11 @@ fun SaveSyncScreen(
                     }
                 }
                 if (showsPane) {
-                    SaveDetailPane(row = uiState.focusedRow, modifier = Modifier.weight(PANE_WEIGHT))
+                    SaveDetailPane(
+                        row = uiState.focusedRow,
+                        attentionAction = uiState.attentionAction,
+                        modifier = Modifier.weight(PANE_WEIGHT)
+                    )
                 }
             }
         }
@@ -338,14 +365,11 @@ private fun SaveSyncHeader(
             ActionButton(
                 label = stringResource(R.string.savesync_action_scan),
                 onClick = onScan,
-                modifier = Modifier.background(
-                    theme.textPrimary.copy(alpha = ComponentDefaults.RowFrame.restFillAlpha),
-                    RoundedCornerShape(Dimens.radiusControl)
-                ),
                 focused = scanFocused,
                 enabled = !running,
                 glyph = InputButton.Y,
-                icon = Icons.Default.CloudSync
+                icon = Icons.Default.CloudSync,
+                raised = true
             )
         }
     }
@@ -551,7 +575,7 @@ private fun DeviceRow(name: String, detail: String?, saveCount: Int, kindIcon: P
             modifier = Modifier.weight(1f)
         )
         Text(
-            text = stringResource(R.string.savesync_device_saves, saveCount),
+            text = groupedStringResource(R.string.savesync_device_saves, saveCount),
             style = LocalArgosyType.current.fact,
             color = LocalArgosyTheme.current.textSecondary,
             maxLines = 1
@@ -797,33 +821,103 @@ private fun GameSaveRowItem(
             RowLine(stateLine(summary))
         }
         StateMark(summary.state)
-        if (summary.playthroughs > 1) {
-            RowFact(stringResource(R.string.savesync_row_playthroughs, summary.playthroughs))
+        when (gameRowTrailingFact(summary)) {
+            GameRowTrailingFact.PLAYTHROUGHS ->
+                RowFact(stringResource(R.string.savesync_row_playthroughs, summary.playthroughs))
+            GameRowTrailingFact.THIS_DEVICE_HAS_IT ->
+                RowFact(stringResource(R.string.savesync_row_this_device_has_it))
+            GameRowTrailingFact.NONE -> Unit
         }
     }
 }
 
 @Composable
-private fun playthroughName(slot: SaveSlotEntry): String =
-    if (slot.channelName != null && SaveSyncApiClient.isAutosaveChannel(slot.channelName)) {
+private fun playthroughName(channelName: String?, channelDisplay: String): String =
+    if (channelName != null && SaveSyncApiClient.isAutosaveChannel(channelName)) {
         stringResource(R.string.savesync_playthrough_main)
     } else {
-        slot.channelDisplay
+        channelDisplay
     }
 
+private class PaneEntry(val title: String, val facts: List<String>, val current: Boolean)
+
 @Composable
-private fun SaveDetailPane(row: SaveSyncRow?, modifier: Modifier = Modifier) {
+private fun paneEntry(
+    time: Instant?,
+    device: String?,
+    playthrough: String,
+    state: String?,
+    current: Boolean
+): PaneEntry {
+    val clock = time?.let { formatSaveTimestamp(LocalContext.current, it.toEpochMilli()) }
+    return PaneEntry(
+        title = clock ?: playthrough,
+        facts = listOfNotNull(device, playthrough.takeIf { clock != null }, state),
+        current = current
+    )
+}
+
+@Composable
+private fun slotEntry(slot: SaveSlotEntry, current: Boolean): PaneEntry = paneEntry(
+    time = slot.savedAt,
+    device = if (slot.isLastSyncThisDevice) {
+        stringResource(R.string.savesync_pane_fact_this_device)
+    } else {
+        slot.lastSyncDeviceName?.takeIf { it.isNotBlank() }
+    },
+    playthrough = playthroughName(slot.channelName, slot.channelDisplay),
+    state = when (summarizeGameSaves(listOf(slot)).state) {
+        GameSaveState.SYNCED -> stringResource(R.string.savesync_pane_fact_synced)
+        GameSaveState.WAITING_UPLOAD -> stringResource(R.string.savesync_pane_fact_waiting)
+        GameSaveState.SERVER_NEWER -> stringResource(R.string.savesync_pane_fact_server_newer)
+        GameSaveState.CONFLICT, GameSaveState.NONE -> null
+    },
+    current = current
+)
+
+@Composable
+private fun conflictEntries(row: AttentionRow, action: AttentionAction): List<PaneEntry> {
+    val playthrough = playthroughName(row.channelName, row.channelDisplay)
+    val kept = stringResource(R.string.savesync_pane_fact_kept)
+    val keepsLocal = action == AttentionAction.KEEP_LOCAL
+    val keepsServer = action == AttentionAction.KEEP_SERVER
+    val local = paneEntry(
+        time = row.localTime,
+        device = stringResource(R.string.savesync_pane_fact_this_device),
+        playthrough = playthrough,
+        state = kept.takeIf { keepsLocal },
+        current = keepsLocal
+    )
+    val server = paneEntry(
+        time = row.serverTime,
+        device = row.serverDeviceName ?: stringResource(R.string.savesync_conflict_side_server),
+        playthrough = playthrough,
+        state = kept.takeIf { keepsServer },
+        current = keepsServer
+    )
+    return if (row.isLocalNewer) listOf(local, server) else listOf(server, local)
+}
+
+@Composable
+private fun SaveDetailPane(row: SaveSyncRow?, attentionAction: AttentionAction, modifier: Modifier = Modifier) {
     val theme = LocalArgosyTheme.current
     val type = LocalArgosyType.current
-    val title = when (row) {
-        is GameSaveRow -> row.title
-        is AttentionRow -> row.title
-        is InProgressRow -> row.title
+    val heading = when (row) {
+        is GameSaveRow -> row.title to row.platformDisplayName
+        is AttentionRow -> row.title to row.platformDisplayName
+        is InProgressRow -> row.title to row.platformDisplayName
         OtherDevicesRow, ScanRow, null -> null
     }
-    if (title == null) {
+    if (heading == null) {
         Spacer(modifier = modifier)
         return
+    }
+    val (title, platformSlug) = heading
+    val platform = remember(platformSlug) { PlatformDefinitions.getBySlug(platformSlug)?.name }
+    val entries = when (row) {
+        is GameSaveRow -> row.slots.mapIndexed { index, slot -> slotEntry(slot, current = index == 0) }
+        is AttentionRow -> conflictEntries(row, attentionAction)
+        else -> emptyList()
     }
     Column(
         modifier = modifier
@@ -831,43 +925,17 @@ private fun SaveDetailPane(row: SaveSyncRow?, modifier: Modifier = Modifier) {
             .padding(Dimens.spacingLg),
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
     ) {
-        GameTitle(title = title, titleStyle = type.sectionTitle, titleColor = theme.textPrimary, maxLines = 2)
-        when (row) {
-            is GameSaveRow -> row.slots.forEachIndexed { index, slot ->
-                val slotSummary = summarizeGameSaves(listOf(slot))
-                PaneNode(
-                    index = index,
-                    count = row.slots.size,
-                    label = playthroughName(slot),
-                    detail = stateLine(slotSummary)
-                )
-            }
-            is AttentionRow -> {
-                val unknown = stringResource(R.string.savesync_conflict_time_unknown)
-                val local = stringResource(R.string.savesync_conflict_this, relativeTime(row.localTime) ?: unknown)
-                val server = stringResource(
-                    R.string.savesync_conflict_other,
-                    row.serverDeviceName ?: stringResource(R.string.savesync_conflict_side_server),
-                    relativeTime(row.serverTime) ?: unknown
-                )
-                val sides = if (row.isLocalNewer) listOf(local, server) else listOf(server, local)
-                sides.forEachIndexed { index, side ->
-                    PaneNode(
-                        index = index,
-                        count = sides.size,
-                        label = side,
-                        detail = stringResource(R.string.savesync_slot_conflict)
-                    )
-                }
-            }
-            is InProgressRow -> RowLine(row.statusLabel)
-            else -> Unit
+        Column(verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)) {
+            if (platform != null) RowFact(platform)
+            GameTitle(title = title, titleStyle = type.sectionTitle, titleColor = theme.textPrimary, maxLines = 2)
         }
+        entries.forEachIndexed { index, entry -> PaneNode(index = index, count = entries.size, entry = entry) }
+        if (row is InProgressRow) RowLine(row.statusLabel)
     }
 }
 
 @Composable
-private fun PaneNode(index: Int, count: Int, label: String, detail: String) {
+private fun PaneNode(index: Int, count: Int, entry: PaneEntry) {
     val theme = LocalArgosyTheme.current
     val type = LocalArgosyType.current
     Row(
@@ -875,23 +943,25 @@ private fun PaneNode(index: Int, count: Int, label: String, detail: String) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
     ) {
-        SaveHistoryNode(lines = saveHistoryNodeLines(index, count), current = index == 0)
+        SaveHistoryNode(lines = saveHistoryNodeLines(index, count), current = entry.current)
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = label,
+                text = entry.title,
                 style = type.body,
                 fontWeight = FontWeight.Bold,
                 color = theme.textPrimary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            Text(
-                text = detail,
-                style = type.body,
-                color = theme.textSecondary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+            if (entry.facts.isNotEmpty()) {
+                Text(
+                    text = joined(entry.facts),
+                    style = type.body,
+                    color = theme.textSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
         }
     }
 }

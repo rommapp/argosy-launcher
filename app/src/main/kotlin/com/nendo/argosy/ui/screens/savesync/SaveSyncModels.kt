@@ -42,8 +42,14 @@ data class SaveSyncUiState(
     val devicesRow: OtherDevicesRow?
         get() = if (otherDevices.isEmpty()) null else OtherDevicesRow
 
+    val waitingRows: List<GameSaveRow>
+        get() = gameRows.filter { it.isWaitingToUpload }
+
+    val settledRows: List<GameSaveRow>
+        get() = gameRows.filterNot { it.isWaitingToUpload }
+
     val contentRows: List<SaveSyncRow>
-        get() = attentionRows + inProgressRows + gameRows
+        get() = attentionRows + inProgressRows + waitingRows + settledRows
 
     val allRows: List<SaveSyncRow>
         get() = listOfNotNull(scanRow, devicesRow) + contentRows
@@ -63,7 +69,8 @@ data class SaveSyncUiState(
             val key = focusedRow?.key ?: return null
             val contentIndex = contentRows.indexOfFirst { it.key == key }
             if (contentIndex < 0) return null
-            return saveSyncListIndex(attentionRows.size, inProgressRows.size, contentIndex)
+            val groupSizes = listOf(attentionRows.size, inProgressRows.size, waitingRows.size, settledRows.size)
+            return saveSyncListIndex(groupSizes, contentIndex)
         }
 
     val verdict: SaveSyncVerdict
@@ -79,8 +86,8 @@ data class SaveSyncUiState(
     val waitingSaves: Int
         get() = gameRows.sumOf { summarizeGameSaves(it.slots).waiting }
 
-    val allGamesSynced: Boolean
-        get() = gameRows.all { summarizeGameSaves(it.slots).state == GameSaveState.SYNCED }
+    val settledGamesSynced: Boolean
+        get() = settledRows.all { summarizeGameSaves(it.slots).state == GameSaveState.SYNCED }
 
     fun conflictsFor(gameId: Long): Int = attentionRows.count { it.gameId == gameId }
 
@@ -141,7 +148,8 @@ enum class GameSaveState { NONE, SYNCED, WAITING_UPLOAD, SERVER_NEWER, CONFLICT 
 
 /**
  * One game's saves as a single row states them. [lastDeviceName] is null when the last write
- * came from this device or from a device the server did not name.
+ * came from this device or from a device the server did not name. [heldOnThisDevice] is true when
+ * every slot has a local copy with a known time.
  */
 data class GameSaveSummary(
     val state: GameSaveState,
@@ -149,7 +157,8 @@ data class GameSaveSummary(
     val newestAt: Instant?,
     val playthroughs: Int,
     val lastDeviceName: String?,
-    val lastWriteThisDevice: Boolean
+    val lastWriteThisDevice: Boolean,
+    val heldOnThisDevice: Boolean
 )
 
 internal fun summarizeGameSaves(slots: List<SaveSlotEntry>, conflicts: Int = 0): GameSaveSummary {
@@ -171,17 +180,30 @@ internal fun summarizeGameSaves(slots: List<SaveSlotEntry>, conflicts: Int = 0):
         newestAt = slots.mapNotNull { it.savedAt }.maxOrNull(),
         playthroughs = slots.size + conflicts,
         lastDeviceName = latest?.lastSyncDeviceName?.takeIf { it.isNotBlank() && !thisDevice },
-        lastWriteThisDevice = thisDevice
+        lastWriteThisDevice = thisDevice,
+        heldOnThisDevice = slots.isNotEmpty() && slots.all { it.localUpdatedAt != null }
     )
 }
 
-internal fun saveSyncListIndex(attention: Int, inProgress: Int, contentIndex: Int): Int {
-    if (contentIndex < attention) return 1 + contentIndex
-    val pastAttention = if (attention > 0) 1 + attention else 0
-    val progressIndex = contentIndex - attention
-    if (progressIndex < inProgress) return pastAttention + 1 + progressIndex
-    val pastProgress = pastAttention + if (inProgress > 0) 1 + inProgress else 0
-    return pastProgress + 1 + (progressIndex - inProgress)
+enum class GameRowTrailingFact { NONE, PLAYTHROUGHS, THIS_DEVICE_HAS_IT }
+
+internal fun gameRowTrailingFact(summary: GameSaveSummary): GameRowTrailingFact = when {
+    summary.playthroughs > 1 -> GameRowTrailingFact.PLAYTHROUGHS
+    summary.state == GameSaveState.SYNCED && summary.heldOnThisDevice && !summary.lastWriteThisDevice ->
+        GameRowTrailingFact.THIS_DEVICE_HAS_IT
+    else -> GameRowTrailingFact.NONE
+}
+
+internal fun saveSyncListIndex(groupSizes: List<Int>, contentIndex: Int): Int {
+    var rowsAbove = 0
+    var headers = 0
+    for (size in groupSizes) {
+        if (size == 0) continue
+        headers++
+        if (contentIndex < rowsAbove + size) break
+        rowsAbove += size
+    }
+    return contentIndex + headers
 }
 
 /**
@@ -262,4 +284,6 @@ data class GameSaveRow(
     val lastSyncedAt: Instant? get() = slots.mapNotNull { it.lastSyncedAt }.maxOrNull()
 
     val isJustSynced: Boolean get() = slots.any { it.isJustSynced }
+
+    val isWaitingToUpload: Boolean get() = summarizeGameSaves(slots).state == GameSaveState.WAITING_UPLOAD
 }

@@ -229,7 +229,7 @@ private fun SectionBody(preview: QuickMenuPreview, large: Boolean) {
         QuickMenuOrb.MOST_PLAYED -> {
             val stats = preview.extras?.stats
             PlayStats(
-                totalMinutes = stats?.totalMinutes ?: game.playTimeMinutes.toLong(),
+                totalMinutes = preview.rankedMinutes ?: stats?.totalMinutes ?: game.playTimeMinutes.toLong(),
                 sessionCount = stats?.sessionCount,
                 lastPlayed = stats?.lastPlayed ?: game.lastPlayed,
                 totalLabel = stringResource(R.string.ui_quick_menu_preview_total),

@@ -33,7 +33,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
+import com.nendo.argosy.ui.common.groupedPluralResource
 import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.DualScreenManagerHolder
 import com.nendo.argosy.R
@@ -527,7 +527,7 @@ fun StorageSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                 icon = Icons.Default.SportsEsports,
                 swatch = categoryColors.getValue(StorageChartSlot.GAMES),
                 primaryStat = formatBytes(gamesBytes),
-                secondaryStat = pluralStringResource(
+                secondaryStat = groupedPluralResource(
                     R.plurals.settings_storage_games_tile_count,
                     gamesCount,
                     gamesCount
@@ -542,7 +542,7 @@ fun StorageSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                 icon = Icons.Outlined.Movie,
                 swatch = categoryColors.getValue(StorageChartSlot.MEDIA),
                 primaryStat = formatBytes(mediaBytes),
-                secondaryStat = pluralStringResource(
+                secondaryStat = groupedPluralResource(
                     R.plurals.settings_storage_media_tile_count,
                     mediaCount,
                     mediaCount
@@ -568,7 +568,7 @@ fun StorageSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                 icon = Icons.Default.Cached,
                 swatch = categoryColors.getValue(StorageChartSlot.CACHES),
                 primaryStat = formatBytes(cachesBytes),
-                secondaryStat = pluralStringResource(
+                secondaryStat = groupedPluralResource(
                     R.plurals.settings_storage_caches_tile_count,
                     cachesFileCount,
                     cachesFileCount

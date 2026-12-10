@@ -46,7 +46,6 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalLifecycleOwner
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -58,8 +57,12 @@ import coil.compose.AsyncImage
 import com.nendo.argosy.R
 import com.nendo.argosy.data.model.CollectionCover
 import com.nendo.argosy.domain.model.CollectionSummary
+import com.nendo.argosy.ui.common.groupedCount
+import com.nendo.argosy.ui.common.groupedPluralResource
+import com.nendo.argosy.ui.common.groupedStringResource
 import com.nendo.argosy.ui.common.rememberFileImageModel
 import com.nendo.argosy.ui.components.FooterHints
+import com.nendo.argosy.ui.components.GameCard
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.animateScrollToItemCentered
 import com.nendo.argosy.ui.components.withNavBarClearance
@@ -75,6 +78,7 @@ import com.nendo.argosy.ui.screens.collections.dialogs.CollectionOptionsModal
 import com.nendo.argosy.ui.screens.collections.dialogs.CreateCollectionDialog
 import com.nendo.argosy.ui.screens.collections.dialogs.DeleteCollectionDialog
 import com.nendo.argosy.ui.screens.collections.dialogs.EditCollectionDialog
+import com.nendo.argosy.ui.screens.home.HomeGameUi
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
@@ -377,7 +381,7 @@ private fun CollectionsTabStrip(
                     maxLines = 1
                 )
                 Text(
-                    text = countOf(tab).toString(),
+                    text = groupedCount(countOf(tab)),
                     style = type.fact,
                     color = if (isCurrent) theme.textSecondary else theme.textFaint,
                     maxLines = 1
@@ -532,7 +536,6 @@ private fun OpenShelf(
     val theme = LocalArgosyTheme.current
     val type = LocalArgosyType.current
     val shape = RoundedCornerShape(topStart = Dimens.radiusContainer, bottomStart = Dimens.radiusContainer)
-    val coverShape = RoundedCornerShape(LocalBoxArtStyle.current.cornerRadiusDp)
     val coverRatio = LocalBoxArtStyle.current.aspectRatio
     val haloRoom = Dimens.spacingSm
     val restFill = theme.textPrimary.copy(alpha = ComponentDefaults.RowFrame.restFillAlpha)
@@ -596,19 +599,14 @@ private fun OpenShelf(
             horizontalArrangement = Arrangement.spacedBy(tokens.coverGapDp.dp)
         ) {
             itemsIndexed(shelf.covers, key = { _, cover -> cover.gameId }) { index, cover ->
-                AsyncImage(
-                    model = rememberFileImageModel(cover.path),
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
+                GameCard(
+                    game = remember(cover) { cover.toCardUi() },
+                    isFocused = index == coverFocusIndex,
+                    showPlatformBadge = false,
+                    showStatusOverlays = false,
                     modifier = Modifier
                         .height(tokens.openCoverHeightDp.dp)
                         .aspectRatio(coverRatio)
-                        .argosyFocusIndicators(
-                            focused = index == coverFocusIndex,
-                            indicators = FocusIndicators.Tile,
-                            shape = coverShape
-                        )
-                        .clip(coverShape)
                         .clickableNoFocus(
                             onClick = { onCoverClick(index) },
                             onLongClick = { onCoverLongClick(index) }
@@ -618,6 +616,22 @@ private fun OpenShelf(
         }
     }
 }
+
+private fun CollectionCover.toCardUi(): HomeGameUi = HomeGameUi(
+    id = gameId,
+    title = "",
+    platformId = 0L,
+    platformSlug = "",
+    platformDisplayName = "",
+    platformShortName = "",
+    coverPath = path,
+    backgroundPath = null,
+    developer = null,
+    releaseYear = null,
+    genre = null,
+    isFavorite = false,
+    isDownloaded = false
+)
 
 @Composable
 private fun NewCollectionRow(focused: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
@@ -671,14 +685,18 @@ private fun NewCollectionRow(focused: Boolean, onClick: () -> Unit, modifier: Mo
 @Composable
 private fun shelfFacts(shelf: ShelfUi, open: Boolean): String {
     val summary = shelf.summary
-    val count = pluralStringResource(R.plurals.collections_game_count, summary.gameCount, summary.gameCount)
+    val count = groupedPluralResource(R.plurals.collections_game_count, summary.gameCount, summary.gameCount)
     val playTime = if (shelfShowsPlayTime(shelf.isCollection, open) && summary.playTimeMinutes > 0) {
         shelfPlayTime(summary.playTimeMinutes)
     } else {
         null
     }
     val achievements = if (shelf.isCollection && summary.totalAchievements > 0) {
-        stringResource(R.string.collections_shelf_achievements, summary.earnedAchievements, summary.totalAchievements)
+        groupedStringResource(
+            R.string.collections_shelf_achievements,
+            summary.earnedAchievements,
+            summary.totalAchievements
+        )
     } else {
         null
     }

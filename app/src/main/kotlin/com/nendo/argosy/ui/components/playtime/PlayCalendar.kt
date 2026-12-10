@@ -102,20 +102,13 @@ fun PlayCalendar(
     labelWidth: Dp = ComponentDefaults.PlayTimeChart.calendarLabelWidth.dp
 ) {
     val theme = LocalArgosyTheme.current
-    val track = theme.hairlineLow
-    val levels = ComponentDefaults.PlayTimeChart.calendarLevels
-    val floor = ComponentDefaults.PlayTimeChart.calendarRampFloor
+    val emptyFill = theme.surfaceRaised
     val shape = RoundedCornerShape(minOf(Dimens.radiusSmall, cellSize / CELL_RADIUS_DIVISOR))
     val grid = remember(days) { buildCalendarGrid(days) }
-    val cellLevels = remember(days) {
-        val max = days.maxOfOrNull { it.activeMs } ?: 0L
-        days.map { ChartPalette.levelOf(it.activeMs, max, levels) }
-    }
     fun cellColor(index: Int): Color {
-        val level = cellLevels.getOrNull(index) ?: 0
-        if (level <= 0) return track
-        val hue = ChartPalette.slotColor(seriesColors, daySlots.getOrNull(index), othersColor)
-        return ChartPalette.sequential(track, hue, level, levels, floor)
+        val played = (days.getOrNull(index)?.activeMs ?: 0L) > 0L
+        if (!played) return emptyFill
+        return ChartPalette.slotColor(seriesColors, daySlots.getOrNull(index), othersColor)
     }
     val locale = Locale.getDefault()
     val weekdayLabels = remember(locale) {
@@ -167,7 +160,7 @@ fun PlayCalendar(
                                 modifier = Modifier
                                     .size(cellSize)
                                     .clip(shape)
-                                    .background(if (index == null) track.copy(alpha = 0f) else cellColor(index))
+                                    .background(if (index == null) Color.Transparent else cellColor(index))
                                     .then(
                                         if (selected) Modifier.border(Dimens.borderMedium, theme.textPrimary, shape) else Modifier
                                     )

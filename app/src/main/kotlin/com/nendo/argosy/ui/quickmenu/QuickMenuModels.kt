@@ -495,10 +495,15 @@ data class QuickMenuPreviewExtras(
     val saveStatus: SaveStatusUi? = null
 )
 
+/**
+ * [rankedMinutes] is the play time the Most Played row shows for the selected range, and null in
+ * every other section.
+ */
 data class QuickMenuPreview(
     val section: QuickMenuOrb,
     val game: QuickMenuGameUi,
     val rank: Int? = null,
+    val rankedMinutes: Long? = null,
     val reason: TopNewReason? = null,
     val isRunning: Boolean = false,
     val isRemoved: Boolean = false,
@@ -618,10 +623,12 @@ data class QuickMenuUiState(
         get() {
             val game = focusedGame() ?: return null
             val index = focusIndex
+            val ranked = mostPlayed.rows.getOrNull(index)?.takeIf { selectedOrb == QuickMenuOrb.MOST_PLAYED }
             return QuickMenuPreview(
                 section = selectedOrb,
                 game = game,
-                rank = mostPlayed.rows.getOrNull(index)?.rank?.takeIf { selectedOrb == QuickMenuOrb.MOST_PLAYED },
+                rank = ranked?.rank,
+                rankedMinutes = ranked?.minutes,
                 reason = topNew.tiles.getOrNull(index)?.reason?.takeIf { selectedOrb == QuickMenuOrb.TOP_UNPLAYED },
                 isRunning = selectedOrb == QuickMenuOrb.RECENT && recent.rows.getOrNull(index)?.isRunning == true,
                 isRemoved = when (selectedOrb) {

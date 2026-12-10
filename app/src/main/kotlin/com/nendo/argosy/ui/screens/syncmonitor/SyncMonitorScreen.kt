@@ -61,6 +61,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import coil.compose.AsyncImage
 import com.nendo.argosy.R
 import com.nendo.argosy.data.remote.romm.PlatformSyncState
+import com.nendo.argosy.ui.common.groupedStringResource
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.Modal
 import com.nendo.argosy.ui.components.PlatformIconAssets
@@ -266,7 +267,8 @@ private fun PlatformPane(
                     onClick = onAct,
                     enabled = state.canActOn(row),
                     glyph = InputButton.A,
-                    icon = Icons.Default.Sync
+                    icon = Icons.Default.Sync,
+                    raised = true
                 )
             }
         }
@@ -325,7 +327,7 @@ private fun ColumnScope.PlatformDetailBody(row: SyncMonitorRow, state: SyncMonit
     val syncing = row.syncEnabled && row.state == PlatformSyncState.SYNCING
     if (syncing && row.gamesTotal > 0) {
         Text(
-            text = stringResource(R.string.syncmonitor_state_syncing_of, row.gamesDone, row.gamesTotal),
+            text = groupedStringResource(R.string.syncmonitor_state_syncing_of, row.gamesDone, row.gamesTotal),
             style = type.fact,
             color = theme.textSecondary,
             maxLines = 1
@@ -485,7 +487,8 @@ private fun SyncMonitorHeader(
                 focused = state.isHeaderFocused,
                 enabled = state.canSyncAll,
                 glyph = InputButton.Y,
-                icon = Icons.Default.Sync
+                icon = Icons.Default.Sync,
+                raised = true
             )
         }
         if (state.isSyncing) {
@@ -632,8 +635,9 @@ private fun PlatformRow(
 
 @Composable
 private fun rowLine(row: SyncMonitorRow): String = when (syncMonitorRowLine(row)) {
-    SyncMonitorRowLine.GAMES -> stringResource(R.string.syncmonitor_row_games, row.games)
-    SyncMonitorRowLine.GAMES_WITH_NEW -> stringResource(R.string.syncmonitor_row_games_new, row.games, row.added)
+    SyncMonitorRowLine.GAMES -> groupedStringResource(R.string.syncmonitor_row_games, row.games)
+    SyncMonitorRowLine.GAMES_WITH_NEW ->
+        groupedStringResource(R.string.syncmonitor_row_games_new, row.games, row.added)
     SyncMonitorRowLine.WAITING -> stringResource(R.string.syncmonitor_state_waiting)
     SyncMonitorRowLine.PROGRESS -> stringResource(R.string.syncmonitor_row_progress, row.gamesDone, row.gamesTotal)
     SyncMonitorRowLine.STARTING -> stringResource(R.string.syncmonitor_progress_starting)

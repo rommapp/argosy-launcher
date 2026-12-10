@@ -126,4 +126,11 @@
     <string name="savesync_devices_more">%1$d more</string>
     <string name="savesync_devices_modal_title">Devices</string>
     <string name="savesync_device_saves">Saves: %1$d</string>
+    <string name="savesync_group_waiting">Waiting to Upload</string>
+    <string name="savesync_row_this_device_has_it">This device has it</string>
+    <string name="savesync_pane_fact_this_device">this device</string>
+    <string name="savesync_pane_fact_synced">synced</string>
+    <string name="savesync_pane_fact_waiting">waiting to upload</string>
+    <string name="savesync_pane_fact_server_newer">newer on the server</string>
+    <string name="savesync_pane_fact_kept">kept</string>
 </resources>

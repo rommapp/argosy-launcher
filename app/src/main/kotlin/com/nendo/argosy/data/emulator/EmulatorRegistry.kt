@@ -416,7 +416,7 @@ object EmulatorRegistry {
                 "msx", "msx2", "coleco",
                 "wonderswan", "wsc", "pokemini", "gameandwatch",
                 "arcade", "fbneo", "mame", "cps1", "cps2", "cps3", "model2", "model3", "supergrafx",
-                "c64", "c128", "plus4", "cpet", "vic20", "amiga", "dos", "windows", "zx", "pc9800",
+                "c64", "c128", "plus4", "cpet", "vic20", "amiga", "dos", "windows", "win3x", "win9x", "zx", "pc9800",
                 "pc8800", "amstradcpc", "pico8", "scummvm", "appleii", "mac", "enterprise",
                 "ti83", "j2me", "intellivision", "megaduck", "cdi"
             ),
@@ -439,7 +439,7 @@ object EmulatorRegistry {
                 "msx", "msx2", "coleco",
                 "wonderswan", "wsc", "pokemini", "gameandwatch",
                 "arcade", "fbneo", "mame", "cps1", "cps2", "cps3", "model2", "model3", "supergrafx",
-                "c64", "c128", "plus4", "cpet", "vic20", "amiga", "dos", "windows", "zx", "pc9800",
+                "c64", "c128", "plus4", "cpet", "vic20", "amiga", "dos", "windows", "win3x", "win9x", "zx", "pc9800",
                 "pc8800", "amstradcpc", "pico8", "scummvm", "appleii", "mac", "enterprise",
                 "ti83", "j2me", "intellivision", "megaduck", "cdi"
             ),
@@ -461,7 +461,7 @@ object EmulatorRegistry {
                 "msx", "msx2", "coleco",
                 "wonderswan", "wsc", "pokemini", "gameandwatch",
                 "arcade", "fbneo", "mame", "cps1", "cps2", "cps3", "model2", "model3", "supergrafx",
-                "c64", "c128", "plus4", "cpet", "vic20", "amiga", "dos", "windows", "zx", "pc9800",
+                "c64", "c128", "plus4", "cpet", "vic20", "amiga", "dos", "windows", "win3x", "win9x", "zx", "pc9800",
                 "pc8800", "amstradcpc", "pico8", "scummvm", "appleii", "mac", "enterprise",
                 "ti83", "j2me", "intellivision", "megaduck", "cdi"
             ),
@@ -1398,6 +1398,8 @@ object EmulatorRegistry {
         "model3" to listOf("retroarch", "retroarch_64", "retroarch_32"),
         "neogeo" to listOf(BUILTIN_ID, "fbalpha", "retroarch", "retroarch_64", "retroarch_32"),
         "dos" to listOf(BUILTIN_ID, "magic_dosbox", "dosbox_turbo"),
+        "win3x" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
+        "win9x" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
         "scummvm" to listOf(BUILTIN_ID, "scummvm", "retroarch", "retroarch_64", "retroarch_32"),
         "ps3" to listOf("armsx3", "armsx3_play", "aps3e"),
         "atari2600" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
@@ -1474,6 +1476,8 @@ object EmulatorRegistry {
         "model2" to "mamearcade",
         "model3" to "supermodel",
         "dos" to "dosbox_pure",
+        "win3x" to "dosbox_pure",
+        "win9x" to "dosbox_pure",
         "msx" to "bluemsx",
         "msx2" to "bluemsx",
         "wonderswan" to "mednafen_wswan",
@@ -1542,6 +1546,8 @@ object EmulatorRegistry {
         "amstradcpc" to listOf("cap32", "crocods"),
         "dos" to listOf("dosbox_pure", "dosbox_core", "dosbox_svn"),
         "windows" to listOf("dosbox_pure", "dosbox_core"),
+        "win3x" to listOf("dosbox_pure", "dosbox_core"),
+        "win9x" to listOf("dosbox_pure", "dosbox_core"),
         "c128" to listOf("vice_x128"),
         "plus4" to listOf("vice_xplus4"),
         "cpet" to listOf("vice_xpet"),
@@ -1763,6 +1769,14 @@ object EmulatorRegistry {
             RetroArchCore("crocods", "CrocoDS")
         ),
         "windows" to listOf(
+            RetroArchCore("dosbox_pure", "DOSBox-pure"),
+            RetroArchCore("dosbox_core", "DOSBox-core")
+        ),
+        "win3x" to listOf(
+            RetroArchCore("dosbox_pure", "DOSBox-pure"),
+            RetroArchCore("dosbox_core", "DOSBox-core")
+        ),
+        "win9x" to listOf(
             RetroArchCore("dosbox_pure", "DOSBox-pure"),
             RetroArchCore("dosbox_core", "DOSBox-core")
         ),
@@ -2224,7 +2238,7 @@ object EmulatorRegistry {
                 "msx", "msx2", "coleco",
                 "wonderswan", "wsc", "pokemini", "gameandwatch",
                 "arcade", "fbneo", "mame", "cps1", "cps2", "cps3", "model2", "model3", "supergrafx",
-                "c64", "c128", "plus4", "cpet", "vic20", "amiga", "dos", "windows", "zx", "pc9800",
+                "c64", "c128", "plus4", "cpet", "vic20", "amiga", "dos", "windows", "win3x", "win9x", "zx", "pc9800",
                 "pc8800", "amstradcpc", "pico8", "scummvm", "appleii", "mac", "enterprise",
                 "ti83", "j2me", "intellivision", "megaduck", "cdi"
             ),

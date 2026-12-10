@@ -63,7 +63,7 @@ object PlatformDefinitions {
     fun hasTitleId(platformSlug: String): Boolean =
         platformSlug.lowercase() in TITLE_ID_PLATFORMS || getCanonicalSlug(platformSlug) in TITLE_ID_PLATFORMS
 
-    private val FOLDER_TREE_PLATFORMS = setOf("windows", "pc", "dos", "scummvm")
+    private val FOLDER_TREE_PLATFORMS = setOf("windows", "win3x", "win9x", "pc", "dos", "scummvm")
 
     fun gamesAreFolderTrees(platformSlug: String): Boolean =
         platformSlug.lowercase() in FOLDER_TREE_PLATFORMS || getCanonicalSlug(platformSlug) in FOLDER_TREE_PLATFORMS
@@ -386,9 +386,8 @@ object PlatformDefinitions {
         "pc-9800-series" to "pc9800",
         "nec-pc-9801" to "pc9800",
         "win" to "windows",
-        "win3x" to "windows",
-        "win9x" to "windows",
-        "windows9x" to "windows",
+        "windows3x" to "win3x",
+        "windows9x" to "win9x",
         "super_nes" to "snes",
         "fb_alpha" to "fbneo",
         "hbmame" to "mame",
@@ -600,6 +599,8 @@ object PlatformDefinitions {
         PlatformDef("ti83", "TI-83", "TI-83", setOf("8xp", "8xk", "8xg", "zip", "7z"), 743),
         PlatformDef("j2me", "Java ME", "J2ME", setOf("jar", "jad", "jam", "zip", "7z"), 744),
         PlatformDef("windows", "Windows", "Windows", setOf("exe", "com", "bat", "iso", "cue", "img", "ima", "vhd", "dosz", "conf", "chd", "zip", "7z"), 746),
+        PlatformDef("win3x", "Windows 3.x", "Win 3.x", setOf("exe", "com", "bat", "iso", "cue", "img", "ima", "vhd", "dosz", "m3u", "m3u8", "conf", "chd", "zip", "7z"), 747),
+        PlatformDef("win9x", "Windows 9x", "Win 9x", setOf("exe", "com", "bat", "iso", "cue", "img", "ima", "vhd", "dosz", "jsdos", "m3u", "m3u8", "conf", "chd", "zip", "7z"), 748),
 
         // =====================================================================
         // OTHER CLASSIC (750-799) - Alphabetical by name

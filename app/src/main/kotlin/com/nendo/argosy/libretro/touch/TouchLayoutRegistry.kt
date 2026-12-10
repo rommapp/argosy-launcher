@@ -54,7 +54,7 @@ object TouchLayoutRegistry {
             "3do" -> threedo()
             "cdi" -> cdi()
             "scummvm" -> scummvm()
-            "dos", "pc9800" -> generic()
+            "dos", "win3x", "win9x", "pc9800" -> generic()
             else -> generic()
         }
         return layout.copy(mappingPlatform = MappingPlatforms.profileForSlug(canonical))

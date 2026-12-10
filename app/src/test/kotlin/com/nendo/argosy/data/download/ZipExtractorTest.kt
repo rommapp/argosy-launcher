@@ -544,6 +544,20 @@ class ZipExtractorTest {
     }
 
     @Test
+    fun `shouldExtractArchive keeps Windows 3x and 9x bundles whole for DOSBox`() {
+        val jsdos = File(tempDir, "friendship_gardens.jsdos")
+        createTestZip(
+            jsdos,
+            mapOf(".jsdos/dosbox.conf" to "[autoexec]", "C/WINDOWS/WIN.INI" to "[windows]", "C/GAME/GAME.EXE" to "MZ")
+        )
+        val dosz = File(tempDir, "fine_artist.dosz")
+        createTestZip(dosz, mapOf("WINDOWS.BAT" to "win", "ARTIST/ARTIST.EXE" to "MZ", "ARTIST/DATA.DAT" to "d"))
+
+        assertFalse(ZipExtractor.shouldExtractArchive(jsdos, "win9x"))
+        assertFalse(ZipExtractor.shouldExtractArchive(dosz, "win3x"))
+    }
+
+    @Test
     fun `shouldExtractArchive extracts single-file switch zip because switch cannot read zipped roms`() {
         val zipFile = File(tempDir, "switch_game.zip")
         createTestZip(zipFile, mapOf("game.nsp" to "switch rom"))

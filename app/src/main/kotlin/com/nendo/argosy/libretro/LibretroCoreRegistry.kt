@@ -542,7 +542,7 @@ object LibretroCoreRegistry {
             coreId = "dosbox_pure",
             fileName = "dosbox_pure_libretro_android.so",
             displayName = "DOSBox Pure",
-            platforms = setOf("dos"),
+            platforms = setOf("dos", "win3x", "win9x"),
             estimatedSizeBytes = 4_000_000L,
             isDefault = true
         ),

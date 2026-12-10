@@ -85,7 +85,7 @@ private val ZIP_AS_ROM_PLATFORMS = setOf(
     "hyperneogeo64", "hyper-neo-geo-64",
     "gameandwatch",
     "vita", "psvita",
-    "dos"
+    "dos", "win3x", "win9x"
 )
 
 // Modern and disc-based platforms where zip is never the playable format.

@@ -74,6 +74,8 @@ object IgdbPlatforms {
         "x68000" to 121,
         "zx" to 26,
         "windows" to 6,
+        "win3x" to 6,
+        "win9x" to 6,
         "3do" to 50,
         "cdi" to 117,
         "channelf" to 127,

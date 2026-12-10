@@ -70,6 +70,9 @@ interface DownloadQueueDao {
     @Query("DELETE FROM download_queue WHERE state = 'COMPLETED'")
     suspend fun clearCompleted()
 
+    @Query("DELETE FROM download_queue WHERE gameId NOT IN (SELECT id FROM games)")
+    suspend fun deleteWithoutGame()
+
     /**
      * Rows this account queued and never finished. Removing the account discards them, so the
      * tally is what the caller is asked to confirm before that happens.

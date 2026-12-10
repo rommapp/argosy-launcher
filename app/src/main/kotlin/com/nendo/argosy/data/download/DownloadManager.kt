@@ -281,6 +281,7 @@ class DownloadManager internal constructor(
     private suspend fun restoreQueueFromDatabase() {
         Log.d(TAG, "restoreQueueFromDatabase: starting")
         downloadQueueDao.clearCompleted()
+        downloadQueueDao.deleteWithoutGame()
 
         val pending = downloadQueueDao.getRecoverableDownloads()
         Log.d(TAG, "restoreQueueFromDatabase: found ${pending.size} pending downloads")

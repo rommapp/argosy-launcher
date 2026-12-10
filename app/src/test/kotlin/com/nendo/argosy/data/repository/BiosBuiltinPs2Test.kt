@@ -48,7 +48,8 @@ class BiosBuiltinPs2Test {
             switchKeyManager = mockk(relaxed = true),
             attributionRepository = mockk(relaxed = true),
             fal = mockk(relaxed = true),
-            peanutsBios = mockk(relaxed = true)
+            peanutsBios = mockk(relaxed = true),
+            emulatorResolver = mockk(relaxed = true)
         )
         source = File(tempDir, "files/bios/ps2/SCPH-70012.bin").apply {
             parentFile?.mkdirs()

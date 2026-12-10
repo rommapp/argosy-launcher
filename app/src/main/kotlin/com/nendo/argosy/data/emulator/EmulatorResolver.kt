@@ -46,7 +46,21 @@ class EmulatorResolver @Inject constructor(
      * emulator. GameLauncher
      * launches with this def and save sync resolves paths from its package, so both read here.
      */
-    suspend fun resolveEmulatorForGame(gameId: Long, platformId: Long, platformSlug: String): EmulatorDef? {
+    suspend fun resolveEmulatorForGame(gameId: Long, platformId: Long, platformSlug: String): EmulatorDef? =
+        resolveLaunchEmulator(emulatorConfigDao.getByGameId(gameId), platformId, platformSlug)
+
+    /**
+     * The emulator a game of the platform launches with when the game sets none of its own: the
+     * platform default, then the platform's preferred installed emulator.
+     */
+    suspend fun resolveEmulatorForPlatform(platformId: Long, platformSlug: String): EmulatorDef? =
+        resolveLaunchEmulator(null, platformId, platformSlug)
+
+    private suspend fun resolveLaunchEmulator(
+        gameOverride: EmulatorConfigEntity?,
+        platformId: Long,
+        platformSlug: String
+    ): EmulatorDef? {
         if (emulatorDetector.installedEmulators.value.isEmpty()) {
             emulatorDetector.detectEmulators()
         }
@@ -57,7 +71,6 @@ class EmulatorResolver @Inject constructor(
             .map { it.def.packageName }
             .toSet()
 
-        val gameOverride = emulatorConfigDao.getByGameId(gameId)
         val platformDefault = emulatorConfigDao.getDefaultForPlatform(platformId)
 
         val configuredPackage = gameOverride?.packageName ?: platformDefault?.packageName

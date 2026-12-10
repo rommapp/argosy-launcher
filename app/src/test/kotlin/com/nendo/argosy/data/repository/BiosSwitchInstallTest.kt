@@ -10,6 +10,7 @@ import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -73,11 +74,14 @@ class BiosSwitchInstallTest {
             context = context,
             firmwareDao = firmwareDao,
             platformDao = mockk(relaxed = true),
-            userPreferencesRepository = mockk(relaxed = true),
+            userPreferencesRepository = mockk(relaxed = true) {
+                every { preferences } returns flowOf(mockk(relaxed = true))
+            },
             switchKeyManager = keys,
             attributionRepository = mockk(relaxed = true),
             fal = fal,
-            peanutsBios = peanutsBios
+            peanutsBios = peanutsBios,
+            emulatorResolver = mockk(relaxed = true)
         )
     }
 

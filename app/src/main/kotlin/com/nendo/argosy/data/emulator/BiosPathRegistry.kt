@@ -20,7 +20,8 @@ data class BiosRequirement(
  * it: the built-in core host and RetroArch. [supports] is true for every platform on either.
  * [actsUnprompted] is true for every platform on the built-in host alone, whose [defaultPaths]
  * are empty and whose directory BiosRepository.getLibretroSystemDir resolves at runtime.
- * RetroArch declares [defaultPaths], and automatic distribution and cleanup skip it.
+ * RetroArch declares [defaultPaths], so cleanup never touches it and Distribute writes to it only
+ * for the platforms that launch with it.
  */
 data class BiosPathConfig(
     val emulatorId: String,

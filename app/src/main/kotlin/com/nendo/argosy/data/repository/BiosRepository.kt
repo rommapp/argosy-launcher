@@ -4,6 +4,7 @@ import android.content.Context
 import com.nendo.argosy.data.emulator.BiosPathConfig
 import com.nendo.argosy.data.emulator.BiosPathRegistry
 import com.nendo.argosy.data.emulator.EmulatorRegistry
+import com.nendo.argosy.data.emulator.EmulatorResolver
 import com.nendo.argosy.data.emulator.PeanutsBiosInstaller
 import com.nendo.argosy.data.emulator.PeanutsBiosResult
 import com.nendo.argosy.data.emulator.PeanutsNative
@@ -122,7 +123,8 @@ class BiosRepository @Inject constructor(
     private val switchKeyManager: SwitchKeyManager,
     private val attributionRepository: StorageAttributionRepository,
     private val fal: FileAccessLayer,
-    private val peanutsBios: PeanutsBiosInstaller
+    private val peanutsBios: PeanutsBiosInstaller,
+    private val emulatorResolver: EmulatorResolver
 ) {
     private var api: RomMApi? = null
     private val firmwareRowsLock = Mutex()
@@ -965,21 +967,18 @@ class BiosRepository @Inject constructor(
         distributeOwnFirmware(platformSlug, biosEmulatorId)
     }
 
-    suspend fun distributeAllBiosToEmulators(): Map<String, Int> = withContext(Dispatchers.IO) {
-        val results = mutableMapOf<String, Int>()
-        val platformSlugs = firmwareDao.getPlatformSlugsWithDownloadedFirmware()
+    private suspend fun distributionTargets(platformSlug: String, builtinEnabled: Boolean): List<String> {
+        val unprompted = BiosPathRegistry.getUnpromptedEmulatorsForPlatform(platformSlug)
+            .map { it.emulatorId }
+            .filter { builtinEnabled || it != EmulatorRegistry.BUILTIN_PACKAGE }
+        return (unprompted + listOfNotNull(launchEmulatorBiosId(platformSlug))).distinct()
+    }
 
-        for (slug in platformSlugs) {
-            val emulators = BiosPathRegistry.getUnpromptedEmulatorsForPlatform(slug)
-            for (config in emulators) {
-                val count = distributeOwnFirmware(slug, config.emulatorId)
-                if (count > 0) {
-                    results[config.emulatorId] = (results[config.emulatorId] ?: 0) + count
-                }
-            }
-        }
-
-        results
+    private suspend fun launchEmulatorBiosId(platformSlug: String): String? {
+        val platform = platformDao.getBySlug(platformSlug) ?: return null
+        val def = emulatorResolver.resolveEmulatorForPlatform(platform.id, platformSlug) ?: return null
+        val id = emulatorResolver.canonicalEmulatorId(def)
+        return if (id == EmulatorRegistry.BUILTIN_ID) EmulatorRegistry.BUILTIN_PACKAGE else id
     }
 
     enum class DistributeFailure {
@@ -1006,13 +1005,13 @@ class BiosRepository @Inject constructor(
                 switchProdKeysPath()?.let { keys -> async { peanutsBios.install(keys) } }
             } else null
 
+            val builtinEnabled = userPreferencesRepository.preferences.first().builtinLibretroEnabled
             val regularSlugs = platformSlugs.filter { it != "switch" }
             for (slug in regularSlugs) {
-                val emulators = BiosPathRegistry.getUnpromptedEmulatorsForPlatform(slug)
-                for (config in emulators) {
-                    val count = distributeOwnFirmware(slug, config.emulatorId)
+                for (emulatorId in distributionTargets(slug, builtinEnabled)) {
+                    val count = distributeOwnFirmware(slug, emulatorId)
                     if (count > 0) {
-                        val emulatorResults = results.getOrPut(config.emulatorId) { mutableMapOf() }
+                        val emulatorResults = results.getOrPut(emulatorId) { mutableMapOf() }
                         emulatorResults[slug] = count
                     }
                 }

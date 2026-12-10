@@ -86,6 +86,11 @@ object SavePathRegistry {
             saveExtensions = listOf("sra", "eep", "fla", "mpk"),
             usesGameIdSubfolder = true
         ),
+        EmulatorRegistry.JOEY64_ID to SavePathConfig(
+            emulatorId = EmulatorRegistry.JOEY64_ID,
+            defaultPaths = listOf("{anyStorage}/Joey64/saves"),
+            saveExtensions = listOf("srm")
+        ),
         "m64pro_fzx_plus" to SavePathConfig(
             emulatorId = "m64pro_fzx_plus",
             defaultPaths = listOf(
@@ -958,6 +963,7 @@ object SavePathRegistry {
         "org.mupen64plusae.v3.fzurita" to "mupen64plus_fz",
         "org.mupen64plusae.v3.fzurita.pro" to "mupen64plus_fz_pro",
         "com.m64.fx.plus.emulate" to "m64pro_fzx_plus",
+        "com.joeysretro.joey64" to EmulatorRegistry.JOEY64_ID,
         "me.magnum.melonds" to "melonds",
         "me.magnum.melondualds" to "melondualds",
         "com.dsemu.drastic" to "drastic",

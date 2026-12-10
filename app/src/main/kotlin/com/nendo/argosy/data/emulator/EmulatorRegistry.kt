@@ -382,6 +382,7 @@ object EmulatorRegistry {
 
     const val BUILTIN_PACKAGE = "argosy.builtin.libretro"
     const val BUILTIN_ID = "argosy"
+    const val JOEY64_ID = "joey64"
 
     /** Id older builds sent for the built-in emulator; server rows written by them still carry it. */
     const val LEGACY_BUILTIN_ID = "builtin"
@@ -502,6 +503,16 @@ object EmulatorRegistry {
                 activityClass = "paulscode.android.mupen64plusae.SplashActivity"
             ),
             downloadUrl = "https://play.google.com/store/apps/details?id=com.m64.fx.plus.emulate"
+        ),
+        EmulatorDef(
+            id = JOEY64_ID,
+            packageName = "com.joeysretro.joey64",
+            displayName = "Joey64",
+            supportedPlatforms = setOf("n64"),
+            launchAction = Intent.ACTION_VIEW,
+            launchConfig = LaunchConfig.FileUri,
+            downloadUrl = "https://github.com/JoeysRetroHandhelds/Joey64/releases",
+            releaseSource = ReleaseSource.GitHub("JoeysRetroHandhelds/Joey64")
         ),
         EmulatorDef(
             id = "picpic",
@@ -1361,7 +1372,7 @@ object EmulatorRegistry {
         ),
         "vita" to listOf("vita3k-zx", "vita3k", "vita3k-plus"),
         "n64" to listOf(
-            BUILTIN_ID, "mupen64plus_fz", "mupen64plus_fz_pro", "retroarch", "retroarch_64", "retroarch_32"
+            BUILTIN_ID, JOEY64_ID, "mupen64plus_fz", "mupen64plus_fz_pro", "retroarch", "retroarch_64", "retroarch_32"
         ),
         "nds" to listOf(BUILTIN_ID, "drastic", "seedlessds", "melonds", "melondualds", "pizza_boy_ds", "retroarch", "retroarch_64", "retroarch_32", "pokedaisy"),
         "3ds" to listOf(
@@ -2018,16 +2029,20 @@ object EmulatorRegistry {
 
     /**
      * Server-side save emulator label: for libretro hosts (built-in + RetroArch) the libretro core
-     * slug, matching RomM's EmulatorJS naming. Other emulators keep their own id.
+     * slug, matching RomM's EmulatorJS naming. Joey64 runs a Mupen64Plus-Next fork that reads and
+     * writes that core's saves, so it shares the core's label. Other emulators keep their own id.
      */
     fun toServerEmulator(emulatorId: String, coreId: String?): String {
+        if (emulatorId == JOEY64_ID) return MUPEN64PLUS_NEXT
         if (emulatorId !in libretroHostEmulators) return emulatorId
         val core = coreId ?: return emulatorId
         return when (core) {
-            "mupen64plus_next_gles2", "mupen64plus_next_gles3" -> "mupen64plus_next"
+            "mupen64plus_next_gles2", "mupen64plus_next_gles3" -> MUPEN64PLUS_NEXT
             else -> core
         }
     }
+
+    private const val MUPEN64PLUS_NEXT = "mupen64plus_next"
 
     private val emulatorFamilies = listOf(
         EmulatorFamily(

@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Upsert
+import com.nendo.argosy.data.local.entity.AutoTuningGameEntity
 import com.nendo.argosy.data.local.entity.PerformanceProfileAssignmentEntity
 import com.nendo.argosy.data.local.entity.PerformanceProfileEntity
 import kotlinx.coroutines.flow.Flow
@@ -43,4 +44,10 @@ interface PerformanceProfileDao {
 
     @Query("DELETE FROM performance_profile_assignments WHERE tier = :tier AND scopeKey = :scopeKey")
     suspend fun deleteAssignment(tier: String, scopeKey: String)
+
+    @Query("SELECT * FROM auto_tuning_games WHERE gameId = :gameId")
+    suspend fun getAutoTuning(gameId: Long): AutoTuningGameEntity?
+
+    @Upsert
+    suspend fun upsertAutoTuning(state: AutoTuningGameEntity)
 }

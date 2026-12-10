@@ -16,7 +16,25 @@ data class PerformanceProfileEntity(
     val fanMode: Int? = null,
     val fanDuty: Int? = null,
     val refreshRateHz: Int? = null,
+    val autoTargetFps: Int? = null,
     val createdAt: Long
+)
+
+/**
+ * A game's Auto tuning: whether it is on, its target, and what the loop learned. [memory] holds
+ * the learned floors and settled steps, and is valid only for the [board], [fingerprint] and
+ * [ceilingKey] it was learned under.
+ */
+@Entity(tableName = "auto_tuning_games")
+data class AutoTuningGameEntity(
+    @PrimaryKey val gameId: Long,
+    val enabled: Boolean,
+    val targetFps: Int,
+    val board: String,
+    val fingerprint: String,
+    val ceilingKey: String?,
+    val memory: String?,
+    val updatedAt: Long
 )
 
 @Entity(

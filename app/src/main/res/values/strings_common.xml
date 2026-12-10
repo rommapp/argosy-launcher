@@ -1520,6 +1520,21 @@
     <string name="ui_quick_settings_tuning_summary">%1$s GHz &#183; GPU %2$d MHz</string>
     <!-- Summary of the built-in Stock profile in the profile chooser: no clock is limited. -->
     <string name="ui_quick_settings_tuning_stock_summary">Every limit at its top</string>
+    <!-- Profile chooser summary for a profile that turns on automatic tuning. %1$d is frames per second. -->
+    <string name="ui_quick_settings_tuning_auto_summary">Auto, target %1$d fps</string>
+    <!-- Switch label: automatic performance tuning that lowers clocks while holding a frame rate. Adjective, not "automobile". -->
+    <string name="ui_quick_settings_auto">Auto</string>
+    <string name="ui_quick_settings_auto_description">Holds a frame rate at the lowest clocks</string>
+    <!-- Label of the frame rate automatic tuning aims for. Noun. -->
+    <string name="ui_quick_settings_auto_target">Target</string>
+    <!-- %1$d is a frame rate, e.g. "60 fps". -->
+    <string name="ui_quick_settings_auto_target_fps">%1$d fps</string>
+    <!-- Automatic tuning has settled and keeps the game at this frame rate. -->
+    <string name="ui_quick_settings_auto_holding">Holding %1$d fps</string>
+    <!-- Automatic tuning is still changing clocks; %1$d is the frame rate it measures now. -->
+    <string name="ui_quick_settings_auto_adjusting">Adjusting at %1$d fps</string>
+    <!-- Automatic tuning has not measured any frames from the game yet. -->
+    <string name="ui_quick_settings_auto_waiting">Waiting for the game</string>
     <!-- Title. "Save" is a verb: keep the edited performance limits, not a game save. -->
     <string name="ui_quick_settings_tuning_save_title">Save changes</string>
     <!-- %1$s is the profile's name. -->

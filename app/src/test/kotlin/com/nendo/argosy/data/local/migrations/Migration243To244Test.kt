@@ -53,8 +53,7 @@ class Migration243To244Test {
     }
 
     @Test
-    fun `the migration is registered and ends the chain`() {
+    fun `the migration is registered`() {
         assertEquals(Migration_243_244, MigrationRegistry.byKey(243, 244))
-        MigrationRegistry.assertContiguous(244)
     }
 }

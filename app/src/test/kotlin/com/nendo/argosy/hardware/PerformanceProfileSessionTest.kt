@@ -2,6 +2,9 @@ package com.nendo.argosy.hardware
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import com.nendo.argosy.data.emulator.ActiveSession
+import com.nendo.argosy.data.model.AutoTuningGame
+import com.nendo.argosy.hardware.autotune.TuningSampler
+import com.nendo.argosy.hardware.autotune.TuningSnapshot
 import com.nendo.argosy.data.streaming.StreamSessionManager
 import com.nendo.argosy.data.model.PerformanceProfile
 import com.nendo.argosy.data.model.ProfileScope
@@ -21,6 +24,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -49,15 +53,21 @@ class PerformanceProfileSessionTest {
     )
     private val before = TuningRestorePoint("HIGH", 0, 25_000, 120)
 
+    private class FakeSampler : TuningSampler {
+        override fun sample(layer: String?): TuningSnapshot? = null
+        override fun resolveLayer(windowMatches: (String) -> Boolean): String? = null
+    }
+
     private class FakeDevice(
         var live: TuningRestorePoint,
         var restores: Boolean = true,
-        override val canTune: Boolean = true
+        override val canTune: Boolean = true,
+        override val steps: ClockSteps? = null
     ) : TuningDevice {
         val writes = mutableListOf<String>()
         override val board = "kalama"
         override val deviceModel = "Retroid Pocket 6"
-        override val steps: ClockSteps? = null
+        override val fingerprint = "retroid/kalama:14|5.15"
         override val stock = ClockLimits(listOf(2_016_000, 2_803_200, 3_187_200), 680_000_000)
         override fun applyLimits(limits: ClockLimits): Boolean {
             writes += "limits ${limits.cpuMaxKhz} ${limits.gpuMaxHz}"
@@ -93,7 +103,9 @@ class PerformanceProfileSessionTest {
         tuning: Boolean = true,
         restorePoint: TuningRestorePoint? = null,
         device: FakeDevice = FakeDevice(before),
-        initial: ActiveSession? = null
+        initial: ActiveSession? = null,
+        autoState: AutoTuningGame? = null,
+        sampler: TuningSampler = FakeSampler()
     ): Fixture {
         val dispatcher = StandardTestDispatcher(testScheduler)
         val file = File(folder.newFolder(), "perf.preferences_pb")
@@ -107,6 +119,9 @@ class PerformanceProfileSessionTest {
             coEvery { resolve(capture(scopeSlot), any()) } answers { scopes += scopeSlot.captured; resolved }
             coEvery { getProfile(any()) } answers { quiet.takeIf { it.id == firstArg<String>() } }
             every { this@mockk.profiles } returns flowOf(listOf(quiet))
+            var stored = autoState
+            coEvery { getAutoTuning(any()) } answers { stored }
+            coEvery { saveAutoTuning(any()) } answers { stored = firstArg() }
         }
         val sessions = MutableStateFlow(initial)
         val session = PerformanceProfileSession(
@@ -123,6 +138,9 @@ class PerformanceProfileSessionTest {
             preferences,
             device,
             dispatcher,
+            samplerFor = { sampler },
+            autoDispatcher = dispatcher,
+            clock = { testScheduler.currentTime },
             newId = { "user:new" }
         )
         session.start(backgroundScope)
@@ -132,6 +150,82 @@ class PerformanceProfileSessionTest {
 
     private fun game(start: Long = 1, pkg: String = "org.duckstation.duckstation", core: String? = null) =
         ActiveSession(gameId = 7, startTime = Instant.ofEpochSecond(start), emulatorPackage = pkg, coreName = core)
+
+    private val kalamaSteps = ClockSteps(
+        cpuGroups = listOf(
+            CpuGroupSteps(listOf(0, 1, 2), listOf(1_036_800, 1_459_200, 2_016_000)),
+            CpuGroupSteps(listOf(3, 4, 5, 6), listOf(1_420_800, 2_054_400, 2_803_200)),
+            CpuGroupSteps(listOf(7), listOf(1_536_000, 2_342_400, 3_187_200))
+        ),
+        gpuHz = listOf(220_000_000, 401_000_000, 680_000_000)
+    )
+
+    private class SteadySampler : TuningSampler {
+        override fun resolveLayer(windowMatches: (String) -> Boolean) = "SurfaceView[game](BLAST)#1"
+        override fun sample(layer: String?) = TuningSnapshot(
+            cpuJiffies = emptyMap(),
+            gpuBusyPercent = 50,
+            cpuCurKhz = listOf(1_459_200, 2_054_400, 2_342_400),
+            gpuHz = 401_000_000,
+            presentTimesNs = List(61) { it * 16_666_667L },
+            refreshPeriodNs = 8_333_333
+        )
+    }
+
+    private fun autoFixtureDevice() = FakeDevice(before, steps = kalamaSteps)
+
+    @Test
+    fun `Auto starts under the active profile as its ceiling and off puts the profile's limits back`() = runTest {
+        val f = fixture(device = autoFixtureDevice(), sampler = SteadySampler())
+        f.sessions.value = game()
+        runCurrent()
+
+        assertEquals(true, f.session.setAuto(true))
+        runCurrent()
+        assertEquals("limits [1459200, 2054400, 2342400] 401000000", f.device.writes.last())
+        assertEquals(true, f.profiles.getAutoTuning(7)?.enabled)
+        advanceTimeBy(15_000)
+        assertEquals("limits [1459200, 2054400, 2342400] 220000000", f.device.writes.last())
+
+        assertEquals(true, f.session.setAuto(false))
+        runCurrent()
+        assertEquals("limits [1459200, 2054400, 2342400] 401000000", f.device.writes.last())
+        val stored = f.profiles.getAutoTuning(7)
+        assertEquals(false, stored?.enabled)
+        assertEquals(60, stored?.targetFps)
+    }
+
+    @Test
+    fun `a game remembered with Auto on resumes it, and memory from another ceiling is dropped`() = runTest {
+        val remembered = AutoTuningGame(7, true, 45, "kalama", "retroid/kalama:14|5.15", "other:1:2", "0,50,3;-;-;-|0;-;-;-")
+        val f = fixture(device = autoFixtureDevice(), sampler = SteadySampler(), autoState = remembered)
+        f.sessions.value = game()
+        runCurrent()
+
+        val panel = f.session.panel.first()?.auto
+        assertEquals(true, panel?.enabled)
+        assertEquals(45, panel?.targetFps)
+        assertNull(f.profiles.getAutoTuning(7)?.memory)
+    }
+
+    @Test
+    fun `saving with Auto on keeps the ceiling and the target, not the clocks Auto is holding`() = runTest {
+        val f = fixture(device = autoFixtureDevice(), sampler = SteadySampler())
+        val saved = slot<PerformanceProfile>()
+        coEvery { f.profiles.saveProfile(capture(saved)) } answers { }
+        f.sessions.value = game()
+        runCurrent()
+        f.session.setAuto(true)
+        runCurrent()
+        advanceTimeBy(15_000)
+        assertEquals(220_000_000, f.session.live.value?.gpuMaxHz)
+
+        f.session.saveAsNew("Auto 60")
+
+        assertEquals(quiet.cpuMaxKhz, saved.captured.cpuMaxKhz)
+        assertEquals(quiet.gpuMaxHz, saved.captured.gpuMaxHz)
+        assertEquals(60, saved.captured.autoTargetFps)
+    }
 
     @Test
     fun `a session applies its profile and its end puts the device back`() = runTest {

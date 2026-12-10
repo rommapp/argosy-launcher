@@ -4701,6 +4701,21 @@ object Migration_243_244 : Migration(243, 244) {
     }
 }
 
+/**
+ * Adds a profile's Auto target and the per-game Auto tuning table.
+ */
+object Migration_244_245 : Migration(244, 245) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `performance_profiles` ADD COLUMN `autoTargetFps` INTEGER")
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `auto_tuning_games` (" +
+                "`gameId` INTEGER NOT NULL, `enabled` INTEGER NOT NULL, `targetFps` INTEGER NOT NULL, " +
+                "`board` TEXT NOT NULL, `fingerprint` TEXT NOT NULL, `ceilingKey` TEXT, `memory` TEXT, " +
+                "`updatedAt` INTEGER NOT NULL, PRIMARY KEY(`gameId`))"
+        )
+    }
+}
+
 object Migration_203_204 : Migration(203, 204) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL(

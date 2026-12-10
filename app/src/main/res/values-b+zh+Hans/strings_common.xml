@@ -624,6 +624,14 @@
     <string name="ui_quick_settings_tuning_chooser_title">选择配置方案</string>
     <string name="ui_quick_settings_tuning_summary">%1$s GHz · GPU %2$d MHz</string>
     <string name="ui_quick_settings_tuning_stock_summary">所有限制均为最高</string>
+    <string name="ui_quick_settings_tuning_auto_summary">自动，目标 %1$d fps</string>
+    <string name="ui_quick_settings_auto">自动</string>
+    <string name="ui_quick_settings_auto_description">以最低频率保持帧率</string>
+    <string name="ui_quick_settings_auto_target">目标</string>
+    <string name="ui_quick_settings_auto_target_fps">%1$d fps</string>
+    <string name="ui_quick_settings_auto_holding">保持 %1$d fps</string>
+    <string name="ui_quick_settings_auto_adjusting">调整中，%1$d fps</string>
+    <string name="ui_quick_settings_auto_waiting">等待游戏</string>
     <string name="ui_quick_settings_tuning_save_title">保存更改</string>
     <string name="ui_quick_settings_tuning_save_update">更新 %1$s</string>
     <string name="ui_quick_settings_tuning_save_new">另存为新配置方案</string>

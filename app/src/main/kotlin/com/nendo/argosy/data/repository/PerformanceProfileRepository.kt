@@ -1,7 +1,9 @@
 package com.nendo.argosy.data.repository
 
 import com.nendo.argosy.data.local.dao.PerformanceProfileDao
+import com.nendo.argosy.data.local.entity.AutoTuningGameEntity
 import com.nendo.argosy.data.local.entity.PerformanceProfileAssignmentEntity
+import com.nendo.argosy.data.model.AutoTuningGame
 import com.nendo.argosy.data.local.entity.PerformanceProfileEntity
 import com.nendo.argosy.data.model.PerformanceProfile
 import com.nendo.argosy.data.model.ProfileScope
@@ -36,6 +38,23 @@ class PerformanceProfileRepository internal constructor(
     }
 
     suspend fun deleteProfile(id: String) = dao.deleteProfile(id)
+
+    suspend fun getAutoTuning(gameId: Long): AutoTuningGame? = dao.getAutoTuning(gameId)?.let {
+        AutoTuningGame(it.gameId, it.enabled, it.targetFps, it.board, it.fingerprint, it.ceilingKey, it.memory)
+    }
+
+    suspend fun saveAutoTuning(state: AutoTuningGame) = dao.upsertAutoTuning(
+        AutoTuningGameEntity(
+            gameId = state.gameId,
+            enabled = state.enabled,
+            targetFps = state.targetFps,
+            board = state.board,
+            fingerprint = state.fingerprint,
+            ceilingKey = state.ceilingKey,
+            memory = state.memory,
+            updatedAt = clock()
+        )
+    )
 
     suspend fun assign(tier: ProfileTier, scopeKey: String, profileId: String?) {
         if (profileId == null) {
@@ -83,7 +102,8 @@ class PerformanceProfileRepository internal constructor(
             performanceMode = performanceMode,
             fanMode = fanMode,
             fanDuty = fanDuty,
-            refreshRateHz = refreshRateHz
+            refreshRateHz = refreshRateHz,
+            autoTargetFps = autoTargetFps
         )
 
         private fun PerformanceProfile.toEntity(createdAt: Long) = PerformanceProfileEntity(
@@ -97,6 +117,7 @@ class PerformanceProfileRepository internal constructor(
             fanMode = fanMode,
             fanDuty = fanDuty,
             refreshRateHz = refreshRateHz,
+            autoTargetFps = autoTargetFps,
             createdAt = createdAt
         )
     }

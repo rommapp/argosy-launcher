@@ -116,7 +116,27 @@ enum class QuickTuningSource(@StringRes val labelRes: Int) {
 /**
  * A profile the chooser offers; [name] is null for Stock.
  */
-data class QuickProfileChoice(val id: String, val name: String?, val cpuMaxKhz: List<Int>, val gpuMaxHz: Int)
+data class QuickProfileChoice(
+    val id: String,
+    val name: String?,
+    val cpuMaxKhz: List<Int>,
+    val gpuMaxHz: Int,
+    val autoTargetFps: Int? = null
+)
+
+/**
+ * The running game's Auto in the panel. [targets] are the frame rates Target offers; [fps],
+ * [cpuKhz] and [gpuHz] are what the loop last measured, null until it has.
+ */
+data class QuickAutoUi(
+    val enabled: Boolean,
+    val targetFps: Int,
+    val targets: List<Int>,
+    val holding: Boolean,
+    val fps: Double?,
+    val cpuKhz: List<Int?>,
+    val gpuHz: Long?
+)
 
 /**
  * [profileName] is null for Stock. [profileId] is null when nothing was applied this session.
@@ -131,8 +151,11 @@ data class QuickTuningUi(
     val cpuLimits: List<ClockLimitRow>,
     val gpuLimit: ClockLimitRow,
     val choices: List<QuickProfileChoice>,
-    val canUpdate: Boolean
+    val canUpdate: Boolean,
+    val auto: QuickAutoUi? = null
 ) {
+    val autoOn: Boolean get() = auto?.enabled == true
+
     val pickOrder: List<String> get() = choices.map { it.id }
 
     val limits: List<ClockLimitRow> get() = cpuLimits + gpuLimit
@@ -241,15 +264,36 @@ sealed class QuickSettingsItem(
         needsDeviceAccess = true
     )
 
+    data object AutoTuning : QuickSettingsItem(
+        "autoTuning", QuickSettingsPage.PERFORMANCE, QuickSettingsGroup.PERFORMANCE,
+        visibleWhen = { it.deviceSettingsSupported && it.tuning?.auto != null },
+        needsDeviceAccess = true
+    )
+
+    data object AutoTarget : QuickSettingsItem(
+        "autoTarget", QuickSettingsPage.PERFORMANCE, QuickSettingsGroup.LIMITS,
+        visibleWhen = { it.deviceSettingsSupported && it.tuning?.autoOn == true },
+        needsDeviceAccess = true
+    )
+
+    data object AutoStatus : QuickSettingsItem(
+        "autoStatus", QuickSettingsPage.PERFORMANCE, QuickSettingsGroup.LIMITS,
+        visibleWhen = { it.deviceSettingsSupported && it.tuning?.autoOn == true }
+    ) {
+        override fun isFocusable(state: QuickSettingsState): Boolean = false
+    }
+
     class CpuLimit(val groupIndex: Int) : QuickSettingsItem(
         "cpuLimit$groupIndex", QuickSettingsPage.PERFORMANCE, QuickSettingsGroup.LIMITS,
-        visibleWhen = { it.tuning?.hasCpuGroup(groupIndex) == true && it.deviceSettingsSupported },
+        visibleWhen = {
+            it.tuning?.hasCpuGroup(groupIndex) == true && it.tuning.autoOn.not() && it.deviceSettingsSupported
+        },
         needsDeviceAccess = true
     )
 
     data object GpuLimit : QuickSettingsItem(
         "gpuLimit", QuickSettingsPage.PERFORMANCE, QuickSettingsGroup.LIMITS,
-        visibleWhen = { it.deviceSettingsSupported && it.tuning != null },
+        visibleWhen = { it.deviceSettingsSupported && it.tuning != null && !it.tuning.autoOn },
         needsDeviceAccess = true
     )
 
@@ -357,8 +401,8 @@ sealed class QuickSettingsItem(
                 HardwareStats,
                 DeviceAccess,
                 RootAccess,
-                PerformanceHeader, Profile, Performance, Refresh,
-                LimitsHeader, *CpuLimits.toTypedArray(), GpuLimit,
+                PerformanceHeader, Profile, AutoTuning, Performance, Refresh,
+                LimitsHeader, AutoTarget, AutoStatus, *CpuLimits.toTypedArray(), GpuLimit,
                 FanHeader, Fan, FanSpeed,
                 OverlayHeader, HudOverlay,
                 ConnectionsPage,

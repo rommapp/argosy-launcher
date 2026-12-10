@@ -1,7 +1,9 @@
 package com.nendo.argosy.data.repository
 
 import com.nendo.argosy.data.local.dao.PerformanceProfileDao
+import com.nendo.argosy.data.local.entity.AutoTuningGameEntity
 import com.nendo.argosy.data.local.entity.PerformanceProfileAssignmentEntity
+import com.nendo.argosy.data.model.AutoTuningGame
 import com.nendo.argosy.data.local.entity.PerformanceProfileEntity
 import com.nendo.argosy.data.model.PerformanceProfile
 import com.nendo.argosy.data.model.ProfileScope
@@ -87,13 +89,28 @@ class PerformanceProfileRepositoryTest {
 
     @Test
     fun `a saved profile round-trips and keeps its first creation time`() = runTest {
-        val original = profile("p").copy(performanceMode = "HIGH", fanMode = 2, fanDuty = 25_000, refreshRateHz = 60)
+        val original = profile("p").copy(
+            performanceMode = "HIGH",
+            fanMode = 2,
+            fanDuty = 25_000,
+            refreshRateHz = 60,
+            autoTargetFps = 45
+        )
         repository.saveProfile(original)
         val laterRepository = PerformanceProfileRepository(dao) { 9_000L }
         laterRepository.saveProfile(original.copy(name = "renamed"))
 
         assertEquals(original.copy(name = "renamed"), repository.getProfile("p"))
         assertEquals(1_000L, dao.profiles.value.single().createdAt)
+    }
+
+    @Test
+    fun `a game's Auto tuning round-trips`() = runTest {
+        val state = AutoTuningGame(7, enabled = true, targetFps = 60, board = "kalama", fingerprint = "fw", ceilingKey = "stock", memory = "m")
+        repository.saveAutoTuning(state)
+
+        assertEquals(state, repository.getAutoTuning(7))
+        assertNull(repository.getAutoTuning(8))
     }
 }
 
@@ -129,5 +146,13 @@ private class FakePerformanceProfileDao : PerformanceProfileDao {
 
     override suspend fun deleteAssignment(tier: String, scopeKey: String) {
         assignments.value = assignments.value.filterNot { it.tier == tier && it.scopeKey == scopeKey }
+    }
+
+    val autoTuning = mutableMapOf<Long, AutoTuningGameEntity>()
+
+    override suspend fun getAutoTuning(gameId: Long) = autoTuning[gameId]
+
+    override suspend fun upsertAutoTuning(state: AutoTuningGameEntity) {
+        autoTuning[state.gameId] = state
     }
 }

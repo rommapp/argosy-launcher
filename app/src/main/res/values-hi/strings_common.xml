@@ -650,6 +650,14 @@
     <string name="ui_quick_settings_tuning_chooser_title">प्रोफ़ाइल चुनें</string>
     <string name="ui_quick_settings_tuning_summary">%1$s GHz · GPU %2$d MHz</string>
     <string name="ui_quick_settings_tuning_stock_summary">सभी सीमाएं अधिकतम पर</string>
+    <string name="ui_quick_settings_tuning_auto_summary">ऑटो, लक्ष्य %1$d fps</string>
+    <string name="ui_quick_settings_auto">ऑटो</string>
+    <string name="ui_quick_settings_auto_description">सबसे कम क्लॉक पर फ़्रेम रेट बनाए रखता है</string>
+    <string name="ui_quick_settings_auto_target">लक्ष्य</string>
+    <string name="ui_quick_settings_auto_target_fps">%1$d fps</string>
+    <string name="ui_quick_settings_auto_holding">%1$d fps पर स्थिर</string>
+    <string name="ui_quick_settings_auto_adjusting">%1$d fps पर समायोजन</string>
+    <string name="ui_quick_settings_auto_waiting">गेम की प्रतीक्षा</string>
     <string name="ui_quick_settings_tuning_save_title">बदलाव सहेजें</string>
     <string name="ui_quick_settings_tuning_save_update">%1$s अपडेट करें</string>
     <string name="ui_quick_settings_tuning_save_new">नई प्रोफ़ाइल के रूप में सहेजें</string>

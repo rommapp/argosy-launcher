@@ -1,6 +1,15 @@
 package com.nendo.argosy.hardware
 
+import android.content.Context
 import com.nendo.argosy.data.emulator.ActiveSession
+import com.nendo.argosy.data.model.AutoTuningGame
+import com.nendo.argosy.hardware.autotune.AutoTuneMemory
+import com.nendo.argosy.hardware.autotune.AutoTuneMemoryCodec
+import com.nendo.argosy.hardware.autotune.AutoTuningRun
+import com.nendo.argosy.hardware.autotune.TuningProbe
+import com.nendo.argosy.hardware.autotune.TuningSampler
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Job
 import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.PlaySessionTracker
 import com.nendo.argosy.data.local.dao.GameDao
@@ -45,10 +54,14 @@ class PerformanceProfileSession internal constructor(
     private val preferences: PerformancePreferencesRepository,
     private val device: TuningDevice,
     private val dispatcher: CoroutineDispatcher,
+    private val samplerFor: (List<List<Int>>) -> TuningSampler,
+    private val autoDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val clock: () -> Long = System::currentTimeMillis,
     private val newId: () -> String = PerformanceProfile::newUserId
 ) : PerformanceTuningControls {
     @Inject
     constructor(
+        @ApplicationContext context: Context,
         tracker: PlaySessionTracker,
         gameDao: GameDao,
         platformDao: PlatformDao,
@@ -72,7 +85,8 @@ class PerformanceProfileSession internal constructor(
         profiles,
         preferences,
         device,
-        Dispatchers.IO.limitedParallelism(1)
+        Dispatchers.IO.limitedParallelism(1),
+        { groups -> TuningProbe(context, groups) }
     )
 
     private val _targets = MutableStateFlow<SaveTargets?>(null)
@@ -85,19 +99,29 @@ class PerformanceProfileSession internal constructor(
 
     internal val live: StateFlow<ClockLimits?> = _live.asStateFlow()
 
+    private val _auto = MutableStateFlow<AutoPanel?>(null)
+    private var session: ActiveSession? = null
+    private var runScope: CoroutineScope? = null
+    private var autoRun: AutoTuningRun? = null
+    private var autoJob: Job? = null
+    private var autoCeilingKey: String? = null
+    private var fadePending = false
+
     override val panel: Flow<TuningPanel?> = combine(
         preferences.performanceTuning,
         _active,
         _live,
-        profiles.profiles
-    ) { tuning, active, live, saved ->
+        profiles.profiles,
+        _auto
+    ) { tuning, active, live, saved, auto ->
         if (!tuning || !device.canTune) return@combine null
         val steps = device.steps ?: return@combine null
         val stock = device.stock ?: return@combine null
-        TuningPanel(steps, stock, live ?: stock, active, saved.filter(device::usable))
+        TuningPanel(steps, stock, live ?: stock, active, saved.filter(device::usable), auto)
     }.flowOn(dispatcher)
 
     fun start(scope: CoroutineScope) {
+        runScope = scope
         scope.launch(dispatcher) {
             Logger.debug(TAG, "watching play sessions")
             sessions
@@ -105,12 +129,15 @@ class PerformanceProfileSession internal constructor(
                 .distinctUntilChanged { old, new -> old?.startTime == new?.startTime }
                 .collect { key ->
                     if (key == null) {
+                        session = null
                         _targets.value = null
                         restore()
                     } else {
+                        session = key.session
                         val targets = targetsOf(key.session)
                         _targets.value = targets
                         apply(key.session.gameId, targets.scope)
+                        resumeAuto(key.session.gameId)
                     }
                 }
         }
@@ -141,7 +168,7 @@ class PerformanceProfileSession internal constructor(
 
     override suspend fun saveAsNew(name: String): Boolean = withContext(dispatcher) {
         if (!device.canTune) return@withContext false
-        val limits = _live.value ?: device.stock ?: return@withContext false
+        val limits = savedLimits() ?: return@withContext false
         val before = _active.value
         val profile = captured(newId(), name, limits)
         profiles.saveProfile(profile)
@@ -151,7 +178,7 @@ class PerformanceProfileSession internal constructor(
 
     override suspend fun updateActive(): Boolean = withContext(dispatcher) {
         val current = _active.value?.profile ?: return@withContext false
-        val limits = _live.value ?: device.stock ?: return@withContext false
+        val limits = savedLimits() ?: return@withContext false
         val profile = captured(current.id, current.name, limits)
         profiles.saveProfile(profile)
         _active.update { now -> now?.takeIf { it.profileId == current.id }?.copy(profile = profile) ?: now }
@@ -173,6 +200,125 @@ class PerformanceProfileSession internal constructor(
         true
     }
 
+    override suspend fun setAuto(enabled: Boolean): Boolean = withContext(dispatcher) {
+        val current = _auto.value ?: return@withContext false
+        if (current.enabled == enabled) return@withContext true
+        _auto.value = current.copy(enabled = enabled)
+        if (enabled) {
+            startAuto()
+        } else {
+            stopAuto()
+            writeCeiling()
+            persistAuto(null, replaceMemory = false)
+            true
+        }
+    }
+
+    override suspend fun setAutoTarget(fps: Int): Boolean = withContext(dispatcher) {
+        val current = _auto.value ?: return@withContext false
+        if (current.targetFps == fps) return@withContext true
+        _auto.value = current.copy(targetFps = fps)
+        if (!current.enabled) {
+            persistAuto(null, replaceMemory = false)
+            return@withContext true
+        }
+        stopAuto()
+        startAuto()
+    }
+
+    private suspend fun resumeAuto(gameId: Long) {
+        if (!preferences.performanceTuning.first() || !device.canTune) return
+        val saved = profiles.getAutoTuning(gameId)
+        val profileTarget = _active.value?.profile?.autoTargetFps
+        fadePending = true
+        _auto.value = AutoPanel(
+            enabled = saved?.enabled ?: (profileTarget != null),
+            targetFps = saved?.targetFps ?: profileTarget ?: AutoPanel.DEFAULT_TARGET_FPS
+        )
+        if (_auto.value?.enabled == true) startAuto()
+    }
+
+    private suspend fun startAuto(): Boolean {
+        val panel = _auto.value ?: return false
+        val gameId = _targets.value?.scope?.gameId ?: return false
+        val running = session ?: return false
+        val scope = runScope ?: return false
+        val steps = device.steps ?: return false
+        val ceiling = autoCeiling() ?: return false
+        val key = AutoTuningRun.ceilingKey(_active.value?.profileId ?: PerformanceProfile.STOCK_ID, ceiling)
+        val memory = profiles.getAutoTuning(gameId)
+            ?.takeIf {
+                it.board == device.board && it.fingerprint == device.fingerprint &&
+                    it.ceilingKey == key && it.targetFps == panel.targetFps
+            }
+            ?.memory
+            ?.let(AutoTuneMemoryCodec::decode)
+            ?.let { if (fadePending) it.faded() else it }
+        fadePending = false
+        keepRestorePoint()
+        val run = AutoTuningRun(
+            steps = steps,
+            ceiling = ceiling,
+            targetFps = panel.targetFps,
+            memory = memory,
+            sampler = samplerFor(steps.cpuGroups.map { it.cpus }),
+            windowMatches = gameWindow(running),
+            write = { limits -> device.applyLimits(limits).also { if (it) _live.value = limits } },
+            clock = clock
+        )
+        autoRun = run
+        autoCeilingKey = key
+        persistAuto(memory, replaceMemory = true)
+        autoJob = scope.launch(autoDispatcher) {
+            launch { run.status.collect { status -> _auto.update { it?.copy(status = status) } } }
+            run.run { learned ->
+                scope.launch(dispatcher) { if (autoRun === run) persistAuto(learned, replaceMemory = true) }
+            }
+        }
+        Logger.debug(TAG, "gameId=$gameId | Auto holding ${panel.targetFps} fps under $key, memory=${memory != null}")
+        return true
+    }
+
+    private suspend fun stopAuto() {
+        val run = autoRun ?: return
+        autoJob?.cancel()
+        autoJob = null
+        autoRun = null
+        persistAuto(run.memory(), replaceMemory = true)
+        autoCeilingKey = null
+    }
+
+    private suspend fun persistAuto(memory: AutoTuneMemory?, replaceMemory: Boolean) {
+        val panel = _auto.value ?: return
+        val gameId = _targets.value?.scope?.gameId ?: return
+        val existing = profiles.getAutoTuning(gameId)
+        profiles.saveAutoTuning(
+            AutoTuningGame(
+                gameId = gameId,
+                enabled = panel.enabled,
+                targetFps = panel.targetFps,
+                board = device.board,
+                fingerprint = device.fingerprint,
+                ceilingKey = if (replaceMemory) autoCeilingKey else existing?.ceilingKey,
+                memory = if (replaceMemory) memory?.let(AutoTuneMemoryCodec::encode) else existing?.memory
+            )
+        )
+    }
+
+    private fun autoCeiling(): ClockLimits? = _active.value?.profile?.limits ?: device.stock
+
+    private fun writeCeiling() {
+        val ceiling = autoCeiling() ?: return
+        if (device.applyLimits(ceiling)) _live.value = ceiling
+    }
+
+    private fun gameWindow(session: ActiveSession): (String) -> Boolean =
+        if (session.emulatorPackage == EmulatorRegistry.BUILTIN_PACKAGE) {
+            { window -> BUILTIN_GAME_WINDOW in window }
+        } else {
+            { window -> window.startsWith(session.emulatorPackage + "/") }
+        }
+
     private fun captured(id: String, name: String, limits: ClockLimits): PerformanceProfile {
         val base = device.snapshot()
         return PerformanceProfile(
@@ -185,9 +331,13 @@ class PerformanceProfileSession internal constructor(
             performanceMode = base.performanceMode,
             fanMode = base.fanMode,
             fanDuty = base.fanDuty,
-            refreshRateHz = base.refreshRateHz
+            refreshRateHz = base.refreshRateHz,
+            autoTargetFps = _auto.value?.takeIf { it.enabled }?.targetFps
         )
     }
+
+    private fun savedLimits(): ClockLimits? =
+        if (_auto.value?.enabled == true) autoCeiling() else _live.value ?: device.stock
 
     /**
      * Applies [profileId] picked by hand. False when the profile is gone or made on other hardware,
@@ -201,7 +351,12 @@ class PerformanceProfileSession internal constructor(
             val profile = profiles.getProfile(profileId)?.takeIf(device::usable) ?: return@withContext false
             ResolvedProfile(null, profile.id, profile)
         }
-        write(resolved)
+        val written = write(resolved)
+        if (_auto.value?.enabled == true) {
+            stopAuto()
+            startAuto()
+        }
+        written
     }
 
     /**
@@ -237,6 +392,8 @@ class PerformanceProfileSession internal constructor(
     }
 
     private suspend fun restore() {
+        stopAuto()
+        _auto.value = null
         _active.value = null
         _live.value = null
         val point = preferences.getTuningRestorePoint() ?: return
@@ -251,5 +408,6 @@ class PerformanceProfileSession internal constructor(
 
     private companion object {
         const val TAG = "PerformanceProfileSession"
+        const val BUILTIN_GAME_WINDOW = "libretro.slot.LibretroSlot"
     }
 }

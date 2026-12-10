@@ -711,6 +711,14 @@
     <string name="ui_quick_settings_tuning_chooser_title">Escolher um perfil</string>
     <string name="ui_quick_settings_tuning_summary">%1$s GHz · GPU %2$d MHz</string>
     <string name="ui_quick_settings_tuning_stock_summary">Todos os limites no máximo</string>
+    <string name="ui_quick_settings_tuning_auto_summary">Auto, alvo %1$d fps</string>
+    <string name="ui_quick_settings_auto">Auto</string>
+    <string name="ui_quick_settings_auto_description">Mantém uma taxa de quadros com as frequências mais baixas</string>
+    <string name="ui_quick_settings_auto_target">Alvo</string>
+    <string name="ui_quick_settings_auto_target_fps">%1$d fps</string>
+    <string name="ui_quick_settings_auto_holding">Mantendo %1$d fps</string>
+    <string name="ui_quick_settings_auto_adjusting">Ajustando em %1$d fps</string>
+    <string name="ui_quick_settings_auto_waiting">Aguardando o jogo</string>
     <string name="ui_quick_settings_tuning_save_title">Salvar alterações</string>
     <string name="ui_quick_settings_tuning_save_update">Atualizar %1$s</string>
     <string name="ui_quick_settings_tuning_save_new">Salvar como novo perfil</string>

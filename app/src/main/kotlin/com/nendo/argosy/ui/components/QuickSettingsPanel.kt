@@ -31,7 +31,9 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.filled.AutoMode
 import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.Lightbulb
@@ -73,6 +75,10 @@ import com.nendo.argosy.hardware.FanController
 import com.nendo.argosy.ui.components.tuning.ClockLimitStrings
 import com.nendo.argosy.ui.components.tuning.clockLimitLabel
 import com.nendo.argosy.ui.components.tuning.clockLimitValue
+import com.nendo.argosy.ui.components.tuning.gpuMhz
+import com.nendo.argosy.ui.components.tuning.joinCpuGhz
+import java.util.Locale
+import androidx.compose.ui.platform.LocalContext
 import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.InputGlyph
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
@@ -573,6 +579,43 @@ private fun QuickSettingsItemRow(
             }
         }
 
+        QuickSettingsItem.AutoTuning -> QuickToggleRow(
+            icon = Icons.Default.AutoMode,
+            label = stringResource(R.string.ui_quick_settings_auto),
+            checked = state.tuning?.autoOn == true,
+            isFocused = isFocused,
+            onFocus = focus,
+            onToggle = controller::setAuto,
+            description = stringResource(R.string.ui_quick_settings_auto_description)
+        )
+
+        QuickSettingsItem.AutoTarget -> state.tuning?.auto?.let { auto ->
+            QuickSegmentedRow(
+                icon = Icons.Default.Speed,
+                label = stringResource(R.string.ui_quick_settings_auto_target),
+                options = auto.targets.map { stringResource(R.string.ui_quick_settings_auto_target_fps, it) },
+                selectedIndex = auto.targets.indexOf(auto.targetFps),
+                isFocused = isFocused,
+                onFocus = focus,
+                onSelect = { controller.setAutoTarget(auto.targets[it]) },
+                inline = false,
+                enabled = enabled
+            )
+        }
+
+        QuickSettingsItem.AutoStatus -> state.tuning?.auto?.let { auto ->
+            val fps = auto.fps?.roundToInt()
+            QuickStatusRow(
+                icon = Icons.Default.Insights,
+                label = when {
+                    fps == null -> stringResource(R.string.ui_quick_settings_auto_waiting)
+                    auto.holding -> stringResource(R.string.ui_quick_settings_auto_holding, auto.targetFps)
+                    else -> stringResource(R.string.ui_quick_settings_auto_adjusting, fps)
+                },
+                valueText = autoClocks(auto).orEmpty()
+            )
+        }
+
         QuickSettingsItem.GpuLimit -> state.tuning?.limitAt(item)?.let { limit ->
             QuickLimitRow(Icons.Default.ViewInAr, limit, isFocused, enabled, focus) {
                 controller.setLimitFraction(item, it)
@@ -692,6 +735,17 @@ private fun brightnessLabel(state: QuickSettingsState, physicalPrimary: Boolean)
 private fun fanDutyFraction(duty: Int): Float =
     (duty - FanController.CUSTOM_DUTY_MIN).toFloat() /
         (FanController.CUSTOM_DUTY_MAX - FanController.CUSTOM_DUTY_MIN)
+
+@Composable
+private fun autoClocks(auto: QuickAutoUi): String? {
+    val gpu = auto.gpuHz ?: return null
+    val cpu = auto.cpuKhz.filterNotNull().takeIf { it.isNotEmpty() } ?: return null
+    return stringResource(
+        R.string.ui_quick_settings_tuning_summary,
+        joinCpuGhz(LocalContext.current.resources, cpu, Locale.getDefault()),
+        gpuMhz(gpu.toInt())
+    )
+}
 
 private fun fanDutyFor(fraction: Float): Int {
     val span = FanController.CUSTOM_DUTY_MAX - FanController.CUSTOM_DUTY_MIN

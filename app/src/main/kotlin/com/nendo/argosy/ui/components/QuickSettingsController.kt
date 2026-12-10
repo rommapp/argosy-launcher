@@ -621,6 +621,20 @@ class QuickSettingsController(
         tuningSheets.setLimitFraction(tuning, tuning.limitRowOf(item) ?: return, fraction)
     }
 
+    fun setAuto(enabled: Boolean) {
+        if (state.value.deviceSettingsEnabled) tuningSheets.setAuto(enabled)
+    }
+
+    fun setAutoTarget(fps: Int) {
+        if (state.value.deviceSettingsEnabled) tuningSheets.setAutoTarget(fps)
+    }
+
+    private fun stepAutoTarget(snapshot: QuickSettingsState, delta: Int): InputResult {
+        val tuning = snapshot.tuning ?: return InputResult.UNHANDLED
+        val moved = snapshot.deviceSettingsEnabled && tuningSheets.stepAutoTarget(tuning, delta)
+        return if (moved) InputResult.HANDLED else InputResult.handled(SoundType.BOUNDARY)
+    }
+
     private fun stepLimit(snapshot: QuickSettingsState, item: QuickSettingsItem?, delta: Int): InputResult {
         val tuning = snapshot.tuning ?: return InputResult.UNHANDLED
         val row = item?.let(tuning::limitRowOf) ?: return InputResult.UNHANDLED
@@ -673,6 +687,9 @@ class QuickSettingsController(
                 stepOption(tuning.pickOrder, tuning.profileId ?: PerformanceProfile.STOCK_ID, delta, ::pickProfile)
             } ?: InputResult.UNHANDLED
             is QuickSettingsItem.CpuLimit, QuickSettingsItem.GpuLimit -> stepLimit(snapshot, item, delta)
+            QuickSettingsItem.AutoTuning ->
+                toggleLeftRight(delta, snapshot.tuning?.autoOn == true, ::setAuto)
+            QuickSettingsItem.AutoTarget -> stepAutoTarget(snapshot, delta)
             QuickSettingsItem.HudOverlay ->
                 toggleLeftRight(delta, snapshot.hudEnabled, ::setHudEnabled)
             else -> InputResult.UNHANDLED
@@ -764,6 +781,11 @@ class QuickSettingsController(
             QuickSettingsItem.Profile -> {
                 openProfileChooser()
                 InputResult.handled(SoundType.OPEN_MODAL)
+            }
+            QuickSettingsItem.AutoTuning -> {
+                val enabled = snapshot.tuning?.autoOn != true
+                setAuto(enabled)
+                InputResult.toggled(enabled)
             }
             else -> InputResult.handled(SoundType.SILENT)
         }

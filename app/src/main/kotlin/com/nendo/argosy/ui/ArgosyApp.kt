@@ -174,6 +174,7 @@ fun ArgosyApp(
     val coreCrashPrompt by viewModel.coreCrashController.prompt.collectAsState()
     val pushedApkPrompt by viewModel.apkInstallManager.pushedPrompt.collectAsState()
     val privilegedAccessPrompt by viewModel.privilegedAccess.prompt.collectAsState()
+    val sideloadCoreNotice by viewModel.retroArchSideloadCores.notice.collectAsState()
     val coreCrashFocusIndex by viewModel.coreCrashController.focusIndex.collectAsState()
     val coreCrashDownloading by viewModel.coreCrashController.downloading.collectAsState()
     val netplayInvitePrompt by viewModel.netplayInvitePrompt.collectAsState()
@@ -1651,6 +1652,25 @@ fun ArgosyApp(
                 cancelLabel = stringResource(R.string.privileged_access_prompt_not_now),
                 onConfirm = { viewModel.privilegedAccess.answerPrompt(enable = true) },
                 onDismiss = { viewModel.privilegedAccess.answerPrompt(enable = false) }
+            )
+
+            val sideloadNotice = sideloadCoreNotice
+            com.nendo.argosy.ui.primitives.ArgosyConfirmModalHost(
+                visible = sideloadNotice != null && pushedApk == null && offeredRoute == null,
+                title = stringResource(R.string.retroarch_sideload_core_title, sideloadNotice?.coreName.orEmpty()),
+                message = stringResource(
+                    if (sideloadNotice?.placed == false) {
+                        R.string.retroarch_sideload_core_message_not_placed
+                    } else {
+                        R.string.retroarch_sideload_core_message
+                    },
+                    sideloadNotice?.coreName.orEmpty(),
+                    sideloadNotice?.folder.orEmpty()
+                ),
+                confirmLabel = stringResource(R.string.retroarch_sideload_core_open),
+                cancelLabel = stringResource(R.string.retroarch_sideload_core_dismiss),
+                onConfirm = { viewModel.retroArchSideloadCores.openRetroArch() },
+                onDismiss = { viewModel.retroArchSideloadCores.dismiss() }
             )
 
             com.nendo.argosy.ui.components.permissions.PermissionSheetHost(controller = viewModel.permissionSheets)

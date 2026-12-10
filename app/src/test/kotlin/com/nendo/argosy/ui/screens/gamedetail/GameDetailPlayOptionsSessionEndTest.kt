@@ -252,6 +252,7 @@ class GameDetailPlayOptionsSessionEndTest {
         emulatorConfigDao = mockk(relaxed = true),
         emulatorDetector = mockk(relaxed = true),
         emulatorResolver = mockk(relaxed = true),
+        retroArchSideloadCores = mockk(relaxed = true),
         stateSupportResolver = mockk(relaxed = true),
         prefetchGameSaveDataUseCase = mockk(relaxed = true),
         builtinCoreResolver = mockk(relaxed = true),

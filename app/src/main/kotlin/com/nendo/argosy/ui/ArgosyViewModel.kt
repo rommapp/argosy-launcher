@@ -213,6 +213,7 @@ class ArgosyViewModel @Inject constructor(
     private val connectedControllerTracker: com.nendo.argosy.core.input.ConnectedControllerTracker,
     val apkInstallManager: com.nendo.argosy.data.update.ApkInstallManager,
     val privilegedAccess: com.nendo.argosy.data.access.PrivilegedAccess,
+    val retroArchSideloadCores: com.nendo.argosy.data.emulator.RetroArchSideloadCores,
     private val runningGames: com.nendo.argosy.data.emulator.background.RunningGames,
     private val setupStateRepository: com.nendo.argosy.data.setup.SetupStateRepository,
     val permissionSheets: com.nendo.argosy.data.permissions.PermissionSheetController,

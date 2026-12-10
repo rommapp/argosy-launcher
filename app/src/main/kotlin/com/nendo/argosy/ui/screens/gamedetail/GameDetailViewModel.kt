@@ -103,6 +103,7 @@ class GameDetailViewModel @Inject constructor(
     private val emulatorConfigDao: EmulatorConfigDao,
     private val emulatorDetector: EmulatorDetector,
     private val emulatorResolver: EmulatorResolver,
+    private val retroArchSideloadCores: com.nendo.argosy.data.emulator.RetroArchSideloadCores,
     private val stateSupportResolver: com.nendo.argosy.data.emulator.StateSupportResolver,
     private val prefetchGameSaveDataUseCase:
         com.nendo.argosy.domain.usecase.sync.PrefetchGameSaveDataUseCase,
@@ -602,6 +603,11 @@ class GameDetailViewModel @Inject constructor(
                 configureEmulatorUseCase.setCoreForGame(currentGameId, selection.coreId)
                 loadGame(currentGameId)
                 perGameSettingsDelegate.refresh(currentGameId)
+                val game = gameRepository.getById(currentGameId) ?: return
+                val emulator = emulatorResolver.resolveEmulatorForGame(currentGameId, game.platformId, game.platformSlug)
+                if (emulator?.launchConfig is LaunchConfig.RetroArch) {
+                    retroArchSideloadCores.stageIfSideloaded(emulator.packageName, selection.coreId)
+                }
             }
             is PickerSelection.SteamLauncher -> {
                 val launcher = selection.launcher

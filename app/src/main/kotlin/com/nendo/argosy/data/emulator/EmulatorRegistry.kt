@@ -2018,6 +2018,14 @@ object EmulatorRegistry {
     fun getRetroArchSaveDirName(coreId: String): String =
         retroArchSaveDirByCore[coreId] ?: coreId
 
+    private val retroArchSideloadedCores = setOf("gba_ds")
+
+    /**
+     * Whether RetroArch's core downloader lacks [coreId], so the player installs it from
+     * RetroArch's downloads folder through Load Core > Install or Restore a Core.
+     */
+    fun isSideloadedRetroArchCore(coreId: String): Boolean = coreId in retroArchSideloadedCores
+
     private val retroArchCoresWithoutSaveSync = setOf(
         "mesen2", "skyemu", "noods", "panda3ds", "citra2018", "ymir", "geolith",
         "pcsx2", "play", "armsx2", "rpcs3", "vita3k", "cemu", "xenia_edge"

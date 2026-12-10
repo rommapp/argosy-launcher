@@ -25,6 +25,23 @@ class DualScreenOutputTest {
     }
 
     @Test
+    fun `GBA DS sends its packed frame with the game on top, one half per display`() {
+        val output = DualScreenOutput.forCore("gba_ds")!!
+
+        assertEquals(mapOf("gbads_views" to "disabled", "gbads_screens" to "game_top"), output.coreOptions)
+        assertEquals(480f / 320f, output.primaryAspect, 0f)
+        assertEquals(480f / 320f, output.secondaryAspect, 0f)
+    }
+
+    @Test
+    fun `GBA DS is a built-in choice for Game Boy and GBA and a RetroArch core with its own save folder`() {
+        val core = LibretroCoreRegistry.getCoreById("gba_ds")!!
+        assertEquals(setOf("gb", "gbc", "gba"), core.platforms)
+        assertEquals("gba_ds_libretro_android.so", core.fileName)
+        assertEquals("GBA DS", com.nendo.argosy.data.emulator.EmulatorRegistry.getRetroArchSaveDirName("gba_ds"))
+    }
+
+    @Test
     fun `both melonDS cores show the same halves of the frame`() {
         val legacy = DualScreenOutput.forCore("melonds")!!
         val ds = DualScreenOutput.forCore("melondsds")!!

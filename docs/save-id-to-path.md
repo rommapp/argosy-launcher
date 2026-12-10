@@ -632,6 +632,12 @@ gearlynx document `.srm` files in the frontend's save directory.
 | cemu | Cemu | wiiu | supported, location not stated |
 | xenia_edge | Xenia Edge | xbox360 | not supported |
 
+GBA DS (`gba_ds`, added 2026-12-10) has no `libretro-core-info` entry. RetroArch's
+sort-into-folders names the folder after the core's own `library_name`
+(`runloop.c`, `sysinfo->library_name`), which `kyannon/gba-ds` `src/libretro.c` sets to
+`GBA DS`. Its battery save is `RETRO_MEMORY_SAVE_RAM` (`retro_get_memory_data`), so the
+frontend writes `saves/GBA DS/<rom>.srm` as it does for mGBA; save sync covers it.
+
 ### DuckStation and PPSSPP name states after the disc
 
 Both keep one state folder for every game, so a state belongs to a game only

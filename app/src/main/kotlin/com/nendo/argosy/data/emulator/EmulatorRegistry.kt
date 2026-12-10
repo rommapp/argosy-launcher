@@ -1511,9 +1511,9 @@ object EmulatorRegistry {
         "gc" to listOf("dolphin"),
         "ngc" to listOf("dolphin"),
         "wii" to listOf("dolphin"),
-        "gb" to listOf("gambatte", "mgba", "sameboy", "gearboy", "tgbdual", "armgba", "mesen2"),
-        "gbc" to listOf("gambatte", "mgba", "sameboy", "gearboy", "tgbdual", "armgba", "mesen2"),
-        "gba" to listOf("mgba", "vbam", "gpsp", "armgba", "mesen2", "skyemu"),
+        "gb" to listOf("gambatte", "mgba", "sameboy", "gearboy", "tgbdual", "armgba", "mesen2", "gba_ds"),
+        "gbc" to listOf("gambatte", "mgba", "sameboy", "gearboy", "tgbdual", "armgba", "mesen2", "gba_ds"),
+        "gba" to listOf("mgba", "vbam", "gpsp", "armgba", "mesen2", "skyemu", "gba_ds"),
         "nds" to listOf("melondsds", "melonds", "desmume", "noods", "skyemu"),
         "3ds" to listOf("citra", "panda3ds", "citra2018"),
         "ps2" to listOf("pcsx2", "play", "armsx2"),
@@ -1612,7 +1612,8 @@ object EmulatorRegistry {
             RetroArchCore("gearboy", "Gearboy"),
             RetroArchCore("tgbdual", "TGB Dual"),
             RetroArchCore("armgba", "armGBA"),
-            RetroArchCore("mesen2", "MesenCE")
+            RetroArchCore("mesen2", "MesenCE"),
+            RetroArchCore("gba_ds", "GBA DS")
         ),
         "gbc" to listOf(
             RetroArchCore("gambatte", "Gambatte"),
@@ -1621,7 +1622,8 @@ object EmulatorRegistry {
             RetroArchCore("gearboy", "Gearboy"),
             RetroArchCore("tgbdual", "TGB Dual"),
             RetroArchCore("armgba", "armGBA"),
-            RetroArchCore("mesen2", "MesenCE")
+            RetroArchCore("mesen2", "MesenCE"),
+            RetroArchCore("gba_ds", "GBA DS")
         ),
         "gba" to listOf(
             RetroArchCore("mgba", "mGBA"),
@@ -1630,7 +1632,8 @@ object EmulatorRegistry {
             RetroArchCore("gpsp", "gpSP"),
             RetroArchCore("armgba", "armGBA"),
             RetroArchCore("mesen2", "MesenCE"),
-            RetroArchCore("skyemu", "SkyEmu")
+            RetroArchCore("skyemu", "SkyEmu"),
+            RetroArchCore("gba_ds", "GBA DS")
         ),
         "nds" to listOf(
             RetroArchCore("melondsds", "melonDS DS"),
@@ -1961,6 +1964,7 @@ object EmulatorRegistry {
         "parallel_n64" to "ParaLLEl N64",
         "tgbdual" to "TGB Dual",
         "armgba" to "armGBA",
+        "gba_ds" to "GBA DS",
         "vba_next" to "VBA Next",
         "vbam" to "VBA-M",
         "desmume2015" to "DeSmuME 2015",

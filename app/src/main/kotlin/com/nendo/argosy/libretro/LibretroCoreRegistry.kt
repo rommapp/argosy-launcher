@@ -26,6 +26,8 @@ sealed interface CoreSource {
 
 object LibretroCoreRegistry {
 
+    const val GBA_DS_CORE_ID = "gba_ds"
+
     data class CoreInfo(
         val coreId: String,
         val fileName: String,
@@ -130,6 +132,13 @@ object LibretroCoreRegistry {
             platforms = setOf("gb", "gbc", "gba"),
             estimatedSizeBytes = 2_000_000L,
             requiresBios = listOf("gba_bios.bin")
+        ),
+        CoreInfo(
+            coreId = GBA_DS_CORE_ID,
+            fileName = "gba_ds_libretro_android.so",
+            displayName = "GBA DS",
+            platforms = setOf("gb", "gbc", "gba"),
+            estimatedSizeBytes = 2_400_000L
         ),
         CoreInfo(
             coreId = "vba_next",

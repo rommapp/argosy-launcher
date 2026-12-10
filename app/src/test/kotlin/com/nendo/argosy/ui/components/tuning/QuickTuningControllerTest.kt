@@ -45,6 +45,16 @@ class QuickTuningControllerTest {
     private fun TestScope.controller() = QuickTuningController(controls, {}, backgroundScope)
 
     @Test
+    fun `the vendor mode row gives way to the tuning limits`() {
+        val untuned = com.nendo.argosy.ui.components.QuickSettingsState(deviceSettingsSupported = true)
+        val tuned = untuned.copy(tuning = tuning(canUpdate = true))
+
+        assertTrue(QuickSettingsItem.Performance.visibleWhen(untuned))
+        assertFalse(QuickSettingsItem.Performance.visibleWhen(tuned))
+        assertTrue(QuickSettingsItem.GpuLimit.visibleWhen(tuned))
+    }
+
+    @Test
     fun `save on a saved profile offers update or save as new`() = runTest {
         val c = controller()
 

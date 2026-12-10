@@ -255,7 +255,7 @@ sealed class QuickSettingsItem(
 
     data object Performance : QuickSettingsItem(
         "performance", QuickSettingsPage.PERFORMANCE, QuickSettingsGroup.PERFORMANCE,
-        visibleWhen = { it.deviceSettingsSupported },
+        visibleWhen = { it.deviceSettingsSupported && it.tuning == null },
         needsDeviceAccess = true
     )
     data object Refresh : QuickSettingsItem(

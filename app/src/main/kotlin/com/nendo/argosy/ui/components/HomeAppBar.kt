@@ -35,7 +35,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
@@ -70,7 +69,6 @@ import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
 import coil.compose.AsyncImage
@@ -84,10 +82,9 @@ import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalUiScale
+import com.nendo.argosy.ui.theme.CanvasPopup
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
-import com.nendo.argosy.ui.theme.generated.DimensionTokens
 import com.nendo.argosy.ui.util.horizontalEdgeFade
 import com.nendo.argosy.ui.util.touchOnly
 
@@ -129,159 +126,155 @@ fun CompanionAppBar(
     LaunchedEffect(toolsOpen) {
         if (!toolsOpen) showToolFocus = true
     }
-    val uiScale = LocalUiScale.current
-    val dockScale = maxOf(uiScale.scale, minimumTouchTarget / DimensionTokens.Icon.xl.dp)
-    CompositionLocalProvider(LocalUiScale provides uiScale.copy(scale = dockScale)) {
-        val listState = rememberLazyListState()
-        val appIconSize = Dimens.iconXl
-        val controlIconSize = Dimens.iconMd
-        val slot = maxOf(minimumTouchTarget, appIconSize)
-        val gap = Dimens.spacingSm
-        val padding = Dimens.spacingMd
-        val ringOutset = Dimens.spacingXs
-        val density = LocalDensity.current
-        val drag = rememberDockDragReorderState(
-            listState, with(density) { padding.toPx() },
-            onStart = { onReorderStart(it) },
-            onTarget = onReorderTarget, onSave = onReorderSave, onCancel = onReorderCancel,
-            onHold = onAppHold
-        )
-        DockReorderEffects(listState, drag, apps, reorder)
-        val reorderActions = dockReorderActions(
-            listState, reorder,
-            onTarget = onReorderTarget, onSave = onReorderSave, onCancel = onReorderCancel
-        )
-        val dockLabel = stringResource(R.string.dock_accessibility_label)
-        val height = slot + gap * 2
-        val caretRotation by animateFloatAsState(
-            targetValue = if (toolsOpen) 180f else 0f,
-            animationSpec = tween(Motion.durationMicro),
-            label = "dock-caret"
-        )
+    val listState = rememberLazyListState()
+    val appIconSize = Dimens.iconXl
+    val controlIconSize = Dimens.iconMd
+    val slot = maxOf(minimumTouchTarget, appIconSize)
+    val gap = Dimens.spacingSm
+    val padding = Dimens.spacingMd
+    val ringOutset = Dimens.spacingXs
+    val density = LocalDensity.current
+    val drag = rememberDockDragReorderState(
+        listState, with(density) { padding.toPx() },
+        onStart = { onReorderStart(it) },
+        onTarget = onReorderTarget, onSave = onReorderSave, onCancel = onReorderCancel,
+        onHold = onAppHold
+    )
+    DockReorderEffects(listState, drag, apps, reorder)
+    val reorderActions = dockReorderActions(
+        listState, reorder,
+        onTarget = onReorderTarget, onSave = onReorderSave, onCancel = onReorderCancel
+    )
+    val dockLabel = stringResource(R.string.dock_accessibility_label)
+    val height = slot + gap * 2
+    val caretRotation by animateFloatAsState(
+        targetValue = if (toolsOpen) 180f else 0f,
+        animationSpec = tween(Motion.durationMicro),
+        label = "dock-caret"
+    )
 
-        LaunchedEffect(focusedIndex, apps.size, reorder?.controller) {
-            if (reorder?.controller != false && focusedIndex in apps.indices) {
-                val layout = listState.layoutInfo
-                val item = layout.visibleItemsInfo.firstOrNull { it.index == focusedIndex }
-                if (reorder == null || item == null || item.offset < layout.viewportStartOffset ||
-                    item.offset + item.size > layout.viewportEndOffset) {
-                    listState.animateScrollToItem(focusedIndex)
-                }
+    LaunchedEffect(focusedIndex, apps.size, reorder?.controller) {
+        if (reorder?.controller != false && focusedIndex in apps.indices) {
+            val layout = listState.layoutInfo
+            val item = layout.visibleItemsInfo.firstOrNull { it.index == focusedIndex }
+            if (reorder == null || item == null || item.offset < layout.viewportStartOffset ||
+                item.offset + item.size > layout.viewportEndOffset) {
+                listState.animateScrollToItem(focusedIndex)
             }
         }
+    }
 
-        val toolsAvailable = dockToolsEnabled(
-            onSwapRoles, onKeyboardToggle, onFocusPickerToggle, focusDisplays
-        ).any { it }
-        BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
-            val widths = dockWidths(
-                maximum = maxWidth.value,
-                preferredMaximum = maximumWidth.value,
-                appCount = apps.size,
-                slot = slot.value,
-                gap = gap.value,
-                padding = padding.value,
-                appIconSize = appIconSize.value,
-                controlIconSize = controlIconSize.value,
-                controlCount = if (toolsAvailable) 2 else 1
-            )
-            Row(
-                modifier = Modifier
-                    .width(widths.width.dp)
-                    .height(height)
-                    .frostedSurface()
-                    .padding(horizontal = widths.padding.dp, vertical = gap),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                DockControl(slot, focusedIndex == APP_BAR_DRAWER_INDEX, onClick = { if (reorder == null) onOpenDrawer() }) { tint ->
+    val toolsAvailable = dockToolsEnabled(
+        onSwapRoles, onKeyboardToggle, onFocusPickerToggle, focusDisplays
+    ).any { it }
+    BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
+        val widths = dockWidths(
+            maximum = maxWidth.value,
+            preferredMaximum = maximumWidth.value,
+            appCount = apps.size,
+            slot = slot.value,
+            gap = gap.value,
+            padding = padding.value,
+            appIconSize = appIconSize.value,
+            controlIconSize = controlIconSize.value,
+            controlCount = if (toolsAvailable) 2 else 1
+        )
+        Row(
+            modifier = Modifier
+                .width(widths.width.dp)
+                .height(height)
+                .frostedSurface()
+                .padding(horizontal = widths.padding.dp, vertical = gap),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            DockControl(slot, focusedIndex == APP_BAR_DRAWER_INDEX, onClick = { if (reorder == null) onOpenDrawer() }) { tint ->
+                Icon(
+                    Icons.Default.Apps,
+                    stringResource(R.string.dual_home_hint_app_bar_all_apps),
+                    tint = tint,
+                    modifier = Modifier.size(controlIconSize)
+                )
+            }
+            if (apps.isNotEmpty() || toolsAvailable) Spacer(Modifier.width(widths.groupGap.dp))
+            if (apps.isNotEmpty()) {
+                Box(
+                    Modifier.width(widths.appsWidth.dp)
+                        .height(slot)
+                        .semantics { contentDescription = dockLabel; customActions = reorderActions }
+                        .dockDragContainer(drag)
+                ) {
+                    LazyRow(
+                        state = listState,
+                        modifier = Modifier.requiredSize(widths.appsWidth.dp + ringOutset * 2, slot + ringOutset * 2)
+                            .horizontalEdgeFade(listState, fadeWidth = padding),
+                        contentPadding = PaddingValues(ringOutset),
+                        horizontalArrangement = Arrangement.spacedBy(gap),
+                        userScrollEnabled = reorder == null && widths.appsWidth <
+                            apps.size * slot.value + (apps.size - 1) * gap.value
+                    ) {
+                        itemsIndexed(apps, key = { _, app -> app }) { index, app ->
+                            CompanionAppItem(
+                                packageName = app,
+                                isFocused = if (reorder != null) app == reorder.heldPackage else index == focusedIndex,
+                                onClick = { if (reorder == null && drag.draggingPackage == null) onAppClick(app) },
+                                onSemanticReorder = { drag.startAccessible(app) },
+                                reorderActions = if (reorder?.heldPackage == app) reorderActions else emptyList(),
+                                modifier = Modifier
+                                    .animateItem(
+                                        fadeInSpec = null,
+                                        placementSpec = if (drag.draggingPackage == app) snap() else
+                                            tween(Motion.durationSlide, easing = Motion.argosyEase),
+                                        fadeOutSpec = null
+                                    )
+                                    .dockDraggedItem(drag, app, reorder?.heldPackage == app)
+                            )
+                        }
+                    }
+                }
+                if (toolsAvailable) Spacer(Modifier.width(widths.groupGap.dp))
+            } else if (toolsAvailable) {
+                Spacer(Modifier.width(widths.appsWidth.dp + widths.groupGap.dp))
+            }
+            if (toolsAvailable) Box {
+                DockControl(
+                    slot,
+                    focusedIndex == apps.size || toolsOpen,
+                    onClick = {
+                        if (reorder != null) return@DockControl
+                        showToolFocus = false
+                        if (toolsOpen && focusPickerOpen) onFocusPickerToggle?.invoke()
+                        onToolsToggle()
+                    }
+                ) { tint ->
                     Icon(
-                        Icons.Default.Apps,
-                        stringResource(R.string.dual_home_hint_app_bar_all_apps),
+                        Icons.Default.KeyboardArrowUp,
+                        stringResource(R.string.dual_companion_app_bar_tools_description),
                         tint = tint,
                         modifier = Modifier.size(controlIconSize)
+                            .graphicsLayer { rotationZ = caretRotation }
                     )
                 }
-                if (apps.isNotEmpty() || toolsAvailable) Spacer(Modifier.width(widths.groupGap.dp))
-                if (apps.isNotEmpty()) {
-                    Box(
-                        Modifier.width(widths.appsWidth.dp)
-                            .height(slot)
-                            .semantics { contentDescription = dockLabel; customActions = reorderActions }
-                            .dockDragContainer(drag)
-                    ) {
-                        LazyRow(
-                            state = listState,
-                            modifier = Modifier.requiredSize(widths.appsWidth.dp + ringOutset * 2, slot + ringOutset * 2)
-                                .horizontalEdgeFade(listState, fadeWidth = padding),
-                            contentPadding = PaddingValues(ringOutset),
-                            horizontalArrangement = Arrangement.spacedBy(gap),
-                            userScrollEnabled = reorder == null && widths.appsWidth <
-                                apps.size * slot.value + (apps.size - 1) * gap.value
-                        ) {
-                            itemsIndexed(apps, key = { _, app -> app }) { index, app ->
-                                CompanionAppItem(
-                                    packageName = app,
-                                    isFocused = if (reorder != null) app == reorder.heldPackage else index == focusedIndex,
-                                    onClick = { if (reorder == null && drag.draggingPackage == null) onAppClick(app) },
-                                    onSemanticReorder = { drag.startAccessible(app) },
-                                    reorderActions = if (reorder?.heldPackage == app) reorderActions else emptyList(),
-                                    modifier = Modifier
-                                        .animateItem(
-                                            fadeInSpec = null,
-                                            placementSpec = if (drag.draggingPackage == app) snap() else
-                                                tween(Motion.durationSlide, easing = Motion.argosyEase),
-                                            fadeOutSpec = null
-                                        )
-                                        .dockDraggedItem(drag, app, reorder?.heldPackage == app)
-                                )
-                            }
-                        }
-                    }
-                    if (toolsAvailable) Spacer(Modifier.width(widths.groupGap.dp))
-                } else if (toolsAvailable) {
-                    Spacer(Modifier.width(widths.appsWidth.dp + widths.groupGap.dp))
-                }
-                if (toolsAvailable) Box {
-                    DockControl(
-                        slot,
-                        focusedIndex == apps.size || toolsOpen,
-                        onClick = {
-                            if (reorder != null) return@DockControl
-                            showToolFocus = false
-                            if (toolsOpen && focusPickerOpen) onFocusPickerToggle?.invoke()
-                            onToolsToggle()
-                        }
-                    ) { tint ->
-                        Icon(
-                            Icons.Default.KeyboardArrowUp,
-                            stringResource(R.string.dual_companion_app_bar_tools_description),
-                            tint = tint,
-                            modifier = Modifier.size(controlIconSize)
-                                .graphicsLayer { rotationZ = caretRotation }
-                        )
-                    }
-                    if (toolsOpen) {
-                        DockToolsPopup(
-                            slot = slot,
-                            height = height,
-                            gap = gap,
-                            padding = padding,
-                            toolIndex = toolIndex,
-                            showToolFocus = controllerInputEnabled && showToolFocus,
-                            onToolFocusVisibilityChange = { showToolFocus = it },
-                            onToolFocus = onToolFocus,
-                            onDismiss = onToolsDismiss,
-                            onSwapRoles = onSwapRoles,
-                            onKeyboardToggle = onKeyboardToggle,
-                            displays = focusDisplays,
-                            pickerOpen = focusPickerOpen,
-                            pickerIndex = focusPickerIndex,
-                            onPickerToggle = onFocusPickerToggle,
-                            onPickerMove = onFocusPickerMove,
-                            onFocusDisplay = onFocusDisplay,
-                            controllerInputEnabled = controllerInputEnabled
-                        )
-                    }
+                if (toolsOpen) {
+                    DockToolsPopup(
+                        slot = slot,
+                        height = height,
+                        gap = gap,
+                        padding = padding,
+                        toolIndex = toolIndex,
+                        showToolFocus = controllerInputEnabled && showToolFocus,
+                        onToolFocusVisibilityChange = { showToolFocus = it },
+                        onToolFocus = onToolFocus,
+                        onDismiss = onToolsDismiss,
+                        onSwapRoles = onSwapRoles,
+                        onKeyboardToggle = onKeyboardToggle,
+                        displays = focusDisplays,
+                        pickerOpen = focusPickerOpen,
+                        pickerIndex = focusPickerIndex,
+                        onPickerToggle = onFocusPickerToggle,
+                        onPickerMove = onFocusPickerMove,
+                        onFocusDisplay = onFocusDisplay,
+                        controllerInputEnabled = controllerInputEnabled
+                    )
                 }
             }
         }
@@ -394,7 +387,7 @@ private fun DockToolsPopup(
         .coerceAtMost(pickerMaxHeight)
     val popupWidth = slot * 3 + gap * 2 + padding * 2
 
-    Popup(
+    CanvasPopup(
         popupPositionProvider = positionProvider,
         onDismissRequest = dismiss,
         properties = PopupProperties(focusable = false, clippingEnabled = true)

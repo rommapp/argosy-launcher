@@ -62,7 +62,6 @@ import com.nendo.argosy.ui.screens.settings.PlayTimeSessionUi
 import com.nendo.argosy.ui.screens.settings.PlayTimeState
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.util.formatClockTime
 import com.nendo.argosy.util.formatMonthDay
@@ -152,7 +151,6 @@ internal fun PlayTimeCalendarCard(
 ) {
     val zone = remember { ZoneId.systemDefault() }
     val theme = LocalArgosyTheme.current
-    val s = LocalUiScale.current.scale
     val series = remember(theme.isDark) { ChartPalette.series(theme.isDark) }
     val othersColor = theme.textMute
     val slots = ComponentDefaults.PlayTimeChart.seriesSlots
@@ -238,7 +236,7 @@ internal fun PlayTimeCalendarCard(
                 Crossfade(
                     targetState = isEngaged,
                     label = "playTimeCalendarPanel",
-                    modifier = Modifier.width((ComponentDefaults.PlayTimeChart.calendarPanelWidth * s).dp)
+                    modifier = Modifier.width(ComponentDefaults.PlayTimeChart.calendarPanelWidth.dp)
                 ) { engaged ->
                     if (engaged) {
                         DayBreakdown(games = dayGames)
@@ -377,9 +375,8 @@ internal fun PlayTimeFactsCard(state: PlayTimeState) {
 @Composable
 private fun DayBreakdown(games: List<DayGame>, modifier: Modifier = Modifier) {
     val theme = LocalArgosyTheme.current
-    val s = LocalUiScale.current.scale
     val maxRows = ComponentDefaults.PlayTimeChart.calendarDetailRows
-    val cover = (ComponentDefaults.PlayTimeChart.calendarDetailCover * s).dp
+    val cover = ComponentDefaults.PlayTimeChart.calendarDetailCover.dp
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)) {
         if (games.isEmpty()) {
             Text(
@@ -520,8 +517,7 @@ private fun PlatformLegend(
     othersLabel: String?,
     othersColor: Color
 ) {
-    val s = LocalUiScale.current.scale
-    val swatch = (ComponentDefaults.PlayTimeChart.legendSwatch * s).dp
+    val swatch = ComponentDefaults.PlayTimeChart.legendSwatch.dp
     val perColumn = ComponentDefaults.PlayTimeChart.legendRowsPerColumn
     val all = remember(entries, othersLabel, othersColor) {
         entries + listOfNotNull(othersLabel?.let { Triple("", it, othersColor) })

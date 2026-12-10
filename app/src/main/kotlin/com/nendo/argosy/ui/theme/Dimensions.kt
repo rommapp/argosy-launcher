@@ -7,9 +7,6 @@ import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.generated.DimensionTokens
 
 object Dimens {
-    private val scale: Float
-        @Composable get() = LocalUiScale.current.scale
-
     private val footerHeightBase: Int
         @Composable get() = if (LocalUiScale.current.compactFooter) {
             DimensionTokens.Layout.footerHeightCompact
@@ -17,114 +14,114 @@ object Dimens {
             DimensionTokens.Layout.footerHeight
         }
 
-    val spacingXs: Dp @Composable get() = maxOf(DimensionTokens.Spacing.Xs.base.dp * scale, DimensionTokens.Spacing.Xs.floor.dp)
-    val spacingSm: Dp @Composable get() = maxOf(DimensionTokens.Spacing.Sm.base.dp * scale, DimensionTokens.Spacing.Sm.floor.dp)
-    val spacingMd: Dp @Composable get() = maxOf(DimensionTokens.Spacing.Md.base.dp * scale, DimensionTokens.Spacing.Md.floor.dp)
-    val spacingLg: Dp @Composable get() = maxOf(DimensionTokens.Spacing.Lg.base.dp * scale, DimensionTokens.Spacing.Lg.floor.dp)
-    val spacingXl: Dp @Composable get() = maxOf(DimensionTokens.Spacing.Xl.base.dp * scale, DimensionTokens.Spacing.Xl.floor.dp)
-    val spacingXxl: Dp @Composable get() = maxOf(DimensionTokens.Spacing.Xxl.base.dp * scale, DimensionTokens.Spacing.Xxl.floor.dp)
+    val spacingXs: Dp get() = DimensionTokens.Spacing.Xs.base.dp
+    val spacingSm: Dp get() = DimensionTokens.Spacing.Sm.base.dp
+    val spacingMd: Dp get() = DimensionTokens.Spacing.Md.base.dp
+    val spacingLg: Dp get() = DimensionTokens.Spacing.Lg.base.dp
+    val spacingXl: Dp get() = DimensionTokens.Spacing.Xl.base.dp
+    val spacingXxl: Dp get() = DimensionTokens.Spacing.Xxl.base.dp
 
-    val radiusSm: Dp @Composable get() = DimensionTokens.Radius.sm.dp * scale
-    val radiusMd: Dp @Composable get() = DimensionTokens.Radius.md.dp * scale
-    val radiusLg: Dp @Composable get() = DimensionTokens.Radius.lg.dp * scale
-    val radiusXl: Dp @Composable get() = DimensionTokens.Radius.xl.dp * scale
-    val radiusPanel: Dp @Composable get() = DimensionTokens.Radius.panel.dp * scale
-    val radiusControl: Dp @Composable get() = DimensionTokens.Radius.control.dp * scale
+    val radiusSm: Dp get() = DimensionTokens.Radius.sm.dp
+    val radiusMd: Dp get() = DimensionTokens.Radius.md.dp
+    val radiusLg: Dp get() = DimensionTokens.Radius.lg.dp
+    val radiusXl: Dp get() = DimensionTokens.Radius.xl.dp
+    val radiusPanel: Dp get() = DimensionTokens.Radius.panel.dp
+    val radiusControl: Dp get() = DimensionTokens.Radius.control.dp
     val radiusPill: Dp get() = DimensionTokens.Radius.pill.dp
 
-    val gameCardWidth: Dp @Composable get() = DimensionTokens.Layout.gameCardWidth.dp * scale
-    val gameCardHeight: Dp @Composable get() = DimensionTokens.Layout.gameCardHeight.dp * scale
-    val coverPanelWidth: Dp @Composable get() = DimensionTokens.Layout.coverPanelWidth.dp * scale
-    val storageGameCoverWidth: Dp @Composable get() = DimensionTokens.Layout.storageGameCoverWidth.dp * scale
-    val storageGameCoverHeight: Dp @Composable get() = DimensionTokens.Layout.storageGameCoverHeight.dp * scale
-    val settingsItemMinHeight: Dp @Composable get() = DimensionTokens.Layout.settingsItemMinHeight.dp * scale
-    val menuRowHeight: Dp @Composable get() = DimensionTokens.Layout.menuRowHeight.dp * scale
-    val menuRowHeightLg: Dp @Composable get() = DimensionTokens.Layout.menuRowHeightLg.dp * scale
-    val listGap: Dp @Composable get() = maxOf(DimensionTokens.Layout.listGap.dp * scale, 4.dp)
-    val buttonHeight: Dp @Composable get() = DimensionTokens.Layout.buttonHeight.dp * scale
-    val buttonPaddingH: Dp @Composable get() = DimensionTokens.Layout.buttonPaddingH.dp * scale
-    val buttonPaddingV: Dp @Composable get() = DimensionTokens.Layout.buttonPaddingV.dp * scale
+    val gameCardWidth: Dp get() = DimensionTokens.Layout.gameCardWidth.dp
+    val gameCardHeight: Dp get() = DimensionTokens.Layout.gameCardHeight.dp
+    val coverPanelWidth: Dp get() = DimensionTokens.Layout.coverPanelWidth.dp
+    val storageGameCoverWidth: Dp get() = DimensionTokens.Layout.storageGameCoverWidth.dp
+    val storageGameCoverHeight: Dp get() = DimensionTokens.Layout.storageGameCoverHeight.dp
+    val settingsItemMinHeight: Dp get() = DimensionTokens.Layout.settingsItemMinHeight.dp
+    val menuRowHeight: Dp get() = DimensionTokens.Layout.menuRowHeight.dp
+    val menuRowHeightLg: Dp get() = DimensionTokens.Layout.menuRowHeightLg.dp
+    val listGap: Dp get() = DimensionTokens.Layout.listGap.dp
+    val buttonHeight: Dp get() = DimensionTokens.Layout.buttonHeight.dp
+    val buttonPaddingH: Dp get() = DimensionTokens.Layout.buttonPaddingH.dp
+    val buttonPaddingV: Dp get() = DimensionTokens.Layout.buttonPaddingV.dp
 
-    val mediaPosterWidth: Dp @Composable get() = DimensionTokens.Layout.mediaPosterWidth.dp * scale
-    val mediaPosterHeight: Dp @Composable get() = DimensionTokens.Layout.mediaPosterHeight.dp * scale
-    val mediaBackdropWidth: Dp @Composable get() = DimensionTokens.Layout.mediaBackdropWidth.dp * scale
-    val mediaBackdropHeight: Dp @Composable get() = DimensionTokens.Layout.mediaBackdropHeight.dp * scale
-    val mediaEpisodeRowHeight: Dp @Composable get() = DimensionTokens.Layout.mediaEpisodeRowHeight.dp * scale
-    val mediaSeasonTabHeight: Dp @Composable get() = DimensionTokens.Layout.mediaSeasonTabHeight.dp * scale
-    val mediaCastPortraitSize: Dp @Composable get() = DimensionTokens.Layout.mediaCastPortraitSize.dp * scale
-    val mediaCastTileWidth: Dp @Composable get() = DimensionTokens.Layout.mediaCastTileWidth.dp * scale
-    val mediaSimilarTileWidth: Dp @Composable get() = DimensionTokens.Layout.mediaSimilarTileWidth.dp * scale
-    val mediaSimilarTileHeight: Dp @Composable get() = DimensionTokens.Layout.mediaSimilarTileHeight.dp * scale
-    val mediaMenuRailWidth: Dp @Composable get() = DimensionTokens.Layout.mediaMenuRailWidth.dp * scale
-    val searchResultArtwork: Dp @Composable get() = DimensionTokens.Layout.searchResultArtwork.dp * scale
-    val searchPreviewCoverHeight: Dp @Composable get() = DimensionTokens.Layout.searchPreviewCoverHeight.dp * scale
-    val saveSyncRowCover: Dp @Composable get() = DimensionTokens.Layout.saveSyncRowCover.dp * scale
-    val saveSyncAttentionCover: Dp @Composable get() = DimensionTokens.Layout.saveSyncAttentionCover.dp * scale
-    val screenMapCardWidth: Dp @Composable get() =DimensionTokens.Layout.screenMapCardWidth.dp * scale
-    val seatCardMaxWidth: Dp @Composable get() = DimensionTokens.Layout.seatCardMaxWidth.dp * scale
-    val seatCardHeight: Dp @Composable get() = DimensionTokens.Layout.seatCardHeight.dp * scale
-    val seatArtSize: Dp @Composable get() = DimensionTokens.Layout.seatArtSize.dp * scale
-    val saveChannelTileWidth: Dp @Composable get() = DimensionTokens.Layout.saveChannelTileWidth.dp * scale
-    val saveChannelCardWidth: Dp @Composable get() = DimensionTokens.Layout.saveChannelCardWidth.dp * scale
-    val saveChannelRowHeight: Dp @Composable get() = DimensionTokens.Layout.saveChannelRowHeight.dp * scale
-    val saveChannelModalWidth: Dp @Composable get() = DimensionTokens.Layout.saveChannelModalWidth.dp * scale
-    val saveTimelineColumnWidth: Dp @Composable get() = DimensionTokens.Layout.saveTimelineColumnWidth.dp * scale
-    val saveTimelineLaneHeight: Dp @Composable get() = DimensionTokens.Layout.saveTimelineLaneHeight.dp * scale
-    val saveTimelineLabelWidth: Dp @Composable get() = DimensionTokens.Layout.saveTimelineLabelWidth.dp * scale
-    val saveTimelineDot: Dp @Composable get() = DimensionTokens.Layout.saveTimelineDot.dp * scale
-    val saveTimelineDotCurrent: Dp @Composable get() = DimensionTokens.Layout.saveTimelineDotCurrent.dp * scale
-    val saveTimelinePinMark: Dp @Composable get() = DimensionTokens.Layout.saveTimelinePinMark.dp * scale
-    val saveTimelineFloaterWidth: Dp @Composable get() = DimensionTokens.Layout.saveTimelineFloaterWidth.dp * scale
-    val saveTimelineFloaterThumb: Dp @Composable get() = DimensionTokens.Layout.saveTimelineFloaterThumb.dp * scale
-    val saveTimelineHeaderCover: Dp @Composable get() = DimensionTokens.Layout.saveTimelineHeaderCover.dp * scale
-    val gameArtBackdropBlur: Dp @Composable get() = DimensionTokens.Layout.gameArtBackdropBlur.dp
-    val runningCardCaptionHeight: Dp @Composable get() = DimensionTokens.Layout.runningCardCaptionHeight.dp * scale
-    val runningRaBarWidth: Dp @Composable get() = DimensionTokens.Layout.runningRaBarWidth.dp * scale
-    val runningFriendAvatar: Dp @Composable get() = DimensionTokens.Layout.runningFriendAvatar.dp * scale
-    val runningCartridgeWidth: Dp @Composable get() = DimensionTokens.Layout.runningCartridgeWidth.dp * scale
-    val runningCartridgeHeight: Dp @Composable get() = DimensionTokens.Layout.runningCartridgeHeight.dp * scale
-    val dotSm: Dp @Composable get() = DimensionTokens.Dot.sm.dp * scale
-    val dotLg: Dp @Composable get() = DimensionTokens.Dot.lg.dp * scale
-    val avatarXs: Dp @Composable get() = DimensionTokens.Avatar.xs.dp * scale
-    val avatarSm: Dp @Composable get() = DimensionTokens.Avatar.sm.dp * scale
-    val avatarMd: Dp @Composable get() = DimensionTokens.Avatar.md.dp * scale
-    val avatarLg: Dp @Composable get() = DimensionTokens.Avatar.lg.dp * scale
-    val avatarXl: Dp @Composable get() = DimensionTokens.Avatar.xl.dp * scale
-    val iconXs: Dp @Composable get() = DimensionTokens.Icon.xs.dp * scale
-    val iconSm: Dp @Composable get() = DimensionTokens.Icon.sm.dp * scale
-    val iconMd: Dp @Composable get() = DimensionTokens.Icon.md.dp * scale
-    val iconLg: Dp @Composable get() = DimensionTokens.Icon.lg.dp * scale
-    val iconXl: Dp @Composable get() = DimensionTokens.Icon.xl.dp * scale
+    val mediaPosterWidth: Dp get() = DimensionTokens.Layout.mediaPosterWidth.dp
+    val mediaPosterHeight: Dp get() = DimensionTokens.Layout.mediaPosterHeight.dp
+    val mediaBackdropWidth: Dp get() = DimensionTokens.Layout.mediaBackdropWidth.dp
+    val mediaBackdropHeight: Dp get() = DimensionTokens.Layout.mediaBackdropHeight.dp
+    val mediaEpisodeRowHeight: Dp get() = DimensionTokens.Layout.mediaEpisodeRowHeight.dp
+    val mediaSeasonTabHeight: Dp get() = DimensionTokens.Layout.mediaSeasonTabHeight.dp
+    val mediaCastPortraitSize: Dp get() = DimensionTokens.Layout.mediaCastPortraitSize.dp
+    val mediaCastTileWidth: Dp get() = DimensionTokens.Layout.mediaCastTileWidth.dp
+    val mediaSimilarTileWidth: Dp get() = DimensionTokens.Layout.mediaSimilarTileWidth.dp
+    val mediaSimilarTileHeight: Dp get() = DimensionTokens.Layout.mediaSimilarTileHeight.dp
+    val mediaMenuRailWidth: Dp get() = DimensionTokens.Layout.mediaMenuRailWidth.dp
+    val searchResultArtwork: Dp get() = DimensionTokens.Layout.searchResultArtwork.dp
+    val searchPreviewCoverHeight: Dp get() = DimensionTokens.Layout.searchPreviewCoverHeight.dp
+    val saveSyncRowCover: Dp get() = DimensionTokens.Layout.saveSyncRowCover.dp
+    val saveSyncAttentionCover: Dp get() = DimensionTokens.Layout.saveSyncAttentionCover.dp
+    val screenMapCardWidth: Dp get() = DimensionTokens.Layout.screenMapCardWidth.dp
+    val seatCardMaxWidth: Dp get() = DimensionTokens.Layout.seatCardMaxWidth.dp
+    val seatCardHeight: Dp get() = DimensionTokens.Layout.seatCardHeight.dp
+    val seatArtSize: Dp get() = DimensionTokens.Layout.seatArtSize.dp
+    val saveChannelTileWidth: Dp get() = DimensionTokens.Layout.saveChannelTileWidth.dp
+    val saveChannelCardWidth: Dp get() = DimensionTokens.Layout.saveChannelCardWidth.dp
+    val saveChannelRowHeight: Dp get() = DimensionTokens.Layout.saveChannelRowHeight.dp
+    val saveChannelModalWidth: Dp get() = DimensionTokens.Layout.saveChannelModalWidth.dp
+    val saveTimelineColumnWidth: Dp get() = DimensionTokens.Layout.saveTimelineColumnWidth.dp
+    val saveTimelineLaneHeight: Dp get() = DimensionTokens.Layout.saveTimelineLaneHeight.dp
+    val saveTimelineLabelWidth: Dp get() = DimensionTokens.Layout.saveTimelineLabelWidth.dp
+    val saveTimelineDot: Dp get() = DimensionTokens.Layout.saveTimelineDot.dp
+    val saveTimelineDotCurrent: Dp get() = DimensionTokens.Layout.saveTimelineDotCurrent.dp
+    val saveTimelinePinMark: Dp get() = DimensionTokens.Layout.saveTimelinePinMark.dp
+    val saveTimelineFloaterWidth: Dp get() = DimensionTokens.Layout.saveTimelineFloaterWidth.dp
+    val saveTimelineFloaterThumb: Dp get() = DimensionTokens.Layout.saveTimelineFloaterThumb.dp
+    val saveTimelineHeaderCover: Dp get() = DimensionTokens.Layout.saveTimelineHeaderCover.dp
+    val gameArtBackdropBlur: Dp get() = DimensionTokens.Layout.gameArtBackdropBlur.dp
+    val runningCardCaptionHeight: Dp get() = DimensionTokens.Layout.runningCardCaptionHeight.dp
+    val runningRaBarWidth: Dp get() = DimensionTokens.Layout.runningRaBarWidth.dp
+    val runningFriendAvatar: Dp get() = DimensionTokens.Layout.runningFriendAvatar.dp
+    val runningCartridgeWidth: Dp get() = DimensionTokens.Layout.runningCartridgeWidth.dp
+    val runningCartridgeHeight: Dp get() = DimensionTokens.Layout.runningCartridgeHeight.dp
+    val dotSm: Dp get() = DimensionTokens.Dot.sm.dp
+    val dotLg: Dp get() = DimensionTokens.Dot.lg.dp
+    val avatarXs: Dp get() = DimensionTokens.Avatar.xs.dp
+    val avatarSm: Dp get() = DimensionTokens.Avatar.sm.dp
+    val avatarMd: Dp get() = DimensionTokens.Avatar.md.dp
+    val avatarLg: Dp get() = DimensionTokens.Avatar.lg.dp
+    val avatarXl: Dp get() = DimensionTokens.Avatar.xl.dp
+    val iconXs: Dp get() = DimensionTokens.Icon.xs.dp
+    val iconSm: Dp get() = DimensionTokens.Icon.sm.dp
+    val iconMd: Dp get() = DimensionTokens.Icon.md.dp
+    val iconLg: Dp get() = DimensionTokens.Icon.lg.dp
+    val iconXl: Dp get() = DimensionTokens.Icon.xl.dp
 
-    val headerHeight: Dp @Composable get() = DimensionTokens.Layout.headerHeight.dp * scale
-    val headerHeightLg: Dp @Composable get() = DimensionTokens.Layout.headerHeightLg.dp * scale
-    val breadcrumbMaxWidth: Dp @Composable get() = DimensionTokens.Layout.breadcrumbMaxWidth.dp * scale
+    val headerHeight: Dp get() = DimensionTokens.Layout.headerHeight.dp
+    val headerHeightLg: Dp get() = DimensionTokens.Layout.headerHeightLg.dp
+    val breadcrumbMaxWidth: Dp get() = DimensionTokens.Layout.breadcrumbMaxWidth.dp
     val footerHeight: Dp @Composable get() = maxOf(
         footerHeightBase,
         ComponentDefaults.FrostedSurface.minimumTouchTargetDp
-    ).dp * scale
+    ).dp
     val footerClearance: Dp @Composable get() = footerHeight + spacingMd
-    val modalWidth: Dp @Composable get() = DimensionTokens.Layout.modalWidth.dp * scale
-    val modalWidthLg: Dp @Composable get() = DimensionTokens.Layout.modalWidthLg.dp * scale
-    val quickPanelWidthWide: Dp @Composable get() = DimensionTokens.Layout.quickPanelWidthWide.dp * scale
+    val modalWidth: Dp get() = DimensionTokens.Layout.modalWidth.dp
+    val modalWidthLg: Dp get() = DimensionTokens.Layout.modalWidthLg.dp
+    val quickPanelWidthWide: Dp get() = DimensionTokens.Layout.quickPanelWidthWide.dp
     val navDrawerWidth: Dp get() = DimensionTokens.Layout.navDrawerWidth.dp
-    val quickPanelWidthMedia: Dp @Composable get() = DimensionTokens.Layout.quickPanelWidthMedia.dp * scale
-    val quickPanelRailWidth: Dp @Composable get() = DimensionTokens.Layout.quickPanelRailWidth.dp * scale
-    val quickPanelHeaderHeight: Dp @Composable get() = DimensionTokens.Layout.quickPanelHeaderHeight.dp * scale
-    val modalWidthXl: Dp @Composable get() = DimensionTokens.Layout.modalWidthXl.dp * scale
+    val quickPanelWidthMedia: Dp get() = DimensionTokens.Layout.quickPanelWidthMedia.dp
+    val quickPanelRailWidth: Dp get() = DimensionTokens.Layout.quickPanelRailWidth.dp
+    val quickPanelHeaderHeight: Dp get() = DimensionTokens.Layout.quickPanelHeaderHeight.dp
+    val modalWidthXl: Dp get() = DimensionTokens.Layout.modalWidthXl.dp
 
-    val playerTransportHeight: Dp @Composable get() = DimensionTokens.Layout.playerTransportHeight.dp * scale
-    val playerChromePadding: Dp @Composable get() = DimensionTokens.Layout.playerChromePadding.dp * scale
-    val playerScrubTrackHeight: Dp @Composable get() = DimensionTokens.Layout.playerScrubTrackHeight.dp * scale
-    val playerScrubThumbSize: Dp @Composable get() = DimensionTokens.Layout.playerScrubThumbSize.dp * scale
-    val playerTrickplayWidth: Dp @Composable get() = DimensionTokens.Layout.playerTrickplayWidth.dp * scale
-    val playerTrickplayHeight: Dp @Composable get() = DimensionTokens.Layout.playerTrickplayHeight.dp * scale
-    val playerSkipButtonWidth: Dp @Composable get() = DimensionTokens.Layout.playerSkipButtonWidth.dp * scale
-    val timelineTrackHeight: Dp @Composable get() = DimensionTokens.Layout.timelineTrackHeight.dp * scale
-    val timelineDotEmpty: Dp @Composable get() = DimensionTokens.Layout.timelineDotEmpty.dp * scale
-    val timelineDotActive: Dp @Composable get() = DimensionTokens.Layout.timelineDotActive.dp * scale
-    val timelineDotSelected: Dp @Composable get() = DimensionTokens.Layout.timelineDotSelected.dp * scale
-    val timelineCoverHeight: Dp @Composable get() = DimensionTokens.Layout.timelineCoverHeight.dp * scale
+    val playerTransportHeight: Dp get() = DimensionTokens.Layout.playerTransportHeight.dp
+    val playerChromePadding: Dp get() = DimensionTokens.Layout.playerChromePadding.dp
+    val playerScrubTrackHeight: Dp get() = DimensionTokens.Layout.playerScrubTrackHeight.dp
+    val playerScrubThumbSize: Dp get() = DimensionTokens.Layout.playerScrubThumbSize.dp
+    val playerTrickplayWidth: Dp get() = DimensionTokens.Layout.playerTrickplayWidth.dp
+    val playerTrickplayHeight: Dp get() = DimensionTokens.Layout.playerTrickplayHeight.dp
+    val playerSkipButtonWidth: Dp get() = DimensionTokens.Layout.playerSkipButtonWidth.dp
+    val timelineTrackHeight: Dp get() = DimensionTokens.Layout.timelineTrackHeight.dp
+    val timelineDotEmpty: Dp get() = DimensionTokens.Layout.timelineDotEmpty.dp
+    val timelineDotActive: Dp get() = DimensionTokens.Layout.timelineDotActive.dp
+    val timelineDotSelected: Dp get() = DimensionTokens.Layout.timelineDotSelected.dp
+    val timelineCoverHeight: Dp get() = DimensionTokens.Layout.timelineCoverHeight.dp
 
     val borderThin = DimensionTokens.Border.thin.dp
     val borderMedium = DimensionTokens.Border.medium.dp

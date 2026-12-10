@@ -47,7 +47,6 @@ import com.nendo.argosy.ui.primitives.rememberSwitchedPhase
 import com.nendo.argosy.ui.primitives.segmentedInlineWidth
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.primitives.InputGlyph
@@ -56,9 +55,7 @@ import kotlin.math.roundToInt
 
 private val QuickRowFocus = FocusIndicators.ListRow
 
-@Composable
-private fun leadingSlotWidth(): Dp =
-    (ComponentDefaults.SwitchedSlider.chipSizeDp * LocalUiScale.current.scale).dp
+private fun leadingSlotWidth(): Dp = ComponentDefaults.SwitchedSlider.chipSizeDp.dp
 
 @Composable
 private fun quickValueColor(isFocused: Boolean): Color {

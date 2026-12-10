@@ -29,7 +29,6 @@ import com.nendo.argosy.data.model.PlayDay
 import com.nendo.argosy.ui.common.ChartPalette
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.util.clickableNoFocus
 import java.time.DayOfWeek
@@ -89,13 +88,12 @@ fun PlayCalendar(
     markedIndices: Set<Int> = emptySet()
 ) {
     val theme = LocalArgosyTheme.current
-    val s = LocalUiScale.current.scale
     val track = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = ComponentDefaults.PlayTimeChart.calendarEmptyAlpha)
     val levels = ComponentDefaults.PlayTimeChart.calendarLevels
     val floor = ComponentDefaults.PlayTimeChart.calendarRampFloor
-    val gap = (ComponentDefaults.PlayTimeChart.surfaceGap * s).dp
-    val labelWidth = (ComponentDefaults.PlayTimeChart.calendarLabelWidth * s).dp
-    val cellSize = (ComponentDefaults.PlayTimeChart.calendarCell * s).dp
+    val gap = ComponentDefaults.PlayTimeChart.surfaceGap.dp
+    val labelWidth = ComponentDefaults.PlayTimeChart.calendarLabelWidth.dp
+    val cellSize = ComponentDefaults.PlayTimeChart.calendarCell.dp
     val shape = RoundedCornerShape(gap * 2)
     val grid = remember(days) { buildCalendarGrid(days) }
     val cellLevels = remember(days) {

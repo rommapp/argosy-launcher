@@ -15,7 +15,7 @@ The system exists because we caught the same bug class repeatedly: a default in 
 
 1. **Never add a `Color(0xFF...)` literal to a Composable.** If the color isn't already in `ColorTokens`, add it to `tokens.json` first, regenerate, then reference it.
 2. **Never add a `*.dp` or `*.sp` magic number to a Composable** if it could fit an existing token slot. Check `DimensionTokens.Spacing` / `Radius` / `Border` / `Icon` / `Dot` / `Avatar` / `Layout` / `Elevation` first.
-3. **Constants only in tokens.json.** If the value is computed from other tokens at runtime (HSV math, palette cascade, mode selection, scale multiplier), it stays hand-written in `Theme.kt` / `Dimens` / `UiScale`. See "Constant vs derivation" below.
+3. **Constants only in tokens.json.** If the value is computed from other tokens at runtime (HSV math, palette cascade, mode selection, the canvas scale), it stays hand-written in `Theme.kt` / `Dimens` / `CanvasScale.kt`. See "Constant vs derivation" below.
 4. **Enum-typed component defaults reference enum members by name.** `components.boxArt.cornerRadius` is `"MEDIUM"`, not `8` - the dp value lives in `enums.BoxArtCornerRadius`.
 5. **Never edit the files under `ui/theme/generated/` directly.** The next generator run erases your edit. Change `tokens.json`, regenerate.
 
@@ -68,14 +68,19 @@ Narrow-purpose colors where the hue carries meaning: `ratingStar`, `difficulty`,
 Array of unnamed `{ dark, light }` pairs for the accent-color picker. Empty by default; add entries to expand the preset list.
 
 ### `dimension.*`
-- `spacing.{xs..xxl}` - `{ base, floor }` pairs; UI-scaled at runtime with a minimum floor in `Dimens`
+- `spacing.{xs..xxl}` - `{ base, floor }` pairs; `Dimens` reads `base` and nothing reads `floor`
 - `radius`, `border`, `icon`, `dot`, `avatar` - flat integer dp values
 - `layout` - component dimensions (game card sizes, header/footer heights, modal widths, settings item min height)
 - `elevation` - Material 3 elevation dp scale
-- `uiScale` - `{ min, max, default, step }` for the user UI-scale preference
+
+Every dimension is a count of canvas units. `ProvideCanvasScale` (`ui/theme/CanvasScaleLocals.kt`) sets `LocalDensity` once at the root so one dp is one unit of the 720-unit-tall reference canvas, and `canvasPxPerUnit` (`ui/theme/CanvasScale.kt`) works out the pixels per unit from `components.canvas`. Never multiply a dimension by a scale at the use site. A `Popup` or `Dialog` opens its own window and resets the density, so use `CanvasPopup`, or wrap the content in `KeepCanvasScale`.
 
 ### `typography.*`
-Per Material 3 style: `fontFamily`, `fontSize` (sp), `lineHeight` (sp), `fontWeight` (100-900 integer), optional `letterSpacing`. Maps 1:1 to the M3 type scale slots.
+Two groups of entries in one flat map. The named styles are the seven-step type scale (`hero`, `screenTitle`, `sectionTitle`, `row`, `body`, `fact`, `caption`) plus `groupHeader`. The 15 Material 3 slots each carry a `step` naming the scale step they sit on, and the generator fails when a slot's `fontSize` or `lineHeight` differs from that step's.
+
+Fields: `fontFamily` (`Sans` and `Mono` are the bundled faces in `ui/theme/ArgosyFonts.kt`), `fontSize` (sp, 12 or more), `lineHeight` (sp), `fontWeight` (400, 600 or 700), optional `letterSpacing` and `fontFeatureSettings`. The generator also fails on a size below 12 or a weight outside those three.
+
+Rebuilt screens read the named styles through `LocalArgosyType` (`ui/theme/ArgosyType.kt`); older screens read `MaterialTheme.typography`. Both come from `argosyTypeSet`, which applies the player's custom fonts and font scales. A style taken straight from `TypographyTokens` skips both; the chrome text helpers (`chromeTextStyle`) use one only as the unscaled baseline to compare against.
 
 ### `motion.spring.*` / `motion.tween.*`
 Springs are `{ dampingRatio, stiffness }`. Tweens are durations in milliseconds. Generator emits both raw constants and pre-built `AnimationSpec<*>` instances.
@@ -113,7 +118,7 @@ A **derivation** is a runtime computation over tokens or state. It stays hand-wr
 | `ArgosyPalette.effectivePrimary` | `rawPrimary ?: if (isDarkTheme) defaultPrimary else defaultPrimaryDark` |
 | `ArgosyPalette.effectiveSecondary` | `rawSecondary ?: effectivePrimary` (cascade) |
 | `BoxArtStyleConfig.accentColor` | `palette.effectivePrimary` |
-| `Dimens.spacingMd` | `maxOf(base * uiScale, floor).dp` |
+| `LocalDensity` under `ProvideArgosyThemeLocals` | `canvasPxPerUnit(window, ydpi, densityDpi, step)` |
 | `BoxArtStyleConfig.glowAlpha` | `BoxArtGlowStrength.MEDIUM.alpha` (flattened enum) |
 
 If a value is computed, do NOT tokenize the output - tokenize its inputs.

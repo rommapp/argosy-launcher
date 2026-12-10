@@ -8,123 +8,218 @@ package com.nendo.argosy.ui.theme.generated
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import com.nendo.argosy.ui.theme.ArgosyFonts
 
 object TypographyTokens {
-    val displayLarge: TextStyle = TextStyle(
-        fontFamily = FontFamily.SansSerif,
+    const val minFontSizeSp = 12
+
+    val hero: TextStyle = TextStyle(
+        fontFamily = ArgosyFonts.Sans,
+        fontWeight = FontWeight(700),
+        fontSize = 40.sp,
+        lineHeight = 46.sp,
+        letterSpacing = 0.sp,
+        fontFeatureSettings = "tnum"
+    )
+
+    val screenTitle: TextStyle = TextStyle(
+        fontFamily = ArgosyFonts.Sans,
+        fontWeight = FontWeight(700),
+        fontSize = 26.sp,
+        lineHeight = 32.sp,
+        letterSpacing = 0.sp,
+        fontFeatureSettings = "tnum"
+    )
+
+    val sectionTitle: TextStyle = TextStyle(
+        fontFamily = ArgosyFonts.Sans,
+        fontWeight = FontWeight(700),
+        fontSize = 22.sp,
+        lineHeight = 28.sp,
+        letterSpacing = 0.sp,
+        fontFeatureSettings = "tnum"
+    )
+
+    val row: TextStyle = TextStyle(
+        fontFamily = ArgosyFonts.Sans,
+        fontWeight = FontWeight(600),
+        fontSize = 17.sp,
+        lineHeight = 24.sp,
+        letterSpacing = 0.sp,
+        fontFeatureSettings = "tnum"
+    )
+
+    val body: TextStyle = TextStyle(
+        fontFamily = ArgosyFonts.Sans,
         fontWeight = FontWeight(400),
-        fontSize = 57.sp,
-        lineHeight = 64.sp,
-        letterSpacing = (-0.25).sp
+        fontSize = 15.sp,
+        lineHeight = 22.sp,
+        letterSpacing = 0.sp,
+        fontFeatureSettings = "tnum"
+    )
+
+    val fact: TextStyle = TextStyle(
+        fontFamily = ArgosyFonts.Mono,
+        fontWeight = FontWeight(400),
+        fontSize = 13.sp,
+        lineHeight = 18.sp,
+        letterSpacing = 0.sp,
+        fontFeatureSettings = "tnum"
+    )
+
+    val caption: TextStyle = TextStyle(
+        fontFamily = ArgosyFonts.Sans,
+        fontWeight = FontWeight(400),
+        fontSize = 12.sp,
+        lineHeight = 16.sp,
+        letterSpacing = 0.sp,
+        fontFeatureSettings = "tnum"
+    )
+
+    val groupHeader: TextStyle = TextStyle(
+        fontFamily = ArgosyFonts.Sans,
+        fontWeight = FontWeight(600),
+        fontSize = 12.sp,
+        lineHeight = 16.sp,
+        letterSpacing = 0.6.sp,
+        fontFeatureSettings = "tnum"
+    )
+
+    val displayLarge: TextStyle = TextStyle(
+        fontFamily = ArgosyFonts.Sans,
+        fontWeight = FontWeight(700),
+        fontSize = 40.sp,
+        lineHeight = 46.sp,
+        letterSpacing = 0.sp,
+        fontFeatureSettings = "tnum"
     )
 
     val displayMedium: TextStyle = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight(400),
-        fontSize = 45.sp,
-        lineHeight = 52.sp
+        fontFamily = ArgosyFonts.Sans,
+        fontWeight = FontWeight(700),
+        fontSize = 40.sp,
+        lineHeight = 46.sp,
+        letterSpacing = 0.sp,
+        fontFeatureSettings = "tnum"
     )
 
     val displaySmall: TextStyle = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight(400),
-        fontSize = 36.sp,
-        lineHeight = 44.sp
+        fontFamily = ArgosyFonts.Sans,
+        fontWeight = FontWeight(700),
+        fontSize = 40.sp,
+        lineHeight = 46.sp,
+        letterSpacing = 0.sp,
+        fontFeatureSettings = "tnum"
     )
 
     val headlineLarge: TextStyle = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight(600),
-        fontSize = 32.sp,
-        lineHeight = 40.sp
+        fontFamily = ArgosyFonts.Sans,
+        fontWeight = FontWeight(700),
+        fontSize = 26.sp,
+        lineHeight = 32.sp,
+        letterSpacing = 0.sp,
+        fontFeatureSettings = "tnum"
     )
 
     val headlineMedium: TextStyle = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight(600),
-        fontSize = 28.sp,
-        lineHeight = 36.sp
+        fontFamily = ArgosyFonts.Sans,
+        fontWeight = FontWeight(700),
+        fontSize = 26.sp,
+        lineHeight = 32.sp,
+        letterSpacing = 0.sp,
+        fontFeatureSettings = "tnum"
     )
 
     val headlineSmall: TextStyle = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight(600),
-        fontSize = 24.sp,
-        lineHeight = 32.sp
+        fontFamily = ArgosyFonts.Sans,
+        fontWeight = FontWeight(700),
+        fontSize = 22.sp,
+        lineHeight = 28.sp,
+        letterSpacing = 0.sp,
+        fontFeatureSettings = "tnum"
     )
 
     val titleLarge: TextStyle = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight(500),
+        fontFamily = ArgosyFonts.Sans,
+        fontWeight = FontWeight(700),
         fontSize = 22.sp,
-        lineHeight = 28.sp
+        lineHeight = 28.sp,
+        letterSpacing = 0.sp,
+        fontFeatureSettings = "tnum"
     )
 
     val titleMedium: TextStyle = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight(500),
-        fontSize = 16.sp,
+        fontFamily = ArgosyFonts.Sans,
+        fontWeight = FontWeight(600),
+        fontSize = 17.sp,
         lineHeight = 24.sp,
-        letterSpacing = 0.15.sp
+        letterSpacing = 0.sp,
+        fontFeatureSettings = "tnum"
     )
 
     val titleSmall: TextStyle = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight(500),
-        fontSize = 14.sp,
-        lineHeight = 20.sp,
-        letterSpacing = 0.1.sp
+        fontFamily = ArgosyFonts.Sans,
+        fontWeight = FontWeight(600),
+        fontSize = 15.sp,
+        lineHeight = 22.sp,
+        letterSpacing = 0.sp,
+        fontFeatureSettings = "tnum"
     )
 
     val bodyLarge: TextStyle = TextStyle(
-        fontFamily = FontFamily.SansSerif,
+        fontFamily = ArgosyFonts.Sans,
         fontWeight = FontWeight(400),
-        fontSize = 16.sp,
+        fontSize = 17.sp,
         lineHeight = 24.sp,
-        letterSpacing = 0.5.sp
+        letterSpacing = 0.sp,
+        fontFeatureSettings = "tnum"
     )
 
     val bodyMedium: TextStyle = TextStyle(
-        fontFamily = FontFamily.SansSerif,
+        fontFamily = ArgosyFonts.Sans,
         fontWeight = FontWeight(400),
-        fontSize = 14.sp,
-        lineHeight = 20.sp,
-        letterSpacing = 0.25.sp
+        fontSize = 15.sp,
+        lineHeight = 22.sp,
+        letterSpacing = 0.sp,
+        fontFeatureSettings = "tnum"
     )
 
     val bodySmall: TextStyle = TextStyle(
-        fontFamily = FontFamily.SansSerif,
+        fontFamily = ArgosyFonts.Sans,
         fontWeight = FontWeight(400),
-        fontSize = 12.sp,
-        lineHeight = 16.sp,
-        letterSpacing = 0.4.sp
+        fontSize = 13.sp,
+        lineHeight = 18.sp,
+        letterSpacing = 0.sp,
+        fontFeatureSettings = "tnum"
     )
 
     val labelLarge: TextStyle = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight(500),
-        fontSize = 14.sp,
-        lineHeight = 20.sp,
-        letterSpacing = 0.1.sp
+        fontFamily = ArgosyFonts.Sans,
+        fontWeight = FontWeight(600),
+        fontSize = 15.sp,
+        lineHeight = 22.sp,
+        letterSpacing = 0.sp,
+        fontFeatureSettings = "tnum"
     )
 
     val labelMedium: TextStyle = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight(500),
-        fontSize = 12.sp,
-        lineHeight = 16.sp,
-        letterSpacing = 0.5.sp
+        fontFamily = ArgosyFonts.Sans,
+        fontWeight = FontWeight(600),
+        fontSize = 13.sp,
+        lineHeight = 18.sp,
+        letterSpacing = 0.sp,
+        fontFeatureSettings = "tnum"
     )
 
     val labelSmall: TextStyle = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight(500),
-        fontSize = 11.sp,
+        fontFamily = ArgosyFonts.Sans,
+        fontWeight = FontWeight(600),
+        fontSize = 12.sp,
         lineHeight = 16.sp,
-        letterSpacing = 0.5.sp
+        letterSpacing = 0.sp,
+        fontFeatureSettings = "tnum"
     )
 
     val Material3: Typography = Typography(

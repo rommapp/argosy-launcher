@@ -5,7 +5,6 @@ import android.content.res.Configuration
 import android.os.Build
 import android.graphics.Color as AndroidColor
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -311,18 +310,16 @@ fun ALauncherTheme(
     val themeState by viewModel.themeState.collectAsState()
     val customFonts by viewModel.customFonts.collectAsState()
     val palette = rememberArgosyPalette(themeState)
-    val typography = remember(customFonts, themeState.displayFontScale, themeState.bodyFontScale) {
-        argosyTypography(customFonts, themeState.displayFontScale, themeState.bodyFontScale)
-    }
+    val type = rememberArgosyTypeSet(customFonts, themeState.displayFontScale, themeState.bodyFontScale)
 
     ProvideArgosyThemeLocals(
         themeState = themeState,
         palette = palette,
         isSecondaryDisplay = isSecondaryDisplay
     ) {
-        MaterialTheme(
+        ArgosyMaterialTheme(
             colorScheme = argosyColorScheme(palette),
-            typography = typography,
+            type = type,
             content = content
         )
     }
@@ -339,32 +336,51 @@ fun ArgosyDarkTheme(
     content: @Composable () -> Unit
 ) {
     val themeState by viewModel.themeState.collectAsState()
+    val customFonts by viewModel.customFonts.collectAsState()
     val darkState = remember(themeState) { themeState.copy(themeMode = ThemeMode.DARK) }
     val palette = rememberArgosyPalette(darkState)
-    val typography = MaterialTheme.typography
+    val type = rememberArgosyTypeSet(customFonts, themeState.displayFontScale, themeState.bodyFontScale)
 
     ProvideArgosyThemeLocals(
         themeState = darkState,
         palette = palette,
         isSecondaryDisplay = isSecondaryDisplay
     ) {
-        MaterialTheme(
+        ArgosyMaterialTheme(
             colorScheme = argosyColorScheme(palette),
-            typography = typography,
+            type = type,
             content = content
         )
     }
 }
 
 /**
- * Provides the launcher's CompositionLocals (LocalMotionTier, LocalUiScale, LocalLauncherTheme,
- * LocalBoxArtStyle, LocalFooterStyle) for [ALauncherTheme] and the secondary-display theme.
+ * Scales the content to the reference canvas and provides the launcher's CompositionLocals
+ * (LocalMotionTier, LocalUiScale, LocalLauncherTheme, LocalBoxArtStyle, LocalFooterStyle) for
+ * [ALauncherTheme] and the secondary-display theme.
  */
 @Composable
 fun ProvideArgosyThemeLocals(
     themeState: ThemeState,
     palette: ArgosyPalette,
     isSecondaryDisplay: Boolean = false,
+    content: @Composable () -> Unit
+) {
+    ProvideCanvasScale(step = themeState.uiScaleStep) {
+        ProvideScaledThemeLocals(
+            themeState = themeState,
+            palette = palette,
+            isSecondaryDisplay = isSecondaryDisplay,
+            content = content
+        )
+    }
+}
+
+@Composable
+private fun ProvideScaledThemeLocals(
+    themeState: ThemeState,
+    palette: ArgosyPalette,
+    isSecondaryDisplay: Boolean,
     content: @Composable () -> Unit
 ) {
     val focusGlow = palette.effectivePrimary.copy(alpha = 0.4f)
@@ -408,7 +424,6 @@ fun ProvideArgosyThemeLocals(
     val aspectRatioClass = aspectRatioClassOf(configuration.screenWidthDp, configuration.screenHeightDp)
 
     val uiScaleConfig = UiScaleConfig(
-        scale = themeState.uiScale / 100f,
         aspectRatioClass = aspectRatioClass,
         bottomReservedFraction = resolveGripReserveFraction(
             enabled = isGripReserveActive(

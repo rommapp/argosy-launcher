@@ -42,7 +42,6 @@ import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import com.nendo.argosy.ui.theme.LocalMotionTier
-import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.MotionTier
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
@@ -189,7 +188,6 @@ private fun PermissionLeadingIcon(icon: ImageVector, state: PermissionRowState, 
 private fun PermissionStateChip(state: PermissionRowState) {
     val theme = LocalArgosyTheme.current
     val success = LocalLauncherTheme.current.semanticColors.success
-    val s = LocalUiScale.current.scale
     val pill = RoundedCornerShape(Dimens.radiusPill)
     val fill = if (state == PermissionRowState.GRANTED) {
         success.copy(alpha = ComponentDefaults.Setup.chipGrantedFillAlpha)
@@ -209,7 +207,7 @@ private fun PermissionStateChip(state: PermissionRowState) {
     }
     Box(
         modifier = Modifier
-            .height((ComponentDefaults.Setup.chipHeightDp * s).dp)
+            .height(ComponentDefaults.Setup.chipHeightDp.dp)
             .clip(pill)
             .background(fill),
         contentAlignment = Alignment.Center

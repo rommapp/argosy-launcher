@@ -46,7 +46,6 @@ import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.screens.music.rememberMusicArtModel
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.util.clickableNoFocus
@@ -198,7 +197,6 @@ private fun ShelfHeading(shelf: MusicStatsShelf, yearMonth: Int, isFocused: Bool
 
 @Composable
 private fun GameCover(coverPath: String) {
-    val scale = LocalUiScale.current.scale
     AsyncImage(
         model = coverPath,
         contentDescription = null,
@@ -206,8 +204,8 @@ private fun GameCover(coverPath: String) {
         modifier = Modifier
             .padding(start = Dimens.spacingLg)
             .size(
-                ComponentDefaults.MusicStats.gameCoverWidthDp.dp * scale,
-                ComponentDefaults.MusicStats.gameCoverHeightDp.dp * scale
+                ComponentDefaults.MusicStats.gameCoverWidthDp.dp,
+                ComponentDefaults.MusicStats.gameCoverHeightDp.dp
             )
             .clip(RoundedCornerShape(Dimens.radiusSm))
             .background(LocalArgosyTheme.current.surfaceRaised)
@@ -224,11 +222,10 @@ private fun CoverTile(
     onTap: () -> Unit,
     onLongPress: () -> Unit
 ) {
-    val width = size * LocalUiScale.current.scale
     val shape = RoundedCornerShape(Dimens.radiusSm)
     Column(
         modifier = Modifier
-            .width(width)
+            .width(size)
             .clickableNoFocus(onClick = onTap, onLongClick = onLongPress)
     ) {
         TileArt(
@@ -258,7 +255,7 @@ private fun ArtistTile(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm),
         modifier = Modifier
-            .width(ComponentDefaults.MusicStats.artistTileWidthDp.dp * LocalUiScale.current.scale)
+            .width(ComponentDefaults.MusicStats.artistTileWidthDp.dp)
             .clip(shape)
             .background(theme.surfaceRaised)
             .argosyFocusIndicators(focused = isFocused, indicators = FocusIndicators.ListRow, tint = theme.textPrimary, shape = shape)

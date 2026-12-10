@@ -401,6 +401,11 @@
     <!-- Row title. Noun phrase: how large everything in the launcher is drawn. "UI" is the usual
          short form of "user interface". -->
     <string name="settings_interface_ui_scale_title">UI Scale</string>
+    <!-- Options of that row: three sizes for the whole interface. "Default" is the size worked
+         out for the screen; the other two are a little smaller and a little larger. -->
+    <string name="settings_interface_ui_scale_compact">Compact</string>
+    <string name="settings_interface_ui_scale_default">Default</string>
+    <string name="settings_interface_ui_scale_large">Large</string>
     <!-- Row title. Accessibility setting: fewer animations across the interface. -->
     <string name="settings_interface_reduced_motion">Reduced motion</string>
     <string name="settings_interface_reduced_motion_subtitle">Cuts animations, video previews and looping effects for smoother performance on slower devices</string>

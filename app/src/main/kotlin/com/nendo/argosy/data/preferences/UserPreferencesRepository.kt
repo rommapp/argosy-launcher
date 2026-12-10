@@ -239,7 +239,7 @@ class UserPreferencesRepository @Inject constructor(
             videoWallpaperEnabled = display.videoWallpaperEnabled,
             videoWallpaperDelaySeconds = display.videoWallpaperDelaySeconds,
             videoWallpaperMuted = display.videoWallpaperMuted,
-            uiScale = display.uiScale,
+            uiScaleStep = display.uiScaleStep,
             reduceAnimations = display.reduceAnimations,
             gripReserveMode = display.gripReserveMode,
             gripReservePercent = display.gripReservePercent,
@@ -383,7 +383,7 @@ class UserPreferencesRepository @Inject constructor(
 
     suspend fun migrateLegacyDefaultPlatform(idForDisplayName: (String) -> Long?) =
         displayPrefs.migrateLegacyDefaultPlatform(idForDisplayName)
-    suspend fun setUiScale(scale: Int) = displayPrefs.setUiScale(scale)
+    suspend fun setUiScaleStep(step: UiScaleStep) = displayPrefs.setUiScaleStep(step)
     suspend fun setReduceAnimations(enabled: Boolean) = displayPrefs.setReduceAnimations(enabled)
     suspend fun setGripReserveEnabled(enabled: Boolean) = displayPrefs.setGripReserveEnabled(enabled)
     suspend fun setGripReservePercent(percent: Int) = displayPrefs.setGripReservePercent(percent)
@@ -1100,7 +1100,7 @@ data class UserPreferences(
     val videoWallpaperEnabled: Boolean = false,
     val videoWallpaperDelaySeconds: Int = 3,
     val videoWallpaperMuted: Boolean = com.nendo.argosy.ui.theme.generated.ComponentDefaults.Background.videoWallpaperMuted,
-    val uiScale: Int = 100,
+    val uiScaleStep: UiScaleStep = UiScaleStep.DEFAULT,
     val reduceAnimations: Boolean = false,
     val gripReserveMode: GripReserveMode = GripReserveMode.OFF,
     val gripReservePercent: Int = 35,

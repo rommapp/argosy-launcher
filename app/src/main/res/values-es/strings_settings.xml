@@ -167,6 +167,9 @@
     <!-- ===== Interface section ===== -->
 
     <string name="settings_interface_ui_scale_title">Escala de la interfaz</string>
+    <string name="settings_interface_ui_scale_compact">Compacta</string>
+    <string name="settings_interface_ui_scale_default">Predeterminada</string>
+    <string name="settings_interface_ui_scale_large">Grande</string>
     <string name="settings_interface_reduced_motion">Movimiento reducido</string>
     <string name="settings_interface_reduced_motion_subtitle">Quita animaciones, vistas previas de vídeo y efectos en bucle para un rendimiento más fluido en dispositivos lentos</string>
     <string name="settings_interface_compact_footer_title">Pie de página compacto</string>

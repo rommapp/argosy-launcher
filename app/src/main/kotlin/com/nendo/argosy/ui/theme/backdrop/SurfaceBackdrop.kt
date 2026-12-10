@@ -32,7 +32,6 @@ import com.nendo.argosy.ui.components.glassThrottleIntervalMs
 import com.nendo.argosy.ui.components.materialColor
 import com.nendo.argosy.ui.theme.SurfaceRole
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import kotlin.math.PI
@@ -76,7 +75,7 @@ fun Modifier.surfaceBackdrop(role: BackdropRole): Modifier {
     }
     val tint = LocalArgosyTheme.current.focusAccent
     val cellSizePx = with(LocalDensity.current) {
-        (config.cellSize * LocalUiScale.current.scale).dp.toPx()
+        config.cellSize.dp.toPx()
     }
     val cap = when (role) {
         BackdropRole.CONTENT -> ComponentDefaults.SurfaceBackdrop.contentMaxAlpha

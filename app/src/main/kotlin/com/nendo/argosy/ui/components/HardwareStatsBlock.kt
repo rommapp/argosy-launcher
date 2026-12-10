@@ -33,7 +33,6 @@ import com.nendo.argosy.R
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalLauncherTheme
-import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import kotlin.math.roundToInt
 
@@ -174,9 +173,8 @@ private fun StatTile(
 
 @Composable
 private fun Sparkline(history: List<Float>, color: Color, minRange: Float) {
-    val scale = LocalUiScale.current.scale
-    val height = (ComponentDefaults.QuickPanel.statsSparklineHeightDp * scale).dp
-    val strokeWidth = (ComponentDefaults.QuickPanel.statsSparklineStrokeDp * scale).dp
+    val height = ComponentDefaults.QuickPanel.statsSparklineHeightDp.dp
+    val strokeWidth = ComponentDefaults.QuickPanel.statsSparklineStrokeDp.dp
     val lineColor = color.copy(alpha = ComponentDefaults.QuickPanel.statsSparklineAlpha)
     Canvas(modifier = Modifier.fillMaxWidth().height(height)) {
         if (history.size < 2) return@Canvas

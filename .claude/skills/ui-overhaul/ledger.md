@@ -1,0 +1,373 @@
+# Ledger
+
+Every screen and view a player can see in Argosy, with the skill file that holds its rules and the plan for it, so that none is left on the old UI when the overhaul ends.
+The State column is filled in by the build. Its values are blank, rebuilt, restyled or deleted, each with the cycle that did it. The build is finished when every row has a final state.
+
+Entry point paths are relative to `app/src/main/kotlin/com/nendo/argosy/`. Plan values: "rebuild" where the skill has rules for a redesigned view, "restyle" where `coverage.md` says it stays as shipped and only moves onto the new components, "not reviewed" where no skill file covers it, and "delete" where a ruling drops the view. `foundations.md`, `input.md`, `content-general.md`, `motion.md` and `containers-settings.md` apply to every row and are named only where they hold the row's main rule.
+
+## Home
+
+| View | Entry point | Rules in | Plan | State |
+|---|---|---|---|---|
+| Home host (route `home`, layout switch, status) | `ui/screens/home/HomeScreen.kt` | `structure.md` | rebuild | |
+| Columns Home | `ui/screens/home/HomeColumnsSurface.kt` | `structure.md`, `motion.md` (Columns Home, Backdrop and orbs) | rebuild | |
+| Columns takeover | `ui/screens/home/HomeColumnsTakeover.kt` | `structure.md`, `motion.md` (Columns Home) | rebuild | |
+| Carousel Home | `ui/screens/home/HomeCarouselContent.kt` | `structure.md`, `motion.md` (the three Carousel sections) | rebuild | |
+| Games grid Home (auto grid) | `ui/components/HomeAutoGrid.kt` | `structure.md` (Games grid) | rebuild | |
+| Custom grid Home | `ui/components/HomeCustomGrid.kt` | `structure.md` (Custom grid) | rebuild | |
+| Custom grid editor, single screen | `ui/screens/home/HomeGridEditorHost.kt` | `structure.md` (Inputs and edit mode) | rebuild | |
+| Folder overlay | `ui/components/FolderOverlay.kt` | `structure.md` (Folders) | rebuild | |
+| Tile picker, full screen | `ui/components/FullScreenPicker.kt` | `structure.md` (Custom grid) | rebuild | |
+| Custom tile menu | `ui/components/CustomTileMenuModal.kt` | `structure.md` (Tiles and shape) | rebuild | |
+| Media tile setup | `ui/components/MediaTileSetupModal.kt` | `structure.md` (Widgets) | rebuild | |
+| Launch overlay (game art as the launch screen) | `ui/components/LaunchOverlay.kt` | `motion.md` (Launch) | rebuild | |
+| Monthly recap | `ui/components/recap/MonthlyRecapOverlay.kt` | `content-recap-and-play-time.md` | rebuild | |
+
+## Library and games
+
+| View | Entry point | Rules in | Plan | State |
+|---|---|---|---|---|
+| Library (route `library`, landing, filter, Options) | `ui/screens/library/LibraryScreen.kt` | `content-library-and-collections.md` | rebuild | |
+| Library platform landing | `ui/screens/library/components/LibraryPlatformGrid.kt` | `content-library-and-collections.md` (Landing) | rebuild | |
+| Library games view, grid | `ui/screens/library/components/LibraryGameGrid.kt` | `content-library-and-collections.md` (Games view) | rebuild | |
+| Library games view, list | `ui/screens/library/LibraryGameList.kt` | `content-library-and-collections.md` (Games view) | rebuild | |
+| Collections (route `collections`) | `ui/screens/collections/CollectionsScreen.kt` | `content-library-and-collections.md` (Collections) | rebuild | |
+| Collection detail (route `collection/{collectionId}`) | `ui/screens/collections/CollectionDetailScreen.kt` | `content-library-and-collections.md` (Collections) | rebuild | |
+| Virtual browser (route `virtual/{type}`) | `ui/screens/collections/VirtualBrowserScreen.kt` | `content-library-and-collections.md` (Collections) | rebuild | |
+| Virtual category (route `virtual/{type}/{category}`) | `ui/screens/collections/VirtualCategoryScreen.kt` | `content-library-and-collections.md` (Collections) | rebuild | |
+| Search (route `search`) | `ui/screens/search/SearchScreen.kt` | `screens-standalone.md` (Game search) | rebuild | |
+| Downloads (route `downloads`) | `ui/screens/downloads/DownloadsScreen.kt` | `notices-icons-packs.md` (Downloads screen) | rebuild | |
+| Apps (route `apps`) | `ui/screens/apps/AppsScreen.kt` | `screens-resume-apps.md` (Apps) | rebuild | |
+| Resume (route `running`) | `ui/screens/running/RunningAppsScreen.kt` | `screens-resume-apps.md` (Resume) | rebuild | |
+| Letter jump overlay | `ui/components/LetterJumpOverlay.kt` | `content-library-and-collections.md` (jump list), `structure.md` (Jump list) | rebuild | |
+
+## Game Details
+
+| View | Entry point | Rules in | Plan | State |
+|---|---|---|---|---|
+| Game Details (route `game/{gameId}`) | `ui/screens/gamedetail/GameDetailScreen.kt` | `content-game-details.md` | rebuild | |
+| Options panel | `ui/screens/gamedetail/modals/MoreOptionsModal.kt` | `content-game-details.md` (Options panel), `containers-settings.md` | rebuild | |
+| Achievements list | `ui/screens/gamedetail/components/AchievementListOverlay.kt` | `content-game-details.md` (Achievements) | rebuild | |
+| Reviews list | `ui/screens/gamedetail/components/ReviewListOverlay.kt` | `content-game-details.md` (Sections) | rebuild | |
+| Review editor | `ui/screens/gamedetail/components/ReviewEditorOverlay.kt` | `content-game-details.md` (Sections) | rebuild | |
+| Document reader | `ui/screens/gamedetail/components/DocumentReaderOverlay.kt` | `content-game-details.md` (Documents and RomM notes) | rebuild | |
+| Screenshot viewer | `ui/screens/gamedetail/components/ScreenshotViewerOverlay.kt` | `content-game-details.md` (Sections) | rebuild | |
+
+## Settings sections
+
+One row per `SettingsSection` value (`ui/screens/settings/SettingsModels.kt:101`, 57 values), all hosted by `ui/screens/settings/SettingsScreen.kt` on the route `settings`. `content-settings.md` defines the frame and the standard rows only. A one-off layout inside a section is "not reviewed" by `coverage.md` and is designed during the build.
+
+| View | Entry point | Rules in | Plan | State |
+|---|---|---|---|---|
+| Settings frame and search | `ui/screens/settings/SettingsScreen.kt` | `content-settings.md`, `containers-settings.md` | rebuild | |
+| MAIN (top-level list) | `ui/screens/settings/sections/MainSettingsSection.kt` | `content-settings.md` (Frame: the opening list is dropped for the rail) | rebuild | |
+| ACCOUNTS | `ui/screens/settings/sections/AccountsSection.kt` | `content-settings.md` | rebuild | |
+| ROMM | `ui/screens/settings/sections/RomMSection.kt` | `content-settings.md` | rebuild | |
+| SAVES | `ui/screens/settings/sections/SavesSection.kt` | `content-settings.md` | rebuild | |
+| SYNC_SETTINGS | `ui/screens/settings/sections/SyncSettingsSection.kt` | `content-settings.md` | rebuild | |
+| STEAM_SETTINGS | `ui/screens/settings/sections/SteamSection.kt` | `content-settings.md`, `content-storage.md` (Steam & PC) | rebuild | |
+| JELLYFIN | `ui/screens/settings/sections/JellyfinSection.kt` | `content-settings.md` | rebuild | |
+| NAVIDROME | `ui/screens/settings/sections/NavidromeSection.kt` | `content-settings.md` | rebuild | |
+| NETWORK_BLUETOOTH | `ui/screens/settings/sections/NetworkSection.kt` | `content-settings.md` | rebuild | |
+| RETRO_ACHIEVEMENTS | `ui/screens/settings/sections/RASettingsSection.kt` | `content-settings.md` | rebuild | |
+| METADATA_PROVIDERS | `ui/screens/settings/sections/MetadataProvidersSection.kt` | `content-settings.md` | rebuild | |
+| MISSING_ROMS | `ui/screens/settings/sections/MissingRomsSection.kt` | `content-settings.md` | rebuild | |
+| STORAGE | `ui/screens/settings/sections/StorageSection.kt` | `content-storage.md` (Overview, Download settings) | rebuild | |
+| STORAGE_GAMES | `ui/screens/settings/sections/StorageGamesSection.kt` | `content-storage.md` (Games Storage) | rebuild | |
+| STORAGE_MEDIA | `ui/screens/settings/sections/StorageMediaSection.kt` | `content-storage.md` (Music Storage) | rebuild | |
+| STORAGE_PLATFORM_GAMES | `ui/screens/settings/sections/StoragePlatformGamesSection.kt` | `content-storage.md` (Platform games) | rebuild | |
+| STORAGE_CACHES | `ui/screens/settings/sections/StorageCachesSection.kt` | `content-storage.md` (Caches & System) | rebuild | |
+| PLAY_TIME | `ui/screens/settings/sections/PlayTimeSection.kt` | `content-recap-and-play-time.md` | rebuild | |
+| PLAY_TIME_PLATFORMS | `ui/screens/settings/sections/PlayTimeListSection.kt` | `content-recap-and-play-time.md` | rebuild | |
+| PLAY_TIME_DEVICES | `ui/screens/settings/sections/PlayTimeListSection.kt` | `content-recap-and-play-time.md` (Play Time devices) | rebuild | |
+| PLAY_TIME_GAMES | `ui/screens/settings/sections/PlayTimeListSection.kt` | `content-recap-and-play-time.md` (Play by Game) | rebuild | |
+| BIOS | `ui/screens/settings/sections/BiosSection.kt` | `content-settings.md` | rebuild | |
+| THEME | `ui/screens/settings/sections/ThemeSection.kt` | `content-settings.md`, `notices-icons-packs.md` (Customization and packs) | rebuild | |
+| AUDIO | `ui/screens/settings/sections/AudioSection.kt` | `content-settings.md` | rebuild | |
+| THEME_SOUNDS | `ui/screens/settings/sections/ThemeSoundsSection.kt` | `content-settings.md` | rebuild | |
+| THEME_MUSIC | `ui/screens/settings/sections/ThemeMusicSection.kt` | `content-settings.md` | rebuild | |
+| THEME_FONTS | `ui/screens/settings/sections/ThemeFontsSection.kt` | `content-settings.md` | rebuild | |
+| THEME_BACKDROP | `ui/screens/settings/sections/ThemeBackdropSection.kt` | `content-settings.md`, `motion.md` (Backdrop and orbs) | rebuild | |
+| INTERFACE | `ui/screens/settings/sections/InterfaceSection.kt` | `content-settings.md` | rebuild | |
+| BOX_ART | `ui/screens/settings/sections/BoxArtSection.kt` | `containers-settings.md` (Box Art, Cover crop) | rebuild | |
+| CONTROLLER_GRIP | `ui/screens/settings/sections/ControllerGripSection.kt` | `content-settings.md` | rebuild | |
+| HOME_SCREEN | `ui/screens/settings/sections/HomeScreenSection.kt` | `content-settings.md`, `structure.md` (Rules for every Home layout) | rebuild | |
+| PRESENTATION | `ui/screens/settings/sections/PresentationSection.kt` | `dual-screen.md` (Views that stay as shipped; loses the Journal choice) | restyle | |
+| LIBRARY_VIEW | `ui/screens/settings/sections/LibrarySection.kt` | `content-settings.md` | rebuild | |
+| DISPLAYS | `ui/screens/settings/sections/DisplaysSection.kt` | `content-settings.md` | rebuild | |
+| SCREENS (the Screen Layout map) | `ui/screens/settings/sections/ScreensSection.kt` | `dual-screen.md` (Views that stay as shipped) | restyle | |
+| LAUNCH_TARGETS | `ui/screens/settings/sections/LaunchTargetsSection.kt` | `content-settings.md` | rebuild | |
+| AMBIENT_LED | `ui/screens/settings/sections/AmbientLedSection.kt` | `content-settings.md` | rebuild | |
+| NAVIGATION | `ui/screens/settings/sections/NavigationSection.kt` | `content-settings.md`, `input.md` | rebuild | |
+| PLATFORMS | `ui/screens/settings/sections/EmulatorsSection.kt` | `content-settings.md` | rebuild | |
+| BUILTIN_EMULATOR | `ui/screens/settings/sections/BuiltinEmulatorSection.kt` | `content-settings.md` | rebuild | |
+| BUILTIN_VIDEO | `ui/screens/settings/sections/BuiltinVideoSection.kt` | `content-settings.md` | rebuild | |
+| BUILTIN_CONTROLS | `ui/screens/settings/sections/BuiltinControlsSection.kt` | `content-settings.md` | rebuild | |
+| BUILTIN_SAVES | `ui/screens/settings/sections/BuiltinSavesSection.kt` | `content-settings.md` | rebuild | |
+| SHADER_STACK (Custom Shaders) | `ui/screens/settings/sections/ShaderStackSection.kt` | `content-custom-shaders.md` | rebuild | |
+| FRAME_PICKER | `ui/screens/settings/sections/FrameSection.kt` | `content-settings.md` | rebuild | |
+| CORE_MANAGEMENT | `ui/screens/settings/sections/CoreManagementSection.kt` | `content-settings.md` | rebuild | |
+| CORE_OPTIONS | `ui/screens/settings/sections/CoreOptionsSection.kt` | `content-settings.md` | rebuild | |
+| PLATFORM_DETAIL | `ui/screens/settings/sections/PlatformDetailSection.kt` | `content-settings.md` | rebuild | |
+| EMULATOR_OPTIONS | `ui/screens/settings/sections/EmulatorOptionsSection.kt` | `content-settings.md` | rebuild | |
+| SOCIAL | `ui/screens/settings/sections/SocialSection.kt` | `content-settings.md` | rebuild | |
+| PERMISSIONS | `ui/screens/settings/sections/PermissionsSection.kt` | `content-settings.md` | rebuild | |
+| DRIVERS | `ui/screens/settings/sections/DriversSection.kt` | `content-settings.md` | rebuild | |
+| PERFORMANCE_PROFILES | `ui/screens/settings/sections/PerformanceProfilesSection.kt` | `content-settings.md` | rebuild | |
+| PERFORMANCE_PROFILE_EDITOR | `ui/screens/settings/sections/PerformanceProfilesSection.kt` | `content-settings.md` | rebuild | |
+| MANAGED_INSTALLERS | `ui/screens/settings/sections/ManagedInstallersSection.kt` | `content-settings.md` | rebuild | |
+| ABOUT | `ui/screens/settings/sections/AboutSection.kt` | `content-settings.md` | rebuild | |
+| BGM playlist manager (opened from Settings, no route) | `ui/screens/settings/BgmPlaylistManagerScreen.kt` | none | not reviewed | |
+| Music browser (opened from Settings, no route) | `ui/screens/musicbrowser/MusicBrowserScreen.kt` | none | not reviewed | |
+| Touch layout editor, Settings modal | `ui/screens/touchlayout/TouchLayoutEditorModal.kt` | `screens-standalone.md` (Touch layout editor) | restyle | |
+
+## Saves and sync
+
+| View | Entry point | Rules in | Plan | State |
+|---|---|---|---|---|
+| Save sync (route `save_sync`) | `ui/screens/savesync/SaveSyncScreen.kt` | `content-saves-and-sync.md` (Overview of saves across all games) | rebuild | |
+| Library sync (route `sync_monitor`) | `ui/screens/syncmonitor/SyncMonitorScreen.kt` | `content-saves-and-sync.md` (Library sync screen) | rebuild | |
+| Building your Library (route `building_library`) | `ui/screens/buildinglibrary/BuildingLibraryScreen.kt` | `content-saves-and-sync.md` (Building your Library) | restyle | |
+| Save timeline (route `save_timeline/{gameId}`) | `ui/screens/savetimeline/SaveTimelineScreen.kt` | `screens-standalone.md` (Save timeline), `content-saves-and-sync.md` (Save history) | delete (replaced by the saves drawer) | |
+| Save management, saves and states | `ui/common/savechannel/SaveChannelModal.kt` | `content-saves-and-sync.md` (Save history, Save pictures) | rebuild | |
+| Save conflict at launch | `ui/components/SaveConflictModal.kt` (state in `ui/conflict/SaveConflictPrompts.kt`) | `content-saves-and-sync.md` (Save conflicts) | rebuild | |
+| Background sync conflict | `ui/components/BackgroundSyncConflictDialog.kt` | `content-saves-and-sync.md` (Save conflicts) | rebuild | |
+| Sync progress overlay | `ui/components/SyncOverlay.kt` | none | not reviewed | |
+| State screenshot viewer | `ui/common/StateScreenshotViewer.kt` | none | not reviewed | |
+
+## Social
+
+| View | Entry point | Rules in | Plan | State |
+|---|---|---|---|---|
+| Social, Feed tab (route `social`) | `ui/screens/social/SocialScreen.kt` | `content-social.md` (Tabs and header, Feed) | rebuild | |
+| Social, Friends tab | `ui/screens/social/FriendsTabContent.kt` | `content-social.md` (Friends) | rebuild | |
+| Social, Alerts tab | `ui/screens/social/NotificationsTabContent.kt` | `content-social.md` (Alerts) | rebuild | |
+| Social, Profile tab | `ui/screens/social/ProfileTabContent.kt` | `content-social.md` (Profile) | rebuild | |
+| User profile (route `social/profile/{userId}`) | `ui/screens/social/UserProfileScreen.kt` | `content-social.md` (Profile) | rebuild | |
+| Social event detail (route `social/event/{eventId}`) | `ui/screens/social/FeedEventDetailScreen.kt` | `content-social.md` (Post page), `screens-standalone.md` (Social event detail) | rebuild | |
+| Create Post (route `post_editor`) | `ui/screens/social/PostEditorScreen.kt` | `content-social.md` (Create Post) | rebuild | |
+| Doodle editor (routes `doodle` and `doodle/avatar`) | `ui/screens/doodle/DoodleScreen.kt` | `content-social.md` (Doodle editor) | rebuild | |
+| QuayPass Check-In (route `quaypass`) | `ui/screens/quaypass/QuayPassCheckInScreen.kt` | `screens-standalone.md` (QuayPass Check-In) | rebuild | |
+
+## Music and media
+
+| View | Entry point | Rules in | Plan | State |
+|---|---|---|---|---|
+| Music (route `music`) | `ui/screens/music/MusicScreen.kt` | `screens-music.md` (Music screen, Search on the Music screen) | rebuild | |
+| Music contents (soundtrack and artist pages) | `ui/screens/music/MusicContentsView.kt` | `screens-music.md` (Soundtrack and artist pages) | rebuild | |
+| Music stats (route `music_stats`) | `ui/screens/musicstats/MusicStatsScreen.kt` | `screens-music.md` (Music stats) | restyle | |
+| Now Playing (route `now_playing`) | `ui/screens/nowplaying/NowPlayingScreen.kt` | `coverage.md` (the music player is not redesigned) | restyle | |
+| Resume player card | `ui/components/resumeplayer/ResumePlayerCard.kt` | `screens-resume-apps.md` (Resume player card), `coverage.md` | restyle | |
+| Media library and Shows (route `media_library`) | `ui/screens/media/MediaLibraryScreen.kt` | `screens-media.md` (Media library) | rebuild | |
+| Media detail (route `media_item/{itemId}`) | `ui/screens/media/MediaDetailScreen.kt` | `screens-media.md` (Media detail page, Episodes and downloads) | rebuild | |
+| Video player | `ui/screens/player/PlayerScreen.kt` (host `ui/screens/player/PlayerActivity.kt`) | `screens-media.md` (Video player) | restyle | |
+
+## Overlays and menus
+
+| View | Entry point | Rules in | Plan | State |
+|---|---|---|---|---|
+| Navigation drawer | `ui/components/MainDrawer.kt` | `structure.md` (Nav drawer), `motion.md` (Navigation drawer) | rebuild | |
+| Floating nav bar | `ui/components/FloatingNavBar.kt` | none | not reviewed | |
+| L3 menu (quick menu) shell and tab strip | `ui/quickmenu/QuickMenuOverlay.kt` | `content-in-game-and-l3-menus.md` (L3 menu) | rebuild | |
+| L3 menu, Search tab | `ui/quickmenu/components/QuickMenuSearchContent.kt` | `screens-standalone.md` (Game search), `content-in-game-and-l3-menus.md` | rebuild | |
+| L3 menu, Random tab | `ui/quickmenu/components/QuickMenuRandomContent.kt` | `content-in-game-and-l3-menus.md` (L3 menu) | rebuild | |
+| L3 menu, list tabs (Most played, Top unplayed, Recent, Favorites) | `ui/quickmenu/components/QuickMenuLists.kt` | `content-in-game-and-l3-menus.md` (L3 menu) | rebuild | |
+| Quick panel shell and Quick page | `ui/components/QuickSettingsPanel.kt` (over-app host `ui/quickpanel/QuickPanelOverlay.kt`) | `content-settings.md` (Quick panel), `containers-settings.md` (System overlays) | rebuild | |
+| Quick panel, Friends page | `ui/components/friends/QuickSettingsFriendsPage.kt` | `content-settings.md` (Quick panel) | rebuild | |
+| Quick panel, Activity page | `ui/components/QuickActivityRows.kt` | `content-settings.md` (Quick panel) | rebuild | |
+| Quick panel, Performance page | `ui/components/QuickSettingsPanel.kt` | `content-settings.md` (Quick panel) | rebuild | |
+| Quick panel, Connections page | `ui/components/connections/QuickSettingsConnectionsPage.kt` | `content-settings.md` (Quick panel) | rebuild | |
+| Quick panel, Music page | `ui/components/musicplayer/QuickSettingsMusicPage.kt` | `screens-music.md` (Music tab of the R3 menu, Add Tracks view); its player part stays as shipped | rebuild | |
+| Quick panel, Power page | `ui/components/QuickPowerRows.kt` | `content-settings.md` (Quick panel) | rebuild | |
+| Game Options menu (Library, L3 menu) | `ui/components/GameActionsMenu.kt` | `content-general.md` (Game buttons, Actions in a detail), `containers-settings.md` | rebuild | |
+| App launch menu | `ui/components/AppLaunchMenu.kt` | none | not reviewed | |
+| Running game menu and close prompt | `ui/screens/running/RunningGameMenu.kt` | `screens-resume-apps.md` (Resume) | rebuild | |
+| Resume overlay over a game | `ui/screens/running/ResumeOverlay.kt` | `screens-resume-apps.md` (Resume), `containers-settings.md` (System overlays) | rebuild | |
+| Notice band | `ui/notification/NoticeBand.kt` (host `ui/notification/NotificationHost.kt`) | `notices-icons-packs.md` (The band) | rebuild | |
+| Notice over another app | `ui/notification/OverAppNoticeWindow.kt` | `notices-icons-packs.md` (The band) | rebuild | |
+| Screen set prompt | `ui/notification/ScreenSetPrompt.kt` | none | not reviewed | |
+| QuayPass arrival notification | `ui/screens/quaypass/QuayPassArrivalNotification.kt` | none | not reviewed | |
+| Controller keyboard | `ui/components/keyboard/ControllerKeyboardSheet.kt` | `input.md` (On-screen keyboard) | rebuild | |
+| Screen dimmer | `ui/components/ScreenDimmerOverlay.kt` | none | not reviewed | |
+
+## Modals
+
+`coverage.md` lists "Modals, across screens" as not reviewed. `motion.md` (Modals, Danger actions) and `containers-settings.md` (Tiers) give the shared look and container, so a row is "not reviewed" unless a screen file has rules for that modal. Only the first sixteen rows are built on `primitives/ModalScaffold.kt` or `primitives/ConfirmModal.kt` today. The rest use the older `ui/components/Modal.kt` or their own surface.
+
+| View | Entry point | Rules in | Plan | State |
+|---|---|---|---|---|
+| Confirm modal (primitive and its host) | `ui/primitives/ConfirmModal.kt` | `content-general.md` (Confirming a destructive action), `motion.md` (Modals, Danger actions) | rebuild | |
+| Modal scaffold (primitive) | `ui/primitives/ModalScaffold.kt` | `motion.md` (Modals, Overlay glass) | rebuild | |
+| Permission needs sheet | `ui/components/permissions/PermissionNeedsSheet.kt` | none | not reviewed | |
+| Update prompt | `ui/components/update/UpdatePromptOverlay.kt` | none | not reviewed | |
+| Media detail Options | `ui/screens/media/modals/MediaDetailMenuModal.kt` | `screens-media.md` (Media detail page) | rebuild | |
+| Media download and episode picker | `ui/screens/media/modals/MediaDownloadModal.kt` | `screens-media.md` (Episodes and downloads) | rebuild | |
+| Media resume prompt | `ui/screens/media/modals/MediaResumeModal.kt` | none | not reviewed | |
+| Music Options, filter and playlist dialogs | `ui/screens/music/MusicModals.kt` | `screens-music.md` | rebuild | |
+| Music stats modal | `ui/screens/musicstats/MusicStatsScreen.kt` | `screens-music.md` (Music stats) | restyle | |
+| Now Playing modal | `ui/screens/nowplaying/NowPlayingScreen.kt` | `coverage.md` (player not redesigned) | restyle | |
+| About tools overlays | `ui/screens/settings/components/AboutToolsOverlays.kt` | none | not reviewed | |
+| Release changelog | `ui/screens/settings/components/ReleaseChangelogModal.kt` | none | not reviewed | |
+| Licenses | `ui/screens/settings/dialogs/LicensesDialog.kt` | none | not reviewed | |
+| Root script | `ui/screens/settings/dialogs/RootScriptDialog.kt` | none | not reviewed | |
+| BIOS modals | `ui/screens/settings/sections/BiosSection.kt` | none | not reviewed | |
+| Stream launch dialog | `ui/screens/stream/StreamLaunchHost.kt` | `screens-standalone.md` (Streaming) | restyle | |
+| Enum picker (an enum's full list) | `ui/components/EnumPickerModal.kt` | `input.md` (Enums), `containers-settings.md` (Tiers) | rebuild | |
+| Direction ring | `ui/components/DirectionRingModal.kt` | none | not reviewed | |
+| Text entry | `ui/components/TextEntryModal.kt` | `containers-settings.md` (text entry is a takeover), `input.md` (On-screen keyboard) | rebuild | |
+| Quick options list | `ui/components/QuickOptionsModal.kt` | none | not reviewed | |
+| Add to collection | `ui/components/AddToCollectionModal.kt` | none | not reviewed | |
+| Changelog on Home | `ui/components/ChangelogModal.kt` | none | not reviewed | |
+| Core crash | `ui/components/CoreCrashModal.kt` | none | not reviewed | |
+| Disc picker | `ui/components/DiscPickerModal.kt` | none | not reviewed | |
+| Memory card picker | `ui/components/MemcardPickerModal.kt` | none | not reviewed | |
+| Netplay invite | `ui/components/NetplayInviteModal.kt` | none | not reviewed | |
+| Netplay join | `ui/components/NetplayJoinModal.kt` | none | not reviewed | |
+| Steam launcher link | `ui/components/SteamLauncherLinkModal.kt` | none | not reviewed | |
+| Wi-Fi join | `ui/components/connections/WifiJoinModal.kt` | none | not reviewed | |
+| Add friend | `ui/components/friends/AddFriendModal.kt` | none | not reviewed | |
+| Friend code | `ui/components/friends/FriendCodeModal.kt` | none | not reviewed | |
+| Friend options | `ui/components/friends/FriendOptionsModal.kt` | none | not reviewed | |
+| Quick panel friends modals | `ui/components/friends/QuickFriendsModals.kt` | none | not reviewed | |
+| Quick panel power modals | `ui/components/power/QuickPowerModals.kt` | none | not reviewed | |
+| Quick panel tuning modals | `ui/components/tuning/QuickTuningModals.kt` | none | not reviewed | |
+| Playlist modals | `ui/components/music/PlaylistModals.kt` | none | not reviewed | |
+| Playlist picker | `ui/components/music/PlaylistPicker.kt` | none | not reviewed | |
+| Collection options | `ui/screens/collections/dialogs/CollectionOptionsModal.kt` | none | not reviewed | |
+| Collection name entry | `ui/screens/collections/dialogs/CollectionNameDialog.kt` | none | not reviewed | |
+| Create collection | `ui/screens/collections/dialogs/CreateCollectionDialog.kt` | none | not reviewed | |
+| Edit collection | `ui/screens/collections/dialogs/EditCollectionDialog.kt` | none | not reviewed | |
+| Delete collection | `ui/screens/collections/dialogs/DeleteCollectionDialog.kt` | `content-general.md` (Confirming a destructive action) | rebuild | |
+| Remove game from collection | `ui/screens/collections/dialogs/RemoveGameDialog.kt` | `content-general.md` (Confirming a destructive action) | rebuild | |
+| Sibling choice | `ui/screens/common/SiblingChoiceModal.kt` | none | not reviewed | |
+| Client certificate password | `ui/screens/common/ClientCertPasswordModal.kt` | none | not reviewed | |
+| Doodle modals | `ui/screens/doodle/DoodleScreen.kt` | `content-social.md` (Doodle editor) | rebuild | |
+| Feed options | `ui/screens/social/FeedOptionsModal.kt` | `content-social.md` (Feed) | rebuild | |
+| Post editor modals | `ui/screens/social/PostEditorScreen.kt` | `content-social.md` (Create Post) | rebuild | |
+| Social avatar options | `ui/screens/social/SocialScreen.kt` | `content-social.md` (Profile) | rebuild | |
+| QuayPass greeting edit | `ui/screens/quaypass/GreetingEditModal.kt` | `screens-standalone.md` (QuayPass Check-In) | rebuild | |
+| Game: artwork picker | `ui/screens/gamedetail/modals/ArtPickerModal.kt` | `containers-settings.md` (Tiers: a drawer) | rebuild | |
+| Game: core picker | `ui/screens/gamedetail/modals/CorePickerModal.kt` | none | not reviewed | |
+| Game: emulator picker | `ui/screens/gamedetail/modals/EmulatorPickerModal.kt` | none | not reviewed | |
+| Game: extraction failed | `ui/screens/gamedetail/modals/ExtractionFailedModal.kt` | none | not reviewed | |
+| Game: file picker | `ui/screens/gamedetail/modals/FilePickerModal.kt` | none | not reviewed | |
+| Game: metadata match | `ui/screens/gamedetail/modals/MetadataMatchModal.kt` | none | not reviewed | |
+| Game: missing disc | `ui/screens/gamedetail/modals/MissingDiscModal.kt` | none | not reviewed | |
+| Game: per-game settings | `ui/screens/gamedetail/modals/PerGameSettingsModal.kt` | none | not reviewed | |
+| Game: permission required | `ui/screens/gamedetail/modals/PermissionRequiredModal.kt` | none | not reviewed | |
+| Game: play options | `ui/screens/gamedetail/modals/PlayOptionsModal.kt` | none | not reviewed | |
+| Game: rating picker | `ui/screens/gamedetail/modals/RatingPickerModal.kt` | none | not reviewed | |
+| Game: ratings and status | `ui/screens/gamedetail/modals/RatingsStatusModal.kt` | none | not reviewed | |
+| Game: rename save channel | `ui/screens/gamedetail/modals/RenameChannelModal.kt` | none | not reviewed | |
+| Game: speedrun splits | `ui/screens/gamedetail/modals/SpeedrunSplitsModal.kt` | none | not reviewed | |
+| Game: status picker | `ui/screens/gamedetail/modals/StatusPickerModal.kt` | none | not reviewed | |
+| Game: Steam backups | `ui/screens/gamedetail/modals/SteamBackupsModal.kt` | none | not reviewed | |
+| Game: Steam launcher picker | `ui/screens/gamedetail/modals/SteamLauncherPickerModal.kt` | none | not reviewed | |
+| Game: variant picker | `ui/screens/gamedetail/modals/VariantPickerModal.kt` | none | not reviewed | |
+| Settings: app picker | `ui/screens/settings/components/AppPickerModal.kt` | none | not reviewed | |
+| Settings: client certificate | `ui/screens/settings/components/ClientCertificateUi.kt` | none | not reviewed | |
+| Settings: controller order | `ui/screens/settings/components/ControllerOrderModal.kt` | none | not reviewed | |
+| Settings: driver version picker | `ui/screens/settings/components/DriverVersionPickerModal.kt` | none | not reviewed | |
+| Settings: emulator picker | `ui/screens/settings/components/EmulatorPickerPopup.kt` | none | not reviewed | |
+| Settings: GameNative folders | `ui/screens/settings/components/GameNativeFoldersModal.kt` | none | not reviewed | |
+| Settings: grip controller | `ui/screens/settings/components/GripControllerModal.kt` | none | not reviewed | |
+| Settings: grip settings | `ui/screens/settings/components/GripSettingsModal.kt` | none | not reviewed | |
+| Settings: hard reset | `ui/screens/settings/components/HardResetModal.kt` | `content-general.md` (Confirming a destructive action) | rebuild | |
+| Settings: hotkeys | `ui/screens/settings/components/HotkeysModal.kt` | none | not reviewed | |
+| Settings: input mapping | `ui/screens/settings/components/InputMappingModal.kt` | none | not reviewed | |
+| Settings: launch arguments | `ui/screens/settings/components/LaunchArgsModal.kt` | none | not reviewed | |
+| Settings: nav ring | `ui/screens/settings/components/NavRingPopup.kt` | none | not reviewed | |
+| Settings: platform filters | `ui/screens/settings/components/PlatformFiltersModal.kt` | none | not reviewed | |
+| Settings: platform settings | `ui/screens/settings/components/PlatformSettingsModal.kt` | none | not reviewed | |
+| Settings: region picker | `ui/screens/settings/components/RegionPickerPopup.kt` | none | not reviewed | |
+| Settings: save path | `ui/screens/settings/components/SavePathModal.kt` | none | not reviewed | |
+| Settings: shader picker | `ui/screens/settings/components/ShaderPickerModal.kt` | `content-custom-shaders.md` (Adding, moving and removing) | rebuild | |
+| Settings: shortcut capture | `ui/screens/settings/components/ShortcutCaptureModal.kt` | none | not reviewed | |
+| Settings: sound picker | `ui/screens/settings/components/SoundPickerPopup.kt` | none | not reviewed | |
+| Settings: sync filters | `ui/screens/settings/components/SyncFiltersModal.kt` | none | not reviewed | |
+| Settings: system combo capture | `ui/screens/settings/components/SystemComboCaptureModal.kt` | none | not reviewed | |
+| Settings: variant picker | `ui/screens/settings/components/VariantPickerModal.kt` | none | not reviewed | |
+| Settings: IGDB credentials | `ui/screens/settings/sections/IgdbCredentialModal.kt` | none | not reviewed | |
+| Settings: RA web API key | `ui/screens/settings/sections/RAWebApiKeyModal.kt` | none | not reviewed | |
+| Settings: scan for games | `ui/screens/settings/sections/ScanForGamesModal.kt` | none | not reviewed | |
+| Settings: storage confirm prompts | `ui/screens/settings/sections/StorageSection.kt` | `content-storage.md` (Confirm prompts) | rebuild | |
+
+## In game
+
+Hosted by `libretro/LibretroActivity.kt` (`InGameOverlay`) unless a host is named.
+
+| View | Entry point | Rules in | Plan | State |
+|---|---|---|---|---|
+| In-game menu | `libretro/ui/InGameMenu.kt` | `content-in-game-and-l3-menus.md` (In-game menu) | rebuild | |
+| In-game settings (Video, Controls, Core options) | `libretro/ui/InGameSettingsScreen.kt` | `content-in-game-and-l3-menus.md`, `content-settings.md` (Row set) | rebuild | |
+| In-game shader chain | `libretro/ui/InGameShaderChainScreen.kt` | `content-custom-shaders.md` | rebuild | |
+| In-game frame picker | `libretro/ui/InGameFrameScreen.kt` | none | not reviewed | |
+| In-game state manager | `libretro/ui/InGameStateManager.kt` | none | not reviewed | |
+| In-game achievements | `libretro/ui/InGameAchievements.kt` | none | not reviewed | |
+| In-game documents (manual and guide reader) | `libretro/ui/InGameDocuments.kt` (state holder; the composable that draws it is not traced) | none | not reviewed | |
+| In-game netplay section | `libretro/ui/InGameNetplaySection.kt` | none | not reviewed | |
+| Disc menu | `libretro/ui/InGameMenu.kt` (`DiscMenu`) | none | not reviewed | |
+| Cheats (Cheats and Discover tabs, dialogs) | `libretro/ui/cheats/CheatsScreen.kt` | none | not reviewed | |
+| Quick load history strip | `libretro/ui/QuickLoadHistoryStrip.kt` | `content-in-game-and-l3-menus.md` (Quick load keeps its history button) | rebuild | |
+| Netplay overlays, prompts and pickers | `libretro/ui/NetplayOverlays.kt` | none | not reviewed | |
+| Speedrun panel | `libretro/ui/SpeedrunPanel.kt` | none | not reviewed | |
+| Auto restore prompt | `libretro/ui/AutoRestorePrompt.kt` | none | not reviewed | |
+| Game arrival | `libretro/ui/GameArrival.kt` | `motion.md` (Launch) | rebuild | |
+| RetroAchievements connection status | `libretro/ui/RAConnectionStatus.kt` | none | not reviewed | |
+| Save written indicator | `libretro/ui/SaveWrittenIndicator.kt` | `notices-icons-packs.md` (Save status) | rebuild | |
+| In-game status HUD | `ui/components/InGameStatusHud.kt` | none | not reviewed | |
+| In-game notices, achievement notices | `ui/notification/InGameNoticeHost.kt` | `notices-icons-packs.md` (RetroAchievements notices) | rebuild | |
+| On-screen touch controls | `libretro/touch/OnScreenControls.kt` | none | not reviewed | |
+| Touch layout editor, in game | `libretro/touch/TouchLayoutEditor.kt` | `screens-standalone.md` (Touch layout editor) | restyle | |
+| Launch cover over an external emulator | `ui/notification/LaunchCoverWindow.kt` | none | not reviewed | |
+| Stream controls card | `ui/screens/stream/StreamPlayerOverlay.kt` (host `ui/screens/stream/StreamPlayerActivity.kt`) | `screens-standalone.md` (Streaming) | restyle | |
+
+## Dual-screen
+
+The presentation surface is `ui/dualscreen/PresentationSlotContent.kt`, hosted by `ArgosyActivity.kt`, `hardware/SecondaryHomeActivity.kt` and `hardware/AppScreenActivity.kt`. Each row below is one `PresentationSlot` case or a dual-screen-only view.
+
+| View | Entry point | Rules in | Plan | State |
+|---|---|---|---|---|
+| Presentation frame, hints edge and fallback | `ui/dualscreen/PresentationSlotContent.kt` | `dual-screen.md` (Showcase: hints on the presentation edge) | rebuild | |
+| Game showcase (Cinematic, Logo Only) | `ui/dualscreen/GameShowcase.kt` (host `ui/dualscreen/CompanionDetailScreen.kt`) | `dual-screen.md` (Showcase) | rebuild | |
+| Game showcase, Journal layout | `ui/dualscreen/GameShowcase.kt` | `dual-screen.md` (Showcase: DROPPED) | delete | |
+| Platform showcase and cover collage | `ui/dualscreen/PlatformShowcase.kt` | `dual-screen.md` (What ships today; no ruling of its own) | restyle | |
+| Home layout preview slot | `ui/components/HomeLayoutPreview.kt` | none | not reviewed | |
+| Setup slot | `ui/screens/setup/components/SetupCompanion.kt` | `dual-screen.md` (listed as shipped) | restyle | |
+| Play Time slots (PlayTime, PlayTimeline, PlayShare, Breakdown) | `ui/dualscreen/PresentationSlotContent.kt` | `dual-screen.md` (listed as shipped) | restyle | |
+| Storage slot (Breakdown) | `ui/dualscreen/PresentationSlotContent.kt` (`BreakdownSlot`) | `dual-screen.md` (listed as shipped) | restyle | |
+| Saves slot | `ui/dualscreen/SaveGameSlot.kt` | `dual-screen.md` (listed as shipped) | restyle | |
+| Media playback slot | `ui/dualscreen/media/CompanionMediaPanel.kt` | none | not reviewed | |
+| Search slot | `ui/screens/search/SearchPresentation.kt` | `dual-screen.md` (listed as shipped) | restyle | |
+| Library cover wall slot | `ui/screens/buildinglibrary/BuildingLibraryScreen.kt` (`LibraryCoverWall`) | none | not reviewed | |
+| Quick menu slot | `ui/quickmenu/QuickMenuPresentation.kt` | `dual-screen.md` (listed as shipped) | restyle | |
+| Now Playing stage slot | `ui/screens/nowplaying/NowPlayingStage.kt` | `dual-screen.md` (listed as shipped) | restyle | |
+| Music showcase slot | `ui/screens/music/MusicShowcase.kt` | `dual-screen.md` (listed as shipped) | restyle | |
+| Navigation menu on the presentation screen | `ui/components/MainDrawerPresentation.kt` | `dual-screen.md` (Views that stay as shipped) | restyle | |
+| App dock | `ui/components/LauncherDock.kt` | `dual-screen.md` (Views that stay as shipped) | restyle | |
+| Grid editor chrome on the other screen | `ui/dualscreen/GridEditorPresentation.kt` | `dual-screen.md` (Grid editor on two screens) | rebuild | |
+| In-game dashboard | `ui/dualscreen/dashboard/InGameDashboard.kt` | `dual-screen.md` (In-game dashboard) | rebuild | |
+| Two-screen game's second screen | `libretro/SecondScreenPresentation.kt` | `dual-screen.md` (Views that stay as shipped) | restyle | |
+| Display badge overlay | `hardware/DisplayBadgeOverlay.kt` | none | not reviewed | |
+
+## Setup and system
+
+| View | Entry point | Rules in | Plan | State |
+|---|---|---|---|---|
+| Setup and first run (route `first_run`) | `ui/screens/setup/SetupScreen.kt` | `screens-standalone.md` (Setup) | restyle | |
+| File browser | `ui/filebrowser/FileBrowserScreen.kt` | none | not reviewed | |
+| Status bar items | `ui/components/SystemStatusBar.kt` | none | not reviewed | |
+
+## Other
+
+| View | Entry point | Rules in | Plan | State |
+|---|---|---|---|---|
+| Manage Pins (route `manage_pins`, no caller) | `ui/screens/settings/ManagePinsScreen.kt` | `screens-standalone.md` (Manage Pins: DROPPED) | delete | |
+
+## Not found in code
+
+- The Add Tracks view of the quick panel's music tab. No composable carries that name. `ui/components/musicplayer/QuickSettingsMusicPage.kt` is the tab, and `ui/screens/musicbrowser/MusicBrowserScreen.kt` is a track browser that opens only from Settings.
+- The Storage presentation view as its own composable. The only candidate is the generic `Breakdown` slot in `ui/dualscreen/PresentationSlotContent.kt`.
+- The composer scraper. `coverage.md` says it is a background service, not a screen, and it has no view.
+- A "Steam & PC" storage screen. `content-storage.md` has that section and `SettingsSection` has no storage value for it. `STEAM_SETTINGS` is the nearest.
+- A Library sync or Save sync entry in the quick panel. `structure.md` proposes moving that state there. Today both are routes.

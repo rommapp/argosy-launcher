@@ -29,7 +29,6 @@ import com.nendo.argosy.ui.components.PlatformIconAssets
 import com.nendo.argosy.ui.components.SegmentedMeterBar
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 
 /**
@@ -82,9 +81,8 @@ fun PlayShareBand(
 @Composable
 private fun ShareLegendRow(segment: ShareSegment) {
     val theme = LocalArgosyTheme.current
-    val s = LocalUiScale.current.scale
     val context = LocalContext.current
-    val swatch = (ComponentDefaults.PlayTimeChart.legendSwatch * s).dp
+    val swatch = ComponentDefaults.PlayTimeChart.legendSwatch.dp
     val glyph = segment.platformSlug?.let { slug ->
         remember(slug) { PlatformIconAssets.resolveAssetUri(context, slug) }
     }
@@ -130,7 +128,7 @@ private fun ShareLegendRow(segment: ShareSegment) {
             color = theme.textDim,
             maxLines = 1,
             textAlign = TextAlign.End,
-            modifier = Modifier.width((ComponentDefaults.PlayTimeChart.legendShareWidth * s).dp)
+            modifier = Modifier.width(ComponentDefaults.PlayTimeChart.legendShareWidth.dp)
         )
     }
 }

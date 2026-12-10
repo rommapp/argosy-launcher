@@ -18,10 +18,6 @@ data class KeyboardSizing(
     val gapDp: Float
 )
 
-/**
- * Sheet geometry for a window, in unscaled dp. ControllerKeyboardSheet passes the window's dp
- * divided by LocalUiScale and multiplies every result by the same scale.
- */
 fun keyboardSizing(windowWidthDp: Float, windowHeightDp: Float, forceFull: Boolean): KeyboardSizing {
     val tokens = ComponentDefaults.ControllerKeyboard
     val rows = tokens.sizingRowCount

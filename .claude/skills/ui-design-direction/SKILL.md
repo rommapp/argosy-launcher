@@ -32,7 +32,9 @@ under `code-quality` and `menu-patterns`, then `ui-ux-testing`.
    here.
 4. **Touch and gamepad on every control.** Use `clickableNoFocus` with an
    `InputHandler` and a ViewModel-owned focus index, never plain `clickable`.
-5. **UI scale is real.** Spacing and type read `LocalUiScale`.
+5. **UI scale is real.** The whole canvas is scaled once at the root
+   (`ProvideCanvasScale`), so a dp is a canvas unit. Never scale a value at
+   the use site.
 
 ## Argosy's materials
 

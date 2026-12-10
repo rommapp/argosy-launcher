@@ -2,6 +2,7 @@ package com.nendo.argosy.ui.theme
 
 import com.nendo.argosy.core.input.ConnectedControllerTracker
 import com.nendo.argosy.data.preferences.ThemeMode
+import com.nendo.argosy.data.preferences.UiScaleStep
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.hardware.AmbientLedManager
@@ -46,7 +47,7 @@ class ThemeViewModelSeedTest {
 
     @Test
     fun `the first theme state is the stored one when preferences are already read`() {
-        val stored = UserPreferences(themeMode = ThemeMode.DARK, uiScale = 120)
+        val stored = UserPreferences(themeMode = ThemeMode.DARK, uiScaleStep = UiScaleStep.LARGE)
 
         assertEquals(stored.toThemeState(), viewModel(stored).themeState.value)
     }

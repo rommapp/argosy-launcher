@@ -40,7 +40,6 @@ import com.nendo.argosy.ui.screens.setup.components.SetupErrorLine
 import com.nendo.argosy.ui.screens.setup.components.SetupFieldRow
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
@@ -138,7 +137,7 @@ private fun AddressView(state: SetupUiState, viewModel: SetupViewModel) {
 private fun ApproveView(state: SetupUiState) {
     val theme = LocalArgosyTheme.current
     val signIn = state.signIn
-    val qrSize = (ComponentDefaults.Setup.qrSizeDp * LocalUiScale.current.scale).dp
+    val qrSize = ComponentDefaults.Setup.qrSizeDp.dp
     val qrDescription = stringResource(R.string.setup_library_approve_qr_desc)
     Row(
         horizontalArrangement = Arrangement.spacedBy(Dimens.spacingLg),

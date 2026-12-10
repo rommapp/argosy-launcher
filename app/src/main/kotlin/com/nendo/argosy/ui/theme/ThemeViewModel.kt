@@ -24,6 +24,7 @@ import androidx.compose.ui.text.font.FontFamily
 import com.nendo.argosy.data.preferences.FontSlot
 import com.nendo.argosy.data.preferences.SurfaceMaterial
 import com.nendo.argosy.data.preferences.ThemeMode
+import com.nendo.argosy.data.preferences.UiScaleStep
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.hardware.AmbientLedContext
@@ -76,7 +77,7 @@ data class ThemeState(
     val platformIndicatorContent: PlatformIndicatorContent = PlatformIndicatorContent.NAME,
     val useAccentColorFooter: Boolean = false,
     val compactFooter: Boolean = false,
-    val uiScale: Int = 100,
+    val uiScaleStep: UiScaleStep = UiScaleStep.DEFAULT,
     val reduceAnimations: Boolean = false,
     val gripReserveMode: GripReserveMode = GripReserveMode.OFF,
     val gripReservePercent: Int = GRIP_RESERVE_DEFAULT_PERCENT,
@@ -180,12 +181,6 @@ class ThemeViewModel @Inject constructor(
             preferencesRepository.setCustomColors(primary, secondary, tertiary)
         }
     }
-
-    fun setUiScale(scale: Int) {
-        viewModelScope.launch {
-            preferencesRepository.setUiScale(scale)
-        }
-    }
 }
 
 /**
@@ -235,7 +230,7 @@ fun UserPreferences.toThemeState(): ThemeState = ThemeState(
     platformIndicatorContent = platformIndicatorContent,
     useAccentColorFooter = useAccentColorFooter,
     compactFooter = compactFooter,
-    uiScale = uiScale,
+    uiScaleStep = uiScaleStep,
     reduceAnimations = reduceAnimations,
     gripReserveMode = gripReserveMode,
     gripReservePercent = gripReservePercent,

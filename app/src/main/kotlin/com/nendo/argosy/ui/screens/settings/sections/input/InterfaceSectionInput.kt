@@ -57,7 +57,7 @@ internal class InterfaceSectionInput(
         val layoutState = layoutState()
         when (interfaceItemAtFocusIndex(state.focusedIndex, layoutState)) {
             InterfaceItem.Language -> { viewModel.cycleAppLanguage(direction); return InputResult.HANDLED }
-            InterfaceItem.UiScale -> { viewModel.adjustUiScale(direction * 5); return InputResult.HANDLED }
+            InterfaceItem.UiScale -> { viewModel.cycleUiScaleStep(direction); return InputResult.HANDLED }
             InterfaceItem.ReducedMotion -> return toggleLeftRight(direction, state.display.reduceAnimations) {
                 viewModel.setReduceAnimations(it)
             }

@@ -375,15 +375,6 @@ internal fun routeSetPlatformEmulator(vm: SettingsViewModel, platformId: Long, p
 
 // --- Display & Theme ---
 
-internal fun routeAdjustUiScale(vm: SettingsViewModel, delta: Int) {
-    val current = vm.uiState.value.display.uiScale
-    val wouldBe = (current + delta).coerceIn(50, 150)
-    if (wouldBe == current && delta != 0) {
-        vm.hapticManager.vibrate(HapticPattern.BOUNDARY_HIT)
-    }
-    vm.displayDelegate.adjustUiScale(vm.viewModelScope, delta)
-}
-
 internal fun routeAdjustGripReservePercent(vm: SettingsViewModel, delta: Int) {
     val current = vm.uiState.value.display.gripReservePercent
     val wouldBe = (current + delta).coerceIn(GRIP_RESERVE_MIN_PERCENT, GRIP_RESERVE_MAX_PERCENT)

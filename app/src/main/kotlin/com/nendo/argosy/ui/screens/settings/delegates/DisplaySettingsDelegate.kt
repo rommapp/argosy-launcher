@@ -42,6 +42,7 @@ import com.nendo.argosy.data.preferences.SystemIconPosition
 import com.nendo.argosy.data.preferences.NoticeCorner
 import com.nendo.argosy.data.preferences.ScreenOrientationMode
 import com.nendo.argosy.data.preferences.ThemeMode
+import com.nendo.argosy.data.preferences.UiScaleStep
 import com.nendo.argosy.data.preferences.AmbientLedColorMode
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.hardware.LEDController
@@ -438,26 +439,21 @@ class DisplaySettingsDelegate @Inject constructor(
         }
     }
 
-    fun setUiScale(scope: CoroutineScope, scale: Int) {
-        val newValue = scale.coerceIn(50, 150)
-        scope.launch {
-            preferencesRepository.setUiScale(newValue)
-            _state.update { it.copy(uiScale = newValue) }
-        }
+    fun setUiScaleStep(scope: CoroutineScope, step: UiScaleStep) {
+        _state.update { it.copy(uiScaleStep = step) }
+        scope.launch { preferencesRepository.setUiScaleStep(step) }
+    }
+
+    fun cycleUiScaleStep(scope: CoroutineScope, direction: Int) {
+        val steps = UiScaleStep.entries
+        val next = steps[(steps.indexOf(_state.value.uiScaleStep) + direction).mod(steps.size)]
+        setUiScaleStep(scope, next)
     }
 
     fun setReduceAnimations(scope: CoroutineScope, enabled: Boolean) {
         scope.launch {
             preferencesRepository.setReduceAnimations(enabled)
             _state.update { it.copy(reduceAnimations = enabled) }
-        }
-    }
-
-    fun adjustUiScale(scope: CoroutineScope, delta: Int) {
-        val current = _state.value.uiScale
-        val newValue = (current + delta).coerceIn(50, 150)
-        if (newValue != current) {
-            setUiScale(scope, newValue)
         }
     }
 

@@ -38,7 +38,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.ui.input.InputHandler
@@ -47,6 +46,7 @@ import com.nendo.argosy.ui.input.ModalInputEffect
 import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.GlassPanel
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
+import com.nendo.argosy.ui.theme.CanvasPopup
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.Motion
@@ -120,7 +120,7 @@ fun EnumPickerModal(
 
     ModalInputEffect(active = visible, handler = inputHandler)
 
-    Popup(properties = PopupProperties(focusable = false)) {
+    CanvasPopup(properties = PopupProperties(focusable = false)) {
         val theme = LocalArgosyTheme.current
         val duration = Motion.durationDrawer / 2
         AnimatedVisibility(

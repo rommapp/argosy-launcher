@@ -79,7 +79,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nendo.argosy.ui.theme.Dimens
-import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.theme.generated.TypographyTokens
 import com.nendo.argosy.util.formatClockTime
 import kotlinx.coroutines.delay
@@ -269,7 +268,7 @@ fun SystemStatusBar(
         .then(if (scrim) Modifier.heightIn(min = frostedVisualChromeHeight).frostedSurface() else Modifier)
         .padding(
             horizontal = if (scrim) {
-                ComponentDefaults.FrostedSurface.statusPaddingHorizontalDp.dp * LocalUiScale.current.scale
+                ComponentDefaults.FrostedSurface.statusPaddingHorizontalDp.dp
             } else ComponentDefaults.OverlayLegibility.scrimPaddingHorizDp.dp,
             vertical = if (scrim) Dimens.spacingSm else ComponentDefaults.OverlayLegibility.scrimPaddingVertDp.dp
         )

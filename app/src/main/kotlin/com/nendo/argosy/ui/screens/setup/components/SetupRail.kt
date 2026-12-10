@@ -25,7 +25,6 @@ import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
@@ -39,9 +38,8 @@ fun SetupRail(
     state: SetupRailState,
     modifier: Modifier = Modifier,
 ) {
-    val s = LocalUiScale.current.scale
-    val segmentHeight = (ComponentDefaults.Setup.railSegmentHeightDp * s).dp
-    val gap = (ComponentDefaults.Setup.railSegmentGapDp * s).dp
+    val segmentHeight = ComponentDefaults.Setup.railSegmentHeightDp.dp
+    val gap = ComponentDefaults.Setup.railSegmentGapDp.dp
     val description = stringResource(R.string.setup_rail_desc, state.stepNumber, state.stepCount)
     Row(
         modifier = modifier

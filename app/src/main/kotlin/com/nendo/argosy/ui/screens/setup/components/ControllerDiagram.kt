@@ -51,7 +51,6 @@ import com.nendo.argosy.ui.input.ControllerPosition
 import com.nendo.argosy.ui.input.intentButton
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
@@ -73,7 +72,6 @@ fun ControllerDiagram(
     variant: ControllerDiagramSize = ControllerDiagramSize.FULL,
 ) {
     val resolved = swaps ?: currentGlyphSwaps()
-    val s = LocalUiScale.current.scale
     val mini = variant == ControllerDiagramSize.MINI
     val holdProgress = rememberHoldProgress(reading.holding)
     Column(
@@ -89,7 +87,7 @@ fun ControllerDiagram(
             swaps = resolved,
             swapped = swapped,
             holdProgress = holdProgress,
-            faceSize = ((if (mini) ComponentDefaults.Setup.miniFaceButtonDp else ComponentDefaults.Setup.faceButtonDp) * s).dp,
+            faceSize = (if (mini) ComponentDefaults.Setup.miniFaceButtonDp else ComponentDefaults.Setup.faceButtonDp).dp,
             gap = if (mini) Dimens.spacingXs else Dimens.spacingSm,
             style = if (mini) MaterialTheme.typography.labelMedium else MaterialTheme.typography.titleLarge,
         )
@@ -149,7 +147,6 @@ internal fun MenuPills(
     swapped: Set<InputButton>,
     holdProgress: () -> Float,
 ) {
-    val s = LocalUiScale.current.scale
     Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)) {
         MenuPositions.forEach { position ->
             val intent = position.intentButton(swaps)
@@ -160,8 +157,8 @@ internal fun MenuPills(
                 swapped = intent in swapped,
                 holding = reading.holding == intent,
                 holdProgress = holdProgress,
-                width = (ComponentDefaults.Setup.menuPillWidthDp * s).dp,
-                height = (ComponentDefaults.Setup.menuPillHeightDp * s).dp,
+                width = ComponentDefaults.Setup.menuPillWidthDp.dp,
+                height = ComponentDefaults.Setup.menuPillHeightDp.dp,
                 shape = RoundedCornerShape(Dimens.radiusPill),
                 style = MaterialTheme.typography.labelMedium,
                 description = stringResource(position.descriptionRes(), label),

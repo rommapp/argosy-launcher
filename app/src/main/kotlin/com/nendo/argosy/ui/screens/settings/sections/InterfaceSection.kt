@@ -22,6 +22,8 @@ import com.nendo.argosy.R
 import com.nendo.argosy.data.preferences.AppLanguage
 import com.nendo.argosy.data.preferences.NoticeCorner
 import com.nendo.argosy.data.preferences.ScreenOrientationMode
+import com.nendo.argosy.data.preferences.UiScaleStep
+import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.ui.components.CyclePreference
 import com.nendo.argosy.ui.components.InfoPreference
 import androidx.lifecycle.Lifecycle
@@ -30,7 +32,6 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.nendo.argosy.ui.components.NavigationPreference
 import com.nendo.argosy.ui.components.SwitchPreference
 import com.nendo.argosy.ui.screens.settings.components.SectionPaneLayout
-import com.nendo.argosy.ui.components.SliderPreference
 import com.nendo.argosy.ui.screens.settings.DisplayState
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
@@ -285,15 +286,17 @@ fun InterfaceSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                     pickerRequestToken = pickerToken(item)
                 )
 
-                is InterfaceItem.UiScale -> SliderPreference(
+                is InterfaceItem.UiScale -> CyclePreference(
                     title = stringResource(item.labelRes),
-                    value = display.uiScale,
-                    minValue = 50,
-                    maxValue = 150,
+                    value = stringResource(display.uiScaleStep.labelRes),
                     isFocused = isFocused(item),
-                    step = 5,
-                    suffix = "%",
-                    onAdjust = { viewModel.adjustUiScale(it) }
+                    onClick = { viewModel.cycleUiScaleStep() },
+                    onPrev = { viewModel.cycleUiScaleStep(-1) },
+                    options = remember(context) {
+                        UiScaleStep.entries.map { context.getString(it.labelRes) }
+                    },
+                    onSelect = { index -> viewModel.setUiScaleStep(UiScaleStep.entries[index]) },
+                    pickerRequestToken = pickerToken(item)
                 )
 
                 is InterfaceItem.ReducedMotion -> SwitchPreference(

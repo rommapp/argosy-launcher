@@ -1,0 +1,13 @@
+package com.nendo.argosy.ui.common
+
+import androidx.annotation.StringRes
+import com.nendo.argosy.R
+import com.nendo.argosy.data.preferences.UiScaleStep
+
+@get:StringRes
+val UiScaleStep.labelRes: Int
+    get() = when (this) {
+        UiScaleStep.COMPACT -> R.string.settings_interface_ui_scale_compact
+        UiScaleStep.DEFAULT -> R.string.settings_interface_ui_scale_default
+        UiScaleStep.LARGE -> R.string.settings_interface_ui_scale_large
+    }

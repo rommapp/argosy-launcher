@@ -146,11 +146,11 @@
         "base":  { "type": "integer", "minimum": 0 },
         "floor": { "type": "integer", "minimum": 0 }
       },
-      "description": "Scaled dp value: base * uiScale, never below floor."
+      "description": "Spacing step in canvas units. Dimens reads base. Nothing reads floor."
     },
     "dimensionRoot": {
       "type": "object",
-      "required": ["spacing", "radius", "border", "icon", "dot", "layout", "elevation", "uiScale"],
+      "required": ["spacing", "radius", "border", "icon", "dot", "layout", "elevation"],
       "additionalProperties": false,
       "properties": {
         "spacing": {
@@ -162,18 +162,7 @@
         "icon":    { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } },
         "dot":     { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } },
         "layout":  { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } },
-        "elevation": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } },
-        "uiScale": {
-          "type": "object",
-          "required": ["min", "max", "default", "step"],
-          "additionalProperties": false,
-          "properties": {
-            "min":     { "type": "integer", "minimum": 1 },
-            "max":     { "type": "integer", "minimum": 1 },
-            "default": { "type": "integer", "minimum": 1 },
-            "step":    { "type": "integer", "minimum": 1 }
-          }
-        }
+        "elevation": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } }
       }
     },
     "textStyle": {
@@ -181,11 +170,21 @@
       "required": ["fontSize", "lineHeight", "fontWeight"],
       "additionalProperties": false,
       "properties": {
-        "fontFamily":    { "type": "string", "enum": ["SansSerif", "Serif", "Monospace", "Cursive"] },
-        "fontSize":      { "type": "number", "minimum": 1 },
+        "step": {
+          "type": "string",
+          "enum": ["hero", "screenTitle", "sectionTitle", "row", "body", "fact", "caption"],
+          "description": "On a Material slot: the type-scale step it sits on. fontSize and lineHeight must equal that step's."
+        },
+        "fontFamily": {
+          "type": "string",
+          "enum": ["Sans", "Mono", "SansSerif", "Serif", "Monospace", "Cursive"],
+          "description": "Sans and Mono are the bundled faces (ArgosyFonts); the rest are Android system families."
+        },
+        "fontSize":      { "type": "number", "minimum": 12 },
         "lineHeight":    { "type": "number", "minimum": 1 },
-        "fontWeight":    { "type": "integer", "minimum": 100, "maximum": 900 },
-        "letterSpacing": { "type": "number" }
+        "fontWeight":    { "type": "integer", "enum": [400, 600, 700] },
+        "letterSpacing": { "type": "number" },
+        "fontFeatureSettings": { "type": "string", "description": "OpenType feature list, e.g. tnum for tabular figures." }
       }
     },
     "typographyRoot": {

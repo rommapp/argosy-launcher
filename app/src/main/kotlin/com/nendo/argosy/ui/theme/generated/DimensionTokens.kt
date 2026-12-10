@@ -161,11 +161,4 @@ object DimensionTokens {
         const val lg = 8
         const val focused = 16
     }
-
-    object UiScale {
-        const val min = 50
-        const val max = 200
-        const val default = 100
-        const val step = 10
-    }
 }

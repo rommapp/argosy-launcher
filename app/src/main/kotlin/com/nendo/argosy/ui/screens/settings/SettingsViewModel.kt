@@ -1259,11 +1259,12 @@ class SettingsViewModel @Inject constructor(
     fun setHomeBoxArt3d(enabled: Boolean) =
         setHomeLayout(uiState.value.display.homeLayout.copy(boxArt3d = enabled))
 
-    fun setUiScale(scale: Int) = displayDelegate.setUiScale(viewModelScope, scale)
+    fun setUiScaleStep(step: com.nendo.argosy.data.preferences.UiScaleStep) =
+        displayDelegate.setUiScaleStep(viewModelScope, step)
+    fun cycleUiScaleStep(direction: Int = 1) =
+        displayDelegate.cycleUiScaleStep(viewModelScope, direction)
 
     fun setReduceAnimations(enabled: Boolean) = displayDelegate.setReduceAnimations(viewModelScope, enabled)
-
-    fun adjustUiScale(delta: Int) = routeAdjustUiScale(this, delta)
 
     fun adjustGripReservePercent(delta: Int) = routeAdjustGripReservePercent(this, delta)
 

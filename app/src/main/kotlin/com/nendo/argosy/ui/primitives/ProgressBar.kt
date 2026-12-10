@@ -25,7 +25,6 @@ import androidx.compose.ui.unit.dp
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.reducedMotion
-import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.theme.generated.ColorTokens
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.trackGradientEnd
@@ -42,7 +41,6 @@ fun ArgosyProgressBar(
     tint: Color? = null,
 ) {
     val theme = LocalArgosyTheme.current
-    val s = LocalUiScale.current.scale
     val fillColor = when (style) {
         ProgressBarStyle.Active -> tint ?: theme.focusAccent
         ProgressBarStyle.Paused -> theme.textMute
@@ -60,7 +58,7 @@ fun ArgosyProgressBar(
             label = "stripe-phase",
         ).value
     } else 0f
-    Canvas(modifier = modifier.fillMaxWidth().height((ComponentDefaults.ProgressBar.height * s).dp)) {
+    Canvas(modifier = modifier.fillMaxWidth().height(ComponentDefaults.ProgressBar.height.dp)) {
         val radius = CornerRadius(size.height / 2f, size.height / 2f)
         drawRoundRect(color = trackColor, cornerRadius = radius)
         val fraction = progress?.coerceIn(0f, 1f) ?: 1f
@@ -72,8 +70,8 @@ fun ArgosyProgressBar(
         clipPath(fillClip) {
             if (style == ProgressBarStyle.Working) {
                 drawRect(color = fillColor.copy(alpha = 0.35f), size = Size(fillWidth, size.height))
-                val stripe = (ComponentDefaults.ProgressBar.stripeWidth * s).dp.toPx()
-                val gap = (ComponentDefaults.ProgressBar.stripeGap * s).dp.toPx()
+                val stripe = ComponentDefaults.ProgressBar.stripeWidth.dp.toPx()
+                val gap = ComponentDefaults.ProgressBar.stripeGap.dp.toPx()
                 val period = stripe + gap
                 var x = -size.height - period + stripePhase * period
                 while (x < fillWidth) {
@@ -122,7 +120,6 @@ fun ArgosyIndeterminateProgressBar(
     tint: Color? = null,
 ) {
     val theme = LocalArgosyTheme.current
-    val s = LocalUiScale.current.scale
     val fillColor = tint ?: theme.focusAccent
     val trackColor = theme.surfaceElevated
     val moving = sweepMs > 0 && !reducedMotion()
@@ -138,7 +135,7 @@ fun ArgosyIndeterminateProgressBar(
     } else {
         remember { mutableFloatStateOf(RESTING_SWEEP_PHASE) }
     }
-    Canvas(modifier = modifier.fillMaxWidth().height((ComponentDefaults.ProgressBar.height * s).dp)) {
+    Canvas(modifier = modifier.fillMaxWidth().height(ComponentDefaults.ProgressBar.height.dp)) {
         val radius = CornerRadius(size.height / 2f, size.height / 2f)
         drawRoundRect(color = trackColor, cornerRadius = radius)
         val segment = size.width * ComponentDefaults.ProgressBar.sweepWidthRatio

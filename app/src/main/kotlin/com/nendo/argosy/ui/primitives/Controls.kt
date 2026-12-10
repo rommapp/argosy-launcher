@@ -59,7 +59,6 @@ import androidx.compose.ui.unit.dp
 import com.nendo.argosy.ui.components.surfaceMaterial
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.theme.SurfaceRole
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.reducedMotion
@@ -78,11 +77,10 @@ fun ArgosyToggle(
     enabled: Boolean = true,
 ) {
     val theme = LocalArgosyTheme.current
-    val s = LocalUiScale.current.scale
-    val trackWidth = (ComponentDefaults.Toggle.trackWidth * s).dp
-    val trackHeight = (ComponentDefaults.Toggle.trackHeight * s).dp
-    val knobWidth = (ComponentDefaults.Toggle.knobWidth * s).dp
-    val knobHeight = (ComponentDefaults.Toggle.knobHeight * s).dp
+    val trackWidth = ComponentDefaults.Toggle.trackWidth.dp
+    val trackHeight = ComponentDefaults.Toggle.trackHeight.dp
+    val knobWidth = ComponentDefaults.Toggle.knobWidth.dp
+    val knobHeight = ComponentDefaults.Toggle.knobHeight.dp
     val inset = (trackHeight - knobHeight) / 2
     val accent = if (focused) lerp(theme.focusAccent, Color.White, 0.25f) else theme.focusAccent
     val trackColor by animateColorAsState(
@@ -100,16 +98,16 @@ fun ArgosyToggle(
         label = "toggle-knob",
     )
     val travel = ((knobX - inset) / (trackWidth - knobWidth - inset * 2)).coerceIn(0f, 1f)
-    val squash = (kotlin.math.sin(travel * Math.PI).toFloat() * 2 * s).dp
+    val squash = (kotlin.math.sin(travel * Math.PI).toFloat() * 2).dp
     Box(
         modifier = modifier
             .size(width = trackWidth, height = trackHeight)
-            .clip(RoundedCornerShape((ComponentDefaults.Toggle.trackRadius * s).dp))
+            .clip(RoundedCornerShape(ComponentDefaults.Toggle.trackRadius.dp))
             .background(trackColor)
             .border(
                 width = Dimens.borderThin,
                 color = if (checked) Color.Transparent else theme.hairlineHigh,
-                shape = RoundedCornerShape((ComponentDefaults.Toggle.trackRadius * s).dp),
+                shape = RoundedCornerShape(ComponentDefaults.Toggle.trackRadius.dp),
             )
             .clickableNoFocus(enabled = enabled) { onToggle(!checked) },
     ) {
@@ -117,7 +115,7 @@ fun ArgosyToggle(
             modifier = Modifier
                 .offset(x = knobX - squash / 2, y = inset)
                 .size(width = knobWidth + squash, height = knobHeight)
-                .clip(RoundedCornerShape((ComponentDefaults.Toggle.knobRadius * s).dp))
+                .clip(RoundedCornerShape(ComponentDefaults.Toggle.knobRadius.dp))
                 .background(if (checked) Color.White else theme.textDim),
         )
     }
@@ -167,7 +165,6 @@ fun EnumValueControl(
     val theme = LocalArgosyTheme.current
     val triangleTint = if (focused) theme.accentInk else theme.textMute
     val flashTint = lerp(theme.focusAccent, Color.White, 0.5f)
-    val s = LocalUiScale.current.scale
     val leftFlash = remember { Animatable(0f) }
     val rightFlash = remember { Animatable(0f) }
     var direction by remember { mutableIntStateOf(0) }
@@ -196,7 +193,7 @@ fun EnumValueControl(
         FilledTriangle(
             direction = TriangleDirection.Left,
             tint = lerp(triangleTint, flashTint, leftFlash.value),
-            size = (10 * s).dp,
+            size = Dimens.dotSm,
             modifier = Modifier.clickableNoFocus(onClick = onPrev),
         )
         AnimatedContent(
@@ -224,7 +221,7 @@ fun EnumValueControl(
         FilledTriangle(
             direction = TriangleDirection.Right,
             tint = lerp(triangleTint, flashTint, rightFlash.value),
-            size = (10 * s).dp,
+            size = Dimens.dotSm,
             modifier = Modifier.clickableNoFocus(onClick = onNext),
         )
     }
@@ -302,29 +299,25 @@ fun StepperControl(
 
 const val SEGMENTED_MAX_OPTIONS = 4
 
-@Composable
-fun segmentedInlineWidth(count: Int): Dp {
-    val s = LocalUiScale.current.scale
-    return segmentedTrackWidth(ComponentDefaults.Segmented.minSegmentWidthDp * s, count, s)
-}
+fun segmentedInlineWidth(count: Int): Dp =
+    segmentedTrackWidth(ComponentDefaults.Segmented.minSegmentWidthDp.toFloat(), count)
 
 @Composable
 fun segmentedInlineWidth(options: List<String>): Dp {
     val measurer = rememberTextMeasurer()
     val style = MaterialTheme.typography.labelMedium
     val density = LocalDensity.current
-    val s = LocalUiScale.current.scale
     val longest = remember(options, style, density) {
         options.maxOfOrNull { measurer.measure(it, style).size.width } ?: 0
     }
-    val minimum = ComponentDefaults.Segmented.minSegmentWidthDp * s
+    val minimum = ComponentDefaults.Segmented.minSegmentWidthDp.toFloat()
     val segment = with(density) { longest.toDp() + Dimens.spacingMd * 2 }.value.coerceAtLeast(minimum)
-    return segmentedTrackWidth(segment, options.size, s)
+    return segmentedTrackWidth(segment, options.size)
 }
 
-private fun segmentedTrackWidth(segment: Float, count: Int, scale: Float): Dp {
-    val gap = ComponentDefaults.Segmented.gapDp * scale
-    val padding = ComponentDefaults.Segmented.trackPaddingDp * scale
+private fun segmentedTrackWidth(segment: Float, count: Int): Dp {
+    val gap = ComponentDefaults.Segmented.gapDp
+    val padding = ComponentDefaults.Segmented.trackPaddingDp
     return (segment * count + gap * (count - 1).coerceAtLeast(0) + padding * 2).dp
 }
 
@@ -345,16 +338,15 @@ fun SegmentedControl(
     trackRole: SurfaceRole? = null,
 ) {
     val theme = LocalArgosyTheme.current
-    val s = LocalUiScale.current.scale
     val reduced = reducedMotion()
     val pill = RoundedCornerShape(Dimens.radiusPill)
-    val gap = (ComponentDefaults.Segmented.gapDp * s).dp
+    val gap = ComponentDefaults.Segmented.gapDp.dp
     val selectedFill = if (focused) theme.focusAccent else theme.surfaceBase
     val selectedLabel = if (focused) MaterialTheme.colorScheme.onPrimary else theme.accentInk
     val count = options.size.coerceAtLeast(1)
     BoxWithConstraints(
         modifier = modifier
-            .height((ComponentDefaults.Segmented.heightDp * s).dp)
+            .height(ComponentDefaults.Segmented.heightDp.dp)
             .clip(pill)
             .then(
                 if (trackRole != null) {
@@ -363,7 +355,7 @@ fun SegmentedControl(
                     Modifier.background(theme.surfaceElevated)
                 }
             )
-            .padding((ComponentDefaults.Segmented.trackPaddingDp * s).dp),
+            .padding(ComponentDefaults.Segmented.trackPaddingDp.dp),
     ) {
         val segmentWidth = (maxWidth - gap * (count - 1)) / count
         val indicatorX by animateDpAsState(
@@ -434,10 +426,9 @@ fun ArgosyTrackSlider(
     locked: Boolean = false,
 ) {
     val theme = LocalArgosyTheme.current
-    val s = LocalUiScale.current.scale
-    val trackHeight = ComponentDefaults.TrackSlider.trackHeight * s
-    val trackRadius = ComponentDefaults.TrackSlider.trackRadius * s
-    val thumbSize = ComponentDefaults.TrackSlider.thumbSize * s
+    val trackHeight = ComponentDefaults.TrackSlider.trackHeight
+    val trackRadius = ComponentDefaults.TrackSlider.trackRadius
+    val thumbSize = ComponentDefaults.TrackSlider.thumbSize
     val fillColor = when {
         locked -> theme.textMute
         focused -> lerp(theme.focusAccent, Color.White, 0.25f)

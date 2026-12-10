@@ -182,7 +182,6 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalBoxArtStyle
-import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.animateModalBlur
@@ -680,7 +679,7 @@ fun HomeScreen(
             maxHeight < ComponentDefaults.FrostedSurface.compactHeaderViewportHeightDp.dp
         val headerHorizontalPadding = if (compactHeader || isPortrait) Dimens.spacingMd else Dimens.spacingLg
         val chromeVerticalPadding = if (compactHeader) {
-            ComponentDefaults.FrostedSurface.compactChromeVerticalPaddingDp.dp * LocalUiScale.current.scale
+            ComponentDefaults.FrostedSurface.compactChromeVerticalPaddingDp.dp
         } else {
             headerHorizontalPadding
         }

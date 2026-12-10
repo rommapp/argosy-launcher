@@ -44,7 +44,6 @@ import com.nendo.argosy.ui.components.chromeTextStyle
 import com.nendo.argosy.ui.components.frostedSurface
 import com.nendo.argosy.ui.components.frostedVisualChromeHeight
 import com.nendo.argosy.ui.theme.Dimens
-import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.generated.TypographyTokens
@@ -95,7 +94,6 @@ fun LaunchStatusLine(
 
 @Composable
 private fun StatusPill(phase: LaunchStatusPhase, reduced: Boolean) {
-    val scale = LocalUiScale.current.scale
     val color = MaterialTheme.colorScheme.onSurface
     val textStyle = chromeTextStyle(
         MaterialTheme.typography.titleMedium,
@@ -106,7 +104,7 @@ private fun StatusPill(phase: LaunchStatusPhase, reduced: Boolean) {
         modifier = Modifier
             .heightIn(min = frostedVisualChromeHeight)
             .frostedSurface()
-            .padding(horizontal = Chrome.statusPaddingHorizontalDp.dp * scale, vertical = Dimens.spacingSm),
+            .padding(horizontal = Chrome.statusPaddingHorizontalDp.dp, vertical = Dimens.spacingSm),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
     ) {

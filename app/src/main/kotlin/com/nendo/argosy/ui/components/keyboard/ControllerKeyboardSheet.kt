@@ -30,7 +30,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.util.clickableNoFocus
 
@@ -53,14 +52,13 @@ fun ControllerKeyboardSheet(
     onPasteTap: () -> Unit = {},
     accessory: (@Composable () -> Unit)? = null
 ) {
-    val scale = LocalUiScale.current.scale
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val windowWidth = maxWidth
         val windowHeight = maxHeight
-        val sizing = remember(windowWidth, windowHeight, placement, scale) {
+        val sizing = remember(windowWidth, windowHeight, placement) {
             keyboardSizing(
-                windowWidthDp = windowWidth.value / scale,
-                windowHeightDp = windowHeight.value / scale,
+                windowWidthDp = windowWidth.value,
+                windowHeightDp = windowHeight.value,
                 forceFull = placement == KeyboardPlacement.FULL_SCREEN
             )
         }
@@ -84,7 +82,6 @@ fun ControllerKeyboardSheet(
             KeyboardSurface(
                 state = state,
                 sizing = sizing,
-                scale = scale,
                 onKeyTap = onKeyTap,
                 onKeyLongPress = onKeyLongPress,
                 onAccentTap = onAccentTap,
@@ -95,13 +92,10 @@ fun ControllerKeyboardSheet(
     }
 }
 
-private fun Float.scaledDp(scale: Float): Dp = (this * scale).dp
-
 @Composable
 private fun KeyboardSurface(
     state: KeyboardUiState,
     sizing: KeyboardSizing,
-    scale: Float,
     onKeyTap: (KeyPosition) -> Unit,
     onKeyLongPress: (KeyPosition) -> Unit,
     onAccentTap: (Int) -> Unit,
@@ -110,9 +104,9 @@ private fun KeyboardSurface(
 ) {
     val theme = LocalArgosyTheme.current
     val full = sizing.placement == KeyboardPlacement.FULL_SCREEN
-    val padding = sizing.paddingDp.scaledDp(scale)
-    val gap = sizing.gapDp.scaledDp(scale)
-    val sheetWidth = sizing.sheetWidthDp.scaledDp(scale)
+    val padding = sizing.paddingDp.dp
+    val gap = sizing.gapDp.dp
+    val sheetWidth = sizing.sheetWidthDp.dp
     val shape = if (full) {
         RectangleShape
     } else {
@@ -143,14 +137,14 @@ private fun KeyboardSurface(
             state = state,
             compact = sizing.compact,
             multiline = full,
-            height = sizing.echoHeightDp.scaledDp(scale),
+            height = sizing.echoHeightDp.dp,
             onCaretTap = onCaretTap,
             onPasteTap = onPasteTap
         )
         KeyboardGrid(
             state = state,
             width = sheetWidth - padding * 2,
-            keyHeight = sizing.keyHeightDp.scaledDp(scale),
+            keyHeight = sizing.keyHeightDp.dp,
             gap = gap,
             onKeyTap = onKeyTap,
             onKeyLongPress = onKeyLongPress,

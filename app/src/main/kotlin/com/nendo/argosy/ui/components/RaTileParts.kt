@@ -44,15 +44,13 @@ import com.nendo.argosy.domain.model.RaTileContent
 import com.nendo.argosy.ui.primitives.ArgosyProgressBar
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.theme.generated.ColorTokens
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.util.clickableNoFocus
 import com.nendo.argosy.util.formatRelativeTimeShort
 import java.time.Instant
 
-@Composable
-internal fun raTokenDp(value: Int): Dp = value.dp * LocalUiScale.current.scale
+internal fun raTokenDp(value: Int): Dp = value.dp
 
 @Composable
 internal fun RaFeaturedMode.ink(): Color {

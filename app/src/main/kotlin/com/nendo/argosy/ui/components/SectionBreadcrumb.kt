@@ -53,7 +53,6 @@ import com.nendo.argosy.R
 import com.nendo.argosy.ui.icons.InputIcons
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.generated.TypographyTokens
 import com.nendo.argosy.ui.util.clickableNoFocus
@@ -82,8 +81,7 @@ fun SectionBreadcrumb(
     val previousDescription = stringResource(R.string.ui_section_breadcrumb_previous)
     val nextDescription = stringResource(R.string.ui_section_breadcrumb_next)
     val fadeWidth = Dimens.spacingMd
-    val uiScale = LocalUiScale.current.scale
-    val navigationMaxWidth = ComponentDefaults.FrostedSurface.navigationMaxWidthDp.dp * uiScale
+    val navigationMaxWidth = ComponentDefaults.FrostedSurface.navigationMaxWidthDp.dp
     val navigationSlotWidth = minimumTouchTarget
     val navigationHeight = frostedVisualChromeHeight
     val selectedTextStyle = chromeTextStyle(

@@ -34,7 +34,6 @@ import coil.compose.AsyncImage
 import com.nendo.argosy.ui.common.rememberFileImageModel
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.util.clickableNoFocus
 import java.time.Instant
@@ -117,10 +116,9 @@ fun PlayCoverMosaic(
     onOpen: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val s = LocalUiScale.current.scale
     val density = LocalDensity.current
-    val height = (ComponentDefaults.PlayTimeChart.mosaicHeight * s).dp
-    val gap = (ComponentDefaults.PlayTimeChart.surfaceGap * s).dp
+    val height = ComponentDefaults.PlayTimeChart.mosaicHeight.dp
+    val gap = ComponentDefaults.PlayTimeChart.surfaceGap.dp
     val shape = RoundedCornerShape(Dimens.radiusSm)
     val fallbackTint = MaterialTheme.colorScheme.primary.copy(alpha = ComponentDefaults.PlayTimeChart.mosaicFallbackAlpha)
 
@@ -213,9 +211,8 @@ private fun OthersCollage(
     countLabel: String?
 ) {
     val theme = LocalArgosyTheme.current
-    val s = LocalUiScale.current.scale
     val density = LocalDensity.current
-    val cell = (ComponentDefaults.PlayTimeChart.mosaicCollageCell * s).dp
+    val cell = ComponentDefaults.PlayTimeChart.mosaicCollageCell.dp
     val cellPx = with(density) { cell.toPx() }
     val columns = (widthPx / cellPx).toInt().coerceAtLeast(1)
     val rows = (heightPx / cellPx).toInt().coerceAtLeast(1)

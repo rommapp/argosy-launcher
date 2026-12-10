@@ -23,9 +23,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.R
-import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.theme.Motion
-import com.nendo.argosy.ui.theme.UiScaleConfig
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -220,15 +218,13 @@ class CompanionAppBarTest {
         var launchedPackage: String? = null
         compose.setContent {
             MaterialTheme {
-                CompositionLocalProvider(LocalUiScale provides UiScaleConfig(scale = 1.5f)) {
-                    Box(Modifier.width(320.dp)) {
-                        CompanionAppBar(
-                            apps = listOf(packageName),
-                            onAppClick = { launchedPackage = it },
-                            maximumWidth = 104.dp,
-                            modifier = Modifier.padding(horizontal = Dimens.spacingMd)
-                        )
-                    }
+                Box(Modifier.width(320.dp)) {
+                    CompanionAppBar(
+                        apps = listOf(packageName),
+                        onAppClick = { launchedPackage = it },
+                        maximumWidth = 104.dp,
+                        modifier = Modifier.padding(horizontal = Dimens.spacingMd)
+                    )
                 }
             }
         }

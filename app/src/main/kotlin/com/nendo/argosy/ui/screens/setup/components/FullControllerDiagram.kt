@@ -47,7 +47,6 @@ import com.nendo.argosy.ui.input.ButtonGlyphSwaps
 import com.nendo.argosy.ui.primitives.InputGlyph
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
@@ -69,9 +68,8 @@ fun FullControllerDiagram(
     modifier: Modifier = Modifier,
 ) {
     val theme = LocalArgosyTheme.current
-    val s = LocalUiScale.current.scale
     val holdProgress = rememberHoldProgress(reading.holding)
-    val art = (ComponentDefaults.Setup.padArtWidthDp * s).dp
+    val art = ComponentDefaults.Setup.padArtWidthDp.dp
     val unit = art / ART_VIEWPORT
     Box(modifier = modifier.size(width = art, height = unit * (ART_BOTTOM - ART_TOP)).clipToBounds()) {
         Box(

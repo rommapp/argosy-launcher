@@ -355,7 +355,8 @@ data class DisplayState(
     val videoWallpaperEnabled: Boolean = false,
     val videoWallpaperDelaySeconds: Int = 3,
     val videoWallpaperMuted: Boolean = com.nendo.argosy.ui.theme.generated.ComponentDefaults.Background.videoWallpaperMuted,
-    val uiScale: Int = 100,
+    val uiScaleStep: com.nendo.argosy.data.preferences.UiScaleStep =
+        com.nendo.argosy.data.preferences.UiScaleStep.DEFAULT,
     val reduceAnimations: Boolean = false,
     val gripReserveMode: GripReserveMode = GripReserveMode.OFF,
     val gripReservePercent: Int = GRIP_RESERVE_DEFAULT_PERCENT,

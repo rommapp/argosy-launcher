@@ -28,7 +28,6 @@ import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.util.clickableNoFocus
 import com.nendo.argosy.ui.util.pressScale
@@ -46,7 +45,6 @@ fun CategoryTile(
     isWorking: Boolean = false
 ) {
     val theme = LocalArgosyTheme.current
-    val s = LocalUiScale.current.scale
     val interaction = remember { MutableInteractionSource() }
     val shape = RoundedCornerShape(Dimens.radiusControl)
     Box(
@@ -60,7 +58,7 @@ fun CategoryTile(
                 shape = shape
             )
             .clip(shape)
-            .heightIn(min = (ComponentDefaults.CategoryTile.minHeight * s).dp)
+            .heightIn(min = ComponentDefaults.CategoryTile.minHeight.dp)
             .clickableNoFocus(interactionSource = interaction, onClick = onClick)
             .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm),
         contentAlignment = Alignment.CenterStart

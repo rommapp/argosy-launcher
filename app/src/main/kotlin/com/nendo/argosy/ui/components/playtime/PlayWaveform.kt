@@ -27,7 +27,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 
 private const val HOURS = 24
@@ -105,13 +104,12 @@ fun PlayWaveform(
     modifier: Modifier = Modifier
 ) {
     val theme = LocalArgosyTheme.current
-    val s = LocalUiScale.current.scale
     val density = LocalDensity.current
     val accent = MaterialTheme.colorScheme.primary
-    val rowHeight = (ComponentDefaults.PlayTimeChart.waveRowHeight * s).dp
-    val rowGap = (ComponentDefaults.PlayTimeChart.waveRowGap * s).dp
-    val labelWidth = (ComponentDefaults.PlayTimeChart.waveLabelWidth * s).dp
-    val minAmplitude = (ComponentDefaults.PlayTimeChart.waveMinAmplitude * s).dp
+    val rowHeight = ComponentDefaults.PlayTimeChart.waveRowHeight.dp
+    val rowGap = ComponentDefaults.PlayTimeChart.waveRowGap.dp
+    val labelWidth = ComponentDefaults.PlayTimeChart.waveLabelWidth.dp
+    val minAmplitude = ComponentDefaults.PlayTimeChart.waveMinAmplitude.dp
     val restAlpha = ComponentDefaults.PlayTimeChart.waveRestAlpha
     val markerWidth = Dimens.borderThin
     val plotHeight = rowHeight * DAYS + rowGap * (DAYS - 1)

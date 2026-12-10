@@ -43,7 +43,6 @@ import com.nendo.argosy.ui.screens.settings.components.SectionPaneLayout
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.util.clickableNoFocus
 import com.nendo.argosy.util.formatPlayTime
@@ -212,8 +211,7 @@ fun PlayTimeListSection(uiState: SettingsUiState, viewModel: SettingsViewModel, 
 @Composable
 private fun PlayTimeRowCover(coverPath: String?) {
     val theme = LocalArgosyTheme.current
-    val s = LocalUiScale.current.scale
-    val width = (ComponentDefaults.PlayTimeChart.listCoverWidth * s).dp
+    val width = ComponentDefaults.PlayTimeChart.listCoverWidth.dp
     val model = coverPath?.let { rememberFileImageModel(it) }
     Box(
         modifier = Modifier
@@ -236,8 +234,7 @@ private fun PlayTimeRowCover(coverPath: String?) {
 @Composable
 private fun PlayTimeRowGlyph(platformSlug: String) {
     val context = LocalContext.current
-    val s = LocalUiScale.current.scale
-    val size = (ComponentDefaults.PlayTimeChart.listCoverWidth * s).dp
+    val size = ComponentDefaults.PlayTimeChart.listCoverWidth.dp
     val glyph = remember(platformSlug) { PlatformIconAssets.resolveAssetUri(context, platformSlug) }
     Box(modifier = Modifier.size(size), contentAlignment = Alignment.Center) {
         if (glyph != null) {

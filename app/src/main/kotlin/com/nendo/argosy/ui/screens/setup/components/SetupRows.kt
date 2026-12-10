@@ -33,7 +33,6 @@ import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalLauncherTheme
-import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.util.clickableNoFocus
 
@@ -210,10 +209,9 @@ fun SetupStepCard(
 fun SetupStateChip(label: String, positive: Boolean, modifier: Modifier = Modifier) {
     val theme = LocalArgosyTheme.current
     val success = LocalLauncherTheme.current.semanticColors.success
-    val s = LocalUiScale.current.scale
     Row(
         modifier = modifier
-            .height((ComponentDefaults.Setup.chipHeightDp * s).dp)
+            .height(ComponentDefaults.Setup.chipHeightDp.dp)
             .clip(RoundedCornerShape(Dimens.radiusPill))
             .background(if (positive) success.copy(alpha = ComponentDefaults.Setup.chipGrantedFillAlpha) else theme.surfaceElevated)
             .padding(horizontal = Dimens.spacingSm),

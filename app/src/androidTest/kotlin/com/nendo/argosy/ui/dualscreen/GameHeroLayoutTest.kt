@@ -127,7 +127,6 @@ class GameHeroLayoutTest {
     fun narrowHeroAtLargeScaleScrollsWithTheDetailsPage() {
         compose.setContent {
             CompositionLocalProvider(
-                LocalUiScale provides UiScaleConfig(scale = 1.5f),
                 LocalDensity provides Density(LocalDensity.current.density, fontScale = 1.5f)
             ) {
                 MaterialTheme {

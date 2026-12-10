@@ -180,13 +180,7 @@ function emitDimensionTokens(dimension) {
     out.push(`    }`);
     out.push(``);
   }
-
-  out.push(`    object UiScale {`);
-  out.push(`        const val min = ${dimension.uiScale.min}`);
-  out.push(`        const val max = ${dimension.uiScale.max}`);
-  out.push(`        const val default = ${dimension.uiScale.default}`);
-  out.push(`        const val step = ${dimension.uiScale.step}`);
-  out.push(`    }`);
+  out.pop();
 
   out.push(`}`);
   out.push(``);
@@ -194,25 +188,79 @@ function emitDimensionTokens(dimension) {
   return out.join("\n");
 }
 
+const TYPE_STEPS = ["hero", "screenTitle", "sectionTitle", "row", "body", "fact", "caption"];
+const TYPE_NAMED_STYLES = [...TYPE_STEPS, "groupHeader"];
+const MATERIAL_TYPE_SLOTS = [
+  "displayLarge", "displayMedium", "displaySmall",
+  "headlineLarge", "headlineMedium", "headlineSmall",
+  "titleLarge", "titleMedium", "titleSmall",
+  "bodyLarge", "bodyMedium", "bodySmall",
+  "labelLarge", "labelMedium", "labelSmall",
+];
+const BUNDLED_TYPEFACES = { Sans: "ArgosyFonts.Sans", Mono: "ArgosyFonts.Mono" };
+const SYSTEM_TYPEFACES = ["SansSerif", "Serif", "Monospace", "Cursive"];
+const TYPE_WEIGHTS = [400, 600, 700];
+const TYPE_MIN_FONT_SIZE = 12;
+
+function typefaceToKotlin(name, family) {
+  if (family in BUNDLED_TYPEFACES) return BUNDLED_TYPEFACES[family];
+  if (SYSTEM_TYPEFACES.includes(family)) return `FontFamily.${family}`;
+  throw new Error(`typography.${name}: unknown fontFamily ${family}`);
+}
+
+function validateTypography(typography) {
+  for (const required of [...TYPE_NAMED_STYLES, ...MATERIAL_TYPE_SLOTS]) {
+    if (!(required in typography)) throw new Error(`typography.${required} is missing`);
+  }
+  for (const [name, style] of Object.entries(typography)) {
+    if (style.fontSize < TYPE_MIN_FONT_SIZE) {
+      throw new Error(`typography.${name}: fontSize ${style.fontSize} is below ${TYPE_MIN_FONT_SIZE}`);
+    }
+    if (!TYPE_WEIGHTS.includes(style.fontWeight)) {
+      throw new Error(`typography.${name}: fontWeight ${style.fontWeight} is not one of ${TYPE_WEIGHTS.join(", ")}`);
+    }
+  }
+  for (const slot of MATERIAL_TYPE_SLOTS) {
+    const style = typography[slot];
+    if (!TYPE_STEPS.includes(style.step)) {
+      throw new Error(`typography.${slot}: step must be one of ${TYPE_STEPS.join(", ")}`);
+    }
+    const step = typography[style.step];
+    if (style.fontSize !== step.fontSize || style.lineHeight !== step.lineHeight) {
+      throw new Error(`typography.${slot}: fontSize and lineHeight must equal step ${style.step}`);
+    }
+  }
+}
+
 function emitTypographyTokens(typography) {
+  validateTypography(typography);
+
+  const families = Object.values(typography).map((style) => style.fontFamily || "SansSerif");
+  const imports = [`import androidx.compose.material3.Typography`, `import androidx.compose.ui.text.TextStyle`];
+  if (families.some((family) => SYSTEM_TYPEFACES.includes(family))) {
+    imports.push(`import androidx.compose.ui.text.font.FontFamily`);
+  }
+  imports.push(`import androidx.compose.ui.text.font.FontWeight`, `import androidx.compose.ui.unit.sp`);
+  if (families.some((family) => family in BUNDLED_TYPEFACES)) {
+    imports.push(`import com.nendo.argosy.ui.theme.ArgosyFonts`);
+  }
+
   const out = [
     HEADER_KT,
     `@file:Suppress("unused")`,
     ``,
     `package com.nendo.argosy.ui.theme.generated`,
     ``,
-    `import androidx.compose.material3.Typography`,
-    `import androidx.compose.ui.text.TextStyle`,
-    `import androidx.compose.ui.text.font.FontFamily`,
-    `import androidx.compose.ui.text.font.FontWeight`,
-    `import androidx.compose.ui.unit.sp`,
+    ...imports,
     ``,
     `object TypographyTokens {`,
+    `    const val minFontSizeSp = ${TYPE_MIN_FONT_SIZE}`,
+    ``,
   ];
 
   for (const [name, style] of Object.entries(typography)) {
     const lines = [];
-    lines.push(`        fontFamily = FontFamily.${style.fontFamily || "SansSerif"}`);
+    lines.push(`        fontFamily = ${typefaceToKotlin(name, style.fontFamily || "SansSerif")}`);
     lines.push(`        fontWeight = FontWeight(${style.fontWeight})`);
     lines.push(`        fontSize = ${style.fontSize}.sp`);
     lines.push(`        lineHeight = ${style.lineHeight}.sp`);
@@ -222,18 +270,17 @@ function emitTypographyTokens(typography) {
         : `${style.letterSpacing}.sp`;
       lines.push(`        letterSpacing = ${ls}`);
     }
+    if (style.fontFeatureSettings !== undefined) {
+      lines.push(`        fontFeatureSettings = ${JSON.stringify(style.fontFeatureSettings)}`);
+    }
     out.push(`    val ${name}: TextStyle = TextStyle(`);
-    out.push(lines.map(l => l).join(",\n"));
+    out.push(lines.join(",\n"));
     out.push(`    )`);
     out.push(``);
   }
 
   out.push(`    val Material3: Typography = Typography(`);
-  const styleNames = Object.keys(typography);
-  for (let i = 0; i < styleNames.length; i++) {
-    const sep = i < styleNames.length - 1 ? "," : "";
-    out.push(`        ${styleNames[i]} = ${styleNames[i]}${sep}`);
-  }
+  out.push(MATERIAL_TYPE_SLOTS.map((slot) => `        ${slot} = ${slot}`).join(",\n"));
   out.push(`    )`);
   out.push(`}`);
   out.push(``);

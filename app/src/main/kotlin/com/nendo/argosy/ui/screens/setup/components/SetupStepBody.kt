@@ -44,7 +44,6 @@ import com.nendo.argosy.R
 import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.generated.DimensionTokens
@@ -119,9 +118,8 @@ private fun WideBody(
     modifier: Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val s = LocalUiScale.current.scale
-    val leadWidth = (DimensionTokens.Layout.setupLeadColumnWidth * s).dp
-    val tvCap = leadWidth + Dimens.spacingXl + (DimensionTokens.Layout.setupContentMaxWidth * s).dp
+    val leadWidth = DimensionTokens.Layout.setupLeadColumnWidth.dp
+    val tvCap = leadWidth + Dimens.spacingXl + DimensionTokens.Layout.setupContentMaxWidth.dp
     Box(
         modifier = modifier.fillMaxSize(),
         contentAlignment = Alignment.TopCenter,

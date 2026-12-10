@@ -82,7 +82,7 @@ object AccountScopedPreferenceKeys {
     /**
      * Look and feel, which follows the person rather than the device. Deliberately excludes the
      * hardware-shaped keys that share DisplayPreferencesRepository with them: ambient LED, the
-     * dual-screen and display-role keys, the screen dimmer and ui_scale all describe the unit
+     * dual-screen and display-role keys, the screen dimmer and ui_scale_step all describe the unit
      * and must not fork per account.
      */
     private val INTERFACE = setOf(

@@ -155,6 +155,9 @@
     <!-- ===== Interface section ===== -->
 
     <string name="settings_interface_ui_scale_title">UI स्केल</string>
+    <string name="settings_interface_ui_scale_compact">कॉम्पैक्ट</string>
+    <string name="settings_interface_ui_scale_default">डिफ़ॉल्ट</string>
+    <string name="settings_interface_ui_scale_large">बड़ा</string>
     <string name="settings_interface_reduced_motion">कम मोशन</string>
     <string name="settings_interface_reduced_motion_subtitle">धीमे डिवाइस पर बेहतर प्रदर्शन के लिए एनिमेशन, वीडियो प्रीव्यू और लूप होने वाले इफ़ेक्ट बंद करता है</string>
     <string name="settings_interface_compact_footer_title">कॉम्पैक्ट फ़ुटर</string>

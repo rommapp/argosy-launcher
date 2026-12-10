@@ -55,7 +55,6 @@ import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import com.nendo.argosy.ui.theme.LocalSurfaceMaterials
-import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.SurfacePaint
 import com.nendo.argosy.ui.theme.SurfaceRole
@@ -145,14 +144,14 @@ fun frostedSurfaceColor(): Color = if (LocalLauncherTheme.current.isDarkTheme) {
 }
 
 val minimumTouchTarget: Dp
-    @Composable get() = ComponentDefaults.FrostedSurface.minimumTouchTargetDp.dp * LocalUiScale.current.scale
+    get() = ComponentDefaults.FrostedSurface.minimumTouchTargetDp.dp
 
 val frostedVisualChromeHeight: Dp
-    @Composable get() = ComponentDefaults.FrostedSurface.chromeHeightDp.dp * LocalUiScale.current.scale
+    get() = ComponentDefaults.FrostedSurface.chromeHeightDp.dp
 
 @Composable
 internal fun chromeTextStyle(style: TextStyle, baseline: TextStyle, fontSize: TextUnit): TextStyle {
-    val scale = fontSize.value / baseline.fontSize.value * LocalUiScale.current.scale
+    val scale = fontSize.value / baseline.fontSize.value
     return style.copy(fontSize = style.fontSize * scale, lineHeight = style.lineHeight * scale)
 }
 

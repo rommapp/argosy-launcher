@@ -77,7 +77,6 @@ import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.common.rememberCoverAspectRatio
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalBoxArtStyle
-import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.generated.ColorTokens
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
@@ -456,7 +455,6 @@ private fun DownloadCard(
     content: @Composable RowScope.() -> Unit
 ) {
     val theme = LocalArgosyTheme.current
-    val scale = LocalUiScale.current.scale
     val shape = RoundedCornerShape(Dimens.radiusControl)
     val borderColor by animateColorAsState(
         targetValue = if (isFocused) theme.focusAccent else theme.hairlineLow,
@@ -469,7 +467,7 @@ private fun DownloadCard(
         label = "download-wash"
     )
     val expanded = controls != null
-    val rowHeight = (ComponentDefaults.DownloadItem.rowHeight * scale).dp
+    val rowHeight = ComponentDefaults.DownloadItem.rowHeight.dp
     val cardHeight = if (expanded) rowHeight + Dimens.buttonHeight + Dimens.spacingSm else rowHeight
     val cardPadding = if (expanded) {
         PaddingValues(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm)
@@ -479,7 +477,7 @@ private fun DownloadCard(
     val coverModifier = if (expanded) {
         Modifier.fillMaxHeight()
     } else {
-        Modifier.size((ComponentDefaults.DownloadItem.thumbSize * scale).dp)
+        Modifier.size(ComponentDefaults.DownloadItem.thumbSize.dp)
     }
     Row(
         modifier = Modifier

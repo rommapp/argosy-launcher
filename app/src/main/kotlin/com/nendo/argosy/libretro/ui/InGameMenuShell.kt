@@ -77,7 +77,7 @@ internal fun InGameMenuPanel(
     )
     val listWidth by animateDpAsState(
         targetValue = if (collapsed) {
-            DimensionTokens.Layout.inGameMenuRailWidth.dp * uiScale.scale
+            DimensionTokens.Layout.inGameMenuRailWidth.dp
         } else {
             condensedWidth
         },

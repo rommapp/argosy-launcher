@@ -40,7 +40,6 @@ import com.nendo.argosy.data.storage.UNKNOWN_LOCATION_KEY
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalLauncherTheme
-import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.util.formatBytes
 import com.nendo.argosy.util.formatRelativeTimeShort
@@ -134,7 +133,6 @@ fun VolumeMeterHero(
     modifier: Modifier = Modifier
 ) {
     val theme = LocalArgosyTheme.current
-    val s = LocalUiScale.current.scale
     val trackColor = MaterialTheme.colorScheme.surfaceVariant
     val otherColor = MaterialTheme.colorScheme.onSurfaceVariant
         .copy(alpha = ComponentDefaults.VolumeMeter.otherFillAlpha)
@@ -144,7 +142,7 @@ fun VolumeMeterHero(
         val argosy = categories.sumOf { it.perVolume[volume.key] ?: 0L }
         (used - argosy).coerceAtLeast(0L)
     }
-    val swatchRadius = (ComponentDefaults.VolumeMeter.radius * s).dp
+    val swatchRadius = ComponentDefaults.VolumeMeter.radius.dp
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -185,7 +183,7 @@ fun VolumeMeterHero(
             }
         }
         FlowRow(
-            horizontalArrangement = Arrangement.spacedBy((ComponentDefaults.StorageLegend.gap * s).dp),
+            horizontalArrangement = Arrangement.spacedBy(ComponentDefaults.StorageLegend.gap.dp),
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
         ) {
             categories.forEach { category ->
@@ -235,14 +233,13 @@ private fun LegendEntry(
     bytes: Long
 ) {
     val theme = LocalArgosyTheme.current
-    val s = LocalUiScale.current.scale
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
     ) {
         Box(
             modifier = Modifier
-                .size((ComponentDefaults.StorageLegend.swatchSize * s).dp)
+                .size(ComponentDefaults.StorageLegend.swatchSize.dp)
                 .background(swatchColor, RoundedCornerShape(swatchRadius))
         )
         Text(
@@ -266,10 +263,9 @@ fun SegmentedMeterBar(
     trackColor: Color,
     modifier: Modifier = Modifier
 ) {
-    val s = LocalUiScale.current.scale
-    val height = (ComponentDefaults.VolumeMeter.height * s).dp
-    val radius = (ComponentDefaults.VolumeMeter.radius * s).dp
-    val gap = (ComponentDefaults.VolumeMeter.segmentGap * s).dp
+    val height = ComponentDefaults.VolumeMeter.height.dp
+    val radius = ComponentDefaults.VolumeMeter.radius.dp
+    val gap = ComponentDefaults.VolumeMeter.segmentGap.dp
     Canvas(modifier = modifier.fillMaxWidth().height(height)) {
         val corner = CornerRadius(radius.toPx(), radius.toPx())
         drawRoundRect(color = trackColor, cornerRadius = corner)

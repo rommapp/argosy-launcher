@@ -73,7 +73,6 @@ import com.nendo.argosy.ui.screens.setup.components.screenRoleLabelRes
 import com.nendo.argosy.ui.theme.AccentHue
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.theme.ThemeState
@@ -371,7 +370,7 @@ internal fun ButtonCheckPage(state: SetupUiState, viewModel: SetupViewModel) {
 @Composable
 private fun ColumnScope.LookPreview(content: @Composable () -> Unit) {
     if (setupShownOnCompanion()) return
-    val maxHeight = (DimensionTokens.Layout.setupPreviewMaxHeight * LocalUiScale.current.scale).dp
+    val maxHeight = DimensionTokens.Layout.setupPreviewMaxHeight.dp
     Box(
         modifier = Modifier
             .weight(1f)

@@ -165,6 +165,9 @@
     <!-- ===== Interface section ===== -->
 
     <string name="settings_interface_ui_scale_title">UI-Skalierung</string>
+    <string name="settings_interface_ui_scale_compact">Kompakt</string>
+    <string name="settings_interface_ui_scale_default">Standard</string>
+    <string name="settings_interface_ui_scale_large">Groß</string>
     <string name="settings_interface_reduced_motion">Bewegung reduzieren</string>
     <string name="settings_interface_reduced_motion_subtitle">Schaltet Animationen, Videovorschauen und Endlos-Effekte ab, damit langsamere Geräte flüssiger laufen</string>
     <string name="settings_interface_compact_footer_title">Kompakter Footer</string>

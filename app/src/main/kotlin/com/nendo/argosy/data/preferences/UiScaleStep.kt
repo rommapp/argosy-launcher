@@ -1,0 +1,16 @@
+package com.nendo.argosy.data.preferences
+
+/**
+ * A named step of the whole-UI scale, measured from the scale computed for the display.
+ * [token] is the stored value.
+ */
+enum class UiScaleStep(val token: String) {
+    COMPACT("COMPACT"),
+    DEFAULT("DEFAULT"),
+    LARGE("LARGE");
+
+    companion object {
+        fun fromString(value: String?): UiScaleStep =
+            entries.find { it.token == value } ?: DEFAULT
+    }
+}

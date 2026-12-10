@@ -100,7 +100,6 @@ import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.SurfaceRole
 import com.nendo.argosy.ui.components.surfaceMaterial
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.generated.ColorTokens
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
@@ -757,14 +756,13 @@ private fun NoticeSubtitleText(subtitle: String, glyph: InputButton?, color: Col
 
 @Composable
 private fun NotificationBadge(text: String, tint: Color, modifier: Modifier = Modifier) {
-    val scale = LocalUiScale.current.scale
     val pill = RoundedCornerShape(Dimens.radiusPill)
     val fill = tint.copy(alpha = ComponentDefaults.Notification.badgeFillAlpha)
         .compositeOver(MaterialTheme.colorScheme.surfaceVariant)
     Box(
         modifier = modifier
-            .height(ComponentDefaults.Notification.badgeHeightDp.dp * scale)
-            .widthIn(min = ComponentDefaults.Notification.badgeMinWidthDp.dp * scale)
+            .height(ComponentDefaults.Notification.badgeHeightDp.dp)
+            .widthIn(min = ComponentDefaults.Notification.badgeMinWidthDp.dp)
             .clip(pill)
             .background(fill)
             .border(Dimens.borderThin, tint, pill)

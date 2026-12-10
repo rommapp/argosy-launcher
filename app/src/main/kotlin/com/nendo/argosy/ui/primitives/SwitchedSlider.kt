@@ -35,7 +35,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
@@ -84,10 +83,9 @@ fun SwitchedTrackSlider(
     focused: Boolean = false,
 ) {
     val theme = LocalArgosyTheme.current
-    val s = LocalUiScale.current.scale
-    val trackHeight = ComponentDefaults.TrackSlider.trackHeight * s
-    val trackRadius = ComponentDefaults.TrackSlider.trackRadius * s
-    val thumbSize = ComponentDefaults.TrackSlider.thumbSize * s
+    val trackHeight = ComponentDefaults.TrackSlider.trackHeight
+    val trackRadius = ComponentDefaults.TrackSlider.trackRadius
+    val thumbSize = ComponentDefaults.TrackSlider.thumbSize
     val fillColor = if (focused) lerp(theme.focusAccent, Color.White, 0.25f) else theme.focusAccent
     val trackAlpha = ComponentDefaults.SwitchedSlider.offTrackAlpha +
         (1f - ComponentDefaults.SwitchedSlider.offTrackAlpha) * phase.coerceIn(PHASE_OFF, PHASE_COLLAPSED)
@@ -175,8 +173,7 @@ fun SwitchChip(
     contentDescription: String? = null,
 ) {
     val theme = LocalArgosyTheme.current
-    val s = LocalUiScale.current.scale
-    val shape = RoundedCornerShape((ComponentDefaults.SwitchedSlider.chipRadiusDp * s).dp)
+    val shape = RoundedCornerShape(ComponentDefaults.SwitchedSlider.chipRadiusDp.dp)
     val fill by animateColorAsState(
         targetValue = if (on) theme.focusAccent else theme.surfaceElevated,
         animationSpec = tween(Motion.durationMicro, easing = Motion.argosyEase),
@@ -185,7 +182,7 @@ fun SwitchChip(
     val onAccent = MaterialTheme.colorScheme.onPrimary
     Box(
         modifier = modifier
-            .size((ComponentDefaults.SwitchedSlider.chipSizeDp * s).dp)
+            .size(ComponentDefaults.SwitchedSlider.chipSizeDp.dp)
             .clip(shape)
             .background(fill)
             .clickableNoFocus(onClick = onToggle),

@@ -27,6 +27,16 @@ import com.nendo.argosy.data.preferences.SystemIconPosition
 import com.nendo.argosy.data.preferences.ThemeMode
 
 object ComponentDefaults {
+    object Canvas {
+        const val referenceHeightUnits = 720
+        const val captionUnits = 12
+        const val floorMm = 1.2f
+        const val compactScale = 0.9f
+        const val defaultScale = 1f
+        const val largeScale = 1.15f
+        const val ydpiPlausibleRatio = 2f
+    }
+
     object Presentation {
         const val edgeAlpha = 0.4f
         const val edgeClearRatio = 0.5f

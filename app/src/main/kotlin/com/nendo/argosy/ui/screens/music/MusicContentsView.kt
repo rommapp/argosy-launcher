@@ -54,7 +54,6 @@ import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.util.clickableNoFocus
@@ -482,7 +481,7 @@ private fun TrackRow(
             .padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingXs),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        val numberWidth = ComponentDefaults.MusicColumns.trackNumberWidthDp.dp * LocalUiScale.current.scale
+        val numberWidth = ComponentDefaults.MusicColumns.trackNumberWidthDp.dp
         if (isPlaying) {
             Icon(
                 imageVector = Icons.Filled.GraphicEq,

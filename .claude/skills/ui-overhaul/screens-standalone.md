@@ -1,0 +1,119 @@
+# Standalone screens
+
+Covers game search in the L3 menu, Manage Pins, setup, QuayPass Check-In, the touch
+layout editor, streaming, the save timeline and the social event detail.
+
+## Game search
+
+- Carried: Search (`ui/screens/search/SearchScreen.kt`) opens only from the quick menu.
+  It searches games and media, live from two characters, with the controller keyboard.
+  Games are cover tiles and media are full-width rows. The landing shows recent searches
+  and recently played. Music, collections, apps and settings are not searched. The media
+  row and the field draw focus as a border, and a shoulder hint is drawn.
+- DECIDED: The Search screen reached from the L3 menu is game search. Media and Music
+  each have their own search on their own screen. Today that screen also returns media,
+  which leaves it.
+- DECIDED: Game search is a grid of covers with the focused game's data beside it. It is
+  the Search tab of the L3 menu, under that menu's tab row. The grid is on the left, five
+  covers across, with the title and platform under each and the field and count above.
+  The focused game's pane is on the right, as on the Most played tab.
+- PROPOSED: The pane holds the facts, title, cover, state lines, description, and Details
+  and the main action. Search stays live as the player types. Focus is a fill on the tile
+  and on the field, with no border.
+- Rejected: a Search board with Games, Media and Music groups, a standalone grid of
+  covers, and rows beside the pane. Search is a tab of the L3 menu.
+
+## Manage Pins
+
+- DECIDED: There is no Manage Pins screen. Pinned collections are a column or section on
+  Home. The `manage_pins` route has no caller and is dead code to remove when building.
+  Reordering and unpinning belong to Home's own editing, reached from a column's Options.
+- Carried: Manage Pins (`ui/screens/settings/ManagePinsScreen.kt`) has a route and no
+  caller in `app/src/main`, so it looks unreachable. It is a flat text list.
+
+## Setup
+
+- Carried, the shipped setup flow (`ui/screens/setup/`, route `first_run`): One full
+  screen that pages through up to eighteen steps, chosen by what the device and the
+  library source need. Welcome, library choice, RomM sign-in (address, device approval
+  with a QR code, or a pairing code), permissions, button shortcuts, game folder, save
+  sync, metadata providers, platforms, home app and screens on dual-screen devices,
+  controller, button check, theme, Home layout, library look, and a summary. The header
+  has a segmented progress rail and "Step N of M". The layout already branches by aspect
+  ratio and for TV. Focus is held by the view model, text entry uses the controller
+  keyboard, and sizes come from tokens. Setup resumes at the first missing item and can
+  be run again from Settings. Its copy addresses the player in the second person
+  throughout ("Let's set up your games, saves and controls", "You're set").
+- DECIDED: Setup is not redesigned, and it may address the player in the second person,
+  as an exception to the copy rule in section 11. Explaining is the flow's job, and a
+  permission step has to say why the access is needed.
+- PROPOSED: Lines in setup that read as chatter are still trimmed ("Let's set up").
+- Owed: a device check that focus is a fill on every setup row.
+
+## QuayPass Check-In
+
+- Carried: QuayPass is a background Bluetooth exchange with nearby players. Its screen is
+  "Check-In", a list of traveler cards with ring focus. The top face button edits the
+  greeting.
+- DECIDED: QuayPass Check-In is a grid of traveler cards with the game cover on each.
+- PROPOSED: Travelers are a grid of cards, three across, where today they are one list. A
+  card has the avatar, the name, the relationship as a state word, the greeting, the
+  cover of the game they last played with its title, and how often and when they were
+  met. Tickets earned on arrival show on the card. The header has the status as plain
+  text, the ticket count, and a Greeting button with an icon as the page-level action,
+  where today the greeting is only a footer hint on the top face button. Confirm keeps
+  its meaning (Accept or Add Friend). The status lines that address the player are
+  rewritten as states.
+
+## Touch layout editor
+
+- Carried: The touch layout editor is two editors (a Settings modal and an in-game
+  overlay). It has no focus and no controller path beyond Back. Move, resize, disable,
+  Save and Reset are touch-only. "Rotate" is dead code.
+- DECIDED: The touch layout editor is touch-only, as an exception to the rule that every
+  action works with a d-pad (section 7).
+- PROPOSED: It edits touch controls, so it is only useful on a device with a touch
+  screen, and its entry is hidden where there is none. Four faults to fix without a
+  redesign:
+  - Cancel and Close drop unsaved changes with no prompt.
+  - Save closes the in-game editor and leaves the Settings one open.
+  - A Rotate button exists in code and is never shown.
+  - The two editors draw the same layout at different sizes, because only the in-game one
+    applies the size setting.
+
+## Streaming
+
+- Carried: Streaming has no screen of its own. It is a launch modal
+  (`StreamLaunchHost.kt`) and a controls card over the stream
+  (`StreamPlayerOverlay.kt`). "Save and exit" has no confirmation, and "Start fresh"
+  erases a memory card without a danger colour.
+- DECIDED: Streaming is not redesigned, and takes the three fixes in the next rule.
+- PROPOSED: Three fixes. "Start fresh", which erases the memory card on the server, is
+  drawn as a danger button with red text and a red icon (section 11). "Save and exit"
+  loses its destructive tint, since it saves before leaving. The dialog copy loses its
+  second person and "Try again" sentences where a status will do.
+
+## Save timeline
+
+- Carried: The save timeline (`save_timeline/{gameId}`) is a graph of channels and dots
+  with a floating card on the focused node. Nodes use a ring for focus, a shoulder hint
+  is drawn, the shoulders jump five nodes and the top face button exits.
+- The save timeline has no rules of its own here. Section 12 covers it. That section
+  proposes save history as a vertical timeline in a drawer at 16:9 and a takeover at 4:3,
+  replacing both the modal's horizontal strip and the full-screen dot timeline, with the
+  branch pills decided.
+- Rejected: keeping the full-screen save timeline and changing four of its inputs.
+- PROPOSED, carried into the saves drawer from the shipped timeline's faults: a channel's
+  Delete row has a red icon with its red text, and the delete confirmation has a Cancel
+  button that holds focus beside the hold-to-delete button (section 11).
+
+## Social event detail
+
+- Carried: The social event detail (`ui/screens/social/FeedEventDetailScreen.kt`) is the
+  shipped form of the post page already redesigned in the Social section. It has no rules
+  of its own here.
+
+## Open
+
+- OPEN: Focus indicators on Search, the save timeline and QuayPass. See the focus rule in
+  `coverage.md`. No focus treatment drawn on their boards is a ruling.

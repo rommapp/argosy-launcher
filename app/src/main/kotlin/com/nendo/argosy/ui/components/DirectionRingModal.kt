@@ -43,7 +43,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntSize
 import com.nendo.argosy.R
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.ui.input.InputHandler
@@ -54,7 +53,7 @@ import com.nendo.argosy.ui.primitives.GlassPanel
 import com.nendo.argosy.ui.primitives.InputGlyph
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalUiScale
+import com.nendo.argosy.ui.theme.CanvasPopup
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.gripReserveBottomInset
@@ -166,7 +165,7 @@ fun DirectionRingModal(
         onDispose { rawInput.setRawMotionEventListener(null) }
     }
 
-    Popup(properties = PopupProperties(focusable = false)) {
+    CanvasPopup(properties = PopupProperties(focusable = false)) {
         val theme = LocalArgosyTheme.current
         val duration = Motion.durationDrawer / 2
         AnimatedVisibility(
@@ -236,8 +235,7 @@ private fun DirectionRing(
     onCommit: (Float) -> Unit,
 ) {
     val theme = LocalArgosyTheme.current
-    val scale = LocalUiScale.current.scale
-    val ringSize = (ComponentDefaults.SurfaceBackdrop.directionRingDiameter * scale).dp
+    val ringSize = ComponentDefaults.SurfaceBackdrop.directionRingDiameter.dp
     val dotDiameter = Dimens.dotLg
     val strokeWidth = Dimens.borderMedium
     val currentAngle by rememberUpdatedState(angle)

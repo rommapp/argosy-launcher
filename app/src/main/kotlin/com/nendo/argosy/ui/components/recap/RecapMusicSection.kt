@@ -30,7 +30,6 @@ import com.nendo.argosy.domain.model.DigestMusic
 import com.nendo.argosy.ui.screens.music.rememberMusicArtModel
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 
 @Composable
@@ -80,7 +79,7 @@ private fun AlbumCover(music: DigestMusic) {
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
-            .size(ComponentDefaults.MusicStats.recapCoverDp.dp * LocalUiScale.current.scale)
+            .size(ComponentDefaults.MusicStats.recapCoverDp.dp)
             .clip(RoundedCornerShape(Dimens.radiusSm))
             .background(theme.surfaceRaised)
     ) {

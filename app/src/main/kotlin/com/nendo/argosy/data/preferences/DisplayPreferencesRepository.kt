@@ -64,7 +64,7 @@ data class DisplayPreferences(
     val libraryDefaultPlatformId: Long? = null,
     val libraryDefaultRegions: Set<String> = emptySet(),
     val libraryDefaultPlayers: com.nendo.argosy.domain.model.PlayerCountBucket? = null,
-    val uiScale: Int = 100,
+    val uiScaleStep: UiScaleStep = UiScaleStep.DEFAULT,
     val reduceAnimations: Boolean = false,
     val gripReserveMode: GripReserveMode = GripReserveMode.OFF,
     val gripReservePercent: Int = 35,
@@ -196,7 +196,7 @@ class DisplayPreferencesRepository @Inject constructor(
         val LIBRARY_DEFAULT_PLATFORM_ID = longPreferencesKey("library_default_platform_id")
         val LIBRARY_DEFAULT_REGIONS = stringSetPreferencesKey("library_default_regions")
         val LIBRARY_DEFAULT_PLAYERS = stringPreferencesKey("library_default_players")
-        val UI_SCALE = intPreferencesKey("ui_scale")
+        val UI_SCALE_STEP = stringPreferencesKey("ui_scale_step")
         val REDUCE_ANIMATIONS = booleanPreferencesKey("reduce_animations")
         val GRIP_RESERVE_ENABLED = booleanPreferencesKey("grip_reserve_enabled")
         val GRIP_RESERVE_PERCENT = intPreferencesKey("grip_reserve_percent")
@@ -317,7 +317,7 @@ class DisplayPreferencesRepository @Inject constructor(
             libraryDefaultPlayers = com.nendo.argosy.domain.model.PlayerCountBucket.fromName(
                 prefs[Keys.LIBRARY_DEFAULT_PLAYERS]
             ),
-            uiScale = prefs[Keys.UI_SCALE] ?: 100,
+            uiScaleStep = UiScaleStep.fromString(prefs[Keys.UI_SCALE_STEP]),
             reduceAnimations = prefs[Keys.REDUCE_ANIMATIONS] ?: false,
             gripReserveMode = readGripReserveMode(prefs),
             gripReservePercent = (prefs[Keys.GRIP_RESERVE_PERCENT] ?: 35).coerceIn(10, 40),
@@ -605,8 +605,8 @@ class DisplayPreferencesRepository @Inject constructor(
         }
     }
 
-    suspend fun setUiScale(scale: Int) {
-        dataStore.edit { it[Keys.UI_SCALE] = scale.coerceIn(50, 150) }
+    suspend fun setUiScaleStep(step: UiScaleStep) {
+        dataStore.edit { it[Keys.UI_SCALE_STEP] = step.token }
     }
 
     suspend fun setReduceAnimations(enabled: Boolean) {

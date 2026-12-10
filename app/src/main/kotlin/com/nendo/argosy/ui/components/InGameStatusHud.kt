@@ -14,12 +14,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontFamily
 import com.nendo.argosy.domain.model.BatteryThresholds
 import com.nendo.argosy.ui.common.OverlayPlacement
 import com.nendo.argosy.ui.common.edgeClearance
 import com.nendo.argosy.ui.common.overlayAlignment
 import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.generated.ColorTokens
 
 private const val HUD_BACKGROUND_ALPHA = 0.45f
@@ -111,7 +111,7 @@ private fun HudText(text: String, monospace: Boolean = false) {
     Text(
         text = text,
         style = if (monospace) {
-            MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace)
+            MaterialTheme.typography.labelSmall.copy(fontFamily = LocalArgosyType.current.fact.fontFamily)
         } else {
             MaterialTheme.typography.labelSmall
         },

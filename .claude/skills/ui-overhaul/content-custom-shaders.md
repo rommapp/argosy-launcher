@@ -1,0 +1,72 @@
+# Custom Shaders
+
+Covers the custom shader manager: the chain of shaders as a tab row, the preview, the
+values, the catalogue behind Add Shader, the Options menu on a tab and the 4:3 drawer.
+
+## Shipped facts
+
+- Carried (`libretro/shader/ShaderRegistry.kt:49`): The catalogue is 52 shaders in six
+  categories (CRT, Handheld, Scaling, Scanlines, Sharpening, Anti-aliasing), plus the
+  user's own files under Other. A shader carries no art. The chain is global or per
+  platform, chosen before the screen opens. There is no per-game chain and no preset.
+
+## Layout
+
+- DECIDED: The custom shader manager is a full-screen view. The owner's words: "an
+  extensive UI with a preview image. It needs full screen display".
+- DECIDED: Custom Shaders keeps the shipped arrangement. The chain is a tab row across
+  the whole top of the screen, one tab per shader, numbered, with "Add Shader" as the
+  last tab. The preview sits under it on the left and the selected shader's values on the
+  right.
+- DECIDED: The chain stays visible while a shader's values are tuned. The owner's words:
+  "still easy to reference at a glance while tweaking options".
+- DECIDED: There is no button row in the values. The owner's words: "I still don't want
+  to button row in the feature list".
+- Rejected: the chain as a strip under the preview, the chain as a stack of cards on the
+  right that the values replace, and slim reference lines above the values.
+
+## Focus and movement
+
+- DECIDED: The shader chain does not wrap. The owner's words: "this should be a no-wrap
+  view", a "bounded tab-list". Focus stops at the first shader and at the Add Shader tab.
+- DECIDED: The tabs and the values are two levels. While focus is on the tabs, the values
+  are faded. The owner's words: "Maybe the option list fades 20% when the shader list is
+  active?". The confirm button moves into the values and the back button moves out.
+- DECIDED: Up and Down also cross between the tabs and the values, under the
+  focusable-strip rule in section 7. Confirm and back are the quicker jumps. Back from
+  any value returns to the tabs. Up does so only from the first value.
+- DECIDED: Every action on this screen works with a d-pad, confirm and back alone. The
+  owner's words: "We need to be able to move them around with TV remote".
+
+## Adding, moving and removing
+
+- DECIDED: Add Shader opens on the confirm button, like any other tab. The catalogue
+  takes the values column, and the preview shows the focused catalogue shader on top of
+  the chain. There is no modal.
+- DECIDED: Move Left, Move Right and Remove are in the Options menu of the focused tab,
+  opened with Select or by holding confirm, under the rule in section 7. Remove is red,
+  icon and all. A move that cannot happen is dimmed.
+- DECIDED: Remove acts on one press, with no confirmation. The owner's words: "remove in
+  1 press".
+- DECIDED: The triggers shift the selected shader left and right in the chain, as a
+  shortcut for Move in the Options menu. This is an exception to the trigger rule in
+  section 7, like the doodle editor's. No trigger guide is drawn.
+
+## Resetting a value
+
+- DECIDED: In Custom Shaders the top face button resets the focused value, under the
+  reset rule in section 7. The confirm button no longer resets it, and there is no Reset
+  to Defaults row.
+
+## 4:3
+
+- DECIDED: At 4:3 the values are a drawer over the right edge of the preview, and the
+  preview takes the full height under the tabs. The owner's words: "I'd do the drawer, it
+  matches our laws without totally blocking the view it applies to". Drawn at 340 of 960
+  units, 35 percent, inside the 40 percent drawer share in section 10.
+- Rejected at 4:3: values beside a smaller preview, and three values under the preview.
+- DECIDED: The 4:3 drawer closes while focus is on the tabs. Confirm or Down opens it and
+  back closes it. The fade rule applies at 16:9, where nothing covers the preview.
+- DECIDED: The preview does not move or resize when the drawer opens. The owner's words:
+  "we can leave the preview scaled to fit the whole time". It stays centred and fitted to
+  the space under the tabs, and the open drawer covers about a third of it.

@@ -1,0 +1,290 @@
+# Input
+
+What each button, hold and input device does in the redesigned UI, how focus travels, and
+where button hints may appear.
+
+## Core controls
+
+- Carried: A enters, commits or toggles. It never adjusts.
+- Carried: Left and right adjust sliders, steppers and enums.
+- DECIDED: Left and right no longer set a toggle. A flips it. This also frees left and
+  right on toggle rows for navigation.
+- Carried: Shape encodes role. A rounded rectangle is a command and a pill is a value or
+  state.
+- Carried: A confirm dialog rests both actions at the same weight and opens on the safe
+  one.
+- Carried: Button hints are cardinal position glyphs, never letters.
+
+## Centred focus
+
+- Carried: The focused row stays centered and the list scrolls under it.
+- DECIDED: Centred focus applies to "basically every list-like view". That covers grids,
+  lists, section bodies and panel lists, not only settings rows. Near either end of a list
+  the view stops at the end and focus moves off centre.
+- DECIDED: The carousel's cover row is the one ruled exception, with focus locked left
+  (`motion.md`).
+- PROPOSED: The scrolling custom grid follows the same centred-focus rule.
+- Rejected: scrolling only far enough to bring focus into view.
+
+## Enums
+
+- DECIDED: An enum takes one of two forms. A short set of options is a sliding pill. A
+  longer list is chosen in a modal. The cycling form with triangles on either side of the
+  value, which `CONTROL-FOUNDATIONS.md` defines, is not used. Do not build it.
+- PROPOSED: On the sliding pill, left and right move the pill. On the modal form, A opens
+  the list, which is a List tier overlay (`containers-settings.md`).
+- DECIDED: Width decides whether an enum is a sliding pill or a list, not the number of
+  options. Ratios such as "16:9" are short, so five of them can fit where three long words
+  cannot.
+- DECIDED: An option costs its character count plus 3, in character widths, and never
+  less than 7. A pill's options must total 40 or less in a wide host and 30 or less in a
+  narrow host (the quick panel, 4:3). Above that the enum is a list.
+  - The figures come from the segmented tokens (2 gap, 2 track padding, 56 minimum
+    segment), about 8 units per character at Body size and an assumed 12 units of label
+    padding. The budgets stand for pill widths of about 320 and 240 units.
+  - PROPOSED: These numbers still need checking against the row layouts.
+  - Examples from the source. "Grid / List" costs 14. "Compact / Normal / Spacious" costs
+    30. The Home count "5 / 10 / 20 / 30 / 40" costs 35, a pill in Settings. Four filter
+    names such as "Nearest / Bilinear / Sharp bilinear / CRT" cost 43, a list.
+- DECIDED: One setting has one form everywhere. If it would be a list in any host it
+  appears in, it is a list in all of them.
+- DECIDED: The longest shipped translation decides, not English. The form is fixed when
+  the setting is built.
+
+## Add action in a pill group
+
+- DECIDED: An add action that belongs with a set of values stays part of that pill group.
+  It is the last item in the group and is marked as an action by a plus icon and a faint
+  dotted outline. The save manager's "New" playthrough is the first case.
+- DECIDED: Left and right reach it like any other item in the group. It takes the focus
+  fill, and A runs the action. The selection never slides onto it.
+
+## On-screen keyboard
+
+- DECIDED: Argosy provides its own on-screen keyboard, which is controller friendly. It is
+  kept when Argosy is the home app.
+- PROPOSED: Because the keyboard is part of the app, it follows the root scale like
+  everything else.
+
+## D-pad traversal
+
+- DECIDED: Traversal with the d-pad alone must always be possible. Every screen and every
+  control on it can be reached with the d-pad.
+- DECIDED: No action is reachable only through a face button, shoulder, trigger, Select or
+  Start. A TV remote has a d-pad, OK and Back, and it must reach every action. A hint in
+  the corner cluster is not a control. Any action hinted there also needs a focusable
+  control, or a place in a menu that the d-pad can open.
+- PROPOSED: Every shortcut button follows the same rule. LT and RT, Y, Select, L3 and R3
+  each speed up something the d-pad and A can also reach, for example Select for the
+  Options menu and a focusable status pill for the quick panel.
+
+## Input devices
+
+- DECIDED: The gamepad is the designed experience. Remote and touch are guaranteed a
+  path, not an equal one.
+- PROPOSED (reading of the rule above): A remote or touch path may be slow, and going
+  through Options or Settings counts. Nothing is drawn on a screen only to serve remote or
+  touch. Gamepad buttons may carry actions directly when the same action also sits in
+  Options. One build serves all three inputs.
+- PROPOSED: Hover is defined as its own state for pointer input, distinct from focus.
+
+## Holds
+
+- DECIDED: The hold differs by input. A long press on touch opens Options. Holding OK on
+  a remote opens Options. Holding A on a gamepad runs the game's unchosen action, Play or
+  Details, and Options stays on its own button.
+  - The app tells a pad's A (`KEYCODE_BUTTON_A`) from a remote's OK
+    (`KEYCODE_DPAD_CENTER`, Enter). `GamepadInputHandler.kt` folds them into one Confirm
+    today.
+- DECIDED: A hold is never the primary way to do anything. An item's main action is
+  always a plain press. On a grid or list of items, the actions inside Options (Details,
+  Favorite, Add to collection) count as reachable. Options opens with Select on a
+  gamepad, and with the hold on a remote or on touch.
+- PROPOSED: Nothing destructive sits on a gamepad hold.
+
+## Section and tab strips
+
+- DECIDED: LB and RB are shortcuts for sections. They are never the only way to reach a
+  section.
+- DECIDED: Section and tab strips are focusable. The d-pad moves into the strip from the
+  content (Up into a strip above it, Left or Right into a rail beside it), moves along it,
+  and returns to the content. This is the path LB and RB shortcut. A TV remote has no
+  shoulder buttons, so the strip is the only path there.
+  - Known gaps in the shipped app: the quick panel's page rail, the L3 menu's tabs and the
+    Library platform switcher change only with the shoulder buttons.
+- DECIDED: Jumping between categories and platforms uses the set switcher. LB and RB
+  cycle to the neighbouring set, and focusing the switcher and pressing A opens the full
+  list.
+
+## Button map
+
+- DECIDED: Shoulders and triggers are a uniform input language with no on-screen guidance
+  anywhere. LB and RB step through the sections of the current screen. LT and RT jump
+  within the current list. No keycap, paging mark or "Jump" hint is drawn for them on any
+  strip, rail, switcher, jump list or corner cluster. Every section and jump list stays
+  reachable with the d-pad.
+- DECIDED: The top face button resets the focused setting to its default on every screen
+  that has values to reset. Settings already ships this in twelve places
+  (`SettingsScreen.kt:2154` onward). Cheats, the library filter and the in-game frame
+  screen reset on the left face button today, which changes.
+- DECIDED: Select opens the Options menu for the focused item. That menu is a list in a
+  modal and shows every action for the item with its glyph.
+- The top face button by screen, gathered from the rulings. On a screen of settings it
+  resets the focused setting (DECIDED, above). On a detail page, for a game or for
+  media, it is Favorite (DECIDED, `coverage.md`). On a media list or grid it opens
+  Details (DECIDED, `screens-media.md`). On a game in a list or grid it has no fixed
+  action, since Details and Favorite both left it (DECIDED, `content-general.md` and
+  `content-library-and-collections.md`). On the Library's platform landing it lifts a
+  platform to reorder.
+- PROPOSED: A fixed button map. Y is the item's one quick action, where the list above
+  gives it one. Select opens the options
+  menu for the focused item and lists every action with its glyph. Start opens the
+  top-level menu. LB/RB step through the groups of the current screen. LT/RT jump within
+  the current list. L3 and R3 open the quick menu and the quick panel.
+
+## Quick Navigation mode
+
+- HELD: Quick Navigation stays exactly as shipped. The uniform input language above
+  describes the mode off. With it on, the shipped mapping below applies. Neither mode
+  draws shoulder or trigger guides, so no screen layout depends on the choice.
+- Rejected: cutting the mode, moving page switching to the triggers, and making the "on"
+  mapping the only one.
+- Carried (`LibraryViewModel.kt:2491-2531`): In the Library the right stick, up and down,
+  jumps within the list in both modes. With Quick Navigation off, the bumpers switch
+  platform and the triggers also jump within the list. With it on, the bumpers step pages
+  and the triggers switch platform. The move of section stepping onto the triggers was
+  deliberate. Music also jumps sections on the right stick, and game details scrolls its
+  content with it.
+- DECIDED: With Quick Navigation on, section jumps inside Settings use the triggers, the
+  same as everywhere else in that mode.
+- Carried, the fault: The Settings main list already follows the mode
+  (`LightSectionsInput.kt:131` and `:543`). Its sub-sections do not. They jump on the
+  bumpers in both modes. The sites are `handleSectionJump` in `LightSectionsInput.kt:540`
+  for most sections, and the Play time, Theme sounds, Storage games, Storage caches,
+  Built-in controls and Core options handlers under `sections/input/`. Box Art uses both
+  pairs for two different things, shape and preview game, and is not a section jump. Code
+  not yet changed.
+- Carried: Sub-sections use the bumpers for more than jumps. They also switch context,
+  which means platform in Built-in controls and Core options, shape in Box Art, and the
+  shader, network group, display, launch targets and emulator files switches. About ten
+  footer hints name the bumpers (`SettingsScreen.kt:2125-2350`). In a sub-section the
+  bumpers never leave Settings in either mode. Only the main list steps pages.
+- PROPOSED: The rule for the mode is one swap. With Quick Navigation on, the triggers do
+  in every Settings sub-section what the bumpers do with it off. Two sections already use
+  the triggers for something else (Box Art's preview game, one storage row's local-only
+  location). Those actions move to the right stick, as the Library's list jump did, so
+  the bumpers do nothing but pages in that mode.
+
+## Hints: the three homes
+
+The owner confirmed the hint spec as a block. Its rules are DECIDED unless one is marked
+PROPOSED.
+
+- DECIDED (direction): A user action that has a button mapping shows the mapping on the
+  action.
+- DECIDED: A hint tells the player which button does something. It has exactly three
+  homes, tried in this order. A hint that fits none of them does not exist, and its action
+  lives in the Options menu.
+  1. On the control. An action that has a visible control carries its glyph on that
+     control, inside a button or at the trailing edge of a menu row. No glyph flanks a
+     strip.
+  2. On the focused item. An action that applies to the focused item and has no control of
+     its own appears on that item, and only while it has focus. At most two. They sit in
+     one fixed place on the item, the trailing end of its last line.
+  3. In the screen cluster. An action that belongs to the screen or container and to no
+     item sits in one small cluster. At most three. The cluster belongs to the topmost
+     container and sits in a bottom corner, on the side of the hand that presses the
+     button. It is hidden when empty.
+- PROPOSED (detail of home 1): The glyph shows only when that button does that action from
+  the current screen. It follows the player's swap settings and controller layout. An
+  action that carries its glyph on screen is dropped from the footer hints.
+- DECIDED: An action is shown once on a screen. If it has a control anywhere visible,
+  including the detail beside a list, it gets no hint and no second control elsewhere.
+- DECIDED: Consequential actions are controls, not hints. Keeping one save over another,
+  deleting, or anything that cannot be undone gets a labelled button with its glyph (home
+  1). It is never implied by a hint beside a list.
+- DECIDED: A page-level action is a button in the page header, at its trailing end,
+  carrying its own glyph. "Sync everything" on library sync, the sync-all or rescan action
+  on save sync, and "View" on the games view are the cases. This is the home for a
+  screen-level action, ahead of the corner slot. The button is a focus stop, reached with
+  Up from the content.
+
+## Hints on the focused item (home 2)
+
+- DECIDED: Home 2 applies only where the focused item's actions have no control on screen,
+  which is the 4:3 layouts and other lists without a pane. Where a pane holds the buttons,
+  the row shows no hints.
+- DECIDED: A row reserves no space for hints at rest. When focused, the title gives up
+  width to them, and it steps down a size or wraps before it is cut.
+
+## Screen clusters (home 3)
+
+- DECIDED: The global footer goes. Small corner clusters of hints replace it, for actions
+  with nothing on screen to attach to. A cluster holds at most three hints and is hidden
+  when empty. The shipped footer is dropped and not to be built.
+- DECIDED: A hint in the footer space sits on the side of the hand that presses it. Face
+  button hints go on the right. On a row that is its trailing end.
+- DECIDED: The screen has two clusters, bottom left and bottom right, each hidden when
+  empty. They replace a single bottom start cluster.
+- PROPOSED: The right cluster holds face buttons and Start. The left cluster holds Select
+  and any d-pad hint. Side follows the physical button, so with "Swap Start/Select" on, a
+  hint moves with the button the player presses. Devices that put both Start and Select
+  on one side are not handled. The convention is Select left, Start right.
+- PROPOSED: The notice band also uses the bottom right, so a notice stacks above that
+  cluster and never covers it.
+- PROPOSED (owner leaning, still conflicted): A corner hint is a floating pill, not a
+  footer bar and not bare text over a fade. A bar reserves space for a slot that is nearly
+  always empty. A pill costs nothing when absent, reads over lists and over art with one
+  treatment, and is already the shape of a touch target.
+- PROPOSED: A screen that seems to need a footer wants three or more hints, and that means
+  some of its actions should be controls on the screen.
+- DECIDED: The fade at the bottom of a scrolling list stays. It marks the scroll edge and
+  is not a backing for hints.
+- The corner slot is empty on every screen drawn so far. It remains as a rule for a
+  future screen-level action with no control.
+
+## What never gets a hint
+
+- DECIDED: A on the focused item's plain meaning (open, choose, toggle), B for back, and
+  d-pad movement.
+- DECIDED: Left and right on a control that shows its own axis, such as a sliding pill or
+  a slider.
+- DECIDED: Anything in a pane that follows focus. A pane explains and previews. It carries
+  hints only for controls of its own, and only if focus can move into it.
+- DECIDED: Options gets no hint. It has a standard on every screen, Select on a gamepad
+  and the hold on a remote or on touch, so it is part of the input language like B for
+  back.
+- DECIDED: Details gets no hint either. A game's buttons mean the same everywhere. A runs
+  Play or Details by the player's setting, holding A runs the other one, and Select opens
+  Options. All three are input language. Details stays reachable by d-pad as the first
+  entry in Options.
+- DECIDED: Shoulders and triggers get no hint, keycap or glyph (see "Button map").
+
+## How a hint is drawn
+
+- DECIDED: Glyph, then a verb phrase of one or two words in title case, such as "Pin".
+- DECIDED: Face buttons use the position glyph, four dots with one filled. The d-pad uses
+  a cross with the relevant arms filled. Shoulders and triggers get no glyph.
+- DECIDED: Start and Select use the icons Android controllers print on those buttons.
+  Start is three stacked lines. Select is two overlapping rectangles. They replace the
+  worded keycap. The shipped app already draws Start this way (`ic_input_menu`) and draws
+  Select as a two-item list (`ic_input_options`), which changes.
+- DECIDED: Both icons follow "Swap Start/Select". When the swap is on, an action on the
+  logical Select shows the icon of the button the player presses for it. The glyph layer
+  already carries the swap (`LocalSwapStartSelect`, `ButtonGlyphs.kt`). Every hint site
+  must read from it, and that needs checking on a device with the swap on.
+- DECIDED: Text is the supporting level of the text ladder, at the same size as supporting
+  text on that screen. It is never smaller than other text there.
+- DECIDED: A hint shows only while its mapping is live, and it follows the player's swap
+  settings.
+- DECIDED: On a touch screen a hint is also a touch target for its action.
+
+## Open
+
+The source marks no entry in this topic OPEN. These points are unruled.
+
+- Splitting gamepad-only builds from touch and TV builds. The owner raised it and did not
+  rule. Until then one build serves all three inputs.
+- Floating pill or footer for corner hints. The owner leans to the pill and doubts it,
+  because some places that use hints may look more correct with a footer.
+- Devices that put both Start and Select on one side have no hint-side rule.

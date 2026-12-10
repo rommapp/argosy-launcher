@@ -31,7 +31,6 @@ import androidx.compose.ui.unit.dp
 import com.nendo.argosy.ui.input.ModalPresenceEffect
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.generated.DimensionTokens
-import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.theme.SurfaceRole
 
 @Composable
@@ -50,11 +49,10 @@ fun Modal(
     content: @Composable ColumnScope.() -> Unit
 ) {
     ModalPresenceEffect()
-    val scale = LocalUiScale.current.scale
     val panelShape = RoundedCornerShape(Dimens.radiusPanel)
 
     ModalBackdrop(color = materialScrim(), onDismiss = onDismiss) {
-        val modalWidth = modalWidth(baseWidth * scale, maxWidth)
+        val modalWidth = modalWidth(baseWidth, maxWidth)
         val modalMaxHeight = maxHeight * 0.85f
 
         Column(
@@ -125,10 +123,9 @@ fun CenteredModal(
     content: @Composable ColumnScope.() -> Unit
 ) {
     ModalPresenceEffect()
-    val scale = LocalUiScale.current.scale
 
     ModalBackdrop(color = materialScrim(), onDismiss = onDismiss) {
-        val modalWidth = modalWidth(baseWidth * scale, maxWidth)
+        val modalWidth = modalWidth(baseWidth, maxWidth)
 
         Column(
             modifier = modifier
@@ -154,9 +151,9 @@ fun CenteredModal(
     }
 }
 
-internal fun modalWidth(scaledWidth: Dp, available: Dp): Dp {
+internal fun modalWidth(baseWidth: Dp, available: Dp): Dp {
     val ceiling = available * 0.9f
-    return scaledWidth.coerceIn(minOf(DimensionTokens.Layout.modalWidthMin.dp, ceiling), ceiling)
+    return baseWidth.coerceIn(minOf(DimensionTokens.Layout.modalWidthMin.dp, ceiling), ceiling)
 }
 
 /**
@@ -220,10 +217,9 @@ fun NestedModal(
     content: @Composable ColumnScope.() -> Unit
 ) {
     ModalPresenceEffect()
-    val scale = LocalUiScale.current.scale
 
     ModalBackdrop(color = materialScrim(nested = true), onDismiss = onDismiss) {
-        val modalWidth = modalWidth(baseWidth * scale, maxWidth)
+        val modalWidth = modalWidth(baseWidth, maxWidth)
 
         Column(
             modifier = modifier

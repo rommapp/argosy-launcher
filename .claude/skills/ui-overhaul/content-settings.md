@@ -1,0 +1,100 @@
+# Settings and the standard rows
+
+Covers the Settings frame (rail, row column, context pane), the standard row set shared
+by Settings, the in-game menu and the quick panel, and the quick panel's row rules. The
+Storage section has its own file, content-storage.md.
+
+## Scope
+
+- DECIDED: This draft defines the standard settings layout and row set only. One-off
+  layouts and modal-private rows are designed during the full build.
+- DECIDED: The Settings screens are not redrawn one by one in the design review, and the
+  build must still carry every shipped function. The owner's words: "I want to make sure
+  whatever agent builds it covers the functionality thoroughly, for example storage". The
+  draft defines the frame and the row set. What each section must contain comes from the
+  shipped code.
+- Carried (code read 2026-12-10, `ui/screens/settings/`): the shipped top level is one
+  list of 25 navigation rows under five group headers (Launcher, Gameplay, Library,
+  Connections, System) with a Search row above it, and opening one replaces the screen.
+  The rail exists only inside a section, only on wide screens, and only when the
+  section has two or more named groups (`SectionPaneLayout.kt`). The section enum has
+  62 values. Row types in code go past the six proposed below: a segmented row used
+  heavily for short choices, a stepper slider, a draggable track slider, a hue bar, a
+  row with two inline buttons, a multi-select row and an expandable group. The
+  secondary accent row still ships (`ThemeSection.kt`), against the section 4 ruling.
+
+## Frame
+
+- DECIDED: The rail is the top level of Settings and is always present. It lists every
+  top-level section under the five group headers, and the focused section's rows show
+  beside it. A navigation row opens its sub-screen in the row column under a breadcrumb,
+  and the rail stays. The shipped opening list, where each section replaces the screen,
+  is dropped and not to be built.
+- DECIDED: The section rail is text only at every size. It never collapses to icons. At
+  4:3 it stays and narrows. On phones it is a drawer.
+- DECIDED: The section rail shows no LB/RB guide. See the shoulder and trigger rule in
+  section 7. The earlier plan to put the quick panel's paging mark (`PagingHint`,
+  `QuickSettingsPanel.kt:271`) across from the rail's title is dropped.
+- PROPOSED: Standard layout is the section rail on the left and one capped column of rows
+  on the right, label left and value right. Group headers are sans labels in capitals with
+  a rule (section 6).
+
+## Row set
+
+- PROPOSED: Six row types: toggle, enum, slider, navigation, action, info. Enum is a
+  sliding pill, or a value with a down chevron that opens a modal. The same rows serve the
+  Settings screen, the in-game menu and the quick panel.
+- DECIDED: Settings uses the look of the shipped controls, drawn from
+  `ui/primitives/Controls.kt` and `ui/components/PreferenceItem.kt`. Rows are filled at
+  rest. The shipped subtitles sit under the labels. The switch is boxy with a narrow knob.
+  The stepper is the plain "- value +". The segmented pill's selected segment is dark at
+  rest and solid accent while its row has focus. Input follows section 7, not the shipped
+  behaviour. Confirm flips a switch, and Left from a switch returns to the rail. An enum
+  is a sliding pill when its options fit the 40-character budget and a value with a down
+  chevron that opens a list when they do not. The shipped triangle form of the cycling
+  enum is dropped and not to be built, and Left and Right do not set a switch. This
+  follows the section 11 ruling that the control language is preserved and refined.
+- Rejected: bare rows with no resting fill, subtitles moved into the context pane, a round
+  switch, a light selected segment, thin chevrons for the cycle arrows, and action rows
+  without their trailing label.
+- DECIDED: A row's resting fill is very soft, about 2 percent white, where a row is only
+  just distinct from the page. The owner's words: "you can make the at-rest fill MUCH
+  softer... like 5% even". A fill of 5.5 percent white was judged too strong. The exact
+  value is to be judged on a device.
+- DECIDED: In any host, a pill wider than half the row drops under its label and spans
+  the row. Every other row keeps its shape.
+- DECIDED: The slider with its own on/off keeps today's behaviour
+  (`QuickSwitchedSliderRow`). A leading chip is the switch, tinted while on. The value
+  reads "Off" while off, and the track shortens and dims.
+- DECIDED: Rows keep their leading contextual icons in every host. The settings boards
+  leave them out and the quick panel board shows grey placeholders because the drafts
+  cover layout, not content. The icons themselves wait on the icon set.
+
+## Quick panel
+
+- PROPOSED: In the quick panel a slider follows the wide-pill rule. Its track drops under
+  the label and spans the row, and the value stays on the label line.
+- DECIDED: The quick panel's page rail shows no LB/RB guide. The shoulders still page, and
+  Right from the rows moves focus into the rail. This closes the known gap where the rail
+  changed only with the shoulder buttons.
+- DECIDED: On a quick panel row whose control uses left and right, such as a slider or a
+  sliding pill, Right moves to the rail only when the control is already at its last
+  value. From a row with no horizontal control Right always moves to the rail. It mirrors
+  Settings, where Left returns to the rail only when the row has nothing to move.
+
+## Settings Draft
+
+- PROPOSED (mock): the Settings Draft, playable at
+  https://claude.ai/artifact/7mJD9CKRmhXmwv2Lih8zVC. The rail lists the 25 top-level
+  sections under their five group headers, text only, with Search at its head and the
+  shipped count badges. The column shows the focused section's rows under ruled group
+  headers. A context pane on the right names the focused row and explains it, and
+  previews a visual setting. A navigation row opens its sub-screen in the same column
+  under a breadcrumb, and the rail stays. Nine row types are drawn: switch, segmented
+  choice, value that opens a list, stepper, hue bar, navigation, action, info and a row
+  with two buttons. Left and Right change a row's value, except on a switch, which
+  Confirm flips. Left from a row with nothing to change, or Back, returns to the rail.
+  The shoulders step the rail. The accent hue recolours the whole draft live. Seven
+  sections carry their shipped rows (Theme with its Backdrop sub-screen, Interface,
+  Navigation, Displays, Saves, Storage, About). The Navigation section includes the new
+  "Confirm on a game" choice from section 7.

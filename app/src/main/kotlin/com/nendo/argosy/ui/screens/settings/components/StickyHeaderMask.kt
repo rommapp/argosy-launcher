@@ -24,7 +24,6 @@ import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.ui.theme.LocalSurfaceMaterials
-import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.theme.ResolvedSurfaceMaterial
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 
@@ -41,7 +40,7 @@ internal fun rememberStickyHeaderMask(listState: LazyListState, headerListIndice
     if (headerListIndices.isEmpty()) return null
     val headers by rememberUpdatedState(headerListIndices)
     val fadePx = with(LocalDensity.current) {
-        (ComponentDefaults.SurfaceMaterial.headerFadeDp * LocalUiScale.current.scale).dp.toPx()
+        ComponentDefaults.SurfaceMaterial.headerFadeDp.dp.toPx()
     }
     val pinned = remember(listState) {
         derivedStateOf {

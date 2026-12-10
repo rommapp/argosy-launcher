@@ -42,6 +42,7 @@
     <string name="settings_storage_sort_label">Sort</string>
     <plurals name="settings_storage_detail_more_files">
         <item quantity="one">%d more</item>
+        <item quantity="many">%d more</item>
         <item quantity="other">%d more</item>
     </plurals>
     <string name="settings_caches_section_can_be_cleared">Can Be Cleared</string>
@@ -51,10 +52,12 @@
     <string name="ui_monthly_recap_unlocks_heading">Unlocks</string>
     <plurals name="settings_play_time_platforms_card_title">
         <item quantity="one">%d Platform</item>
+        <item quantity="many">%d Platforms</item>
         <item quantity="other">%d Platforms</item>
     </plurals>
     <plurals name="settings_play_time_devices_card_title">
         <item quantity="one">%d Device</item>
+        <item quantity="many">%d Devices</item>
         <item quantity="other">%d Devices</item>
     </plurals>
     <string name="settings_play_time_share_last_played">Last played %1$s</string>

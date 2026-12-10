@@ -71,6 +71,16 @@ class ShaderSourceTest {
     }
 
     @Test
+    fun `libretro slang-shaders is a user source, only glsl-shaders is built in`() {
+        val slang = ShaderSource.parseUrl("https://github.com/libretro/slang-shaders")
+
+        assertEquals(ShaderSource("libretro", "slang-shaders"), slang)
+        assertEquals(false, slang?.isLibretro)
+        assertEquals("sources/libretro/slang-shaders", slang?.storageFolder)
+        assertEquals(true, ShaderSource.parseUrl("github.com/libretro/glsl-shaders")?.isLibretro)
+    }
+
+    @Test
     fun `sources survive a persistence round trip`() {
         var stored = ""
         val store = ShaderSourceStore(read = { stored }, write = { stored = it })

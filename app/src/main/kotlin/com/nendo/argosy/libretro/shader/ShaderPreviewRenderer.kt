@@ -14,6 +14,7 @@ import com.swordfish.libretrodroid.ShaderConfig
 import com.swordfish.libretrodroid.ShaderConfig.Custom.Filter
 import com.swordfish.libretrodroid.ShaderConfig.Custom.ScaleType
 import com.swordfish.libretrodroid.ShaderConfig.Custom.Wrap
+import com.swordfish.libretrodroid.ShaderPreviewNative
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.withContext
 import java.nio.ByteBuffer
@@ -28,7 +29,8 @@ import kotlin.math.roundToInt
  * Renders a still frame through a shader chain off screen, following the native pipeline's rules:
  * scale types with the output as viewport, per-pass input filtering and wrapping, framebuffer
  * formats, lookup textures, pass, alias and original samplers, and parameter uniforms. Prev samplers
- * read the input frame and FrameCount stays 0.
+ * read the input frame and FrameCount stays 0. A chain with any slang pass renders through the native
+ * pipeline itself, so OriginalHistory and PassFeedback read black there.
  */
 class ShaderPreviewRenderer {
 
@@ -66,6 +68,9 @@ class ShaderPreviewRenderer {
         outputWidth: Int,
         outputHeight: Int
     ): Bitmap {
+        if (shaderConfig.passes.any { it.slang }) {
+            return renderNative(inputBitmap, shaderConfig, outputWidth, outputHeight)
+        }
         val passes = withFinalPass(shaderConfig.passes)
         val inputTexture = createTexture(inputBitmap)
         val luts = mutableListOf<Int>()
@@ -235,6 +240,32 @@ class ShaderPreviewRenderer {
         }
         GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
         GLES20.glUseProgram(0)
+    }
+
+    private fun renderNative(
+        inputBitmap: Bitmap,
+        shaderConfig: ShaderConfig.Custom,
+        outputWidth: Int,
+        outputHeight: Int
+    ): Bitmap {
+        val source = if (inputBitmap.config == Bitmap.Config.ARGB_8888) {
+            inputBitmap
+        } else {
+            inputBitmap.copy(Bitmap.Config.ARGB_8888, false)
+        }
+        val rgba = ByteBuffer.allocate(source.width * source.height * 4)
+        source.copyPixelsToBuffer(rgba)
+        val pixels = ShaderPreviewNative.render(
+            shaderConfig,
+            rgba.array(),
+            source.width,
+            source.height,
+            outputWidth,
+            outputHeight
+        ) ?: throw IllegalStateException("The native pipeline could not load the shader chain")
+        val packed = ByteBuffer.wrap(pixels).order(ByteOrder.LITTLE_ENDIAN).asIntBuffer()
+        val result = IntArray(outputWidth * outputHeight) { opaqueArgb(packed.get(it)) }
+        return Bitmap.createBitmap(result, outputWidth, outputHeight, Bitmap.Config.ARGB_8888)
     }
 
     private fun withFinalPass(passes: List<ShaderConfig.Custom.ShaderPass>): List<ShaderConfig.Custom.ShaderPass> {

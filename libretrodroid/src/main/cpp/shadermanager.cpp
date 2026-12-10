@@ -1632,7 +1632,8 @@ bool ShaderManager::Pass::sameProgram(const ShaderManager::Pass &other) const {
         && scaleX == other.scaleX && scaleY == other.scaleY && wrap == other.wrap
         && mipmapInput == other.mipmapInput && floatFramebuffer == other.floatFramebuffer
         && srgbFramebuffer == other.srgbFramebuffer && frameCountMod == other.frameCountMod
-        && alias == other.alias && textures == other.textures;
+        && alias == other.alias && textures == other.textures
+        && slang == other.slang && format == other.format;
 }
 
 bool ShaderManager::Pass::operator==(const ShaderManager::Pass &other) const {

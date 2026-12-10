@@ -44,6 +44,24 @@ class ShaderLibraryTest {
     }
 
     @Test
+    fun `slangp presets are listed beside glslp presets for every source`() {
+        val paths = listOf(
+            "crt/crt-royale.slangp", "crt/shaders/crt-royale/pass1.slang", "crt/CRT-Geom.SLANGP",
+            "handheld/lcd.glslp", "root.slangp"
+        )
+        val library = ShaderLibrary("t", "r", 0L, paths)
+
+        assertEquals(
+            listOf("crt/CRT-Geom.SLANGP", "crt/crt-royale.slangp", "handheld/lcd.glslp", "root.slangp"),
+            library.presetsFor(ShaderSource("libretro", "slang-shaders"))
+        )
+        assertEquals(
+            listOf("crt/CRT-Geom.SLANGP", "crt/crt-royale.slangp", "handheld/lcd.glslp"),
+            library.presetsFor(ShaderSource.LIBRETRO)
+        )
+    }
+
+    @Test
     fun `a truncated tree is refused`() {
         val json = tree("abc", listOf("crt/a.glslp")).replace("\"truncated\":false", "\"truncated\":true")
 

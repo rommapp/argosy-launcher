@@ -62,7 +62,7 @@ data class FileFilter(
         )
 
         val SHADER_IMPORT = FileFilter(
-            extensions = setOf("glsl", "glslp", "zip")
+            extensions = setOf("glsl", "glslp", "slang", "slangp", "zip")
         )
     }
 }

@@ -22,12 +22,15 @@
 #include <cstdint>
 #include <list>
 #include <map>
+#include <memory>
 #include <string>
 #include <tuple>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 #include "shadermanager.h"
+#include "slang/slangcompiler.h"
 
 namespace libretrodroid {
 
@@ -40,7 +43,8 @@ struct ShaderUniform {
 /**
  * Runs a shader chain the way RetroArch runs a legacy GLSL preset: per-pass framebuffers sized by
  * scale type, input sampling per pass, frame history, feedback, lookup textures and runtime
- * parameters. Owns every GL object it creates and must be used on the GL thread.
+ * parameters. Slang passes share all of that and bind by reflected semantics the way RetroArch's GL
+ * core driver binds them. Owns every GL object it creates and must be used on the GL thread.
  */
 class ShaderPipeline {
 public:
@@ -128,6 +132,16 @@ private:
         size_t index = 0;
     };
 
+    struct SlangState {
+        SlangReflection reflection;
+        std::vector<uint8_t> ubo;
+        std::vector<GLuint> uboRing;
+        size_t uboIndex = 0;
+        GLuint uboVertexBlock = GL_INVALID_INDEX;
+        GLuint uboFragmentBlock = GL_INVALID_INDEX;
+        std::vector<size_t> parameters;
+    };
+
     struct Program {
         GLuint program = 0;
         GLint position = -1;
@@ -152,6 +166,7 @@ private:
         std::vector<FrameSetBinding> frameSets;
         std::vector<LutBinding> luts;
         std::vector<ParameterBinding> parameters;
+        std::shared_ptr<SlangState> slang;
     };
 
     struct Target {
@@ -167,7 +182,7 @@ private:
         float viewportWidth = 0;
         float viewportHeight = 0;
         std::vector<Target> targets;
-        Target feedbackPrevious;
+        std::vector<Target> feedback;
     };
 
     struct History {
@@ -178,6 +193,9 @@ private:
     };
 
     bool buildProgram(size_t passIndex, Program& out);
+    bool buildSlangProgram(size_t passIndex, Program& out);
+    bool slangContextFor(size_t passIndex, SlangPassContext& context) const;
+    void reflectSlangLocations(GLuint program, SlangState& state) const;
     void bindFrameSets(size_t passIndex, Program& out, const UniformMap& uniforms,
                        const AttributeMap& attributes, GLint& nextUnit);
     Target createTarget(unsigned width, unsigned height, GLenum format, GLsizei levels);
@@ -188,6 +206,7 @@ private:
     void buildTargetSet(TargetSet& set, const Frame& frame);
     void advanceHistory(const Frame& frame);
     void ensureHistory(unsigned width, unsigned height);
+    bool historyMatches(const Frame& frame) const;
     void createLutTextures();
     GLuint samplerFor(bool linear, ShaderManager::Wrap wrap, bool mipmap);
     GLuint inputSampler(size_t passIndex);
@@ -195,6 +214,7 @@ private:
     bool resolveLinear(ShaderManager::Filter filter) const;
     bool ensureCopyProgram();
     void drawPass(size_t passIndex, const Frame& frame, TargetSet* set);
+    void drawSlangPass(size_t passIndex, const Frame& frame, TargetSet* set);
 
     ShaderManager::Chain chain;
     int glesVersion = 3;
@@ -204,9 +224,12 @@ private:
     History history;
     unsigned historyDepth = 0;
     int feedbackPass = -1;
+    std::vector<bool> feedbackTargets;
+    bool copiesOriginal = false;
     int sensorUsage = 0;
     bool float32Framebuffers = false;
     GLint maxTextureUnits = 8;
+    GLint maxTextureSize = 4096;
     GLuint copyProgram = 0;
     GLint copyPosition = -1;
     GLint copyCoordinate = -1;

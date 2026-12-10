@@ -17,10 +17,12 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 
 #include "log.h"
+#include "slang/slangartifact.h"
 
 namespace libretrodroid {
 
@@ -74,7 +76,11 @@ GLuint compileShader(GLenum type, const char* source) {
     return 0;
 }
 
-GLuint linkProgram(const char* vertexSource, const char* fragmentSource) {
+GLuint linkProgram(
+    const char* vertexSource,
+    const char* fragmentSource,
+    const std::vector<std::pair<GLuint, std::string>>& attributeLocations = {}
+) {
     GLuint vertex = compileShader(GL_VERTEX_SHADER, vertexSource);
     if (!vertex) return 0;
     GLuint fragment = compileShader(GL_FRAGMENT_SHADER, fragmentSource);
@@ -86,6 +92,9 @@ GLuint linkProgram(const char* vertexSource, const char* fragmentSource) {
     if (program) {
         glAttachShader(program, vertex);
         glAttachShader(program, fragment);
+        for (const auto& attribute : attributeLocations) {
+            glBindAttribLocation(program, attribute.first, attribute.second.c_str());
+        }
         glLinkProgram(program);
         GLint linked = GL_FALSE;
         glGetProgramiv(program, GL_LINK_STATUS, &linked);
@@ -288,6 +297,123 @@ unsigned clampSize(float size, GLint maxSize) {
     return static_cast<unsigned>(std::clamp(rounded, 1L, static_cast<long>(std::max(maxSize, 1))));
 }
 
+GLenum slangFormat(const std::string& name) {
+    static const std::unordered_map<std::string, GLenum> FORMATS = {
+        { "R8_UNORM", GL_R8 },
+        { "R8_SINT", GL_R8I },
+        { "R8_UINT", GL_R8UI },
+        { "R8G8_UNORM", GL_RG8 },
+        { "R8G8_SINT", GL_RG8I },
+        { "R8G8_UINT", GL_RG8UI },
+        { "R8G8B8A8_UNORM", GL_RGBA8 },
+        { "R8G8B8A8_SINT", GL_RGBA8I },
+        { "R8G8B8A8_UINT", GL_RGBA8UI },
+        { "R8G8B8A8_SRGB", GL_SRGB8_ALPHA8 },
+        { "A2B10G10R10_UNORM_PACK32", GL_RGB10_A2 },
+        { "A2B10G10R10_UINT_PACK32", GL_RGB10_A2UI },
+        { "R16_UINT", GL_R16UI },
+        { "R16_SINT", GL_R16I },
+        { "R16_SFLOAT", GL_R16F },
+        { "R16G16_UINT", GL_RG16UI },
+        { "R16G16_SINT", GL_RG16I },
+        { "R16G16_SFLOAT", GL_RG16F },
+        { "R16G16B16A16_UINT", GL_RGBA16UI },
+        { "R16G16B16A16_SINT", GL_RGBA16I },
+        { "R16G16B16A16_SFLOAT", GL_RGBA16F },
+        { "R32_UINT", GL_R32UI },
+        { "R32_SINT", GL_R32I },
+        { "R32_SFLOAT", GL_R32F },
+        { "R32G32_UINT", GL_RG32UI },
+        { "R32G32_SINT", GL_RG32I },
+        { "R32G32_SFLOAT", GL_RG32F },
+        { "R32G32B32A32_UINT", GL_RGBA32UI },
+        { "R32G32B32A32_SINT", GL_RGBA32I },
+        { "R32G32B32A32_SFLOAT", GL_RGBA32F },
+    };
+    auto found = FORMATS.find(name);
+    return found == FORMATS.end() ? 0 : found->second;
+}
+
+constexpr size_t SLANG_UBO_RING_SIZE = 16;
+constexpr GLuint SLANG_UBO_BINDING = 0;
+
+std::array<float, 16> affineMatrix(const std::array<float, 12>& from, const std::array<float, 12>& to) {
+    std::array<float, 16> matrix {};
+    std::copy(std::begin(IDENTITY_MATRIX), std::end(IDENTITY_MATRIX), matrix.begin());
+    float u0 = from[0], v0 = from[1], u1 = from[2], v1 = from[3], u2 = from[4], v2 = from[5];
+    float det = (u1 - u0) * (v2 - v0) - (u2 - u0) * (v1 - v0);
+    if (std::fabs(det) < 1e-6F) return matrix;
+    auto solve = [&](float p0, float p1, float p2, float& a, float& b, float& t) {
+        a = ((p1 - p0) * (v2 - v0) - (p2 - p0) * (v1 - v0)) / det;
+        b = ((u1 - u0) * (p2 - p0) - (u2 - u0) * (p1 - p0)) / det;
+        t = p0 - a * u0 - b * v0;
+    };
+    solve(to[0], to[2], to[4], matrix[0], matrix[4], matrix[12]);
+    solve(to[1], to[3], to[5], matrix[1], matrix[5], matrix[13]);
+    return matrix;
+}
+
+template <typename Meta>
+void slangLocationName(GLuint program, const std::string& name, Meta& meta) {
+    if (meta.uniform) {
+        GLint vertex = glGetUniformLocation(program, ("RARCH_UBO_VERTEX_INSTANCE." + name).c_str());
+        GLint fragment = glGetUniformLocation(program, ("RARCH_UBO_FRAGMENT_INSTANCE." + name).c_str());
+        if (vertex >= 0) meta.location.uboVertex = vertex;
+        if (fragment >= 0) meta.location.uboFragment = fragment;
+    }
+    if (meta.pushConstant) {
+        GLint vertex = glGetUniformLocation(program, ("RARCH_PUSH_VERTEX_INSTANCE." + name).c_str());
+        GLint fragment = glGetUniformLocation(program, ("RARCH_PUSH_FRAGMENT_INSTANCE." + name).c_str());
+        if (vertex >= 0) meta.location.pushVertex = vertex;
+        if (fragment >= 0) meta.location.pushFragment = fragment;
+    }
+}
+
+template <typename Meta>
+void slangLocationArray(GLuint program, const char* name, std::vector<Meta>& metas) {
+    for (size_t i = 0; i < metas.size(); ++i) {
+        slangLocationName(program, name + std::to_string(i), metas[i]);
+    }
+}
+
+template <typename Meta, typename Value, typename Upload>
+void slangWrite(std::vector<uint8_t>& ubo, const Meta& meta, const Value& value, Upload upload) {
+    if (meta.uniform) {
+        if (meta.location.uboVertex >= 0 || meta.location.uboFragment >= 0) {
+            if (meta.location.uboVertex >= 0) upload(meta.location.uboVertex);
+            if (meta.location.uboFragment >= 0) upload(meta.location.uboFragment);
+        } else if (meta.uboOffset + sizeof(Value) <= ubo.size()) {
+            std::memcpy(ubo.data() + meta.uboOffset, &value, sizeof(Value));
+        }
+    }
+    if (meta.pushConstant) {
+        if (meta.location.pushVertex >= 0) upload(meta.location.pushVertex);
+        if (meta.location.pushFragment >= 0) upload(meta.location.pushFragment);
+    }
+}
+
+template <typename Meta>
+void slangVec4(std::vector<uint8_t>& ubo, const Meta& meta, float width, float height) {
+    std::array<float, 4> value { width, height, 1.0F / width, 1.0F / height };
+    slangWrite(ubo, meta, value, [&](GLint location) { glUniform4fv(location, 1, value.data()); });
+}
+
+void slangUint(std::vector<uint8_t>& ubo, const SlangSemanticMeta& meta, uint32_t value) {
+    slangWrite(ubo, meta, value, [&](GLint location) { glUniform1ui(location, value); });
+}
+
+void slangInt(std::vector<uint8_t>& ubo, const SlangSemanticMeta& meta, int32_t value) {
+    slangWrite(ubo, meta, value, [&](GLint location) { glUniform1i(location, value); });
+}
+
+void slangFloat(std::vector<uint8_t>& ubo, const SlangSemanticMeta& meta, float value) {
+    slangWrite(ubo, meta, value, [&](GLint location) { glUniform1f(location, value); });
+}
+
+void slangMatrix(std::vector<uint8_t>& ubo, const SlangSemanticMeta& meta, const std::array<float, 16>& value) {
+    slangWrite(ubo, meta, value, [&](GLint location) { glUniformMatrix4fv(location, 1, GL_FALSE, value.data()); });
+}
+
 }
 
 ShaderPipeline::~ShaderPipeline() {
@@ -317,6 +443,14 @@ bool ShaderPipeline::load(const ShaderManager::Chain& newChain, int version) {
     }
 
     glGetIntegerv(GL_MAX_TEXTURE_IMAGE_UNITS, &maxTextureUnits);
+    glGetIntegerv(GL_MAX_TEXTURE_SIZE, &maxTextureSize);
+
+    copiesOriginal = std::any_of(chain.passes.begin(), chain.passes.end(), [](const auto& pass) { return pass.slang; });
+    if (copiesOriginal && glesVersion < 3) {
+        LOGE("Slang shaders need OpenGL ES 3");
+        release();
+        return false;
+    }
 
     float32Framebuffers = glesVersion >= 3
         && hasExtension("GL_EXT_color_buffer_float")
@@ -335,6 +469,16 @@ bool ShaderPipeline::load(const ShaderManager::Chain& newChain, int version) {
         LOGE("Multi-pass, history and feedback shaders need OpenGL ES 3");
         release();
         return false;
+    }
+
+    feedbackTargets.assign(chain.passes.size(), false);
+    if (feedbackPass >= 0) feedbackTargets[feedbackPass] = true;
+    for (const auto& program : programs) {
+        if (!program.slang) continue;
+        const auto& feedbacks = program.slang->reflection.semanticTextures[static_cast<int>(SlangTextureSemantic::PASS_FEEDBACK)];
+        for (size_t i = 0; i < feedbacks.size() && i + 1 < chain.passes.size(); ++i) {
+            if (feedbacks[i].texture) feedbackTargets[i] = true;
+        }
     }
 
     createLutTextures();
@@ -362,6 +506,7 @@ void ShaderPipeline::updateParameters(const ShaderManager::Chain& newChain) {
 
 bool ShaderPipeline::buildProgram(size_t passIndex, Program& out) {
     const auto& pass = chain.passes[passIndex];
+    if (pass.slang) return buildSlangProgram(passIndex, out);
     out.program = linkProgram(pass.vertex.c_str(), pass.fragment.c_str());
     if (!out.program) return false;
 
@@ -414,6 +559,120 @@ bool ShaderPipeline::buildProgram(size_t passIndex, Program& out) {
 
     glUseProgram(0);
     return true;
+}
+
+bool ShaderPipeline::slangContextFor(size_t passIndex, SlangPassContext& context) const {
+    std::vector<std::string> aliases;
+    for (const auto& each : chain.passes) aliases.push_back(each.alias);
+
+    const auto& pass = chain.passes[passIndex];
+    std::vector<std::string> textureNames;
+    for (int textureIndex : pass.textures) {
+        if (textureIndex < 0 || textureIndex >= static_cast<int>(chain.textures.size())) continue;
+        textureNames.push_back(chain.textures[textureIndex].name);
+    }
+
+    std::vector<std::string> parameterNames;
+    for (const auto& parameter : pass.parameters) parameterNames.push_back(parameter.first);
+
+    return slangBuildContext(static_cast<unsigned>(passIndex), aliases, textureNames, parameterNames, context);
+}
+
+bool ShaderPipeline::buildSlangProgram(size_t passIndex, Program& out) {
+    const auto& pass = chain.passes[passIndex];
+
+    SlangProgram compiled;
+    if (pass.compiled.empty()) {
+        LOGE("[Slang] Pass %zu reached the renderer without a compiled program", passIndex);
+        return false;
+    }
+    if (!slangDeserialize(pass.compiled, compiled)) {
+        LOGE("[Slang] Pass %zu carries a compiled program this build cannot read", passIndex);
+        return false;
+    }
+    compiled.reflection.passNumber = static_cast<unsigned>(passIndex);
+
+    std::vector<std::pair<GLuint, std::string>> attributes;
+    for (unsigned location : compiled.attributeLocations) {
+        attributes.emplace_back(location, "RARCH_ATTRIBUTE_" + std::to_string(location));
+    }
+    out.program = linkProgram(compiled.vertex.c_str(), compiled.fragment.c_str(), attributes);
+    if (!out.program) return false;
+
+    auto state = std::make_shared<SlangState>();
+    state->reflection = std::move(compiled.reflection);
+
+    glUseProgram(out.program);
+    for (unsigned binding : compiled.textureBindings) {
+        GLint location = glGetUniformLocation(out.program, ("RARCH_TEXTURE_" + std::to_string(binding)).c_str());
+        if (location >= 0) glUniform1i(location, static_cast<GLint>(binding));
+    }
+
+    state->uboVertexBlock = glGetUniformBlockIndex(out.program, "RARCH_UBO_VERTEX");
+    state->uboFragmentBlock = glGetUniformBlockIndex(out.program, "RARCH_UBO_FRAGMENT");
+    if (state->uboVertexBlock != GL_INVALID_INDEX) glUniformBlockBinding(out.program, state->uboVertexBlock, SLANG_UBO_BINDING);
+    if (state->uboFragmentBlock != GL_INVALID_INDEX) glUniformBlockBinding(out.program, state->uboFragmentBlock, SLANG_UBO_BINDING);
+
+    size_t uboSize = (state->reflection.uboSize + 0xFU) & ~static_cast<size_t>(0xFU);
+    state->ubo.assign(uboSize, 0);
+    if (uboSize > 0) {
+        state->uboRing.resize(SLANG_UBO_RING_SIZE);
+        glGenBuffers(static_cast<GLsizei>(state->uboRing.size()), state->uboRing.data());
+        for (GLuint buffer : state->uboRing) {
+            glBindBuffer(GL_UNIFORM_BUFFER, buffer);
+            glBufferData(GL_UNIFORM_BUFFER, static_cast<GLsizeiptr>(uboSize), nullptr, GL_STREAM_DRAW);
+        }
+        glBindBuffer(GL_UNIFORM_BUFFER, 0);
+    }
+
+    const auto& parameters = state->reflection.semanticFloatParameters;
+    for (size_t i = 0; i < parameters.size() && i < pass.parameters.size(); ++i) {
+        if (parameters[i].uniform || parameters[i].pushConstant) state->parameters.push_back(i);
+    }
+
+    reflectSlangLocations(out.program, *state);
+    glUseProgram(0);
+
+    const auto& history = state->reflection.semanticTextures[static_cast<int>(SlangTextureSemantic::ORIGINAL_HISTORY)];
+    if (history.size() > 1) historyDepth = std::max(historyDepth, static_cast<unsigned>(history.size() - 1));
+
+    out.slang = std::move(state);
+    return true;
+}
+
+void ShaderPipeline::reflectSlangLocations(GLuint program, SlangState& state) const {
+    auto& reflection = state.reflection;
+    auto semantic = [&](SlangSemantic value) -> SlangSemanticMeta& {
+        return reflection.semantics[static_cast<int>(value)];
+    };
+    auto textures = [&](SlangTextureSemantic value) -> std::vector<SlangTextureSemanticMeta>& {
+        return reflection.semanticTextures[static_cast<int>(value)];
+    };
+
+    for (int i = 0; i < static_cast<int>(SlangSemantic::BASE_COUNT); ++i) {
+        auto value = static_cast<SlangSemantic>(i);
+        slangLocationName(program, slangSemanticName(value), semantic(value));
+    }
+
+    slangLocationName(program, "OriginalSize", textures(SlangTextureSemantic::ORIGINAL)[0]);
+    slangLocationName(program, "SourceSize", textures(SlangTextureSemantic::SOURCE)[0]);
+    slangLocationArray(program, "OriginalHistorySize", textures(SlangTextureSemantic::ORIGINAL_HISTORY));
+    slangLocationArray(program, "PassOutputSize", textures(SlangTextureSemantic::PASS_OUTPUT));
+    slangLocationArray(program, "PassFeedbackSize", textures(SlangTextureSemantic::PASS_FEEDBACK));
+    slangLocationArray(program, "UserSize", textures(SlangTextureSemantic::USER));
+
+    SlangPassContext context;
+    if (slangContextFor(reflection.passNumber, context)) {
+        for (const auto& entry : context.textureSemanticUniformMap) {
+            auto& metas = textures(entry.second.semantic);
+            if (entry.second.index < metas.size()) slangLocationName(program, entry.first, metas[entry.second.index]);
+        }
+        for (const auto& entry : context.semanticMap) {
+            if (entry.second.index < reflection.semanticFloatParameters.size()) {
+                slangLocationName(program, entry.first, reflection.semanticFloatParameters[entry.second.index]);
+            }
+        }
+    }
 }
 
 void ShaderPipeline::bindFrameSets(
@@ -611,7 +870,11 @@ ShaderPipeline::Target ShaderPipeline::createTarget(unsigned width, unsigned hei
 ShaderPipeline::Target ShaderPipeline::createPassTarget(unsigned width, unsigned height, size_t passIndex) {
     const auto& pass = chain.passes[passIndex];
     GLenum format = GL_RGBA8;
-    if (pass.floatFramebuffer) {
+    if (!pass.format.empty()) {
+        GLenum named = slangFormat(pass.format);
+        if (named != 0) format = named;
+        else LOGW("Unknown framebuffer format %s, using RGBA8", pass.format.c_str());
+    } else if (pass.floatFramebuffer) {
         format = float32Framebuffers ? GL_RGBA32F : GL_RGBA16F;
     } else if (pass.srgbFramebuffer) {
         format = GL_SRGB8_ALPHA8;
@@ -629,7 +892,8 @@ void ShaderPipeline::deleteTarget(Target& target) {
 void ShaderPipeline::releaseTargetSet(TargetSet& set) {
     for (auto& target : set.targets) deleteTarget(target);
     set.targets.clear();
-    deleteTarget(set.feedbackPrevious);
+    for (auto& target : set.feedback) deleteTarget(target);
+    set.feedback.clear();
 }
 
 ShaderPipeline::TargetSet& ShaderPipeline::targetSetFor(const Frame& frame) {
@@ -676,9 +940,11 @@ void ShaderPipeline::buildTargetSet(TargetSet& set, const Frame& frame) {
         inputHeight = static_cast<float>(height);
     }
 
-    if (feedbackPass >= 0) {
-        const auto& current = set.targets[feedbackPass];
-        set.feedbackPrevious = createPassTarget(current.width, current.height, feedbackPass);
+    set.feedback.resize(set.targets.size());
+    for (size_t i = 0; i < set.targets.size() && i < feedbackTargets.size(); ++i) {
+        if (!feedbackTargets[i]) continue;
+        const auto& current = set.targets[i];
+        set.feedback[i] = createPassTarget(current.width, current.height, i);
     }
 }
 
@@ -693,6 +959,12 @@ void ShaderPipeline::ensureHistory(unsigned width, unsigned height) {
     history.head = 0;
     history.width = width;
     history.height = height;
+}
+
+bool ShaderPipeline::historyMatches(const Frame& frame) const {
+    return history.ring.size() == historyDepth + 1
+        && history.width == clampSize(frame.sourceInputWidth, maxTextureSize)
+        && history.height == clampSize(frame.sourceInputHeight, maxTextureSize);
 }
 
 bool ShaderPipeline::ensureCopyProgram() {
@@ -720,7 +992,8 @@ void ShaderPipeline::advanceHistory(const Frame& frame) {
 
     glVertexAttribPointer(copyPosition, 2, GL_FLOAT, GL_FALSE, 0, frame.framebufferVertices->data());
     glEnableVertexAttribArray(copyPosition);
-    glVertexAttribPointer(copyCoordinate, 2, GL_FLOAT, GL_FALSE, 0, frame.frameCoordinates->data());
+    const auto* coordinates = copiesOriginal ? frame.sourceCoordinates : frame.frameCoordinates;
+    glVertexAttribPointer(copyCoordinate, 2, GL_FLOAT, GL_FALSE, 0, coordinates->data());
     glEnableVertexAttribArray(copyCoordinate);
 
     glActiveTexture(GL_TEXTURE0);
@@ -741,18 +1014,25 @@ void ShaderPipeline::advanceHistory(const Frame& frame) {
 void ShaderPipeline::render(const Frame& frame) {
     if (programs.empty()) return;
 
-    if (frame.advance && historyDepth > 0) advanceHistory(frame);
+    bool keepsHistory = historyDepth > 0 || copiesOriginal;
+    if ((frame.advance && keepsHistory) || (copiesOriginal && !historyMatches(frame))) advanceHistory(frame);
 
     TargetSet* set = programs.size() > 1 ? &targetSetFor(frame) : nullptr;
 
-    if (frame.advance && feedbackPass >= 0) {
+    if (frame.advance) {
         for (auto& each : targetSets) {
-            std::swap(each.targets[feedbackPass], each.feedbackPrevious);
+            for (size_t i = 0; i < each.feedback.size(); ++i) {
+                if (each.feedback[i].texture) std::swap(each.targets[i], each.feedback[i]);
+            }
         }
     }
 
     for (size_t i = 0; i < programs.size(); ++i) {
-        drawPass(i, frame, set);
+        if (programs[i].slang) {
+            drawSlangPass(i, frame, set);
+        } else {
+            drawPass(i, frame, set);
+        }
     }
 }
 
@@ -870,7 +1150,7 @@ void ShaderPipeline::drawPass(size_t passIndex, const Frame& frame, TargetSet* s
             case SetKind::PASS_OUTPUT:
             case SetKind::FEEDBACK: {
                 const auto& target = binding.kind == SetKind::FEEDBACK
-                    ? set->feedbackPrevious
+                    ? set->feedback[binding.index]
                     : set->targets[binding.index];
                 texture = target.texture;
                 sampler = inputSampler(binding.index + 1);
@@ -890,7 +1170,7 @@ void ShaderPipeline::drawPass(size_t passIndex, const Frame& frame, TargetSet* s
                 setInputHeight = static_cast<float>(history.height);
                 setTextureWidth = setInputWidth;
                 setTextureHeight = setInputHeight;
-                coordinates = frame.cropCoordinates;
+                coordinates = copiesOriginal ? frame.framebufferCoordinates : frame.cropCoordinates;
                 break;
             }
         }
@@ -917,9 +1197,152 @@ void ShaderPipeline::drawPass(size_t passIndex, const Frame& frame, TargetSet* s
     glUseProgram(0);
 }
 
+void ShaderPipeline::drawSlangPass(size_t passIndex, const Frame& frame, TargetSet* set) {
+    if (history.ring.empty()) return;
+    const auto& pass = chain.passes[passIndex];
+    auto& state = *programs[passIndex].slang;
+    auto& reflection = state.reflection;
+    bool last = passIndex + 1 == programs.size();
+
+    float outputWidth = frame.viewportWidth;
+    float outputHeight = frame.viewportHeight;
+    if (last) {
+        glBindFramebuffer(GL_FRAMEBUFFER, 0);
+        glViewport(0, 0, static_cast<GLsizei>(frame.screenWidth), static_cast<GLsizei>(frame.screenHeight));
+    } else {
+        const auto& target = set->targets[passIndex];
+        glBindFramebuffer(GL_FRAMEBUFFER, target.framebuffer);
+        glViewport(0, 0, static_cast<GLsizei>(target.width), static_cast<GLsizei>(target.height));
+        outputWidth = static_cast<float>(target.width);
+        outputHeight = static_cast<float>(target.height);
+    }
+
+    const auto& original = history.ring[history.head];
+    auto originalWidth = static_cast<float>(original.width);
+    auto originalHeight = static_cast<float>(original.height);
+    GLuint source = original.texture;
+    float sourceWidth = originalWidth;
+    float sourceHeight = originalHeight;
+    if (passIndex > 0) {
+        const auto& previous = set->targets[passIndex - 1];
+        source = previous.texture;
+        sourceWidth = static_cast<float>(previous.width);
+        sourceHeight = static_cast<float>(previous.height);
+        if (pass.mipmapInput) {
+            glBindTexture(GL_TEXTURE_2D, source);
+            glGenerateMipmap(GL_TEXTURE_2D);
+            glBindTexture(GL_TEXTURE_2D, 0);
+        }
+    }
+
+    glUseProgram(programs[passIndex].program);
+
+    const auto* coordinates = frame.framebufferCoordinates;
+    const auto* vertices = last ? frame.foregroundVertices : frame.framebufferVertices;
+    for (GLuint attribute : { 0U, 1U }) {
+        glVertexAttribPointer(attribute, 2, GL_FLOAT, GL_FALSE, 0, coordinates->data());
+        glEnableVertexAttribArray(attribute);
+    }
+
+    std::vector<GLint> usedUnits;
+    auto bindTexture = [&](unsigned unit, GLuint texture, GLuint sampler) {
+        glActiveTexture(GL_TEXTURE0 + unit);
+        glBindTexture(GL_TEXTURE_2D, texture);
+        glBindSampler(unit, sampler);
+        usedUnits.push_back(static_cast<GLint>(unit));
+    };
+    auto semanticTexture = [&](SlangTextureSemantic semantic, size_t index, GLuint texture, GLuint sampler,
+                               float width, float height) {
+        auto& metas = reflection.semanticTextures[static_cast<int>(semantic)];
+        if (index >= metas.size()) return;
+        const auto& meta = metas[index];
+        slangVec4(state.ubo, meta, width, height);
+        if (meta.texture) bindTexture(meta.binding, texture, sampler);
+    };
+    auto semantic = [&](SlangSemantic value) -> const SlangSemanticMeta& {
+        return reflection.semantics[static_cast<int>(value)];
+    };
+
+    unsigned frameCount = pass.frameCountMod > 0 ? frame.frameCount % pass.frameCountMod : frame.frameCount;
+    slangMatrix(state.ubo, semantic(SlangSemantic::MVP), affineMatrix(*coordinates, *vertices));
+    slangVec4(state.ubo, semantic(SlangSemantic::OUTPUT), outputWidth, outputHeight);
+    slangVec4(state.ubo, semantic(SlangSemantic::FINAL_VIEWPORT), frame.viewportWidth, frame.viewportHeight);
+    slangUint(state.ubo, semantic(SlangSemantic::FRAME_COUNT), frameCount);
+    slangInt(state.ubo, semantic(SlangSemantic::FRAME_DIRECTION), frame.frameDirection);
+    slangUint(state.ubo, semantic(SlangSemantic::FRAME_TIME_DELTA), 0);
+    slangFloat(state.ubo, semantic(SlangSemantic::ORIGINAL_FPS), 0.0F);
+    slangUint(state.ubo, semantic(SlangSemantic::ROTATION), static_cast<uint32_t>(frame.rotation));
+    slangFloat(state.ubo, semantic(SlangSemantic::CORE_ASPECT), frame.originalAspect);
+    slangFloat(state.ubo, semantic(SlangSemantic::CORE_ASPECT_ROT), frame.originalAspectRotated);
+    slangUint(state.ubo, semantic(SlangSemantic::TOTAL_SUBFRAMES), 1);
+    slangUint(state.ubo, semantic(SlangSemantic::CURRENT_SUBFRAME), 1);
+
+    GLuint originalSampler = inputSampler(0);
+    semanticTexture(SlangTextureSemantic::ORIGINAL, 0, original.texture, originalSampler, originalWidth, originalHeight);
+    semanticTexture(SlangTextureSemantic::SOURCE, 0, source, inputSampler(passIndex), sourceWidth, sourceHeight);
+    semanticTexture(SlangTextureSemantic::ORIGINAL_HISTORY, 0, original.texture, originalSampler, originalWidth, originalHeight);
+
+    for (size_t index : state.parameters) {
+        slangFloat(state.ubo, reflection.semanticFloatParameters[index], pass.parameters[index].second);
+    }
+
+    size_t ringSize = history.ring.size();
+    for (unsigned k = 1; k <= historyDepth; ++k) {
+        const auto& frameBack = history.ring[(history.head + ringSize - (k % ringSize)) % ringSize];
+        semanticTexture(SlangTextureSemantic::ORIGINAL_HISTORY, k, frameBack.texture, historySampler(),
+                        static_cast<float>(history.width), static_cast<float>(history.height));
+    }
+
+    if (set != nullptr) {
+        for (size_t i = 0; i < set->targets.size(); ++i) {
+            const auto& output = set->targets[i];
+            semanticTexture(SlangTextureSemantic::PASS_OUTPUT, i, output.texture, inputSampler(i + 1),
+                            static_cast<float>(output.width), static_cast<float>(output.height));
+        }
+        for (size_t i = 0; i < set->feedback.size(); ++i) {
+            const auto& feedback = set->feedback[i];
+            semanticTexture(SlangTextureSemantic::PASS_FEEDBACK, i, feedback.texture, inputSampler(i),
+                            static_cast<float>(feedback.width), static_cast<float>(feedback.height));
+        }
+    }
+
+    for (size_t k = 0; k < pass.textures.size(); ++k) {
+        int textureIndex = pass.textures[k];
+        if (textureIndex < 0 || textureIndex >= static_cast<int>(lutTextures.size())) continue;
+        const auto& lut = chain.textures[textureIndex];
+        semanticTexture(SlangTextureSemantic::USER, k, lutTextures[textureIndex], 0,
+                        static_cast<float>(std::max(lut.width, 1)), static_cast<float>(std::max(lut.height, 1)));
+    }
+
+    if (!state.uboRing.empty()) {
+        GLuint buffer = state.uboRing[state.uboIndex];
+        state.uboIndex = (state.uboIndex + 1) % state.uboRing.size();
+        glBindBuffer(GL_UNIFORM_BUFFER, buffer);
+        glBufferSubData(GL_UNIFORM_BUFFER, 0, static_cast<GLsizeiptr>(state.ubo.size()), state.ubo.data());
+        glBindBuffer(GL_UNIFORM_BUFFER, 0);
+        glBindBufferBase(GL_UNIFORM_BUFFER, SLANG_UBO_BINDING, buffer);
+    }
+
+    glDrawArrays(GL_TRIANGLES, 0, 6);
+
+    glDisableVertexAttribArray(0);
+    glDisableVertexAttribArray(1);
+    for (GLint unit : usedUnits) {
+        glActiveTexture(GL_TEXTURE0 + unit);
+        glBindTexture(GL_TEXTURE_2D, 0);
+        glBindSampler(static_cast<GLuint>(unit), 0);
+    }
+    if (!state.uboRing.empty()) glBindBufferBase(GL_UNIFORM_BUFFER, SLANG_UBO_BINDING, 0);
+    glActiveTexture(GL_TEXTURE0);
+    glUseProgram(0);
+}
+
 void ShaderPipeline::release() {
     for (auto& program : programs) {
         if (program.program) glDeleteProgram(program.program);
+        if (program.slang && !program.slang->uboRing.empty()) {
+            glDeleteBuffers(static_cast<GLsizei>(program.slang->uboRing.size()), program.slang->uboRing.data());
+        }
     }
     programs.clear();
 
@@ -940,6 +1363,8 @@ void ShaderPipeline::release() {
     copyProgram = 0;
 
     feedbackPass = -1;
+    feedbackTargets.clear();
+    copiesOriginal = false;
     sensorUsage = 0;
 }
 

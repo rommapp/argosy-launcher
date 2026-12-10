@@ -411,7 +411,7 @@ class ShaderChainManager(
                 return@launch
             }
 
-            val shaderConfig = withContext(Dispatchers.IO) { shaderRegistry.resolveChain(chain) }
+            val shaderConfig = withContext(Dispatchers.IO) { shaderRegistry.resolveCompiledChain(chain) }
 
             val result = if (shaderConfig is ShaderConfig.Custom) {
                 val (simWidth, simHeight) = previewInputSize(sourceBitmap.width, sourceBitmap.height)
@@ -431,7 +431,7 @@ class ShaderChainManager(
                 inputBitmap.recycle()
                 rendered
             } else {
-                Log.w(TAG, "Preview: no pass of the chain could be loaded")
+                Log.w(TAG, "Preview: no pass of the chain could be loaded or compiled")
                 sourceBitmap
             }
 
@@ -662,8 +662,7 @@ class ShaderChainManager(
                     shaderPickerCategory = null,
                     pickerRevision = shaderStack.pickerRevision + 1
                 )
-                val importedId = outcome.presetPaths.firstOrNull()
-                    ?.let { ShaderRegistry.CUSTOM_PREFIX + it.substringBeforeLast('.') }
+                val importedId = outcome.presetPaths.firstOrNull()?.let { ShaderRegistry.customIdOf(it) }
                 val index = pickerRows().indexOfFirst { it is ShaderPickerRow.Shader && it.entry.id == importedId }
                 if (index >= 0) shaderStack = shaderStack.copy(shaderPickerFocusIndex = index)
                 return@launch

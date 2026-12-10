@@ -16,7 +16,10 @@ internal class GLRetroShaderPass(
     val alias: String,
     val textures: IntArray,
     val parameterNames: Array<String>,
-    val parameterValues: FloatArray
+    val parameterValues: FloatArray,
+    val slang: Boolean,
+    val format: String,
+    val compiled: ByteArray?
 )
 
 internal class GLRetroShaderTexture(

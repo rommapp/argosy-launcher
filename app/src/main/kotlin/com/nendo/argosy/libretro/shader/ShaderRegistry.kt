@@ -3,6 +3,7 @@ package com.nendo.argosy.libretro.shader
 import android.content.Context
 import android.util.Log
 import com.swordfish.libretrodroid.ShaderConfig
+import com.swordfish.libretrodroid.SlangCompilerNative
 import java.io.File
 
 class ShaderRegistry(private val context: Context) {
@@ -317,13 +318,14 @@ class ShaderRegistry(private val context: Context) {
         return when (entry.source) {
             Source.CATALOG -> entry.id in getInstalledIds()
             Source.CUSTOM -> true
-            Source.REMOTE -> File(getCustomShadersDir(), "${customPath(entry.id)}.$PRESET_EXTENSION").exists()
+            Source.REMOTE -> customFile(entry.id)?.exists() == true
         }
     }
 
     /**
-     * Shaders under the custom folder: .glsl and .glslp files at its top level, and only .glslp
-     * presets in the folders below it. Folders whose name starts with a dot are skipped.
+     * Shaders under the custom folder: .glsl, .slang, .glslp and .slangp files at its top level, and
+     * only .glslp and .slangp presets in the folders below it. Folders whose name starts with a dot
+     * are skipped.
      */
     fun getCustomShaders(): List<ShaderEntry> {
         customCache?.let { return it }
@@ -334,8 +336,8 @@ class ShaderRegistry(private val context: Context) {
             customDir.walkTopDown()
                 .onEnter { it == customDir || !it.name.startsWith(".") }
                 .filter { file ->
-                    file.isFile && (file.extension == PRESET_EXTENSION ||
-                        (file.extension == SHADER_EXTENSION && file.parentFile == customDir))
+                    file.isFile && (file.extension in PRESET_EXTENSIONS ||
+                        (file.extension in SHADER_EXTENSIONS && file.parentFile == customDir))
                 }
                 .map { file -> customEntry(file.relativeTo(customDir).invariantSeparatorsPath) }
                 .sortedWith(compareBy({ it.category }, { it.displayName.lowercase() }))
@@ -363,11 +365,19 @@ class ShaderRegistry(private val context: Context) {
     private fun customEntry(relativePath: String): ShaderEntry {
         val withoutExtension = relativePath.substringBeforeLast('.')
         return ShaderEntry(
-            id = "$CUSTOM_PREFIX$withoutExtension",
+            id = customIdOf(relativePath),
             displayName = displayNameOf(relativePath),
             category = categoryOf(withoutExtension),
             source = Source.CUSTOM
         )
+    }
+
+    private fun customFile(id: String): File? {
+        val root = getCustomShadersDir()
+        val path = customPath(id)
+        if (path.substringAfterLast('.', "") in SLANG_EXTENSIONS) return fileUnder(root, path)
+        return fileUnder(root, "$path.$SHADER_EXTENSION")?.takeIf { it.isFile }
+            ?: fileUnder(root, "$path.$PRESET_EXTENSION")
     }
 
     private fun categoryOf(relativePath: String): Category {
@@ -445,6 +455,33 @@ class ShaderRegistry(private val context: Context) {
         )
     }
 
+    private val slangCompiler: SlangChainCompiler by lazy {
+        val cache = SlangCompileCache(File(context.cacheDir, COMPILED_CACHE_FOLDER), SlangCompilerNative.version) { input ->
+            SlangCompilerNative.compilePass(
+                vertex = input.vertex,
+                fragment = input.fragment,
+                passNumber = input.passNumber,
+                aliases = input.aliases,
+                textureNames = input.textureNames,
+                parameterNames = input.parameterNames,
+                glslVersion = input.glslVersion
+            )
+        }
+        SlangChainCompiler(cache, SlangCompilerNative::targetGlslVersion)
+    }
+
+    /**
+     * [resolveChain] with every slang pass compiled, from the on-disk cache where it has the pass.
+     * Null when a slang pass does not compile, or with [cachedOnly] when one is not cached. Callers
+     * asking for a pass already compiling share that compile. Compiling takes seconds for long
+     * chains; call on an I/O dispatcher.
+     */
+    suspend fun resolveCompiledChain(chain: ShaderChainConfig, cachedOnly: Boolean = false): ShaderConfig? {
+        val config = resolveChain(chain)
+        if (config !is ShaderConfig.Custom || config.passes.none { it.slang }) return config
+        return slangCompiler.compile(config, cachedOnly)
+    }
+
     /**
      * The parameters [entry] declares across all its passes, with the values its preset sets as
      * defaults. Empty when it cannot load.
@@ -467,14 +504,9 @@ class ShaderRegistry(private val context: Context) {
                 ShaderPresetLoader.loadGlsl("${entry.id}.$SHADER_EXTENSION", read)
             }
             Source.CUSTOM, Source.REMOTE -> {
-                val path = customPath(entry.id)
-                when {
-                    File(root, "$path.$SHADER_EXTENSION").isFile ->
-                        ShaderPresetLoader.loadGlsl("$path.$SHADER_EXTENSION", read)
-                    File(root, "$path.$PRESET_EXTENSION").isFile ->
-                        ShaderPresetLoader.loadPreset("$path.$PRESET_EXTENSION", read)
-                    else -> throw IllegalArgumentException("Shader not found: $path")
-                }
+                val file = customFile(entry.id)?.takeIf { it.isFile }
+                    ?: throw IllegalArgumentException("Shader not found: ${customPath(entry.id)}")
+                ShaderPresetLoader.load(file.relativeTo(root).invariantSeparatorsPath, read)
             }
         }
     }
@@ -569,10 +601,25 @@ class ShaderRegistry(private val context: Context) {
             return relative.substringBeforeLast('/', "").ifEmpty { null }
         }
 
+        /**
+         * The id of the custom shader file at [relativePath] under the custom folder. GLSL ids drop
+         * the extension; slang ids keep it, so a .slangp beside a .glslp of the same name is a
+         * separate entry.
+         */
+        fun customIdOf(relativePath: String): String {
+            val extension = relativePath.substringAfterLast('.', "")
+            val path = if (extension in SLANG_EXTENSIONS) relativePath else relativePath.substringBeforeLast('.')
+            return "$CUSTOM_PREFIX$path"
+        }
+
         const val CUSTOM_PREFIX = "custom:"
-        const val SHADER_EXTENSION = "glsl"
-        const val PRESET_EXTENSION = "glslp"
+        const val COMPILED_CACHE_FOLDER = "shaders/compiled"
+        const val SHADER_EXTENSION = ShaderPresetLoader.GLSL_EXTENSION
+        const val PRESET_EXTENSION = ShaderPresetLoader.GLSLP_EXTENSION
         const val REPO_FOLDER = "glsl-shaders"
+        val SHADER_EXTENSIONS = setOf(ShaderPresetLoader.GLSL_EXTENSION, ShaderPresetLoader.SLANG_EXTENSION)
+        val PRESET_EXTENSIONS = setOf(ShaderPresetLoader.GLSLP_EXTENSION, ShaderPresetLoader.SLANGP_EXTENSION)
+        val SLANG_EXTENSIONS = setOf(ShaderPresetLoader.SLANG_EXTENSION, ShaderPresetLoader.SLANGP_EXTENSION)
 
         private val FOLDER_CATEGORIES = mapOf(
             "crt" to Category.CRT,

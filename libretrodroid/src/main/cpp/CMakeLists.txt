@@ -73,6 +73,47 @@ set(RCHEEVOS_SOURCES
     ${RCHEEVOS_DIR}/src/rc_libretro.c
 )
 
+# glslang and SPIRV-Cross for on-device slang shader compilation, libraries only
+set(ENABLE_OPT OFF CACHE BOOL "" FORCE)
+set(ENABLE_GLSLANG_BINARIES OFF CACHE BOOL "" FORCE)
+set(GLSLANG_TESTS OFF CACHE BOOL "" FORCE)
+set(BUILD_EXTERNAL OFF CACHE BOOL "" FORCE)
+set(ENABLE_HLSL OFF CACHE BOOL "" FORCE)
+set(ENABLE_SPVREMAPPER OFF CACHE BOOL "" FORCE)
+set(GLSLANG_ENABLE_INSTALL OFF CACHE BOOL "" FORCE)
+set(ENABLE_PCH OFF CACHE BOOL "" FORCE)
+add_subdirectory(glslang)
+
+set(SPIRV_CROSS_CLI OFF CACHE BOOL "" FORCE)
+set(SPIRV_CROSS_ENABLE_TESTS OFF CACHE BOOL "" FORCE)
+set(SPIRV_CROSS_STATIC ON CACHE BOOL "" FORCE)
+set(SPIRV_CROSS_SHARED OFF CACHE BOOL "" FORCE)
+set(SPIRV_CROSS_ENABLE_GLSL ON CACHE BOOL "" FORCE)
+set(SPIRV_CROSS_ENABLE_HLSL OFF CACHE BOOL "" FORCE)
+set(SPIRV_CROSS_ENABLE_MSL OFF CACHE BOOL "" FORCE)
+set(SPIRV_CROSS_ENABLE_CPP OFF CACHE BOOL "" FORCE)
+set(SPIRV_CROSS_ENABLE_REFLECT OFF CACHE BOOL "" FORCE)
+set(SPIRV_CROSS_ENABLE_C_API OFF CACHE BOOL "" FORCE)
+set(SPIRV_CROSS_ENABLE_UTIL OFF CACHE BOOL "" FORCE)
+set(SPIRV_CROSS_SKIP_INSTALL ON CACHE BOOL "" FORCE)
+set(SPIRV_CROSS_FORCE_PIC ON CACHE BOOL "" FORCE)
+set(SPIRV_CROSS_EXCEPTIONS_TO_ASSERTIONS OFF CACHE BOOL "" FORCE)
+add_subdirectory(SPIRV-Cross)
+
+set(SLANG_SOURCES
+        slang/slangreflection.h
+        slang/slangreflection.cpp
+        slang/slangglslang.h
+        slang/slangglslang.cpp
+        slang/slangcompiler.h
+        slang/slangcompiler.cpp
+        slang/slangartifact.h
+        slang/slangartifact.cpp
+        slang/slangjni.cpp
+)
+
+set_source_files_properties(slang/slangglslang.cpp PROPERTIES COMPILE_OPTIONS "-fno-rtti")
+
 set (LIBRETRO_COMMON
         libretro/libretro-common/vfs/vfs_implementation.c
         libretro/libretro-common/string/stdstring.c
@@ -132,6 +173,8 @@ add_library(libretrodroid SHARED
         shadermanager.cpp
         shaderpipeline.h
         shaderpipeline.cpp
+        shaderpreview.cpp
+        ${SLANG_SOURCES}
         rumble.h
         rumble.cpp
         rumblestate.h
@@ -190,6 +233,9 @@ target_link_libraries(libretrodroid
                       GLESv3
                       nativewindow
                       mediandk
+                      glslang
+                      spirv-cross-glsl
+                      spirv-cross-core
 )
 
 if(ANDROID_ABI STREQUAL "arm64-v8a")

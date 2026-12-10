@@ -35,7 +35,11 @@ public:
     /**
      * One program of a chain. [filter] and [wrap] describe how this pass samples its own input,
      * as RetroArch's filter_linearN and wrap_modeN do. A pass whose scale types are both NONE renders
-     * at its input size, or straight to the screen when it is the last pass.
+     * at its input size, or straight to the screen when it is the last pass. A [slang] pass holds
+     * the preprocessed Vulkan GLSL of each stage and binds by reflected semantics; [compiled] is its
+     * artifact from slangSerialize, produced off the GL thread, and [format] is the slang format name
+     * of its framebuffer, empty for RGBA8. [compiled] is derived from the sources, so equality
+     * ignores it.
      */
     struct Pass {
         std::string vertex;
@@ -53,6 +57,9 @@ public:
         std::string alias;
         std::vector<int> textures;
         std::vector<std::pair<std::string, float>> parameters;
+        bool slang = false;
+        std::string format;
+        std::vector<uint8_t> compiled;
 
         bool operator==(const ShaderManager::Pass &other) const;
         bool sameProgram(const ShaderManager::Pass &other) const;

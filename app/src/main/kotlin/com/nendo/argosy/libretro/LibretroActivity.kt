@@ -371,7 +371,6 @@ open class LibretroActivity : ComponentActivity() {
     private var frameEditorVisible by mutableStateOf(false)
     private var frameAdjustMode by mutableStateOf(false)
     private var inGameShaderChainManager: ShaderChainManager? = null
-    private var shaderChainApplyJob: Job? = null
     private var inGameFrameManager: FrameManager? = null
     private var capturedGameFrame: Bitmap? = null
     private var lastCheatsTab by mutableStateOf(CheatsTab.CHEATS)
@@ -3426,13 +3425,7 @@ open class LibretroActivity : ComponentActivity() {
     }
 
     private fun applyShaderChain(config: ShaderChainConfig) {
-        shaderChainApplyJob?.cancel()
-        shaderChainApplyJob = lifecycleScope.launch {
-            val shaderConfig = withContext(Dispatchers.IO) { ShaderRegistry(this@LibretroActivity).resolveChain(config) }
-            Log.d(TAG, "applyShaderChain: resolved shader type=${shaderConfig::class.simpleName}")
-            videoSettings.resolvedCustomShader = shaderConfig
-            retroView.shader = shaderConfig
-        }
+        videoSettings.applyCustomChain(config)
     }
 
     private fun closeInGameShaderChainEditor() {

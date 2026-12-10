@@ -136,6 +136,24 @@ public class LibretroDroid {
     public static native void setAudioVolume(float volume);
     public static native void setAudioLatency(int latencyMs);
     public static native void setShaderConfig(GLRetroShader shader);
+    public static native String slangCompilerVersion();
+    public static native byte[] compileSlangPass(
+        String vertex,
+        String fragment,
+        int passNumber,
+        String[] aliases,
+        String[] textureNames,
+        String[] parameterNames,
+        int glslVersion
+    );
+    public static native byte[] renderShaderPreview(
+        GLRetroShader shader,
+        byte[] rgba,
+        int width,
+        int height,
+        int outputWidth,
+        int outputHeight
+    );
     public static native int prepareShaderAndGetSensorUsage();
     public static native void setSensorReadings(
         float gyroX, float gyroY, float gyroZ,

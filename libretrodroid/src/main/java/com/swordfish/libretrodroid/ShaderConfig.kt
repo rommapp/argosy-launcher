@@ -68,6 +68,10 @@ sealed interface ShaderConfig {
          * One program of the chain. [vertex] and [fragment] carry no #version line: [glslVersion] is the
          * number the source declared (0 for none) and the renderer prepends the matching GLES directive.
          * [filter] and [wrap] apply to this pass's own input. [textures] index [Custom.textures].
+         * A [slang] pass instead carries the preprocessed Vulkan GLSL of each stage, #version line
+         * included, and its [format] is the slang name of its framebuffer format, empty for
+         * R8G8B8A8_UNORM. The renderer runs a slang pass only from its [compiled] artifact, made off
+         * the GL thread by [SlangCompilerNative]; a slang pass without one fails to load.
          */
         data class ShaderPass(
             val vertex: String,
@@ -85,8 +89,21 @@ sealed interface ShaderConfig {
             val alias: String = "",
             val glslVersion: Int = 0,
             val textures: List<Int> = emptyList(),
-            val parameters: Map<String, Float> = emptyMap()
+            val parameters: Map<String, Float> = emptyMap(),
+            val slang: Boolean = false,
+            val format: String = "",
+            val compiled: CompiledSlang? = null
         )
+
+        /**
+         * A slang pass cross-compiled for GLES with its binding table, opaque outside the native
+         * renderer. Equal when the bytes are.
+         */
+        class CompiledSlang(val bytes: ByteArray) {
+            override fun equals(other: Any?): Boolean = other is CompiledSlang && bytes.contentEquals(other.bytes)
+
+            override fun hashCode(): Int = bytes.contentHashCode()
+        }
 
         /**
          * A lookup texture decoded to tightly packed RGBA rows, top row first, sampled by the

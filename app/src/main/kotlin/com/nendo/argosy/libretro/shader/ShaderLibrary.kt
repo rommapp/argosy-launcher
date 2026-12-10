@@ -20,13 +20,13 @@ data class ShaderLibrary(
     private val fileSet: Set<String> by lazy { files.toHashSet() }
 
     /**
-     * The .glslp presets [source] lists, sorted by path: those inside its scope path, and for the
-     * built-in libretro source only those below a top-level folder.
+     * The .glslp and .slangp presets [source] lists, sorted by path: those inside its scope path,
+     * and for the built-in libretro source only those below a top-level folder.
      */
     fun presetsFor(source: ShaderSource): List<String> {
         val scope = source.path.trim('/')
         return files.filter { path ->
-            path.endsWith(".$PRESET_EXTENSION", ignoreCase = true) &&
+            path.substringAfterLast('.', "").lowercase() in PRESET_EXTENSIONS &&
                 (scope.isEmpty() || path.startsWith("$scope/")) &&
                 (!source.isLibretro || folderOf(path).isNotEmpty())
         }.sortedBy { it.lowercase() }
@@ -47,7 +47,7 @@ data class ShaderLibrary(
         .toString()
 
     companion object {
-        private const val PRESET_EXTENSION = "glslp"
+        private val PRESET_EXTENSIONS = ShaderRegistry.PRESET_EXTENSIONS
 
         /**
          * The top-level folder of a repository path; empty for a file at the repository root.

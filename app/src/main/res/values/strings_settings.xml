@@ -4760,19 +4760,19 @@
     <string name="settings_shader_picker_source_loading">Loading</string>
     <!-- Secondary line of a user-added repository row whose file list could not be fetched; selecting the row tries again. -->
     <string name="settings_shader_picker_source_failed">Unavailable, select to retry</string>
-    <!-- Secondary line of a user-added repository row that holds no .glslp shader presets. ".glslp" and "GLSL" are file format names. -->
-    <string name="settings_shader_picker_source_empty">No GLSL presets</string>
+    <!-- Secondary line of a user-added repository row that holds no .glslp or .slangp shader presets, the preset formats the player can run. -->
+    <string name="settings_shader_picker_source_empty">No supported presets</string>
     <!-- Footer hint on a user-added repository row: removes it from the picker. Verb. -->
     <string name="settings_shader_picker_hint_remove_source">Remove</string>
     <!-- Status row while a picked shader file is copied into the shader folder. -->
     <string name="settings_shader_picker_importing">Importing</string>
     <!-- Error after importing a .glslp preset whose referenced files are missing. %1$s is a comma-separated list of file paths. -->
     <string name="settings_shader_import_error_missing">Import failed. Missing files: %1$s</string>
-    <!-- Error after importing a .zip that contains no .glslp shader preset. -->
-    <string name="settings_shader_import_error_no_presets">The archive holds no .glslp presets</string>
+    <!-- Error after importing a .zip that contains no .glslp or .slangp shader preset. ".glslp" and ".slangp" are file extensions and stay untranslated. -->
+    <string name="settings_shader_import_error_no_presets">The archive holds no .glslp or .slangp presets</string>
     <!-- Error after a shader file import fails for any other reason. -->
     <string name="settings_shader_import_error_failed">This file could not be imported</string>
-    <!-- Title of the file browser opened to pick a shader file (.glsl, .glslp or .zip) to import. -->
+    <!-- Title of the file browser opened to pick a shader file (.glsl, .glslp, .slang, .slangp or .zip) to import. -->
     <string name="settings_shader_import_browser_title">Import shader</string>
     <!-- Title of the modal where the user enters a GitHub repository URL to list its shader presets. -->
     <string name="settings_shader_source_entry_title">Add from GitHub</string>
@@ -4780,8 +4780,8 @@
     <string name="settings_shader_source_entry_field">Repository URL</string>
     <!-- Example shown in the empty URL field. Keep it a literal GitHub address. -->
     <string name="settings_shader_source_entry_placeholder">github.com/owner/repo</string>
-    <!-- Explains the URL entry. "/tree/branch/folder" is a literal URL fragment and stays untranslated. -->
-    <string name="settings_shader_source_entry_message">Lists the .glslp presets of a GitHub repository. Add /tree/branch/folder to list one branch or folder.</string>
+    <!-- Explains the URL entry. "/tree/branch/folder", ".glslp" and ".slangp" are literal and stay untranslated. -->
+    <string name="settings_shader_source_entry_message">Lists the .glslp and .slangp presets of a GitHub repository. Add /tree/branch/folder to list one branch or folder.</string>
     <!-- Confirm button of the GitHub URL entry. Verb. -->
     <string name="settings_shader_source_entry_add">Add</string>
     <!-- Cancel button of the GitHub URL entry. -->

@@ -1,5 +1,6 @@
 #include <jni.h>
 #include "video.h"
+#include "slang/slangartifact.h"
 #include "libretro/libretro-common/include/libretro.h"
 
 #include <EGL/egl.h>
@@ -149,6 +150,160 @@ jstring verifyBuiltinInputs(JNIEnv* env) {
     return env->NewStringUTF(message.c_str());
 }
 
+const char* const SLANG_FIRST_VERTEX = R"(#version 450
+layout(std140, set = 0, binding = 0) uniform UBO { mat4 MVP; } global;
+layout(location = 0) in vec4 Position;
+layout(location = 1) in vec2 TexCoord;
+layout(location = 0) out vec2 vTexCoord;
+void main() {
+    gl_Position = global.MVP * Position;
+    vTexCoord = TexCoord;
+}
+)";
+
+const char* const SLANG_FIRST_FRAGMENT = R"(#version 450
+layout(location = 0) in vec2 vTexCoord;
+layout(location = 0) out vec4 FragColor;
+layout(set = 0, binding = 2) uniform sampler2D Source;
+void main() {
+    FragColor = vec4(0.0, texture(Source, vTexCoord).r, 0.0, 1.0);
+}
+)";
+
+const char* const SLANG_SECOND_VERTEX = R"(#version 450
+layout(std140, set = 0, binding = 0) uniform UBO { mat4 MVP; uint FrameCount; } global;
+layout(push_constant) uniform Push { vec4 SourceSize; float LEVEL; } params;
+layout(location = 0) in vec4 Position;
+layout(location = 1) in vec2 TexCoord;
+layout(location = 0) out vec2 vTexCoord;
+void main() {
+    gl_Position = global.MVP * Position;
+    vTexCoord = TexCoord;
+}
+)";
+
+const char* const SLANG_SECOND_FRAGMENT = R"(#version 450
+layout(std140, set = 0, binding = 0) uniform UBO { mat4 MVP; uint FrameCount; } global;
+layout(push_constant) uniform Push { vec4 SourceSize; float LEVEL; } params;
+layout(location = 0) in vec2 vTexCoord;
+layout(location = 0) out vec4 FragColor;
+layout(set = 0, binding = 1) uniform sampler2D Original;
+layout(set = 0, binding = 2) uniform sampler2D PassOutput0;
+void main() {
+    float sized = params.SourceSize.x == 4.0 && params.SourceSize.y == 6.0 ? 1.0 : 0.0;
+    FragColor = vec4(
+        texture(Original, vTexCoord).r * params.LEVEL,
+        texture(PassOutput0, vTexCoord).g * sized,
+        float(global.FrameCount) / 255.0,
+        1.0
+    );
+}
+)";
+
+bool compileSlangForTest(libretrodroid::ShaderManager::Pass& pass, unsigned passNumber) {
+    using namespace libretrodroid;
+    std::vector<std::string> parameterNames;
+    for (const auto& parameter : pass.parameters) parameterNames.push_back(parameter.first);
+    SlangPassContext context;
+    if (!slangBuildContext(passNumber, { "", "" }, {}, parameterNames, context)) return false;
+    SlangProgram program;
+    if (!slangCompilePass(pass.vertex, pass.fragment, context, 300, program)) return false;
+    pass.compiled = slangSerialize(program);
+    return true;
+}
+
+jstring verifySlangChain(JNIEnv* env) {
+    using namespace libretrodroid;
+
+    GLuint source = 0;
+    glGenTextures(1, &source);
+    glBindTexture(GL_TEXTURE_2D, source);
+    uint8_t texels[2 * 3 * 4] {};
+    for (int i = 0; i < 6; ++i) {
+        texels[i * 4] = 255;
+        texels[i * 4 + 3] = 255;
+    }
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, 2, 3, 0, GL_RGBA, GL_UNSIGNED_BYTE, texels);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    glBindTexture(GL_TEXTURE_2D, 0);
+
+    ShaderManager::Pass first { SLANG_FIRST_VERTEX, SLANG_FIRST_FRAGMENT, ShaderManager::Filter::NEAREST };
+    first.scaleTypeX = ShaderManager::ScaleType::SOURCE;
+    first.scaleTypeY = ShaderManager::ScaleType::SOURCE;
+    first.scaleX = 2.0F;
+    first.scaleY = 2.0F;
+    first.parameters = { { "LEVEL", 0.25F } };
+    first.slang = true;
+    ShaderManager::Pass second { SLANG_SECOND_VERTEX, SLANG_SECOND_FRAGMENT, ShaderManager::Filter::NEAREST };
+    second.parameters = { { "LEVEL", 0.25F } };
+    second.slang = true;
+
+    ShaderManager::Chain uncompiled { { first, second }, false, {}, -1, false };
+    ShaderPipeline refusing;
+    if (refusing.load(uncompiled, 3)) {
+        glDeleteTextures(1, &source);
+        return env->NewStringUTF("an uncompiled slang chain loaded; the GL thread must never compile slang");
+    }
+
+    if (!compileSlangForTest(first, 0) || !compileSlangForTest(second, 1)) {
+        glDeleteTextures(1, &source);
+        return env->NewStringUTF("slang chain failed to compile off the GL path");
+    }
+    SlangProgram roundTrip;
+    if (!slangDeserialize(second.compiled, roundTrip) || roundTrip.fragment.empty()) {
+        glDeleteTextures(1, &source);
+        return env->NewStringUTF("compiled slang artifact does not read back");
+    }
+    ShaderManager::Chain chain { { first, second }, false, {}, -1, false };
+
+    std::array<float, 12> quad { -1, -1, -1, 1, 1, -1, 1, -1, -1, 1, 1, 1 };
+    std::array<float, 12> full { 0, 0, 0, 1, 1, 0, 1, 0, 0, 1, 1, 1 };
+    std::array<float, 9> sensors {};
+
+    ShaderPipeline::Frame frame;
+    frame.sourceTexture = source;
+    frame.sourceTextureWidth = 2;
+    frame.sourceTextureHeight = 3;
+    frame.sourceInputWidth = 2;
+    frame.sourceInputHeight = 3;
+    frame.screenWidth = 8;
+    frame.screenHeight = 12;
+    frame.viewportWidth = 8;
+    frame.viewportHeight = 12;
+    frame.sourceCoordinates = &full;
+    frame.frameCoordinates = &full;
+    frame.cropCoordinates = &full;
+    frame.framebufferCoordinates = &full;
+    frame.framebufferVertices = &quad;
+    frame.foregroundVertices = &quad;
+    frame.sensors = &sensors;
+    frame.frameCount = 3;
+    frame.advance = true;
+
+    ShaderPipeline pipeline;
+    if (!pipeline.load(chain, 3)) {
+        glDeleteTextures(1, &source);
+        return env->NewStringUTF("compiled slang chain failed to load");
+    }
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    glClearColor(0.0F, 0.0F, 0.0F, 1.0F);
+    glClear(GL_COLOR_BUFFER_BIT);
+    pipeline.render(frame);
+
+    unsigned char pixel[4] {};
+    glReadPixels(4, 6, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, pixel);
+    GLenum error = glGetError();
+    pipeline.release();
+    glDeleteTextures(1, &source);
+
+    bool matches = std::abs(pixel[0] - 64) <= 1 && pixel[1] == 255 && std::abs(pixel[2] - 3) <= 1;
+    if (matches && error == GL_NO_ERROR) return nullptr;
+    std::string message = "slang chain: RGB=" + std::to_string(pixel[0]) + "," +
+        std::to_string(pixel[1]) + "," + std::to_string(pixel[2]) + ", GL error=" + std::to_string(error);
+    return env->NewStringUTF(message.c_str());
+}
+
 }
 
 extern "C" JNIEXPORT jstring JNICALL
@@ -283,5 +438,6 @@ Java_com_swordfish_libretrodroid_ShaderPipelineNativeTest_verifyPipeline(JNIEnv*
     newFrame(0x00FF0000);
     if (auto failure = expect("PassPrev of the pass count reads the original frame", 255, 255, 0)) return failure;
 
-    return verifyBuiltinInputs(env);
+    if (auto failure = verifyBuiltinInputs(env)) return failure;
+    return verifySlangChain(env);
 }

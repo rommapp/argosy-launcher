@@ -49,6 +49,46 @@ class ShaderFileImporterTest {
     }
 
     @Test
+    fun `slang dependencies follow includes and skip a missing optional include`() {
+        val files = mapOf(
+            "crt/royale.slangp" to "shaders = 1\nshader0 = shaders/pass.slang\ntextures = Mask\nMask = mask.png",
+            "crt/shaders/pass.slang" to "#version 450\n#include \"../include/common.h\"\n#pragma include_optional \"user.inc\"",
+            "crt/include/common.h" to "#include \"gamma.inc\"",
+            "crt/include/gamma.inc" to "float gamma;",
+            "crt/mask.png" to "png"
+        )
+
+        val closure = ShaderDependencies.collect("crt/royale.slangp") { files[it]?.toByteArray() }
+
+        assertEquals(emptyList<String>(), closure.missing)
+        assertEquals(
+            setOf("crt/royale.slangp", "crt/shaders/pass.slang", "crt/mask.png", "crt/include/common.h", "crt/include/gamma.inc"),
+            closure.files.keys
+        )
+    }
+
+    @Test
+    fun `a slangp imports with its slang files and a zip lists slangp presets`() {
+        val library = tempFolder.newFolder("sdcard", "slang-shaders")
+        write(library, "crt/look.slangp", "shaders = 1\nshader0 = shaders/pass.slang")
+        write(library, "crt/shaders/pass.slang", "#version 450\nvoid main() {}")
+        val customDir = tempFolder.newFolder("custom")
+
+        val result = ShaderFileImporter.import(File(library, "crt/look.slangp"), customDir)
+
+        assertEquals(ShaderFileImporter.Result.Imported(listOf("look/look.slangp")), result)
+        assertTrue(File(customDir, "look/shaders/pass.slang").isFile)
+    }
+
+    @Test
+    fun `a single slang file is copied as a top-level shader`() {
+        val file = tempFolder.newFile("glow.slang").apply { writeText("#version 450\nvoid main() {}") }
+        val customDir = tempFolder.newFolder("custom")
+
+        assertEquals(ShaderFileImporter.Result.Imported(listOf("glow.slang")), ShaderFileImporter.import(file, customDir))
+    }
+
+    @Test
     fun `a preset imports with every file it needs, keeping their layout`() {
         val library = tempFolder.newFolder("sdcard", "glsl-shaders")
         write(library, "crt/look.glslp", "shaders = 1\nshader0 = ../shared/pass.glsl\ntextures = Mask\nMask = mask.png")

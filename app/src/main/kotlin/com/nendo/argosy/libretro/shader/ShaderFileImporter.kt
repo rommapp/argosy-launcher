@@ -4,8 +4,9 @@ import java.io.File
 
 /**
  * Copies a shader file the user picked into the custom shader folder. A .zip unpacks into a folder
- * named after it; a .glsl is copied as a single-pass shader; a .glslp is copied with every file it
- * needs, keeping their layout relative to each other. Names already taken get a numbered suffix.
+ * named after it; a .glsl or .slang is copied alone as a single-pass shader; a .glslp or .slangp is
+ * copied with every file it needs, keeping their layout relative to each other. Names already taken
+ * get a numbered suffix.
  */
 object ShaderFileImporter {
 
@@ -17,12 +18,12 @@ object ShaderFileImporter {
         data class Imported(val presetPaths: List<String>) : Result
 
         /**
-         * The .glslp names files that do not exist next to it; nothing was copied.
+         * The preset or shader names files that do not exist next to it; nothing was copied.
          */
         data class MissingFiles(val paths: List<String>) : Result
 
         /**
-         * The archive unpacked but holds no .glslp preset the picker can list.
+         * The archive unpacked but holds no .glslp or .slangp preset the picker can list.
          */
         data object NoPresets : Result
 
@@ -31,10 +32,11 @@ object ShaderFileImporter {
 
     fun import(file: File, customDir: File): Result {
         customDir.mkdirs()
-        return when (file.extension.lowercase()) {
-            "zip" -> importArchive(file, customDir)
-            ShaderRegistry.SHADER_EXTENSION -> importShader(file, customDir)
-            ShaderRegistry.PRESET_EXTENSION -> importPreset(file, customDir)
+        val extension = file.extension.lowercase()
+        return when {
+            extension == "zip" -> importArchive(file, customDir)
+            extension in ShaderRegistry.SHADER_EXTENSIONS -> importShader(file, customDir)
+            extension in ShaderRegistry.PRESET_EXTENSIONS -> importPreset(file, customDir)
             else -> Result.Unsupported
         }
     }
@@ -44,7 +46,7 @@ object ShaderFileImporter {
         ShaderArchiveImporter.unpack(file, target)
         val presets = target.walkTopDown()
             .onEnter { it == target || !it.name.startsWith(".") }
-            .filter { it.isFile && it.extension.equals(ShaderRegistry.PRESET_EXTENSION, ignoreCase = true) }
+            .filter { it.isFile && it.extension.lowercase() in ShaderRegistry.PRESET_EXTENSIONS }
             .map { it.relativeTo(customDir).invariantSeparatorsPath }
             .sortedBy { it.lowercase() }
             .toList()
@@ -52,7 +54,7 @@ object ShaderFileImporter {
     }
 
     private fun importShader(file: File, customDir: File): Result {
-        val target = freeName(customDir, file.nameWithoutExtension, ".${ShaderRegistry.SHADER_EXTENSION}")
+        val target = freeName(customDir, file.nameWithoutExtension, ".${file.extension.lowercase()}")
         file.copyTo(target)
         return Result.Imported(listOf(target.relativeTo(customDir).invariantSeparatorsPath))
     }

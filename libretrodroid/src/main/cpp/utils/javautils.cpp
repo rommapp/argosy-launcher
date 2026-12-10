@@ -159,6 +159,9 @@ std::vector<ShaderManager::Pass> passesFromJava(JNIEnv* env, jobject jPasses) {
     jfieldID texturesField = env->GetFieldID(jPassClass, "textures", "[I");
     jfieldID parameterNamesField = env->GetFieldID(jPassClass, "parameterNames", "[Ljava/lang/String;");
     jfieldID parameterValuesField = env->GetFieldID(jPassClass, "parameterValues", "[F");
+    jfieldID slangField = env->GetFieldID(jPassClass, "slang", "Z");
+    jfieldID formatField = env->GetFieldID(jPassClass, "format", "Ljava/lang/String;");
+    jfieldID compiledField = env->GetFieldID(jPassClass, "compiled", "[B");
 
     JavaUtils::forEachOnJavaIterable(env, jPasses, [&](jobject jPass) {
         ShaderManager::Pass pass;
@@ -175,6 +178,11 @@ std::vector<ShaderManager::Pass> passesFromJava(JNIEnv* env, jobject jPasses) {
         pass.srgbFramebuffer = env->GetBooleanField(jPass, srgbFramebufferField);
         pass.frameCountMod = static_cast<unsigned>(std::max(0, (int) env->GetIntField(jPass, frameCountModField)));
         pass.alias = stringFieldFromJava(env, jPass, aliasField);
+        pass.slang = env->GetBooleanField(jPass, slangField);
+        pass.format = stringFieldFromJava(env, jPass, formatField);
+        auto jCompiled = (jbyteArray) env->GetObjectField(jPass, compiledField);
+        pass.compiled = byteArrayFromJava(env, jCompiled);
+        if (jCompiled != nullptr) env->DeleteLocalRef(jCompiled);
 
         auto jTextures = (jintArray) env->GetObjectField(jPass, texturesField);
         pass.textures = intArrayFromJava(env, jTextures);

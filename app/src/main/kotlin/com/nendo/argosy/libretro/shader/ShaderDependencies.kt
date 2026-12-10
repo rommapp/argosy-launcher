@@ -1,10 +1,11 @@
 package com.nendo.argosy.libretro.shader
 
 /**
- * The files a shader needs: starting at one .glslp or .glsl path, every `#reference` target,
- * pass shader, lookup texture, image override and `#include`, followed transitively. Paths are
- * normalized and relative to whatever root the read function resolves; a path that climbs above
- * that root keeps its leading `../` segments.
+ * The files a shader needs: starting at one .glslp, .slangp, .glsl or .slang path, every
+ * `#reference` target, pass shader, lookup texture, image override, `#include` and
+ * `#pragma include_optional`, followed transitively. Paths are normalized and relative to whatever
+ * root the read function resolves; a path that climbs above that root keeps its leading `../`
+ * segments.
  */
 object ShaderDependencies {
 
@@ -12,7 +13,8 @@ object ShaderDependencies {
 
     /**
      * [files] holds every file that was read, in discovery order with the start file first;
-     * [missing] every referenced path the read function had no bytes for.
+     * [missing] every required path the read function had no bytes for. A missing
+     * `#pragma include_optional` target is in neither.
      */
     data class Closure(
         val files: Map<String, ByteArray>,
@@ -20,6 +22,8 @@ object ShaderDependencies {
     )
 
     class TooManyFilesException(limit: Int) : Exception("Shader needs more than $limit files")
+
+    private data class Reference(val path: String, val optional: Boolean)
 
     /**
      * Walks from [start], reading each file through [read], which returns null for a missing file.
@@ -29,30 +33,37 @@ object ShaderDependencies {
         val files = linkedMapOf<String, ByteArray>()
         val missing = mutableListOf<String>()
         val visited = mutableSetOf<String>()
-        val pending = ArrayDeque(listOf(GlslpParser.normalize(start)))
+        val pending = ArrayDeque(listOf(Reference(GlslpParser.normalize(start), optional = false)))
 
         while (pending.isNotEmpty()) {
-            val path = pending.removeFirst()
-            if (!visited.add(path)) continue
-            val bytes = read(path)
+            val reference = pending.removeFirst()
+            if (!visited.add(reference.path)) continue
+            val bytes = read(reference.path)
             if (bytes == null) {
-                missing += path
+                if (!reference.optional) missing += reference.path
                 continue
             }
-            files[path] = bytes
+            files[reference.path] = bytes
             if (files.size > maxFiles) throw TooManyFilesException(maxFiles)
-            pending += referencesOf(path, String(bytes, Charsets.UTF_8))
+            pending += referencesOf(reference.path, String(bytes, Charsets.UTF_8))
         }
         return Closure(files, missing)
     }
 
-    private fun referencesOf(path: String, text: String): List<String> =
-        when (path.substringAfterLast('.', "").lowercase()) {
-            "glslp" -> GlslpParser.referencedFiles(path, text)
-            "glsl", "inc", "h" -> {
-                val dir = GlslpParser.parentOf(path)
-                GlslParser.includePaths(text).map { GlslpParser.resolve(dir, it) }
-            }
+    private fun referencesOf(path: String, text: String): List<Reference> {
+        val dir = GlslpParser.parentOf(path)
+        return when (path.substringAfterLast('.', "").lowercase()) {
+            "glslp", "slangp" -> GlslpParser.referencedFiles(path, text).map { Reference(it, optional = false) }
+            "glsl" -> glslIncludes(dir, text)
+            "slang" -> slangIncludes(dir, text)
+            "inc", "h" -> (glslIncludes(dir, text) + slangIncludes(dir, text)).distinctBy { it.path }
             else -> emptyList()
         }
+    }
+
+    private fun glslIncludes(dir: String, text: String): List<Reference> =
+        GlslParser.includePaths(text).map { Reference(GlslpParser.resolve(dir, it), optional = false) }
+
+    private fun slangIncludes(dir: String, text: String): List<Reference> =
+        SlangPreprocessor.includes(text).map { (target, optional) -> Reference(GlslpParser.resolve(dir, target), optional) }
 }

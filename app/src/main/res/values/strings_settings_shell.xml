@@ -127,73 +127,75 @@
 
     <!-- ===== SettingsScreen: section header titles ===== -->
 
-    <string name="settings_shell_header_main">SETTINGS</string>
-    <string name="settings_shell_header_accounts">ACCOUNTS</string>
+    <string name="settings_shell_header_main">Settings</string>
+    <!-- Breadcrumb over a settings sub-screen: the parent screen's name, then a separator. -->
+    <string name="settings_frame_breadcrumb_parent" translatable="false">%1$s /</string>
+    <string name="settings_shell_header_accounts">Accounts</string>
     <!-- Proper name of the RomM server this launcher talks to; never translated. -->
-    <string name="settings_shell_header_romm" translatable="false">ROMM</string>
-    <string name="settings_shell_header_saves">SAVES</string>
-    <string name="settings_shell_header_sync_settings">SYNC SETTINGS</string>
-    <string name="settings_shell_header_steam" translatable="false">STEAM</string>
+    <string name="settings_shell_header_romm" translatable="false">RomM</string>
+    <string name="settings_shell_header_saves">Saves</string>
+    <string name="settings_shell_header_sync_settings">Sync Settings</string>
+    <string name="settings_shell_header_steam" translatable="false">Steam</string>
     <!-- Proper name of the media server this launcher talks to; never translated. -->
-    <string name="settings_shell_header_jellyfin" translatable="false">JELLYFIN</string>
+    <string name="settings_shell_header_jellyfin" translatable="false">Jellyfin</string>
     <!-- Proper name of the outside achievements service; never translated. -->
-    <string name="settings_shell_header_retroachievements" translatable="false">RETROACHIEVEMENTS</string>
-    <string name="settings_shell_header_storage">STORAGE</string>
-    <string name="settings_shell_header_storage_games">GAMES STORAGE</string>
-    <string name="settings_shell_header_storage_media">MEDIA STORAGE</string>
+    <string name="settings_shell_header_retroachievements" translatable="false">RetroAchievements</string>
+    <string name="settings_shell_header_storage">Storage</string>
+    <string name="settings_shell_header_storage_games">Games Storage</string>
+    <string name="settings_shell_header_storage_media">Media Storage</string>
     <!-- Fallback heading for the per-platform storage screen when the platform name is blank. -->
-    <string name="settings_shell_header_storage_platform_games_fallback">PLATFORM GAMES</string>
-    <!-- Header of the list of games RomM does not have. Shown in capitals. -->
-    <string name="settings_shell_header_storage_local_only">LOCAL-ONLY GAMES</string>
-    <string name="settings_shell_header_storage_caches">CACHES &amp; SYSTEM</string>
+    <string name="settings_shell_header_storage_platform_games_fallback">Platform Games</string>
+    <!-- Header of the list of games RomM does not have. -->
+    <string name="settings_shell_header_storage_local_only">Local-Only Games</string>
+    <string name="settings_shell_header_storage_caches">Caches &amp; System</string>
     <!-- Heading of the play-time hub. "Play" is the noun: time spent playing. -->
-    <string name="settings_shell_header_play_time">PLAY TIME</string>
-    <string name="settings_shell_header_play_time_platforms">PLAY BY PLATFORM</string>
-    <string name="settings_shell_header_play_time_devices">PLAY BY DEVICE</string>
-    <string name="settings_shell_header_play_time_games">PLAY BY GAME</string>
-    <string name="settings_shell_header_theme">THEME</string>
-    <string name="settings_shell_header_audio">AUDIO</string>
-    <string name="settings_shell_header_theme_sounds">SOUNDS</string>
-    <string name="settings_shell_header_theme_music">MUSIC</string>
-    <string name="settings_shell_header_theme_fonts">FONTS</string>
-    <string name="settings_shell_header_theme_backdrop">SURFACE BACKDROP</string>
-    <string name="settings_shell_header_interface">INTERFACE</string>
-    <string name="settings_shell_header_box_art">BOX ART</string>
-    <string name="settings_shell_header_controller_grip">CONTROLLER GRIP</string>
-    <string name="settings_shell_header_home_screen">HOME SCREEN</string>
-    <string name="settings_shell_header_presentation">PRESENTATION</string>
-    <string name="settings_shell_header_library_view">LIBRARY</string>
-    <string name="settings_shell_header_displays">DISPLAYS</string>
-    <string name="settings_shell_header_screens">SCREEN LAYOUT</string>
+    <string name="settings_shell_header_play_time">Play Time</string>
+    <string name="settings_shell_header_play_time_platforms">Play by Platform</string>
+    <string name="settings_shell_header_play_time_devices">Play by Device</string>
+    <string name="settings_shell_header_play_time_games">Play by Game</string>
+    <string name="settings_shell_header_theme">Theme</string>
+    <string name="settings_shell_header_audio">Audio</string>
+    <string name="settings_shell_header_theme_sounds">Sounds</string>
+    <string name="settings_shell_header_theme_music">Music</string>
+    <string name="settings_shell_header_theme_fonts">Fonts</string>
+    <string name="settings_shell_header_theme_backdrop">Surface Backdrop</string>
+    <string name="settings_shell_header_interface">Interface</string>
+    <string name="settings_shell_header_box_art">Box Art</string>
+    <string name="settings_shell_header_controller_grip">Controller Grip</string>
+    <string name="settings_shell_header_home_screen">Home Screen</string>
+    <string name="settings_shell_header_presentation">Presentation</string>
+    <string name="settings_shell_header_library_view">Library</string>
+    <string name="settings_shell_header_displays">Displays</string>
+    <string name="settings_shell_header_screens">Screen Layout</string>
     <!-- "LED" is the RGB light strip on some handhelds; commonly left untranslated. -->
-    <string name="settings_shell_header_ambient_led">LED CONTROL</string>
-    <string name="settings_shell_header_navigation">NAVIGATION</string>
-    <string name="settings_shell_header_platforms">PLATFORMS</string>
-    <string name="settings_shell_header_builtin_emulator">BUILT-IN EMULATOR</string>
+    <string name="settings_shell_header_ambient_led">LED Control</string>
+    <string name="settings_shell_header_navigation">Navigation</string>
+    <string name="settings_shell_header_platforms">Platforms</string>
+    <string name="settings_shell_header_builtin_emulator">Built-in Emulator</string>
     <!-- Fallback heading for a platform detail screen when the platform's own name is unknown. -->
-    <string name="settings_shell_header_platform_detail_fallback">PLATFORM</string>
-    <string name="settings_shell_header_builtin_video">BUILT-IN A/V &amp; PERFORMANCE</string>
-    <string name="settings_shell_header_builtin_controls">BUILT-IN CONTROLS</string>
-    <!-- "SAVES" is a noun, plural: saved games, not the verb. -->
-    <string name="settings_shell_header_builtin_saves">BUILT-IN SAVES</string>
-    <string name="settings_shell_header_core_management">MANAGE CORES</string>
-    <string name="settings_shell_header_core_options">CORE OPTIONS</string>
+    <string name="settings_shell_header_platform_detail_fallback">Platform</string>
+    <string name="settings_shell_header_builtin_video">Built-in A/V &amp; Performance</string>
+    <string name="settings_shell_header_builtin_controls">Built-in Controls</string>
+    <!-- "Saves" is a noun, plural: saved games, not the verb. -->
+    <string name="settings_shell_header_builtin_saves">Built-in Saves</string>
+    <string name="settings_shell_header_core_management">Manage Cores</string>
+    <string name="settings_shell_header_core_options">Core Options</string>
     <!-- "BIOS" is the console startup firmware file; commonly left untranslated. -->
-    <string name="settings_shell_header_bios">BIOS FILES</string>
-    <string name="settings_shell_header_shader_stack">SHADER CHAIN</string>
-    <string name="settings_shell_header_frame_picker">SELECT FRAME</string>
-    <string name="settings_shell_header_permissions">PERMISSIONS</string>
+    <string name="settings_shell_header_bios">BIOS Files</string>
+    <string name="settings_shell_header_shader_stack">Shader Chain</string>
+    <string name="settings_shell_header_frame_picker">Select Frame</string>
+    <string name="settings_shell_header_permissions">Permissions</string>
     <!-- "GPU" is the graphics chip. -->
-    <string name="settings_shell_header_drivers">GPU DRIVERS</string>
-    <string name="settings_shell_header_performance_profiles">PERFORMANCE PROFILES</string>
+    <string name="settings_shell_header_drivers">GPU Drivers</string>
+    <string name="settings_shell_header_performance_profiles">Performance Profiles</string>
     <!-- Fallback heading for the profile editor when the profile's own name is unknown. -->
-    <string name="settings_shell_header_performance_profile_fallback">PROFILE</string>
+    <string name="settings_shell_header_performance_profile_fallback">Profile</string>
     <!-- X-button hint on a saved performance profile: opens Rename, Duplicate and Delete. Noun, plural. -->
     <string name="settings_shell_footer_performance_profile_options">Options</string>
-    <string name="settings_shell_header_about">ABOUT</string>
-    <string name="settings_shell_header_social">SOCIAL</string>
-    <!-- Heading of the Wi-Fi and Bluetooth settings screen. Shown in capitals. -->
-    <string name="settings_shell_header_network">NETWORK AND BLUETOOTH</string>
+    <string name="settings_shell_header_about">About</string>
+    <string name="settings_shell_header_social">Social</string>
+    <!-- Heading of the Wi-Fi and Bluetooth settings screen. -->
+    <string name="settings_shell_header_network">Network and Bluetooth</string>
     <!-- Small label next to the header showing "no specific platform is selected". Adjective. -->
     <string name="settings_shell_header_context_global">Global</string>
 

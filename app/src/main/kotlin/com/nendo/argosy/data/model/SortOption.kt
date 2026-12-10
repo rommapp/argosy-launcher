@@ -18,7 +18,8 @@ enum class SortOption(val defaultDescending: Boolean) {
     PLAY_COUNT(true),
     PLAY_TIME(true),
     LAST_PLAYED(true),
-    RECENTLY_ADDED(true)
+    RECENTLY_ADDED(true),
+    LOCAL_AND_RECENT(true)
 }
 
 data class ActiveSort(
@@ -73,7 +74,7 @@ fun <T> computePartitionedSections(
     props: SortableProps<T>,
     partition: SortPartition = SortPartition.NONE
 ): List<Section<T>> {
-    if (partition.isEmpty) return orderedSections(items, sort, props)
+    if (partition.isEmpty || sort.option == SortOption.LOCAL_AND_RECENT) return orderedSections(items, sort, props)
 
     val leading = mutableListOf<Section<T>>()
     var rest = items
@@ -101,7 +102,8 @@ private fun <T> orderedSections(
     sort: ActiveSort,
     props: SortableProps<T>
 ): List<Section<T>> {
-    return oriented(computeGenericSections(items, sort, props), sort.descending)
+    val sections = computeGenericSections(items, sort, props)
+    return if (sort.option == SortOption.LOCAL_AND_RECENT) sections else oriented(sections, sort.descending)
 }
 
 private fun <T> oriented(sections: List<Section<T>>, descending: Boolean): List<Section<T>> =
@@ -152,8 +154,31 @@ fun <T> computeGenericSections(
         SortOption.PLAY_TIME -> bucketByPlayTime(items, props)
         SortOption.LAST_PLAYED -> bucketByLastPlayed(items, props)
         SortOption.RECENTLY_ADDED -> bucketByRecentlyAdded(items, props)
+        SortOption.LOCAL_AND_RECENT -> bucketByLocalAndRecent(items, props, sort.descending)
     }
 }
+
+fun <T> bucketByLocalAndRecent(
+    items: List<T>,
+    props: SortableProps<T>,
+    recentFirst: Boolean = true
+): List<Section<T>> {
+    val collator = Collator.getInstance().apply { strength = Collator.SECONDARY }
+    val byPlayed = compareBy<T> { props.lastPlayedEpochMilli(it) == null }
+        .thenBy { item -> props.lastPlayedEpochMilli(item)?.let { if (recentFirst) -it else it } ?: 0L }
+        .thenBy(collator) { props.sortTitle(it) }
+    val byTier = items.sortedWith(byPlayed).groupBy { ownershipTier(it, props) }
+    return LOCAL_AND_RECENT_TIERS.mapIndexedNotNull { tier, (label, sidebarLabel) ->
+        byTier[tier]?.let { Section(label, sidebarLabel, it) }
+    }
+}
+
+private val LOCAL_AND_RECENT_TIERS = listOf(
+    "Installed Favorites" to "Inst+Fav",
+    "Installed" to "Inst",
+    "Favorites" to "Favs",
+    "Everything Else" to "Rest"
+)
 
 interface SortableProps<T> {
     fun isInstalled(item: T): Boolean

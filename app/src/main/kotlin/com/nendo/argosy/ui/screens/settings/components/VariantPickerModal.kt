@@ -5,12 +5,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -32,13 +30,9 @@ import com.nendo.argosy.ui.primitives.ArgosyProgressBar
 import com.nendo.argosy.ui.primitives.ProgressBarStyle
 import com.nendo.argosy.ui.screens.settings.VariantOption
 import com.nendo.argosy.ui.screens.settings.VariantPickerInfo
-import com.nendo.argosy.ui.input.ModalPresenceEffect
+import com.nendo.argosy.ui.primitives.Overlay
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.components.Scrim
-import com.nendo.argosy.ui.components.materialScrim
-import com.nendo.argosy.ui.components.surfaceMaterial
-import com.nendo.argosy.ui.theme.SurfaceRole
 import com.nendo.argosy.ui.util.clickableNoFocus
 
 @Composable
@@ -56,22 +50,10 @@ fun VariantPickerModal(
         focusedIndex = focusIndex
     )
 
-    ModalPresenceEffect()
-    val overlayColor = materialScrim()
-
-    Scrim(
-        color = overlayColor,
-        modifier = Modifier
-            .fillMaxSize()
-            .clickableNoFocus(onClick = onDismiss),
-        contentAlignment = Alignment.Center
-    ) {
+    Overlay(onDismiss = onDismiss, maxWidth = Dimens.modalWidthLg) {
         Column(
             modifier = Modifier
-                .width(Dimens.modalWidthLg)
-                .clip(RoundedCornerShape(Dimens.radiusContainer))
-                .surfaceMaterial(SurfaceRole.PANEL, RoundedCornerShape(Dimens.radiusContainer))
-                .clickableNoFocus(enabled = false) {}
+                .fillMaxWidth()
                 .padding(Dimens.spacingLg),
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
         ) {
@@ -171,31 +153,18 @@ fun EmulatorUpdateModal(
     onDismiss: () -> Unit
 ) {
     val listState = rememberLazyListState()
-    ModalPresenceEffect()
-    val overlayColor = materialScrim()
 
     if (modal.state is com.nendo.argosy.ui.screens.settings.UpdateModalState.SelectVariant) {
         FocusedScroll(listState = listState, focusedIndex = focusIndex)
     }
 
-    Scrim(
-        color = overlayColor,
-        modifier = Modifier
-            .fillMaxSize()
-            .clickableNoFocus(onClick = {
-                val dismissable = modal.state is com.nendo.argosy.ui.screens.settings.UpdateModalState.SelectVariant ||
-                    modal.state is com.nendo.argosy.ui.screens.settings.UpdateModalState.Installed ||
-                    modal.state is com.nendo.argosy.ui.screens.settings.UpdateModalState.Failed
-                if (dismissable) onDismiss()
-            }),
-        contentAlignment = Alignment.Center
-    ) {
+    val dismissable = modal.state is com.nendo.argosy.ui.screens.settings.UpdateModalState.SelectVariant ||
+        modal.state is com.nendo.argosy.ui.screens.settings.UpdateModalState.Installed ||
+        modal.state is com.nendo.argosy.ui.screens.settings.UpdateModalState.Failed
+    Overlay(onDismiss = { if (dismissable) onDismiss() }, maxWidth = Dimens.modalWidthLg) {
         Column(
             modifier = Modifier
-                .width(Dimens.modalWidthLg)
-                .clip(RoundedCornerShape(Dimens.radiusContainer))
-                .surfaceMaterial(SurfaceRole.PANEL, RoundedCornerShape(Dimens.radiusContainer))
-                .clickableNoFocus(enabled = false) {}
+                .fillMaxWidth()
                 .padding(Dimens.spacingLg),
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
         ) {

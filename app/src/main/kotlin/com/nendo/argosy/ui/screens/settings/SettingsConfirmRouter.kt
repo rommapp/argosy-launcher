@@ -48,7 +48,6 @@ import com.nendo.argosy.ui.screens.settings.sections.InterfaceLayoutState
 import com.nendo.argosy.ui.screens.settings.sections.AccountsItem
 import com.nendo.argosy.ui.screens.settings.sections.accountsItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.accountsMaxFocusIndex
-import com.nendo.argosy.ui.screens.settings.sections.MainSettingsItem
 import com.nendo.argosy.ui.screens.settings.sections.MetadataProvidersItem
 import com.nendo.argosy.ui.screens.settings.sections.metadataProvidersItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.metadataProvidersMaxFocusIndex
@@ -88,7 +87,6 @@ import com.nendo.argosy.ui.screens.settings.sections.createStorageLayoutInfo
 import com.nendo.argosy.ui.screens.settings.sections.controllerGripItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.homeScreenItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.interfaceItemAtFocusIndex
-import com.nendo.argosy.ui.screens.settings.sections.mainSettingsItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.aboutMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.SteamItem
 import com.nendo.argosy.ui.screens.settings.sections.hasSteamLauncher
@@ -108,7 +106,6 @@ import com.nendo.argosy.ui.screens.settings.sections.emulatorsMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.controllerGripMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.homeScreenMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.interfaceMaxFocusIndex
-import com.nendo.argosy.ui.screens.settings.sections.mainSettingsMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.permissionsMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.permissionsItemAt
 import com.nendo.argosy.ui.screens.settings.sections.confirm
@@ -194,41 +191,11 @@ internal fun routeConfirm(vm: SettingsViewModel): InputResult {
     vm.requestFocusedEnumPicker()
     return when (state.currentSection) {
         SettingsSection.MAIN -> {
-            if (state.settingsSearch.isActive) {
-                routeSettingsSearchConfirm(vm, state.focusedIndex)
-                return InputResult.HANDLED
-            }
-            val item = mainSettingsItemAtFocusIndex(state.focusedIndex, state)
-            when (item) {
-                is MainSettingsItem.Header -> Unit
-                MainSettingsItem.Search -> vm.openSettingsSearch()
-                MainSettingsItem.ManagedInstallers ->
-                    vm.navigateToSection(SettingsSection.MANAGED_INSTALLERS)
-                MainSettingsItem.DeviceSettings -> vm.viewModelScope.launch { vm._openDeviceSettingsEvent.emit(Unit) }
-                MainSettingsItem.RomM -> vm.navigateToSection(SettingsSection.ROMM)
-                MainSettingsItem.MetadataProviders -> vm.navigateToSection(SettingsSection.METADATA_PROVIDERS)
-                MainSettingsItem.Saves -> vm.navigateToSection(SettingsSection.SAVES)
-                MainSettingsItem.RetroAchievements -> vm.navigateToSection(SettingsSection.RETRO_ACHIEVEMENTS)
-                MainSettingsItem.Storage -> vm.navigateToSection(SettingsSection.STORAGE)
-                MainSettingsItem.PlayTime -> vm.navigateToSection(SettingsSection.PLAY_TIME)
-                MainSettingsItem.Theme -> vm.navigateToSection(SettingsSection.THEME)
-                MainSettingsItem.Interface -> vm.navigateToSection(SettingsSection.INTERFACE)
-                MainSettingsItem.Navigation -> vm.navigateToSection(SettingsSection.NAVIGATION)
-                MainSettingsItem.Audio -> vm.navigateToSection(SettingsSection.AUDIO)
-                MainSettingsItem.Displays -> vm.navigateToSection(SettingsSection.DISPLAYS)
-                MainSettingsItem.Platforms -> vm.navigateToSection(SettingsSection.PLATFORMS)
-                MainSettingsItem.BuiltinEmulator -> vm.navigateToSection(SettingsSection.BUILTIN_EMULATOR)
-                MainSettingsItem.Bios -> vm.navigateToSection(SettingsSection.BIOS)
-                MainSettingsItem.Drivers -> vm.navigateToSection(SettingsSection.DRIVERS)
-                MainSettingsItem.PerformanceProfiles -> vm.navigateToSection(SettingsSection.PERFORMANCE_PROFILES)
-                MainSettingsItem.Permissions -> vm.navigateToSection(SettingsSection.PERMISSIONS)
-                MainSettingsItem.About -> vm.navigateToSection(SettingsSection.ABOUT)
-                MainSettingsItem.Social -> vm.navigateToSection(SettingsSection.SOCIAL)
-                MainSettingsItem.Steam -> vm.navigateToSection(SettingsSection.STEAM_SETTINGS)
-                MainSettingsItem.Jellyfin -> vm.navigateToSection(SettingsSection.JELLYFIN)
-                MainSettingsItem.Navidrome -> vm.navigateToSection(SettingsSection.NAVIDROME)
-                MainSettingsItem.NetworkBluetooth -> vm.navigateToSection(SettingsSection.NETWORK_BLUETOOTH)
-                null -> {}
+            when (state.railEntry) {
+                SettingsRailEntry.SEARCH -> routeSettingsSearchConfirm(vm, state.focusedIndex)
+                SettingsRailEntry.DEVICE_SETTINGS ->
+                    vm.viewModelScope.launch { vm._openDeviceSettingsEvent.emit(Unit) }
+                else -> Unit
             }
             InputResult.HANDLED
         }
@@ -757,7 +724,7 @@ private fun routeStorageConfirm(vm: SettingsViewModel, state: SettingsUiState): 
         StorageItem.BiosFolder -> if (!state.bios.isBiosMigrating) vm.openBiosFolderPicker()
         StorageItem.BuiltinSavePath -> vm.openBuiltinSavePathBrowser()
         StorageItem.BuiltinStatePath -> vm.openBuiltinStatePathBrowser()
-        StorageItem.MaxDownloads -> vm.cycleMaxConcurrentDownloads()
+        StorageItem.MaxDownloads -> return InputResult.handled(SoundType.SILENT)
         StorageItem.RemoteInstalls -> {
             vm.toggleAllowRemoteInstalls()
             return InputResult.handled(SoundType.TOGGLE)
@@ -969,7 +936,7 @@ private fun routeDisplaysConfirm(vm: SettingsViewModel, state: SettingsUiState):
             vm.requestEnumPicker(DisplaysItem.DimAfter.key)
             return InputResult.handled(SoundType.OPEN_MODAL)
         }
-        DisplaysItem.DimLevel -> vm.cycleScreenDimmerLevel()
+        DisplaysItem.DimLevel -> return InputResult.handled(SoundType.SILENT)
         DisplaysItem.LidSleep -> vm.setLidSleepEnabled(!state.display.lidSleepEnabled)
         DisplaysItem.DualScreenEnabled -> vm.setDualScreenEnabled(!state.display.dualScreenEnabled)
         DisplaysItem.DualScreenMatchSize -> vm.setDualScreenMatchSize(!state.display.dualScreenMatchSize)
@@ -1025,8 +992,8 @@ private fun routeAudioConfirm(vm: SettingsViewModel, state: SettingsUiState): In
 
 private fun routeThemeConfirm(vm: SettingsViewModel, state: SettingsUiState): InputResult {
     when (themeItemAtFocusIndex(state.focusedIndex)) {
-        ThemeItem.Mode, ThemeItem.Material, ThemeItem.MaterialStrength -> return InputResult.handled(SoundType.SILENT)
-        ThemeItem.TintBleed -> vm.cycleSurfaceTintBleed()
+        ThemeItem.Mode, ThemeItem.Material, ThemeItem.MaterialStrength, ThemeItem.TintBleed ->
+            return InputResult.handled(SoundType.SILENT)
         ThemeItem.Backdrop -> vm.navigateToThemeBackdrop()
         ThemeItem.Fonts -> vm.navigateToThemeFonts()
         ThemeItem.IconPack -> {
@@ -1047,8 +1014,7 @@ private fun routeThemeMusicConfirm(vm: SettingsViewModel, state: SettingsUiState
             vm.setAmbientAudioEnabled(newEnabled)
             return InputResult.toggled(newEnabled, if (newEnabled) SoundType.TOGGLE else SoundType.SILENT)
         }
-        ThemeMusicItem.BgmVolume -> vm.cycleAmbientAudioVolume()
-        ThemeMusicItem.GameMusicVolume -> return InputResult.handled(SoundType.SILENT)
+        ThemeMusicItem.BgmVolume, ThemeMusicItem.GameMusicVolume -> return InputResult.handled(SoundType.SILENT)
         ThemeMusicItem.BgmPlaylist -> vm.openBgmPlaylistManager()
         ThemeMusicItem.BrowseServerMusic -> vm.openMusicBrowserBgm()
         ThemeMusicItem.BrowseLocalMusic -> vm.openBgmAddMusicBrowser()
@@ -1080,7 +1046,7 @@ private fun routeThemeSoundsConfirm(vm: SettingsViewModel, state: SettingsUiStat
             }
             return InputResult.toggled(newEnabled, SoundType.SILENT)
         }
-        ThemeSoundsItem.UiSoundsVolume -> vm.cycleSoundVolume()
+        ThemeSoundsItem.UiSoundsVolume -> return InputResult.handled(SoundType.SILENT)
         is ThemeSoundsItem.SoundTypeItem -> vm.showSoundPicker(item.soundType)
         else -> {}
     }
@@ -1094,13 +1060,12 @@ private fun routeThemeFontsConfirm(vm: SettingsViewModel, state: SettingsUiState
             vm.openFontPicker(FontSlot.DISPLAY)
             return InputResult.handled(SoundType.OPEN_MODAL)
         }
-        ThemeFontsItem.DisplayScale -> vm.cycleFontScale(FontSlot.DISPLAY)
+        ThemeFontsItem.DisplayScale, ThemeFontsItem.BodyScale -> return InputResult.handled(SoundType.SILENT)
         ThemeFontsItem.DisplayRevert -> vm.revertFont(FontSlot.DISPLAY)
         ThemeFontsItem.BodySlot -> {
             vm.openFontPicker(FontSlot.BODY)
             return InputResult.handled(SoundType.OPEN_MODAL)
         }
-        ThemeFontsItem.BodyScale -> vm.cycleFontScale(FontSlot.BODY)
         ThemeFontsItem.BodyRevert -> vm.revertFont(FontSlot.BODY)
         else -> {}
     }
@@ -1127,11 +1092,8 @@ private fun routeThemeBackdropConfirm(vm: SettingsViewModel, state: SettingsUiSt
             vm.requestEnumPicker(ThemeBackdropItem.Direction.key)
             return InputResult.handled(SoundType.OPEN_MODAL)
         }
-        ThemeBackdropItem.Density -> vm.cycleBackdropCellSize()
-        ThemeBackdropItem.Scatter -> vm.cycleBackdropScatter()
-        ThemeBackdropItem.ScaleJitter -> vm.cycleBackdropScaleJitter()
-        ThemeBackdropItem.Strength -> vm.cycleBackdropStrength()
-        ThemeBackdropItem.Speed -> vm.cycleBackdropMotionSpeed()
+        ThemeBackdropItem.Density, ThemeBackdropItem.Scatter, ThemeBackdropItem.ScaleJitter,
+        ThemeBackdropItem.Strength, ThemeBackdropItem.Speed -> return InputResult.handled(SoundType.SILENT)
         ThemeBackdropItem.Reshuffle -> vm.reshuffleBackdropSeed()
         else -> {}
     }
@@ -1157,9 +1119,8 @@ private fun routeHomeScreenConfirm(vm: SettingsViewModel, state: SettingsUiState
             return InputResult.handled(SoundType.TOGGLE)
         }
         HomeScreenItem.CustomImage -> vm.openBackgroundPicker()
-        HomeScreenItem.Blur -> vm.cycleBackgroundBlur()
-        HomeScreenItem.Saturation -> vm.cycleBackgroundSaturation()
-        HomeScreenItem.Opacity -> vm.cycleBackgroundOpacity()
+        HomeScreenItem.Blur, HomeScreenItem.Saturation, HomeScreenItem.Opacity ->
+            return InputResult.handled(SoundType.SILENT)
         HomeScreenItem.VideoWallpaper -> {
             vm.setVideoWallpaperEnabled(!state.display.videoWallpaperEnabled)
             return InputResult.handled(SoundType.TOGGLE)
@@ -1254,7 +1215,7 @@ private fun routeNavigationConfirm(vm: SettingsViewModel, state: SettingsUiState
             vm.setHapticEnabled(newEnabled)
             return InputResult.toggled(newEnabled, if (newEnabled) SoundType.TOGGLE else SoundType.SILENT)
         }
-        NavigationItem.VibrationStrength -> vm.cycleVibrationStrength()
+        NavigationItem.VibrationStrength -> return InputResult.handled(SoundType.SILENT)
         NavigationItem.ControllerLayout, NavigationItem.SelectLCombo, NavigationItem.SelectRCombo,
         NavigationItem.MenuWrap, NavigationItem.SelectSwap, NavigationItem.GameConfirm ->
             return InputResult.handled(SoundType.SILENT)
@@ -1626,7 +1587,7 @@ internal fun routeMoveFocus(vm: SettingsViewModel, delta: Int): Boolean {
 
 internal fun routeTouchFocus(vm: SettingsViewModel, index: Int) {
     val before = vm._uiState.value.focusedIndex
-    vm._uiState.update { it.touchFocused(index, routeMaxFocusIndexOf(vm, it)) }
+    vm._uiState.update { it.rowsEntered().touchFocused(index, routeMaxFocusIndexOf(vm, it)) }
     if (vm._uiState.value.focusedIndex != before) routeResetRowSubFocus(vm)
 }
 
@@ -1655,10 +1616,10 @@ private fun computeMaxFocusIndex(
     state: SettingsUiState,
     isConnected: Boolean
 ): Int = when (state.currentSection) {
-    SettingsSection.MAIN -> if (state.settingsSearch.isActive) {
+    SettingsSection.MAIN -> if (state.railEntry == SettingsRailEntry.SEARCH) {
         SETTINGS_SEARCH_FIELD_INDEX + state.settingsSearch.results.size
     } else {
-        mainSettingsMaxFocusIndex(state)
+        0
     }
     SettingsSection.ACCOUNTS -> if (state.accounts.pairing.active || state.accounts.switchInProgress) {
         0

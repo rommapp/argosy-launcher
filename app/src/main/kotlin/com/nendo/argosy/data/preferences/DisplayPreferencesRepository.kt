@@ -54,6 +54,8 @@ data class DisplayPreferences(
     val libraryLayout: LibraryLayout = LibraryLayout.GRID,
     val libraryListStyle: LibraryListStyle = LibraryListStyle.RELAXED,
     val libraryBoxArt3d: Boolean = false,
+    val libraryShowTitles: Boolean = false,
+    val libraryDetailsPane: Boolean = true,
     val libraryDefaultSort: String = "TITLE",
     val libraryDefaultSortDescending: Boolean? = null,
     val sortInstalledFirst: Boolean = false,
@@ -181,6 +183,8 @@ class DisplayPreferencesRepository @Inject constructor(
         val LIBRARY_LAYOUT = stringPreferencesKey("library_layout")
         val LIBRARY_LIST_STYLE = stringPreferencesKey("library_list_style")
         val LIBRARY_BOX_ART_3D = booleanPreferencesKey("library_box_art_3d")
+        val LIBRARY_SHOW_TITLES = booleanPreferencesKey("library_show_titles")
+        val LIBRARY_DETAILS_PANE = booleanPreferencesKey("library_details_pane")
         val LIBRARY_DEFAULT_SORT = stringPreferencesKey("library_default_sort")
         val LIBRARY_DEFAULT_SORT_DESC = booleanPreferencesKey("library_default_sort_desc")
         val SORT_INSTALLED_FIRST = booleanPreferencesKey("sort_installed_first")
@@ -297,6 +301,8 @@ class DisplayPreferencesRepository @Inject constructor(
             libraryLayout = LibraryLayout.fromString(prefs[Keys.LIBRARY_LAYOUT]),
             libraryListStyle = LibraryListStyle.fromString(prefs[Keys.LIBRARY_LIST_STYLE]),
             libraryBoxArt3d = prefs[Keys.LIBRARY_BOX_ART_3D] ?: false,
+            libraryShowTitles = prefs[Keys.LIBRARY_SHOW_TITLES] ?: false,
+            libraryDetailsPane = prefs[Keys.LIBRARY_DETAILS_PANE] ?: true,
             libraryDefaultSort = prefs[Keys.LIBRARY_DEFAULT_SORT] ?: "TITLE",
             libraryDefaultSortDescending = prefs[Keys.LIBRARY_DEFAULT_SORT_DESC],
             sortInstalledFirst = prefs[Keys.SORT_INSTALLED_FIRST] ?: false,
@@ -518,6 +524,14 @@ class DisplayPreferencesRepository @Inject constructor(
 
     suspend fun setLibraryBoxArt3d(enabled: Boolean) {
         dataStore.edit { it[Keys.LIBRARY_BOX_ART_3D] = enabled }
+    }
+
+    suspend fun setLibraryShowTitles(enabled: Boolean) {
+        dataStore.edit { it[Keys.LIBRARY_SHOW_TITLES] = enabled }
+    }
+
+    suspend fun setLibraryDetailsPane(enabled: Boolean) {
+        dataStore.edit { it[Keys.LIBRARY_DETAILS_PANE] = enabled }
     }
 
     suspend fun setLibraryDefaultSort(option: String, descending: Boolean) {

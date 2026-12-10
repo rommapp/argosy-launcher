@@ -142,9 +142,6 @@ val ArgosyThemeTokens.progressColor: Color
 val ArgosyThemeTokens.focusGlow: Color
     get() = accent.copy(alpha = ComponentDefaults.Launcher.focusGlowAlpha)
 
-val ArgosyThemeTokens.scrimLight: Color
-    get() = Color.Black.copy(alpha = ComponentDefaults.Launcher.overlayLightAlpha)
-
 private fun lightenedFocusLabel(tint: Color): Color =
     lerp(tint, Color.White, ComponentDefaults.Launcher.focusLabelLightenRatio)
 

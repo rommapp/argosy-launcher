@@ -99,9 +99,11 @@ fun PresentationSlotContent(
     val artSource = com.nendo.argosy.ui.common.LocalImageCacheManager.current
         ?: manager?.imageCacheManager
     val frostedBackdrop = rememberFrostedBackdrop()
+    val overlayGlass = com.nendo.argosy.ui.components.rememberOverlayGlass()
     val launcherChrome = remember { LauncherChrome() }
     androidx.compose.runtime.CompositionLocalProvider(
         LocalFrostedBackdrop provides frostedBackdrop,
+        com.nendo.argosy.ui.components.LocalOverlayGlass provides overlayGlass,
         LocalLauncherChrome provides launcherChrome,
         com.nendo.argosy.ui.common.LocalImageCacheManager provides artSource,
         com.nendo.argosy.ui.components.LocalOpenNowPlaying provides
@@ -175,14 +177,27 @@ private fun PresentationSlotBody(
         label = "presentationChrome"
     )
     Box(modifier = Modifier.fillMaxSize()) {
-        PresentationSlotScene(
-            slot = slot,
-            hintsHeight = sceneInset,
-            onVideoPlayingChange = { videoPlaying = it },
-            modifier = Modifier
-                .fillMaxSize()
-                .then(if (recapBlur > 0.dp) Modifier.blur(recapBlur) else Modifier)
-        )
+        val overlayGlass = com.nendo.argosy.ui.components.LocalOverlayGlass.current
+        val sceneModifier = Modifier
+            .fillMaxSize()
+            .then(if (recapBlur > 0.dp) Modifier.blur(recapBlur) else Modifier)
+        if (overlayGlass != null) {
+            com.nendo.argosy.ui.components.OverlayGlassHost(glass = overlayGlass, modifier = sceneModifier) {
+                PresentationSlotScene(
+                    slot = slot,
+                    hintsHeight = sceneInset,
+                    onVideoPlayingChange = { videoPlaying = it },
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
+        } else {
+            PresentationSlotScene(
+                slot = slot,
+                hintsHeight = sceneInset,
+                onVideoPlayingChange = { videoPlaying = it },
+                modifier = sceneModifier
+            )
+        }
         if (slot !is PresentationSlot.InGame) {
             com.nendo.argosy.ui.components.SystemStatusBar(
                 modifier = Modifier

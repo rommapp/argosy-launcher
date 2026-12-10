@@ -107,6 +107,8 @@ class SettingsInputHandler(
         viewModel.exitTouchMode()
         val state = viewModel.uiState.value
         modalRouter.intercept(state, method)?.let { return it }
+        railStep(state, method)?.let { return it }
+        if (state.railFocused) return railInput(method)
         val handler = handlers[state.currentSection]
         return handler?.let {
             val result = when (method) {
@@ -132,6 +134,26 @@ class SettingsInputHandler(
         } ?: fallback()
     }
 
+    private fun railStep(state: SettingsUiState, method: InputMethod): InputResult? {
+        val delta = when (method) {
+            InputMethod.PREV_SECTION -> if (state.controls.quickNavigation) return null else -1
+            InputMethod.NEXT_SECTION -> if (state.controls.quickNavigation) return null else 1
+            InputMethod.PREV_TRIGGER -> if (state.controls.quickNavigation) -1 else return null
+            InputMethod.NEXT_TRIGGER -> if (state.controls.quickNavigation) 1 else return null
+            else -> return null
+        }
+        return if (stepsRail(state)) routeRailStep(viewModel, delta) else null
+    }
+
+    private fun railInput(method: InputMethod): InputResult = when (method) {
+        InputMethod.UP -> routeRailMove(viewModel, -1)
+        InputMethod.DOWN -> routeRailMove(viewModel, 1)
+        InputMethod.RIGHT -> routeRailEnterRows(viewModel)
+        InputMethod.CONFIRM -> routeRailConfirm(viewModel)
+        InputMethod.LONG_CONFIRM -> InputResult.HANDLED
+        else -> InputResult.UNHANDLED
+    }
+
     override fun onUp(): InputResult = dispatch(InputMethod.UP) {
         if (viewModel.moveFocus(-1)) InputResult.HANDLED else InputResult.handled(SoundType.BOUNDARY)
     }
@@ -140,8 +162,13 @@ class SettingsInputHandler(
         if (viewModel.moveFocus(1)) InputResult.HANDLED else InputResult.handled(SoundType.BOUNDARY)
     }
 
-    override fun onLeft(): InputResult = dispatch(InputMethod.LEFT) {
-        InputResult.UNHANDLED
+    override fun onLeft(): InputResult {
+        viewModel.exitTouchMode()
+        val state = viewModel.uiState.value
+        modalRouter.intercept(state, InputMethod.LEFT)?.let { return it }
+        if (state.railFocused) return railInput(InputMethod.LEFT)
+        val result = handlers[state.currentSection]?.onLeft() ?: InputResult.UNHANDLED
+        return routeSettleRowLeft(viewModel, result)
     }
 
     override fun onRight(): InputResult = dispatch(InputMethod.RIGHT) {
@@ -160,12 +187,13 @@ class SettingsInputHandler(
         viewModel.exitTouchMode()
         val state = viewModel.uiState.value
         modalRouter.intercept(state, InputMethod.BACK)?.let { return it }
-        return if (!viewModel.navigateBack()) {
+        if (state.railFocused) {
             onBackNavigation()
-            InputResult.HANDLED
-        } else {
-            InputResult.HANDLED
+            return InputResult.HANDLED
         }
+        if (viewModel.navigateBack()) return InputResult.HANDLED
+        if (viewModel.uiState.value.openedAtSection || !routeRailFocus(viewModel)) onBackNavigation()
+        return InputResult.HANDLED
     }
 
     override fun onContextMenu(): InputResult = dispatch(InputMethod.CONTEXT_MENU) {
@@ -184,12 +212,7 @@ class SettingsInputHandler(
         bumperFallback()
     }
 
-    private fun bumperFallback(): InputResult =
-        if (viewModel.uiState.value.currentSection == SettingsSection.MAIN) {
-            InputResult.UNHANDLED
-        } else {
-            InputResult.HANDLED
-        }
+    private fun bumperFallback(): InputResult = InputResult.HANDLED
 
     override fun onPrevTrigger(): InputResult = dispatch(InputMethod.PREV_TRIGGER) {
         InputResult.UNHANDLED

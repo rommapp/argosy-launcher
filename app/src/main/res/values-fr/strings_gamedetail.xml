@@ -640,4 +640,19 @@
     <string name="gamedetail_steam_backups_delete_failed">Impossible de supprimer la sauvegarde. Réessayez.</string>
     <string name="gamedetail_steam_backups_hint_delete">Supprimer</string>
     <string name="gamedetail_steam_backups_delete_description">Supprimer la sauvegarde</string>
+    <string name="gamedetail_rail_overview">Aperçu</string>
+    <string name="gamedetail_overview_favorited">En favori</string>
+    <string name="gamedetail_overview_not_downloaded">Non téléchargé</string>
+    <string name="gamedetail_overview_no_metadata">Aucune correspondance de métadonnées</string>
+    <string name="gamedetail_overview_match">Associer</string>
+    <string name="gamedetail_overview_play_achievements">Succès</string>
+    <string name="gamedetail_overview_not_played">Jamais joué</string>
+    <string name="gamedetail_achievements_filter_all">Tous %1$d</string>
+    <string name="gamedetail_achievements_filter_unlocked">Débloqués %1$d</string>
+    <string name="gamedetail_achievements_filter_locked">Verrouillés %1$d</string>
+    <string name="gamedetail_more_options_start_options">Options de démarrage</string>
+    <string name="gamedetail_more_options_sync_saves">Synchroniser les sauvegardes</string>
+    <string name="gamedetail_more_options_visible_to_friends">Visible par les amis</string>
+    <string name="gamedetail_more_options_value_on">Oui</string>
+    <string name="gamedetail_more_options_value_off">Non</string>
 </resources>

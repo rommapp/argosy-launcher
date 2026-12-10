@@ -2,7 +2,6 @@ package com.nendo.argosy.ui.screens.settings
 
 import com.nendo.argosy.libretro.ui.InGameControlsItem
 import com.nendo.argosy.ui.components.QuickSettingsItem
-import com.nendo.argosy.ui.screens.gamedetail.components.MenuItem
 import com.nendo.argosy.ui.screens.settings.sections.AboutItem
 import com.nendo.argosy.ui.screens.settings.sections.AmbientLedItem
 import com.nendo.argosy.ui.screens.settings.sections.AudioItem
@@ -12,7 +11,6 @@ import com.nendo.argosy.ui.screens.settings.sections.DisplaysItem
 import com.nendo.argosy.ui.screens.settings.sections.HomeScreenItem
 import com.nendo.argosy.ui.screens.settings.sections.InterfaceItem
 import com.nendo.argosy.ui.screens.settings.sections.LibraryItem
-import com.nendo.argosy.ui.screens.settings.sections.MainSettingsItem
 import com.nendo.argosy.ui.screens.settings.sections.NavigationItem
 import com.nendo.argosy.ui.screens.settings.sections.PlatformDetailItem
 import com.nendo.argosy.ui.screens.settings.sections.SavesItem
@@ -97,18 +95,6 @@ class SettingsItemListInitializationTest {
     fun `library item list survives an item-first class init`() {
         touchItemFirst(LibraryItem.GridDensityItem)
         assertUsableList("LibraryItem", LibraryItem.ALL)
-    }
-
-    @Test
-    fun `main settings item list survives an item-first class init`() {
-        touchItemFirst(MainSettingsItem.Theme)
-        assertUsableList("MainSettingsItem", MainSettingsItem.ALL)
-    }
-
-    @Test
-    fun `game detail menu item list survives an item-first class init`() {
-        touchItemFirst(MenuItem.Play)
-        assertUsableList("MenuItem", MenuItem.ALL)
     }
 
     @Test

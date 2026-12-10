@@ -32,8 +32,8 @@ class SurfaceMaterialsTest {
         val overlay = ComponentDefaults.Overlay
         val base = ColorTokens.Domain.OverlayPanel.dark
 
-        val glass = overlayPanelPaint(base, canBlur = true, opensOverModal = false)
-        val unblurred = overlayPanelPaint(base, canBlur = false, opensOverModal = false)
+        val glass = overlayPanelPaint(base, canBlur = true, opensOverModal = false, solid = false)
+        val unblurred = overlayPanelPaint(base, canBlur = false, opensOverModal = false, solid = false)
 
         assertTrue(glass.samplesBackdrop)
         assertEquals(overlay.panelFillAlpha, glass.fill.alpha, TOLERANCE)
@@ -43,11 +43,37 @@ class SurfaceMaterialsTest {
     }
 
     @Test
+    fun `the solid material makes an overlay panel opaque whether or not the device blurs`() {
+        val base = ColorTokens.Domain.OverlayPanel.dark
+
+        listOf(true, false).forEach { canBlur ->
+            val solid = overlayPanelPaint(base, canBlur = canBlur, opensOverModal = false, solid = true)
+
+            assertFalse(solid.samplesBackdrop)
+            assertEquals(1f, solid.fill.alpha, TOLERANCE)
+            assertEquals(1f, solid.unsampledFill.alpha, TOLERANCE)
+        }
+    }
+
+    @Test
+    fun `auto resolving to solid does not count as the player choosing solid`() {
+        assertFalse(SurfaceMaterials(ResolvedSurfaceMaterial.SOLID).solidChosen)
+        assertTrue(
+            SurfaceMaterials(ResolvedSurfaceMaterial.SOLID, solidChosen = true)
+                .forOverlay(opensOverModal = true)
+                .solidChosen
+        )
+    }
+
+    @Test
     fun `an overlay panel opened over a modal is opaque and the dim beside it is lighter`() {
-        val stacked = overlayPanelPaint(ColorTokens.Domain.OverlayPanel.dark, canBlur = true, opensOverModal = true)
+        val base = ColorTokens.Domain.OverlayPanel.dark
+        val stacked = overlayPanelPaint(base, canBlur = true, opensOverModal = true, solid = false)
+        val stackedUnblurred = overlayPanelPaint(base, canBlur = false, opensOverModal = true, solid = false)
 
         assertFalse(stacked.samplesBackdrop)
         assertEquals(1f, stacked.fill.alpha, TOLERANCE)
+        assertEquals(1f, stackedUnblurred.fill.alpha, TOLERANCE)
         assertTrue(
             overlayDim(isDark = true, opensOverModal = true).alpha <
                 overlayDim(isDark = true, opensOverModal = false).alpha
@@ -197,15 +223,11 @@ class SurfaceMaterialsTest {
     fun scrimsStayDimmingButLightenOffSolid() {
         val solid = SurfaceMaterials(ResolvedSurfaceMaterial.SOLID, 0.5f)
         val translucent = SurfaceMaterials(ResolvedSurfaceMaterial.TRANSLUCENT, 0.5f)
-        assertEquals(defaults.scrimAlphaDark, surfaceScrim(solid, isDark = true, nested = false).alpha, TOLERANCE)
-        assertEquals(defaults.nestedScrimAlphaLight, surfaceScrim(solid, isDark = false, nested = true).alpha, TOLERANCE)
-        assertEquals(
-            defaults.scrimAlphaDark * defaults.translucentScrimRatio,
-            surfaceScrim(translucent, isDark = true, nested = false).alpha,
-            TOLERANCE
-        )
-        assertTrue(surfaceScrim(translucent, isDark = true, nested = false).alpha > 0f)
-        assertEquals(Color.Black.red, surfaceScrim(solid, isDark = true, nested = false).red, TOLERANCE)
+        val scrim = Color.Black.copy(alpha = 0.8f)
+        assertEquals(scrim.alpha, surfaceDim(solid, scrim).alpha, TOLERANCE)
+        assertEquals(scrim.alpha * defaults.translucentScrimRatio, surfaceDim(translucent, scrim).alpha, TOLERANCE)
+        assertTrue(surfaceDim(translucent, scrim).alpha > 0f)
+        assertEquals(Color.Black.red, surfaceDim(solid, scrim).red, TOLERANCE)
     }
 
     @Test

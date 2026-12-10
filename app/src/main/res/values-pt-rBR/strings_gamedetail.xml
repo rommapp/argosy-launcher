@@ -962,4 +962,19 @@
     <string name="gamedetail_steam_backups_delete_failed">Não foi possível excluir o backup. Tente novamente.</string>
     <string name="gamedetail_steam_backups_hint_delete">Excluir</string>
     <string name="gamedetail_steam_backups_delete_description">Excluir backup</string>
+    <string name="gamedetail_rail_overview">Visão geral</string>
+    <string name="gamedetail_overview_favorited">Nos favoritos</string>
+    <string name="gamedetail_overview_not_downloaded">Não baixado</string>
+    <string name="gamedetail_overview_no_metadata">Sem correspondência de metadados</string>
+    <string name="gamedetail_overview_match">Corresponder</string>
+    <string name="gamedetail_overview_play_achievements">Conquistas</string>
+    <string name="gamedetail_overview_not_played">Não jogado</string>
+    <string name="gamedetail_achievements_filter_all">Todas %1$d</string>
+    <string name="gamedetail_achievements_filter_unlocked">Desbloqueadas %1$d</string>
+    <string name="gamedetail_achievements_filter_locked">Bloqueadas %1$d</string>
+    <string name="gamedetail_more_options_start_options">Opções de início</string>
+    <string name="gamedetail_more_options_sync_saves">Sincronizar saves</string>
+    <string name="gamedetail_more_options_visible_to_friends">Visível para amigos</string>
+    <string name="gamedetail_more_options_value_on">Sim</string>
+    <string name="gamedetail_more_options_value_off">Não</string>
 </resources>

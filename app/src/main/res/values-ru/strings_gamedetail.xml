@@ -608,4 +608,19 @@
     <string name="gamedetail_steam_backups_delete_failed">Не удалось удалить копию. Попробуйте ещё раз.</string>
     <string name="gamedetail_steam_backups_hint_delete">Удалить</string>
     <string name="gamedetail_steam_backups_delete_description">Удалить копию</string>
+    <string name="gamedetail_rail_overview">Обзор</string>
+    <string name="gamedetail_overview_favorited">В избранном</string>
+    <string name="gamedetail_overview_not_downloaded">Не загружено</string>
+    <string name="gamedetail_overview_no_metadata">Метаданные не найдены</string>
+    <string name="gamedetail_overview_match">Сопоставить</string>
+    <string name="gamedetail_overview_play_achievements">Достижения</string>
+    <string name="gamedetail_overview_not_played">Не запускалась</string>
+    <string name="gamedetail_achievements_filter_all">Все %1$d</string>
+    <string name="gamedetail_achievements_filter_unlocked">Открытые %1$d</string>
+    <string name="gamedetail_achievements_filter_locked">Закрытые %1$d</string>
+    <string name="gamedetail_more_options_start_options">Параметры запуска</string>
+    <string name="gamedetail_more_options_sync_saves">Синхронизировать сохранения</string>
+    <string name="gamedetail_more_options_visible_to_friends">Видно друзьям</string>
+    <string name="gamedetail_more_options_value_on">Вкл.</string>
+    <string name="gamedetail_more_options_value_off">Выкл.</string>
 </resources>

@@ -37,7 +37,6 @@ import com.nendo.argosy.ui.input.SoundPreset
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.components.materialScrim
 import com.nendo.argosy.ui.components.surfaceMaterial
 import com.nendo.argosy.ui.theme.SurfaceRole
 

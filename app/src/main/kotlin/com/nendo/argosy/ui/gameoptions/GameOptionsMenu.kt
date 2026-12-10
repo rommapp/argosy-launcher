@@ -15,12 +15,17 @@ import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Cloud
+import androidx.compose.material.icons.filled.CloudSync
+import androidx.compose.material.icons.filled.Group
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Image
@@ -197,6 +202,7 @@ fun GameOptionsMenu(
                         item(key = "group:${row.group.name}", contentType = "group") {
                             GroupHeader(
                                 title = stringResource(row.group.titleRes),
+                                ruled = true,
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(top = Dimens.spacingSm, bottom = Dimens.spacingXs)
@@ -246,6 +252,10 @@ private fun GameOptionIcon.imageVector(): ImageVector = when (this) {
     GameOptionIcon.DETAILS -> Icons.Default.Info
     GameOptionIcon.DISC -> Icons.Default.Album
     GameOptionIcon.VARIANT_FILE -> Icons.AutoMirrored.Filled.CallSplit
+    GameOptionIcon.START_OPTIONS -> Icons.Default.Tune
+    GameOptionIcon.SYNC_SAVES -> Icons.Default.CloudSync
+    GameOptionIcon.FRIENDS -> Icons.Default.Group
+    GameOptionIcon.PER_GAME_SETTINGS -> Icons.Default.Settings
     GameOptionIcon.SAVES -> Icons.Default.Save
     GameOptionIcon.CLOUD_BACKUP -> Icons.Default.Cloud
     GameOptionIcon.FAVORITE_ON -> Icons.Default.Favorite
@@ -272,4 +282,6 @@ private fun GameOptionIcon.imageVector(): ImageVector = when (this) {
     GameOptionIcon.HIDE -> Icons.Default.VisibilityOff
     GameOptionIcon.SHOW -> Icons.Default.Visibility
     GameOptionIcon.EDIT_HOME -> Icons.Default.Edit
+    GameOptionIcon.FILTER -> Icons.Default.FilterList
+    GameOptionIcon.VIEW_SETTINGS -> Icons.Default.Tune
 }

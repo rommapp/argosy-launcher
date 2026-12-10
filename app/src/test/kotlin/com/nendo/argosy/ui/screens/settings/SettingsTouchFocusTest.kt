@@ -6,6 +6,7 @@ import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -39,31 +40,33 @@ class SettingsTouchFocusTest {
 
     @Test
     fun `routing a tap clamps to the section's own rows`() {
-        val state = MutableStateFlow(SettingsUiState(currentSection = SettingsSection.MAIN, focusedIndex = 0))
+        val state = MutableStateFlow(SettingsUiState(currentSection = SettingsSection.THEME, focusedIndex = 0))
         val vm = mockk<SettingsViewModel>()
         every { vm._uiState } returns state
 
         routeTouchFocus(vm, 1)
         assertEquals(1, state.value.focusedIndex)
         assertTrue(state.value.isTouchMode)
+        assertFalse(state.value.railFocused)
 
         routeTouchFocus(vm, Int.MAX_VALUE)
         assertEquals(1, state.value.focusedIndex)
     }
 
     @Test
-    fun `back at the top page leaves settings`() {
+    fun `back on the rail leaves settings`() {
         var left = 0
-        val vm = relaxedViewModel(navigatesBack = false)
+        val vm = relaxedViewModel(navigatesBack = false, railFocused = true)
 
         assertEquals(InputResult.HANDLED, SettingsInputHandler(vm) { left++ }.onBack())
         assertEquals(1, left)
+        verify(exactly = 0) { vm.navigateBack() }
     }
 
     @Test
     fun `back inside a section goes up one level and stays in settings`() {
         var left = 0
-        val vm = relaxedViewModel(navigatesBack = true)
+        val vm = relaxedViewModel(navigatesBack = true, railFocused = false)
 
         assertEquals(InputResult.HANDLED, SettingsInputHandler(vm) { left++ }.onBack())
         assertEquals(0, left)
@@ -72,7 +75,7 @@ class SettingsTouchFocusTest {
 
     @Test
     fun `gamepad input ends touch mode`() {
-        val vm = relaxedViewModel(navigatesBack = true)
+        val vm = relaxedViewModel(navigatesBack = true, railFocused = false)
         every { vm.moveFocus(any()) } returns true
         val handler = SettingsInputHandler(vm) {}
 
@@ -82,9 +85,11 @@ class SettingsTouchFocusTest {
         verify(exactly = 2) { vm.exitTouchMode() }
     }
 
-    private fun relaxedViewModel(navigatesBack: Boolean): SettingsViewModel {
+    private fun relaxedViewModel(navigatesBack: Boolean, railFocused: Boolean): SettingsViewModel {
         val vm = mockk<SettingsViewModel>(relaxed = true)
-        every { vm.uiState } returns MutableStateFlow(SettingsUiState(currentSection = SettingsSection.MAIN))
+        every { vm.uiState } returns MutableStateFlow(
+            SettingsUiState(currentSection = SettingsSection.SAVES, railFocused = railFocused)
+        )
         every { vm.navigateBack() } returns navigatesBack
         return vm
     }

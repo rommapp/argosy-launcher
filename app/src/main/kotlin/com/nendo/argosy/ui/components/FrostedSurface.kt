@@ -1,6 +1,7 @@
 package com.nendo.argosy.ui.components
 
 import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -14,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -30,8 +32,10 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.RenderEffect
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TileMode
+import androidx.compose.ui.graphics.asComposeRenderEffect
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.scale
@@ -63,7 +67,6 @@ import com.nendo.argosy.ui.theme.forOverlay
 import com.nendo.argosy.ui.theme.overlayPanelPaint
 import com.nendo.argosy.ui.theme.surfaceDim
 import com.nendo.argosy.ui.theme.surfacePaint
-import com.nendo.argosy.ui.theme.surfaceScrim
 
 @Stable
 class FrostedBackdrop internal constructor(
@@ -73,12 +76,18 @@ class FrostedBackdrop internal constructor(
     internal var position by mutableStateOf(Offset.Zero)
     internal var ready by mutableStateOf(false)
     internal var sampleUpscale by mutableStateOf(Offset(1f, 1f))
+    internal var refresh by mutableIntStateOf(0)
+    internal var recordedRefresh = 0
 }
 
 val LocalFrostedBackdrop = staticCompositionLocalOf<FrostedBackdrop?> { null }
 
+/**
+ * A backdrop whose sample is blurred by the overlay panel radius and saturated by [saturation],
+ * which applies on Android 12 and up.
+ */
 @Composable
-fun rememberFrostedBackdrop(): FrostedBackdrop {
+fun rememberFrostedBackdrop(saturation: Float = 1f): FrostedBackdrop {
     val source = rememberGraphicsLayer()
     val blurred = rememberGraphicsLayer()
     val radius = with(LocalDensity.current) {
@@ -87,8 +96,29 @@ fun rememberFrostedBackdrop(): FrostedBackdrop {
             ComponentDefaults.SurfaceMaterial.glassSampleDownscale
         )
     }
-    blurred.renderEffect = remember(radius) { BlurEffect(radius, radius, TileMode.Clamp) }
+    blurred.renderEffect = remember(radius, saturation) {
+        if (saturation != 1f && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            SaturatedBlur.effect(radius, saturation)
+        } else {
+            BlurEffect(radius, radius, TileMode.Clamp)
+        }
+    }
     return remember(source, blurred) { FrostedBackdrop(source, blurred) }
+}
+
+@RequiresApi(Build.VERSION_CODES.S)
+private object SaturatedBlur {
+    fun effect(radius: Float, saturation: Float): RenderEffect {
+        val blur = android.graphics.RenderEffect.createBlurEffect(
+            radius,
+            radius,
+            android.graphics.Shader.TileMode.CLAMP
+        )
+        val saturate = android.graphics.ColorMatrixColorFilter(
+            android.graphics.ColorMatrix().apply { setSaturation(saturation) }
+        )
+        return android.graphics.RenderEffect.createColorFilterEffect(saturate, blur).asComposeRenderEffect()
+    }
 }
 
 /**
@@ -120,6 +150,7 @@ fun Modifier.frostedBackdropSource(backdrop: FrostedBackdrop): Modifier {
         backdrop.position = it.positionInRoot() + Offset(location[0].toFloat(), location[1].toFloat())
     }
         .drawWithContent {
+            backdrop.recordedRefresh = backdrop.refresh
             backdrop.source.record { this@drawWithContent.drawContent() }
             if (size.width > 0f && size.height > 0f) {
                 val sample = glassSampleSize(
@@ -179,10 +210,6 @@ fun materialPaint(role: SurfaceRole, base: Color = materialBase(role)): SurfaceP
 fun materialColor(role: SurfaceRole, base: Color = materialBase(role)): Color = materialPaint(role, base).fill
 
 @Composable
-fun materialScrim(nested: Boolean = false): Color =
-    surfaceScrim(LocalSurfaceMaterials.current, LocalArgosyTheme.current.isDark, nested)
-
-@Composable
 fun materialDim(solidScrim: Color): Color = surfaceDim(LocalSurfaceMaterials.current, solidScrim)
 
 /**
@@ -196,7 +223,13 @@ fun Modifier.surfaceMaterial(
     shape: Shape = RectangleShape,
     base: Color = materialBase(role),
     mask: Painter? = null
-): Modifier = paintSurface(materialPaint(role, base), shape, mask, LocalBackdropShade.current)
+): Modifier = paintSurface(
+    materialPaint(role, base),
+    shape,
+    mask,
+    LocalBackdropShade.current,
+    LocalFrostedBackdrop.current
+)
 
 /**
  * The combined dimming every enclosing [Scrim] lays over the screen backdrop. A glass surface
@@ -237,17 +270,19 @@ fun PublishOverlayShade(overlayShade: OverlayShade, shade: Color) {
 
 /**
  * The only way to dim the screen beneath an overlay: paints [color] over everything behind it
- * and adds it to [LocalBackdropShade] for the overlay's content.
+ * and adds it to [LocalBackdropShade] for the overlay's content. [overModal] is whether a modal
+ * was on screen when the overlay opened.
  */
 @Composable
 fun Scrim(
     color: Color,
     modifier: Modifier = Modifier,
     contentAlignment: Alignment = Alignment.TopStart,
+    overModal: Boolean = opensOverModal(),
     content: @Composable BoxScope.() -> Unit
 ) {
     val shade = color.compositeOver(LocalBackdropShade.current)
-    val materials = LocalSurfaceMaterials.current.forOverlay(opensOverModal())
+    val materials = LocalSurfaceMaterials.current.forOverlay(overModal)
     Box(modifier = modifier.background(color).marksGlass(false), contentAlignment = contentAlignment) {
         CompositionLocalProvider(
             LocalBackdropShade provides shade,
@@ -274,25 +309,32 @@ fun overlayPanelColor(): Color = if (LocalArgosyTheme.current.isDark) {
 }
 
 /**
- * Paints this element as an overlay panel of [shape]: dark glass over the blurred backdrop, with
- * the fallbacks of [overlayPanelPaint]. [shade] is the dimming drawn over the sample, which for a
- * panel inside an overlay leaves out that overlay's own dim.
+ * Paints this element as an overlay panel of [shape]: dark glass over the blurred screen of
+ * [LocalOverlayGlass], with the fallbacks of [overlayPanelPaint]. [shade] is the dimming drawn
+ * over the sample, which for a panel inside an overlay leaves out that overlay's own dim.
  */
 @Composable
 fun Modifier.overlayPanel(
     shape: Shape,
     opensOverModal: Boolean = false,
     shade: Color = LocalBackdropShade.current
-): Modifier = paintSurface(
-    overlayPanelPaint(
+): Modifier {
+    val glass = LocalOverlayGlass.current
+    val paint = overlayPanelPaint(
         base = overlayPanelColor(),
-        canBlur = Build.VERSION.SDK_INT >= ComponentDefaults.SurfaceMaterial.glassMinSdk,
-        opensOverModal = opensOverModal
-    ),
-    shape,
-    mask = null,
-    shade = shade
-)
+        canBlur = overlayCanBlur(Build.VERSION.SDK_INT, hasScreenSample = glass != null),
+        opensOverModal = opensOverModal,
+        solid = LocalSurfaceMaterials.current.solidChosen
+    )
+    if (glass != null && paint.samplesBackdrop) SamplesOverlayGlass(glass)
+    return paintSurface(
+        paint,
+        shape,
+        mask = null,
+        shade = shade,
+        backdrop = glass?.backdrop
+    )
+}
 
 @Composable
 fun Modifier.frostedSurface(
@@ -302,9 +344,15 @@ fun Modifier.frostedSurface(
 ): Modifier = surfaceMaterial(SurfaceRole.CHROME, shape, color, mask)
 
 @Composable
-private fun Modifier.paintSurface(paint: SurfacePaint, shape: Shape, mask: Painter?, shade: Color): Modifier {
+private fun Modifier.paintSurface(
+    paint: SurfacePaint,
+    shape: Shape,
+    mask: Painter?,
+    shade: Color,
+    backdrop: FrostedBackdrop?
+): Modifier {
     if (!paint.samplesBackdrop && mask == null) return background(paint.fill, shape)
-    return frostedFill(shape, paint, mask, shade)
+    return frostedFill(shape, paint, mask, shade, backdrop.takeIf { paint.samplesBackdrop })
 }
 
 @Composable
@@ -312,9 +360,9 @@ private fun Modifier.frostedFill(
     shape: Shape,
     paint: SurfacePaint,
     mask: Painter?,
-    shade: Color
+    shade: Color,
+    backdrop: FrostedBackdrop?
 ): Modifier {
-    val backdrop = if (paint.samplesBackdrop) LocalFrostedBackdrop.current else null
     val view = LocalView.current
     var position by remember { mutableStateOf(Offset.Zero) }
     var onGlass by remember { mutableStateOf(false) }

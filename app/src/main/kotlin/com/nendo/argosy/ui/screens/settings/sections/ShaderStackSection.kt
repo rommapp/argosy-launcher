@@ -30,7 +30,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.compositeOver
@@ -60,8 +59,6 @@ import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.theme.Motion
-import com.nendo.argosy.ui.theme.modalScrim
-import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.util.clickableNoFocus
 
 @Composable
@@ -79,8 +76,6 @@ fun ShaderStackSection(
         focusedIndex = shaderStack.paramFocusIndex,
         isTouchMode = LocalSettingsTouchFocus.current.isTouchMode
     )
-
-    val pickerBlur = if (shaderStack.showShaderPicker && !reducedMotion()) Motion.blurRadiusModal else 0.dp
 
     val sideBySide = LocalUiScale.current.aspectRatioClass.isWide
     val paramsPane: @Composable (Modifier) -> Unit = { paneModifier ->
@@ -146,8 +141,6 @@ fun ShaderStackSection(
     Box(modifier = Modifier.fillMaxSize()) {
         val chromeModifier = Modifier
             .fillMaxSize()
-            .blur(pickerBlur)
-            .modalScrim(shaderStack.showShaderPicker)
             .padding(Dimens.spacingMd)
         if (sideBySide) {
             Row(modifier = chromeModifier, horizontalArrangement = Arrangement.spacedBy(Dimens.spacingLg)) {

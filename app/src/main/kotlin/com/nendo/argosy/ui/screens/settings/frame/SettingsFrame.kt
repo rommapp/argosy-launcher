@@ -1,0 +1,324 @@
+package com.nendo.argosy.ui.screens.settings.frame
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.nendo.argosy.R
+import com.nendo.argosy.ui.navigation.depthEntryMotion
+import com.nendo.argosy.ui.primitives.LocalFocusedEnumPickerToken
+import com.nendo.argosy.ui.screens.settings.BUILTIN_PLATFORM_CONTEXT_SECTIONS
+import com.nendo.argosy.ui.screens.settings.FOCUSED_ROW_ENUM_PICKER_KEY
+import com.nendo.argosy.ui.screens.settings.FULL_SCREEN_SECTIONS
+import com.nendo.argosy.ui.screens.settings.SettingsSection
+import com.nendo.argosy.ui.screens.settings.SettingsUiState
+import com.nendo.argosy.ui.screens.settings.SettingsViewModel
+import com.nendo.argosy.ui.screens.settings.UNCAPPED_COLUMN_SECTIONS
+import com.nendo.argosy.ui.screens.settings.components.LocalSettingsTouchFocus
+import com.nendo.argosy.ui.screens.settings.components.SettingsTouchFocus
+import com.nendo.argosy.ui.screens.settings.settingsSectionTitle
+import com.nendo.argosy.ui.screens.settings.withRailFocusHidingRowFocus
+import com.nendo.argosy.ui.theme.AspectRatioClass
+import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
+import com.nendo.argosy.ui.theme.LocalUiScale
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
+import com.nendo.argosy.ui.theme.reducedMotion
+import com.nendo.argosy.ui.util.clickableNoFocus
+import com.nendo.argosy.ui.util.observeTouchDown
+
+internal data class SettingsFrameLayout(
+    val railVisible: Boolean,
+    val columnVisible: Boolean,
+    val narrow: Boolean,
+    val crumbVisible: Boolean
+)
+
+internal fun settingsFrameLayout(
+    aspect: AspectRatioClass,
+    section: SettingsSection,
+    railFocused: Boolean,
+    hasParent: Boolean
+): SettingsFrameLayout {
+    val wide = aspect == AspectRatioClass.ULTRA_WIDE || aspect == AspectRatioClass.WIDE
+    val portrait = aspect == AspectRatioClass.TALL || aspect == AspectRatioClass.ULTRA_TALL
+    val railVisible = when {
+        portrait -> railFocused
+        !wide && section == SettingsSection.BOX_ART -> false
+        else -> true
+    }
+    return SettingsFrameLayout(
+        railVisible = railVisible,
+        columnVisible = !portrait || !railFocused,
+        narrow = !wide,
+        crumbVisible = hasParent || !railVisible
+    )
+}
+
+@Composable
+internal fun SettingsFrame(
+    uiState: SettingsUiState,
+    viewModel: SettingsViewModel,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable (SettingsUiState) -> Unit
+) {
+    val onRowTap = remember(viewModel) {
+        { index: Int ->
+            viewModel.focusRows()
+            viewModel.touchFocusRow(index)
+        }
+    }
+    val onExitTouchMode = remember(viewModel) { { viewModel.exitTouchMode() } }
+    val rowState = uiState.withRailFocusHidingRowFocus()
+    CompositionLocalProvider(
+        LocalSettingsTouchFocus provides SettingsTouchFocus(
+            isTouchMode = uiState.isTouchMode,
+            onRowTap = onRowTap,
+            onExitTouchMode = onExitTouchMode
+        ),
+        LocalFocusedEnumPickerToken provides
+            if (uiState.enumPickerKey == FOCUSED_ROW_ENUM_PICKER_KEY) uiState.enumPickerToken else 0
+    ) {
+        val section = uiState.currentSection
+        if (section in FULL_SCREEN_SECTIONS) {
+            SectionSlot(uiState, viewModel, modifier) { content(rowState) }
+            return@CompositionLocalProvider
+        }
+        val frame = ComponentDefaults.SettingsFrame
+        val layout = settingsFrameLayout(
+            aspect = LocalUiScale.current.aspectRatioClass,
+            section = section,
+            railFocused = uiState.railFocused,
+            hasParent = uiState.backStack.isNotEmpty()
+        )
+        Column(modifier = modifier.fillMaxSize()) {
+            FrameTitle(onBack = {
+                viewModel.focusRail()
+                onBack()
+            })
+            Row(modifier = Modifier.weight(1f)) {
+                Spacer(modifier = Modifier.width(frame.railStartDp.dp))
+                if (layout.railVisible) {
+                    val railWidth = if (layout.narrow) frame.railWidthNarrowDp.dp else frame.railWidthDp.dp
+                    SettingsRailPane(
+                        uiState = uiState,
+                        onSelect = viewModel::selectRailEntry,
+                        modifier = (if (layout.columnVisible) Modifier.width(railWidth) else Modifier.weight(1f))
+                            .fillMaxHeight()
+                            .padding(top = Dimens.spacingMd)
+                    )
+                    Spacer(modifier = Modifier.width(columnInset(frame.columnGapDp.dp)))
+                }
+                if (layout.columnVisible) {
+                    val uncapped = section in UNCAPPED_COLUMN_SECTIONS
+                    val cap = if (uncapped) Dp.Unspecified else frame.columnWidthDp.dp + Dimens.spacingMd * 2
+                    Column(
+                        modifier = Modifier
+                            .weight(1f, fill = uncapped)
+                            .widthIn(max = cap)
+                            .fillMaxHeight()
+                    ) {
+                        if (layout.crumbVisible || contextSwitcherVisible(uiState)) {
+                            ColumnHeader(uiState, viewModel, crumbVisible = layout.crumbVisible, onBack = onBack)
+                        }
+                        SectionSlot(uiState, viewModel, Modifier.weight(1f)) { content(rowState) }
+                    }
+                }
+                Spacer(modifier = Modifier.width(columnInset(frame.columnEndDp.dp)))
+            }
+        }
+    }
+}
+
+private fun columnInset(gap: Dp): Dp = (gap - Dimens.spacingMd).coerceAtLeast(0.dp)
+
+@Composable
+private fun SectionSlot(
+    uiState: SettingsUiState,
+    viewModel: SettingsViewModel,
+    modifier: Modifier,
+    content: @Composable () -> Unit
+) {
+    Box(
+        modifier = modifier
+            .depthEntryMotion(
+                key = uiState.currentSection,
+                depth = uiState.backStack.size,
+                reduced = reducedMotion()
+            )
+            .observeTouchDown {
+                viewModel.enterTouchMode()
+                viewModel.focusRows()
+            }
+    ) {
+        content()
+    }
+}
+
+@Composable
+private fun FrameTitle(onBack: () -> Unit) {
+    val frame = ComponentDefaults.SettingsFrame
+    val theme = LocalArgosyTheme.current
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(frame.contentTopDp.dp - Dimens.spacingMd)
+    ) {
+        Row(
+            modifier = Modifier.padding(start = frame.titleStartDp.dp, top = frame.titleTopDp.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = stringResource(R.string.settings_shell_header_back_desc),
+                tint = theme.textSecondary,
+                modifier = Modifier
+                    .clickableNoFocus(onClick = onBack)
+                    .size(Dimens.iconMd)
+            )
+            Spacer(modifier = Modifier.width(Dimens.spacingSm))
+            Text(
+                text = stringResource(R.string.settings_shell_header_main),
+                style = LocalArgosyType.current.screenTitle,
+                color = theme.textPrimary,
+                maxLines = 1
+            )
+        }
+    }
+}
+
+private fun contextSwitcherVisible(uiState: SettingsUiState): Boolean = when (uiState.currentSection) {
+    in BUILTIN_PLATFORM_CONTEXT_SECTIONS -> uiState.builtinVideo.availablePlatforms.isNotEmpty()
+    SettingsSection.CORE_OPTIONS -> uiState.coreOptions.availablePlatforms.isNotEmpty()
+    else -> false
+}
+
+@Composable
+private fun ColumnHeader(
+    uiState: SettingsUiState,
+    viewModel: SettingsViewModel,
+    crumbVisible: Boolean,
+    onBack: () -> Unit
+) {
+    val frame = ComponentDefaults.SettingsFrame
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = Dimens.spacingMd)
+            .padding(top = Dimens.spacingMd, bottom = (frame.crumbBottomDp.dp - Dimens.spacingMd).coerceAtLeast(0.dp)),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (crumbVisible) {
+            Breadcrumb(uiState, onBack, Modifier.weight(1f))
+        } else {
+            Spacer(modifier = Modifier.weight(1f))
+        }
+        if (contextSwitcherVisible(uiState)) ContextSwitcher(uiState, viewModel)
+    }
+}
+
+@Composable
+private fun Breadcrumb(uiState: SettingsUiState, onBack: () -> Unit, modifier: Modifier) {
+    val frame = ComponentDefaults.SettingsFrame
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
+    val parent = uiState.backStack.lastOrNull()?.section
+    Row(
+        modifier = modifier.clickableNoFocus(onClick = onBack),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+            contentDescription = stringResource(R.string.settings_shell_header_back_desc),
+            tint = theme.textSecondary,
+            modifier = Modifier.size(frame.crumbIconDp.dp)
+        )
+        Spacer(modifier = Modifier.width(frame.crumbGapDp.dp))
+        if (parent != null) {
+            Text(
+                text = stringResource(R.string.settings_frame_breadcrumb_parent, settingsSectionTitle(uiState, parent)),
+                style = type.body,
+                color = theme.textSecondary,
+                maxLines = 1
+            )
+            Spacer(modifier = Modifier.width(frame.crumbGapDp.dp))
+        }
+        Text(
+            text = settingsSectionTitle(uiState),
+            style = type.body.copy(fontWeight = FontWeight.Bold),
+            color = theme.textPrimary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+@Composable
+private fun ContextSwitcher(uiState: SettingsUiState, viewModel: SettingsViewModel) {
+    val theme = LocalArgosyTheme.current
+    val coreOptions = uiState.currentSection == SettingsSection.CORE_OPTIONS
+    val global = stringResource(R.string.settings_shell_header_context_global)
+    val name = if (coreOptions) {
+        uiState.coreOptions.currentPlatformContext?.platformName ?: global
+    } else {
+        uiState.builtinVideo.currentPlatformContext?.platformName ?: global
+    }
+    val step: (Int) -> Unit = { direction ->
+        if (coreOptions) viewModel.cycleCoreOptionsPlatformContext(direction) else viewModel.cyclePlatformContext(direction)
+    }
+    Row(
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+            contentDescription = stringResource(R.string.settings_shell_context_previous_desc),
+            tint = theme.textSecondary,
+            modifier = Modifier
+                .clickableNoFocus(onClick = { step(-1) })
+                .padding(Dimens.spacingXs)
+                .size(Dimens.iconSm)
+        )
+        Text(
+            text = name,
+            style = LocalArgosyType.current.body,
+            color = theme.accentInk,
+            maxLines = 1,
+            modifier = Modifier.padding(horizontal = Dimens.spacingSm)
+        )
+        Icon(
+            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            contentDescription = stringResource(R.string.settings_shell_context_next_desc),
+            tint = theme.textSecondary,
+            modifier = Modifier
+                .clickableNoFocus(onClick = { step(1) })
+                .padding(Dimens.spacingXs)
+                .size(Dimens.iconSm)
+        )
+    }
+}

@@ -626,4 +626,19 @@
     <string name="gamedetail_steam_backups_delete_failed">Die Sicherung konnte nicht gelöscht werden. Versuche es erneut.</string>
     <string name="gamedetail_steam_backups_hint_delete">Löschen</string>
     <string name="gamedetail_steam_backups_delete_description">Sicherung löschen</string>
+    <string name="gamedetail_rail_overview">Übersicht</string>
+    <string name="gamedetail_overview_favorited">Favorisiert</string>
+    <string name="gamedetail_overview_not_downloaded">Nicht heruntergeladen</string>
+    <string name="gamedetail_overview_no_metadata">Keine Metadaten gefunden</string>
+    <string name="gamedetail_overview_match">Zuordnen</string>
+    <string name="gamedetail_overview_play_achievements">Erfolge</string>
+    <string name="gamedetail_overview_not_played">Nicht gespielt</string>
+    <string name="gamedetail_achievements_filter_all">Alle %1$d</string>
+    <string name="gamedetail_achievements_filter_unlocked">Freigeschaltet %1$d</string>
+    <string name="gamedetail_achievements_filter_locked">Gesperrt %1$d</string>
+    <string name="gamedetail_more_options_start_options">Startoptionen</string>
+    <string name="gamedetail_more_options_sync_saves">Spielstände synchronisieren</string>
+    <string name="gamedetail_more_options_visible_to_friends">Für Freunde sichtbar</string>
+    <string name="gamedetail_more_options_value_on">An</string>
+    <string name="gamedetail_more_options_value_off">Aus</string>
 </resources>

@@ -114,7 +114,7 @@ fun VirtualCategoryScreen(
                 scrollTrigger = uiState.scrollTrigger,
                 labels = CATEGORY_LABELS,
                 downloadIndicators = downloadIndicators,
-                onScreenWidth = viewModel.browser::updateScreenWidth,
+                onColumnsChange = viewModel.browser::updateGridColumns,
                 onItemClick = { viewModel.handleItemTap(it, onGameClick) },
                 onItemLongClick = { viewModel.handleGameLongPress(it) },
                 onSectionClick = { viewModel.jumpToSection(it) },
@@ -189,7 +189,8 @@ fun VirtualCategoryScreen(
             onOptionSelect = { viewModel.browser.selectFilterOption(it) },
             onSearchQueryChange = { viewModel.browser.updateSearchQuery(it) },
             onSearchFieldTap = { viewModel.browser.openSearchKeyboard() },
-            onCloseKeyboard = { viewModel.browser.closeSearchKeyboard() }
+            onCloseKeyboard = { viewModel.browser.closeSearchKeyboard() },
+            onReset = { viewModel.browser.clearCurrentCategoryFilters() }
         )
 
         ArgosyConfirmModalHost(

@@ -161,6 +161,8 @@ class UserPreferencesRepository @Inject constructor(
             libraryLayout = display.libraryLayout,
             libraryListStyle = display.libraryListStyle,
             libraryBoxArt3d = display.libraryBoxArt3d,
+            libraryShowTitles = display.libraryShowTitles,
+            libraryDetailsPane = display.libraryDetailsPane,
             libraryDefaultSort = display.libraryDefaultSort,
             libraryDefaultSortDescending = display.libraryDefaultSortDescending,
             sortInstalledFirst = display.sortInstalledFirst,
@@ -359,6 +361,10 @@ class UserPreferencesRepository @Inject constructor(
     suspend fun setLibraryListStyle(style: LibraryListStyle) = displayPrefs.setLibraryListStyle(style)
 
     suspend fun setLibraryBoxArt3d(enabled: Boolean) = displayPrefs.setLibraryBoxArt3d(enabled)
+
+    suspend fun setLibraryShowTitles(enabled: Boolean) = displayPrefs.setLibraryShowTitles(enabled)
+
+    suspend fun setLibraryDetailsPane(enabled: Boolean) = displayPrefs.setLibraryDetailsPane(enabled)
 
     suspend fun setLibraryDefaultSort(option: String, descending: Boolean) =
         displayPrefs.setLibraryDefaultSort(option, descending)
@@ -1002,6 +1008,8 @@ data class UserPreferences(
     val libraryLayout: LibraryLayout = LibraryLayout.GRID,
     val libraryListStyle: LibraryListStyle = LibraryListStyle.RELAXED,
     val libraryBoxArt3d: Boolean = false,
+    val libraryShowTitles: Boolean = false,
+    val libraryDetailsPane: Boolean = true,
     val libraryDefaultSort: String = "TITLE",
     val libraryDefaultSortDescending: Boolean? = null,
     val sortInstalledFirst: Boolean = false,

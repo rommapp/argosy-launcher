@@ -1122,6 +1122,14 @@ class SettingsViewModel @Inject constructor(
 
     fun touchFocusRow(index: Int) = routeTouchFocus(this, index)
 
+    fun selectRailEntry(entry: SettingsRailEntry) = routeRailTap(this, entry)
+
+    fun focusRail() = routeRailFocus(this)
+
+    fun focusRows() {
+        _uiState.update { it.rowsEntered() }
+    }
+
     fun enterTouchMode() {
         _uiState.update { if (it.isTouchMode) it else it.copy(isTouchMode = true) }
     }

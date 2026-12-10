@@ -9,13 +9,22 @@ import com.nendo.argosy.ui.common.labelRes
 
 internal const val FILTER_OPTION_PAGE = 5
 
+enum class FilterPanelPress { UP, DOWN, LEFT, RIGHT, CONFIRM, BACK, PAGE_UP, PAGE_DOWN }
+
+sealed interface FilterPanelOutcome {
+    data class Moved(val panel: FilterPanelState) : FilterPanelOutcome
+    data object Confirm : FilterPanelOutcome
+    data object Close : FilterPanelOutcome
+}
+
 data class FilterPanelState(
     val activeFilters: ActiveFilters = ActiveFilters(),
     val filterOptions: FilterOptions = FilterOptions(),
     val categoryIndex: Int = 0,
     val optionIndex: Int = 0,
     val recentSearches: List<String> = emptyList(),
-    val hiddenGameCount: Int = 0
+    val hiddenGameCount: Int = 0,
+    val inOptions: Boolean = false
 ) {
     val currentFilterCategory: FilterCategory
         get() = FilterCategory.entries.getOrElse(categoryIndex) { FilterCategory.SOURCE }
@@ -40,12 +49,7 @@ data class FilterPanelState(
 
     fun currentCategoryOptions(context: Context): List<String> =
         when (currentFilterCategory) {
-            FilterCategory.SORT -> SortOption.entries.map { option ->
-                val directionIndicator = if (option == activeFilters.sort.option) {
-                    if (activeFilters.sort.descending) " v" else " ^"
-                } else ""
-                context.getString(option.labelRes) + directionIndicator
-            }
+            FilterCategory.SORT -> SortOption.entries.map { context.getString(it.labelRes) }
             FilterCategory.SEARCH -> recentSearches
             FilterCategory.SOURCE -> SourceFilter.entries.map { filter ->
                 val label = context.getString(filter.labelRes)
@@ -99,7 +103,36 @@ data class FilterPanelState(
             }
         }
 
-    fun opened(): FilterPanelState = withCategory(FilterCategory.entries.first())
+    val currentStopCount: Int
+        get() = currentOptionCount + filterLeadingStops
+
+    fun opened(): FilterPanelState = withCategory(FilterCategory.entries.first()).copy(inOptions = false)
+
+    /**
+     * What [press] does to the two-column panel: Up and Down move in the column that holds
+     * focus, Right or Confirm enters the options, Left or Back returns to the categories and
+     * then closes.
+     */
+    fun pressed(press: FilterPanelPress): FilterPanelOutcome = if (inOptions) {
+        when (press) {
+            FilterPanelPress.UP -> FilterPanelOutcome.Moved(movedOption(-1))
+            FilterPanelPress.DOWN -> FilterPanelOutcome.Moved(movedOption(1))
+            FilterPanelPress.PAGE_UP -> FilterPanelOutcome.Moved(movedOption(-FILTER_OPTION_PAGE))
+            FilterPanelPress.PAGE_DOWN -> FilterPanelOutcome.Moved(movedOption(FILTER_OPTION_PAGE))
+            FilterPanelPress.CONFIRM -> FilterPanelOutcome.Confirm
+            FilterPanelPress.LEFT, FilterPanelPress.BACK -> FilterPanelOutcome.Moved(copy(inOptions = false))
+            FilterPanelPress.RIGHT -> FilterPanelOutcome.Moved(this)
+        }
+    } else {
+        when (press) {
+            FilterPanelPress.UP -> FilterPanelOutcome.Moved(movedCategory(-1))
+            FilterPanelPress.DOWN -> FilterPanelOutcome.Moved(movedCategory(1))
+            FilterPanelPress.RIGHT, FilterPanelPress.CONFIRM ->
+                FilterPanelOutcome.Moved(if (currentStopCount > 0) copy(inOptions = true) else this)
+            FilterPanelPress.LEFT, FilterPanelPress.BACK -> FilterPanelOutcome.Close
+            FilterPanelPress.PAGE_UP, FilterPanelPress.PAGE_DOWN -> FilterPanelOutcome.Moved(this)
+        }
+    }
 
     fun movedCategory(delta: Int): FilterPanelState {
         val categories = availableCategories

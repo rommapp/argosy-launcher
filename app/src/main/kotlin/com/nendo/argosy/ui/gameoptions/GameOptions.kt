@@ -20,7 +20,8 @@ enum class GameOptionGroup(@StringRes val titleRes: Int) {
     THIS_GAME(R.string.game_options_group_this_game),
     GAME_DATA(R.string.game_options_group_game_data),
     REMOVE(R.string.game_options_group_remove),
-    HOME(R.string.game_options_group_home)
+    HOME(R.string.game_options_group_home),
+    LIBRARY(R.string.game_options_group_library)
 }
 
 enum class GameOptionId {
@@ -32,13 +33,17 @@ enum class GameOptionId {
     DOWNLOAD,
     DETAILS,
     PLAY_ON_DISPLAY,
+    START_OPTIONS,
     LAUNCH_ON_DISPLAY,
     SELECT_DISC,
     SELECT_VARIANT,
+    SYNC_SAVES,
     MANAGE_SAVES,
     STEAM_BACKUPS,
     FAVORITE,
     RATINGS_STATUS,
+    VISIBLE_TO_FRIENDS,
+    PER_GAME_SETTINGS,
     ADD_TO_COLLECTION,
     ADD_TO_HOME_GRID,
     ACTIVE_VARIANT,
@@ -58,7 +63,9 @@ enum class GameOptionId {
     REMOVE_FROM_LIBRARY,
     HIDE,
     SHOW,
-    EDIT_HOME
+    EDIT_HOME,
+    FILTER,
+    LIBRARY_SETTINGS
 }
 
 enum class GameOptionIcon {
@@ -72,6 +79,10 @@ enum class GameOptionIcon {
     DETAILS,
     DISC,
     VARIANT_FILE,
+    START_OPTIONS,
+    SYNC_SAVES,
+    FRIENDS,
+    PER_GAME_SETTINGS,
     SAVES,
     CLOUD_BACKUP,
     FAVORITE_ON,
@@ -97,7 +108,9 @@ enum class GameOptionIcon {
     REMOVE_FROM_LIBRARY,
     HIDE,
     SHOW,
-    EDIT_HOME
+    EDIT_HOME,
+    FILTER,
+    VIEW_SETTINGS
 }
 
 /**
@@ -182,7 +195,12 @@ data class GameOptionsDetails(
     val usesTitleId: Boolean = false,
     val titleId: String? = null,
     val hasFiles: Boolean = false,
-    val isLocalOnly: Boolean = false
+    val isLocalOnly: Boolean = false,
+    val offersStartOptions: Boolean = false,
+    val offersSyncSaves: Boolean = false,
+    val visibleToFriends: Boolean? = null,
+    val offersPerGameSettings: Boolean = false,
+    val secondaryStream: StreamOffer? = null
 )
 
 /**
@@ -203,6 +221,7 @@ data class GameOptionsContext(
     val offersAddToHomeGrid: Boolean = false,
     val offersNotInterested: Boolean = false,
     val offersEditHome: Boolean = false,
+    val offersLibraryRows: Boolean = false,
     val details: GameOptionsDetails? = null
 )
 
@@ -226,6 +245,17 @@ fun buildGameOptions(context: GameOptionsContext): List<GameOptionRow> = buildLi
     addAll(removeRows(context))
     if (context.host == GameOptionsHost.HOME && context.offersEditHome) {
         add(row(GameOptionId.EDIT_HOME, GameOptionGroup.HOME, R.string.game_options_edit_home, GameOptionIcon.EDIT_HOME))
+    }
+    if (context.host == GameOptionsHost.LIBRARY && context.offersLibraryRows) {
+        add(row(GameOptionId.FILTER, GameOptionGroup.LIBRARY, R.string.game_options_filter, GameOptionIcon.FILTER))
+        add(
+            row(
+                GameOptionId.LIBRARY_SETTINGS,
+                GameOptionGroup.LIBRARY,
+                R.string.game_options_library_settings,
+                GameOptionIcon.VIEW_SETTINGS
+            )
+        )
     }
 }
 
@@ -318,6 +348,30 @@ private fun playRows(context: GameOptionsContext): List<GameOptionRow> = buildLi
         if (details.offersDownload) {
             add(row(GameOptionId.DOWNLOAD, GameOptionGroup.PLAY, R.string.stream_gamedetail_options_download, GameOptionIcon.DOWNLOAD))
         }
+        details.secondaryStream?.let { stream ->
+            add(
+                GameOptionRow(
+                    id = GameOptionId.STREAM,
+                    group = GameOptionGroup.PLAY,
+                    label = if (stream.isLive) {
+                        GameOptionText(R.string.stream_entry_gamedetail_menu_resume)
+                    } else {
+                        GameOptionText(R.string.stream_entry_gamedetail_menu, text = stream.containerLabel)
+                    },
+                    icon = GameOptionIcon.STREAM
+                )
+            )
+        }
+        if (details.offersStartOptions) {
+            add(
+                row(
+                    GameOptionId.START_OPTIONS,
+                    GameOptionGroup.PLAY,
+                    R.string.gamedetail_more_options_start_options,
+                    GameOptionIcon.START_OPTIONS
+                )
+            )
+        }
         if (context.game.isDownloaded && details.launchScreenCount > 1) {
             add(
                 GameOptionRow(
@@ -395,6 +449,9 @@ private fun primaryRow(game: GameOptionsGame, streamLeads: Boolean): GameOptionR
 private fun savesRows(context: GameOptionsContext): List<GameOptionRow> {
     val details = context.details ?: return emptyList()
     return buildList {
+        if (details.offersSyncSaves) {
+            add(row(GameOptionId.SYNC_SAVES, GameOptionGroup.SAVES, R.string.gamedetail_more_options_sync_saves, GameOptionIcon.SYNC_SAVES))
+        }
         if (details.canManageSaves) {
             add(row(GameOptionId.MANAGE_SAVES, GameOptionGroup.SAVES, R.string.gamedetail_more_options_manage_saves, GameOptionIcon.SAVES))
         }
@@ -427,6 +484,19 @@ private fun thisGameRows(context: GameOptionsContext): List<GameOptionRow> = bui
     if (details != null && game.tracksProgress) {
         add(row(GameOptionId.RATINGS_STATUS, group, R.string.gamedetail_more_options_ratings_status, GameOptionIcon.RATINGS))
     }
+    details?.visibleToFriends?.let { visible ->
+        add(
+            GameOptionRow(
+                id = GameOptionId.VISIBLE_TO_FRIENDS,
+                group = group,
+                label = GameOptionText(R.string.gamedetail_more_options_visible_to_friends),
+                icon = GameOptionIcon.FRIENDS,
+                value = GameOptionText(
+                    if (visible) R.string.gamedetail_more_options_value_on else R.string.gamedetail_more_options_value_off
+                )
+            )
+        )
+    }
     if (context.host != GameOptionsHost.QUICK_MENU) {
         add(row(GameOptionId.ADD_TO_COLLECTION, group, R.string.library_quickmenu_add_to_collection, GameOptionIcon.COLLECTION))
     }
@@ -452,6 +522,9 @@ private fun thisGameRows(context: GameOptionsContext): List<GameOptionRow> = bui
                         ?: GameOptionText(R.string.gamedetail_steam_launcher_auto)
                 )
             )
+        }
+        if (details.offersPerGameSettings) {
+            add(row(GameOptionId.PER_GAME_SETTINGS, group, R.string.gamedetail_menu_per_game_settings, GameOptionIcon.PER_GAME_SETTINGS))
         }
         if (game.isEmulated) {
             add(row(GameOptionId.SPEEDRUN_SPLITS, group, R.string.gamedetail_more_options_speedrun_splits, GameOptionIcon.SPEEDRUN))

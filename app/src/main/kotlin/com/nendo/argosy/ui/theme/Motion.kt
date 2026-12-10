@@ -9,7 +9,6 @@ import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.InfiniteRepeatableSpec
 import androidx.compose.animation.core.InfiniteTransition
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.togetherWith
@@ -18,8 +17,6 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -67,27 +64,6 @@ fun InfiniteTransition.loopingFloat(
     animateFloat(initialValue, targetValue, animationSpec, label)
 }
 
-@Composable
-fun animateModalBlur(
-    active: Boolean,
-    radius: Dp = Motion.blurRadiusModal,
-    label: String = "modalBlur"
-): State<Dp> = animateDpAsState(
-    targetValue = if (active) Motion.tierModalBlur(LocalMotionTier.current, radius) else 0.dp,
-    animationSpec = Motion.focusSpringDp,
-    label = label
-)
-
-@Composable
-fun Modifier.modalScrim(active: Boolean): Modifier {
-    if (!active || !reducedMotion()) return this
-    val scrim: Color = LocalArgosyTheme.current.scrimLight
-    return drawWithContent {
-        drawContent()
-        drawRect(scrim)
-    }
-}
-
 object Motion {
     val argosyEase: Easing = CubicBezierEasing(0.2f, 0.7f, 0.2f, 1f)
     val standardEase: Easing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
@@ -117,7 +93,6 @@ object Motion {
     const val focusScrollDebounceMs = 60L
     const val scrollPaddingPercent = 0.2f
 
-    val blurRadiusModal = 8.dp
     val blurRadiusDrawer = 24.dp
 
     fun tierFocusSpring(tier: MotionTier): AnimationSpec<Float> = when (tier) {

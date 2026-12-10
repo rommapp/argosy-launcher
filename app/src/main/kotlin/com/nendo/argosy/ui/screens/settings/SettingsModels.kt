@@ -2210,7 +2210,8 @@ internal fun SettingsUiState.pushedSection(
 ): SettingsUiState = copy(
     backStack = backStack + SettingsNavEntry(currentSection, focusedIndex),
     currentSection = section,
-    focusedIndex = entryFocus
+    focusedIndex = entryFocus,
+    railFocused = false
 )
 
 /**
@@ -2233,8 +2234,15 @@ internal fun SettingsUiState.touchFocused(index: Int, maxIndex: Int): SettingsUi
     )
 
 data class SettingsUiState(
-    val currentSection: SettingsSection = SettingsSection.MAIN,
+    val currentSection: SettingsSection = SettingsRailEntry.THEME.section,
     val focusedIndex: Int = 0,
+    val railEntry: SettingsRailEntry = SettingsRailEntry.THEME,
+    val railFocused: Boolean = true,
+    /**
+     * Settings was opened straight onto [currentSection] by a deep link, so Back from it leaves
+     * settings. Cleared when the rail cursor moves.
+     */
+    val openedAtSection: Boolean = false,
     val isTouchMode: Boolean = false,
     /**
      * Ancestors of [currentSection], oldest first, excluding [currentSection] itself. Empty

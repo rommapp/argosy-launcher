@@ -11,13 +11,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.nendo.argosy.ui.primitives.ArgosyTextField
 import com.nendo.argosy.ui.primitives.IconActionButton
+import com.nendo.argosy.ui.primitives.OptionItem
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -94,6 +93,20 @@ fun PlatformFilterHeader(
         submitLabel = stringResource(R.string.ui_platform_filter_keyboard_submit)
     )
 
+    Modal(
+        title = stringResource(R.string.ui_platform_filter_sort_title),
+        visible = sortMenuOpen,
+        onDismiss = onCloseSortMenu
+    ) {
+        SORT_OPTIONS.forEachIndexed { index, (mode, labelRes) ->
+            OptionItem(
+                label = stringResource(labelRes),
+                isFocused = index == sortMenuIndex,
+                onClick = { onSortModeChange(mode) }
+            )
+        }
+    }
+
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -158,26 +171,12 @@ fun PlatformFilterHeader(
                 )
             }
 
-            Box {
-                IconActionButton(
-                    icon = Icons.AutoMirrored.Filled.Sort,
-                    contentDescription = stringResource(R.string.ui_platform_filter_open_sort),
-                    focused = headerFocused && headerIndex == PLATFORM_HEADER_SORT,
-                    onClick = onOpenSortMenu
-                )
-                DropdownMenu(expanded = sortMenuOpen, onDismissRequest = onCloseSortMenu) {
-                    SORT_OPTIONS.forEachIndexed { index, (mode, labelRes) ->
-                        DropdownMenuItem(
-                            text = { Text(stringResource(labelRes)) },
-                            onClick = { onSortModeChange(mode) },
-                            modifier = Modifier.background(
-                                if (index == sortMenuIndex) LocalArgosyTheme.current.accent.copy(alpha = 0.15f)
-                                else Color.Transparent
-                            )
-                        )
-                    }
-                }
-            }
+            IconActionButton(
+                icon = Icons.AutoMirrored.Filled.Sort,
+                contentDescription = stringResource(R.string.ui_platform_filter_open_sort),
+                focused = headerFocused && headerIndex == PLATFORM_HEADER_SORT,
+                onClick = onOpenSortMenu
+            )
 
             val filterFocused = headerFocused && headerIndex == PLATFORM_HEADER_FILTER
             if (filterMode != PlatformFilterLogic.FilterMode.ALL) {

@@ -9,8 +9,8 @@
     <!-- Second line of that row when a server is set but no account is signed in. -->
     <string name="settings_navidrome_main_subtitle_signed_out">Not signed in</string>
 
-    <!-- Screen title of the Navidrome settings page. Product name in caps, never translated. -->
-    <string name="settings_navidrome_header" translatable="false">NAVIDROME</string>
+    <!-- Screen title of the Navidrome settings page. Product name, never translated. -->
+    <string name="settings_navidrome_header" translatable="false">Navidrome</string>
     <!-- Breadcrumb for search results inside the Navidrome page. Product name. -->
     <string name="settings_navidrome_search_crumb" translatable="false">Navidrome</string>
 

@@ -4,11 +4,15 @@ import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.data.local.entity.GameListItem
 import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.model.SourceFilter
+import com.nendo.argosy.data.preferences.GameConfirmAction
 import com.nendo.argosy.data.preferences.LibraryLayout
 import com.nendo.argosy.data.preferences.UserPreferences
+import com.nendo.argosy.ui.gamesview.GamesViewRegion
 import com.nendo.argosy.ui.input.InputHandler
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import java.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,13 +31,15 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
-class LibrarySectionRailTest {
+class LibraryJumpListTest {
 
     private val dispatcher = StandardTestDispatcher()
     private val gameRepository = mockk<com.nendo.argosy.data.repository.GameRepository>(relaxed = true)
     private val mediaRepository = mockk<com.nendo.argosy.data.repository.MediaRepository>(relaxed = true)
     private val platformRepository = mockk<com.nendo.argosy.data.repository.PlatformRepository>(relaxed = true)
     private val preferences = mockk<com.nendo.argosy.data.preferences.UserPreferencesRepository>(relaxed = true)
+    private val gameActions = mockk<com.nendo.argosy.ui.screens.common.GameActionsDelegate>(relaxed = true)
+    private val siblingChoice = mockk<com.nendo.argosy.ui.screens.common.SiblingChoiceDelegate>(relaxed = true)
     private val gameLaunchDelegate =
         mockk<com.nendo.argosy.ui.screens.common.GameLaunchDelegate>(relaxed = true)
     private val collectionModalDelegate =
@@ -41,6 +47,7 @@ class LibrarySectionRailTest {
     private val gradientExtractionDelegate =
         mockk<com.nendo.argosy.ui.screens.common.GradientExtractionDelegate>(relaxed = true)
     private val quickNavigation = MutableStateFlow(true)
+    private val openedDetails = mutableListOf<Long>()
 
     @Before
     fun setUp() {
@@ -61,6 +68,7 @@ class LibrarySectionRailTest {
         every { mediaRepository.isSignedIn } returns flowOf(false)
         every { mediaRepository.observeLibraries() } returns flowOf(emptyList())
         every { platformRepository.observePlatformSystemsWithGames() } returns MutableStateFlow(emptyList())
+        every { preferences.gameConfirmAction } returns GameConfirmAction.PLAY
     }
 
     @After
@@ -73,7 +81,7 @@ class LibrarySectionRailTest {
         advanceUntilIdle()
         val handler = viewModel.createInputHandler(
             isDefaultView = true,
-            onGameSelect = {},
+            onGameSelect = { openedDetails += it },
             onMediaLibrarySelect = {},
             onNavigateToDefault = {},
             onDrawerToggle = {}
@@ -82,104 +90,115 @@ class LibrarySectionRailTest {
     }
 
     @Test
-    fun `right past the last game of a grid row enters the rail at the current section`() = runTest(dispatcher) {
+    fun `left from the first column of a grid row enters the jump list at the current section`() = runTest(dispatcher) {
         val (viewModel, handler) = loaded(LibraryLayout.GRID)
+        handler.onRight()
 
-        assertTrue(handler.onRight().handled)
-        assertFalse(viewModel.uiState.value.isSectionRailFocused)
-        assertTrue(handler.onRight().handled)
+        assertTrue(handler.onLeft().handled)
+        assertFalse(viewModel.uiState.value.isJumpListFocused)
+        assertTrue(handler.onLeft().handled)
 
         val state = viewModel.uiState.value
-        assertTrue(state.isSectionRailFocused)
-        assertEquals(state.currentSectionLabel, state.sectionRailFocusedLabel)
-        assertEquals(1, state.focusedIndex)
+        assertTrue(state.isJumpListFocused)
+        assertEquals(state.currentSectionLabel, state.jumpListFocusedLabel)
+        assertEquals(0, state.focusedIndex)
     }
 
     @Test
-    fun `right in list layout enters the rail`() = runTest(dispatcher) {
+    fun `left in list layout enters the jump list`() = runTest(dispatcher) {
         val (viewModel, handler) = loaded(LibraryLayout.LIST)
-
-        assertTrue(handler.onRight().handled)
-
-        assertEquals(0, viewModel.uiState.value.sectionRailFocusIndex)
-    }
-
-    @Test
-    fun `rail letters wrap in both directions`() = runTest(dispatcher) {
-        val (viewModel, handler) = loaded(LibraryLayout.LIST)
-        handler.onRight()
-        val lastIndex = viewModel.uiState.value.sectionLabels.lastIndex
-
-        handler.onUp()
-        assertEquals(lastIndex, viewModel.uiState.value.sectionRailFocusIndex)
-
-        handler.onDown()
-        assertEquals(0, viewModel.uiState.value.sectionRailFocusIndex)
-    }
-
-    @Test
-    fun `confirm on the rail jumps to the first game of that letter and leaves the rail`() = runTest(dispatcher) {
-        val (viewModel, handler) = loaded(LibraryLayout.LIST)
-        handler.onRight()
-        handler.onDown()
-        val target = viewModel.uiState.value.sectionRailFocusedLabel
-
-        assertTrue(handler.onConfirm().handled)
-
-        val state = viewModel.uiState.value
-        assertNull(state.sectionRailFocusIndex)
-        assertEquals(target, state.currentSectionLabel)
-        assertEquals("banana", state.focusedGame?.sortTitle)
-    }
-
-    @Test
-    fun `left on the rail jumps like confirm`() = runTest(dispatcher) {
-        val (viewModel, handler) = loaded(LibraryLayout.LIST)
-        handler.onRight()
-        handler.onUp()
 
         assertTrue(handler.onLeft().handled)
 
-        assertNull(viewModel.uiState.value.sectionRailFocusIndex)
-        assertEquals("cherry", viewModel.uiState.value.focusedGame?.sortTitle)
+        assertEquals(0, viewModel.uiState.value.gamesFocus.jumpIndex)
+        assertTrue(viewModel.uiState.value.isJumpListFocused)
     }
 
     @Test
-    fun `back on the rail returns to the games without jumping`() = runTest(dispatcher) {
+    fun `up and down on the jump list jump the games at once and stop at the ends`() = runTest(dispatcher) {
         val (viewModel, handler) = loaded(LibraryLayout.LIST)
-        handler.onRight()
-        handler.onDown()
+        handler.onLeft()
 
-        assertTrue(handler.onBack().handled)
+        val down = handler.onDown()
+        assertEquals(SoundType.SECTION_CHANGE, down.soundOverride)
+        assertEquals("banana", viewModel.uiState.value.focusedGame?.sortTitle)
+        assertTrue(viewModel.uiState.value.isJumpListFocused)
 
-        assertNull(viewModel.uiState.value.sectionRailFocusIndex)
-        assertEquals(0, viewModel.uiState.value.focusedIndex)
+        handler.onUp()
+        assertTrue(handler.onUp().handled)
+        assertEquals("alpha", viewModel.uiState.value.focusedGame?.sortTitle)
+        assertEquals(0, viewModel.uiState.value.gamesFocus.jumpIndex)
     }
 
     @Test
-    fun `bumpers are left to the app on the game list and held on the rail`() = runTest(dispatcher) {
+    fun `confirm, right and back each return to the games where the list left them`() = runTest(dispatcher) {
+        val (viewModel, handler) = loaded(LibraryLayout.LIST)
+
+        handler.onLeft()
+        handler.onDown()
+        assertTrue(handler.onConfirm().handled)
+        assertFalse(viewModel.uiState.value.isJumpListFocused)
+        assertEquals("banana", viewModel.uiState.value.focusedGame?.sortTitle)
+
+        handler.onLeft()
+        assertTrue(handler.onRight().handled)
+        assertFalse(viewModel.uiState.value.isJumpListFocused)
+
+        handler.onLeft()
+        assertTrue(handler.onBack().handled)
+        assertFalse(viewModel.uiState.value.isJumpListFocused)
+        assertTrue(openedDetails.isEmpty())
+    }
+
+    @Test
+    fun `left past the jump list is left to the app`() = runTest(dispatcher) {
+        val (_, handler) = loaded(LibraryLayout.LIST)
+        handler.onLeft()
+
+        assertFalse(handler.onLeft().handled)
+    }
+
+    @Test
+    fun `up from the top row reaches the switcher and the view button`() = runTest(dispatcher) {
+        val (viewModel, handler) = loaded(LibraryLayout.LIST)
+
+        assertTrue(handler.onUp().handled)
+        assertEquals(GamesViewRegion.SWITCHER, viewModel.uiState.value.gamesFocus.region)
+
+        handler.onRight()
+        assertEquals(GamesViewRegion.VIEW_BUTTON, viewModel.uiState.value.gamesFocus.region)
+        assertTrue(handler.onConfirm().handled)
+        assertTrue(viewModel.viewSettings.isOpen)
+
+        viewModel.closeViewSettings()
+        assertTrue(handler.onDown().handled)
+        assertEquals(GamesViewRegion.GAMES, viewModel.uiState.value.gamesFocus.region)
+    }
+
+    @Test
+    fun `bumpers are left to the app on the game list and held on the jump list`() = runTest(dispatcher) {
         val (_, handler) = loaded(LibraryLayout.LIST)
 
         assertFalse(handler.onPrevSection().handled)
         assertFalse(handler.onNextSection().handled)
 
-        handler.onRight()
+        handler.onLeft()
         assertTrue(handler.onPrevSection().handled)
         assertTrue(handler.onNextSection().handled)
     }
 
     @Test
-    fun `triggers no longer jump between letters`() = runTest(dispatcher) {
+    fun `with quick navigation on the triggers do not jump between sections`() = runTest(dispatcher) {
         val (viewModel, handler) = loaded(LibraryLayout.LIST)
 
         assertTrue(handler.onNextTrigger().handled)
 
         assertEquals(0, viewModel.uiState.value.focusedIndex)
-        assertFalse(viewModel.uiState.value.isSectionRailFocused)
+        assertFalse(viewModel.uiState.value.isJumpListFocused)
     }
 
     @Test
-    fun `with quick navigation off the triggers jump to the next letter`() = runTest(dispatcher) {
+    fun `with quick navigation off the triggers jump to the next section`() = runTest(dispatcher) {
         quickNavigation.value = false
         val (viewModel, handler) = loaded(LibraryLayout.LIST)
 
@@ -190,7 +209,7 @@ class LibrarySectionRailTest {
     }
 
     @Test
-    fun `with quick navigation on the right stick jumps letters and wraps both ways`() = runTest(dispatcher) {
+    fun `the right stick jumps sections and wraps both ways`() = runTest(dispatcher) {
         val (viewModel, handler) = loaded(LibraryLayout.LIST)
 
         val up = handler.onRightStickUp()
@@ -202,35 +221,18 @@ class LibrarySectionRailTest {
         assertTrue(handler.onRightStickDown().handled)
         advanceUntilIdle()
         assertEquals("alpha", viewModel.uiState.value.focusedGame?.sortTitle)
-
-        assertTrue(handler.onRightStickDown().handled)
-        advanceUntilIdle()
-        assertEquals("banana", viewModel.uiState.value.focusedGame?.sortTitle)
     }
 
     @Test
-    fun `with quick navigation off the right stick also jumps letters`() = runTest(dispatcher) {
-        quickNavigation.value = false
+    fun `the right stick is held without jumping while the jump list has focus`() = runTest(dispatcher) {
         val (viewModel, handler) = loaded(LibraryLayout.LIST)
-
-        assertTrue(handler.onRightStickDown().handled)
-        advanceUntilIdle()
-
-        assertEquals("banana", viewModel.uiState.value.focusedGame?.sortTitle)
-    }
-
-    @Test
-    fun `the right stick is held without jumping while the rail has focus`() = runTest(dispatcher) {
-        val (viewModel, handler) = loaded(LibraryLayout.LIST)
-        handler.onRight()
-        val railIndex = viewModel.uiState.value.sectionRailFocusIndex
+        handler.onLeft()
 
         val result = handler.onRightStickDown()
         advanceUntilIdle()
 
         assertTrue(result.handled)
         assertNull(result.soundOverride)
-        assertEquals(railIndex, viewModel.uiState.value.sectionRailFocusIndex)
         assertEquals(0, viewModel.uiState.value.focusedIndex)
     }
 
@@ -241,6 +243,41 @@ class LibrarySectionRailTest {
 
         assertTrue(handler.onPrevSection().handled)
         assertTrue(handler.onNextSection().handled)
+    }
+
+    @Test
+    fun `the top face button no longer favourites a game`() = runTest(dispatcher) {
+        val (_, handler) = loaded(LibraryLayout.LIST)
+
+        assertFalse(handler.onSecondaryAction().handled)
+        advanceUntilIdle()
+
+        coVerify(exactly = 0) { gameActions.toggleFavorite(any()) }
+    }
+
+    @Test
+    fun `confirm opens details when the setting says so, and holding it plays`() = runTest(dispatcher) {
+        every { preferences.gameConfirmAction } returns GameConfirmAction.DETAILS
+        val (_, handler) = loaded(LibraryLayout.LIST)
+
+        assertTrue(handler.onConfirm().handled)
+        assertEquals(listOf(1L), openedDetails)
+
+        assertTrue(handler.onLongConfirm().handled)
+        verify(exactly = 1) { siblingChoice.requestDownload(any(), 1L, any()) }
+        assertEquals(listOf(1L), openedDetails)
+    }
+
+    @Test
+    fun `confirm plays when the setting says so, and holding it opens details`() = runTest(dispatcher) {
+        val (_, handler) = loaded(LibraryLayout.LIST)
+
+        assertTrue(handler.onConfirm().handled)
+        verify(exactly = 1) { siblingChoice.requestDownload(any(), 1L, any()) }
+        assertTrue(openedDetails.isEmpty())
+
+        assertTrue(handler.onLongConfirm().handled)
+        assertEquals(listOf(1L), openedDetails)
     }
 
     private fun game(id: Long, title: String) = GameListItem(
@@ -290,7 +327,7 @@ class LibrarySectionRailTest {
         customGridShapeStore = mockk(relaxed = true),
         syncPreferencesRepository = mockk(relaxed = true),
         soundManager = mockk(relaxed = true),
-        gameActions = mockk(relaxed = true),
+        gameActions = gameActions,
         gameLaunchDelegate = gameLaunchDelegate,
         collectionModalDelegate = collectionModalDelegate,
         romMRepository = mockk(relaxed = true),
@@ -305,7 +342,7 @@ class LibrarySectionRailTest {
         emulatorDetector = mockk(relaxed = true),
         steamLauncherLinkController = mockk(relaxed = true),
         downloadFileStatusRepository = mockk(relaxed = true),
-        siblingChoice = mockk(relaxed = true),
+        siblingChoice = siblingChoice,
         socialRepository = mockk(relaxed = true),
         saveListStatusRepository = mockk(relaxed = true),
         libraryDefaultPlatformMigration = mockk(relaxed = true),

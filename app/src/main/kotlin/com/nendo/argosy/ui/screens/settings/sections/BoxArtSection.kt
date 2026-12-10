@@ -55,6 +55,13 @@ import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalBoxArtStyle
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import com.nendo.argosy.ui.theme.AspectRatioClass
+import com.nendo.argosy.ui.theme.LocalArgosyType
+import com.nendo.argosy.ui.theme.LocalUiScale
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import java.util.Locale
 
 internal sealed class BoxArtItem(
@@ -283,11 +290,18 @@ fun BoxArtSection(
     fun pickerToken(item: BoxArtItem): Int =
         if (uiState.enumPickerKey == item.key) uiState.enumPickerToken else 0
 
+    val frame = ComponentDefaults.SettingsFrame
+    val narrow = LocalUiScale.current.aspectRatioClass.let {
+        it != AspectRatioClass.ULTRA_WIDE && it != AspectRatioClass.WIDE
+    }
+    val columnWidth = if (narrow) frame.boxArtColumnWidthNarrowDp.dp else frame.boxArtColumnWidthDp.dp
+    val coverWidth = if (narrow) frame.boxArtCoverWidthNarrowDp.dp else frame.boxArtCoverWidthDp.dp
+
     Row(
         modifier = Modifier
             .fillMaxSize()
             .padding(Dimens.spacingMd),
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingLg)
+        horizontalArrangement = Arrangement.spacedBy(frame.boxArtSampleGapDp.dp)
     ) {
         SectionPaneLayout(
             items = visibleItems,
@@ -299,7 +313,8 @@ fun BoxArtSection(
             isHeader = { it is BoxArtItem.Header },
             onSectionTap = { viewModel.setFocusIndex(it.focusStartIndex) },
             modifier = Modifier
-                .weight(1.5f)
+                .widthIn(max = columnWidth)
+                .weight(1.5f, fill = false)
                 .fillMaxHeight(),
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
         ) { item ->
@@ -592,9 +607,28 @@ fun BoxArtSection(
                     game = previewGame,
                     isFocused = true,
                     modifier = Modifier
-                        .width(Dimens.gameCardWidth)
+                        .width(coverWidth)
                         .aspectRatio(previewAspect),
                     showRunningMark = false
+                )
+            }
+
+            uiState.previewGame?.let { game ->
+                Text(
+                    text = game.title,
+                    style = LocalArgosyType.current.body,
+                    color = LocalArgosyTheme.current.textPrimary,
+                    textAlign = TextAlign.Center,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = frame.boxArtNameTopDp.dp)
+                )
+                Text(
+                    text = previewGame.platformDisplayName,
+                    style = LocalArgosyType.current.fact,
+                    color = LocalArgosyTheme.current.textSecondary,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1
                 )
             }
 

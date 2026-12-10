@@ -78,7 +78,6 @@ object ComponentDefaults {
     }
 
     object Launcher {
-        const val overlayLightAlpha = 0.3f
         const val overlayDarkAlpha = 0.7f
         const val focusGlowAlpha = 0.4f
         const val accentInkContrastRatio = 4.5f
@@ -772,6 +771,56 @@ object ComponentDefaults {
         const val statsScrimAlpha = 0.7f
     }
 
+    object ChoiceChip {
+        const val paddingHorizontalDp = 15
+        const val paddingVerticalDp = 6
+        const val selectedFillAlpha = 0.12f
+    }
+
+    object GameDetail {
+        const val railStartDp = 20
+        const val railTopDp = 77
+        const val railWidthDp = 197
+        const val railRowHeightDp = 45
+        const val railRowGapDp = 3
+        const val contentGapDp = 33
+        const val contentEndDp = 40
+        const val contentTopDp = 64
+        const val miniHeaderHeightDp = 64
+        const val miniHeaderGapDp = 18
+        const val miniCoverWidthDp = 44
+        const val miniCoverHeightDp = 58
+        const val coverWidthDp = 192
+        const val coverHeightDp = 256
+        const val coverGapDp = 28
+        const val factGapDp = 23
+        const val stateGapDp = 6
+        const val buttonGapDp = 8
+        const val buttonRowTopDp = 18
+        const val bodyTopDp = 26
+        const val bodyGapDp = 38
+        const val sideColumnWidthDp = 384
+        const val sideColumnGapDp = 15
+        const val playRowLabelWidthDp = 84
+        const val playRowGapDp = 7
+        const val progressHeightDp = 4
+        const val downloadBarWidthDp = 192
+        const val gridGapDp = 14
+        const val screenshotColumns = 3
+        const val screenshotColumnsNarrow = 2
+        const val relatedColumns = 6
+        const val relatedColumnsNarrow = 4
+        const val achievementBadgeDp = 46
+        const val pointsMinWidthDp = 41
+        const val chipGapDp = 6
+        const val narrowMaxAspectRatio = 1.5f
+        const val backdropBlurDp = 13
+        const val scrimStartAlpha = 0.9f
+        const val scrimEndAlpha = 0.5f
+        const val scrimBottomAlpha = 0.7f
+        const val lockedContentAlpha = 0.7f
+    }
+
     object UnlockRecap {
         const val cardMaxWidthDp = 520
         const val monthlyCardMaxWidthDp = 640
@@ -1038,10 +1087,6 @@ object ComponentDefaults {
         const val glassMinSdk = 31
         const val glassSampleDownscale = 4f
         const val glassMaxBlurHz = 30
-        const val scrimAlphaDark = 0.7f
-        const val scrimAlphaLight = 0.5f
-        const val nestedScrimAlphaDark = 0.5f
-        const val nestedScrimAlphaLight = 0.35f
         const val translucentScrimRatio = 0.7f
         const val headerFadeDp = 24
     }
@@ -1050,6 +1095,7 @@ object ComponentDefaults {
         const val panelFillAlpha = 0.72f
         const val panelUnblurredFillAlpha = 0.94f
         const val panelBlurDp = 33
+        const val panelSaturation = 1.2f
         const val dimAlpha = 0.5f
         const val dimOverModalAlpha = 0.35f
         const val focusFillAlpha = 0.24f
@@ -1161,6 +1207,144 @@ object ComponentDefaults {
 
     object ScrollEdgeFade {
         const val lengthDp = 48
+    }
+
+    object GamesView {
+        const val headerInsetStartDp = 40
+        const val headerInsetTopDp = 20
+        const val headerIconDp = 31
+        const val contentTopDp = 97
+        const val contentPaddingDp = 13
+        const val contentBottomDp = 38
+        const val edgeInsetDp = 27
+        const val jumpListInsetStartDp = 12
+        const val jumpListInsetBottomDp = 26
+        const val jumpListLetterWidthDp = 23
+        const val jumpListWordWidthDp = 46
+        const val jumpListGapDp = 8
+        const val jumpListLetterGapDp = 3
+        const val neutralFocusAlpha = 0.45f
+        const val jumpListFocusFillAlpha = 0.34f
+        const val gridGapDp = 14
+        const val coverWidthLargeDp = 169
+        const val coverWidthMediumDp = 131
+        const val coverWidthSmallDp = 105
+        const val minColumns = 2
+        const val tileTitleHeightDp = 22
+        const val tileTitlePaddingTopDp = 6
+        const val listRowHeightDp = 90
+        const val listRowGapDp = 3
+        const val listCoverWidthDp = 56
+        const val listCoverHeightDp = 74
+        const val listCoverGapDp = 18
+        const val listPlayedWidthDp = 109
+        const val listRatingWidthDp = 46
+        const val paneWidthRatio = 0.4f
+        const val paneGapDp = 19
+        const val paneInsetEndDp = 40
+        const val paneTopDp = 110
+        const val paneBottomDp = 26
+        const val paneFactRowPaddingDp = 6
+        const val paneBlockGapDp = 15
+        const val paneDescriptionMaxLines = 4
+        const val paneBarWidthDp = 77
+        const val paneBarHeightDp = 4
+        const val paneSwapMs = 260
+        const val chipFillAlpha = 0.2f
+        const val chipPaddingHorizontalDp = 9
+        const val chipPaddingVerticalDp = 2
+        const val topTitleInsetStartRatio = 0.3f
+        const val topTitleInsetEndRatio = 0.22f
+        const val settingsPanelWidthDp = 422
+    }
+
+    object LibraryLanding {
+        const val edgeInsetDp = 27
+        const val contentPaddingDp = 13
+        const val contentTopDp = 95
+        const val cellMinWidthDp = 228
+        const val cellHeightDp = 172
+        const val cellGapDp = 15
+        const val cellFillAlpha = 0.5f
+        const val textInsetStartDp = 14
+        const val textInsetTopDp = 13
+        const val textGapDp = 10
+        const val iconDp = 33
+        const val fanWidthDp = 154
+        const val fanInsetTopDp = 15
+        const val fanOverhangEndDp = 13
+        const val fanOverhangBottomDp = 18
+        const val fanCoverWidthDp = 84
+        const val fanCoverHeightDp = 113
+        const val fanBackOffsetEndDp = 82
+        const val fanMiddleOffsetEndDp = 44
+        const val fanFrontOffsetEndDp = 3
+        const val fanBackRotation = -9
+        const val fanMiddleRotation = -3
+        const val fanFrontRotation = 4
+        const val fanBackDimAlpha = 0.4f
+        const val fanMiddleDimAlpha = 0.2f
+        const val fanCoverCount = 3
+        const val fanGlyphDp = 64
+        const val fanGlyphAlpha = 0.5f
+        const val heldScale = 1.05f
+    }
+
+    object FilterDrawer {
+        const val widthDp = 666
+        const val drawerMaxScreenRatio = 0.6f
+        const val categoryColumnWidthDp = 269
+        const val columnGapDp = 13
+        const val paddingTopDp = 38
+        const val paddingHorizontalDp = 18
+        const val currentCategoryFillAlpha = 0.1f
+    }
+
+    object CollectionShelf {
+        const val openHeightDp = 236
+        const val closedHeightDp = 64
+        const val openCoverHeightDp = 160
+        const val closedCoverAlpha = 0.35f
+        const val closedCoverWidthRatio = 2f
+        const val gapDp = 8
+        const val coverGapDp = 10
+        const val maxCovers = 12
+    }
+
+    object SettingsFrame {
+        const val titleStartDp = 40
+        const val titleTopDp = 26
+        const val contentTopDp = 90
+        const val contentBottomDp = 38
+        const val railStartDp = 27
+        const val railWidthDp = 243
+        const val railWidthNarrowDp = 200
+        const val railRowHeightDp = 40
+        const val railHeaderTopDp = 17
+        const val railHeaderBottomDp = 5
+        const val railCurrentDotDp = 6
+        const val railCurrentDotGapDp = 9
+        const val railBadgeMinWidthDp = 20
+        const val railBadgePaddingDp = 5
+        const val railBadgeFillAlpha = 0.14f
+        const val searchFillAlpha = 0.07f
+        const val searchIconDp = 17
+        const val searchBottomDp = 5
+        const val columnGapDp = 24
+        const val columnWidthDp = 550
+        const val columnEndDp = 27
+        const val crumbBottomDp = 8
+        const val crumbGapDp = 9
+        const val crumbIconDp = 15
+        const val fadeTopDp = 51
+        const val fadeBottomDp = 64
+        const val pinnedHeaderFadeDp = 12
+        const val boxArtColumnWidthDp = 486
+        const val boxArtColumnWidthNarrowDp = 474
+        const val boxArtSampleGapDp = 26
+        const val boxArtCoverWidthDp = 192
+        const val boxArtCoverWidthNarrowDp = 179
+        const val boxArtNameTopDp = 20
     }
 
     object BusyIndicator {

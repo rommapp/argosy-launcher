@@ -171,8 +171,8 @@ fun NavGraph(
                 onCollectionClick = { collectionId ->
                     navController.navigate(Screen.CollectionDetail.createRoute(collectionId))
                 },
-                onVirtualBrowseClick = { type ->
-                    navController.navigate(Screen.VirtualBrowser.createRoute(type))
+                onVirtualCategoryClick = { type, category ->
+                    navController.navigate(Screen.VirtualCategory.createRoute(type, category))
                 }
             )
         }

@@ -48,7 +48,6 @@ import com.nendo.argosy.ui.theme.LocalMotionTier
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.loopingFloat
-import com.nendo.argosy.ui.theme.modalScrim
 
 private val Tokens = ComponentDefaults.HomeCarousel
 
@@ -80,7 +79,6 @@ internal fun CarouselBackdrop(
     art: CarouselArt?,
     look: CarouselArtLook,
     travel: CarouselTravel,
-    dimmed: Boolean,
     modifier: Modifier = Modifier
 ) {
     val tier = LocalMotionTier.current
@@ -108,7 +106,7 @@ internal fun CarouselBackdrop(
         label = "carousel-art"
     ) { shown ->
         if (shown != null) {
-            ArtImage(art = shown, look = look, drift = drift, dimmed = dimmed)
+            ArtImage(art = shown, look = look, drift = drift)
         } else {
             Box(Modifier.fillMaxSize())
         }
@@ -124,7 +122,7 @@ private fun artSwap(shift: IntOffset): ContentTransform = ContentTransform(
 )
 
 @Composable
-private fun ArtImage(art: CarouselArt, look: CarouselArtLook, drift: State<Float>, dimmed: Boolean) {
+private fun ArtImage(art: CarouselArt, look: CarouselArtLook, drift: State<Float>) {
     val context = LocalContext.current
     val model = rememberFileImageModel(art.path)
     val crossfade = alwaysCrossfade(Tokens.artFadeMs)
@@ -165,7 +163,6 @@ private fun ArtImage(art: CarouselArt, look: CarouselArtLook, drift: State<Float
                 alpha = look.opacity
             }
             .then(if (look.blur > 0.dp) Modifier.blur(look.blur) else Modifier)
-            .modalScrim(dimmed)
     )
 }
 

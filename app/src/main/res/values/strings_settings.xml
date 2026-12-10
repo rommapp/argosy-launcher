@@ -13,17 +13,17 @@
 
     <!-- ===== Top level of the settings screen ===== -->
 
-    <!-- Group heading over the rows that change Argosy itself. Noun: the launcher app. Rendered in
-         caps in English; use whatever casing suits a heading in your language. -->
-    <string name="settings_main_section_launcher">LAUNCHER</string>
-    <!-- Group heading over the rows about running games. Noun. -->
-    <string name="settings_main_section_gameplay">GAMEPLAY</string>
-    <!-- Group heading over the rows about the collection of games. Noun. -->
-    <string name="settings_main_section_library">LIBRARY</string>
-    <!-- Group heading over the rows for the servers and accounts Argosy talks to. Noun, plural. -->
-    <string name="settings_main_section_connections">CONNECTIONS</string>
-    <!-- Group heading over the rows about the device and the app itself. Noun. -->
-    <string name="settings_main_section_system">SYSTEM</string>
+    <!-- Group heading over the sections that change Argosy itself. Noun: the launcher app. The app
+         draws group headings in capitals where the script has them. -->
+    <string name="settings_main_section_launcher">Launcher</string>
+    <!-- Group heading over the sections about running games. Noun. -->
+    <string name="settings_main_section_gameplay">Gameplay</string>
+    <!-- Group heading over the sections about the collection of games. Noun. -->
+    <string name="settings_main_section_library">Library</string>
+    <!-- Group heading over the sections for the servers and accounts Argosy talks to. Noun, plural. -->
+    <string name="settings_main_section_connections">Connections</string>
+    <!-- Group heading over the sections about the device and the app itself. Noun. -->
+    <string name="settings_main_section_system">System</string>
 
     <!-- Row opening the colour and font settings. Noun. -->
     <string name="settings_main_theme_title">Theme</string>
@@ -44,8 +44,8 @@
 
     <!-- ===== Managed Installers section ===== -->
 
-    <!-- Screen heading. Rendered in caps in English; use whatever casing suits a heading. -->
-    <string name="settings_shell_header_installers">MANAGED INSTALLERS</string>
+    <!-- Screen heading. -->
+    <string name="settings_shell_header_installers">Managed Installers</string>
     <!-- Row title. Verb phrase: register a new GitHub repository to install from. -->
     <string name="settings_installers_add_title">Add Repository</string>
     <!-- Subtitle of that row. -->
@@ -3648,7 +3648,7 @@
 
     <!-- ===== Emulator options submenu (Settings > Platforms > platform > Emulator Options) ===== -->
     <!-- Screen heading. Rendered in caps in English. -->
-    <string name="settings_emulator_options_header">EMULATOR OPTIONS</string>
+    <string name="settings_emulator_options_header">Emulator Options</string>
     <!-- Section rail name for the rows describing how Argosy reaches the emulator's files. Noun. -->
     <string name="settings_emulator_options_section_access">Access</string>
     <!-- Row label; the value beside it is the emulator app's name. Noun, singular. -->
@@ -5857,7 +5857,7 @@
     <!-- ===== Settings search ===== -->
 
     <!-- Top row of the settings list; selecting it opens the keyboard to search every setting. Shown as the placeholder while the query is empty. Verb phrase. -->
-    <string name="settings_search_row_title">Search settings</string>
+    <string name="settings_search_row_title">Search Settings</string>
     <!-- Heading of the on-screen keyboard while the settings search is being typed. Verb phrase. -->
     <string name="settings_search_keyboard_label">Search settings</string>
     <!-- Keyboard key that closes the keyboard and keeps the typed search. -->

@@ -20,6 +20,7 @@ import com.nendo.argosy.ui.gameoptions.buildGameOptions
 import com.nendo.argosy.ui.screens.common.SyncOverlayState
 import com.nendo.argosy.ui.screens.gamedetail.components.SaveStatusInfo
 import com.nendo.argosy.ui.screens.gamedetail.components.unlockedFirst
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 
 /**
  * One entry of the game page's screenshot strip and viewer. A video entry is the game's RomM
@@ -245,7 +246,12 @@ data class MoreOptionsContext(
     val titleId: String? = null,
     val launchDisplayNumber: Int? = null,
     val isRunning: Boolean = false,
-    val moveTargetScreens: List<Int> = emptyList()
+    val moveTargetScreens: List<Int> = emptyList(),
+    val offersStartOptions: Boolean = false,
+    val offersSyncSaves: Boolean = false,
+    val visibleToFriends: Boolean? = null,
+    val offersPerGameSettings: Boolean = false,
+    val secondaryStream: com.nendo.argosy.ui.screens.stream.StreamOffer? = null
 ) {
     val hasLocalFile: Boolean get() = isDownloaded && !playableWithoutFile
 }
@@ -288,7 +294,12 @@ fun moreOptionRows(ctx: MoreOptionsContext): List<GameOptionRow> = buildGameOpti
             usesTitleId = ctx.platformSlug?.let(com.nendo.argosy.data.platform.PlatformDefinitions::hasTitleId) == true,
             titleId = ctx.titleId,
             hasFiles = ctx.hasManageableFiles || ctx.hasUpdates,
-            isLocalOnly = ctx.isLocalOnly
+            isLocalOnly = ctx.isLocalOnly,
+            offersStartOptions = ctx.offersStartOptions,
+            offersSyncSaves = ctx.offersSyncSaves,
+            visibleToFriends = ctx.visibleToFriends,
+            offersPerGameSettings = ctx.offersPerGameSettings,
+            secondaryStream = ctx.secondaryStream
         )
     )
 )
@@ -297,6 +308,11 @@ fun GameOptionRow.moreOptionAction(): MoreOptionAction? = when (id) {
     GameOptionId.RESUME -> MoreOptionAction.Resume
     GameOptionId.MOVE_TO_DISPLAY -> MoreOptionAction.MoveToDisplay(slot)
     GameOptionId.CLOSE_GAME -> MoreOptionAction.CloseGame
+    GameOptionId.STREAM -> MoreOptionAction.Stream
+    GameOptionId.START_OPTIONS -> MoreOptionAction.StartOptions
+    GameOptionId.SYNC_SAVES -> MoreOptionAction.SyncSaves
+    GameOptionId.VISIBLE_TO_FRIENDS -> MoreOptionAction.VisibleToFriends
+    GameOptionId.PER_GAME_SETTINGS -> MoreOptionAction.PerGameSettings
     GameOptionId.DOWNLOAD -> MoreOptionAction.Download
     GameOptionId.LAUNCH_ON_DISPLAY -> MoreOptionAction.LaunchOnDisplay
     GameOptionId.SELECT_DISC -> MoreOptionAction.SelectDisc
@@ -325,6 +341,11 @@ sealed class MoreOptionAction {
     data object Resume : MoreOptionAction()
     data class MoveToDisplay(val slot: Int) : MoreOptionAction()
     data object CloseGame : MoreOptionAction()
+    data object Stream : MoreOptionAction()
+    data object StartOptions : MoreOptionAction()
+    data object SyncSaves : MoreOptionAction()
+    data object VisibleToFriends : MoreOptionAction()
+    data object PerGameSettings : MoreOptionAction()
     data object Download : MoreOptionAction()
     data object LaunchOnDisplay : MoreOptionAction()
     data object ManageSaves : MoreOptionAction()
@@ -363,10 +384,15 @@ data class ExtractionFailedInfo(
 
 data class GameDetailUiState(
     val game: GameDetailUi? = null,
-    val menuFocusIndex: Int = 0,
+    /**
+     * The focus the last input asked for. Every reader takes [detailFocus], which fits it to the
+     * sections the game has now.
+     */
+    val requestedFocus: DetailFocus = DetailFocus(),
+    val achievementFilter: AchievementFilter = AchievementFilter.ALL,
+    val isNarrowLayout: Boolean = false,
     val showMoreOptions: Boolean = false,
     val documents: List<GameDocument> = emptyList(),
-    val documentFocusIndex: Int = 0,
     val launchDisplayNumbers: List<Int> = emptyList(),
     val launchDisplayIndex: Int = 0,
     val showPlayOptions: Boolean = false,
@@ -411,7 +437,6 @@ data class GameDetailUiState(
     val launchVariantPickerState: com.nendo.argosy.ui.screens.common.VariantPickerState? = null,
     val launchVariantPickerFocusIndex: Int = 0,
     val relatedGames: List<com.nendo.argosy.ui.screens.home.HomeGameUi> = emptyList(),
-    val relatedFocusIndex: Int = 0,
     val saveChannel: SaveChannelState = SaveChannelState(),
     val syncScreenshotsEnabled: Boolean = false,
     val saveStatusInfo: SaveStatusInfo? = null,
@@ -429,18 +454,14 @@ data class GameDetailUiState(
     val collections: List<CollectionItemUi> = emptyList(),
     val collectionModalFocusIndex: Int = 0,
     val showCreateCollectionDialog: Boolean = false,
-    val showAchievementList: Boolean = false,
-    val achievementListFocusIndex: Int = 0,
     /**
-     * The achievement the list was opened on from outside game details, held until the game's
-     * achievements arrive and the row can be found. Zero focuses the first row.
+     * The achievement the Achievements section was opened on from outside game details, held until
+     * the game's achievements arrive and the row can be found. Zero focuses the first row.
      */
     val achievementEntryFocusRaId: Long? = null,
     val reviewSummary: com.nendo.argosy.data.social.ReviewSummary? = null,
     val friendsActivity: List<com.nendo.argosy.data.social.FriendActivity> = emptyList(),
     val reviewPage: com.nendo.argosy.data.social.GameReviewsPage? = null,
-    val showReviewList: Boolean = false,
-    val reviewListFocusIndex: Int = 0,
     val reviewEditor: ReviewEditorState? = null,
     val hasVariants: Boolean = false,
     val hasSiblingGroup: Boolean = false,
@@ -458,6 +479,36 @@ data class GameDetailUiState(
 
     val reviewListHasWriteRow: Boolean
         get() = hasSocialAccount && game?.igdbId != null && reviewPage?.myReview == null
+
+    val reviewRowCount: Int get() = reviewRows(reviewPage, reviewListHasWriteRow).size
+
+    val canSyncSaves: Boolean
+        get() {
+            val status = saveStatusInfo?.status
+            return status != null &&
+                status != com.nendo.argosy.ui.screens.gamedetail.components.SaveSyncStatus.NO_SAVE &&
+                status != com.nendo.argosy.ui.screens.gamedetail.components.SaveSyncStatus.NOT_CONFIGURED
+        }
+
+    val offersPerGameSettings: Boolean
+        get() = game != null && !game.isSteamGame && !game.isAndroidApp &&
+            downloadStatus == GameDownloadStatus.DOWNLOADED
+
+    val offersStartOptions: Boolean
+        get() = downloadStatus == GameDownloadStatus.DOWNLOADED && game?.isBuiltInEmulator == true
+
+    /**
+     * The achievement rows the Achievements section lists under [achievementFilter], unlocked
+     * first. A row index of [DetailFocus.achievementRow] counts into this list.
+     */
+    val achievementRows: List<AchievementUi>
+        get() = game?.achievements.orEmpty().unlockedFirst().filter { achievement ->
+            when (achievementFilter) {
+                AchievementFilter.ALL -> true
+                AchievementFilter.UNLOCKED -> achievement.isUnlocked
+                AchievementFilter.LOCKED -> !achievement.isUnlocked
+            }
+        }
 
     // Convenience accessors for backward compatibility
     val showSaveCacheDialog: Boolean get() = saveChannel.isVisible
@@ -494,44 +545,66 @@ data class GameDetailUiState(
         titleId = game?.titleId,
         launchDisplayNumber = launchDisplayNumbers.getOrNull(launchDisplayIndex),
         isRunning = running != null,
-        moveTargetScreens = runningMoveTargets.map { it.screenNumber }
+        moveTargetScreens = runningMoveTargets.map { it.screenNumber },
+        offersStartOptions = offersStartOptions,
+        offersSyncSaves = canSyncSaves,
+        visibleToFriends = (!isPrivate).takeIf { hasSocialAccount },
+        offersPerGameSettings = offersPerGameSettings,
+        secondaryStream = stream?.takeIf { !it.leads }
     )
 
     /**
-     * Which menu rows this state shows. The menu's focus index is resolved against it everywhere,
-     * so every reader has to build it here.
+     * The sections this state shows on the rail and the size of each. Focus is resolved against
+     * it everywhere, so every reader has to build it here.
      */
-    val menuLayoutState: com.nendo.argosy.ui.screens.gamedetail.components.MenuLayoutState
+    val detailLayout: DetailLayout
         get() {
-            val status = saveStatusInfo?.status
-            val hasSaveSync = status != null &&
-                status != com.nendo.argosy.ui.screens.gamedetail.components.SaveSyncStatus.NO_SAVE &&
-                status != com.nendo.argosy.ui.screens.gamedetail.components.SaveSyncStatus.NOT_CONFIGURED
-            return com.nendo.argosy.ui.screens.gamedetail.components.MenuLayoutState(
-                hasDescription = !game?.description.isNullOrBlank(),
-                hasScreenshots = game?.screenshots?.isNotEmpty() == true,
-                hasAchievements = game?.achievements?.isNotEmpty() == true,
-                hasSocialAccount = hasSocialAccount,
-                hasSaveSync = hasSaveSync,
-                hasRelated = relatedGames.isNotEmpty(),
-                hasPerGameSettings = game != null && !game.isSteamGame && !game.isAndroidApp &&
-                    downloadStatus == GameDownloadStatus.DOWNLOADED,
-                hasDocuments = documents.isNotEmpty(),
-                isRunning = running != null,
-                moveTargetCount = if (running != null) runningMoveTargets.size else 0,
-                stream = stream
+            val shown = game
+            val sections = buildList {
+                add(DetailSection.OVERVIEW)
+                if (shown?.screenshots?.isNotEmpty() == true) add(DetailSection.SCREENSHOTS)
+                if (shown?.achievements?.isNotEmpty() == true) add(DetailSection.ACHIEVEMENTS)
+                if (documents.isNotEmpty()) add(DetailSection.DOCUMENTS)
+                if (hasSocialAccount && shown?.igdbId != null) add(DetailSection.REVIEWS)
+                if (relatedGames.isNotEmpty()) add(DetailSection.RELATED)
+            }
+            val overviewStops = buildList {
+                add(OverviewStop.PLAY)
+                add(OverviewStop.FAVORITE)
+                add(OverviewStop.OPTIONS)
+                if (shown?.isLocalOnly == true) add(OverviewStop.MATCH)
+                if (!shown?.description.isNullOrBlank()) add(OverviewStop.DESCRIPTION)
+            }
+            val tokens = ComponentDefaults.GameDetail
+            return DetailLayout(
+                sections = sections,
+                overviewStops = overviewStops,
+                screenshotCount = shown?.screenshots?.size ?: 0,
+                screenshotColumns = if (isNarrowLayout) tokens.screenshotColumnsNarrow else tokens.screenshotColumns,
+                achievementRowCount = achievementRows.size,
+                achievementFilter = achievementFilter,
+                documentCount = documents.size,
+                reviewRowCount = reviewRowCount,
+                relatedCount = relatedGames.size,
+                relatedColumns = if (isNarrowLayout) tokens.relatedColumnsNarrow else tokens.relatedColumns
             )
         }
+
+    val detailFocus: DetailFocus get() = requestedFocus.within(detailLayout)
 }
 
 /**
- * Moves the achievement list's focus onto [GameDetailUiState.achievementEntryFocusRaId] once
- * [achievements] has rows, in the list's own unlocked-first order, and drops the request. An
- * achievement the list does not hold focuses the first row.
+ * Moves focus onto the row of [GameDetailUiState.achievementEntryFocusRaId] in the Achievements
+ * section once [achievements] has rows, with every achievement listed, and drops the request. An
+ * achievement the section does not hold focuses the first row.
  */
 fun GameDetailUiState.withAchievementEntryFocus(achievements: List<AchievementUi>): GameDetailUiState {
     val raId = achievementEntryFocusRaId ?: return this
     if (achievements.isEmpty()) return this
-    val index = achievements.unlockedFirst().indexOfFirst { it.raId == raId }.coerceAtLeast(0)
-    return copy(achievementListFocusIndex = index, achievementEntryFocusRaId = null)
+    val row = achievements.unlockedFirst().indexOfFirst { it.raId == raId }.coerceAtLeast(0)
+    return copy(
+        requestedFocus = DetailFocus(DetailSection.ACHIEVEMENTS, DetailZone.SECTION, ACHIEVEMENT_FILTER_STOPS + row),
+        achievementFilter = AchievementFilter.ALL,
+        achievementEntryFocusRaId = null
+    )
 }

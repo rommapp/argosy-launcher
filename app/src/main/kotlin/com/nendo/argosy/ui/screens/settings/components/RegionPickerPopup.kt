@@ -8,13 +8,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -42,12 +40,9 @@ import com.nendo.argosy.ui.components.dragReorderContainer
 import com.nendo.argosy.ui.components.dragReorderItem
 import com.nendo.argosy.ui.components.liftedReorderHints
 import com.nendo.argosy.ui.components.rememberDragReorderState
-import com.nendo.argosy.ui.input.ModalPresenceEffect
+import com.nendo.argosy.ui.primitives.Overlay
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.components.materialColor
-import com.nendo.argosy.ui.components.Scrim
-import com.nendo.argosy.ui.components.materialScrim
-import com.nendo.argosy.ui.components.surfaceMaterial
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.SurfaceRole
 
@@ -204,23 +199,10 @@ internal fun RegionPopupFrame(
     onDismiss: () -> Unit,
     content: @Composable () -> Unit
 ) {
-    ModalPresenceEffect()
-    val overlayColor = materialScrim()
-    val panelShape = RoundedCornerShape(Dimens.radiusContainer)
-
-    Scrim(
-        color = overlayColor,
-        modifier = Modifier
-            .fillMaxSize()
-            .clickableNoFocus(onClick = onDismiss),
-        contentAlignment = Alignment.Center
-    ) {
+    Overlay(onDismiss = onDismiss, maxWidth = Dimens.modalWidthLg) {
         Column(
             modifier = Modifier
-                .width(Dimens.modalWidthLg)
-                .clip(panelShape)
-                .surfaceMaterial(SurfaceRole.PANEL, panelShape)
-                .clickableNoFocus(enabled = false) {}
+                .fillMaxWidth()
                 .padding(Dimens.spacingLg),
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
         ) {

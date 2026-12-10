@@ -59,7 +59,6 @@ import com.nendo.argosy.ui.screens.settings.sections.JellyfinItem
 import com.nendo.argosy.ui.screens.settings.sections.JellyfinLayoutState
 import com.nendo.argosy.ui.screens.settings.sections.jellyfinItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.jellyfinSections
-import com.nendo.argosy.ui.screens.settings.sections.mainSettingsSections
 import com.nendo.argosy.ui.screens.settings.sections.audioSections
 import com.nendo.argosy.ui.screens.settings.sections.navigationItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.navigationSections
@@ -123,22 +122,6 @@ internal class LightSectionsInput(
     override fun onPrevSection(): InputResult = handleSectionJump(-1)
 
     override fun onNextSection(): InputResult = handleSectionJump(1)
-
-    override fun onPrevTrigger(): InputResult = mainGroupTrigger(-1)
-
-    override fun onNextTrigger(): InputResult = mainGroupTrigger(1)
-
-    private fun mainGroupTrigger(direction: Int): InputResult =
-        if (viewModel.uiState.value.controls.quickNavigation) handleMainGroupJump(direction) else InputResult.UNHANDLED
-
-    private fun handleMainGroupJump(direction: Int): InputResult {
-        val state = viewModel.uiState.value
-        if (state.currentSection != SettingsSection.MAIN) return InputResult.UNHANDLED
-        if (state.settingsSearch.isActive) return InputResult.HANDLED
-        val sections = mainSettingsSections(state)
-        if (direction < 0) viewModel.jumpToPrevSection(sections) else viewModel.jumpToNextSection(sections)
-        return InputResult.HANDLED
-    }
 
     private fun handleLeftRight(direction: Int): InputResult {
         val state = viewModel.uiState.value
@@ -466,11 +449,6 @@ internal class LightSectionsInput(
     private fun handleSectionJump(direction: Int): InputResult {
         val state = viewModel.uiState.value
         val sections = when (state.currentSection) {
-            SettingsSection.MAIN -> return if (state.controls.quickNavigation) {
-                InputResult.UNHANDLED
-            } else {
-                handleMainGroupJump(direction)
-            }
             SettingsSection.CONTROLLER_GRIP -> controllerGripSections(state.display)
             SettingsSection.HOME_SCREEN -> homeScreenSections(state.display)
             SettingsSection.PRESENTATION -> presentationSections(state.display.presentationStyle)

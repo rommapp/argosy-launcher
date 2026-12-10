@@ -2,10 +2,13 @@ package com.nendo.argosy.ui.screens.library
 
 import androidx.annotation.PluralsRes
 import com.nendo.argosy.R
+import com.nendo.argosy.data.local.entity.GameListItem
 import com.nendo.argosy.data.local.entity.MediaCollectionType
 import com.nendo.argosy.data.local.entity.MediaLibraryEntity
 import com.nendo.argosy.data.local.entity.PlatformEntity
 import com.nendo.argosy.data.local.entity.getDisplayName
+import com.nendo.argosy.data.model.GameListItemProps
+import com.nendo.argosy.data.model.ownershipTier
 
 private const val NAME_MAX_LENGTH = 16
 
@@ -47,7 +50,8 @@ data class LibraryCellUi(
     val slugs: List<String>,
     val itemCount: Int,
     val logoPath: String?,
-    val mediaKind: MediaCellKind? = null
+    val mediaKind: MediaCellKind? = null,
+    val fanCoverPaths: List<String> = emptyList()
 ) {
     val key: String
         get() = when (target) {
@@ -116,15 +120,31 @@ private fun normalizeSlug(value: String): String =
  * so "Super Nintendo Entertainment System" arrives as "SNES" and reads at a glance instead of
  * ellipsing into a guess.
  */
-fun PlatformEntity.toLibraryCellUi(gameCount: Int): LibraryCellUi =
+fun PlatformEntity.toLibraryCellUi(gameCount: Int, fanCoverPaths: List<String> = emptyList()): LibraryCellUi =
     LibraryCellUi(
         target = LibraryCellTarget.Platform(id),
         name = getDisplayName(maxLength = NAME_MAX_LENGTH),
         slug = slug,
         slugs = platformSlugCoverage(slug, fsSlug, name, shortName),
         itemCount = gameCount,
-        logoPath = logoPath
+        logoPath = logoPath,
+        fanCoverPaths = fanCoverPaths
     )
+
+/**
+ * The games whose covers a landing cell fans out, front cover first: ranked by ownership tier,
+ * then by rating within a tier.
+ */
+fun landingFanGameIds(games: List<GameListItem>, limit: Int): List<Long> =
+    games
+        .sortedWith(
+            compareBy<GameListItem> { ownershipTier(it, GameListItemProps) }
+                .thenByDescending { it.rating ?: UNRATED }
+        )
+        .take(limit)
+        .map { it.id }
+
+private const val UNRATED = -1f
 
 /**
  * A media library as a cell, or null for one whose collection type this build cannot place.
@@ -159,11 +179,12 @@ fun MediaLibraryEntity.toLibraryCellUi(itemCount: Int): LibraryCellUi? {
  * unlike a platform, whose name is data, this one is interface text and is resolved at the render
  * site, which branches on [LibraryCellUi.isAllGames] for its mark already.
  */
-fun allGamesCell(gameCount: Int): LibraryCellUi = LibraryCellUi(
+fun allGamesCell(gameCount: Int, fanCoverPaths: List<String> = emptyList()): LibraryCellUi = LibraryCellUi(
     target = LibraryCellTarget.AllGames,
     name = "",
     slug = "",
     slugs = emptyList(),
     itemCount = gameCount,
-    logoPath = null
+    logoPath = null,
+    fanCoverPaths = fanCoverPaths
 )

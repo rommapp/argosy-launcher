@@ -61,6 +61,17 @@ Section numbers below are mapped to files in `SKILL.md`.
 
 ## Options and settings
 
+### Group labels in a menu
+
+- DECIDED (2026-12-11, from the built Options menu on a device): A group label in the
+  Options menu is set apart from the rows under it, so it cannot be read as a smaller
+  option. The owner's words: "The options menu section needs better separation from the
+  section labels, like an indent our an hr after the label so users can see it's not just
+  a smaller option". Built as a hairline running from the label to the trailing edge
+  (`GroupHeader` with `ruled = true`).
+- PROPOSED: Every menu or panel that draws group labels over focusable rows uses the ruled
+  form, the quick panel and the Settings columns included.
+
 ### Rows
 
 - DECIDED: The menu and control language is preserved and refined, not replaced.

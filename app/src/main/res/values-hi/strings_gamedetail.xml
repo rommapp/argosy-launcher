@@ -625,4 +625,19 @@
     <string name="gamedetail_steam_backups_delete_failed">बैकअप हटाया नहीं जा सका। फिर से कोशिश करें।</string>
     <string name="gamedetail_steam_backups_hint_delete">हटाएँ</string>
     <string name="gamedetail_steam_backups_delete_description">बैकअप हटाएँ</string>
+    <string name="gamedetail_rail_overview">सारांश</string>
+    <string name="gamedetail_overview_favorited">पसंदीदा में है</string>
+    <string name="gamedetail_overview_not_downloaded">डाउनलोड नहीं हुआ</string>
+    <string name="gamedetail_overview_no_metadata">मेटाडेटा का मिलान नहीं मिला</string>
+    <string name="gamedetail_overview_match">मिलान करें</string>
+    <string name="gamedetail_overview_play_achievements">उपलब्धियाँ</string>
+    <string name="gamedetail_overview_not_played">अभी तक नहीं खेला</string>
+    <string name="gamedetail_achievements_filter_all">सभी %1$d</string>
+    <string name="gamedetail_achievements_filter_unlocked">अनलॉक %1$d</string>
+    <string name="gamedetail_achievements_filter_locked">लॉक %1$d</string>
+    <string name="gamedetail_more_options_start_options">शुरू करने के विकल्प</string>
+    <string name="gamedetail_more_options_sync_saves">सेव सिंक करें</string>
+    <string name="gamedetail_more_options_visible_to_friends">दोस्तों को दिखे</string>
+    <string name="gamedetail_more_options_value_on">चालू</string>
+    <string name="gamedetail_more_options_value_off">बंद</string>
 </resources>

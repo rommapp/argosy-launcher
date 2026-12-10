@@ -102,8 +102,7 @@ fun LaunchTargetsSection(uiState: SettingsUiState, viewModel: SettingsViewModel)
             if (section.focusEndIndex >= section.focusStartIndex) viewModel.setFocusIndex(section.focusStartIndex)
         },
         modifier = Modifier.fillMaxSize().padding(Dimens.spacingMd),
-        verticalArrangement = Arrangement.spacedBy(Dimens.listGap),
-        headerLock = true
+        verticalArrangement = Arrangement.spacedBy(Dimens.listGap)
     ) { row ->
         when (row) {
             LaunchTargetsRow.Intro -> Text(

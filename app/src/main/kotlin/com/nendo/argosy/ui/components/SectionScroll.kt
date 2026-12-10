@@ -454,6 +454,7 @@ fun SectionFocusedScroll(
     val footerPx = footerOverlapPx() + with(LocalDensity.current) { bottomInset.roundToPx() }
 
     LaunchedEffect(focusedIndex, footerPx) {
+        if (focusedIndex < 0) return@LaunchedEffect
         val jumped = abs(focusedIndex - previousFocusIndex) > 1
         previousFocusIndex = focusedIndex
 

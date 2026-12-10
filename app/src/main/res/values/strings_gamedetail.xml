@@ -1375,4 +1375,34 @@
     <string name="gamedetail_steam_backups_hint_delete">Delete</string>
     <!-- Accessibility label of the delete icon at the end of each backup row. -->
     <string name="gamedetail_steam_backups_delete_description">Delete backup</string>
+    <!-- First row of the section list on the game page. It opens the summary of the game. -->
+    <string name="gamedetail_rail_overview">Overview</string>
+    <!-- Label of the Favorite button once the game is a favorite. -->
+    <string name="gamedetail_overview_favorited">Favorited</string>
+    <!-- State of a game whose files are not on the device. The download size follows it. -->
+    <string name="gamedetail_overview_not_downloaded">Not downloaded</string>
+    <!-- State of a game that matched nothing in the metadata sources. -->
+    <string name="gamedetail_overview_no_metadata">No metadata match</string>
+    <!-- Button beside the no-match state. It opens the search for the game's metadata. -->
+    <string name="gamedetail_overview_match">Match</string>
+    <!-- Label of the achievement progress bar on the game page. -->
+    <string name="gamedetail_overview_play_achievements">Achievements</string>
+    <!-- Shown in place of play time for a game never played. -->
+    <string name="gamedetail_overview_not_played">Not played</string>
+    <!-- Achievement filter showing every achievement. %1$d is how many there are. -->
+    <string name="gamedetail_achievements_filter_all">All %1$d</string>
+    <!-- Achievement filter showing earned achievements. %1$d is how many there are. -->
+    <string name="gamedetail_achievements_filter_unlocked">Unlocked %1$d</string>
+    <!-- Achievement filter showing achievements not yet earned. %1$d is how many there are. -->
+    <string name="gamedetail_achievements_filter_locked">Locked %1$d</string>
+    <!-- Options row that opens the choice of how to start the game: continue or new game, casual or hardcore. -->
+    <string name="gamedetail_more_options_start_options">Start Options</string>
+    <!-- Options row that syncs this game's saves with the server now. "Saves" is a noun. -->
+    <string name="gamedetail_more_options_sync_saves">Sync Saves</string>
+    <!-- Options row that switches whether friends see this game in the player's activity. -->
+    <string name="gamedetail_more_options_visible_to_friends">Visible to Friends</string>
+    <!-- Value of the Visible to Friends row while friends see the game. -->
+    <string name="gamedetail_more_options_value_on">On</string>
+    <!-- Value of the Visible to Friends row while friends do not see the game. -->
+    <string name="gamedetail_more_options_value_off">Off</string>
 </resources>

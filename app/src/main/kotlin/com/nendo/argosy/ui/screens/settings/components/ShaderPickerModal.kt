@@ -48,7 +48,6 @@ import com.nendo.argosy.ui.screens.settings.ShaderPickerRow
 import com.nendo.argosy.ui.screens.settings.ShaderRemoteStatus
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.components.materialScrim
 import com.nendo.argosy.ui.components.surfaceMaterial
 import com.nendo.argosy.ui.theme.SurfaceRole
 import com.nendo.argosy.ui.util.clickableNoFocus

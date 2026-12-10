@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -39,13 +38,9 @@ import com.nendo.argosy.ui.screens.settings.DriverDownloadState
 import com.nendo.argosy.ui.screens.settings.DriverGroupUi
 import com.nendo.argosy.ui.screens.settings.DriverReleaseUi
 import com.nendo.argosy.ui.primitives.ArgosyProgressBar
-import com.nendo.argosy.ui.input.ModalPresenceEffect
+import com.nendo.argosy.ui.primitives.Overlay
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.components.Scrim
-import com.nendo.argosy.ui.components.materialScrim
-import com.nendo.argosy.ui.components.surfaceMaterial
-import com.nendo.argosy.ui.theme.SurfaceRole
 import com.nendo.argosy.ui.util.clickableNoFocus
 
 @Composable
@@ -61,23 +56,12 @@ fun DriverVersionPickerModal(
     val listState = rememberLazyListState()
     FocusedScroll(listState = listState, focusedIndex = focusIndex)
 
-    ModalPresenceEffect()
-    val overlayColor = materialScrim()
     val terminal = download != null && (download.isComplete || download.error != null)
 
-    Scrim(
-        color = overlayColor,
-        modifier = Modifier
-            .fillMaxSize()
-            .clickableNoFocus(onClick = onDismiss),
-        contentAlignment = Alignment.Center
-    ) {
+    Overlay(onDismiss = onDismiss, maxWidth = Dimens.modalWidthLg) {
         Column(
             modifier = Modifier
-                .width(Dimens.modalWidthLg)
-                .clip(RoundedCornerShape(Dimens.radiusContainer))
-                .surfaceMaterial(SurfaceRole.PANEL, RoundedCornerShape(Dimens.radiusContainer))
-                .clickableNoFocus(enabled = false) {}
+                .fillMaxWidth()
                 .padding(Dimens.spacingLg),
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
         ) {

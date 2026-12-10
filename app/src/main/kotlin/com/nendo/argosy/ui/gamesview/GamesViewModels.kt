@@ -1,0 +1,164 @@
+package com.nendo.argosy.ui.gamesview
+
+import androidx.compose.ui.graphics.Color
+import com.nendo.argosy.domain.model.SaveListState
+import com.nendo.argosy.ui.common.GameListDetails
+import com.nendo.argosy.ui.screens.home.GameDownloadIndicator
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
+
+enum class GamesViewLayout { GRID, LIST }
+
+enum class GamesViewDensity { LARGE, MEDIUM, SMALL }
+
+/**
+ * A host's own copy of the games view choices. The Library and Home each hold one and write it
+ * apart from the other.
+ */
+data class GamesViewSettings(
+    val layout: GamesViewLayout = GamesViewLayout.GRID,
+    val density: GamesViewDensity = GamesViewDensity.MEDIUM,
+    val showTitles: Boolean = false,
+    val showPane: Boolean = true,
+    val boxArt3d: Boolean = false
+) {
+    val isList: Boolean get() = layout == GamesViewLayout.LIST
+}
+
+data class GamesViewGame(
+    val id: Long,
+    val title: String,
+    val platformId: Long,
+    val platformSlug: String,
+    val platformName: String,
+    val coverPath: String?,
+    val boxSpinePath: String? = null,
+    val box3dPath: String? = null,
+    val gradientColors: Pair<Color, Color>? = null,
+    val isFavorite: Boolean = false,
+    val isDownloaded: Boolean = false,
+    val playableWithoutFile: Boolean = false,
+    val isRommGame: Boolean = false,
+    val needsInstall: Boolean = false,
+    val details: GameListDetails = GameListDetails()
+)
+
+/**
+ * One entry of the games view's reading order. [Header.jumpLabel] is the short label the jump
+ * list shows for the group, and [Game.gameIndex] is the game's place among the games alone.
+ */
+sealed interface GamesViewItem {
+    data class Header(val label: String, val jumpLabel: String = label) : GamesViewItem
+    data class Game(val game: GamesViewGame, val gameIndex: Int) : GamesViewItem
+}
+
+/**
+ * The header of a set. [facts] is the line under the set name and [chips] the filters in effect.
+ * [platformSlug] is null for a set with no platform icon.
+ */
+data class GamesViewHeaderUi(
+    val title: String,
+    val facts: String,
+    val platformSlug: String? = null,
+    val chips: List<String> = emptyList(),
+    val hasSwitcher: Boolean = false
+)
+
+/**
+ * What the read-only pane shows of the focused game beyond its [GamesViewGame].
+ */
+data class GamesViewDetails(
+    val gameId: Long,
+    val description: String? = null,
+    val developer: String? = null,
+    val players: String? = null,
+    val playCount: Int = 0,
+    val sizeBytes: Long? = null,
+    val saveState: SaveListState? = null
+)
+
+enum class GamesViewRegion { GAMES, JUMP_LIST, SWITCHER, VIEW_BUTTON }
+
+data class GamesViewFocus(
+    val region: GamesViewRegion = GamesViewRegion.GAMES,
+    val jumpIndex: Int = 0
+) {
+    val onGames: Boolean get() = region == GamesViewRegion.GAMES
+}
+
+data class GamesViewCellBounds(
+    val gameIndex: Int,
+    val left: Int,
+    val top: Int,
+    val right: Int,
+    val bottom: Int
+)
+
+/**
+ * Everything the games view draws. [paneAllowed] is false where the pane leaves the screen
+ * whatever the setting says, as on a control screen whose presentation screen shows the game.
+ * [header] is null for a host that draws its own header above the view.
+ */
+data class GamesViewState(
+    val header: GamesViewHeaderUi?,
+    val items: List<GamesViewItem> = emptyList(),
+    val jumpLabels: List<String> = emptyList(),
+    val currentJumpLabel: String = "",
+    val focusedGameIndex: Int = 0,
+    val focus: GamesViewFocus = GamesViewFocus(),
+    val settings: GamesViewSettings = GamesViewSettings(),
+    val details: GamesViewDetails? = null,
+    val isLoading: Boolean = false,
+    val showFocus: Boolean = true,
+    val followFocus: Boolean = true,
+    val showPlatformBadge: Boolean = false,
+    val scrollTrigger: Int = 0,
+    val coverOverrides: Map<Long, String> = emptyMap(),
+    val paneAllowed: Boolean = true
+) {
+    val focusedGame: GamesViewGame?
+        get() = items.firstNotNullOfOrNull { item ->
+            (item as? GamesViewItem.Game)?.takeIf { it.gameIndex == focusedGameIndex }?.game
+        }
+
+    val showsPane: Boolean get() = settings.showPane && paneAllowed
+
+    val hasWordLabels: Boolean get() = jumpLabels.any { it.length > 1 }
+}
+
+/**
+ * The games view's callbacks. A host passes a remembered instance.
+ */
+class GamesViewCallbacks(
+    val onGameClick: (Int) -> Unit,
+    val onGameLongClick: (Int) -> Unit,
+    val onJumpLabelClick: (String) -> Unit,
+    val onSwitcherClick: () -> Unit,
+    val onViewClick: () -> Unit,
+    val onColumnsChange: (Int) -> Unit,
+    val onBack: (() -> Unit)? = null,
+    val onTouchDown: () -> Unit = {},
+    val onCoverLoadFailed: ((Long, String) -> Unit)? = null,
+    val onMasonryCells: (List<GamesViewCellBounds>) -> Unit = {},
+    val downloadIndicatorFor: (Long) -> GameDownloadIndicator = { GameDownloadIndicator.NONE }
+)
+
+fun GamesViewDensity.coverWidthDp(): Int = when (this) {
+    GamesViewDensity.LARGE -> ComponentDefaults.GamesView.coverWidthLargeDp
+    GamesViewDensity.MEDIUM -> ComponentDefaults.GamesView.coverWidthMediumDp
+    GamesViewDensity.SMALL -> ComponentDefaults.GamesView.coverWidthSmallDp
+}
+
+/**
+ * How many covers of [coverWidthDp] fit a row [contentWidthDp] wide with [gapDp] between them,
+ * never fewer than [minColumns].
+ */
+fun gamesViewColumns(contentWidthDp: Float, coverWidthDp: Int, gapDp: Int, minColumns: Int): Int {
+    val fit = ((contentWidthDp + gapDp) / (coverWidthDp + gapDp)).toInt()
+    return fit.coerceAtLeast(minColumns)
+}
+
+/**
+ * Where the item for game [gameIndex] sits in [items], headers included, or -1.
+ */
+fun gamesViewItemIndex(items: List<GamesViewItem>, gameIndex: Int): Int =
+    items.indexOfFirst { it is GamesViewItem.Game && it.gameIndex == gameIndex }

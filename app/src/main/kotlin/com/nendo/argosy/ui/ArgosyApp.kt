@@ -1102,6 +1102,7 @@ fun ArgosyApp(
 
     val frostedBackdrop = rememberFrostedBackdrop()
     val screenFrostedBackdrop = rememberFrostedBackdrop()
+    val overlayGlass = com.nendo.argosy.ui.components.rememberOverlayGlass()
     val launcherChrome = remember { com.nendo.argosy.ui.common.LauncherChrome() }
     val hasCapturingOverlay = inputDispatcher.hasCapturingOverlay()
     LaunchedEffect(hasCapturingOverlay) {
@@ -1116,6 +1117,7 @@ fun ArgosyApp(
         LocalSwapStartSelect provides uiState.swapStartSelect,
         LocalFooterHost provides footerHostController,
         LocalFrostedBackdrop provides frostedBackdrop,
+        com.nendo.argosy.ui.components.LocalOverlayGlass provides overlayGlass,
         com.nendo.argosy.ui.common.LocalLauncherChrome provides launcherChrome,
         com.nendo.argosy.ui.common.LocalImageCacheManager provides viewModel.imageCacheManager,
         com.nendo.argosy.ui.components.LocalArtworkScraping provides isScrapingArtwork,
@@ -1265,20 +1267,6 @@ fun ArgosyApp(
 
                 val drawerDrawsHere = isDrawerOpen && !menuOnPresentation
                 val motionTier = com.nendo.argosy.ui.theme.LocalMotionTier.current
-                val drawerBlur by androidx.compose.animation.core.animateDpAsState(
-                    targetValue = if (drawerDrawsHere) {
-                        Motion.tierModalBlur(
-                            motionTier,
-                            com.nendo.argosy.ui.theme.generated.ComponentDefaults.Overlay.dimBlurDp.dp
-                        )
-                    } else {
-                        0.dp
-                    },
-                    animationSpec = androidx.compose.animation.core.tween(
-                        com.nendo.argosy.ui.theme.generated.ComponentDefaults.Overlay.fadeMs
-                    ),
-                    label = "drawerBlur"
-                )
                 val quickMenuBlurRadius = Motion.tierModalBlur(motionTier, Motion.blurRadiusDrawer)
                 val quickMenuBlur by androidx.compose.animation.core.animateDpAsState(
                     targetValue = if (quickMenuState.isVisible) quickMenuBlurRadius else 0.dp,
@@ -1287,7 +1275,7 @@ fun ArgosyApp(
                 )
                 val launchRecapBlur = com.nendo.argosy.ui.components.launchRecapBackdropBlur()
                 val monthlyRecapBlur = com.nendo.argosy.ui.components.recap.monthlyRecapBackdropBlur()
-                val contentBlur = maxOf(drawerBlur, quickMenuBlur, launchRecapBlur, monthlyRecapBlur)
+                val contentBlur = maxOf(quickMenuBlur, launchRecapBlur, monthlyRecapBlur)
 
                 BoxWithConstraints(
                     modifier = Modifier
@@ -1324,27 +1312,31 @@ fun ArgosyApp(
                         com.nendo.argosy.ui.components.LocalNavBarOverlayInset provides navBarOverlayInset,
                         LocalStatusPillCovered provides (isDrawerOpen || isQuickSettingsOpen)
                     ) {
-                        NavGraph(
-                            navController = navController,
-                            startDestination = startDestination,
-                            onDrawerToggle = { if (isDrawerOpen) closeDrawer() else openDrawer() },
-                            argosyViewModel = viewModel,
-                            videoPreviewBlocked = presentationShowsHints || isDrawerOpen || isQuickSettingsOpen ||
-                                quickMenuState.isVisible || appPromptShowing || monthlyRecapShowing,
-                            onPlayMedia = { itemId, startOver ->
-                                dsm?.playMediaItem(itemId, startOver)
-                                    ?: PlayerActivity.start(
-                                        context = context,
-                                        args = PlayerArgs(
-                                            itemId = itemId,
-                                            startPositionMs = if (startOver) 0L else -1L
+                        com.nendo.argosy.ui.components.OverlayGlassHost(
+                            glass = overlayGlass,
+                            modifier = Modifier.fillMaxSize().blur(contentBlur)
+                        ) {
+                            NavGraph(
+                                navController = navController,
+                                startDestination = startDestination,
+                                onDrawerToggle = { if (isDrawerOpen) closeDrawer() else openDrawer() },
+                                argosyViewModel = viewModel,
+                                videoPreviewBlocked = presentationShowsHints || isDrawerOpen ||
+                                    isQuickSettingsOpen || quickMenuState.isVisible || appPromptShowing ||
+                                    monthlyRecapShowing,
+                                onPlayMedia = { itemId, startOver ->
+                                    dsm?.playMediaItem(itemId, startOver)
+                                        ?: PlayerActivity.start(
+                                            context = context,
+                                            args = PlayerArgs(
+                                                itemId = itemId,
+                                                startPositionMs = if (startOver) 0L else -1L
+                                            )
                                         )
-                                    )
-                            },
-                            modifier = Modifier
-                                .frostedBackdropSource(frostedBackdrop)
-                                .blur(contentBlur)
-                        )
+                                },
+                                modifier = Modifier.frostedBackdropSource(frostedBackdrop)
+                            )
+                        }
                     }
 
                     FloatingNavBar(

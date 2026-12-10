@@ -275,8 +275,7 @@ fun PlayTimeSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
         isHeader = { it is PlayTimeItem.Header },
         onSectionTap = { viewModel.setFocusIndex(it.focusStartIndex) },
         modifier = Modifier.fillMaxSize().padding(Dimens.spacingMd),
-        verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm),
-        headerLock = true
+        verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
     ) { item ->
         when (item) {
             is PlayTimeItem.Header -> GroupHeader(stringResource(item.titleRes))

@@ -14,9 +14,9 @@ import com.nendo.argosy.ui.gameoptions.buildGameOptions
 import com.nendo.argosy.ui.screens.stream.StreamOffer
 
 /**
- * What the Library's Options menu for [game] is built from. Confirm opens Details on a Library
- * game, so the menu opens on its play row. [moveTargetScreens] is null for a game that is not
- * running.
+ * What the Library's Options menu for [game] is built from. [confirmAction] is what Confirm does
+ * to a Library game, so the menu opens on the other of Play and Details. [moveTargetScreens] is
+ * null for a game that is not running, and [offersLibraryRows] adds Filter and Library Settings.
  */
 fun libraryGameOptionsContext(
     game: LibraryGameUi,
@@ -24,7 +24,9 @@ fun libraryGameOptionsContext(
     hasSiblingGroup: Boolean,
     serverState: ServerState,
     moveTargetScreens: List<Int>? = null,
-    stream: StreamOffer? = null
+    stream: StreamOffer? = null,
+    confirmAction: GameConfirmAction = GameConfirmAction.PLAY,
+    offersLibraryRows: Boolean = false
 ): GameOptionsContext = GameOptionsContext(
     host = GameOptionsHost.LIBRARY,
     game = GameOptionsGame(
@@ -37,7 +39,7 @@ fun libraryGameOptionsContext(
         canRemoveOriginal = game.canRemoveOriginal,
         canRemoveFromLibrary = game.canRemoveFromLibrary
     ),
-    confirmAction = GameConfirmAction.DETAILS,
+    confirmAction = confirmAction,
     running = moveTargetScreens?.let { GameOptionsRunning(moveTargetScreens = it) },
     stream = stream,
     hasSiblingGroup = hasSiblingGroup,
@@ -52,7 +54,8 @@ fun libraryGameOptionsContext(
         game.source.isUserLibrary -> GameOptionsDelete(GameDeleteKind.DELETE_GAME)
         else -> GameOptionsDelete(GameDeleteKind.DELETE_DOWNLOAD)
     },
-    offersAddToHomeGrid = isCustomGridHome
+    offersAddToHomeGrid = isCustomGridHome,
+    offersLibraryRows = offersLibraryRows
 )
 
 fun libraryGameOptionsContext(state: LibraryUiState, game: LibraryGameUi, serverState: ServerState): GameOptionsContext =
@@ -62,7 +65,9 @@ fun libraryGameOptionsContext(state: LibraryUiState, game: LibraryGameUi, server
         hasSiblingGroup = state.quickMenuHasSiblingGroup,
         serverState = serverState,
         moveTargetScreens = state.quickMenuRunning?.let { state.quickMenuMoveTargets.map { target -> target.screenNumber } },
-        stream = state.quickMenuStream
+        stream = state.quickMenuStream,
+        confirmAction = state.quickMenuConfirmAction,
+        offersLibraryRows = true
     )
 
 fun libraryGameOptionRows(state: LibraryUiState, serverState: ServerState): List<GameOptionRow> {

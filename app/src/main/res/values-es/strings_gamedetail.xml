@@ -640,4 +640,19 @@
     <string name="gamedetail_steam_backups_delete_failed">No se pudo eliminar la copia. Inténtalo de nuevo.</string>
     <string name="gamedetail_steam_backups_hint_delete">Eliminar</string>
     <string name="gamedetail_steam_backups_delete_description">Eliminar copia</string>
+    <string name="gamedetail_rail_overview">Resumen</string>
+    <string name="gamedetail_overview_favorited">En favoritos</string>
+    <string name="gamedetail_overview_not_downloaded">Sin descargar</string>
+    <string name="gamedetail_overview_no_metadata">Sin coincidencia de metadatos</string>
+    <string name="gamedetail_overview_match">Buscar coincidencia</string>
+    <string name="gamedetail_overview_play_achievements">Logros</string>
+    <string name="gamedetail_overview_not_played">Sin jugar</string>
+    <string name="gamedetail_achievements_filter_all">Todos %1$d</string>
+    <string name="gamedetail_achievements_filter_unlocked">Desbloqueados %1$d</string>
+    <string name="gamedetail_achievements_filter_locked">Bloqueados %1$d</string>
+    <string name="gamedetail_more_options_start_options">Opciones de inicio</string>
+    <string name="gamedetail_more_options_sync_saves">Sincronizar partidas</string>
+    <string name="gamedetail_more_options_visible_to_friends">Visible para amigos</string>
+    <string name="gamedetail_more_options_value_on">Sí</string>
+    <string name="gamedetail_more_options_value_off">No</string>
 </resources>

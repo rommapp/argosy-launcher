@@ -85,11 +85,8 @@ import com.nendo.argosy.ui.primitives.InputGlyph
 import androidx.compose.ui.graphics.lerp
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.animateModalBlur
 import com.nendo.argosy.ui.theme.generated.ColorTokens
-import com.nendo.argosy.ui.theme.modalScrim
 import com.nendo.argosy.ui.theme.reducedMotion
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.platform.LocalConfiguration
 import kotlinx.coroutines.launch
 
@@ -183,10 +180,8 @@ fun AppsScreen(
         }
     }
 
-    val modalBlur by animateModalBlur(uiState.showContextMenu, label = "contextMenuBlur")
-
     Box(modifier = Modifier.fillMaxSize()) {
-        Column(modifier = Modifier.fillMaxSize().blur(modalBlur).modalScrim(uiState.showContextMenu)) {
+        Column(modifier = Modifier.fillMaxSize()) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()

@@ -17,9 +17,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
@@ -38,42 +36,54 @@ class GameDetailAchievementEntryTest {
     )
 
     @Test
-    fun `the entry focus lands on the row the list draws the achievement in`() {
-        val pending = GameDetailUiState(showAchievementList = true, achievementEntryFocusRaId = LOCKED_THIRD)
+    fun `the entry focus lands on the row the section draws the achievement in`() {
+        val pending = GameDetailUiState(achievementEntryFocusRaId = LOCKED_THIRD)
 
         val focused = pending.withAchievementEntryFocus(stored)
 
-        assertEquals(3, focused.achievementListFocusIndex)
+        assertEquals(3, focused.requestedFocus.achievementRow)
         assertNull(focused.achievementEntryFocusRaId)
     }
 
     @Test
     fun `an unlocked achievement is found among the unlocked rows`() {
-        val pending = GameDetailUiState(showAchievementList = true, achievementEntryFocusRaId = UNLOCKED_FOURTH)
+        val pending = GameDetailUiState(achievementEntryFocusRaId = UNLOCKED_FOURTH)
 
-        assertEquals(1, pending.withAchievementEntryFocus(stored).achievementListFocusIndex)
+        assertEquals(1, pending.withAchievementEntryFocus(stored).requestedFocus.achievementRow)
     }
 
     @Test
-    fun `an achievement the list does not hold focuses the first row`() {
-        val pending = GameDetailUiState(showAchievementList = true, achievementEntryFocusRaId = 99L)
+    fun `an achievement the section does not hold focuses the first row`() {
+        val pending = GameDetailUiState(achievementEntryFocusRaId = 99L)
 
         val focused = pending.withAchievementEntryFocus(stored)
 
-        assertEquals(0, focused.achievementListFocusIndex)
+        assertEquals(0, focused.requestedFocus.achievementRow)
         assertNull(focused.achievementEntryFocusRaId)
     }
 
     @Test
+    fun `the entry focus lists every achievement`() {
+        val pending = GameDetailUiState(
+            achievementFilter = AchievementFilter.LOCKED,
+            achievementEntryFocusRaId = UNLOCKED_FOURTH
+        )
+
+        assertEquals(AchievementFilter.ALL, pending.withAchievementEntryFocus(stored).achievementFilter)
+    }
+
+    @Test
     fun `the request waits while no achievements are known`() {
-        val pending = GameDetailUiState(showAchievementList = true, achievementEntryFocusRaId = LOCKED_THIRD)
+        val pending = GameDetailUiState(achievementEntryFocusRaId = LOCKED_THIRD)
 
         assertEquals(pending, pending.withAchievementEntryFocus(emptyList()))
     }
 
     @Test
     fun `no request leaves the focus alone`() {
-        val browsing = GameDetailUiState(showAchievementList = true, achievementListFocusIndex = 2)
+        val browsing = GameDetailUiState(
+            requestedFocus = DetailFocus(DetailSection.ACHIEVEMENTS, DetailZone.SECTION, 5)
+        )
 
         assertEquals(browsing, browsing.withAchievementEntryFocus(stored))
     }
@@ -94,20 +104,20 @@ class GameDetailAchievementEntryTest {
     }
 
     @Test
-    fun `arriving from a tile opens the list on the achievement once it loads, with comments closed`() =
+    fun `arriving from a tile opens the section on the achievement once it loads, with comments closed`() =
         runTest(dispatcher) {
             val viewModel = harness.viewModel()
             advanceUntilIdle()
 
             viewModel.openAchievementsOnEntry(LOCKED_THIRD)
             advanceUntilIdle()
-            assertTrue(viewModel.uiState.value.showAchievementList)
+            assertEquals(DetailSection.ACHIEVEMENTS, viewModel.uiState.value.requestedFocus.section)
             assertEquals(LOCKED_THIRD, viewModel.uiState.value.achievementEntryFocusRaId)
 
             achievements.value = stored
             advanceUntilIdle()
 
-            assertEquals(3, viewModel.uiState.value.achievementListFocusIndex)
+            assertEquals(3, viewModel.uiState.value.requestedFocus.achievementRow)
             assertNull(viewModel.uiState.value.achievementEntryFocusRaId)
             assertNull(viewModel.achievementComments.state.value)
         }
@@ -121,49 +131,49 @@ class GameDetailAchievementEntryTest {
 
             viewModel.openAchievementsOnEntry(UNLOCKED_SECOND)
 
-            assertTrue(viewModel.uiState.value.showAchievementList)
-            assertEquals(0, viewModel.uiState.value.achievementListFocusIndex)
+            assertEquals(DetailSection.ACHIEVEMENTS, viewModel.uiState.value.requestedFocus.section)
+            assertEquals(0, viewModel.uiState.value.requestedFocus.achievementRow)
             assertNull(viewModel.achievementComments.state.value)
         }
 
     @Test
-    fun `the first row request opens the list on the first row`() = runTest(dispatcher) {
+    fun `the first row request opens the section on the first row`() = runTest(dispatcher) {
         achievements.value = stored
         val viewModel = harness.viewModel()
         advanceUntilIdle()
 
         viewModel.openAchievementsOnEntry(com.nendo.argosy.ui.navigation.Screen.GameDetail.ACHIEVEMENTS_FIRST_ROW)
 
-        assertTrue(viewModel.uiState.value.showAchievementList)
-        assertEquals(0, viewModel.uiState.value.achievementListFocusIndex)
+        assertEquals(DetailSection.ACHIEVEMENTS, viewModel.uiState.value.requestedFocus.section)
+        assertEquals(0, viewModel.uiState.value.requestedFocus.achievementRow)
     }
 
     @Test
-    fun `returning to the screen does not reopen a list the user closed`() = runTest(dispatcher) {
+    fun `returning to the screen does not reopen a section the user left`() = runTest(dispatcher) {
         achievements.value = stored
         val viewModel = harness.viewModel()
         advanceUntilIdle()
 
         viewModel.openAchievementsOnEntry(LOCKED_THIRD)
-        viewModel.hideAchievementList()
+        viewModel.focusDetailRail(DetailSection.OVERVIEW)
         viewModel.openAchievementsOnEntry(LOCKED_THIRD)
 
-        assertFalse(viewModel.uiState.value.showAchievementList)
+        assertEquals(DetailSection.OVERVIEW, viewModel.uiState.value.requestedFocus.section)
         assertNull(viewModel.uiState.value.achievementEntryFocusRaId)
     }
 
     @Test
-    fun `closing the list before achievements load drops the pending focus`() = runTest(dispatcher) {
+    fun `leaving the section before achievements load drops the pending focus`() = runTest(dispatcher) {
         val viewModel = harness.viewModel()
         advanceUntilIdle()
 
         viewModel.openAchievementsOnEntry(LOCKED_THIRD)
-        viewModel.hideAchievementList()
+        viewModel.focusDetailRail(DetailSection.OVERVIEW)
         achievements.value = stored
         advanceUntilIdle()
 
-        assertFalse(viewModel.uiState.value.showAchievementList)
-        assertEquals(0, viewModel.uiState.value.achievementListFocusIndex)
+        assertEquals(DetailSection.OVERVIEW, viewModel.uiState.value.requestedFocus.section)
+        assertNull(viewModel.uiState.value.achievementEntryFocusRaId)
     }
 
     private fun achievement(raId: Long, unlocked: Boolean) = AchievementUi(

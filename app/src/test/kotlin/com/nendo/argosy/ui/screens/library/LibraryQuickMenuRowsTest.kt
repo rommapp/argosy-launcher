@@ -2,7 +2,9 @@ package com.nendo.argosy.ui.screens.library
 
 import com.nendo.argosy.R
 import com.nendo.argosy.data.model.GameSource
+import com.nendo.argosy.data.preferences.GameConfirmAction
 import com.nendo.argosy.data.remote.romm.ServerState
+import com.nendo.argosy.ui.gameoptions.GameOptionGroup
 import com.nendo.argosy.ui.gameoptions.GameOptionId
 import com.nendo.argosy.ui.gameoptions.GameOptionRow
 import com.nendo.argosy.ui.gameoptions.buildGameOptions
@@ -158,10 +160,34 @@ class LibraryQuickMenuRowsTest {
     }
 
     @Test
-    fun `the menu opens on the play row`() {
-        val context = libraryGameOptionsContext(game(isDownloaded = true), false, false, ServerState.ONLINE)
-        val rows = buildGameOptions(context)
+    fun `the menu opens on whichever of play and details confirm does not do`() {
+        val confirmPlays = libraryGameOptionsContext(game(isDownloaded = true), false, false, ServerState.ONLINE)
+        val confirmOpensDetails = libraryGameOptionsContext(
+            game(isDownloaded = true), false, false, ServerState.ONLINE,
+            confirmAction = GameConfirmAction.DETAILS
+        )
 
-        assertEquals(GameOptionId.PLAY, rows[gameOptionsOpeningFocus(rows, context)].id)
+        val playsRows = buildGameOptions(confirmPlays)
+        val detailsRows = buildGameOptions(confirmOpensDetails)
+
+        assertEquals(GameOptionId.DETAILS, playsRows[gameOptionsOpeningFocus(playsRows, confirmPlays)].id)
+        assertEquals(GameOptionId.PLAY, detailsRows[gameOptionsOpeningFocus(detailsRows, confirmOpensDetails)].id)
+    }
+
+    @Test
+    fun `the library's own menu ends with filter and library settings`() {
+        val rows = buildGameOptions(
+            libraryGameOptionsContext(game(), false, false, ServerState.ONLINE, offersLibraryRows = true)
+        )
+
+        assertEquals(
+            listOf(GameOptionId.HIDE, GameOptionId.FILTER, GameOptionId.LIBRARY_SETTINGS),
+            ids(rows).takeLast(3)
+        )
+        assertEquals(
+            listOf(GameOptionGroup.LIBRARY, GameOptionGroup.LIBRARY),
+            rows.takeLast(2).map { it.group }
+        )
+        assertFalse(ids(rows()).contains(GameOptionId.FILTER))
     }
 }

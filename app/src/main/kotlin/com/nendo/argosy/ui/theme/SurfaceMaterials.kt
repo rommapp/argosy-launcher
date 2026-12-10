@@ -25,10 +25,15 @@ data class SurfacePaint(
     val unsampledFill: Color = fill
 )
 
+/**
+ * The surface look in force. [solidChosen] holds when the player picked the Solid material,
+ * which [material] alone cannot say: Auto also resolves to solid.
+ */
 data class SurfaceMaterials(
     val material: ResolvedSurfaceMaterial = ResolvedSurfaceMaterial.SOLID,
     val strength: Float = surfaceMaterialStrength(Defaults.strengthDefault),
-    val isDark: Boolean = true
+    val isDark: Boolean = true,
+    val solidChosen: Boolean = false
 )
 
 val LocalSurfaceMaterials = staticCompositionLocalOf { SurfaceMaterials() }
@@ -104,12 +109,13 @@ fun surfacePaint(
 }
 
 /**
- * The paint for an overlay panel whose glass colour is [base]. It is glass in every material:
- * [base] at the panel alpha over a blurred sample. A device that cannot blur, or a panel with no
- * sample recorded, draws the near-opaque unblurred fill. A panel opened over a modal is opaque.
+ * The paint for an overlay panel whose glass colour is [base]: [base] at the panel alpha over a
+ * blurred sample of the screen. A panel opened over a modal, or under the player's [solid]
+ * material, is opaque. One that cannot blur, or has no sample recorded, draws the near-opaque
+ * unblurred fill.
  */
-fun overlayPanelPaint(base: Color, canBlur: Boolean, opensOverModal: Boolean): SurfacePaint {
-    if (opensOverModal) return SurfacePaint(base, samplesBackdrop = false)
+fun overlayPanelPaint(base: Color, canBlur: Boolean, opensOverModal: Boolean, solid: Boolean): SurfacePaint {
+    if (opensOverModal || solid) return SurfacePaint(base, samplesBackdrop = false)
     val unblurred = base.copy(alpha = base.alpha * ComponentDefaults.Overlay.panelUnblurredFillAlpha)
     if (!canBlur) return SurfacePaint(unblurred, samplesBackdrop = false)
     return SurfacePaint(
@@ -122,16 +128,6 @@ fun overlayPanelPaint(base: Color, canBlur: Boolean, opensOverModal: Boolean): S
 fun overlayDim(isDark: Boolean, opensOverModal: Boolean): Color {
     val alpha = if (opensOverModal) ComponentDefaults.Overlay.dimOverModalAlpha else ComponentDefaults.Overlay.dimAlpha
     return (if (isDark) Color.Black else Color.White).copy(alpha = alpha)
-}
-
-fun surfaceScrim(materials: SurfaceMaterials, isDark: Boolean, nested: Boolean): Color {
-    val alpha = when {
-        nested && isDark -> Defaults.nestedScrimAlphaDark
-        nested -> Defaults.nestedScrimAlphaLight
-        isDark -> Defaults.scrimAlphaDark
-        else -> Defaults.scrimAlphaLight
-    }
-    return surfaceDim(materials, (if (isDark) Color.Black else Color.White).copy(alpha = alpha))
 }
 
 fun surfaceDim(materials: SurfaceMaterials, solidScrim: Color): Color {

@@ -27,28 +27,28 @@ Entry point paths are relative to `app/src/main/kotlin/com/nendo/argosy/`. Plan 
 
 | View | Entry point | Rules in | Plan | State |
 |---|---|---|---|---|
-| Library (route `library`, landing, filter, Options) | `ui/screens/library/LibraryScreen.kt` | `content-library-and-collections.md` | rebuild | |
-| Library platform landing | `ui/screens/library/components/LibraryPlatformGrid.kt` | `content-library-and-collections.md` (Landing) | rebuild | |
-| Library games view, grid | `ui/screens/library/components/LibraryGameGrid.kt` | `content-library-and-collections.md` (Games view) | rebuild | |
-| Library games view, list | `ui/screens/library/LibraryGameList.kt` | `content-library-and-collections.md` (Games view) | rebuild | |
-| Collections (route `collections`) | `ui/screens/collections/CollectionsScreen.kt` | `content-library-and-collections.md` (Collections) | rebuild | |
-| Collection detail (route `collection/{collectionId}`) | `ui/screens/collections/CollectionDetailScreen.kt` | `content-library-and-collections.md` (Collections) | rebuild | |
-| Virtual browser (route `virtual/{type}`) | `ui/screens/collections/VirtualBrowserScreen.kt` | `content-library-and-collections.md` (Collections) | rebuild | |
-| Virtual category (route `virtual/{type}/{category}`) | `ui/screens/collections/VirtualCategoryScreen.kt` | `content-library-and-collections.md` (Collections) | rebuild | |
+| Library (route `library`, landing, filter, Options) | `ui/screens/library/LibraryScreen.kt` | `content-library-and-collections.md` | rebuild | rebuilt, Library cycle |
+| Library platform landing | `ui/screens/library/LibraryLanding.kt` | `content-library-and-collections.md` (Landing) | rebuild | rebuilt, Library cycle |
+| Library games view, grid | `ui/gamesview/GamesViewContent.kt` | `content-library-and-collections.md` (Games view) | rebuild | rebuilt, Library cycle |
+| Library games view, list | `ui/gamesview/GamesViewContent.kt` | `content-library-and-collections.md` (Games view) | rebuild | rebuilt, Library cycle |
+| Collections (route `collections`) | `ui/screens/collections/CollectionsScreen.kt` | `content-library-and-collections.md` (Collections) | rebuild | rebuilt, Library cycle; cover focus stops and the jump list owed |
+| Collection detail (route `collection/{collectionId}`) | `ui/screens/collections/CollectionDetailScreen.kt` | `content-library-and-collections.md` (Collections) | rebuild | games on the games view body and the filter drawer, Library cycle; header, hints and options owed |
+| Virtual browser (route `virtual/{type}`) | `ui/screens/collections/VirtualBrowserScreen.kt` | `content-library-and-collections.md` (Collections) | rebuild | replaced by the Collections sections, Library cycle; the screen stays for restored routes until deleted |
+| Virtual category (route `virtual/{type}/{category}`) | `ui/screens/collections/VirtualCategoryScreen.kt` | `content-library-and-collections.md` (Collections) | rebuild | games on the games view body and the filter drawer, Library cycle; header, hints and options owed |
 | Search (route `search`) | `ui/screens/search/SearchScreen.kt` | `screens-standalone.md` (Game search) | rebuild | |
 | Downloads (route `downloads`) | `ui/screens/downloads/DownloadsScreen.kt` | `notices-icons-packs.md` (Downloads screen) | rebuild | |
 | Apps (route `apps`) | `ui/screens/apps/AppsScreen.kt` | `screens-resume-apps.md` (Apps) | rebuild | |
 | Resume (route `running`) | `ui/screens/running/RunningAppsScreen.kt` | `screens-resume-apps.md` (Resume) | rebuild | |
-| Letter jump overlay | `ui/components/LetterJumpOverlay.kt` | `content-library-and-collections.md` (jump list), `structure.md` (Jump list) | rebuild | |
+| Letter jump overlay | `ui/components/LetterJumpOverlay.kt` | `content-library-and-collections.md` (jump list), `structure.md` (Jump list) | rebuild | dropped from the Library, Library cycle; still drawn by collection detail, the category screen and Music |
 
 ## Game Details
 
 | View | Entry point | Rules in | Plan | State |
 |---|---|---|---|---|
-| Game Details (route `game/{gameId}`) | `ui/screens/gamedetail/GameDetailScreen.kt` | `content-game-details.md` | rebuild | |
-| Options panel | `ui/screens/gamedetail/modals/MoreOptionsModal.kt` (draws `ui/gameoptions/GameOptionsMenu.kt`) | `content-game-details.md` (Options panel), `containers-settings.md` | rebuild | rebuilt, Options menu cycle |
-| Achievements list | `ui/screens/gamedetail/components/AchievementListOverlay.kt` | `content-game-details.md` (Achievements) | rebuild | |
-| Reviews list | `ui/screens/gamedetail/components/ReviewListOverlay.kt` | `content-game-details.md` (Sections) | rebuild | |
+| Game Details (route `game/{gameId}`) | `ui/screens/gamedetail/GameDetailScreen.kt` (layout in `ui/screens/gamedetail/layout/GameDetailLayout.kt`) | `content-game-details.md` | rebuild | rebuilt, Game Details cycle; RomM notes owed |
+| Options panel | `ui/screens/gamedetail/modals/MoreOptionsModal.kt` (draws `ui/gameoptions/GameOptionsMenu.kt`) | `content-game-details.md` (Options panel), `containers-settings.md` | rebuild | rebuilt, Options menu cycle; left-list actions moved in, Game Details cycle |
+| Achievements list | `ui/screens/gamedetail/layout/AchievementsSection.kt` (was `components/AchievementListOverlay.kt`) | `content-game-details.md` (Achievements) | rebuild | rebuilt as a section, Game Details cycle; overlay deleted |
+| Reviews list | `ui/screens/gamedetail/layout/ReviewsSection.kt` (was `components/ReviewListOverlay.kt`) | `content-game-details.md` (Sections) | rebuild | rebuilt as a section, Game Details cycle; overlay deleted |
 | Review editor | `ui/screens/gamedetail/components/ReviewEditorOverlay.kt` | `content-game-details.md` (Sections) | rebuild | |
 | Document reader | `ui/screens/gamedetail/components/DocumentReaderOverlay.kt` | `content-game-details.md` (Documents and RomM notes) | rebuild | |
 | Screenshot viewer | `ui/screens/gamedetail/components/ScreenshotViewerOverlay.kt` | `content-game-details.md` (Sections) | rebuild | |
@@ -59,64 +59,64 @@ One row per `SettingsSection` value (`ui/screens/settings/SettingsModels.kt:101`
 
 | View | Entry point | Rules in | Plan | State |
 |---|---|---|---|---|
-| Settings frame and search | `ui/screens/settings/SettingsScreen.kt` | `content-settings.md`, `containers-settings.md` | rebuild | |
-| MAIN (top-level list) | `ui/screens/settings/sections/MainSettingsSection.kt` | `content-settings.md` (Frame: the opening list is dropped for the rail) | rebuild | |
-| ACCOUNTS | `ui/screens/settings/sections/AccountsSection.kt` | `content-settings.md` | rebuild | |
-| ROMM | `ui/screens/settings/sections/RomMSection.kt` | `content-settings.md` | rebuild | |
-| SAVES | `ui/screens/settings/sections/SavesSection.kt` | `content-settings.md` | rebuild | |
-| SYNC_SETTINGS | `ui/screens/settings/sections/SyncSettingsSection.kt` | `content-settings.md` | rebuild | |
-| STEAM_SETTINGS | `ui/screens/settings/sections/SteamSection.kt` | `content-settings.md`, `content-storage.md` (Steam & PC) | rebuild | |
-| JELLYFIN | `ui/screens/settings/sections/JellyfinSection.kt` | `content-settings.md` | rebuild | |
-| NAVIDROME | `ui/screens/settings/sections/NavidromeSection.kt` | `content-settings.md` | rebuild | |
-| NETWORK_BLUETOOTH | `ui/screens/settings/sections/NetworkSection.kt` | `content-settings.md` | rebuild | |
-| RETRO_ACHIEVEMENTS | `ui/screens/settings/sections/RASettingsSection.kt` | `content-settings.md` | rebuild | |
-| METADATA_PROVIDERS | `ui/screens/settings/sections/MetadataProvidersSection.kt` | `content-settings.md` | rebuild | |
-| MISSING_ROMS | `ui/screens/settings/sections/MissingRomsSection.kt` | `content-settings.md` | rebuild | |
-| STORAGE | `ui/screens/settings/sections/StorageSection.kt` | `content-storage.md` (Overview, Download settings) | rebuild | |
-| STORAGE_GAMES | `ui/screens/settings/sections/StorageGamesSection.kt` | `content-storage.md` (Games Storage) | rebuild | |
-| STORAGE_MEDIA | `ui/screens/settings/sections/StorageMediaSection.kt` | `content-storage.md` (Music Storage) | rebuild | |
-| STORAGE_PLATFORM_GAMES | `ui/screens/settings/sections/StoragePlatformGamesSection.kt` | `content-storage.md` (Platform games) | rebuild | |
-| STORAGE_CACHES | `ui/screens/settings/sections/StorageCachesSection.kt` | `content-storage.md` (Caches & System) | rebuild | |
-| PLAY_TIME | `ui/screens/settings/sections/PlayTimeSection.kt` | `content-recap-and-play-time.md` | rebuild | |
-| PLAY_TIME_PLATFORMS | `ui/screens/settings/sections/PlayTimeListSection.kt` | `content-recap-and-play-time.md` | rebuild | |
-| PLAY_TIME_DEVICES | `ui/screens/settings/sections/PlayTimeListSection.kt` | `content-recap-and-play-time.md` (Play Time devices) | rebuild | |
-| PLAY_TIME_GAMES | `ui/screens/settings/sections/PlayTimeListSection.kt` | `content-recap-and-play-time.md` (Play by Game) | rebuild | |
-| BIOS | `ui/screens/settings/sections/BiosSection.kt` | `content-settings.md` | rebuild | |
-| THEME | `ui/screens/settings/sections/ThemeSection.kt` | `content-settings.md`, `notices-icons-packs.md` (Customization and packs) | rebuild | |
-| AUDIO | `ui/screens/settings/sections/AudioSection.kt` | `content-settings.md` | rebuild | |
-| THEME_SOUNDS | `ui/screens/settings/sections/ThemeSoundsSection.kt` | `content-settings.md` | rebuild | |
-| THEME_MUSIC | `ui/screens/settings/sections/ThemeMusicSection.kt` | `content-settings.md` | rebuild | |
-| THEME_FONTS | `ui/screens/settings/sections/ThemeFontsSection.kt` | `content-settings.md` | rebuild | |
-| THEME_BACKDROP | `ui/screens/settings/sections/ThemeBackdropSection.kt` | `content-settings.md`, `motion.md` (Backdrop and orbs) | rebuild | |
-| INTERFACE | `ui/screens/settings/sections/InterfaceSection.kt` | `content-settings.md` | rebuild | |
-| BOX_ART | `ui/screens/settings/sections/BoxArtSection.kt` | `containers-settings.md` (Box Art, Cover crop) | rebuild | |
-| CONTROLLER_GRIP | `ui/screens/settings/sections/ControllerGripSection.kt` | `content-settings.md` | rebuild | |
-| HOME_SCREEN | `ui/screens/settings/sections/HomeScreenSection.kt` | `content-settings.md`, `structure.md` (Rules for every Home layout) | rebuild | |
-| PRESENTATION | `ui/screens/settings/sections/PresentationSection.kt` | `dual-screen.md` (Views that stay as shipped; loses the Journal choice) | restyle | |
-| LIBRARY_VIEW | `ui/screens/settings/sections/LibrarySection.kt` | `content-settings.md` | rebuild | |
-| DISPLAYS | `ui/screens/settings/sections/DisplaysSection.kt` | `content-settings.md` | rebuild | |
-| SCREENS (the Screen Layout map) | `ui/screens/settings/sections/ScreensSection.kt` | `dual-screen.md` (Views that stay as shipped) | restyle | |
-| LAUNCH_TARGETS | `ui/screens/settings/sections/LaunchTargetsSection.kt` | `content-settings.md` | rebuild | |
-| AMBIENT_LED | `ui/screens/settings/sections/AmbientLedSection.kt` | `content-settings.md` | rebuild | |
-| NAVIGATION | `ui/screens/settings/sections/NavigationSection.kt` | `content-settings.md`, `input.md` | rebuild | |
-| PLATFORMS | `ui/screens/settings/sections/EmulatorsSection.kt` | `content-settings.md` | rebuild | |
-| BUILTIN_EMULATOR | `ui/screens/settings/sections/BuiltinEmulatorSection.kt` | `content-settings.md` | rebuild | |
-| BUILTIN_VIDEO | `ui/screens/settings/sections/BuiltinVideoSection.kt` | `content-settings.md` | rebuild | |
-| BUILTIN_CONTROLS | `ui/screens/settings/sections/BuiltinControlsSection.kt` | `content-settings.md` | rebuild | |
-| BUILTIN_SAVES | `ui/screens/settings/sections/BuiltinSavesSection.kt` | `content-settings.md` | rebuild | |
-| SHADER_STACK (Custom Shaders) | `ui/screens/settings/sections/ShaderStackSection.kt` | `content-custom-shaders.md` | rebuild | |
-| FRAME_PICKER | `ui/screens/settings/sections/FrameSection.kt` | `content-settings.md` | rebuild | |
-| CORE_MANAGEMENT | `ui/screens/settings/sections/CoreManagementSection.kt` | `content-settings.md` | rebuild | |
-| CORE_OPTIONS | `ui/screens/settings/sections/CoreOptionsSection.kt` | `content-settings.md` | rebuild | |
-| PLATFORM_DETAIL | `ui/screens/settings/sections/PlatformDetailSection.kt` | `content-settings.md` | rebuild | |
-| EMULATOR_OPTIONS | `ui/screens/settings/sections/EmulatorOptionsSection.kt` | `content-settings.md` | rebuild | |
-| SOCIAL | `ui/screens/settings/sections/SocialSection.kt` | `content-settings.md` | rebuild | |
-| PERMISSIONS | `ui/screens/settings/sections/PermissionsSection.kt` | `content-settings.md` | rebuild | |
-| DRIVERS | `ui/screens/settings/sections/DriversSection.kt` | `content-settings.md` | rebuild | |
-| PERFORMANCE_PROFILES | `ui/screens/settings/sections/PerformanceProfilesSection.kt` | `content-settings.md` | rebuild | |
-| PERFORMANCE_PROFILE_EDITOR | `ui/screens/settings/sections/PerformanceProfilesSection.kt` | `content-settings.md` | rebuild | |
-| MANAGED_INSTALLERS | `ui/screens/settings/sections/ManagedInstallersSection.kt` | `content-settings.md` | rebuild | |
-| ABOUT | `ui/screens/settings/sections/AboutSection.kt` | `content-settings.md` | rebuild | |
+| Settings frame and search | `ui/screens/settings/frame/SettingsFrame.kt`, `frame/SettingsRailPane.kt`, `SettingsRail.kt` (hosted by `SettingsScreen.kt`) | `content-settings.md`, `containers-settings.md` | rebuild | rebuilt, Settings frame cycle; not yet on a device |
+| MAIN (hosts the Search and Android Settings rail entries) | `ui/screens/settings/sections/MainSettingsSection.kt` | `content-settings.md` (Frame: the opening list is dropped for the rail) | rebuild | rebuilt, Settings frame cycle; the opening list is gone |
+| ACCOUNTS | `ui/screens/settings/sections/AccountsSection.kt` | `content-settings.md` | rebuild | in the rail frame, Settings frame cycle; rows as shipped |
+| ROMM | `ui/screens/settings/sections/RomMSection.kt` | `content-settings.md` | rebuild | in the rail frame, Settings frame cycle; rows as shipped |
+| SAVES | `ui/screens/settings/sections/SavesSection.kt` | `content-settings.md` | rebuild | in the rail frame, Settings frame cycle; rows as shipped |
+| SYNC_SETTINGS | `ui/screens/settings/sections/SyncSettingsSection.kt` | `content-settings.md` | rebuild | in the rail frame, Settings frame cycle; rows as shipped |
+| STEAM_SETTINGS | `ui/screens/settings/sections/SteamSection.kt` | `content-settings.md`, `content-storage.md` (Steam & PC) | rebuild | in the rail frame, Settings frame cycle; rows as shipped |
+| JELLYFIN | `ui/screens/settings/sections/JellyfinSection.kt` | `content-settings.md` | rebuild | in the rail frame, Settings frame cycle; rows as shipped |
+| NAVIDROME | `ui/screens/settings/sections/NavidromeSection.kt` | `content-settings.md` | rebuild | in the rail frame, Settings frame cycle; rows as shipped |
+| NETWORK_BLUETOOTH | `ui/screens/settings/sections/NetworkSection.kt` | `content-settings.md` | rebuild | in the rail frame, Settings frame cycle; rows as shipped |
+| RETRO_ACHIEVEMENTS | `ui/screens/settings/sections/RASettingsSection.kt` | `content-settings.md` | rebuild | in the rail frame, Settings frame cycle; rows as shipped |
+| METADATA_PROVIDERS | `ui/screens/settings/sections/MetadataProvidersSection.kt` | `content-settings.md` | rebuild | in the rail frame, Settings frame cycle; rows as shipped |
+| MISSING_ROMS | `ui/screens/settings/sections/MissingRomsSection.kt` | `content-settings.md` | rebuild | in the rail frame, Settings frame cycle; rows as shipped |
+| STORAGE | `ui/screens/settings/sections/StorageSection.kt` | `content-storage.md` (Overview, Download settings) | rebuild | in the rail frame at full column width, Settings frame cycle; layout as shipped |
+| STORAGE_GAMES | `ui/screens/settings/sections/StorageGamesSection.kt` | `content-storage.md` (Games Storage) | rebuild | in the rail frame at full column width, Settings frame cycle; layout as shipped |
+| STORAGE_MEDIA | `ui/screens/settings/sections/StorageMediaSection.kt` | `content-storage.md` (Music Storage) | rebuild | in the rail frame at full column width, Settings frame cycle; layout as shipped |
+| STORAGE_PLATFORM_GAMES | `ui/screens/settings/sections/StoragePlatformGamesSection.kt` | `content-storage.md` (Platform games) | rebuild | in the rail frame at full column width, Settings frame cycle; layout as shipped |
+| STORAGE_CACHES | `ui/screens/settings/sections/StorageCachesSection.kt` | `content-storage.md` (Caches & System) | rebuild | in the rail frame at full column width, Settings frame cycle; layout as shipped |
+| PLAY_TIME | `ui/screens/settings/sections/PlayTimeSection.kt` | `content-recap-and-play-time.md` | rebuild | in the rail frame at full column width, Settings frame cycle; layout as shipped |
+| PLAY_TIME_PLATFORMS | `ui/screens/settings/sections/PlayTimeListSection.kt` | `content-recap-and-play-time.md` | rebuild | in the rail frame at full column width, Settings frame cycle; layout as shipped |
+| PLAY_TIME_DEVICES | `ui/screens/settings/sections/PlayTimeListSection.kt` | `content-recap-and-play-time.md` (Play Time devices) | rebuild | in the rail frame at full column width, Settings frame cycle; layout as shipped |
+| PLAY_TIME_GAMES | `ui/screens/settings/sections/PlayTimeListSection.kt` | `content-recap-and-play-time.md` (Play by Game) | rebuild | in the rail frame at full column width, Settings frame cycle; layout as shipped |
+| BIOS | `ui/screens/settings/sections/BiosSection.kt` | `content-settings.md` | rebuild | in the rail frame, Settings frame cycle; rows as shipped |
+| THEME | `ui/screens/settings/sections/ThemeSection.kt` | `content-settings.md`, `notices-icons-packs.md` (Customization and packs) | rebuild | in the rail frame, Settings frame cycle; rows as shipped |
+| AUDIO | `ui/screens/settings/sections/AudioSection.kt` | `content-settings.md` | rebuild | in the rail frame, Settings frame cycle; rows as shipped |
+| THEME_SOUNDS | `ui/screens/settings/sections/ThemeSoundsSection.kt` | `content-settings.md` | rebuild | in the rail frame, Settings frame cycle; rows as shipped |
+| THEME_MUSIC | `ui/screens/settings/sections/ThemeMusicSection.kt` | `content-settings.md` | rebuild | in the rail frame, Settings frame cycle; rows as shipped |
+| THEME_FONTS | `ui/screens/settings/sections/ThemeFontsSection.kt` | `content-settings.md` | rebuild | in the rail frame, Settings frame cycle; rows as shipped |
+| THEME_BACKDROP | `ui/screens/settings/sections/ThemeBackdropSection.kt` | `content-settings.md`, `motion.md` (Backdrop and orbs) | rebuild | in the rail frame, Settings frame cycle; rows as shipped |
+| INTERFACE | `ui/screens/settings/sections/InterfaceSection.kt` | `content-settings.md` | rebuild | in the rail frame, Settings frame cycle; rows as shipped |
+| BOX_ART | `ui/screens/settings/sections/BoxArtSection.kt` | `containers-settings.md` (Box Art, Cover crop) | rebuild | rebuilt, Settings frame cycle; the square crop is still the centre crop |
+| CONTROLLER_GRIP | `ui/screens/settings/sections/ControllerGripSection.kt` | `content-settings.md` | rebuild | in the rail frame, Settings frame cycle; rows as shipped |
+| HOME_SCREEN | `ui/screens/settings/sections/HomeScreenSection.kt` | `content-settings.md`, `structure.md` (Rules for every Home layout) | rebuild | in the rail frame, Settings frame cycle; rows as shipped |
+| PRESENTATION | `ui/screens/settings/sections/PresentationSection.kt` | `dual-screen.md` (Views that stay as shipped; loses the Journal choice) | restyle | in the rail frame, Settings frame cycle; still offers the Journal choice |
+| LIBRARY_VIEW | `ui/screens/settings/sections/LibrarySection.kt` | `content-settings.md` | rebuild | in the rail frame, Settings frame cycle; rows as shipped |
+| DISPLAYS | `ui/screens/settings/sections/DisplaysSection.kt` | `content-settings.md` | rebuild | in the rail frame, Settings frame cycle; rows as shipped |
+| SCREENS (the Screen Layout map) | `ui/screens/settings/sections/ScreensSection.kt` | `dual-screen.md` (Views that stay as shipped) | restyle | in the rail frame at full column width, Settings frame cycle; map as shipped |
+| LAUNCH_TARGETS | `ui/screens/settings/sections/LaunchTargetsSection.kt` | `content-settings.md` | rebuild | in the rail frame, Settings frame cycle; rows as shipped |
+| AMBIENT_LED | `ui/screens/settings/sections/AmbientLedSection.kt` | `content-settings.md` | rebuild | in the rail frame, Settings frame cycle; rows as shipped |
+| NAVIGATION | `ui/screens/settings/sections/NavigationSection.kt` | `content-settings.md`, `input.md` | rebuild | in the rail frame, Settings frame cycle; rows as shipped |
+| PLATFORMS | `ui/screens/settings/sections/EmulatorsSection.kt` | `content-settings.md` | rebuild | in the rail frame, Settings frame cycle; rows as shipped |
+| BUILTIN_EMULATOR | `ui/screens/settings/sections/BuiltinEmulatorSection.kt` | `content-settings.md` | rebuild | in the rail frame, Settings frame cycle; rows as shipped |
+| BUILTIN_VIDEO | `ui/screens/settings/sections/BuiltinVideoSection.kt` | `content-settings.md` | rebuild | in the rail frame, Settings frame cycle; rows as shipped |
+| BUILTIN_CONTROLS | `ui/screens/settings/sections/BuiltinControlsSection.kt` | `content-settings.md` | rebuild | in the rail frame, Settings frame cycle; rows as shipped |
+| BUILTIN_SAVES | `ui/screens/settings/sections/BuiltinSavesSection.kt` | `content-settings.md` | rebuild | in the rail frame, Settings frame cycle; rows as shipped |
+| SHADER_STACK (Custom Shaders) | `ui/screens/settings/sections/ShaderStackSection.kt` | `content-custom-shaders.md` | rebuild | full screen outside the rail frame, as shipped |
+| FRAME_PICKER | `ui/screens/settings/sections/FrameSection.kt` | `content-settings.md` | rebuild | full screen outside the rail frame, as shipped |
+| CORE_MANAGEMENT | `ui/screens/settings/sections/CoreManagementSection.kt` | `content-settings.md` | rebuild | in the rail frame, Settings frame cycle; rows as shipped |
+| CORE_OPTIONS | `ui/screens/settings/sections/CoreOptionsSection.kt` | `content-settings.md` | rebuild | in the rail frame, Settings frame cycle; rows as shipped |
+| PLATFORM_DETAIL | `ui/screens/settings/sections/PlatformDetailSection.kt` | `content-settings.md` | rebuild | in the rail frame, Settings frame cycle; rows as shipped |
+| EMULATOR_OPTIONS | `ui/screens/settings/sections/EmulatorOptionsSection.kt` | `content-settings.md` | rebuild | in the rail frame, Settings frame cycle; rows as shipped |
+| SOCIAL | `ui/screens/settings/sections/SocialSection.kt` | `content-settings.md` | rebuild | in the rail frame, Settings frame cycle; rows as shipped |
+| PERMISSIONS | `ui/screens/settings/sections/PermissionsSection.kt` | `content-settings.md` | rebuild | in the rail frame, Settings frame cycle; rows as shipped |
+| DRIVERS | `ui/screens/settings/sections/DriversSection.kt` | `content-settings.md` | rebuild | in the rail frame, Settings frame cycle; rows as shipped |
+| PERFORMANCE_PROFILES | `ui/screens/settings/sections/PerformanceProfilesSection.kt` | `content-settings.md` | rebuild | in the rail frame, Settings frame cycle; rows as shipped |
+| PERFORMANCE_PROFILE_EDITOR | `ui/screens/settings/sections/PerformanceProfilesSection.kt` | `content-settings.md` | rebuild | in the rail frame, Settings frame cycle; rows as shipped |
+| MANAGED_INSTALLERS | `ui/screens/settings/sections/ManagedInstallersSection.kt` | `content-settings.md` | rebuild | in the rail frame, Settings frame cycle; rows as shipped |
+| ABOUT | `ui/screens/settings/sections/AboutSection.kt` | `content-settings.md` | rebuild | in the rail frame, Settings frame cycle; rows as shipped |
 | BGM playlist manager (opened from Settings, no route) | `ui/screens/settings/BgmPlaylistManagerScreen.kt` | none | not reviewed | |
 | Music browser (opened from Settings, no route) | `ui/screens/musicbrowser/MusicBrowserScreen.kt` | none | not reviewed | |
 | Touch layout editor, Settings modal | `ui/screens/touchlayout/TouchLayoutEditorModal.kt` | `screens-standalone.md` (Touch layout editor) | restyle | |

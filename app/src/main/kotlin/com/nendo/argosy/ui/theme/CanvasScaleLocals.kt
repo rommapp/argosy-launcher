@@ -17,6 +17,9 @@ import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
 import com.nendo.argosy.data.preferences.UiScaleStep
+import com.nendo.argosy.ui.components.LocalHostOverlayGlass
+import com.nendo.argosy.ui.components.LocalOverlayGlass
+import com.nendo.argosy.ui.components.LocalOverlayPortal
 import kotlin.math.roundToInt
 
 private const val DP_PER_INCH = 160f
@@ -77,18 +80,26 @@ fun ProvideCanvasScale(step: UiScaleStep, content: @Composable () -> Unit) {
 
 /**
  * Re-applies the canvas scale in force inside a Popup or Dialog, whose own window resets
- * LocalDensity and LocalConfiguration to the system values.
+ * LocalDensity and LocalConfiguration to the system values. Overlays in that window draw in
+ * place over the glass of the host that opened it.
  */
 @Composable
 fun KeepCanvasScale(content: @Composable () -> Unit) {
     val scale = LocalCanvasScale.current
+    val glass = LocalHostOverlayGlass.current ?: LocalOverlayGlass.current
     if (scale == null) {
-        content()
+        CompositionLocalProvider(
+            LocalOverlayPortal provides null,
+            LocalOverlayGlass provides glass,
+            content = content
+        )
         return
     }
     CompositionLocalProvider(
         LocalDensity provides scale.density,
         LocalConfiguration provides scale.configuration,
+        LocalOverlayPortal provides null,
+        LocalOverlayGlass provides glass,
         content = content
     )
 }

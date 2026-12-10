@@ -3,30 +3,17 @@ package com.nendo.argosy.ui.screens.library
 import android.content.Intent
 import android.net.Uri
 import android.util.Log
-import androidx.annotation.StringRes
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Cloud
-import androidx.compose.material.icons.filled.Folder
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nendo.argosy.R
+import com.nendo.argosy.core.input.SoundType
+import com.nendo.argosy.core.notification.NotificationManager
+import com.nendo.argosy.core.notification.NotificationText
+import com.nendo.argosy.core.notification.showError
+import com.nendo.argosy.core.notification.showSuccess
 import com.nendo.argosy.data.cache.ImageCacheManager
-import com.nendo.argosy.data.local.dao.MediaLibraryStats
-import com.nendo.argosy.data.local.dao.PlatformShowcaseStats
-import com.nendo.argosy.data.local.dao.SHOWCASE_COVER_LIMIT
 import com.nendo.argosy.data.emulator.EmulatorDetector
-import com.nendo.argosy.data.repository.CollectionRepository
-import com.nendo.argosy.data.repository.CustomGridShapeStore
-import com.nendo.argosy.data.repository.GameRepository
-import com.nendo.argosy.data.repository.MediaRepository
-import com.nendo.argosy.data.repository.PlatformRepository
-import com.nendo.argosy.data.remote.playstore.PlayStoreService
-import com.nendo.argosy.data.update.ApkInstallManager
 import com.nendo.argosy.data.local.entity.CollectionType
-import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.GameListItem
 import com.nendo.argosy.data.local.entity.MediaLibraryEntity
 import com.nendo.argosy.data.local.entity.getDisplayName
@@ -34,385 +21,102 @@ import com.nendo.argosy.data.model.ActiveSort
 import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.model.PlatformSystem
 import com.nendo.argosy.data.model.SortOption
-import com.nendo.argosy.data.preferences.BoxArtBorderStyle
-import com.nendo.argosy.data.preferences.GridDensity
+import com.nendo.argosy.data.model.SortPartition
+import com.nendo.argosy.data.model.SourceFilter
 import com.nendo.argosy.data.preferences.LibraryLayout
-import com.nendo.argosy.data.preferences.LibraryListStyle
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
-import com.nendo.argosy.data.repository.SaveListStatusRepository
-import com.nendo.argosy.data.social.FriendActivity
-import com.nendo.argosy.data.social.SocialRepository
-import com.nendo.argosy.domain.model.SaveListState
+import com.nendo.argosy.data.remote.playstore.PlayStoreService
 import com.nendo.argosy.data.remote.romm.RomMRepository
 import com.nendo.argosy.data.remote.romm.RomMResult
 import com.nendo.argosy.data.remote.romm.ServerState
-import com.nendo.argosy.data.model.SourceFilter
+import com.nendo.argosy.data.repository.CollectionRepository
+import com.nendo.argosy.data.repository.CustomGridShapeStore
+import com.nendo.argosy.data.repository.GameRepository
+import com.nendo.argosy.data.repository.MediaRepository
+import com.nendo.argosy.data.repository.PlatformRepository
+import com.nendo.argosy.data.repository.SaveListStatusRepository
+import com.nendo.argosy.data.social.FriendActivity
+import com.nendo.argosy.data.social.SocialRepository
+import com.nendo.argosy.data.update.ApkInstallManager
 import com.nendo.argosy.domain.model.LibraryLinkFilters
-import com.nendo.argosy.domain.model.PlayerCountBucket
-import com.nendo.argosy.ui.common.labelRes
+import com.nendo.argosy.domain.model.SaveListState
 import com.nendo.argosy.domain.usecase.cache.RepairImageCacheUseCase
 import com.nendo.argosy.domain.usecase.download.DownloadResult
-import android.content.Context
+import com.nendo.argosy.ui.ModalResetSignal
 import com.nendo.argosy.ui.common.GridDirection
 import com.nendo.argosy.ui.common.GridFocusNavigator
-import com.nendo.argosy.ui.common.labelRes
-import com.nendo.argosy.ui.components.ListReorder
-import com.nendo.argosy.ui.components.activeFilterSummary
 import com.nendo.argosy.ui.common.toLibraryGameUi
 import com.nendo.argosy.ui.common.toNotificationText
+import com.nendo.argosy.ui.components.ListReorder
 import com.nendo.argosy.ui.gameoptions.GameOptionId
 import com.nendo.argosy.ui.gameoptions.GameOptionRow
 import com.nendo.argosy.ui.gameoptions.GameOptionsController
 import com.nendo.argosy.ui.gameoptions.buildGameOptions
 import com.nendo.argosy.ui.gameoptions.gameOptionsOpeningFocus
+import com.nendo.argosy.ui.gamesview.GAMES_VIEW_MIN_JUMP_LABELS
+import com.nendo.argosy.ui.gamesview.GamesViewCellBounds
+import com.nendo.argosy.ui.gamesview.GamesViewDetails
+import com.nendo.argosy.ui.gamesview.GamesViewDirection
+import com.nendo.argosy.ui.gamesview.GamesViewFocus
+import com.nendo.argosy.ui.gamesview.GamesViewNavHost
+import com.nendo.argosy.ui.gamesview.GamesViewNavigator
+import com.nendo.argosy.ui.gamesview.GamesViewRegion
+import com.nendo.argosy.ui.gamesview.GamesViewSettings
+import com.nendo.argosy.ui.gamesview.GamesViewSettingsController
+import com.nendo.argosy.ui.input.GamePress
+import com.nendo.argosy.ui.input.GamePressAction
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.SoundFeedbackManager
-import com.nendo.argosy.core.input.SoundType
-import com.nendo.argosy.core.notification.NotificationManager
-import com.nendo.argosy.core.notification.NotificationText
-import com.nendo.argosy.core.notification.showError
-import com.nendo.argosy.core.notification.showSuccess
+import com.nendo.argosy.ui.input.gamePressAction
 import com.nendo.argosy.ui.navigation.GameNavigationContext
 import com.nendo.argosy.ui.screens.common.CollectionModalDelegate
 import com.nendo.argosy.ui.screens.common.GameActionsDelegate
 import com.nendo.argosy.ui.screens.common.GameGradientRequest
-import com.nendo.argosy.ui.screens.common.GradientExtractionDelegate
-import com.nendo.argosy.ui.screens.common.RefreshAndroidResult
-import com.nendo.argosy.ui.screens.common.DiscPickerState
 import com.nendo.argosy.ui.screens.common.GameLaunchDelegate
 import com.nendo.argosy.ui.screens.common.GameStart
+import com.nendo.argosy.ui.screens.common.GradientExtractionDelegate
 import com.nendo.argosy.ui.screens.common.PendingSiblingFocus
-import com.nendo.argosy.ui.screens.common.SyncOverlayState
-import com.nendo.argosy.ui.screens.gamedetail.CollectionItemUi
-import com.nendo.argosy.ui.screens.home.HomePlatformUi
+import com.nendo.argosy.ui.screens.common.RefreshAndroidResult
 import com.nendo.argosy.ui.screens.home.toHomePlatformUi
-import com.nendo.argosy.ui.util.GridUtils
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.util.heldWhile
 import com.nendo.argosy.ui.util.settlingNulls
-import com.nendo.argosy.DualScreenManagerHolder
-import com.nendo.argosy.ui.ModalResetSignal
-import com.nendo.argosy.ui.dualscreen.CompanionFact
-import com.nendo.argosy.ui.dualscreen.PresentationSlot
-import com.nendo.argosy.ui.dualscreen.SlotOwner
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.emitAll
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
-import javax.inject.Inject
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flatMapLatest
-
-/**
- * The tabs of the filter modal. Routing runs on the entry itself and on its ordinal, never on the
- * text of the tab, so [labelRes] is only ever the half that shows.
- */
-enum class FilterCategory(@StringRes val labelRes: Int) {
-    SORT(R.string.library_filter_category_sort),
-    SEARCH(R.string.library_filter_category_search),
-    SOURCE(R.string.library_filter_category_source),
-    PLATFORM(R.string.library_filter_category_platform),
-    GENRE(R.string.library_filter_category_genre),
-    REGION(R.string.library_filter_category_region),
-    PLAYERS(R.string.library_filter_category_players),
-    SERIES(R.string.library_filter_category_series)
-}
-
-/**
- * One filter category that is on: the tab it belongs to, the label or text that names its value,
- * and how many selections it holds. Every "which filters are active" question reads
- * [ActiveFilters.entries]; nothing else re-derives it from the fields.
- */
-data class ActiveFilterEntry(
-    val category: FilterCategory,
-    @StringRes val labelRes: Int? = null,
-    val text: String? = null,
-    val count: Int = 1
-)
-
-/**
- * A platform a filter is limited to. A game matches when its platform is one of [memberIds], the
- * rows of [id]'s system; [label] is carried alongside only so a chip can name it without a lookup,
- * and is never compared.
- */
-data class PlatformRef(val id: Long, val label: String, val memberIds: Set<Long> = setOf(id))
-
-private fun PlatformSystem.toPlatformRef() = PlatformRef(platform.id, platform.getDisplayName(), memberIds.toSet())
-
-data class ActiveFilters(
-    val searchQuery: String = "",
-    val source: SourceFilter = SourceFilter.ALL,
-    val platforms: Set<PlatformRef> = emptySet(),
-    val genres: Set<String> = emptySet(),
-    val regions: Set<String> = emptySet(),
-    val players: PlayerCountBucket? = null,
-    val series: Set<String> = emptySet(),
-    val sort: ActiveSort = ActiveSort()
-) {
-    val entries: List<ActiveFilterEntry>
-        get() = listOfNotNull(
-            sort.option.takeIf { it != SortOption.TITLE }
-                ?.let { ActiveFilterEntry(FilterCategory.SORT, labelRes = it.labelRes) },
-            searchQuery.takeIf { it.isNotEmpty() }
-                ?.let { ActiveFilterEntry(FilterCategory.SEARCH, text = it) },
-            source.takeIf { it != SourceFilter.ALL }
-                ?.let { ActiveFilterEntry(FilterCategory.SOURCE, labelRes = it.labelRes) },
-            platforms.firstOrNull()?.let {
-                ActiveFilterEntry(FilterCategory.PLATFORM, text = it.label, count = platforms.size)
-            },
-            multiSelectEntry(FilterCategory.GENRE, genres),
-            multiSelectEntry(FilterCategory.REGION, regions),
-            players?.let { ActiveFilterEntry(FilterCategory.PLAYERS, labelRes = it.labelRes) },
-            multiSelectEntry(FilterCategory.SERIES, series)
-        )
-
-    val activeCount: Int
-        get() = entries.sumOf { it.count }
-
-    fun isActive(category: FilterCategory): Boolean = entries.any { it.category == category }
-
-    fun summary(context: Context): String =
-        chips.activeFilterSummary(context, R.plurals.library_filter_active_count)
-            ?: context.getString(R.string.source_filter_all)
-
-    private fun multiSelectEntry(category: FilterCategory, values: Set<String>): ActiveFilterEntry? =
-        values.firstOrNull()?.let { ActiveFilterEntry(category, text = it, count = values.size) }
-}
-
-data class FilterOptions(
-    val platforms: List<PlatformRef> = emptyList(),
-    val genres: List<String> = emptyList(),
-    val regions: List<String> = emptyList(),
-    val series: List<String> = emptyList()
-)
-
-enum class LibraryFilter(val label: String) {
-    ALL("All Games"),
-    PLAYABLE("Playable Only"),
-    LOCAL("Local Only"),
-    SYNCED("Synced Only"),
-    REMOTE("Remote Only")
-}
-
-enum class FocusMove {
-    UP, DOWN, LEFT, RIGHT
-}
-
-/**
- * What the library is showing. [PLATFORM_GRID] is the landing when nothing was asked for; arriving
- * with a platform, a source or a configured library default goes straight to [GAMES], because those
- * callers have already chosen and a chooser would be in their way.
- */
-enum class LibraryView {
-    PLATFORM_GRID, GAMES
-}
-
-sealed interface LibraryGridItem {
-    data class Header(val label: String, val sidebarLabel: String = label) : LibraryGridItem
-    data class Game(val game: LibraryGameUi, val gameIndex: Int) : LibraryGridItem
-}
-
-/** Viewport-relative bounds of a focusable cover, used for spatial D-pad navigation in masonry mode. */
-data class FocusCellBounds(
-    val gameIndex: Int,
-    val left: Int,
-    val top: Int,
-    val right: Int,
-    val bottom: Int
-)
-
-data class LibraryGameUi(
-    val id: Long,
-    val title: String,
-    val sortTitle: String,
-    val platformId: Long,
-    val platformSlug: String,
-    val platformDisplayName: String,
-    val coverPath: String?,
-    val boxSpinePath: String? = null,
-    val box3dPath: String? = null,
-    val gradientColors: Pair<Color, Color>? = null,
-    val source: GameSource,
-    val isFavorite: Boolean,
-    val isDownloaded: Boolean,
-    val playableWithoutFile: Boolean = false,
-    val canRemoveOriginal: Boolean = false,
-    val isRommGame: Boolean,
-    val canRemoveFromLibrary: Boolean = false,
-    val isAndroidApp: Boolean,
-    val emulatorName: String?,
-    val needsInstall: Boolean = false,
-    val isHidden: Boolean = false,
-    val listDetails: com.nendo.argosy.ui.common.GameListDetails
-) {
-    val hasLocalFile: Boolean get() = isDownloaded && !playableWithoutFile
-
-    val sourceIcon: ImageVector?
-        get() = when (source) {
-            GameSource.LOCAL_ONLY -> Icons.Default.Folder
-            GameSource.ROMM_SYNCED -> Icons.Default.CheckCircle
-            GameSource.ROMM_REMOTE -> null
-            GameSource.STEAM -> Icons.Default.Cloud
-            GameSource.ANDROID_APP -> null
-            GameSource.GAMENATIVE, GameSource.DROIDDECK -> Icons.Default.Cloud
-        }
-}
-
-data class LibraryUiState(
-    val view: LibraryView = LibraryView.PLATFORM_GRID,
-    val platformCells: List<LibraryCellUi> = emptyList(),
-    val platformGridFocusedIndex: Int = 0,
-    val platformReorder: ListReorder<LibraryCellUi>? = null,
-    val canReturnToPlatformGrid: Boolean = false,
-    val platforms: List<HomePlatformUi> = emptyList(),
-    val currentPlatformIndex: Int = -1,
-    val games: List<LibraryGameUi> = emptyList(),
-    val focusedIndex: Int = 0,
-    val lastFocusMove: FocusMove? = null,
-    val currentFilter: LibraryFilter = LibraryFilter.ALL,
-    val showFilterMenu: Boolean = false,
-    val showQuickMenu: Boolean = false,
-    val quickMenuHasSiblingGroup: Boolean = false,
-    val quickMenuRunning: com.nendo.argosy.ui.common.RunningGameUi? = null,
-    val quickMenuMoveTargets: List<com.nendo.argosy.ui.screens.running.RunningMoveTarget> = emptyList(),
-    val quickMenuStream: com.nendo.argosy.ui.screens.stream.StreamOffer? = null,
-    val isCustomGridHome: Boolean = false,
-    val gridDensity: GridDensity = GridDensity.NORMAL,
-    val libraryLayout: LibraryLayout = LibraryLayout.GRID,
-    val libraryListStyle: LibraryListStyle = LibraryListStyle.RELAXED,
-    val boxArt3d: Boolean = false,
-    val saveStates: Map<Long, SaveListState> = emptyMap(),
-    val friendsActivity: Map<Int, List<FriendActivity>> = emptyMap(),
-    val isLoading: Boolean = true,
-    val activeFilters: ActiveFilters = ActiveFilters(),
-    val filterOptions: FilterOptions = FilterOptions(),
-    val filterCategoryIndex: Int = 0,
-    val filterOptionIndex: Int = 0,
-    val syncOverlayState: SyncOverlayState? = null,
-    val discPickerState: DiscPickerState? = null,
-    val discPickerFocusIndex: Int = 0,
-    val variantPickerState: com.nendo.argosy.ui.screens.common.VariantPickerState? = null,
-    val variantPickerFocusIndex: Int = 0,
-    val memcardPickerState: com.nendo.argosy.ui.screens.common.MemcardPickerState? = null,
-    val memcardPickerFocusIndex: Int = 0,
-    val isTouchMode: Boolean = false,
-    val hasSelectedGame: Boolean = false,
-    val screenWidthDp: Int = 0,
-    val recentSearches: List<String> = emptyList(),
-    val repairedCoverPaths: Map<Long, String> = emptyMap(),
-    val showAddToCollectionModal: Boolean = false,
-    val collectionGameId: Long? = null,
-    val collections: List<CollectionItemUi> = emptyList(),
-    val collectionModalFocusIndex: Int = 0,
-    val showCreateCollectionDialog: Boolean = false,
-    val gridItems: List<LibraryGridItem> = emptyList(),
-    val sectionLabels: List<String> = emptyList(),
-    val currentSectionLabel: String = "",
-    val showSectionOverlay: Boolean = false,
-    val overlaySectionLabel: String = "",
-    val sectionJumpTrigger: Int = 0,
-    val sectionRailFocusIndex: Int? = null,
-    val hiddenGameCount: Int = 0
-) {
-    val showSectionSidebar: Boolean
-        get() = sectionLabels.size >= MIN_SECTION_RAIL_LABELS
-
-    val isSectionRailFocused: Boolean
-        get() = sectionRailFocusIndex != null
-
-    val sectionRailFocusedLabel: String?
-        get() = sectionRailFocusIndex?.let { sectionLabels.getOrNull(it) }
-
-    val isPlatformGrid: Boolean
-        get() = view == LibraryView.PLATFORM_GRID
-
-    val isReorderingPlatforms: Boolean
-        get() = platformReorder != null
-
-    val focusedPlatformCell: LibraryCellUi?
-        get() = platformCells.getOrNull(platformGridFocusedIndex)?.takeIf { it.isPlatform }
-
-    /**
-     * A platform cell is a badge - a mark and two short lines - so it wants the game grid's narrower
-     * columns rather than the app grid's wide ones. The landing only earns its place while the whole
-     * shelf is in front of you, and app-width columns spent that on air.
-     */
-    val platformGridColumns: Int
-        get() = GridUtils.getGameGridColumns(gridDensity, screenWidthDp)
-
-    /**
-     * Nothing to land on: no platform row, no media library, and nothing in the library as a whole.
-     * A user with games but no platform rows still gets the grid, since All Games alone is a real
-     * destination and hiding it would strand them, and so does one whose only collection is a media
-     * library.
-     */
-    val platformGridIsEmpty: Boolean
-        get() = platformCells.none { !it.isAllGames } &&
-            platformCells.sumOf { it.itemCount } == 0
-
-    val platformCellCount: Int
-        get() = platformCells.count { it.isPlatform }
-
-    val mediaCellCount: Int
-        get() = platformCells.count { it.isMedia }
-
-    val isListLayout: Boolean
-        get() = libraryLayout == LibraryLayout.LIST
-
-    val columnsCount: Int
-        get() = if (isListLayout) 1 else GridUtils.getGameGridColumns(gridDensity, screenWidthDp)
-
-    val gridSpacingDp: Int
-        get() = GridUtils.getGridSpacingDp(gridDensity)
-
-    val currentPlatform: HomePlatformUi?
-        get() = if (currentPlatformIndex >= 0) platforms.getOrNull(currentPlatformIndex) else null
-
-    val focusedGame: LibraryGameUi?
-        get() = games.getOrNull(focusedIndex)
-
-    val filterPanel: FilterPanelState
-        get() = FilterPanelState(
-            activeFilters = activeFilters,
-            filterOptions = filterOptions,
-            categoryIndex = filterCategoryIndex,
-            optionIndex = filterOptionIndex,
-            recentSearches = recentSearches,
-            hiddenGameCount = hiddenGameCount
-        )
-
-    val currentFilterCategory: FilterCategory
-        get() = filterPanel.currentFilterCategory
-}
+import kotlinx.coroutines.withContext
 
 private const val TAG = "LibraryVM"
-private const val MIN_SECTION_RAIL_LABELS = 3
 private const val COMPANION_EMPTY_FOCUS_SETTLE_MS = 150L
+private const val DETAILS_SETTLE_MS = 120L
 
-sealed class LibraryEvent {
-    data class LaunchIntent(val intent: Intent) : LibraryEvent()
-    data object OpenSearchKeyboard : LibraryEvent()
-}
+private fun PlatformSystem.toPlatformRef() = PlatformRef(platform.id, platform.getDisplayName(), memberIds.toSet())
 
 @HiltViewModel
 class LibraryViewModel @Inject constructor(
@@ -447,7 +151,7 @@ class LibraryViewModel @Inject constructor(
     private val socialRepository: SocialRepository,
     private val saveListStatusRepository: SaveListStatusRepository,
     private val libraryDefaultPlatformMigration: com.nendo.argosy.data.repository.LibraryDefaultPlatformMigration,
-    private val showcaseSource: com.nendo.argosy.ui.common.PresentationShowcaseSource,
+    showcaseSource: com.nendo.argosy.ui.common.PresentationShowcaseSource,
     private val reorderPlatforms: com.nendo.argosy.domain.usecase.platform.ReorderPlatformsUseCase,
     private val quickNavigation: com.nendo.argosy.data.preferences.QuickNavigationSource,
     private val launchProgressTracker: com.nendo.argosy.data.emulator.LaunchProgressTracker,
@@ -465,10 +169,6 @@ class LibraryViewModel @Inject constructor(
 
     val streamLauncher = streamLaunch.create(viewModelScope)
 
-    private val companionOwner = SlotOwner.of("library", this)
-    private val platformShowcaseOwner = SlotOwner.of("library.platforms", this)
-    private var isDescribing = false
-
     private val _uiState = MutableStateFlow(LibraryUiState())
     val uiState: StateFlow<LibraryUiState> = _uiState.asStateFlow()
 
@@ -480,11 +180,10 @@ class LibraryViewModel @Inject constructor(
     private val _events = MutableSharedFlow<LibraryEvent>()
     val events: SharedFlow<LibraryEvent> = _events.asSharedFlow()
 
-    private val sessionStateStore by lazy { com.nendo.argosy.data.preferences.SessionStateStore(context) }
-
     private var gamesJob: Job? = null
     private var quickMenuOpenJob: Job? = null
     val gameOptions = GameOptionsController()
+    val viewSettings = GamesViewSettingsController()
     private var pendingInitialPlatformId: Long? = null
     private var pendingInitialSourceFilter: SourceFilter? = null
     private var pendingInitialTileFilters: LibraryLinkFilters? = null
@@ -494,9 +193,32 @@ class LibraryViewModel @Inject constructor(
     private var cachedPlatformDisplayNames: Map<Long, String> = emptyMap()
     internal var listDispatcher: CoroutineDispatcher = Dispatchers.Default
     private var cachedPlatformSystems: List<PlatformSystem> = emptyList()
-    private var platformStatsCache: Map<Long, PlatformShowcaseStats>? = null
     private var cachedMediaLibraries: List<MediaLibraryEntity> = emptyList()
     private var pendingSiblingFocus: PendingSiblingFocus? = null
+
+    private val presentation = LibraryPresentationPublisher(
+        context = context,
+        owner = this,
+        gameRepository = gameRepository,
+        mediaRepository = mediaRepository,
+        showcaseSource = showcaseSource,
+        systems = { cachedPlatformSystems }
+    )
+
+    private val gamesNavHost = object : GamesViewNavHost {
+        override var focus: GamesViewFocus
+            get() = _uiState.value.gamesFocus
+            set(value) {
+                _uiState.update { it.copy(gamesFocus = value, isTouchMode = false) }
+            }
+        override val jumpLabels: List<String> get() = _uiState.value.sectionLabels
+        override val currentJumpLabel: String get() = _uiState.value.currentSectionLabel
+        override val hasSwitcher: Boolean get() = true
+        override fun moveGames(direction: GamesViewDirection): Boolean = moveFocus(direction.toFocusMove())
+        override fun jumpTo(label: String) = jumpToSection(label)
+    }
+
+    val gamesNavigator = GamesViewNavigator(gamesNavHost)
 
     private val pendingCoverRepairs = mutableSetOf<Long>()
 
@@ -533,19 +255,9 @@ class LibraryViewModel @Inject constructor(
         observeGradientChanges()
         observeHiddenCount()
         observeFocusForCompanion()
+        observeFocusedDetails()
     }
 
-    /**
-     * Seeds the filter state from the configured library defaults.
-     *
-     * Runs once at construction rather than observing the preference, so a default change never
-     * yanks the filters out from under someone mid-browse. A caller that opened the library at a
-     * specific source (favorites, playable) has asked for something the default must not overwrite,
-     * and the two arrive on independent coroutines, so that request is tracked rather than raced.
-     *
-     * A configured default source or platform is itself a destination, so it skips the platform
-     * landing for the same reason an explicit caller does: the choice has already been made.
-     */
     private fun applyLibraryDefaults() {
         viewModelScope.launch {
             libraryDefaultPlatformMigration.run()
@@ -611,17 +323,6 @@ class LibraryViewModel @Inject constructor(
         }
     }
 
-    /**
-     * The media libraries the landing offers, or none at all while nobody is signed in.
-     *
-     * Sign-in is checked alongside the rows rather than relied on through them: the stored rows
-     * outlive a sign-out until the next sync reconciles them, and a landing that kept offering the
-     * previous account's libraries would open browses that answer empty.
-     *
-     * Nothing is synced from here. The library listing is filled by home's media delegate, which
-     * already asks for it once when the table is empty, and a second unprompted crawl would make
-     * opening the library cost a whole-server round trip.
-     */
     private fun observeMediaLibraries() {
         viewModelScope.launch {
             combine(
@@ -637,30 +338,21 @@ class LibraryViewModel @Inject constructor(
         }
     }
 
-    /**
-     * Rebuilds the landing cells from aggregate count queries rather than by sizing any list.
-     *
-     * Hiding a game changes what a platform contains without touching the platforms table, so this
-     * runs on the hidden-list flow as well as on the platform flow; otherwise a count would sit
-     * stale against the list it labels.
-     *
-     * Media libraries follow the platforms rather than sorting in among them. The two families are
-     * ordered by different things - platforms by the game library's own order, libraries by the
-     * media server's - so there is no shared key to interleave on, and a fixed tail is the one
-     * arrangement that puts them in the same place every time. Vertical focus wraps, so the tail is
-     * one press up from the first row however many platforms sit between.
-     */
     private suspend fun refreshPlatformCells() {
-        platformStatsCache = null
+        presentation.invalidateStats()
         val counts = gameRepository.countsByPlatform()
         val mediaCounts: Map<String, Int> = if (cachedMediaLibraries.isEmpty()) {
             emptyMap()
         } else {
             mediaRepository.countsByLibrary()
         }
-        val systemCounts = cachedPlatformSystems.map { system -> system.memberIds.sumOf { counts[it] ?: 0 } }
-        val cells = listOf(allGamesCell(systemCounts.sum())) +
-            cachedPlatformSystems.zip(systemCounts) { system, count -> system.platform.toLibraryCellUi(count) } +
+        val systems = cachedPlatformSystems
+        val systemCounts = systems.map { system -> system.memberIds.sumOf { counts[it] ?: 0 } }
+        val fans = landingFans(systems)
+        val cells = listOf(allGamesCell(systemCounts.sum(), fans.allGames)) +
+            systems.mapIndexed { index, system ->
+                system.platform.toLibraryCellUi(systemCounts[index], fans.bySystem.getOrNull(index).orEmpty())
+            } +
             cachedMediaLibraries.mapNotNull { library ->
                 mediaCounts[library.libraryId]?.let { library.toLibraryCellUi(it) }
             }
@@ -674,6 +366,23 @@ class LibraryViewModel @Inject constructor(
         }
     }
 
+    private class LandingFans(val allGames: List<String>, val bySystem: List<List<String>>)
+
+    private suspend fun landingFans(systems: List<PlatformSystem>): LandingFans = withContext(listDispatcher) {
+        val games = gameRepository.observeAllList().firstOrNull().orEmpty()
+        val limit = ComponentDefaults.LibraryLanding.fanCoverCount
+        LandingFans(
+            allGames = fanCoverPaths(games, limit),
+            bySystem = systems.map { system ->
+                val memberIds = system.memberIds.toSet()
+                fanCoverPaths(games.filter { it.platformId in memberIds }, limit)
+            }
+        )
+    }
+
+    private suspend fun fanCoverPaths(games: List<GameListItem>, limit: Int): List<String> =
+        landingFanGameIds(games, limit).mapNotNull { imageCacheManager.artFor(it)?.coverPath }
+
     private fun resetMenus() {
         _uiState.update {
             it.copy(
@@ -681,11 +390,13 @@ class LibraryViewModel @Inject constructor(
                 showQuickMenu = false,
                 showAddToCollectionModal = false,
                 showCreateCollectionDialog = false,
-                sectionRailFocusIndex = null
+                showSetSwitcher = false,
+                gamesFocus = GamesViewFocus()
             )
         }
         quickMenuOpenJob?.cancel()
         gameOptions.close()
+        viewSettings.close()
         siblingChoice.reset()
     }
 
@@ -786,14 +497,13 @@ class LibraryViewModel @Inject constructor(
     }
 
     @Volatile
-    private var sortPartition: com.nendo.argosy.data.model.SortPartition =
-        com.nendo.argosy.data.model.SortPartition.NONE
+    private var sortPartition: SortPartition = SortPartition.NONE
 
     private fun observeGridDensity() {
         viewModelScope.launch {
             preferencesRepository.userPreferences.collectLatest { prefs ->
                 gradientExtractionDelegate.updatePreferences(prefs.gradientPreset, prefs.boxArtBorderStyle)
-                val partition = com.nendo.argosy.data.model.SortPartition(
+                val partition = SortPartition(
                     installedFirst = prefs.sortInstalledFirst,
                     favoritesFirst = prefs.sortFavoritesFirst
                 )
@@ -808,6 +518,8 @@ class LibraryViewModel @Inject constructor(
                         libraryLayout = prefs.libraryLayout,
                         libraryListStyle = prefs.libraryListStyle,
                         boxArt3d = prefs.libraryBoxArt3d,
+                        showTitles = prefs.libraryShowTitles,
+                        showDetailsPane = prefs.libraryDetailsPane,
                         recentSearches = prefs.libraryRecentSearches,
                         isCustomGridHome = prefs.homeLayout.selected ==
                             com.nendo.argosy.domain.model.HomeLayoutKind.CUSTOM_GRID
@@ -821,10 +533,10 @@ class LibraryViewModel @Inject constructor(
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     private fun observeListDecorations() {
         preferencesRepository.userPreferences
-            .map { it.libraryLayout }
+            .map { it.libraryLayout == LibraryLayout.LIST || it.libraryDetailsPane }
             .distinctUntilChanged()
-            .flatMapLatest { layout ->
-                if (layout == LibraryLayout.LIST) {
+            .flatMapLatest { showsSaveState ->
+                if (showsSaveState) {
                     combine(
                         saveListStatusRepository.observeWorstByGame(),
                         socialRepository.friendsActivity
@@ -839,23 +551,46 @@ class LibraryViewModel @Inject constructor(
             .launchIn(viewModelScope)
     }
 
-    /**
-     * Tells the showcase screen which game this one has focused, so the other screen describes the
-     * cursor rather than sitting on whatever it was last left showing.
-     */
     private fun observeFocusForCompanion() {
         viewModelScope.launch {
             _uiState
                 .map { if (it.view == LibraryView.PLATFORM_GRID) null else it.focusedGame?.id }
                 .settlingNulls(COMPANION_EMPTY_FOCUS_SETTLE_MS)
-                .collectLatest { publishCompanionDetail(it) }
+                .collectLatest { presentation.publishGame(it, _uiState.value.friendsActivity) }
         }
 
         _uiState
-            .map { it.focusedPlatformCell }
+            .map { it.landingCursorCell }
             .distinctUntilChanged()
-            .onEach { cell -> publishPlatformShowcase(cell) }
+            .onEach { cell -> presentation.publishPlatformShowcase(cell) }
             .launchIn(viewModelScope)
+    }
+
+    private fun observeFocusedDetails() {
+        viewModelScope.launch {
+            _uiState
+                .map { state ->
+                    state.focusedGame?.id?.takeIf { state.view == LibraryView.GAMES && state.showDetailsPane }
+                }
+                .distinctUntilChanged()
+                .collectLatest { gameId ->
+                    if (gameId == null) {
+                        _uiState.update { it.copy(focusedDetails = null) }
+                        return@collectLatest
+                    }
+                    delay(DETAILS_SETTLE_MS)
+                    val entity = gameRepository.getById(gameId) ?: return@collectLatest
+                    val details = GamesViewDetails(
+                        gameId = gameId,
+                        description = entity.description,
+                        developer = entity.developer,
+                        players = entity.players,
+                        playCount = entity.playCount,
+                        sizeBytes = entity.fileSizeBytes
+                    )
+                    _uiState.update { it.copy(focusedDetails = details) }
+                }
+        }
     }
 
     private fun followSiblingPick(fromGameId: Long, shownGameId: Long) {
@@ -882,138 +617,24 @@ class LibraryViewModel @Inject constructor(
         return index
     }
 
-    private val LibraryUiState.focusedPlatformCell: LibraryCellUi?
+    private val LibraryUiState.landingCursorCell: LibraryCellUi?
         get() = if (view == LibraryView.PLATFORM_GRID) platformCells.getOrNull(platformGridFocusedIndex) else null
 
-    private suspend fun publishPlatformShowcase(cell: LibraryCellUi?) {
-        if (!isDescribing) return
-        val dsm = DualScreenManagerHolder.instance ?: return
-        val owner = platformShowcaseOwner
-        if (cell == null) {
-            dsm.releaseSlot(owner)
-            return
-        }
-        val showcase = when (val target = cell.target) {
-            LibraryCellTarget.AllGames -> gameShowcaseFor(
-                cell,
-                platformStats().values.reduceOrNull(::combineStats),
-                gameRepository.showcaseCovers(null, oneEntryPerGroup = true)
-            )
-            is LibraryCellTarget.Platform -> gameShowcaseFor(
-                cell,
-                systemStats(target.platformId),
-                gameRepository.showcaseCovers(target.platformId, oneEntryPerGroup = true)
-            )
-            is LibraryCellTarget.Media -> mediaShowcaseFor(
-                cell,
-                mediaRepository.libraryStats(target.libraryId),
-                mediaRepository.showcasePosterUrls(target.libraryId, SHOWCASE_COVER_LIMIT)
-            )
-        }
-        if (!isDescribing) return
-        dsm.presentSlot(owner, showcase)
-    }
-
-    private suspend fun platformStats(): Map<Long, PlatformShowcaseStats> =
-        platformStatsCache ?: gameRepository.statsByPlatform().also { platformStatsCache = it }
-
-    private suspend fun systemStats(platformId: Long): PlatformShowcaseStats? {
-        val memberIds = cachedPlatformSystems.firstOrNull { it.platform.id == platformId }?.memberIds
-            ?: listOf(platformId)
-        val stats = platformStats()
-        return memberIds.mapNotNull { stats[it] }.reduceOrNull(::combineStats)
-    }
-
-    private fun combineStats(a: PlatformShowcaseStats, b: PlatformShowcaseStats) = a.copy(
-        gameCount = a.gameCount + b.gameCount,
-        installedCount = a.installedCount + b.installedCount,
-        achievementsEarned = a.achievementsEarned + b.achievementsEarned,
-        achievementsTotal = a.achievementsTotal + b.achievementsTotal,
-        playTimeMinutes = a.playTimeMinutes + b.playTimeMinutes,
-        earliestYear = listOfNotNull(a.earliestYear, b.earliestYear).minOrNull(),
-        latestYear = listOfNotNull(a.latestYear, b.latestYear).maxOrNull()
-    )
-
-    private fun gameShowcaseFor(
-        cell: LibraryCellUi,
-        stats: PlatformShowcaseStats?,
-        covers: List<String>
-    ) = com.nendo.argosy.ui.common.gameShowcase(
-        context = context,
-        name = if (cell.isAllGames) {
-            context.getString(R.string.library_showcase_all_games)
-        } else {
-            cell.name
-        },
-        coverPaths = covers,
-        stats = stats,
-        fallbackCount = cell.itemCount
-    )
-
-    private fun mediaShowcaseFor(
-        cell: LibraryCellUi,
-        stats: MediaLibraryStats?,
-        posters: List<String>
-    ) = PresentationSlot.PlatformShowcase(
-        name = cell.name,
-        yearSpan = com.nendo.argosy.ui.common.showcaseYearSpan(stats?.earliestYear, stats?.latestYear),
-        coverPaths = posters,
-        facts = buildList {
-            val countLabel = when (cell.mediaKind) {
-                MediaCellKind.MOVIES -> R.string.library_showcase_fact_movies
-                MediaCellKind.SHOWS, null -> R.string.library_showcase_fact_shows
-            }
-            add(fact(countLabel, (stats?.itemCount ?: cell.itemCount).toString()))
-            stats ?: return@buildList
-            if (stats.downloadedCount > 0) {
-                add(fact(R.string.library_showcase_fact_downloaded, stats.downloadedCount.toString()))
-            }
-            add(fact(R.string.library_showcase_fact_watched, stats.watchedCount.toString()))
-        }
-    )
-
-    private fun fact(@StringRes label: Int, value: String) =
-        CompanionFact(context.getString(label), value)
-
     /**
-     * Re-states the focused game to the showcase, for a return from somewhere that replaced it.
-     *
-     * The observer above only speaks when the focus changes, and coming back from a detail screen
-     * changes nothing: without this the showcase keeps whatever the detail screen left there until
-     * the viewer happens to move.
+     * Re-states the focused game or landing cell to the presentation screen, for a return from a
+     * screen that replaced it.
      */
     fun republishCompanionDetail() {
-        isDescribing = true
+        presentation.start()
         val state = _uiState.value
         if (state.view == LibraryView.PLATFORM_GRID) {
-            viewModelScope.launch { publishPlatformShowcase(state.focusedPlatformCell) }
+            viewModelScope.launch { presentation.publishPlatformShowcase(state.landingCursorCell) }
         } else {
-            viewModelScope.launch { publishCompanionDetail(state.focusedGame?.id) }
+            viewModelScope.launch { presentation.publishGame(state.focusedGame?.id, state.friendsActivity) }
         }
     }
 
-    private suspend fun publishCompanionDetail(gameId: Long?) {
-        if (!isDescribing) return
-        val dsm = DualScreenManagerHolder.instance ?: return
-        val friends = _uiState.value.friendsActivity
-        val detail = gameId?.let { showcaseSource.gameDetail(it, friends) }
-        if (!isDescribing) return
-        dsm.setCompanionDetail(companionOwner, detail)
-        if (gameId != null && showcaseSource.backfillLogo(gameId)) {
-            val withLogo = showcaseSource.gameDetail(gameId, friends)
-            if (isDescribing) dsm.setCompanionDetail(companionOwner, withLogo)
-        }
-    }
-
-    /**
-     * Stops describing this screen once it is no longer the one being driven.
-     */
-    fun clearCompanionDetail() {
-        isDescribing = false
-        val dsm = DualScreenManagerHolder.instance ?: return
-        dsm.setCompanionDetail(companionOwner, null)
-        dsm.releaseSlot(platformShowcaseOwner)
-    }
+    fun clearCompanionDetail() = presentation.stop()
 
     private fun extractGradientsForVisibleGames(focusedIndex: Int) {
         val games = _uiState.value.games
@@ -1026,7 +647,6 @@ class LibraryViewModel @Inject constructor(
 
     private fun loadPlatforms() {
         viewModelScope.launch {
-            Log.d(TAG, "loadPlatforms: starting observation")
             platformRepository.observePlatformSystemsWithGames().collect { systems ->
                 Log.d(TAG, "loadPlatforms: received ${systems.size} platforms")
                 cachedPlatformDisplayNames = systems.flatMap { system ->
@@ -1068,22 +688,15 @@ class LibraryViewModel @Inject constructor(
                     )
                 }
 
-                if (pendingPlatformIndex != null) {
-                    Log.d(TAG, "loadPlatforms: applied pending platform $pendingInitialPlatformId at index $pendingPlatformIndex")
-                    pendingInitialPlatformId = null
-                }
+                if (pendingPlatformIndex != null) pendingInitialPlatformId = null
 
                 pendingInitialSourceFilter?.let { sourceFilter ->
-                    Log.d(TAG, "loadPlatforms: applying pending source filter $sourceFilter")
                     _uiState.update { it.copy(activeFilters = it.activeFilters.copy(source = sourceFilter)) }
                     pendingInitialSourceFilter = null
                 }
 
                 pendingInitialTileFilters?.let { tileFilters ->
-                    if (applyTileFilters(tileFilters)) {
-                        Log.d(TAG, "loadPlatforms: applied pending tile filters $tileFilters")
-                        pendingInitialTileFilters = null
-                    }
+                    if (applyTileFilters(tileFilters)) pendingInitialTileFilters = null
                 }
 
                 refreshPlatformCells()
@@ -1114,8 +727,6 @@ class LibraryViewModel @Inject constructor(
 
             val series = collectionRepository.getNamesWithGamesByType(CollectionType.SERIES)
 
-            Log.d(TAG, "loadFilterOptions: genres=${genres.size}, regions=${regions.size}, series=${series.size}")
-
             _uiState.update { state ->
                 state.copy(
                     filterOptions = state.filterOptions.copy(
@@ -1132,7 +743,6 @@ class LibraryViewModel @Inject constructor(
         val state = _uiState.value
         val platformIndex = state.currentPlatformIndex
         val filters = state.activeFilters
-        Log.d(TAG, "loadGames: platformIndex=$platformIndex, filters=$filters")
 
         gamesJob?.cancel()
         gamesJob = viewModelScope.launch {
@@ -1169,7 +779,7 @@ class LibraryViewModel @Inject constructor(
             source
                 .catch { e ->
                     Log.e(TAG, "Error loading games, retrying: ${e.message}")
-                    kotlinx.coroutines.delay(100)
+                    delay(100)
                     emitAll(source)
                 }
                 .heldWhile(launchProgressTracker.launchLive)
@@ -1181,7 +791,6 @@ class LibraryViewModel @Inject constructor(
                     val sectionLabels = listing.sectionLabels
                     val gamesList = listing.games
 
-                    Log.d(TAG, "loadGames: ${games.size} total, ${gamesList.size} after filters, ${listing.sections.size} sections")
                     val siblingFocusIndex = settleSiblingFocus(gamesList.map { it.id })
                     _uiState.update { uiState ->
                         val shouldResetFocus = uiState.games.isEmpty()
@@ -1194,9 +803,7 @@ class LibraryViewModel @Inject constructor(
                             gridItems = listing.gridItems,
                             sectionLabels = sectionLabels,
                             currentSectionLabel = currentSectionLabel,
-                            sectionRailFocusIndex = uiState.sectionRailFocusIndex
-                                ?.takeIf { sectionLabels.size >= MIN_SECTION_RAIL_LABELS }
-                                ?.coerceAtMost(sectionLabels.lastIndex),
+                            gamesFocus = uiState.gamesFocus.settledOn(sectionLabels),
                             sectionJumpTrigger = if (siblingFocusIndex != null) {
                                 uiState.sectionJumpTrigger + 1
                             } else {
@@ -1207,6 +814,12 @@ class LibraryViewModel @Inject constructor(
                     extractGradientsForVisibleGames(_uiState.value.focusedIndex)
                 }
         }
+    }
+
+    private fun GamesViewFocus.settledOn(labels: List<String>): GamesViewFocus = when {
+        region != GamesViewRegion.JUMP_LIST -> this
+        labels.size < GAMES_VIEW_MIN_JUMP_LABELS -> GamesViewFocus()
+        else -> copy(jumpIndex = jumpIndex.coerceIn(0, labels.lastIndex))
     }
 
     private fun updateCurrentSectionFromFocus() {
@@ -1233,17 +846,6 @@ class LibraryViewModel @Inject constructor(
         return ""
     }
 
-    private var sectionOverlayJob: Job? = null
-
-    private fun showSectionOverlay(label: String) {
-        sectionOverlayJob?.cancel()
-        _uiState.update { it.copy(showSectionOverlay = true, overlaySectionLabel = label) }
-        sectionOverlayJob = viewModelScope.launch {
-            kotlinx.coroutines.delay(600)
-            _uiState.update { it.copy(showSectionOverlay = false) }
-        }
-    }
-
     val quickNavigationEnabled: StateFlow<Boolean> get() = quickNavigation.enabled
 
     fun jumpToAdjacentSection(direction: Int) {
@@ -1255,7 +857,11 @@ class LibraryViewModel @Inject constructor(
         jumpToSection(labels[target])
     }
 
-    fun jumpToSection(sectionLabel: String, showOverlay: Boolean = true) {
+    /**
+     * Moves the cursor to the first game of [sectionLabel]. The focus region stays where it is,
+     * so a step along the jump list keeps focus on the list.
+     */
+    fun jumpToSection(sectionLabel: String) {
         resetStickyColumn()
         val state = _uiState.value
         val headerIndex = state.gridItems.indexOfFirst {
@@ -1266,73 +872,30 @@ class LibraryViewModel @Inject constructor(
         } else {
             null
         }
-
-        if (firstGameInSection == null) {
-            val targetGame = state.gridItems
-                .asSequence()
-                .withIndex()
-                .filter { (_, item) -> item is LibraryGridItem.Game }
-                .firstOrNull { (index, _) ->
-                    findSectionLabelForGridItem(state.gridItems, index) == sectionLabel
-                }
-                ?.value as? LibraryGridItem.Game
-            if (targetGame != null) {
-                _uiState.update {
-                    it.copy(
-                        focusedIndex = targetGame.gameIndex,
-                        currentSectionLabel = sectionLabel,
-                        isTouchMode = false,
-                        sectionRailFocusIndex = null,
-                        sectionJumpTrigger = it.sectionJumpTrigger + 1
-                    )
-                }
-                extractGradientsForVisibleGames(targetGame.gameIndex)
-                if (showOverlay) showSectionOverlay(sectionLabel)
+        val target = firstGameInSection ?: state.gridItems
+            .asSequence()
+            .withIndex()
+            .filter { (_, item) -> item is LibraryGridItem.Game }
+            .firstOrNull { (index, _) ->
+                findSectionLabelForGridItem(state.gridItems, index) == sectionLabel
             }
-            return
-        }
+            ?.value as? LibraryGridItem.Game
+            ?: return
 
         _uiState.update {
             it.copy(
-                focusedIndex = firstGameInSection.gameIndex,
+                focusedIndex = target.gameIndex,
                 currentSectionLabel = sectionLabel,
                 isTouchMode = false,
-                sectionRailFocusIndex = null,
                 sectionJumpTrigger = it.sectionJumpTrigger + 1
             )
         }
-        extractGradientsForVisibleGames(firstGameInSection.gameIndex)
-        if (showOverlay) showSectionOverlay(sectionLabel)
+        extractGradientsForVisibleGames(target.gameIndex)
     }
 
-    /**
-     * Moves gamepad focus off the games onto the A-Z rail, at the letter of the section the cursor
-     * is in. Returns false when the rail is not shown.
-     */
-    fun enterSectionRail(): Boolean {
-        val state = _uiState.value
-        if (!state.showSectionSidebar) return false
-        val index = state.sectionLabels.indexOf(state.currentSectionLabel).coerceAtLeast(0)
-        _uiState.update { it.copy(sectionRailFocusIndex = index, isTouchMode = false) }
-        return true
-    }
-
-    fun moveSectionRailFocus(delta: Int) {
-        _uiState.update { state ->
-            val index = state.sectionRailFocusIndex ?: return@update state
-            if (state.sectionLabels.isEmpty()) return@update state.copy(sectionRailFocusIndex = null)
-            state.copy(sectionRailFocusIndex = (index + delta).mod(state.sectionLabels.size))
-        }
-    }
-
-    fun confirmSectionRail() {
-        val label = _uiState.value.sectionRailFocusedLabel
-        exitSectionRail()
-        label?.let { jumpToSection(it) }
-    }
-
-    fun exitSectionRail() {
-        _uiState.update { it.copy(sectionRailFocusIndex = null) }
+    fun tapJumpLabel(sectionLabel: String) {
+        jumpToSection(sectionLabel)
+        gamesNavigator.focusGames()
     }
 
     fun gameIndexToGridIndex(gameIndex: Int): Int {
@@ -1344,7 +907,6 @@ class LibraryViewModel @Inject constructor(
     }
 
     fun nextPlatform() {
-        Log.d(TAG, "nextPlatform called, currentIndex=${_uiState.value.currentPlatformIndex}")
         val state = _uiState.value
         if (state.platforms.isEmpty()) return
 
@@ -1353,17 +915,10 @@ class LibraryViewModel @Inject constructor(
             state.currentPlatformIndex >= state.platforms.size - 1 -> -1
             else -> state.currentPlatformIndex + 1
         }
-
-        Log.d(TAG, "nextPlatform: changing to index $nextIndex")
-        resetStickyColumn()
-        _uiState.update {
-            it.copy(currentPlatformIndex = nextIndex, focusedIndex = 0, sectionRailFocusIndex = null)
-        }
-        loadGames()
+        showSet(nextIndex)
     }
 
     fun previousPlatform() {
-        Log.d(TAG, "previousPlatform called, currentIndex=${_uiState.value.currentPlatformIndex}")
         val state = _uiState.value
         if (state.platforms.isEmpty()) return
 
@@ -1372,13 +927,80 @@ class LibraryViewModel @Inject constructor(
             state.currentPlatformIndex == 0 -> -1
             else -> state.currentPlatformIndex - 1
         }
+        showSet(prevIndex)
+    }
 
-        Log.d(TAG, "previousPlatform: changing to index $prevIndex")
+    private fun showSet(platformIndex: Int) {
         resetStickyColumn()
         _uiState.update {
-            it.copy(currentPlatformIndex = prevIndex, focusedIndex = 0, sectionRailFocusIndex = null)
+            it.copy(
+                currentPlatformIndex = platformIndex,
+                focusedIndex = 0,
+                gamesFocus = it.gamesFocus.takeIf { focus -> focus.region == GamesViewRegion.SWITCHER }
+                    ?: GamesViewFocus()
+            )
         }
         loadGames()
+    }
+
+    fun openSetSwitcher() {
+        if (_uiState.value.platforms.isEmpty()) return
+        _uiState.update {
+            it.copy(showSetSwitcher = true, setSwitcherFocusIndex = it.currentPlatformIndex + 1)
+        }
+        soundManager.play(SoundType.OPEN_MODAL)
+    }
+
+    fun closeSetSwitcher() {
+        if (!_uiState.value.showSetSwitcher) return
+        _uiState.update { it.copy(showSetSwitcher = false) }
+        soundManager.play(SoundType.CLOSE_MODAL)
+    }
+
+    fun moveSetSwitcherFocus(delta: Int) {
+        _uiState.update { state ->
+            state.copy(setSwitcherFocusIndex = (state.setSwitcherFocusIndex + delta).mod(state.platforms.size + 1))
+        }
+    }
+
+    /**
+     * Shows the set at [switcherIndex] of the switcher list, where 0 is All Games and the
+     * platforms follow in order.
+     */
+    fun selectSet(switcherIndex: Int) {
+        val state = _uiState.value
+        if (switcherIndex !in 0..state.platforms.size) return
+        _uiState.update { it.copy(showSetSwitcher = false) }
+        if (switcherIndex - 1 != state.currentPlatformIndex) showSet(switcherIndex - 1)
+    }
+
+    fun openViewSettings() {
+        viewSettings.open()
+        soundManager.play(SoundType.OPEN_MODAL)
+    }
+
+    fun closeViewSettings() {
+        if (!viewSettings.isOpen) return
+        viewSettings.close()
+        soundManager.play(SoundType.CLOSE_MODAL)
+    }
+
+    fun applyViewSettings(settings: GamesViewSettings) {
+        val current = _uiState.value.viewSettings
+        viewModelScope.launch {
+            if (settings.layout != current.layout) {
+                preferencesRepository.setLibraryLayout(if (settings.isList) LibraryLayout.LIST else LibraryLayout.GRID)
+            }
+            if (settings.density != current.density) {
+                preferencesRepository.setGridDensity(settings.density.toGridDensity())
+            }
+            if (settings.showTitles != current.showTitles) {
+                preferencesRepository.setLibraryShowTitles(settings.showTitles)
+            }
+            if (settings.showPane != current.showPane) {
+                preferencesRepository.setLibraryDetailsPane(settings.showPane)
+            }
+        }
     }
 
     fun syncCurrentPlatform() {
@@ -1405,25 +1027,19 @@ class LibraryViewModel @Inject constructor(
         _uiState.update { it.copy(view = LibraryView.GAMES, canReturnToPlatformGrid = false) }
         val state = _uiState.value
         if (state.platforms.isEmpty()) {
-            Log.d(TAG, "setInitialPlatform: platforms not loaded yet, storing pending platformId=$platformId")
             pendingInitialPlatformId = platformId
             return
         }
         val index = platformIndexOf(platformId)
         if (index >= 0 && index != state.currentPlatformIndex) {
-            Log.d(TAG, "setInitialPlatform: setting platform to $platformId (index $index)")
             _uiState.update { it.copy(currentPlatformIndex = index) }
             loadGames()
         }
     }
 
     /**
-     * Opens the library on a home tile's stored filters.
-     *
-     * Platforms arrive as ids and are held as display names, so this waits for the platform list
-     * when it has not loaded yet. The cursor is left off any single platform: the filter carries
-     * the narrowing whether it names one platform or several, and pinning the header as well would
-     * put the same restriction in two places.
+     * Opens the library on a home tile's stored filters. Waits for the platform list when it has
+     * not loaded yet, and leaves the set on All Games: the filter carries the narrowing.
      */
     fun setInitialTileFilters(filters: LibraryLinkFilters) {
         explicitDestinationRequested = true
@@ -1431,7 +1047,6 @@ class LibraryViewModel @Inject constructor(
         explicitSourceRequested = true
         _uiState.update { it.copy(view = LibraryView.GAMES, canReturnToPlatformGrid = false) }
         if (!applyTileFilters(filters)) {
-            Log.d(TAG, "setInitialTileFilters: platforms not loaded yet, storing pending $filters")
             pendingInitialTileFilters = filters
             return
         }
@@ -1465,30 +1080,25 @@ class LibraryViewModel @Inject constructor(
         _uiState.update { it.copy(view = LibraryView.GAMES, canReturnToPlatformGrid = false) }
         val state = _uiState.value
         if (state.platforms.isEmpty()) {
-            Log.d(TAG, "setInitialSourceFilter: platforms not loaded yet, storing pending source=$source")
             pendingInitialSourceFilter = source
             return
         }
         if (state.activeFilters.source != source) {
-            Log.d(TAG, "setInitialSourceFilter: setting source to $source")
             _uiState.update { it.copy(activeFilters = it.activeFilters.copy(source = source)) }
             loadGames()
         }
     }
 
     /**
-     * Moves the cursor on the platform landing, wrapping top to bottom.
-     *
-     * LEFT from the first column deliberately reports no move: the app treats an unhandled LEFT as
-     * "open the drawer", which is how every other grid in the launcher stays reachable from a
-     * controller, so wrapping horizontally here would strand the drawer.
+     * Moves the cursor on the platform landing, wrapping top to bottom. Left from the first
+     * column reports no move, which the app reads as "open the drawer".
      */
     fun movePlatformGridFocus(direction: FocusMove): Boolean {
         val state = _uiState.value
         val total = state.platformCells.size
         if (total == 0) return false
 
-        val cols = state.platformGridColumns.coerceAtLeast(1)
+        val cols = state.platformGridColumns
         val current = state.platformGridFocusedIndex
         val column = current % cols
 
@@ -1531,7 +1141,7 @@ class LibraryViewModel @Inject constructor(
 
     fun moveHeldPlatformCell(direction: FocusMove): Boolean {
         val state = _uiState.value
-        val cols = state.platformGridColumns.coerceAtLeast(1)
+        val cols = state.platformGridColumns
         val delta = when (direction) {
             FocusMove.LEFT -> -1
             FocusMove.RIGHT -> 1
@@ -1592,11 +1202,9 @@ class LibraryViewModel @Inject constructor(
     )
 
     /**
-     * Opens whatever the cell under [index] stands for.
-     *
-     * A platform or All Games swaps this screen over to its games. A media library is a destination
-     * of its own screen, so it leaves rather than filtering: the cursor is parked on the cell first
-     * so that coming back lands on the library that was opened, not on the top of the grid.
+     * Opens what the landing cell under [index] stands for. A platform or All Games swaps this
+     * screen to its games; a media library leaves for its own screen with the cursor parked on
+     * the cell.
      */
     fun openLandingCell(index: Int, onMediaLibrarySelect: (String) -> Unit) {
         val state = _uiState.value
@@ -1622,18 +1230,14 @@ class LibraryViewModel @Inject constructor(
                 platformGridFocusedIndex = index,
                 currentPlatformIndex = platformIndex,
                 focusedIndex = 0,
-                sectionRailFocusIndex = null
+                gamesFocus = GamesViewFocus()
             )
         }
         loadGames()
     }
 
-    /**
-     * Returns to the landing. Counts are rebuilt on the way back because a game can have been hidden,
-     * downloaded or deleted while the list was open.
-     */
     fun returnToPlatformGrid() {
-        _uiState.update { it.copy(view = LibraryView.PLATFORM_GRID, sectionRailFocusIndex = null) }
+        _uiState.update { it.copy(view = LibraryView.PLATFORM_GRID, gamesFocus = GamesViewFocus()) }
         viewModelScope.launch { refreshPlatformCells() }
     }
 
@@ -1641,14 +1245,17 @@ class LibraryViewModel @Inject constructor(
 
     fun resetStickyColumn() { gridNav.resetStickyColumn() }
 
-    /**
-     * Geometry of the currently laid-out covers, pushed by the masonry grid. When
-     * present, D-pad navigation is resolved spatially (the masonry layout does not
-     * follow the reading-order rows the [GridFocusNavigator] assumes).
-     */
-    @Volatile private var masonryCells: List<FocusCellBounds> = emptyList()
+    @Volatile private var masonryCells: List<GamesViewCellBounds> = emptyList()
 
-    fun setMasonryCells(cells: List<FocusCellBounds>) { masonryCells = cells }
+    fun setMasonryCells(cells: List<GamesViewCellBounds>) { masonryCells = cells }
+
+    fun updateGridColumns(columns: Int) {
+        if (_uiState.value.gridColumns != columns) _uiState.update { it.copy(gridColumns = columns) }
+    }
+
+    fun updateLandingColumns(columns: Int) {
+        if (_uiState.value.landingColumns != columns) _uiState.update { it.copy(landingColumns = columns) }
+    }
 
     fun moveFocus(direction: FocusMove): Boolean {
         val state = _uiState.value
@@ -1677,13 +1284,6 @@ class LibraryViewModel @Inject constructor(
         return true
     }
 
-    /**
-     * Resolves a D-pad move using the real on-screen positions of the masonry
-     * covers: pick the nearest cell in the pressed direction, preferring cells
-     * that overlap the current one on the perpendicular axis (same row / column).
-     * Falls back to a reading-order row jump for vertical moves onto covers that
-     * are not laid out yet (just off-screen).
-     */
     private fun navigateMasonry(
         direction: GridDirection,
         currentIndex: Int,
@@ -1694,10 +1294,10 @@ class LibraryViewModel @Inject constructor(
         val cur = cells.find { it.gameIndex == currentIndex } ?: return null
         val cx = (cur.left + cur.right) / 2f
         val cy = (cur.top + cur.bottom) / 2f
-        fun cxOf(c: FocusCellBounds) = (c.left + c.right) / 2f
-        fun cyOf(c: FocusCellBounds) = (c.top + c.bottom) / 2f
-        fun vOverlap(c: FocusCellBounds) = c.top < cur.bottom && c.bottom > cur.top
-        fun hOverlap(c: FocusCellBounds) = c.left < cur.right && c.right > cur.left
+        fun cxOf(c: GamesViewCellBounds) = (c.left + c.right) / 2f
+        fun cyOf(c: GamesViewCellBounds) = (c.top + c.bottom) / 2f
+        fun vOverlap(c: GamesViewCellBounds) = c.top < cur.bottom && c.bottom > cur.top
+        fun hOverlap(c: GamesViewCellBounds) = c.left < cur.right && c.right > cur.left
         val others = cells.filter { it.gameIndex != currentIndex }
 
         val pick = when (direction) {
@@ -1706,7 +1306,7 @@ class LibraryViewModel @Inject constructor(
                     if (direction == GridDirection.LEFT) cxOf(it) < cx - 1f else cxOf(it) > cx + 1f
                 }
                 inDir.minWithOrNull(
-                    compareByDescending<FocusCellBounds> { vOverlap(it) }
+                    compareByDescending<GamesViewCellBounds> { vOverlap(it) }
                         .thenBy { kotlin.math.abs(cxOf(it) - cx) }
                         .thenBy { kotlin.math.abs(cyOf(it) - cy) }
                 )
@@ -1716,7 +1316,7 @@ class LibraryViewModel @Inject constructor(
                     if (direction == GridDirection.UP) cyOf(it) < cy - 1f else cyOf(it) > cy + 1f
                 }
                 inDir.minWithOrNull(
-                    compareByDescending<FocusCellBounds> { hOverlap(it) }
+                    compareByDescending<GamesViewCellBounds> { hOverlap(it) }
                         .thenBy { kotlin.math.abs(cyOf(it) - cy) }
                         .thenBy { kotlin.math.abs(cxOf(it) - cx) }
                 )
@@ -1731,11 +1331,6 @@ class LibraryViewModel @Inject constructor(
         }
     }
 
-    fun setFilter(filter: LibraryFilter) {
-        _uiState.update { it.copy(currentFilter = filter) }
-        loadGames()
-    }
-
     fun toggleFilterMenu() {
         val wasShowing = _uiState.value.showFilterMenu
         _uiState.update { state ->
@@ -1744,31 +1339,68 @@ class LibraryViewModel @Inject constructor(
             state.copy(
                 showFilterMenu = newShowFilter,
                 filterCategoryIndex = panel.categoryIndex,
-                filterOptionIndex = panel.optionIndex
+                filterOptionIndex = panel.optionIndex,
+                filterInOptions = panel.inOptions
             )
         }
-        if (!wasShowing) {
-            soundManager.play(SoundType.OPEN_MODAL)
-        } else {
-            soundManager.play(SoundType.CLOSE_MODAL)
+        soundManager.play(if (wasShowing) SoundType.CLOSE_MODAL else SoundType.OPEN_MODAL)
+    }
+
+    fun closeFilterMenu() {
+        if (!_uiState.value.showFilterMenu) return
+        rememberSearchQuery()
+        toggleFilterMenu()
+    }
+
+    private fun rememberSearchQuery() {
+        val state = _uiState.value
+        if (state.currentFilterCategory == FilterCategory.SEARCH && state.activeFilters.searchQuery.isNotEmpty()) {
+            applySearchQuery(state.activeFilters.searchQuery)
         }
     }
 
-    private fun updateFilterPanel(transform: (FilterPanelState) -> FilterPanelState) {
-        _uiState.update { state ->
-            val panel = transform(state.filterPanel)
-            state.copy(filterCategoryIndex = panel.categoryIndex, filterOptionIndex = panel.optionIndex)
+    private fun applyFilterPanel(panel: FilterPanelState) {
+        _uiState.update {
+            it.copy(
+                filterCategoryIndex = panel.categoryIndex,
+                filterOptionIndex = panel.optionIndex,
+                filterInOptions = panel.inOptions
+            )
         }
     }
 
-    fun moveFilterCategoryFocus(delta: Int) = updateFilterPanel { it.movedCategory(delta) }
+    /**
+     * Routes one press to the open filter drawer. False when the press moved nothing.
+     */
+    fun pressFilterPanel(press: FilterPanelPress): Boolean {
+        val panel = _uiState.value.filterPanel
+        return when (val outcome = panel.pressed(press)) {
+            is FilterPanelOutcome.Moved -> {
+                if (panel.inOptions && !outcome.panel.inOptions) rememberSearchQuery()
+                applyFilterPanel(outcome.panel)
+                outcome.panel != panel
+            }
+            FilterPanelOutcome.Confirm -> {
+                confirmFilterSelection()
+                true
+            }
+            FilterPanelOutcome.Close -> {
+                closeFilterMenu()
+                true
+            }
+        }
+    }
 
-    fun setFilterCategory(category: FilterCategory) = updateFilterPanel { it.withCategory(category) }
+    fun setFilterCategory(category: FilterCategory) =
+        applyFilterPanel(_uiState.value.filterPanel.withCategory(category).copy(inOptions = false))
 
-    fun moveFilterOptionFocus(delta: Int) = updateFilterPanel { it.movedOption(delta) }
+    fun selectFilterOption(stopIndex: Int) {
+        applyFilterPanel(_uiState.value.filterPanel.copy(optionIndex = stopIndex, inOptions = true))
+        confirmFilterSelection()
+    }
 
     fun openFilterSearchKeyboard() {
-        _uiState.update { it.copy(filterOptionIndex = 0) }
+        _uiState.update { it.copy(filterOptionIndex = 0, filterInOptions = true) }
         viewModelScope.launch { _events.emit(LibraryEvent.OpenSearchKeyboard) }
     }
 
@@ -1790,7 +1422,7 @@ class LibraryViewModel @Inject constructor(
     }
 
     fun clearAllFilters() {
-        _uiState.update { it.copy(activeFilters = ActiveFilters(), filterOptionIndex = 0) }
+        _uiState.update { it.copy(activeFilters = ActiveFilters()) }
         loadGames()
     }
 
@@ -1808,11 +1440,6 @@ class LibraryViewModel @Inject constructor(
         loadGames()
     }
 
-    /**
-     * Puts a game on the curated home grid, in the first free cell of its last page - the same
-     * placement a finished download gets. The library has no page in view to aim at, so appending
-     * is the only placement it can honestly offer.
-     */
     fun addGameToHomeGrid(gameId: Long) {
         viewModelScope.launch {
             val config = preferencesRepository.userPreferences.first().homeLayout.customGrid
@@ -1843,6 +1470,7 @@ class LibraryViewModel @Inject constructor(
         if (quickMenuOpenJob?.isActive == true) return
         val focused = _uiState.value.focusedGame ?: return
         val gameId = focused.id
+        val confirmAction = preferencesRepository.gameConfirmAction
         val stream = focused
             .takeIf { it.isRommGame && !it.isDownloaded && !it.needsInstall }
             ?.let { game ->
@@ -1860,13 +1488,42 @@ class LibraryViewModel @Inject constructor(
                     quickMenuHasSiblingGroup = hasChoice,
                     quickMenuRunning = running,
                     quickMenuMoveTargets = moveTargets,
-                    quickMenuStream = stream
+                    quickMenuStream = stream,
+                    quickMenuConfirmAction = confirmAction
                 )
             }
             val context = libraryGameOptionsContext(opened, focused, serverState.value)
             gameOptions.open(gameOptionsOpeningFocus(buildGameOptions(context), context))
             soundManager.play(SoundType.OPEN_MODAL)
         }
+    }
+
+    /**
+     * Runs what [press] does to the focused game: Play or Details by the Confirm setting, or
+     * the Options menu.
+     */
+    fun pressGame(press: GamePress, onGameSelect: (Long) -> Unit): InputResult {
+        val game = _uiState.value.focusedGame ?: return InputResult.handled(SoundType.BOUNDARY)
+        when (gamePressAction(preferencesRepository.gameConfirmAction, press)) {
+            GamePressAction.PLAY -> startGame(game)
+            GamePressAction.DETAILS -> openDetails(game.id, onGameSelect)
+            GamePressAction.OPTIONS -> toggleQuickMenu()
+        }
+        return InputResult.HANDLED
+    }
+
+    private fun startGame(game: LibraryGameUi) {
+        when {
+            game.needsInstall -> installApk(game.id)
+            game.isDownloaded -> launchGame(game.id)
+            game.source == GameSource.STEAM -> linkSteamLauncher(game.id)
+            else -> downloadGame(game.id)
+        }
+    }
+
+    private fun openDetails(gameId: Long, onGameSelect: (Long) -> Unit) {
+        gameNavigationContext.setContext(_uiState.value.games.map { it.id })
+        onGameSelect(gameId)
     }
 
     fun requestCloseRunningGame() {
@@ -1891,12 +1548,7 @@ class LibraryViewModel @Inject constructor(
                 closeQuickMenu()
             }
             GameOptionId.RESUME, GameOptionId.PLAY, GameOptionId.DOWNLOAD -> {
-                when {
-                    game.needsInstall -> installApk(game.id)
-                    game.isDownloaded -> launchGame(game.id)
-                    game.source == com.nendo.argosy.data.model.GameSource.STEAM -> linkSteamLauncher(game.id)
-                    else -> downloadGame(game.id)
-                }
+                startGame(game)
                 closeQuickMenu()
             }
             GameOptionId.STREAM -> {
@@ -1909,8 +1561,7 @@ class LibraryViewModel @Inject constructor(
                 return InputResult.handled(sound)
             }
             GameOptionId.DETAILS -> {
-                gameNavigationContext.setContext(state.games.map { it.id })
-                onGameSelect(game.id)
+                openDetails(game.id, onGameSelect)
                 closeQuickMenu()
             }
             GameOptionId.ADD_TO_COLLECTION -> {
@@ -1951,6 +1602,14 @@ class LibraryViewModel @Inject constructor(
             GameOptionId.CLOSE_GAME -> {
                 requestCloseRunningGame()
                 closeQuickMenu()
+            }
+            GameOptionId.FILTER -> {
+                closeQuickMenu()
+                toggleFilterMenu()
+            }
+            GameOptionId.LIBRARY_SETTINGS -> {
+                closeQuickMenu()
+                openViewSettings()
             }
             else -> Unit
         }
@@ -2170,14 +1829,6 @@ class LibraryViewModel @Inject constructor(
         collectionModalDelegate.createAndAdd(viewModelScope, name)
     }
 
-    private suspend fun GameEntity.toUi(platformDisplayNames: Map<Long, String> = emptyMap()): LibraryGameUi =
-        toLibraryGameUi(
-            downloadStatus = downloadFileStatusRepository,
-            art = imageCacheManager.artFor(id),
-            platformDisplayName = platformDisplayNames[platformId],
-            gradientColors = gradientExtractionDelegate.getGradient(id)
-        )
-
     private suspend fun GameListItem.toUi(platformDisplayNames: Map<Long, String> = emptyMap()): LibraryGameUi =
         toLibraryGameUi(
             downloadStatus = downloadFileStatusRepository,
@@ -2187,30 +1838,11 @@ class LibraryViewModel @Inject constructor(
         )
 
     fun enterTouchMode() {
-        _uiState.update { it.copy(isTouchMode = true, hasSelectedGame = false, sectionRailFocusIndex = null) }
+        _uiState.update { it.copy(isTouchMode = true, hasSelectedGame = false, gamesFocus = GamesViewFocus()) }
     }
 
     fun exitTouchMode() {
         _uiState.update { it.copy(isTouchMode = false) }
-    }
-
-    fun updateScreenWidth(widthDp: Int) {
-        if (_uiState.value.screenWidthDp != widthDp) {
-            _uiState.update { it.copy(screenWidthDp = widthDp) }
-        }
-    }
-
-    fun clearSelection() {
-        _uiState.update { it.copy(hasSelectedGame = false) }
-    }
-
-    fun setFocusIndex(index: Int) {
-        val state = _uiState.value
-        if (index < 0 || index >= state.games.size) return
-        if (index == state.focusedIndex && state.hasSelectedGame) return
-        resetStickyColumn()
-        _uiState.update { it.copy(focusedIndex = index, hasSelectedGame = true) }
-        soundManager.play(SoundType.NAVIGATE)
     }
 
     fun handleItemTap(index: Int, onGameSelect: (Long) -> Unit) {
@@ -2224,16 +1856,14 @@ class LibraryViewModel @Inject constructor(
                     focusedIndex = index,
                     hasSelectedGame = true,
                     isTouchMode = true,
-                    sectionRailFocusIndex = null
+                    gamesFocus = GamesViewFocus()
                 )
             }
             soundManager.play(SoundType.NAVIGATE)
             return
         }
 
-        val game = state.games[index]
-        gameNavigationContext.setContext(state.games.map { it.id })
-        onGameSelect(game.id)
+        pressGame(GamePress.TOUCH_TAP, onGameSelect)
     }
 
     fun handleItemLongPress(index: Int) {
@@ -2244,7 +1874,7 @@ class LibraryViewModel @Inject constructor(
             resetStickyColumn()
             _uiState.update { it.copy(focusedIndex = index, hasSelectedGame = true, isTouchMode = true) }
         }
-        exitSectionRail()
+        gamesNavigator.focusGames()
         toggleQuickMenu()
     }
 
@@ -2254,263 +1884,19 @@ class LibraryViewModel @Inject constructor(
         onMediaLibrarySelect: (String) -> Unit,
         onNavigateToDefault: () -> Unit,
         onDrawerToggle: () -> Unit
-    ): InputHandler = object : InputHandler {
-        private val isLiftingPlatform: Boolean
-            get() = _uiState.value.let { it.isPlatformGrid && it.isReorderingPlatforms }
+    ): InputHandler = LibraryInputHandler(
+        viewModel = this,
+        isDefaultView = isDefaultView,
+        onGameSelect = onGameSelect,
+        onMediaLibrarySelect = onMediaLibrarySelect,
+        onNavigateToDefault = onNavigateToDefault,
+        onDrawerToggle = onDrawerToggle
+    )
+}
 
-        private fun moveHeld(direction: FocusMove): InputResult =
-            if (moveHeldPlatformCell(direction)) InputResult.HANDLED else InputResult.handled(SoundType.BOUNDARY)
-
-        override fun onUp(): InputResult {
-            val state = _uiState.value
-            return when {
-                isLiftingPlatform -> moveHeld(FocusMove.UP)
-                state.isPlatformGrid ->
-                    if (movePlatformGridFocus(FocusMove.UP)) InputResult.HANDLED else InputResult.UNHANDLED
-                state.showAddToCollectionModal -> { moveCollectionFocusUp(); InputResult.HANDLED }
-                state.showFilterMenu -> { moveFilterOptionFocus(-1); InputResult.HANDLED }
-                state.showQuickMenu -> InputResult.HANDLED
-                state.isSectionRailFocused -> { moveSectionRailFocus(-1); InputResult.HANDLED }
-                else -> if (moveFocus(FocusMove.UP)) InputResult.HANDLED else InputResult.UNHANDLED
-            }
-        }
-
-        override fun onDown(): InputResult {
-            val state = _uiState.value
-            return when {
-                isLiftingPlatform -> moveHeld(FocusMove.DOWN)
-                state.isPlatformGrid ->
-                    if (movePlatformGridFocus(FocusMove.DOWN)) InputResult.HANDLED else InputResult.UNHANDLED
-                state.showAddToCollectionModal -> { moveCollectionFocusDown(); InputResult.HANDLED }
-                state.showFilterMenu -> { moveFilterOptionFocus(1); InputResult.HANDLED }
-                state.showQuickMenu -> InputResult.HANDLED
-                state.isSectionRailFocused -> { moveSectionRailFocus(1); InputResult.HANDLED }
-                else -> if (moveFocus(FocusMove.DOWN)) InputResult.HANDLED else InputResult.UNHANDLED
-            }
-        }
-
-        override fun onLeft(): InputResult {
-            val state = _uiState.value
-            return when {
-                isLiftingPlatform -> moveHeld(FocusMove.LEFT)
-                state.isPlatformGrid ->
-                    if (movePlatformGridFocus(FocusMove.LEFT)) InputResult.HANDLED else InputResult.UNHANDLED
-                state.showAddToCollectionModal -> InputResult.HANDLED
-                state.showFilterMenu -> { moveFilterCategoryFocus(-1); InputResult.HANDLED }
-                state.showQuickMenu -> InputResult.HANDLED
-                state.isSectionRailFocused -> {
-                    confirmSectionRail()
-                    InputResult.handled(SoundType.SECTION_CHANGE)
-                }
-                else -> if (moveFocus(FocusMove.LEFT)) InputResult.HANDLED else InputResult.UNHANDLED
-            }
-        }
-
-        override fun onRight(): InputResult {
-            val state = _uiState.value
-            return when {
-                isLiftingPlatform -> moveHeld(FocusMove.RIGHT)
-                state.isPlatformGrid ->
-                    if (movePlatformGridFocus(FocusMove.RIGHT)) InputResult.HANDLED else InputResult.UNHANDLED
-                state.showAddToCollectionModal -> InputResult.HANDLED
-                state.showFilterMenu -> { moveFilterCategoryFocus(1); InputResult.HANDLED }
-                state.showQuickMenu -> InputResult.HANDLED
-                state.isSectionRailFocused -> InputResult.handled(SoundType.BOUNDARY)
-                moveFocus(FocusMove.RIGHT) || enterSectionRail() -> InputResult.HANDLED
-                else -> InputResult.UNHANDLED
-            }
-        }
-
-        override fun onConfirm(): InputResult {
-            val state = _uiState.value
-            return when {
-                isLiftingPlatform -> {
-                    dropPlatformCell()
-                    InputResult.handled(SoundType.SELECT)
-                }
-                state.isPlatformGrid -> {
-                    openLandingCell(state.platformGridFocusedIndex, onMediaLibrarySelect)
-                    InputResult.HANDLED
-                }
-                state.showAddToCollectionModal -> {
-                    confirmCollectionSelection()
-                    InputResult.HANDLED
-                }
-                state.showFilterMenu -> {
-                    confirmFilterSelection()
-                    InputResult.HANDLED
-                }
-                state.showQuickMenu -> InputResult.HANDLED
-                state.isSectionRailFocused -> {
-                    confirmSectionRail()
-                    InputResult.handled(SoundType.SECTION_CHANGE)
-                }
-                else -> {
-                    state.focusedGame?.let { game -> onGameSelect(game.id) }
-                    InputResult.HANDLED
-                }
-            }
-        }
-
-        override fun onBack(): InputResult {
-            val state = _uiState.value
-            return when {
-                isLiftingPlatform -> {
-                    cancelPlatformCellLift()
-                    InputResult.handled(SoundType.BACK)
-                }
-                state.showAddToCollectionModal -> {
-                    dismissAddToCollectionModal()
-                    InputResult.HANDLED
-                }
-                state.showFilterMenu -> {
-                    if (state.currentFilterCategory == FilterCategory.SEARCH &&
-                        state.activeFilters.searchQuery.isNotEmpty()) {
-                        applySearchQuery(state.activeFilters.searchQuery)
-                    }
-                    toggleFilterMenu()
-                    InputResult.HANDLED
-                }
-                state.showQuickMenu -> {
-                    toggleQuickMenu()
-                    InputResult.HANDLED
-                }
-                state.isSectionRailFocused -> {
-                    exitSectionRail()
-                    InputResult.HANDLED
-                }
-                state.canReturnToPlatformGrid && !state.isPlatformGrid -> {
-                    returnToPlatformGrid()
-                    InputResult.HANDLED
-                }
-                isDefaultView -> InputResult.UNHANDLED
-                else -> {
-                    onNavigateToDefault()
-                    InputResult.HANDLED
-                }
-            }
-        }
-
-        override fun onMenu(): InputResult {
-            if (isLiftingPlatform) return InputResult.HANDLED
-            if (_uiState.value.showAddToCollectionModal) return InputResult.HANDLED
-            if (_uiState.value.showQuickMenu) {
-                toggleQuickMenu()
-                return InputResult.UNHANDLED
-            }
-            if (_uiState.value.showFilterMenu) {
-                toggleFilterMenu()
-                return InputResult.HANDLED
-            }
-            onDrawerToggle()
-            return InputResult.HANDLED
-        }
-
-        override fun onSecondaryAction(): InputResult {
-            if (isLiftingPlatform) {
-                dropPlatformCell()
-                return InputResult.handled(SoundType.SELECT)
-            }
-            if (_uiState.value.isPlatformGrid) {
-                return if (liftPlatformCell()) InputResult.handled(SoundType.SELECT) else InputResult.HANDLED
-            }
-            if (_uiState.value.isSectionRailFocused) return InputResult.HANDLED
-            if (_uiState.value.showFilterMenu) return InputResult.HANDLED
-            val game = _uiState.value.focusedGame ?: return InputResult.UNHANDLED
-            if (_uiState.value.showAddToCollectionModal || _uiState.value.showQuickMenu) return InputResult.HANDLED
-            if (_uiState.value.activeFilters.source == SourceFilter.HIDDEN) {
-                unhideGame(game.id)
-            } else {
-                toggleFavorite(game.id)
-            }
-            return InputResult.HANDLED
-        }
-
-        override fun onContextMenu(): InputResult {
-            if (_uiState.value.isPlatformGrid) return InputResult.HANDLED
-            if (_uiState.value.showAddToCollectionModal) return InputResult.HANDLED
-            if (_uiState.value.showQuickMenu) return InputResult.HANDLED
-            if (_uiState.value.showFilterMenu) {
-                clearCurrentCategoryFilters()
-                return InputResult.HANDLED
-            }
-            if (_uiState.value.isSectionRailFocused) return InputResult.HANDLED
-            toggleFilterMenu()
-            return InputResult.HANDLED
-        }
-
-        override fun onSelect(): InputResult {
-            if (isLiftingPlatform) return InputResult.HANDLED
-            if (_uiState.value.showAddToCollectionModal) return InputResult.HANDLED
-            if (_uiState.value.showFilterMenu) return InputResult.HANDLED
-            if (com.nendo.argosy.ui.dualscreen.selectSwapsRoles()) return InputResult.UNHANDLED
-            if (_uiState.value.isPlatformGrid) return InputResult.HANDLED
-            if (_uiState.value.isSectionRailFocused) return InputResult.HANDLED
-            if (_uiState.value.focusedGame != null) {
-                toggleQuickMenu()
-            }
-            return InputResult.HANDLED
-        }
-
-        override fun onLongSelect(): InputResult =
-            if (_uiState.value.showAddToCollectionModal || isLiftingPlatform) InputResult.HANDLED
-            else InputResult.UNHANDLED
-
-        override fun onLongConfirm(): InputResult {
-            if (_uiState.value.isPlatformGrid) return InputResult.handled(SoundType.BOUNDARY)
-            if (_uiState.value.focusedGame == null) return InputResult.handled(SoundType.BOUNDARY)
-            if (_uiState.value.isSectionRailFocused) return InputResult.handled(SoundType.BOUNDARY)
-            toggleQuickMenu()
-            return InputResult.HANDLED
-        }
-
-        override fun onPrevSection(): InputResult = bumper(-1)
-
-        override fun onNextSection(): InputResult = bumper(1)
-
-        override fun onPrevTrigger(): InputResult = trigger(-1)
-
-        override fun onNextTrigger(): InputResult = trigger(1)
-
-        override fun onRightStickUp(): InputResult = sectionJump(-1)
-
-        override fun onRightStickDown(): InputResult = sectionJump(1)
-
-        private fun bumper(direction: Int): InputResult {
-            val state = _uiState.value
-            return when {
-                isLiftingPlatform -> InputResult.HANDLED
-                state.showFilterMenu -> { moveFilterOptionFocus(direction * FILTER_OPTION_PAGE); InputResult.HANDLED }
-                !quickNavigation.enabled.value -> switchPlatform(direction)
-                state.hasInternalFocus && !state.isOnPlatformLanding -> InputResult.HANDLED
-                else -> InputResult.UNHANDLED
-            }
-        }
-
-        private fun trigger(direction: Int): InputResult {
-            if (quickNavigation.enabled.value) return switchPlatform(direction)
-            return sectionJump(direction)
-        }
-
-        private fun sectionJump(direction: Int): InputResult {
-            val state = _uiState.value
-            if (state.hasInternalFocus || isLiftingPlatform) return InputResult.HANDLED
-            if (state.sectionLabels.isEmpty()) return InputResult.UNHANDLED
-            jumpToAdjacentSection(direction)
-            return InputResult.handled(SoundType.SECTION_CHANGE)
-        }
-
-        private fun switchPlatform(direction: Int): InputResult {
-            if (_uiState.value.hasInternalFocus) return InputResult.HANDLED
-            if (direction < 0) previousPlatform() else nextPlatform()
-            return InputResult.HANDLED
-        }
-    }
-
-    private val LibraryUiState.hasInternalFocus: Boolean
-        get() = isPlatformGrid || showAddToCollectionModal || showFilterMenu || showQuickMenu ||
-            isSectionRailFocused
-
-    private val LibraryUiState.isOnPlatformLanding: Boolean
-        get() = isPlatformGrid && !showAddToCollectionModal && !showFilterMenu && !showQuickMenu
+private fun GamesViewDirection.toFocusMove(): FocusMove = when (this) {
+    GamesViewDirection.UP -> FocusMove.UP
+    GamesViewDirection.DOWN -> FocusMove.DOWN
+    GamesViewDirection.LEFT -> FocusMove.LEFT
+    GamesViewDirection.RIGHT -> FocusMove.RIGHT
 }

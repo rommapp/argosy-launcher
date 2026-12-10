@@ -15,7 +15,8 @@ data class GameListDetails(
     val completion: CompletionProgress? = null,
     val playTimeMinutes: Int = 0,
     val timeToBeatMainSec: Int? = null,
-    val igdbId: Long? = null
+    val igdbId: Long? = null,
+    val lastPlayedEpochMilli: Long? = null
 )
 
 private fun firstGenre(genre: String?): String? =
@@ -33,7 +34,8 @@ val GameListItem.listDetails: GameListDetails
         completion = CompletionProgress.resolve(completion, playTimeMinutes, timeToBeatMainSec),
         playTimeMinutes = playTimeMinutes,
         timeToBeatMainSec = timeToBeatMainSec,
-        igdbId = igdbId
+        igdbId = igdbId,
+        lastPlayedEpochMilli = lastPlayed?.toEpochMilli()
     )
 
 val GameEntity.listDetails: GameListDetails
@@ -48,5 +50,6 @@ val GameEntity.listDetails: GameListDetails
         completion = CompletionProgress.resolve(completion, playTimeMinutes, timeToBeatMainSec),
         playTimeMinutes = playTimeMinutes,
         timeToBeatMainSec = timeToBeatMainSec,
-        igdbId = igdbId
+        igdbId = igdbId,
+        lastPlayedEpochMilli = lastPlayed?.toEpochMilli()
     )

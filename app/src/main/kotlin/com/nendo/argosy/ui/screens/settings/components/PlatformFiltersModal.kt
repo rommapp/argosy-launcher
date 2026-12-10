@@ -1,27 +1,24 @@
 package com.nendo.argosy.ui.screens.settings.components
 
-import com.nendo.argosy.ui.util.clickableNoFocus
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import com.nendo.argosy.ui.primitives.BusyIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -33,13 +30,9 @@ import com.nendo.argosy.ui.components.PlatformFilterHeader
 import com.nendo.argosy.ui.components.SwitchPreference
 import com.nendo.argosy.ui.components.platformFilterHints
 import com.nendo.argosy.ui.screens.settings.PlatformFilterItem
-import com.nendo.argosy.ui.input.ModalPresenceEffect
+import com.nendo.argosy.ui.primitives.Overlay
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.components.Scrim
-import com.nendo.argosy.ui.components.materialScrim
-import com.nendo.argosy.ui.components.surfaceMaterial
-import com.nendo.argosy.ui.theme.SurfaceRole
 import com.nendo.argosy.util.PlatformFilterLogic
 
 @Composable
@@ -65,24 +58,12 @@ fun PlatformFiltersModal(
     onDismiss: () -> Unit
 ) {
     val listState = rememberLazyListState()
-    ModalPresenceEffect()
-    val overlayColor = materialScrim()
-
     FocusedScroll(listState = listState, focusedIndex = focusIndex)
 
-    Scrim(
-        color = overlayColor,
-        modifier = Modifier
-            .fillMaxSize()
-            .clickableNoFocus(onClick = onDismiss),
-        contentAlignment = Alignment.Center
-    ) {
+    Overlay(onDismiss = onDismiss, maxWidth = Dimens.modalWidthXl) {
         Column(
             modifier = Modifier
-                .width(Dimens.modalWidthXl)
-                .clip(RoundedCornerShape(Dimens.radiusContainer))
-                .surfaceMaterial(SurfaceRole.PANEL, RoundedCornerShape(Dimens.radiusContainer))
-                .clickableNoFocus(enabled = false) {}
+                .fillMaxWidth()
                 .padding(Dimens.spacingLg),
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
         ) {

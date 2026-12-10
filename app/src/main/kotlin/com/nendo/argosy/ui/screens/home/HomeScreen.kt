@@ -131,9 +131,7 @@ import com.nendo.argosy.ui.input.DiscPickerInputHandler
 import com.nendo.argosy.ui.screens.media.modals.MediaResumeModalHost
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.Motion
-import com.nendo.argosy.ui.theme.animateModalBlur
 import com.nendo.argosy.ui.theme.generated.ColorTokens
-import com.nendo.argosy.ui.theme.modalScrim
 import com.nendo.argosy.ui.theme.motionSpec
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.navigation.LocalNavTransitionOrigin
@@ -309,11 +307,6 @@ fun HomeScreen(
     }
 
     val siblingChoiceOpen = viewModel.siblingChoiceState.collectAsState().value != null
-    val modalOpen = uiState.showGameMenu || uiState.syncOverlayState != null ||
-        uiState.changelogEntry != null || uiState.discPickerState != null ||
-        uiState.memcardPickerState != null || siblingChoiceOpen
-    val modalBlur by animateModalBlur(modalOpen)
-
     val changelogInputHandler = remember(viewModel) {
         ChangelogInputHandler(
             getEntry = { uiState.changelogEntry },
@@ -619,7 +612,7 @@ fun HomeScreen(
                     if (glow) {
                         com.nendo.argosy.ui.components.CoverGlowBackdrop(
                             palette = com.nendo.argosy.ui.common.rememberCoverGlowPalette(),
-                            modifier = Modifier.fillMaxSize().modalScrim(modalOpen)
+                            modifier = Modifier.fillMaxSize()
                         )
                         val glowDim = pageSettings.dimAlpha
                         if (glowDim > 0f) {
@@ -630,14 +623,12 @@ fun HomeScreen(
                             )
                         }
                     } else if (path != null) {
-                        val ownBlur = pageSettings.blurPercent?.backgroundBlurDp ?: backgroundBlurDp
-                        val pageBlur = ownBlur + modalBlur
+                        val pageBlur = pageSettings.blurPercent?.backgroundBlurDp ?: backgroundBlurDp
                         com.nendo.argosy.ui.components.PageBackdrop(
                             path = path,
                             modifier = Modifier
                                 .fillMaxSize()
                                 .let { if (pageBlur > 0.dp) it.blur(pageBlur) else it }
-                                .modalScrim(modalOpen)
                         )
                         val dimAlpha = pageSettings.dimAlpha
                         if (dimAlpha > 0f) {
@@ -654,12 +645,11 @@ fun HomeScreen(
                 CarouselBackdrop(
                     art = effectiveBackgroundPath?.let { CarouselArt(it, backgroundIsScreenshot, runningFrameKey) },
                     look = CarouselArtLook(
-                        blur = backgroundBlurDp + modalBlur,
+                        blur = backgroundBlurDp,
                         saturation = saturationFraction,
                         opacity = opacityFraction
                     ),
                     travel = carouselTravel,
-                    dimmed = modalOpen,
                     modifier = Modifier
                         .fillMaxSize()
                         .graphicsLayer { alpha = backgroundAlpha }

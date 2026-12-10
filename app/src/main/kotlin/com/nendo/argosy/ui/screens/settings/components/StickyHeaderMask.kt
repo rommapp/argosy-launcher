@@ -18,33 +18,27 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
-import com.nendo.argosy.ui.theme.LocalSurfaceMaterials
-import com.nendo.argosy.ui.theme.ResolvedSurfaceMaterial
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 
 @Stable
-internal class StickyHeaderMask(private val pinned: () -> Boolean, val fadePx: Float) {
-    var listTop by mutableFloatStateOf(0f)
+internal class StickyHeaderMask(private val pinnedIndex: () -> Int?, val fadePx: Float) {
     var headerHeight by mutableFloatStateOf(0f)
-    val active: Boolean get() = pinned()
+    val pinnedHeaderListIndex: Int? get() = pinnedIndex()
 }
 
 @Composable
 internal fun rememberStickyHeaderMask(listState: LazyListState, headerListIndices: Set<Int>): StickyHeaderMask? {
-    if (LocalSurfaceMaterials.current.material == ResolvedSurfaceMaterial.SOLID) return null
     if (headerListIndices.isEmpty()) return null
     val headers by rememberUpdatedState(headerListIndices)
     val fadePx = with(LocalDensity.current) {
-        ComponentDefaults.SurfaceMaterial.headerFadeDp.dp.toPx()
+        ComponentDefaults.SettingsFrame.pinnedHeaderFadeDp.dp.toPx()
     }
     val pinned = remember(listState) {
         derivedStateOf {
-            stickyHeaderPinned(listState.firstVisibleItemIndex, listState.firstVisibleItemScrollOffset, headers)
+            pinnedHeaderListIndex(listState.firstVisibleItemIndex, listState.firstVisibleItemScrollOffset, headers)
         }
     }
     return remember(pinned, fadePx) { StickyHeaderMask({ pinned.value }, fadePx) }
@@ -55,23 +49,23 @@ internal fun stickyHeaderPinned(firstVisibleIndex: Int, firstVisibleOffset: Int,
     return scrolled && headerListIndices.any { it <= firstVisibleIndex }
 }
 
-internal fun Modifier.stickyHeaderMaskViewport(mask: StickyHeaderMask?): Modifier =
-    if (mask == null) this else onGloballyPositioned { mask.listTop = it.positionInRoot().y }
+internal fun pinnedHeaderListIndex(firstVisibleIndex: Int, firstVisibleOffset: Int, headerListIndices: Set<Int>): Int? =
+    if (stickyHeaderPinned(firstVisibleIndex, firstVisibleOffset, headerListIndices)) {
+        headerListIndices.filter { it <= firstVisibleIndex }.maxOrNull()
+    } else {
+        null
+    }
 
-internal fun Modifier.stickyHeaderMaskHeader(mask: StickyHeaderMask?): Modifier =
-    if (mask == null) this else onSizeChanged { mask.headerHeight = it.height.toFloat() }
+internal fun Modifier.stickyHeaderMaskHeader(mask: StickyHeaderMask): Modifier =
+    onSizeChanged { mask.headerHeight = it.height.toFloat() }
 
-@Composable
-internal fun Modifier.stickyHeaderMaskRow(mask: StickyHeaderMask?): Modifier {
+internal fun Modifier.stickyHeaderMaskList(mask: StickyHeaderMask?): Modifier {
     if (mask == null) return this
-    var rowTop by remember { mutableFloatStateOf(0f) }
-    return onGloballyPositioned { rowTop = it.positionInRoot().y }
-        .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+    return graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
         .drawWithContent {
             drawContent()
-            if (!mask.active) return@drawWithContent
-            val cut = mask.listTop + mask.headerHeight - rowTop
-            if (cut <= 0f) return@drawWithContent
+            val cut = mask.headerHeight
+            if (mask.pinnedHeaderListIndex == null || cut <= 0f) return@drawWithContent
             val end = cut + mask.fadePx
             drawRect(
                 brush = Brush.verticalGradient(

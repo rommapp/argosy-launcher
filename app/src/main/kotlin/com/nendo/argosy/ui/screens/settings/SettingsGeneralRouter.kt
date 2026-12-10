@@ -63,7 +63,14 @@ internal fun routePushSection(vm: SettingsViewModel, section: SettingsSection, e
  */
 internal fun routeStartAtSection(vm: SettingsViewModel, section: SettingsSection) {
     vm._uiState.update {
-        it.copy(backStack = emptyList(), currentSection = section, focusedIndex = 0)
+        it.copy(
+            backStack = emptyList(),
+            currentSection = section,
+            focusedIndex = 0,
+            railEntry = settingsRailEntryFor(section) ?: it.railEntry,
+            railFocused = false,
+            openedAtSection = true
+        )
     }
     routeApplySectionEntry(vm, section)
 }
@@ -118,7 +125,7 @@ private fun routeReresolveParentFocus(
  * Work a section needs done when it is left, as opposed to when its parent is re-entered.
  * Pops only -- re-entering the parent from somewhere else must not run any of it.
  */
-private fun routeApplySectionExit(vm: SettingsViewModel, section: SettingsSection) {
+internal fun routeApplySectionExit(vm: SettingsViewModel, section: SettingsSection) {
     when (section) {
         SettingsSection.SHADER_STACK -> routeFlushShaderChain(vm)
         SettingsSection.STEAM_SETTINGS -> vm.cancelSteamQrAuth()
@@ -139,7 +146,7 @@ internal fun routeNavigateToSection(vm: SettingsViewModel, section: SettingsSect
     routeApplySectionEntry(vm, section)
 }
 
-private fun routeApplySectionEntry(vm: SettingsViewModel, section: SettingsSection) {
+internal fun routeApplySectionEntry(vm: SettingsViewModel, section: SettingsSection) {
     when (section) {
         SettingsSection.ACCOUNTS -> {
             vm.accountsDelegate.resetRowActionFocus()

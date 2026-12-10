@@ -48,7 +48,11 @@ class MoreOptionsRunningTest {
                 offersDownload = true,
                 canRemoveOriginal = true,
                 canRemoveFromLibrary = true,
-                platformSlug = "switch"
+                platformSlug = "switch",
+                offersStartOptions = true,
+                offersSyncSaves = true,
+                visibleToFriends = true,
+                offersPerGameSettings = true
             )
         )
 

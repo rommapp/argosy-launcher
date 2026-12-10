@@ -14,7 +14,6 @@ import com.nendo.argosy.data.remote.romm.ConnectionState
 import com.nendo.argosy.libretro.LibretroCoreRegistry
 import com.nendo.argosy.core.input.DetectedLayout
 import com.nendo.argosy.ui.screens.settings.delegates.StorageSettingsDelegate
-import com.nendo.argosy.ui.screens.settings.sections.mainSettingsFocusCarriedOver
 import com.nendo.argosy.ui.screens.settings.sections.steamMaxFocusIndex
 import com.nendo.argosy.util.AppPaths
 import com.nendo.argosy.R
@@ -64,9 +63,6 @@ internal fun routeObserveDelegateStates(vm: SettingsViewModel) {
             when {
                 state.currentSection == SettingsSection.PERFORMANCE_PROFILES ->
                     updated.copy(focusedIndex = updated.focusedIndex.coerceIn(0, routeMaxFocusIndexOf(vm, updated)))
-                state.currentSection == SettingsSection.MAIN &&
-                    state.performanceProfiles.available != performance.available ->
-                    updated.copy(focusedIndex = mainSettingsFocusCarriedOver(state, updated))
                 else -> updated
             }
         }

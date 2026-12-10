@@ -28,7 +28,6 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.R
@@ -52,8 +51,6 @@ import com.nendo.argosy.ui.screens.settings.components.SyncFiltersModal
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.screens.settings.search.SearchableSetting
 import com.nendo.argosy.ui.theme.Dimens
-import com.nendo.argosy.ui.theme.animateModalBlur
-import com.nendo.argosy.ui.theme.modalScrim
 
 // --- Item definitions ---
 
@@ -139,11 +136,6 @@ fun SyncSettingsSection(
     viewModel: SettingsViewModel,
     imageCacheProgress: ImageCacheProgress
 ) {
-    val hasAnyModal = uiState.syncSettings.showSyncFiltersModal ||
-        uiState.syncSettings.showPlatformFiltersModal ||
-        uiState.syncSettings.showRegionPriority
-    val modalBlur by animateModalBlur(hasAnyModal, label = "syncFiltersModalBlur")
-
     val isProcessing = imageCacheProgress.isProcessing
     val context = LocalContext.current
 
@@ -169,7 +161,7 @@ fun SyncSettingsSection(
             isNavItem = { false },
             isHeader = { it is SyncSettingsItem.MediaHeader },
             onSectionTap = { viewModel.setFocusIndex(it.focusStartIndex) },
-            modifier = Modifier.fillMaxSize().padding(Dimens.spacingMd).blur(modalBlur).modalScrim(hasAnyModal),
+            modifier = Modifier.fillMaxSize().padding(Dimens.spacingMd),
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
         ) { item ->
                 when (item) {

@@ -28,6 +28,7 @@ import com.nendo.argosy.data.preferences.BoxArtOuterEffect
 import com.nendo.argosy.data.preferences.GlowColorMode
 import com.nendo.argosy.data.preferences.PlatformIndicatorContent
 import com.nendo.argosy.data.preferences.PlatformIndicatorStyle
+import com.nendo.argosy.data.preferences.SurfaceMaterial
 import com.nendo.argosy.data.preferences.SystemIconPosition
 import com.nendo.argosy.data.preferences.ThemeMode
 import com.nendo.argosy.ui.common.LocalCoverGlowSource
@@ -329,7 +330,8 @@ private fun ProvideScaledThemeLocals(
             sdkInt = Build.VERSION.SDK_INT
         ),
         strength = surfaceMaterialStrength(themeState.surfaceMaterialStrength),
-        isDark = palette.isDarkTheme
+        isDark = palette.isDarkTheme,
+        solidChosen = themeState.surfaceMaterial == SurfaceMaterial.SOLID
     )
 
     CompositionLocalProvider(

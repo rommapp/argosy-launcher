@@ -69,8 +69,8 @@ class MotionTierTest {
 
     @Test
     fun `modal blur is zero under reduced and the requested radius otherwise`() {
-        assertEquals(0.dp, Motion.tierModalBlur(MotionTier.Reduced, Motion.blurRadiusModal))
-        assertEquals(Motion.blurRadiusModal, Motion.tierModalBlur(MotionTier.Comfortable, Motion.blurRadiusModal))
+        assertEquals(0.dp, Motion.tierModalBlur(MotionTier.Reduced, Motion.blurRadiusDrawer))
+        assertEquals(Motion.blurRadiusDrawer, Motion.tierModalBlur(MotionTier.Comfortable, Motion.blurRadiusDrawer))
     }
 
     @Test

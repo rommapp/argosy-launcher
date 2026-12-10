@@ -39,7 +39,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.pluralStringResource
@@ -77,8 +76,6 @@ import com.nendo.argosy.ui.filebrowser.FileFilter
 import com.nendo.argosy.ui.input.LocalInputDispatcher
 import com.nendo.argosy.ui.navigation.Screen
 import com.nendo.argosy.ui.navigation.depthEntryMotion
-import com.nendo.argosy.ui.theme.animateModalBlur
-import com.nendo.argosy.ui.theme.modalScrim
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.primitives.ArgosyConfirmModal
 import com.nendo.argosy.ui.primitives.ArgosyConfirmModalHost
@@ -140,7 +137,7 @@ import com.nendo.argosy.ui.screens.settings.sections.NavidromeSection
 import com.nendo.argosy.ui.screens.settings.sections.NetworkSection
 import com.nendo.argosy.ui.components.connections.quickConnectionsCanForget
 import com.nendo.argosy.ui.components.connections.quickConnectionsFocusedRow
-import com.nendo.argosy.ui.screens.settings.sections.MainSettingsSection
+import com.nendo.argosy.ui.screens.settings.frame.SettingsFrame
 import com.nendo.argosy.ui.screens.settings.sections.PerformanceProfileEditorSection
 import com.nendo.argosy.ui.screens.settings.sections.PerformanceProfilesItem
 import com.nendo.argosy.ui.screens.settings.sections.PerformanceProfilesSection
@@ -651,155 +648,28 @@ fun SettingsScreen(
         }
     }
 
-    val soundPickerBlur by animateModalBlur(uiState.sounds.showSoundPicker, label = "soundPickerBlur")
-
     Box(modifier = Modifier.fillMaxSize()) {
-        ScreenBackdropLayer(BackdropRole.CONTENT, Modifier.blur(soundPickerBlur))
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .blur(soundPickerBlur)
-                .modalScrim(uiState.sounds.showSoundPicker)
-        ) {
+        ScreenBackdropLayer(BackdropRole.CONTENT)
+        Column(modifier = Modifier.fillMaxSize()) {
             SettingsAmbientPresentation(uiState, viewModel)
-            if (uiState.currentSection != SettingsSection.SHADER_STACK &&
-                uiState.currentSection != SettingsSection.FRAME_PICKER) {
-                SettingsHeader(
-                    title = settingsSectionTitle(uiState),
-                    onBack = { inputHandler.onBack() },
-                    rightContent = if (uiState.currentSection in BUILTIN_PLATFORM_CONTEXT_SECTIONS &&
-                        uiState.builtinVideo.availablePlatforms.isNotEmpty()) {
-                        {
-                            val globalContextLabel = stringResource(R.string.settings_shell_header_context_global)
-                            val platformName = if (uiState.builtinVideo.isGlobalContext) {
-                                globalContextLabel
-                            } else {
-                                uiState.builtinVideo.currentPlatformContext?.platformName ?: globalContextLabel
-                            }
-                            PlatformContextIndicator(
-                                platformName = platformName,
-                                onPrevious = { viewModel.cyclePlatformContext(-1) },
-                                onNext = { viewModel.cyclePlatformContext(1) }
-                            )
+            SettingsFrame(
+                uiState = uiState,
+                viewModel = viewModel,
+                onBack = { inputHandler.onBack() },
+                modifier = Modifier.weight(1f)
+            ) { rowState ->
+                SettingsSectionContent(
+                    uiState = rowState,
+                    viewModel = viewModel,
+                    imageCacheProgress = imageCacheProgress,
+                    onLaunchSavePathPicker = {
+                        uiState.emulators.savePathModalInfo?.let { info ->
+                            fileBrowserCallback = { path -> viewModel.setEmulatorSavePath(info.emulatorId, path) }
+                            fileBrowserStartPath = info.savePath
+                            showFileBrowser = true
                         }
-                    } else if (uiState.currentSection == SettingsSection.CORE_OPTIONS &&
-                        uiState.coreOptions.availablePlatforms.isNotEmpty()) {
-                        {
-                            val platformName = uiState.coreOptions.currentPlatformContext?.platformName ?: "---"
-                            PlatformContextIndicator(
-                                platformName = platformName,
-                                onPrevious = { viewModel.cycleCoreOptionsPlatformContext(-1) },
-                                onNext = { viewModel.cycleCoreOptionsPlatformContext(1) }
-                            )
-                        }
-                    } else null
-                )
-            }
-
-            val onRowTap = remember(viewModel) { { index: Int -> viewModel.touchFocusRow(index) } }
-            val onExitTouchMode = remember(viewModel) { { viewModel.exitTouchMode() } }
-            CompositionLocalProvider(
-                LocalSettingsTouchFocus provides SettingsTouchFocus(
-                    isTouchMode = uiState.isTouchMode,
-                    onRowTap = onRowTap,
-                    onExitTouchMode = onExitTouchMode
-                ),
-                LocalFocusedEnumPickerToken provides
-                    if (uiState.enumPickerKey == FOCUSED_ROW_ENUM_PICKER_KEY) uiState.enumPickerToken else 0
-            ) {
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .depthEntryMotion(
-                            key = uiState.currentSection,
-                            depth = uiState.backStack.size,
-                            reduced = reducedMotion()
-                        )
-                        .observeTouchDown { viewModel.enterTouchMode() }
-                ) {
-                    when (uiState.currentSection) {
-                        SettingsSection.MAIN -> MainSettingsSection(uiState, viewModel)
-                        SettingsSection.ACCOUNTS -> AccountsSection(uiState, viewModel)
-                        SettingsSection.ROMM -> RomMSection(uiState, viewModel)
-                        SettingsSection.SAVES -> SavesSection(uiState, viewModel)
-                        SettingsSection.SYNC_SETTINGS -> SyncSettingsSection(uiState, viewModel, imageCacheProgress)
-                        SettingsSection.STEAM_SETTINGS -> SteamSection(uiState, viewModel)
-                        SettingsSection.JELLYFIN -> JellyfinSection(uiState, viewModel)
-                        SettingsSection.NAVIDROME -> NavidromeSection(uiState, viewModel)
-                        SettingsSection.NETWORK_BLUETOOTH -> NetworkSection(viewModel)
-                        SettingsSection.RETRO_ACHIEVEMENTS -> RASettingsSection(uiState, viewModel)
-                        SettingsSection.METADATA_PROVIDERS -> MetadataProvidersSection(uiState, viewModel)
-                        SettingsSection.MISSING_ROMS -> MissingRomsSection(uiState, viewModel)
-                        SettingsSection.STORAGE -> StorageSection(uiState, viewModel)
-                        SettingsSection.STORAGE_GAMES -> StorageGamesSection(uiState, viewModel)
-                        SettingsSection.STORAGE_MEDIA -> StorageMediaSection(uiState, viewModel)
-                        SettingsSection.STORAGE_PLATFORM_GAMES -> StoragePlatformGamesSection(uiState, viewModel)
-                        SettingsSection.STORAGE_CACHES -> StorageCachesSection(uiState, viewModel)
-                        SettingsSection.PLAY_TIME -> PlayTimeSection(uiState, viewModel)
-                        SettingsSection.PLAY_TIME_PLATFORMS ->
-                            PlayTimeListSection(uiState, viewModel, PlayTimeListKind.PLATFORMS)
-                        SettingsSection.PLAY_TIME_DEVICES ->
-                            PlayTimeListSection(uiState, viewModel, PlayTimeListKind.DEVICES)
-                        SettingsSection.PLAY_TIME_GAMES ->
-                            PlayTimeListSection(uiState, viewModel, PlayTimeListKind.GAMES)
-                        SettingsSection.THEME -> ThemeSection(uiState, viewModel)
-                        SettingsSection.AUDIO -> AudioSection(uiState, viewModel)
-                        SettingsSection.THEME_SOUNDS -> ThemeSoundsSection(uiState, viewModel)
-                        SettingsSection.THEME_MUSIC -> ThemeMusicSection(uiState, viewModel)
-                        SettingsSection.THEME_FONTS -> ThemeFontsSection(uiState, viewModel)
-                        SettingsSection.THEME_BACKDROP -> ThemeBackdropSection(uiState, viewModel)
-                        SettingsSection.INTERFACE -> InterfaceSection(uiState, viewModel)
-                        SettingsSection.BOX_ART -> BoxArtSection(uiState, viewModel)
-                        SettingsSection.CONTROLLER_GRIP -> ControllerGripSection(uiState, viewModel)
-                        SettingsSection.HOME_SCREEN -> HomeScreenSection(uiState, viewModel)
-                        SettingsSection.PRESENTATION -> PresentationSection(uiState, viewModel)
-                        SettingsSection.LIBRARY_VIEW -> LibrarySection(uiState, viewModel)
-                        SettingsSection.DISPLAYS -> DisplaysSection(uiState, viewModel)
-                        SettingsSection.SCREENS -> ScreensSection(uiState, viewModel)
-                        SettingsSection.LAUNCH_TARGETS -> LaunchTargetsSection(uiState, viewModel)
-                        SettingsSection.AMBIENT_LED -> AmbientLedSection(uiState, viewModel)
-                        SettingsSection.NAVIGATION -> NavigationSection(uiState, viewModel)
-                        SettingsSection.MANAGED_INSTALLERS -> ManagedInstallersSection(uiState, viewModel)
-                        SettingsSection.BUILTIN_EMULATOR -> BuiltinEmulatorSection(uiState, viewModel)
-                        SettingsSection.PLATFORMS -> EmulatorsSection(
-                            uiState = uiState,
-                            viewModel = viewModel,
-                            onLaunchSavePathPicker = {
-                                uiState.emulators.savePathModalInfo?.let { info ->
-                                    fileBrowserCallback = { path -> viewModel.setEmulatorSavePath(info.emulatorId, path) }
-                                    fileBrowserStartPath = info.savePath
-                                    showFileBrowser = true
-                                }
-                            }
-                        )
-                        SettingsSection.PLATFORM_DETAIL -> PlatformDetailSection(
-                            uiState = uiState,
-                            viewModel = viewModel,
-                            onLaunchSavePathPicker = {
-                                uiState.emulators.savePathModalInfo?.let { info ->
-                                    fileBrowserCallback = { path -> viewModel.setEmulatorSavePath(info.emulatorId, path) }
-                                    fileBrowserStartPath = info.savePath
-                                    showFileBrowser = true
-                                }
-                            }
-                        )
-                        SettingsSection.EMULATOR_OPTIONS -> EmulatorOptionsSection(uiState, viewModel)
-                        SettingsSection.BUILTIN_VIDEO -> BuiltinVideoSection(uiState, viewModel)
-                        SettingsSection.BUILTIN_CONTROLS -> BuiltinControlsSection(uiState, viewModel)
-                        SettingsSection.BUILTIN_SAVES -> BuiltinSavesSection(uiState, viewModel)
-                        SettingsSection.CORE_MANAGEMENT -> CoreManagementSection(uiState, viewModel)
-                        SettingsSection.CORE_OPTIONS -> CoreOptionsSection(uiState, viewModel)
-                        SettingsSection.BIOS -> BiosSection(uiState, viewModel)
-                        SettingsSection.SHADER_STACK -> ShaderStackSection(viewModel.shaderChainManager)
-                        SettingsSection.FRAME_PICKER -> FrameSection(uiState, viewModel)
-                        SettingsSection.PERMISSIONS -> PermissionsSection(uiState, viewModel)
-                        SettingsSection.DRIVERS -> DriversSection(uiState, viewModel)
-                        SettingsSection.PERFORMANCE_PROFILES -> PerformanceProfilesSection(uiState, viewModel)
-                        SettingsSection.PERFORMANCE_PROFILE_EDITOR -> PerformanceProfileEditorSection(uiState, viewModel)
-                        SettingsSection.ABOUT -> AboutSection(uiState, viewModel)
-                        SettingsSection.SOCIAL -> SocialSection(uiState, viewModel)
                     }
-                }
+                )
             }
 
             SettingsFooter(
@@ -1693,80 +1563,6 @@ fun SettingsScreen(
 }
 
 @Composable
-private fun settingsSectionTitle(uiState: SettingsUiState): String = when (uiState.currentSection) {
-    SettingsSection.MAIN -> stringResource(R.string.settings_shell_header_main)
-    SettingsSection.ACCOUNTS -> stringResource(R.string.settings_shell_header_accounts)
-    SettingsSection.ROMM -> stringResource(R.string.settings_shell_header_romm)
-    SettingsSection.SAVES -> stringResource(R.string.settings_shell_header_saves)
-    SettingsSection.SYNC_SETTINGS -> stringResource(R.string.settings_shell_header_sync_settings)
-    SettingsSection.STEAM_SETTINGS -> stringResource(R.string.settings_shell_header_steam)
-    SettingsSection.JELLYFIN -> stringResource(R.string.settings_shell_header_jellyfin)
-    SettingsSection.NAVIDROME -> stringResource(R.string.settings_navidrome_header)
-    SettingsSection.NETWORK_BLUETOOTH -> stringResource(R.string.settings_shell_header_network)
-    SettingsSection.RETRO_ACHIEVEMENTS -> stringResource(R.string.settings_shell_header_retroachievements)
-    SettingsSection.METADATA_PROVIDERS -> stringResource(R.string.settings_shell_header_metadata)
-    SettingsSection.MISSING_ROMS -> stringResource(R.string.settings_shell_header_missing_roms)
-    SettingsSection.STORAGE -> stringResource(R.string.settings_shell_header_storage)
-    SettingsSection.STORAGE_GAMES -> stringResource(R.string.settings_shell_header_storage_games)
-    SettingsSection.STORAGE_MEDIA -> stringResource(R.string.settings_shell_header_storage_media)
-    SettingsSection.STORAGE_PLATFORM_GAMES -> if (uiState.storagePlatformGames.localOnly) {
-        stringResource(R.string.settings_shell_header_storage_local_only)
-    } else {
-        uiState.storagePlatformGames.platformName.uppercase().ifBlank {
-            stringResource(R.string.settings_shell_header_storage_platform_games_fallback)
-        }
-    }
-    SettingsSection.STORAGE_CACHES -> stringResource(R.string.settings_shell_header_storage_caches)
-    SettingsSection.PLAY_TIME -> stringResource(R.string.settings_shell_header_play_time)
-    SettingsSection.PLAY_TIME_PLATFORMS -> stringResource(R.string.settings_shell_header_play_time_platforms)
-    SettingsSection.PLAY_TIME_DEVICES -> stringResource(R.string.settings_shell_header_play_time_devices)
-    SettingsSection.PLAY_TIME_GAMES -> stringResource(R.string.settings_shell_header_play_time_games)
-    SettingsSection.THEME -> stringResource(R.string.settings_shell_header_theme)
-    SettingsSection.AUDIO -> stringResource(R.string.settings_shell_header_audio)
-    SettingsSection.THEME_SOUNDS -> stringResource(R.string.settings_shell_header_theme_sounds)
-    SettingsSection.THEME_MUSIC -> stringResource(R.string.settings_shell_header_theme_music)
-    SettingsSection.THEME_FONTS -> stringResource(R.string.settings_shell_header_theme_fonts)
-    SettingsSection.THEME_BACKDROP -> stringResource(R.string.settings_shell_header_theme_backdrop)
-    SettingsSection.INTERFACE -> stringResource(R.string.settings_shell_header_interface)
-    SettingsSection.BOX_ART -> stringResource(R.string.settings_shell_header_box_art)
-    SettingsSection.CONTROLLER_GRIP -> stringResource(R.string.settings_shell_header_controller_grip)
-    SettingsSection.HOME_SCREEN -> stringResource(R.string.settings_shell_header_home_screen)
-    SettingsSection.PRESENTATION -> stringResource(R.string.settings_shell_header_presentation)
-    SettingsSection.LIBRARY_VIEW -> stringResource(R.string.settings_shell_header_library_view)
-    SettingsSection.DISPLAYS -> stringResource(R.string.settings_shell_header_displays)
-    SettingsSection.SCREENS -> stringResource(R.string.settings_shell_header_screens)
-    SettingsSection.LAUNCH_TARGETS -> stringResource(R.string.settings_launch_targets_title)
-    SettingsSection.AMBIENT_LED -> stringResource(R.string.settings_shell_header_ambient_led)
-    SettingsSection.NAVIGATION -> stringResource(R.string.settings_shell_header_navigation)
-    SettingsSection.MANAGED_INSTALLERS -> stringResource(R.string.settings_shell_header_installers)
-    SettingsSection.PLATFORMS -> stringResource(R.string.settings_shell_header_platforms)
-    SettingsSection.BUILTIN_EMULATOR -> stringResource(R.string.settings_shell_header_builtin_emulator)
-    SettingsSection.PLATFORM_DETAIL -> {
-        val config = uiState.emulators.platforms.getOrNull(uiState.platformDetail.platformIndex)
-        config?.platform?.name?.uppercase()
-            ?: stringResource(R.string.settings_shell_header_platform_detail_fallback)
-    }
-    SettingsSection.EMULATOR_OPTIONS -> stringResource(R.string.settings_emulator_options_header)
-    SettingsSection.BUILTIN_VIDEO -> stringResource(R.string.settings_shell_header_builtin_video)
-    SettingsSection.BUILTIN_CONTROLS -> stringResource(R.string.settings_shell_header_builtin_controls)
-    SettingsSection.BUILTIN_SAVES -> stringResource(R.string.settings_shell_header_builtin_saves)
-    SettingsSection.CORE_MANAGEMENT -> stringResource(R.string.settings_shell_header_core_management)
-    SettingsSection.CORE_OPTIONS -> stringResource(R.string.settings_shell_header_core_options)
-    SettingsSection.BIOS -> stringResource(R.string.settings_shell_header_bios)
-    SettingsSection.SHADER_STACK -> stringResource(R.string.settings_shell_header_shader_stack)
-    SettingsSection.FRAME_PICKER -> stringResource(R.string.settings_shell_header_frame_picker)
-    SettingsSection.PERMISSIONS -> stringResource(R.string.settings_shell_header_permissions)
-    SettingsSection.DRIVERS -> stringResource(R.string.settings_shell_header_drivers)
-    SettingsSection.PERFORMANCE_PROFILES -> stringResource(R.string.settings_shell_header_performance_profiles)
-    SettingsSection.PERFORMANCE_PROFILE_EDITOR -> {
-        uiState.performanceProfiles.editor?.name?.uppercase()
-            ?: stringResource(R.string.settings_shell_header_performance_profile_fallback)
-    }
-    SettingsSection.ABOUT -> stringResource(R.string.settings_shell_header_about)
-    SettingsSection.SOCIAL -> stringResource(R.string.settings_shell_header_social)
-}
-
-@Composable
 private fun SettingsAmbientPresentation(uiState: SettingsUiState, viewModel: SettingsViewModel) {
     val active = DualScreenManagerHolder.instance
         ?.isCompanionActive?.collectAsState()?.value == true
@@ -1788,87 +1584,6 @@ private fun SettingsAmbientPresentation(uiState: SettingsUiState, viewModel: Set
             facts = emptyList()
         )
     )
-}
-
-@Composable
-private fun SettingsHeader(
-    title: String,
-    onBack: () -> Unit,
-    rightContent: @Composable (() -> Unit)? = null
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .surfaceMaterial(SurfaceRole.HEADER, base = MaterialTheme.colorScheme.surface)
-            .padding(horizontal = Dimens.spacingLg, vertical = Dimens.spacingMd),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = stringResource(R.string.settings_shell_header_back_desc),
-                tint = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier
-                    .clickableNoFocus(onClick = onBack)
-                    .padding(Dimens.spacingXs)
-                    .size(Dimens.iconMd)
-            )
-            Spacer(modifier = Modifier.width(Dimens.spacingXs))
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-        }
-        rightContent?.invoke()
-    }
-}
-
-@Composable
-private fun PlatformContextIndicator(
-    platformName: String,
-    onPrevious: () -> Unit,
-    onNext: () -> Unit
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
-    ) {
-        Row(
-            modifier = Modifier
-                .clickableNoFocus(onClick = onPrevious)
-                .padding(Dimens.spacingXs),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                painter = InputIcons.BumperLeft,
-                contentDescription = stringResource(R.string.settings_shell_context_previous_desc),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(Dimens.iconSm)
-            )
-        }
-
-        Text(
-            text = platformName,
-            style = MaterialTheme.typography.titleMedium,
-            color = LocalArgosyTheme.current.accentInk
-        )
-
-        Row(
-            modifier = Modifier
-                .clickableNoFocus(onClick = onNext)
-                .padding(Dimens.spacingXs),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                painter = InputIcons.BumperRight,
-                contentDescription = stringResource(R.string.settings_shell_context_next_desc),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(Dimens.iconSm)
-            )
-        }
-    }
 }
 
 @Suppress("UNUSED_PARAMETER")

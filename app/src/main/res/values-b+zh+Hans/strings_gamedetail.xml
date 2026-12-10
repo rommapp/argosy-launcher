@@ -565,4 +565,19 @@
     <string name="gamedetail_steam_backups_delete_failed">无法删除备份。请重试。</string>
     <string name="gamedetail_steam_backups_hint_delete">删除</string>
     <string name="gamedetail_steam_backups_delete_description">删除备份</string>
+    <string name="gamedetail_rail_overview">概览</string>
+    <string name="gamedetail_overview_favorited">已收藏</string>
+    <string name="gamedetail_overview_not_downloaded">未下载</string>
+    <string name="gamedetail_overview_no_metadata">未匹配到元数据</string>
+    <string name="gamedetail_overview_match">匹配</string>
+    <string name="gamedetail_overview_play_achievements">成就</string>
+    <string name="gamedetail_overview_not_played">尚未游玩</string>
+    <string name="gamedetail_achievements_filter_all">全部 %1$d</string>
+    <string name="gamedetail_achievements_filter_unlocked">已解锁 %1$d</string>
+    <string name="gamedetail_achievements_filter_locked">未解锁 %1$d</string>
+    <string name="gamedetail_more_options_start_options">启动选项</string>
+    <string name="gamedetail_more_options_sync_saves">同步存档</string>
+    <string name="gamedetail_more_options_visible_to_friends">对好友可见</string>
+    <string name="gamedetail_more_options_value_on">开</string>
+    <string name="gamedetail_more_options_value_off">关</string>
 </resources>

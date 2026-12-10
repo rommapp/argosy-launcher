@@ -22,6 +22,7 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,7 +36,9 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.nendo.argosy.ui.components.InOverlayPortal
 import com.nendo.argosy.ui.components.LocalBackdropShade
+import com.nendo.argosy.ui.components.PublishOverlayDim
 import com.nendo.argosy.ui.components.Scrim
 import com.nendo.argosy.ui.components.opensOverModal
 import com.nendo.argosy.ui.components.overlayPanel
@@ -88,11 +91,21 @@ private data class OverlayPanelContext(val shade: Color, val opensOverModal: Boo
 
 private val LocalOverlayPanelContext = compositionLocalOf<OverlayPanelContext?> { null }
 
+private data class OverlayBackdropArgs(
+    val onDismiss: (() -> Unit)?,
+    val modifier: Modifier,
+    val dimOf: () -> Color,
+    val dimLevelOf: () -> Float,
+    val overModal: Boolean,
+    val outerShade: Color,
+    val contentPadding: PaddingValues,
+    val content: @Composable BoxWithConstraintsScope.() -> Unit,
+)
+
 /**
  * The dim and dismiss layer of an overlay: [dim] over the whole screen, [content] centred in the
- * screen less [contentPadding], and a tap outside the content calling [onDismiss]. An
- * [OverlayPanel] inside it samples the screen without this dim. It captures no input and marks
- * no modal presence; [Overlay] is the complete container.
+ * screen less [contentPadding], and a tap outside the content calling [onDismiss]. Inside an
+ * overlay glass host it draws above the host's content. It captures no input.
  */
 @Composable
 fun OverlayBackdrop(
@@ -102,20 +115,57 @@ fun OverlayBackdrop(
     contentPadding: PaddingValues = PaddingValues(),
     content: @Composable BoxWithConstraintsScope.() -> Unit,
 ) {
-    val outerShade = LocalBackdropShade.current
     val overModal = opensOverModal()
-    val dimColor = dim.takeOrElse { overlayDim(LocalArgosyTheme.current.isDark, overModal) }
-    Scrim(color = dimColor, modifier = modifier.fillMaxSize()) {
+    val dimColor by rememberUpdatedState(
+        dim.takeOrElse { overlayDim(LocalArgosyTheme.current.isDark, overModal) }
+    )
+    OverlayBackdropLayer(
+        onDismiss = onDismiss,
+        modifier = modifier,
+        dimOf = remember { { dimColor } },
+        dimLevelOf = remember { { if (dimColor.alpha > 0f) 1f else 0f } },
+        contentPadding = contentPadding,
+        content = content,
+    )
+}
+
+@Composable
+private fun OverlayBackdropLayer(
+    onDismiss: (() -> Unit)?,
+    modifier: Modifier,
+    dimOf: () -> Color,
+    dimLevelOf: () -> Float,
+    contentPadding: PaddingValues,
+    content: @Composable BoxWithConstraintsScope.() -> Unit,
+) {
+    val args = OverlayBackdropArgs(
+        onDismiss = onDismiss,
+        modifier = modifier,
+        dimOf = dimOf,
+        dimLevelOf = dimLevelOf,
+        overModal = opensOverModal(),
+        outerShade = LocalBackdropShade.current,
+        contentPadding = contentPadding,
+        content = content,
+    )
+    InOverlayPortal(args) { shown -> OverlayBackdropBody(shown) }
+}
+
+@Composable
+private fun OverlayBackdropBody(args: OverlayBackdropArgs) {
+    val dimColor = args.dimOf()
+    PublishOverlayDim(if (dimColor.alpha > 0f) args.dimLevelOf() else 0f)
+    Scrim(color = dimColor, modifier = args.modifier.fillMaxSize(), overModal = args.overModal) {
         CompositionLocalProvider(
-            LocalOverlayPanelContext provides OverlayPanelContext(outerShade, overModal)
+            LocalOverlayPanelContext provides OverlayPanelContext(args.outerShade, args.overModal)
         ) {
             BoxWithConstraints(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(contentPadding)
-                    .clickableNoFocus(onClick = onDismiss ?: {}),
+                    .padding(args.contentPadding)
+                    .clickableNoFocus(onClick = args.onDismiss ?: {}),
                 contentAlignment = Alignment.Center,
-                content = content,
+                content = args.content,
             )
         }
     }
@@ -169,11 +219,12 @@ fun Overlay(
     var entered by remember { mutableStateOf(false) }
     LaunchedEffect(visible) { entered = visible }
     val shown = visible && entered
-    val fade by animateFloatAsState(
+    val fadeState = animateFloatAsState(
         targetValue = if (shown) 1f else 0f,
         animationSpec = tween(motionDuration(ComponentDefaults.Overlay.fadeMs), easing = LinearEasing),
         label = "overlay-fade",
     )
+    val fade by fadeState
     val slide by animateFloatAsState(
         targetValue = if (shown) 1f else 0f,
         animationSpec = tween(motionDuration(ComponentDefaults.Overlay.slideMs), easing = Motion.argosyEase),
@@ -185,10 +236,13 @@ fun Overlay(
     val overModal = opensOverModal()
     val fullDim = overlayDim(LocalArgosyTheme.current.isDark, overModal)
     val enterDirection = drawerEnterDirection(edge, LocalLayoutDirection.current == LayoutDirection.Rtl)
-    OverlayBackdrop(
+    OverlayBackdropLayer(
         onDismiss = onDismiss.takeIf { visible },
         modifier = modifier,
-        dim = if (dim) fullDim.copy(alpha = fullDim.alpha * fade) else Color.Transparent,
+        dimOf = remember(dim, fullDim, fadeState) {
+            { if (dim) fullDim.copy(alpha = fullDim.alpha * fadeState.value) else Color.Transparent }
+        },
+        dimLevelOf = remember(dim, fadeState) { { if (dim) fadeState.value else 0f } },
         contentPadding = contentPadding,
     ) {
         val availableWidth = this.maxWidth

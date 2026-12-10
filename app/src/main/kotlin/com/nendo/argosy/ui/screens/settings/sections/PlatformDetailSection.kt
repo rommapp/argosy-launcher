@@ -38,7 +38,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -67,8 +66,6 @@ import com.nendo.argosy.libretro.NetplaySupportLevel
 import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.animateModalBlur
-import com.nendo.argosy.ui.theme.modalScrim
 import com.nendo.argosy.ui.theme.generated.ColorTokens
 
 // -- Item definitions --
@@ -408,14 +405,6 @@ fun PlatformDetailSection(
     fun pickerToken(item: PlatformDetailItem): Int =
         if (uiState.enumPickerKey == item.key) uiState.enumPickerToken else 0
 
-    val modalOpen = emulators.showEmulatorPicker || emulators.showSavePathModal ||
-        emulators.showVariantPicker || emulators.updateModal != null || emulators.showLaunchArgsModal ||
-        emulators.showAppPickerModal || emulators.showMemcardPicker
-    val modalBlur by animateModalBlur(
-        active = modalOpen,
-        label = "platformDetailBlur"
-    )
-
     Box(modifier = Modifier.fillMaxSize()) {
         SectionPaneLayout(
             items = visibleItems,
@@ -426,7 +415,7 @@ fun PlatformDetailSection(
             isNavItem = { false },
             isHeader = { it is PlatformDetailItem.Header },
             onSectionTap = { viewModel.setFocusIndex(it.focusStartIndex) },
-            modifier = Modifier.fillMaxSize().padding(Dimens.spacingMd).blur(modalBlur).modalScrim(modalOpen),
+            modifier = Modifier.fillMaxSize().padding(Dimens.spacingMd),
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
         ) { item ->
             when (item) {

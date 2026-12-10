@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      Owner: ui/gamesview, and the Library and Collections keys the games view rebuild added.
+      Key prefixes: gamesview_, plus the new library_, collections_, game_options_ and sort_ keys.
+      Keys are named for the usage site, never for the English text, and identical English
+      is never shared between two usage sites.
+    -->
+
+    <!-- The dot that separates facts on one line, with a space either side. -->
+    <string name="gamesview_fact_separator" translatable="false"> · </string>
+
+    <!-- Screen reader text for the arrow at the start of the games view header. Leaves the set. -->
+    <string name="gamesview_header_back">Back</string>
+    <!-- Button at the end of the games view header. Noun: opens the choices for how the games are shown. -->
+    <string name="gamesview_view_button">View</string>
+
+    <!-- Screen reader text for the heart on a list row of a favourite game. -->
+    <string name="gamesview_row_cd_favorite">Favorite</string>
+    <!-- Screen reader text for the check on a list row of a game that is on the device. -->
+    <string name="gamesview_row_cd_downloaded">Downloaded</string>
+    <!-- Download progress on a list row. %1$d is a whole percentage. -->
+    <string name="gamesview_row_download_progress">%1$d%%</string>
+    <!-- State on a list row of a game that is running now. -->
+    <string name="gamesview_row_running">Running</string>
+    <!-- Community rating on a list row. %1$d is a whole percentage. -->
+    <string name="gamesview_row_rating">%1$d%%</string>
+
+    <!-- Community rating in the details pane. %1$d is a whole percentage. -->
+    <string name="gamesview_pane_rating_value">%1$d%%</string>
+    <!-- Screen reader text for the star beside the community rating. -->
+    <string name="gamesview_pane_cd_rating">Community rating</string>
+    <!-- The player's own rating in the details pane. %1$d is 1 to 10. -->
+    <string name="gamesview_pane_user_rating_value">%1$d/10</string>
+    <!-- Screen reader text for the mark beside the player's own rating. -->
+    <string name="gamesview_pane_cd_user_rating">Personal rating</string>
+    <!-- Achievements earned out of the total. %1$d earned, %2$d total. -->
+    <string name="gamesview_pane_achievements_value">%1$d of %2$d</string>
+    <!-- Mark in the details pane on a favourite game. -->
+    <string name="gamesview_pane_favorite">Favorite</string>
+    <!-- State in the details pane of a game that is running now. -->
+    <string name="gamesview_pane_running">Running</string>
+    <!-- State in the details pane while the game downloads. %1$d is a whole percentage. -->
+    <string name="gamesview_pane_downloading">Downloading %1$d%%</string>
+    <!-- State in the details pane of a game that is on the device. -->
+    <string name="gamesview_pane_downloaded">Downloaded</string>
+    <!-- State in the details pane of a game that is not on the device. -->
+    <string name="gamesview_pane_not_downloaded">Not downloaded</string>
+
+    <!-- Labels of the details pane's fact rows. Nouns. -->
+    <string name="gamesview_pane_label_time_played">Time Played</string>
+    <!-- How many times the game was started. Noun, plural. -->
+    <string name="gamesview_pane_label_plays">Plays</string>
+    <string name="gamesview_pane_label_last_played">Last Played</string>
+    <!-- The state of the game's save data. Noun, plural, never the verb "to save". -->
+    <string name="gamesview_pane_label_saves">Saves</string>
+    <string name="gamesview_pane_label_completion">Completion</string>
+    <string name="gamesview_pane_label_achievements">Achievements</string>
+    <string name="gamesview_pane_label_players">Players</string>
+    <string name="gamesview_pane_label_developer">Developer</string>
+    <!-- A whole percentage in a fact row. -->
+    <string name="gamesview_pane_percent">%1$d%%</string>
+    <!-- Save data states in the Saves fact row. -->
+    <string name="gamesview_pane_save_synced">Synced</string>
+    <string name="gamesview_pane_save_local_ahead">Newer on this device</string>
+    <string name="gamesview_pane_save_server_ahead">Newer on the server</string>
+    <string name="gamesview_pane_save_needs_attention">Needs attention</string>
+    <!-- A play time of an hour or more. %1$d hours, %2$d minutes. "h" and "m" are unit symbols. -->
+    <string name="gamesview_duration_hours_minutes">%1$dh %2$dm</string>
+    <!-- A play time under an hour. %1$d minutes. "m" is the unit symbol. -->
+    <string name="gamesview_duration_minutes">%1$dm</string>
+
+    <!-- Rows of the games view settings panel. -->
+    <string name="gamesview_settings_layout">Layout</string>
+    <string name="gamesview_settings_layout_grid">Grid</string>
+    <string name="gamesview_settings_layout_list">List</string>
+    <!-- How large covers are drawn, which sets how many fit a row. -->
+    <string name="gamesview_settings_density">Density</string>
+    <string name="gamesview_settings_density_large">Large</string>
+    <string name="gamesview_settings_density_medium">Medium</string>
+    <string name="gamesview_settings_density_small">Small</string>
+    <string name="gamesview_settings_titles">Titles Under Covers</string>
+    <!-- The read-only pane beside the games that describes the focused game. -->
+    <string name="gamesview_settings_pane">Details Pane</string>
+
+    <!-- Title of the Library's platform landing. -->
+    <string name="library_landing_screen_title">Library</string>
+    <!-- Name of the set that holds every game, in the games view header. -->
+    <string name="library_set_all_games">All Games</string>
+    <!-- Title of the list that picks which platform's games the Library shows. -->
+    <string name="library_switcher_title">Library</string>
+    <!-- First row of that list: every game, with no platform chosen. -->
+    <string name="library_switcher_all_games">All Games</string>
+    <!-- Title of the panel that holds the Library's own view choices. -->
+    <string name="library_view_settings_title">Library Settings</string>
+    <!-- Title of the filter drawer over the games. Noun. -->
+    <string name="library_filter_drawer_title">Filter</string>
+    <!-- Line under that title while no filter is on. -->
+    <string name="library_filter_none_active">Nothing filtered</string>
+    <!-- Value of a filter category with nothing chosen. -->
+    <string name="library_filter_value_any">Any</string>
+    <!-- A filter's first chosen value and how many more are chosen. %1$s the value, %2$d the count. -->
+    <string name="library_filter_value_more">%1$s +%2$d</string>
+    <!-- Headers over a filter category's options. -->
+    <string name="library_filter_pick_one">Pick One</string>
+    <string name="library_filter_pick_any">Pick Any Number</string>
+    <string name="library_filter_search_header">Titles in This Set</string>
+    <!-- Direction of the chosen sort, under its name. -->
+    <string name="library_filter_sort_ascending">Ascending</string>
+    <string name="library_filter_sort_descending">Descending</string>
+
+    <!-- Group header in a Library game's Options menu, over the rows about the Library itself. -->
+    <string name="game_options_group_library">Library</string>
+    <!-- Options row that opens the filter drawer. Verb. -->
+    <string name="game_options_filter">Filter</string>
+    <!-- Options row that opens the Library's view choices. -->
+    <string name="game_options_library_settings">Library Settings</string>
+
+    <!-- Title of the Collections screen. -->
+    <string name="collections_screen_title">Collections</string>
+    <!-- Sections of the Collections screen. "Yours" is the player's own collections. -->
+    <string name="collections_tab_yours">Yours</string>
+    <string name="collections_tab_genres">Genres</string>
+    <string name="collections_tab_game_modes">Game Modes</string>
+    <!-- Game franchises, never television series. -->
+    <string name="collections_tab_series">Series</string>
+    <!-- Shown in place of a section's shelves when it holds none. -->
+    <string name="collections_section_empty">Nothing here yet</string>
+
+    <!-- Title of the list that picks how platforms are ordered. Noun. -->
+    <string name="ui_platform_filter_sort_title">Sort</string>
+
+    <!-- Sort order: last played, with installed favourites first, then installed, then favourites. -->
+    <string name="sort_local_and_recent">Local and Recent</string>
+</resources>

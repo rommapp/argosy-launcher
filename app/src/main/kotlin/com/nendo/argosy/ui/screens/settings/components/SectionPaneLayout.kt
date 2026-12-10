@@ -275,7 +275,7 @@ private fun NavItem(
         color = textColor,
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusMd))
+            .clip(RoundedCornerShape(Dimens.radiusControl))
             .clickableNoFocus(onClick = onClick)
             .padding(
                 horizontal = Dimens.spacingSm,

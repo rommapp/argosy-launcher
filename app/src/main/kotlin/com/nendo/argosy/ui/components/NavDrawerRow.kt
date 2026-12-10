@@ -56,7 +56,7 @@ fun NavDrawerRow(
     trailing: @Composable RowScope.() -> Unit = {}
 ) {
     val backgroundColor = if (isFocused) {
-        LocalArgosyTheme.current.focusAccent.copy(alpha = DRAWER_FOCUS_WASH_ALPHA)
+        LocalArgosyTheme.current.accent.copy(alpha = DRAWER_FOCUS_WASH_ALPHA)
     } else {
         Color.Transparent
     }
@@ -69,7 +69,7 @@ fun NavDrawerRow(
     val contentColor = if (enabled) baseContentColor else baseContentColor.copy(alpha = NAV_ROW_DISABLED_ALPHA)
 
     val indicatorWidth = if (isSelected) Dimens.spacingXs else 0.dp
-    val shape = RoundedCornerShape(topEnd = Dimens.radiusMd, bottomEnd = Dimens.radiusMd)
+    val shape = RoundedCornerShape(topEnd = Dimens.radiusControl, bottomEnd = Dimens.radiusControl)
 
     Row(
         verticalAlignment = Alignment.CenterVertically,

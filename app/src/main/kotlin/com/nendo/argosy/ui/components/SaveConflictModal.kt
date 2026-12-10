@@ -89,7 +89,7 @@ fun SaveConflictModal(
                         ?: stringResource(R.string.ui_save_conflict_default_slot),
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.secondary
+                    color = MaterialTheme.colorScheme.primary
                 )
             }
         }
@@ -154,7 +154,7 @@ fun SaveConflictModal(
                 onClick = onOverwrite,
                 focused = focusedButton == 1,
                 primary = true,
-                accentColor = LocalArgosyTheme.current.destructive,
+                accentColor = LocalArgosyTheme.current.statusCritical,
                 modifier = Modifier.weight(1f)
             )
         }
@@ -175,7 +175,7 @@ private fun SaveSourceRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusMd))
+            .clip(RoundedCornerShape(Dimens.radiusControl))
             .background(MaterialTheme.colorScheme.surfaceVariant)
             .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm),
         verticalAlignment = Alignment.CenterVertically

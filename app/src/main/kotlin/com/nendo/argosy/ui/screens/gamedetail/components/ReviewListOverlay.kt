@@ -41,7 +41,6 @@ import com.nendo.argosy.data.social.SocialUser
 import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import com.nendo.argosy.ui.util.clickableNoFocus
 import com.nendo.argosy.util.formatPlayTime
 
@@ -167,7 +166,7 @@ private fun WriteReviewRow(isFocused: Boolean, onClick: () -> Unit) {
             .fillMaxWidth()
             .background(
                 MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f),
-                RoundedCornerShape(Dimens.radiusMd)
+                RoundedCornerShape(Dimens.radiusControl)
             )
             .border(
                 width = if (isFocused) Dimens.borderThick else Dimens.borderThin,
@@ -176,7 +175,7 @@ private fun WriteReviewRow(isFocused: Boolean, onClick: () -> Unit) {
                 } else {
                     MaterialTheme.colorScheme.outlineVariant
                 },
-                shape = RoundedCornerShape(Dimens.radiusMd)
+                shape = RoundedCornerShape(Dimens.radiusControl)
             )
             .clickableNoFocus(onClick = onClick)
             .padding(Dimens.spacingMd),
@@ -235,13 +234,13 @@ private fun ReviewCard(
     isFocused: Boolean,
     onClick: () -> Unit
 ) {
-    val theme = LocalLauncherTheme.current
+    val theme = LocalArgosyTheme.current
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .background(
                 MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f),
-                RoundedCornerShape(Dimens.radiusMd)
+                RoundedCornerShape(Dimens.radiusControl)
             )
             .border(
                 width = if (isFocused) Dimens.borderThick else Dimens.borderThin,
@@ -250,7 +249,7 @@ private fun ReviewCard(
                 } else {
                     MaterialTheme.colorScheme.outlineVariant
                 },
-                shape = RoundedCornerShape(Dimens.radiusMd)
+                shape = RoundedCornerShape(Dimens.radiusControl)
             )
             .clickableNoFocus(onClick = onClick)
             .padding(Dimens.spacingMd)
@@ -263,7 +262,7 @@ private fun ReviewCard(
                 imageVector = if (review.recommended) Icons.Default.ThumbUp else Icons.Default.ThumbDown,
                 contentDescription = null,
                 tint = if (review.recommended) {
-                    theme.semanticColors.success
+                    theme.statusGood
                 } else {
                     MaterialTheme.colorScheme.error
                 },

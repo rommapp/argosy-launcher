@@ -48,7 +48,6 @@ import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import com.nendo.argosy.ui.theme.generated.DimensionTokens
 import com.nendo.argosy.ui.util.clickableNoFocus
 import com.nendo.argosy.util.formatAbsoluteTimestamp
@@ -131,13 +130,13 @@ private fun SnapshotDetailOverlay(
                     url = card.thumbnailUrl,
                     fallbackPath = coverPath,
                     modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(Dimens.radiusLg)
+                    shape = RoundedCornerShape(Dimens.radiusContainer)
                 )
                 Column(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
                 ) {
-                    SnapshotCardBadges(card, LocalLauncherTheme.current.semanticColors.warning)
+                    SnapshotCardBadges(card, LocalArgosyTheme.current.statusWarning)
                     DetailRow(stringResource(R.string.save_channels_detail_row_channel), detail.channelLabel)
                     if (card.isOlderClient) {
                         DetailRow(stringResource(R.string.save_channels_detail_row_file), card.fileName.orEmpty())
@@ -161,7 +160,7 @@ private fun SnapshotDetailOverlay(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(Dimens.radiusLg))
+                        .clip(RoundedCornerShape(Dimens.radiusContainer))
                         .background(theme.surfaceRaised)
                         .padding(Dimens.spacingSm),
                     verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
@@ -245,7 +244,7 @@ private fun CoreStates(core: SnapshotCoreStatesUi) {
                 SnapshotChip(
                     text = if (slot == AUTO_SLOT) stringResource(R.string.save_channels_detail_state_slot_auto)
                     else stringResource(R.string.save_channels_detail_state_slot_numbered, slot),
-                    color = theme.textDim,
+                    color = theme.textSecondary,
                     outlined = true
                 )
             }
@@ -255,7 +254,7 @@ private fun CoreStates(core: SnapshotCoreStatesUi) {
 
 @Composable
 private fun StatesNote(text: String) {
-    Text(text = text, style = MaterialTheme.typography.bodySmall, color = LocalArgosyTheme.current.textDim)
+    Text(text = text, style = MaterialTheme.typography.bodySmall, color = LocalArgosyTheme.current.textSecondary)
 }
 
 @Composable
@@ -267,8 +266,8 @@ internal fun SnapshotOverlayRow(
     icon: ImageVector? = null
 ) {
     val theme = LocalArgosyTheme.current
-    val shape = RoundedCornerShape(Dimens.radiusMd)
-    val labelColor = if (isDestructive) theme.destructive else theme.textPrimary
+    val shape = RoundedCornerShape(Dimens.radiusControl)
+    val labelColor = if (isDestructive) theme.statusCritical else theme.textPrimary
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -284,7 +283,7 @@ internal fun SnapshotOverlayRow(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = if (isDestructive) labelColor else theme.textDim,
+                tint = if (isDestructive) labelColor else theme.textSecondary,
                 modifier = Modifier.size(Dimens.iconSm)
             )
         }
@@ -295,7 +294,7 @@ internal fun SnapshotOverlayRow(
 @Composable
 private fun ActivateButton(isFocused: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val theme = LocalArgosyTheme.current
-    val shape = RoundedCornerShape(Dimens.radiusLg)
+    val shape = RoundedCornerShape(Dimens.radiusContainer)
     Column(
         modifier = modifier
             .clip(shape)

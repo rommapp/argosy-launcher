@@ -146,8 +146,8 @@ private fun MediaPlayMenuItem(
     onLongClick: () -> Unit
 ) {
     val theme = LocalArgosyTheme.current
-    val shape = RoundedCornerShape(Dimens.radiusMd)
-    val container = if (focused) theme.focusAccent else theme.focusAccent.copy(alpha = 0.5f)
+    val shape = RoundedCornerShape(Dimens.radiusControl)
+    val container = if (focused) theme.accent else theme.accent.copy(alpha = 0.5f)
     val content = if (focused) Color.White else Color.White.copy(alpha = 0.7f)
 
     Row(
@@ -195,7 +195,7 @@ private fun MediaMenuRow(
     val contentColor = when {
         focused -> theme.focusLabel
         selected -> theme.accentInk
-        else -> theme.textDim
+        else -> theme.textSecondary
     }
 
     Box(
@@ -204,8 +204,7 @@ private fun MediaMenuRow(
             .heightIn(min = Dimens.menuRowHeight)
             .argosyFocusIndicators(
                 focused = focused,
-                indicators = FocusIndicators.NavRow,
-                selected = selected
+                indicators = FocusIndicators.NavRow
             )
             .clickableNoFocus(onClick = onClick)
             .padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingSm),
@@ -262,7 +261,7 @@ private fun MediaCountChip(count: Int, modifier: Modifier = Modifier) {
         style = MaterialTheme.typography.labelSmall,
         color = theme.textPrimary,
         modifier = modifier
-            .background(theme.focusAccent, RoundedCornerShape(Dimens.radiusSm))
+            .background(theme.accent, RoundedCornerShape(Dimens.radiusSmall))
             .padding(horizontal = Dimens.spacingXs)
     )
 }

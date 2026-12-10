@@ -41,7 +41,7 @@ internal const val JELLYFIN_CONFIG_CANCEL_INDEX = 2
 @Composable
 fun JellyfinConfigForm(uiState: SettingsUiState, viewModel: SettingsViewModel) {
     val jellyfin = uiState.jellyfin
-    val inputShape = RoundedCornerShape(Dimens.radiusMd)
+    val inputShape = RoundedCornerShape(Dimens.radiusControl)
     val keyboard = LocalSoftwareKeyboardController.current
     var keyboardOpen by remember { mutableStateOf(false) }
 
@@ -100,7 +100,7 @@ fun JellyfinConfigForm(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                     .then(
                         if (uiState.focusedIndex == JELLYFIN_CONFIG_URL_INDEX) {
                             Modifier.background(
-                                LocalArgosyTheme.current.focusAccent.copy(alpha = 0.15f),
+                                LocalArgosyTheme.current.accent.copy(alpha = 0.15f),
                                 inputShape
                             )
                         } else {

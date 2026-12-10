@@ -132,7 +132,7 @@ fun GameTitle(
     textAlign: TextAlign? = null,
     horizontalAlignment: Alignment.Horizontal = Alignment.Start,
     titleId: String? = null,
-    titleIdColor: Color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.6f),
+    titleIdColor: Color = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f),
     adaptiveSize: Boolean = false,
     reducedScale: Float = 0.85f
 ) {

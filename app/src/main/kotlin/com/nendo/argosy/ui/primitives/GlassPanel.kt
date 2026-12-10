@@ -18,7 +18,7 @@ fun GlassPanel(
     content: @Composable BoxScope.() -> Unit,
 ) {
     val theme = LocalArgosyTheme.current
-    val shape = RoundedCornerShape(Dimens.radiusPanel)
+    val shape = RoundedCornerShape(Dimens.radiusContainer)
     Box(
         modifier = modifier
             .clip(shape)

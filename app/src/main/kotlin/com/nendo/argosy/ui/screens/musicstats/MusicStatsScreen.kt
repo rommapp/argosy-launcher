@@ -160,7 +160,7 @@ private fun StatsHeader(selected: MusicStatsTab, onBack: () -> Unit, onSelectTab
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                 contentDescription = stringResource(R.string.music_stats_back_desc),
-                tint = theme.textDim,
+                tint = theme.textSecondary,
                 modifier = Modifier.size(Dimens.iconMd)
             )
         }
@@ -189,7 +189,7 @@ private fun StatsHeader(selected: MusicStatsTab, onBack: () -> Unit, onSelectTab
                     Text(
                         text = stringResource(tab.labelRes),
                         style = MaterialTheme.typography.labelLarge,
-                        color = if (isSelected) theme.textPrimary else theme.textDim
+                        color = if (isSelected) theme.textPrimary else theme.textSecondary
                     )
                 }
             }
@@ -270,7 +270,7 @@ private fun EmptyNote(title: String, message: String) {
     Column(modifier = Modifier.padding(horizontal = Dimens.spacingLg, vertical = Dimens.spacingXl)) {
         Text(text = title, style = MaterialTheme.typography.titleMedium, color = theme.textPrimary)
         Spacer(Modifier.height(Dimens.spacingXs))
-        Text(text = message, style = MaterialTheme.typography.bodyMedium, color = theme.textDim)
+        Text(text = message, style = MaterialTheme.typography.bodyMedium, color = theme.textSecondary)
     }
 }
 

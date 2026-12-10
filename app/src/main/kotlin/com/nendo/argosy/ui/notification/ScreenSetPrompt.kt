@@ -115,7 +115,7 @@ fun ScreenSetPrompt(
 @Composable
 private fun PromptBar(remaining: Float) {
     val theme = LocalArgosyTheme.current
-    val accent = theme.focusAccent
+    val accent = theme.accent
     val baseColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.92f)
     val backgroundColor = accent.copy(alpha = 0.15f).compositeOver(baseColor)
     val fraction by animateFloatAsState(targetValue = remaining, label = "screenSetPromptCountdown")
@@ -151,7 +151,7 @@ private fun PromptBar(remaining: Float) {
                     Text(
                         text = stringResource(R.string.notif_new_display_action),
                         style = MaterialTheme.typography.labelSmall,
-                        color = theme.textDim,
+                        color = theme.textSecondary,
                         maxLines = 1
                     )
                 }

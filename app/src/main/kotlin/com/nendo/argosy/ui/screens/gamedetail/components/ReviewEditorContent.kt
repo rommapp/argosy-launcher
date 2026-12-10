@@ -48,7 +48,6 @@ import com.nendo.argosy.ui.screens.gamedetail.ReviewEditorSection
 import com.nendo.argosy.ui.screens.gamedetail.ReviewEditorState
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import com.nendo.argosy.ui.util.clickableNoFocus
 
 /**
@@ -71,7 +70,7 @@ fun ReviewEditorContent(
     modifier: Modifier = Modifier
 ) {
     val theme = LocalArgosyTheme.current
-    val semantic = LocalLauncherTheme.current.semanticColors
+    val semantic = LocalArgosyTheme.current
     val bodyFocusRequester = remember { FocusRequester() }
 
     LaunchedEffect(state.keyboardRequest) {
@@ -92,14 +91,14 @@ fun ReviewEditorContent(
                 ChoiceOption(
                     label = stringResource(R.string.reviews_editor_verdict_up),
                     icon = Icons.Default.ThumbUp,
-                    tint = semantic.success,
+                    tint = semantic.statusGood,
                     isSelected = state.recommended,
                     onClick = { onVerdictSelect(true) }
                 )
                 ChoiceOption(
                     label = stringResource(R.string.reviews_editor_verdict_down),
                     icon = Icons.Default.ThumbDown,
-                    tint = theme.destructive,
+                    tint = theme.statusCritical,
                     isSelected = !state.recommended,
                     onClick = { onVerdictSelect(false) }
                 )
@@ -115,14 +114,14 @@ fun ReviewEditorContent(
                 ChoiceOption(
                     label = stringResource(R.string.reviews_editor_visibility_friends),
                     icon = null,
-                    tint = theme.focusAccent,
+                    tint = theme.accent,
                     isSelected = state.visibility != GameReview.VISIBILITY_PUBLIC,
                     onClick = { onVisibilitySelect(GameReview.VISIBILITY_FRIENDS) }
                 )
                 ChoiceOption(
                     label = stringResource(R.string.reviews_editor_visibility_public),
                     icon = null,
-                    tint = theme.focusAccent,
+                    tint = theme.accent,
                     isSelected = state.visibility == GameReview.VISIBILITY_PUBLIC,
                     onClick = { onVisibilitySelect(GameReview.VISIBILITY_PUBLIC) }
                 )
@@ -161,7 +160,7 @@ fun ReviewEditorContent(
                         label = stringResource(R.string.reviews_editor_delete),
                         onClick = onDeletePrompt,
                         focused = state.section == ReviewEditorSection.DELETE,
-                        accentColor = theme.destructive,
+                        accentColor = theme.statusCritical,
                         enabled = !state.isSubmitting
                     )
                 }
@@ -245,7 +244,7 @@ private fun EditorHeader(state: ReviewEditorState) {
         Box(
             modifier = Modifier
                 .size(width = Dimens.storageGameCoverWidth, height = Dimens.storageGameCoverHeight)
-                .clip(RoundedCornerShape(Dimens.radiusSm))
+                .clip(RoundedCornerShape(Dimens.radiusSmall))
                 .background(theme.surfaceRaised)
         ) {
             if (state.coverPath != null) {
@@ -277,7 +276,7 @@ private fun EditorHeader(state: ReviewEditorState) {
                 Text(
                     text = state.platformName,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = theme.textDim,
+                    color = theme.textSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -301,7 +300,7 @@ private fun ChoiceRow(
             .clip(shape)
             .border(
                 width = if (isFocused) Dimens.borderThick else Dimens.borderThin,
-                color = if (isFocused) theme.focusAccent else theme.hairlineLow,
+                color = if (isFocused) theme.accent else theme.hairlineLow,
                 shape = shape
             )
             .clickableNoFocus(onClick = onFocus)
@@ -311,7 +310,7 @@ private fun ChoiceRow(
         Text(
             text = label,
             style = MaterialTheme.typography.labelLarge,
-            color = if (isFocused) theme.textPrimary else theme.textDim,
+            color = if (isFocused) theme.textPrimary else theme.textSecondary,
             modifier = Modifier.weight(1f)
         )
         Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {
@@ -348,14 +347,14 @@ private fun ChoiceOption(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = if (isSelected) tint else theme.textMute,
+                tint = if (isSelected) tint else theme.textFaint,
                 modifier = Modifier.size(Dimens.iconXs)
             )
         }
         Text(
             text = label,
             style = MaterialTheme.typography.labelMedium,
-            color = if (isSelected) theme.textPrimary else theme.textDim,
+            color = if (isSelected) theme.textPrimary else theme.textSecondary,
             maxLines = 1
         )
     }
@@ -379,7 +378,7 @@ private fun BodyField(
             .background(theme.surfaceRaised)
             .border(
                 width = if (isFocused) Dimens.borderThick else Dimens.borderThin,
-                color = if (isFocused) theme.focusAccent else theme.hairlineLow,
+                color = if (isFocused) theme.accent else theme.hairlineLow,
                 shape = shape
             )
             .clickableNoFocus(onClick = onTap)
@@ -389,7 +388,7 @@ private fun BodyField(
             Text(
                 text = stringResource(R.string.reviews_editor_body_placeholder),
                 style = MaterialTheme.typography.bodyMedium,
-                color = theme.textMute
+                color = theme.textFaint
             )
         }
         BasicTextField(
@@ -401,7 +400,7 @@ private fun BodyField(
                 fontSize = MaterialTheme.typography.bodyMedium.fontSize,
                 lineHeight = MaterialTheme.typography.bodyMedium.lineHeight
             ),
-            cursorBrush = SolidColor(theme.focusAccent),
+            cursorBrush = SolidColor(theme.accent),
             singleLine = false,
             modifier = Modifier
                 .fillMaxSize()
@@ -421,7 +420,7 @@ private fun RuneCounter(runesLeft: Int, modifier: Modifier = Modifier) {
     Text(
         text = text,
         style = MaterialTheme.typography.labelSmall,
-        color = if (runesLeft >= 0) theme.textDim else theme.destructive,
+        color = if (runesLeft >= 0) theme.textSecondary else theme.statusCritical,
         modifier = modifier
     )
 }

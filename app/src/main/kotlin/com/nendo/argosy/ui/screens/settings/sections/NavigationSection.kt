@@ -46,7 +46,6 @@ import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.screens.settings.search.SearchableSetting
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import kotlin.math.roundToInt
 
 internal sealed class NavigationItem(
@@ -470,7 +469,7 @@ fun NavigationSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                     } else {
                         stringResource(R.string.settings_interface_quick_panel_in_emulators_subtitle)
                     },
-                    subtitleColor = if (serviceOff) LocalLauncherTheme.current.semanticColors.warning else null,
+                    subtitleColor = if (serviceOff) LocalArgosyTheme.current.statusWarning else null,
                     isEnabled = uiState.display.quickPanelInEmulators,
                     isFocused = isFocused(item),
                     onToggle = { viewModel.setQuickPanelInEmulators(it) }

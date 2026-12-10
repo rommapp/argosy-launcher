@@ -53,7 +53,6 @@ import androidx.compose.ui.text.TextStyle
 import com.nendo.argosy.ui.input.LocalModalPresence
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import com.nendo.argosy.ui.theme.LocalSurfaceMaterials
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.SurfacePaint
@@ -137,7 +136,7 @@ fun Modifier.frostedBackdropSource(backdrop: FrostedBackdrop): Modifier {
 }
 
 @Composable
-fun frostedSurfaceColor(): Color = if (LocalLauncherTheme.current.isDarkTheme) {
+fun frostedSurfaceColor(): Color = if (LocalArgosyTheme.current.isDark) {
     ColorTokens.Domain.FrostedSurface.dark
 } else {
     ColorTokens.Domain.FrostedSurface.light
@@ -159,7 +158,7 @@ internal fun chromeTextStyle(style: TextStyle, baseline: TextStyle, fontSize: Te
 fun materialBase(role: SurfaceRole): Color = when (role) {
     SurfaceRole.CANVAS, SurfaceRole.HEADER -> MaterialTheme.colorScheme.background
     SurfaceRole.PANEL, SurfaceRole.ROW -> MaterialTheme.colorScheme.surface
-    SurfaceRole.FOCUS -> LocalArgosyTheme.current.focusAccent
+    SurfaceRole.FOCUS -> LocalArgosyTheme.current.accent
     SurfaceRole.CHROME -> frostedSurfaceColor()
 }
 
@@ -177,7 +176,7 @@ fun materialColor(role: SurfaceRole, base: Color = materialBase(role)): Color = 
 
 @Composable
 fun materialScrim(nested: Boolean = false): Color =
-    surfaceScrim(LocalSurfaceMaterials.current, LocalLauncherTheme.current.isDarkTheme, nested)
+    surfaceScrim(LocalSurfaceMaterials.current, LocalArgosyTheme.current.isDark, nested)
 
 @Composable
 fun materialDim(solidScrim: Color): Color = surfaceDim(LocalSurfaceMaterials.current, solidScrim)

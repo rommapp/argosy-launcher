@@ -299,7 +299,7 @@ private fun PickerHeading(ui: FullScreenPickerUi, compact: Boolean) {
             Text(
                 text = stringResource(it),
                 style = MaterialTheme.typography.bodyMedium,
-                color = theme.textDim,
+                color = theme.textSecondary,
                 maxLines = if (compact) COMPACT_SUBTITLE_LINES else 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -332,7 +332,7 @@ private fun PickerTabs(
             Text(
                 text = stringResource(tab.labelRes),
                 style = MaterialTheme.typography.titleSmall,
-                color = if (current) theme.accentInk else theme.textDim,
+                color = if (current) theme.accentInk else theme.textSecondary,
                 maxLines = 1,
                 softWrap = false,
                 modifier = Modifier
@@ -379,7 +379,7 @@ private fun PickerHeader(row: PickerRow) {
     Text(
         text = row.title.ifBlank { row.titleRes?.let { stringResource(it) }.orEmpty() },
         style = MaterialTheme.typography.labelMedium,
-        color = LocalArgosyTheme.current.textDim,
+        color = LocalArgosyTheme.current.textSecondary,
         modifier = Modifier.padding(top = Dimens.spacingSm, start = Dimens.spacingSm)
     )
 }
@@ -423,7 +423,7 @@ private fun PickerRowItem(row: PickerRow, compact: Boolean, isFocused: Boolean, 
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
-                    color = theme.textDim,
+                    color = theme.textSecondary,
                     maxLines = if (compact) COMPACT_SUBTITLE_LINES else 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -433,7 +433,7 @@ private fun PickerRowItem(row: PickerRow, compact: Boolean, isFocused: Boolean, 
             Icon(
                 imageVector = Icons.Outlined.Download,
                 contentDescription = null,
-                tint = theme.textDim,
+                tint = theme.textSecondary,
                 modifier = Modifier.size(Dimens.iconSm)
             )
         }
@@ -454,8 +454,8 @@ private fun PickerCheck(checked: Boolean) {
     Box(
         modifier = Modifier
             .size(Dimens.iconSm)
-            .clip(RoundedCornerShape(Dimens.radiusSm))
-            .background(if (checked) theme.focusAccent else theme.surfaceRaised),
+            .clip(RoundedCornerShape(Dimens.radiusSmall))
+            .background(if (checked) theme.accent else theme.surfaceRaised),
         contentAlignment = Alignment.Center
     ) {
         if (checked) {
@@ -479,8 +479,8 @@ private fun PickerThumb(row: PickerRow) {
         modifier = Modifier
             .width(THUMB_WIDTH)
             .aspectRatio(THUMB_ASPECT)
-            .clip(RoundedCornerShape(Dimens.radiusSm))
-            .surfaceMaterial(SurfaceRole.PANEL, RoundedCornerShape(Dimens.radiusSm), LocalArgosyTheme.current.surfaceRaised)
+            .clip(RoundedCornerShape(Dimens.radiusSmall))
+            .surfaceMaterial(SurfaceRole.PANEL, RoundedCornerShape(Dimens.radiusSmall), LocalArgosyTheme.current.surfaceRaised)
     ) {
         AsyncImage(
             model = appIcon ?: poster ?: file,
@@ -496,7 +496,7 @@ private fun PickerMessage(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.bodyMedium,
-        color = LocalArgosyTheme.current.textDim,
+        color = LocalArgosyTheme.current.textSecondary,
         modifier = Modifier.padding(Dimens.spacingMd)
     )
 }

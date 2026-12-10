@@ -23,7 +23,7 @@ under `code-quality` and `menu-patterns`, then `ui-ux-testing`.
 2. **Handheld and 10-foot TV.** Every screen renders on both. Density,
    legibility, and hit and focus targets must hold at both distances.
 3. **Focus first, not hover or click.** The focus state is the primary visual
-   event, but it changes surface only: fill wash, halo, stripe or ring
+   event, but it changes surface only: fill wash, halo, ring or gapped border
    (`FocusIndicators` in `ui/primitives/Focus.kt`, tier-aware springs via
    `Motion.tierFocusSpring`). Focus never moves or scales an element. The cover
    tile's lift on Home and Library is the single deliberate exception. See the

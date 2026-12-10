@@ -44,8 +44,8 @@ fun CustomTileMenuModal(
 ) {
     val theme = LocalArgosyTheme.current
     val dangerFocusLabel = theme.focusLabelFor(
-        theme.destructive,
-        theme.focusAccent.copy(alpha = ComponentDefaults.SurfaceMaterial.focusMaxAlpha).compositeOver(theme.surfaceElevated)
+        theme.statusCritical,
+        theme.accent.copy(alpha = ComponentDefaults.SurfaceMaterial.focusMaxAlpha).compositeOver(theme.surfaceOverlay)
     )
     val listState = rememberLazyListState()
     FocusedScroll(listState = listState, focusedIndex = focusIndex)
@@ -75,7 +75,7 @@ fun CustomTileMenuModal(
                         style = MaterialTheme.typography.bodyMedium,
                         color = when {
                             isDangerous && isFocused -> dangerFocusLabel
-                            isDangerous -> theme.destructive
+                            isDangerous -> theme.statusCritical
                             else -> theme.textPrimary
                         },
                         modifier = Modifier

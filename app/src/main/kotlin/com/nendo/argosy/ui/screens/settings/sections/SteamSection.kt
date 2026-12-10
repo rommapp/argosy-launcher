@@ -544,7 +544,7 @@ private fun GnNotInstalledContent(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusMd))
+            .clip(RoundedCornerShape(Dimens.radiusControl))
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
             .padding(Dimens.spacingLg),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -582,7 +582,7 @@ private fun NotConnectedContent(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusMd))
+            .clip(RoundedCornerShape(Dimens.radiusControl))
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
             .padding(Dimens.spacingLg),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -646,7 +646,7 @@ private fun QrAuthContent(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusMd))
+            .clip(RoundedCornerShape(Dimens.radiusControl))
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
             .padding(Dimens.spacingLg),
         verticalAlignment = Alignment.CenterVertically
@@ -702,7 +702,7 @@ private fun ErrorContent(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusMd))
+            .clip(RoundedCornerShape(Dimens.radiusControl))
             .background(MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.3f))
             .padding(Dimens.spacingLg),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -751,7 +751,7 @@ private fun FocusableButton(
 
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(Dimens.radiusMd))
+            .clip(RoundedCornerShape(Dimens.radiusControl))
             .background(backgroundColor)
             .clickableNoFocus(onClick = onClick)
             .padding(horizontal = Dimens.spacingLg, vertical = Dimens.spacingMd),
@@ -923,7 +923,7 @@ internal fun AddSteamGameDialog(uiState: SettingsUiState, viewModel: SettingsVie
     }
     ModalInputEffect(active = true, handler = inputHandler)
 
-    val fieldShape = RoundedCornerShape(Dimens.radiusMd)
+    val fieldShape = RoundedCornerShape(Dimens.radiusControl)
     Modal(
         title = stringResource(R.string.settings_steam_add_game_title),
         onDismiss = { if (!isAddingGame) viewModel.dismissAddSteamGameDialog() }
@@ -963,7 +963,7 @@ internal fun AddSteamGameDialog(uiState: SettingsUiState, viewModel: SettingsVie
                     .onFocusChanged { if (it.isFocused) keyboardDismissed = true }
                     .then(
                         if (focusRow == ADD_GAME_ROW_FIELD) {
-                            Modifier.background(theme.focusAccent.copy(alpha = 0.15f), fieldShape)
+                            Modifier.background(theme.accent.copy(alpha = 0.15f), fieldShape)
                         } else Modifier
                     )
             )
@@ -983,7 +983,7 @@ internal fun AddSteamGameDialog(uiState: SettingsUiState, viewModel: SettingsVie
         ) {
             ModalActionButton(
                 label = stringResource(R.string.settings_steam_add_game_cancel),
-                tint = theme.focusAccent,
+                tint = theme.accent,
                 restLabelColor = theme.textPrimary,
                 focused = focusRow == ADD_GAME_ROW_BUTTONS && buttonIndex == 0,
                 onClick = { viewModel.dismissAddSteamGameDialog() },
@@ -997,7 +997,7 @@ internal fun AddSteamGameDialog(uiState: SettingsUiState, viewModel: SettingsVie
             } else {
                 ModalActionButton(
                     label = stringResource(R.string.settings_steam_add_game_confirm),
-                    tint = theme.focusAccent,
+                    tint = theme.accent,
                     restLabelColor = theme.textPrimary,
                     focused = focusRow == ADD_GAME_ROW_BUTTONS && buttonIndex == 1,
                     onClick = { viewModel.confirmAddSteamGame() },

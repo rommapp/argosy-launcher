@@ -48,7 +48,6 @@ import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import com.nendo.argosy.ui.util.clickableNoFocus
 import com.nendo.argosy.util.formatRelativeTime
 
@@ -85,7 +84,7 @@ internal fun SnapshotThumb(
     Box(
         modifier = modifier
             .aspectRatio(THUMB_ASPECT)
-            .clip(shape ?: RoundedCornerShape(Dimens.radiusMd))
+            .clip(shape ?: RoundedCornerShape(Dimens.radiusControl))
             .background(theme.surfaceRaised),
         contentAlignment = Alignment.Center
     ) {
@@ -107,7 +106,7 @@ internal fun SnapshotThumb(
             Icon(
                 imageVector = Icons.Filled.Save,
                 contentDescription = null,
-                tint = theme.textMute,
+                tint = theme.textFaint,
                 modifier = Modifier.size(Dimens.iconMd)
             )
         }
@@ -116,7 +115,7 @@ internal fun SnapshotThumb(
 
 @Composable
 internal fun SnapshotChip(text: String, color: Color, outlined: Boolean = false) {
-    val shape = RoundedCornerShape(Dimens.radiusSm)
+    val shape = RoundedCornerShape(Dimens.radiusSmall)
     Text(
         text = text,
         style = MaterialTheme.typography.labelSmall,
@@ -140,7 +139,7 @@ internal fun SnapshotOverlayBadge(text: String, color: Color, modifier: Modifier
         color = color,
         maxLines = 1,
         modifier = modifier
-            .clip(RoundedCornerShape(Dimens.radiusSm))
+            .clip(RoundedCornerShape(Dimens.radiusSmall))
             .background(LocalArgosyTheme.current.surfaceBase.copy(alpha = BADGE_SCRIM_ALPHA))
             .padding(horizontal = Dimens.spacingXs)
     )
@@ -151,7 +150,7 @@ internal fun SnapshotEyebrow(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text.uppercase(),
         style = MaterialTheme.typography.labelMedium,
-        color = LocalArgosyTheme.current.textDim,
+        color = LocalArgosyTheme.current.textSecondary,
         maxLines = 1,
         modifier = modifier
     )
@@ -167,7 +166,7 @@ internal fun SnapshotChannelTile(
     onLongClick: () -> Unit
 ) {
     val theme = LocalArgosyTheme.current
-    val shape = RoundedCornerShape(Dimens.radiusLg)
+    val shape = RoundedCornerShape(Dimens.radiusContainer)
     val time = snapshotRelativeTime(tile.savedAt)
     val device = tile.device?.takeIf { time != null }?.label()
     Column(
@@ -194,7 +193,7 @@ internal fun SnapshotChannelTile(
                 Icon(
                     imageVector = Icons.Filled.ChevronRight,
                     contentDescription = null,
-                    tint = theme.textDim,
+                    tint = theme.textSecondary,
                     modifier = Modifier.size(Dimens.iconSm)
                 )
             }
@@ -203,7 +202,7 @@ internal fun SnapshotChannelTile(
             Text(
                 text = time ?: stringResource(R.string.save_channels_tile_subtitle_empty),
                 style = MaterialTheme.typography.bodySmall,
-                color = theme.textDim,
+                color = theme.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -211,7 +210,7 @@ internal fun SnapshotChannelTile(
                 Text(
                     text = device,
                     style = MaterialTheme.typography.bodySmall,
-                    color = theme.textMute,
+                    color = theme.textFaint,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -224,8 +223,8 @@ internal fun SnapshotChannelTile(
 @Composable
 internal fun SnapshotNewSaveTile(isFocused: Boolean, onClick: () -> Unit) {
     val theme = LocalArgosyTheme.current
-    val shape = RoundedCornerShape(Dimens.radiusLg)
-    val sheetShape = RoundedCornerShape(Dimens.radiusMd)
+    val shape = RoundedCornerShape(Dimens.radiusContainer)
+    val sheetShape = RoundedCornerShape(Dimens.radiusControl)
     Column(
         modifier = Modifier
             .width(Dimens.saveChannelTileWidth)
@@ -242,14 +241,14 @@ internal fun SnapshotNewSaveTile(isFocused: Boolean, onClick: () -> Unit) {
                 .padding(top = Dimens.spacingXs, end = Dimens.spacingXs)
                 .aspectRatio(THUMB_ASPECT)
                 .clip(sheetShape)
-                .background(theme.surfaceElevated)
+                .background(theme.surfaceOverlay)
                 .border(Dimens.borderThin, theme.hairlineHigh, sheetShape),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = Icons.Filled.Add,
                 contentDescription = null,
-                tint = if (isFocused) theme.accentInk else theme.textDim,
+                tint = if (isFocused) theme.accentInk else theme.textSecondary,
                 modifier = Modifier.size(Dimens.iconXl)
             )
         }
@@ -267,14 +266,14 @@ internal fun SnapshotNewSaveTile(isFocused: Boolean, onClick: () -> Unit) {
 private fun StackedThumb(tile: SnapshotTileUi, coverPath: String?) {
     val theme = LocalArgosyTheme.current
     val offset = Dimens.spacingXs
-    val sheetShape = RoundedCornerShape(Dimens.radiusMd)
+    val sheetShape = RoundedCornerShape(Dimens.radiusControl)
     Box(modifier = Modifier.fillMaxWidth()) {
         Box(
             modifier = Modifier
                 .matchParentSize()
                 .padding(start = offset, bottom = offset)
                 .clip(sheetShape)
-                .background(theme.surfaceElevated)
+                .background(theme.surfaceOverlay)
                 .border(Dimens.borderThin, theme.hairlineHigh, sheetShape)
         )
         SnapshotThumb(
@@ -299,13 +298,13 @@ private fun StackedThumb(tile: SnapshotTileUi, coverPath: String?) {
 private fun TileChips(tile: SnapshotTileUi) {
     if (!tile.isHardcore && !tile.isShared && !tile.hasOnlyOlderSaves) return
     val theme = LocalArgosyTheme.current
-    val semantic = LocalLauncherTheme.current.semanticColors
+    val semantic = LocalArgosyTheme.current
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs),
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
     ) {
         if (tile.isHardcore) {
-            SnapshotChip(stringResource(R.string.save_channels_tile_chip_hardcore), semantic.warning)
+            SnapshotChip(stringResource(R.string.save_channels_tile_chip_hardcore), semantic.statusWarning)
         }
         if (tile.isShared) {
             val shared = if (tile.isOwn || tile.ownerName == null) {
@@ -313,10 +312,10 @@ private fun TileChips(tile: SnapshotTileUi) {
             } else {
                 stringResource(R.string.save_channels_tile_chip_by_owner, tile.ownerName)
             }
-            SnapshotChip(shared, semantic.success)
+            SnapshotChip(shared, semantic.statusGood)
         }
         if (tile.hasOnlyOlderSaves) {
-            SnapshotChip(stringResource(R.string.save_channels_tile_chip_no_snapshots), theme.textDim, outlined = true)
+            SnapshotChip(stringResource(R.string.save_channels_tile_chip_no_snapshots), theme.textSecondary, outlined = true)
         }
     }
 }
@@ -329,8 +328,8 @@ internal fun SnapshotCard(
     onClick: () -> Unit
 ) {
     val theme = LocalArgosyTheme.current
-    val semantic = LocalLauncherTheme.current.semanticColors
-    val shape = RoundedCornerShape(Dimens.radiusLg)
+    val semantic = LocalArgosyTheme.current
+    val shape = RoundedCornerShape(Dimens.radiusContainer)
     val muted = card.isBranch || card.isOlderClient
     val subtitle = if (card.isOlderClient) card.fileName.orEmpty() else (card.device ?: SnapshotDeviceUi.Unknown).label()
     Column(
@@ -338,7 +337,7 @@ internal fun SnapshotCard(
             .width(Dimens.saveChannelCardWidth)
             .fillMaxHeight()
             .clip(shape)
-            .background(theme.surfaceElevated)
+            .background(theme.surfaceOverlay)
             .argosyFocusIndicators(focused = isFocused, indicators = TileFocus, shape = shape)
             .border(Dimens.borderThin, theme.hairlineLow, shape)
             .clickableNoFocus(onClick = onClick)
@@ -366,7 +365,7 @@ internal fun SnapshotCard(
                 Text(
                     text = snapshotRelativeTime(card.savedAt).orEmpty(),
                     style = MaterialTheme.typography.labelLarge,
-                    color = if (muted) theme.textDim else theme.textPrimary,
+                    color = if (muted) theme.textSecondary else theme.textPrimary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f)
@@ -375,7 +374,7 @@ internal fun SnapshotCard(
                     Text(
                         text = stringResource(R.string.save_channels_card_caption_id, it),
                         style = MaterialTheme.typography.labelSmall,
-                        color = theme.textMute,
+                        color = theme.textFaint,
                         maxLines = 1
                     )
                 }
@@ -383,11 +382,11 @@ internal fun SnapshotCard(
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.bodySmall,
-                color = theme.textDim.copy(alpha = if (muted) MUTED_ALPHA else 1f),
+                color = theme.textSecondary.copy(alpha = if (muted) MUTED_ALPHA else 1f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            SnapshotCardBadges(card, semantic.warning, showCurrent = false)
+            SnapshotCardBadges(card, semantic.statusWarning, showCurrent = false)
         }
     }
 }
@@ -403,13 +402,13 @@ internal fun SnapshotCardBadges(card: SnapshotCardUi, hardcoreColor: Color, show
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
     ) {
         if (card.isOlderClient) {
-            SnapshotChip(stringResource(R.string.save_channels_card_badge_older_client), theme.textDim, outlined = true)
+            SnapshotChip(stringResource(R.string.save_channels_card_badge_older_client), theme.textSecondary, outlined = true)
         }
         if (current) {
             SnapshotChip(stringResource(R.string.save_channels_card_badge_current), theme.accentInk)
         }
         if (card.isBranch) {
-            SnapshotChip(stringResource(R.string.save_channels_card_badge_branch), theme.textDim, outlined = true)
+            SnapshotChip(stringResource(R.string.save_channels_card_badge_branch), theme.textSecondary, outlined = true)
         }
         if (card.isPinned) {
             SnapshotChip(stringResource(R.string.save_channels_card_badge_pinned), theme.textPrimary)
@@ -423,13 +422,13 @@ internal fun SnapshotCardBadges(card: SnapshotCardUi, hardcoreColor: Color, show
 @Composable
 internal fun SnapshotLoadMoreCard(isFocused: Boolean, isLoading: Boolean, onClick: () -> Unit) {
     val theme = LocalArgosyTheme.current
-    val shape = RoundedCornerShape(Dimens.radiusLg)
+    val shape = RoundedCornerShape(Dimens.radiusContainer)
     Box(
         modifier = Modifier
             .width(Dimens.saveChannelCardWidth)
             .fillMaxHeight()
             .clip(shape)
-            .background(theme.surfaceElevated)
+            .background(theme.surfaceOverlay)
             .argosyFocusIndicators(focused = isFocused, indicators = TileFocus, shape = shape)
             .border(Dimens.borderThin, theme.hairlineLow, shape)
             .clickableNoFocus(enabled = !isLoading, onClick = onClick),
@@ -455,7 +454,7 @@ internal fun SnapshotBackupRow(
     onClick: () -> Unit
 ) {
     val theme = LocalArgosyTheme.current
-    val shape = RoundedCornerShape(Dimens.radiusMd)
+    val shape = RoundedCornerShape(Dimens.radiusControl)
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -476,13 +475,13 @@ internal fun SnapshotBackupRow(
                 overflow = TextOverflow.Ellipsis
             )
             snapshotRelativeTime(backup.savedAt)?.let {
-                Text(text = it, style = MaterialTheme.typography.bodySmall, color = theme.textDim)
+                Text(text = it, style = MaterialTheme.typography.bodySmall, color = theme.textSecondary)
             }
         }
         Text(
             text = stringResource(R.string.save_channels_backup_action_copy_to),
             style = MaterialTheme.typography.labelMedium,
-            color = if (isFocused) theme.accentInk else theme.textDim
+            color = if (isFocused) theme.accentInk else theme.textSecondary
         )
     }
 }

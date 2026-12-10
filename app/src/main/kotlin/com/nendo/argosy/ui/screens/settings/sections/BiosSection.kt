@@ -74,7 +74,6 @@ import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.screens.settings.search.SearchableSetting
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import kotlinx.coroutines.launch
 
 internal sealed class BiosItem(val key: String, val section: String) {
@@ -448,7 +447,7 @@ internal fun DistributeResultModal(
                     results.count { emulator -> emulator.platformResults.any { it.filesCopied > 0 } }
                 ),
                 style = MaterialTheme.typography.bodyMedium,
-                color = theme.textDim
+                color = theme.textSecondary
             )
 
             Spacer(modifier = Modifier.height(Dimens.spacingMd))
@@ -463,8 +462,8 @@ internal fun DistributeResultModal(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(Dimens.radiusMd))
-                            .background(theme.surfaceElevated)
+                            .clip(RoundedCornerShape(Dimens.radiusControl))
+                            .background(theme.surfaceOverlay)
                             .padding(Dimens.spacingSm)
                     ) {
                         Text(
@@ -483,12 +482,12 @@ internal fun DistributeResultModal(
                                     Text(
                                         text = platform.platformName,
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = theme.textDim
+                                        color = theme.textSecondary
                                     )
                                     Text(
                                         text = stringResource(failureRes),
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = if (platform.isNextStep) theme.textMute else MaterialTheme.colorScheme.error
+                                        color = if (platform.isNextStep) theme.textFaint else MaterialTheme.colorScheme.error
                                     )
                                 }
                             } else {
@@ -496,7 +495,7 @@ internal fun DistributeResultModal(
                                     Text(
                                         text = platform.platformName,
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = theme.textDim
+                                        color = theme.textSecondary
                                     )
                                     Text(
                                         text = pluralStringResource(
@@ -505,7 +504,7 @@ internal fun DistributeResultModal(
                                             platform.filesCopied
                                         ),
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = theme.textMute
+                                        color = theme.textFaint
                                     )
                                 }
                             }
@@ -607,7 +606,7 @@ internal fun BiosDownloadFailureModal(
                     failures.size
                 ),
                 style = MaterialTheme.typography.bodyMedium,
-                color = theme.textDim
+                color = theme.textSecondary
             )
 
             Spacer(modifier = Modifier.height(Dimens.spacingMd))
@@ -622,8 +621,8 @@ internal fun BiosDownloadFailureModal(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(Dimens.radiusMd))
-                            .background(theme.surfaceElevated)
+                            .clip(RoundedCornerShape(Dimens.radiusControl))
+                            .background(theme.surfaceOverlay)
                             .padding(Dimens.spacingSm),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
@@ -635,7 +634,7 @@ internal fun BiosDownloadFailureModal(
                         Text(
                             text = failure.platformName,
                             style = MaterialTheme.typography.bodySmall,
-                            color = theme.textMute
+                            color = theme.textFaint
                         )
                     }
                 }
@@ -666,7 +665,7 @@ private fun GpuDriverPromptModal(
     onSkip: () -> Unit
 ) {
     ModalPresenceEffect()
-    val isDarkTheme = LocalLauncherTheme.current.isDarkTheme
+    val isDarkTheme = LocalArgosyTheme.current.isDark
     val overlayColor = if (isDarkTheme) Color.Black.copy(alpha = 0.7f) else Color.White.copy(alpha = 0.5f)
 
     Scrim(
@@ -679,7 +678,7 @@ private fun GpuDriverPromptModal(
         Column(
             modifier = Modifier
                 .width(Dimens.modalWidth)
-                .clip(RoundedCornerShape(Dimens.radiusPanel))
+                .clip(RoundedCornerShape(Dimens.radiusContainer))
                 .background(MaterialTheme.colorScheme.surface)
                 .clickableNoFocus(enabled = false) {}
                 .padding(Dimens.spacingMd)
@@ -777,7 +776,7 @@ private fun BiosSummaryCard(
     onDistributeAll: () -> Unit
 ) {
     val backgroundColor = if (isFocused) {
-        LocalArgosyTheme.current.focusAccent.copy(alpha = 0.15f)
+        LocalArgosyTheme.current.accent.copy(alpha = 0.15f)
     } else {
         MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
     }
@@ -965,7 +964,7 @@ private fun BiosPlatformItem(
     val downloadSubFocused = isFocused && subFocusIndex == 1
 
     val backgroundColor = if (isFocused) {
-        LocalArgosyTheme.current.focusAccent.copy(alpha = 0.15f)
+        LocalArgosyTheme.current.accent.copy(alpha = 0.15f)
             .compositeOver(MaterialTheme.colorScheme.surface)
     } else {
         MaterialTheme.colorScheme.surface
@@ -1019,7 +1018,7 @@ private fun BiosPlatformItem(
         }
         Box(
             modifier = Modifier
-                .clip(RoundedCornerShape(Dimens.radiusSm))
+                .clip(RoundedCornerShape(Dimens.radiusSmall))
                 .background(downloadBgColor)
                 .clickableNoFocus { onDownload() }
                 .padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingXs)

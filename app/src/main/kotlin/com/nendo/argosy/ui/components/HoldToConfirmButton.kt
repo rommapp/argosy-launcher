@@ -176,7 +176,7 @@ fun HoldToConfirmButton(
         }
     )
 
-    val tint = theme.destructive
+    val tint = theme.statusCritical
     val shape = RoundedCornerShape(ComponentDefaults.HoldButton.radius.dp)
     val contentAlpha = if (enabled) 1f else 0.4f
     val labelColor = when {
@@ -191,12 +191,12 @@ fun HoldToConfirmButton(
             .height(ComponentDefaults.HoldButton.height.dp)
             .argosyFocusIndicators(
                 focused = isFocused && enabled,
-                indicators = FocusIndicators(fill = true, ring = true),
+                indicators = FocusIndicators.Button,
                 tint = tint,
                 shape = shape
             )
             .clip(shape)
-            .background(theme.surfaceElevated)
+            .background(theme.surfaceOverlay)
             .border(
                 width = Dimens.borderThin,
                 color = if (isFocused && enabled) tint else theme.hairlineLow,

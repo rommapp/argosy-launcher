@@ -110,7 +110,7 @@ private fun KeyboardSurface(
     val shape = if (full) {
         RectangleShape
     } else {
-        RoundedCornerShape(topStart = Dimens.radiusPanel, topEnd = Dimens.radiusPanel)
+        RoundedCornerShape(topStart = Dimens.radiusContainer, topEnd = Dimens.radiusContainer)
     }
     val hairline = theme.hairlineLow
     val hairlineWidth = Dimens.borderThin

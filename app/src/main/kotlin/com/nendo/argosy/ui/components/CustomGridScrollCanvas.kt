@@ -80,7 +80,7 @@ fun CustomGridScrollCanvas(
     val sectionTint = surfacePaint(
         SurfaceRole.FOCUS,
         LocalSurfaceMaterials.current,
-        LocalArgosyTheme.current.focusAccent
+        LocalArgosyTheme.current.accent
     ).fill
     val vertical = axis == HomeScrollAxis.VERTICAL
     val density = LocalDensity.current

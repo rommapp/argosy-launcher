@@ -124,7 +124,7 @@ fun MusicOptionsModalHost(
                 Text(
                     text = content.title,
                     style = MaterialTheme.typography.bodySmall,
-                    color = theme.textMute,
+                    color = theme.textFaint,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )

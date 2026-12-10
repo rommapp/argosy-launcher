@@ -25,7 +25,7 @@ import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.ui.common.RunningGameUi
 import com.nendo.argosy.ui.common.runDurationText
 import com.nendo.argosy.ui.theme.Dimens
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 
 /**
  * The words one surface uses for a running game. [runningWithTime] takes the play time as its
@@ -70,7 +70,7 @@ fun RunningSubLine(
     style: TextStyle = MaterialTheme.typography.bodySmall,
     timeColor: Color = MaterialTheme.colorScheme.onSurfaceVariant
 ) {
-    val success = LocalLauncherTheme.current.semanticColors.success
+    val success = LocalArgosyTheme.current.statusGood
     val resources = LocalContext.current.resources
     val configuration = LocalConfiguration.current
     val text = remember(running, labels, resources, configuration) { runningLineText(resources, running, labels) }

@@ -121,13 +121,13 @@ internal fun LibraryStackTileBox(
         boxArtStyle.aspectRatio
     }
     val settledColors = rememberSettledTint(stack.paletteGame?.gradientColors, landed = shown == stack.position)
-    val accent = boxArtStyle.accentColor ?: theme.focusAccent
+    val accent = boxArtStyle.accentColor ?: theme.accent
     val framed = isFocused && !isEngaged
     val borderBrush = wideTileBorderBrush(
         style = boxArtStyle.borderStyle,
         gradientColors = settledColors,
         accent = accent,
-        secondary = boxArtStyle.secondaryColor ?: accent
+        secondary = accent
     ).takeIf { framed && boxArtStyle.borderThicknessDp.value > 0f }
 
     Box(modifier = placement) {
@@ -333,13 +333,13 @@ private fun AllGamesCard(kind: LibraryStackKind, count: Int, isFocused: Boolean,
         Icon(
             imageVector = kind.badgeIcon,
             contentDescription = null,
-            tint = if (isFocused) theme.accentInk else theme.textDim,
+            tint = if (isFocused) theme.accentInk else theme.textSecondary,
             modifier = Modifier.size(Dimens.iconMd)
         )
         Text(
             text = pluralStringResource(label, count, count),
             style = MaterialTheme.typography.labelMedium,
-            color = theme.textDim,
+            color = theme.textSecondary,
             textAlign = TextAlign.Center,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis

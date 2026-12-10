@@ -67,7 +67,6 @@ import com.nendo.argosy.libretro.NetplaySupportLevel
 import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import com.nendo.argosy.ui.theme.animateModalBlur
 import com.nendo.argosy.ui.theme.modalScrim
 import com.nendo.argosy.ui.theme.generated.ColorTokens
@@ -509,7 +508,7 @@ fun PlatformDetailSection(
                                         CoreTag(
                                             text = stringResource(R.string.settings_platform_core_netplay_tag),
                                             color = if (activeNetplay) {
-                                                LocalLauncherTheme.current.semanticColors.success
+                                                LocalArgosyTheme.current.statusGood
                                             } else {
                                                 MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
                                             }

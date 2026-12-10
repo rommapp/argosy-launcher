@@ -255,7 +255,7 @@ fun VirtualBrowserScreen(
                 Box(
                     modifier = Modifier
                         .size(96.dp)
-                        .clip(RoundedCornerShape(Dimens.radiusLg))
+                        .clip(RoundedCornerShape(Dimens.radiusContainer))
                         .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.9f)),
                     contentAlignment = Alignment.Center
                 ) {

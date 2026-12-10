@@ -182,7 +182,7 @@ class SurfaceMaterialsTest {
 
     @Test
     fun lightPanelsAndRowsOffSolidKeepTheLightGroundOverABlackBackdrop() {
-        val lightSurface = ColorTokens.Scheme.Light.surface
+        val lightSurface = ColorTokens.Scheme.Light.base
         listOf(ResolvedSurfaceMaterial.TRANSLUCENT, ResolvedSurfaceMaterial.GLASS).forEach { material ->
             val light = SurfaceMaterials(material, 0f, isDark = false)
             listOf(SurfaceRole.PANEL, SurfaceRole.ROW).forEach { role ->

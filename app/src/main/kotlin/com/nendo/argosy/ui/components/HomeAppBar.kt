@@ -408,7 +408,7 @@ private fun DockToolsPopup(
                             state = pickerState,
                             modifier = Modifier.width(slot + padding * 2)
                                 .heightIn(max = pickerMaxHeight)
-                                .frostedSurface(RoundedCornerShape(Dimens.radiusLg))
+                                .frostedSurface(RoundedCornerShape(Dimens.radiusContainer))
                                 .padding(padding),
                             verticalArrangement = Arrangement.spacedBy(gap),
                             horizontalAlignment = Alignment.CenterHorizontally
@@ -492,8 +492,8 @@ private fun DockControl(
         Modifier.size(slot)
             .argosyFocusIndicators(
                 focused = showFocusRing && enabled,
-                indicators = FocusIndicators.Ring,
-                shape = RoundedCornerShape(Dimens.radiusSm)
+                indicators = FocusIndicators.Button,
+                shape = RoundedCornerShape(Dimens.radiusSmall)
             )
             .then(if (enabled) Modifier.touchOnly(onClick) else Modifier)
             .semantics(mergeDescendants = true) {

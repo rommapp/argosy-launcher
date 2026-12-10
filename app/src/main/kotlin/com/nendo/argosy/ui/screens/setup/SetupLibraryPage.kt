@@ -127,7 +127,7 @@ private fun AddressView(state: SetupUiState, viewModel: SetupViewModel) {
         Text(
             text = stringResource(R.string.setup_library_address_hint),
             style = MaterialTheme.typography.bodySmall,
-            color = theme.textDim,
+            color = theme.textSecondary,
             modifier = Modifier.padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm),
         )
     }
@@ -154,7 +154,7 @@ private fun ApproveView(state: SetupUiState) {
             Text(
                 text = stringResource(R.string.setup_library_approve_code_label),
                 style = MaterialTheme.typography.labelMedium,
-                color = theme.textDim,
+                color = theme.textSecondary,
             )
             signIn.deviceUserCode?.let { code ->
                 Text(
@@ -164,13 +164,13 @@ private fun ApproveView(state: SetupUiState) {
                 )
             }
             signIn.deviceVerificationUrl?.let { url ->
-                Text(text = url, style = MaterialTheme.typography.bodySmall, color = theme.textDim)
+                Text(text = url, style = MaterialTheme.typography.bodySmall, color = theme.textSecondary)
             }
             ArgosyIndeterminateProgressBar(modifier = Modifier.width(qrSize))
             Text(
                 text = stringResource(R.string.setup_library_approve_status),
                 style = MaterialTheme.typography.bodySmall,
-                color = theme.textDim,
+                color = theme.textSecondary,
             )
         }
     }
@@ -192,7 +192,7 @@ private fun PairingView(state: SetupUiState, viewModel: SetupViewModel) {
         Text(
             text = state.signIn.serverName,
             style = MaterialTheme.typography.bodySmall,
-            color = LocalArgosyTheme.current.textDim,
+            color = LocalArgosyTheme.current.textSecondary,
             modifier = Modifier.padding(top = Dimens.spacingSm),
         )
     }
@@ -217,7 +217,7 @@ private fun SignedInView(state: SetupUiState) {
                     pluralStringResource(R.plurals.firstrun_romm_success_platform_count, signIn.platformCount, signIn.platformCount)
                 ),
                 style = MaterialTheme.typography.bodyMedium,
-                color = theme.textDim,
+                color = theme.textSecondary,
             )
             error == null -> ArgosyIndeterminateProgressBar(modifier = Modifier.fillMaxWidth())
         }

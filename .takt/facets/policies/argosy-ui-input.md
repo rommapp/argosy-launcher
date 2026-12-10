@@ -39,7 +39,7 @@ Sources: code-quality, menu-patterns and dual-screen skills. All rules are block
 
 ## Focus visuals and sound
 
-- Focus never moves or scales an element. Use `FocusIndicators` (fill, halo, stripe, ring). Only
+- Focus never moves or scales an element. Use `FocusIndicators` (fill, halo, ring, gapped border). Only
   cover tiles lift.
 - Sound feedback uses the `InputDispatcher` defaults or an explicit `InputResult` sound override;
   new input with no feedback is REJECT.

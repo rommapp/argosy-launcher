@@ -237,7 +237,7 @@ private fun UnlockTile(
 ) {
     val tierColor = unlock.recapTierColor
     val blockColor = MaterialTheme.colorScheme.surfaceVariant
-    val cornerRadius = Dimens.radiusMd
+    val cornerRadius = Dimens.radiusControl
     val borderWidth = ComponentDefaults.UnlockRecap.tileBorderDp.dp
     val glowRadius = ComponentDefaults.UnlockRecap.tileGlowRadiusDp.dp
     val spotlight by animateFloatAsState(
@@ -302,7 +302,7 @@ private fun UnlockTile(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(ComponentDefaults.UnlockRecap.tileBadgeInsetDp.dp)
-                .clip(RoundedCornerShape(Dimens.radiusSm))
+                .clip(RoundedCornerShape(Dimens.radiusSmall))
                 .graphicsLayer {
                     val dimmed = ComponentDefaults.UnlockRecap.dimmedAlpha
                     alpha = frame().badgeAlpha * (dimmed + (1f - dimmed) * spotlight)

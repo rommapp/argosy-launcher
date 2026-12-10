@@ -320,7 +320,7 @@ private class RandomControls(
                 Text(
                     text = stringResource(R.string.ui_quick_menu_random_history).uppercase(),
                     style = MaterialTheme.typography.labelSmall,
-                    color = theme.textDim
+                    color = theme.textSecondary
                 )
             }
             Row(
@@ -330,10 +330,10 @@ private class RandomControls(
                 repeat(RANDOM_HISTORY_LIMIT) { slot ->
                     val index = slot - blanks
                     val roll = random.rolls.getOrNull(index)
-                    val shape = RoundedCornerShape(Dimens.radiusMd)
+                    val shape = RoundedCornerShape(Dimens.radiusControl)
                     val tileModifier = Modifier.weight(1f).aspectRatio(RandomTokens.coverAspectRatio)
                     if (roll == null) {
-                        Box(modifier = tileModifier.clip(shape).background(theme.surfaceElevated))
+                        Box(modifier = tileModifier.clip(shape).background(theme.surfaceOverlay))
                         return@repeat
                     }
                     val ringed = onHistoryRow && index == random.historyFocus
@@ -412,7 +412,7 @@ private fun PoolRow(
     Row(
         modifier = modifier
             .height(Dimens.menuRowHeightLg)
-            .argosyFocusIndicators(focused = focused, indicators = FocusIndicators(fill = true, ring = true), shape = shape)
+            .argosyFocusIndicators(focused = focused, indicators = FocusIndicators.ListRow, shape = shape)
             .clickableNoFocus(onClick = onTap)
             .padding(horizontal = Dimens.spacingMd),
         verticalAlignment = Alignment.CenterVertically,
@@ -448,11 +448,11 @@ private fun RollCover(game: QuickMenuGameUi?, onTap: () -> Unit, modifier: Modif
                     (slideOutVertically(slide) { -it } + fadeOut(fade))
             }
         },
-        modifier = modifier.clip(RoundedCornerShape(Dimens.radiusMd)),
+        modifier = modifier.clip(RoundedCornerShape(Dimens.radiusControl)),
         label = "randomRollCover"
     ) { shown ->
         if (shown == null) {
-            Box(modifier = Modifier.fillMaxSize().background(LocalArgosyTheme.current.surfaceElevated))
+            Box(modifier = Modifier.fillMaxSize().background(LocalArgosyTheme.current.surfaceOverlay))
             return@AnimatedContent
         }
         QuickMenuCover(
@@ -485,7 +485,7 @@ private fun RandomHeading(random: RandomState, showDetails: Boolean, centered: B
         Text(
             text = emptyMessage ?: game?.title.orEmpty(),
             style = if (emptyMessage != null) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.titleLarge,
-            color = if (emptyMessage != null) theme.textDim else theme.textPrimary,
+            color = if (emptyMessage != null) theme.textSecondary else theme.textPrimary,
             textAlign = textAlign,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis
@@ -509,7 +509,7 @@ private fun RandomHeading(random: RandomState, showDetails: Boolean, centered: B
             Text(
                 text = meta,
                 style = MaterialTheme.typography.bodySmall,
-                color = theme.textDim,
+                color = theme.textSecondary,
                 textAlign = textAlign,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis

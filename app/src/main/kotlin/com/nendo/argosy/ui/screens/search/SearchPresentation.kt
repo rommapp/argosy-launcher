@@ -110,7 +110,7 @@ fun SearchPresentation(
             Text(
                 text = stringResource(R.string.library_search_presentation_heading_recently_played),
                 style = MaterialTheme.typography.labelMedium,
-                color = LocalArgosyTheme.current.textDim,
+                color = LocalArgosyTheme.current.textSecondary,
                 modifier = Modifier
                     .align(Alignment.TopStart)
                     .padding(start = Dimens.spacingXl, top = Dimens.spacingXl)
@@ -178,7 +178,7 @@ private fun FocusedCaption(game: SearchResultUi.Game?, modifier: Modifier = Modi
         Text(
             text = game?.card?.platformDisplayName.orEmpty(),
             style = MaterialTheme.typography.titleSmall,
-            color = theme.textDim,
+            color = theme.textSecondary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
@@ -191,7 +191,7 @@ private fun PresentationMessage(message: String) {
         Text(
             text = message,
             style = MaterialTheme.typography.titleMedium,
-            color = LocalArgosyTheme.current.textDim
+            color = LocalArgosyTheme.current.textSecondary
         )
     }
 }

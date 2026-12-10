@@ -36,7 +36,7 @@ fun PlayFigureCard(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val theme = LocalArgosyTheme.current
-    val shape = RoundedCornerShape(Dimens.radiusLg)
+    val shape = RoundedCornerShape(Dimens.radiusContainer)
     val interaction = remember { MutableInteractionSource() }
     val fill = if (isEngaged) {
         MaterialTheme.colorScheme.surfaceVariant.copy(alpha = ENGAGED_FILL_ALPHA)
@@ -49,7 +49,7 @@ fun PlayFigureCard(
             .argosyFocusIndicators(
                 focused = isFocused,
                 indicators = FocusIndicators(ring = true),
-                tint = if (isEngaged) MaterialTheme.colorScheme.primary else theme.focusAccent,
+                tint = if (isEngaged) MaterialTheme.colorScheme.primary else theme.accent,
                 shape = shape
             )
             .clip(shape)
@@ -80,7 +80,7 @@ fun PlayFigureHeader(
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
-                    color = theme.textDim,
+                    color = theme.textSecondary,
                     maxLines = 1
                 )
             }

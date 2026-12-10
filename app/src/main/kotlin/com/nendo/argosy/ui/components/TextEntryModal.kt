@@ -169,10 +169,10 @@ fun TextEntryModal(
         }
     )
 
-    val fieldShape = RoundedCornerShape(Dimens.radiusMd)
+    val fieldShape = RoundedCornerShape(Dimens.radiusControl)
     Modal(title = title, onDismiss = onDismiss) {
         if (message != null) {
-            Text(text = message, style = MaterialTheme.typography.bodySmall, color = theme.textDim)
+            Text(text = message, style = MaterialTheme.typography.bodySmall, color = theme.textSecondary)
             Spacer(modifier = Modifier.height(Dimens.spacingMd))
         }
         ControllerKeyboardTapTarget(
@@ -205,7 +205,7 @@ fun TextEntryModal(
                     }
                     .then(
                         if (focus?.row == TextEntryRow.FIELD) {
-                            Modifier.background(theme.focusAccent.copy(alpha = 0.15f), fieldShape)
+                            Modifier.background(theme.accent.copy(alpha = 0.15f), fieldShape)
                         } else {
                             Modifier
                         }
@@ -220,7 +220,7 @@ fun TextEntryModal(
             Text(
                 text = shownStatus,
                 style = MaterialTheme.typography.bodySmall,
-                color = if (errorMessage != null) theme.destructive else theme.textDim
+                color = if (errorMessage != null) theme.statusCritical else theme.textSecondary
             )
         }
         Spacer(modifier = Modifier.height(Dimens.spacingLg))
@@ -232,7 +232,7 @@ fun TextEntryModal(
             leadingActions.forEachIndexed { index, action ->
                 ModalActionButton(
                     label = action.label,
-                    tint = theme.focusAccent,
+                    tint = theme.accent,
                     restLabelColor = theme.textPrimary,
                     focused = buttonFocused(index),
                     onClick = action.onClick,
@@ -241,7 +241,7 @@ fun TextEntryModal(
             }
             ModalActionButton(
                 label = cancelLabel,
-                tint = theme.focusAccent,
+                tint = theme.accent,
                 restLabelColor = theme.textPrimary,
                 focused = buttonFocused(cancelIndex),
                 onClick = onDismiss,
@@ -249,7 +249,7 @@ fun TextEntryModal(
             )
             ModalActionButton(
                 label = confirmLabel,
-                tint = theme.focusAccent,
+                tint = theme.accent,
                 restLabelColor = theme.textPrimary,
                 focused = buttonFocused(confirmIndex),
                 onClick = submit,

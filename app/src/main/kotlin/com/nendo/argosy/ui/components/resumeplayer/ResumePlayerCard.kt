@@ -69,7 +69,7 @@ fun ResumePlayerCard(
         modifier = modifier
             .height(Defaults.cardHeightDp.dp)
             .onGloballyPositioned { onPlaced(it.boundsInRoot()) }
-            .frostedSurface(RoundedCornerShape(Dimens.radiusLg))
+            .frostedSurface(RoundedCornerShape(Dimens.radiusContainer))
             .padding(Defaults.cardPaddingDp.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

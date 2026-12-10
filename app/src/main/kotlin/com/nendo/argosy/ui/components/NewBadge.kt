@@ -11,7 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import com.nendo.argosy.R
-import com.nendo.argosy.ui.theme.ALauncherColors
+import com.nendo.argosy.ui.theme.generated.ColorTokens
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
@@ -77,7 +77,7 @@ fun NewBadge(
     width: Dp = 40.dp,
     height: Dp = 28.dp,
     rotation: Float = 15f,
-    backgroundColor: Color = ALauncherColors.DifficultyRed,
+    backgroundColor: Color = ColorTokens.Domain.difficulty,
     textColor: Color = Color.White
 ) {
     val textSize = (height.value * 0.32f).sp

@@ -112,7 +112,7 @@ internal fun HomeColumnsTakeover(
         label = "takeover-info"
     )
     var origin by remember { mutableStateOf(Offset.Zero) }
-    val radiusPx = with(LocalDensity.current) { Dimens.radiusPanel.toPx() }
+    val radiusPx = with(LocalDensity.current) { Dimens.radiusContainer.toPx() }
     BoxWithConstraints(modifier.fillMaxSize().onGloballyPositioned { origin = it.positionInRoot() }) {
         val surfaceWidth = maxWidth
         Box(

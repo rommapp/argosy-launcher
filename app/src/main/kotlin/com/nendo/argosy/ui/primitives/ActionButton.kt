@@ -46,12 +46,12 @@ fun ActionButton(
     content: @Composable RowScope.() -> Unit,
 ) {
     val theme = LocalArgosyTheme.current
-    val accent = accentColor ?: theme.focusAccent
+    val accent = accentColor ?: theme.accent
     val interaction = remember { MutableInteractionSource() }
     val shape = RoundedCornerShape(Dimens.radiusControl)
-    val restFill = if (primary) accent.copy(alpha = ComponentDefaults.ActionButton.restFillAlpha) else theme.surfaceElevated
+    val restFill = if (primary) accent.copy(alpha = ComponentDefaults.ActionButton.restFillAlpha) else theme.surfaceOverlay
     val focusedFill = if (primary) lerp(accent, Color.White, 0.18f)
-        else accent.copy(alpha = 0.2f).compositeOver(theme.surfaceElevated)
+        else accent.copy(alpha = 0.2f).compositeOver(theme.surfaceOverlay)
     val restRim = if (primary) accent.copy(alpha = ComponentDefaults.ActionButton.restRimAlpha) else theme.hairlineHigh
     val focusedRim = if (primary) lerp(accent, Color.White, 0.6f) else accent
     val fill by animateColorAsState(
@@ -99,11 +99,11 @@ fun actionButtonLabelColor(
     enabled: Boolean = true,
 ): Color {
     val theme = LocalArgosyTheme.current
-    val accent = accentColor ?: theme.focusAccent
+    val accent = accentColor ?: theme.accent
     return when {
-        !enabled -> theme.textMute
+        !enabled -> theme.textFaint
         primary -> Color.White
-        focused -> theme.focusLabelFor(accent, accent.copy(alpha = 0.2f).compositeOver(theme.surfaceElevated))
+        focused -> theme.focusLabelFor(accent, accent.copy(alpha = 0.2f).compositeOver(theme.surfaceOverlay))
         else -> theme.textPrimary
     }
 }

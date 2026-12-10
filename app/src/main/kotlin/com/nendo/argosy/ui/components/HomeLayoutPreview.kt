@@ -104,7 +104,7 @@ fun HomeLayoutPreview(
     val screenHeightDp = configuration.screenHeightDp - gripReserveBottomInset().value
     val theme = LocalArgosyTheme.current
     val boxArt = LocalBoxArtStyle.current
-    val frameShape = RoundedCornerShape(Dimens.radiusLg)
+    val frameShape = RoundedCornerShape(Dimens.radiusContainer)
     val moving = animate && !reducedMotion()
 
     BoxWithConstraints(
@@ -124,9 +124,9 @@ fun HomeLayoutPreview(
             barHeight = lineHeightDp(MaterialTheme.typography.labelSmall) * scale,
             titleHeight = lineHeightDp(MaterialTheme.typography.headlineMedium) * scale,
             surface = theme.surfaceBase,
-            block = theme.textDim.copy(alpha = ComponentDefaults.HomeLayoutPreview.restingBlockAlpha),
-            focus = theme.focusAccent,
-            text = theme.textMute
+            block = theme.textSecondary.copy(alpha = ComponentDefaults.HomeLayoutPreview.restingBlockAlpha),
+            focus = theme.accent,
+            text = theme.textFaint
         )
         val edge = Dimens.spacingLg * scale
         val headerHeight = Dimens.headerHeight * scale

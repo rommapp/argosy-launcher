@@ -54,35 +54,67 @@
     },
     "schemeSlots": {
       "type": "object",
-      "required": ["primary", "secondary", "tertiary", "surface", "surfaceVariant", "background", "onSurface", "outline", "outlineVariant"],
+      "description": "One accent (primary, with onAccent for text on it), the four surface roles, the one text colour (onSurface) and the two hairlines.",
+      "required": ["primary", "onAccent", "base", "raised", "overlay", "sunken", "onSurface", "outline", "outlineVariant"],
       "additionalProperties": false,
       "properties": {
         "primary":          { "$ref": "#/$defs/colorValue" },
-        "secondary":        { "$ref": "#/$defs/colorValue" },
-        "tertiary":         { "$ref": "#/$defs/colorValue" },
-        "surface":          { "$ref": "#/$defs/colorValue" },
-        "surfaceVariant":   { "$ref": "#/$defs/colorValue" },
-        "background":       { "$ref": "#/$defs/colorValue" },
+        "onAccent":         { "$ref": "#/$defs/colorValue" },
+        "base":             { "$ref": "#/$defs/colorValue" },
+        "raised":           { "$ref": "#/$defs/colorValue" },
+        "overlay":          { "$ref": "#/$defs/colorValue" },
+        "sunken":           { "$ref": "#/$defs/colorValue" },
         "onSurface":        { "$ref": "#/$defs/colorValue" },
         "outline":          { "$ref": "#/$defs/colorValue" },
         "outlineVariant":   { "$ref": "#/$defs/colorValue" }
       }
     },
-    "semanticSlots": {
+    "textStrengths": {
       "type": "object",
-      "required": ["success", "warning", "info"],
+      "description": "Opacity of the theme's one text colour (scheme onSurface) at each strength.",
+      "required": ["primaryAlpha", "secondaryAlpha", "faintAlpha", "disabledAlpha"],
       "additionalProperties": false,
       "properties": {
-        "success": { "$ref": "#/$defs/colorValue" },
-        "warning": { "$ref": "#/$defs/colorValue" },
-        "info":    { "$ref": "#/$defs/colorValue" }
+        "primaryAlpha":   { "type": "number", "minimum": 0, "maximum": 1 },
+        "secondaryAlpha": { "type": "number", "minimum": 0, "maximum": 1 },
+        "faintAlpha":     { "type": "number", "minimum": 0, "maximum": 1 },
+        "disabledAlpha":  { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "statusSlots": {
+      "type": "object",
+      "required": ["good", "warning", "critical", "info"],
+      "additionalProperties": false,
+      "properties": {
+        "good":     { "$ref": "#/$defs/colorValue" },
+        "warning":  { "$ref": "#/$defs/colorValue" },
+        "critical": { "$ref": "#/$defs/colorValue" },
+        "info":     { "$ref": "#/$defs/colorValue" }
+      }
+    },
+    "semanticSlots": {
+      "type": "object",
+      "required": ["progress"],
+      "additionalProperties": false,
+      "properties": {
+        "progress": { "$ref": "#/$defs/colorValue" }
       }
     },
     "colorRoot": {
       "type": "object",
-      "required": ["scheme", "semantic", "domain", "accentPresets"],
+      "required": ["scheme", "text", "status", "semantic", "domain", "accentPresets"],
       "additionalProperties": false,
       "properties": {
+        "text": { "$ref": "#/$defs/textStrengths" },
+        "status": {
+          "type": "object",
+          "required": ["dark", "light"],
+          "additionalProperties": false,
+          "properties": {
+            "dark":  { "$ref": "#/$defs/statusSlots" },
+            "light": { "$ref": "#/$defs/statusSlots" }
+          }
+        },
         "scheme": {
           "type": "object",
           "required": ["dark", "light", "debugOverrides"],

@@ -29,7 +29,7 @@ fun ArgosyCheckbox(
 ) {
     val theme = LocalArgosyTheme.current
     val alpha = if (enabled) 1f else 0.4f
-    val shape = RoundedCornerShape(Dimens.radiusSm)
+    val shape = RoundedCornerShape(Dimens.radiusSmall)
     Box(
         modifier = modifier
             .size(Dimens.iconMd)
@@ -38,7 +38,7 @@ fun ArgosyCheckbox(
                 if (state == ArgosyCheckState.UNCHECKED) {
                     Modifier.border(2.dp, MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = alpha), shape)
                 } else {
-                    Modifier.background(theme.focusAccent.copy(alpha = alpha))
+                    Modifier.background(theme.accent.copy(alpha = alpha))
                 }
             ),
         contentAlignment = Alignment.Center

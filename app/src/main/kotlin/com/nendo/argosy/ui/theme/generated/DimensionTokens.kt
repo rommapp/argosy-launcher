@@ -17,12 +17,9 @@ object DimensionTokens {
     }
 
     object Radius {
-        const val sm = 4
-        const val md = 8
-        const val lg = 12
-        const val xl = 16
-        const val panel = 6
-        const val control = 8
+        const val container = 12
+        const val control = 10
+        const val small = 6
         const val pill = 999
     }
 

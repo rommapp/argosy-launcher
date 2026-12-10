@@ -35,7 +35,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -70,7 +69,6 @@ import com.nendo.argosy.ui.components.launch.LaunchQuestionChoice
 import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.generated.MotionTokens
 
@@ -118,7 +116,7 @@ fun SyncOverlay(
         }
     }
 
-    val isDarkTheme = LocalLauncherTheme.current.isDarkTheme
+    val isDarkTheme = LocalArgosyTheme.current.isDark
     val overlayColor = if (isDarkTheme) Color.Black.copy(alpha = 0.8f) else Color.White.copy(alpha = 0.55f)
 
     AnimatedVisibility(
@@ -185,7 +183,7 @@ private fun ActiveSyncContent(
         Text(
             text = buildAnnotatedString {
                 append(stringResource(R.string.ui_sync_overlay_slot_prefix))
-                withStyle(SpanStyle(color = LocalLauncherTheme.current.semanticColors.info)) {
+                withStyle(SpanStyle(color = LocalArgosyTheme.current.statusInfo)) {
                     append(SaveSyncApiClient.syncKeyOf(channelName))
                 }
             },

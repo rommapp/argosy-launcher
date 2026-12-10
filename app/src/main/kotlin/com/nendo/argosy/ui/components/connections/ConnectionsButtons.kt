@@ -52,13 +52,13 @@ internal fun ForgetHoldButton(
             onConfirmed()
         }
     )
-    val fill = theme.destructive.copy(alpha = ComponentDefaults.HoldButton.fillAlpha)
+    val fill = theme.statusCritical.copy(alpha = ComponentDefaults.HoldButton.fillAlpha)
     val radius = Dimens.radiusControl
     ActionButton(
         label = label,
         onClick = {},
         focused = true,
-        accentColor = theme.destructive,
+        accentColor = theme.statusCritical,
         glyph = InputButton.X,
         modifier = Modifier
             .pointerInput(Unit) {

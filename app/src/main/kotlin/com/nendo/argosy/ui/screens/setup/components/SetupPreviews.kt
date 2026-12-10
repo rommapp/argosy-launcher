@@ -32,10 +32,10 @@ private const val PREVIEW_DETAIL_SHARE = 0.35f
 @Composable
 fun LibraryLookPreview(layout: LibraryLayout, shape: BoxArtShape, modifier: Modifier = Modifier) {
     val theme = LocalArgosyTheme.current
-    val cover = RoundedCornerShape(Dimens.radiusSm)
+    val cover = RoundedCornerShape(Dimens.radiusSmall)
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(Dimens.radiusPanel))
+            .clip(RoundedCornerShape(Dimens.radiusContainer))
             .background(theme.surfaceRaised)
             .padding(Dimens.spacingMd)
             .clearAndSetSemantics {},
@@ -52,7 +52,7 @@ fun LibraryLookPreview(layout: LibraryLayout, shape: BoxArtShape, modifier: Modi
                             .weight(1f)
                             .aspectRatio(shape.aspectRatio)
                             .clip(cover)
-                            .background(theme.surfaceElevated),
+                            .background(theme.surfaceOverlay),
                     )
                 }
             }
@@ -67,7 +67,7 @@ fun LibraryLookPreview(layout: LibraryLayout, shape: BoxArtShape, modifier: Modi
                                 .height(Dimens.timelineCoverHeight)
                                 .aspectRatio(shape.aspectRatio)
                                 .clip(cover)
-                                .background(theme.surfaceElevated),
+                                .background(theme.surfaceOverlay),
                         )
                         Column(
                             modifier = Modifier.weight(1f),
@@ -90,6 +90,6 @@ private fun PreviewBar(share: Float) {
             .fillMaxWidth(share)
             .height(Dimens.spacingSm)
             .clip(RoundedCornerShape(Dimens.radiusPill))
-            .background(LocalArgosyTheme.current.surfaceElevated),
+            .background(LocalArgosyTheme.current.surfaceOverlay),
     )
 }

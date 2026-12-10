@@ -289,7 +289,7 @@ private fun PermissionRequiredPane(
         Spacer(modifier = Modifier.height(Dimens.spacingLg))
         Box(
             modifier = Modifier
-                .clip(RoundedCornerShape(Dimens.radiusMd))
+                .clip(RoundedCornerShape(Dimens.radiusControl))
                 .background(MaterialTheme.colorScheme.primary)
                 .clickableNoFocus(onClick = onGrant)
                 .padding(horizontal = Dimens.spacingLg, vertical = Dimens.spacingMd)
@@ -372,9 +372,9 @@ private fun VolumePane(
         state = listState,
         modifier = modifier
             .fillMaxHeight()
-            .border(Dimens.borderThin, borderColor, RoundedCornerShape(Dimens.radiusMd))
-            .clip(RoundedCornerShape(Dimens.radiusMd))
-            .surfaceMaterial(SurfaceRole.PANEL, RoundedCornerShape(Dimens.radiusMd))
+            .border(Dimens.borderThin, borderColor, RoundedCornerShape(Dimens.radiusControl))
+            .clip(RoundedCornerShape(Dimens.radiusControl))
+            .surfaceMaterial(SurfaceRole.PANEL, RoundedCornerShape(Dimens.radiusControl))
             .padding(Dimens.spacingSm)
     ) {
         itemsIndexed(volumes, key = { _, v -> v.id }) { index, volume ->
@@ -411,7 +411,7 @@ private fun VolumeItem(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusMd))
+            .clip(RoundedCornerShape(Dimens.radiusControl))
             .background(backgroundColor)
             .clickableNoFocus(onClick = onClick)
             .padding(Dimens.spacingSm),
@@ -460,7 +460,7 @@ private fun BreadcrumbBar(
             .fillMaxWidth()
             .surfaceMaterial(
                 SurfaceRole.PANEL,
-                RoundedCornerShape(Dimens.radiusSm),
+                RoundedCornerShape(Dimens.radiusSmall),
                 MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
             )
             .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm)
@@ -526,9 +526,9 @@ private fun FilePane(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .border(Dimens.borderThin, borderColor, RoundedCornerShape(Dimens.radiusMd))
-            .clip(RoundedCornerShape(Dimens.radiusMd))
-            .surfaceMaterial(SurfaceRole.PANEL, RoundedCornerShape(Dimens.radiusMd))
+            .border(Dimens.borderThin, borderColor, RoundedCornerShape(Dimens.radiusControl))
+            .clip(RoundedCornerShape(Dimens.radiusControl))
+            .surfaceMaterial(SurfaceRole.PANEL, RoundedCornerShape(Dimens.radiusControl))
     ) {
         if (actions.isNotEmpty()) {
             Column(
@@ -708,7 +708,7 @@ private fun FileBrowserRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusSm))
+            .clip(RoundedCornerShape(Dimens.radiusSmall))
             .background(backgroundColor)
             .clickableNoFocus(onClick = onClick)
             .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm),
@@ -872,7 +872,7 @@ private fun CreateFolderDialog(
     }
     ModalInputEffect(active = true, handler = inputHandler)
 
-    val fieldShape = RoundedCornerShape(Dimens.radiusMd)
+    val fieldShape = RoundedCornerShape(Dimens.radiusControl)
     Modal(
         title = stringResource(R.string.ui_file_browser_new_folder_title),
         onDismiss = onDismiss
@@ -899,7 +899,7 @@ private fun CreateFolderDialog(
                     }
                     .then(
                         if (focusRow == FOLDER_ROW_FIELD) {
-                            Modifier.background(theme.focusAccent.copy(alpha = 0.15f), fieldShape)
+                            Modifier.background(theme.accent.copy(alpha = 0.15f), fieldShape)
                         } else Modifier
                     )
             )
@@ -919,14 +919,14 @@ private fun CreateFolderDialog(
         ) {
             ModalActionButton(
                 label = stringResource(R.string.ui_file_browser_new_folder_cancel),
-                tint = theme.focusAccent,
+                tint = theme.accent,
                 restLabelColor = theme.textPrimary,
                 focused = focusRow == FOLDER_ROW_BUTTONS && buttonIndex == 0,
                 onClick = onDismiss
             )
             ModalActionButton(
                 label = stringResource(R.string.ui_file_browser_new_folder_confirm),
-                tint = theme.focusAccent,
+                tint = theme.accent,
                 restLabelColor = theme.textPrimary,
                 focused = focusRow == FOLDER_ROW_BUTTONS && buttonIndex == 1,
                 onClick = onConfirm,

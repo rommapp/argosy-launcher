@@ -30,7 +30,6 @@ import com.nendo.argosy.R
 import com.nendo.argosy.ui.input.ModalPresenceEffect
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import com.nendo.argosy.ui.theme.focusLabelFor
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.util.clickableNoFocus
@@ -56,7 +55,7 @@ fun GameActionsMenu(
     onDismiss: () -> Unit
 ) {
     ModalPresenceEffect()
-    val isDarkTheme = LocalLauncherTheme.current.isDarkTheme
+    val isDarkTheme = LocalArgosyTheme.current.isDark
     val overlayColor = if (isDarkTheme) Color.Black.copy(alpha = 0.7f) else Color.White.copy(alpha = 0.5f)
     val listState = rememberLazyListState()
     val listIndex = if (focusIndex < options.size) focusIndex else focusIndex + 1
@@ -67,7 +66,7 @@ fun GameActionsMenu(
             modifier = Modifier
                 .background(
                     MaterialTheme.colorScheme.surface,
-                    RoundedCornerShape(Dimens.radiusLg)
+                    RoundedCornerShape(Dimens.radiusContainer)
                 )
                 .clickableNoFocus(enabled = false) {}
                 .padding(Dimens.spacingLg)
@@ -131,14 +130,14 @@ private fun GameActionItem(
 ) {
     val theme = LocalArgosyTheme.current
     val backgroundColor = when {
-        isDangerous && isFocused -> theme.destructive.copy(alpha = 0.15f)
-        isFocused -> theme.focusAccent.copy(alpha = 0.15f)
+        isDangerous && isFocused -> theme.statusCritical.copy(alpha = 0.15f)
+        isFocused -> theme.accent.copy(alpha = 0.15f)
         else -> Color.Transparent
     }
     val baseColor = when {
         isDangerous && isFocused ->
-            theme.focusLabelFor(theme.destructive, backgroundColor.compositeOver(MaterialTheme.colorScheme.surface))
-        isDangerous -> theme.destructive
+            theme.focusLabelFor(theme.statusCritical, backgroundColor.compositeOver(MaterialTheme.colorScheme.surface))
+        isDangerous -> theme.statusCritical
         isFocused -> theme.focusLabel
         else -> MaterialTheme.colorScheme.onSurface
     }
@@ -152,10 +151,10 @@ private fun GameActionItem(
         modifier = Modifier
             .fillMaxWidth()
             .clickableNoFocus(enabled = isEnabled, onClick = onClick)
-            .background(backgroundColor, RoundedCornerShape(Dimens.radiusMd))
-            .padding(horizontal = Dimens.radiusLg, vertical = Dimens.spacingSm + Dimens.borderMedium),
+            .background(backgroundColor, RoundedCornerShape(Dimens.radiusControl))
+            .padding(horizontal = Dimens.radiusContainer, vertical = Dimens.spacingSm + Dimens.borderMedium),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens.radiusLg)
+        horizontalArrangement = Arrangement.spacedBy(Dimens.radiusContainer)
     ) {
         if (icon != null) {
             Icon(

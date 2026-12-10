@@ -9,7 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import coil.compose.AsyncImage
 import com.nendo.argosy.ui.common.rememberFileImageModel
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 
 /**
@@ -29,7 +29,7 @@ fun LaunchArtBackdrop(artPath: String?, modifier: Modifier = Modifier) {
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize()
             )
-            val scrimAlpha = if (LocalLauncherTheme.current.isDarkTheme) {
+            val scrimAlpha = if (LocalArgosyTheme.current.isDark) {
                 ComponentDefaults.LaunchOverlay.heroScrimAlphaDark
             } else {
                 ComponentDefaults.LaunchOverlay.heroScrimAlphaLight

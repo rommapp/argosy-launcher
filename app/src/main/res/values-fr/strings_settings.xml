@@ -132,7 +132,6 @@
     <string name="settings_theme_mode_system">Système</string>
 
     <string name="settings_theme_accent_color_title">Couleur d\'accent</string>
-    <string name="settings_theme_secondary_color_title">Couleur secondaire</string>
     <string name="settings_theme_accent_footer_title">Couleur d\'accent du pied de page</string>
     <string name="settings_theme_accent_footer_subtitle">Utiliser la couleur d\'accent pour le fond du pied de page</string>
     <string name="settings_theme_tint_bleed_title">Teinte de surface</string>

@@ -57,15 +57,15 @@ fun OptionItem(
     val theme = LocalArgosyTheme.current
     val backgroundColor = when {
         !isEnabled -> Color.Transparent
-        isDangerous && isFocused -> theme.destructive.copy(alpha = 0.15f)
-        isFocused -> theme.focusAccent.copy(alpha = 0.15f)
+        isDangerous && isFocused -> theme.statusCritical.copy(alpha = 0.15f)
+        isFocused -> theme.accent.copy(alpha = 0.15f)
         else -> Color.Transparent
     }
     val contentColor = when {
         !isEnabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = disabledAlpha)
         isDangerous && isFocused ->
-            theme.focusLabelFor(theme.destructive, backgroundColor.compositeOver(theme.surfaceElevated))
-        isDangerous -> theme.destructive
+            theme.focusLabelFor(theme.statusCritical, backgroundColor.compositeOver(theme.surfaceOverlay))
+        isDangerous -> theme.statusCritical
         isFocused -> theme.focusLabel
         isSelected -> theme.accentInk
         else -> MaterialTheme.colorScheme.onSurface
@@ -74,12 +74,12 @@ fun OptionItem(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusMd))
-            .background(backgroundColor, RoundedCornerShape(Dimens.radiusMd))
+            .clip(RoundedCornerShape(Dimens.radiusControl))
+            .background(backgroundColor, RoundedCornerShape(Dimens.radiusControl))
             .then(if (onClick != null && isEnabled) Modifier.clickableNoFocus(onClick = onClick) else Modifier)
-            .padding(horizontal = Dimens.radiusLg, vertical = 10.dp),
+            .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens.radiusLg)
+        horizontalArrangement = Arrangement.spacedBy(Dimens.radiusContainer)
     ) {
         if (icon != null) {
             Icon(
@@ -115,7 +115,7 @@ fun OptionItem(
         if (value != null && !isSelected && trailingIcon == null) {
             LabelWithValue(
                 modifier = Modifier.weight(1f),
-                gap = Dimens.radiusLg,
+                gap = Dimens.radiusContainer,
                 label = labelBlock,
                 value = {
                     Text(

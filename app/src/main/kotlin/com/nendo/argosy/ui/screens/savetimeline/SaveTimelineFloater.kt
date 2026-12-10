@@ -42,7 +42,6 @@ import com.nendo.argosy.ui.common.savechannel.snapshot.label
 import com.nendo.argosy.ui.common.savechannel.snapshot.snapshotRelativeTime
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.util.clickableNoFocus
@@ -116,13 +115,13 @@ internal fun SaveTimelineFloater(
 ) {
     val theme = LocalArgosyTheme.current
     val card = node.card
-    val shape = RoundedCornerShape(Dimens.radiusLg)
+    val shape = RoundedCornerShape(Dimens.radiusContainer)
     Row(
         modifier = Modifier
             .widthIn(max = Dimens.saveTimelineFloaterWidth)
             .shadow(Dimens.elevationLg, shape)
             .clip(shape)
-            .background(theme.surfaceElevated)
+            .background(theme.surfaceOverlay)
             .clickableNoFocus(onClick = onClick)
             .padding(Dimens.spacingSm),
         horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
@@ -151,19 +150,19 @@ internal fun SaveTimelineFloater(
                     overflow = TextOverflow.Ellipsis
                 )
             }
-            SnapshotCardBadges(card, LocalLauncherTheme.current.semanticColors.warning)
+            SnapshotCardBadges(card, LocalArgosyTheme.current.statusWarning)
             Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs)) {
                 Text(
                     text = snapshotRelativeTime(card.savedAt).orEmpty(),
                     style = MaterialTheme.typography.bodySmall,
-                    color = theme.textDim,
+                    color = theme.textSecondary,
                     maxLines = 1
                 )
                 card.snapshotId?.let {
                     Text(
                         text = stringResource(R.string.save_channels_timeline_floater_id, it),
                         style = MaterialTheme.typography.bodySmall,
-                        color = theme.textMute,
+                        color = theme.textFaint,
                         maxLines = 1
                     )
                 }
@@ -172,7 +171,7 @@ internal fun SaveTimelineFloater(
                 Text(
                     text = (card.device ?: SnapshotDeviceUi.Unknown).label(),
                     style = MaterialTheme.typography.bodySmall,
-                    color = theme.textMute,
+                    color = theme.textFaint,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )

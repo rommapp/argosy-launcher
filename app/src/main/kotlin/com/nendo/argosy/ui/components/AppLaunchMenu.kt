@@ -73,7 +73,7 @@ sealed interface AppMenuRow {
 
 @Composable
 fun AppLaunchMenuRow(number: Int, isFocused: Boolean, onClick: () -> Unit) {
-    val accent = LocalArgosyTheme.current.focusAccent
+    val accent = LocalArgosyTheme.current.accent
     val background = if (isFocused) accent.copy(alpha = 0.15f) else Color.Transparent
     val content = if (isFocused) {
         LocalArgosyTheme.current.focusLabel
@@ -85,7 +85,7 @@ fun AppLaunchMenuRow(number: Int, isFocused: Boolean, onClick: () -> Unit) {
             .fillMaxWidth()
             .clickableNoFocus(onClick = onClick)
             .background(background)
-            .padding(horizontal = Dimens.spacingMd, vertical = Dimens.radiusLg),
+            .padding(horizontal = Dimens.spacingMd, vertical = Dimens.radiusContainer),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
@@ -94,7 +94,7 @@ fun AppLaunchMenuRow(number: Int, isFocused: Boolean, onClick: () -> Unit) {
             tint = content,
             modifier = Modifier.size(Dimens.iconMd)
         )
-        Spacer(modifier = Modifier.width(Dimens.radiusLg))
+        Spacer(modifier = Modifier.width(Dimens.radiusContainer))
         Text(
             text = stringResource(R.string.library_apps_menu_open_on_screen, number),
             style = MaterialTheme.typography.bodyLarge,
@@ -145,21 +145,21 @@ fun AppMenuItemRow(
     val theme = LocalArgosyTheme.current
     val isDangerous = item == AppContextMenuItem.UNINSTALL
     val backgroundColor = when {
-        isFocused && isDangerous -> theme.destructive.copy(alpha = 0.15f)
-        isFocused -> theme.focusAccent.copy(alpha = 0.15f)
+        isFocused && isDangerous -> theme.statusCritical.copy(alpha = 0.15f)
+        isFocused -> theme.accent.copy(alpha = 0.15f)
         else -> Color.Transparent
     }
-    val dangerFocusLabel = theme.focusLabelFor(theme.destructive, backgroundColor.compositeOver(theme.surfaceElevated))
+    val dangerFocusLabel = theme.focusLabelFor(theme.statusCritical, backgroundColor.compositeOver(theme.surfaceOverlay))
     val contentColor = when {
         isFocused && isDangerous -> dangerFocusLabel
         isFocused -> theme.focusLabel
-        isDangerous -> theme.destructive
+        isDangerous -> theme.statusCritical
         else -> MaterialTheme.colorScheme.onSurface
     }
     val iconColor = when {
         isFocused && isDangerous -> dangerFocusLabel
         isFocused -> theme.focusLabel
-        isDangerous -> theme.destructive
+        isDangerous -> theme.statusCritical
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
 
@@ -168,7 +168,7 @@ fun AppMenuItemRow(
             .fillMaxWidth()
             .clickableNoFocus(onClick = onClick)
             .background(backgroundColor)
-            .padding(horizontal = Dimens.spacingMd, vertical = Dimens.radiusLg),
+            .padding(horizontal = Dimens.spacingMd, vertical = Dimens.radiusContainer),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
@@ -177,7 +177,7 @@ fun AppMenuItemRow(
             tint = iconColor,
             modifier = Modifier.size(Dimens.iconMd)
         )
-        Spacer(modifier = Modifier.width(Dimens.radiusLg))
+        Spacer(modifier = Modifier.width(Dimens.radiusContainer))
         Text(
             text = label,
             style = MaterialTheme.typography.bodyLarge,
@@ -249,7 +249,7 @@ private fun AppDrawerRow(
     onClick: () -> Unit,
     onLongPress: (() -> Unit)?
 ) {
-    val accent = LocalArgosyTheme.current.focusAccent
+    val accent = LocalArgosyTheme.current.accent
     val background = if (isFocused) accent.copy(alpha = 0.15f) else Color.Transparent
     val content = if (isFocused) {
         LocalArgosyTheme.current.focusLabel
@@ -272,9 +272,9 @@ private fun AppDrawerRow(
             contentDescription = null,
             modifier = Modifier
                 .size(Dimens.iconLg)
-                .clip(RoundedCornerShape(Dimens.radiusMd))
+                .clip(RoundedCornerShape(Dimens.radiusControl))
         )
-        Spacer(modifier = Modifier.width(Dimens.radiusLg))
+        Spacer(modifier = Modifier.width(Dimens.radiusContainer))
         Text(
             text = entry.label,
             style = MaterialTheme.typography.bodyLarge,

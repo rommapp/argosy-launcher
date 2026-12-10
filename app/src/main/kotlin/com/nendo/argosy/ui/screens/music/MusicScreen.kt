@@ -307,7 +307,7 @@ private fun MusicHeader(uiState: MusicUiState, onCycleGrouping: (Int) -> Unit, o
                 Icon(
                     imageVector = Icons.Filled.Insights,
                     contentDescription = null,
-                    tint = theme.textDim,
+                    tint = theme.textSecondary,
                     modifier = Modifier.size(Dimens.iconSm)
                 )
                 Text(
@@ -319,7 +319,7 @@ private fun MusicHeader(uiState: MusicUiState, onCycleGrouping: (Int) -> Unit, o
             Text(
                 text = stringResource(R.string.music_library_group_by_label),
                 style = MaterialTheme.typography.labelMedium,
-                color = theme.textDim,
+                color = theme.textSecondary,
                 modifier = Modifier.padding(end = Dimens.spacingSm)
             )
             EnumValueControl(
@@ -355,7 +355,7 @@ private fun MusicDetails(uiState: MusicUiState, modifier: Modifier = Modifier) {
         Text(
             text = musicColumnFacts(column),
             style = MaterialTheme.typography.bodyMedium,
-            color = theme.textDim,
+            color = theme.textSecondary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(top = Dimens.spacingXs)
@@ -378,7 +378,7 @@ private fun MusicDetails(uiState: MusicUiState, modifier: Modifier = Modifier) {
             Text(
                 text = stringResource(R.string.music_library_offline),
                 style = MaterialTheme.typography.bodySmall,
-                color = theme.textMute,
+                color = theme.textFaint,
                 modifier = Modifier.padding(top = Dimens.spacingXs)
             )
         }

@@ -70,7 +70,7 @@ internal fun DecorTileBox(
                     Icon(
                         imageVector = Icons.Outlined.BrokenImage,
                         contentDescription = null,
-                        tint = theme.textDim,
+                        tint = theme.textSecondary,
                         modifier = Modifier.size(Dimens.iconMd)
                     )
                 }
@@ -212,7 +212,7 @@ private fun FolderMosaicFace(
                 Icon(
                     imageVector = Icons.Outlined.Folder,
                     contentDescription = null,
-                    tint = theme.textDim,
+                    tint = theme.textSecondary,
                     modifier = Modifier.size(Dimens.iconXl)
                 )
             } else {
@@ -281,7 +281,7 @@ private fun AutoFolderBadge(modifier: Modifier) {
         contentDescription = null,
         tint = theme.textPrimary,
         modifier = modifier
-            .clip(RoundedCornerShape(Dimens.radiusSm))
+            .clip(RoundedCornerShape(Dimens.radiusSmall))
             .background(materialDim(theme.surfaceBase))
             .padding(Dimens.spacingXs)
             .size(Dimens.iconSm)
@@ -290,7 +290,7 @@ private fun AutoFolderBadge(modifier: Modifier) {
 
 @Composable
 private fun FolderMosaic(coverPaths: List<String>, coverScale: TileCoverScale) {
-    val cellShape = RoundedCornerShape(Dimens.radiusSm)
+    val cellShape = RoundedCornerShape(Dimens.radiusSmall)
     Column(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)

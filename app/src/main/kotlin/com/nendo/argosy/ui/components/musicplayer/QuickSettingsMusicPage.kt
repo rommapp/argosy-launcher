@@ -177,7 +177,7 @@ private fun NowPlayingLinkRow(isFocused: Boolean, onClick: (() -> Unit)?) {
             Icon(
                 imageVector = Icons.Default.Album,
                 contentDescription = null,
-                tint = if (isFocused && enabled) theme.accentInk else theme.textDim,
+                tint = if (isFocused && enabled) theme.accentInk else theme.textSecondary,
                 modifier = Modifier.size(Dimens.iconMd)
             )
             Spacer(modifier = Modifier.width(Dimens.spacingSm))
@@ -192,7 +192,7 @@ private fun NowPlayingLinkRow(isFocused: Boolean, onClick: (() -> Unit)?) {
             Icon(
                 imageVector = Icons.Default.ChevronRight,
                 contentDescription = null,
-                tint = theme.textDim,
+                tint = theme.textSecondary,
                 modifier = Modifier.size(Dimens.iconSm)
             )
         }
@@ -212,13 +212,13 @@ private fun EmptyNowPlaying() {
         Icon(
             imageVector = Icons.Default.MusicNote,
             contentDescription = null,
-            tint = theme.textMute,
+            tint = theme.textFaint,
             modifier = Modifier.size(Dimens.iconXl)
         )
         Text(
             text = stringResource(R.string.ui_quick_settings_music_nothing_playing),
             style = MaterialTheme.typography.titleMedium,
-            color = theme.textDim
+            color = theme.textSecondary
         )
     }
 }
@@ -271,7 +271,7 @@ private fun SourceButtons(state: MusicPlayerUiState, onSelect: (MusicBrowseKind)
                 Icon(
                     imageVector = Icons.Default.ChevronRight,
                     contentDescription = null,
-                    tint = theme.textDim,
+                    tint = theme.textSecondary,
                     modifier = Modifier.size(Dimens.iconSm)
                 )
             }
@@ -310,7 +310,7 @@ private fun SourceTiles(state: MusicPlayerUiState, onSelect: (MusicBrowseKind) -
                 Icon(
                     imageVector = source.icon,
                     contentDescription = null,
-                    tint = if (focused) theme.accentInk else theme.textDim,
+                    tint = if (focused) theme.accentInk else theme.textSecondary,
                     modifier = Modifier.size(Dimens.iconLg)
                 )
                 Text(
@@ -409,7 +409,7 @@ private fun TrackRow(
                     Text(
                         text = number.toString(),
                         style = MaterialTheme.typography.bodySmall,
-                        color = theme.textDim,
+                        color = theme.textSecondary,
                         maxLines = 1
                     )
                 }
@@ -427,7 +427,7 @@ private fun TrackRow(
                     Text(
                         text = gameTitle,
                         style = MaterialTheme.typography.bodySmall,
-                        color = theme.textDim,
+                        color = theme.textSecondary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -500,7 +500,7 @@ private fun NowPlayingText(
             Text(
                 text = artist,
                 style = MaterialTheme.typography.bodySmall,
-                color = theme.textDim,
+                color = theme.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -539,7 +539,7 @@ private fun TransportRow(
 @Composable
 private fun MusicCover(coverPath: String?, size: Dp) {
     val theme = LocalArgosyTheme.current
-    val shape = RoundedCornerShape(Dimens.radiusMd)
+    val shape = RoundedCornerShape(Dimens.radiusControl)
     val model = rememberFileImageModel(coverPath)
     Box(
         modifier = Modifier
@@ -551,7 +551,7 @@ private fun MusicCover(coverPath: String?, size: Dp) {
         Icon(
             imageVector = Icons.Default.MusicNote,
             contentDescription = null,
-            tint = theme.textDim,
+            tint = theme.textSecondary,
             modifier = Modifier.size(Dimens.iconMd)
         )
         if (model != null) {
@@ -625,8 +625,8 @@ private fun MusicBrowseList(
                 style = MaterialTheme.typography.labelSmall,
                 color = when {
                     signInAction != null -> theme.accentInk
-                    isSignIn -> theme.textMute
-                    else -> theme.textDim
+                    isSignIn -> theme.textFaint
+                    else -> theme.textSecondary
                 },
                 modifier = Modifier
                     .then(if (signInAction != null) Modifier.clickableNoFocus(onClick = signInAction) else Modifier)
@@ -700,7 +700,7 @@ private fun RetryRow(isFocused: Boolean, onClick: () -> Unit) {
             Icon(
                 imageVector = Icons.Default.Refresh,
                 contentDescription = null,
-                tint = if (isFocused) theme.accentInk else theme.textDim,
+                tint = if (isFocused) theme.accentInk else theme.textSecondary,
                 modifier = Modifier.size(Dimens.iconMd)
             )
             Spacer(modifier = Modifier.width(Dimens.spacingSm))
@@ -775,7 +775,7 @@ private fun MusicSearchField(
         Icon(
             imageVector = Icons.Default.Search,
             contentDescription = null,
-            tint = if (isFocused) theme.accentInk else theme.textDim,
+            tint = if (isFocused) theme.accentInk else theme.textSecondary,
             modifier = Modifier.size(Dimens.iconSm)
         )
         Spacer(modifier = Modifier.width(Dimens.spacingSm))
@@ -784,7 +784,7 @@ private fun MusicSearchField(
                 Text(
                     text = placeholder,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = theme.textDim
+                    color = theme.textSecondary
                 )
             }
             BasicTextField(
@@ -794,7 +794,7 @@ private fun MusicSearchField(
                     color = theme.textPrimary,
                     fontSize = MaterialTheme.typography.bodyMedium.fontSize
                 ),
-                cursorBrush = SolidColor(theme.focusAccent),
+                cursorBrush = SolidColor(theme.accent),
                 singleLine = true,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -830,7 +830,7 @@ private fun BrowseRow(
                     Icon(
                         imageVector = Icons.Default.MusicNote,
                         contentDescription = null,
-                        tint = theme.textDim,
+                        tint = theme.textSecondary,
                         modifier = Modifier.size(Dimens.iconMd)
                     )
                 }
@@ -851,7 +851,7 @@ private fun BrowseRow(
                         Text(
                             text = detail,
                             style = MaterialTheme.typography.bodySmall,
-                            color = theme.textDim,
+                            color = theme.textSecondary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f, fill = false)
@@ -861,7 +861,7 @@ private fun BrowseRow(
                         Text(
                             text = count,
                             style = MaterialTheme.typography.bodySmall,
-                            color = theme.textDim,
+                            color = theme.textSecondary,
                             maxLines = 1
                         )
                     }
@@ -885,7 +885,7 @@ private fun BrowseMessage(message: String) {
     Text(
         text = message,
         style = MaterialTheme.typography.bodyMedium,
-        color = LocalArgosyTheme.current.textDim,
+        color = LocalArgosyTheme.current.textSecondary,
         modifier = Modifier.padding(horizontal = Dimens.spacingLg, vertical = Dimens.spacingMd)
     )
 }

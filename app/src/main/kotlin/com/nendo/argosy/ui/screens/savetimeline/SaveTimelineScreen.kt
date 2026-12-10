@@ -164,7 +164,7 @@ private fun SaveTimelineTopBar(
                 Text(
                     text = it,
                     style = MaterialTheme.typography.bodySmall,
-                    color = theme.textDim,
+                    color = theme.textSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -179,7 +179,7 @@ private fun SaveTimelineTopBar(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier
                     .clip(RoundedCornerShape(Dimens.radiusPill))
-                    .background(theme.focusAccent.copy(alpha = DEVICE_PILL_FILL_ALPHA))
+                    .background(theme.accent.copy(alpha = DEVICE_PILL_FILL_ALPHA))
                     .padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingXs)
             )
         }
@@ -193,7 +193,7 @@ private fun HeaderCover(coverPath: String?) {
     Box(
         modifier = Modifier
             .size(Dimens.saveTimelineHeaderCover)
-            .clip(RoundedCornerShape(Dimens.radiusSm))
+            .clip(RoundedCornerShape(Dimens.radiusSmall))
             .background(theme.surfaceRaised),
         contentAlignment = Alignment.Center
     ) {
@@ -208,7 +208,7 @@ private fun HeaderCover(coverPath: String?) {
             Icon(
                 imageVector = Icons.Filled.SportsEsports,
                 contentDescription = null,
-                tint = theme.textMute,
+                tint = theme.textFaint,
                 modifier = Modifier.size(Dimens.iconMd)
             )
         }
@@ -220,7 +220,7 @@ private fun TimelineMessage(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.bodyMedium,
-        color = LocalArgosyTheme.current.textDim,
+        color = LocalArgosyTheme.current.textSecondary,
         modifier = Modifier
             .fillMaxWidth()
             .padding(Dimens.spacingLg)

@@ -538,7 +538,7 @@ private fun PlayButtonBody(
             Box(
                 modifier = (if (isCompact) Modifier else Modifier.fillMaxWidth())
                     .height(40.dp)
-                    .clip(RoundedCornerShape(Dimens.radiusMd))
+                    .clip(RoundedCornerShape(Dimens.radiusControl))
                     .drawBehind {
                         drawRect(trackColor)
                         drawRect(fillColor, size = size.copy(width = size.width * animatedProgress))
@@ -575,7 +575,7 @@ private fun PlayButtonBody(
         } else {
             Button(
                 onClick = onClick,
-                shape = RoundedCornerShape(Dimens.radiusMd),
+                shape = RoundedCornerShape(Dimens.radiusControl),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = containerColor,
                     contentColor = contentColor
@@ -634,12 +634,12 @@ private fun SavesMenuItem(
     val icon = if (isSyncing) Icons.Default.Sync else effectiveStatus.icon
 
     val iconTint = when {
-        isSyncing || needsAttention -> MaterialTheme.colorScheme.secondary
+        isSyncing || needsAttention -> MaterialTheme.colorScheme.primary
         isFocused -> LocalArgosyTheme.current.accentInk
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
     val textColor = when {
-        needsAttention -> MaterialTheme.colorScheme.secondary
+        needsAttention -> MaterialTheme.colorScheme.primary
         isFocused -> LocalArgosyTheme.current.accentInk
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }

@@ -80,7 +80,7 @@ import com.nendo.argosy.ui.screens.home.GameDownloadIndicator
 import com.nendo.argosy.ui.screens.home.HomeGameUi
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalBoxArtStyle
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 
@@ -143,9 +143,8 @@ fun GameCard(
         SolidColor(Color.Transparent)
     } else if (spineActiveForBackground) {
         val accent = boxArtStyle.accentColor
-        val secondary = boxArtStyle.secondaryColor
         val fallbackPrimary = accent ?: MaterialTheme.colorScheme.primary
-        val fallbackSecondary = secondary ?: fallbackPrimary
+        val fallbackSecondary = fallbackPrimary
         when (boxArtStyle.borderStyle) {
             BoxArtBorderStyle.GRADIENT -> {
                 val (a, b) = coverGradientColors ?: (fallbackPrimary to fallbackSecondary)
@@ -201,7 +200,7 @@ fun GameCard(
         val gradientColors = game.gradientColors
         val hasGradientColors = gradientColors != null
         val accentPair = (boxArtStyle.accentColor ?: borderColor).let { accent ->
-            accent to (boxArtStyle.secondaryColor ?: accent)
+            accent to accent
         }
         val borderGradient = gradientColors ?: accentPair
         val gradientBorderProgress = if (useGradientBorder) 1f else 0f
@@ -698,7 +697,7 @@ fun SourceBadge(
     isSynced: Boolean
 ) {
     val (text, color) = when {
-        isLocal && !isSynced -> "F" to LocalLauncherTheme.current.semanticColors.warning
+        isLocal && !isSynced -> "F" to LocalArgosyTheme.current.statusWarning
         isSynced -> "C" to MaterialTheme.colorScheme.primary
         else -> return
     }
@@ -707,7 +706,7 @@ fun SourceBadge(
         modifier = Modifier
             .background(
                 color = color,
-                shape = RoundedCornerShape(Dimens.radiusSm)
+                shape = RoundedCornerShape(Dimens.radiusSmall)
             )
             .padding(horizontal = Dimens.spacingSm - Dimens.borderMedium, vertical = Dimens.borderMedium)
     ) {

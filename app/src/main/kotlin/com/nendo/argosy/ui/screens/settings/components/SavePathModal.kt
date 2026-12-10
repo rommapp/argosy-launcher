@@ -45,7 +45,7 @@ fun SavePathModal(
             text = stringResource(R.string.settings_save_path_modal_intro),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(bottom = Dimens.radiusLg)
+            modifier = Modifier.padding(bottom = Dimens.radiusContainer)
         )
 
         SavePathOptionItem(
@@ -131,7 +131,7 @@ private fun SavePathOptionItem(
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
     val backgroundColor = if (isFocused && enabled) {
-        LocalArgosyTheme.current.focusAccent.copy(alpha = 0.15f)
+        LocalArgosyTheme.current.accent.copy(alpha = 0.15f)
     } else {
         Color.Transparent
     }
@@ -142,14 +142,14 @@ private fun SavePathOptionItem(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusMd))
-            .background(backgroundColor, RoundedCornerShape(Dimens.radiusMd))
+            .clip(RoundedCornerShape(Dimens.radiusControl))
+            .background(backgroundColor, RoundedCornerShape(Dimens.radiusControl))
             .then(
                 if (enabled) {
                     Modifier.clickableNoFocus(onClick = onClick)
                 } else Modifier
             )
-            .padding(horizontal = Dimens.radiusLg, vertical = Dimens.spacingSm)
+            .padding(horizontal = Dimens.radiusContainer, vertical = Dimens.spacingSm)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),

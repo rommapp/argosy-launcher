@@ -141,7 +141,7 @@ fun InGameShaderChainScreen(
                 .fillMaxSize()
                 .padding(Dimens.spacingLg)
                 .focusProperties { canFocus = false },
-            shape = RoundedCornerShape(Dimens.radiusLg),
+            shape = RoundedCornerShape(Dimens.radiusContainer),
             color = MaterialTheme.colorScheme.surface
         ) {
             Column(

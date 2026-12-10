@@ -209,7 +209,7 @@ private fun MultiSelectPickerModal(
                                 Text(
                                     text = emptyText,
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = theme.textDim
+                                    color = theme.textSecondary
                                 )
                             } else {
                                 val listState = rememberLazyListState()

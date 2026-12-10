@@ -69,8 +69,8 @@ fun VariantPickerModal(
         Column(
             modifier = Modifier
                 .width(Dimens.modalWidthLg)
-                .clip(RoundedCornerShape(Dimens.radiusPanel))
-                .surfaceMaterial(SurfaceRole.PANEL, RoundedCornerShape(Dimens.radiusPanel))
+                .clip(RoundedCornerShape(Dimens.radiusContainer))
+                .surfaceMaterial(SurfaceRole.PANEL, RoundedCornerShape(Dimens.radiusContainer))
                 .clickableNoFocus(enabled = false) {}
                 .padding(Dimens.spacingLg),
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
@@ -135,9 +135,9 @@ private fun VariantPickerItem(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusMd))
+            .clip(RoundedCornerShape(Dimens.radiusControl))
             .background(
-                if (isFocused) LocalArgosyTheme.current.focusAccent.copy(alpha = 0.15f)
+                if (isFocused) LocalArgosyTheme.current.accent.copy(alpha = 0.15f)
                 else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
             )
             .clickableNoFocus(onClick = onClick)
@@ -193,8 +193,8 @@ fun EmulatorUpdateModal(
         Column(
             modifier = Modifier
                 .width(Dimens.modalWidthLg)
-                .clip(RoundedCornerShape(Dimens.radiusPanel))
-                .surfaceMaterial(SurfaceRole.PANEL, RoundedCornerShape(Dimens.radiusPanel))
+                .clip(RoundedCornerShape(Dimens.radiusContainer))
+                .surfaceMaterial(SurfaceRole.PANEL, RoundedCornerShape(Dimens.radiusContainer))
                 .clickableNoFocus(enabled = false) {}
                 .padding(Dimens.spacingLg),
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)

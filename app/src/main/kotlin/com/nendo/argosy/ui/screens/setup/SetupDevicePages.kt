@@ -169,7 +169,7 @@ internal fun DefaultHomePage(state: SetupUiState, viewModel: SetupViewModel) {
             Text(
                 text = stringResource(R.string.setup_home_decline_note),
                 style = MaterialTheme.typography.bodySmall,
-                color = theme.textDim,
+                color = theme.textSecondary,
                 modifier = Modifier.padding(top = Dimens.spacingMd),
             )
         }
@@ -238,7 +238,7 @@ private fun ColumnScope.ScreenSketch(screens: List<ScreenAssignment>, focus: Set
     Text(
         text = stringResource(R.string.setup_screens_line),
         style = MaterialTheme.typography.bodySmall,
-        color = LocalArgosyTheme.current.textDim,
+        color = LocalArgosyTheme.current.textSecondary,
         modifier = Modifier.padding(top = Dimens.spacingSm),
     )
 }
@@ -273,7 +273,7 @@ internal fun ControllerPage(state: SetupUiState, viewModel: SetupViewModel) {
                     Icon(
                         imageVector = Icons.Default.SportsEsports,
                         contentDescription = null,
-                        tint = LocalArgosyTheme.current.textDim,
+                        tint = LocalArgosyTheme.current.textSecondary,
                         modifier = Modifier.size(Dimens.iconXl),
                     )
                 }
@@ -291,7 +291,7 @@ private fun LayoutChoiceCard(
     modifier: Modifier = Modifier,
 ) {
     val theme = LocalArgosyTheme.current
-    val shape = RoundedCornerShape(Dimens.radiusPanel)
+    val shape = RoundedCornerShape(Dimens.radiusContainer)
     Column(
         modifier = modifier
             .clip(shape)
@@ -327,7 +327,7 @@ private fun LayoutChoiceCard(
                 if (nintendo) R.string.setup_controller_nintendo_detail else R.string.setup_controller_xbox_detail
             ),
             style = MaterialTheme.typography.bodySmall,
-            color = theme.textDim,
+            color = theme.textSecondary,
         )
     }
 }
@@ -398,7 +398,7 @@ private fun LookLabel(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.labelMedium,
-        color = LocalArgosyTheme.current.textDim,
+        color = LocalArgosyTheme.current.textSecondary,
         modifier = Modifier.padding(top = Dimens.spacingSm, bottom = Dimens.spacingXs),
     )
 }
@@ -466,7 +466,7 @@ private fun AccentSwatches(selected: Int?, focused: Boolean, onSelect: (Int?) ->
                 modifier = Modifier
                     .size(Dimens.iconLg)
                     .clip(CircleShape)
-                    .background(if (color == null) theme.surfaceElevated else Color(color))
+                    .background(if (color == null) theme.surfaceOverlay else Color(color))
                     .border(
                         width = if (active) Dimens.borderMedium else Dimens.borderThin,
                         color = if (active) Color.White else theme.hairlineHigh,
@@ -479,7 +479,7 @@ private fun AccentSwatches(selected: Int?, focused: Boolean, onSelect: (Int?) ->
                     Icon(
                         imageVector = Icons.Default.Palette,
                         contentDescription = stringResource(R.string.setup_look_accent_default_desc),
-                        tint = theme.textDim,
+                        tint = theme.textSecondary,
                         modifier = Modifier.size(Dimens.iconSm),
                     )
                 }
@@ -526,7 +526,7 @@ internal fun LibraryLookPage(state: SetupUiState, viewModel: SetupViewModel) {
         Text(
             text = stringResource(R.string.setup_look_more_in_settings),
             style = MaterialTheme.typography.bodySmall,
-            color = LocalArgosyTheme.current.textDim,
+            color = LocalArgosyTheme.current.textSecondary,
             modifier = Modifier.padding(top = Dimens.spacingMd),
         )
     }

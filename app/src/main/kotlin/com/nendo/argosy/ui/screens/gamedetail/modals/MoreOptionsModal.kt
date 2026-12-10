@@ -277,7 +277,7 @@ fun MoreOptionsModal(
                 title = game.title,
                 titleStyle = MaterialTheme.typography.titleMedium,
                 titleId = game.titleId,
-                titleIdColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.6f)
+                titleIdColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f)
             )
         },
         onDismiss = onDismiss

@@ -5,6 +5,7 @@ import android.content.res.Configuration
 import android.os.Build
 import android.graphics.Color as AndroidColor
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -78,7 +79,6 @@ private fun darken(color: Color, factor: Float = 0.6f): Color {
     return hsvToColor(hsv)
 }
 
-/** Tints a surface-ramp color toward [hue]: capped saturation plus a dark-weighted value lift so near-black chrome reads; bleed 0 returns the color unchanged. */
 internal fun tintSurface(color: Color, hue: Float, bleed: Int): Color {
     if (bleed <= 0) return color
     val fraction = (bleed / 100f).coerceIn(0f, 1f)
@@ -92,132 +92,33 @@ internal fun tintSurface(color: Color, hue: Float, bleed: Int): Color {
 
 internal fun hueOf(color: Color): Float = colorToHsv(color)[0]
 
-internal fun createDarkColorScheme(
-    primary: Color = ColorTokens.Scheme.Dark.primary,
-    secondary: Color = ColorTokens.Scheme.Dark.secondary,
-    tintHue: Float = 0f,
-    tintBleed: Int = 0
-) = darkColorScheme(
-    primary = primary,
-    onPrimary = Color.White,
-    primaryContainer = toContainerDark(primary),
-    onPrimaryContainer = primary,
-
-    secondary = secondary,
-    onSecondary = Color.White,
-    secondaryContainer = toContainerDark(secondary),
-    onSecondaryContainer = secondary,
-
-    tertiary = secondary,
-    onTertiary = Color.White,
-    tertiaryContainer = toContainerDark(secondary),
-    onTertiaryContainer = secondary,
-
-    background = tintSurface(ColorTokens.Scheme.Dark.background, tintHue, tintBleed),
-    onBackground = ColorTokens.Scheme.Dark.onSurface,
-
-    surface = tintSurface(ColorTokens.Scheme.Dark.surface, tintHue, tintBleed),
-    onSurface = ColorTokens.Scheme.Dark.onSurface,
-    surfaceVariant = tintSurface(ColorTokens.Scheme.Dark.surfaceVariant, tintHue, tintBleed),
-    onSurfaceVariant = ColorTokens.Scheme.Dark.onSurface.copy(alpha = 0.8f),
-
-    outline = tintSurface(ColorTokens.Scheme.Dark.outline, tintHue, tintBleed),
-    outlineVariant = tintSurface(ColorTokens.Scheme.Dark.outlineVariant, tintHue, tintBleed)
-)
-
-internal fun createLightColorScheme(
-    primary: Color = ColorTokens.Scheme.Light.primary,
-    secondary: Color = ColorTokens.Scheme.Light.secondary,
-    tintHue: Float = 0f,
-    tintBleed: Int = 0
-) = lightColorScheme(
-    primary = primary,
-    onPrimary = Color.White,
-    primaryContainer = toContainerLight(primary),
-    onPrimaryContainer = darken(primary),
-
-    secondary = secondary,
-    onSecondary = Color.White,
-    secondaryContainer = toContainerLight(secondary),
-    onSecondaryContainer = darken(secondary),
-
-    tertiary = secondary,
-    onTertiary = Color.White,
-    tertiaryContainer = toContainerLight(secondary),
-    onTertiaryContainer = darken(secondary),
-
-    background = tintSurface(ColorTokens.Scheme.Light.background, tintHue, tintBleed),
-    onBackground = ColorTokens.Scheme.Light.onSurface,
-
-    surface = tintSurface(ColorTokens.Scheme.Light.surface, tintHue, tintBleed),
-    onSurface = ColorTokens.Scheme.Light.onSurface,
-    surfaceVariant = tintSurface(ColorTokens.Scheme.Light.surfaceVariant, tintHue, tintBleed),
-    onSurfaceVariant = ColorTokens.Scheme.Light.onSurface.copy(alpha = 0.8f),
-
-    outline = tintSurface(ColorTokens.Scheme.Light.outline, tintHue, tintBleed),
-    outlineVariant = tintSurface(ColorTokens.Scheme.Light.outlineVariant, tintHue, tintBleed)
-)
-
-data class SemanticColors(
-    val success: Color,
-    val successContainer: Color,
-    val onSuccessContainer: Color,
-    val warning: Color,
-    val warningContainer: Color,
-    val onWarningContainer: Color,
-    val info: Color,
-    val infoContainer: Color,
-    val onInfoContainer: Color,
-    val progress: Color,
-    val progressContainer: Color,
-    val onProgressContainer: Color
-)
-
-data class LauncherThemeConfig(
-    val isDarkTheme: Boolean,
-    val focusGlowColor: Color,
-    val overlayLight: Color,
-    val overlayDark: Color,
-    val semanticColors: SemanticColors
-)
-
-private val DarkSemanticColors = SemanticColors(
-    success = ALauncherColors.Green,
-    successContainer = toContainerDark(ALauncherColors.Green),
-    onSuccessContainer = ALauncherColors.Green,
-    warning = ALauncherColors.Orange,
-    warningContainer = toContainerDark(ALauncherColors.Orange),
-    onWarningContainer = ALauncherColors.Orange,
-    info = ALauncherColors.Indigo,
-    infoContainer = toContainerDark(ALauncherColors.Indigo),
-    onInfoContainer = ALauncherColors.Indigo,
-    progress = ALauncherColors.Mint,
-    progressContainer = toContainerDark(ALauncherColors.Mint),
-    onProgressContainer = ALauncherColors.Mint
-)
-
-private val LightSemanticColors = SemanticColors(
-    success = ALauncherColors.GreenDark,
-    successContainer = toContainerLight(ALauncherColors.GreenDark),
-    onSuccessContainer = darken(ALauncherColors.GreenDark),
-    warning = ALauncherColors.OrangeDark,
-    warningContainer = toContainerLight(ALauncherColors.OrangeDark),
-    onWarningContainer = darken(ALauncherColors.OrangeDark),
-    info = ALauncherColors.IndigoDark,
-    infoContainer = toContainerLight(ALauncherColors.IndigoDark),
-    onInfoContainer = darken(ALauncherColors.IndigoDark),
-    progress = ALauncherColors.MintDark,
-    progressContainer = toContainerLight(ALauncherColors.MintDark),
-    onProgressContainer = darken(ALauncherColors.MintDark)
-)
-
-val LocalLauncherTheme = staticCompositionLocalOf {
-    LauncherThemeConfig(
-        isDarkTheme = true,
-        focusGlowColor = ALauncherColors.Cyan.copy(alpha = 0.4f),
-        overlayLight = Color.Black.copy(alpha = 0.3f),
-        overlayDark = Color.Black.copy(alpha = 0.7f),
-        semanticColors = DarkSemanticColors
+internal fun materialBridgeScheme(tokens: ArgosyThemeTokens): ColorScheme {
+    val accent = tokens.accent
+    val container = if (tokens.isDark) toContainerDark(accent) else toContainerLight(accent)
+    val onContainer = if (tokens.isDark) accent else darken(accent)
+    val base = if (tokens.isDark) darkColorScheme() else lightColorScheme()
+    return base.copy(
+        primary = accent,
+        onPrimary = tokens.onAccent,
+        primaryContainer = container,
+        onPrimaryContainer = onContainer,
+        secondary = accent,
+        onSecondary = tokens.onAccent,
+        secondaryContainer = container,
+        onSecondaryContainer = onContainer,
+        tertiary = accent,
+        onTertiary = tokens.onAccent,
+        tertiaryContainer = container,
+        onTertiaryContainer = onContainer,
+        background = tokens.surfaceSunken,
+        onBackground = tokens.textPrimary,
+        surface = tokens.surfaceBase,
+        onSurface = tokens.textPrimary,
+        surfaceVariant = tokens.surfaceRaised,
+        onSurfaceVariant = tokens.textSecondary,
+        surfaceTint = accent,
+        outline = tokens.hairlineHigh,
+        outlineVariant = tokens.hairlineLow
     )
 }
 
@@ -234,7 +135,6 @@ data class BoxArtStyleConfig(
     val outerEffectThicknessPx: Float = 16f,
     val glowColorMode: GlowColorMode = GlowColorMode.AUTO,
     val accentColor: Color? = null,
-    val secondaryColor: Color? = null,
     val innerEffect: BoxArtInnerEffect = BoxArtInnerEffect.SHADOW,
     val innerEffectThicknessPx: Float = 4f,
     val systemIconPosition: SystemIconPosition = SystemIconPosition.TOP_LEFT,
@@ -246,20 +146,15 @@ data class BoxArtStyleConfig(
 val LocalBoxArtStyle = staticCompositionLocalOf { BoxArtStyleConfig() }
 
 /**
- * Resolved palette derived from a [ThemeState] (plus an optional host-broadcast
- * primary override used by the secondary display). Single source of truth so
- * the primary and secondary themes can never disagree on dark-mode resolution,
- * default-accent fallbacks, or what counts as "effective primary".
+ * The theme mode and the one accent resolved from a [ThemeState], plus the host-broadcast accent
+ * the secondary display passes in. [effectivePrimary] has already been through [readableAccent].
  */
 data class ArgosyPalette(
     val isDarkTheme: Boolean,
-    val rawPrimary: Color?,
     val effectivePrimary: Color,
-    val rawSecondary: Color?,
-    val effectiveSecondary: Color,
     val surfaceTintBleed: Int = 0
 ) {
-    val surfaceTintHue: Float get() = hueOf(effectivePrimary)
+    val surfaceTintHue: Float get() = if (surfaceTintBleed > 0) hueOf(effectivePrimary) else 0f
 }
 
 @Composable
@@ -272,34 +167,29 @@ internal fun rememberArgosyPalette(
         ThemeMode.DARK -> true
         ThemeMode.SYSTEM -> isSystemInDarkTheme()
     }
-    val defaultPrimary = if (BuildConfig.DEBUG) ColorTokens.Scheme.DebugOverrides.Dark.primary else ColorTokens.Scheme.Dark.primary
-    val defaultPrimaryDark = if (BuildConfig.DEBUG) ColorTokens.Scheme.DebugOverrides.Light.primary else ColorTokens.Scheme.Light.primary
-    val rawPrimary = (primaryOverride ?: themeState.primaryColor?.let { Color(it) })
-        ?.let { readableAccent(it, isDarkTheme) }
-    val rawSecondary = themeState.secondaryColor?.let { readableAccent(Color(it), isDarkTheme) }
-    val effectivePrimary = rawPrimary ?: if (isDarkTheme) defaultPrimary else defaultPrimaryDark
-    val effectiveSecondary = rawSecondary ?: effectivePrimary
+    val chosen = primaryOverride ?: themeState.primaryColor?.let { Color(it) }
+    return resolveArgosyPalette(isDarkTheme, chosen ?: defaultAccent(isDarkTheme), themeState.surfaceTintBleed)
+}
+
+private fun defaultAccent(isDarkTheme: Boolean): Color = when {
+    BuildConfig.DEBUG && isDarkTheme -> ColorTokens.Scheme.DebugOverrides.Dark.primary
+    BuildConfig.DEBUG -> ColorTokens.Scheme.DebugOverrides.Light.primary
+    isDarkTheme -> ColorTokens.Scheme.Dark.primary
+    else -> ColorTokens.Scheme.Light.primary
+}
+
+internal fun resolveArgosyPalette(isDarkTheme: Boolean, accent: Color, surfaceTintBleed: Int): ArgosyPalette {
+    val raisedToken = if (isDarkTheme) ColorTokens.Scheme.Dark.raised else ColorTokens.Scheme.Light.raised
+    val raised = if (surfaceTintBleed > 0) tintSurface(raisedToken, hueOf(accent), surfaceTintBleed) else raisedToken
     return ArgosyPalette(
-        isDarkTheme, rawPrimary, effectivePrimary, rawSecondary, effectiveSecondary,
-        themeState.surfaceTintBleed
+        isDarkTheme = isDarkTheme,
+        effectivePrimary = readableAccent(accent, isDarkTheme, raised),
+        surfaceTintBleed = surfaceTintBleed
     )
 }
 
-internal fun argosyColorScheme(palette: ArgosyPalette) = if (palette.isDarkTheme) {
-    createDarkColorScheme(
-        primary = palette.effectivePrimary,
-        secondary = palette.effectiveSecondary,
-        tintHue = palette.surfaceTintHue,
-        tintBleed = palette.surfaceTintBleed
-    )
-} else {
-    createLightColorScheme(
-        primary = palette.effectivePrimary,
-        secondary = palette.effectiveSecondary,
-        tintHue = palette.surfaceTintHue,
-        tintBleed = palette.surfaceTintBleed
-    )
-}
+internal fun argosyColorScheme(palette: ArgosyPalette): ColorScheme =
+    materialBridgeScheme(argosyThemeTokens(palette))
 
 @Composable
 fun ALauncherTheme(
@@ -356,7 +246,7 @@ fun ArgosyDarkTheme(
 
 /**
  * Scales the content to the reference canvas and provides the launcher's CompositionLocals
- * (LocalMotionTier, LocalUiScale, LocalLauncherTheme, LocalBoxArtStyle, LocalFooterStyle) for
+ * (LocalMotionTier, LocalUiScale, LocalArgosyTheme, LocalBoxArtStyle, LocalFooterStyle) for
  * [ALauncherTheme] and the secondary-display theme.
  */
 @Composable
@@ -383,17 +273,6 @@ private fun ProvideScaledThemeLocals(
     isSecondaryDisplay: Boolean,
     content: @Composable () -> Unit
 ) {
-    val focusGlow = palette.effectivePrimary.copy(alpha = 0.4f)
-    val semanticColors = if (palette.isDarkTheme) DarkSemanticColors else LightSemanticColors
-
-    val launcherConfig = LauncherThemeConfig(
-        isDarkTheme = palette.isDarkTheme,
-        focusGlowColor = focusGlow,
-        overlayLight = Color.Black.copy(alpha = 0.3f),
-        overlayDark = Color.Black.copy(alpha = 0.7f),
-        semanticColors = semanticColors
-    )
-
     val boxArtStyle = BoxArtStyleConfig(
         aspectRatio = themeState.boxArtShape.aspectRatio,
         nativeAspectRatio = themeState.boxArtShape.isNative,
@@ -407,7 +286,6 @@ private fun ProvideScaledThemeLocals(
         outerEffectThicknessPx = themeState.boxArtOuterEffectThickness.px,
         glowColorMode = themeState.glowColorMode,
         accentColor = palette.effectivePrimary,
-        secondaryColor = palette.effectiveSecondary,
         innerEffect = themeState.boxArtInnerEffect,
         innerEffectThicknessPx = themeState.boxArtInnerEffectThickness.px,
         systemIconPosition = themeState.systemIconPosition,
@@ -464,7 +342,6 @@ private fun ProvideScaledThemeLocals(
     CompositionLocalProvider(
         LocalMotionTier provides motionTier,
         LocalUiScale provides uiScaleConfig,
-        LocalLauncherTheme provides launcherConfig,
         LocalArgosyTheme provides argosyThemeTokens(palette),
         LocalSurfaceBackdrop provides themeState.surfaceBackdrop,
         LocalSurfaceMaterials provides surfaceMaterials,

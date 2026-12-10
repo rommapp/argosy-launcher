@@ -515,7 +515,7 @@ private fun PlayShareSlot(slot: PresentationSlot.PlayShare) {
                 Text(
                     text = slot.subtitle,
                     style = MaterialTheme.typography.titleSmall,
-                    color = theme.textDim
+                    color = theme.textSecondary
                 )
             }
             Text(
@@ -542,7 +542,7 @@ private fun PlayShareCard(row: PlayShareRow, modifier: Modifier = Modifier) {
     val theme = LocalArgosyTheme.current
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(Dimens.radiusPanel))
+            .clip(RoundedCornerShape(Dimens.radiusContainer))
             .background(theme.surfaceRaised)
             .padding(Dimens.spacingMd),
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
@@ -564,7 +564,7 @@ private fun PlayShareCard(row: PlayShareRow, modifier: Modifier = Modifier) {
                     modifier = Modifier
                         .height(Dimens.timelineCoverHeight)
                         .aspectRatio(COVER_ASPECT)
-                        .clip(RoundedCornerShape(Dimens.radiusSm))
+                        .clip(RoundedCornerShape(Dimens.radiusSmall))
                         .background(theme.surfaceBase)
                 ) {
                     AsyncImage(
@@ -591,7 +591,7 @@ private fun PlayShareCard(row: PlayShareRow, modifier: Modifier = Modifier) {
             Text(
                 text = row.shareLabel,
                 style = MaterialTheme.typography.bodySmall,
-                color = theme.textDim
+                color = theme.textSecondary
             )
         }
         Box(
@@ -621,7 +621,7 @@ private fun PlayShareCard(row: PlayShareRow, modifier: Modifier = Modifier) {
                             modifier = Modifier
                                 .height(Dimens.timelineCoverHeight)
                                 .aspectRatio(COVER_ASPECT)
-                                .clip(RoundedCornerShape(Dimens.radiusSm))
+                                .clip(RoundedCornerShape(Dimens.radiusSmall))
                                 .background(theme.surfaceBase)
                         ) {
                             AsyncImage(
@@ -642,7 +642,7 @@ private fun PlayShareCard(row: PlayShareRow, modifier: Modifier = Modifier) {
                             Text(
                                 text = game.detail,
                                 style = MaterialTheme.typography.labelSmall,
-                                color = theme.textDim
+                                color = theme.textSecondary
                             )
                         }
                     }
@@ -718,7 +718,7 @@ private fun PlayTimelineSlot(slot: PresentationSlot.PlayTimeline) {
                                         .fillMaxSize()
                                         .clip(CircleShape)
                                         .background(theme.surfaceBase)
-                                        .border(Dimens.borderMedium, theme.focusAccent, CircleShape)
+                                        .border(Dimens.borderMedium, theme.accent, CircleShape)
                                 )
                             }
                             if (dot.hasActivity) {
@@ -733,7 +733,7 @@ private fun PlayTimelineSlot(slot: PresentationSlot.PlayTimeline) {
                         Text(
                             text = dot.label.orEmpty(),
                             style = MaterialTheme.typography.labelSmall,
-                            color = theme.textDim
+                            color = theme.textSecondary
                         )
                     }
                 }
@@ -789,7 +789,7 @@ private fun PlayTimelineSlot(slot: PresentationSlot.PlayTimeline) {
                 modifier = Modifier
                     .offset { IntOffset(cardStartPx, with(density) { stemHeight.roundToPx() }) }
                     .width(cardWidth)
-                    .clip(RoundedCornerShape(Dimens.radiusPanel))
+                    .clip(RoundedCornerShape(Dimens.radiusContainer))
                     .background(theme.surfaceRaised)
             ) {
                 items(slot.games, key = { it.gameId }) { game ->
@@ -804,7 +804,7 @@ private fun PlayTimelineSlot(slot: PresentationSlot.PlayTimeline) {
                             modifier = Modifier
                                 .height(Dimens.timelineCoverHeight)
                                 .aspectRatio(COVER_ASPECT)
-                                .clip(RoundedCornerShape(Dimens.radiusSm))
+                                .clip(RoundedCornerShape(Dimens.radiusSmall))
                         )
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
@@ -816,14 +816,14 @@ private fun PlayTimelineSlot(slot: PresentationSlot.PlayTimeline) {
                                 Text(
                                     text = it,
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = theme.textDim
+                                    color = theme.textSecondary
                                 )
                             }
                         }
                         Text(
                             text = game.detail,
                             style = MaterialTheme.typography.titleMedium,
-                            color = theme.textDim
+                            color = theme.textSecondary
                         )
                     }
                 }
@@ -848,7 +848,7 @@ private fun BreakdownSlot(slot: PresentationSlot.Breakdown) {
             Text(
                 text = it,
                 style = MaterialTheme.typography.titleSmall,
-                color = theme.textDim
+                color = theme.textSecondary
             )
         }
         slot.rows.forEach { row ->
@@ -865,7 +865,7 @@ private fun BreakdownSlot(slot: PresentationSlot.Breakdown) {
                     Text(
                         text = row.value,
                         style = MaterialTheme.typography.bodyLarge,
-                        color = theme.textDim
+                        color = theme.textSecondary
                     )
                 }
                 val barShape = RoundedCornerShape(ComponentDefaults.VolumeMeter.radius.dp)
@@ -912,7 +912,7 @@ private fun PlayTimeSlot(slot: PresentationSlot.PlayTime) {
                     Text(
                         text = game.detail,
                         style = MaterialTheme.typography.labelSmall,
-                        color = theme.textDim
+                        color = theme.textSecondary
                     )
                 }
             }

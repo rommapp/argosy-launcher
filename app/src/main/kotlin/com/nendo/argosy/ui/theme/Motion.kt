@@ -81,7 +81,7 @@ fun animateModalBlur(
 @Composable
 fun Modifier.modalScrim(active: Boolean): Modifier {
     if (!active || !reducedMotion()) return this
-    val scrim: Color = LocalLauncherTheme.current.overlayLight
+    val scrim: Color = LocalArgosyTheme.current.scrimLight
     return drawWithContent {
         drawContent()
         drawRect(scrim)

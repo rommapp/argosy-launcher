@@ -81,7 +81,7 @@ fun ActiveFilterChipRow(
         Text(
             text = label,
             style = MaterialTheme.typography.labelMedium,
-            color = LocalArgosyTheme.current.textDim
+            color = LocalArgosyTheme.current.textSecondary
         )
         chips.forEach { chip ->
             ActiveFilterChip(chip)

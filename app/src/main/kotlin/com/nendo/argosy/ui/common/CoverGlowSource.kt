@@ -12,7 +12,6 @@ import com.nendo.argosy.ui.components.CoverGlowPalette
 import com.nendo.argosy.ui.components.coverGlowPalette
 import com.nendo.argosy.ui.screens.common.GradientExtractionDelegate
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import com.nendo.argosy.util.SafeCoroutineScope
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
@@ -108,8 +107,8 @@ fun ReportCoverGlowFocus(gameId: Long?, coverPath: String?) {
 @Composable
 fun rememberCoverGlowPalette(): CoverGlowPalette {
     val seeds by (LocalCoverGlowSource.current?.seeds ?: NoSeeds).collectAsState()
-    val isDarkTheme = LocalLauncherTheme.current.isDarkTheme
-    val fallback = LocalArgosyTheme.current.focusAccent
+    val isDarkTheme = LocalArgosyTheme.current.isDark
+    val fallback = LocalArgosyTheme.current.accent
     return remember(seeds, fallback, isDarkTheme) {
         coverGlowPalette(seeds = seeds, fallback = fallback, isDarkTheme = isDarkTheme)
     }

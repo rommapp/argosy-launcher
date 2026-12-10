@@ -61,7 +61,7 @@ private fun leadingSlotWidth(): Dp = ComponentDefaults.SwitchedSlider.chipSizeDp
 private fun quickValueColor(isFocused: Boolean): Color {
     val theme = LocalArgosyTheme.current
     val color by animateColorAsState(
-        targetValue = if (isFocused) theme.focusAccent else theme.textDim,
+        targetValue = if (isFocused) theme.accent else theme.textSecondary,
         animationSpec = Motion.focusColorSpec,
         label = "quick-value"
     )
@@ -197,7 +197,7 @@ internal fun QuickToggleRow(
                 Text(
                     text = description,
                     style = MaterialTheme.typography.bodySmall,
-                    color = LocalArgosyTheme.current.textDim,
+                    color = LocalArgosyTheme.current.textSecondary,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -236,7 +236,7 @@ internal fun QuickProfileRow(
                     Text(
                         text = saveLabel,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = theme.focusAccent,
+                        color = theme.accent,
                         maxLines = 1
                     )
                 }
@@ -248,7 +248,7 @@ internal fun QuickProfileRow(
             Text(
                 text = detail,
                 style = MaterialTheme.typography.bodySmall,
-                color = if (detailAccent) theme.focusAccent else theme.textDim,
+                color = if (detailAccent) theme.accent else theme.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -284,7 +284,7 @@ internal fun QuickReadoutRow(
             Text(
                 text = readout,
                 style = MaterialTheme.typography.bodySmall,
-                color = LocalArgosyTheme.current.textDim,
+                color = LocalArgosyTheme.current.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )

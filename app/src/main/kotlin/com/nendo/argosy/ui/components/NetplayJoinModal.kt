@@ -208,7 +208,7 @@ private fun CandidateRow(
     progress: Float?
 ) {
     val alpha by animateFloatAsState(if (dimmed) 0.4f else 1f, label = "candidateAlpha")
-    val focusAccent = LocalArgosyTheme.current.focusAccent
+    val focusAccent = LocalArgosyTheme.current.accent
     val containerColor = if (isFocused) {
         focusAccent.copy(alpha = 0.15f)
     } else {
@@ -228,7 +228,7 @@ private fun CandidateRow(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusMd))
+            .clip(RoundedCornerShape(Dimens.radiusControl))
             .background(containerColor)
             .alpha(alpha)
             .padding(Dimens.spacingSm)
@@ -278,7 +278,7 @@ private fun CoverThumb(coverPath: String?) {
     Box(
         modifier = Modifier
             .size(width = size * 0.75f, height = size)
-            .clip(RoundedCornerShape(Dimens.radiusSm))
+            .clip(RoundedCornerShape(Dimens.radiusSmall))
             .background(MaterialTheme.colorScheme.surfaceVariant)
     ) {
         if (!coverPath.isNullOrEmpty()) {
@@ -322,7 +322,7 @@ private fun VariantPicker(sub: VerifySubState.HashMismatchVariants) {
 
 @Composable
 private fun VariantRow(variant: JoinVariant, isFocused: Boolean, isTrying: Boolean) {
-    val focusAccent = LocalArgosyTheme.current.focusAccent
+    val focusAccent = LocalArgosyTheme.current.accent
     val containerColor = if (isFocused) {
         focusAccent.copy(alpha = 0.15f)
     } else {
@@ -341,7 +341,7 @@ private fun VariantRow(variant: JoinVariant, isFocused: Boolean, isTrying: Boole
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusMd))
+            .clip(RoundedCornerShape(Dimens.radiusControl))
             .background(containerColor)
             .padding(Dimens.spacingSm),
         verticalAlignment = Alignment.CenterVertically,

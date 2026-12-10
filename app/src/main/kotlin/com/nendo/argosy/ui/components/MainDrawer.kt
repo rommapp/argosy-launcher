@@ -96,7 +96,7 @@ fun MainDrawer(
                 }
             )
             HorizontalDivider(
-                modifier = Modifier.padding(horizontal = Dimens.spacingLg, vertical = Dimens.radiusLg),
+                modifier = Modifier.padding(horizontal = Dimens.spacingLg, vertical = Dimens.radiusContainer),
                 color = MaterialTheme.colorScheme.outlineVariant
             )
 
@@ -191,7 +191,7 @@ private fun DrawerStatusBar(
             .padding(horizontal = Dimens.spacingSm)
             .clip(shape)
             .background(
-                if (isFocused) theme.focusAccent.copy(alpha = DRAWER_FOCUS_WASH_ALPHA)
+                if (isFocused) theme.accent.copy(alpha = DRAWER_FOCUS_WASH_ALPHA)
                 else Color.Transparent
             )
             .clickableNoFocus(onClick = onOpenAccounts)

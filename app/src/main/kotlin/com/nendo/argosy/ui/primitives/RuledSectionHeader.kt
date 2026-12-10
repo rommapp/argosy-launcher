@@ -60,6 +60,6 @@ fun PanelSectionHeader(title: String, modifier: Modifier = Modifier) {
         style = MaterialTheme.typography.labelMedium.copy(
             letterSpacing = ComponentDefaults.QuickPanel.sectionLabelTrackingSp.sp
         ),
-        color = LocalArgosyTheme.current.textDim
+        color = LocalArgosyTheme.current.textSecondary
     )
 }

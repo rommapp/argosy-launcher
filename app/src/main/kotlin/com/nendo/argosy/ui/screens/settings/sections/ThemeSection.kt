@@ -50,8 +50,6 @@ internal sealed class ThemeItem(val key: String, val section: String) {
     data object Mode : Row("theme", "appearance", R.string.settings_theme_mode_title)
     data object AccentColor : Row("accentColor", "appearance", R.string.settings_theme_accent_color_title)
     data object AccentFooter : Row("accentFooter", "appearance", R.string.settings_theme_accent_footer_title)
-    data object SecondaryColor :
-        Row("secondaryColor", "appearance", R.string.settings_theme_secondary_color_title)
     data object TintBleed : Row("tintBleed", "appearance", R.string.settings_theme_tint_bleed_title)
 
     data object Material : Row("surfaceMaterial", "surfaces", R.string.settings_theme_material_title)
@@ -75,7 +73,7 @@ internal sealed class ThemeItem(val key: String, val section: String) {
         val ALL: List<ThemeItem>
             get() = listOf(
                 AppearanceHeader,
-                Mode, AccentColor, AccentFooter, SecondaryColor, TintBleed,
+                Mode, AccentColor, AccentFooter, TintBleed,
                 SurfacesSpacer, SurfacesHeader,
                 Material, MaterialStrength,
                 IdentitySpacer, IdentityHeader,
@@ -128,7 +126,6 @@ fun ThemeSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
     val display = uiState.display
     val context = LocalContext.current
     val currentHue = display.primaryColor?.let { colorIntToHue(it) }
-    val secondaryHue = display.secondaryColor?.let { colorIntToHue(it) }
 
     val visibleItems = remember { themeLayout.visibleItems(Unit) }
     val sections = remember(context) { themeLayout.buildSections(Unit, context) }
@@ -175,20 +172,6 @@ fun ThemeSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                         viewModel.setPrimaryColor(hueToColorInt(hue))
                     } else {
                         viewModel.resetToDefaultColor()
-                    }
-                }
-            )
-
-            is ThemeItem.SecondaryColor -> HueSliderPreference(
-                title = stringResource(item.labelRes),
-                currentHue = secondaryHue,
-                isFocused = isFocused(item),
-                readableOnTheme = true,
-                onHueChange = { hue ->
-                    if (hue != null) {
-                        viewModel.setSecondaryColor(hueToColorInt(hue))
-                    } else {
-                        viewModel.resetToDefaultSecondaryColor()
                     }
                 }
             )

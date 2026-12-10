@@ -128,7 +128,6 @@
     <string name="settings_theme_mode_system">跟随系统</string>
 
     <string name="settings_theme_accent_color_title">强调色</string>
-    <string name="settings_theme_secondary_color_title">次要颜色</string>
     <string name="settings_theme_accent_footer_title">底栏使用强调色</string>
     <string name="settings_theme_accent_footer_subtitle">底栏背景使用强调色</string>
     <string name="settings_theme_tint_bleed_title">表面色调</string>

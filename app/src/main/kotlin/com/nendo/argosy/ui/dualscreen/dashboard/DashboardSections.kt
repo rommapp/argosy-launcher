@@ -60,10 +60,9 @@ import com.nendo.argosy.ui.common.achievements.rememberAchievementCommentsContro
 import com.nendo.argosy.ui.components.keyboard.ControllerKeyboardHost
 import com.nendo.argosy.ui.screens.gamedetail.components.AchievementList
 import com.nendo.argosy.ui.screens.gamedetail.components.unlockedFirst
-import com.nendo.argosy.ui.theme.ALauncherColors
+import com.nendo.argosy.ui.theme.generated.ColorTokens
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import com.nendo.argosy.ui.theme.generated.DimensionTokens
 import com.nendo.argosy.ui.util.touchOnly
 import com.nendo.argosy.ui.util.verticalEdgeFade
@@ -125,7 +124,7 @@ internal fun StatesSection(content: DashboardContent, wide: Boolean) {
             Text(
                 text = stringResource(R.string.dual_dashboard_states_empty),
                 style = MaterialTheme.typography.bodyMedium,
-                color = theme.textDim
+                color = theme.textSecondary
             )
             return@Column
         }
@@ -183,7 +182,7 @@ internal fun TrophiesSection(content: DashboardContent) {
                 ),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
-                color = ALauncherColors.TrophyAmber
+                color = ColorTokens.Domain.trophyAmber
             )
         }
         ProgressBar(
@@ -263,7 +262,7 @@ private fun SessionHeader(content: DashboardContent, showsCover: Boolean) {
                 modifier = Modifier
                     .width(SESSION_COVER_WIDTH)
                     .aspectRatio(COVER_ASPECT)
-                    .clip(RoundedCornerShape(Dimens.radiusSm))
+                    .clip(RoundedCornerShape(Dimens.radiusSmall))
             )
         }
         Column(
@@ -274,7 +273,7 @@ private fun SessionHeader(content: DashboardContent, showsCover: Boolean) {
                 Text(
                     text = stringResource(R.string.dual_companion_session_label),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = theme.textDim
+                    color = theme.textSecondary
                 )
             } else {
                 Text(
@@ -294,13 +293,13 @@ private fun SessionHeader(content: DashboardContent, showsCover: Boolean) {
                     playTimeLabel(state.playTimeMinutes + sessionMinutes)
                 ),
                 style = MaterialTheme.typography.bodySmall,
-                color = theme.textDim
+                color = theme.textSecondary
             )
             if (showsRunPlayTime(content.sessionMillis)) {
                 Text(
                     text = stringResource(R.string.dual_dashboard_session_play, runPlayTimeText(content.sessionMillis)),
                     style = MaterialTheme.typography.bodySmall,
-                    color = theme.textDim
+                    color = theme.textSecondary
                 )
             }
         }
@@ -311,7 +310,7 @@ private fun SessionHeader(content: DashboardContent, showsCover: Boolean) {
 @Composable
 private fun SessionStatusLine(content: DashboardContent) {
     val theme = LocalArgosyTheme.current
-    val semantic = LocalLauncherTheme.current.semanticColors
+    val semantic = LocalArgosyTheme.current
     val state = content.state
     Row(
         horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm),
@@ -321,7 +320,7 @@ private fun SessionStatusLine(content: DashboardContent) {
             modifier = Modifier
                 .size(Dimens.iconSm)
                 .clip(CircleShape)
-                .background(if (state.isDirty) semantic.warning else semantic.success),
+                .background(if (state.isDirty) semantic.statusWarning else semantic.statusGood),
             contentAlignment = Alignment.Center
         ) {
             if (state.isDirty) {
@@ -347,7 +346,7 @@ private fun SessionStatusLine(content: DashboardContent) {
                 stringResource(R.string.dual_companion_saves_synced)
             },
             style = MaterialTheme.typography.bodySmall,
-            color = theme.textDim
+            color = theme.textSecondary
         )
     }
 }
@@ -383,13 +382,13 @@ private fun RecentStates(content: DashboardContent) {
             Text(
                 text = stringResource(R.string.dual_dashboard_recent_states),
                 style = MaterialTheme.typography.bodySmall,
-                color = theme.textDim,
+                color = theme.textSecondary,
                 modifier = Modifier.weight(1f)
             )
             Text(
                 text = stringResource(R.string.dual_dashboard_states_tap_twice),
                 style = MaterialTheme.typography.bodySmall,
-                color = theme.textDim
+                color = theme.textSecondary
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {
@@ -445,7 +444,7 @@ private fun StateTile(
 ) {
     val theme = LocalArgosyTheme.current
     val context = LocalContext.current
-    val shape = RoundedCornerShape(Dimens.radiusMd)
+    val shape = RoundedCornerShape(Dimens.radiusControl)
     val request = remember(quickState.screenshotPath, quickState.savedAtMillis) {
         quickState.screenshotPath?.let { path ->
             ImageRequest.Builder(context)
@@ -466,7 +465,7 @@ private fun StateTile(
                 .clip(shape)
                 .background(theme.surfaceRaised)
                 .then(
-                    if (armed) Modifier.border(Dimens.borderMedium, theme.focusAccent, shape) else Modifier
+                    if (armed) Modifier.border(Dimens.borderMedium, theme.accent, shape) else Modifier
                 ),
             contentAlignment = Alignment.Center
         ) {
@@ -486,8 +485,8 @@ private fun StateTile(
                     modifier = Modifier
                         .align(Alignment.TopStart)
                         .padding(Dimens.spacingXs)
-                        .clip(RoundedCornerShape(Dimens.radiusSm))
-                        .background(theme.focusAccent)
+                        .clip(RoundedCornerShape(Dimens.radiusSmall))
+                        .background(theme.accent)
                         .padding(horizontal = Dimens.spacingXs)
                 )
             }
@@ -499,7 +498,7 @@ private fun StateTile(
                     Text(
                         text = stringResource(R.string.dual_dashboard_state_tap_to_load),
                         style = MaterialTheme.typography.labelMedium,
-                        color = theme.focusAccent
+                        color = theme.accent
                     )
                 }
             }
@@ -517,7 +516,7 @@ private fun StateTile(
                 ).toString()
             },
             style = MaterialTheme.typography.labelSmall,
-            color = theme.textDim,
+            color = theme.textSecondary,
             maxLines = 1
         )
     }
@@ -563,7 +562,7 @@ private fun DocumentCard(title: String, detail: String, onTap: () -> Unit, modif
     val theme = LocalArgosyTheme.current
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(Dimens.radiusLg))
+            .clip(RoundedCornerShape(Dimens.radiusContainer))
             .background(theme.surfaceBase.copy(alpha = CARD_ALPHA))
             .touchOnly(onTap)
             .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm + Dimens.spacingXs),
@@ -575,7 +574,7 @@ private fun DocumentCard(title: String, detail: String, onTap: () -> Unit, modif
             fontWeight = FontWeight.SemiBold,
             color = theme.textPrimary
         )
-        Text(text = detail, style = MaterialTheme.typography.bodySmall, color = theme.textDim)
+        Text(text = detail, style = MaterialTheme.typography.bodySmall, color = theme.textSecondary)
     }
 }
 
@@ -587,7 +586,7 @@ private fun AchievementCard(content: DashboardContent) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusLg))
+            .clip(RoundedCornerShape(Dimens.radiusContainer))
             .background(theme.surfaceBase.copy(alpha = CARD_ALPHA))
             .touchOnly { content.onOpenSection(DashboardSection.TROPHIES) }
             .padding(Dimens.spacingMd),
@@ -601,7 +600,7 @@ private fun AchievementCard(content: DashboardContent) {
                 AsyncImage(
                     model = rememberFileImageModel(badge),
                     contentDescription = null,
-                    modifier = Modifier.size(Dimens.iconXl).clip(RoundedCornerShape(Dimens.radiusSm))
+                    modifier = Modifier.size(Dimens.iconXl).clip(RoundedCornerShape(Dimens.radiusSmall))
                 )
             }
             Column(modifier = Modifier.weight(1f)) {
@@ -612,7 +611,7 @@ private fun AchievementCard(content: DashboardContent) {
                         stringResource(R.string.dual_dashboard_achievements_label)
                     },
                     style = MaterialTheme.typography.bodySmall,
-                    color = theme.textDim
+                    color = theme.textSecondary
                 )
                 latest?.let {
                     Text(
@@ -633,7 +632,7 @@ private fun AchievementCard(content: DashboardContent) {
                 ),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
-                color = ALauncherColors.TrophyAmber
+                color = ColorTokens.Domain.trophyAmber
             )
         }
         ProgressBar(fraction = content.achievementFraction())
@@ -655,7 +654,7 @@ private fun ProgressBar(fraction: Float, modifier: Modifier = Modifier) {
                 .fillMaxWidth(fraction.coerceIn(0f, 1f))
                 .fillMaxHeight()
                 .clip(RoundedCornerShape(Dimens.radiusPill))
-                .background(ALauncherColors.TrophyAmber)
+                .background(ColorTokens.Domain.trophyAmber)
         )
     }
 }
@@ -673,11 +672,11 @@ private fun ActionButton(
     Box(
         modifier = modifier
             .heightIn(min = DimensionTokens.Layout.buttonHeight.dp + Dimens.spacingSm)
-            .clip(RoundedCornerShape(Dimens.radiusLg))
+            .clip(RoundedCornerShape(Dimens.radiusContainer))
             .background(
                 when {
                     !enabled -> theme.surfaceRaised.copy(alpha = CARD_ALPHA)
-                    primary -> theme.focusAccent
+                    primary -> theme.accent
                     else -> theme.surfaceRaised
                 }
             )
@@ -689,7 +688,7 @@ private fun ActionButton(
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
             color = when {
-                !enabled -> theme.textMute
+                !enabled -> theme.textFaint
                 primary -> colors.onPrimary
                 else -> theme.textPrimary
             },

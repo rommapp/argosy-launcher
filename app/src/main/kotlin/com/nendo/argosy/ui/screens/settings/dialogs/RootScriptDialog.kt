@@ -236,7 +236,7 @@ private fun RunningContent() {
         horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        CircularProgressIndicator(color = theme.focusAccent)
+        CircularProgressIndicator(color = theme.accent)
         Text(
             text = stringResource(R.string.settings_root_script_dialog_running),
             style = MaterialTheme.typography.titleMedium,
@@ -290,7 +290,7 @@ private fun RanContent(result: RootScriptResult.Ran) {
                     text = line,
                     style = MaterialTheme.typography.bodySmall,
                     fontFamily = FontFamily.Monospace,
-                    color = theme.textDim
+                    color = theme.textSecondary
                 )
             }
         }
@@ -314,7 +314,7 @@ private fun WrittenContent(result: RootScriptResult.Written) {
         Text(
             text = stringResource(R.string.settings_systemize_dialog_detected_device, result.vendor.deviceLabel),
             style = MaterialTheme.typography.bodySmall,
-            color = theme.textDim
+            color = theme.textSecondary
         )
         Text(
             text = result.scriptPath,
@@ -342,7 +342,7 @@ private fun WrittenContent(result: RootScriptResult.Written) {
             Text(
                 text = stringResource(R.string.settings_systemize_dialog_success_footnote),
                 style = MaterialTheme.typography.bodySmall,
-                color = theme.textDim
+                color = theme.textSecondary
             )
         }
     }
@@ -368,13 +368,13 @@ private fun ErrorContent(result: RootScriptResult.Error) {
         Text(
             text = result.message,
             style = MaterialTheme.typography.bodyMedium,
-            color = theme.textDim
+            color = theme.textSecondary
         )
         if (!result.duringRun) {
             Text(
                 text = stringResource(R.string.settings_systemize_dialog_error_hint),
                 style = MaterialTheme.typography.bodySmall,
-                color = theme.textDim
+                color = theme.textSecondary
             )
         }
     }

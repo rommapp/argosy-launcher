@@ -270,7 +270,7 @@ private fun DirectionRing(
             )
             val angleRad = angle * DEGREES_TO_RADIANS
             drawCircle(
-                color = theme.focusAccent,
+                color = theme.accent,
                 radius = dotRadius,
                 center = center + Offset(sin(angleRad) * ringRadius, -cos(angleRad) * ringRadius),
             )
@@ -278,7 +278,7 @@ private fun DirectionRing(
         Text(
             text = "${angle.roundToInt().mod(360)}$DEGREE_SIGN",
             style = MaterialTheme.typography.titleSmall,
-            color = theme.textDim,
+            color = theme.textSecondary,
         )
     }
 }
@@ -291,7 +291,7 @@ private fun RingHint(button: InputButton, label: String) {
         Text(
             text = label,
             style = MaterialTheme.typography.bodySmall,
-            color = LocalArgosyTheme.current.textDim,
+            color = LocalArgosyTheme.current.textSecondary,
         )
     }
 }

@@ -48,7 +48,6 @@ import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.primitives.InputGlyph
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 
 @Composable
@@ -66,7 +65,7 @@ internal fun KeyboardEcho(
     val shape = RoundedCornerShape(Dimens.radiusControl)
     val error = state.error
     val labelText = error ?: state.label
-    val labelColor = if (error != null) theme.destructive else theme.textDim
+    val labelColor = if (error != null) theme.statusCritical else theme.textSecondary
     val password = state.fieldType == KeyboardFieldType.PASSWORD
     val mask = remember { PasswordVisualTransformation().mask }
     val shown = if (password) String(CharArray(state.text.length) { mask }) else state.text
@@ -76,7 +75,7 @@ internal fun KeyboardEcho(
         state.text
     }
     val counter = echoCounter(state)
-    val rim = if (error != null) Modifier.border(Dimens.borderThin, theme.destructive, shape) else Modifier
+    val rim = if (error != null) Modifier.border(Dimens.borderThin, theme.statusCritical, shape) else Modifier
 
     Row(
         modifier = modifier
@@ -125,7 +124,7 @@ internal fun KeyboardEcho(
             Text(
                 text = counter,
                 style = MaterialTheme.typography.labelMedium,
-                color = LocalLauncherTheme.current.semanticColors.warning,
+                color = LocalArgosyTheme.current.statusWarning,
                 maxLines = 1
             )
         }
@@ -133,7 +132,7 @@ internal fun KeyboardEcho(
         if (state.pasteAvailable) {
             val pasteFocused = state.pasteFocused && !state.focusOutside
             KeySurface(
-                fill = theme.surfaceElevated,
+                fill = theme.surfaceOverlay,
                 focused = pasteFocused,
                 enabled = state.enabled,
                 onTap = onPasteTap,
@@ -182,7 +181,7 @@ private fun EchoText(
     modifier: Modifier = Modifier
 ) {
     val theme = LocalArgosyTheme.current
-    val caretColor = theme.focusAccent
+    val caretColor = theme.accent
     val caretWidth = Dimens.borderMedium
     val scroll = rememberScrollState()
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
@@ -207,7 +206,7 @@ private fun EchoText(
         Text(
             text = if (empty) placeholder.orEmpty() else text,
             style = MaterialTheme.typography.bodyLarge,
-            color = if (empty) theme.textMute else theme.textPrimary,
+            color = if (empty) theme.textFaint else theme.textPrimary,
             softWrap = multiline,
             maxLines = if (multiline) Int.MAX_VALUE else 1,
             onTextLayout = { layout = it },

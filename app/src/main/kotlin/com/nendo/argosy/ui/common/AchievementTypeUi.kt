@@ -6,7 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import com.nendo.argosy.R
 import com.nendo.argosy.core.game.AchievementType
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.generated.ColorTokens
 
 /**
@@ -22,8 +22,8 @@ fun achievementTypeLabelRes(type: String?): Int? = when (type) {
 
 @Composable
 fun achievementTypeColor(type: String?): Color = when (type) {
-    AchievementType.MISSABLE -> LocalLauncherTheme.current.semanticColors.warning
-    AchievementType.PROGRESSION -> LocalLauncherTheme.current.semanticColors.info
+    AchievementType.MISSABLE -> LocalArgosyTheme.current.statusWarning
+    AchievementType.PROGRESSION -> LocalArgosyTheme.current.statusInfo
     AchievementType.WIN_CONDITION -> ColorTokens.Domain.trophyAmber
     else -> MaterialTheme.colorScheme.onSurfaceVariant
 }

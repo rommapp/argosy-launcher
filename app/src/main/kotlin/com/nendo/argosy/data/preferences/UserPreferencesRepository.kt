@@ -80,8 +80,6 @@ class UserPreferencesRepository @Inject constructor(
             ),
             themeMode = display.themeMode,
             primaryColor = display.primaryColor,
-            secondaryColor = display.secondaryColor,
-            tertiaryColor = display.tertiaryColor,
             surfaceTintBleed = display.surfaceTintBleed,
             surfaceMaterial = display.surfaceMaterial,
             surfaceMaterialStrength = display.surfaceMaterialStrength,
@@ -331,14 +329,11 @@ class UserPreferencesRepository @Inject constructor(
     // --- Display delegates ---
 
     suspend fun setThemeMode(mode: ThemeMode) = displayPrefs.setThemeMode(mode)
-    suspend fun setCustomColors(primary: Int?, secondary: Int?, tertiary: Int?) = displayPrefs.setCustomColors(primary, secondary, tertiary)
 
     /**
-     * Sets the accent colour, or the theme default when [color] is null. The secondary and
-     * tertiary colours reset with it.
+     * Sets the accent colour, or the theme default when [color] is null.
      */
-    suspend fun setPrimaryColor(color: Int?) = displayPrefs.setCustomColors(color, null, null)
-    suspend fun setSecondaryColor(color: Int?) = displayPrefs.setSecondaryColor(color)
+    suspend fun setPrimaryColor(color: Int?) = displayPrefs.setPrimaryColor(color)
     suspend fun setSurfaceTintBleed(bleed: Int) = displayPrefs.setSurfaceTintBleed(bleed)
     suspend fun setSurfaceMaterial(material: SurfaceMaterial) = displayPrefs.setSurfaceMaterial(material)
     suspend fun setSurfaceMaterialStrength(strength: Int) = displayPrefs.setSurfaceMaterialStrength(strength)
@@ -941,8 +936,6 @@ data class UserPreferences(
     val statusBar: StatusBarPreferences = StatusBarPreferences(),
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val primaryColor: Int? = null,
-    val secondaryColor: Int? = null,
-    val tertiaryColor: Int? = null,
     val surfaceTintBleed: Int = 0,
     val surfaceMaterial: SurfaceMaterial = SurfaceMaterial.AUTO,
     val surfaceMaterialStrength: Int = ComponentDefaults.SurfaceMaterial.strengthDefault,

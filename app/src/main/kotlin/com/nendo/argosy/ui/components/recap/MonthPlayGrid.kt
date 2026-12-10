@@ -63,7 +63,7 @@ fun MonthPlayGrid(
     val track = MaterialTheme.colorScheme.onSurface.copy(alpha = ComponentDefaults.UnlockRecap.calendarEmptyFillAlpha)
     val outside = MaterialTheme.colorScheme.onSurface.copy(alpha = ComponentDefaults.UnlockRecap.calendarOutsideFillAlpha)
     val gap = ComponentDefaults.UnlockRecap.calendarGapDp.dp
-    val shape = RoundedCornerShape(Dimens.radiusSm)
+    val shape = RoundedCornerShape(Dimens.radiusSmall)
     val textStyle = MaterialTheme.typography.labelLarge
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(gap)) {
@@ -72,7 +72,7 @@ fun MonthPlayGrid(
                 Text(
                     text = label,
                     style = textStyle,
-                    color = theme.textDim,
+                    color = theme.textSecondary,
                     textAlign = TextAlign.Center,
                     maxLines = 1,
                     modifier = Modifier.width(cellSize)

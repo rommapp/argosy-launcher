@@ -87,7 +87,7 @@ import com.nendo.argosy.ui.screens.gamedetail.GameDetailViewModel
 import com.nendo.argosy.ui.screens.gamedetail.GameDownloadStatus
 import com.nendo.argosy.ui.screens.gamedetail.ScreenshotPair
 import com.nendo.argosy.core.game.AchievementUi
-import com.nendo.argosy.ui.theme.ALauncherColors
+import com.nendo.argosy.ui.theme.generated.ColorTokens
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalBoxArtStyle
@@ -120,7 +120,7 @@ fun GameHeader(
             modifier = Modifier
                 .width(200.dp)
                 .height(280.dp)
-                .clip(RoundedCornerShape(Dimens.radiusLg))
+                .clip(RoundedCornerShape(Dimens.radiusContainer))
                 .background(MaterialTheme.colorScheme.surfaceVariant)
         )
 
@@ -224,13 +224,13 @@ fun GameHeader(
                     label = stringResource(R.string.gamedetail_chip_my_rating_label),
                     value = game.userRating,
                     icon = Icons.Default.Star,
-                    iconColor = ALauncherColors.StarGold
+                    iconColor = ColorTokens.Domain.ratingStar
                 )
                 RatingChip(
                     label = stringResource(R.string.gamedetail_chip_difficulty_label),
                     value = game.userDifficulty,
                     icon = Icons.Default.Whatshot,
-                    iconColor = ALauncherColors.DifficultyRed
+                    iconColor = ColorTokens.Domain.difficulty
                 )
                 if (uiState.hasSocialAccount) {
                     MyReviewChip(
@@ -288,7 +288,7 @@ fun ActionButtons(
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens.radiusLg)
+        horizontalArrangement = Arrangement.spacedBy(Dimens.radiusContainer)
     ) {
         Box(
             modifier = Modifier
@@ -520,7 +520,7 @@ fun ScreenshotsSection(
             style = MaterialTheme.typography.titleSmall,
             color = LocalArgosyTheme.current.accentInk
         )
-        Spacer(modifier = Modifier.height(Dimens.radiusLg))
+        Spacer(modifier = Modifier.height(Dimens.radiusContainer))
 
         var scrollDirection by remember { mutableIntStateOf(1) }
         val isActiveUpdated by rememberUpdatedState(isActive)
@@ -557,7 +557,7 @@ fun ScreenshotsSection(
 
         LazyRow(
             state = listState,
-            horizontalArrangement = Arrangement.spacedBy(Dimens.radiusLg)
+            horizontalArrangement = Arrangement.spacedBy(Dimens.radiusContainer)
         ) {
             itemsIndexed(screenshots) { index, screenshot ->
                 val useRemote = failedCachePaths[index] == true || screenshot.cachedPath == null
@@ -565,7 +565,7 @@ fun ScreenshotsSection(
                     modifier = Modifier
                         .width(240.dp)
                         .height(135.dp)
-                        .clip(RoundedCornerShape(Dimens.radiusMd))
+                        .clip(RoundedCornerShape(Dimens.radiusControl))
                         .clickableNoFocus {
                             if (isActive) {
                                 onScreenshotTap(index)
@@ -633,7 +633,7 @@ fun RelatedGamesSection(
             style = MaterialTheme.typography.titleSmall,
             color = LocalArgosyTheme.current.accentInk
         )
-        Spacer(modifier = Modifier.height(Dimens.radiusLg))
+        Spacer(modifier = Modifier.height(Dimens.radiusContainer))
 
         val endInset = Dimens.spacingXl
         LazyRow(
@@ -687,7 +687,7 @@ fun AchievementsSection(
             Icon(
                 imageVector = Icons.Filled.EmojiEvents,
                 contentDescription = null,
-                tint = ALauncherColors.TrophyAmber,
+                tint = ColorTokens.Domain.trophyAmber,
                 modifier = Modifier.size(Dimens.iconSm)
             )
             Text(
@@ -705,7 +705,7 @@ fun AchievementsSection(
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
             )
         }
-        Spacer(modifier = Modifier.height(Dimens.radiusLg))
+        Spacer(modifier = Modifier.height(Dimens.radiusContainer))
 
         val achievementColumns = achievements.chunked(3)
         val isActiveUpdated by rememberUpdatedState(isActive)

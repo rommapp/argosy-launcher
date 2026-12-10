@@ -47,7 +47,7 @@ import com.nendo.argosy.core.notification.NotificationDuration
 import com.nendo.argosy.ui.notification.noticeAlphaSpec
 import com.nendo.argosy.ui.theme.ArgosyDarkTheme
 import com.nendo.argosy.ui.theme.Dimens
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.generated.ColorTokens
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
@@ -126,11 +126,11 @@ private fun RAConnectionBanner(visible: Boolean, info: RAConnectionInfo, modifie
 
 @Composable
 private fun RAConnectionInfo.tint(): Color {
-    val semantic = LocalLauncherTheme.current.semanticColors
+    val semantic = LocalArgosyTheme.current
     return when {
-        !connected -> semantic.warning
+        !connected -> semantic.statusWarning
         isHardcore -> ColorTokens.Domain.AchievementTier.hardcore
-        else -> semantic.success
+        else -> semantic.statusGood
     }
 }
 
@@ -148,7 +148,7 @@ private fun RAConnectionContainer(
     Box(
         modifier = Modifier
             .graphicsLayer { this.alpha = alpha() }
-            .clip(RoundedCornerShape(Dimens.radiusPanel))
+            .clip(RoundedCornerShape(Dimens.radiusContainer))
             .drawWithContent {
                 drawRect(tint.copy(alpha = ComponentDefaults.Notification.tintAlpha).compositeOver(surface))
                 drawContent()

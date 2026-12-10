@@ -60,7 +60,7 @@ private fun SteamLauncherLinkRow(
     isFocused: Boolean,
     onClick: () -> Unit
 ) {
-    val focusAccent = LocalArgosyTheme.current.focusAccent
+    val focusAccent = LocalArgosyTheme.current.accent
     val contentColor = if (isFocused) LocalArgosyTheme.current.focusLabel
         else MaterialTheme.colorScheme.onSurface
     val subtitleColor = if (isFocused) LocalArgosyTheme.current.focusLabel.copy(alpha = 0.8f)
@@ -70,10 +70,10 @@ private fun SteamLauncherLinkRow(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusMd))
-            .background(background, RoundedCornerShape(Dimens.radiusMd))
+            .clip(RoundedCornerShape(Dimens.radiusControl))
+            .background(background, RoundedCornerShape(Dimens.radiusControl))
             .clickableNoFocus(onClick = onClick)
-            .padding(horizontal = Dimens.radiusLg, vertical = Dimens.spacingSm)
+            .padding(horizontal = Dimens.radiusContainer, vertical = Dimens.spacingSm)
     ) {
         Text(
             text = label,

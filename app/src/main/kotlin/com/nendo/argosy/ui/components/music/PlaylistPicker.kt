@@ -128,7 +128,7 @@ private fun PickerNote(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.bodyMedium,
-        color = LocalArgosyTheme.current.textDim,
+        color = LocalArgosyTheme.current.textSecondary,
         modifier = Modifier.padding(vertical = Dimens.spacingMd)
     )
 }

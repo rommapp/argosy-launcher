@@ -12,7 +12,7 @@ Standardized patterns for constructing menus across the Argosy launcher, coverin
 > `EnumPickerModal` on A, `SliderPreference` renders `StepperControl`, and the private
 > `InputButton.hidePriority()` in `FooterHint.kt` implements the V2 shed order. Non-negotiables from the spec:
 > A/Confirm means enter/commit/toggle, NEVER adjust; focus never moves an element
-> (fill/stripe/ring/halo only); inline affordances are always visible on every row;
+> (fill/ring/halo/gapped border only); inline affordances are always visible on every row;
 > menu rows are 40dp (52 two-line).
 
 ---
@@ -560,8 +560,8 @@ private fun interceptMyModal(state: SettingsUiState, method: InputMethod): Input
 - Reset modal focus to 0 when opening, except a chooser with a current choice: it opens on that
   choice (`initialChoiceIndex` in `ui/components/ChooserCursor.kt`)
 - Focus is the only fill. A current choice shows a trailing check and an accent label, never a
-  fill; a current page or route in a navigation list shows an accent label plus the stripe
-  (`argosyFocusIndicators(selected = ...)` draws only the stripe)
+  fill; a current page or route in a navigation list shows an accent label and no stripe
+  (`argosyFocusIndicators` draws nothing for an item that does not hold focus)
 - Preserve main menu focus while modal is open
 - Modal content must scroll when it can overflow. `Modal` caps its height at 85% of the
   screen and gives its content column `weight(1f, fill = false)`, so put a list in a

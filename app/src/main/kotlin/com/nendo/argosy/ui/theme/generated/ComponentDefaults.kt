@@ -83,6 +83,12 @@ object ComponentDefaults {
         const val focusGlowAlpha = 0.4f
         const val accentInkContrastRatio = 4.5f
         const val accentInkDarkenStep = 0.05f
+        const val accentLightnessDark = 0.65f
+        const val accentLightnessLight = 0.35f
+        const val accentLightnessMaxDark = 0.9f
+        const val accentLightnessMinLight = 0.15f
+        const val accentLightnessStep = 0.01f
+        const val accentFocusFillAlpha = 0.24f
         const val focusLabelLightenRatio = 0.45f
         val themeMode = ThemeMode.SYSTEM
         val defaultView = DefaultView.HOME
@@ -96,10 +102,9 @@ object ComponentDefaults {
         const val scaleDefault = 1f
         const val alphaFocused = 1f
         const val alphaUnfocused = 0.85f
-        const val saturationFocused = 1f
-        const val saturationUnfocused = 0.3f
-        const val glowAlphaFocused = 0.4f
-        const val glowAlphaUnfocused = 0f
+        const val fillAlpha = 0.24f
+        const val fillAlphaOnArt = 0.34f
+        const val liftDp = 6
     }
 
     object ActionButton {

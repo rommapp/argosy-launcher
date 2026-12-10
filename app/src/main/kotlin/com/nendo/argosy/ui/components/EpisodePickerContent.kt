@@ -93,7 +93,7 @@ fun ColumnScope.EpisodePickerContent(
             )
         },
         style = MaterialTheme.typography.bodySmall,
-        color = theme.textDim,
+        color = theme.textSecondary,
         modifier = Modifier.padding(vertical = Dimens.spacingSm)
     )
     if (state.quickActions.isNotEmpty()) {
@@ -156,7 +156,7 @@ private fun EpisodePickerRowView(
         modifier = Modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(if (row.isHeader) theme.surfaceRaised else theme.surfaceElevated)
+            .background(if (row.isHeader) theme.surfaceRaised else theme.surfaceOverlay)
             .argosyFocusIndicators(
                 focused = isFocused,
                 indicators = FocusIndicators.ListRow,
@@ -176,7 +176,7 @@ private fun EpisodePickerRowView(
                 else -> Icons.Default.CheckBoxOutlineBlank
             },
             contentDescription = null,
-            tint = if (row.isLocked) theme.accentInk else theme.textDim,
+            tint = if (row.isLocked) theme.accentInk else theme.textSecondary,
             modifier = Modifier.size(Dimens.iconSm)
         )
         Column(modifier = Modifier.weight(1f)) {
@@ -187,7 +187,7 @@ private fun EpisodePickerRowView(
                 } else {
                     MaterialTheme.typography.bodyMedium
                 },
-                color = if (row.isLocked) theme.textMute else theme.textPrimary,
+                color = if (row.isLocked) theme.textFaint else theme.textPrimary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -195,7 +195,7 @@ private fun EpisodePickerRowView(
                 Text(
                     text = supporting,
                     style = MaterialTheme.typography.bodySmall,
-                    color = theme.textMute,
+                    color = theme.textFaint,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -205,7 +205,7 @@ private fun EpisodePickerRowView(
             Icon(
                 imageVector = Icons.Outlined.Download,
                 contentDescription = null,
-                tint = theme.textDim,
+                tint = theme.textSecondary,
                 modifier = Modifier.size(Dimens.iconSm)
             )
         }
@@ -229,7 +229,7 @@ private fun EpisodePickerActionButton(
     Box(
         modifier = modifier
             .clip(shape)
-            .background(theme.surfaceElevated)
+            .background(theme.surfaceOverlay)
             .argosyFocusIndicators(
                 focused = isFocused,
                 indicators = FocusIndicators.Button,
@@ -243,10 +243,10 @@ private fun EpisodePickerActionButton(
             text = label,
             style = MaterialTheme.typography.labelLarge,
             color = when {
-                !isEnabled -> theme.textMute
+                !isEnabled -> theme.textFaint
                 isFocused -> theme.textPrimary
-                isPrimary -> theme.focusAccent
-                else -> theme.textDim
+                isPrimary -> theme.accent
+                else -> theme.textSecondary
             },
             maxLines = 1,
             overflow = TextOverflow.Ellipsis

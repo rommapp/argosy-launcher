@@ -93,7 +93,7 @@ fun PlayerScreen(viewModel: PlayerViewModel) {
 
         if (state.isLoading || state.isBuffering) {
             CircularProgressIndicator(
-                color = theme.focusAccent,
+                color = theme.accent,
                 modifier = Modifier
                     .align(Alignment.Center)
                     .size(Dimens.iconXl)
@@ -182,7 +182,7 @@ private fun PlayerChrome(state: PlayerUiState, viewModel: PlayerViewModel) {
                 Text(
                     text = state.subtitle,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = theme.textDim,
+                    color = theme.textSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -191,7 +191,7 @@ private fun PlayerChrome(state: PlayerUiState, viewModel: PlayerViewModel) {
                 Text(
                     text = notice,
                     style = MaterialTheme.typography.bodySmall,
-                    color = theme.textMute,
+                    color = theme.textFaint,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -221,12 +221,12 @@ private fun PlayerErrorPanel(
     modifier: Modifier = Modifier
 ) {
     val theme = LocalArgosyTheme.current
-    val shape = RoundedCornerShape(Dimens.radiusPanel)
+    val shape = RoundedCornerShape(Dimens.radiusContainer)
     Column(
         modifier = modifier
             .width(Dimens.modalWidth)
             .clip(shape)
-            .background(theme.surfaceElevated)
+            .background(theme.surfaceOverlay)
             .padding(Dimens.spacingLg),
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
     ) {
@@ -265,12 +265,12 @@ private fun PlayerAutoplayPanel(
     modifier: Modifier = Modifier
 ) {
     val theme = LocalArgosyTheme.current
-    val shape = RoundedCornerShape(Dimens.radiusPanel)
+    val shape = RoundedCornerShape(Dimens.radiusContainer)
     Column(
         modifier = modifier
             .width(Dimens.modalWidth)
             .clip(shape)
-            .background(theme.surfaceElevated)
+            .background(theme.surfaceOverlay)
             .padding(Dimens.spacingLg),
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
     ) {
@@ -281,7 +281,7 @@ private fun PlayerAutoplayPanel(
                 secondsRemaining
             ),
             style = MaterialTheme.typography.labelMedium,
-            color = theme.textDim
+            color = theme.textSecondary
         )
         Text(
             text = label,
@@ -310,7 +310,7 @@ private fun PanelButton(label: String, focused: Boolean, onClick: () -> Unit) {
     Text(
         text = label,
         style = MaterialTheme.typography.labelLarge,
-        color = if (focused) theme.accentInk else theme.textDim,
+        color = if (focused) theme.accentInk else theme.textSecondary,
         modifier = Modifier
             .argosyFocusIndicators(focused = focused, indicators = FocusIndicators.Button, shape = shape)
             .clip(shape)

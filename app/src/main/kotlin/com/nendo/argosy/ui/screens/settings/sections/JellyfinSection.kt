@@ -290,8 +290,8 @@ private fun QuickConnectCodePanel(code: String) {
         modifier = Modifier
             .fillMaxWidth()
             .background(
-                LocalArgosyTheme.current.focusAccent.copy(alpha = 0.15f),
-                RoundedCornerShape(Dimens.radiusMd)
+                LocalArgosyTheme.current.accent.copy(alpha = 0.15f),
+                RoundedCornerShape(Dimens.radiusControl)
             )
             .padding(Dimens.spacingMd),
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)

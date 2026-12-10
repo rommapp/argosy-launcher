@@ -128,7 +128,7 @@ private fun PlatformCell(
     onClick: () -> Unit,
     onLongClick: () -> Unit
 ) {
-    val shape = RoundedCornerShape(Dimens.radiusLg)
+    val shape = RoundedCornerShape(Dimens.radiusContainer)
     val context = LocalContext.current
     val iconUri = remember(cell.slug) {
         if (cell.slug.isBlank()) null else PlatformIconAssets.resolveAssetUri(context, cell.slug)

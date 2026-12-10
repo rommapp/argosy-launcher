@@ -223,7 +223,7 @@ private fun RequestCard(
     onDecline: () -> Unit,
     onCancel: () -> Unit
 ) {
-    val shape = RoundedCornerShape(Dimens.radiusLg)
+    val shape = RoundedCornerShape(Dimens.radiusContainer)
 
     Card(
         modifier = Modifier
@@ -292,7 +292,7 @@ private fun RequestActionButton(
 ) {
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(Dimens.radiusPanel))
+            .clip(RoundedCornerShape(Dimens.radiusContainer))
             .background(
                 if (primary) MaterialTheme.colorScheme.primary
                 else MaterialTheme.colorScheme.surface
@@ -493,7 +493,7 @@ private fun ExternalNetplayBadge(emulatorName: String) {
     val color = presenceNetplayColor()
     Row(
         modifier = Modifier
-            .clip(RoundedCornerShape(Dimens.radiusSm))
+            .clip(RoundedCornerShape(Dimens.radiusSmall))
             .background(color.copy(alpha = 0.2f))
             .padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingXs / 2),
         verticalAlignment = Alignment.CenterVertically,

@@ -139,7 +139,7 @@ fun NowPlayingPillSegment(
         ?: pill.title
     Row(
         modifier = modifier
-            .clip(RoundedCornerShape(Dimens.radiusSm))
+            .clip(RoundedCornerShape(Dimens.radiusSmall))
             .clickableNoFocus(onClick = onOpen)
             .padding(horizontal = Dimens.spacingXs, vertical = Dimens.borderMedium),
         verticalAlignment = Alignment.CenterVertically,
@@ -161,7 +161,7 @@ fun NowPlayingPillSegment(
 private fun EqualiserGlyph(playing: Boolean) {
     val theme = LocalArgosyTheme.current
     val spec = ComponentDefaults.StatusPill
-    val color = if (playing) theme.accentInk else theme.textDim
+    val color = if (playing) theme.accentInk else theme.textSecondary
     val description = stringResource(R.string.ui_status_bar_now_playing_desc)
     val phase: State<Float>? = if (playing) {
         rememberInfiniteTransition(label = "nowPlayingEqualiser").loopingFloat(

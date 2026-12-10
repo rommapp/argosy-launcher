@@ -199,7 +199,7 @@ private fun AlbumStepper(
         Text(
             text = stringResource(R.string.music_library_contents_position, index + 1, albums.size),
             style = MaterialTheme.typography.labelLarge,
-            color = LocalArgosyTheme.current.textDim
+            color = LocalArgosyTheme.current.textSecondary
         )
         AlbumStepArrow(
             icon = Icons.AutoMirrored.Filled.KeyboardArrowRight,
@@ -233,14 +233,14 @@ private fun ContentsHeader(
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                 contentDescription = stringResource(R.string.music_library_contents_back_desc),
-                tint = theme.textDim,
+                tint = theme.textSecondary,
                 modifier = Modifier.size(Dimens.iconMd)
             )
         }
         Text(
             text = musicColumnTitle(column).ifEmpty { stringResource(column.kind.kickerRes) },
             style = MaterialTheme.typography.titleMedium,
-            color = theme.textDim,
+            color = theme.textSecondary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier
@@ -264,7 +264,7 @@ private fun ContentsHeader(
                 Icon(
                     imageVector = Icons.Filled.PlayArrow,
                     contentDescription = null,
-                    tint = theme.textDim,
+                    tint = theme.textSecondary,
                     modifier = Modifier.size(Dimens.iconSm)
                 )
                 Text(
@@ -332,7 +332,7 @@ private fun AlbumStepArrow(icon: ImageVector, description: String, onClick: () -
         Icon(
             imageVector = icon,
             contentDescription = description,
-            tint = LocalArgosyTheme.current.textDim,
+            tint = LocalArgosyTheme.current.textSecondary,
             modifier = Modifier.size(Dimens.iconMd)
         )
     }
@@ -366,7 +366,7 @@ private fun ContentsHeading(contents: MusicContentsUiState) {
             Text(
                 text = facts,
                 style = MaterialTheme.typography.bodyMedium,
-                color = theme.textDim,
+                color = theme.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(top = Dimens.spacingXs)
@@ -466,16 +466,9 @@ private fun TrackRow(
             .heightIn(min = Dimens.menuRowHeight)
             .argosyFocusIndicators(
                 focused = isFocused,
-                indicators = if (isLifted) LiftedTrackIndicators else FocusIndicators.ListRow,
-                tint = if (isLifted) theme.focusAccent else theme.textPrimary,
+                indicators = FocusIndicators.ListRow,
+                tint = if (isLifted) theme.accent else theme.textPrimary,
                 shape = shape
-            )
-            .argosyFocusIndicators(
-                focused = false,
-                selected = isPlaying,
-                indicators = PlayingTrackStripe,
-                stripeColor = theme.focusAccent,
-                stripeWidth = Dimens.borderMedium
             )
             .clickableNoFocus(onClick = onClick, onLongClick = onLongClick)
             .padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingXs),
@@ -495,7 +488,7 @@ private fun TrackRow(
             Text(
                 text = number.toString(),
                 style = MaterialTheme.typography.labelMedium,
-                color = theme.textMute,
+                color = theme.textFaint,
                 modifier = Modifier.width(numberWidth)
             )
         }
@@ -513,7 +506,7 @@ private fun TrackRow(
                 Text(
                     text = artist,
                     style = MaterialTheme.typography.bodySmall,
-                    color = theme.textDim,
+                    color = theme.textSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -523,7 +516,7 @@ private fun TrackRow(
             Text(
                 text = formatMusicDuration(seconds),
                 style = MaterialTheme.typography.labelMedium,
-                color = theme.textDim,
+                color = theme.textSecondary,
                 modifier = Modifier.padding(start = Dimens.spacingSm)
             )
         }
@@ -544,10 +537,6 @@ private fun TrackRow(
     }
 }
 
-private val LiftedTrackIndicators = FocusIndicators(fill = true, ring = true)
-
-private val PlayingTrackStripe = FocusIndicators(stripe = true)
-
 @Composable
 private fun MoveArrow(icon: ImageVector, description: String, enabled: Boolean, onClick: () -> Unit) {
     val theme = LocalArgosyTheme.current
@@ -560,7 +549,7 @@ private fun MoveArrow(icon: ImageVector, description: String, enabled: Boolean, 
         Icon(
             imageVector = icon,
             contentDescription = description,
-            tint = if (enabled) theme.textPrimary else theme.textMute,
+            tint = if (enabled) theme.textPrimary else theme.textFaint,
             modifier = Modifier.size(Dimens.iconMd)
         )
     }

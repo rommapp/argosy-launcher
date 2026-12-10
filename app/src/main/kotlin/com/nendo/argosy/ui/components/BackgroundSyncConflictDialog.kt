@@ -77,7 +77,7 @@ fun BackgroundSyncConflictDialog(
                         ?: stringResource(R.string.ui_background_conflict_default_slot),
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.secondary
+                    color = MaterialTheme.colorScheme.primary
                 )
             }
         }

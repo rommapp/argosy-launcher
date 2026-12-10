@@ -72,7 +72,7 @@ fun ChangelogModal(
                             .size(Dimens.spacingSm - Dimens.borderMedium),
                         tint = LocalArgosyTheme.current.accentInk
                     )
-                    Spacer(modifier = Modifier.width(Dimens.radiusLg))
+                    Spacer(modifier = Modifier.width(Dimens.radiusContainer))
                     Text(
                         text = highlight,
                         style = MaterialTheme.typography.bodyMedium,
@@ -83,7 +83,7 @@ fun ChangelogModal(
         }
 
         if (hasRequiredAction) {
-            Spacer(modifier = Modifier.height(Dimens.radiusLg))
+            Spacer(modifier = Modifier.height(Dimens.radiusContainer))
             Row(
                 modifier = Modifier
                     .fillMaxWidth()

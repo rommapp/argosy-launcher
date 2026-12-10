@@ -150,7 +150,7 @@ internal fun AccessibilitySteps(access: SetupAccessState, focus: SetupTarget?, o
             Text(
                 text = stringResource(R.string.setup_accessibility_lost),
                 style = MaterialTheme.typography.bodyMedium,
-                color = LocalArgosyTheme.current.textDim,
+                color = LocalArgosyTheme.current.textSecondary,
                 modifier = Modifier.padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm),
             )
         }

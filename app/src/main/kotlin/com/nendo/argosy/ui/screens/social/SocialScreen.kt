@@ -529,7 +529,7 @@ private fun SocialTabBar(
                     .clickableNoFocus { onTabSelected(tab) }
                     .then(
                         if (isSelected) {
-                            Modifier.background(LocalArgosyTheme.current.focusAccent.copy(alpha = 0.15f))
+                            Modifier.background(LocalArgosyTheme.current.accent.copy(alpha = 0.15f))
                         } else Modifier
                     )
                     .padding(vertical = 12.dp),
@@ -1541,7 +1541,7 @@ private fun CommunitySearchDialog(
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(6.dp))
                         .background(
-                            if (isItemFocused) LocalArgosyTheme.current.focusAccent.copy(alpha = 0.15f)
+                            if (isItemFocused) LocalArgosyTheme.current.accent.copy(alpha = 0.15f)
                                 .compositeOver(MaterialTheme.colorScheme.surface)
                             else MaterialTheme.colorScheme.surface
                         )

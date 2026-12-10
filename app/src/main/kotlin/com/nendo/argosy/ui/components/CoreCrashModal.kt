@@ -125,9 +125,9 @@ private fun CoreCrashOptionRow(
         modifier = Modifier
             .fillMaxWidth()
             .height(44.dp)
-            .clip(RoundedCornerShape(Dimens.radiusMd))
+            .clip(RoundedCornerShape(Dimens.radiusControl))
             .background(
-                if (focused) LocalArgosyTheme.current.focusAccent.copy(alpha = 0.15f) else Color.Transparent
+                if (focused) LocalArgosyTheme.current.accent.copy(alpha = 0.15f) else Color.Transparent
             )
             .clickableNoFocus { onClick() }
             .padding(horizontal = Dimens.spacingMd),

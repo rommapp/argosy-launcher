@@ -63,7 +63,6 @@ import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.primitives.SegmentedControl
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.generated.MotionTokens
 import com.nendo.argosy.ui.theme.reducedMotion
@@ -366,7 +365,7 @@ private fun NearbyRow(row: QuickConnectionsRow.Nearby, state: QuickConnectionsSt
                 row.network.secured -> Icon(
                     imageVector = Icons.Default.Lock,
                     contentDescription = stringResource(R.string.ui_quick_connections_secured),
-                    tint = LocalArgosyTheme.current.textDim,
+                    tint = LocalArgosyTheme.current.textSecondary,
                     modifier = Modifier.size(Dimens.iconSm)
                 )
             }
@@ -413,7 +412,7 @@ internal fun ArrivalIcon(working: Boolean, landed: Boolean, icon: @Composable ()
             Icon(
                 imageVector = Icons.Default.Check,
                 contentDescription = null,
-                tint = LocalLauncherTheme.current.semanticColors.success,
+                tint = LocalArgosyTheme.current.statusGood,
                 modifier = Modifier.size(Dimens.iconMd)
             )
         } else {
@@ -497,7 +496,7 @@ private fun ConnectionsEmptyState(icon: ImageVector, @StringRes titleRes: Int, @
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = theme.textMute,
+            tint = theme.textFaint,
             modifier = Modifier
                 .size(Dimens.iconXl)
                 .padding(bottom = Dimens.spacingSm)
@@ -511,7 +510,7 @@ private fun ConnectionsEmptyState(icon: ImageVector, @StringRes titleRes: Int, @
         Text(
             text = stringResource(hintRes),
             style = MaterialTheme.typography.bodyMedium,
-            color = theme.textDim,
+            color = theme.textSecondary,
             textAlign = TextAlign.Center
         )
     }
@@ -522,7 +521,7 @@ private fun PlaceholderText(@StringRes textRes: Int) {
     Text(
         text = stringResource(textRes),
         style = MaterialTheme.typography.bodyMedium,
-        color = LocalArgosyTheme.current.textDim,
+        color = LocalArgosyTheme.current.textSecondary,
         modifier = Modifier.padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm)
     )
 }

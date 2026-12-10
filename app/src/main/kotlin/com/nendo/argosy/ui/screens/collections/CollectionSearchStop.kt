@@ -39,7 +39,7 @@ internal fun CollectionSearchField(
 ) {
     val baseColor = MaterialTheme.colorScheme.surfaceVariant
     val containerColor = if (isFocused) {
-        LocalArgosyTheme.current.focusAccent.copy(alpha = SEARCH_FIELD_FOCUS_TINT_ALPHA).compositeOver(baseColor)
+        LocalArgosyTheme.current.accent.copy(alpha = SEARCH_FIELD_FOCUS_TINT_ALPHA).compositeOver(baseColor)
     } else {
         baseColor
     }

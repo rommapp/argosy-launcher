@@ -210,7 +210,7 @@ fun PerformanceProfilesSection(uiState: SettingsUiState, viewModel: SettingsView
             PerformanceProfilesItem.Empty -> Text(
                 text = stringResource(R.string.settings_perf_profiles_empty),
                 style = MaterialTheme.typography.bodySmall,
-                color = LocalArgosyTheme.current.textDim,
+                color = LocalArgosyTheme.current.textSecondary,
                 modifier = Modifier.padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm)
             )
 
@@ -251,7 +251,7 @@ private fun ProfileRow(
         stringResource(R.string.settings_perf_profiles_made_on, row.deviceModel)
     }
     val subtitleColor = if (!row.usable && !isFocused) {
-        LocalArgosyTheme.current.textMute
+        LocalArgosyTheme.current.textFaint
     } else {
         preferenceSecondaryColor(isFocused)
     }

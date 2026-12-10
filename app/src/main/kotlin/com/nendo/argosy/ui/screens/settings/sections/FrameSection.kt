@@ -195,7 +195,7 @@ fun FrameSection(
             modifier = Modifier
                 .weight(0.6f)
                 .fillMaxHeight()
-                .clip(RoundedCornerShape(Dimens.radiusMd))
+                .clip(RoundedCornerShape(Dimens.radiusControl))
                 .background(Color.Black),
             contentAlignment = Alignment.Center
         ) {
@@ -219,7 +219,7 @@ private fun FrameListItem(
     onRemove: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
-    val focusAccent = LocalArgosyTheme.current.focusAccent
+    val focusAccent = LocalArgosyTheme.current.accent
     val backgroundColor = if (isFocused) focusAccent.copy(alpha = 0.15f) else Color.Transparent
     val contentColor = when {
         isFocused -> LocalArgosyTheme.current.focusLabel
@@ -230,7 +230,7 @@ private fun FrameListItem(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusSm))
+            .clip(RoundedCornerShape(Dimens.radiusSmall))
             .background(backgroundColor)
             .then(
                 if (onRemove != null) {

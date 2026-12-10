@@ -107,7 +107,7 @@ fun FilePickerModal(
         else -> stringResource(R.string.gamedetail_file_picker_confirm_no_changes)
     }
     val confirmEnabled = !manageMode || pendingAdds + pendingRemoves > 0
-    val confirmTint = if (manageMode && pendingRemoves > 0) theme.destructive else theme.focusAccent
+    val confirmTint = if (manageMode && pendingRemoves > 0) theme.statusCritical else theme.accent
     val everythingSelected = remember(allRows, selectedIds) { allRows.allSelectableSelected(selectedIds) }
     val checkStates = remember(allRows, selectedIds) { allRows.folderCheckStates(selectedIds) }
     val hasFolders = remember(allRows) { allRows.any { it.isFolder } }
@@ -121,7 +121,7 @@ fun FilePickerModal(
         contentAlignment = Alignment.Center
     ) {
         Surface(
-            shape = RoundedCornerShape(Dimens.radiusPanel),
+            shape = RoundedCornerShape(Dimens.radiusContainer),
             color = MaterialTheme.colorScheme.surface,
             modifier = Modifier
                 .widthIn(max = Dimens.modalWidthLg)
@@ -192,14 +192,14 @@ fun FilePickerModal(
                         } else {
                             stringResource(R.string.gamedetail_file_picker_select_all)
                         },
-                        tint = theme.focusAccent,
+                        tint = theme.accent,
                         restLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
                         focused = focusIndex == rows.size,
                         onClick = onSelectAll
                     )
                     ModalActionButton(
                         label = stringResource(R.string.gamedetail_file_picker_cancel),
-                        tint = theme.focusAccent,
+                        tint = theme.accent,
                         restLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
                         focused = focusIndex == rows.size + 1,
                         onClick = onDismiss
@@ -253,7 +253,7 @@ private fun FilePickerFolderRow(
             .fillMaxWidth()
             .clip(RoundedCornerShape(Dimens.radiusControl))
             .background(
-                if (isFocused) theme.focusAccent.copy(alpha = 0.15f)
+                if (isFocused) theme.accent.copy(alpha = 0.15f)
                 else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
             )
             .clickableNoFocus { onClick() }
@@ -337,7 +337,7 @@ private fun FilePickerFileRow(
             .fillMaxWidth()
             .clip(RoundedCornerShape(Dimens.radiusControl))
             .background(
-                if (isFocused) theme.focusAccent.copy(alpha = 0.15f)
+                if (isFocused) theme.accent.copy(alpha = 0.15f)
                 else MaterialTheme.colorScheme.surface
             )
             .clickableNoFocus(enabled = !row.isLocked) { onClick() }
@@ -393,7 +393,7 @@ private fun FilePickerFileRow(
                 pendingRemove -> Text(
                     text = stringResource(R.string.gamedetail_file_picker_pending_remove),
                     style = MaterialTheme.typography.labelSmall,
-                    color = theme.destructive
+                    color = theme.statusCritical
                 )
                 pendingAdd -> Text(
                     text = stringResource(R.string.gamedetail_file_picker_pending_add),
@@ -412,7 +412,7 @@ private fun FilePickerFileRow(
             Icon(
                 imageVector = if (pendingAdd) Icons.Default.Download else Icons.Default.Delete,
                 contentDescription = null,
-                tint = if (pendingAdd) theme.accentInk else theme.destructive,
+                tint = if (pendingAdd) theme.accentInk else theme.statusCritical,
                 modifier = Modifier.width(Dimens.iconSm)
             )
             Spacer(modifier = Modifier.width(Dimens.spacingSm))

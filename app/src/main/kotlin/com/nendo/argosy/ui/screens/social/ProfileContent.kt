@@ -95,7 +95,7 @@ fun AccountInfoCard(
                 if (onEditAvatar != null) Modifier.clickableNoFocus { onEditAvatar() }
                 else Modifier
             ),
-        shape = RoundedCornerShape(Dimens.radiusLg),
+        shape = RoundedCornerShape(Dimens.radiusContainer),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant
         )
@@ -492,7 +492,7 @@ private fun MostPlayedGameRow(
     onClick: () -> Unit
 ) {
     val bgColor = if (isFocused) {
-        LocalArgosyTheme.current.focusAccent.copy(alpha = 0.15f)
+        LocalArgosyTheme.current.accent.copy(alpha = 0.15f)
     } else {
         Color.Transparent
     }

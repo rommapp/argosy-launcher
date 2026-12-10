@@ -130,7 +130,6 @@
     <string name="settings_theme_mode_system">सिस्टम</string>
 
     <string name="settings_theme_accent_color_title">एक्सेंट कलर</string>
-    <string name="settings_theme_secondary_color_title">सेकेंडरी कलर</string>
     <string name="settings_theme_accent_footer_title">एक्सेंट कलर फ़ुटर</string>
     <string name="settings_theme_accent_footer_subtitle">फ़ुटर बैकग्राउंड के लिए एक्सेंट कलर का उपयोग करें</string>
     <string name="settings_theme_tint_bleed_title">सरफ़ेस टिंट</string>

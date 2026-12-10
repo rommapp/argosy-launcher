@@ -116,7 +116,7 @@ private fun RunningOrderPanel(
     }
     Column(
         modifier = modifier
-            .frostedSurface(RoundedCornerShape(Dimens.radiusLg))
+            .frostedSurface(RoundedCornerShape(Dimens.radiusContainer))
             .pointerInput(controller) {
                 awaitPointerEventScope {
                     while (true) {

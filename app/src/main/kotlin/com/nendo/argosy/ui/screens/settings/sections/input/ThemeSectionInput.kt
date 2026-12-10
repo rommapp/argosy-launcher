@@ -41,7 +41,6 @@ internal class ThemeSectionInput(
     override fun onConfirm(): InputResult {
         return when (themeItemAtFocusIndex(viewModel.uiState.value.focusedIndex)) {
             ThemeItem.AccentColor -> { viewModel.resetToDefaultColor(); InputResult.HANDLED }
-            ThemeItem.SecondaryColor -> { viewModel.resetToDefaultSecondaryColor(); InputResult.HANDLED }
             else -> InputResult.UNHANDLED
         }
     }
@@ -67,7 +66,6 @@ internal class ThemeSectionInput(
             ThemeItem.Mode ->
                 return stepOption(ThemeMode.entries, state.display.themeMode, direction, viewModel::setThemeMode)
             ThemeItem.AccentColor -> { viewModel.adjustHue(direction * hueStep); return InputResult.HANDLED }
-            ThemeItem.SecondaryColor -> { viewModel.adjustSecondaryHue(direction * hueStep); return InputResult.HANDLED }
             ThemeItem.TintBleed -> { viewModel.adjustSurfaceTintBleed(direction * SettingsInputHandler.SLIDER_STEP); return InputResult.HANDLED }
             ThemeItem.Material ->
                 return stepOption(SurfaceMaterial.entries, state.display.surfaceMaterial, direction, viewModel::setSurfaceMaterial)

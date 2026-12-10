@@ -559,7 +559,7 @@ private fun InGameMenuHeader(
                     .padding(bottom = Dimens.spacingXs)
                     .background(
                         ColorTokens.Domain.AchievementTier.hardcore.copy(alpha = HARDCORE_BADGE_FILL_ALPHA),
-                        RoundedCornerShape(Dimens.radiusSm)
+                        RoundedCornerShape(Dimens.radiusSmall)
                     )
                     .padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingXs)
             )
@@ -800,7 +800,7 @@ private fun QuickHistoryButton(
     }
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(Dimens.radiusMd))
+            .clip(RoundedCornerShape(Dimens.radiusControl))
             .background(iconBackground)
             .clickableNoFocus(onClick = onClick)
             .padding(Dimens.spacingSm),

@@ -157,7 +157,7 @@ private fun MetaLine(session: RecapLastSession, unlockCount: Int?) {
     Text(
         text = text,
         style = MaterialTheme.typography.bodyMedium,
-        color = LocalArgosyTheme.current.textDim,
+        color = LocalArgosyTheme.current.textSecondary,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis
     )
@@ -176,7 +176,7 @@ private fun PresenceBlock(session: RecapLastSession, short: Boolean, horizontalI
         Text(
             text = stringResource(R.string.ui_launch_recap_presence_eyebrow),
             style = MaterialTheme.typography.labelMedium,
-            color = theme.textMute
+            color = theme.textFaint
         )
         Spacer(modifier = Modifier.height(Dimens.spacingXs))
         Row(modifier = Modifier.height(IntrinsicSize.Min)) {
@@ -203,7 +203,7 @@ private fun SectionCount(count: Int) {
     Text(
         text = count.toString(),
         style = MaterialTheme.typography.titleSmall,
-        color = LocalArgosyTheme.current.textDim,
+        color = LocalArgosyTheme.current.textSecondary,
         maxLines = 1
     )
 }
@@ -243,7 +243,7 @@ internal fun UnlockDetailPanel(spotlight: RecapSpotlight, short: Boolean, showGa
                 Text(
                     text = gameTitle,
                     style = MaterialTheme.typography.labelLarge,
-                    color = theme.textDim,
+                    color = theme.textSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     textAlign = TextAlign.Center
@@ -262,7 +262,7 @@ internal fun UnlockDetailPanel(spotlight: RecapSpotlight, short: Boolean, showGa
             Text(
                 text = unlock.description.orEmpty(),
                 style = MaterialTheme.typography.bodyMedium,
-                color = theme.textDim,
+                color = theme.textSecondary,
                 textAlign = TextAlign.Center,
                 minLines = descriptionLines,
                 maxLines = descriptionLines,

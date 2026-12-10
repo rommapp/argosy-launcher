@@ -123,7 +123,7 @@ internal fun RecapChip(text: String, color: Color = LocalArgosyTheme.current.tex
         maxLines = 1,
         modifier = Modifier
             .clip(RoundedCornerShape(Dimens.radiusPill))
-            .background(LocalArgosyTheme.current.surfaceElevated)
+            .background(LocalArgosyTheme.current.surfaceOverlay)
             .padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingXs)
     )
 }

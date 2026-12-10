@@ -51,7 +51,7 @@ internal const val NAVIDROME_LOGIN_CANCEL_INDEX = 3
 @Composable
 private fun fieldFocusModifier(focused: Boolean, shape: RoundedCornerShape): Modifier =
     if (focused) {
-        Modifier.background(LocalArgosyTheme.current.focusAccent.copy(alpha = 0.15f), shape)
+        Modifier.background(LocalArgosyTheme.current.accent.copy(alpha = 0.15f), shape)
     } else {
         Modifier
     }
@@ -59,7 +59,7 @@ private fun fieldFocusModifier(focused: Boolean, shape: RoundedCornerShape): Mod
 @Composable
 fun NavidromeConfigForm(uiState: SettingsUiState, viewModel: SettingsViewModel) {
     val navidrome = uiState.navidrome
-    val inputShape = RoundedCornerShape(Dimens.radiusMd)
+    val inputShape = RoundedCornerShape(Dimens.radiusControl)
     val keyboard = LocalSoftwareKeyboardController.current
     var keyboardOpen by remember { mutableStateOf(false) }
 
@@ -149,7 +149,7 @@ fun NavidromeConfigForm(uiState: SettingsUiState, viewModel: SettingsViewModel) 
 @Composable
 fun NavidromeSignInForm(uiState: SettingsUiState, viewModel: SettingsViewModel) {
     val navidrome = uiState.navidrome
-    val inputShape = RoundedCornerShape(Dimens.radiusMd)
+    val inputShape = RoundedCornerShape(Dimens.radiusControl)
     val keyboard = LocalSoftwareKeyboardController.current
     var keyboardField by remember { mutableStateOf<Int?>(null) }
 

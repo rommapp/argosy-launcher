@@ -140,7 +140,7 @@ private fun SaveGameHeader(slot: PresentationSlot.SaveGame) {
             modifier = Modifier
                 .height(Dimens.saveSyncAttentionCover)
                 .aspectRatio(COVER_ASPECT)
-                .clip(RoundedCornerShape(Dimens.radiusSm))
+                .clip(RoundedCornerShape(Dimens.radiusSmall))
                 .background(theme.surfaceBase)
         ) {
             AsyncImage(
@@ -161,7 +161,7 @@ private fun SaveGameHeader(slot: PresentationSlot.SaveGame) {
             Text(
                 text = slot.subtitle,
                 style = MaterialTheme.typography.titleSmall,
-                color = theme.textDim,
+                color = theme.textSecondary,
                 maxLines = 2
             )
         }
@@ -184,7 +184,7 @@ private fun SaveGamePanel(
     val theme = LocalArgosyTheme.current
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(Dimens.radiusPanel))
+            .clip(RoundedCornerShape(Dimens.radiusContainer))
             .background(theme.surfaceRaised.copy(alpha = PANEL_ALPHA))
             .padding(Dimens.spacingMd),
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
@@ -192,7 +192,7 @@ private fun SaveGamePanel(
         Text(
             text = title,
             style = MaterialTheme.typography.labelLarge,
-            color = theme.textDim,
+            color = theme.textSecondary,
             maxLines = 1
         )
         content()
@@ -215,7 +215,7 @@ private fun SaveMarkerLegend() {
         Text(
             text = stringResource(R.string.savesync_presentation_save_marker),
             style = MaterialTheme.typography.labelSmall,
-            color = theme.textDim
+            color = theme.textSecondary
         )
     }
 }
@@ -261,7 +261,7 @@ private fun SaveGameDeviceRow(device: SaveGameDevice, modifier: Modifier = Modif
             Text(
                 text = device.detail,
                 style = MaterialTheme.typography.labelSmall,
-                color = theme.textDim,
+                color = theme.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -275,7 +275,7 @@ private fun SaveGameDeviceRow(device: SaveGameDevice, modifier: Modifier = Modif
         Text(
             text = device.shareLabel,
             style = MaterialTheme.typography.bodySmall,
-            color = theme.textDim,
+            color = theme.textSecondary,
             maxLines = 1
         )
     }

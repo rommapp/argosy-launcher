@@ -19,7 +19,7 @@ fun InputGlyph(
     tint: Color? = null,
 ) {
     val painter = button.toPainter() ?: return
-    val effectiveTint = tint ?: LocalArgosyTheme.current.textDim
+    val effectiveTint = tint ?: LocalArgosyTheme.current.textSecondary
     Icon(
         painter = painter,
         contentDescription = button.name,

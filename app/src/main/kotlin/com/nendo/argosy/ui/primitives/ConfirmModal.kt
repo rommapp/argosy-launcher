@@ -72,11 +72,11 @@ fun ArgosyConfirmModal(
             Text(
                 text = message,
                 style = MaterialTheme.typography.bodyMedium,
-                color = theme.textDim,
+                color = theme.textSecondary,
             )
             Spacer(Modifier.height(Dimens.spacingLg))
             if (working != null) {
-                ConfirmWorkingRow(label = working, tint = if (destructive) theme.destructive else theme.focusAccent)
+                ConfirmWorkingRow(label = working, tint = if (destructive) theme.statusCritical else theme.accent)
             } else {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -84,7 +84,7 @@ fun ArgosyConfirmModal(
                 ) {
                     ModalActionButton(
                         label = cancelLabel,
-                        tint = theme.focusAccent,
+                        tint = theme.accent,
                         restLabelColor = theme.textPrimary,
                         focused = focusedIndex == 0,
                         onClick = onDismiss,
@@ -92,7 +92,7 @@ fun ArgosyConfirmModal(
                     if (neutralLabel != null) {
                         ModalActionButton(
                             label = neutralLabel,
-                            tint = theme.focusAccent,
+                            tint = theme.accent,
                             restLabelColor = theme.textPrimary,
                             focused = focusedIndex == 1,
                             onClick = { onNeutral?.invoke() },
@@ -100,8 +100,8 @@ fun ArgosyConfirmModal(
                     }
                     ModalActionButton(
                         label = confirmLabel,
-                        tint = if (destructive) LocalArgosyTheme.current.destructive else theme.focusAccent,
-                        restLabelColor = if (destructive) LocalArgosyTheme.current.destructive else theme.textPrimary,
+                        tint = if (destructive) LocalArgosyTheme.current.statusCritical else theme.accent,
+                        restLabelColor = if (destructive) LocalArgosyTheme.current.statusCritical else theme.textPrimary,
                         focused = focusedIndex == confirmIndex,
                         onClick = onConfirm,
                     )
@@ -242,9 +242,9 @@ internal fun ModalActionButton(
 ) {
     val theme = LocalArgosyTheme.current
     val shape = RoundedCornerShape(Dimens.radiusControl)
-    val focusedBackground = tint.copy(alpha = 0.2f).compositeOver(theme.surfaceElevated)
+    val focusedBackground = tint.copy(alpha = 0.2f).compositeOver(theme.surfaceOverlay)
     val background by animateColorAsState(
-        targetValue = if (focused) focusedBackground else theme.surfaceElevated,
+        targetValue = if (focused) focusedBackground else theme.surfaceOverlay,
         animationSpec = Motion.focusColorSpec,
         label = "confirm-bg",
     )

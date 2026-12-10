@@ -119,7 +119,7 @@ fun PlayCoverMosaic(
     val density = LocalDensity.current
     val height = ComponentDefaults.PlayTimeChart.mosaicHeight.dp
     val gap = ComponentDefaults.PlayTimeChart.surfaceGap.dp
-    val shape = RoundedCornerShape(Dimens.radiusSm)
+    val shape = RoundedCornerShape(Dimens.radiusSmall)
     val fallbackTint = MaterialTheme.colorScheme.primary.copy(alpha = ComponentDefaults.PlayTimeChart.mosaicFallbackAlpha)
 
     BoxWithConstraints(modifier = modifier.fillMaxWidth().height(height)) {
@@ -257,7 +257,7 @@ private fun OthersCollage(
                 Text(
                     text = countLabel,
                     style = MaterialTheme.typography.labelSmall,
-                    color = theme.textDim,
+                    color = theme.textSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )

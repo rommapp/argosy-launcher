@@ -42,7 +42,6 @@ import com.nendo.argosy.ui.primitives.ArgosyProgressBar
 import com.nendo.argosy.ui.input.ModalPresenceEffect
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import com.nendo.argosy.ui.components.Scrim
 import com.nendo.argosy.ui.components.materialScrim
 import com.nendo.argosy.ui.components.surfaceMaterial
@@ -76,8 +75,8 @@ fun DriverVersionPickerModal(
         Column(
             modifier = Modifier
                 .width(Dimens.modalWidthLg)
-                .clip(RoundedCornerShape(Dimens.radiusPanel))
-                .surfaceMaterial(SurfaceRole.PANEL, RoundedCornerShape(Dimens.radiusPanel))
+                .clip(RoundedCornerShape(Dimens.radiusContainer))
+                .surfaceMaterial(SurfaceRole.PANEL, RoundedCornerShape(Dimens.radiusContainer))
                 .clickableNoFocus(enabled = false) {}
                 .padding(Dimens.spacingLg),
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
@@ -173,9 +172,9 @@ private fun DriverReleaseRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusMd))
+            .clip(RoundedCornerShape(Dimens.radiusControl))
             .background(
-                if (isFocused) LocalArgosyTheme.current.focusAccent.copy(alpha = 0.15f)
+                if (isFocused) LocalArgosyTheme.current.accent.copy(alpha = 0.15f)
                 else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
             )
             .clickableNoFocus(onClick = onClick)
@@ -206,7 +205,7 @@ private fun DriverReleaseRow(
                 }
                 if (release.prerelease) {
                     Spacer(modifier = Modifier.width(Dimens.spacingSm))
-                    StatusPill(text = stringResource(R.string.settings_driver_picker_prerelease_badge), color = LocalLauncherTheme.current.semanticColors.warning)
+                    StatusPill(text = stringResource(R.string.settings_driver_picker_prerelease_badge), color = LocalArgosyTheme.current.statusWarning)
                 }
             }
             val firstArtifact = release.artifacts.firstOrNull()
@@ -294,7 +293,7 @@ private fun DownloadStatusBlock(download: DriverDownloadState) {
 private fun StatusPill(text: String, color: Color) {
     Box(
         modifier = Modifier
-            .background(color.copy(alpha = 0.18f), RoundedCornerShape(Dimens.radiusSm))
+            .background(color.copy(alpha = 0.18f), RoundedCornerShape(Dimens.radiusSmall))
             .padding(horizontal = Dimens.spacingSm, vertical = 2.dp)
     ) {
         Text(

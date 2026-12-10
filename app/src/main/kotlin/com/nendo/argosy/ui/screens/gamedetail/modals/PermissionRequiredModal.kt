@@ -26,7 +26,7 @@ import com.nendo.argosy.ui.components.Scrim
 import com.nendo.argosy.ui.input.ModalPresenceEffect
 import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.theme.Dimens
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 
 @Composable
 fun PermissionRequiredModal(
@@ -39,7 +39,7 @@ fun PermissionRequiredModal(
     if (!isVisible) return
 
     ModalPresenceEffect()
-    val isDarkTheme = LocalLauncherTheme.current.isDarkTheme
+    val isDarkTheme = LocalArgosyTheme.current.isDark
     val overlayColor = if (isDarkTheme) Color.Black.copy(alpha = 0.7f) else Color.White.copy(alpha = 0.5f)
 
     val title = stringResource(R.string.gamedetail_permission_storage_title)
@@ -52,7 +52,7 @@ fun PermissionRequiredModal(
         contentAlignment = Alignment.Center
     ) {
         Surface(
-            shape = RoundedCornerShape(Dimens.radiusPanel),
+            shape = RoundedCornerShape(Dimens.radiusContainer),
             color = MaterialTheme.colorScheme.surface,
             tonalElevation = Dimens.elevationLg,
             modifier = Modifier

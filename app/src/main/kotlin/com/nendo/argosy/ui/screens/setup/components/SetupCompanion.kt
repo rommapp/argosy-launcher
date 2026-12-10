@@ -158,7 +158,7 @@ private fun CompanionBody(body: SetupCompanionBody) {
             Text(
                 text = stringResource(R.string.setup_companion_brand),
                 style = MaterialTheme.typography.bodyLarge,
-                color = theme.textDim,
+                color = theme.textSecondary,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(top = Dimens.spacingMd),
             )
@@ -216,7 +216,7 @@ private fun CompanionBody(body: SetupCompanionBody) {
             Text(
                 text = stringResource(R.string.setup_save_sync_context_when),
                 style = MaterialTheme.typography.bodyLarge,
-                color = theme.textDim,
+                color = theme.textSecondary,
                 textAlign = TextAlign.Center,
             )
         }
@@ -288,13 +288,13 @@ private fun FolderBody(body: SetupCompanionBody.Folder) {
                     Formatter.formatShortFileSize(context, total)
                 ),
                 style = MaterialTheme.typography.bodyLarge,
-                color = theme.textDim,
+                color = theme.textSecondary,
             )
             if (!body.exists) {
                 Text(
                     text = stringResource(R.string.setup_folders_creates),
                     style = MaterialTheme.typography.bodyLarge,
-                    color = theme.textDim,
+                    color = theme.textSecondary,
                 )
             }
         }
@@ -319,7 +319,7 @@ private fun ScreenBlock(block: SetupScreenBlock) {
             Text(
                 text = stringResource(screenRoleBlurbRes(block.role)),
                 style = MaterialTheme.typography.bodyLarge,
-                color = theme.textDim,
+                color = theme.textSecondary,
             )
         }
     }
@@ -327,7 +327,7 @@ private fun ScreenBlock(block: SetupScreenBlock) {
 
 @Composable
 private fun CompanionContextText(content: @Composable () -> Unit) {
-    CompositionLocalProvider(LocalContentColor provides LocalArgosyTheme.current.textDim) {
+    CompositionLocalProvider(LocalContentColor provides LocalArgosyTheme.current.textSecondary) {
         ProvideTextStyle(MaterialTheme.typography.bodyLarge, content)
     }
 }

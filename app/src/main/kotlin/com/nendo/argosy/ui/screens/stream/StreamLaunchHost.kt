@@ -59,7 +59,7 @@ private fun StreamLaunchContent(state: StreamLaunchUiState, controller: StreamLa
         Text(
             text = state.title,
             style = MaterialTheme.typography.bodyMedium,
-            color = theme.textDim
+            color = theme.textSecondary
         )
         Spacer(Modifier.height(Dimens.spacingMd))
         Column(
@@ -87,7 +87,7 @@ private fun StreamLaunchContent(state: StreamLaunchUiState, controller: StreamLa
             actions.forEach { row ->
                 ModalActionButton(
                     label = stringResource(row.labelRes()),
-                    tint = theme.focusAccent,
+                    tint = theme.accent,
                     restLabelColor = theme.textPrimary,
                     focused = state.focusedRow == row,
                     onClick = {
@@ -213,10 +213,10 @@ private fun Progress(label: String) {
         CircularProgressIndicator(
             modifier = Modifier.size(Dimens.iconSm),
             strokeWidth = Dimens.borderMedium,
-            color = theme.focusAccent
+            color = theme.accent
         )
         Spacer(Modifier.width(Dimens.spacingSm))
-        Text(text = label, style = MaterialTheme.typography.bodyMedium, color = theme.textDim)
+        Text(text = label, style = MaterialTheme.typography.bodyMedium, color = theme.textSecondary)
     }
 }
 
@@ -225,7 +225,7 @@ private fun BodyText(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.bodyMedium,
-        color = LocalArgosyTheme.current.textDim,
+        color = LocalArgosyTheme.current.textSecondary,
         modifier = Modifier.padding(bottom = Dimens.spacingXs)
     )
 }

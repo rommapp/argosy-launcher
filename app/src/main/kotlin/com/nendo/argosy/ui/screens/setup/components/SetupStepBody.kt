@@ -223,7 +223,7 @@ private fun LeadText(lead: SetupStepLead, rail: SetupRailState, modifier: Modifi
                 style = MaterialTheme.typography.labelMedium.copy(
                     letterSpacing = ComponentDefaults.QuickPanel.sectionLabelTrackingSp.sp,
                 ),
-                color = theme.textDim,
+                color = theme.textSecondary,
             )
         }
         Text(
@@ -235,7 +235,7 @@ private fun LeadText(lead: SetupStepLead, rail: SetupRailState, modifier: Modifi
             Text(
                 text = stringResource(lead.purpose),
                 style = MaterialTheme.typography.bodyMedium,
-                color = theme.textDim,
+                color = theme.textSecondary,
             )
         }
     }
@@ -246,7 +246,7 @@ private fun CompanionContextNote() {
     Text(
         text = stringResource(R.string.setup_lead_context_on_other_screen),
         style = MaterialTheme.typography.bodySmall,
-        color = LocalArgosyTheme.current.textDim,
+        color = LocalArgosyTheme.current.textSecondary,
         modifier = Modifier.padding(top = Dimens.spacingMd),
     )
 }
@@ -254,7 +254,7 @@ private fun CompanionContextNote() {
 @Composable
 private fun ContextWell(context: @Composable () -> Unit) {
     val theme = LocalArgosyTheme.current
-    val shape = RoundedCornerShape(Dimens.radiusPanel)
+    val shape = RoundedCornerShape(Dimens.radiusContainer)
     Box(
         modifier = Modifier
             .padding(top = Dimens.spacingMd)
@@ -280,7 +280,7 @@ private fun ContextStrip(context: @Composable () -> Unit) {
 
 @Composable
 private fun ContextText(context: @Composable () -> Unit) {
-    CompositionLocalProvider(LocalContentColor provides LocalArgosyTheme.current.textDim) {
+    CompositionLocalProvider(LocalContentColor provides LocalArgosyTheme.current.textSecondary) {
         ProvideTextStyle(MaterialTheme.typography.bodySmall) {
             context()
         }

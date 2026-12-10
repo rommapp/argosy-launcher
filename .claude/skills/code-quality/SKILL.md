@@ -68,7 +68,7 @@ All interactive UI components MUST have:
   these becomes a violation the moment focus decides what is SELECTED rather than what
   is TYPED INTO.
 - Focus index stored in ViewModel
-- Manual focus visuals via `FocusIndicators` (`ui/primitives/Focus.kt`): fill/halo/stripe/ring/lift;
+- Manual focus visuals via `FocusIndicators` (`ui/primitives/Focus.kt`): fill/halo/ring/gappedBorder/lift;
   never movement or scale except lift, which is reserved for cover tiles
   (`FocusIndicators.Tile` is the only preset that sets `lift`)
 

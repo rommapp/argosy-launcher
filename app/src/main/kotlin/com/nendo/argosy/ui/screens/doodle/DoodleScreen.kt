@@ -545,7 +545,7 @@ private fun SizeSelector(
                 modifier = Modifier
                     .clip(RoundedCornerShape(4.dp))
                     .background(
-                        if (isSizeFocused) LocalArgosyTheme.current.focusAccent.copy(alpha = 0.15f)
+                        if (isSizeFocused) LocalArgosyTheme.current.accent.copy(alpha = 0.15f)
                         else Color.Transparent
                     )
                     .clickableNoFocus { onSizeSelect(size) }
@@ -874,7 +874,7 @@ private fun GamePickerDialog(
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(6.dp))
                         .background(
-                            if (isNoneFocused) LocalArgosyTheme.current.focusAccent.copy(alpha = 0.15f)
+                            if (isNoneFocused) LocalArgosyTheme.current.accent.copy(alpha = 0.15f)
                                 .compositeOver(MaterialTheme.colorScheme.surface)
                             else MaterialTheme.colorScheme.surface
                         )
@@ -900,7 +900,7 @@ private fun GamePickerDialog(
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(6.dp))
                         .background(
-                            if (isItemFocused) LocalArgosyTheme.current.focusAccent.copy(alpha = 0.15f)
+                            if (isItemFocused) LocalArgosyTheme.current.accent.copy(alpha = 0.15f)
                                 .compositeOver(MaterialTheme.colorScheme.surface)
                             else MaterialTheme.colorScheme.surface
                         )

@@ -570,14 +570,14 @@ private fun CachesInfoRow(item: StorageCachesItem.InfoRow, uiState: SettingsUiSt
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.bodySmall,
-                color = theme.textDim
+                color = theme.textSecondary
             )
         }
         Spacer(modifier = Modifier.width(Dimens.spacingMd))
         Text(
             text = value,
             style = MaterialTheme.typography.bodyMedium,
-            color = theme.textDim
+            color = theme.textSecondary
         )
     }
 }

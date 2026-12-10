@@ -337,7 +337,7 @@ fun AppsScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Surface(
-                    shape = RoundedCornerShape(Dimens.radiusPanel),
+                    shape = RoundedCornerShape(Dimens.radiusContainer),
                     color = MaterialTheme.colorScheme.surface,
                     tonalElevation = Dimens.elevationLg,
                     modifier = Modifier.clickableNoFocus(enabled = false) {}
@@ -351,7 +351,7 @@ fun AppsScreen(
                             text = uiState.focusedApp?.label ?: "",
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.padding(horizontal = Dimens.spacingMd, vertical = Dimens.radiusLg)
+                            modifier = Modifier.padding(horizontal = Dimens.spacingMd, vertical = Dimens.radiusContainer)
                         )
 
                         uiState.contextMenuItems.forEachIndexed { index, row ->
@@ -403,7 +403,7 @@ private fun AppCard(
         Modifier.border(
             width = 2.dp,
             color = MaterialTheme.colorScheme.primary,
-            shape = RoundedCornerShape(Dimens.radiusMd)
+            shape = RoundedCornerShape(Dimens.radiusControl)
         )
     } else {
         Modifier
@@ -412,10 +412,10 @@ private fun AppCard(
     Column(
         modifier = modifier
             .then(borderModifier)
-            .clip(RoundedCornerShape(Dimens.radiusMd))
+            .clip(RoundedCornerShape(Dimens.radiusControl))
             .clickableNoFocus(onClick = onClick, onLongClick = onLongClick)
             .background(backgroundColor)
-            .padding(Dimens.radiusLg),
+            .padding(Dimens.radiusContainer),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         SubcomposeAsyncImage(

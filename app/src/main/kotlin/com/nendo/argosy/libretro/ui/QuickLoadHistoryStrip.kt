@@ -89,7 +89,7 @@ private fun QuickLoadHistoryThumb(
     isFocused: Boolean,
     onClick: () -> Unit
 ) {
-    val shape = RoundedCornerShape(Dimens.radiusMd)
+    val shape = RoundedCornerShape(Dimens.radiusControl)
     Box(
         modifier = Modifier
             .size(

@@ -1031,7 +1031,7 @@ private fun CommentInput(
         modifier = Modifier
             .fillMaxWidth()
             .background(
-                if (isCommentInputFocused) LocalArgosyTheme.current.focusAccent.copy(alpha = 0.15f)
+                if (isCommentInputFocused) LocalArgosyTheme.current.accent.copy(alpha = 0.15f)
                     .compositeOver(MaterialTheme.colorScheme.surface)
                 else MaterialTheme.colorScheme.surfaceVariant,
                 RoundedCornerShape(8.dp)

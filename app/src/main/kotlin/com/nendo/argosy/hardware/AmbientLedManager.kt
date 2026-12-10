@@ -178,11 +178,11 @@ class AmbientLedManager @Inject constructor(
         }
     }
 
-    fun setUiColors(primary: Color, secondary: Color?) {
+    fun setUiColor(accent: Color) {
         _state.update {
             it.copy(
-                uiLeftColor = primary,
-                uiRightColor = secondary ?: primary
+                uiLeftColor = accent,
+                uiRightColor = accent
             )
         }
         uiColorsInitialized = true

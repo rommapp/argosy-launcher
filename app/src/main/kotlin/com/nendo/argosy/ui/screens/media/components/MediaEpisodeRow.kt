@@ -52,7 +52,7 @@ fun MediaEpisodeRow(
 ) {
     val theme = LocalArgosyTheme.current
     val context = LocalContext.current
-    val shape = RoundedCornerShape(Dimens.radiusMd)
+    val shape = RoundedCornerShape(Dimens.radiusControl)
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -68,7 +68,7 @@ fun MediaEpisodeRow(
             modifier = Modifier
                 .width(Dimens.mediaBackdropWidth)
                 .height(Dimens.mediaBackdropHeight)
-                .clip(RoundedCornerShape(Dimens.radiusSm))
+                .clip(RoundedCornerShape(Dimens.radiusSmall))
                 .background(theme.surfaceRaised)
         ) {
             AsyncImage(
@@ -110,7 +110,7 @@ fun MediaEpisodeRow(
                 Text(
                     text = episode.title,
                     style = MaterialTheme.typography.titleSmall,
-                    color = if (isFocused) theme.textPrimary else theme.textDim,
+                    color = if (isFocused) theme.textPrimary else theme.textSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -129,7 +129,7 @@ fun MediaEpisodeRow(
                 Text(
                     text = supporting,
                     style = MaterialTheme.typography.bodySmall,
-                    color = theme.textMute,
+                    color = theme.textFaint,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )

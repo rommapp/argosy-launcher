@@ -53,8 +53,8 @@ fun CategoryTile(
             .pressScale(interaction)
             .argosyFocusIndicators(
                 focused = isFocused,
-                indicators = FocusIndicators(fill = true, ring = true),
-                tint = theme.focusAccent,
+                indicators = FocusIndicators.ListRow,
+                tint = theme.accent,
                 shape = shape
             )
             .clip(shape)
@@ -81,7 +81,7 @@ fun CategoryTile(
                 Text(
                     text = secondaryStat,
                     style = MaterialTheme.typography.bodySmall,
-                    color = theme.textDim,
+                    color = theme.textSecondary,
                     maxLines = 1
                 )
             }
@@ -89,7 +89,7 @@ fun CategoryTile(
             Text(
                 text = primaryStat,
                 style = MaterialTheme.typography.bodyMedium,
-                color = theme.textDim,
+                color = theme.textSecondary,
                 maxLines = 1
             )
             Spacer(modifier = Modifier.width(Dimens.spacingXs))
@@ -97,13 +97,13 @@ fun CategoryTile(
                 CircularProgressIndicator(
                     modifier = Modifier.size(Dimens.iconSm),
                     strokeWidth = Dimens.borderMedium,
-                    color = theme.textMute
+                    color = theme.textFaint
                 )
             } else {
                 Icon(
                     imageVector = Icons.Default.ChevronRight,
                     contentDescription = null,
-                    tint = theme.textMute,
+                    tint = theme.textFaint,
                     modifier = Modifier.size(Dimens.iconSm)
                 )
             }

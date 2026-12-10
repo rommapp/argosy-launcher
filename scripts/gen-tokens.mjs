@@ -63,14 +63,26 @@ function colorToCss(value) {
 const kebab = (s) => s.replace(/([a-z0-9])([A-Z])/g, "$1-$2").replace(/_/g, "-").toLowerCase();
 const pascal = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
-// ---------- Kotlin emitters ----------
+const SCHEME_SLOTS = ["primary", "onAccent", "base", "raised", "overlay", "sunken", "onSurface", "outline", "outlineVariant"];
+const STATUS_SLOTS = ["good", "warning", "critical", "info"];
+
+function validateScheme(scheme) {
+  for (const mode of ["dark", "light"]) {
+    const slots = Object.keys(scheme[mode]);
+    const missing = SCHEME_SLOTS.filter((slot) => !slots.includes(slot));
+    const unknown = slots.filter((slot) => !SCHEME_SLOTS.includes(slot));
+    if (missing.length > 0) throw new Error(`color.scheme.${mode} is missing ${missing.join(", ")}`);
+    if (unknown.length > 0) throw new Error(`color.scheme.${mode} has unknown slots ${unknown.join(", ")}`);
+  }
+}
 
 function emitColorTokens(color) {
+  validateScheme(color.scheme);
+
   const out = [HEADER_KT, `@file:Suppress("unused")`, ``, `package com.nendo.argosy.ui.theme.generated`, ``, `import androidx.compose.ui.graphics.Color`, ``];
 
   out.push(`object ColorTokens {`);
 
-  // Scheme
   out.push(`    object Scheme {`);
   for (const mode of ["dark", "light"]) {
     out.push(`        object ${pascal(mode)} {`);
@@ -91,7 +103,28 @@ function emitColorTokens(color) {
   out.push(`    }`);
   out.push(``);
 
-  // Semantic
+  out.push(`    object Text {`);
+  for (const [slot, value] of Object.entries(color.text)) {
+    if (typeof value !== "number" || value < 0 || value > 1) {
+      throw new Error(`color.text.${slot} must be an opacity from 0 to 1`);
+    }
+    out.push(`        const val ${slot} = ${value}f`);
+  }
+  out.push(`    }`);
+  out.push(``);
+
+  out.push(`    object Status {`);
+  for (const mode of ["dark", "light"]) {
+    out.push(`        object ${pascal(mode)} {`);
+    for (const slot of STATUS_SLOTS) {
+      if (!(slot in color.status[mode])) throw new Error(`color.status.${mode}.${slot} is missing`);
+      out.push(`            val ${slot} = ${colorToKotlin(color.status[mode][slot])}`);
+    }
+    out.push(`        }`);
+  }
+  out.push(`    }`);
+  out.push(``);
+
   out.push(`    object Semantic {`);
   for (const mode of ["dark", "light"]) {
     out.push(`        object ${pascal(mode)} {`);

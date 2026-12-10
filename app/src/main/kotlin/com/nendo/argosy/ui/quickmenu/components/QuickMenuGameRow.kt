@@ -57,7 +57,7 @@ fun QuickMenuGameRow(
             .height(Dimens.menuRowHeightLg)
             .argosyFocusIndicators(
                 focused = isFocused,
-                indicators = FocusIndicators(fill = true, ring = true),
+                indicators = FocusIndicators.ListRow,
                 shape = RoundedCornerShape(Dimens.radiusControl)
             )
             .clickableNoFocus(onClick = onClick, onLongClick = onLongClick)
@@ -69,7 +69,7 @@ fun QuickMenuGameRow(
             Text(
                 text = stringResource(R.string.ui_quick_menu_most_played_rank_short, rank),
                 style = MaterialTheme.typography.labelLarge,
-                color = if (isFocused) theme.accentInk else theme.textDim,
+                color = if (isFocused) theme.accentInk else theme.textSecondary,
                 textAlign = TextAlign.End,
                 maxLines = 1,
                 modifier = Modifier.width(Dimens.iconMd)
@@ -91,7 +91,7 @@ fun QuickMenuGameRow(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
             ) {
-                val dim = theme.textDim
+                val dim = theme.textSecondary
                 val title = remember(game.title, dim) { seriesStyledTitle(game.title, dim) }
                 Text(
                     text = title,
@@ -119,7 +119,7 @@ fun QuickMenuGameRow(
                     text = game.platformName ?: stringResource(R.string.ui_quick_menu_row_platform_unknown),
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Medium,
-                    color = theme.textDim,
+                    color = theme.textSecondary,
                     maxLines = 1
                 )
                 if (fraction != null) {
@@ -128,7 +128,7 @@ fun QuickMenuGameRow(
                     Text(
                         text = meta,
                         style = MaterialTheme.typography.bodySmall,
-                        color = theme.textDim,
+                        color = theme.textSecondary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false)

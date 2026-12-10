@@ -93,7 +93,7 @@ fun ModalSearchField(
             Icon(
                 imageVector = Icons.Default.Search,
                 contentDescription = null,
-                tint = theme.textDim,
+                tint = theme.textSecondary,
                 modifier = Modifier.size(Dimens.iconSm)
             )
             BasicTextField(
@@ -107,7 +107,7 @@ fun ModalSearchField(
                     color = theme.textPrimary,
                     fontSize = MaterialTheme.typography.bodyMedium.fontSize
                 ),
-                cursorBrush = SolidColor(theme.focusAccent),
+                cursorBrush = SolidColor(theme.accent),
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(
                     imeAction = if (onSearch != null) ImeAction.Search else ImeAction.Default
@@ -119,7 +119,7 @@ fun ModalSearchField(
                             Text(
                                 text = placeholder,
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = theme.textDim
+                                color = theme.textSecondary
                             )
                         }
                         innerTextField()

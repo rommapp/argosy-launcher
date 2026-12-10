@@ -308,7 +308,7 @@ private fun SearchHeader(
     onFieldFocused: () -> Unit,
     onTap: () -> Unit
 ) {
-    val fieldShape = RoundedCornerShape(Dimens.radiusLg)
+    val fieldShape = RoundedCornerShape(Dimens.radiusContainer)
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -329,14 +329,14 @@ private fun SearchHeader(
                     )
                     .background(
                         if (isFocused) {
-                            LocalArgosyTheme.current.focusAccent.copy(alpha = FOCUS_TINT_ALPHA)
+                            LocalArgosyTheme.current.accent.copy(alpha = FOCUS_TINT_ALPHA)
                                 .compositeOver(MaterialTheme.colorScheme.surfaceVariant)
                         } else {
                             MaterialTheme.colorScheme.surfaceVariant
                         },
                         fieldShape
                     )
-                    .padding(horizontal = Dimens.spacingMd, vertical = Dimens.radiusLg),
+                    .padding(horizontal = Dimens.spacingMd, vertical = Dimens.radiusContainer),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
@@ -345,7 +345,7 @@ private fun SearchHeader(
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(Dimens.iconSm)
                 )
-                Spacer(modifier = Modifier.width(Dimens.radiusLg))
+                Spacer(modifier = Modifier.width(Dimens.radiusContainer))
 
                 Box(modifier = Modifier.weight(1f)) {
                     if (query.isEmpty()) {
@@ -377,7 +377,7 @@ private fun SearchHeader(
                 }
 
                 if (isSearching) {
-                    Spacer(modifier = Modifier.width(Dimens.radiusLg))
+                    Spacer(modifier = Modifier.width(Dimens.radiusContainer))
                     CircularProgressIndicator(
                         modifier = Modifier.size(Dimens.iconSm),
                         strokeWidth = Dimens.borderMedium
@@ -607,7 +607,7 @@ private fun SearchResultRow(
             )
             .background(
                 if (isFocused) {
-                    LocalArgosyTheme.current.focusAccent.copy(alpha = FOCUS_TINT_ALPHA)
+                    LocalArgosyTheme.current.accent.copy(alpha = FOCUS_TINT_ALPHA)
                         .compositeOver(MaterialTheme.colorScheme.surface)
                 } else {
                     MaterialTheme.colorScheme.surface
@@ -615,7 +615,7 @@ private fun SearchResultRow(
                 RoundedCornerShape(Dimens.radiusControl)
             )
             .clickableNoFocus { onClick() }
-            .padding(Dimens.radiusLg),
+            .padding(Dimens.radiusContainer),
         verticalAlignment = Alignment.CenterVertically
     ) {
         content()
@@ -634,7 +634,7 @@ private fun RowScope.MediaResultContent(result: SearchResultUi.Media) {
     Box(
         modifier = Modifier
             .size(Dimens.searchResultArtwork)
-            .clip(RoundedCornerShape(Dimens.radiusMd))
+            .clip(RoundedCornerShape(Dimens.radiusControl))
             .background(MaterialTheme.colorScheme.surfaceVariant),
         contentAlignment = Alignment.Center
     ) {

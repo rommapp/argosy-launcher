@@ -309,8 +309,6 @@
 
     <!-- Row title. Noun phrase: the colour used to pick things out. -->
     <string name="settings_theme_accent_color_title">Cor de Destaque</string>
-    <!-- Row title. Noun phrase: the second colour, used more sparingly. -->
-    <string name="settings_theme_secondary_color_title">Cor Secundária</string>
     <!-- Row title. Noun phrase: whether the bar along the bottom takes the accent colour. -->
     <string name="settings_theme_accent_footer_title">Rodapé de Destaque</string>
     <!-- Second line of that row. -->

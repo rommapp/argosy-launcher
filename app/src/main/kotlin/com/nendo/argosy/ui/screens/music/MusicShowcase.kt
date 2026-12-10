@@ -279,7 +279,7 @@ private fun ShowcaseLines(kicker: String?, title: String, facts: String?, detail
         Text(
             text = it.uppercase(Locale.getDefault()),
             style = MaterialTheme.typography.labelMedium,
-            color = theme.textDim,
+            color = theme.textSecondary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
@@ -295,7 +295,7 @@ private fun ShowcaseLines(kicker: String?, title: String, facts: String?, detail
         Text(
             text = it,
             style = MaterialTheme.typography.bodyMedium,
-            color = theme.textDim,
+            color = theme.textSecondary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
@@ -313,7 +313,7 @@ private fun ShowcaseLines(kicker: String?, title: String, facts: String?, detail
         Text(
             text = it,
             style = MaterialTheme.typography.bodySmall,
-            color = theme.textDim
+            color = theme.textSecondary
         )
     }
 }

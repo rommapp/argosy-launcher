@@ -122,7 +122,7 @@ fun PlayWaveform(
                         Text(
                             text = label,
                             style = MaterialTheme.typography.labelSmall,
-                            color = if (index == selectedWeekday) theme.textPrimary else theme.textMute,
+                            color = if (index == selectedWeekday) theme.textPrimary else theme.textFaint,
                             maxLines = 1
                         )
                     }
@@ -212,7 +212,7 @@ fun PlayWaveform(
                 Text(
                     text = label,
                     style = MaterialTheme.typography.labelSmall,
-                    color = theme.textMute,
+                    color = theme.textFaint,
                     maxLines = 1,
                     textAlign = TextAlign.Start,
                     modifier = Modifier.weight(1f)

@@ -10,7 +10,6 @@ import com.nendo.argosy.domain.model.FolderCoverStyle
 import com.nendo.argosy.domain.model.FolderMemberSize
 import com.nendo.argosy.domain.model.StickerOutlineColor
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import com.nendo.argosy.ui.theme.generated.ColorTokens.Domain.FolderAccent as Palette
 
 @get:StringRes
@@ -58,9 +57,9 @@ fun folderOutlineLabelRes(color: StickerOutlineColor?): Int = when (color) {
 
 val FolderAccent.color: Color
     @Composable get() {
-        val dark = LocalLauncherTheme.current.isDarkTheme
+        val dark = LocalArgosyTheme.current.isDark
         return when (this) {
-            FolderAccent.THEME -> LocalArgosyTheme.current.focusAccent
+            FolderAccent.THEME -> LocalArgosyTheme.current.accent
             FolderAccent.ROSE -> if (dark) Palette.Rose.dark else Palette.Rose.light
             FolderAccent.AMBER -> if (dark) Palette.Amber.dark else Palette.Amber.light
             FolderAccent.LIME -> if (dark) Palette.Lime.dark else Palette.Lime.light

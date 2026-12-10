@@ -25,7 +25,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.generated.MotionTokens
@@ -36,7 +35,7 @@ import kotlinx.coroutines.delay
 internal fun SearchPulseIcon(active: Boolean, content: @Composable () -> Unit) {
     val pulsing = active && !reducedMotion()
     Box(
-        modifier = if (pulsing) Modifier.pulseRings(LocalArgosyTheme.current.focusAccent) else Modifier,
+        modifier = if (pulsing) Modifier.pulseRings(LocalArgosyTheme.current.accent) else Modifier,
         contentAlignment = Alignment.Center
     ) {
         content()
@@ -76,9 +75,9 @@ internal fun ProgressRingIcon(active: Boolean, content: @Composable () -> Unit) 
     val modifier = when {
         !active -> Modifier
         reducedMotion() -> Modifier.staticRing(
-            LocalArgosyTheme.current.focusAccent.copy(alpha = ComponentDefaults.Connections.reducedRingAlpha)
+            LocalArgosyTheme.current.accent.copy(alpha = ComponentDefaults.Connections.reducedRingAlpha)
         )
-        else -> Modifier.orbitingRing(LocalArgosyTheme.current.hairlineHigh, LocalArgosyTheme.current.focusAccent)
+        else -> Modifier.orbitingRing(LocalArgosyTheme.current.hairlineHigh, LocalArgosyTheme.current.accent)
     }
     Box(modifier = modifier, contentAlignment = Alignment.Center) {
         content()
@@ -141,7 +140,7 @@ internal fun Modifier.successTint(active: Boolean): Modifier {
             strength.animateTo(0f, tween(MotionTokens.Tween.longMs, easing = Motion.argosyEase))
         }
     }
-    val color = LocalLauncherTheme.current.semanticColors.success
+    val color = LocalArgosyTheme.current.statusGood
     val inset = Dimens.spacingSm
     val radius = Dimens.radiusControl
     return drawBehind {

@@ -106,7 +106,7 @@ fun MediaPosterCard(
                 Icon(
                     imageVector = Icons.Default.Movie,
                     contentDescription = null,
-                    tint = theme.textMute,
+                    tint = theme.textFaint,
                     modifier = Modifier.size(Dimens.iconLg).align(Alignment.Center)
                 )
             }
@@ -130,7 +130,7 @@ fun MediaPosterCard(
         Text(
             text = item.title,
             style = MaterialTheme.typography.bodySmall,
-            color = if (isFocused) theme.textPrimary else theme.textDim,
+            color = if (isFocused) theme.textPrimary else theme.textSecondary,
             minLines = TITLE_LINES,
             maxLines = TITLE_LINES,
             overflow = TextOverflow.Ellipsis,
@@ -148,7 +148,7 @@ private fun MediaTileBadges(item: MediaItemUi, modifier: Modifier = Modifier) {
             Icon(
                 imageVector = Icons.Default.CheckCircle,
                 contentDescription = stringResource(R.string.media_poster_card_watched),
-                tint = theme.focusAccent,
+                tint = theme.accent,
                 modifier = Modifier.size(Dimens.iconSm)
             )
         }
@@ -169,7 +169,7 @@ fun MediaProgressBar(fraction: Float, modifier: Modifier = Modifier) {
             modifier = Modifier
                 .fillMaxWidth(fraction.coerceIn(0f, 1f))
                 .height(Dimens.borderThick)
-                .background(theme.focusAccent)
+                .background(theme.accent)
         )
     }
 }

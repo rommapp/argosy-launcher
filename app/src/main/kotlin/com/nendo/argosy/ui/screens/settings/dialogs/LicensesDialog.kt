@@ -157,7 +157,7 @@ fun LicensesDialog(onDismiss: () -> Unit) {
                 Text(
                     text = stringResource(R.string.settings_licenses_dialog_cores_body),
                     style = MaterialTheme.typography.bodySmall,
-                    color = theme.textDim
+                    color = theme.textSecondary
                 )
                 Spacer(Modifier.height(Dimens.spacingSm))
             }
@@ -199,7 +199,7 @@ private fun LicenseItem(entry: LicenseEntry) {
             Text(
                 text = entry.url,
                 style = MaterialTheme.typography.bodySmall,
-                color = theme.textDim
+                color = theme.textSecondary
             )
         }
         Spacer(Modifier.width(Dimens.spacingMd))

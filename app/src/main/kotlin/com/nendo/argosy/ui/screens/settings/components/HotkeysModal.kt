@@ -61,7 +61,6 @@ import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.Modal
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import com.nendo.argosy.ui.theme.Motion
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -457,16 +456,16 @@ private fun ScopeToggleRow(
     onToggle: () -> Unit
 ) {
     val theme = LocalArgosyTheme.current
-    val backgroundColor = if (isFocused) theme.focusAccent.copy(alpha = 0.15f) else Color.Transparent
+    val backgroundColor = if (isFocused) theme.accent.copy(alpha = 0.15f) else Color.Transparent
     val borderColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
     val contentColor = if (isFocused) theme.focusLabel else MaterialTheme.colorScheme.onSurface
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusSm))
+            .clip(RoundedCornerShape(Dimens.radiusSmall))
             .background(backgroundColor)
-            .border(1.dp, borderColor, RoundedCornerShape(Dimens.radiusSm))
+            .border(Dimens.borderThin, borderColor, RoundedCornerShape(Dimens.radiusSmall))
             .clickableNoFocus(onClick = onToggle)
             .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -534,12 +533,12 @@ private fun HotkeyRow(
     onSecondaryClick: () -> Unit
 ) {
     val theme = LocalArgosyTheme.current
-    val warningColor = LocalLauncherTheme.current.semanticColors.warning
+    val warningColor = LocalArgosyTheme.current.statusWarning
     val showWarning = shadowedByConsoleButton && !isConflicting
     val backgroundColor = when {
         isFocused && isConflicting -> MaterialTheme.colorScheme.errorContainer
         isFocused && showWarning -> warningColor.copy(alpha = 0.15f)
-        isFocused -> theme.focusAccent.copy(alpha = 0.15f)
+        isFocused -> theme.accent.copy(alpha = 0.15f)
         else -> Color.Transparent
     }
     val borderColor = when {
@@ -559,9 +558,9 @@ private fun HotkeyRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusSm))
+            .clip(RoundedCornerShape(Dimens.radiusSmall))
             .background(backgroundColor)
-            .border(1.dp, borderColor, RoundedCornerShape(Dimens.radiusSm))
+            .border(Dimens.borderThin, borderColor, RoundedCornerShape(Dimens.radiusSmall))
             .clickableNoFocus(onClick = onClick)
             .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm),
         horizontalArrangement = Arrangement.SpaceBetween,

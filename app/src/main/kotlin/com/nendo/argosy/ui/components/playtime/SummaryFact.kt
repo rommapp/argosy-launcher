@@ -22,7 +22,7 @@ fun SummaryFact(
         Text(
             text = label,
             style = labelStyle,
-            color = theme.textMute,
+            color = theme.textFaint,
             maxLines = 1
         )
         Text(
@@ -36,7 +36,7 @@ fun SummaryFact(
             Text(
                 text = detail,
                 style = MaterialTheme.typography.bodySmall,
-                color = theme.textDim,
+                color = theme.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )

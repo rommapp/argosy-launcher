@@ -79,9 +79,7 @@ import com.nendo.argosy.ui.components.tuning.gpuMhz
 import com.nendo.argosy.ui.components.tuning.joinCpuGhz
 import java.util.Locale
 import androidx.compose.ui.platform.LocalContext
-import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.InputGlyph
-import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.theme.AccentHue
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
@@ -93,7 +91,6 @@ import com.nendo.argosy.ui.util.clickableNoFocus
 import kotlin.math.roundToInt
 
 private const val WIDE_PAGE_MAX_SCREEN_FRACTION = 0.65f
-private val RailActiveIndicator = FocusIndicators(stripe = true)
 
 @Composable
 fun QuickSettingsPanel(
@@ -237,7 +234,7 @@ private fun QuickPanelHeader(title: String) {
             modifier = Modifier.weight(1f)
         )
         SystemStatusBar(
-            contentColor = theme.textDim,
+            contentColor = theme.textSecondary,
             scrim = false,
             showsRunningSlots = false,
             showsNowPlayingLabel = false
@@ -278,7 +275,7 @@ private fun QuickSettingsRail(
 
 @Composable
 private fun PagingHint() {
-    val mute = LocalArgosyTheme.current.textMute
+    val mute = LocalArgosyTheme.current.textFaint
     val strokeWidth = Dimens.borderThin
     Box(
         modifier = Modifier
@@ -311,14 +308,13 @@ private fun QuickSettingsRailItem(
         modifier = Modifier
             .fillMaxWidth()
             .height(Dimens.quickPanelRailWidth)
-            .argosyFocusIndicators(focused = false, selected = isActive, indicators = RailActiveIndicator)
             .clickableNoFocus(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         Icon(
             imageVector = page.icon,
             contentDescription = stringResource(page.titleRes),
-            tint = if (isActive) theme.accentInk else theme.textDim,
+            tint = if (isActive) theme.accentInk else theme.textSecondary,
             modifier = Modifier.size(Dimens.iconMd)
         )
     }

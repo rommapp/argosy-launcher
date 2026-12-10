@@ -29,7 +29,7 @@ import androidx.compose.ui.unit.sp
 import com.nendo.argosy.R
 import com.nendo.argosy.libretro.speedrun.SpeedrunPhase
 import com.nendo.argosy.libretro.speedrun.SpeedrunRunState
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.reducedMotion
 
 private const val REFERENCE_PANEL_WIDTH_DP = 280f
@@ -133,7 +133,7 @@ private fun SegmentRow(
     isSkipped: Boolean,
     scale: Float
 ) {
-    val semanticColors = LocalLauncherTheme.current.semanticColors
+    val semanticColors = LocalArgosyTheme.current
     val rowColor = when {
         isCurrent -> MaterialTheme.colorScheme.primary
         timeMs != null -> MaterialTheme.colorScheme.onSurface
@@ -163,8 +163,8 @@ private fun SegmentRow(
                 fontSize = (12 * scale).sp,
                 fontFamily = FontFamily.Monospace,
                 color = when {
-                    isGold -> semanticColors.warning
-                    deltaMs < 0 -> semanticColors.success
+                    isGold -> semanticColors.statusWarning
+                    deltaMs < 0 -> semanticColors.statusGood
                     else -> MaterialTheme.colorScheme.error
                 },
                 modifier = Modifier.padding(end = (6 * scale).dp)

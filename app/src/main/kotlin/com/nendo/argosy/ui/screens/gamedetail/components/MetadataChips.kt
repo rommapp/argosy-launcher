@@ -31,7 +31,6 @@ import com.nendo.argosy.ui.common.color
 import com.nendo.argosy.ui.common.icon
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.ui.util.clickableNoFocus
 
@@ -42,9 +41,9 @@ fun MetadataChip(label: String, value: String, modifier: Modifier = Modifier) {
         modifier = modifier
             .background(
                 MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
-                RoundedCornerShape(Dimens.radiusSm)
+                RoundedCornerShape(Dimens.radiusSmall)
             )
-            .padding(horizontal = Dimens.radiusLg, vertical = Dimens.radiusSm)
+            .padding(horizontal = Dimens.radiusContainer, vertical = Dimens.radiusSmall)
     ) {
         Text(
             text = value,
@@ -74,9 +73,9 @@ fun RatingChip(
         modifier = modifier
             .background(
                 MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
-                RoundedCornerShape(Dimens.radiusSm)
+                RoundedCornerShape(Dimens.radiusSmall)
             )
-            .padding(horizontal = Dimens.radiusLg, vertical = Dimens.radiusSm)
+            .padding(horizontal = Dimens.radiusContainer, vertical = Dimens.radiusSmall)
     ) {
         val isSet = value > 0
         Row(
@@ -126,9 +125,9 @@ fun ReviewSentimentChip(sentiment: ReviewSentiment) {
         modifier = Modifier
             .background(
                 MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
-                RoundedCornerShape(Dimens.radiusSm)
+                RoundedCornerShape(Dimens.radiusSmall)
             )
-            .padding(horizontal = Dimens.radiusLg, vertical = Dimens.radiusSm)
+            .padding(horizontal = Dimens.radiusContainer, vertical = Dimens.radiusSmall)
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -137,7 +136,7 @@ fun ReviewSentimentChip(sentiment: ReviewSentiment) {
             Icon(
                 imageVector = Icons.Default.ThumbUp,
                 contentDescription = null,
-                tint = LocalLauncherTheme.current.semanticColors.success,
+                tint = LocalArgosyTheme.current.statusGood,
                 modifier = Modifier.size(Dimens.iconXs)
             )
             Text(
@@ -162,7 +161,7 @@ fun ReviewSentimentChip(sentiment: ReviewSentiment) {
 fun MyReviewChip(review: GameReview?, onClick: () -> Unit) {
     val tint = when {
         review == null -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
-        review.recommended -> LocalLauncherTheme.current.semanticColors.success
+        review.recommended -> LocalArgosyTheme.current.statusGood
         else -> MaterialTheme.colorScheme.error
     }
     Column(
@@ -170,10 +169,10 @@ fun MyReviewChip(review: GameReview?, onClick: () -> Unit) {
         modifier = Modifier
             .background(
                 MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
-                RoundedCornerShape(Dimens.radiusSm)
+                RoundedCornerShape(Dimens.radiusSmall)
             )
             .clickableNoFocus(onClick = onClick)
-            .padding(horizontal = Dimens.radiusLg, vertical = Dimens.radiusSm)
+            .padding(horizontal = Dimens.radiusContainer, vertical = Dimens.radiusSmall)
     ) {
         Icon(
             imageVector = if (review?.recommended == false) {
@@ -210,9 +209,9 @@ fun CommunityRatingChip(rating: Float, modifier: Modifier = Modifier) {
         modifier = modifier
             .background(
                 MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
-                RoundedCornerShape(Dimens.radiusSm)
+                RoundedCornerShape(Dimens.radiusSmall)
             )
-            .padding(horizontal = Dimens.radiusLg, vertical = Dimens.radiusSm)
+            .padding(horizontal = Dimens.radiusContainer, vertical = Dimens.radiusSmall)
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -266,9 +265,9 @@ fun PlayTimeChip(minutes: Int) {
         modifier = Modifier
             .background(
                 MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
-                RoundedCornerShape(Dimens.radiusSm)
+                RoundedCornerShape(Dimens.radiusSmall)
             )
-            .padding(horizontal = Dimens.radiusLg, vertical = Dimens.radiusSm)
+            .padding(horizontal = Dimens.radiusContainer, vertical = Dimens.radiusSmall)
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -303,9 +302,9 @@ fun StatusChip(statusValue: String?) {
         modifier = Modifier
             .background(
                 MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
-                RoundedCornerShape(Dimens.radiusSm)
+                RoundedCornerShape(Dimens.radiusSmall)
             )
-            .padding(horizontal = Dimens.radiusLg, vertical = Dimens.radiusSm)
+            .padding(horizontal = Dimens.radiusContainer, vertical = Dimens.radiusSmall)
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,

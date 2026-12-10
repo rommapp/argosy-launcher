@@ -88,9 +88,9 @@ private fun ShortcutListeningRow(rejectedKey: Int?) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusMd))
+            .clip(RoundedCornerShape(Dimens.radiusControl))
             .background(MaterialTheme.colorScheme.surfaceVariant)
-            .border(Dimens.borderThin, theme.focusAccent, RoundedCornerShape(Dimens.radiusMd))
+            .border(Dimens.borderThin, theme.accent, RoundedCornerShape(Dimens.radiusControl))
             .padding(Dimens.spacingLg),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)

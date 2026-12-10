@@ -349,8 +349,6 @@
 
     <!-- Row title. Noun phrase: the colour used to pick things out. -->
     <string name="settings_theme_accent_color_title">Accent Color</string>
-    <!-- Row title. Noun phrase: the second colour, used more sparingly. -->
-    <string name="settings_theme_secondary_color_title">Secondary Color</string>
     <!-- Row title. Noun phrase: whether the bar along the bottom takes the accent colour. -->
     <string name="settings_theme_accent_footer_title">Accent Color Footer</string>
     <!-- Second line of that row. -->

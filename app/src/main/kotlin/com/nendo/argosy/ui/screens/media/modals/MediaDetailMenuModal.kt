@@ -118,7 +118,7 @@ fun MediaDetailMenuModalHost(
                 overflow = TextOverflow.Ellipsis
             )
             content.subtitle?.let {
-                Text(text = it, style = MaterialTheme.typography.bodySmall, color = theme.textMute)
+                Text(text = it, style = MaterialTheme.typography.bodySmall, color = theme.textFaint)
             }
             Spacer(Modifier.height(Dimens.spacingLg))
             val listState = rememberLazyListState()

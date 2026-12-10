@@ -174,7 +174,7 @@ fun StorageGamesSection(uiState: SettingsUiState, viewModel: SettingsViewModel) 
 
     val neutral = MaterialTheme.colorScheme.onSurfaceVariant
     val primary = MaterialTheme.colorScheme.primary
-    val secondary = MaterialTheme.colorScheme.secondary
+    val secondary = MaterialTheme.colorScheme.primary
     val volumeColors = remember(attribution.volumes, neutral, primary, secondary) {
         storageVolumeColors(attribution.volumes, neutral, primary, secondary)
     }
@@ -261,7 +261,7 @@ private fun GamesTotalsHeader(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusLg))
+            .clip(RoundedCornerShape(Dimens.radiusContainer))
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f))
             .padding(Dimens.spacingMd),
         verticalAlignment = Alignment.CenterVertically
@@ -279,14 +279,14 @@ private fun GamesTotalsHeader(
             Text(
                 text = stringResource(R.string.settings_storage_games_totals_used, formatBytes(totalBytes)),
                 style = MaterialTheme.typography.bodyMedium,
-                color = theme.textDim
+                color = theme.textSecondary
             )
         }
         if (isWorking) {
             CircularProgressIndicator(
                 modifier = Modifier.size(Dimens.iconSm),
                 strokeWidth = Dimens.borderMedium,
-                color = theme.textMute
+                color = theme.textFaint
             )
         }
     }
@@ -306,7 +306,7 @@ private fun PlatformsHeaderRow(
         SectionHeader(stringResource(R.string.settings_storage_games_section_platforms))
         Row(
             modifier = Modifier
-                .clip(RoundedCornerShape(Dimens.radiusSm))
+                .clip(RoundedCornerShape(Dimens.radiusSmall))
                 .clickableNoFocus(onClick = onToggleSort)
                 .padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingXs),
             verticalAlignment = Alignment.CenterVertically,
@@ -315,7 +315,7 @@ private fun PlatformsHeaderRow(
             Icon(
                 imageVector = Icons.Default.SwapVert,
                 contentDescription = stringResource(R.string.settings_storage_games_sort_toggle_description),
-                tint = theme.textDim,
+                tint = theme.textSecondary,
                 modifier = Modifier.size(Dimens.iconXs)
             )
             Text(
@@ -326,7 +326,7 @@ private fun PlatformsHeaderRow(
                         stringResource(R.string.settings_storage_games_sort_size)
                 },
                 style = MaterialTheme.typography.labelSmall,
-                color = theme.textDim
+                color = theme.textSecondary
             )
         }
     }
@@ -338,7 +338,7 @@ private fun GamesEmptyState(isComputing: Boolean) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusLg))
+            .clip(RoundedCornerShape(Dimens.radiusContainer))
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f))
             .padding(Dimens.spacingMd),
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
@@ -359,7 +359,7 @@ private fun GamesEmptyState(isComputing: Boolean) {
                 stringResource(R.string.settings_storage_games_empty_message)
             },
             style = MaterialTheme.typography.bodySmall,
-            color = theme.textDim
+            color = theme.textSecondary
         )
     }
 }
@@ -397,7 +397,7 @@ private fun PlatformUsageRow(
             .argosyFocusIndicators(
                 focused = isFocused,
                 indicators = FocusIndicators.ListRow,
-                tint = theme.focusAccent,
+                tint = theme.accent,
                 shape = shape
             )
             .clip(shape)
@@ -427,7 +427,7 @@ private fun PlatformUsageRow(
                 Text(
                     text = formatBytes(usage.bytes),
                     style = MaterialTheme.typography.bodySmall,
-                    color = theme.textDim
+                    color = theme.textSecondary
                 )
             }
         }

@@ -30,7 +30,7 @@ import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.data.remote.ra.RAHardcorePolicy
 import com.nendo.argosy.ui.components.Modal
-import com.nendo.argosy.ui.theme.ALauncherColors
+import com.nendo.argosy.ui.theme.generated.ColorTokens
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.util.clickableNoFocus
@@ -117,7 +117,7 @@ fun buildPlayOptions(
                 } else {
                     R.string.gamedetail_play_options_resume_hardcore_subtext
                 },
-                iconTint = ALauncherColors.StarGold
+                iconTint = ColorTokens.Domain.ratingStar
             )
         )
     }
@@ -147,7 +147,7 @@ fun buildPlayOptions(
                 } else {
                     R.string.gamedetail_play_options_new_hardcore_subtext_offline
                 },
-                iconTint = if (isOnline) ALauncherColors.StarGold else null,
+                iconTint = if (isOnline) ColorTokens.Domain.ratingStar else null,
                 isEnabled = isOnline
             )
         )
@@ -260,7 +260,7 @@ private fun PlayOptionRow(
     }
     val backgroundColor = when {
         !isEnabled -> Color.Transparent
-        isFocused -> LocalArgosyTheme.current.focusAccent.copy(alpha = 0.15f)
+        isFocused -> LocalArgosyTheme.current.accent.copy(alpha = 0.15f)
         else -> Color.Transparent
     }
     val effectiveIconTint = when {
@@ -271,7 +271,7 @@ private fun PlayOptionRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusMd))
+            .clip(RoundedCornerShape(Dimens.radiusControl))
             .background(backgroundColor)
             .then(if (isEnabled) Modifier.clickableNoFocus(onClick = onClick) else Modifier)
             .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm),

@@ -357,7 +357,7 @@ private fun HighlightableText(
     val currentOnBookmarkTap by androidx.compose.runtime.rememberUpdatedState(onBookmarkTap)
     val currentHighlights by androidx.compose.runtime.rememberUpdatedState(highlights)
     val currentPageStart by androidx.compose.runtime.rememberUpdatedState(pageStart)
-    val cornerPx = with(androidx.compose.ui.platform.LocalDensity.current) { Dimens.radiusSm.toPx() }
+    val cornerPx = with(androidx.compose.ui.platform.LocalDensity.current) { Dimens.radiusSmall.toPx() }
     Text(
         text = text,
         style = style,
@@ -431,14 +431,14 @@ private fun HighlightableText(
 
 @Composable
 private fun highlightPalette(): List<androidx.compose.ui.graphics.Color> {
-    val accent = com.nendo.argosy.ui.theme.LocalArgosyTheme.current.focusAccent
-    val semantic = com.nendo.argosy.ui.theme.generated.ColorTokens.Semantic.Dark
+    val accent = com.nendo.argosy.ui.theme.LocalArgosyTheme.current.accent
+    val status = com.nendo.argosy.ui.theme.generated.ColorTokens.Status.Dark
     return listOf(
         accent,
         com.nendo.argosy.ui.theme.generated.ColorTokens.Domain.trophyAmber,
-        semantic.success,
-        semantic.warning,
-        semantic.info
+        status.good,
+        status.warning,
+        status.info
     )
 }
 

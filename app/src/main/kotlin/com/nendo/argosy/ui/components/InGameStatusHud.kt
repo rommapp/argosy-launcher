@@ -62,7 +62,7 @@ fun InGameStatusHud(
         Row(
             modifier = Modifier
                 .padding(Dimens.spacingSm)
-                .clip(RoundedCornerShape(Dimens.radiusSm))
+                .clip(RoundedCornerShape(Dimens.radiusSmall))
                 .background(
                     MaterialTheme.colorScheme.surface.copy(alpha = HUD_BACKGROUND_ALPHA)
                 )
@@ -96,7 +96,7 @@ private fun BatteryReadout(level: Int, isCharging: Boolean) {
             level = level,
             isCharging = isCharging,
             color = color,
-            modifier = Modifier.size(width = Dimens.iconSm, height = Dimens.radiusMd)
+            modifier = Modifier.size(width = Dimens.iconSm, height = Dimens.radiusControl)
         )
         Text(
             text = "$level%",

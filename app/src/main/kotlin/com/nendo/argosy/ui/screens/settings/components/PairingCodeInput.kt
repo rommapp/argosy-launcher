@@ -63,8 +63,8 @@ fun PairingCodeInput(
     onImeAction: (() -> Unit)? = null,
     onInputFocused: () -> Unit = {}
 ) {
-    val shape = RoundedCornerShape(Dimens.radiusSm)
-    val focusAccent = LocalArgosyTheme.current.focusAccent
+    val shape = RoundedCornerShape(Dimens.radiusSmall)
+    val focusAccent = LocalArgosyTheme.current.accent
     val bringIntoViewRequester = remember { BringIntoViewRequester() }
     var hasInputFocus by remember { mutableStateOf(false) }
     val imeBottom = WindowInsets.ime.getBottom(LocalDensity.current)

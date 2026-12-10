@@ -206,7 +206,7 @@ internal fun RegionPopupFrame(
 ) {
     ModalPresenceEffect()
     val overlayColor = materialScrim()
-    val panelShape = RoundedCornerShape(Dimens.radiusPanel)
+    val panelShape = RoundedCornerShape(Dimens.radiusContainer)
 
     Scrim(
         color = overlayColor,
@@ -263,14 +263,14 @@ internal fun RegionPickerItem(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusMd))
+            .clip(RoundedCornerShape(Dimens.radiusControl))
             .background(if (emphasized) focusFill else restingFill)
             .then(
                 if (isHeld) {
                     Modifier.border(
                         width = Dimens.borderThin,
-                        color = theme.focusAccent,
-                        shape = RoundedCornerShape(Dimens.radiusMd)
+                        color = theme.accent,
+                        shape = RoundedCornerShape(Dimens.radiusControl)
                     )
                 } else {
                     Modifier

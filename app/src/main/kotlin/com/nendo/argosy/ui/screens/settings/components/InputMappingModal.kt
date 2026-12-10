@@ -524,7 +524,7 @@ private fun ControllerRow(
 ) {
     val theme = LocalArgosyTheme.current
     val backgroundColor = if (isFocused) {
-        theme.focusAccent.copy(alpha = 0.15f)
+        theme.accent.copy(alpha = 0.15f)
     } else {
         Color.Transparent
     }
@@ -538,9 +538,9 @@ private fun ControllerRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusMd))
+            .clip(RoundedCornerShape(Dimens.radiusControl))
             .background(backgroundColor)
-            .border(1.dp, borderColor, RoundedCornerShape(Dimens.radiusMd))
+            .border(Dimens.borderThin, borderColor, RoundedCornerShape(Dimens.radiusControl))
             .clickableNoFocus(onClick = onClick)
             .padding(Dimens.spacingMd),
         horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd),
@@ -668,7 +668,7 @@ private fun ButtonMappingRow(
     val theme = LocalArgosyTheme.current
     val emphasis = if (isOverridden) 1f else INHERITED_EMPHASIS
     val backgroundColor = if (isFocused) {
-        theme.focusAccent.copy(alpha = 0.15f)
+        theme.accent.copy(alpha = 0.15f)
     } else {
         Color.Transparent
     }
@@ -682,9 +682,9 @@ private fun ButtonMappingRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusSm))
+            .clip(RoundedCornerShape(Dimens.radiusSmall))
             .background(backgroundColor)
-            .border(1.dp, borderColor, RoundedCornerShape(Dimens.radiusSm))
+            .border(Dimens.borderThin, borderColor, RoundedCornerShape(Dimens.radiusSmall))
             .clickableNoFocus(onClick = onClick)
             .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -731,7 +731,7 @@ private fun InputSourceChip(
     val displayName = InputSource.getInputSourceDisplayName(source)
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(Dimens.radiusSm))
+            .clip(RoundedCornerShape(Dimens.radiusSmall))
             .background(contentColor.copy(alpha = 0.1f * emphasis))
             .padding(horizontal = Dimens.spacingSm, vertical = 2.dp)
     ) {

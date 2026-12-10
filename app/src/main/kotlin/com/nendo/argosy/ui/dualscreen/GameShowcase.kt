@@ -104,11 +104,9 @@ import com.nendo.argosy.ui.components.frostedBackdropSource
 import com.nendo.argosy.ui.components.rememberFrostedBackdrop
 import com.nendo.argosy.ui.components.PlatformIconAssets
 import com.nendo.argosy.ui.components.friends.FriendsActivityBadge
-import com.nendo.argosy.ui.theme.ALauncherColors
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalBoxArtStyle
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.reducedMotion
@@ -385,7 +383,7 @@ private fun ShowcaseScrim(style: PresentationStyle, color: Color) {
 }
 
 @Composable
-private fun presentationScrimColor(): Color = if (LocalLauncherTheme.current.isDarkTheme) {
+private fun presentationScrimColor(): Color = if (LocalArgosyTheme.current.isDark) {
     ColorTokens.Domain.PresentationScrim.dark
 } else {
     ColorTokens.Domain.PresentationScrim.light
@@ -552,7 +550,7 @@ private fun ShowcaseRunningLine(detail: CompanionDetail) {
         running = running,
         labels = SHOWCASE_RUNNING_LABELS,
         style = MaterialTheme.typography.titleMedium,
-        timeColor = LocalArgosyTheme.current.textDim
+        timeColor = LocalArgosyTheme.current.textSecondary
     )
 }
 
@@ -646,7 +644,7 @@ private fun GameHeroMetadata(
             Column(verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)) {
                 ShowcaseTitle(detail = detail)
                 developer?.let {
-                    Text(text = it, style = MaterialTheme.typography.titleMedium, color = theme.textDim)
+                    Text(text = it, style = MaterialTheme.typography.titleMedium, color = theme.textSecondary)
                 }
                 if (showsRunning) ShowcaseRunningLine(detail)
             }
@@ -710,7 +708,7 @@ private fun JournalShowcase(
                 Text(
                     text = it,
                     style = MaterialTheme.typography.titleMedium,
-                    color = theme.textDim,
+                    color = theme.textSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -718,7 +716,7 @@ private fun JournalShowcase(
         }
         ShowcaseRunningLine(detail)
         if (factRow.isNotEmpty()) {
-            ShowcaseRailRow(factRow, textStyle = MaterialTheme.typography.titleSmall, textColor = theme.textDim)
+            ShowcaseRailRow(factRow, textStyle = MaterialTheme.typography.titleSmall, textColor = theme.textSecondary)
         }
         Box(modifier = Modifier.weight(1f))
         if (ratings.isNotEmpty()) ShowcaseRailRow(ratings)
@@ -748,7 +746,7 @@ private fun JournalJourneyCard(stats: CompanionGameStats, style: PresentationSty
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusLg))
+            .clip(RoundedCornerShape(Dimens.radiusContainer))
             .background(theme.surfaceBase.copy(alpha = JOURNAL_CARD_ALPHA))
             .padding(Dimens.spacingMd),
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
@@ -757,7 +755,7 @@ private fun JournalJourneyCard(stats: CompanionGameStats, style: PresentationSty
             Text(
                 text = stringResource(R.string.dual_showcase_journey_header).uppercase(),
                 style = MaterialTheme.typography.labelMedium,
-                color = theme.textDim,
+                color = theme.textSecondary,
                 modifier = Modifier.weight(1f)
             )
             fraction?.let {
@@ -768,7 +766,7 @@ private fun JournalJourneyCard(stats: CompanionGameStats, style: PresentationSty
                 )
             }
         }
-        fraction?.let { ShowcaseTrack(fraction = it, color = theme.focusAccent) }
+        fraction?.let { ShowcaseTrack(fraction = it, color = theme.accent) }
         if (played != null || mainStoryLabel != null) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -781,7 +779,7 @@ private fun JournalJourneyCard(stats: CompanionGameStats, style: PresentationSty
                     Text(
                         text = stringResource(R.string.dual_showcase_journey_main, it),
                         style = MaterialTheme.typography.titleSmall,
-                        color = theme.textDim
+                        color = theme.textSecondary
                     )
                 }
             }
@@ -790,7 +788,7 @@ private fun JournalJourneyCard(stats: CompanionGameStats, style: PresentationSty
         achievements?.let {
             ShowcaseProgressBar(
                 fraction = it.earnedAchievementCount.toFloat() / it.achievementCount,
-                color = ALauncherColors.TrophyAmber,
+                color = ColorTokens.Domain.trophyAmber,
                 label = "${it.earnedAchievementCount}/${it.achievementCount}",
                 icon = Icons.Filled.EmojiEvents
             )
@@ -931,7 +929,7 @@ private fun ShowcaseFlatCover(
             width = width,
             height = height,
             aspectRatio = boxArtStyle.aspectRatio.takeUnless { boxArtStyle.nativeAspectRatio },
-            modifier = Modifier.clip(RoundedCornerShape(Dimens.radiusLg)),
+            modifier = Modifier.clip(RoundedCornerShape(Dimens.radiusContainer)),
             onError = { onImageFailed(BoxArtRoute.FLAT_COVER, ArtSlot.COVER) }
         )
         BoxArtRoute.SPINE_RENDER, BoxArtRoute.TEXT -> ShowcaseTitleCover(detail.title, Modifier.size(width, height))
@@ -943,7 +941,7 @@ private fun ShowcaseTitleCover(title: String, modifier: Modifier) {
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
-            .clip(RoundedCornerShape(Dimens.radiusLg))
+            .clip(RoundedCornerShape(Dimens.radiusContainer))
             .background(MaterialTheme.colorScheme.surfaceVariant)
             .padding(Dimens.spacingSm)
             .clearAndSetSemantics {}
@@ -1045,9 +1043,9 @@ private fun showcaseRailItems(
             PresentationStat.COMMUNITY_RATING ->
                 stats.communityRating?.let { RailItem(Icons.Default.Public, primary, "${it.toInt()}%") }
             PresentationStat.USER_RATING -> stats.userRating.takeIf { it > 0 }
-                ?.let { RailItem(Icons.Default.Star, ALauncherColors.StarGold, "$it/10") }
+                ?.let { RailItem(Icons.Default.Star, ColorTokens.Domain.ratingStar, "$it/10") }
             PresentationStat.DIFFICULTY -> stats.userDifficulty.takeIf { it > 0 }
-                ?.let { RailItem(Icons.Default.Whatshot, ALauncherColors.DifficultyRed, "$it/10") }
+                ?.let { RailItem(Icons.Default.Whatshot, ColorTokens.Domain.difficulty, "$it/10") }
             PresentationStat.PLAY_TIME -> stats.playTimeMinutes.takeIf { it > 0 && !journeyShown }
                 ?.let { RailItem(Icons.Default.SportsEsports, null, playedTemplate.format(formatPlayTime(context, it))) }
             PresentationStat.TIME_TO_BEAT -> formatTimeToBeat(context, stats.timeToBeatMainSec)
@@ -1055,7 +1053,7 @@ private fun showcaseRailItems(
                 ?.let { RailItem(Icons.Default.Schedule, null, it) }
             PresentationStat.ACHIEVEMENTS -> stats.achievementCount.takeIf {
                 it > 0 && style.layout != PresentationLayout.JOURNAL
-            }?.let { RailItem(Icons.Filled.EmojiEvents, ALauncherColors.TrophyAmber, "${stats.earnedAchievementCount}/$it") }
+            }?.let { RailItem(Icons.Filled.EmojiEvents, ColorTokens.Domain.trophyAmber, "${stats.earnedAchievementCount}/$it") }
             PresentationStat.FRIENDS -> null
         }?.let { stat to it }
     }
@@ -1181,7 +1179,7 @@ private const val SECONDS_PER_MINUTE = 60f
 private fun ShowcaseJourneyBar(journey: Journey) {
     ShowcaseProgressBar(
         fraction = journey.fraction,
-        color = LocalArgosyTheme.current.focusAccent,
+        color = LocalArgosyTheme.current.accent,
         label = stringResource(R.string.dual_showcase_progress_main, journey.played, journey.mainStory),
         icon = Icons.Default.SportsEsports
     )
@@ -1218,7 +1216,7 @@ private fun ShowcaseProgressBar(fraction: Float, color: Color, label: String, ic
         Text(
             text = label,
             style = MaterialTheme.typography.labelLarge,
-            color = theme.textDim,
+            color = theme.textSecondary,
             maxLines = 1
         )
     }

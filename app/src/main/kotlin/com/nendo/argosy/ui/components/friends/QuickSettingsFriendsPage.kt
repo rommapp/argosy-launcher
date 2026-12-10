@@ -122,7 +122,7 @@ fun QuickSettingsFriendsPage(
                     Text(
                         text = stringResource(R.string.ui_drawer_friends_empty),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = LocalArgosyTheme.current.textDim,
+                        color = LocalArgosyTheme.current.textSecondary,
                         modifier = Modifier.padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingMd)
                     )
                 }
@@ -164,7 +164,7 @@ private fun ProfileBlock(
                         if (online) R.string.ui_quick_friends_status_online else R.string.ui_quick_friends_status_offline
                     ),
                     style = MaterialTheme.typography.bodySmall,
-                    color = if (online) presenceOnlineColor() else theme.textDim
+                    color = if (online) presenceOnlineColor() else theme.textSecondary
                 )
             }
         }
@@ -263,7 +263,7 @@ private fun FriendRow(
                 Text(
                     text = friend.displayName,
                     style = MaterialTheme.typography.bodyLarge,
-                    color = if (online) theme.textPrimary else theme.textDim,
+                    color = if (online) theme.textPrimary else theme.textSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )

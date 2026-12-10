@@ -70,7 +70,6 @@ import com.nendo.argosy.ui.screens.gamedetail.components.SaveStatusRow
 import com.nendo.argosy.ui.screens.gamedetail.components.mapSaveSyncStatus
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import com.nendo.argosy.ui.util.clickableNoFocus
 import com.nendo.argosy.data.sync.SyncDirection
 import com.nendo.argosy.util.formatRelativeTimeVerbose
@@ -128,7 +127,7 @@ fun SaveSyncScreen(
             state = listState,
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(start = Dimens.spacingLg, end = Dimens.spacingLg, top = Dimens.spacingLg, bottom = withNavBarClearance(Dimens.footerHeight + Dimens.spacingLg)),
-            verticalArrangement = Arrangement.spacedBy(Dimens.radiusLg)
+            verticalArrangement = Arrangement.spacedBy(Dimens.radiusContainer)
         ) {
             item { ThisDeviceRow(uiState.deviceCard) }
 
@@ -273,7 +272,7 @@ private fun ThisDeviceRow(card: ThisDeviceCard) {
     val accent = if (card.isConnected) LocalArgosyTheme.current.accentInk else MaterialTheme.colorScheme.error
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(Dimens.radiusLg),
+        shape = RoundedCornerShape(Dimens.radiusContainer),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
     ) {
         Row(
@@ -367,7 +366,7 @@ private fun DeviceIdPill(deviceIdShort: String) {
     val color = MaterialTheme.colorScheme.onSurfaceVariant
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(Dimens.radiusSm))
+            .clip(RoundedCornerShape(Dimens.radiusSmall))
             .background(color.copy(alpha = 0.12f))
             .padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingXs)
     ) {
@@ -408,8 +407,8 @@ private fun OtherDevicesCard(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .border(width = Dimens.borderMedium, color = borderColor, shape = RoundedCornerShape(Dimens.radiusLg)),
-        shape = RoundedCornerShape(Dimens.radiusLg),
+            .border(width = Dimens.borderMedium, color = borderColor, shape = RoundedCornerShape(Dimens.radiusContainer)),
+        shape = RoundedCornerShape(Dimens.radiusContainer),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
     ) {
         Row(
@@ -515,10 +514,10 @@ private fun OtherDeviceRow(device: DeviceSummary) {
 
 @Composable
 private fun AccessNoticeCard(notice: SaveAccessNoticeUi) {
-    val warningColor = LocalLauncherTheme.current.semanticColors.warning
+    val warningColor = LocalArgosyTheme.current.statusWarning
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(Dimens.radiusLg),
+        shape = RoundedCornerShape(Dimens.radiusContainer),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
     ) {
         Row(
@@ -617,8 +616,8 @@ private fun AttentionRowCard(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .border(width = Dimens.borderMedium, color = borderColor, shape = RoundedCornerShape(Dimens.radiusLg)),
-        shape = RoundedCornerShape(Dimens.radiusLg),
+            .border(width = Dimens.borderMedium, color = borderColor, shape = RoundedCornerShape(Dimens.radiusContainer)),
+        shape = RoundedCornerShape(Dimens.radiusContainer),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
     ) {
         Row(
@@ -750,9 +749,9 @@ private fun ActionButton(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusSm))
+            .clip(RoundedCornerShape(Dimens.radiusSmall))
             .background(containerColor)
-            .border(width = Dimens.borderMedium, color = borderColor, shape = RoundedCornerShape(Dimens.radiusSm))
+            .border(width = Dimens.borderMedium, color = borderColor, shape = RoundedCornerShape(Dimens.radiusSmall))
             .clickableNoFocus(onClick = onClick)
             .padding(vertical = Dimens.spacingSm, horizontal = Dimens.spacingMd),
         contentAlignment = Alignment.Center
@@ -772,8 +771,8 @@ private fun InProgressRowCard(row: InProgressRow, isFocused: Boolean) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .border(width = Dimens.borderMedium, color = borderColor, shape = RoundedCornerShape(Dimens.radiusLg)),
-        shape = RoundedCornerShape(Dimens.radiusLg),
+            .border(width = Dimens.borderMedium, color = borderColor, shape = RoundedCornerShape(Dimens.radiusContainer)),
+        shape = RoundedCornerShape(Dimens.radiusContainer),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
     ) {
         Row(
@@ -824,8 +823,8 @@ private fun GameSaveRowCard(row: GameSaveRow, isFocused: Boolean) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .border(width = Dimens.borderMedium, color = borderColor, shape = RoundedCornerShape(Dimens.radiusLg)),
-        shape = RoundedCornerShape(Dimens.radiusLg),
+            .border(width = Dimens.borderMedium, color = borderColor, shape = RoundedCornerShape(Dimens.radiusContainer)),
+        shape = RoundedCornerShape(Dimens.radiusContainer),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
     ) {
         Row(
@@ -906,13 +905,13 @@ private fun CoverThumbnail(coverPath: String?, size: androidx.compose.ui.unit.Dp
             contentDescription = null,
             modifier = Modifier
                 .size(size)
-                .clip(RoundedCornerShape(Dimens.radiusSm))
+                .clip(RoundedCornerShape(Dimens.radiusSmall))
         )
     } else {
         Box(
             modifier = Modifier
                 .size(size)
-                .clip(RoundedCornerShape(Dimens.radiusSm))
+                .clip(RoundedCornerShape(Dimens.radiusSmall))
         ) {
             Icon(
                 imageVector = Icons.Default.CloudSync,
@@ -936,7 +935,7 @@ private fun JustSyncedPill() = Pill(
 private fun Pill(text: String, color: androidx.compose.ui.graphics.Color) {
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(Dimens.radiusSm))
+            .clip(RoundedCornerShape(Dimens.radiusSmall))
             .background(color.copy(alpha = 0.15f))
             .padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingXs)
     ) {
@@ -960,7 +959,7 @@ private fun ForceSaveCheckCard(
         modifier = Modifier
             .fillMaxWidth()
             .clickableNoFocus(enabled = !running) { if (state is ForceSaveCheckUiState.Complete || state is ForceSaveCheckUiState.Failed) onDismiss() else onClick() },
-        shape = RoundedCornerShape(Dimens.radiusLg),
+        shape = RoundedCornerShape(Dimens.radiusContainer),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
     ) {
         Row(

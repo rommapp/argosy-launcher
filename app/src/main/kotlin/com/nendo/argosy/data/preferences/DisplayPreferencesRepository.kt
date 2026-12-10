@@ -29,8 +29,6 @@ data class DisplayPreferences(
     val compactStatusBar: Boolean = false,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val primaryColor: Int? = null,
-    val secondaryColor: Int? = null,
-    val tertiaryColor: Int? = null,
     val surfaceTintBleed: Int = 0,
     val surfaceMaterial: SurfaceMaterial = SurfaceMaterial.AUTO,
     val surfaceMaterialStrength: Int = ComponentDefaults.SurfaceMaterial.strengthDefault,
@@ -160,8 +158,6 @@ class DisplayPreferencesRepository @Inject constructor(
         val COMPACT_STATUS_BAR = booleanPreferencesKey("compact_status_bar")
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val PRIMARY_COLOR = intPreferencesKey("primary_color")
-        val SECONDARY_COLOR = intPreferencesKey("secondary_color")
-        val TERTIARY_COLOR = intPreferencesKey("tertiary_color")
         val SURFACE_TINT_BLEED = intPreferencesKey("surface_tint_bleed")
         val SURFACE_MATERIAL = stringPreferencesKey("surface_material")
         val SURFACE_MATERIAL_STRENGTH = intPreferencesKey("surface_material_strength")
@@ -278,8 +274,6 @@ class DisplayPreferencesRepository @Inject constructor(
             compactStatusBar = prefs[Keys.COMPACT_STATUS_BAR] ?: false,
             themeMode = ThemeMode.fromString(prefs[Keys.THEME_MODE]),
             primaryColor = prefs[Keys.PRIMARY_COLOR],
-            secondaryColor = prefs[Keys.SECONDARY_COLOR],
-            tertiaryColor = prefs[Keys.TERTIARY_COLOR],
             surfaceTintBleed = prefs[Keys.SURFACE_TINT_BLEED] ?: 0,
             surfaceMaterial = SurfaceMaterial.fromString(prefs[Keys.SURFACE_MATERIAL]),
             surfaceMaterialStrength = clampSurfaceMaterialStrength(
@@ -421,18 +415,9 @@ class DisplayPreferencesRepository @Inject constructor(
         dataStore.edit { it[Keys.COMPACT_STATUS_BAR] = compact }
     }
 
-    suspend fun setCustomColors(primary: Int?, secondary: Int?, tertiary: Int?) {
+    suspend fun setPrimaryColor(color: Int?) {
         dataStore.edit { prefs ->
-            if (primary != null) prefs[Keys.PRIMARY_COLOR] = primary else prefs.remove(Keys.PRIMARY_COLOR)
-            if (secondary != null) prefs[Keys.SECONDARY_COLOR] = secondary else prefs.remove(Keys.SECONDARY_COLOR)
-            if (tertiary != null) prefs[Keys.TERTIARY_COLOR] = tertiary else prefs.remove(Keys.TERTIARY_COLOR)
-        }
-    }
-
-    suspend fun setSecondaryColor(color: Int?) {
-        dataStore.edit { prefs ->
-            if (color != null) prefs[Keys.SECONDARY_COLOR] = color
-            else prefs.remove(Keys.SECONDARY_COLOR)
+            if (color != null) prefs[Keys.PRIMARY_COLOR] = color else prefs.remove(Keys.PRIMARY_COLOR)
         }
     }
 

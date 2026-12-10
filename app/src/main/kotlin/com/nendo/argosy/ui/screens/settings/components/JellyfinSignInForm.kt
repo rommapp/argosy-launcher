@@ -51,7 +51,7 @@ internal const val JELLYFIN_LOGIN_CANCEL_INDEX = 3
 @Composable
 fun JellyfinSignInForm(uiState: SettingsUiState, viewModel: SettingsViewModel) {
     val jellyfin = uiState.jellyfin
-    val inputShape = RoundedCornerShape(Dimens.radiusMd)
+    val inputShape = RoundedCornerShape(Dimens.radiusControl)
     val keyboard = LocalSoftwareKeyboardController.current
     var keyboardField by remember { mutableStateOf<Int?>(null) }
 
@@ -122,7 +122,7 @@ fun JellyfinSignInForm(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                     .then(
                         if (uiState.focusedIndex == JELLYFIN_LOGIN_USERNAME_INDEX) {
                             Modifier.background(
-                                LocalArgosyTheme.current.focusAccent.copy(alpha = 0.15f),
+                                LocalArgosyTheme.current.accent.copy(alpha = 0.15f),
                                 inputShape
                             )
                         } else {
@@ -162,7 +162,7 @@ fun JellyfinSignInForm(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                     .then(
                         if (uiState.focusedIndex == JELLYFIN_LOGIN_PASSWORD_INDEX) {
                             Modifier.background(
-                                LocalArgosyTheme.current.focusAccent.copy(alpha = 0.15f),
+                                LocalArgosyTheme.current.accent.copy(alpha = 0.15f),
                                 inputShape
                             )
                         } else {

@@ -55,7 +55,7 @@ fun AchievementRow(
 ) {
     val tier = achievementBadgeTier(achievement.isUnlocked, achievement.isUnlockedHardcore)
     val accentColor = tier.accentColor()
-    val rowShape = RoundedCornerShape(Dimens.radiusMd)
+    val rowShape = RoundedCornerShape(Dimens.radiusControl)
 
     Row(
         modifier = modifier
@@ -67,9 +67,9 @@ fun AchievementRow(
                 shape = rowShape
             )
             .then(if (onClick != null) Modifier.clickableNoFocus(onClick) else Modifier)
-            .padding(vertical = Dimens.radiusSm),
+            .padding(vertical = Dimens.radiusSmall),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens.radiusLg)
+        horizontalArrangement = Arrangement.spacedBy(Dimens.radiusContainer)
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -139,7 +139,7 @@ fun AchievementTypeBadge(
         color = color,
         maxLines = 1,
         modifier = modifier
-            .background(color.copy(alpha = 0.15f), RoundedCornerShape(Dimens.radiusSm))
+            .background(color.copy(alpha = 0.15f), RoundedCornerShape(Dimens.radiusSmall))
             .padding(horizontal = Dimens.spacingXs, vertical = Dimens.borderMedium)
     )
 }

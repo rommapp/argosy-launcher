@@ -39,7 +39,6 @@ import com.nendo.argosy.data.storage.StorageVolumeInfo
 import com.nendo.argosy.data.storage.UNKNOWN_LOCATION_KEY
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.util.formatBytes
 import com.nendo.argosy.util.formatRelativeTimeShort
@@ -164,7 +163,7 @@ fun VolumeMeterHero(
                             formatBytes(volume.availableBytes)
                         ),
                         style = MaterialTheme.typography.bodySmall,
-                        color = theme.textDim
+                        color = theme.textSecondary
                     )
                 }
                 val segments = buildList {
@@ -208,7 +207,7 @@ fun VolumeMeterHero(
             Text(
                 text = stringResource(R.string.ui_volume_meter_unknown_location, formatBytes(unknownBytes)),
                 style = MaterialTheme.typography.bodySmall,
-                color = LocalLauncherTheme.current.semanticColors.warning
+                color = LocalArgosyTheme.current.statusWarning
             )
         }
     }
@@ -245,7 +244,7 @@ private fun LegendEntry(
         Text(
             text = label,
             style = MaterialTheme.typography.bodySmall,
-            color = theme.textDim
+            color = theme.textSecondary
         )
         Text(
             text = formatBytes(bytes),

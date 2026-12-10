@@ -331,7 +331,7 @@ private fun NewCollectionRow(
         shape = shape,
         colors = CardDefaults.cardColors(
             containerColor = if (isFocused) {
-                LocalArgosyTheme.current.focusAccent.copy(alpha = 0.15f)
+                LocalArgosyTheme.current.accent.copy(alpha = 0.15f)
                     .compositeOver(MaterialTheme.colorScheme.surface)
             } else {
                 MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
@@ -392,7 +392,7 @@ private fun BrowseByRow(
         shape = shape,
         colors = CardDefaults.cardColors(
             containerColor = if (isFocused) {
-                LocalArgosyTheme.current.focusAccent.copy(alpha = 0.15f)
+                LocalArgosyTheme.current.accent.copy(alpha = 0.15f)
                     .compositeOver(MaterialTheme.colorScheme.surface)
             } else {
                 MaterialTheme.colorScheme.surfaceVariant

@@ -45,7 +45,6 @@ import com.nendo.argosy.ui.quickmenu.SaveStatusUi
 import com.nendo.argosy.ui.quickmenu.SaveSyncState
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.util.clickableNoFocus
@@ -79,7 +78,7 @@ fun QuickMenuPreviewPane(
             fadeIn(animationSpec = tween(Motion.durationContent)) togetherWith
                 fadeOut(animationSpec = tween(Motion.durationContent))
         },
-        modifier = modifier.clip(RoundedCornerShape(if (large) Dimens.radiusSm else Dimens.radiusPanel)),
+        modifier = modifier.clip(RoundedCornerShape(if (large) Dimens.radiusSmall else Dimens.radiusContainer)),
         label = "quickMenuPreview"
     ) { shown ->
         val screenshot = shown.extras?.screenshotPath?.takeIf { shown.section == QuickMenuOrb.RECENT }
@@ -116,7 +115,7 @@ fun QuickMenuPreviewPane(
                             modifier = Modifier
                                 .width(sideWidth * 2)
                                 .aspectRatio(SCREENSHOT_ASPECT)
-                                .clip(RoundedCornerShape(Dimens.radiusLg))
+                                .clip(RoundedCornerShape(Dimens.radiusContainer))
                                 .clickableNoFocus(onClick = onPrimary)
                         )
                     } else {
@@ -154,7 +153,7 @@ private fun PreviewDetails(
         Text(
             text = eyebrowText(preview),
             style = MaterialTheme.typography.labelMedium,
-            color = theme.textDim,
+            color = theme.textSecondary,
             maxLines = 1
         )
         Text(
@@ -194,7 +193,7 @@ private fun PreviewDetails(
                     rating?.let { stringResource(R.string.ui_quick_menu_preview_rating, it.toInt()) }
                 ).joinToString(" | "),
                 style = MaterialTheme.typography.bodyMedium,
-                color = theme.textDim,
+                color = theme.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -269,7 +268,7 @@ private fun SectionBody(preview: QuickMenuPreview, large: Boolean) {
                             formatPlayTime(context, stats.weeklyMinutes[busiestIndex].toInt())
                         ),
                         style = MaterialTheme.typography.labelSmall,
-                        color = theme.textDim
+                        color = theme.textSecondary
                     )
                 }
             }
@@ -279,7 +278,7 @@ private fun SectionBody(preview: QuickMenuPreview, large: Boolean) {
                 Text(
                     text = stringResource(R.string.ui_quick_menu_recent_last_played, formatRelativeTime(context, lastPlayed)),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = theme.textDim
+                    color = theme.textSecondary
                 )
             }
             preview.extras?.saveStatus?.let { SaveStatusLine(it) }
@@ -320,13 +319,13 @@ private fun PlayStats(
 @Composable
 private fun SaveStatusLine(status: SaveStatusUi) {
     val context = LocalContext.current
-    val semantic = LocalLauncherTheme.current.semanticColors
+    val semantic = LocalArgosyTheme.current
     val theme = LocalArgosyTheme.current
     val savedAt = formatRelativeTime(context, status.savedAt)
     val (textRes, color) = when (status.state) {
-        SaveSyncState.SYNCED -> R.string.ui_quick_menu_recent_saved_synced to semantic.success
-        SaveSyncState.PENDING -> R.string.ui_quick_menu_recent_saved_pending to semantic.warning
-        SaveSyncState.LOCAL_ONLY -> R.string.ui_quick_menu_recent_saved_local to theme.textDim
+        SaveSyncState.SYNCED -> R.string.ui_quick_menu_recent_saved_synced to semantic.statusGood
+        SaveSyncState.PENDING -> R.string.ui_quick_menu_recent_saved_pending to semantic.statusWarning
+        SaveSyncState.LOCAL_ONLY -> R.string.ui_quick_menu_recent_saved_local to theme.textSecondary
     }
     Row(
         horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm),

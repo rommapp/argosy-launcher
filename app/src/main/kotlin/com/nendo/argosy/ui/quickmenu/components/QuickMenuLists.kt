@@ -198,7 +198,7 @@ private fun GroupLabel(text: String) {
         Text(
             text = text.uppercase(),
             style = MaterialTheme.typography.labelSmall,
-            color = LocalArgosyTheme.current.textDim,
+            color = LocalArgosyTheme.current.textSecondary,
             maxLines = 1
         )
     }
@@ -230,7 +230,7 @@ private fun RecentHero(
     onLongClick: () -> Unit
 ) {
     val theme = LocalArgosyTheme.current
-    val shape = RoundedCornerShape(Dimens.radiusLg)
+    val shape = RoundedCornerShape(Dimens.radiusContainer)
     val game = row.game
     val image = screenshot ?: game.backdropPath
     val meta = recentMeta(row)
@@ -271,7 +271,7 @@ private fun RecentHero(
                         Text(
                             text = metaLine,
                             style = MaterialTheme.typography.bodySmall,
-                            color = theme.textDim,
+                            color = theme.textSecondary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -388,14 +388,14 @@ fun QuickMenuSectionHeader(
         Text(
             text = label,
             style = MaterialTheme.typography.labelLarge,
-            color = theme.textDim,
+            color = theme.textSecondary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f)
         )
         Row(
             modifier = Modifier
-                .argosyFocusIndicators(focused = isFocused, indicators = FocusIndicators(fill = true, ring = true), shape = shape)
+                .argosyFocusIndicators(focused = isFocused, indicators = FocusIndicators.ListRow, shape = shape)
                 .padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingXs),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)

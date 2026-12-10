@@ -49,7 +49,7 @@ fun Modal(
     content: @Composable ColumnScope.() -> Unit
 ) {
     ModalPresenceEffect()
-    val panelShape = RoundedCornerShape(Dimens.radiusPanel)
+    val panelShape = RoundedCornerShape(Dimens.radiusContainer)
 
     ModalBackdrop(color = materialScrim(), onDismiss = onDismiss) {
         val modalWidth = modalWidth(baseWidth, maxWidth)
@@ -130,7 +130,7 @@ fun CenteredModal(
         Column(
             modifier = modifier
                 .width(modalWidth)
-                .surfaceMaterial(SurfaceRole.PANEL, RoundedCornerShape(Dimens.radiusPanel))
+                .surfaceMaterial(SurfaceRole.PANEL, RoundedCornerShape(Dimens.radiusContainer))
                 .clickableNoFocus {}
                 .padding(Dimens.spacingLg),
             horizontalAlignment = Alignment.CenterHorizontally
@@ -224,7 +224,7 @@ fun NestedModal(
         Column(
             modifier = modifier
                 .width(modalWidth)
-                .surfaceMaterial(SurfaceRole.PANEL, RoundedCornerShape(Dimens.radiusPanel))
+                .surfaceMaterial(SurfaceRole.PANEL, RoundedCornerShape(Dimens.radiusContainer))
                 .clickableNoFocus {}
                 .padding(Dimens.spacingLg),
             horizontalAlignment = Alignment.CenterHorizontally
@@ -234,7 +234,7 @@ fun NestedModal(
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface
             )
-            Spacer(modifier = Modifier.height(Dimens.radiusLg))
+            Spacer(modifier = Modifier.height(Dimens.radiusContainer))
 
             content()
 

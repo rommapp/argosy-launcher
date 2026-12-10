@@ -132,7 +132,7 @@ private fun AppRow(
     onClick: () -> Unit
 ) {
     val theme = LocalArgosyTheme.current
-    val background = if (isFocused) theme.focusAccent.copy(alpha = 0.15f) else Color.Transparent
+    val background = if (isFocused) theme.accent.copy(alpha = 0.15f) else Color.Transparent
     val labelColor = if (isFocused) theme.focusLabel else MaterialTheme.colorScheme.onSurface
     val subtitleColor = if (isFocused) {
         theme.focusLabel.copy(alpha = 0.7f)
@@ -143,10 +143,10 @@ private fun AppRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusMd))
-            .background(background, RoundedCornerShape(Dimens.radiusMd))
+            .clip(RoundedCornerShape(Dimens.radiusControl))
+            .background(background, RoundedCornerShape(Dimens.radiusControl))
             .clickableNoFocus(onClick = onClick)
-            .padding(horizontal = Dimens.radiusLg, vertical = Dimens.spacingSm),
+            .padding(horizontal = Dimens.radiusContainer, vertical = Dimens.spacingSm),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
     ) {
@@ -176,7 +176,7 @@ private fun AppIcon(app: LaunchableApp, modifier: Modifier = Modifier) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .clip(RoundedCornerShape(Dimens.radiusSm))
+                    .clip(RoundedCornerShape(Dimens.radiusSmall))
                     .background(MaterialTheme.colorScheme.surfaceVariant)
             )
         }

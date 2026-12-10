@@ -97,7 +97,7 @@ fun PlatformShowcaseContent(slot: PresentationSlot.PlatformShowcase) {
                             Text(
                                 text = fact.label,
                                 style = MaterialTheme.typography.labelSmall,
-                                color = theme.textDim
+                                color = theme.textSecondary
                             )
                         }
                     }
@@ -158,7 +158,7 @@ private fun CollageRow(coverPaths: List<String>, reverse: Boolean, modifier: Mod
                 modifier = Modifier
                     .fillMaxHeight()
                     .aspectRatio(COVER_ASPECT)
-                    .clip(RoundedCornerShape(Dimens.radiusSm))
+                    .clip(RoundedCornerShape(Dimens.radiusSmall))
             )
         }
     }

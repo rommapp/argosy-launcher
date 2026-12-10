@@ -60,7 +60,7 @@ import com.nendo.argosy.ui.primitives.ArgosyProgressBar
 import com.nendo.argosy.ui.primitives.ProgressBarStyle
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.generated.ColorTokens
+import com.nendo.argosy.ui.theme.progressColor
 import com.nendo.argosy.ui.theme.generated.MotionTokens
 import com.nendo.argosy.ui.util.clickableNoFocus
 import com.nendo.argosy.util.formatRelativeTime
@@ -110,7 +110,7 @@ fun SyncMonitorScreen(
                             stringResource(R.string.syncmonitor_empty_disconnected)
                         },
                         style = MaterialTheme.typography.bodyMedium,
-                        color = theme.textDim
+                        color = theme.textSecondary
                     )
                 }
             } else {
@@ -141,7 +141,7 @@ fun SyncMonitorScreen(
                             Text(
                                 text = stringResource(R.string.syncmonitor_group_disabled),
                                 style = MaterialTheme.typography.labelMedium,
-                                color = theme.textMute,
+                                color = theme.textFaint,
                                 modifier = Modifier.padding(
                                     start = Dimens.spacingSm,
                                     top = Dimens.spacingMd,
@@ -200,7 +200,7 @@ private fun SyncMonitorHeader(state: SyncMonitorUiState) {
         Text(
             text = headerSubtitle(state),
             style = MaterialTheme.typography.bodyMedium,
-            color = if (state.failedCount > 0) warningColor() else theme.textDim
+            color = if (state.failedCount > 0) warningColor() else theme.textSecondary
         )
         Spacer(Modifier.height(Dimens.spacingXs))
         Text(
@@ -211,7 +211,7 @@ private fun SyncMonitorHeader(state: SyncMonitorUiState) {
                 state.totalDownloaded
             ),
             style = MaterialTheme.typography.bodySmall,
-            color = theme.textMute
+            color = theme.textFaint
         )
         if (state.isSyncing) {
             Spacer(Modifier.height(Dimens.spacingSm))
@@ -257,9 +257,9 @@ private fun PlatformRow(
 ) {
     val theme = LocalArgosyTheme.current
     val background = when {
-        focused -> theme.focusAccent.copy(alpha = 0.15f)
-        row.state == PlatformSyncState.SYNCING -> theme.surfaceElevated
-        else -> theme.surfaceElevated.copy(alpha = 0.6f)
+        focused -> theme.accent.copy(alpha = 0.15f)
+        row.state == PlatformSyncState.SYNCING -> theme.surfaceOverlay
+        else -> theme.surfaceOverlay.copy(alpha = 0.6f)
     }
     val context = LocalContext.current
     val iconUri = remember(row.slug) { PlatformIconAssets.resolveAssetUri(context, row.slug) }
@@ -268,7 +268,7 @@ private fun PlatformRow(
         modifier = Modifier
             .fillMaxWidth()
             .height(Dimens.menuRowHeightLg)
-            .clip(RoundedCornerShape(Dimens.radiusMd))
+            .clip(RoundedCornerShape(Dimens.radiusControl))
             .background(background)
             .clickableNoFocus(onClick = onClick)
     ) {
@@ -299,7 +299,7 @@ private fun PlatformRow(
                 Text(
                     text = row.name,
                     style = MaterialTheme.typography.titleSmall,
-                    color = if (row.syncEnabled) theme.textPrimary else theme.textDim,
+                    color = if (row.syncEnabled) theme.textPrimary else theme.textSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -336,9 +336,9 @@ private fun ActionPill(
 ) {
     val theme = LocalArgosyTheme.current
     val tint = when {
-        !enabled -> theme.textMute
-        focused -> theme.focusAccent
-        else -> theme.textDim
+        !enabled -> theme.textFaint
+        focused -> theme.accent
+        else -> theme.textSecondary
     }
     Row(
         modifier = Modifier
@@ -395,54 +395,34 @@ private fun rowSubtitle(row: SyncMonitorRow): String = when {
 private fun subtitleColor(row: SyncMonitorRow): Color {
     val theme = LocalArgosyTheme.current
     return when {
-        !row.syncEnabled -> theme.textMute
+        !row.syncEnabled -> theme.textFaint
         row.state == PlatformSyncState.SYNCING -> progressColor()
         row.state == PlatformSyncState.FAILED -> warningColor()
-        else -> theme.textDim
+        else -> theme.textSecondary
     }
 }
 
 @Composable
-private fun successColor(): Color =
-    if (LocalArgosyTheme.current.isDark) {
-        ColorTokens.Semantic.Dark.success
-    } else {
-        ColorTokens.Semantic.Light.success
-    }
+private fun successColor(): Color = LocalArgosyTheme.current.statusGood
 
 @Composable
-private fun warningColor(): Color =
-    if (LocalArgosyTheme.current.isDark) {
-        ColorTokens.Semantic.Dark.warning
-    } else {
-        ColorTokens.Semantic.Light.warning
-    }
+private fun warningColor(): Color = LocalArgosyTheme.current.statusWarning
 
 @Composable
-private fun infoColor(): Color =
-    if (LocalArgosyTheme.current.isDark) {
-        ColorTokens.Semantic.Dark.info
-    } else {
-        ColorTokens.Semantic.Light.info
-    }
+private fun infoColor(): Color = LocalArgosyTheme.current.statusInfo
 
 @Composable
-private fun progressColor(): Color =
-    if (LocalArgosyTheme.current.isDark) {
-        ColorTokens.Semantic.Dark.progress
-    } else {
-        ColorTokens.Semantic.Light.progress
-    }
+private fun progressColor(): Color = LocalArgosyTheme.current.progressColor
 
 @Composable
 private fun stateColor(state: PlatformSyncState): Color {
     val theme = LocalArgosyTheme.current
     return when (state) {
-        PlatformSyncState.IDLE -> theme.textDim
-        PlatformSyncState.QUEUED -> theme.textMute
+        PlatformSyncState.IDLE -> theme.textSecondary
+        PlatformSyncState.QUEUED -> theme.textFaint
         PlatformSyncState.SYNCING -> progressColor()
         PlatformSyncState.DONE -> successColor()
-        PlatformSyncState.ALREADY_SYNCED -> theme.textMute
+        PlatformSyncState.ALREADY_SYNCED -> theme.textFaint
         PlatformSyncState.FAILED -> warningColor()
     }
 }

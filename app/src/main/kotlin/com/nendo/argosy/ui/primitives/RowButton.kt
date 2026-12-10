@@ -28,7 +28,6 @@ import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.util.clickableNoFocus
 import com.nendo.argosy.ui.util.pressScale
 
-/** V2 list/menu row: focus fill when plain, stripe + fill when accented (nav/drill row). */
 @Composable
 fun RowButton(
     onClick: () -> Unit,
@@ -39,7 +38,7 @@ fun RowButton(
     content: @Composable RowScope.() -> Unit,
 ) {
     val theme = LocalArgosyTheme.current
-    val tint = accent ?: theme.focusAccent
+    val tint = accent ?: theme.accent
     val interaction = remember { MutableInteractionSource() }
     val indicators = if (accent != null) FocusIndicators.NavRow else FocusIndicators.ListRow
     val shape = RoundedCornerShape(Dimens.radiusControl)
@@ -51,7 +50,6 @@ fun RowButton(
                 focused = focused,
                 indicators = indicators,
                 tint = tint,
-                stripeColor = tint,
                 shape = shape,
             )
             .clip(shape)
@@ -77,8 +75,8 @@ fun RowButton(
     enabled: Boolean = true,
 ) {
     val theme = LocalArgosyTheme.current
-    val labelColor = if (enabled) theme.textPrimary else theme.textMute
-    val subtitleColor = if (enabled) theme.textDim else theme.textMute
+    val labelColor = if (enabled) theme.textPrimary else theme.textFaint
+    val subtitleColor = if (enabled) theme.textSecondary else theme.textFaint
     RowButton(
         onClick = onClick,
         modifier = modifier,

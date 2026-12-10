@@ -124,7 +124,7 @@ private fun DriversHeader(drivers: DriversState) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(Dimens.radiusMd))
+            .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(Dimens.radiusControl))
             .padding(Dimens.spacingMd)
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)) {
@@ -188,7 +188,7 @@ private fun DownloadedFileRow(fileName: String) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(Dimens.radiusSm))
+            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(Dimens.radiusSmall))
             .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm)
     ) {
         Text(

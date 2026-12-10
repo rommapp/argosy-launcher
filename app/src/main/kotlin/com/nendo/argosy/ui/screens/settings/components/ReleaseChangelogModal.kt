@@ -51,7 +51,7 @@ import com.nendo.argosy.ui.screens.settings.ChangelogRelease
 import com.nendo.argosy.ui.screens.settings.ChangelogState
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.generated.ColorTokens
+import com.nendo.argosy.ui.theme.progressColor
 import com.nendo.argosy.ui.util.clickableNoFocus
 import com.nendo.argosy.ui.util.verticalEdgeFade
 import kotlinx.coroutines.launch
@@ -202,7 +202,7 @@ fun ReleaseChangelogModal(
                     .clip(paneShape)
                     .border(
                         width = Dimens.borderThin,
-                        color = if (pane == ChangelogPane.VERSIONS) theme.focusAccent else theme.hairlineLow,
+                        color = if (pane == ChangelogPane.VERSIONS) theme.accent else theme.hairlineLow,
                         shape = paneShape
                     )
                     .padding(Dimens.spacingSm)
@@ -242,7 +242,7 @@ fun ReleaseChangelogModal(
                     .clip(paneShape)
                     .border(
                         width = Dimens.borderThin,
-                        color = if (pane == ChangelogPane.LOG) theme.focusAccent else theme.hairlineLow,
+                        color = if (pane == ChangelogPane.LOG) theme.accent else theme.hairlineLow,
                         shape = paneShape
                     )
                     .clickableNoFocus { pane = ChangelogPane.LOG }
@@ -266,7 +266,7 @@ fun ReleaseChangelogModal(
                             stringResource(R.string.settings_changelog_empty)
                         },
                         style = MaterialTheme.typography.bodySmall,
-                        color = theme.textDim
+                        color = theme.textSecondary
                     )
                 }
             }
@@ -283,12 +283,12 @@ private fun VersionRow(
 ) {
     val theme = LocalArgosyTheme.current
     val shape = RoundedCornerShape(Dimens.radiusControl)
-    val betaColor = if (theme.isDark) ColorTokens.Semantic.Dark.progress else ColorTokens.Semantic.Light.progress
+    val betaColor = theme.progressColor
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(shape)
-            .argosyFocusIndicators(focused = focused, indicators = FocusIndicators.NavRow, selected = selected, shape = shape)
+            .argosyFocusIndicators(focused = focused, indicators = FocusIndicators.NavRow, shape = shape)
             .clickableNoFocus(onClick = onClick)
             .padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingXs)
     ) {
@@ -313,7 +313,7 @@ private fun VersionRow(
             Text(
                 text = formatReleaseDate(publishedAt),
                 style = MaterialTheme.typography.bodySmall,
-                color = theme.textDim
+                color = theme.textSecondary
             )
         }
     }
@@ -343,7 +343,7 @@ private fun LoadMoreRow(
                 stringResource(R.string.settings_changelog_load_more_label)
             },
             style = MaterialTheme.typography.bodySmall,
-            color = if (focused) theme.textPrimary else theme.textDim
+            color = if (focused) theme.textPrimary else theme.textSecondary
         )
     }
 }

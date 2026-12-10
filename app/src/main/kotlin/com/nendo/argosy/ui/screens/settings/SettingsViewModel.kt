@@ -1216,9 +1216,6 @@ class SettingsViewModel @Inject constructor(
     fun setPrimaryColor(color: Int?) = displayDelegate.setPrimaryColor(viewModelScope, color)
     fun adjustHue(delta: Float) = displayDelegate.adjustHue(viewModelScope, delta)
     fun resetToDefaultColor() = displayDelegate.resetToDefaultColor(viewModelScope)
-    fun setSecondaryColor(color: Int?) = displayDelegate.setSecondaryColor(viewModelScope, color)
-    fun adjustSecondaryHue(delta: Float) = displayDelegate.adjustSecondaryHue(viewModelScope, delta)
-    fun resetToDefaultSecondaryColor() = displayDelegate.resetToDefaultSecondaryColor(viewModelScope)
     fun adjustSurfaceTintBleed(delta: Int) = displayDelegate.adjustSurfaceTintBleed(viewModelScope, delta)
     fun cycleSurfaceTintBleed() = displayDelegate.cycleSurfaceTintBleed(viewModelScope)
     fun setSurfaceMaterial(material: com.nendo.argosy.data.preferences.SurfaceMaterial) =

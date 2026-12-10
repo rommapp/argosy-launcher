@@ -21,12 +21,9 @@ object Dimens {
     val spacingXl: Dp get() = DimensionTokens.Spacing.Xl.base.dp
     val spacingXxl: Dp get() = DimensionTokens.Spacing.Xxl.base.dp
 
-    val radiusSm: Dp get() = DimensionTokens.Radius.sm.dp
-    val radiusMd: Dp get() = DimensionTokens.Radius.md.dp
-    val radiusLg: Dp get() = DimensionTokens.Radius.lg.dp
-    val radiusXl: Dp get() = DimensionTokens.Radius.xl.dp
-    val radiusPanel: Dp get() = DimensionTokens.Radius.panel.dp
+    val radiusContainer: Dp get() = DimensionTokens.Radius.container.dp
     val radiusControl: Dp get() = DimensionTokens.Radius.control.dp
+    val radiusSmall: Dp get() = DimensionTokens.Radius.small.dp
     val radiusPill: Dp get() = DimensionTokens.Radius.pill.dp
 
     val gameCardWidth: Dp get() = DimensionTokens.Layout.gameCardWidth.dp
@@ -132,4 +129,14 @@ object Dimens {
     val elevationMd = DimensionTokens.Elevation.md.dp
     val elevationLg = DimensionTokens.Elevation.lg.dp
     val elevationFocused = DimensionTokens.Elevation.focused.dp
+}
+
+/**
+ * The corner radius of a shape inset by [gap] inside a shape of radius [outer]. A gap smaller than
+ * [outer] gives the matched corner, [outer] minus [gap]. A wider gap gives [own], the role radius
+ * of the inner shape. The result is never below zero.
+ */
+fun nestedRadius(outer: Dp, gap: Dp, own: Dp): Dp {
+    val matched = if (gap < outer) outer - gap else own
+    return matched.coerceAtLeast(0.dp)
 }

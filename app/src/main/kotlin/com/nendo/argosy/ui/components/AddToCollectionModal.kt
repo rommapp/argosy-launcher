@@ -94,7 +94,7 @@ private fun CreateCollectionRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val shape = RoundedCornerShape(Dimens.radiusMd)
+    val shape = RoundedCornerShape(Dimens.radiusControl)
     val borderModifier = if (isFocused) {
         Modifier.border(Dimens.borderMedium, LocalArgosyTheme.current.accentInk, shape)
     } else Modifier
@@ -105,7 +105,7 @@ private fun CreateCollectionRow(
             .then(borderModifier)
             .background(
                 if (isFocused) {
-                    LocalArgosyTheme.current.focusAccent.copy(alpha = 0.15f)
+                    LocalArgosyTheme.current.accent.copy(alpha = 0.15f)
                         .compositeOver(MaterialTheme.colorScheme.surface)
                 } else MaterialTheme.colorScheme.surfaceVariant,
                 shape
@@ -138,7 +138,7 @@ private fun CollectionCheckRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val shape = RoundedCornerShape(Dimens.radiusMd)
+    val shape = RoundedCornerShape(Dimens.radiusControl)
     val borderModifier = if (isFocused) {
         Modifier.border(Dimens.borderMedium, LocalArgosyTheme.current.accentInk, shape)
     } else Modifier
@@ -150,7 +150,7 @@ private fun CollectionCheckRow(
             .then(borderModifier)
             .background(
                 if (isFocused) {
-                    LocalArgosyTheme.current.focusAccent.copy(alpha = 0.15f)
+                    LocalArgosyTheme.current.accent.copy(alpha = 0.15f)
                         .compositeOver(MaterialTheme.colorScheme.surface)
                 } else MaterialTheme.colorScheme.surface,
                 shape

@@ -280,7 +280,7 @@ private fun ShaderTabBar(
         entries.forEachIndexed { index, entry ->
             val isSelected = index == selectedIndex
             val isHeld = index == heldIndex
-            val focusAccent = LocalArgosyTheme.current.focusAccent
+            val focusAccent = LocalArgosyTheme.current.accent
             val bgColor = if (isHeld) {
                 focusAccent.copy(alpha = 0.3f)
             } else {
@@ -290,7 +290,7 @@ private fun ShaderTabBar(
 
             Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(Dimens.radiusMd))
+                    .clip(RoundedCornerShape(Dimens.radiusControl))
                     .background(bgColor)
                     .currentTabUnderline(
                         visible = isSelected && !isHeld,
@@ -303,7 +303,7 @@ private fun ShaderTabBar(
                             Modifier.border(
                                 width = Dimens.borderThin,
                                 color = focusAccent,
-                                shape = RoundedCornerShape(Dimens.radiusMd)
+                                shape = RoundedCornerShape(Dimens.radiusControl)
                             )
                         } else {
                             Modifier
@@ -340,7 +340,7 @@ private fun ShaderParamItem(
     onAdjust: (Int) -> Unit
 ) {
     val bgColor = if (isFocused) {
-        LocalArgosyTheme.current.focusAccent.copy(alpha = 0.15f)
+        LocalArgosyTheme.current.accent.copy(alpha = 0.15f)
             .compositeOver(MaterialTheme.colorScheme.surface)
     } else {
         MaterialTheme.colorScheme.surface
@@ -409,7 +409,7 @@ private fun ShaderPreviewPanel(
 ) {
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(Dimens.radiusLg))
+            .clip(RoundedCornerShape(Dimens.radiusContainer))
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)),
         contentAlignment = Alignment.Center
     ) {
@@ -419,7 +419,7 @@ private fun ShaderPreviewPanel(
                 contentDescription = stringResource(R.string.settings_shell_shaderstack_preview_desc),
                 modifier = Modifier
                     .fillMaxSize()
-                    .clip(RoundedCornerShape(Dimens.radiusLg)),
+                    .clip(RoundedCornerShape(Dimens.radiusContainer)),
                 contentScale = ContentScale.Fit
             )
         } else {

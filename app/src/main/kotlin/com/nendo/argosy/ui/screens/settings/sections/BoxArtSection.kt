@@ -543,7 +543,6 @@ fun BoxArtSection(
                 outerEffectThicknessPx = display.boxArtOuterEffectThickness.px,
                 glowColorMode = display.glowColorMode,
                 accentColor = currentStyle.accentColor,
-                secondaryColor = currentStyle.secondaryColor,
                 innerEffect = display.boxArtInnerEffect,
                 innerEffectThicknessPx = display.boxArtInnerEffectThickness.px,
                 systemIconPosition = display.systemIconPosition,

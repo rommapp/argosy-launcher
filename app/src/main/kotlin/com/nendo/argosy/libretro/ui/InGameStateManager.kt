@@ -586,7 +586,7 @@ private fun SlotCard(
             .then(
                 if (isFocused) Modifier.border(
                     width = 2.dp,
-                    color = MaterialTheme.colorScheme.secondary,
+                    color = MaterialTheme.colorScheme.primary,
                     shape = RoundedCornerShape(8.dp)
                 ) else Modifier
             )

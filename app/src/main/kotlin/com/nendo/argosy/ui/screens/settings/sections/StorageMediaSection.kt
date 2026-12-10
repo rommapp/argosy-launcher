@@ -160,7 +160,7 @@ fun StorageMediaSection(uiState: SettingsUiState, viewModel: SettingsViewModel) 
 
     val neutral = MaterialTheme.colorScheme.onSurfaceVariant
     val primary = MaterialTheme.colorScheme.primary
-    val secondary = MaterialTheme.colorScheme.secondary
+    val secondary = MaterialTheme.colorScheme.primary
     val volumeColors = remember(attribution.volumes, neutral, primary, secondary) {
         storageVolumeColors(attribution.volumes, neutral, primary, secondary)
     }
@@ -210,7 +210,7 @@ fun StorageMediaSection(uiState: SettingsUiState, viewModel: SettingsViewModel) 
                         artworkFileCount
                     ),
                     titleColor = theme.textPrimary,
-                    trailingColor = theme.textDim
+                    trailingColor = theme.textSecondary
                 )
             }
 
@@ -253,7 +253,7 @@ private fun MediaTotalsHeader(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusLg))
+            .clip(RoundedCornerShape(Dimens.radiusContainer))
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f))
             .padding(Dimens.spacingMd),
         verticalAlignment = Alignment.CenterVertically
@@ -271,7 +271,7 @@ private fun MediaTotalsHeader(
             Text(
                 text = stringResource(R.string.settings_storage_media_totals_used, formatBytes(totalBytes)),
                 style = MaterialTheme.typography.bodyMedium,
-                color = theme.textDim
+                color = theme.textSecondary
             )
             if (offlineBytes > 0L) {
                 Text(
@@ -280,7 +280,7 @@ private fun MediaTotalsHeader(
                         formatBytes(offlineBytes)
                     ),
                     style = MaterialTheme.typography.bodySmall,
-                    color = theme.textMute
+                    color = theme.textFaint
                 )
             }
         }
@@ -288,7 +288,7 @@ private fun MediaTotalsHeader(
             CircularProgressIndicator(
                 modifier = Modifier.size(Dimens.iconSm),
                 strokeWidth = Dimens.borderMedium,
-                color = theme.textMute
+                color = theme.textFaint
             )
         }
     }
@@ -300,7 +300,7 @@ private fun MediaEmptyState(isComputing: Boolean) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusLg))
+            .clip(RoundedCornerShape(Dimens.radiusContainer))
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f))
             .padding(Dimens.spacingMd),
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
@@ -321,7 +321,7 @@ private fun MediaEmptyState(isComputing: Boolean) {
                 stringResource(R.string.settings_storage_media_empty_message)
             },
             style = MaterialTheme.typography.bodySmall,
-            color = theme.textDim
+            color = theme.textSecondary
         )
     }
 }
@@ -376,7 +376,7 @@ private fun MediaLibraryRow(
                 Text(
                     text = formatBytes(usage.bytes),
                     style = MaterialTheme.typography.bodySmall,
-                    color = theme.textDim
+                    color = theme.textSecondary
                 )
             }
         }
@@ -394,7 +394,7 @@ private fun MediaLibraryRow(
                     formatBytes(usage.offlineBytes)
                 ),
                 style = MaterialTheme.typography.bodySmall,
-                color = theme.textMute
+                color = theme.textFaint
             )
         }
         if (usage.missingCount > 0) {
@@ -405,7 +405,7 @@ private fun MediaLibraryRow(
                     usage.missingCount
                 ),
                 style = MaterialTheme.typography.bodySmall,
-                color = theme.destructive
+                color = theme.statusCritical
             )
         }
     }
@@ -440,7 +440,7 @@ private fun MediaLocationRow(usage: MediaLocationUsage) {
         },
         trailingSecondary = null,
         titleColor = theme.textPrimary,
-        trailingColor = if (usage.isAvailable) theme.textDim else theme.textMute
+        trailingColor = if (usage.isAvailable) theme.textSecondary else theme.textFaint
     )
 }
 
@@ -471,7 +471,7 @@ private fun MediaDetailRow(
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.bodySmall,
-                color = theme.textDim
+                color = theme.textSecondary
             )
         }
         Spacer(modifier = Modifier.width(Dimens.spacingMd))
@@ -485,7 +485,7 @@ private fun MediaDetailRow(
                 Text(
                     text = trailingSecondary,
                     style = MaterialTheme.typography.bodySmall,
-                    color = theme.textMute
+                    color = theme.textFaint
                 )
             }
         }

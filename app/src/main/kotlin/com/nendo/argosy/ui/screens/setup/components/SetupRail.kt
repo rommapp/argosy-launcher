@@ -70,8 +70,8 @@ private fun RowScope.RailBar(state: SetupSegmentState, height: Dp) {
     val theme = LocalArgosyTheme.current
     val reduced = reducedMotion()
     val target = when (state) {
-        SetupSegmentState.DONE -> theme.focusAccent.copy(alpha = ComponentDefaults.Setup.railDoneAlpha)
-        SetupSegmentState.CURRENT -> theme.focusAccent
+        SetupSegmentState.DONE -> theme.accent.copy(alpha = ComponentDefaults.Setup.railDoneAlpha)
+        SetupSegmentState.CURRENT -> theme.accent
         SetupSegmentState.UPCOMING -> theme.hairlineHigh
     }
     val color: Color by animateColorAsState(
@@ -79,7 +79,7 @@ private fun RowScope.RailBar(state: SetupSegmentState, height: Dp) {
         animationSpec = if (reduced) snap() else tween(Motion.durationSlide, easing = Motion.argosyEase),
         label = "setup-rail-segment",
     )
-    val shape = RoundedCornerShape(Dimens.radiusSm)
+    val shape = RoundedCornerShape(Dimens.radiusSmall)
     Box(
         modifier = Modifier
             .weight(1f)

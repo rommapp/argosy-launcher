@@ -29,7 +29,7 @@ fun RunPlayTimeChip(playedMs: Long, modifier: Modifier = Modifier) {
     val text = runPlayTimeText(playedMs)
     Row(
         modifier = modifier
-            .clip(RoundedCornerShape(Dimens.radiusSm))
+            .clip(RoundedCornerShape(Dimens.radiusSmall))
             .background(theme.surfaceBase.copy(alpha = PLAY_TIME_SCRIM_ALPHA))
             .padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingXs),
         verticalAlignment = Alignment.CenterVertically,

@@ -224,7 +224,7 @@ private fun SearchBar(
     isFocused: Boolean,
     onClick: () -> Unit
 ) {
-    val shape = RoundedCornerShape(Dimens.radiusLg)
+    val shape = RoundedCornerShape(Dimens.radiusContainer)
     val backgroundColor = if (isFocused) {
         MaterialTheme.colorScheme.primaryContainer
     } else {

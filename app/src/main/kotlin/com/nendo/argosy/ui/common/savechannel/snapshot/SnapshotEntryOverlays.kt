@@ -146,7 +146,7 @@ private fun SnapshotDeleteOverlay(confirm: SnapshotConfirmUi.Delete, actions: Sn
         Text(
             text = stringResource(R.string.save_channels_delete_confirm_body, confirm.pinnedCount, confirm.olderSaveCount),
             style = MaterialTheme.typography.bodyMedium,
-            color = theme.textDim
+            color = theme.textSecondary
         )
         Spacer(modifier = Modifier.height(Dimens.spacingMd))
         HoldToConfirmButton(

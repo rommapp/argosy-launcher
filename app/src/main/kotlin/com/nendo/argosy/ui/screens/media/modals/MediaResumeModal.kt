@@ -166,7 +166,7 @@ fun MediaResumeModalContent(
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
-                    color = theme.textMute
+                    color = theme.textFaint
                 )
             }
             Spacer(Modifier.height(Dimens.spacingLg))
@@ -204,9 +204,9 @@ private fun ResumeOptionRow(
     val shape = RoundedCornerShape(Dimens.radiusControl)
     val background by animateColorAsState(
         targetValue = if (focused) {
-            theme.focusAccent.copy(alpha = 0.2f).compositeOver(theme.surfaceElevated)
+            theme.accent.copy(alpha = 0.2f).compositeOver(theme.surfaceOverlay)
         } else {
-            theme.surfaceElevated
+            theme.surfaceOverlay
         },
         animationSpec = Motion.focusColorSpec,
         label = "resume-option-bg"
@@ -224,7 +224,7 @@ private fun ResumeOptionRow(
             .background(background)
             .border(
                 width = Dimens.borderThin,
-                color = if (focused) theme.focusAccent else theme.hairlineLow,
+                color = if (focused) theme.accent else theme.hairlineLow,
                 shape = shape
             )
             .clickableNoFocus(onClick = onClick)
@@ -243,7 +243,7 @@ private fun ResumeOptionRow(
             Text(
                 text = supporting,
                 style = MaterialTheme.typography.bodySmall,
-                color = theme.textDim,
+                color = theme.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )

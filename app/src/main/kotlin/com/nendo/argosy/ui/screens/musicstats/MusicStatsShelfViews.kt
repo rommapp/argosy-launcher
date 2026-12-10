@@ -85,7 +85,7 @@ fun MusicStatsMonthHeader(
                     pluralStringResource(R.plurals.music_stats_count_days, totals.activeDays, totals.activeDays)
                 ).joinToString(separator),
                 style = MaterialTheme.typography.bodyMedium,
-                color = theme.textDim,
+                color = theme.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -171,14 +171,14 @@ private fun ShelfHeading(shelf: MusicStatsShelf, yearMonth: Int, isFocused: Bool
                 Text(
                     text = stringResource(kicker),
                     style = MaterialTheme.typography.labelMedium,
-                    color = theme.textMute,
+                    color = theme.textFaint,
                     maxLines = 1
                 )
             }
             Text(
                 text = musicStatsShelfTitle(shelf.title, yearMonth),
                 style = MaterialTheme.typography.titleMedium,
-                color = if (isFocused) theme.textPrimary else theme.textDim,
+                color = if (isFocused) theme.textPrimary else theme.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -187,7 +187,7 @@ private fun ShelfHeading(shelf: MusicStatsShelf, yearMonth: Int, isFocused: Bool
             Text(
                 text = musicStatsListened(shelf.listenedMs),
                 style = MaterialTheme.typography.labelLarge,
-                color = theme.textDim,
+                color = theme.textSecondary,
                 maxLines = 1,
                 modifier = Modifier.padding(start = Dimens.spacingSm)
             )
@@ -207,7 +207,7 @@ private fun GameCover(coverPath: String) {
                 ComponentDefaults.MusicStats.gameCoverWidthDp.dp,
                 ComponentDefaults.MusicStats.gameCoverHeightDp.dp
             )
-            .clip(RoundedCornerShape(Dimens.radiusSm))
+            .clip(RoundedCornerShape(Dimens.radiusSmall))
             .background(LocalArgosyTheme.current.surfaceRaised)
     )
 }
@@ -222,7 +222,7 @@ private fun CoverTile(
     onTap: () -> Unit,
     onLongPress: () -> Unit
 ) {
-    val shape = RoundedCornerShape(Dimens.radiusSm)
+    val shape = RoundedCornerShape(Dimens.radiusSmall)
     Column(
         modifier = Modifier
             .width(size)
@@ -265,7 +265,7 @@ private fun ArtistTile(
         Icon(
             imageVector = Icons.Filled.Person,
             contentDescription = null,
-            tint = theme.textMute,
+            tint = theme.textFaint,
             modifier = Modifier.size(Dimens.iconMd)
         )
         TileText(title = name, subtitle = musicStatsListened(listenedMs), isFocused = isFocused)
@@ -281,7 +281,7 @@ private fun TileArt(art: MusicArt?, fallback: ImageVector, modifier: Modifier) {
             Icon(
                 imageVector = fallback,
                 contentDescription = null,
-                tint = theme.textMute,
+                tint = theme.textFaint,
                 modifier = Modifier.size(Dimens.iconLg)
             )
         } else {
@@ -302,7 +302,7 @@ private fun TileText(title: String, subtitle: String?, isFocused: Boolean) {
         Text(
             text = title,
             style = MaterialTheme.typography.bodyMedium,
-            color = if (isFocused) theme.textPrimary else theme.textDim,
+            color = if (isFocused) theme.textPrimary else theme.textSecondary,
             maxLines = ComponentDefaults.MusicStats.tileTitleMaxLines,
             overflow = TextOverflow.Ellipsis
         )
@@ -310,7 +310,7 @@ private fun TileText(title: String, subtitle: String?, isFocused: Boolean) {
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.bodySmall,
-                color = theme.textMute,
+                color = theme.textFaint,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )

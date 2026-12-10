@@ -68,7 +68,7 @@ fun MediaTileSetupModal(
             messageRes != null -> Text(
                 text = stringResource(messageRes),
                 style = MaterialTheme.typography.bodyMedium,
-                color = theme.textDim,
+                color = theme.textSecondary,
                 modifier = Modifier.padding(Dimens.spacingMd)
             )
             setup.step == MediaTileStep.MODE -> ModeList(setup, listState, onSelect)
@@ -190,8 +190,8 @@ private fun SetupRow(
         Box(
             modifier = Modifier
                 .size(Dimens.iconSm)
-                .clip(RoundedCornerShape(Dimens.radiusSm))
-                .background(if (isSelected) theme.focusAccent else Color.Transparent),
+                .clip(RoundedCornerShape(Dimens.radiusSmall))
+                .background(if (isSelected) theme.accent else Color.Transparent),
             contentAlignment = Alignment.Center
         ) {
             if (isSelected) {
@@ -215,7 +215,7 @@ private fun SetupRow(
                 Text(
                     text = supporting,
                     style = MaterialTheme.typography.labelSmall,
-                    color = theme.textDim,
+                    color = theme.textSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -225,7 +225,7 @@ private fun SetupRow(
             Icon(
                 imageVector = Icons.Outlined.Download,
                 contentDescription = null,
-                tint = theme.textDim,
+                tint = theme.textSecondary,
                 modifier = Modifier.size(Dimens.iconSm)
             )
         }

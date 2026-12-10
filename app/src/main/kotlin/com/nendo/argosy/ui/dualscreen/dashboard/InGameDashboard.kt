@@ -69,7 +69,7 @@ import com.nendo.argosy.ui.dualscreen.COVER_ASPECT
 import com.nendo.argosy.ui.screens.gamedetail.GameDocument
 import com.nendo.argosy.ui.screens.gamedetail.components.DocumentReaderController
 import com.nendo.argosy.ui.screens.gamedetail.components.DocumentReaderPane
-import com.nendo.argosy.ui.theme.ALauncherColors
+import com.nendo.argosy.ui.theme.generated.ColorTokens
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.Motion
@@ -340,7 +340,7 @@ private fun DashboardRail(
                     icon = section.icon,
                     label = stringResource(section.labelRes),
                     trailing = railTrailing(section, content),
-                    trailingColor = if (section == DashboardSection.TROPHIES) ALauncherColors.TrophyAmber else null,
+                    trailingColor = if (section == DashboardSection.TROPHIES) ColorTokens.Domain.trophyAmber else null,
                     selected = section == selected,
                     wide = wide,
                     onTap = { onSelect(section) }
@@ -381,7 +381,7 @@ private fun DashboardRail(
             RailItem(
                 icon = Icons.AutoMirrored.Filled.ExitToApp,
                 label = stringResource(R.string.dual_dashboard_rail_quit),
-                tint = theme.destructive,
+                tint = theme.statusCritical,
                 selected = quitSelected,
                 wide = wide,
                 onTap = onQuit
@@ -425,7 +425,7 @@ private fun RailHeader(state: CompanionInGameState) {
             modifier = Modifier
                 .width(RAIL_COVER_WIDTH)
                 .aspectRatio(COVER_ASPECT)
-                .clip(RoundedCornerShape(Dimens.radiusSm))
+                .clip(RoundedCornerShape(Dimens.radiusSmall))
         )
         Column {
             Text(
@@ -439,7 +439,7 @@ private fun RailHeader(state: CompanionInGameState) {
             Text(
                 text = state.platformName,
                 style = MaterialTheme.typography.bodySmall,
-                color = theme.textDim,
+                color = theme.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -459,13 +459,13 @@ private fun RailItem(
     tint: Color? = null
 ) {
     val theme = LocalArgosyTheme.current
-    val color = tint ?: if (selected) theme.textPrimary else theme.textDim
-    val shape = RoundedCornerShape(Dimens.radiusLg)
+    val color = tint ?: if (selected) theme.textPrimary else theme.textSecondary
+    val shape = RoundedCornerShape(Dimens.radiusContainer)
     val base = Modifier
         .fillMaxWidth()
         .height(RAIL_ITEM_HEIGHT)
         .clip(shape)
-        .background(if (selected) (tint ?: theme.focusAccent).copy(alpha = SELECTED_ALPHA) else Color.Transparent)
+        .background(if (selected) (tint ?: theme.accent).copy(alpha = SELECTED_ALPHA) else Color.Transparent)
         .touchOnly(onTap)
     if (wide) {
         Row(
@@ -487,7 +487,7 @@ private fun RailItem(
                 Text(
                     text = it,
                     style = MaterialTheme.typography.labelMedium,
-                    color = trailingColor ?: theme.textDim
+                    color = trailingColor ?: theme.textSecondary
                 )
             }
         }

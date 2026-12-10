@@ -130,7 +130,7 @@ fun ButtonCheckLastPress(lastPress: InputButton?, testing: Boolean, modifier: Mo
             Text(
                 text = stringResource(R.string.setup_check_status_idle),
                 style = MaterialTheme.typography.bodyMedium,
-                color = theme.textDim,
+                color = theme.textSecondary,
                 modifier = modifier,
             )
         }
@@ -144,7 +144,7 @@ fun ButtonCheckLastPress(lastPress: InputButton?, testing: Boolean, modifier: Mo
         Text(
             text = stringResource(R.string.setup_check_status_last_label),
             style = MaterialTheme.typography.bodyMedium,
-            color = theme.textDim,
+            color = theme.textSecondary,
         )
         InputGlyph(button = lastPress, size = Dimens.iconMd, tint = theme.textPrimary)
         lastPress.checkActionRes(swapMode)?.let { action ->

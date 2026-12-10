@@ -12,22 +12,22 @@ object ColorTokens {
     object Scheme {
         object Dark {
             val primary = Color(0xFF40C6D6)
-            val secondary = Color(0xFF26A69A)
-            val surface = Color(0xFF13141A)
-            val surfaceVariant = Color(0xFF1C1E26)
-            val surfaceElevated = Color(0xFF262834)
-            val background = Color(0xFF050507)
+            val onAccent = Color(0xFF050507)
+            val base = Color(0xFF13141A)
+            val raised = Color(0xFF1C1E26)
+            val overlay = Color(0xFF262834)
+            val sunken = Color(0xFF050507)
             val onSurface = Color(0xFFE6E8EC)
             val outline = Color(0x1FFFFFFF)
             val outlineVariant = Color(0x0FFFFFFF)
         }
         object Light {
             val primary = Color(0xFF007C91)
-            val secondary = Color(0xFF00766C)
-            val surface = Color(0xFFF3F4F8)
-            val surfaceVariant = Color(0xFFE9EBF0)
-            val surfaceElevated = Color(0xFFDEE1E9)
-            val background = Color(0xFFFBFBFD)
+            val onAccent = Color(0xFFFFFFFF)
+            val base = Color(0xFFF3F4F8)
+            val raised = Color(0xFFE9EBF0)
+            val overlay = Color(0xFFDEE1E9)
+            val sunken = Color(0xFFE4E6ED)
             val onSurface = Color(0xFF1C1B1F)
             val outline = Color(0x1F000000)
             val outlineVariant = Color(0x0F000000)
@@ -42,17 +42,33 @@ object ColorTokens {
         }
     }
 
+    object Text {
+        const val primaryAlpha = 1f
+        const val secondaryAlpha = 0.85f
+        const val faintAlpha = 0.7f
+        const val disabledAlpha = 0.4f
+    }
+
+    object Status {
+        object Dark {
+            val good = Color(0xFF66BB6A)
+            val warning = Color(0xFFFF7043)
+            val critical = Color(0xFFF27569)
+            val info = Color(0xFF5C6BC0)
+        }
+        object Light {
+            val good = Color(0xFF388E3C)
+            val warning = Color(0xFFC63F17)
+            val critical = Color(0xFFE53935)
+            val info = Color(0xFF26418F)
+        }
+    }
+
     object Semantic {
         object Dark {
-            val success = Color(0xFF66BB6A)
-            val warning = Color(0xFFFF7043)
-            val info = Color(0xFF5C6BC0)
             val progress = Color(0xFF3FD9A8)
         }
         object Light {
-            val success = Color(0xFF388E3C)
-            val warning = Color(0xFFC63F17)
-            val info = Color(0xFF26418F)
             val progress = Color(0xFF189C76)
         }
     }
@@ -70,6 +86,7 @@ object ColorTokens {
             val dark = Color(0xBF050507)
             val light = Color(0xBFFBFBFD)
         }
+        val legacyAccent = Color(0xFF5C6BC0)
         val ratingStar = Color(0xFFFFD700)
         val difficulty = Color(0xFFE53935)
         val trophyAmber = Color(0xFFFFB300)

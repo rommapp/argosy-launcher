@@ -247,14 +247,14 @@ private fun PinRow(
         }
     }
 
-    val focusAccent = LocalArgosyTheme.current.focusAccent
+    val focusAccent = LocalArgosyTheme.current.accent
     val focusedContentColor = LocalArgosyTheme.current.focusLabel
 
     Row(
         modifier = modifier
             .fillMaxWidth()
             .graphicsLayer { this.alpha = alpha }
-            .clip(RoundedCornerShape(Dimens.radiusMd))
+            .clip(RoundedCornerShape(Dimens.radiusControl))
             .background(
                 if (isFocused) focusAccent.copy(alpha = 0.15f).compositeOver(MaterialTheme.colorScheme.surface)
                 else MaterialTheme.colorScheme.surfaceVariant

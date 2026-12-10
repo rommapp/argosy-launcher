@@ -40,12 +40,12 @@ fun ScreenNumberChip(number: Int, modifier: Modifier = Modifier) {
 fun ScreenNumberBadge(number: Int, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(Dimens.radiusPanel))
+            .clip(RoundedCornerShape(Dimens.radiusContainer))
             .background(ColorTokens.Domain.ScreenIndicator.fill)
             .border(
                 width = Dimens.borderMedium,
                 color = ColorTokens.Domain.ScreenIndicator.border,
-                shape = RoundedCornerShape(Dimens.radiusPanel)
+                shape = RoundedCornerShape(Dimens.radiusContainer)
             )
             .padding(horizontal = Dimens.spacingLg, vertical = Dimens.spacingSm),
         contentAlignment = Alignment.Center

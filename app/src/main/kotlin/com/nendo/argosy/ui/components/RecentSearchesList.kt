@@ -81,8 +81,8 @@ private fun RecentSearchRow(
     isFocused: Boolean,
     onRecentSearchSelect: (String) -> Unit
 ) {
-    val shape = RoundedCornerShape(Dimens.radiusMd)
-    val focusAccent = LocalArgosyTheme.current.focusAccent
+    val shape = RoundedCornerShape(Dimens.radiusControl)
+    val focusAccent = LocalArgosyTheme.current.accent
     val borderModifier = if (isFocused) {
         Modifier.border(Dimens.borderMedium, MaterialTheme.colorScheme.primary, shape)
     } else {

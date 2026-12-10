@@ -380,7 +380,7 @@ private fun NotLinkedContent(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusMd))
+            .clip(RoundedCornerShape(Dimens.radiusControl))
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
             .padding(Dimens.spacingLg),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -444,7 +444,7 @@ private fun AwaitingAuthContent(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusMd))
+            .clip(RoundedCornerShape(Dimens.radiusControl))
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
             .padding(Dimens.spacingLg),
         verticalAlignment = Alignment.CenterVertically
@@ -517,7 +517,7 @@ private fun ErrorContent(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusMd))
+            .clip(RoundedCornerShape(Dimens.radiusControl))
             .background(MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.3f))
             .padding(Dimens.spacingLg),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -629,7 +629,7 @@ private fun AccountInfoCard(
     isFocused: Boolean
 ) {
     val backgroundColor = if (isFocused) {
-        LocalArgosyTheme.current.focusAccent.copy(alpha = 0.15f)
+        LocalArgosyTheme.current.accent.copy(alpha = 0.15f)
             .compositeOver(MaterialTheme.colorScheme.surface)
     } else {
         MaterialTheme.colorScheme.surface

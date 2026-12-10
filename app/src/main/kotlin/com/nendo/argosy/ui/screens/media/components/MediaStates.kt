@@ -49,7 +49,7 @@ fun MediaMessageState(
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = theme.textMute,
+            tint = theme.textFaint,
             modifier = Modifier.size(Dimens.iconXl)
         )
         Text(
@@ -63,7 +63,7 @@ fun MediaMessageState(
             Text(
                 text = message,
                 style = MaterialTheme.typography.bodyMedium,
-                color = theme.textDim,
+                color = theme.textSecondary,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(top = Dimens.spacingSm)
             )
@@ -114,7 +114,7 @@ fun MediaLibrarySkeleton(modifier: Modifier = Modifier) {
                 modifier = Modifier
                     .width(Dimens.mediaPosterWidth)
                     .height(Dimens.mediaPosterHeight)
-                    .clip(RoundedCornerShape(Dimens.radiusMd))
+                    .clip(RoundedCornerShape(Dimens.radiusControl))
                     .background(theme.surfaceRaised)
             )
         }
@@ -132,7 +132,7 @@ fun MediaDetailSkeleton(modifier: Modifier = Modifier) {
             modifier = Modifier
                 .width(Dimens.mediaPosterWidth)
                 .height(Dimens.mediaPosterHeight)
-                .clip(RoundedCornerShape(Dimens.radiusMd))
+                .clip(RoundedCornerShape(Dimens.radiusControl))
                 .background(theme.surfaceRaised)
         )
         Column(verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {
@@ -141,7 +141,7 @@ fun MediaDetailSkeleton(modifier: Modifier = Modifier) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(Dimens.menuRowHeight)
-                        .clip(RoundedCornerShape(Dimens.radiusSm))
+                        .clip(RoundedCornerShape(Dimens.radiusSmall))
                         .background(theme.surfaceRaised)
                 )
             }

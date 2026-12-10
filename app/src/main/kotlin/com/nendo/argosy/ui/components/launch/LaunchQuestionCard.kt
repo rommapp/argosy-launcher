@@ -32,7 +32,6 @@ import com.nendo.argosy.ui.primitives.GlassPanel
 import com.nendo.argosy.ui.primitives.RowButton
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import com.nendo.argosy.ui.theme.reducedMotion
 
 data class LaunchQuestionChoice(
@@ -116,7 +115,7 @@ private fun QuestionHeader(title: String, message: String, note: String?) {
         Icon(
             imageVector = Icons.Default.Warning,
             contentDescription = null,
-            tint = LocalLauncherTheme.current.semanticColors.warning,
+            tint = LocalArgosyTheme.current.statusWarning,
             modifier = Modifier.size(Dimens.iconMd)
         )
         Spacer(Modifier.width(Dimens.spacingSm))
@@ -131,14 +130,14 @@ private fun QuestionHeader(title: String, message: String, note: String?) {
     Text(
         text = message,
         style = MaterialTheme.typography.bodyMedium,
-        color = theme.textDim
+        color = theme.textSecondary
     )
     if (note != null) {
         Spacer(Modifier.height(Dimens.spacingXs))
         Text(
             text = note,
             style = MaterialTheme.typography.bodySmall,
-            color = theme.textMute
+            color = theme.textFaint
         )
     }
 }
@@ -161,7 +160,7 @@ private fun QuestionChoiceRow(
             Text(
                 text = description,
                 style = MaterialTheme.typography.bodySmall,
-                color = theme.textDim
+                color = theme.textSecondary
             )
         }
     }

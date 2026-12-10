@@ -140,7 +140,6 @@ import com.nendo.argosy.ui.input.ModalPresenceEffect
 import com.nendo.argosy.ui.navigation.Screen
 import com.nendo.argosy.ui.navigation.navTransitionOrigin
 import com.nendo.argosy.ui.theme.LocalBoxArtStyle
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import com.nendo.argosy.ui.theme.generated.ColorTokens
 import com.nendo.argosy.ui.components.GameCard
 import com.nendo.argosy.ui.components.SourceBadge
@@ -1405,7 +1404,7 @@ internal fun FilterMenuOverlay(
     }
 
     ModalPresenceEffect()
-    val isDarkTheme = LocalLauncherTheme.current.isDarkTheme
+    val isDarkTheme = LocalArgosyTheme.current.isDark
     val overlayColor = if (isDarkTheme) Color.Black.copy(alpha = 0.7f) else Color.White.copy(alpha = 0.5f)
 
     Scrim(
@@ -1418,7 +1417,7 @@ internal fun FilterMenuOverlay(
         Column(
             modifier = Modifier
                 .width(Dimens.modalWidthLg + 80.dp)
-                .clip(RoundedCornerShape(Dimens.radiusLg))
+                .clip(RoundedCornerShape(Dimens.radiusContainer))
                 .background(MaterialTheme.colorScheme.surface)
                 .clickableNoFocus(enabled = false) {}
                 .padding(Dimens.spacingLg),
@@ -1460,21 +1459,21 @@ internal fun FilterMenuOverlay(
 
                     Box(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(Dimens.radiusMd))
+                            .clip(RoundedCornerShape(Dimens.radiusControl))
                             .clickableNoFocus { onCategorySelect(category) }
                             .then(
                                 if (hasActiveFilters && !isCurrent) {
                                     Modifier.border(
                                         width = Dimens.borderMedium,
                                         color = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
-                                        shape = RoundedCornerShape(Dimens.radiusMd)
+                                        shape = RoundedCornerShape(Dimens.radiusControl)
                                     )
                                 } else Modifier
                             )
                             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
                             .currentTabUnderline(
                                 visible = isCurrent,
-                                color = LocalArgosyTheme.current.focusAccent,
+                                color = LocalArgosyTheme.current.accent,
                                 thickness = Dimens.borderThick,
                                 inset = Dimens.spacingMd
                             )
@@ -1521,9 +1520,9 @@ internal fun FilterMenuOverlay(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(Dimens.radiusSm))
+                                .clip(RoundedCornerShape(Dimens.radiusSmall))
                                 .then(
-                                    if (isFocused) Modifier.background(LocalArgosyTheme.current.focusAccent.copy(alpha = 0.15f))
+                                    if (isFocused) Modifier.background(LocalArgosyTheme.current.accent.copy(alpha = 0.15f))
                                     else Modifier
                                 )
                                 .clickableNoFocus { onOptionSelect(stopIndex) }
@@ -1603,12 +1602,12 @@ private fun FilterSearchField(
     onFieldFocused: () -> Unit,
     onTap: () -> Unit
 ) {
-    val focusAccent = LocalArgosyTheme.current.focusAccent
+    val focusAccent = LocalArgosyTheme.current.accent
     ControllerKeyboardTapTarget(onTap = onTap, modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(Dimens.radiusMd))
+                .clip(RoundedCornerShape(Dimens.radiusControl))
                 .background(
                     if (isFocused) focusAccent.copy(alpha = 0.15f)
                         .compositeOver(MaterialTheme.colorScheme.surfaceVariant)
@@ -1666,11 +1665,11 @@ private fun FilterOptionItem(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusMd))
+            .clip(RoundedCornerShape(Dimens.radiusControl))
             .clickableNoFocus(onClick = onClick)
             .background(
                 if (isFocused) {
-                    LocalArgosyTheme.current.focusAccent.copy(alpha = 0.15f)
+                    LocalArgosyTheme.current.accent.copy(alpha = 0.15f)
                         .compositeOver(MaterialTheme.colorScheme.surface)
                 } else {
                     MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)

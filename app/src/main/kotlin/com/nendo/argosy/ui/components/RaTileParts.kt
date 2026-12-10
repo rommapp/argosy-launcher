@@ -273,7 +273,7 @@ internal fun RaTally(content: RaTileContent, labels: RaTileLabels, numberStyle: 
         Text(
             text = pluralStringResource(labels.unlocks, content.unlocks, content.unlocks),
             style = MaterialTheme.typography.bodySmall,
-            color = theme.textDim,
+            color = theme.textSecondary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
@@ -287,7 +287,7 @@ internal fun RaTotal(value: Int, @StringRes caption: Int, color: Color) {
         Text(
             text = stringResource(caption),
             style = MaterialTheme.typography.bodySmall,
-            color = LocalArgosyTheme.current.textDim,
+            color = LocalArgosyTheme.current.textSecondary,
             maxLines = 1
         )
     }
@@ -311,7 +311,7 @@ internal fun RaCount(
         Text(
             text = stringResource(labels.ofTotal, content.total),
             style = MaterialTheme.typography.bodyMedium,
-            color = LocalArgosyTheme.current.textDim,
+            color = LocalArgosyTheme.current.textSecondary,
             maxLines = 1,
             modifier = Modifier.alignByBaseline()
         )
@@ -392,7 +392,7 @@ internal fun RaEntryDescription(
             Text(
                 text = description,
                 style = MaterialTheme.typography.bodyMedium,
-                color = theme.textDim,
+                color = theme.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -401,7 +401,7 @@ internal fun RaEntryDescription(
             Text(
                 text = unlock.gameTitle,
                 style = MaterialTheme.typography.bodySmall,
-                color = theme.textDim,
+                color = theme.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -411,10 +411,10 @@ internal fun RaEntryDescription(
 
 @Composable
 internal fun RaDashedSlot(side: Dp) {
-    val color = LocalArgosyTheme.current.textDim
+    val color = LocalArgosyTheme.current.textSecondary
     val stroke = Dimens.borderMedium
     val dash = Dimens.spacingXs
-    val radius = Dimens.radiusSm
+    val radius = Dimens.radiusSmall
     Box(
         modifier = Modifier
             .size(side)
@@ -511,7 +511,7 @@ internal fun RaNothingEarned(content: RaTileContent, labels: RaTileLabels) {
         Text(
             text = stringResource(labels.empty),
             style = MaterialTheme.typography.bodyMedium,
-            color = theme.textDim,
+            color = theme.textSecondary,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis
         )

@@ -428,20 +428,20 @@ private fun BuildingLibraryInfo(
                 else -> stringResource(R.string.building_library_getting_ready)
             },
             style = MaterialTheme.typography.titleMedium,
-            color = theme.textDim
+            color = theme.textSecondary
         )
         Spacer(Modifier.height(Dimens.spacingLg))
         val fraction = state.gamesFraction
         if (fraction != null || state.phase == BuildingLibraryPhase.DONE) {
             LinearProgressIndicator(
                 progress = { if (state.phase == BuildingLibraryPhase.DONE) 1f else fraction ?: 0f },
-                color = theme.focusAccent,
+                color = theme.accent,
                 trackColor = theme.hairlineLow,
                 modifier = Modifier.fillMaxWidth()
             )
         } else {
             LinearProgressIndicator(
-                color = theme.focusAccent,
+                color = theme.accent,
                 trackColor = theme.hairlineLow,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -462,7 +462,7 @@ private fun BuildingLibraryInfo(
                     R.plurals.building_library_platforms, state.platformsTotal, state.platformsDone, state.platformsTotal
                 ),
                 style = MaterialTheme.typography.bodyMedium,
-                color = theme.textMute
+                color = theme.textFaint
             )
         }
         if (state.phase != BuildingLibraryPhase.DONE) {
@@ -660,7 +660,7 @@ private fun WallTile(loaded: LoadedWallTile, animate: Boolean) {
                 scaleX = startScale + (1f - startScale) * p
                 scaleY = startScale + (1f - startScale) * p
             }
-            .clip(RoundedCornerShape(Dimens.radiusSm))
+            .clip(RoundedCornerShape(Dimens.radiusSmall))
     )
 }
 

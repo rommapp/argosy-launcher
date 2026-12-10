@@ -191,9 +191,9 @@ private fun ListeningRow() {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusMd))
+            .clip(RoundedCornerShape(Dimens.radiusControl))
             .background(MaterialTheme.colorScheme.surfaceVariant)
-            .border(Dimens.borderThin, theme.focusAccent, RoundedCornerShape(Dimens.radiusMd))
+            .border(Dimens.borderThin, theme.accent, RoundedCornerShape(Dimens.radiusControl))
             .padding(Dimens.spacingLg),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
@@ -239,14 +239,14 @@ private fun ModalListRow(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = Dimens.settingsItemMinHeight)
-            .clip(RoundedCornerShape(Dimens.radiusMd))
+            .clip(RoundedCornerShape(Dimens.radiusControl))
             .background(
-                if (isFocused) theme.focusAccent.copy(alpha = 0.15f) else Color.Transparent
+                if (isFocused) theme.accent.copy(alpha = 0.15f) else Color.Transparent
             )
             .border(
                 Dimens.borderThin,
-                if (isFocused) theme.focusAccent else MaterialTheme.colorScheme.outlineVariant,
-                RoundedCornerShape(Dimens.radiusMd)
+                if (isFocused) theme.accent else MaterialTheme.colorScheme.outlineVariant,
+                RoundedCornerShape(Dimens.radiusControl)
             )
             .clickableNoFocus(onClick = onClick)
             .padding(Dimens.spacingMd),

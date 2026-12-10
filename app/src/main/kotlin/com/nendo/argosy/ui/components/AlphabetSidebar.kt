@@ -94,7 +94,7 @@ fun AlphabetSidebar(
                         .argosyFocusIndicators(
                             focused = letter == focusedLetter,
                             indicators = FocusIndicators.Pill,
-                            shape = RoundedCornerShape(Dimens.radiusSm)
+                            shape = RoundedCornerShape(Dimens.radiusSmall)
                         )
                         .graphicsLayer { scaleX = scale; scaleY = scale }
                         .touchOnly { onLetterClick(letter) }

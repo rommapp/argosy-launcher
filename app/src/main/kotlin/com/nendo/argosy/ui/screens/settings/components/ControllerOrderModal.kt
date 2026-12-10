@@ -110,7 +110,7 @@ fun ControllerOrderModal(
         Text(
             text = stringResource(R.string.settings_controller_order_title),
             style = MaterialTheme.typography.titleMedium,
-            color = LocalArgosyTheme.current.textDim,
+            color = LocalArgosyTheme.current.textSecondary,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(Dimens.spacingLg)
@@ -180,7 +180,7 @@ private fun SeatCard(
     modifier: Modifier = Modifier
 ) {
     val theme = LocalArgosyTheme.current
-    val shape = RoundedCornerShape(Dimens.radiusLg)
+    val shape = RoundedCornerShape(Dimens.radiusContainer)
     val ink = MaterialTheme.colorScheme.onSurface
     val base = modifier.clip(shape)
     val card = if (holder != null) {
@@ -222,21 +222,21 @@ private fun SeatCard(
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Center
             )
-            PadBattery(device = device, tint = theme.textDim)
+            PadBattery(device = device, tint = theme.textSecondary)
         }
     }
 }
 
 @Composable
 private fun PlayerDots(port: Int) {
-    val accent = LocalArgosyTheme.current.focusAccent
+    val accent = LocalArgosyTheme.current.accent
     val unlit = MaterialTheme.colorScheme.outlineVariant
     Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs)) {
         repeat(PLAYER_DOT_COUNT) { index ->
             Box(
                 modifier = Modifier
                     .size(Dimens.spacingSm)
-                    .background(if (index == port) accent else unlit, RoundedCornerShape(Dimens.radiusSm))
+                    .background(if (index == port) accent else unlit, RoundedCornerShape(Dimens.radiusSmall))
             )
         }
     }
@@ -252,14 +252,14 @@ private fun PadBattery(device: InputDevice?, tint: Color) {
     }
     val battery = reading
     if (battery == null) {
-        Spacer(modifier = Modifier.size(width = Dimens.iconMd, height = Dimens.radiusLg))
+        Spacer(modifier = Modifier.size(width = Dimens.iconMd, height = Dimens.radiusContainer))
         return
     }
     BatteryIcon(
         level = battery.level,
         isCharging = battery.isCharging,
         color = tint,
-        modifier = Modifier.size(width = Dimens.iconMd, height = Dimens.radiusLg)
+        modifier = Modifier.size(width = Dimens.iconMd, height = Dimens.radiusContainer)
     )
 }
 

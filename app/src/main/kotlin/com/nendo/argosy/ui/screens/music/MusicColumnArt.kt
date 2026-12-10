@@ -269,7 +269,7 @@ private const val FLIP_ENTER_SCALE = 0.94f
 @Composable
 internal fun MusicSleeve(art: MusicArt?, title: String?, dim: Float, modifier: Modifier = Modifier) {
     val theme = LocalArgosyTheme.current
-    val shape = RoundedCornerShape(Dimens.radiusSm)
+    val shape = RoundedCornerShape(Dimens.radiusSmall)
     Box(
         modifier
             .clip(shape)
@@ -335,7 +335,7 @@ private fun StackChip(text: String, modifier: Modifier = Modifier) {
     Box(
         modifier
             .clip(RoundedCornerShape(Dimens.radiusPill))
-            .background(theme.surfaceElevated)
+            .background(theme.surfaceOverlay)
             .padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingXs)
     ) {
         Text(

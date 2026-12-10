@@ -190,10 +190,10 @@ private fun FunctionKeyView(
     geometry: KeyGeometry
 ) {
     val theme = LocalArgosyTheme.current
-    val iconTint = if (focused) theme.accentInk else theme.textDim
+    val iconTint = if (focused) theme.accentInk else theme.textSecondary
     val shiftActive = function == FunctionKey.SHIFT && state.shift != ShiftState.OFF
     KeySurface(
-        fill = theme.surfaceElevated,
+        fill = theme.surfaceOverlay,
         focused = focused,
         enabled = state.enabled,
         onTap = onTap,
@@ -226,7 +226,7 @@ private fun FunctionKeyView(
                 tint = iconTint,
                 modifier = Modifier.size(Dimens.iconSm)
             )
-            FunctionKey.SPACE -> FunctionLabel(state.languageLabel, theme.textDim)
+            FunctionKey.SPACE -> FunctionLabel(state.languageLabel, theme.textSecondary)
             FunctionKey.SYMBOLS -> FunctionLabel(stringResource(R.string.ui_keyboard_label_symbols), theme.textPrimary)
             FunctionKey.LETTERS -> FunctionLabel(stringResource(R.string.ui_keyboard_label_letters), theme.textPrimary)
             FunctionKey.ENTER -> Unit
@@ -249,7 +249,7 @@ private fun EnterKey(
     val labelColor = actionButtonLabelColor(focused = focused, primary = true, enabled = state.canSubmit)
     val label = state.submitLabel.ifBlank { stringResource(R.string.ui_keyboard_key_enter_default) }
     KeySurface(
-        fill = theme.focusAccent.copy(alpha = fillAlpha),
+        fill = theme.accent.copy(alpha = fillAlpha),
         focused = focused,
         focusTint = theme.textPrimary,
         enabled = state.enabled,
@@ -299,7 +299,7 @@ internal fun KeySurface(
             .background(fill)
             .argosyFocusIndicators(
                 focused = focused,
-                indicators = FocusIndicators(fill = true, ring = true),
+                indicators = FocusIndicators.Button,
                 tint = focusTint,
                 shape = shape
             )
@@ -332,8 +332,8 @@ internal fun AccentStripView(
         modifier = Modifier
             .offset(x, anchor.y - stripHeight)
             .size(stripWidth, stripHeight)
-            .clip(RoundedCornerShape(Dimens.radiusPanel))
-            .background(theme.surfaceElevated)
+            .clip(RoundedCornerShape(Dimens.radiusContainer))
+            .background(theme.surfaceOverlay)
             .padding(gap),
         horizontalArrangement = Arrangement.spacedBy(gap)
     ) {

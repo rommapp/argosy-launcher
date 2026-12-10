@@ -146,7 +146,7 @@ private fun UpdatePromptContent(
             Text(
                 text = release.name,
                 style = MaterialTheme.typography.bodyMedium,
-                color = theme.textDim
+                color = theme.textSecondary
             )
         }
         Column(
@@ -163,7 +163,7 @@ private fun UpdatePromptContent(
                 Text(
                     text = stringResource(R.string.update_prompt_notes_empty),
                     style = MaterialTheme.typography.bodySmall,
-                    color = theme.textDim
+                    color = theme.textSecondary
                 )
             } else {
                 ReleaseNotesBody(body = release.notes)
@@ -178,7 +178,7 @@ private fun UpdatePromptContent(
             Text(
                 text = status,
                 style = MaterialTheme.typography.bodySmall,
-                color = if (state.failed) MaterialTheme.colorScheme.error else theme.textDim
+                color = if (state.failed) MaterialTheme.colorScheme.error else theme.textSecondary
             )
         }
         Row(

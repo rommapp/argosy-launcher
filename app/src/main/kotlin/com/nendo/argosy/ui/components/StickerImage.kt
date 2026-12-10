@@ -156,7 +156,7 @@ fun StickerImage(
     val tint = when (outline.color) {
         StickerOutlineColor.WHITE -> ColorTokens.Domain.StickerOutline.white
         StickerOutlineColor.BLACK -> ColorTokens.Domain.StickerOutline.black
-        StickerOutlineColor.ACCENT -> LocalArgosyTheme.current.focusAccent
+        StickerOutlineColor.ACCENT -> LocalArgosyTheme.current.accent
     }
     Box(modifier = modifier) {
         Canvas(modifier = Modifier.fillMaxSize()) {

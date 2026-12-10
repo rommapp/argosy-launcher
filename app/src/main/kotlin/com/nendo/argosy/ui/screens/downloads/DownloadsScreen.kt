@@ -78,7 +78,7 @@ import com.nendo.argosy.ui.common.rememberCoverAspectRatio
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalBoxArtStyle
 import com.nendo.argosy.ui.theme.Motion
-import com.nendo.argosy.ui.theme.generated.ColorTokens
+import com.nendo.argosy.ui.theme.progressColor
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.util.clickableNoFocus
 import com.nendo.argosy.util.formatBytes
@@ -167,7 +167,7 @@ fun DownloadsScreen(
                 top = Dimens.spacingLg,
                 bottom = withNavBarClearance(Dimens.footerHeight + Dimens.spacingLg)
             ),
-            verticalArrangement = Arrangement.spacedBy(Dimens.radiusLg)
+            verticalArrangement = Arrangement.spacedBy(Dimens.radiusContainer)
         ) {
             val activeGroups = uiState.activeGroups
             val queuedGroups = uiState.queuedGroups
@@ -457,12 +457,12 @@ private fun DownloadCard(
     val theme = LocalArgosyTheme.current
     val shape = RoundedCornerShape(Dimens.radiusControl)
     val borderColor by animateColorAsState(
-        targetValue = if (isFocused) theme.focusAccent else theme.hairlineLow,
+        targetValue = if (isFocused) theme.accent else theme.hairlineLow,
         animationSpec = Motion.focusColorSpec,
         label = "download-border"
     )
     val washColor by animateColorAsState(
-        targetValue = if (isFocused) theme.focusAccent.copy(alpha = 0.10f) else Color.Transparent,
+        targetValue = if (isFocused) theme.accent.copy(alpha = 0.10f) else Color.Transparent,
         animationSpec = Motion.focusColorSpec,
         label = "download-wash"
     )
@@ -526,7 +526,7 @@ private fun DownloadItemHeader(download: DownloadProgress) {
     Text(
         text = download.platformSlug.uppercase(),
         style = MaterialTheme.typography.bodySmall,
-        color = theme.textDim
+        color = theme.textSecondary
     )
 }
 
@@ -540,7 +540,7 @@ private fun DownloadItem(
     controls: (@Composable RowScope.() -> Unit)?
 ) {
     val theme = LocalArgosyTheme.current
-    val workingColor = if (theme.isDark) ColorTokens.Semantic.Dark.progress else ColorTokens.Semantic.Light.progress
+    val workingColor = theme.progressColor
     val isMoving = download.state == DownloadState.MOVING
     val isExtracting = download.state == DownloadState.EXTRACTING || isMoving
     val isActiveDownload = isInActiveList && !isExtracting && download.state != DownloadState.PAUSED &&
@@ -551,10 +551,10 @@ private fun DownloadItem(
         isMoving -> Icons.Filled.DriveFileMove to workingColor
         isExtracting -> Icons.Filled.FolderZip to workingColor
         isActiveDownload -> Icons.Default.Download to theme.accentInk
-        download.state == DownloadState.PAUSED -> Icons.Default.Pause to theme.textMute
-        download.state == DownloadState.WAITING_FOR_STORAGE -> Icons.Default.Warning to LocalArgosyTheme.current.destructive
-        download.state == DownloadState.FAILED -> Icons.Default.Error to LocalArgosyTheme.current.destructive
-        else -> Icons.Default.Schedule to theme.textMute
+        download.state == DownloadState.PAUSED -> Icons.Default.Pause to theme.textFaint
+        download.state == DownloadState.WAITING_FOR_STORAGE -> Icons.Default.Warning to LocalArgosyTheme.current.statusCritical
+        download.state == DownloadState.FAILED -> Icons.Default.Error to LocalArgosyTheme.current.statusCritical
+        else -> Icons.Default.Schedule to theme.textFaint
     }
 
     DownloadCard(
@@ -611,7 +611,7 @@ private fun DownloadItem(
                             Text(
                                 text = formatSpeed(download.bytesPerSecond),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = theme.textMute
+                                color = theme.textFaint
                             )
                         }
                     }
@@ -621,7 +621,7 @@ private fun DownloadItem(
                     Text(
                         text = byteText,
                         style = MaterialTheme.typography.bodySmall,
-                        color = theme.textMute
+                        color = theme.textFaint
                     )
                 }
                 download.state == DownloadState.WAITING_FOR_STORAGE -> Text(
@@ -634,7 +634,7 @@ private fun DownloadItem(
                         formatBytes(availableStorage)
                     ),
                     style = MaterialTheme.typography.bodySmall,
-                    color = LocalArgosyTheme.current.destructive,
+                    color = LocalArgosyTheme.current.statusCritical,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -642,14 +642,14 @@ private fun DownloadItem(
                     text = download.errorReason?.toNotificationText()?.resolve()
                         ?: stringResource(R.string.downloads_item_status_failed_fallback),
                     style = MaterialTheme.typography.bodySmall,
-                    color = LocalArgosyTheme.current.destructive,
+                    color = LocalArgosyTheme.current.statusCritical,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
                 else -> Text(
                     text = download.statusMessage ?: stringResource(R.string.downloads_item_status_queued_fallback),
                     style = MaterialTheme.typography.bodySmall,
-                    color = theme.textMute,
+                    color = theme.textFaint,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -675,8 +675,8 @@ private fun CompletedDownloadItem(
     val theme = LocalArgosyTheme.current
     val (icon, iconColor) = when (download.state) {
         DownloadState.COMPLETED -> Icons.Default.CheckCircle to theme.accentInk
-        DownloadState.FAILED -> Icons.Default.Error to LocalArgosyTheme.current.destructive
-        else -> Icons.Default.CheckCircle to theme.textMute
+        DownloadState.FAILED -> Icons.Default.Error to LocalArgosyTheme.current.statusCritical
+        else -> Icons.Default.CheckCircle to theme.textFaint
     }
 
     DownloadCard(
@@ -695,7 +695,7 @@ private fun CompletedDownloadItem(
                     text = download.errorReason?.toNotificationText()?.resolve()
                         ?: stringResource(R.string.downloads_completed_status_failed_fallback),
                     style = MaterialTheme.typography.bodySmall,
-                    color = LocalArgosyTheme.current.destructive,
+                    color = LocalArgosyTheme.current.statusCritical,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -725,17 +725,17 @@ private fun DownloadCover(download: DownloadProgress, modifier: Modifier) {
     } else {
         boxArtStyle.aspectRatio
     }
-    val thumbModifier = modifier.aspectRatio(aspectRatio).clip(RoundedCornerShape(Dimens.radiusPanel))
+    val thumbModifier = modifier.aspectRatio(aspectRatio).clip(RoundedCornerShape(Dimens.radiusContainer))
     if (download.coverPath != null) {
         AsyncImage(
             model = rememberFileImageModel(download.coverPath),
             contentDescription = download.gameTitle,
-            modifier = thumbModifier.background(theme.surfaceElevated),
+            modifier = thumbModifier.background(theme.surfaceOverlay),
             contentScale = ContentScale.Crop
         )
     } else {
         Box(
-            modifier = thumbModifier.background(theme.surfaceElevated),
+            modifier = thumbModifier.background(theme.surfaceOverlay),
             contentAlignment = Alignment.Center
         ) {
             Icon(

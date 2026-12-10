@@ -106,8 +106,8 @@ fun ShaderPickerModal(
             modifier = Modifier
                 .width(Dimens.modalWidthLg)
                 .heightIn(max = maxModalHeight)
-                .clip(RoundedCornerShape(Dimens.radiusPanel))
-                .surfaceMaterial(SurfaceRole.PANEL, RoundedCornerShape(Dimens.radiusPanel))
+                .clip(RoundedCornerShape(Dimens.radiusContainer))
+                .surfaceMaterial(SurfaceRole.PANEL, RoundedCornerShape(Dimens.radiusContainer))
                 .clickableNoFocus(enabled = false) {}
                 .padding(Dimens.spacingLg),
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
@@ -363,11 +363,11 @@ private fun PickerRowFrame(
     onClick: () -> Unit,
     content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit
 ) {
-    val bgColor = if (isFocused) LocalArgosyTheme.current.focusAccent.copy(alpha = 0.15f) else Color.Transparent
+    val bgColor = if (isFocused) LocalArgosyTheme.current.accent.copy(alpha = 0.15f) else Color.Transparent
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusSm))
+            .clip(RoundedCornerShape(Dimens.radiusSmall))
             .background(bgColor)
             .clickableNoFocus(onClick = onClick)
             .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm)

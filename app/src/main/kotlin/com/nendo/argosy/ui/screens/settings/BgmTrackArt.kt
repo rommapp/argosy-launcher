@@ -51,7 +51,7 @@ internal fun BgmTrackThumbnail(
     Box(
         modifier = modifier
             .size(size)
-            .clip(RoundedCornerShape(Dimens.radiusSm))
+            .clip(RoundedCornerShape(Dimens.radiusSmall))
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = contentAlpha))
     ) {
         when (art) {

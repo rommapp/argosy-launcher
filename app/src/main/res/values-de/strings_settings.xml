@@ -140,7 +140,6 @@
     <string name="settings_theme_mode_system">System</string>
 
     <string name="settings_theme_accent_color_title">Akzentfarbe</string>
-    <string name="settings_theme_secondary_color_title">Sekundärfarbe</string>
     <string name="settings_theme_accent_footer_title">Akzentfarbe für Footer</string>
     <string name="settings_theme_accent_footer_subtitle">Akzentfarbe als Footer-Hintergrund verwenden</string>
     <string name="settings_theme_tint_bleed_title">Oberflächentönung</string>

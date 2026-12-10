@@ -1,6 +1,5 @@
 package com.nendo.argosy.ui.screens.settings.delegates
 
-import androidx.core.graphics.ColorUtils
 import com.nendo.argosy.data.cache.GradientPreset
 import com.nendo.argosy.data.preferences.GripReserveMode
 import com.nendo.argosy.data.preferences.RecentNewGamesLimit
@@ -174,17 +173,6 @@ class DisplaySettingsDelegate @Inject constructor(
 
     fun resetToDefaultColor(scope: CoroutineScope) {
         setPrimaryColor(scope, null)
-    }
-
-    fun setSecondaryColor(scope: CoroutineScope, color: Int?) {
-        scope.launch {
-            preferencesRepository.setSecondaryColor(color)
-            _state.update { it.copy(secondaryColor = color) }
-        }
-    }
-
-    fun resetToDefaultSecondaryColor(scope: CoroutineScope) {
-        setSecondaryColor(scope, null)
     }
 
     fun setSurfaceTintBleed(scope: CoroutineScope, bleed: Int) {
@@ -388,27 +376,6 @@ class DisplaySettingsDelegate @Inject constructor(
     fun cycleFontScale(scope: CoroutineScope, slot: FontSlot) {
         val next = (fontScaleOf(slot) - 50 + 5).mod(105) + 50
         setFontScale(scope, slot, next)
-    }
-
-    fun adjustSecondaryHue(scope: CoroutineScope, delta: Float) {
-        val currentColor = _state.value.secondaryColor
-        val currentHue = if (currentColor != null) {
-            val hsl = FloatArray(3)
-            ColorUtils.colorToHSL(currentColor, hsl)
-            hsl[0]
-        } else {
-            val primaryColor = _state.value.primaryColor
-            if (primaryColor != null) {
-                val hsl = FloatArray(3)
-                ColorUtils.colorToHSL(primaryColor, hsl)
-                hsl[0]
-            } else {
-                180f
-            }
-        }
-        val newHue = (currentHue + delta).mod(360f)
-        val newColor = ColorUtils.HSLToColor(floatArrayOf(newHue, 0.7f, 0.5f))
-        setSecondaryColor(scope, newColor)
     }
 
     fun setGridDensity(scope: CoroutineScope, density: GridDensity) {

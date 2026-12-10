@@ -242,7 +242,7 @@ private fun ActivityContent(line: ActivityLine, progress: ColumnsGameProgress) {
 
 @Composable
 private fun ActivityStrip(shares: List<Float>, modifier: Modifier = Modifier) {
-    val fill = LocalArgosyTheme.current.focusAccent
+    val fill = LocalArgosyTheme.current.accent
     val track = MaterialTheme.colorScheme.onSurface.copy(alpha = ComponentDefaults.HomeColumns.activityTrackAlpha)
     val barWidth = ComponentDefaults.HomeColumns.activityBarWidthRatio
     Row(

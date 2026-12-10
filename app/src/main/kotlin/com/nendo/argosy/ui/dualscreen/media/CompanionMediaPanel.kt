@@ -165,7 +165,7 @@ private fun TitleBody(state: CompanionMediaState, bottomInset: Dp, onTitleTapped
                 Text(
                     text = synopsis,
                     style = MaterialTheme.typography.bodySmall,
-                    color = theme.textDim,
+                    color = theme.textSecondary,
                     modifier = Modifier.padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingXs)
                 )
             }
@@ -196,7 +196,7 @@ private fun SectionHeader(label: String) {
     Text(
         text = label,
         style = MaterialTheme.typography.labelLarge,
-        color = LocalArgosyTheme.current.textDim,
+        color = LocalArgosyTheme.current.textSecondary,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         modifier = Modifier.padding(
@@ -236,7 +236,7 @@ private fun NowPlayingHero(
             modifier = Modifier
                 .width(Dimens.mediaBackdropWidth)
                 .height(Dimens.mediaBackdropHeight)
-                .clip(RoundedCornerShape(Dimens.radiusSm))
+                .clip(RoundedCornerShape(Dimens.radiusSmall))
                 .background(theme.surfaceRaised)
         ) {
             AsyncImage(
@@ -264,7 +264,7 @@ private fun NowPlayingHero(
                                 R.string.dual_media_transport_paused_description
                             }
                         ),
-                        tint = if (isPlaying) theme.accentInk else theme.textMute,
+                        tint = if (isPlaying) theme.accentInk else theme.textFaint,
                         modifier = Modifier.size(Dimens.iconSm)
                     )
                 }
@@ -281,7 +281,7 @@ private fun NowPlayingHero(
                 Text(
                     text = catalog,
                     style = MaterialTheme.typography.bodySmall,
-                    color = theme.textDim,
+                    color = theme.textSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -291,7 +291,7 @@ private fun NowPlayingHero(
                     Text(
                         text = overview,
                         style = MaterialTheme.typography.bodySmall,
-                        color = theme.textMute,
+                        color = theme.textFaint,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )

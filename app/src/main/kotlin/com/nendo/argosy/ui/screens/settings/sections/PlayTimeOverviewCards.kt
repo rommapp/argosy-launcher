@@ -88,7 +88,7 @@ internal fun PlayTimeMessageCard(title: String, message: String, isWorking: Bool
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusLg))
+            .clip(RoundedCornerShape(Dimens.radiusContainer))
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = CARD_FILL_ALPHA))
             .padding(Dimens.spacingMd),
         verticalAlignment = Alignment.CenterVertically
@@ -105,14 +105,14 @@ internal fun PlayTimeMessageCard(title: String, message: String, isWorking: Bool
             Text(
                 text = message,
                 style = MaterialTheme.typography.bodySmall,
-                color = theme.textDim
+                color = theme.textSecondary
             )
         }
         if (isWorking) {
             CircularProgressIndicator(
                 modifier = Modifier.size(Dimens.iconSm),
                 strokeWidth = Dimens.borderMedium,
-                color = theme.textMute
+                color = theme.textFaint
             )
         }
     }
@@ -152,7 +152,7 @@ internal fun PlayTimeCalendarCard(
     val zone = remember { ZoneId.systemDefault() }
     val theme = LocalArgosyTheme.current
     val series = remember(theme.isDark) { ChartPalette.series(theme.isDark) }
-    val othersColor = theme.textMute
+    val othersColor = theme.textFaint
     val slots = ComponentDefaults.PlayTimeChart.seriesSlots
     val slotOfSlug = remember(state.platforms, slots) {
         state.platforms.take(slots).withIndex().associate { (index, entry) -> entry.key to index }
@@ -258,7 +258,7 @@ private fun WindowSummary(state: PlayTimeState) {
         Text(
             text = stringResource(R.string.settings_play_time_summary_empty),
             style = MaterialTheme.typography.bodySmall,
-            color = theme.textMute
+            color = theme.textFaint
         )
         return
     }
@@ -351,7 +351,7 @@ internal fun PlayTimeFactsCard(state: PlayTimeState) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusLg))
+            .clip(RoundedCornerShape(Dimens.radiusContainer))
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = CARD_FILL_ALPHA))
             .padding(Dimens.spacingMd),
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingLg)
@@ -382,7 +382,7 @@ private fun DayBreakdown(games: List<DayGame>, modifier: Modifier = Modifier) {
             Text(
                 text = stringResource(R.string.settings_play_time_day_empty),
                 style = MaterialTheme.typography.bodySmall,
-                color = theme.textMute
+                color = theme.textFaint
             )
             return@Column
         }
@@ -403,7 +403,7 @@ private fun DayBreakdown(games: List<DayGame>, modifier: Modifier = Modifier) {
                     Text(
                         text = game.platformName,
                         style = MaterialTheme.typography.labelSmall,
-                        color = theme.textMute,
+                        color = theme.textFaint,
                         maxLines = 1
                     )
                 }
@@ -421,7 +421,7 @@ private fun DayBreakdown(games: List<DayGame>, modifier: Modifier = Modifier) {
                                 game.sessionCount
                             ),
                             style = MaterialTheme.typography.labelSmall,
-                            color = theme.textMute,
+                            color = theme.textFaint,
                             maxLines = 1
                         )
                     }
@@ -436,7 +436,7 @@ private fun DayBreakdown(games: List<DayGame>, modifier: Modifier = Modifier) {
                     games.size - maxRows
                 ),
                 style = MaterialTheme.typography.labelSmall,
-                color = theme.textMute
+                color = theme.textFaint
             )
         }
     }
@@ -444,7 +444,7 @@ private fun DayBreakdown(games: List<DayGame>, modifier: Modifier = Modifier) {
 
 @Composable
 private fun DayGameCover(coverPath: String?, size: Dp) {
-    val shape = RoundedCornerShape(Dimens.radiusSm)
+    val shape = RoundedCornerShape(Dimens.radiusSmall)
     val fallback = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = CARD_FILL_ALPHA)
     val model = coverPath?.let { rememberFileImageModel(it) }
     Box(
@@ -565,7 +565,7 @@ private fun PlatformLegendEntry(slug: String?, name: String, color: Color, swatc
         Text(
             text = name,
             style = MaterialTheme.typography.labelSmall,
-            color = theme.textDim,
+            color = theme.textSecondary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
@@ -582,7 +582,7 @@ private fun shareSegments(
     val context = LocalContext.current
     val series = remember(theme.isDark) { ChartPalette.series(theme.isDark) }
     val thisDevice = stringResource(R.string.settings_play_time_this_device)
-    val othersColor = theme.textMute
+    val othersColor = theme.textFaint
     return remember(entries, othersLabel, withGlyph, series, othersColor, thisDevice, context) {
         buildShareSegments(
             entries = entries.map { entry ->

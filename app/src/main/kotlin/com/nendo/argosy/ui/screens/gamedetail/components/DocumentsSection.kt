@@ -71,7 +71,7 @@ private fun DocumentRow(
     onClick: () -> Unit
 ) {
     val theme = LocalArgosyTheme.current
-    val background = if (isFocused) theme.focusAccent.copy(alpha = 0.15f) else Color.Transparent
+    val background = if (isFocused) theme.accent.copy(alpha = 0.15f) else Color.Transparent
     val content = if (isFocused) {
         theme.focusLabel
     } else {
@@ -86,7 +86,7 @@ private fun DocumentRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusMd))
+            .clip(RoundedCornerShape(Dimens.radiusControl))
             .background(background)
             .clickableNoFocus(onClick = onClick)
             .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm),

@@ -67,7 +67,7 @@ import com.nendo.argosy.ui.components.recap.RecapSurface
 import com.nendo.argosy.ui.components.recap.rememberRecapFullCardSurface
 import com.nendo.argosy.ui.input.ModalInputEffect
 import com.nendo.argosy.ui.primitives.ActionButton
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.motionDuration
@@ -307,7 +307,7 @@ private fun LaunchOverlayContent(
         )
         val scrimAlpha = when {
             !takeover -> 1f
-            LocalLauncherTheme.current.isDarkTheme -> ComponentDefaults.LaunchOverlay.heroScrimAlphaDark
+            LocalArgosyTheme.current.isDark -> ComponentDefaults.LaunchOverlay.heroScrimAlphaDark
             else -> ComponentDefaults.LaunchOverlay.heroScrimAlphaLight
         }
         val scrimColor = MaterialTheme.colorScheme.background.copy(alpha = scrimAlpha)

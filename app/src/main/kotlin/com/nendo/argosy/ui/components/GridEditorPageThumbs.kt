@@ -92,8 +92,8 @@ private fun EditorPageThumbView(
     onTap: () -> Unit
 ) {
     val theme = LocalArgosyTheme.current
-    val shape = RoundedCornerShape(Dimens.radiusSm)
-    val tileColor = theme.textDim.copy(alpha = ComponentDefaults.GridEditor.pageThumbTileAlpha)
+    val shape = RoundedCornerShape(Dimens.radiusSmall)
+    val tileColor = theme.textSecondary.copy(alpha = ComponentDefaults.GridEditor.pageThumbTileAlpha)
     val gap = Dimens.borderThin
     Box(
         contentAlignment = Alignment.Center,
@@ -101,7 +101,7 @@ private fun EditorPageThumbView(
             .size(size)
             .clip(shape)
             .surfaceMaterial(SurfaceRole.ROW, shape)
-            .border(Dimens.borderThin, if (current) theme.focusAccent else Color.Transparent, shape)
+            .border(Dimens.borderThin, if (current) theme.accent else Color.Transparent, shape)
             .argosyFocusIndicators(
                 focused = focused,
                 indicators = EditorFocusIndicators,
@@ -115,7 +115,7 @@ private fun EditorPageThumbView(
             Icon(
                 imageVector = Icons.Filled.Add,
                 contentDescription = stringResource(R.string.home_editor_thumb_new_page),
-                tint = theme.textDim,
+                tint = theme.textSecondary,
                 modifier = Modifier.size(Dimens.iconMd)
             )
         } else {

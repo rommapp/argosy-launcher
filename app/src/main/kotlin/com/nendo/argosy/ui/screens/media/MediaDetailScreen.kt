@@ -326,7 +326,7 @@ private fun MediaRailHeading(text: String, isFocused: Boolean) {
     Text(
         text = text,
         style = MaterialTheme.typography.titleSmall,
-        color = if (isFocused) theme.textPrimary else theme.textDim,
+        color = if (isFocused) theme.textPrimary else theme.textSecondary,
         modifier = Modifier.padding(horizontal = Dimens.spacingLg)
     )
 }
@@ -369,7 +369,7 @@ private fun MediaSeriesPane(
                 uiState.isLoadingEpisodes || uiState.seasonsLoading -> Text(
                     text = stringResource(R.string.media_detail_episodes_loading),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = theme.textMute,
+                    color = theme.textFaint,
                     modifier = Modifier.fillMaxWidth().padding(Dimens.spacingLg)
                 )
 

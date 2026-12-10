@@ -82,12 +82,12 @@ fun ArgosyToggle(
     val knobWidth = ComponentDefaults.Toggle.knobWidth.dp
     val knobHeight = ComponentDefaults.Toggle.knobHeight.dp
     val inset = (trackHeight - knobHeight) / 2
-    val accent = if (focused) lerp(theme.focusAccent, Color.White, 0.25f) else theme.focusAccent
+    val accent = if (focused) lerp(theme.accent, Color.White, 0.25f) else theme.accent
     val trackColor by animateColorAsState(
         targetValue = when {
             !enabled -> theme.surfaceRaised
             checked -> accent
-            else -> theme.surfaceElevated
+            else -> theme.surfaceOverlay
         },
         animationSpec = Motion.focusColorSpec,
         label = "toggle-track",
@@ -116,7 +116,7 @@ fun ArgosyToggle(
                 .offset(x = knobX - squash / 2, y = inset)
                 .size(width = knobWidth + squash, height = knobHeight)
                 .clip(RoundedCornerShape(ComponentDefaults.Toggle.knobRadius.dp))
-                .background(if (checked) Color.White else theme.textDim),
+                .background(if (checked) Color.White else theme.textSecondary),
         )
     }
 }
@@ -163,8 +163,8 @@ fun EnumValueControl(
     optionCount: Int? = null,
 ) {
     val theme = LocalArgosyTheme.current
-    val triangleTint = if (focused) theme.accentInk else theme.textMute
-    val flashTint = lerp(theme.focusAccent, Color.White, 0.5f)
+    val triangleTint = if (focused) theme.accentInk else theme.textFaint
+    val flashTint = lerp(theme.accent, Color.White, 0.5f)
     val leftFlash = remember { Animatable(0f) }
     val rightFlash = remember { Animatable(0f) }
     var direction by remember { mutableIntStateOf(0) }
@@ -238,8 +238,8 @@ fun StepperControl(
     numericValue: Int? = null,
 ) {
     val theme = LocalArgosyTheme.current
-    val signTint = if (focused) theme.accentInk else theme.textMute
-    val flashTint = lerp(theme.focusAccent, Color.White, 0.5f)
+    val signTint = if (focused) theme.accentInk else theme.textFaint
+    val flashTint = lerp(theme.accent, Color.White, 0.5f)
     val minusFlash = remember { Animatable(0f) }
     val plusFlash = remember { Animatable(0f) }
     var direction by remember { mutableIntStateOf(0) }
@@ -341,7 +341,7 @@ fun SegmentedControl(
     val reduced = reducedMotion()
     val pill = RoundedCornerShape(Dimens.radiusPill)
     val gap = ComponentDefaults.Segmented.gapDp.dp
-    val selectedFill = if (focused) theme.focusAccent else theme.surfaceBase
+    val selectedFill = if (focused) theme.accent else theme.surfaceBase
     val selectedLabel = if (focused) MaterialTheme.colorScheme.onPrimary else theme.accentInk
     val count = options.size.coerceAtLeast(1)
     BoxWithConstraints(
@@ -350,9 +350,9 @@ fun SegmentedControl(
             .clip(pill)
             .then(
                 if (trackRole != null) {
-                    Modifier.surfaceMaterial(trackRole, pill, theme.surfaceElevated)
+                    Modifier.surfaceMaterial(trackRole, pill, theme.surfaceOverlay)
                 } else {
-                    Modifier.background(theme.surfaceElevated)
+                    Modifier.background(theme.surfaceOverlay)
                 }
             )
             .padding(ComponentDefaults.Segmented.trackPaddingDp.dp),
@@ -382,7 +382,7 @@ fun SegmentedControl(
             options.forEachIndexed { index, label ->
                 val selected = index == selectedIndex
                 val labelColor by animateColorAsState(
-                    targetValue = if (selected) selectedLabel else theme.textDim,
+                    targetValue = if (selected) selectedLabel else theme.textSecondary,
                     animationSpec = tween(Motion.durationMicro, easing = Motion.argosyEase),
                     label = "segmented-label",
                 )
@@ -430,11 +430,11 @@ fun ArgosyTrackSlider(
     val trackRadius = ComponentDefaults.TrackSlider.trackRadius
     val thumbSize = ComponentDefaults.TrackSlider.thumbSize
     val fillColor = when {
-        locked -> theme.textMute
-        focused -> lerp(theme.focusAccent, Color.White, 0.25f)
-        else -> theme.focusAccent
+        locked -> theme.textFaint
+        focused -> lerp(theme.accent, Color.White, 0.25f)
+        else -> theme.accent
     }
-    val trackColor = theme.surfaceElevated
+    val trackColor = theme.surfaceOverlay
     fun fractionToValue(fraction: Float) = minValue + fraction.coerceIn(0f, 1f) * (maxValue - minValue)
     val input = if (locked) {
         Modifier

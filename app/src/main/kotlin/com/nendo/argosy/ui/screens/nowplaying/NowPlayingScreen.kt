@@ -207,7 +207,7 @@ private fun AddToPlaylistModal(
                 Text(
                     text = title,
                     style = MaterialTheme.typography.bodySmall,
-                    color = theme.textMute,
+                    color = theme.textFaint,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -291,7 +291,7 @@ private fun SeekWave(state: NowPlayingUiState, focused: Boolean, onSeek: (Float)
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .argosyFocusIndicators(focused = focused, indicators = FocusIndicators.Ring, shape = shape)
+            .argosyFocusIndicators(focused = focused, indicators = FocusIndicators.ListRow, shape = shape)
             .padding(Dimens.spacingSm)
             .pointerInput(Unit) {
                 detectTapGestures { offset ->
@@ -321,7 +321,7 @@ private fun EmptyNowPlaying() {
         Icon(
             imageVector = Icons.Default.MusicNote,
             contentDescription = null,
-            tint = theme.textMute,
+            tint = theme.textFaint,
             modifier = Modifier.size(Dimens.iconXl)
         )
         Text(
@@ -332,7 +332,7 @@ private fun EmptyNowPlaying() {
         Text(
             text = stringResource(R.string.now_playing_empty_body),
             style = MaterialTheme.typography.bodyMedium,
-            color = theme.textDim
+            color = theme.textSecondary
         )
     }
 }
@@ -473,7 +473,7 @@ private fun NowPlayingKicker(state: NowPlayingUiState) {
             Text(
                 text = it.uppercase(Locale.getDefault()),
                 style = style,
-                color = theme.textDim,
+                color = theme.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -498,7 +498,7 @@ private fun TrackArtist(state: NowPlayingUiState, style: TextStyle) {
     Text(
         text = artist,
         style = style,
-        color = LocalArgosyTheme.current.textDim,
+        color = LocalArgosyTheme.current.textSecondary,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis
     )

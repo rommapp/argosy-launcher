@@ -52,7 +52,7 @@ import com.nendo.argosy.ui.common.achievements.AchievementCommentsPane
 import com.nendo.argosy.ui.common.achievements.CommentsKeyEntry
 import com.nendo.argosy.ui.common.achievements.rememberAchievementCommentsInput
 import com.nendo.argosy.ui.input.ModalInputEffect
-import com.nendo.argosy.ui.theme.ALauncherColors
+import com.nendo.argosy.ui.theme.generated.ColorTokens
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.util.clickableNoFocus
@@ -135,7 +135,7 @@ fun AchievementListOverlay(
                                     R.string.gamedetail_achievement_list_unlocked_heading,
                                     unlocked.size
                                 ),
-                                color = ALauncherColors.TrophyAmber
+                                color = ColorTokens.Domain.trophyAmber
                             )
                         }
                     }
@@ -200,7 +200,7 @@ private fun AchievementListHeader(
         Icon(
             imageVector = Icons.Filled.EmojiEvents,
             contentDescription = null,
-            tint = ALauncherColors.TrophyAmber,
+            tint = ColorTokens.Domain.trophyAmber,
             modifier = Modifier.size(Dimens.iconMd)
         )
         Spacer(modifier = Modifier.width(Dimens.spacingMd))
@@ -266,7 +266,7 @@ private fun AchievementRow(
         modifier = Modifier
             .fillMaxWidth()
             .scale(scale)
-            .clip(RoundedCornerShape(Dimens.radiusMd))
+            .clip(RoundedCornerShape(Dimens.radiusControl))
             .background(backgroundColor)
             .clickableNoFocus(onClick = onClick)
             .padding(Dimens.spacingMd),
@@ -290,7 +290,7 @@ private fun AchievementRow(
                     imageVector = if (isLocked) Icons.Default.Lock else Icons.Filled.EmojiEvents,
                     contentDescription = null,
                     tint = if (isLocked) MaterialTheme.colorScheme.onSurfaceVariant
-                    else ALauncherColors.TrophyAmber,
+                    else ColorTokens.Domain.trophyAmber,
                     modifier = Modifier.size(Dimens.iconSm)
                 )
             }
@@ -326,8 +326,8 @@ private fun AchievementRow(
         Spacer(modifier = Modifier.width(Dimens.spacingSm))
 
         if (!isLocked) {
-            val tierColor = if (achievement.isUnlockedHardcore) ALauncherColors.StarGold
-            else ALauncherColors.Orange
+            val tierColor = if (achievement.isUnlockedHardcore) ColorTokens.Domain.ratingStar
+            else ColorTokens.Status.Dark.warning
             val tierLabel = if (achievement.isUnlockedHardcore) {
                 stringResource(R.string.gamedetail_achievement_list_tier_hardcore)
             } else {

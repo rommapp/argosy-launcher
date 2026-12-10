@@ -1,6 +1,5 @@
 package com.nendo.argosy.ui.theme
 
-import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
@@ -10,75 +9,123 @@ import com.nendo.argosy.ui.theme.generated.ColorTokens
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 
 /**
- * Resolved V2 surface/text ramp; every field is user-theme value falling back to token.
- * [accentInk] is the accent as text or a glyph on a surface, and [focusLabel] is a label on a
- * focused row; in light themes both are the accent darkened until it reads on every surface.
+ * The colour roles of the active theme. [onAccent] is text on an accent fill, [accentInk] the
+ * accent as text or a glyph on a surface, and [focusLabel] a label on a focused row.
  */
 data class ArgosyThemeTokens(
     val isDark: Boolean,
-    val focusAccent: Color,
+    val accent: Color,
     val accentInk: Color,
+    val onAccent: Color,
     val focusLabel: Color,
-    val destructive: Color,
     val surfaceBase: Color,
     val surfaceRaised: Color,
-    val surfaceElevated: Color,
+    val surfaceOverlay: Color,
+    val surfaceSunken: Color,
     val hairlineLow: Color,
     val hairlineHigh: Color,
     val textPrimary: Color,
-    val textDim: Color,
-    val textMute: Color,
+    val textSecondary: Color,
+    val textFaint: Color,
+    val textDisabled: Color,
+    val statusGood: Color,
+    val statusWarning: Color,
+    val statusCritical: Color,
+    val statusInfo: Color,
 )
 
+private data class ThemeSeed(
+    val primary: Color,
+    val onAccent: Color,
+    val base: Color,
+    val raised: Color,
+    val overlay: Color,
+    val sunken: Color,
+    val text: Color,
+    val outline: Color,
+    val outlineVariant: Color,
+    val good: Color,
+    val warning: Color,
+    val critical: Color,
+    val info: Color,
+)
+
+private val DarkSeed = ThemeSeed(
+    primary = ColorTokens.Scheme.Dark.primary,
+    onAccent = ColorTokens.Scheme.Dark.onAccent,
+    base = ColorTokens.Scheme.Dark.base,
+    raised = ColorTokens.Scheme.Dark.raised,
+    overlay = ColorTokens.Scheme.Dark.overlay,
+    sunken = ColorTokens.Scheme.Dark.sunken,
+    text = ColorTokens.Scheme.Dark.onSurface,
+    outline = ColorTokens.Scheme.Dark.outline,
+    outlineVariant = ColorTokens.Scheme.Dark.outlineVariant,
+    good = ColorTokens.Status.Dark.good,
+    warning = ColorTokens.Status.Dark.warning,
+    critical = ColorTokens.Status.Dark.critical,
+    info = ColorTokens.Status.Dark.info,
+)
+
+private val LightSeed = ThemeSeed(
+    primary = ColorTokens.Scheme.Light.primary,
+    onAccent = ColorTokens.Scheme.Light.onAccent,
+    base = ColorTokens.Scheme.Light.base,
+    raised = ColorTokens.Scheme.Light.raised,
+    overlay = ColorTokens.Scheme.Light.overlay,
+    sunken = ColorTokens.Scheme.Light.sunken,
+    text = ColorTokens.Scheme.Light.onSurface,
+    outline = ColorTokens.Scheme.Light.outline,
+    outlineVariant = ColorTokens.Scheme.Light.outlineVariant,
+    good = ColorTokens.Status.Light.good,
+    warning = ColorTokens.Status.Light.warning,
+    critical = ColorTokens.Status.Light.critical,
+    info = ColorTokens.Status.Light.info,
+)
+
+/**
+ * The theme roles for [isDark]. A null [accent] resolves to the token accent passed through
+ * [readableAccent]; a caller that supplies one supplies it already resolved.
+ */
 fun argosyThemeTokens(
     isDark: Boolean,
-    focusAccent: Color? = null,
+    accent: Color? = null,
     tintHue: Float = 0f,
     tintBleed: Int = 0
 ): ArgosyThemeTokens {
-    return if (isDark) {
-        val accent = focusAccent ?: ColorTokens.Scheme.Dark.primary
-        ArgosyThemeTokens(
-            isDark = true,
-            focusAccent = accent,
-            accentInk = accent,
-            focusLabel = lightenedFocusLabel(accent),
-            destructive = lerp(ColorTokens.Domain.difficulty, Color.White, 0.25f),
-            surfaceBase = tintSurface(ColorTokens.Scheme.Dark.surface, tintHue, tintBleed),
-            surfaceRaised = tintSurface(ColorTokens.Scheme.Dark.surfaceVariant, tintHue, tintBleed),
-            surfaceElevated = tintSurface(ColorTokens.Scheme.Dark.surfaceElevated, tintHue, tintBleed),
-            hairlineLow = tintSurface(ColorTokens.Scheme.Dark.outlineVariant, tintHue, tintBleed),
-            hairlineHigh = tintSurface(ColorTokens.Scheme.Dark.outline, tintHue, tintBleed),
-            textPrimary = ColorTokens.Scheme.Dark.onSurface,
-            textDim = ColorTokens.Scheme.Dark.onSurface.copy(alpha = 0.7f),
-            textMute = ColorTokens.Scheme.Dark.onSurface.copy(alpha = 0.45f),
-        )
-    } else {
-        val accent = focusAccent ?: ColorTokens.Scheme.Light.primary
-        val surfaceBase = tintSurface(ColorTokens.Scheme.Light.surface, tintHue, tintBleed)
-        val surfaceRaised = tintSurface(ColorTokens.Scheme.Light.surfaceVariant, tintHue, tintBleed)
-        val surfaceElevated = tintSurface(ColorTokens.Scheme.Light.surfaceElevated, tintHue, tintBleed)
-        val focusFill = accent.copy(alpha = ComponentDefaults.SurfaceMaterial.focusMaxAlpha)
-        val ink = accentInkOn(
-            accent = accent,
-            grounds = listOf(surfaceBase, surfaceRaised, surfaceElevated).flatMap { listOf(it, focusFill.compositeOver(it)) }
-        )
-        ArgosyThemeTokens(
-            isDark = false,
-            focusAccent = accent,
-            accentInk = ink,
-            focusLabel = ink,
-            destructive = ColorTokens.Domain.difficulty,
-            surfaceBase = surfaceBase,
-            surfaceRaised = surfaceRaised,
-            surfaceElevated = surfaceElevated,
-            hairlineLow = tintSurface(ColorTokens.Scheme.Light.outlineVariant, tintHue, tintBleed),
-            hairlineHigh = tintSurface(ColorTokens.Scheme.Light.outline, tintHue, tintBleed),
-            textPrimary = ColorTokens.Scheme.Light.onSurface,
-            textDim = ColorTokens.Scheme.Light.onSurface.copy(alpha = 0.7f),
-            textMute = ColorTokens.Scheme.Light.onSurface.copy(alpha = 0.55f),
-        )
-    }
+    val seed = if (isDark) DarkSeed else LightSeed
+    val base = tintSurface(seed.base, tintHue, tintBleed)
+    val raised = tintSurface(seed.raised, tintHue, tintBleed)
+    val overlay = tintSurface(seed.overlay, tintHue, tintBleed)
+    val resolvedAccent = accent ?: readableAccent(seed.primary, isDark, raised)
+    val ink = if (isDark) resolvedAccent else accentInkOn(resolvedAccent, inkGrounds(resolvedAccent, listOf(base, raised, overlay)))
+    return ArgosyThemeTokens(
+        isDark = isDark,
+        accent = resolvedAccent,
+        accentInk = ink,
+        onAccent = seed.onAccent,
+        focusLabel = if (isDark) lightenedFocusLabel(resolvedAccent) else ink,
+        surfaceBase = base,
+        surfaceRaised = raised,
+        surfaceOverlay = overlay,
+        surfaceSunken = tintSurface(seed.sunken, tintHue, tintBleed),
+        hairlineLow = tintSurface(seed.outlineVariant, tintHue, tintBleed),
+        hairlineHigh = tintSurface(seed.outline, tintHue, tintBleed),
+        textPrimary = seed.text.atStrength(ColorTokens.Text.primaryAlpha),
+        textSecondary = seed.text.atStrength(ColorTokens.Text.secondaryAlpha),
+        textFaint = seed.text.atStrength(ColorTokens.Text.faintAlpha),
+        textDisabled = seed.text.atStrength(ColorTokens.Text.disabledAlpha),
+        statusGood = seed.good,
+        statusWarning = seed.warning,
+        statusCritical = seed.critical,
+        statusInfo = seed.info,
+    )
+}
+
+private fun Color.atStrength(strength: Float): Color = copy(alpha = alpha * strength)
+
+private fun inkGrounds(accent: Color, surfaces: List<Color>): List<Color> {
+    val focusFill = accent.copy(alpha = ComponentDefaults.SurfaceMaterial.focusMaxAlpha)
+    return surfaces.flatMap { listOf(it, focusFill.compositeOver(it)) }
 }
 
 /**
@@ -88,6 +135,15 @@ fun argosyThemeTokens(
  */
 fun ArgosyThemeTokens.focusLabelFor(tint: Color, ground: Color): Color =
     if (isDark) lightenedFocusLabel(tint) else accentInkOn(tint, listOf(ground))
+
+val ArgosyThemeTokens.progressColor: Color
+    get() = if (isDark) ColorTokens.Semantic.Dark.progress else ColorTokens.Semantic.Light.progress
+
+val ArgosyThemeTokens.focusGlow: Color
+    get() = accent.copy(alpha = ComponentDefaults.Launcher.focusGlowAlpha)
+
+val ArgosyThemeTokens.scrimLight: Color
+    get() = Color.Black.copy(alpha = ComponentDefaults.Launcher.overlayLightAlpha)
 
 private fun lightenedFocusLabel(tint: Color): Color =
     lerp(tint, Color.White, ComponentDefaults.Launcher.focusLabelLightenRatio)
@@ -120,16 +176,18 @@ fun contrastRatio(a: Color, b: Color): Float {
 fun argosyThemeTokens(palette: ArgosyPalette): ArgosyThemeTokens =
     argosyThemeTokens(
         isDark = palette.isDarkTheme,
-        focusAccent = palette.effectivePrimary,
+        accent = palette.effectivePrimary,
         tintHue = palette.surfaceTintHue,
         tintBleed = palette.surfaceTintBleed
     )
 
 val LocalArgosyTheme = staticCompositionLocalOf { argosyThemeTokens(isDark = true) }
 
-val LocalActiveGamePalette = compositionLocalOf<List<Color>> { emptyList() }
 
-/** Gradient end for track fills: value shifted by [ratio] (up in dark, down in light), saturation dropped by [ratio]. */
+/**
+ * Gradient end for track fills: value shifted by [ratio] (up in dark, down in light), saturation
+ * dropped by [ratio].
+ */
 fun trackGradientEnd(base: Color, isDark: Boolean, ratio: Float): Color {
     val hsv = FloatArray(3)
     android.graphics.Color.colorToHSV(

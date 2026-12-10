@@ -19,7 +19,7 @@ import com.nendo.argosy.ui.drawerFocusIndexOf
 import com.nendo.argosy.ui.dualscreen.PresentOnCompanion
 import com.nendo.argosy.ui.dualscreen.PresentationSlot
 import com.nendo.argosy.ui.dualscreen.SlotOwner
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.util.clickableNoFocus
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
@@ -29,7 +29,7 @@ private const val MAIN_DRAWER_DISMISS_TAP = -1
 
 @Composable
 internal fun mainDrawerScrimColor(): Color =
-    if (LocalLauncherTheme.current.isDarkTheme) Color.Black.copy(alpha = 0.5f) else Color.White.copy(alpha = 0.35f)
+    if (LocalArgosyTheme.current.isDark) Color.Black.copy(alpha = 0.5f) else Color.White.copy(alpha = 0.35f)
 
 /**
  * Publishes the open navigation menu to the presentation screen and runs the taps made there:

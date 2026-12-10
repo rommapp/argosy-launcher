@@ -184,7 +184,7 @@ private fun EditorEmptyStrip(modifier: Modifier) {
         Text(
             text = stringResource(R.string.home_editor_strip_empty),
             style = MaterialTheme.typography.bodyMedium,
-            color = theme.textDim
+            color = theme.textSecondary
         )
     }
 }
@@ -245,7 +245,7 @@ private fun EditorCardView(
         holdMs = holdMs
     )
     val progress = maxOf(localProgress, mirroredProgress)
-    val ringColor = theme.destructive
+    val ringColor = theme.statusCritical
     val ringStroke = ComponentDefaults.GridEditor.holdRingStrokeDp.dp
     val cornerRadius = Dimens.radiusControl
     val currentOnPress by rememberUpdatedState(onPress)
@@ -274,7 +274,7 @@ private fun EditorCardView(
             .height(ComponentDefaults.GridEditor.cardHeightDp.dp)
             .alpha(alpha)
             .clip(shape)
-            .surfaceMaterial(SurfaceRole.PANEL, shape, theme.surfaceElevated)
+            .surfaceMaterial(SurfaceRole.PANEL, shape, theme.surfaceOverlay)
             .argosyFocusIndicators(focused = focused, indicators = EditorFocusIndicators, shape = shape)
             .drawWithContent {
                 drawContent()
@@ -303,7 +303,7 @@ private fun EditorCardView(
         Text(
             text = stringResource(card.labelRes),
             style = MaterialTheme.typography.labelMedium,
-            color = if (destructive != null) theme.destructive else theme.textDim,
+            color = if (destructive != null) theme.statusCritical else theme.textSecondary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
@@ -403,7 +403,7 @@ private fun EditorDetailText(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.labelSmall,
-        color = LocalArgosyTheme.current.textDim,
+        color = LocalArgosyTheme.current.textSecondary,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis
     )

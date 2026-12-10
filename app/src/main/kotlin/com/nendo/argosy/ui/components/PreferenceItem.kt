@@ -78,7 +78,7 @@ import com.nendo.argosy.ui.theme.generated.ColorTokens
 
 @Composable
 private fun preferenceAccent(isDangerous: Boolean = false): Color =
-    if (isDangerous) LocalArgosyTheme.current.destructive else LocalArgosyTheme.current.focusAccent
+    if (isDangerous) LocalArgosyTheme.current.statusCritical else LocalArgosyTheme.current.accent
 
 /**
  * Row chrome shared by every preference item.
@@ -127,7 +127,7 @@ internal fun preferenceModifier(
 @Composable
 internal fun preferenceContentColor(isFocused: Boolean, isDangerous: Boolean = false): Color {
     return when {
-        isDangerous -> LocalArgosyTheme.current.destructive
+        isDangerous -> LocalArgosyTheme.current.statusCritical
         isFocused -> LocalArgosyTheme.current.focusLabel
         else -> MaterialTheme.colorScheme.onSurface
     }
@@ -677,7 +677,7 @@ internal fun PreferenceTrailingButton(label: String, isFocused: Boolean, onClick
     Box(
         modifier = Modifier
             .heightIn(min = Dimens.iconMd)
-            .clip(RoundedCornerShape(Dimens.radiusMd))
+            .clip(RoundedCornerShape(Dimens.radiusControl))
             .background(container)
             .clickableNoFocus(onClick = onClick)
             .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingXs),
@@ -834,8 +834,8 @@ private fun PreferenceBadge(text: String) {
     Box(
         modifier = Modifier
             .background(
-                color = MaterialTheme.colorScheme.secondary,
-                shape = RoundedCornerShape(Dimens.radiusSm)
+                color = MaterialTheme.colorScheme.primary,
+                shape = RoundedCornerShape(Dimens.radiusSmall)
             )
             .padding(horizontal = Dimens.spacingXs, vertical = Dimens.borderMedium)
     ) {
@@ -974,7 +974,7 @@ fun HueSliderPreference(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(32.dp)
-                .clip(RoundedCornerShape(Dimens.radiusSm))
+                .clip(RoundedCornerShape(Dimens.radiusSmall))
                 .background(
                     Brush.horizontalGradient(hueColors)
                 )
@@ -1120,7 +1120,7 @@ internal fun InlinePreferenceButton(
     }
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(Dimens.radiusSm))
+            .clip(RoundedCornerShape(Dimens.radiusSmall))
             .background(backgroundColor)
             .clickableNoFocus(enabled = !isBusy) { onClick() }
             .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingXs)

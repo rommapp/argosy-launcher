@@ -55,25 +55,25 @@ fun ReleaseNotesBody(body: String?, modifier: Modifier = Modifier) {
                         modifier = Modifier
                             .padding(top = Dimens.spacingXs)
                             .size(Dimens.dotSm)
-                            .background(theme.textDim, CircleShape)
+                            .background(theme.textSecondary, CircleShape)
                     )
                 }) {
-                    Text(text = annotated(block.inlines), style = bodyStyle, color = theme.textDim)
+                    Text(text = annotated(block.inlines), style = bodyStyle, color = theme.textSecondary)
                 }
                 is NotesBlock.Numbered -> ListRow(depth = block.depth, marker = {
-                    Text(text = "${block.number}.", style = bodyStyle, color = theme.textDim)
+                    Text(text = "${block.number}.", style = bodyStyle, color = theme.textSecondary)
                 }) {
-                    Text(text = annotated(block.inlines), style = bodyStyle, color = theme.textDim)
+                    Text(text = annotated(block.inlines), style = bodyStyle, color = theme.textSecondary)
                 }
                 is NotesBlock.Paragraph -> Text(
                     text = annotated(block.inlines),
                     style = bodyStyle,
-                    color = theme.textDim
+                    color = theme.textSecondary
                 )
                 is NotesBlock.Code -> Text(
                     text = block.text,
                     style = bodyStyle.merge(TextStyle(fontFamily = FontFamily.Monospace)),
-                    color = theme.textDim,
+                    color = theme.textSecondary,
                     modifier = Modifier
                         .fillMaxWidth()
                         .background(ColorTokens.Domain.Code.background, RoundedCornerShape(Dimens.radiusControl))

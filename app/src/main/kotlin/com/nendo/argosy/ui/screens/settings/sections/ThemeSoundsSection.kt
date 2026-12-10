@@ -43,7 +43,6 @@ import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.screens.settings.search.SearchableSetting
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import com.nendo.argosy.ui.util.clickableNoFocus
 
 internal data class ThemeSoundsLayoutState(
@@ -220,12 +219,12 @@ private fun SoundCustomizationItem(
 ) {
     val displayName = stringResource(labelRes)
 
-    val focusAccent = LocalArgosyTheme.current.focusAccent
+    val focusAccent = LocalArgosyTheme.current.accent
     val focusedContent = LocalArgosyTheme.current.focusLabel
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusMd))
+            .clip(RoundedCornerShape(Dimens.radiusControl))
             .background(
                 if (isFocused) focusAccent.copy(alpha = 0.15f)
                 else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
@@ -254,7 +253,7 @@ private fun SoundCustomizationItem(
                 overflow = TextOverflow.Ellipsis
             )
             displayValue.secondary?.let { secondary ->
-                val isDark = LocalLauncherTheme.current.isDarkTheme
+                val isDark = LocalArgosyTheme.current.isDark
                 val palePrimary = lerp(
                     MaterialTheme.colorScheme.primary,
                     if (isDark) Color.White else Color.Black,

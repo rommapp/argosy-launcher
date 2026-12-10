@@ -91,7 +91,7 @@ internal fun InGameMenuPanel(
     } else {
         Color.White.copy(alpha = SCRIM_ALPHA_LIGHT)
     }
-    val panelShape = RoundedCornerShape(topEnd = Dimens.radiusXl, bottomEnd = Dimens.radiusXl)
+    val panelShape = RoundedCornerShape(topEnd = Dimens.radiusContainer, bottomEnd = Dimens.radiusContainer)
 
     var sectionHandler: InputHandler? = null
 

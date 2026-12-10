@@ -63,7 +63,7 @@ fun PlayShareBand(
             Text(
                 text = title,
                 style = MaterialTheme.typography.labelMedium,
-                color = theme.textDim,
+                color = theme.textSecondary,
                 maxLines = 1
             )
         }
@@ -125,7 +125,7 @@ private fun ShareLegendRow(segment: ShareSegment) {
         Text(
             text = segment.shareLabel,
             style = MaterialTheme.typography.bodySmall,
-            color = theme.textDim,
+            color = theme.textSecondary,
             maxLines = 1,
             textAlign = TextAlign.End,
             modifier = Modifier.width(ComponentDefaults.PlayTimeChart.legendShareWidth.dp)

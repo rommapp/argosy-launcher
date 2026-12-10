@@ -121,7 +121,6 @@
     <string name="settings_theme_mode_system">系統</string>
 
     <string name="settings_theme_accent_color_title">強調色</string>
-    <string name="settings_theme_secondary_color_title">次要色</string>
     <string name="settings_theme_accent_footer_title">頁尾使用強調色</string>
     <string name="settings_theme_accent_footer_subtitle">頁尾背景使用強調色</string>
     <string name="settings_theme_tint_bleed_title">表面色調</string>

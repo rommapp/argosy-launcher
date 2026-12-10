@@ -245,7 +245,7 @@ private fun DownloadAllModal(
         contentAlignment = Alignment.Center
     ) {
         Card(
-            shape = RoundedCornerShape(Dimens.radiusXl),
+            shape = RoundedCornerShape(Dimens.radiusContainer),
             colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.surface
             ),

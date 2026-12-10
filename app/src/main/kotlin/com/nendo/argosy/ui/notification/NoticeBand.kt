@@ -254,7 +254,7 @@ private fun bandPalette(): BandPalette {
     return BandPalette(
         solid = base.copy(alpha = 1f),
         text = MaterialTheme.colorScheme.onSurface,
-        elevated = theme.surfaceElevated
+        elevated = theme.surfaceOverlay
     )
 }
 

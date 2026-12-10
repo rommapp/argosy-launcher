@@ -104,7 +104,7 @@ fun QuickMenuSearchContent(
                             results.query
                         ),
                         style = MaterialTheme.typography.labelMedium,
-                        color = LocalArgosyTheme.current.textDim,
+                        color = LocalArgosyTheme.current.textSecondary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -167,7 +167,7 @@ private fun SearchLanding(
                     else R.string.ui_quick_menu_search_recent_heading
                 ).uppercase(),
                 style = MaterialTheme.typography.labelSmall,
-                color = theme.textDim,
+                color = theme.textSecondary,
                 modifier = Modifier.padding(start = Dimens.spacingMd, top = Dimens.spacingSm)
             )
         }
@@ -202,7 +202,7 @@ private fun SearchField(focused: Boolean, onTap: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .height(Dimens.menuRowHeightLg)
-            .argosyFocusIndicators(focused = focused, indicators = FocusIndicators(fill = true, ring = true), shape = shape)
+            .argosyFocusIndicators(focused = focused, indicators = FocusIndicators.ListRow, shape = shape)
             .border(Dimens.borderThin, theme.hairlineHigh, shape)
             .clickableNoFocus(onClick = onTap)
             .padding(horizontal = Dimens.spacingMd),
@@ -212,13 +212,13 @@ private fun SearchField(focused: Boolean, onTap: () -> Unit) {
         Icon(
             imageVector = Icons.Default.Search,
             contentDescription = null,
-            tint = if (focused) theme.accentInk else theme.textDim,
+            tint = if (focused) theme.accentInk else theme.textSecondary,
             modifier = Modifier.size(Dimens.iconSm)
         )
         Text(
             text = stringResource(R.string.ui_quick_menu_search_field),
             style = MaterialTheme.typography.bodyMedium,
-            color = if (focused) theme.accentInk else theme.textDim,
+            color = if (focused) theme.accentInk else theme.textSecondary,
             maxLines = 1
         )
     }
@@ -233,7 +233,7 @@ private fun RecentSearchRow(entry: RecentSearchUi, focused: Boolean, showCovers:
         modifier = Modifier
             .fillMaxWidth()
             .height(if (showCovers) Dimens.menuRowHeightLg else Dimens.menuRowHeight)
-            .argosyFocusIndicators(focused = focused, indicators = FocusIndicators(fill = true, ring = true), shape = shape)
+            .argosyFocusIndicators(focused = focused, indicators = FocusIndicators.ListRow, shape = shape)
             .clickableNoFocus(onClick = onTap)
             .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingXs),
         verticalAlignment = Alignment.CenterVertically,
@@ -242,7 +242,7 @@ private fun RecentSearchRow(entry: RecentSearchUi, focused: Boolean, showCovers:
         Icon(
             imageVector = Icons.Default.History,
             contentDescription = null,
-            tint = theme.textDim,
+            tint = theme.textSecondary,
             modifier = Modifier.size(Dimens.iconSm)
         )
         if (showCovers) {
@@ -254,7 +254,7 @@ private fun RecentSearchRow(entry: RecentSearchUi, focused: Boolean, showCovers:
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                Text(text = count, style = MaterialTheme.typography.labelSmall, color = theme.textDim, maxLines = 1)
+                Text(text = count, style = MaterialTheme.typography.labelSmall, color = theme.textSecondary, maxLines = 1)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs)) {
                 entry.coverPaths.forEach { path ->
@@ -277,7 +277,7 @@ private fun RecentSearchRow(entry: RecentSearchUi, focused: Boolean, showCovers:
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f)
             )
-            Text(text = count, style = MaterialTheme.typography.labelSmall, color = theme.textDim, maxLines = 1)
+            Text(text = count, style = MaterialTheme.typography.labelSmall, color = theme.textSecondary, maxLines = 1)
         }
     }
 }

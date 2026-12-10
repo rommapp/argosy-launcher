@@ -103,7 +103,7 @@ private fun MediaCastTile(
                 Text(
                     text = person.initials(),
                     style = MaterialTheme.typography.titleMedium,
-                    color = theme.textMute
+                    color = theme.textFaint
                 )
             }
         }
@@ -111,7 +111,7 @@ private fun MediaCastTile(
         Text(
             text = person.name,
             style = MaterialTheme.typography.labelMedium,
-            color = if (isFocused) theme.textPrimary else theme.textDim,
+            color = if (isFocused) theme.textPrimary else theme.textSecondary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center
@@ -120,7 +120,7 @@ private fun MediaCastTile(
         Text(
             text = person.role.orEmpty(),
             style = MaterialTheme.typography.labelSmall,
-            color = theme.textMute,
+            color = theme.textFaint,
             minLines = 1,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

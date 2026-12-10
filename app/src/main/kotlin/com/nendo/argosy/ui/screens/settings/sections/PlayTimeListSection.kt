@@ -216,7 +216,7 @@ private fun PlayTimeRowCover(coverPath: String?) {
     Box(
         modifier = Modifier
             .size(width = width, height = width * LIST_COVER_ASPECT)
-            .clip(RoundedCornerShape(Dimens.radiusSm))
+            .clip(RoundedCornerShape(Dimens.radiusSmall))
             .background(theme.surfaceRaised),
         contentAlignment = Alignment.Center
     ) {
@@ -257,7 +257,7 @@ private fun ListTotalsHeader(kind: PlayTimeListKind, count: Int, totalMs: Long) 
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusLg))
+            .clip(RoundedCornerShape(Dimens.radiusContainer))
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f))
             .padding(Dimens.spacingMd)
     ) {
@@ -279,7 +279,7 @@ private fun ListTotalsHeader(kind: PlayTimeListKind, count: Int, totalMs: Long) 
                 formatPlayTime(context, (totalMs / MS_PER_MINUTE).toInt())
             ),
             style = MaterialTheme.typography.bodyMedium,
-            color = theme.textDim
+            color = theme.textSecondary
         )
     }
 }
@@ -306,7 +306,7 @@ private fun ListHeaderRow(
         if (kind == PlayTimeListKind.GAMES) {
             Row(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(Dimens.radiusSm))
+                    .clip(RoundedCornerShape(Dimens.radiusSmall))
                     .clickableNoFocus(onClick = onToggleSort)
                     .padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingXs),
                 verticalAlignment = Alignment.CenterVertically,
@@ -315,7 +315,7 @@ private fun ListHeaderRow(
                 Icon(
                     imageVector = Icons.Default.SwapVert,
                     contentDescription = stringResource(R.string.settings_play_time_games_sort_toggle_description),
-                    tint = theme.textDim,
+                    tint = theme.textSecondary,
                     modifier = Modifier.size(Dimens.iconXs)
                 )
                 Text(
@@ -325,7 +325,7 @@ private fun ListHeaderRow(
                         PlayTimeGamesSortMode.RECENT -> stringResource(R.string.settings_play_time_games_sort_recent)
                     },
                     style = MaterialTheme.typography.labelSmall,
-                    color = theme.textDim
+                    color = theme.textSecondary
                 )
             }
         }
@@ -342,10 +342,10 @@ private fun ListEmptyState(kind: PlayTimeListKind) {
             PlayTimeListKind.GAMES -> stringResource(R.string.settings_play_time_games_list_empty)
         },
         style = MaterialTheme.typography.bodySmall,
-        color = theme.textDim,
+        color = theme.textSecondary,
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusLg))
+            .clip(RoundedCornerShape(Dimens.radiusContainer))
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f))
             .padding(Dimens.spacingMd)
     )

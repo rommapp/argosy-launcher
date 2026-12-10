@@ -31,8 +31,9 @@ import com.nendo.argosy.data.preferences.BoxArtBorderStyle
 import com.nendo.argosy.data.preferences.BoxArtOuterEffect
 import com.nendo.argosy.data.preferences.GlowColorMode
 import com.nendo.argosy.ui.theme.LocalBoxArtStyle
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.Motion
+import com.nendo.argosy.ui.theme.focusGlow
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.loopingFloat
 
@@ -60,7 +61,6 @@ fun Modifier.boxArtFrame(
     shapeOverride: Shape? = null
 ): Modifier {
     val boxArtStyle = LocalBoxArtStyle.current
-    val themeConfig = LocalLauncherTheme.current
 
     val glowGradientColors: Pair<Color, Color>? = when (boxArtStyle.glowColorMode) {
         GlowColorMode.AUTO -> when (boxArtStyle.borderStyle) {
@@ -68,11 +68,7 @@ fun Modifier.boxArtFrame(
             else -> null
         }
         GlowColorMode.ACCENT -> null
-        GlowColorMode.ACCENT_GRADIENT -> {
-            val accent = boxArtStyle.accentColor
-            val secondary = boxArtStyle.secondaryColor
-            if (accent != null && secondary != null) Pair(accent, secondary) else null
-        }
+        GlowColorMode.ACCENT_GRADIENT -> boxArtStyle.accentColor?.let { Pair(it, it) }
         GlowColorMode.COVER -> artworkGradient
     }
 
@@ -92,7 +88,7 @@ fun Modifier.boxArtFrame(
     val outerEffect = boxArtStyle.outerEffect
     val outerEffectRadius = boxArtStyle.outerEffectThicknessPx
     val showOuterEffect = isFocused && outerEffect != BoxArtOuterEffect.OFF
-    val glowColor = boxArtStyle.accentColor ?: themeConfig.focusGlowColor
+    val glowColor = boxArtStyle.accentColor ?: LocalArgosyTheme.current.focusGlow
     val shape = shapeOverride ?: RoundedCornerShape(boxArtStyle.cornerRadiusDp)
 
     val shineTransition = if (outerEffect == BoxArtOuterEffect.SHINE && isFocused) {

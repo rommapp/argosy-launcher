@@ -32,8 +32,8 @@ class ArtScrimContrastTest {
         val worst = scrimmed(Color.White, isDark = true)
 
         assertReadable("primary", dark.textPrimary, worst)
-        assertReadable("secondary", dark.textDim, worst)
-        assertReadable("accent", dark.focusAccent, worst)
+        assertReadable("secondary", dark.textSecondary, worst)
+        assertReadable("accent", dark.accent, worst)
     }
 
     @Test
@@ -41,16 +41,16 @@ class ArtScrimContrastTest {
         val worst = scrimmed(Color.Black, isDark = false)
 
         assertReadable("primary", light.textPrimary, worst)
-        assertReadable("secondary", light.textDim, worst)
+        assertReadable("secondary", light.textSecondary, worst)
     }
 
     @Test
     fun `primary text on an accent fill is too faint for text`() {
-        assertTrue(contrast(dark.textPrimary, dark.focusAccent) < readable)
+        assertTrue(contrast(dark.textPrimary, dark.accent) < readable)
     }
 
     @Test
-    fun `muted text over a scrimmed cover is decoration, never content`() {
-        assertTrue(contrast(dark.textMute, scrimmed(Color.White, isDark = true)) < readable)
+    fun `disabled text over a scrimmed cover is decoration, never content`() {
+        assertTrue(contrast(dark.textDisabled, scrimmed(Color.White, isDark = true)) < readable)
     }
 }

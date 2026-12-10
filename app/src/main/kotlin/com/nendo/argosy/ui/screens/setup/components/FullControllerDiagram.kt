@@ -79,7 +79,7 @@ fun FullControllerDiagram(
                 .offset(y = -unit * ART_TOP),
         ) {
             ArtLayer(R.drawable.controllercons_series_body, theme.surfaceRaised)
-            ArtLayer(R.drawable.controllercons_series_wells, theme.surfaceElevated)
+            ArtLayer(R.drawable.controllercons_series_wells, theme.surfaceOverlay)
             Bumper(InputButton.LB, LeftBumper, mirrored = false, unit, reading, holdProgress)
             Bumper(InputButton.RB, RightBumper, mirrored = true, unit, reading, holdProgress)
             Trigger(InputButton.LT, reading.axes.leftTrigger, LeftTrigger, mirrored = false, unit, reading, holdProgress)
@@ -135,12 +135,12 @@ private fun BoxScope.Bumper(
     val holding = reading.holding == button
     val colorSpec: AnimationSpec<Color> = if (reduced) snap() else tween(Motion.durationMicro, easing = Motion.argosyEase)
     val fill by animateColorAsState(
-        targetValue = if (lit) theme.focusAccent else theme.surfaceElevated,
+        targetValue = if (lit) theme.accent else theme.surfaceOverlay,
         animationSpec = colorSpec,
         label = "bumper-fill",
     )
     val edge by animateColorAsState(
-        targetValue = if (lit) theme.focusAccent else theme.hairlineHigh,
+        targetValue = if (lit) theme.accent else theme.hairlineHigh,
         animationSpec = colorSpec,
         label = "bumper-edge",
     )
@@ -193,10 +193,10 @@ private fun Trigger(
 ) {
     val theme = LocalArgosyTheme.current
     val shape = RoundedCornerShape(
-        topStart = Dimens.radiusLg,
-        topEnd = Dimens.radiusLg,
-        bottomStart = Dimens.radiusSm,
-        bottomEnd = Dimens.radiusSm,
+        topStart = Dimens.radiusContainer,
+        topEnd = Dimens.radiusContainer,
+        bottomStart = Dimens.radiusSmall,
+        bottomEnd = Dimens.radiusSmall,
     )
     val held = reading.isLit(trigger)
     val fraction = when {
@@ -209,15 +209,15 @@ private fun Trigger(
             .placedAt(area.center, unit, unit * area.width, unit * area.height)
             .holdRing(reading.holding == trigger, holdProgress, shape, theme.textPrimary, Dimens.borderThick, mirrored)
             .clip(shape)
-            .background(theme.surfaceElevated)
-            .border(Dimens.borderThin, if (held) theme.focusAccent else theme.hairlineHigh, shape),
+            .background(theme.surfaceOverlay)
+            .border(Dimens.borderThin, if (held) theme.accent else theme.hairlineHigh, shape),
     ) {
         Box(
             modifier = Modifier
                 .align(if (mirrored) Alignment.CenterEnd else Alignment.CenterStart)
                 .fillMaxHeight()
                 .fillMaxWidth(fraction)
-                .background(theme.focusAccent),
+                .background(theme.accent),
         )
         InputGlyph(
             button = trigger,
@@ -263,7 +263,7 @@ private fun Stick(
                 }
                 .size(knob)
                 .clip(CircleShape)
-                .background(if (active) theme.focusAccent else theme.textDim),
+                .background(if (active) theme.accent else theme.textSecondary),
         )
     }
 }
@@ -271,7 +271,7 @@ private fun Stick(
 @Composable
 private fun DPad(center: ArtPoint, unit: Dp, reading: PadReading, holdProgress: () -> Float) {
     val key = unit * DPAD_KEY
-    val shape = RoundedCornerShape(Dimens.radiusSm)
+    val shape = RoundedCornerShape(Dimens.radiusSmall)
     Box(modifier = Modifier.placedAt(center, unit, key * 3)) {
         DpadSlots.forEach { (button, column, row) ->
             PadSurface(

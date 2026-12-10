@@ -84,7 +84,6 @@ import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.ModalInputEffect
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import com.nendo.argosy.ui.util.clickableNoFocus
 
 @Composable
@@ -486,12 +485,12 @@ private fun MusicSearchField(
     onQueryChange: (String) -> Unit,
     onTap: () -> Unit
 ) {
-    val focusAccent = LocalArgosyTheme.current.focusAccent
+    val focusAccent = LocalArgosyTheme.current.accent
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = Dimens.spacingLg, vertical = Dimens.spacingXs)
-            .clip(RoundedCornerShape(Dimens.radiusMd))
+            .clip(RoundedCornerShape(Dimens.radiusControl))
             .background(
                 if (isSearchFocused) focusAccent.copy(alpha = 0.15f).compositeOver(MaterialTheme.colorScheme.surfaceVariant)
                 else MaterialTheme.colorScheme.surfaceVariant
@@ -635,7 +634,7 @@ private fun GameGroupPanel(
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(0.75f)
-                    .clip(RoundedCornerShape(Dimens.radiusMd))
+                    .clip(RoundedCornerShape(Dimens.radiusControl))
                     .background(MaterialTheme.colorScheme.surfaceVariant)
             )
         } else {
@@ -643,7 +642,7 @@ private fun GameGroupPanel(
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(0.75f)
-                    .clip(RoundedCornerShape(Dimens.radiusMd))
+                    .clip(RoundedCornerShape(Dimens.radiusControl))
                     .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)),
                 contentAlignment = Alignment.Center
             ) {
@@ -683,10 +682,10 @@ private fun MusicTrackRow(
     onClick: () -> Unit,
     onPreview: () -> Unit
 ) {
-    val focusAccent = LocalArgosyTheme.current.focusAccent
+    val focusAccent = LocalArgosyTheme.current.accent
     val focusedContent = LocalArgosyTheme.current.focusLabel
-    val successColor = LocalLauncherTheme.current.semanticColors.success
-    val rowShape = RoundedCornerShape(Dimens.radiusMd)
+    val successColor = LocalArgosyTheme.current.statusGood
+    val rowShape = RoundedCornerShape(Dimens.radiusControl)
     val borderModifier = if (isInPlaylist) {
         Modifier.border(Dimens.borderMedium, focusAccent, rowShape)
     } else Modifier
@@ -824,7 +823,7 @@ private fun MusicBrowserError(
                 style = MaterialTheme.typography.labelLarge,
                 color = LocalArgosyTheme.current.accentInk,
                 modifier = Modifier
-                    .clip(RoundedCornerShape(Dimens.radiusMd))
+                    .clip(RoundedCornerShape(Dimens.radiusControl))
                     .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
                     .clickableNoFocus(onClick = onRetry)
                     .padding(horizontal = Dimens.spacingLg, vertical = Dimens.spacingSm)
@@ -842,9 +841,9 @@ private fun FacetPickerPopup(
     onDismiss: () -> Unit
 ) {
     val listState = rememberLazyListState()
-    val isDarkTheme = LocalLauncherTheme.current.isDarkTheme
+    val isDarkTheme = LocalArgosyTheme.current.isDark
     val overlayColor = if (isDarkTheme) Color.Black.copy(alpha = 0.7f) else Color.White.copy(alpha = 0.5f)
-    val focusAccent = LocalArgosyTheme.current.focusAccent
+    val focusAccent = LocalArgosyTheme.current.accent
     val focusedContent = LocalArgosyTheme.current.focusLabel
 
     FocusedScroll(listState = listState, focusedIndex = picker.focusIndex)
@@ -856,7 +855,7 @@ private fun FacetPickerPopup(
             modifier = Modifier
                 .width(Dimens.modalWidthLg)
                 .heightIn(max = maxModalHeight)
-                .clip(RoundedCornerShape(Dimens.radiusPanel))
+                .clip(RoundedCornerShape(Dimens.radiusContainer))
                 .background(MaterialTheme.colorScheme.surface)
                 .clickableNoFocus(enabled = false) {}
                 .padding(Dimens.spacingLg),
@@ -892,7 +891,7 @@ private fun FacetPickerPopup(
                                 verticalAlignment = Alignment.CenterVertically,
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(Dimens.radiusMd))
+                                    .clip(RoundedCornerShape(Dimens.radiusControl))
                                     .background(
                                         if (isFocused) focusAccent.copy(alpha = 0.15f)
                                         else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
@@ -911,7 +910,7 @@ private fun FacetPickerPopup(
                                     style = MaterialTheme.typography.titleMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier
-                                        .clip(RoundedCornerShape(Dimens.radiusSm))
+                                        .clip(RoundedCornerShape(Dimens.radiusSmall))
                                         .clickableNoFocus { onAdjustDuration(-1) }
                                         .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingXs)
                                 )
@@ -928,7 +927,7 @@ private fun FacetPickerPopup(
                                     style = MaterialTheme.typography.titleMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier
-                                        .clip(RoundedCornerShape(Dimens.radiusSm))
+                                        .clip(RoundedCornerShape(Dimens.radiusSmall))
                                         .clickableNoFocus { onAdjustDuration(1) }
                                         .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingXs)
                                 )
@@ -941,7 +940,7 @@ private fun FacetPickerPopup(
                                 maxLines = 1,
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(Dimens.radiusMd))
+                                    .clip(RoundedCornerShape(Dimens.radiusControl))
                                     .background(
                                         if (isFocused) focusAccent.copy(alpha = 0.15f)
                                         else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)

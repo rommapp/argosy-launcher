@@ -148,7 +148,7 @@ private fun PadDetails(pad: ControllerTestPad?) {
         Text(
             text = stringResource(R.string.about_tools_controller_waiting),
             style = MaterialTheme.typography.bodyMedium,
-            color = theme.textDim
+            color = theme.textSecondary
         )
         return
     }
@@ -175,7 +175,7 @@ private fun DetailLine(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.bodySmall,
-        color = LocalArgosyTheme.current.textDim,
+        color = LocalArgosyTheme.current.textSecondary,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis
     )
@@ -232,7 +232,7 @@ private fun StatusLine(@StringRes text: Int) {
     Text(
         text = stringResource(text),
         style = MaterialTheme.typography.bodyMedium,
-        color = LocalArgosyTheme.current.textDim
+        color = LocalArgosyTheme.current.textSecondary
     )
 }
 

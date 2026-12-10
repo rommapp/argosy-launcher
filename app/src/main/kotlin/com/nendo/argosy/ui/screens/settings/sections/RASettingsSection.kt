@@ -62,10 +62,9 @@ import com.nendo.argosy.ui.screens.settings.components.SectionHeader
 import com.nendo.argosy.ui.screens.settings.components.settingsRowItem
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.screens.settings.search.SearchableSetting
-import com.nendo.argosy.ui.theme.ALauncherColors
+import com.nendo.argosy.ui.theme.generated.ColorTokens
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
 
 private const val RA_LOGIN_USERNAME_FIELD = 0
 private const val RA_LOGIN_PASSWORD_FIELD = 1
@@ -201,7 +200,7 @@ private fun RALoggedInContent(
                     .fillMaxWidth()
                     .background(
                         MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                        RoundedCornerShape(Dimens.radiusMd)
+                        RoundedCornerShape(Dimens.radiusControl)
                     )
                     .padding(Dimens.spacingMd),
                 verticalAlignment = Alignment.CenterVertically
@@ -209,7 +208,7 @@ private fun RALoggedInContent(
                 Icon(
                     imageVector = Icons.Default.EmojiEvents,
                     contentDescription = null,
-                    tint = ALauncherColors.StarGold,
+                    tint = ColorTokens.Domain.ratingStar,
                     modifier = Modifier.size(32.dp)
                 )
                 Spacer(modifier = Modifier.width(Dimens.spacingMd))
@@ -222,7 +221,7 @@ private fun RALoggedInContent(
                     Text(
                         text = raState.username ?: stringResource(R.string.settings_ra_username_unknown),
                         style = MaterialTheme.typography.titleMedium,
-                        color = ALauncherColors.StarGold
+                        color = ColorTokens.Domain.ratingStar
                     )
                 }
                 Icon(
@@ -244,8 +243,8 @@ private fun RALoggedInContent(
                     modifier = Modifier
                         .fillMaxWidth()
                         .background(
-                            LocalLauncherTheme.current.semanticColors.warningContainer.copy(alpha = 0.3f),
-                            RoundedCornerShape(Dimens.radiusMd)
+                            LocalArgosyTheme.current.statusWarning.copy(alpha = 0.15f),
+                            RoundedCornerShape(Dimens.radiusControl)
                         )
                         .padding(Dimens.spacingMd),
                     verticalAlignment = Alignment.CenterVertically
@@ -382,7 +381,7 @@ private fun RALoggedOutContent(
                     .fillMaxWidth()
                     .background(
                         MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
-                        RoundedCornerShape(Dimens.radiusMd)
+                        RoundedCornerShape(Dimens.radiusControl)
                     )
                     .padding(Dimens.spacingMd),
                 verticalAlignment = Alignment.CenterVertically
@@ -390,7 +389,7 @@ private fun RALoggedOutContent(
                 Icon(
                     imageVector = Icons.Default.EmojiEvents,
                     contentDescription = null,
-                    tint = ALauncherColors.StarGold.copy(alpha = 0.6f),
+                    tint = ColorTokens.Domain.ratingStar.copy(alpha = 0.6f),
                     modifier = Modifier.size(32.dp)
                 )
                 Spacer(modifier = Modifier.width(Dimens.spacingMd))
@@ -448,7 +447,7 @@ private fun LazyListScope.raProxyItems(
     }
     if (raState.proxyEnabled) {
         settingsRowItem(focusIndex = proxyFieldIndex) {
-            val inputShape = RoundedCornerShape(Dimens.radiusMd)
+            val inputShape = RoundedCornerShape(Dimens.radiusControl)
             var keyboardOpen by remember { mutableStateOf(false) }
             LaunchedEffect(raState.focusField) {
                 if (raState.focusField == proxyFieldIndex) {
@@ -484,7 +483,7 @@ private fun LazyListScope.raProxyItems(
                         .onFocusChanged { if (it.isFocused) keyboardOpen = false }
                         .then(
                             if (focusedIndex == proxyFieldIndex)
-                                Modifier.background(LocalArgosyTheme.current.focusAccent.copy(alpha = 0.15f), inputShape)
+                                Modifier.background(LocalArgosyTheme.current.accent.copy(alpha = 0.15f), inputShape)
                             else Modifier
                         )
                 )
@@ -499,7 +498,7 @@ private fun RALoginForm(
     focusedIndex: Int,
     viewModel: SettingsViewModel
 ) {
-    val inputShape = RoundedCornerShape(Dimens.radiusMd)
+    val inputShape = RoundedCornerShape(Dimens.radiusControl)
     var keyboardField by remember { mutableStateOf<Int?>(null) }
 
     LaunchedEffect(raState.focusField) {
@@ -541,8 +540,8 @@ private fun RALoginForm(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(
-                    ALauncherColors.StarGold.copy(alpha = 0.1f),
-                    RoundedCornerShape(Dimens.radiusMd)
+                    ColorTokens.Domain.ratingStar.copy(alpha = 0.1f),
+                    RoundedCornerShape(Dimens.radiusControl)
                 )
                 .padding(Dimens.spacingMd),
             verticalAlignment = Alignment.CenterVertically
@@ -550,14 +549,14 @@ private fun RALoginForm(
             Icon(
                 imageVector = Icons.Default.EmojiEvents,
                 contentDescription = null,
-                tint = ALauncherColors.StarGold,
+                tint = ColorTokens.Domain.ratingStar,
                 modifier = Modifier.size(24.dp)
             )
             Spacer(modifier = Modifier.width(Dimens.spacingSm))
             Text(
                 text = stringResource(R.string.settings_ra_login_form_title),
                 style = MaterialTheme.typography.titleMedium,
-                color = ALauncherColors.StarGold
+                color = ColorTokens.Domain.ratingStar
             )
         }
 
@@ -584,7 +583,7 @@ private fun RALoginForm(
                     .onFocusChanged { if (it.isFocused) keyboardField = null }
                     .then(
                         if (focusedIndex == RA_LOGIN_USERNAME_FIELD)
-                            Modifier.background(LocalArgosyTheme.current.focusAccent.copy(alpha = 0.15f), inputShape)
+                            Modifier.background(LocalArgosyTheme.current.accent.copy(alpha = 0.15f), inputShape)
                         else Modifier
                     )
             )
@@ -610,7 +609,7 @@ private fun RALoginForm(
                     .onFocusChanged { if (it.isFocused) keyboardField = null }
                     .then(
                         if (focusedIndex == RA_LOGIN_PASSWORD_FIELD)
-                            Modifier.background(LocalArgosyTheme.current.focusAccent.copy(alpha = 0.15f), inputShape)
+                            Modifier.background(LocalArgosyTheme.current.accent.copy(alpha = 0.15f), inputShape)
                         else Modifier
                     )
             )

@@ -133,7 +133,6 @@
     <string name="settings_theme_mode_system">Системная</string>
 
     <string name="settings_theme_accent_color_title">Акцентный цвет</string>
-    <string name="settings_theme_secondary_color_title">Дополнительный цвет</string>
     <string name="settings_theme_accent_footer_title">Акцентный цвет панели</string>
     <string name="settings_theme_accent_footer_subtitle">Использовать акцентный цвет для фона нижней панели</string>
     <string name="settings_theme_tint_bleed_title">Оттенок поверхностей</string>

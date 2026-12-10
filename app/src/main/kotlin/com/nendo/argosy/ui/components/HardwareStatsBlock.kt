@@ -32,7 +32,6 @@ import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import kotlin.math.roundToInt
 
@@ -130,7 +129,7 @@ private fun StatTile(
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelMedium,
-                color = theme.textDim,
+                color = theme.textSecondary,
                 maxLines = 1,
                 modifier = Modifier.weight(1f)
             )
@@ -220,8 +219,8 @@ private fun temperatureLabel(tempC: Float): String =
 
 @Composable
 private fun heatColor(tempC: Float?): Color = when {
-    tempC == null -> LocalArgosyTheme.current.textDim
+    tempC == null -> LocalArgosyTheme.current.textSecondary
     tempC >= ComponentDefaults.QuickPanel.statsTempHotC -> MaterialTheme.colorScheme.error
-    tempC >= ComponentDefaults.QuickPanel.statsTempWarmC -> LocalLauncherTheme.current.semanticColors.warning
+    tempC >= ComponentDefaults.QuickPanel.statsTempWarmC -> LocalArgosyTheme.current.statusWarning
     else -> LocalArgosyTheme.current.textPrimary
 }

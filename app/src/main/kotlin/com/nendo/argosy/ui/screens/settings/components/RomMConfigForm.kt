@@ -139,7 +139,7 @@ fun RomMConfigForm(uiState: SettingsUiState, viewModel: SettingsViewModel) {
 
     val server = uiState.server
     val indices = rommConfigIndices(server)
-    val inputShape = RoundedCornerShape(Dimens.radiusMd)
+    val inputShape = RoundedCornerShape(Dimens.radiusControl)
     val keyboard = LocalSoftwareKeyboardController.current
     var wasUrlFocused by remember { mutableStateOf(false) }
     val firstFieldFocusRequester = remember { FocusRequester() }
@@ -405,7 +405,7 @@ private fun AddAddressCard(isFocused: Boolean, onClick: () -> Unit) {
         Icon(
             imageVector = Icons.Default.Add,
             contentDescription = null,
-            tint = if (isFocused) MaterialTheme.colorScheme.onPrimaryContainer else theme.textDim,
+            tint = if (isFocused) MaterialTheme.colorScheme.onPrimaryContainer else theme.textSecondary,
             modifier = Modifier.size(Dimens.iconMd)
         )
         Spacer(modifier = Modifier.width(Dimens.spacingMd))
@@ -413,7 +413,7 @@ private fun AddAddressCard(isFocused: Boolean, onClick: () -> Unit) {
             Text(
                 text = stringResource(R.string.settings_romm_config_add_address_title),
                 style = MaterialTheme.typography.titleMedium,
-                color = if (isFocused) preferenceContentColor(true) else theme.textDim
+                color = if (isFocused) preferenceContentColor(true) else theme.textSecondary
             )
             Text(
                 text = stringResource(R.string.settings_romm_config_add_address_subtitle),
@@ -427,7 +427,7 @@ private fun AddAddressCard(isFocused: Boolean, onClick: () -> Unit) {
 @Composable
 private fun fieldFocusModifier(focused: Boolean, shape: RoundedCornerShape): Modifier =
     if (focused) {
-        Modifier.background(LocalArgosyTheme.current.focusAccent.copy(alpha = 0.15f), shape)
+        Modifier.background(LocalArgosyTheme.current.accent.copy(alpha = 0.15f), shape)
     } else {
         Modifier
     }

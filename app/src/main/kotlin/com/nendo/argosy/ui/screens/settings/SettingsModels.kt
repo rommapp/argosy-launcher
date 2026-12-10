@@ -276,7 +276,6 @@ data class CorePickerInfo(
 data class DisplayState(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val primaryColor: Int? = null,
-    val secondaryColor: Int? = null,
     val surfaceTintBleed: Int = 0,
     val surfaceMaterial: com.nendo.argosy.data.preferences.SurfaceMaterial =
         com.nendo.argosy.data.preferences.SurfaceMaterial.AUTO,

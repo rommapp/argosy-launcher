@@ -68,7 +68,7 @@ import com.nendo.argosy.ui.quickmenu.components.sectionSwipe
 import com.nendo.argosy.ui.screens.search.searchUsesPresentation
 import com.nendo.argosy.ui.theme.AspectRatioClass
 import com.nendo.argosy.ui.theme.Dimens
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
@@ -202,7 +202,7 @@ fun QuickMenuOverlay(
                         .statusBarsPadding()
                         .then(touchModifier)
                         .dismissOnSwipeDown(closeQuickMenu)
-                        .clip(RoundedCornerShape(topStart = Dimens.radiusPanel, topEnd = Dimens.radiusPanel))
+                        .clip(RoundedCornerShape(topStart = Dimens.radiusContainer, topEnd = Dimens.radiusContainer))
                         .background(MaterialTheme.colorScheme.surface)
                         .clickableNoFocus {}
                         .navigationBarsPadding()
@@ -292,7 +292,7 @@ private fun QuickMenuSheet(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val scrimBase = if (LocalLauncherTheme.current.isDarkTheme) Color.Black else Color.White
+    val scrimBase = if (LocalArgosyTheme.current.isDark) Color.Black else Color.White
     val scrimFade by animateFloatAsState(
         targetValue = if (isVisible) 1f else 0f,
         animationSpec = tween(Motion.durationSlide),
@@ -327,7 +327,7 @@ private fun QuickMenuSheet(
                 modifier = modifier
                     .fillMaxSize()
                     .dismissOnSwipeDown(onDismiss)
-                    .clip(RoundedCornerShape(topStart = Dimens.radiusPanel, topEnd = Dimens.radiusPanel))
+                    .clip(RoundedCornerShape(topStart = Dimens.radiusContainer, topEnd = Dimens.radiusContainer))
                     .background(MaterialTheme.colorScheme.surface)
                     .clickableNoFocus {}
                     .padding(top = Dimens.spacingSm, bottom = Dimens.footerClearance),

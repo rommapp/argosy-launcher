@@ -191,7 +191,7 @@ internal fun SaveSyncPage(state: SetupUiState, viewModel: SetupViewModel) {
             Text(
                 text = stringResource(R.string.setup_save_sync_purpose, server),
                 style = MaterialTheme.typography.bodyMedium,
-                color = LocalArgosyTheme.current.textDim,
+                color = LocalArgosyTheme.current.textSecondary,
                 modifier = Modifier.padding(bottom = Dimens.spacingMd),
             )
         }

@@ -121,7 +121,7 @@ private fun MonthHeading(month: YearMonth) {
     Text(
         text = stringResource(R.string.ui_monthly_recap_eyebrow),
         style = MaterialTheme.typography.labelMedium,
-        color = theme.textDim
+        color = theme.textSecondary
     )
     Spacer(modifier = Modifier.height(Dimens.spacingXs))
     Text(
@@ -146,7 +146,7 @@ private fun StatusLine(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.bodyLarge,
-        color = LocalArgosyTheme.current.textDim,
+        color = LocalArgosyTheme.current.textSecondary,
         modifier = Modifier.padding(horizontal = Dimens.spacingLg, vertical = Dimens.spacingLg)
     )
 }
@@ -181,7 +181,7 @@ private fun SectionHeading(title: String, trailing: String? = null) {
                 Text(
                     text = trailing,
                     style = MaterialTheme.typography.titleSmall,
-                    color = LocalArgosyTheme.current.textDim,
+                    color = LocalArgosyTheme.current.textSecondary,
                     maxLines = 1
                 )
             }
@@ -229,7 +229,7 @@ private fun HeroColumn(digest: MonthlyDigest, short: Boolean) {
                         ComponentDefaults.UnlockRecap.favoriteCoverWidthDp.dp,
                         ComponentDefaults.UnlockRecap.favoriteCoverHeightDp.dp
                     )
-                    .clip(RoundedCornerShape(Dimens.radiusSm))
+                    .clip(RoundedCornerShape(Dimens.radiusSmall))
                     .background(MaterialTheme.colorScheme.surfaceVariant)
             )
         }
@@ -244,7 +244,7 @@ private fun HeroColumn(digest: MonthlyDigest, short: Boolean) {
                     Text(
                         text = stringResource(R.string.ui_monthly_recap_most_played),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = theme.textDim,
+                        color = theme.textSecondary,
                         maxLines = 1
                     )
                     GameTitle(
@@ -283,7 +283,7 @@ private fun HeroTime(digest: MonthlyDigest) {
     Text(
         text = stringResource(R.string.ui_monthly_recap_hero_caption, formatMonthName(digest.month)),
         style = MaterialTheme.typography.bodyMedium,
-        color = theme.textDim,
+        color = theme.textSecondary,
         maxLines = 1
     )
 }
@@ -341,7 +341,7 @@ private fun BusiestDayCaption(day: PlayDay) {
             playTime(day.activeMs)
         ),
         style = MaterialTheme.typography.bodySmall,
-        color = LocalArgosyTheme.current.textDim,
+        color = LocalArgosyTheme.current.textSecondary,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis
     )
@@ -365,7 +365,7 @@ private fun TopGamesBand(digest: MonthlyDigest, short: Boolean) {
             limit = if (short) SHORT_TOP_GAMES else TOP_GAMES,
             series = ChartPalette.series(theme.isDark),
             othersLabel = othersLabel,
-            othersColor = theme.textMute,
+            othersColor = theme.textFaint,
             valueLabel = { ms -> RecapPlayTime.of(context, ms) },
             shareLabel = { percent -> context.getString(R.string.ui_monthly_recap_share_percent, percent) }
         )

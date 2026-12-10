@@ -19,7 +19,7 @@ import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.common.LocalRunningBreath
 import com.nendo.argosy.ui.common.RunningGameUi
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 
 private val Line = ComponentDefaults.RunningLine
@@ -49,7 +49,7 @@ fun Modifier.runningLine(
 ): Modifier {
     if (mark == null) return this
     val breath = LocalRunningBreath.current
-    val color = LocalLauncherTheme.current.semanticColors.success
+    val color = LocalArgosyTheme.current.statusGood
     val closing = mark.isClosing
     val description = stringResource(
         if (closing) R.string.ui_game_card_saving else R.string.ui_game_card_running

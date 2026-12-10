@@ -194,7 +194,7 @@ private fun AccountRow(
     val removable = state.canRemove(account)
     val shape = RoundedCornerShape(Dimens.radiusControl)
     val background = if (isFocused) {
-        theme.focusAccent.copy(alpha = FOCUS_WASH_ALPHA)
+        theme.accent.copy(alpha = FOCUS_WASH_ALPHA)
     } else {
         MaterialTheme.colorScheme.surface
     }

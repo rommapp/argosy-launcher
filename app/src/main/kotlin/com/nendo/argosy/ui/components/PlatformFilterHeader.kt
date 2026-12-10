@@ -102,9 +102,9 @@ fun PlatformFilterHeader(
             Row(
                 modifier = Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(Dimens.radiusMd))
+                    .clip(RoundedCornerShape(Dimens.radiusControl))
                     .background(MaterialTheme.colorScheme.surfaceVariant)
-                    .focusBorder(headerFocused && headerIndex == PLATFORM_HEADER_SEARCH, MaterialTheme.colorScheme.primary, Dimens.borderMedium, Dimens.radiusMd)
+                    .focusBorder(headerFocused && headerIndex == PLATFORM_HEADER_SEARCH, MaterialTheme.colorScheme.primary, Dimens.borderMedium, Dimens.radiusControl)
                     .padding(Dimens.spacingSm),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
@@ -200,7 +200,7 @@ fun PlatformFilterHeader(
                             text = { Text(stringResource(labelRes)) },
                             onClick = { onSortModeChange(mode) },
                             modifier = Modifier.background(
-                                if (index == sortMenuIndex) LocalArgosyTheme.current.focusAccent.copy(alpha = 0.15f)
+                                if (index == sortMenuIndex) LocalArgosyTheme.current.accent.copy(alpha = 0.15f)
                                 else Color.Transparent
                             )
                         )
@@ -220,9 +220,9 @@ fun PlatformFilterHeader(
                 }
                 Row(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(Dimens.radiusSm))
+                        .clip(RoundedCornerShape(Dimens.radiusSmall))
                         .background(MaterialTheme.colorScheme.primaryContainer)
-                        .focusBorder(filterFocused, MaterialTheme.colorScheme.primary, Dimens.borderMedium, Dimens.radiusSm)
+                        .focusBorder(filterFocused, MaterialTheme.colorScheme.primary, Dimens.borderMedium, Dimens.radiusSmall)
                         .clickableNoFocus(onClick = onFilterModeChange)
                         .padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingXs),
                     verticalAlignment = Alignment.CenterVertically,
@@ -286,10 +286,10 @@ private fun HeaderIconButton(
     isFocused: Boolean,
     onClick: () -> Unit
 ) {
-    val focusAccent = LocalArgosyTheme.current.focusAccent
+    val focusAccent = LocalArgosyTheme.current.accent
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(Dimens.radiusSm))
+            .clip(RoundedCornerShape(Dimens.radiusSmall))
             .background(if (isFocused) focusAccent.copy(alpha = 0.15f) else Color.Transparent)
             .clickableNoFocus(onClick = onClick)
             .padding(Dimens.spacingSm),

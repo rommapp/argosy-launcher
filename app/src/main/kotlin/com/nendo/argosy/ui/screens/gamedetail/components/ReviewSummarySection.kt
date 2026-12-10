@@ -27,7 +27,6 @@ import com.nendo.argosy.data.social.ReviewSummary
 import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import com.nendo.argosy.ui.util.clickableNoFocus
 
 /**
@@ -46,7 +45,7 @@ fun ReviewSummarySection(
     onPositioned: (Int) -> Unit,
     onSectionFocus: () -> Unit
 ) {
-    val theme = LocalLauncherTheme.current
+    val theme = LocalArgosyTheme.current
     val sentiment = summary?.sentiment?.allTime
 
     Column(
@@ -66,7 +65,7 @@ fun ReviewSummarySection(
                 .fillMaxWidth()
                 .background(
                     MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f),
-                    RoundedCornerShape(Dimens.radiusMd)
+                    RoundedCornerShape(Dimens.radiusControl)
                 )
                 .border(
                     width = if (isActive) Dimens.borderThick else Dimens.borderThin,
@@ -75,7 +74,7 @@ fun ReviewSummarySection(
                     } else {
                         MaterialTheme.colorScheme.outlineVariant
                     },
-                    shape = RoundedCornerShape(Dimens.radiusMd)
+                    shape = RoundedCornerShape(Dimens.radiusControl)
                 )
                 .clickableNoFocus { if (isActive) onOpen() else onSectionFocus() }
                 .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm),
@@ -119,7 +118,7 @@ fun ReviewSummarySection(
                     contentDescription = null,
                     tint = when {
                         myReview == null -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
-                        myReview.recommended -> theme.semanticColors.success
+                        myReview.recommended -> theme.statusGood
                         else -> MaterialTheme.colorScheme.error
                     },
                     modifier = Modifier.size(Dimens.iconXs)

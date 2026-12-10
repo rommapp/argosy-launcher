@@ -39,7 +39,6 @@ import androidx.compose.ui.unit.sp
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.components.ActionPreference
 import com.nendo.argosy.ui.components.FocusedScroll
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import com.nendo.argosy.ui.screens.settings.CoreChipState
 import com.nendo.argosy.ui.screens.settings.CoreManagementState
 import com.nendo.argosy.ui.screens.settings.CoreUpdateBuilds
@@ -206,11 +205,11 @@ private fun PlatformCoreRowItem(
     downloadingCoreId: String?,
     onCoreClick: (Int) -> Unit
 ) {
-    val focusAccent = LocalArgosyTheme.current.focusAccent
+    val focusAccent = LocalArgosyTheme.current.accent
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusMd))
+            .clip(RoundedCornerShape(Dimens.radiusControl))
             .background(
                 if (isPlatformFocused) {
                     focusAccent.copy(alpha = 0.15f)
@@ -315,7 +314,7 @@ private fun UpdateAllCoresRow(
         isFocused = isFocused,
         icon = Icons.Default.Sync,
         iconTint = if (progress == null && coreState.bulkUpdateFailedCount > 0) {
-            LocalArgosyTheme.current.destructive
+            LocalArgosyTheme.current.statusCritical
         } else {
             null
         },
@@ -347,12 +346,12 @@ private fun CoreChip(
     onClick: () -> Unit
 ) {
     val theme = LocalArgosyTheme.current
-    val semanticColors = LocalLauncherTheme.current.semanticColors
+    val semanticColors = LocalArgosyTheme.current
     val focusedContent = theme.focusLabel
     val statusColor = when {
-        core.isActive -> semanticColors.success
-        core.isInstalled -> semanticColors.info
-        isOnline -> LocalArgosyTheme.current.destructive
+        core.isActive -> semanticColors.statusGood
+        core.isInstalled -> semanticColors.statusInfo
+        isOnline -> LocalArgosyTheme.current.statusCritical
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
 
@@ -364,9 +363,9 @@ private fun CoreChip(
 
     val chipShape = RoundedCornerShape(Dimens.radiusPill)
     val background = if (isFocused) {
-        theme.focusAccent.copy(alpha = 0.15f).compositeOver(theme.surfaceElevated)
+        theme.accent.copy(alpha = 0.15f).compositeOver(theme.surfaceOverlay)
     } else {
-        theme.surfaceElevated
+        theme.surfaceOverlay
     }
 
     Box(
@@ -395,7 +394,7 @@ private fun CoreChipContent(
     textColor: Color,
     statusColor: Color
 ) {
-    val semanticColors = LocalLauncherTheme.current.semanticColors
+    val semanticColors = LocalArgosyTheme.current
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -434,13 +433,13 @@ private fun CoreChipContent(
         if (core.netplaySupported) {
             CoreTag(
                 text = stringResource(R.string.settings_shell_coremanagement_netplay_tag),
-                color = semanticColors.info
+                color = semanticColors.statusInfo
             )
         }
         if (core.updateAvailable && core.isInstalled) {
             CoreTag(
                 text = stringResource(R.string.settings_shell_coremanagement_update_tag),
-                color = semanticColors.warning
+                color = semanticColors.statusWarning
             )
         }
     }
@@ -455,7 +454,7 @@ internal fun CoreTag(
         modifier = Modifier
             .background(
                 color = color.copy(alpha = 0.15f),
-                shape = RoundedCornerShape(Dimens.radiusSm)
+                shape = RoundedCornerShape(Dimens.radiusSmall)
             )
             .padding(horizontal = Dimens.spacingXs, vertical = 1.dp)
     ) {

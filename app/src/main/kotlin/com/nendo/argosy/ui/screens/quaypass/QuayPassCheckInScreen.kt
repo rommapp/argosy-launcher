@@ -289,7 +289,7 @@ private fun CheckInCardView(
     onClick: () -> Unit
 ) {
     val avatarBitmap = remember(card.avatarPngBase64) { decodePngAvatar(card.avatarPngBase64) }
-    val cardShape = RoundedCornerShape(Dimens.radiusLg)
+    val cardShape = RoundedCornerShape(Dimens.radiusContainer)
     val cardAlpha by animateFloatAsState(
         targetValue = when {
             !visible -> 0f
@@ -383,7 +383,7 @@ private fun CheckInCardView(
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier
                                     .size(Dimens.iconLg)
-                                    .clip(RoundedCornerShape(Dimens.radiusSm))
+                                    .clip(RoundedCornerShape(Dimens.radiusSmall))
                             )
                             Spacer(Modifier.width(Dimens.spacingXs))
                         }
@@ -425,7 +425,7 @@ private fun FriendBadge(modifier: Modifier = Modifier) {
         fontWeight = FontWeight.SemiBold,
         color = MaterialTheme.colorScheme.onPrimaryContainer,
         modifier = modifier
-            .background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(Dimens.radiusSm))
+            .background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(Dimens.radiusSmall))
             .padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingXs)
     )
 }
@@ -438,7 +438,7 @@ private fun TicketAwardChip(amount: Int, modifier: Modifier = Modifier) {
         fontWeight = FontWeight.SemiBold,
         color = MaterialTheme.colorScheme.onPrimaryContainer,
         modifier = modifier
-            .background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(Dimens.radiusMd))
+            .background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(Dimens.radiusControl))
             .padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingXs)
     )
 }

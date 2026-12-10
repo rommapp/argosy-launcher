@@ -27,7 +27,7 @@ import com.nendo.argosy.ui.primitives.currentTabUnderline
 import com.nendo.argosy.ui.quickmenu.QuickMenuOrb
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
+import com.nendo.argosy.ui.theme.progressColor
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.util.clickableNoFocus
 
@@ -79,8 +79,8 @@ private fun TopTab(
     modifier: Modifier = Modifier
 ) {
     val theme = LocalArgosyTheme.current
-    val shape = RoundedCornerShape(Dimens.radiusMd)
-    val accent = theme.focusAccent
+    val shape = RoundedCornerShape(Dimens.radiusControl)
+    val accent = theme.accent
     Column(
         modifier = modifier
             .clip(shape)
@@ -95,11 +95,11 @@ private fun TopTab(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
     ) {
-        TabIcon(orb = orb, tint = if (isSelected) theme.accentInk else theme.textDim, showRunningDot = showRunningDot)
+        TabIcon(orb = orb, tint = if (isSelected) theme.accentInk else theme.textSecondary, showRunningDot = showRunningDot)
         Text(
             text = stringResource(orb.labelRes),
             style = MaterialTheme.typography.labelSmall,
-            color = if (isSelected) theme.textPrimary else theme.textDim,
+            color = if (isSelected) theme.textPrimary else theme.textSecondary,
             textAlign = TextAlign.Center,
             maxLines = 1,
             softWrap = false,
@@ -117,7 +117,7 @@ private fun BottomTab(
     modifier: Modifier = Modifier
 ) {
     val theme = LocalArgosyTheme.current
-    val accent = theme.focusAccent
+    val accent = theme.accent
     val pill = RoundedCornerShape(Dimens.radiusPill)
     Column(
         modifier = modifier
@@ -133,7 +133,7 @@ private fun BottomTab(
                 .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingXs),
             contentAlignment = Alignment.Center
         ) {
-            TabIcon(orb = orb, tint = if (isSelected) theme.accentInk else theme.textDim, showRunningDot = showRunningDot)
+            TabIcon(orb = orb, tint = if (isSelected) theme.accentInk else theme.textSecondary, showRunningDot = showRunningDot)
         }
         if (isSelected) {
             Text(
@@ -165,7 +165,7 @@ private fun TabIcon(orb: QuickMenuOrb, tint: Color, showRunningDot: Boolean) {
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .size(Dimens.spacingSm)
-                    .background(LocalLauncherTheme.current.semanticColors.progress, CircleShape)
+                    .background(LocalArgosyTheme.current.progressColor, CircleShape)
             )
         }
     }

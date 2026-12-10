@@ -120,7 +120,7 @@ private fun FocusCaption(state: PlayerUiState) {
     Text(
         text = state.focusCaption(),
         style = MaterialTheme.typography.labelMedium,
-        color = theme.textDim,
+        color = theme.textSecondary,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis
     )
@@ -192,7 +192,7 @@ private fun GroupDivider() {
             .padding(horizontal = Dimens.spacingXs)
             .width(Dimens.borderThin)
             .height(Dimens.iconSm)
-            .background(theme.textMute.copy(alpha = GROUP_DIVIDER_ALPHA))
+            .background(theme.textFaint.copy(alpha = GROUP_DIVIDER_ALPHA))
     )
 }
 
@@ -213,7 +213,7 @@ private fun ScrubBand(
         Text(
             text = formatPlaybackTime(state.previewPositionMs),
             style = MaterialTheme.typography.labelMedium,
-            color = if (focused) theme.focusAccent else theme.textDim
+            color = if (focused) theme.accent else theme.textSecondary
         )
         ScrubTrack(
             state = state,
@@ -226,7 +226,7 @@ private fun ScrubBand(
         Text(
             text = formatPlaybackTime(state.durationMs),
             style = MaterialTheme.typography.labelMedium,
-            color = theme.textDim
+            color = theme.textSecondary
         )
     }
 }
@@ -277,7 +277,7 @@ private fun ScrubTrack(
                 .fillMaxWidth()
                 .height(trackHeight)
                 .clip(CircleShape)
-                .background(theme.textMute.copy(alpha = SCRUB_TRACK_UNPLAYED_ALPHA))
+                .background(theme.textFaint.copy(alpha = SCRUB_TRACK_UNPLAYED_ALPHA))
         )
         Box(
             modifier = Modifier
@@ -285,7 +285,7 @@ private fun ScrubTrack(
                 .width(thumbCenter)
                 .height(trackHeight)
                 .clip(CircleShape)
-                .background(theme.focusAccent)
+                .background(theme.accent)
         )
         state.chapters.forEach { chapter ->
             if (state.durationMs <= 0) return@forEach
@@ -306,11 +306,11 @@ private fun ScrubTrack(
                 .size(thumbSize)
                 .argosyFocusIndicators(
                     focused = focused,
-                    indicators = FocusIndicators.Ring,
+                    indicators = FocusIndicators.AccentControl,
                     shape = CircleShape
                 )
                 .clip(CircleShape)
-                .background(if (focused) theme.focusAccent else theme.textPrimary)
+                .background(if (focused) theme.accent else theme.textPrimary)
         )
 
         if (state.isScrubbing && trickplayTile != null) {
@@ -325,7 +325,7 @@ private fun ScrubTrack(
                         x = clampPreviewOffset(thumbCenter, trickplayWidth, trackWidth),
                         y = -(trickplayHeight + Dimens.spacingSm)
                     )
-                    .clip(RoundedCornerShape(Dimens.radiusPanel))
+                    .clip(RoundedCornerShape(Dimens.radiusContainer))
             )
         }
     }
@@ -366,8 +366,8 @@ private fun TransportButton(
     val theme = LocalArgosyTheme.current
     val shape = RoundedCornerShape(Dimens.radiusControl)
     val tint = when {
-        !enabled -> theme.textMute
-        focused -> theme.focusAccent
+        !enabled -> theme.textFaint
+        focused -> theme.accent
         else -> theme.textPrimary
     }
     val label = if (control == PlayerControl.SKIP) skipLabel else null
@@ -381,7 +381,7 @@ private fun TransportButton(
             )
             .argosyFocusIndicators(focused = focused, indicators = FocusIndicators.Button, shape = shape)
             .clip(shape)
-            .background(theme.surfaceElevated.copy(alpha = CHROME_SCRIM_ALPHA))
+            .background(theme.surfaceOverlay.copy(alpha = CHROME_SCRIM_ALPHA))
             .clickableNoFocus(onClick = onClick)
             .padding(horizontal = Dimens.spacingSm),
         verticalAlignment = Alignment.CenterVertically,

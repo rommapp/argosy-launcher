@@ -111,7 +111,7 @@ private fun QualityOverlay(
                     Text(
                         text = stringResource(wheel.titleRes),
                         style = MaterialTheme.typography.labelMedium,
-                        color = theme.textDim,
+                        color = theme.textSecondary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -138,7 +138,7 @@ private fun QualityOverlay(
                 color = theme.accentInk,
                 modifier = Modifier
                     .clip(RoundedCornerShape(Dimens.radiusControl))
-                    .background(theme.surfaceElevated)
+                    .background(theme.surfaceOverlay)
                     .clickableNoFocus(onClick = onApply)
                     .padding(horizontal = Dimens.buttonPaddingH, vertical = Dimens.buttonPaddingV)
             )
@@ -237,7 +237,7 @@ private fun SubtitleTrackOverlay(
             Text(
                 text = state.subtitleNotice,
                 style = MaterialTheme.typography.bodySmall,
-                color = theme.destructive,
+                color = theme.statusCritical,
                 modifier = Modifier.padding(top = Dimens.spacingSm)
             )
         }
@@ -312,7 +312,7 @@ private fun OverlayRow(
             .fillMaxWidth()
             .heightIn(min = Dimens.menuRowHeight)
             .clip(shape)
-            .background(theme.surfaceElevated)
+            .background(theme.surfaceOverlay)
             .argosyFocusIndicators(
                 focused = focused,
                 indicators = FocusIndicators.ListRow,
@@ -335,7 +335,7 @@ private fun OverlayRow(
                 Text(
                     text = supporting,
                     style = MaterialTheme.typography.bodySmall,
-                    color = theme.textDim,
+                    color = theme.textSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )

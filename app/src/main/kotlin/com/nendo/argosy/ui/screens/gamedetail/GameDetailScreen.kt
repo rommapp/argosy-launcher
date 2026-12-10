@@ -116,7 +116,7 @@ import com.nendo.argosy.ui.components.CollectionItem
 import com.nendo.argosy.ui.screens.collections.dialogs.CreateCollectionDialog
 import com.nendo.argosy.ui.ArgosyViewModel
 import com.nendo.argosy.ui.theme.Dimens
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.animateModalBlur
 import com.nendo.argosy.ui.theme.modalScrim
 import com.nendo.argosy.ui.theme.reducedMotion
@@ -583,7 +583,7 @@ private fun GameDetailContent(
                 )
             }
 
-            val isDarkTheme = LocalLauncherTheme.current.isDarkTheme
+            val isDarkTheme = LocalArgosyTheme.current.isDark
             val overlayColor = if (isDarkTheme) Color.Black else Color.White
 
             Box(
@@ -601,7 +601,7 @@ private fun GameDetailContent(
         }
 
         Column(modifier = Modifier.fillMaxSize().blur(modalBlur).modalScrim(showAnyOverlay)) {
-            val isDark = LocalLauncherTheme.current.isDarkTheme
+            val isDark = LocalArgosyTheme.current.isDark
             val fadeColor = if (isDark) Color.Black else Color.White
 
             StickyCollapsedHeader(

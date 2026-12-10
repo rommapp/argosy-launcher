@@ -10,7 +10,7 @@ import com.nendo.argosy.ui.theme.Dimens
 
 @Composable
 internal fun Modifier.saveRowFocus(selected: Boolean): Modifier {
-    val shape = RoundedCornerShape(Dimens.radiusMd)
+    val shape = RoundedCornerShape(Dimens.radiusControl)
     return clip(shape).argosyFocusIndicators(
         focused = selected,
         indicators = FocusIndicators.ListRow,

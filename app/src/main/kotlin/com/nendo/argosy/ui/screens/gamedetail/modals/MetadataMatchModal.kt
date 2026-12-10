@@ -157,7 +157,7 @@ private fun StatusLine(text: String, busy: Boolean = false) {
         Text(
             text = text,
             style = MaterialTheme.typography.bodyMedium,
-            color = LocalArgosyTheme.current.textDim
+            color = LocalArgosyTheme.current.textSecondary
         )
         if (busy) ArgosyIndeterminateProgressBar(modifier = Modifier.fillMaxWidth())
     }
@@ -172,7 +172,7 @@ private fun MatchRow(
 ) {
     val theme = LocalArgosyTheme.current
     val shape = RoundedCornerShape(Dimens.radiusControl)
-    val coverShape = RoundedCornerShape(Dimens.radiusSm)
+    val coverShape = RoundedCornerShape(Dimens.radiusSmall)
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -188,7 +188,7 @@ private fun MatchRow(
             modifier = Modifier
                 .size(width = Dimens.storageGameCoverWidth, height = Dimens.storageGameCoverHeight)
                 .clip(coverShape)
-                .background(theme.surfaceElevated)
+                .background(theme.surfaceOverlay)
         ) {
             candidate.coverUrl?.let { url ->
                 AsyncImage(
@@ -211,7 +211,7 @@ private fun MatchRow(
                 Text(
                     text = year.toString(),
                     style = MaterialTheme.typography.bodySmall,
-                    color = theme.textDim
+                    color = theme.textSecondary
                 )
             }
         }

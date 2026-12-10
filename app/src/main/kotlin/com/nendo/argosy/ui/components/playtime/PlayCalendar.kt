@@ -121,7 +121,7 @@ fun PlayCalendar(
                         Text(
                             text = weekdayLabels[row],
                             style = labelStyle,
-                            color = theme.textMute,
+                            color = theme.textFaint,
                             maxLines = 1
                         )
                     }
@@ -140,7 +140,7 @@ fun PlayCalendar(
                                 Text(
                                     text = month.month.getDisplayName(TextStyle.SHORT, locale),
                                     style = labelStyle,
-                                    color = theme.textDim,
+                                    color = theme.textSecondary,
                                     maxLines = 1,
                                     modifier = Modifier.wrapContentWidth(align = Alignment.Start, unbounded = true)
                                 )

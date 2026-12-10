@@ -61,7 +61,6 @@ fun MediaSeasonTabs(
                     .argosyFocusIndicators(
                         focused = isSectionFocused && selected,
                         indicators = FocusIndicators.TabRow,
-                        selected = selected,
                         shape = shape
                     )
                     .clickableNoFocus { onSelect(index) }
@@ -71,7 +70,7 @@ fun MediaSeasonTabs(
                 Text(
                     text = seasonLabel(season),
                     style = MaterialTheme.typography.labelLarge,
-                    color = if (selected) theme.textPrimary else theme.textDim,
+                    color = if (selected) theme.textPrimary else theme.textSecondary,
                     maxLines = 1
                 )
             }

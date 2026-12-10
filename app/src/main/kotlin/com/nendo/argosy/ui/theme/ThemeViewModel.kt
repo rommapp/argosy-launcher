@@ -30,6 +30,7 @@ import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.hardware.AmbientLedContext
 import com.nendo.argosy.hardware.AmbientLedManager
 import com.nendo.argosy.ui.theme.backdrop.BackdropConfig
+import com.nendo.argosy.ui.theme.generated.ColorTokens
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -53,8 +54,6 @@ private const val LED_HUE_LIGHTNESS = 0.5f
 data class ThemeState(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val primaryColor: Int? = null,
-    val secondaryColor: Int? = null,
-    val tertiaryColor: Int? = null,
     val surfaceTintBleed: Int = 0,
     val surfaceMaterial: SurfaceMaterial = SurfaceMaterial.AUTO,
     val surfaceMaterialStrength: Int = ComponentDefaults.SurfaceMaterial.strengthDefault,
@@ -110,12 +109,14 @@ class ThemeViewModel @Inject constructor(
                             )
                         )
                     )
-                    ambientLedManager.setUiColors(custom, null)
+                    ambientLedManager.setUiColor(custom)
                 } else {
-                    val defaultPrimary = if (BuildConfig.DEBUG) ALauncherColors.Orange else ALauncherColors.Indigo
-                    val primary = prefs.primaryColor?.let { Color(it) } ?: defaultPrimary
-                    val secondary = prefs.secondaryColor?.let { Color(it) }
-                    ambientLedManager.setUiColors(primary, secondary)
+                    val defaultAccent = if (BuildConfig.DEBUG) {
+                        ColorTokens.Scheme.DebugOverrides.Dark.primary
+                    } else {
+                        ColorTokens.Domain.legacyAccent
+                    }
+                    ambientLedManager.setUiColor(prefs.primaryColor?.let { Color(it) } ?: defaultAccent)
                 }
             }
             .launchIn(viewModelScope)
@@ -176,11 +177,6 @@ class ThemeViewModel @Inject constructor(
         }
     }
 
-    fun setCustomColors(primary: Int?, secondary: Int?, tertiary: Int?) {
-        viewModelScope.launch {
-            preferencesRepository.setCustomColors(primary, secondary, tertiary)
-        }
-    }
 }
 
 /**
@@ -193,8 +189,6 @@ class ThemeViewModel @Inject constructor(
 fun UserPreferences.toThemeState(): ThemeState = ThemeState(
     themeMode = themeMode,
     primaryColor = primaryColor,
-    secondaryColor = secondaryColor,
-    tertiaryColor = tertiaryColor,
     surfaceTintBleed = surfaceTintBleed,
     surfaceMaterial = surfaceMaterial,
     surfaceMaterialStrength = surfaceMaterialStrength,

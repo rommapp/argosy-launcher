@@ -163,7 +163,7 @@ private fun FolderPanel(
                     }
                 ),
                 style = MaterialTheme.typography.bodyMedium,
-                color = LocalArgosyTheme.current.textDim,
+                color = LocalArgosyTheme.current.textSecondary,
                 modifier = Modifier.padding(vertical = Dimens.spacingLg)
             )
             return@Modal
@@ -219,7 +219,7 @@ private fun FolderMemberCell(
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(1f)
-                .clip(RoundedCornerShape(Dimens.radiusSm))
+                .clip(RoundedCornerShape(Dimens.radiusSmall))
                 .background(tileFrameFill(theme.surfaceRaised)),
             contentAlignment = Alignment.Center
         ) {
@@ -252,7 +252,7 @@ private fun FolderMemberCell(
                 else -> Icon(
                     imageVector = Icons.Outlined.Folder,
                     contentDescription = null,
-                    tint = theme.textDim,
+                    tint = theme.textSecondary,
                     modifier = Modifier.size(Dimens.iconMd)
                 )
             }
@@ -260,7 +260,7 @@ private fun FolderMemberCell(
         Text(
             text = content?.label.orEmpty(),
             style = MaterialTheme.typography.labelSmall,
-            color = if (isFocused) theme.textPrimary else theme.textDim,
+            color = if (isFocused) theme.textPrimary else theme.textSecondary,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center

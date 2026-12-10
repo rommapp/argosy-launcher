@@ -124,7 +124,7 @@ fun SearchDialog(
         }
     }
 
-    val fieldShape = RoundedCornerShape(Dimens.radiusMd)
+    val fieldShape = RoundedCornerShape(Dimens.radiusControl)
     Modal(title = stringResource(R.string.ingame_cheats_dialog_search_title), onDismiss = onDismiss) {
         OutlinedTextField(
             value = textValue,
@@ -138,7 +138,7 @@ fun SearchDialog(
                 .fillMaxWidth()
                 .focusRequester(focusRequester)
                 .then(
-                    if (!onButtons) Modifier.background(theme.focusAccent.copy(alpha = 0.15f), fieldShape)
+                    if (!onButtons) Modifier.background(theme.accent.copy(alpha = 0.15f), fieldShape)
                     else Modifier
                 ),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
@@ -152,7 +152,7 @@ fun SearchDialog(
             if (hasClear) {
                 ModalActionButton(
                     label = stringResource(R.string.ingame_cheats_dialog_search_clear),
-                    tint = theme.focusAccent,
+                    tint = theme.accent,
                     restLabelColor = theme.textPrimary,
                     focused = onButtons && buttonIndex == 0,
                     onClick = { onSearch("") }
@@ -160,14 +160,14 @@ fun SearchDialog(
             }
             ModalActionButton(
                 label = stringResource(R.string.ingame_cheats_dialog_search_cancel),
-                tint = theme.focusAccent,
+                tint = theme.accent,
                 restLabelColor = theme.textPrimary,
                 focused = onButtons && buttonIndex == lastButtonIndex - 1,
                 onClick = onDismiss
             )
             ModalActionButton(
                 label = stringResource(R.string.ingame_cheats_dialog_search_confirm),
-                tint = theme.focusAccent,
+                tint = theme.accent,
                 restLabelColor = theme.textPrimary,
                 focused = onButtons && buttonIndex == lastButtonIndex,
                 onClick = { onSearch(textValue.text) }
@@ -365,7 +365,7 @@ private fun CheatFormDialog(
         }
     }
 
-    val fieldShape = RoundedCornerShape(Dimens.radiusMd)
+    val fieldShape = RoundedCornerShape(Dimens.radiusControl)
     Modal(title = title, onDismiss = onDismiss) {
         Text(
             text = addressLabel,
@@ -383,7 +383,7 @@ private fun CheatFormDialog(
                 .fillMaxWidth()
                 .focusRequester(nameFocusRequester)
                 .then(
-                    if (focusRow == CHEAT_ROW_NAME) Modifier.background(theme.focusAccent.copy(alpha = 0.15f), fieldShape)
+                    if (focusRow == CHEAT_ROW_NAME) Modifier.background(theme.accent.copy(alpha = 0.15f), fieldShape)
                     else Modifier
                 ),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next)
@@ -407,7 +407,7 @@ private fun CheatFormDialog(
                 .fillMaxWidth()
                 .focusRequester(valueFocusRequester)
                 .then(
-                    if (focusRow == CHEAT_ROW_VALUE) Modifier.background(theme.focusAccent.copy(alpha = 0.15f), fieldShape)
+                    if (focusRow == CHEAT_ROW_VALUE) Modifier.background(theme.accent.copy(alpha = 0.15f), fieldShape)
                     else Modifier
                 ),
             keyboardOptions = KeyboardOptions(
@@ -450,14 +450,14 @@ private fun CheatFormDialog(
         ) {
             ModalActionButton(
                 label = stringResource(R.string.ingame_cheats_dialog_cancel),
-                tint = theme.focusAccent,
+                tint = theme.accent,
                 restLabelColor = theme.textPrimary,
                 focused = focusRow == buttonRow && buttonIndex == 0,
                 onClick = onDismiss
             )
             ModalActionButton(
                 label = confirmLabel,
-                tint = theme.focusAccent,
+                tint = theme.accent,
                 restLabelColor = theme.textPrimary,
                 focused = focusRow == buttonRow && buttonIndex == 1,
                 onClick = { if (canConfirm && parsedValue != null) onConfirm(nameValue.text.trim(), parsedValue) },

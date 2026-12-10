@@ -958,7 +958,7 @@ private fun VariantSelectorModal(
                 .widthIn(max = 400.dp)
                 .padding(Dimens.spacingLg)
                 .clickableNoFocus { },
-            shape = RoundedCornerShape(Dimens.radiusLg),
+            shape = RoundedCornerShape(Dimens.radiusContainer),
             color = MaterialTheme.colorScheme.surface,
             tonalElevation = 4.dp
         ) {
@@ -1016,7 +1016,7 @@ private fun VariantRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusMd))
+            .clip(RoundedCornerShape(Dimens.radiusControl))
             .background(backgroundColor)
             .clickableNoFocus(onClick = onSelect)
             .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm),

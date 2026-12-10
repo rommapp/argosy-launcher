@@ -274,7 +274,7 @@ private fun FontPreviewPanel() {
 @Composable
 private fun FontPreviewFocusedRow() {
     val shape = RoundedCornerShape(Dimens.radiusControl)
-    val accent = LocalArgosyTheme.current.focusAccent
+    val accent = LocalArgosyTheme.current.accent
     val surface = MaterialTheme.colorScheme.surface
     val contentColor = LocalArgosyTheme.current.focusLabel
     Row(

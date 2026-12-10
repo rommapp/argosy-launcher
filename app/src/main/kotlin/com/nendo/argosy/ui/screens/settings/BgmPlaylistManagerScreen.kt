@@ -59,7 +59,6 @@ import com.nendo.argosy.ui.input.ModalInputEffect
 import com.nendo.argosy.ui.primitives.ArgosyToggle
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import com.nendo.argosy.ui.util.clickableNoFocus
 
 @Composable
@@ -322,7 +321,7 @@ private fun BgmPlaylistHeader(
 
         Row(
             modifier = Modifier
-                .clip(RoundedCornerShape(Dimens.radiusMd))
+                .clip(RoundedCornerShape(Dimens.radiusControl))
                 .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
                 .clickableNoFocus(onClick = onAddMusic)
                 .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm),
@@ -361,14 +360,14 @@ private fun BgmFolderSourceRow(
     onClick: () -> Unit,
     onRemove: () -> Unit
 ) {
-    val focusAccent = LocalArgosyTheme.current.focusAccent
+    val focusAccent = LocalArgosyTheme.current.accent
     val focusedContentColor = LocalArgosyTheme.current.focusLabel
-    val warningColor = LocalLauncherTheme.current.semanticColors.warning
+    val warningColor = LocalArgosyTheme.current.statusWarning
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusMd))
+            .clip(RoundedCornerShape(Dimens.radiusControl))
             .background(
                 if (isFocused) focusAccent.copy(alpha = 0.15f).compositeOver(MaterialTheme.colorScheme.surface)
                 else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
@@ -441,16 +440,16 @@ private fun BgmPlaylistEntryRow(
     onRemove: () -> Unit,
     onSetEnabled: (Boolean) -> Unit
 ) {
-    val focusAccent = LocalArgosyTheme.current.focusAccent
+    val focusAccent = LocalArgosyTheme.current.accent
     val focusedContentColor = LocalArgosyTheme.current.focusLabel
-    val warningColor = LocalLauncherTheme.current.semanticColors.warning
+    val warningColor = LocalArgosyTheme.current.statusWarning
     val disabledAlpha = 0.38f
     val contentAlpha = if (row.enabled) 1f else disabledAlpha
 
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusMd))
+            .clip(RoundedCornerShape(Dimens.radiusControl))
             .background(
                 when {
                     isBeingMoved -> focusAccent.copy(alpha = 0.3f).compositeOver(MaterialTheme.colorScheme.surface)
@@ -473,7 +472,7 @@ private fun BgmPlaylistEntryRow(
                 Box(
                     modifier = Modifier
                         .matchParentSize()
-                        .clip(RoundedCornerShape(Dimens.radiusSm))
+                        .clip(RoundedCornerShape(Dimens.radiusSmall))
                         .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.55f)),
                     contentAlignment = Alignment.Center
                 ) {

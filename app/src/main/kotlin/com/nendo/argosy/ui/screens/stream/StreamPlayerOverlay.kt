@@ -48,7 +48,7 @@ fun StreamPlayerOverlay(
                 CircularProgressIndicator(
                     modifier = Modifier.size(Dimens.iconMd),
                     strokeWidth = Dimens.borderMedium,
-                    color = theme.focusAccent
+                    color = theme.accent
                 )
                 Spacer(Modifier.width(Dimens.spacingMd))
                 Column {
@@ -61,7 +61,7 @@ fun StreamPlayerOverlay(
                         Text(
                             text = stringResource(R.string.stream_player_preparing),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = theme.textDim
+                            color = theme.textSecondary
                         )
                     }
                 }
@@ -69,7 +69,7 @@ fun StreamPlayerOverlay(
             Spacer(Modifier.height(Dimens.spacingLg))
             ModalActionButton(
                 label = stringResource(R.string.stream_player_cancel),
-                tint = theme.focusAccent,
+                tint = theme.accent,
                 restLabelColor = theme.textPrimary,
                 focused = true,
                 onClick = onLeave
@@ -88,7 +88,7 @@ fun StreamPlayerOverlay(
             Spacer(Modifier.height(Dimens.spacingLg))
             ModalActionButton(
                 label = stringResource(R.string.stream_player_close),
-                tint = theme.focusAccent,
+                tint = theme.accent,
                 restLabelColor = theme.textPrimary,
                 focused = true,
                 onClick = onLeave
@@ -125,7 +125,7 @@ private fun ControlsPanel(
         Column(
             modifier = Modifier
                 .width(Dimens.modalWidth)
-                .background(theme.surfaceElevated, RoundedCornerShape(Dimens.radiusLg))
+                .background(theme.surfaceOverlay, RoundedCornerShape(Dimens.radiusContainer))
                 .clickableNoFocus {}
                 .padding(Dimens.spacingLg)
         ) {
@@ -137,14 +137,14 @@ private fun ControlsPanel(
             Text(
                 text = stringResource(R.string.stream_controls_subtitle, state.containerLabel),
                 style = MaterialTheme.typography.bodySmall,
-                color = theme.textDim
+                color = theme.textSecondary
             )
             Spacer(Modifier.height(Dimens.spacingMd))
             LazyColumn(verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)) {
                 items(state.rows, key = { it.name }) { row ->
                     ModalActionButton(
                         label = stringResource(row.labelRes()),
-                        tint = if (row == StreamControlRow.SAVE_AND_EXIT) theme.destructive else theme.focusAccent,
+                        tint = if (row == StreamControlRow.SAVE_AND_EXIT) theme.statusCritical else theme.accent,
                         restLabelColor = theme.textPrimary,
                         focused = state.focusedRow == row,
                         onClick = { onRow(row) },
@@ -154,7 +154,7 @@ private fun ControlsPanel(
             }
             state.notice?.let {
                 Spacer(Modifier.height(Dimens.spacingSm))
-                Text(text = stringResource(it), style = MaterialTheme.typography.bodySmall, color = theme.textDim)
+                Text(text = stringResource(it), style = MaterialTheme.typography.bodySmall, color = theme.textSecondary)
             }
         }
     }

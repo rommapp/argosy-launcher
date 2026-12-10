@@ -164,7 +164,7 @@ private fun NavBarDestination(
         Icon(
             imageVector = getIconForRoute(item.route),
             contentDescription = stringResource(item.labelRes),
-            tint = if (isCurrent) theme.accentInk else theme.textDim,
+            tint = if (isCurrent) theme.accentInk else theme.textSecondary,
             modifier = Modifier.size(Dimens.iconMd)
         )
         if (hasBadge) {
@@ -172,7 +172,7 @@ private fun NavBarDestination(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .size(Dimens.spacingSm)
-                    .background(theme.focusAccent, CircleShape)
+                    .background(theme.accent, CircleShape)
             )
         }
     }

@@ -65,7 +65,7 @@ fun MediaLibraryTabs(
                 Text(
                     text = library.name,
                     style = MaterialTheme.typography.labelLarge,
-                    color = if (selected) theme.textPrimary else theme.textDim
+                    color = if (selected) theme.textPrimary else theme.textSecondary
                 )
             }
         }

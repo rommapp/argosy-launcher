@@ -196,7 +196,7 @@ fun InGameFrameScreen(
                 modifier = Modifier
                     .align(Alignment.TopCenter)
                     .padding(top = Dimens.spacingMd)
-                    .clip(RoundedCornerShape(Dimens.radiusSm)),
+                    .clip(RoundedCornerShape(Dimens.radiusSmall)),
                 color = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f)
             ) {
                 Text(

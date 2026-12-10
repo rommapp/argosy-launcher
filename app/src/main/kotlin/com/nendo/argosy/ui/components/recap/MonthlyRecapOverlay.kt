@@ -25,7 +25,7 @@ import com.nendo.argosy.ui.components.FooterHints
 import com.nendo.argosy.ui.components.Scrim
 import com.nendo.argosy.ui.components.launchOverlayFadeMs
 import com.nendo.argosy.ui.input.ModalInputEffect
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.reducedMotion
@@ -121,7 +121,7 @@ private fun MonthlyRecapContent(
 ) {
     var lastShown by remember { mutableStateOf<MonthlyRecapCardState?>(null) }
     SideEffect { state?.let { lastShown = it } }
-    val scrimAlpha = if (LocalLauncherTheme.current.isDarkTheme) {
+    val scrimAlpha = if (LocalArgosyTheme.current.isDark) {
         ComponentDefaults.LaunchOverlay.scrimAlphaDark
     } else {
         ComponentDefaults.LaunchOverlay.scrimAlphaLight

@@ -371,14 +371,14 @@ private fun RunningSlotStrip(running: RunningGamesUi, onOpen: () -> Unit) {
     val strip = ComponentDefaults.RunningStrip
     val unitShape = RoundedCornerShape(strip.unitRadiusDp.dp)
     val unitGap = strip.unitGapDp.dp
-    val loaded = theme.focusAccent.copy(alpha = strip.loadedAlpha)
+    val loaded = theme.accent.copy(alpha = strip.loadedAlpha)
     val external = theme.textPrimary.copy(alpha = strip.externalAlpha)
     val description = stringResource(R.string.ui_status_bar_running_desc)
     val highlighted = LocalHighlightedRunningGame.current
     val ring = theme.textPrimary.takeIf { highlighted != null }
     Row(
         modifier = Modifier
-            .clip(RoundedCornerShape(Dimens.radiusSm))
+            .clip(RoundedCornerShape(Dimens.radiusSmall))
             .clickableNoFocus(onClick = onOpen)
             .semantics { contentDescription = description }
             .padding(horizontal = Dimens.spacingXs, vertical = Dimens.borderMedium),
@@ -389,14 +389,14 @@ private fun RunningSlotStrip(running: RunningGamesUi, onOpen: () -> Unit) {
             val picked = unit.gameId != null && unit.gameId == highlighted
             StripUnit(
                 width = strip.unitWidthDp.dp * unit.weight + unitGap * (unit.weight - 1),
-                color = if (picked) theme.focusAccent else loaded,
+                color = if (picked) theme.accent else loaded,
                 shape = unitShape,
-                closingBase = theme.surfaceElevated.takeIf { unit.isClosing },
+                closingBase = theme.surfaceOverlay.takeIf { unit.isClosing },
                 ring = ring.takeIf { picked }
             )
         }
         repeat(running.freeUnits) {
-            StripUnit(width = strip.unitWidthDp.dp, color = theme.surfaceElevated, shape = unitShape)
+            StripUnit(width = strip.unitWidthDp.dp, color = theme.surfaceOverlay, shape = unitShape)
         }
         running.outsidePoolUnits.forEachIndexed { index, unit ->
             if (index == 0 && (running.slotUnits.isNotEmpty() || running.freeUnits > 0)) {
@@ -407,7 +407,7 @@ private fun RunningSlotStrip(running: RunningGamesUi, onOpen: () -> Unit) {
                 width = strip.unitWidthDp.dp,
                 color = if (picked) theme.textPrimary else external,
                 shape = unitShape,
-                closingBase = theme.surfaceElevated.takeIf { unit.isClosing },
+                closingBase = theme.surfaceOverlay.takeIf { unit.isClosing },
                 ring = ring.takeIf { picked }
             )
         }
@@ -517,7 +517,7 @@ private fun BatteryIndicator(
             level = level,
             isCharging = isCharging,
             color = color,
-            modifier = Modifier.size(width = Dimens.iconMd, height = Dimens.radiusLg)
+            modifier = Modifier.size(width = Dimens.iconMd, height = Dimens.radiusContainer)
         )
         if (showsPercent) {
             Text(

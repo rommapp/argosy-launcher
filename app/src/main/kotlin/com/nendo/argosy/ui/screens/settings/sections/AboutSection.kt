@@ -589,7 +589,7 @@ private fun ChangelogPreviewRow(
         Text(
             text = body,
             style = MaterialTheme.typography.bodySmall,
-            color = if (isFocused) preferenceSecondaryColor(true) else theme.textDim,
+            color = if (isFocused) preferenceSecondaryColor(true) else theme.textSecondary,
             maxLines = 3,
             overflow = TextOverflow.Ellipsis
         )

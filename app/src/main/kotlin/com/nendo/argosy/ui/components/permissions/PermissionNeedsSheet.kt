@@ -194,7 +194,7 @@ private fun PermissionNeedsSheet(
                 if (isSync) R.string.permissions_sheet_sync_body else R.string.permissions_sheet_launch_body
             ),
             style = MaterialTheme.typography.bodyMedium,
-            color = theme.textDim
+            color = theme.textSecondary
         )
         Spacer(Modifier.height(Dimens.spacingMd))
         LazyColumn(
@@ -219,7 +219,7 @@ private fun PermissionNeedsSheet(
             if (isSync) {
                 ModalActionButton(
                     label = stringResource(R.string.permissions_sheet_sync_cancel),
-                    tint = theme.focusAccent,
+                    tint = theme.accent,
                     restLabelColor = theme.textPrimary,
                     focused = focusedTarget == SheetTarget.Cancel,
                     onClick = { onActivate(SheetTarget.Cancel) }
@@ -227,7 +227,7 @@ private fun PermissionNeedsSheet(
             }
             ModalActionButton(
                 label = stringResource(primaryLabelRes(isSync, firstMissing)),
-                tint = theme.focusAccent,
+                tint = theme.accent,
                 restLabelColor = theme.textPrimary,
                 focused = focusedTarget == SheetTarget.Primary,
                 onClick = { onActivate(SheetTarget.Primary) }
@@ -272,7 +272,7 @@ private fun PermissionSheetRow(
                 Text(
                     text = stringResource(loss),
                     style = MaterialTheme.typography.bodySmall,
-                    color = LocalArgosyTheme.current.textDim,
+                    color = LocalArgosyTheme.current.textSecondary,
                     modifier = Modifier.padding(horizontal = Dimens.spacingMd)
                 )
             }
@@ -280,7 +280,7 @@ private fun PermissionSheetRow(
         if (availability == PermissionAvailability.MISSING) {
             ModalActionButton(
                 label = stringResource(R.string.permissions_sheet_row_allow),
-                tint = LocalArgosyTheme.current.focusAccent,
+                tint = LocalArgosyTheme.current.accent,
                 restLabelColor = LocalArgosyTheme.current.textPrimary,
                 focused = allowFocused,
                 onClick = onAllow

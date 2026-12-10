@@ -215,7 +215,7 @@ private fun ChannelRow(
     val reduced = reducedMotion()
     LaunchedEffect(focusedItem) { rowState.animateScrollToItemCentered(focusedItem, reduced) }
     val theme = LocalArgosyTheme.current
-    val laneShape = RoundedCornerShape(Dimens.radiusXl)
+    val laneShape = RoundedCornerShape(Dimens.radiusContainer)
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -266,7 +266,7 @@ private fun LazyListScope.inlineCards(
             Text(
                 text = stringResource(R.string.save_channels_cards_empty),
                 style = MaterialTheme.typography.bodyMedium,
-                color = LocalArgosyTheme.current.textDim,
+                color = LocalArgosyTheme.current.textSecondary,
                 modifier = Modifier.width(Dimens.saveChannelCardWidth).padding(Dimens.spacingMd)
             )
         }
@@ -298,8 +298,8 @@ private fun CardSkeleton() {
         modifier = Modifier
             .width(Dimens.saveChannelCardWidth)
             .aspectRatio(THUMB_ASPECT)
-            .clip(RoundedCornerShape(Dimens.radiusLg))
-            .background(LocalArgosyTheme.current.surfaceElevated)
+            .clip(RoundedCornerShape(Dimens.radiusContainer))
+            .background(LocalArgosyTheme.current.surfaceOverlay)
     )
 }
 
@@ -311,7 +311,7 @@ private fun SnapshotSkeleton() {
             modifier = Modifier
                 .width(Dimens.saveChannelTileWidth)
                 .height(Dimens.spacingMd)
-                .clip(RoundedCornerShape(Dimens.radiusSm))
+                .clip(RoundedCornerShape(Dimens.radiusSmall))
                 .background(theme.surfaceRaised)
         )
         Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {
@@ -320,7 +320,7 @@ private fun SnapshotSkeleton() {
                     modifier = Modifier
                         .width(Dimens.saveChannelTileWidth)
                         .aspectRatio(THUMB_ASPECT)
-                        .clip(RoundedCornerShape(Dimens.radiusLg))
+                        .clip(RoundedCornerShape(Dimens.radiusContainer))
                         .background(theme.surfaceRaised)
                 )
             }
@@ -333,7 +333,7 @@ private fun SnapshotMessage(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.bodyMedium,
-        color = LocalArgosyTheme.current.textDim,
+        color = LocalArgosyTheme.current.textSecondary,
         modifier = Modifier.fillMaxWidth().padding(Dimens.spacingMd)
     )
 }

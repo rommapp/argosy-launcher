@@ -98,7 +98,7 @@ internal fun RaGameShelf(
                     Text(
                         text = stringResource(ra.labels.ofTotal, content.total),
                         style = MaterialTheme.typography.bodySmall,
-                        color = theme.textDim,
+                        color = theme.textSecondary,
                         maxLines = 1
                     )
                 }
@@ -170,7 +170,7 @@ internal fun RaGameShelf(
                     Text(
                         text = pluralStringResource(ra.labels.points, content.points, content.points),
                         style = MaterialTheme.typography.bodySmall,
-                        color = theme.textDim,
+                        color = theme.textSecondary,
                         maxLines = 1
                     )
                 }
@@ -224,7 +224,7 @@ private fun RaCoverThumb(content: RaTileContent.TrackedGame, ra: RaTileUi) {
     Box(
         modifier = Modifier
             .size(thumb)
-            .clip(RoundedCornerShape(Dimens.radiusSm))
+            .clip(RoundedCornerShape(Dimens.radiusSmall))
     ) {
         if (cover != null) {
             AsyncImage(

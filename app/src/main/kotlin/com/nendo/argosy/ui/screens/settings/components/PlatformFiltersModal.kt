@@ -80,8 +80,8 @@ fun PlatformFiltersModal(
         Column(
             modifier = Modifier
                 .width(Dimens.modalWidthXl)
-                .clip(RoundedCornerShape(Dimens.radiusLg))
-                .surfaceMaterial(SurfaceRole.PANEL, RoundedCornerShape(Dimens.radiusLg))
+                .clip(RoundedCornerShape(Dimens.radiusContainer))
+                .surfaceMaterial(SurfaceRole.PANEL, RoundedCornerShape(Dimens.radiusContainer))
                 .clickableNoFocus(enabled = false) {}
                 .padding(Dimens.spacingLg),
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)

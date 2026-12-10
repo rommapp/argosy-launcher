@@ -316,7 +316,7 @@ internal fun RecomputeRow(
             .argosyFocusIndicators(
                 focused = isFocused,
                 indicators = FocusIndicators.ListRow,
-                tint = theme.focusAccent,
+                tint = theme.accent,
                 shape = shape
             )
             .clip(shape)
@@ -332,13 +332,13 @@ internal fun RecomputeRow(
             CircularProgressIndicator(
                 modifier = Modifier.size(Dimens.iconSm),
                 strokeWidth = Dimens.borderMedium,
-                color = theme.textMute
+                color = theme.textFaint
             )
         } else {
             Icon(
                 imageVector = Icons.Default.Refresh,
                 contentDescription = null,
-                tint = theme.textDim,
+                tint = theme.textSecondary,
                 modifier = Modifier.size(Dimens.iconSm)
             )
         }
@@ -352,7 +352,7 @@ internal fun RecomputeRow(
         Text(
             text = label,
             style = MaterialTheme.typography.bodySmall,
-            color = theme.textMute
+            color = theme.textFaint
         )
     }
 }
@@ -411,7 +411,7 @@ fun StorageSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
             ?: storage.downloadedGamesCount
     }
     val primary = MaterialTheme.colorScheme.primary
-    val secondary = MaterialTheme.colorScheme.secondary
+    val secondary = MaterialTheme.colorScheme.primary
     val categoryColors = remember(primary, secondary) {
         volumeMeterCategoryColors(primary, secondary, 6)
     }

@@ -182,7 +182,6 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalBoxArtStyle
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.animateModalBlur
 import com.nendo.argosy.ui.theme.generated.ColorTokens
@@ -623,7 +622,7 @@ fun HomeScreen(
         }
     }
 
-    val isDarkTheme = LocalLauncherTheme.current.isDarkTheme
+    val isDarkTheme = LocalArgosyTheme.current.isDark
     val overlayBaseColor = if (isDarkTheme) Color.Black else Color.White
 
     val backdropEnabled = LocalSurfaceBackdrop.current.enabled
@@ -2526,7 +2525,7 @@ private fun GameSelectOverlay(
     }
 
     ModalPresenceEffect()
-    val isDarkTheme = LocalLauncherTheme.current.isDarkTheme
+    val isDarkTheme = LocalArgosyTheme.current.isDark
     val overlayColor = if (isDarkTheme) Color.Black.copy(alpha = 0.7f) else Color.White.copy(alpha = 0.5f)
     val listState = rememberLazyListState()
     val listIndex = if (focusIndex < options.size) focusIndex else focusIndex + 1
@@ -2535,7 +2534,7 @@ private fun GameSelectOverlay(
     ModalBackdrop(color = overlayColor, onDismiss = onDismiss) {
         Column(
             modifier = Modifier
-                .surfaceMaterial(SurfaceRole.PANEL, RoundedCornerShape(Dimens.radiusLg))
+                .surfaceMaterial(SurfaceRole.PANEL, RoundedCornerShape(Dimens.radiusContainer))
                 .clickableNoFocus {}
                 .padding(Dimens.spacingLg)
                 .width(Dimens.modalWidth)
@@ -2594,14 +2593,14 @@ private fun MenuOption(
 ) {
     val theme = LocalArgosyTheme.current
     val backgroundColor = when {
-        isDangerous && isFocused -> theme.destructive.copy(alpha = 0.15f)
-        isFocused -> theme.focusAccent.copy(alpha = 0.15f)
+        isDangerous && isFocused -> theme.statusCritical.copy(alpha = 0.15f)
+        isFocused -> theme.accent.copy(alpha = 0.15f)
         else -> Color.Transparent
     }
     val baseColor = when {
         isDangerous && isFocused ->
-            theme.focusLabelFor(theme.destructive, backgroundColor.compositeOver(theme.surfaceElevated))
-        isDangerous -> theme.destructive
+            theme.focusLabelFor(theme.statusCritical, backgroundColor.compositeOver(theme.surfaceOverlay))
+        isDangerous -> theme.statusCritical
         isFocused -> theme.focusLabel
         else -> MaterialTheme.colorScheme.onSurface
     }
@@ -2615,10 +2614,10 @@ private fun MenuOption(
         modifier = Modifier
             .fillMaxWidth()
             .clickableNoFocus(enabled = isEnabled, onClick = onClick)
-            .background(backgroundColor, RoundedCornerShape(Dimens.radiusMd))
-            .padding(horizontal = Dimens.radiusLg, vertical = Dimens.spacingSm + Dimens.borderMedium),
+            .background(backgroundColor, RoundedCornerShape(Dimens.radiusControl))
+            .padding(horizontal = Dimens.radiusContainer, vertical = Dimens.spacingSm + Dimens.borderMedium),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens.radiusLg)
+        horizontalArrangement = Arrangement.spacedBy(Dimens.radiusContainer)
     ) {
         if (icon != null) {
             Icon(

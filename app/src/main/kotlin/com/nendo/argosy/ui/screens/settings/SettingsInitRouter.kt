@@ -605,7 +605,6 @@ internal fun routeLoadSettings(vm: SettingsViewModel) {
         vm.displayDelegate.updateState(DisplayState(
             themeMode = prefs.themeMode,
             primaryColor = prefs.primaryColor,
-            secondaryColor = prefs.secondaryColor,
             surfaceTintBleed = prefs.surfaceTintBleed,
             surfaceMaterial = prefs.surfaceMaterial,
             surfaceMaterialStrength = prefs.surfaceMaterialStrength,

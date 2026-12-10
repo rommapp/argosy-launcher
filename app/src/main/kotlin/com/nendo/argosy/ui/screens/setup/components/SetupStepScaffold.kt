@@ -158,7 +158,7 @@ private fun SetupHeaderBand(
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = stringResource(R.string.setup_header_back_desc),
-                    tint = theme.textDim,
+                    tint = theme.textSecondary,
                     modifier = Modifier.size(Dimens.iconMd),
                 )
             }

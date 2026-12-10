@@ -206,7 +206,7 @@ private fun ArtSlotTabs(
     ) {
         PICKABLE_ART_SLOTS.forEach { slot ->
             val isSelected = slot == selected
-            val shape = RoundedCornerShape(Dimens.radiusLg)
+            val shape = RoundedCornerShape(Dimens.radiusContainer)
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
@@ -254,7 +254,7 @@ private fun ArtTile(
     isFocused: Boolean,
     onClick: () -> Unit
 ) {
-    val shape = RoundedCornerShape(Dimens.radiusMd)
+    val shape = RoundedCornerShape(Dimens.radiusControl)
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
             modifier = Modifier

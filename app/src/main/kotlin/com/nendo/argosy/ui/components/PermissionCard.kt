@@ -40,7 +40,6 @@ import com.nendo.argosy.ui.primitives.PanelSectionHeader
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import com.nendo.argosy.ui.theme.LocalMotionTier
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.MotionTier
@@ -68,7 +67,7 @@ fun PermissionTierHeader(
             Text(
                 text = note,
                 style = MaterialTheme.typography.bodySmall,
-                color = LocalArgosyTheme.current.textDim,
+                color = LocalArgosyTheme.current.textSecondary,
                 modifier = Modifier.padding(top = Dimens.spacingXs)
             )
         }
@@ -160,7 +159,7 @@ private fun PermissionAndroidName(androidName: String, modifier: Modifier = Modi
     Text(
         text = androidName,
         style = MaterialTheme.typography.labelMedium,
-        color = LocalArgosyTheme.current.textDim,
+        color = LocalArgosyTheme.current.textSecondary,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         modifier = modifier
@@ -171,10 +170,10 @@ private fun PermissionAndroidName(androidName: String, modifier: Modifier = Modi
 private fun PermissionLeadingIcon(icon: ImageVector, state: PermissionRowState, isFocused: Boolean) {
     val theme = LocalArgosyTheme.current
     val tint = when {
-        state == PermissionRowState.GRANTED -> LocalLauncherTheme.current.semanticColors.success
-        state == PermissionRowState.UNAVAILABLE -> theme.textMute
+        state == PermissionRowState.GRANTED -> LocalArgosyTheme.current.statusGood
+        state == PermissionRowState.UNAVAILABLE -> theme.textFaint
         isFocused -> theme.focusLabel
-        else -> theme.textDim
+        else -> theme.textSecondary
     }
     Icon(
         imageVector = if (state == PermissionRowState.GRANTED) Icons.Default.CheckCircle else icon,
@@ -187,17 +186,17 @@ private fun PermissionLeadingIcon(icon: ImageVector, state: PermissionRowState, 
 @Composable
 private fun PermissionStateChip(state: PermissionRowState) {
     val theme = LocalArgosyTheme.current
-    val success = LocalLauncherTheme.current.semanticColors.success
+    val success = LocalArgosyTheme.current.statusGood
     val pill = RoundedCornerShape(Dimens.radiusPill)
     val fill = if (state == PermissionRowState.GRANTED) {
         success.copy(alpha = ComponentDefaults.Setup.chipGrantedFillAlpha)
     } else {
-        theme.surfaceElevated
+        theme.surfaceOverlay
     }
     val labelColor = when (state) {
         PermissionRowState.GRANTED -> success
-        PermissionRowState.UNAVAILABLE -> theme.textMute
-        PermissionRowState.MISSING, PermissionRowState.CHECKING -> theme.textDim
+        PermissionRowState.UNAVAILABLE -> theme.textFaint
+        PermissionRowState.MISSING, PermissionRowState.CHECKING -> theme.textSecondary
     }
     val labelRes = when (state) {
         PermissionRowState.GRANTED -> R.string.ui_permission_row_chip_allowed

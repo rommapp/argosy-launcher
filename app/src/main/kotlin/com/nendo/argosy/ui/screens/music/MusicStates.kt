@@ -43,7 +43,7 @@ fun MusicMessageState(
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = theme.textMute,
+            tint = theme.textFaint,
             modifier = Modifier.size(Dimens.iconXl)
         )
         Text(
@@ -57,7 +57,7 @@ fun MusicMessageState(
             Text(
                 text = message,
                 style = MaterialTheme.typography.bodyMedium,
-                color = theme.textDim,
+                color = theme.textSecondary,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(top = Dimens.spacingSm)
             )
@@ -87,7 +87,7 @@ fun MusicLoadingState(modifier: Modifier = Modifier) {
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
-                    .clip(RoundedCornerShape(Dimens.radiusPanel))
+                    .clip(RoundedCornerShape(Dimens.radiusContainer))
                     .background(theme.surfaceRaised)
             )
         }

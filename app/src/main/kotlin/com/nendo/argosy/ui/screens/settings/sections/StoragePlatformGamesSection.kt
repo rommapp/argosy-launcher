@@ -45,7 +45,6 @@ import com.nendo.argosy.domain.usecase.storage.GameStorageLocation
 import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.ui.common.rememberFileImageModel
 import com.nendo.argosy.ui.common.storageSourceLabelRes
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.primitives.InputGlyph
@@ -228,12 +227,12 @@ private fun GameListHeader(
                 formatBytes(totalBytes)
             ),
             style = MaterialTheme.typography.bodyMedium,
-            color = theme.textDim,
+            color = theme.textSecondary,
             modifier = Modifier.weight(1f)
         )
         Row(
             modifier = Modifier
-                .clip(RoundedCornerShape(Dimens.radiusSm))
+                .clip(RoundedCornerShape(Dimens.radiusSmall))
                 .clickableNoFocus(onClick = onCycleSort)
                 .padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingXs),
             verticalAlignment = Alignment.CenterVertically,
@@ -242,13 +241,13 @@ private fun GameListHeader(
             Icon(
                 imageVector = Icons.Default.SwapVert,
                 contentDescription = stringResource(R.string.settings_storage_games_sort_toggle_description),
-                tint = theme.textDim,
+                tint = theme.textSecondary,
                 modifier = Modifier.size(Dimens.iconXs)
             )
             Text(
                 text = stringResource(sort.labelRes()),
                 style = MaterialTheme.typography.labelSmall,
-                color = theme.textDim
+                color = theme.textSecondary
             )
         }
     }
@@ -292,7 +291,7 @@ private fun PlatformGamesEmptyState(state: StoragePlatformGamesState) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusLg))
+            .clip(RoundedCornerShape(Dimens.radiusContainer))
             .background(theme.surfaceRaised.copy(alpha = 0.3f))
             .padding(Dimens.spacingMd),
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
@@ -317,7 +316,7 @@ private fun PlatformGamesEmptyState(state: StoragePlatformGamesState) {
                 stringResource(R.string.settings_storage_platform_games_empty_message, state.platformName)
             },
             style = MaterialTheme.typography.bodySmall,
-            color = theme.textDim
+            color = theme.textSecondary
         )
     }
 }
@@ -340,7 +339,7 @@ private fun GameStorageCard(
             .argosyFocusIndicators(
                 focused = isActive,
                 indicators = FocusIndicators.ListRow,
-                tint = theme.focusAccent,
+                tint = theme.accent,
                 shape = shape
             )
             .clip(shape)
@@ -355,7 +354,7 @@ private fun GameStorageCard(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(Dimens.radiusSm))
+                    .clip(RoundedCornerShape(Dimens.radiusSmall))
                     .clickableNoFocus(onClick = onCoverClick),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -370,14 +369,14 @@ private fun GameStorageCard(
                 Text(
                     text = formatBytes(game.totalBytes),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = theme.textDim
+                    color = theme.textSecondary
                 )
             }
             game.platformName?.let { platform ->
                 Text(
                     text = platform,
                     style = MaterialTheme.typography.bodySmall,
-                    color = theme.textDim
+                    color = theme.textSecondary
                 )
             }
             PlayHistoryLine(lastPlayed = game.lastPlayed, playTimeMinutes = game.playTimeMinutes)
@@ -390,18 +389,18 @@ private fun GameStorageCard(
                 game.buckets.forEachIndexed { index, row ->
                     CategoryPill(
                         row = row,
-                        color = bucketColors[row.bucket] ?: theme.focusAccent,
+                        color = bucketColors[row.bucket] ?: theme.accent,
                         highlighted = isActive && index == highlightedCategoryIndex,
                         onClick = { onCategoryClick(index) }
                     )
                 }
-                game.source.storageSourceLabelRes?.let { InfoTag(text = stringResource(it), color = theme.textDim) }
+                game.source.storageSourceLabelRes?.let { InfoTag(text = stringResource(it), color = theme.textSecondary) }
                 InfoTag(
                     text = stringResource(game.location.labelRes),
                     color = if (game.location == GameStorageLocation.UNKNOWN) {
-                        LocalLauncherTheme.current.semanticColors.warning
+                        LocalArgosyTheme.current.statusWarning
                     } else {
-                        theme.textDim
+                        theme.textSecondary
                     }
                 )
                 if (game.unsyncedSaves > 0) {
@@ -411,7 +410,7 @@ private fun GameStorageCard(
                             game.unsyncedSaves,
                             game.unsyncedSaves
                         ),
-                        color = LocalLauncherTheme.current.semanticColors.warning
+                        color = LocalArgosyTheme.current.statusWarning
                     )
                 }
             }
@@ -445,7 +444,7 @@ private fun PlayHistoryLine(lastPlayed: Instant?, playTimeMinutes: Int) {
     Text(
         text = text,
         style = MaterialTheme.typography.bodySmall,
-        color = theme.textDim
+        color = theme.textSecondary
     )
 }
 
@@ -478,16 +477,16 @@ private fun GameFileList(files: List<GameStorageFile>) {
                     text = file.path,
                     style = MaterialTheme.typography.bodySmall,
                     color = if (file.location == GameStorageLocation.UNKNOWN) {
-                        LocalLauncherTheme.current.semanticColors.warning
+                        LocalArgosyTheme.current.statusWarning
                     } else {
-                        theme.textDim
+                        theme.textSecondary
                     },
                     modifier = Modifier.weight(1f)
                 )
                 Text(
                     text = formatBytes(file.bytes),
                     style = MaterialTheme.typography.bodySmall,
-                    color = theme.textDim
+                    color = theme.textSecondary
                 )
             }
         }
@@ -497,7 +496,7 @@ private fun GameFileList(files: List<GameStorageFile>) {
 @Composable
 private fun GameCover(coverPath: String?, onClick: () -> Unit) {
     val theme = LocalArgosyTheme.current
-    val shape = RoundedCornerShape(Dimens.radiusSm)
+    val shape = RoundedCornerShape(Dimens.radiusSmall)
     val model = rememberFileImageModel(coverPath)
     val modifier = Modifier
         .size(width = Dimens.storageGameCoverWidth, height = Dimens.storageGameCoverHeight)
@@ -512,13 +511,13 @@ private fun GameCover(coverPath: String?, onClick: () -> Unit) {
         )
     } else {
         Box(
-            modifier = modifier.background(theme.surfaceElevated),
+            modifier = modifier.background(theme.surfaceOverlay),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = Icons.Filled.VideogameAsset,
                 contentDescription = null,
-                tint = theme.textMute,
+                tint = theme.textFaint,
                 modifier = Modifier.size(Dimens.iconMd)
             )
         }
@@ -545,7 +544,7 @@ private fun CategoryPill(
     val fillColor = if (highlighted) color else Color.Transparent
     val borderColor = if (highlighted) color else color.copy(alpha = 0.5f)
     val labelColor = if (highlighted) onFill else color
-    val statsColor = if (highlighted) onFill.copy(alpha = 0.85f) else theme.textDim
+    val statsColor = if (highlighted) onFill.copy(alpha = 0.85f) else theme.textSecondary
     Column(
         modifier = Modifier
             .pressScale(interaction)
@@ -574,15 +573,15 @@ private fun CategoryPill(
 private fun rememberBucketColors(): Map<GameStorageBucket, Color> {
     val theme = LocalArgosyTheme.current
     val primary = MaterialTheme.colorScheme.primary
-    val secondary = MaterialTheme.colorScheme.secondary
-    return remember(theme.destructive, primary, secondary) {
+    val secondary = MaterialTheme.colorScheme.primary
+    return remember(theme.statusCritical, primary, secondary) {
         val nonBase = listOf(
             GameStorageBucket.UPDATES, GameStorageBucket.DLC, GameStorageBucket.HACKS,
             GameStorageBucket.SOUNDTRACK, GameStorageBucket.OTHER
         )
         val palette = volumeMeterCategoryColors(primary, secondary, nonBase.size)
         buildMap {
-            put(GameStorageBucket.BASE, theme.destructive)
+            put(GameStorageBucket.BASE, theme.statusCritical)
             nonBase.forEachIndexed { index, bucket -> put(bucket, palette[index]) }
         }
     }

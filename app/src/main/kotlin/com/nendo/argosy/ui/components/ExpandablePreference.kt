@@ -33,7 +33,7 @@ fun ExpandablePreference(
     isFocused: Boolean,
     onToggle: () -> Unit
 ) {
-    val preferenceShape = RoundedCornerShape(Dimens.radiusLg)
+    val preferenceShape = RoundedCornerShape(Dimens.radiusContainer)
     val contentColor = if (isFocused) {
         MaterialTheme.colorScheme.onPrimaryContainer
     } else {
@@ -88,7 +88,7 @@ fun ExpandedChildItem(
     isFocused: Boolean,
     onClick: () -> Unit
 ) {
-    val preferenceShape = RoundedCornerShape(Dimens.radiusLg)
+    val preferenceShape = RoundedCornerShape(Dimens.radiusContainer)
     val contentColor = if (isFocused) {
         MaterialTheme.colorScheme.onPrimaryContainer
     } else {

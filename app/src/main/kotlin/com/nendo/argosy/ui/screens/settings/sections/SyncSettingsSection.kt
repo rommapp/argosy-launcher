@@ -419,7 +419,7 @@ private fun ImageCacheProgressItem(progress: ImageCacheProgress) {
             .fillMaxWidth()
             .background(
                 MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
-                RoundedCornerShape(Dimens.radiusMd)
+                RoundedCornerShape(Dimens.radiusControl)
             )
             .padding(Dimens.spacingMd)
     ) {

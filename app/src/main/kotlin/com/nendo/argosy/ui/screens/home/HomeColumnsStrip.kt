@@ -162,7 +162,7 @@ private fun ColumnGlassBorder(item: HomeRowItem, accent: Color) {
     val density = LocalDensity.current
     val (path, _) = rememberColumnHeroArt(item)
     val geometry = unbadgedGeometry(
-        outerCornerRadiusPx = with(density) { Dimens.radiusPanel.toPx() },
+        outerCornerRadiusPx = with(density) { Dimens.radiusContainer.toPx() },
         frameWidthPx = with(density) { boxArtStyle.borderThicknessDp.toPx() },
         oneDpPx = with(density) { Dimens.borderThin.toPx() },
         innerEffect = boxArtStyle.innerEffect,
@@ -301,8 +301,8 @@ private fun HomeColumnCard(
     val item = column.items.getOrNull(itemIndex) ?: return
     val theme = LocalArgosyTheme.current
     val boxArtStyle = LocalBoxArtStyle.current
-    val shape = RoundedCornerShape(Dimens.radiusPanel)
-    val accent = boxArtStyle.accentColor ?: theme.focusAccent
+    val shape = RoundedCornerShape(Dimens.radiusContainer)
+    val accent = boxArtStyle.accentColor ?: theme.accent
     val showBorder = isFocused && showFocus && boxArtStyle.borderThicknessDp.value > 0f
     val glassBorder = showBorder && boxArtStyle.borderStyle == BoxArtBorderStyle.GLASS
     val borderBrush = if (showBorder && !glassBorder) {
@@ -310,7 +310,7 @@ private fun HomeColumnCard(
             style = boxArtStyle.borderStyle,
             gradientColors = item.artworkGradient,
             accent = accent,
-            secondary = boxArtStyle.secondaryColor ?: accent
+            secondary = accent
         ) ?: SolidColor(accent)
     } else {
         null
@@ -403,7 +403,7 @@ private fun HomeColumnCard(
         ) {
             ColumnLabel(
                 column = column,
-                accent = if (isFocused && showFocus) theme.focusAccent else Color.White,
+                accent = if (isFocused && showFocus) theme.accent else Color.White,
                 secondary = secondary,
                 widthSlack = settledWidth - width,
                 modifier = Modifier.weight(1f)
@@ -438,7 +438,7 @@ private fun HomeColumnCard(
             StepControls(
                 count = column.items.size,
                 index = itemIndex,
-                accent = theme.focusAccent,
+                accent = theme.accent,
                 onStep = onStep,
                 modifier = Modifier
                     .align(BiasAlignment(1f, ComponentDefaults.HomeColumns.stepControlsCenterRatio * 2f - 1f))

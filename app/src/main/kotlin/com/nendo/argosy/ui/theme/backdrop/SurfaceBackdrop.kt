@@ -73,7 +73,7 @@ fun Modifier.surfaceBackdrop(role: BackdropRole): Modifier {
     if (!config.preset.drawsLattice) {
         return coverGlow(rememberCoverGlowPalette(), coverGlowIntensity(config.strength, role))
     }
-    val tint = LocalArgosyTheme.current.focusAccent
+    val tint = LocalArgosyTheme.current.accent
     val cellSizePx = with(LocalDensity.current) {
         config.cellSize.dp.toPx()
     }

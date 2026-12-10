@@ -48,7 +48,7 @@ import com.nendo.argosy.ui.dualscreen.GameHero
 import com.nendo.argosy.ui.dualscreen.withLiveArt
 import com.nendo.argosy.ui.screens.gamedetail.GameDetailUi
 import com.nendo.argosy.ui.screens.gamedetail.toCompanionDetail
-import com.nendo.argosy.ui.theme.ALauncherColors
+import com.nendo.argosy.ui.theme.generated.ColorTokens
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.motionEnter
@@ -165,7 +165,7 @@ internal fun CollapsedHeader(
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .size(COLLAPSED_THUMBNAIL_SIZE)
-                .clip(RoundedCornerShape(Dimens.radiusSm))
+                .clip(RoundedCornerShape(Dimens.radiusSmall))
                 .background(MaterialTheme.colorScheme.surfaceVariant)
         )
 
@@ -225,7 +225,7 @@ internal fun CollapsedHeader(
                             Icon(
                                 imageVector = Icons.Default.Star,
                                 contentDescription = null,
-                                tint = ALauncherColors.StarGold,
+                                tint = ColorTokens.Domain.ratingStar,
                                 modifier = Modifier.size(16.dp)
                             )
                             Text(
@@ -243,7 +243,7 @@ internal fun CollapsedHeader(
                             Icon(
                                 imageVector = Icons.Default.Whatshot,
                                 contentDescription = null,
-                                tint = ALauncherColors.DifficultyRed,
+                                tint = ColorTokens.Domain.difficulty,
                                 modifier = Modifier.size(16.dp)
                             )
                             Text(

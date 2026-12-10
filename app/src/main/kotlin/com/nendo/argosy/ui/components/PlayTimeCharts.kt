@@ -53,8 +53,8 @@ fun PlayBarRow(
             .pressScale(interaction)
             .argosyFocusIndicators(
                 focused = isFocused,
-                indicators = FocusIndicators(fill = true, ring = true),
-                tint = theme.focusAccent,
+                indicators = FocusIndicators.ListRow,
+                tint = theme.accent,
                 shape = shape
             )
             .clip(shape)
@@ -106,7 +106,7 @@ fun PlayBarRow(
                     Text(
                         text = detail,
                         style = MaterialTheme.typography.bodySmall,
-                        color = theme.textDim,
+                        color = theme.textSecondary,
                         maxLines = 1
                     )
                 }
@@ -137,7 +137,7 @@ fun PlayStatTile(
         Text(
             text = label,
             style = MaterialTheme.typography.bodySmall,
-            color = theme.textDim,
+            color = theme.textSecondary,
             maxLines = 1
         )
     }

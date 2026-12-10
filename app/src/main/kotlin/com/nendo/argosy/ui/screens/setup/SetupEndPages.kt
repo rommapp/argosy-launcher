@@ -51,7 +51,7 @@ internal fun WelcomePage(state: SetupUiState, onStart: () -> Unit) {
         Text(
             text = stringResource(R.string.setup_welcome_body),
             style = MaterialTheme.typography.bodyMedium,
-            color = theme.textDim,
+            color = theme.textSecondary,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = Dimens.spacingSm),
         )
@@ -74,7 +74,7 @@ internal fun DonePage(state: SetupUiState, viewModel: SetupViewModel) {
                 if (offersHomeRole(state)) R.string.setup_done_body_home else R.string.setup_done_body_ready
             ),
             style = MaterialTheme.typography.bodyMedium,
-            color = theme.textDim,
+            color = theme.textSecondary,
             modifier = Modifier.padding(bottom = Dimens.spacingMd),
         )
         SetupDoneSummary(

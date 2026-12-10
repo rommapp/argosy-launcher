@@ -50,7 +50,6 @@ import com.nendo.argosy.ui.screens.media.MediaDownloadPrompt
 import com.nendo.argosy.ui.screens.media.MediaDownloadStep
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.util.clickableNoFocus
 
@@ -157,7 +156,7 @@ fun MediaDownloadModalContent(
 ) {
     val content = prompt ?: return
     val theme = LocalArgosyTheme.current
-    val warningColor = LocalLauncherTheme.current.semanticColors.warning
+    val warningColor = LocalArgosyTheme.current.statusWarning
 
     val screenHeight = LocalConfiguration.current.screenHeightDp.dp
 
@@ -175,7 +174,7 @@ fun MediaDownloadModalContent(
                 overflow = TextOverflow.Ellipsis
             )
             content.subtitle?.let {
-                Text(text = it, style = MaterialTheme.typography.bodySmall, color = theme.textMute)
+                Text(text = it, style = MaterialTheme.typography.bodySmall, color = theme.textFaint)
             }
             content.note?.let {
                 Spacer(Modifier.height(Dimens.spacingSm))
@@ -186,13 +185,13 @@ fun MediaDownloadModalContent(
                     Icon(
                         imageVector = Icons.Default.Subtitles,
                         contentDescription = null,
-                        tint = theme.textDim,
+                        tint = theme.textSecondary,
                         modifier = Modifier.size(Dimens.iconXs)
                     )
                     Text(
                         text = it,
                         style = MaterialTheme.typography.bodySmall,
-                        color = theme.textDim,
+                        color = theme.textSecondary,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -268,16 +267,16 @@ private fun MediaDownloadOptionRow(
     val shape = RoundedCornerShape(Dimens.radiusControl)
     val background by animateColorAsState(
         targetValue = if (focused) {
-            theme.focusAccent.copy(alpha = 0.2f).compositeOver(theme.surfaceElevated)
+            theme.accent.copy(alpha = 0.2f).compositeOver(theme.surfaceOverlay)
         } else {
-            theme.surfaceElevated
+            theme.surfaceOverlay
         },
         animationSpec = Motion.focusColorSpec,
         label = "media-download-option-bg"
     )
     val labelColor by animateColorAsState(
         targetValue = when {
-            !option.enabled -> theme.textMute
+            !option.enabled -> theme.textFaint
             focused -> theme.focusLabel
             else -> theme.textPrimary
         },
@@ -292,7 +291,7 @@ private fun MediaDownloadOptionRow(
             .background(background)
             .border(
                 width = Dimens.borderThin,
-                color = if (focused) theme.focusAccent else theme.hairlineLow,
+                color = if (focused) theme.accent else theme.hairlineLow,
                 shape = shape
             )
             .clickableNoFocus(enabled = option.enabled, onClick = onClick)
@@ -322,7 +321,7 @@ private fun MediaDownloadOptionRow(
                 Text(
                     text = it,
                     style = MaterialTheme.typography.bodySmall,
-                    color = theme.textDim,
+                    color = theme.textSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )

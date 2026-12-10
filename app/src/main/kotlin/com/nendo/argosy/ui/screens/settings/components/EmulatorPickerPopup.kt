@@ -54,7 +54,6 @@ import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.input.ModalPresenceEffect
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import com.nendo.argosy.ui.components.materialScrim
 import com.nendo.argosy.ui.components.surfaceMaterial
 import com.nendo.argosy.ui.theme.SurfaceRole
@@ -151,8 +150,8 @@ fun EmulatorPickerPopup(
             modifier = Modifier
                 .width(Dimens.modalWidthLg)
                 .heightIn(max = popupMaxHeight)
-                .clip(RoundedCornerShape(Dimens.radiusPanel))
-                .surfaceMaterial(SurfaceRole.PANEL, RoundedCornerShape(Dimens.radiusPanel))
+                .clip(RoundedCornerShape(Dimens.radiusContainer))
+                .surfaceMaterial(SurfaceRole.PANEL, RoundedCornerShape(Dimens.radiusContainer))
                 .clickableNoFocus(enabled = false) {}
                 .padding(Dimens.spacingLg),
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
@@ -349,9 +348,9 @@ private fun EmulatorPickerItem(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusMd))
+            .clip(RoundedCornerShape(Dimens.radiusControl))
             .background(
-                if (isHighlighted) LocalArgosyTheme.current.focusAccent.copy(alpha = 0.15f)
+                if (isHighlighted) LocalArgosyTheme.current.accent.copy(alpha = 0.15f)
                 else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
             )
             .clickableNoFocus(enabled = !isDisabled, onClick = onClick)
@@ -404,7 +403,7 @@ private fun EmulatorPickerItem(
                     imageVector = Icons.Default.SystemUpdate,
                     contentDescription = stringResource(R.string.settings_emulator_picker_update_available_desc),
                     tint = (if (isHighlighted) focusContent
-                           else LocalLauncherTheme.current.semanticColors.info).copy(alpha = contentAlpha),
+                           else LocalArgosyTheme.current.statusInfo).copy(alpha = contentAlpha),
                     modifier = Modifier.size(Dimens.iconSm)
                 )
                 isDownload -> Icon(
@@ -423,7 +422,7 @@ private fun EmulatorPickerItem(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(progressBarHeight)
-                    .clip(RoundedCornerShape(bottomStart = Dimens.radiusMd, bottomEnd = Dimens.radiusMd))
+                    .clip(RoundedCornerShape(bottomStart = Dimens.radiusControl, bottomEnd = Dimens.radiusControl))
                     .background(Color.Gray.copy(alpha = 0.6f))
             ) {
                 Box(

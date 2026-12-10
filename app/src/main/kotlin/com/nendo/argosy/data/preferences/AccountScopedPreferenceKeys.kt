@@ -79,17 +79,9 @@ object AccountScopedPreferenceKeys {
         "quaypass_install_social_user_id"
     )
 
-    /**
-     * Look and feel, which follows the person rather than the device. Deliberately excludes the
-     * hardware-shaped keys that share DisplayPreferencesRepository with them: ambient LED, the
-     * dual-screen and display-role keys, the screen dimmer and ui_scale_step all describe the unit
-     * and must not fork per account.
-     */
     private val INTERFACE = setOf(
         "theme_mode",
         "primary_color",
-        "secondary_color",
-        "tertiary_color",
         "surface_tint_bleed",
         "backdrop_enabled",
         "backdrop_preset",

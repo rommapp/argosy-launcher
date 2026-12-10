@@ -271,7 +271,7 @@ private fun LaunchArgsOptionRow(
     onClick: () -> Unit
 ) {
     val theme = LocalArgosyTheme.current
-    val background = if (isFocused) theme.focusAccent.copy(alpha = 0.15f) else Color.Transparent
+    val background = if (isFocused) theme.accent.copy(alpha = 0.15f) else Color.Transparent
     val focusedContent = theme.focusLabel
     val labelColor = if (isFocused) focusedContent else MaterialTheme.colorScheme.onSurface
     val valueColor = if (isFocused) {
@@ -288,10 +288,10 @@ private fun LaunchArgsOptionRow(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusMd))
-            .background(background, RoundedCornerShape(Dimens.radiusMd))
+            .clip(RoundedCornerShape(Dimens.radiusControl))
+            .background(background, RoundedCornerShape(Dimens.radiusControl))
             .clickableNoFocus(onClick = onClick)
-            .padding(horizontal = Dimens.radiusLg, vertical = Dimens.spacingSm)
+            .padding(horizontal = Dimens.radiusContainer, vertical = Dimens.spacingSm)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),

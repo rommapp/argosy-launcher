@@ -15,8 +15,6 @@ object SettingsBackupKeys {
     private val APPEARANCE = listOf(
         SettingsBackupKey("theme_mode", SettingsBackupType.STRING),
         SettingsBackupKey("primary_color", SettingsBackupType.INT),
-        SettingsBackupKey("secondary_color", SettingsBackupType.INT),
-        SettingsBackupKey("tertiary_color", SettingsBackupType.INT),
         SettingsBackupKey("surface_tint_bleed", SettingsBackupType.INT),
         SettingsBackupKey("surface_material", SettingsBackupType.STRING),
         SettingsBackupKey("surface_material_strength", SettingsBackupType.INT),

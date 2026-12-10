@@ -743,7 +743,7 @@ private fun PostGamePickerDialog(
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(6.dp))
                         .background(
-                            if (isNoneFocused) LocalArgosyTheme.current.focusAccent.copy(alpha = 0.15f)
+                            if (isNoneFocused) LocalArgosyTheme.current.accent.copy(alpha = 0.15f)
                                 .compositeOver(MaterialTheme.colorScheme.surface)
                             else MaterialTheme.colorScheme.surface
                         )
@@ -769,7 +769,7 @@ private fun PostGamePickerDialog(
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(6.dp))
                         .background(
-                            if (isItemFocused) LocalArgosyTheme.current.focusAccent.copy(alpha = 0.15f)
+                            if (isItemFocused) LocalArgosyTheme.current.accent.copy(alpha = 0.15f)
                                 .compositeOver(MaterialTheme.colorScheme.surface)
                             else MaterialTheme.colorScheme.surface
                         )

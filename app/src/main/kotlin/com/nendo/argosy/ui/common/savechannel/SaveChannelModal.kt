@@ -37,7 +37,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -103,7 +102,7 @@ fun SaveChannelModal(
     val snapshotView = state.snapshot?.takeIf { snapshotActions != null }
 
     ModalPresenceEffect()
-    val isDarkTheme = LocalLauncherTheme.current.isDarkTheme
+    val isDarkTheme = LocalArgosyTheme.current.isDark
     val overlayColor = if (isDarkTheme) {
         Color.Black.copy(alpha = 0.7f)
     } else {
@@ -118,7 +117,7 @@ fun SaveChannelModal(
         contentAlignment = Alignment.Center
     ) {
         val theme = LocalArgosyTheme.current
-        val panelShape = RoundedCornerShape(Dimens.radiusXl)
+        val panelShape = RoundedCornerShape(Dimens.radiusContainer)
         Column(
             modifier = Modifier
                 .padding(horizontal = Dimens.spacingLg)
@@ -462,13 +461,13 @@ private fun ModalHeader(
                     Icon(
                         imageVector = Icons.Filled.Folder,
                         contentDescription = null,
-                        tint = theme.textMute,
+                        tint = theme.textFaint,
                         modifier = Modifier.size(Dimens.iconXs)
                     )
                     Text(
                         text = formatTruncatedPath(savePath, maxSegments = HEADER_PATH_SEGMENTS),
                         style = MaterialTheme.typography.labelSmall,
-                        color = theme.textMute,
+                        color = theme.textFaint,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -502,7 +501,7 @@ private fun TabRow(
                 Text(
                     text = label,
                     style = MaterialTheme.typography.titleSmall,
-                    color = if (isActive) theme.textPrimary else theme.textDim,
+                    color = if (isActive) theme.textPrimary else theme.textSecondary,
                     maxLines = 1
                 )
                 Box(
@@ -510,7 +509,7 @@ private fun TabRow(
                         .fillMaxWidth()
                         .height(Dimens.borderMedium)
                         .clip(RoundedCornerShape(Dimens.radiusPill))
-                        .background(if (isActive) theme.focusAccent else Color.Transparent)
+                        .background(if (isActive) theme.accent else Color.Transparent)
                 )
             }
         }
@@ -765,7 +764,7 @@ private fun HistoryRow(
 
 @Composable
 private fun ActiveSaveIndicator(activeChannel: String?) {
-    val accent = LocalArgosyTheme.current.focusAccent
+    val accent = LocalArgosyTheme.current.accent
     val shape = RoundedCornerShape(Dimens.radiusPill)
     Row(
         modifier = Modifier
@@ -1255,12 +1254,12 @@ fun VersionMismatchOverlay(
             modifier = Modifier.align(Alignment.CenterHorizontally)
         )
 
-        Spacer(modifier = Modifier.height(Dimens.radiusLg))
+        Spacer(modifier = Modifier.height(Dimens.radiusContainer))
 
         Text(
             text = stringResource(R.string.ui_save_channel_version_mismatch_warning),
             style = MaterialTheme.typography.bodySmall,
-            color = LocalLauncherTheme.current.semanticColors.warning,
+            color = LocalArgosyTheme.current.statusWarning,
             textAlign = TextAlign.Center,
             modifier = Modifier.align(Alignment.CenterHorizontally)
         )

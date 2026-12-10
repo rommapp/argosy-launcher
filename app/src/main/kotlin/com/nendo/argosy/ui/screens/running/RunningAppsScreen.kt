@@ -81,7 +81,6 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.graphicsLayer
 import com.nendo.argosy.domain.model.MakeRoomStage
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import com.nendo.argosy.ui.theme.motionDuration
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
@@ -234,7 +233,7 @@ fun RunningAppsContent(
                     Text(
                         text = stringResource(R.string.running_empty_title),
                         style = MaterialTheme.typography.bodyLarge,
-                        color = LocalArgosyTheme.current.textDim
+                        color = LocalArgosyTheme.current.textSecondary
                     )
                 }
                 uiState.showsSnapshots -> RunningAppsCarousel(
@@ -404,8 +403,8 @@ private fun Cartridge(app: RunningAppUi, focused: Boolean) {
     val weight = GameSlots.weightOf(app.platformSlug)
     val slug = app.platformSlug.orEmpty()
     val iconUri = remember(slug) { PlatformIconAssets.resolveAssetUri(context, slug) }
-    val shape = RoundedCornerShape(Dimens.radiusSm)
-    val fill = theme.focusAccent.copy(
+    val shape = RoundedCornerShape(Dimens.radiusSmall)
+    val fill = theme.accent.copy(
         alpha = if (focused) CARTRIDGE_FOCUSED_FILL_ALPHA else CARTRIDGE_FILL_ALPHA
     )
     Box(
@@ -435,13 +434,13 @@ private fun Cartridge(app: RunningAppUi, focused: Boolean) {
 
 @Composable
 private fun OpenSlot() {
-    val shape = RoundedCornerShape(Dimens.radiusSm)
+    val shape = RoundedCornerShape(Dimens.radiusSmall)
     Box(
         modifier = Modifier
             .width(Dimens.runningCartridgeWidth)
             .height(Dimens.runningCartridgeHeight)
             .clip(shape)
-            .background(LocalArgosyTheme.current.surfaceElevated)
+            .background(LocalArgosyTheme.current.surfaceOverlay)
     )
 }
 
@@ -546,7 +545,7 @@ private fun RunningAppCard(
     modifier: Modifier = Modifier
 ) {
     val theme = LocalArgosyTheme.current
-    val shape = RoundedCornerShape(Dimens.radiusLg)
+    val shape = RoundedCornerShape(Dimens.radiusContainer)
     val request = liveFrame ?: rememberTaskSnapshotRequest(app.snapshotPath, app.snapshotTakenAtMillis)
     val closed = closeStage == MakeRoomStage.CLOSED
     val closeMs = motionDuration(Motion.durationContent)
@@ -605,7 +604,7 @@ private fun RunningAppCard(
                     colorFilter = filter,
                     modifier = Modifier
                         .size(Dimens.iconXl)
-                        .clip(RoundedCornerShape(Dimens.radiusMd))
+                        .clip(RoundedCornerShape(Dimens.radiusControl))
                 )
             }
             app.details?.playedThisRunMs?.takeIf(::showsRunPlayTime)?.let { playedMs ->
@@ -653,7 +652,7 @@ private fun ResumeZoom(app: RunningAppUi, from: Rect, onFilled: () -> Unit) {
             modifier = Modifier
                 .offset { IntOffset(rect.left.roundToInt(), rect.top.roundToInt()) }
                 .size(with(density) { DpSize(rect.width.toDp(), rect.height.toDp()) })
-                .clip(RoundedCornerShape(Dimens.radiusLg * (1f - fraction)))
+                .clip(RoundedCornerShape(Dimens.radiusContainer * (1f - fraction)))
                 .background(Color.Black)
         ) {
             if (request != null) {
@@ -696,7 +695,7 @@ private fun CloseStatus(stage: MakeRoomStage, isGame: Boolean) {
                 Icon(
                     imageVector = Icons.Filled.CheckCircle,
                     contentDescription = null,
-                    tint = LocalLauncherTheme.current.semanticColors.success,
+                    tint = LocalArgosyTheme.current.statusGood,
                     modifier = Modifier.size(Dimens.iconMd)
                 )
             } else {
@@ -729,7 +728,7 @@ private fun RunningAppThumb(app: RunningAppUi, modifier: Modifier = Modifier) {
             contentDescription = null,
             modifier = modifier
                 .aspectRatio(1f)
-                .clip(RoundedCornerShape(Dimens.radiusSm))
+                .clip(RoundedCornerShape(Dimens.radiusSmall))
         )
         return
     }
@@ -737,7 +736,7 @@ private fun RunningAppThumb(app: RunningAppUi, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .aspectRatio(COVER_ASPECT)
-            .clip(RoundedCornerShape(Dimens.radiusSm))
+            .clip(RoundedCornerShape(Dimens.radiusSmall))
             .background(LocalArgosyTheme.current.surfaceRaised),
         contentAlignment = Alignment.Center
     ) {
@@ -765,7 +764,7 @@ private fun RunningAppTitles(app: RunningAppUi, isFocused: Boolean, modifier: Mo
         Text(
             text = app.gameTitle ?: app.label,
             style = MaterialTheme.typography.titleMedium,
-            color = if (isFocused) theme.textPrimary else theme.textDim,
+            color = if (isFocused) theme.textPrimary else theme.textSecondary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
@@ -774,7 +773,7 @@ private fun RunningAppTitles(app: RunningAppUi, isFocused: Boolean, modifier: Mo
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.bodySmall,
-                color = theme.textDim,
+                color = theme.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -804,7 +803,7 @@ private fun StatText(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.labelMedium,
-        color = LocalArgosyTheme.current.textDim,
+        color = LocalArgosyTheme.current.textSecondary,
         maxLines = 1
     )
 }
@@ -894,7 +893,7 @@ private fun FriendsPlayingRow(friends: List<RunningFriendUi>, modifier: Modifier
         Text(
             text = line,
             style = MaterialTheme.typography.bodyMedium,
-            color = LocalArgosyTheme.current.textDim,
+            color = LocalArgosyTheme.current.textSecondary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )

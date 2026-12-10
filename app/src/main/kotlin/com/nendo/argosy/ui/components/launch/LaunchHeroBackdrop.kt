@@ -34,7 +34,7 @@ fun LaunchHeroBackdrop(
     modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit
 ) {
-    val radiusPx = with(LocalDensity.current) { Dimens.radiusPanel.toPx() }
+    val radiusPx = with(LocalDensity.current) { Dimens.radiusContainer.toPx() }
     var rootOffset by remember { mutableStateOf(Offset.Zero) }
     Box(modifier.fillMaxSize().onGloballyPositioned { rootOffset = it.positionInRoot() }) {
         Box(

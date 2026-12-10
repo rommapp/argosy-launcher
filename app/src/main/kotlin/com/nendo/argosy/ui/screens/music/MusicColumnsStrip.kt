@@ -147,7 +147,7 @@ private fun MusicColumnCard(
     modifier: Modifier = Modifier
 ) {
     val theme = LocalArgosyTheme.current
-    val shape = RoundedCornerShape(Dimens.radiusPanel)
+    val shape = RoundedCornerShape(Dimens.radiusContainer)
     val dim by animateFloatAsState(
         targetValue = when {
             isFocused -> 0f

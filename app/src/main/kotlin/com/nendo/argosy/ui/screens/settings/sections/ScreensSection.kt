@@ -210,7 +210,7 @@ internal fun ScreenCard(
         modifier = Modifier
             .width(perPixel * screen.widthPx.toFloat())
             .height(perPixel * screen.heightPx.toFloat())
-            .clip(RoundedCornerShape(Dimens.radiusSm))
+            .clip(RoundedCornerShape(Dimens.radiusSmall))
             .background(
                 if (dimmed) MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
                 else MaterialTheme.colorScheme.surfaceVariant
@@ -218,7 +218,7 @@ internal fun ScreenCard(
             .argosyFocusIndicators(
                 focused = isFocused,
                 indicators = FocusIndicators.ListRow,
-                shape = RoundedCornerShape(Dimens.radiusSm)
+                shape = RoundedCornerShape(Dimens.radiusSmall)
             )
             .clickableNoFocus(onClick = onClick),
         contentAlignment = Alignment.Center
@@ -260,7 +260,7 @@ private fun ScreenRoleModal(
         Column(
             modifier = Modifier
                 .width(Dimens.modalWidthLg)
-                .clip(RoundedCornerShape(Dimens.radiusPanel))
+                .clip(RoundedCornerShape(Dimens.radiusContainer))
                 .background(MaterialTheme.colorScheme.surface)
                 .clickableNoFocus(enabled = false) {}
                 .padding(Dimens.spacingLg),
@@ -294,11 +294,11 @@ private fun ScreenRoleOption(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusSm))
+            .clip(RoundedCornerShape(Dimens.radiusSmall))
             .argosyFocusIndicators(
                 focused = isFocused,
                 indicators = FocusIndicators.ListRow,
-                shape = RoundedCornerShape(Dimens.radiusSm)
+                shape = RoundedCornerShape(Dimens.radiusSmall)
             )
             .clickableNoFocus(onClick = onClick)
             .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm)

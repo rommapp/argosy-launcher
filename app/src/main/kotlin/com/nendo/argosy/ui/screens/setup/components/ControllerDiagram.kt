@@ -259,7 +259,7 @@ internal fun PadSurface(
     val reduced = reducedMotion()
     val colorSpec: AnimationSpec<Color> = if (reduced) snap() else tween(Motion.durationMicro, easing = Motion.argosyEase)
     val fill by animateColorAsState(
-        targetValue = if (lit) theme.focusAccent else theme.surfaceElevated,
+        targetValue = if (lit) theme.accent else theme.surfaceOverlay,
         animationSpec = colorSpec,
         label = "diagram-fill",
     )
@@ -271,7 +271,7 @@ internal fun PadSurface(
             .background(fill)
             .border(
                 width = if (swapped) Dimens.borderMedium else Dimens.borderThin,
-                color = if (lit || swapped) theme.focusAccent else theme.hairlineHigh,
+                color = if (lit || swapped) theme.accent else theme.hairlineHigh,
                 shape = shape,
             )
             .then(if (description != null) Modifier.semantics { contentDescription = description } else Modifier),

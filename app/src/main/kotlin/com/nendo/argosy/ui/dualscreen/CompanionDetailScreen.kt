@@ -110,7 +110,7 @@ fun CompanionDetailScreen(
                     modifier = Modifier
                         .weight(ART_WEIGHT)
                         .fillMaxHeight(if (isWideDisplay) WIDE_ART_HEIGHT else NARROW_ART_HEIGHT)
-                        .clip(RoundedCornerShape(Dimens.radiusSm))
+                        .clip(RoundedCornerShape(Dimens.radiusSmall))
                 )
             }
 
@@ -141,7 +141,7 @@ fun CompanionDetailScreen(
                                 Text(
                                     text = fact.label,
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = theme.textMute,
+                                    color = theme.textFaint,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
@@ -160,7 +160,7 @@ fun CompanionDetailScreen(
                     Text(
                         text = overview,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = theme.textDim,
+                        color = theme.textSecondary,
                         maxLines = if (isWideDisplay) OVERVIEW_LINES_WIDE else OVERVIEW_LINES_NARROW,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.fillMaxWidth()

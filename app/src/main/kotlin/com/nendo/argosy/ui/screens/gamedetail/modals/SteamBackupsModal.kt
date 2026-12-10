@@ -203,7 +203,7 @@ private fun BackupRow(
             contentDescription = stringResource(R.string.gamedetail_steam_backups_delete_description),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier
-                .clip(RoundedCornerShape(Dimens.radiusMd))
+                .clip(RoundedCornerShape(Dimens.radiusControl))
                 .clickableNoFocus(onClick = onDelete)
                 .padding(Dimens.spacingSm)
                 .size(Dimens.iconSm)

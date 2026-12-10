@@ -25,14 +25,13 @@ import androidx.compose.ui.unit.dp
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.reducedMotion
-import com.nendo.argosy.ui.theme.generated.ColorTokens
+import com.nendo.argosy.ui.theme.progressColor
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.trackGradientEnd
 import androidx.compose.ui.graphics.Brush
 
 enum class ProgressBarStyle { Active, Paused, Working }
 
-/** V2 progress bar: 6dp rounded track on surfaceElevated; Working = striped semantic.progress fill. */
 @Composable
 fun ArgosyProgressBar(
     progress: Float?,
@@ -42,12 +41,11 @@ fun ArgosyProgressBar(
 ) {
     val theme = LocalArgosyTheme.current
     val fillColor = when (style) {
-        ProgressBarStyle.Active -> tint ?: theme.focusAccent
-        ProgressBarStyle.Paused -> theme.textMute
-        ProgressBarStyle.Working ->
-            if (theme.isDark) ColorTokens.Semantic.Dark.progress else ColorTokens.Semantic.Light.progress
+        ProgressBarStyle.Active -> tint ?: theme.accent
+        ProgressBarStyle.Paused -> theme.textFaint
+        ProgressBarStyle.Working -> theme.progressColor
     }
-    val trackColor = theme.surfaceElevated
+    val trackColor = theme.surfaceOverlay
     val stripePhase = if (style == ProgressBarStyle.Working && !reducedMotion()) {
         rememberInfiniteTransition(label = "stripe-drift").animateFloat(
             initialValue = 0f,
@@ -120,8 +118,8 @@ fun ArgosyIndeterminateProgressBar(
     tint: Color? = null,
 ) {
     val theme = LocalArgosyTheme.current
-    val fillColor = tint ?: theme.focusAccent
-    val trackColor = theme.surfaceElevated
+    val fillColor = tint ?: theme.accent
+    val trackColor = theme.surfaceOverlay
     val moving = sweepMs > 0 && !reducedMotion()
     val sweep: State<Float> = if (moving) {
         rememberInfiniteTransition(label = "sweep").animateFloat(

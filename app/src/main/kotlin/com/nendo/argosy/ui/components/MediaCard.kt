@@ -196,7 +196,7 @@ private fun MediaPosterStub(title: String, showTitle: Boolean) {
         Icon(
             imageVector = Icons.Default.Movie,
             contentDescription = null,
-            tint = theme.textMute,
+            tint = theme.textFaint,
             modifier = Modifier.size(Dimens.iconLg)
         )
         if (showTitle) {
@@ -204,7 +204,7 @@ private fun MediaPosterStub(title: String, showTitle: Boolean) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.bodySmall,
-                color = theme.textMute,
+                color = theme.textFaint,
                 textAlign = TextAlign.Center,
                 maxLines = MEDIA_STUB_TITLE_MAX_LINES,
                 overflow = TextOverflow.Ellipsis

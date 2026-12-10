@@ -133,7 +133,7 @@ private fun ToggleOptionItem(
         MaterialTheme.colorScheme.onSurface
     }
     val backgroundColor = if (isFocused) {
-        LocalArgosyTheme.current.focusAccent.copy(alpha = 0.15f)
+        LocalArgosyTheme.current.accent.copy(alpha = 0.15f)
     } else {
         Color.Transparent
     }
@@ -141,10 +141,10 @@ private fun ToggleOptionItem(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusMd))
-            .background(backgroundColor, RoundedCornerShape(Dimens.radiusMd))
+            .clip(RoundedCornerShape(Dimens.radiusControl))
+            .background(backgroundColor, RoundedCornerShape(Dimens.radiusControl))
             .clickableNoFocus(onClick = onToggle)
-            .padding(horizontal = Dimens.radiusLg, vertical = Dimens.spacingXs),
+            .padding(horizontal = Dimens.radiusContainer, vertical = Dimens.spacingXs),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
@@ -194,14 +194,14 @@ fun PathConfigItem(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusMd))
-            .background(backgroundColor, RoundedCornerShape(Dimens.radiusMd))
+            .clip(RoundedCornerShape(Dimens.radiusControl))
+            .background(backgroundColor, RoundedCornerShape(Dimens.radiusControl))
             .then(
                 if (enabled) {
                     Modifier.clickableNoFocus(onClick = onChange)
                 } else Modifier
             )
-            .padding(horizontal = Dimens.radiusLg, vertical = Dimens.spacingSm)
+            .padding(horizontal = Dimens.radiusContainer, vertical = Dimens.spacingSm)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),

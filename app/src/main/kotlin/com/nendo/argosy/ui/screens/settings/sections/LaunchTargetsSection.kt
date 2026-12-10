@@ -193,7 +193,7 @@ private fun ScreenHeading(screen: LaunchTargetScreen, isHere: Boolean) {
             modifier = Modifier.weight(1f),
             trailing = {
                 if (isHere) {
-                    CoreTag(text = stringResource(R.string.settings_launch_targets_this_screen), color = theme.textDim)
+                    CoreTag(text = stringResource(R.string.settings_launch_targets_this_screen), color = theme.textSecondary)
                 }
             }
         )
@@ -210,12 +210,12 @@ private fun BlockLabel(block: LaunchTargetBlock, count: Int) {
         Text(
             text = label.uppercase(),
             style = MaterialTheme.typography.labelMedium,
-            color = LocalArgosyTheme.current.textDim
+            color = LocalArgosyTheme.current.textSecondary
         )
         Text(
             text = count.toString(),
             style = MaterialTheme.typography.labelMedium,
-            color = LocalArgosyTheme.current.textDim
+            color = LocalArgosyTheme.current.textSecondary
         )
     }
 }
@@ -225,7 +225,7 @@ private fun StatusLine(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.bodyMedium,
-        color = LocalArgosyTheme.current.textDim
+        color = LocalArgosyTheme.current.textSecondary
     )
 }
 
@@ -304,7 +304,7 @@ private fun EntryRow(
             if (isSet) {
                 CoreTag(text = stringResource(R.string.settings_launch_targets_tag_set), color = theme.accentInk)
             } else {
-                CoreTag(text = stringResource(R.string.settings_launch_targets_tag_default), color = theme.textDim)
+                CoreTag(text = stringResource(R.string.settings_launch_targets_tag_default), color = theme.textSecondary)
             }
         }
         if (entry.isSet) {
@@ -317,7 +317,7 @@ private fun EntryRow(
 @Composable
 private fun EntryIcon(entry: LaunchTargetEntry) {
     val context = LocalContext.current
-    val iconModifier = Modifier.size(Dimens.iconMd).clip(RoundedCornerShape(Dimens.radiusSm))
+    val iconModifier = Modifier.size(Dimens.iconMd).clip(RoundedCornerShape(Dimens.radiusSmall))
     when (entry) {
         is LaunchTargetPlatformEntry -> {
             val uri = remember(entry.slug) { PlatformIconAssets.resolveAssetUri(context, entry.slug) }

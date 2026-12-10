@@ -324,7 +324,7 @@ private fun NetworkRow(
             subtitle = null,
             isFocused = isFocused,
             icon = if (state.discovering) Icons.Default.Bluetooth else Icons.Default.Add,
-            iconTint = LocalArgosyTheme.current.focusAccent.takeUnless { state.discovering },
+            iconTint = LocalArgosyTheme.current.accent.takeUnless { state.discovering },
             leading = { icon -> SearchPulseIcon(active = state.discovering) { icon() } },
             trailingContent = actionSlot,
             onClick = onClick

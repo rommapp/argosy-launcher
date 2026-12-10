@@ -60,7 +60,7 @@ fun MediaExpandedHeader(item: MediaItemUi, modifier: Modifier = Modifier) {
             modifier = Modifier
                 .width(Dimens.mediaPosterWidth)
                 .height(Dimens.mediaPosterHeight)
-                .clip(RoundedCornerShape(Dimens.radiusMd))
+                .clip(RoundedCornerShape(Dimens.radiusControl))
                 .background(theme.surfaceRaised)
         ) {
             AsyncImage(
@@ -93,7 +93,7 @@ fun MediaExpandedHeader(item: MediaItemUi, modifier: Modifier = Modifier) {
                 Text(
                     text = overview,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = theme.textDim,
+                    color = theme.textSecondary,
                     maxLines = if (isWide) OVERVIEW_LINES_WIDE else OVERVIEW_LINES_COMPACT,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -129,8 +129,8 @@ fun MediaStickyCollapsedHeader(
             Box(
                 modifier = Modifier
                     .size(Dimens.avatarLg)
-                    .clip(RoundedCornerShape(Dimens.radiusSm))
-                    .background(theme.surfaceElevated)
+                    .clip(RoundedCornerShape(Dimens.radiusSmall))
+                    .background(theme.surfaceOverlay)
             ) {
                 AsyncImage(
                     model = item.posterUrl,
@@ -192,7 +192,7 @@ fun MediaMetadataChips(item: MediaItemUi, modifier: Modifier = Modifier) {
                 Text(
                     text = fact,
                     style = MaterialTheme.typography.labelMedium,
-                    color = theme.textDim,
+                    color = theme.textSecondary,
                     maxLines = 1
                 )
             }
@@ -200,13 +200,13 @@ fun MediaMetadataChips(item: MediaItemUi, modifier: Modifier = Modifier) {
                 Text(
                     text = rating,
                     style = MaterialTheme.typography.labelSmall,
-                    color = theme.textDim,
+                    color = theme.textSecondary,
                     maxLines = 1,
                     modifier = Modifier
                         .border(
                             width = Dimens.borderThin,
                             color = theme.hairlineLow,
-                            shape = RoundedCornerShape(Dimens.radiusSm)
+                            shape = RoundedCornerShape(Dimens.radiusSmall)
                         )
                         .padding(horizontal = Dimens.spacingXs)
                 )
@@ -225,7 +225,7 @@ fun MediaMetadataChips(item: MediaItemUi, modifier: Modifier = Modifier) {
                     Text(
                         text = "%.1f".format(rating),
                         style = MaterialTheme.typography.labelMedium,
-                        color = theme.textDim,
+                        color = theme.textSecondary,
                         maxLines = 1
                     )
                 }
@@ -236,7 +236,7 @@ fun MediaMetadataChips(item: MediaItemUi, modifier: Modifier = Modifier) {
             Text(
                 text = it,
                 style = MaterialTheme.typography.labelMedium,
-                color = theme.textMute,
+                color = theme.textFaint,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
@@ -249,7 +249,7 @@ private fun MetadataSeparator() {
     Text(
         text = "·",
         style = MaterialTheme.typography.labelMedium,
-        color = LocalArgosyTheme.current.textMute
+        color = LocalArgosyTheme.current.textFaint
     )
 }
 

@@ -42,7 +42,7 @@ import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.theme.Dimens
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.util.clickableNoFocus
 
 enum class NetplaySectionAction(@StringRes val labelRes: Int, val icon: ImageVector) {
@@ -238,7 +238,7 @@ private fun NetplayPeerCard(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusMd))
+            .clip(RoundedCornerShape(Dimens.radiusControl))
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = PEER_CARD_FILL_ALPHA))
             .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm),
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
@@ -284,10 +284,10 @@ private fun NetplayPeerCard(
 
 @Composable
 private fun qualityColor(label: NetplayQualityLabel): Color {
-    val semantic = LocalLauncherTheme.current.semanticColors
+    val semantic = LocalArgosyTheme.current
     return when (label) {
-        NetplayQualityLabel.Excellent, NetplayQualityLabel.Good -> semantic.success
-        NetplayQualityLabel.Fair, NetplayQualityLabel.Poor -> semantic.warning
+        NetplayQualityLabel.Excellent, NetplayQualityLabel.Good -> semantic.statusGood
+        NetplayQualityLabel.Fair, NetplayQualityLabel.Poor -> semantic.statusWarning
         NetplayQualityLabel.Bad -> MaterialTheme.colorScheme.error
     }
 }
@@ -303,7 +303,7 @@ private fun NetplayActionRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusMd))
+            .clip(RoundedCornerShape(Dimens.radiusControl))
             .background(background)
             .clickableNoFocus(onClick = onClick)
             .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm),

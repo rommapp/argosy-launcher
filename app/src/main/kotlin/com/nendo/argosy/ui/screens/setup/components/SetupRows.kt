@@ -32,7 +32,6 @@ import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.util.clickableNoFocus
 
@@ -80,7 +79,7 @@ fun SetupChoiceRow(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = if (focused || selected) theme.accentInk else theme.textDim,
+                tint = if (focused || selected) theme.accentInk else theme.textSecondary,
                 modifier = Modifier.size(Dimens.iconMd),
             )
             Column(modifier = Modifier.weight(1f)) {
@@ -95,7 +94,7 @@ fun SetupChoiceRow(
                     Text(
                         text = subtitle,
                         style = MaterialTheme.typography.bodySmall,
-                        color = theme.textDim,
+                        color = theme.textSecondary,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -140,11 +139,11 @@ fun SetupFieldRow(
                 .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm),
             verticalArrangement = Arrangement.Center,
         ) {
-            Text(text = label, style = MaterialTheme.typography.labelMedium, color = theme.textDim)
+            Text(text = label, style = MaterialTheme.typography.labelMedium, color = theme.textSecondary)
             Text(
                 text = value.ifEmpty { placeholder.orEmpty() },
                 style = MaterialTheme.typography.bodyLarge,
-                color = if (value.isEmpty()) theme.textDim else focusedLabelColor(focused),
+                color = if (value.isEmpty()) theme.textSecondary else focusedLabelColor(focused),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -184,14 +183,14 @@ fun SetupStepCard(
             leadingIcon != null -> Icon(
                 imageVector = leadingIcon,
                 contentDescription = null,
-                tint = if (chipPositive) LocalLauncherTheme.current.semanticColors.success else theme.textDim,
+                tint = if (chipPositive) LocalArgosyTheme.current.statusGood else theme.textSecondary,
                 modifier = Modifier.size(Dimens.iconMd),
             )
             number != null -> Box(
                 modifier = Modifier
                     .size(Dimens.iconLg)
                     .clip(RoundedCornerShape(Dimens.radiusPill))
-                    .background(theme.surfaceElevated),
+                    .background(theme.surfaceOverlay),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(text = number.toString(), style = MaterialTheme.typography.labelLarge, color = theme.textPrimary)
@@ -199,7 +198,7 @@ fun SetupStepCard(
         }
         Column(modifier = Modifier.weight(1f)) {
             Text(text = title, style = MaterialTheme.typography.titleSmall, color = focusedLabelColor(focused))
-            Text(text = subtitle, style = MaterialTheme.typography.bodySmall, color = theme.textDim)
+            Text(text = subtitle, style = MaterialTheme.typography.bodySmall, color = theme.textSecondary)
         }
         SetupStateChip(label = chip, positive = chipPositive)
     }
@@ -208,12 +207,12 @@ fun SetupStepCard(
 @Composable
 fun SetupStateChip(label: String, positive: Boolean, modifier: Modifier = Modifier) {
     val theme = LocalArgosyTheme.current
-    val success = LocalLauncherTheme.current.semanticColors.success
+    val success = LocalArgosyTheme.current.statusGood
     Row(
         modifier = modifier
             .height(ComponentDefaults.Setup.chipHeightDp.dp)
             .clip(RoundedCornerShape(Dimens.radiusPill))
-            .background(if (positive) success.copy(alpha = ComponentDefaults.Setup.chipGrantedFillAlpha) else theme.surfaceElevated)
+            .background(if (positive) success.copy(alpha = ComponentDefaults.Setup.chipGrantedFillAlpha) else theme.surfaceOverlay)
             .padding(horizontal = Dimens.spacingSm),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs),
@@ -229,7 +228,7 @@ fun SetupStateChip(label: String, positive: Boolean, modifier: Modifier = Modifi
         Text(
             text = label,
             style = MaterialTheme.typography.labelMedium,
-            color = if (positive) success else theme.textDim,
+            color = if (positive) success else theme.textSecondary,
             maxLines = 1,
         )
     }
@@ -240,7 +239,7 @@ fun SetupErrorLine(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
         style = MaterialTheme.typography.bodySmall,
-        color = LocalArgosyTheme.current.destructive,
+        color = LocalArgosyTheme.current.statusCritical,
         modifier = modifier.padding(top = Dimens.spacingXs),
     )
 }
@@ -256,7 +255,7 @@ fun SetupSummaryRow(icon: ImageVector, label: String, value: String, modifier: M
         horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd),
     ) {
         Icon(imageVector = icon, contentDescription = null, tint = theme.accentInk, modifier = Modifier.size(Dimens.iconSm))
-        Text(text = label, style = MaterialTheme.typography.bodyMedium, color = theme.textDim)
+        Text(text = label, style = MaterialTheme.typography.bodyMedium, color = theme.textSecondary)
         Text(
             text = value,
             style = MaterialTheme.typography.bodyMedium,

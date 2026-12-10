@@ -34,6 +34,16 @@ class ForkEmulatorRegistryTest {
     }
 
     @Test
+    fun `azahar-rf is an Azahar build and finds its saves in its own data folder`() {
+        val family = EmulatorRegistry.findFamilyForPackage("io.github.rfandango.azahar")!!
+        assertEquals("azahar", family.baseId)
+        assertTrue(
+            SavePathRegistry.getConfig(family.baseId)!!
+                .defaultPaths.any { it.contains("Android/data/io.github.rfandango.azahar/") }
+        )
+    }
+
+    @Test
     fun `PS3 roms include chd images`() {
         assertTrue("chd" in PlatformDefinitions.getBySlug("ps3")!!.extensions)
     }

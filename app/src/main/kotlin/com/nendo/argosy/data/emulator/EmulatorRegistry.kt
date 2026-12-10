@@ -2070,7 +2070,12 @@ object EmulatorRegistry {
         EmulatorFamily(
             baseId = "azahar",
             displayNamePrefix = "Azahar",
-            packagePatterns = listOf("org.azahar_emu.*", "io.github.lime3ds.*", "io.github.azahar_emu.*"),
+            packagePatterns = listOf(
+                "org.azahar_emu.*",
+                "io.github.lime3ds.*",
+                "io.github.azahar_emu.*",
+                "io.github.rfandango.azahar*"
+            ),
             supportedPlatforms = setOf("3ds"),
             launchConfig = LaunchConfig.Custom(
                 activityClass = "org.citra.citra_emu.activities.EmulationActivity",

@@ -284,7 +284,8 @@ object SavePathRegistry {
                 "{anyStorage}/Azahar/sdmc/Nintendo 3DS",
                 "{extStorage}/Android/data/org.azahar_emu.azahar/files/sdmc/Nintendo 3DS",
                 "{extStorage}/Android/data/io.github.lime3ds.android/files/sdmc/Nintendo 3DS",
-                "{extStorage}/Android/data/io.github.azahar_emu.azahar/files/sdmc/Nintendo 3DS"
+                "{extStorage}/Android/data/io.github.azahar_emu.azahar/files/sdmc/Nintendo 3DS",
+                "{extStorage}/Android/data/io.github.rfandango.azahar/files/sdmc/Nintendo 3DS"
             ),
             saveExtensions = listOf("*"),
             usesFolderBasedSaves = true

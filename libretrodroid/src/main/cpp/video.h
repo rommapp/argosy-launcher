@@ -30,6 +30,7 @@
 
 #include "renderers/renderer.h"
 #include "shadermanager.h"
+#include "shaderpipeline.h"
 #include "utils/rect.h"
 #include "immersivemode.h"
 #include "videolayout.h"
@@ -39,7 +40,10 @@ namespace libretrodroid {
 
 class Video {
 public:
-    enum SensorUsage { SENSOR_ACCELEROMETER = 1, SENSOR_GYROSCOPE = 2 };
+    enum SensorUsage {
+        SENSOR_ACCELEROMETER = ShaderPipeline::SENSOR_ACCELEROMETER,
+        SENSOR_GYROSCOPE = ShaderPipeline::SENSOR_GYROSCOPE
+    };
 
     struct RenderingOptions {
         bool hardwareAccelerated = false;
@@ -50,27 +54,6 @@ public:
         int openglESVersion;
         int pixelFormat;
         bool vulkan = false;
-    };
-
-    struct ShaderChainEntry {
-        GLint gProgram = 0;
-        GLint gvPositionHandle = 0;
-        GLint gvCoordinateHandle = 0;
-        GLint gTextureHandle = 0;
-        GLint gPreviousPassTextureHandle = 0;
-        GLint gScreenDensityHandle = 0;
-        GLint gTextureSizeHandle = 0;
-        GLint gOrigTextureHandle = -1;
-        GLint gOrigTextureSizeHandle = -1;
-        GLint gOrigInputSizeHandle = -1;
-        GLint gInputSizeHandle = -1;
-        GLint gOutputSizeHandle = -1;
-        GLint gFrameCountHandle = -1;
-        GLint gFrameDirectionHandle = -1;
-        GLint gMVPMatrixHandle = -1;
-        GLint gGyroscopeHandle = -1;
-        GLint gAccelerometerHandle = -1;
-        GLint gAccelerometerRestHandle = -1;
     };
 
     Video(
@@ -100,6 +83,11 @@ public:
     void setBlackFrameInsertion(bool enabled);
     void setShaderSensorState(const std::array<float, 9>& state);
     int prepareShaderAndGetSensorUsage();
+
+    /**
+     * Sets the FrameDirection shaders read: -1 while the core runs backwards, 1 otherwise.
+     */
+    void setFrameDirection(int direction);
 
     void setBackgroundFrame(const uint8_t* data, int width, int height);
     void clearBackgroundFrame();
@@ -149,7 +137,7 @@ public:
 
 private:
     void updateProgram();
-    bool tryBuildShaderChain(const ShaderManager::Chain& shaders, std::vector<ShaderChainEntry>& outChain);
+    ShaderManager::Chain resolveChain(const ShaderManager::Config& config) const;
 
     float getScreenDensity();
     float getTextureWidth();
@@ -172,8 +160,12 @@ private:
     bool bfiEnabled = false;
     unsigned int bfiFrameCounter = 0;
     unsigned int frameCount = 0;
+    uint64_t frameSerial = 0;
+    uint64_t renderedSerial = 0;
+    int frameDirection = 1;
+    int glesVersion = 3;
 
-    std::vector<ShaderChainEntry> shadersChain;
+    ShaderPipeline pipeline;
 
     bool immersiveModeEnabled = false;
     bool backgroundFrameBehind = false;

@@ -49,13 +49,81 @@ sealed interface ShaderConfig {
         val hardEdgesSearchMaxError: Float = 0.25f,
     ) : ShaderConfig
 
-    data class Custom(val passes: List<ShaderPass>) : ShaderConfig {
+    /**
+     * A RetroArch-style shader chain. [feedbackPass] indexes [passes]; -1 disables feedback.
+     */
+    data class Custom(
+        val passes: List<ShaderPass>,
+        val textures: List<ShaderTexture> = emptyList(),
+        val feedbackPass: Int = -1
+    ) : ShaderConfig {
+
+        enum class Filter(val nativeValue: Int) { UNSET(-1), NEAREST(0), LINEAR(1) }
+
+        enum class ScaleType(val nativeValue: Int) { NONE(0), SOURCE(1), VIEWPORT(2), ABSOLUTE(3), ORIGINAL(4) }
+
+        enum class Wrap(val nativeValue: Int) { BORDER(0), EDGE(1), REPEAT(2), MIRRORED_REPEAT(3) }
+
+        /**
+         * One program of the chain. [vertex] and [fragment] carry no #version line: [glslVersion] is the
+         * number the source declared (0 for none) and the renderer prepends the matching GLES directive.
+         * [filter] and [wrap] apply to this pass's own input. [textures] index [Custom.textures].
+         */
         data class ShaderPass(
             val vertex: String,
             val fragment: String,
-            val linear: Boolean = false,
-            val scale: Float = 1.0f
+            val filter: Filter = Filter.UNSET,
+            val scaleTypeX: ScaleType = ScaleType.NONE,
+            val scaleTypeY: ScaleType = ScaleType.NONE,
+            val scaleX: Float = 1.0f,
+            val scaleY: Float = 1.0f,
+            val wrap: Wrap = Wrap.BORDER,
+            val mipmapInput: Boolean = false,
+            val floatFramebuffer: Boolean = false,
+            val srgbFramebuffer: Boolean = false,
+            val frameCountMod: Int = 0,
+            val alias: String = "",
+            val glslVersion: Int = 0,
+            val textures: List<Int> = emptyList(),
+            val parameters: Map<String, Float> = emptyMap()
         )
+
+        /**
+         * A lookup texture decoded to tightly packed RGBA rows, top row first, sampled by the
+         * uniform named [name].
+         */
+        class ShaderTexture(
+            val name: String,
+            val width: Int,
+            val height: Int,
+            val rgba: ByteArray,
+            val filter: Filter = Filter.UNSET,
+            val mipmap: Boolean = false,
+            val wrap: Wrap = Wrap.BORDER
+        ) {
+            override fun equals(other: Any?): Boolean =
+                other is ShaderTexture && name == other.name && width == other.width &&
+                    height == other.height && filter == other.filter && mipmap == other.mipmap &&
+                    wrap == other.wrap && rgba.contentEquals(other.rgba)
+
+            override fun hashCode(): Int =
+                listOf(name, width, height, filter, mipmap, wrap, rgba.contentHashCode()).hashCode()
+        }
+
+        companion object {
+            /**
+             * The #version line for a source that declared [version] (0 for none) on a GLES [glesVersion]
+             * context, mapped the way RetroArch maps desktop GLSL versions onto GLES. Empty when none is due.
+             */
+            fun versionDirective(version: Int, glesVersion: Int): String = when {
+                version <= 0 -> ""
+                glesVersion < 3 -> "#version 100\n"
+                version in 130..329 -> "#version 300 es\n"
+                version == 330 -> "#version 310 es\n"
+                version > 330 -> "#version 320 es\n"
+                else -> "#version 100\n"
+            }
+        }
     }
 
     data class CUT3(

@@ -1,5 +1,6 @@
 package com.nendo.argosy.ui.screens.settings.components
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,8 +14,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -25,9 +26,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
+import com.nendo.argosy.libretro.shader.ShaderPickerCatalog
 import com.nendo.argosy.libretro.shader.ShaderRegistry
 import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.ui.components.FocusedScroll
@@ -35,6 +37,9 @@ import com.nendo.argosy.ui.components.FooterHints
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.ModalBackdrop
 import com.nendo.argosy.ui.input.ModalPresenceEffect
+import com.nendo.argosy.ui.screens.settings.LibraryCategory
+import com.nendo.argosy.ui.screens.settings.ShaderPickerRow
+import com.nendo.argosy.ui.screens.settings.ShaderRemoteStatus
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.components.materialScrim
@@ -42,53 +47,39 @@ import com.nendo.argosy.ui.components.surfaceMaterial
 import com.nendo.argosy.ui.theme.SurfaceRole
 import com.nendo.argosy.ui.util.clickableNoFocus
 
+/**
+ * The Add Shader picker. [rows] are the focusable rows of the level on screen; [openCategory] is
+ * the library folder being browsed, or null at the top level.
+ */
 @Composable
 fun ShaderPickerModal(
-    shaders: List<ShaderRegistry.ShaderEntry>,
+    rows: List<ShaderPickerRow>,
+    openCategory: String?,
     focusIndex: Int,
     installedIds: Set<String>,
     downloadingShaderId: String?,
-    onSelect: (ShaderRegistry.ShaderEntry) -> Unit,
+    failedShaderId: String?,
+    remotePresetStatus: ShaderRemoteStatus,
+    onConfirm: () -> Unit,
+    onBack: () -> Unit,
     onDismiss: () -> Unit,
     onItemTap: (Int) -> Unit
 ) {
-    val listState = rememberLazyListState()
+    val listState = remember(openCategory) { LazyListState() }
 
-    val grouped = remember(shaders) {
-        shaders.groupBy { it.category }
+    val flatItems = remember(rows, remotePresetStatus) { buildItems(rows, remotePresetStatus) }
+
+    val focusToListIndex = remember(flatItems) {
+        flatItems.withIndex()
+            .filter { it.value is ShaderListItem.Row }
+            .map { it.index }
     }
 
-    val flatItems = remember(grouped) {
-        buildList {
-            for (category in ShaderRegistry.Category.entries) {
-                val entries = grouped[category] ?: continue
-                add(ShaderPickerItem.Header(category))
-                entries.forEach { add(ShaderPickerItem.Shader(it)) }
-            }
-        }
-    }
-
-    val focusableItems = remember(flatItems) {
-        flatItems.filterIsInstance<ShaderPickerItem.Shader>()
-    }
-
-    val shaderToFocusIndex = remember(focusableItems) {
-        focusableItems.withIndex().associate { (idx, item) -> item.entry.id to idx }
-    }
-
-    val focusToListMap = remember(focusableItems, flatItems) {
-        focusableItems.withIndex().associate { (focusIdx, item) ->
-            focusIdx to flatItems.indexOf(item)
-        }
-    }
-
-    fun focusToListIndex(focusIdx: Int): Int {
-        return focusToListMap[focusIdx] ?: focusIdx
-    }
+    val hasSections = remember(rows) { ShaderPickerCatalog.sectionStarts(rows).size > 1 }
 
     FocusedScroll(
         listState = listState,
-        focusedIndex = focusToListIndex(focusIndex)
+        focusedIndex = focusToListIndex.getOrElse(focusIndex) { focusIndex }
     )
 
     ModalPresenceEffect()
@@ -108,7 +99,7 @@ fun ShaderPickerModal(
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
         ) {
             Text(
-                text = stringResource(R.string.settings_shader_picker_title),
+                text = openCategory ?: stringResource(R.string.settings_shader_picker_title),
                 style = MaterialTheme.typography.labelLarge,
                 color = LocalArgosyTheme.current.accentInk
             )
@@ -122,47 +113,110 @@ fun ShaderPickerModal(
             ) {
                 items(flatItems, key = { it.key }) { item ->
                     when (item) {
-                        is ShaderPickerItem.Header -> {
+                        is ShaderListItem.Header -> PickerHeader(
+                            text = item.labelRes?.let { stringResource(it) } ?: item.label.orEmpty()
+                        )
+                        is ShaderListItem.Status -> {
                             Text(
-                                text = stringResource(item.category.labelRes),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = LocalArgosyTheme.current.accentInk,
+                                text = stringResource(item.labelRes),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(
-                                    top = Dimens.spacingSm,
-                                    bottom = Dimens.spacingXs
+                                    horizontal = Dimens.spacingMd,
+                                    vertical = Dimens.spacingXs
                                 )
                             )
                         }
-                        is ShaderPickerItem.Shader -> {
-                            val itemFocusIndex = shaderToFocusIndex[item.entry.id] ?: -1
-                            val isFocused = focusIndex == itemFocusIndex
-                            val isInstalled = item.entry.source == ShaderRegistry.Source.CUSTOM
-                                || item.entry.id in installedIds
-                            val isDownloading = item.entry.id == downloadingShaderId
-                            ShaderPickerEntry(
-                                entry = item.entry,
-                                isFocused = isFocused,
-                                isInstalled = isInstalled,
-                                isDownloading = isDownloading,
-                                onClick = { onItemTap(itemFocusIndex) }
-                            )
+                        is ShaderListItem.Row -> {
+                            val isFocused = focusIndex == item.focusIndex
+                            val onClick = { onItemTap(item.focusIndex) }
+                            when (val row = item.row) {
+                                is ShaderPickerRow.Category -> LibraryCategoryEntry(
+                                    category = row.category,
+                                    isFocused = isFocused,
+                                    onClick = onClick
+                                )
+                                is ShaderPickerRow.Shader -> ShaderPickerEntry(
+                                    entry = row.entry,
+                                    isFocused = isFocused,
+                                    isInstalled = row.entry.source == ShaderRegistry.Source.CUSTOM ||
+                                        row.entry.id in installedIds,
+                                    isDownloading = row.entry.id == downloadingShaderId,
+                                    hasFailed = row.entry.id == failedShaderId,
+                                    onClick = onClick
+                                )
+                            }
                         }
                     }
                 }
             }
 
             FooterHints(
-                hints = listOf(
-                    InputButton.DPAD_HORIZONTAL to stringResource(R.string.settings_shader_picker_hint_section),
-                    InputButton.A to stringResource(R.string.settings_shader_picker_hint_add),
-                    InputButton.B to stringResource(R.string.settings_shader_picker_hint_cancel)
-                ),
+                hints = buildList {
+                    if (hasSections) {
+                        add(InputButton.LB_RB to stringResource(R.string.settings_shader_picker_hint_section))
+                    }
+                    add(InputButton.A to stringResource(R.string.settings_shader_picker_hint_add))
+                    add(InputButton.B to stringResource(R.string.settings_shader_picker_hint_cancel))
+                },
                 onHintClick = { button ->
                     when (button) {
-                        InputButton.B -> onDismiss()
+                        InputButton.A -> onConfirm()
+                        InputButton.B -> onBack()
                         else -> Unit
                     }
                 }
+            )
+        }
+    }
+}
+
+@Composable
+private fun PickerHeader(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelMedium,
+        color = LocalArgosyTheme.current.accentInk,
+        modifier = Modifier.padding(
+            top = Dimens.spacingSm,
+            bottom = Dimens.spacingXs
+        )
+    )
+}
+
+@Composable
+private fun LibraryCategoryEntry(
+    category: LibraryCategory,
+    isFocused: Boolean,
+    onClick: () -> Unit
+) {
+    val textColor = if (isFocused) LocalArgosyTheme.current.focusLabel else MaterialTheme.colorScheme.onSurface
+    PickerRowFrame(isFocused = isFocused, onClick = onClick) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = category.folder,
+                style = MaterialTheme.typography.bodyMedium,
+                color = textColor
+            )
+            Text(
+                text = pluralStringResource(
+                    R.plurals.settings_shader_picker_library_presets,
+                    category.presetCount,
+                    category.presetCount
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = textColor.copy(alpha = 0.7f)
+            )
+        }
+        if (category.installedCount > 0) {
+            Text(
+                text = pluralStringResource(
+                    R.plurals.settings_shader_picker_library_installed,
+                    category.installedCount,
+                    category.installedCount
+                ),
+                style = MaterialTheme.typography.labelSmall,
+                color = textColor.copy(alpha = 0.5f)
             )
         }
     }
@@ -174,21 +228,72 @@ private fun ShaderPickerEntry(
     isFocused: Boolean,
     isInstalled: Boolean,
     isDownloading: Boolean,
+    hasFailed: Boolean,
     onClick: () -> Unit
 ) {
-    val focusAccent = LocalArgosyTheme.current.focusAccent
-    val bgColor = if (isFocused) {
-        focusAccent.copy(alpha = 0.15f)
-    } else {
-        Color.Transparent
-    }
     val textColor = if (isFocused) {
         LocalArgosyTheme.current.focusLabel
     } else {
         MaterialTheme.colorScheme.onSurface
     }
-    val nameAlpha = if (isInstalled || entry.source == ShaderRegistry.Source.CUSTOM) 1f else 0.6f
+    val nameAlpha = if (isInstalled) 1f else 0.6f
+    val description = entry.description.takeIf { entry.libraryFolder == null }
 
+    PickerRowFrame(isFocused = isFocused, onClick = onClick) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = entry.displayName,
+                style = MaterialTheme.typography.bodyMedium,
+                color = textColor.copy(alpha = nameAlpha)
+            )
+            description?.let { desc ->
+                Text(
+                    text = desc,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = textColor.copy(alpha = 0.7f * nameAlpha)
+                )
+            }
+        }
+        when {
+            isDownloading -> {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(Dimens.iconXs),
+                    strokeWidth = Dimens.borderMedium,
+                    color = textColor.copy(alpha = 0.5f)
+                )
+            }
+            hasFailed -> {
+                Text(
+                    text = stringResource(R.string.settings_shader_picker_failed_badge),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.error
+                )
+            }
+            entry.source == ShaderRegistry.Source.CUSTOM -> {
+                Text(
+                    text = stringResource(R.string.settings_shader_picker_custom_badge),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = textColor.copy(alpha = 0.5f)
+                )
+            }
+            !isInstalled -> {
+                Text(
+                    text = stringResource(R.string.settings_shader_picker_download_badge),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = textColor.copy(alpha = 0.4f)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PickerRowFrame(
+    isFocused: Boolean,
+    onClick: () -> Unit,
+    content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit
+) {
+    val bgColor = if (isFocused) LocalArgosyTheme.current.focusAccent.copy(alpha = 0.15f) else Color.Transparent
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -200,52 +305,58 @@ private fun ShaderPickerEntry(
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = entry.displayName,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = textColor.copy(alpha = nameAlpha)
-                )
-                entry.description?.let { desc ->
-                    Text(
-                        text = desc,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = textColor.copy(alpha = 0.7f * nameAlpha)
-                    )
+            verticalAlignment = Alignment.CenterVertically,
+            content = content
+        )
+    }
+}
+
+private sealed class ShaderListItem(val key: String) {
+    class Header(@StringRes val labelRes: Int?, val label: String?, key: String) : ShaderListItem(key)
+    class Status(@StringRes val labelRes: Int) : ShaderListItem("status_remote")
+    class Row(val row: ShaderPickerRow, val focusIndex: Int) : ShaderListItem(row.key)
+}
+
+private fun buildItems(rows: List<ShaderPickerRow>, status: ShaderRemoteStatus): List<ShaderListItem> = buildList {
+    var previousSection: String? = null
+    var libraryStarted = false
+    rows.forEachIndexed { index, row ->
+        val section = ShaderPickerCatalog.sectionOf(row)
+        if (section != previousSection) {
+            when (row) {
+                is ShaderPickerRow.Category -> {
+                    add(ShaderListItem.Header(R.string.settings_shader_picker_library_header, null, "header_library"))
+                    remoteStatusLabel(status)?.let { add(ShaderListItem.Status(it)) }
+                    libraryStarted = true
+                }
+                is ShaderPickerRow.Shader -> {
+                    val entry = row.entry
+                    when {
+                        entry.libraryFolder == null ->
+                            add(ShaderListItem.Header(entry.category.labelRes, null, "header_${entry.category.name}"))
+                        entry.description != null ->
+                            add(ShaderListItem.Header(null, entry.description, "header_sub_${entry.description}"))
+                    }
                 }
             }
-            when {
-                isDownloading -> {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(16.dp),
-                        strokeWidth = 2.dp,
-                        color = textColor.copy(alpha = 0.5f)
-                    )
-                }
-                entry.source == ShaderRegistry.Source.CUSTOM -> {
-                    Text(
-                        text = stringResource(R.string.settings_shader_picker_custom_badge),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = textColor.copy(alpha = 0.5f)
-                    )
-                }
-                !isInstalled -> {
-                    Text(
-                        text = stringResource(R.string.settings_shader_picker_download_badge),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = textColor.copy(alpha = 0.4f)
-                    )
-                }
-            }
+            previousSection = section
+        }
+        add(ShaderListItem.Row(row, index))
+    }
+    val topLevel = rows.none { it is ShaderPickerRow.Shader && it.entry.libraryFolder != null }
+    if (topLevel && !libraryStarted) {
+        remoteStatusLabel(status)?.let {
+            add(ShaderListItem.Header(R.string.settings_shader_picker_library_header, null, "header_library"))
+            add(ShaderListItem.Status(it))
         }
     }
 }
 
-private sealed class ShaderPickerItem(val key: String) {
-    class Header(val category: ShaderRegistry.Category) : ShaderPickerItem("header_${category.name}")
-    class Shader(val entry: ShaderRegistry.ShaderEntry) : ShaderPickerItem("shader_${entry.id}")
+@StringRes
+private fun remoteStatusLabel(status: ShaderRemoteStatus): Int? = when (status) {
+    ShaderRemoteStatus.LOADING -> R.string.settings_shader_picker_remote_loading
+    ShaderRemoteStatus.FAILED -> R.string.settings_shader_picker_remote_failed
+    ShaderRemoteStatus.IDLE, ShaderRemoteStatus.READY -> null
 }
 
 fun shaderPickerMaxFocusIndex(shaders: List<ShaderRegistry.ShaderEntry>): Int =

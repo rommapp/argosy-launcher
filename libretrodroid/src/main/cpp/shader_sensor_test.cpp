@@ -92,10 +92,20 @@ Java_com_swordfish_libretrodroid_ShaderSensorTest_verifyShaderChain(
         varying vec2 uv;
         void main() { gl_FragColor = vec4(vec3(1.0) - texture2D(Texture, uv).rgb, 1.0); }
     )";
+    auto pass = [](const std::string& passVertex, const std::string& passFragment, float sourceScale = 0.0F) {
+        ShaderManager::Pass result { passVertex, passFragment, ShaderManager::Filter::NEAREST };
+        if (sourceScale > 0.0F) {
+            result.scaleTypeX = ShaderManager::ScaleType::SOURCE;
+            result.scaleTypeY = ShaderManager::ScaleType::SOURCE;
+            result.scaleX = sourceScale;
+            result.scaleY = sourceScale;
+        }
+        return result;
+    };
     ShaderManager::Config active {
         ShaderManager::Type::SHADER_CUSTOM, {}, {
-            {vertex, "#define FIRST_PASS\n" + fragment, false, 2.0f},
-            {vertex, fragment, false, 1.0f}
+            pass(vertex, "#define FIRST_PASS\n" + fragment, 2.0F),
+            pass(vertex, fragment)
         }
     };
     Video::RenderingOptions options {hardware == JNI_TRUE, 4, 6, false, false, 3, RETRO_PIXEL_FORMAT_XRGB8888};
@@ -132,24 +142,24 @@ Java_com_swordfish_libretrodroid_ShaderSensorTest_verifyShaderChain(
     video.setShaderSensorState({});
     if (auto failure = expect("sensor reset", motionSensors, 255, 0)) return failure;
 
-    video.updateShaderType({ShaderManager::Type::SHADER_CUSTOM, {}, {{plainVertex, inactiveFragment, false, 1.0f}}});
+    video.updateShaderType({ShaderManager::Type::SHADER_CUSTOM, {}, {pass(plainVertex, inactiveFragment)}});
     if (auto failure = expect("inactive declarations and shader replacement", 0, 255, 255, 255)) return failure;
     video.updateShaderType({ShaderManager::Type::SHADER_DEFAULT});
     if (auto failure = expect("ordinary shader", 0, 0, 0)) return failure;
-    video.updateShaderType({ShaderManager::Type::SHADER_CUSTOM, {}, {{vertex,
-        "precision highp float; varying vec2 uv; varying float gyroValid; uniform sampler2D Texture; void main() { gl_FragColor = texture2D(Texture, uv) + vec4(gyroValid); }", false, 1.0f}}});
+    video.updateShaderType({ShaderManager::Type::SHADER_CUSTOM, {}, {pass(vertex,
+        "precision highp float; varying vec2 uv; varying float gyroValid; uniform sampler2D Texture; void main() { gl_FragColor = texture2D(Texture, uv) + vec4(gyroValid); }")}});
     if (auto failure = expect("vertex-only usage", motionSensors, 0, 0)) return failure;
-    video.updateShaderType({ShaderManager::Type::SHADER_CUSTOM, {}, {{plainVertex,
-        "precision highp float; varying vec2 uv; uniform sampler2D Texture; uniform vec3 AccelerometerRest; void main() { gl_FragColor = vec4(texture2D(Texture, uv).rgb + AccelerometerRest, 1.0); }", false, 1.0f}}});
+    video.updateShaderType({ShaderManager::Type::SHADER_CUSTOM, {}, {pass(plainVertex,
+        "precision highp float; varying vec2 uv; uniform sampler2D Texture; uniform vec3 AccelerometerRest; void main() { gl_FragColor = vec4(texture2D(Texture, uv).rgb + AccelerometerRest, 1.0); }")}});
     if (auto failure = expect("fragment-only usage", Video::SENSOR_ACCELEROMETER, 0, 0)) return failure;
     video.updateShaderType({ShaderManager::Type::SHADER_CUSTOM, {}, {
-        {plainVertex, inactiveFragment, false, 2.0f}, {vertex, fragment, false, 1.0f}
+        pass(plainVertex, inactiveFragment, 2.0F), pass(vertex, fragment)
     }});
     if (auto failure = expect("later-pass usage", motionSensors, 255, 0)) return failure;
     video.setFilterMode(1);
     if (auto failure = expect("filter rebuild", motionSensors, 255, 0)) return failure;
     video.updateShaderType({ShaderManager::Type::SHADER_CUSTOM, {}, {
-        {vertex, fragment, false, 1.0f}, {plainVertex, "invalid shader", false, 1.0f}
+        pass(vertex, fragment), pass(plainVertex, "invalid shader")
     }});
     if (auto failure = expect("failed chain fallback", 0, 0, 0)) return failure;
     video.updateShaderType(active);

@@ -670,7 +670,7 @@ internal class ModalInputRouter(private val viewModel: SettingsViewModel) {
             InputMethod.LEFT, InputMethod.PREV_SECTION -> { viewModel.jumpShaderPickerSection(-1); InputResult.HANDLED }
             InputMethod.RIGHT, InputMethod.NEXT_SECTION -> { viewModel.jumpShaderPickerSection(1); InputResult.HANDLED }
             InputMethod.CONFIRM -> { viewModel.confirmShaderPickerSelection(); InputResult.HANDLED }
-            InputMethod.BACK -> { viewModel.dismissShaderPicker(); InputResult.HANDLED }
+            InputMethod.BACK -> { viewModel.shaderChainManager.navigateBackInShaderPicker(); InputResult.HANDLED }
             else -> InputResult.HANDLED
         }
     }

@@ -3830,6 +3830,20 @@
     <string name="settings_shader_picker_hint_cancel">Cancelar</string>
     <string name="settings_shader_picker_custom_badge">Personalizado</string>
     <string name="settings_shader_picker_download_badge">Baixar</string>
+    <string name="settings_shader_picker_failed_badge">Falhou</string>
+    <string name="settings_shader_picker_remote_loading">Carregando predefinições online</string>
+    <string name="settings_shader_picker_remote_failed">Predefinições online indisponíveis</string>
+    <string name="settings_shader_picker_library_header">Biblioteca de shaders</string>
+    <plurals name="settings_shader_picker_library_presets">
+        <item quantity="one">%d predefinição</item>
+        <item quantity="many">%d predefinições</item>
+        <item quantity="other">%d predefinições</item>
+    </plurals>
+    <plurals name="settings_shader_picker_library_installed">
+        <item quantity="one">%d instalada</item>
+        <item quantity="many">%d instaladas</item>
+        <item quantity="other">%d instaladas</item>
+    </plurals>
     <string name="settings_sound_picker_hint_select">Selecionar</string>
     <string name="settings_sound_picker_hint_close">Fechar</string>
     <string name="settings_app_picker_title">Selecionar Aplicativo - %1$s</string>

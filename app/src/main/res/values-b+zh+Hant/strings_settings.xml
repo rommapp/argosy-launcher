@@ -2280,6 +2280,16 @@
     <string name="settings_shader_picker_hint_cancel">取消</string>
     <string name="settings_shader_picker_custom_badge">自訂</string>
     <string name="settings_shader_picker_download_badge">下載</string>
+    <string name="settings_shader_picker_failed_badge">失敗</string>
+    <string name="settings_shader_picker_remote_loading">正在載入線上預設</string>
+    <string name="settings_shader_picker_remote_failed">無法取得線上預設</string>
+    <string name="settings_shader_picker_library_header">著色器庫</string>
+    <plurals name="settings_shader_picker_library_presets">
+        <item quantity="other">%d 個預設</item>
+    </plurals>
+    <plurals name="settings_shader_picker_library_installed">
+        <item quantity="other">已安裝 %d 個</item>
+    </plurals>
 
     <string name="settings_sound_picker_hint_select">選取</string>
     <string name="settings_sound_picker_hint_close">關閉</string>

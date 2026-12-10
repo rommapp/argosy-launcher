@@ -4744,6 +4744,24 @@
     <string name="settings_shader_picker_custom_badge">Custom</string>
     <!-- Badge on a catalog shader that has not been downloaded yet. Verb. -->
     <string name="settings_shader_picker_download_badge">Download</string>
+    <!-- Badge on a shader whose download did not complete. Status, past tense. -->
+    <string name="settings_shader_picker_failed_badge">Failed</string>
+    <!-- Row under the Handheld header while the list of online presets is fetched from the shader repository. -->
+    <string name="settings_shader_picker_remote_loading">Loading online presets</string>
+    <!-- Row under the Handheld header when the list of online presets could not be fetched. -->
+    <string name="settings_shader_picker_remote_failed">Online presets unavailable</string>
+    <!-- Header above the categories of the online shader library (RetroArch glsl-shaders folders). -->
+    <string name="settings_shader_picker_library_header">Shader library</string>
+    <!-- Secondary line of a shader library category: how many presets it holds. -->
+    <plurals name="settings_shader_picker_library_presets">
+        <item quantity="one">%d preset</item>
+        <item quantity="other">%d presets</item>
+    </plurals>
+    <!-- Badge on a shader library category: how many of its presets are downloaded. -->
+    <plurals name="settings_shader_picker_library_installed">
+        <item quantity="one">%d installed</item>
+        <item quantity="other">%d installed</item>
+    </plurals>
 
     <!-- ===== Sound picker popup (Settings > components > SoundPickerPopup) ===== -->
 

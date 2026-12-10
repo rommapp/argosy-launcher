@@ -157,21 +157,28 @@ fun ShaderStackSection(
             enter = fadeIn(),
             exit = fadeOut()
         ) {
-            val registry = manager.getShaderRegistry()
-            val allShaders = remember { registry.getShadersForPicker() }
-            val installedIds = remember(shaderStack.downloadingShaderId) {
-                registry.getInstalledIds()
+            val rows = remember(
+                shaderStack.pickerRevision,
+                shaderStack.remotePresets,
+                shaderStack.shaderPickerCategory
+            ) {
+                manager.pickerRows()
+            }
+            val installedIds = remember(shaderStack.pickerRevision, shaderStack.downloadingShaderId) {
+                manager.pickerInstalledIds()
             }
             ShaderPickerModal(
-                shaders = allShaders,
+                rows = rows,
+                openCategory = shaderStack.shaderPickerCategory,
                 focusIndex = shaderStack.shaderPickerFocusIndex,
                 installedIds = installedIds,
                 downloadingShaderId = shaderStack.downloadingShaderId,
-                onSelect = { entry ->
-                    manager.addShaderToStack(entry.id, entry.displayName)
-                },
+                failedShaderId = shaderStack.failedShaderId,
+                remotePresetStatus = shaderStack.remotePresetStatus,
+                onConfirm = { manager.confirmShaderPickerSelection() },
+                onBack = { manager.navigateBackInShaderPicker() },
                 onDismiss = { manager.dismissShaderPicker() },
-                onItemTap = { index -> manager.setShaderPickerFocusIndex(index) }
+                onItemTap = { index -> manager.tapShaderPickerItem(index) }
             )
         }
     }

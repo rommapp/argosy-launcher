@@ -40,14 +40,6 @@ public:
     };
 
 public:
-    using Framebuffers = std::vector<std::unique_ptr<ES3Utils::Framebuffer>>;
-
-    static std::unique_ptr<Framebuffers> buildShaderPasses(
-        unsigned int width,
-        unsigned int height,
-        const ShaderManager::Chain &shaders
-    );
-
     static std::unique_ptr<ES3Utils::Framebuffer> createFramebuffer(
         unsigned int width,
         unsigned int height,

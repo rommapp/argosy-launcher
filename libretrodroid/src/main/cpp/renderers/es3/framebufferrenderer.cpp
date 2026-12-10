@@ -26,13 +26,13 @@ FramebufferRenderer::FramebufferRenderer(
     unsigned height,
     bool depth,
     bool stencil,
-    ShaderManager::Chain shaders
+    bool linear
 ) {
     this->depth = depth;
     this->stencil = stencil;
     this->width = width;
     this->height = height;
-    this->shaders = std::move(shaders);
+    this->linear = linear;
 
     initializeBuffers();
 }
@@ -47,13 +47,11 @@ void FramebufferRenderer::onNewFrame(const void *data, unsigned width, unsigned 
 }
 
 void FramebufferRenderer::initializeBuffers() {
-    framebuffers = ES3Utils::buildShaderPasses(width, height, shaders);
-
     ES3Utils::deleteFramebuffer(std::move(framebuffer));
     framebuffer = ES3Utils::createFramebuffer(
         width,
         height,
-        shaders.linearTexture,
+        linear,
         false,
         depth,
         stencil
@@ -83,27 +81,11 @@ bool FramebufferRenderer::rendersInVideoCallback() {
     return true;
 }
 
-void FramebufferRenderer::setShaders(ShaderManager::Chain shaders) {
-    if (shaders != this->shaders) {
-        this->shaders = shaders;
+void FramebufferRenderer::setSourceLinear(bool linear) {
+    if (linear != this->linear) {
+        this->linear = linear;
         isDirty = true;
     }
-}
-
-Renderer::PassData FramebufferRenderer::getPassData(unsigned int layer) {
-    PassData result;
-
-    if (layer >= 0 && layer < framebuffers->size()) {
-        result.framebuffer = framebuffers->at(layer)->framebuffer;
-        result.width = framebuffers->at(layer)->width;
-        result.height = framebuffers->at(layer)->height;
-    }
-
-    if (layer > 0 && layer < framebuffers->size() + 1) {
-        result.texture = framebuffers->at(layer - 1)->texture;
-    }
-
-    return result;
 }
 
 } //namespace libretrodroid

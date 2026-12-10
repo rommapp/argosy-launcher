@@ -11,8 +11,17 @@ class ShaderRegistry(private val context: Context) {
         CRT, HANDHELD, SCALING, SCANLINES, SHARPENING, ANTI_ALIASING, OTHER
     }
 
-    enum class Source { CATALOG, CUSTOM }
+    /**
+     * CATALOG entries are single .glsl files fetched into the catalog folder. CUSTOM entries are
+     * files under the custom folder. REMOTE entries are glsl-shaders presets not yet downloaded;
+     * once installed the same id is served as CUSTOM.
+     */
+    enum class Source { CATALOG, CUSTOM, REMOTE }
 
+    /**
+     * A shader the picker can offer. [libraryFolder] is the glsl-shaders top-level folder of an
+     * online library preset and null for every other entry.
+     */
     data class ShaderEntry(
         val id: String,
         val displayName: String,
@@ -20,11 +29,15 @@ class ShaderRegistry(private val context: Context) {
         val source: Source,
         val githubPath: String = "",
         val preInstall: Boolean = false,
-        val passCount: Int = 1,
-        val description: String? = null
+        val description: String? = null,
+        val libraryFolder: String? = null
     )
 
+    @Volatile
     private var installedCache: Set<String>? = null
+
+    @Volatile
+    private var customCache: List<ShaderEntry>? = null
 
     fun getInstalledIds(): Set<String> {
         installedCache?.let { return it }
@@ -44,6 +57,7 @@ class ShaderRegistry(private val context: Context) {
 
     fun invalidateInstalledCache() {
         installedCache = null
+        customCache = null
     }
 
     private val catalogShaders = listOf(
@@ -301,26 +315,66 @@ class ShaderRegistry(private val context: Context) {
         return when (entry.source) {
             Source.CATALOG -> entry.id in getInstalledIds()
             Source.CUSTOM -> true
+            Source.REMOTE -> File(getCustomShadersDir(), "${customPath(entry.id)}.$PRESET_EXTENSION").exists()
         }
     }
 
+    /**
+     * Shaders under the custom folder: .glsl and .glslp files at its top level, and only .glslp
+     * presets in the folders below it. Folders whose name starts with a dot are skipped.
+     */
     fun getCustomShaders(): List<ShaderEntry> {
+        customCache?.let { return it }
         val customDir = getCustomShadersDir()
-        if (!customDir.exists()) return emptyList()
-
-        return customDir.listFiles()
-            ?.filter { it.extension in listOf("glsl", "glslp") }
-            ?.map { file ->
-                ShaderEntry(
-                    id = "custom:${file.nameWithoutExtension}",
-                    displayName = file.nameWithoutExtension.replace('-', ' ')
-                        .replaceFirstChar { it.uppercase() },
-                    category = Category.OTHER,
-                    source = Source.CUSTOM,
-                    passCount = if (file.extension == "glslp") countPasses(file) else 1
-                )
-            } ?: emptyList()
+        val entries = if (!customDir.exists()) {
+            emptyList()
+        } else {
+            customDir.walkTopDown()
+                .onEnter { it == customDir || !it.name.startsWith(".") }
+                .filter { file ->
+                    file.isFile && (file.extension == PRESET_EXTENSION ||
+                        (file.extension == SHADER_EXTENSION && file.parentFile == customDir))
+                }
+                .map { file -> customEntry(file.relativeTo(customDir).invariantSeparatorsPath) }
+                .sortedWith(compareBy({ it.category }, { it.displayName.lowercase() }))
+                .toList()
+        }
+        customCache = entries
+        return entries
     }
+
+    /**
+     * The picker entry for the glsl-shaders preset at [repoPath]. Its id is the one the preset is
+     * served under from the custom folder once downloaded; its description is the subfolder path
+     * below the top-level folder, when there is one.
+     */
+    fun remotePresetEntry(repoPath: String): ShaderEntry =
+        customEntry("$REPO_FOLDER/$repoPath").copy(
+            source = Source.REMOTE,
+            githubPath = repoPath,
+            libraryFolder = ShaderLibrary.folderOf(repoPath),
+            description = subfolderOf(repoPath)
+        )
+
+    private fun customEntry(relativePath: String): ShaderEntry {
+        val withoutExtension = relativePath.substringBeforeLast('.')
+        return ShaderEntry(
+            id = "$CUSTOM_PREFIX$withoutExtension",
+            displayName = displayNameOf(relativePath),
+            category = categoryOf(withoutExtension),
+            source = Source.CUSTOM
+        )
+    }
+
+    private fun categoryOf(relativePath: String): Category {
+        val folders = relativePath.split('/').dropLast(1)
+        for (folder in folders) {
+            FOLDER_CATEGORIES[folder.lowercase()]?.let { return it }
+        }
+        return Category.OTHER
+    }
+
+    private fun customPath(id: String): String = id.removePrefix(CUSTOM_PREFIX)
 
     fun getAllShaders(): List<ShaderEntry> = catalogShaders + getCustomShaders()
 
@@ -340,195 +394,134 @@ class ShaderRegistry(private val context: Context) {
         return getAllShaders().find { it.id == id }
     }
 
+    /**
+     * The renderer config for [chain]: each entry's passes in order, every pass keeping its preset's
+     * scale, filter and framebuffer settings, with parameter values passed as uniforms and lookup
+     * textures decoded. An entry that fails to load is left out. Reads files; call off the main thread.
+     */
     fun resolveChain(chain: ShaderChainConfig): ShaderConfig {
         if (chain.entries.isEmpty()) return ShaderConfig.Default
 
-        val allPasses = chain.entries.flatMap { chainEntry ->
-            val entry = findById(chainEntry.shaderId) ?: return@flatMap emptyList()
+        val passes = mutableListOf<ShaderConfig.Custom.ShaderPass>()
+        val textures = mutableListOf<ShaderConfig.Custom.ShaderTexture>()
+        var feedbackPass = -1
+
+        for (chainEntry in chain.entries) {
+            val entry = findById(chainEntry.shaderId) ?: continue
             try {
-                val passes = loadShader(entry).passes
-                val paramDefs = loadShaderParameters(entry)
-                val defaults = paramDefs.associate { it.name to it.initial }
-                val userParams = chainEntry.params.mapNotNull { (k, v) ->
-                    v.toFloatOrNull()?.let { k to it }
-                }.toMap()
-                val resolved = defaults + userParams
-                passes.map { pass ->
-                    ShaderConfig.Custom.ShaderPass(
-                        vertex = processShaderSource(pass.vertex, resolved),
-                        fragment = processShaderSource(pass.fragment, resolved),
-                        linear = pass.linear
+                val loaded = loadShader(entry)
+                val root = rootOf(entry)
+                val decoded = loaded.textures.map { texture ->
+                    val file = fileUnder(root, texture.path)
+                        ?: throw IllegalArgumentException("Lookup texture outside the shader folder: ${texture.path}")
+                    ShaderTextureDecoder.decode(file, texture)
+                }
+                val values = loaded.parameterValues(chainEntry.params)
+                val textureOffset = textures.size
+                if (feedbackPass < 0 && loaded.feedbackPass >= 0) {
+                    feedbackPass = passes.size + loaded.feedbackPass
+                }
+                passes += loaded.passes.map { pass ->
+                    pass.copy(
+                        textures = pass.textures.map { it + textureOffset },
+                        parameters = values
                     )
                 }
+                textures += decoded
             } catch (e: Exception) {
                 Log.e(TAG, "resolveChain: failed for ${entry.id}: ${e.message}")
-                emptyList()
             }
         }
 
-        if (allPasses.isEmpty()) return ShaderConfig.Default
-        return ShaderConfig.Custom(passes = withOriginalSizesBound(allPasses))
-    }
-
-    /**
-     * The chain with RetroArch's `OrigInputSize` and `OrigTextureSize` bound in its first pass,
-     * where the original frame is that pass's own input. The renderer sets neither uniform.
-     */
-    fun withOriginalSizesBound(passes: List<ShaderConfig.Custom.ShaderPass>): List<ShaderConfig.Custom.ShaderPass> =
-        passes.mapIndexed { index, pass ->
-            if (index != 0) pass
-            else pass.copy(vertex = bindOriginalSizes(pass.vertex), fragment = bindOriginalSizes(pass.fragment))
-        }
-
-    private val ORIGINAL_SIZE_UNIFORM =
-        Regex("""^\s*uniform\s+(?:\w+\s+)*vec2\s+Orig(Input|Texture)Size\s*;.*$""", RegexOption.MULTILINE)
-
-    private fun bindOriginalSizes(source: String): String =
-        ORIGINAL_SIZE_UNIFORM.replace(source) { "#define Orig${it.groupValues[1]}Size ${it.groupValues[1]}Size" }
-
-    private val PRAGMA_LINE = Regex("""^\s*#pragma\s+parameter\s""")
-    private val DEFINE_LINE = Regex("""^(\s*#define\s+)(\w+)(\s+)([\d.eE+-]+)(.*)$""")
-    private val UNIFORM_PARAM = Regex("""^(\s*)uniform\s+(?:\w+\s+)*float\s+(\w+)\s*;(.*)$""")
-
-    fun prepareForUniformParams(source: String): String =
-        processShaderSource(source, emptyMap())
-
-    private fun processShaderSource(
-        source: String,
-        params: Map<String, Float>
-    ): String {
-        val lines = source.lines().mapNotNull { line ->
-            when {
-                PRAGMA_LINE.containsMatchIn(line) -> null
-                params.isEmpty() -> line
-                else -> {
-                    val um = UNIFORM_PARAM.matchEntire(line)
-                    if (um != null) {
-                        val name = um.groupValues[2]
-                        val resolved = params[name]
-                        if (resolved != null) {
-                            "${um.groupValues[1]}const float $name = ${formatGlslFloat(resolved)};${um.groupValues[3]}"
-                        } else line
-                    } else {
-                        val dm = DEFINE_LINE.matchEntire(line)
-                        if (dm != null) {
-                            val name = dm.groupValues[2]
-                            val resolved = params[name]
-                            if (resolved != null) {
-                                "${dm.groupValues[1]}${name}${dm.groupValues[3]}${formatGlslFloat(resolved)}${dm.groupValues[5]}"
-                            } else line
-                        } else line
-                    }
-                }
-            }
-        }
-        return "#define PARAMETER_UNIFORM 1\n#define PARAMETER_UNIFORMS 1\n" + lines.joinToString("\n")
-    }
-
-    private fun formatGlslFloat(value: Float): String {
-        val s = value.toBigDecimal().stripTrailingZeros().toPlainString()
-        return if ('.' in s) s else "$s.0"
-    }
-
-    fun loadShaderParameters(entry: ShaderEntry): List<GlslParser.ShaderParameter> {
-        return try {
-            when (entry.source) {
-                Source.CATALOG -> {
-                    val file = File(getCatalogDir(), "${entry.id}.glsl")
-                    if (file.exists()) GlslParser.parse(file.readText()).parameters else emptyList()
-                }
-                Source.CUSTOM -> {
-                    val id = entry.id.removePrefix("custom:")
-                    val glslFile = File(getCustomShadersDir(), "$id.glsl")
-                    if (glslFile.exists()) GlslParser.parse(glslFile.readText()).parameters else emptyList()
-                }
-            }
-        } catch (_: Exception) {
-            emptyList()
-        }
-    }
-
-    fun loadShader(entry: ShaderEntry): ShaderConfig.Custom {
-        return when (entry.source) {
-            Source.CATALOG -> loadCatalogShader(entry.id)
-            Source.CUSTOM -> loadCustomShader(entry.id.removePrefix("custom:"))
-        }
-    }
-
-    private fun loadCatalogShader(id: String): ShaderConfig.Custom {
-        val file = File(getCatalogDir(), "$id.glsl")
-        if (!file.exists()) {
-            throw IllegalStateException("Shader not downloaded: $id")
-        }
-        val parsed = GlslParser.parse(file.readText())
+        if (passes.isEmpty()) return ShaderConfig.Default
         return ShaderConfig.Custom(
-            passes = listOf(
-                ShaderConfig.Custom.ShaderPass(
-                    vertex = parsed.vertex,
-                    fragment = parsed.fragment,
-                    linear = false
-                )
-            )
+            passes = passes,
+            textures = textures,
+            feedbackPass = feedbackPass
         )
     }
 
-    private fun loadCustomShader(name: String): ShaderConfig.Custom {
+    /**
+     * The parameters [entry] declares across all its passes, with the values its preset sets as
+     * defaults. Empty when it cannot load.
+     */
+    fun loadShaderParameters(entry: ShaderEntry): List<GlslParser.ShaderParameter> =
+        try {
+            loadShader(entry).parameters
+        } catch (_: Exception) {
+            emptyList()
+        }
+
+    fun loadShader(entry: ShaderEntry): LoadedShader {
+        val root = rootOf(entry)
+        val read = readerUnder(root)
+        return when (entry.source) {
+            Source.CATALOG -> {
+                if (!File(root, "${entry.id}.$SHADER_EXTENSION").exists()) {
+                    throw IllegalStateException("Shader not downloaded: ${entry.id}")
+                }
+                ShaderPresetLoader.loadGlsl("${entry.id}.$SHADER_EXTENSION", read)
+            }
+            Source.CUSTOM, Source.REMOTE -> {
+                val path = customPath(entry.id)
+                when {
+                    File(root, "$path.$SHADER_EXTENSION").isFile ->
+                        ShaderPresetLoader.loadGlsl("$path.$SHADER_EXTENSION", read)
+                    File(root, "$path.$PRESET_EXTENSION").isFile ->
+                        ShaderPresetLoader.loadPreset("$path.$PRESET_EXTENSION", read)
+                    else -> throw IllegalArgumentException("Shader not found: $path")
+                }
+            }
+        }
+    }
+
+    private fun rootOf(entry: ShaderEntry): File =
+        if (entry.source == Source.CATALOG) getCatalogDir() else getCustomShadersDir()
+
+    private fun readerUnder(root: File): (String) -> String? = { path ->
+        fileUnder(root, path)?.takeIf { it.isFile }?.readText()
+    }
+
+    private fun fileUnder(root: File, path: String): File? {
+        val normalized = GlslpParser.normalize(path)
+        if (normalized.startsWith("/") || normalized == ".." || normalized.startsWith("../")) return null
+        return File(root, normalized)
+    }
+
+    /**
+     * Unpacks every .zip at the top of the custom folder into a folder of the same name, skipping
+     * archives already unpacked. The archives stay where the user put them. Returns how many were unpacked.
+     */
+    fun importArchives(): Int {
         val customDir = getCustomShadersDir()
-
-        val glslFile = File(customDir, "$name.glsl")
-        if (glslFile.exists()) {
-            val parsed = GlslParser.parse(glslFile.readText())
-            return ShaderConfig.Custom(
-                passes = listOf(
-                    ShaderConfig.Custom.ShaderPass(
-                        vertex = parsed.vertex,
-                        fragment = parsed.fragment,
-                        linear = false
-                    )
-                )
-            )
+        val archives = customDir.listFiles { file -> file.isFile && file.extension.equals("zip", ignoreCase = true) }
+            ?: return 0
+        var imported = 0
+        for (archive in archives) {
+            val target = File(customDir, archive.nameWithoutExtension)
+            if (target.exists()) continue
+            try {
+                ShaderArchiveImporter.unpack(archive, target)
+                imported++
+            } catch (e: Exception) {
+                Log.e(TAG, "importArchives: ${archive.name} failed: ${e.message}")
+            }
         }
-
-        val glslpFile = File(customDir, "$name.glslp")
-        if (glslpFile.exists()) {
-            return loadPreset(glslpFile)
-        }
-
-        throw IllegalArgumentException("Shader not found: $name")
-    }
-
-    private fun loadPreset(presetFile: File): ShaderConfig.Custom {
-        val preset = GlslpParser.parse(presetFile.readText())
-        val baseDir = presetFile.parentFile ?: getCustomShadersDir()
-
-        val passes = preset.passes.map { pass ->
-            val shaderFile = File(baseDir, pass.shaderPath)
-            val parsed = GlslParser.parse(shaderFile.readText())
-            ShaderConfig.Custom.ShaderPass(
-                vertex = parsed.vertex,
-                fragment = parsed.fragment,
-                linear = pass.filterLinear,
-                scale = pass.scale
-            )
-        }
-
-        return ShaderConfig.Custom(passes = passes)
-    }
-
-    private fun countPasses(file: File): Int {
-        return try {
-            val content = file.readText()
-            GlslpParser.parse(content).passes.size
-        } catch (_: Exception) { 1 }
+        if (imported > 0) invalidateInstalledCache()
+        return imported
     }
 
     fun getCatalogDir(): File {
         return File(context.getExternalFilesDir(null), "shaders/catalog")
     }
 
-    private fun getCustomShadersDir(): File {
+    fun getCustomShadersDir(): File {
         return File(context.getExternalFilesDir(null), "shaders/custom")
     }
+
+    fun getRepoPresetDir(): File = File(getCustomShadersDir(), REPO_FOLDER)
+
+    fun getLibraryCacheFile(): File = File(context.cacheDir, "shaders/$REPO_FOLDER-tree.json")
 
     fun ensureDirectoriesExist() {
         getCatalogDir().mkdirs()
@@ -544,6 +537,46 @@ class ShaderRegistry(private val context: Context) {
 
     companion object {
         private const val TAG = "ShaderRegistry"
+
+        /**
+         * The picker label of the shader file at [path]: its file name without extension, dashes and
+         * underscores as spaces, first letter upper case.
+         */
+        fun displayNameOf(path: String): String =
+            path.substringAfterLast('/').substringBeforeLast('.')
+                .replace('-', ' ')
+                .replace('_', ' ')
+                .replaceFirstChar { it.uppercase() }
+
+        /**
+         * The folders between the top-level folder of [repoPath] and its file, or null when there
+         * are none.
+         */
+        fun subfolderOf(repoPath: String): String? =
+            repoPath.substringAfter('/', "").substringBeforeLast('/', "").ifEmpty { null }
+
+        const val CUSTOM_PREFIX = "custom:"
+        const val SHADER_EXTENSION = "glsl"
+        const val PRESET_EXTENSION = "glslp"
+        const val REPO_FOLDER = "glsl-shaders"
+
+        private val FOLDER_CATEGORIES = mapOf(
+            "crt" to Category.CRT,
+            "handheld" to Category.HANDHELD,
+            "interpolation" to Category.SCALING,
+            "pixel-art-scaling" to Category.SCALING,
+            "scalefx" to Category.SCALING,
+            "xbr" to Category.SCALING,
+            "xbrz" to Category.SCALING,
+            "hqx" to Category.SCALING,
+            "scalenx" to Category.SCALING,
+            "eagle" to Category.SCALING,
+            "sabr" to Category.SCALING,
+            "omniscale" to Category.SCALING,
+            "scanlines" to Category.SCANLINES,
+            "sharpen" to Category.SHARPENING,
+            "anti-aliasing" to Category.ANTI_ALIASING
+        )
 
         const val GITHUB_RAW_BASE =
             "https://raw.githubusercontent.com/libretro/glsl-shaders/master/"

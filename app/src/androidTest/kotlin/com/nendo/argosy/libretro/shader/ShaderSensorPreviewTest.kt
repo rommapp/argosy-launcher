@@ -17,13 +17,19 @@ class ShaderSensorPreviewTest {
     fun diagnosticShaderRendersNeutralSensorsInSingleAndScaledChains() = runBlocking {
         val assets = InstrumentationRegistry.getInstrumentation().context.assets
         val parsed = GlslParser.parse(assets.open("shaders/motion-test.glsl").bufferedReader().use { it.readText() })
-        val pass = ShaderConfig.Custom.ShaderPass(parsed.vertex, parsed.fragment)
+        val pass = ShaderConfig.Custom.ShaderPass(parsed.vertex, parsed.fragment, glslVersion = parsed.version)
+        val doubled = pass.copy(
+            scaleTypeX = ShaderConfig.Custom.ScaleType.SOURCE,
+            scaleTypeY = ShaderConfig.Custom.ScaleType.SOURCE,
+            scaleX = 2f,
+            scaleY = 2f
+        )
         val input = Bitmap.createBitmap(2, 3, Bitmap.Config.ARGB_8888)
         val renderer = ShaderPreviewRenderer()
         try {
             for ((name, passes) in listOf(
                 "single pass" to listOf(pass),
-                "scaled chain" to listOf(pass.copy(scale = 2f), pass)
+                "scaled chain" to listOf(doubled, pass)
             )) {
                 val result = renderer.render(input, ShaderConfig.Custom(passes), outputWidth = 80, outputHeight = 120)
                 assertNotNull(name, result)

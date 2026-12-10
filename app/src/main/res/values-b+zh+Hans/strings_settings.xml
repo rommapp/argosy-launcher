@@ -2388,6 +2388,16 @@
     <string name="settings_shader_picker_hint_cancel">取消</string>
     <string name="settings_shader_picker_custom_badge">自定义</string>
     <string name="settings_shader_picker_download_badge">下载</string>
+    <string name="settings_shader_picker_failed_badge">失败</string>
+    <string name="settings_shader_picker_remote_loading">正在加载在线预设</string>
+    <string name="settings_shader_picker_remote_failed">无法获取在线预设</string>
+    <string name="settings_shader_picker_library_header">着色器库</string>
+    <plurals name="settings_shader_picker_library_presets">
+        <item quantity="other">%d 个预设</item>
+    </plurals>
+    <plurals name="settings_shader_picker_library_installed">
+        <item quantity="other">已安装 %d 个</item>
+    </plurals>
 
     <!-- ===== Sound picker popup ===== -->
 

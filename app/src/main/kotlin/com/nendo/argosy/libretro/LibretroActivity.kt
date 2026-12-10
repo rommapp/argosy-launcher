@@ -144,6 +144,7 @@ import com.nendo.argosy.libretro.frame.FrameDownloader
 import com.nendo.argosy.libretro.frame.FrameManager
 import com.nendo.argosy.libretro.frame.FrameRegistry
 import com.nendo.argosy.libretro.ui.InGameFrameScreen
+import com.nendo.argosy.libretro.shader.ShaderChainConfig
 import com.nendo.argosy.libretro.shader.ShaderChainManager
 import com.nendo.argosy.libretro.shader.ShaderDownloader
 import com.nendo.argosy.libretro.shader.ShaderPreviewRenderer
@@ -370,6 +371,7 @@ open class LibretroActivity : ComponentActivity() {
     private var frameEditorVisible by mutableStateOf(false)
     private var frameAdjustMode by mutableStateOf(false)
     private var inGameShaderChainManager: ShaderChainManager? = null
+    private var shaderChainApplyJob: Job? = null
     private var inGameFrameManager: FrameManager? = null
     private var capturedGameFrame: Bitmap? = null
     private var lastCheatsTab by mutableStateOf(CheatsTab.CHEATS)
@@ -3407,11 +3409,7 @@ open class LibretroActivity : ComponentActivity() {
                 val frame = capturedGameFrame
                 frame?.copy(frame.config ?: Bitmap.Config.ARGB_8888, false)
             },
-            onChainChanged = { config ->
-                val shaderConfig = ShaderRegistry(this).resolveChain(config)
-                videoSettings.resolvedCustomShader = shaderConfig
-                retroView.shader = shaderConfig
-            }
+            onChainChanged = { config -> applyShaderChain(config) }
         )
 
         val settings = kotlinx.coroutines.runBlocking {
@@ -3422,13 +3420,20 @@ open class LibretroActivity : ComponentActivity() {
         shaderChainEditorVisible = true
     }
 
+    private fun applyShaderChain(config: ShaderChainConfig) {
+        shaderChainApplyJob?.cancel()
+        shaderChainApplyJob = lifecycleScope.launch {
+            val shaderConfig = withContext(Dispatchers.IO) { ShaderRegistry(this@LibretroActivity).resolveChain(config) }
+            Log.d(TAG, "applyShaderChain: resolved shader type=${shaderConfig::class.simpleName}")
+            videoSettings.resolvedCustomShader = shaderConfig
+            retroView.shader = shaderConfig
+        }
+    }
+
     private fun closeInGameShaderChainEditor() {
         val manager = inGameShaderChainManager ?: return
         val config = manager.getChainConfig()
-        val shaderConfig = ShaderRegistry(this).resolveChain(config)
-        Log.d(TAG, "closeInGameShaderChainEditor: resolved shader type=${shaderConfig::class.simpleName}")
-        videoSettings.resolvedCustomShader = shaderConfig
-        retroView.shader = shaderConfig
+        applyShaderChain(config)
         videoSettings.persistShaderChain(config.toJson())
         manager.destroy()
         inGameShaderChainManager = null

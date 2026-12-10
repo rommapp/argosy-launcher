@@ -64,7 +64,10 @@ fun InGameShaderChainScreen(
 
             override fun onLeft(): InputResult = when {
                 stack.isReordering -> moveHeld(-1)
-                stack.showShaderPicker -> InputResult.HANDLED
+                stack.showShaderPicker -> {
+                    manager.jumpShaderPickerSection(-1)
+                    InputResult.HANDLED
+                }
                 else -> {
                     manager.adjustShaderParam(-1)
                     InputResult.HANDLED
@@ -73,7 +76,10 @@ fun InGameShaderChainScreen(
 
             override fun onRight(): InputResult = when {
                 stack.isReordering -> moveHeld(1)
-                stack.showShaderPicker -> InputResult.HANDLED
+                stack.showShaderPicker -> {
+                    manager.jumpShaderPickerSection(1)
+                    InputResult.HANDLED
+                }
                 else -> {
                     manager.adjustShaderParam(1)
                     InputResult.HANDLED
@@ -96,22 +102,26 @@ fun InGameShaderChainScreen(
             override fun onBack(): InputResult {
                 when {
                     stack.isReordering -> manager.cancelShaderLift()
-                    stack.showShaderPicker -> manager.dismissShaderPicker()
+                    stack.showShaderPicker -> manager.navigateBackInShaderPicker()
                     else -> currentOnDismiss.value()
                 }
                 return InputResult.HANDLED
             }
 
             override fun onPrevSection(): InputResult {
-                if (!stack.showShaderPicker && !stack.isReordering) {
-                    manager.cycleShaderTab(-1)
+                when {
+                    stack.isReordering -> Unit
+                    stack.showShaderPicker -> manager.jumpShaderPickerSection(-1)
+                    else -> manager.cycleShaderTab(-1)
                 }
                 return InputResult.HANDLED
             }
 
             override fun onNextSection(): InputResult {
-                if (!stack.showShaderPicker && !stack.isReordering) {
-                    manager.cycleShaderTab(1)
+                when {
+                    stack.isReordering -> Unit
+                    stack.showShaderPicker -> manager.jumpShaderPickerSection(1)
+                    else -> manager.cycleShaderTab(1)
                 }
                 return InputResult.HANDLED
             }

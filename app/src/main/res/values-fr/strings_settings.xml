@@ -2508,6 +2508,20 @@
     <string name="settings_shader_picker_hint_cancel">Annuler</string>
     <string name="settings_shader_picker_custom_badge">Personnalisé</string>
     <string name="settings_shader_picker_download_badge">Télécharger</string>
+    <string name="settings_shader_picker_failed_badge">Échec</string>
+    <string name="settings_shader_picker_remote_loading">Chargement des préréglages en ligne</string>
+    <string name="settings_shader_picker_remote_failed">Préréglages en ligne indisponibles</string>
+    <string name="settings_shader_picker_library_header">Bibliothèque de shaders</string>
+    <plurals name="settings_shader_picker_library_presets">
+        <item quantity="one">%d préréglage</item>
+        <item quantity="many">%d préréglages</item>
+        <item quantity="other">%d préréglages</item>
+    </plurals>
+    <plurals name="settings_shader_picker_library_installed">
+        <item quantity="one">%d installé</item>
+        <item quantity="many">%d installés</item>
+        <item quantity="other">%d installés</item>
+    </plurals>
 
     <!-- ===== Fenetre de selection de son ===== -->
 

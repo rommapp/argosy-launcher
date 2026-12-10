@@ -18,26 +18,69 @@
 #ifndef LIBRETRODROID_SHADERMANAGER_H
 #define LIBRETRODROID_SHADERMANAGER_H
 
+#include <cstdint>
 #include <string>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 namespace libretrodroid {
 
 class ShaderManager {
 public:
+    enum class Filter { UNSET = -1, NEAREST = 0, LINEAR = 1 };
+    enum class ScaleType { NONE = 0, SOURCE = 1, VIEWPORT = 2, ABSOLUTE = 3, ORIGINAL = 4 };
+    enum class Wrap { BORDER = 0, EDGE = 1, REPEAT = 2, MIRRORED_REPEAT = 3 };
+
+    /**
+     * One program of a chain. [filter] and [wrap] describe how this pass samples its own input,
+     * as RetroArch's filter_linearN and wrap_modeN do. A pass whose scale types are both NONE renders
+     * at its input size, or straight to the screen when it is the last pass.
+     */
     struct Pass {
         std::string vertex;
         std::string fragment;
-        bool linear;
-        float scale;
+        Filter filter = Filter::UNSET;
+        ScaleType scaleTypeX = ScaleType::NONE;
+        ScaleType scaleTypeY = ScaleType::NONE;
+        float scaleX = 1.0F;
+        float scaleY = 1.0F;
+        Wrap wrap = Wrap::BORDER;
+        bool mipmapInput = false;
+        bool floatFramebuffer = false;
+        bool srgbFramebuffer = false;
+        unsigned frameCountMod = 0;
+        std::string alias;
+        std::vector<int> textures;
+        std::vector<std::pair<std::string, float>> parameters;
 
         bool operator==(const ShaderManager::Pass &other) const;
+        bool sameProgram(const ShaderManager::Pass &other) const;
     };
 
+    struct Texture {
+        std::string name;
+        int width = 0;
+        int height = 0;
+        std::vector<uint8_t> rgba;
+        Filter filter = Filter::UNSET;
+        bool mipmap = false;
+        Wrap wrap = Wrap::BORDER;
+
+        bool operator==(const ShaderManager::Texture &other) const;
+    };
+
+    /**
+     * [builtinInputs] marks LibretroDroid's own chains: every pass samples the original frame
+     * through `texture` and the previous pass output through `previousPass`. Custom chains follow
+     * RetroArch: `Texture` is the previous pass output.
+     */
     struct Chain {
         std::vector<Pass> passes;
         bool linearTexture;
+        std::vector<Texture> textures;
+        int feedbackPass = -1;
+        bool builtinInputs = false;
 
         bool operator==(const ShaderManager::Chain &other) const;
         bool operator!=(const ShaderManager::Chain &other) const;
@@ -58,11 +101,21 @@ public:
         Type type;
         std::unordered_map<std::string, std::string> params;
         std::vector<Pass> customPasses;
+        std::vector<Texture> customTextures;
+        int feedbackPass = -1;
 
-        inline bool operator==(const Config& other) {
+        inline bool operator==(const Config& other) const {
             return type == other.type && params == other.params
-                && customPasses == other.customPasses;
+                && customPasses == other.customPasses
+                && customTextures == other.customTextures
+                && feedbackPass == other.feedbackPass;
         }
+
+        /**
+         * True when [other] compiles to the same programs and resources as this config and differs
+         * at most in runtime parameter values, which can be updated without a rebuild.
+         */
+        bool sameProgram(const Config& other) const;
     };
 
 private:
@@ -99,6 +152,7 @@ private:
 
 public:
     static Chain getShader(const Config& config);
+    static Pass passthroughPass();
 };
 
 }

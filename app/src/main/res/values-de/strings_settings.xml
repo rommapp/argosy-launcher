@@ -2456,6 +2456,18 @@
     <string name="settings_shader_picker_hint_cancel">Abbrechen</string>
     <string name="settings_shader_picker_custom_badge">Eigen</string>
     <string name="settings_shader_picker_download_badge">Herunterladen</string>
+    <string name="settings_shader_picker_failed_badge">Fehlgeschlagen</string>
+    <string name="settings_shader_picker_remote_loading">Online-Presets werden geladen</string>
+    <string name="settings_shader_picker_remote_failed">Online-Presets nicht verfügbar</string>
+    <string name="settings_shader_picker_library_header">Shader-Bibliothek</string>
+    <plurals name="settings_shader_picker_library_presets">
+        <item quantity="one">%d Preset</item>
+        <item quantity="other">%d Presets</item>
+    </plurals>
+    <plurals name="settings_shader_picker_library_installed">
+        <item quantity="one">%d installiert</item>
+        <item quantity="other">%d installiert</item>
+    </plurals>
 
     <!-- ===== Sound picker popup (Settings > components > SoundPickerPopup) ===== -->
 

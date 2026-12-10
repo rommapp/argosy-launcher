@@ -1539,49 +1539,37 @@ const std::string ShaderManager::cut3UpscalePass2Fragment =
 ShaderManager::Chain ShaderManager::getShader(const ShaderManager::Config& config) {
     switch (config.type) {
     case Type::SHADER_DEFAULT: {
-        return { { { defaultShaderVertex, defaultShaderFragment, true, 1.0 } }, true };
+        return { { passthroughPass() }, true };
     }
 
     case Type::SHADER_CRT: {
-        return { { { defaultShaderVertex, crtShaderFragment, true, 1.0 } } , true };
+        return { { Pass { defaultShaderVertex, crtShaderFragment } }, true };
     }
 
     case Type::SHADER_LCD: {
-        return { { {defaultShaderVertex, lcdShaderFragment, true, 1.0 } }, true };
+        return { { Pass { defaultShaderVertex, lcdShaderFragment } }, true };
     }
 
     case Type::SHADER_SHARP: {
-        return { { { defaultShaderVertex, defaultSharpFragment, true, 1.0 } }, true };
+        return { { Pass { defaultShaderVertex, defaultSharpFragment } }, true };
     }
 
     case Type::SHADER_UPSCALE_CUT: {
         std::string defines = buildDefines(cutUpscaleParams, config.params);
-        return { { {
-            defines + cutUpscaleVertex,
-            defines + cutUpscaleFragment,
-            false,
-            1.0
-        } } , false };
+        return { { Pass { defines + cutUpscaleVertex, defines + cutUpscaleFragment } }, false };
     }
 
     case Type::SHADER_UPSCALE_CUT2: {
         std::string defines = buildDefines(cut2UpscaleParams, config.params);
         return {
             {
-                {
-                    defines + cut2UpscalePass0Vertex,
-                    defines + cut2UpscalePass0Fragment,
-                    false,
-                    1.0
-                },
-                {
-                    defines + cut2UpscalePass1Vertex,
-                    defines + cut2UpscalePass1Fragment,
-                    false,
-                    1.0
-                }
+                Pass { defines + cut2UpscalePass0Vertex, defines + cut2UpscalePass0Fragment },
+                Pass { defines + cut2UpscalePass1Vertex, defines + cut2UpscalePass1Fragment, Filter::NEAREST }
             },
-            false
+            false,
+            {},
+            -1,
+            true
         };
     }
 
@@ -1589,33 +1577,25 @@ ShaderManager::Chain ShaderManager::getShader(const ShaderManager::Config& confi
         std::string defines = buildDefines(cut3UpscaleParams, config.params);
         return {
             {
-                {
-                    defines + cut3UpscalePass0Vertex,
-                    defines + cut3UpscalePass0Fragment,
-                    false,
-                    1.0
-                    },
-                {
-                    defines + cut3UpscalePass1Vertex,
-                    defines + cut3UpscalePass1Fragment,
-                    false,
-                    1.0
-                    },
-                {
-                    defines + cut3UpscalePass2Vertex,
-                    defines + cut3UpscalePass2Fragment,
-                    false,
-                    1.0
-                },
+                Pass { defines + cut3UpscalePass0Vertex, defines + cut3UpscalePass0Fragment },
+                Pass { defines + cut3UpscalePass1Vertex, defines + cut3UpscalePass1Fragment, Filter::NEAREST },
+                Pass { defines + cut3UpscalePass2Vertex, defines + cut3UpscalePass2Fragment, Filter::NEAREST }
             },
-            false
+            false,
+            {},
+            -1,
+            true
         };
     }
 
     case Type::SHADER_CUSTOM: {
-        return { config.customPasses, false };
+        return { config.customPasses, false, config.customTextures, config.feedbackPass };
     }
 }
+}
+
+ShaderManager::Pass ShaderManager::passthroughPass() {
+    return Pass { defaultShaderVertex, defaultShaderFragment };
 }
 
 std::string ShaderManager::buildDefines(
@@ -1633,15 +1613,45 @@ std::string ShaderManager::buildDefines(
 }
 
 bool ShaderManager::Chain::operator==(const ShaderManager::Chain &other) const {
-    return this->passes == other.passes && this->linearTexture == other.linearTexture;
+    return this->passes == other.passes && this->linearTexture == other.linearTexture
+        && this->textures == other.textures && this->feedbackPass == other.feedbackPass
+        && this->builtinInputs == other.builtinInputs;
 }
 
 bool ShaderManager::Chain::operator!=(const ShaderManager::Chain &other) const {
     return !(*this == other);
 }
 
+bool ShaderManager::Pass::sameProgram(const ShaderManager::Pass &other) const {
+    if (parameters.size() != other.parameters.size()) return false;
+    for (size_t i = 0; i < parameters.size(); ++i) {
+        if (parameters[i].first != other.parameters[i].first) return false;
+    }
+    return vertex == other.vertex && fragment == other.fragment && filter == other.filter
+        && scaleTypeX == other.scaleTypeX && scaleTypeY == other.scaleTypeY
+        && scaleX == other.scaleX && scaleY == other.scaleY && wrap == other.wrap
+        && mipmapInput == other.mipmapInput && floatFramebuffer == other.floatFramebuffer
+        && srgbFramebuffer == other.srgbFramebuffer && frameCountMod == other.frameCountMod
+        && alias == other.alias && textures == other.textures;
+}
+
 bool ShaderManager::Pass::operator==(const ShaderManager::Pass &other) const {
-    return this->linear == other.linear && this->scale == other.scale &&
-           this->vertex == other.vertex && this->fragment == other.fragment;
+    return sameProgram(other) && parameters == other.parameters;
+}
+
+bool ShaderManager::Texture::operator==(const ShaderManager::Texture &other) const {
+    return name == other.name && width == other.width && height == other.height
+        && filter == other.filter && mipmap == other.mipmap && wrap == other.wrap
+        && rgba == other.rgba;
+}
+
+bool ShaderManager::Config::sameProgram(const ShaderManager::Config &other) const {
+    if (type != other.type || params != other.params || feedbackPass != other.feedbackPass) return false;
+    if (customTextures != other.customTextures) return false;
+    if (customPasses.size() != other.customPasses.size()) return false;
+    for (size_t i = 0; i < customPasses.size(); ++i) {
+        if (!customPasses[i].sameProgram(other.customPasses[i])) return false;
+    }
+    return true;
 }
 } //namespace libretrodroid

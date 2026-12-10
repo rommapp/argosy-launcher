@@ -927,7 +927,12 @@ data class ShaderStackState(
     val showShaderPicker: Boolean = false,
     val shaderPickerFocusIndex: Int = 0,
     val shaderPickerCategory: String? = null,
+    val shaderPickerCategoryFocusIndex: Int = 0,
     val downloadingShaderId: String? = null,
+    val failedShaderId: String? = null,
+    val remotePresets: List<com.nendo.argosy.libretro.shader.ShaderRegistry.ShaderEntry> = emptyList(),
+    val remotePresetStatus: ShaderRemoteStatus = ShaderRemoteStatus.IDLE,
+    val pickerRevision: Int = 0,
     val preInstallsSynced: Boolean = false,
     val reorder: com.nendo.argosy.ui.components.ListReorder<ShaderStackEntry>? = null
 ) {
@@ -936,6 +941,8 @@ data class ShaderStackState(
     val selectedEntry: ShaderStackEntry? get() = entries.getOrNull(selectedIndex)
     val maxParamFocusIndex: Int get() = (selectedShaderParams.size - 1).coerceAtLeast(0)
 }
+
+enum class ShaderRemoteStatus { IDLE, LOADING, READY, FAILED }
 
 data class ShaderParamDef(
     val name: String,

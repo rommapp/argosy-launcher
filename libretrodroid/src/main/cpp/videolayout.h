@@ -49,9 +49,13 @@ public:
     std::array<float, 12>& getFramebufferVertices() { return framebufferVertices; }
     std::array<float, 12>& getTextureCoordinates() { return textureCoordinates; }
     std::array<float, 12>& getFramebufferTextureCoordinates() { return framebufferTextureCoordinates; }
+    std::array<float, 12>& getFrameCoordinates() { return frameCoordinates; }
+    std::array<float, 12>& getCropCoordinates() { return cropCoordinates; }
     std::array<float, 4>& getRelativeForegroundBounds() { return relativeForegroundBounds; }
 
     float getAspectRatio() { return aspectRatio; }
+    float getRotatedAspectRatio() const;
+    int getRotationQuarterTurns() const;
 
     bool isBottomLeftOrigin() { return bottomLeftOrigin; }
 
@@ -71,6 +75,8 @@ private:
     void updateRelativeForegroundBounds();
 
     void updateTextureCoordinates();
+
+    static void fillQuadCoordinates(std::array<float, 12>& target, float u0, float v0, float u1, float v1);
 
 private:
     std::array<float, 12> foregroundVertices = {
@@ -132,6 +138,10 @@ private:
         1.0F,
         1.0F,
     };
+
+    std::array<float, 12> frameCoordinates { 0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 0.0F, 1.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F };
+
+    std::array<float, 12> cropCoordinates { 0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 0.0F, 1.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F };
 
     std::array<float, 12> backgroundVertices = {
         -1.0F,

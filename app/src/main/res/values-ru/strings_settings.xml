@@ -2567,6 +2567,22 @@
     <string name="settings_shader_picker_hint_cancel">Отмена</string>
     <string name="settings_shader_picker_custom_badge">Свой</string>
     <string name="settings_shader_picker_download_badge">Скачать</string>
+    <string name="settings_shader_picker_failed_badge">Ошибка</string>
+    <string name="settings_shader_picker_remote_loading">Загрузка онлайн-пресетов</string>
+    <string name="settings_shader_picker_remote_failed">Онлайн-пресеты недоступны</string>
+    <string name="settings_shader_picker_library_header">Библиотека шейдеров</string>
+    <plurals name="settings_shader_picker_library_presets">
+        <item quantity="one">%d пресет</item>
+        <item quantity="few">%d пресета</item>
+        <item quantity="many">%d пресетов</item>
+        <item quantity="other">%d пресета</item>
+    </plurals>
+    <plurals name="settings_shader_picker_library_installed">
+        <item quantity="one">%d установлен</item>
+        <item quantity="few">%d установлено</item>
+        <item quantity="many">%d установлено</item>
+        <item quantity="other">%d установлено</item>
+    </plurals>
 
     <!-- ===== Sound picker popup (Settings > components > SoundPickerPopup) ===== -->
 

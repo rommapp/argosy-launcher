@@ -2446,6 +2446,18 @@
     <string name="settings_shader_picker_hint_cancel">रद्द करें</string>
     <string name="settings_shader_picker_custom_badge">कस्टम</string>
     <string name="settings_shader_picker_download_badge">डाउनलोड करें</string>
+    <string name="settings_shader_picker_failed_badge">विफल</string>
+    <string name="settings_shader_picker_remote_loading">ऑनलाइन प्रीसेट लोड हो रहे हैं</string>
+    <string name="settings_shader_picker_remote_failed">ऑनलाइन प्रीसेट उपलब्ध नहीं</string>
+    <string name="settings_shader_picker_library_header">शेडर लाइब्रेरी</string>
+    <plurals name="settings_shader_picker_library_presets">
+        <item quantity="one">%d प्रीसेट</item>
+        <item quantity="other">%d प्रीसेट</item>
+    </plurals>
+    <plurals name="settings_shader_picker_library_installed">
+        <item quantity="one">%d इंस्टॉल</item>
+        <item quantity="other">%d इंस्टॉल</item>
+    </plurals>
 
     <!-- ===== Sound picker popup (Settings > components > SoundPickerPopup) ===== -->
 

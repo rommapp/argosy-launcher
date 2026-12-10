@@ -952,16 +952,44 @@ class GLRetroView(
             )
             is ShaderConfig.Custom -> GLRetroShader(
                 LibretroDroid.SHADER_CUSTOM,
-                passes = config.passes.map { pass ->
-                    GLRetroShaderPass(
-                        vertex = pass.vertex,
-                        fragment = pass.fragment,
-                        linear = pass.linear,
-                        scale = pass.scale
+                passes = config.passes.map { pass -> buildShaderPass(pass) },
+                textures = config.textures.map { texture ->
+                    GLRetroShaderTexture(
+                        name = texture.name,
+                        width = texture.width,
+                        height = texture.height,
+                        rgba = texture.rgba,
+                        filter = texture.filter.nativeValue,
+                        mipmap = texture.mipmap,
+                        wrap = texture.wrap.nativeValue
                     )
-                }
+                },
+                feedbackPass = config.feedbackPass
             )
         }
+    }
+
+    private fun buildShaderPass(pass: ShaderConfig.Custom.ShaderPass): GLRetroShaderPass {
+        val directive = ShaderConfig.Custom.versionDirective(pass.glslVersion, openGLESVersion)
+        val parameters = pass.parameters.entries.toList()
+        return GLRetroShaderPass(
+            vertex = directive + pass.vertex,
+            fragment = directive + pass.fragment,
+            filter = pass.filter.nativeValue,
+            scaleTypeX = pass.scaleTypeX.nativeValue,
+            scaleTypeY = pass.scaleTypeY.nativeValue,
+            scaleX = pass.scaleX,
+            scaleY = pass.scaleY,
+            wrap = pass.wrap.nativeValue,
+            mipmapInput = pass.mipmapInput,
+            floatFramebuffer = pass.floatFramebuffer,
+            srgbFramebuffer = pass.srgbFramebuffer,
+            frameCountMod = pass.frameCountMod,
+            alias = pass.alias,
+            textures = pass.textures.toIntArray(),
+            parameterNames = parameters.map { it.key }.toTypedArray(),
+            parameterValues = parameters.map { it.value }.toFloatArray()
+        )
     }
 
     private fun toParam(param: Float): String {

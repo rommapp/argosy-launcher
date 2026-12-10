@@ -10,6 +10,8 @@ import androidx.compose.ui.graphics.asImageBitmap
 import com.nendo.argosy.ui.components.ListReorder
 import com.nendo.argosy.ui.components.ReorderStep
 import com.nendo.argosy.ui.screens.settings.ShaderParamDef
+import com.nendo.argosy.ui.screens.settings.ShaderPickerRow
+import com.nendo.argosy.ui.screens.settings.ShaderRemoteStatus
 import com.nendo.argosy.ui.screens.settings.ShaderStackEntry
 import com.nendo.argosy.ui.screens.settings.ShaderStackState
 import com.swordfish.libretrodroid.ShaderConfig
@@ -32,6 +34,18 @@ class ShaderChainManager(
         private const val TAG = "ShaderChainManager"
         private const val PREVIEW_SIM_HEIGHT = 224
         private const val PREVIEW_UPSCALE = 3
+        private const val PREVIEW_NATIVE_MAX_HEIGHT = 480
+
+        /**
+         * The size the preview feeds the chain: a captured frame at or below 480 lines keeps its
+         * own resolution, as the game feeds it; anything larger is scaled to 224 lines.
+         */
+        fun previewInputSize(width: Int, height: Int): Pair<Int, Int> {
+            if (width <= 0 || height <= 0) return 1 to 1
+            if (height <= PREVIEW_NATIVE_MAX_HEIGHT) return width to height
+            val scaledWidth = (PREVIEW_SIM_HEIGHT * width.toFloat() / height).toInt().coerceAtLeast(1)
+            return scaledWidth to PREVIEW_SIM_HEIGHT
+        }
     }
 
     var shaderStack by mutableStateOf(ShaderStackState())
@@ -41,6 +55,8 @@ class ShaderChainManager(
         private set
 
     private var previewJob: Job? = null
+    private var paramsJob: Job? = null
+    private var library: ShaderLibrary? = null
 
     fun getShaderRegistry(): ShaderRegistry = shaderRegistry
 
@@ -224,20 +240,75 @@ class ShaderChainManager(
         shaderStack = shaderStack.copy(
             showShaderPicker = true,
             shaderPickerFocusIndex = 0,
-            shaderPickerCategory = null
+            shaderPickerCategory = null,
+            shaderPickerCategoryFocusIndex = 0,
+            failedShaderId = null
         )
+        refreshPickerSources()
     }
 
     fun dismissShaderPicker() {
-        shaderStack = shaderStack.copy(showShaderPicker = false)
+        shaderStack = shaderStack.copy(showShaderPicker = false, shaderPickerCategory = null)
+    }
+
+    /**
+     * Back inside the picker: leaves an open library category for the category list, focused on
+     * the category it came from, or closes the picker from the top level.
+     */
+    fun navigateBackInShaderPicker() {
+        if (shaderStack.shaderPickerCategory == null) {
+            dismissShaderPicker()
+            return
+        }
+        shaderStack = shaderStack.copy(
+            shaderPickerCategory = null,
+            shaderPickerFocusIndex = shaderStack.shaderPickerCategoryFocusIndex,
+            failedShaderId = null
+        )
     }
 
     fun setShaderPickerFocusIndex(index: Int) {
         shaderStack = shaderStack.copy(shaderPickerFocusIndex = index)
     }
 
+    /**
+     * Touch on a picker row: a tap on an unfocused row focuses it, a tap on the focused row
+     * confirms it like A does.
+     */
+    fun tapShaderPickerItem(index: Int) {
+        if (index == shaderStack.shaderPickerFocusIndex) {
+            confirmShaderPickerSelection()
+        } else {
+            setShaderPickerFocusIndex(index)
+        }
+    }
+
+    /**
+     * The focusable rows of the picker level on screen, in focus order. The top level holds local
+     * shaders grouped by category, then one row per library category; an open category holds its
+     * presets. Library presets that are installed stay in their category.
+     */
+    fun pickerRows(): List<ShaderPickerRow> {
+        val library = shaderStack.remotePresets
+        val folder = shaderStack.shaderPickerCategory
+        if (folder != null) {
+            return ShaderPickerCatalog.categoryPresets(library, folder).map { ShaderPickerRow.Shader(it) }
+        }
+        val libraryIds = library.mapTo(HashSet()) { it.id }
+        val local = shaderRegistry.getShadersForPicker().filter { it.id !in libraryIds }
+        val categories = ShaderPickerCatalog.libraryCategories(library, pickerInstalledIds())
+        return ShaderPickerCatalog.topLevelRows(local, categories)
+    }
+
+    /**
+     * Ids the picker shows as installed: downloaded catalog shaders and every file under the
+     * custom folder, library downloads included.
+     */
+    fun pickerInstalledIds(): Set<String> =
+        shaderRegistry.getInstalledIds() + shaderRegistry.getCustomShaders().map { it.id }
+
     fun moveShaderPickerFocus(delta: Int) {
-        val maxIndex = (shaderRegistry.getShadersForPicker().size - 1)
+        val maxIndex = (pickerRows().size - 1)
             .coerceAtLeast(0)
         val newIndex = (shaderStack.shaderPickerFocusIndex + delta)
             .coerceIn(0, maxIndex)
@@ -245,15 +316,7 @@ class ShaderChainManager(
     }
 
     fun jumpShaderPickerSection(direction: Int) {
-        val shaders = shaderRegistry.getShadersForPicker()
-        val grouped = shaders.groupBy { it.category }
-        val sectionStarts = mutableListOf<Int>()
-        var offset = 0
-        for (category in ShaderRegistry.Category.entries) {
-            val count = grouped[category]?.size ?: continue
-            sectionStarts.add(offset)
-            offset += count
-        }
+        val sectionStarts = ShaderPickerCatalog.sectionStarts(pickerRows())
         if (sectionStarts.isEmpty()) return
 
         val currentIndex = shaderStack.shaderPickerFocusIndex
@@ -266,73 +329,48 @@ class ShaderChainManager(
     }
 
     fun confirmShaderPickerSelection() {
-        val shaders = shaderRegistry.getShadersForPicker()
-        val grouped = shaders.groupBy { it.category }
-        val categoryOrdered = buildList {
-            for (category in ShaderRegistry.Category.entries) {
-                addAll(grouped[category] ?: continue)
+        if (shaderStack.downloadingShaderId != null) return
+        val row = pickerRows().getOrNull(shaderStack.shaderPickerFocusIndex) ?: return
+        val entry = when (row) {
+            is ShaderPickerRow.Category -> {
+                shaderStack = shaderStack.copy(
+                    shaderPickerCategory = row.category.folder,
+                    shaderPickerCategoryFocusIndex = shaderStack.shaderPickerFocusIndex,
+                    shaderPickerFocusIndex = 0,
+                    failedShaderId = null
+                )
+                return
             }
+            is ShaderPickerRow.Shader -> row.entry
         }
-        val entry = categoryOrdered
-            .getOrNull(shaderStack.shaderPickerFocusIndex) ?: return
 
-        if (shaderRegistry.isInstalled(entry)) {
-            addShaderToStack(entry.id, entry.displayName)
-        } else {
-            downloadAndAddShader(entry)
+        when {
+            shaderRegistry.isInstalled(entry) -> addShaderToStack(entry.id, entry.displayName)
+            entry.source == ShaderRegistry.Source.REMOTE -> downloadAndAddPreset(entry)
+            else -> downloadAndAddShader(entry)
         }
     }
 
     fun renderPreview() {
         previewJob?.cancel()
         previewJob = scope.launch(Dispatchers.Default) {
-            val entries = shaderStack.entries
+            val chain = getChainConfig()
             val sourceBitmap = previewInputProvider()
             if (sourceBitmap == null) {
                 withContext(Dispatchers.Main) { previewBitmap = null }
                 return@launch
             }
 
-            if (entries.isEmpty()) {
+            if (chain.entries.isEmpty()) {
                 val imageBitmap = sourceBitmap.asImageBitmap()
                 withContext(Dispatchers.Main) { previewBitmap = imageBitmap }
                 return@launch
             }
 
-            val allPasses = mutableListOf<ShaderConfig.Custom.ShaderPass>()
-            val allPassParams = mutableListOf<Map<String, Float>>()
+            val shaderConfig = withContext(Dispatchers.IO) { shaderRegistry.resolveChain(chain) }
 
-            for (entry in entries) {
-                val registryEntry = shaderRegistry.findById(entry.shaderId)
-                    ?: continue
-                try {
-                    val passes = shaderRegistry.loadShader(registryEntry).passes
-                    val defaults = shaderRegistry
-                        .loadShaderParameters(registryEntry)
-                        .associate { it.name to it.initial }
-                    val paramMap = defaults + entry.params.mapNotNull { (k, v) ->
-                        v.toFloatOrNull()?.let { k to it }
-                    }.toMap()
-                    for (pass in passes) {
-                        allPasses.add(ShaderConfig.Custom.ShaderPass(
-                            vertex = shaderRegistry.prepareForUniformParams(pass.vertex),
-                            fragment = shaderRegistry.prepareForUniformParams(pass.fragment),
-                            linear = pass.linear,
-                            scale = pass.scale
-                        ))
-                        allPassParams.add(paramMap)
-                    }
-                } catch (e: Exception) {
-                    Log.e(TAG, "Failed to load shader ${entry.shaderId}", e)
-                    continue
-                }
-            }
-
-            val result = if (allPasses.isNotEmpty()) {
-                val simHeight = PREVIEW_SIM_HEIGHT
-                val aspect = sourceBitmap.width.toFloat() /
-                    sourceBitmap.height.toFloat()
-                val simWidth = (simHeight * aspect).toInt().coerceAtLeast(1)
+            val result = if (shaderConfig is ShaderConfig.Custom) {
+                val (simWidth, simHeight) = previewInputSize(sourceBitmap.width, sourceBitmap.height)
                 val inputBitmap = Bitmap.createScaledBitmap(
                     sourceBitmap, simWidth, simHeight, true
                 )
@@ -340,17 +378,16 @@ class ShaderChainManager(
 
                 val outputWidth = simWidth * PREVIEW_UPSCALE
                 val outputHeight = simHeight * PREVIEW_UPSCALE
-                val shaderConfig = ShaderConfig.Custom(passes = shaderRegistry.withOriginalSizesBound(allPasses))
                 val rendered = previewRenderer.render(
                     inputBitmap = inputBitmap,
                     shaderConfig = shaderConfig,
-                    passParams = allPassParams,
                     outputWidth = outputWidth,
                     outputHeight = outputHeight
                 )
                 inputBitmap.recycle()
                 rendered
             } else {
+                Log.w(TAG, "Preview: no pass of the chain could be loaded")
                 sourceBitmap
             }
 
@@ -384,41 +421,96 @@ class ShaderChainManager(
     }
 
     private fun downloadAndAddShader(entry: ShaderRegistry.ShaderEntry) {
-        shaderStack = shaderStack.copy(downloadingShaderId = entry.id)
+        shaderStack = shaderStack.copy(downloadingShaderId = entry.id, failedShaderId = null)
         scope.launch {
             val result = shaderDownloader.downloadShader(entry)
-            shaderStack = shaderStack.copy(downloadingShaderId = null)
-            if (result.isSuccess) {
+            finishDownload(entry, result.exceptionOrNull())
+        }
+    }
+
+    private fun downloadAndAddPreset(entry: ShaderRegistry.ShaderEntry) {
+        shaderStack = shaderStack.copy(downloadingShaderId = entry.id, failedShaderId = null)
+        scope.launch {
+            val result = shaderDownloader.downloadPreset(entry.githubPath, shaderRegistry.getRepoPresetDir(), library)
+            finishDownload(entry, result.exceptionOrNull())
+        }
+    }
+
+    private suspend fun finishDownload(entry: ShaderRegistry.ShaderEntry, failure: Throwable?) {
+        if (failure != null) {
+            Log.w(TAG, "Download of ${entry.id} failed: ${failure.message}")
+            shaderStack = shaderStack.copy(downloadingShaderId = null, failedShaderId = entry.id)
+            return
+        }
+        withContext(Dispatchers.IO) {
+            shaderRegistry.invalidateInstalledCache()
+            shaderRegistry.getShadersForPicker()
+        }
+        shaderStack = shaderStack.copy(
+            downloadingShaderId = null,
+            pickerRevision = shaderStack.pickerRevision + 1
+        )
+        addShaderToStack(entry.id, entry.displayName)
+    }
+
+    private fun refreshPickerSources() {
+        val fetchRemote = shaderStack.remotePresetStatus == ShaderRemoteStatus.IDLE ||
+            shaderStack.remotePresetStatus == ShaderRemoteStatus.FAILED
+        if (fetchRemote) {
+            shaderStack = shaderStack.copy(remotePresetStatus = ShaderRemoteStatus.LOADING)
+        }
+        scope.launch {
+            withContext(Dispatchers.IO) {
+                shaderRegistry.importArchives()
                 shaderRegistry.invalidateInstalledCache()
-                addShaderToStack(entry.id, entry.displayName)
+                shaderRegistry.getShadersForPicker()
             }
+            shaderStack = shaderStack.copy(pickerRevision = shaderStack.pickerRevision + 1)
+            if (!fetchRemote) return@launch
+            val loaded = shaderDownloader.loadLibrary(shaderRegistry.getLibraryCacheFile())
+                .mapCatching { tree ->
+                    tree to withContext(Dispatchers.Default) { tree.presets.map(shaderRegistry::remotePresetEntry) }
+                }
+            shaderStack = loaded.fold(
+                onSuccess = { (tree, entries) ->
+                    library = tree
+                    shaderStack.copy(
+                        remotePresets = entries,
+                        remotePresetStatus = ShaderRemoteStatus.READY
+                    )
+                },
+                onFailure = { error ->
+                    Log.w(TAG, "Loading the shader library failed: ${error.message}")
+                    shaderStack.copy(remotePresetStatus = ShaderRemoteStatus.FAILED)
+                }
+            )
         }
     }
 
     private fun loadParamsForSelectedShader() {
+        paramsJob?.cancel()
         val entry = shaderStack.selectedEntry
-        if (entry == null) {
-            shaderStack = shaderStack.copy(
-                selectedShaderParams = emptyList()
-            )
-            return
-        }
-        val registryEntry = shaderRegistry.findById(entry.shaderId)
-        val params = if (registryEntry != null) {
-            shaderRegistry.loadShaderParameters(registryEntry).map { p ->
-                ShaderParamDef(
-                    name = p.name,
-                    description = p.description,
-                    initial = p.initial,
-                    min = p.min,
-                    max = p.max,
-                    step = p.step
-                )
+        shaderStack = shaderStack.copy(selectedShaderParams = emptyList())
+        if (entry == null) return
+        paramsJob = scope.launch {
+            val params = withContext(Dispatchers.IO) {
+                val registryEntry = shaderRegistry.findById(entry.shaderId)
+                    ?: return@withContext emptyList()
+                shaderRegistry.loadShaderParameters(registryEntry).map { p ->
+                    ShaderParamDef(
+                        name = p.name,
+                        description = p.description,
+                        initial = p.initial,
+                        min = p.min,
+                        max = p.max,
+                        step = p.step
+                    )
+                }
             }
-        } else {
-            emptyList()
+            if (shaderStack.selectedEntry?.shaderId == entry.shaderId) {
+                shaderStack = shaderStack.copy(selectedShaderParams = params)
+            }
         }
-        shaderStack = shaderStack.copy(selectedShaderParams = params)
     }
 
     private fun notifyChainChanged() {

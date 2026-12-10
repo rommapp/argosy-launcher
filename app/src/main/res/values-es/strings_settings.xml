@@ -2518,6 +2518,20 @@
     <string name="settings_shader_picker_hint_cancel">Cancelar</string>
     <string name="settings_shader_picker_custom_badge">Personalizado</string>
     <string name="settings_shader_picker_download_badge">Descargar</string>
+    <string name="settings_shader_picker_failed_badge">Error</string>
+    <string name="settings_shader_picker_remote_loading">Cargando ajustes preestablecidos en línea</string>
+    <string name="settings_shader_picker_remote_failed">Ajustes preestablecidos en línea no disponibles</string>
+    <string name="settings_shader_picker_library_header">Biblioteca de shaders</string>
+    <plurals name="settings_shader_picker_library_presets">
+        <item quantity="one">%d ajuste preestablecido</item>
+        <item quantity="many">%d ajustes preestablecidos</item>
+        <item quantity="other">%d ajustes preestablecidos</item>
+    </plurals>
+    <plurals name="settings_shader_picker_library_installed">
+        <item quantity="one">%d instalado</item>
+        <item quantity="many">%d instalados</item>
+        <item quantity="other">%d instalados</item>
+    </plurals>
 
     <!-- ===== Sound picker popup (Settings > components > SoundPickerPopup) ===== -->
 

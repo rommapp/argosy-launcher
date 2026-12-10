@@ -33,7 +33,7 @@ public:
         unsigned height,
         bool depth,
         bool stencil,
-        ShaderManager::Chain shaders
+        bool linear
     );
     uintptr_t getTexture() override;
     uintptr_t getFramebuffer() override;
@@ -43,8 +43,7 @@ public:
 
     bool rendersInVideoCallback() override;
 
-    void setShaders(ShaderManager::Chain shaders) override;
-    PassData getPassData(unsigned int layer) override;
+    void setSourceLinear(bool linear) override;
 
 private:
     bool depth = false;
@@ -54,11 +53,9 @@ private:
     unsigned int height;
 
     bool isDirty = false;
+    bool linear = false;
 
     std::unique_ptr<ES3Utils::Framebuffer> framebuffer = std::make_unique<ES3Utils::Framebuffer>();
-
-    ShaderManager::Chain shaders;
-    std::unique_ptr<ES3Utils::Framebuffers> framebuffers = std::make_unique<ES3Utils::Framebuffers>();
 
     void initializeBuffers();
 };

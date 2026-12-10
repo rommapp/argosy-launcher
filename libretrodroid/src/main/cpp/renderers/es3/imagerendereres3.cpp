@@ -50,15 +50,10 @@ void ImageRendererES3::onNewFrame(const void *data, unsigned width, unsigned hei
 }
 
 void ImageRendererES3::initializeTextures(unsigned int width, unsigned int height) {
-    for (auto& i : *framebuffers) {
-        ES3Utils::deleteFramebuffer(std::move(i));
-    }
-    framebuffers = libretrodroid::ES3Utils::buildShaderPasses(width, height, shaders);
-
     glBindTexture(GL_TEXTURE_2D, currentTexture);
     glTexImage2D(GL_TEXTURE_2D, 0, glInternalFormat, width, height, 0, glFormat, glType, nullptr);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, shaders.linearTexture ? GL_LINEAR : GL_NEAREST);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, shaders.linearTexture ? GL_LINEAR : GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, linear ? GL_LINEAR : GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, linear ? GL_LINEAR : GL_NEAREST);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 
@@ -129,25 +124,9 @@ bool ImageRendererES3::rendersInVideoCallback() {
     return false;
 }
 
-void ImageRendererES3::setShaders(ShaderManager::Chain newShaders) {
-    this->shaders = newShaders;
+void ImageRendererES3::setSourceLinear(bool linear) {
+    this->linear = linear;
     this->isDirty = true;
-}
-
-Renderer::PassData ImageRendererES3::getPassData(unsigned int layer) {
-    PassData result;
-
-    if (layer >= 0 && layer < framebuffers->size()) {
-        result.framebuffer = framebuffers->at(layer)->framebuffer;
-        result.width = framebuffers->at(layer)->width;
-        result.height = framebuffers->at(layer)->height;
-    }
-
-    if (layer > 0 && layer < framebuffers->size() + 1) {
-        result.texture = framebuffers->at(layer - 1)->texture;
-    }
-
-    return result;
 }
 
 } //namespace libretrodroid

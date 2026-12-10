@@ -606,14 +606,15 @@ private fun QuickSettingsItemRow(
 
         QuickSettingsItem.AutoStatus -> state.tuning?.auto?.let { auto ->
             val fps = auto.fps?.roundToInt()
-            QuickStatusRow(
+            QuickReadoutRow(
                 icon = Icons.Default.Insights,
-                label = when {
+                label = stringResource(R.string.ui_quick_settings_auto_status),
+                valueText = autoClocks(auto).orEmpty(),
+                readout = when {
                     fps == null -> stringResource(R.string.ui_quick_settings_auto_waiting)
                     auto.holding -> stringResource(R.string.ui_quick_settings_auto_holding, auto.targetFps)
                     else -> stringResource(R.string.ui_quick_settings_auto_adjusting, fps)
-                },
-                valueText = autoClocks(auto).orEmpty()
+                }
             )
         }
 

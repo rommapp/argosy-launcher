@@ -659,6 +659,7 @@
     <string name="ui_quick_settings_auto_holding">Hält %1$d fps</string>
     <string name="ui_quick_settings_auto_adjusting">Passt an bei %1$d fps</string>
     <string name="ui_quick_settings_auto_waiting">Warte auf das Spiel</string>
+    <string name="ui_quick_settings_auto_status">Status</string>
     <string name="ui_quick_settings_tuning_save_title">Änderungen speichern</string>
     <string name="ui_quick_settings_tuning_save_update">%1$s aktualisieren</string>
     <string name="ui_quick_settings_tuning_save_new">Als neues Profil speichern</string>

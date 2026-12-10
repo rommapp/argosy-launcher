@@ -686,6 +686,7 @@
     <string name="ui_quick_settings_auto_holding">Maintient %1$d ips</string>
     <string name="ui_quick_settings_auto_adjusting">Ajustement à %1$d ips</string>
     <string name="ui_quick_settings_auto_waiting">En attente du jeu</string>
+    <string name="ui_quick_settings_auto_status">État</string>
     <string name="ui_quick_settings_tuning_save_title">Enregistrer les modifications</string>
     <string name="ui_quick_settings_tuning_save_update">Mettre à jour %1$s</string>
     <string name="ui_quick_settings_tuning_save_new">Enregistrer comme nouveau profil</string>

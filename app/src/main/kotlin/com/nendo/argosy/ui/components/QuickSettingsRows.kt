@@ -269,6 +269,33 @@ internal fun QuickStatusRow(
 }
 
 @Composable
+internal fun QuickReadoutRow(
+    icon: ImageVector,
+    label: String,
+    valueText: String,
+    readout: String
+) {
+    QuickRowFrame(isFocused = false, onClick = null, twoLine = true) {
+        QuickLabelLine(
+            label = label,
+            leading = { QuickRowIcon(icon, false) }
+        ) {
+            Spacer(modifier = Modifier.width(Dimens.spacingSm))
+            QuickValueText(valueText, false)
+        }
+        SecondLine {
+            Text(
+                text = readout,
+                style = MaterialTheme.typography.bodySmall,
+                color = LocalArgosyTheme.current.textDim,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+@Composable
 internal fun QuickDetailRow(
     icon: ImageVector,
     label: String,

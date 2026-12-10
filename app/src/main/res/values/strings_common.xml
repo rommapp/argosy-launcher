@@ -1537,6 +1537,8 @@
     <string name="ui_quick_settings_auto_adjusting">Adjusting at %1$d fps</string>
     <!-- Automatic tuning has not measured any frames from the game yet. -->
     <string name="ui_quick_settings_auto_waiting">Waiting for the game</string>
+    <!-- Row label. Noun: what automatic tuning is doing right now; the readout sits on the line below. -->
+    <string name="ui_quick_settings_auto_status">Status</string>
     <!-- Title. "Save" is a verb: keep the edited performance limits, not a game save. -->
     <string name="ui_quick_settings_tuning_save_title">Save changes</string>
     <!-- %1$s is the profile's name. -->

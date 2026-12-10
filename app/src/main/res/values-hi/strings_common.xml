@@ -659,6 +659,7 @@
     <string name="ui_quick_settings_auto_holding">%1$d fps पर स्थिर</string>
     <string name="ui_quick_settings_auto_adjusting">%1$d fps पर समायोजन</string>
     <string name="ui_quick_settings_auto_waiting">गेम की प्रतीक्षा</string>
+    <string name="ui_quick_settings_auto_status">स्थिति</string>
     <string name="ui_quick_settings_tuning_save_title">बदलाव सहेजें</string>
     <string name="ui_quick_settings_tuning_save_update">%1$s अपडेट करें</string>
     <string name="ui_quick_settings_tuning_save_new">नई प्रोफ़ाइल के रूप में सहेजें</string>

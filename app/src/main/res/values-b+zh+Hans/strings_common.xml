@@ -633,6 +633,7 @@
     <string name="ui_quick_settings_auto_holding">保持 %1$d fps</string>
     <string name="ui_quick_settings_auto_adjusting">调整中，%1$d fps</string>
     <string name="ui_quick_settings_auto_waiting">等待游戏</string>
+    <string name="ui_quick_settings_auto_status">状态</string>
     <string name="ui_quick_settings_tuning_save_title">保存更改</string>
     <string name="ui_quick_settings_tuning_save_update">更新 %1$s</string>
     <string name="ui_quick_settings_tuning_save_new">另存为新配置方案</string>

@@ -352,7 +352,7 @@ On every release:
 3. Agree on the specific wording for each change before editing.
 4. If the wiki was updated, bump the marker in `wiki/Home.md` to the new tag. If nothing changed, leave the marker alone - bumping it would falsely imply the new version was reviewed and documented.
 
-Betas move the marker the same as stable since beta testers are the main wiki audience. The wiki lives at `wiki/` in this repo and is mirrored to the GitHub wiki.
+Betas skip the wiki review entirely (owner, 2026-12-11: "no wiki for betas"); the marker moves only on a stable release, which documents everything since the last stable. The wiki lives at `wiki/` in this repo and is mirrored to the GitHub wiki.
 
 ## Platform/Emulator Changes
 

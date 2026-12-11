@@ -8,7 +8,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -36,7 +35,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.window.PopupProperties
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
@@ -48,11 +46,9 @@ import com.nendo.argosy.ui.primitives.RowValue
 import com.nendo.argosy.ui.primitives.OverlayBackdrop
 import com.nendo.argosy.ui.primitives.OverlayPanel
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
-import com.nendo.argosy.ui.theme.CanvasPopup
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.Motion
-import com.nendo.argosy.ui.theme.gripReserveBottomInset
 import com.nendo.argosy.ui.util.clickableNoFocus
 
 private const val MODAL_SCRIM_ALPHA = 0.55f
@@ -170,7 +166,7 @@ private fun MultiSelectPickerModal(
 
     ModalInputEffect(active = visible, handler = inputHandler)
 
-    CanvasPopup(properties = PopupProperties(focusable = false)) {
+    InFullWindowLayer { layerPadding ->
         val theme = LocalArgosyTheme.current
         val duration = Motion.durationDrawer / 2
         AnimatedVisibility(
@@ -180,7 +176,7 @@ private fun MultiSelectPickerModal(
         ) {
             OverlayBackdrop(
                 onDismiss = onDismiss,
-                contentPadding = PaddingValues(bottom = gripReserveBottomInset())
+                contentPadding = layerPadding
             ) {
                 Box(
                     modifier = Modifier

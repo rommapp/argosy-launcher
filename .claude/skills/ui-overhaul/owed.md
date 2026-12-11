@@ -148,10 +148,40 @@ Overlays.
   glass: their panels are opaque or near-opaque and the screen behind is dimmed, not
   blurred. Moving each onto `Overlay` gives it the glass.
 - Fallbacks: below Android 12 and in an overlay window over a game the panel is the
-  near-opaque fill (`panelUnblurredFillAlpha`). Over another modal, and when the player
+  near-opaque fill (`panelUnblurredFillAlpha`). Over another overlay, and when the player
   picks the Solid material, it is opaque. Auto resolving to solid keeps the glass; that
-  reading of "Solid wins" is PROPOSED. A `CanvasPopup` window (the enum, multi-select and
-  direction pickers) samples its host's glass across windows; check it on a device.
+  reading of "Solid wins" is PROPOSED. The enum, multi-select and direction pickers draw
+  in the window's full-window layer where the root provides one (`ArgosyApp`, the quick
+  panel window) and fall back to a `CanvasPopup` window elsewhere, where they sample the
+  host's glass across windows; check that fallback on a device.
+- Stacked overlays and the modal shadow (2026-12-11) are built and not compiled or run.
+  Check on a device, dark and light: the Fan picker over the quick panel at 4:3 (opaque
+  raised panel, hairline, shadow, the drawer dimmed to every edge, the drawer's glass
+  steady while the picker opens and closes); a confirm over a modal; the Options menu
+  over the L3 menu; a modal over the main drawer; the shadow under a plain modal over
+  Home and on a drawer's inner edge; the shadow through an overlay's fade and slide.
+- Why the drawer showed through the picker's panel in the 4:3 screenshot is not settled
+  from code. The panel painted as lowest-depth glass over a sample that has no drawer in
+  it; whether the sample failed to draw in the Popup window was not seen on a device.
+- The picker's dim still stops short of the edges wherever no full-window layer is
+  provided, since it falls back to a Popup: the presentation and companion surfaces, the
+  Resume overlay window and the in-game activity. Give each root a `FullWindowLayer`.
+- Every overlay in `ArgosyApp` draws inside the root box's `launcherContent` insets and
+  grip reserve, so with the system bars shown, or beside a display cutout, every dim is
+  inset by them. Hidden bars report zero. Moving the dims outside that padding is not done.
+- A panel at depth 3 has the fill of the one at depth 2. Only its outline, shadow and
+  dim set it apart.
+- Overlays that draw their own `Scrim` join the overlay stack, and their panels take the
+  stacked paint, only when the panel is an `OverlayPanel` or `Modifier.overlayPanel`.
+  `PermissionRequiredModal`, the GPU driver prompt and `FilePickerModal` draw panels of
+  their own and are unchanged. Of the scrim-drawn overlays only `SyncOverlay` and the
+  in-game shader chain take the modal shadow and outline. The in-game menu's panel takes
+  neither.
+- The controller keyboard is a docked sheet with its own surface. It does not join the
+  overlay stack and nothing changed for it over a modal.
+- The quick panel header picks the widest status cluster that fits beside the title,
+  dropping the network icon, then the battery percentage, then the battery, and draws no
+  cluster when the clock alone does not fit. Not seen on a device.
 - A video drawn in a `SurfaceView` behind an overlay is missing from the glass sample.
 - The grid editor's picker on the presentation screen is the first Takeover tier overlay.
   It is not checked on a device.

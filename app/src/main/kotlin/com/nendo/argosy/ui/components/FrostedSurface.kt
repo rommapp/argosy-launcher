@@ -54,7 +54,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.TextStyle
-import com.nendo.argosy.ui.input.LocalModalPresence
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalSurfaceMaterials
@@ -64,6 +63,7 @@ import com.nendo.argosy.ui.theme.SurfaceRole
 import com.nendo.argosy.ui.theme.generated.ColorTokens
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.forOverlay
+import com.nendo.argosy.ui.theme.overlayPanelEdge
 import com.nendo.argosy.ui.theme.overlayPanelPaint
 import com.nendo.argosy.ui.theme.surfaceDim
 import com.nendo.argosy.ui.theme.surfacePaint
@@ -270,36 +270,31 @@ fun PublishOverlayShade(overlayShade: OverlayShade, shade: Color) {
 
 /**
  * The only way to dim the screen beneath an overlay: paints [color] over everything behind it
- * and adds it to [LocalBackdropShade] for the overlay's content. [overModal] is whether a modal
- * was on screen when the overlay opened.
+ * and adds it to [LocalBackdropShade] for the overlay's content. [depth] is the overlay's depth
+ * among the shown overlays, which the content reads as [LocalOverlayDepth]. Left out, a scrim in
+ * another scrim's content shares its depth and any other joins the overlay stack while composed.
  */
 @Composable
 fun Scrim(
     color: Color,
     modifier: Modifier = Modifier,
     contentAlignment: Alignment = Alignment.TopStart,
-    overModal: Boolean = opensOverModal(),
+    depth: Int = if (LocalWithinScrim.current) LocalOverlayDepth.current else rememberOverlayDepth(),
     content: @Composable BoxScope.() -> Unit
 ) {
     val shade = color.compositeOver(LocalBackdropShade.current)
-    val materials = LocalSurfaceMaterials.current.forOverlay(overModal)
+    val materials = LocalSurfaceMaterials.current.forOverlay(depth)
     Box(modifier = modifier.background(color).marksGlass(false), contentAlignment = contentAlignment) {
         CompositionLocalProvider(
             LocalBackdropShade provides shade,
-            LocalSurfaceMaterials provides materials
+            LocalSurfaceMaterials provides materials,
+            LocalOverlayDepth provides depth,
+            LocalWithinScrim provides true
         ) { content() }
     }
 }
 
-/**
- * Whether a modal was already on screen when the calling overlay first composed. Read it before
- * the overlay marks its own presence.
- */
-@Composable
-fun opensOverModal(): Boolean {
-    val presence = LocalModalPresence.current
-    return remember(presence) { presence?.isModalShown() == true }
-}
+private val LocalWithinScrim = compositionLocalOf { false }
 
 @Composable
 fun overlayPanelColor(): Color = if (LocalArgosyTheme.current.isDark) {
@@ -309,21 +304,25 @@ fun overlayPanelColor(): Color = if (LocalArgosyTheme.current.isDark) {
 }
 
 /**
- * Paints this element as an overlay panel of [shape]: dark glass over the blurred screen of
- * [LocalOverlayGlass], with the fallbacks of [overlayPanelPaint]. [shade] is the dimming drawn
- * over the sample, which for a panel inside an overlay leaves out that overlay's own dim.
+ * Paints this element as an overlay panel of [shape] with the paint of [overlayPanelPaint] for
+ * [depth]. [lifted] outlines a panel that sits on the dim, a modal. [shade] is the dimming drawn
+ * over the glass sample; for a panel inside an overlay it leaves out that overlay's own dim.
  */
 @Composable
 fun Modifier.overlayPanel(
     shape: Shape,
-    opensOverModal: Boolean = false,
+    depth: Int = LocalOverlayDepth.current,
+    lifted: Boolean = false,
     shade: Color = LocalBackdropShade.current
 ): Modifier {
     val glass = LocalOverlayGlass.current
+    val theme = LocalArgosyTheme.current
     val paint = overlayPanelPaint(
         base = overlayPanelColor(),
+        stackedBase = theme.surfaceRaised,
+        edge = overlayPanelEdge(theme.hairlineHigh, depth, lifted),
         canBlur = overlayCanBlur(Build.VERSION.SDK_INT, hasScreenSample = glass != null),
-        opensOverModal = opensOverModal,
+        depth = depth,
         solid = LocalSurfaceMaterials.current.solidChosen
     )
     if (glass != null && paint.samplesBackdrop) SamplesOverlayGlass(glass)
@@ -351,9 +350,13 @@ private fun Modifier.paintSurface(
     shade: Color,
     backdrop: FrostedBackdrop?
 ): Modifier {
-    if (!paint.samplesBackdrop && mask == null) return background(paint.fill, shape)
+    if (!paint.samplesBackdrop && mask == null) return background(paint.fill, shape).surfaceEdge(paint.edge, shape)
     return frostedFill(shape, paint, mask, shade, backdrop.takeIf { paint.samplesBackdrop })
+        .surfaceEdge(paint.edge, shape)
 }
+
+private fun Modifier.surfaceEdge(edge: Color, shape: Shape): Modifier =
+    if (edge.alpha > 0f) border(Dimens.borderThin, edge, shape) else this
 
 @Composable
 private fun Modifier.frostedFill(

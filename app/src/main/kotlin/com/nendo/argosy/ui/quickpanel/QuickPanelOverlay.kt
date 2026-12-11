@@ -372,10 +372,12 @@ class QuickPanelOverlay @Inject constructor(
                 if (!exiting) shown.value = true
             }
 
+            val fullWindowLayer = com.nendo.argosy.ui.components.rememberFullWindowLayer()
             ALauncherTheme(viewModel = theme) {
                 CompositionLocalProvider(
                     LocalInputDispatcher provides dispatcher,
                     LocalModalPresence provides dispatcher,
+                    com.nendo.argosy.ui.components.LocalFullWindowLayer provides fullWindowLayer,
                     LocalABIconsSwapped provides swaps.ab,
                     LocalXYIconsSwapped provides swaps.xy,
                     LocalSwapStartSelect provides swaps.startSelect,
@@ -441,6 +443,7 @@ class QuickPanelOverlay @Inject constructor(
                             FooterHost(controller = footerHost, modifier = Modifier.align(Alignment.BottomCenter))
                         }
                         com.nendo.argosy.ui.components.keyboard.ControllerKeyboardHost()
+                        com.nendo.argosy.ui.components.FullWindowLayer(fullWindowLayer)
                     }
                     }
                 }

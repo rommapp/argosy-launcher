@@ -10,7 +10,6 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -34,7 +33,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.window.PopupProperties
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
@@ -42,10 +40,8 @@ import com.nendo.argosy.ui.input.ModalInputEffect
 import com.nendo.argosy.ui.primitives.OptionItem
 import com.nendo.argosy.ui.primitives.OverlayBackdrop
 import com.nendo.argosy.ui.primitives.OverlayPanel
-import com.nendo.argosy.ui.theme.CanvasPopup
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.Motion
-import com.nendo.argosy.ui.theme.gripReserveBottomInset
 import com.nendo.argosy.ui.theme.motionEnter
 import com.nendo.argosy.ui.theme.motionExit
 import com.nendo.argosy.ui.util.clickableNoFocus
@@ -115,7 +111,7 @@ fun EnumPickerModal(
 
     ModalInputEffect(active = visible, handler = inputHandler)
 
-    CanvasPopup(properties = PopupProperties(focusable = false)) {
+    InFullWindowLayer { layerPadding ->
         val duration = Motion.durationDrawer / 2
         AnimatedVisibility(
             visibleState = visibleState,
@@ -131,7 +127,7 @@ fun EnumPickerModal(
             OverlayBackdrop(
                 onDismiss = onDismiss,
                 modifier = modifier,
-                contentPadding = PaddingValues(bottom = gripReserveBottomInset()),
+                contentPadding = layerPadding,
             ) {
                 val maxPanelHeight = maxHeight * 0.85f
                 Box(

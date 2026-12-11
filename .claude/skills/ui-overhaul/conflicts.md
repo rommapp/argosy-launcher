@@ -35,6 +35,12 @@ the same breath.
 - The overlay dim is 0.5 with a slight blur. 0.55 is gone.
 - The focused fill is about 24 percent inside a glass panel and about 34 percent on art.
   15 percent was the first drawn value.
+- A modal panel has a hairline outline and a drop shadow, by the ruling of 2026-12-11 in
+  `containers-settings.md`. The line it overrides was in code, not in a skill file: the
+  `OverlayPanel` contract read "dark glass of [shape] with no outline".
+- "Glass means transparency and blur together" in `motion.md` stands for the lowest
+  overlay. An overlay stacked over another is opaque, which is PROPOSED in
+  `containers-settings.md` and has not been ruled on against the glass line.
 
 ## Home
 

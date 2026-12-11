@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.ui.components.Scrim
 import com.nendo.argosy.ui.components.overlayPanel
+import com.nendo.argosy.ui.components.rememberOverlayDepth
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.theme.Dimens
@@ -99,7 +100,8 @@ internal fun InGameMenuPanel(
     )
 
     val theme = LocalArgosyTheme.current
-    val overlayColor = overlayDim(theme.isDark, opensOverModal = false)
+    val depth = rememberOverlayDepth()
+    val overlayColor = overlayDim(theme.isDark, depth)
     val panelShape = RoundedCornerShape(topEnd = Dimens.radiusContainer, bottomEnd = Dimens.radiusContainer)
 
     val sectionSlot = remember { SectionHandlerSlot() }
@@ -113,7 +115,7 @@ internal fun InGameMenuPanel(
 
     Scrim(
         color = overlayColor.copy(alpha = scrimAlpha),
-        overModal = false,
+        depth = depth,
         modifier = Modifier
             .fillMaxSize()
             .clickableNoFocus {

@@ -15,7 +15,6 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -43,7 +42,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntSize
 import com.nendo.argosy.R
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.PopupProperties
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
@@ -54,10 +52,8 @@ import com.nendo.argosy.ui.primitives.OverlayPanel
 import com.nendo.argosy.ui.primitives.InputGlyph
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.CanvasPopup
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
-import com.nendo.argosy.ui.theme.gripReserveBottomInset
 import com.nendo.argosy.ui.theme.motionEnter
 import com.nendo.argosy.ui.theme.motionExit
 import com.nendo.argosy.ui.util.clickableNoFocus
@@ -166,7 +162,7 @@ fun DirectionRingModal(
         onDispose { rawInput.setRawMotionEventListener(null) }
     }
 
-    CanvasPopup(properties = PopupProperties(focusable = false)) {
+    InFullWindowLayer { layerPadding ->
         val theme = LocalArgosyTheme.current
         val duration = Motion.durationDrawer / 2
         AnimatedVisibility(
@@ -183,7 +179,7 @@ fun DirectionRingModal(
             OverlayBackdrop(
                 onDismiss = onDismiss,
                 modifier = modifier,
-                contentPadding = PaddingValues(bottom = gripReserveBottomInset()),
+                contentPadding = layerPadding,
             ) {
                 Box(modifier = Modifier.clickableNoFocus { }) {
                     OverlayPanel {

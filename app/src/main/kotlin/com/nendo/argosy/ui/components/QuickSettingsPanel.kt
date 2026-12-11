@@ -49,7 +49,11 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.Placeable
+import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.min
 import com.nendo.argosy.R
@@ -167,30 +171,62 @@ private fun quickPanelWidthFor(page: QuickSettingsPage): Dp = when (page) {
     QuickSettingsPage.CONNECTIONS, QuickSettingsPage.POWER -> Dimens.quickPanelWidthWide
 }
 
+internal fun quickHeaderStatusWidestFirst(items: StatusBarItems): List<StatusBarItems> {
+    val withoutNetwork = items.copy(network = false)
+    val withoutBatteryPercent = withoutNetwork.copy(compact = true)
+    val clockAlone = withoutBatteryPercent.copy(battery = false)
+    return listOf(items, withoutNetwork, withoutBatteryPercent, clockAlone).distinct()
+}
+
+private const val HEADER_TITLE_SLOT = "title"
+
 @Composable
 private fun QuickPanelHeader(title: String) {
     val theme = LocalArgosyTheme.current
-    Row(
+    val configured = LocalStatusBarItems.current
+    val clusters = remember(configured) { quickHeaderStatusWidestFirst(configured) }
+    SubcomposeLayout(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = Dimens.quickPanelHeaderHeight)
-            .padding(horizontal = Dimens.spacingSm + rowPaddingHorizontal),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            text = title,
-            style = LocalArgosyType.current.sectionTitle,
-            color = theme.textPrimary,
-            maxLines = 1,
-            softWrap = false,
-            modifier = Modifier.weight(1f)
-        )
-        SystemStatusBar(
-            contentColor = theme.textSecondary,
-            scrim = false,
-            showsRunningSlots = false,
-            showsNowPlayingLabel = false
-        )
+            .padding(horizontal = Dimens.spacingSm + rowPaddingHorizontal)
+    ) { constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val titlePlaceable = subcompose(HEADER_TITLE_SLOT) {
+            Text(
+                text = title,
+                style = LocalArgosyType.current.sectionTitle,
+                color = theme.textPrimary,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis
+            )
+        }.first().measure(loose)
+        val room = constraints.maxWidth - titlePlaceable.width - Dimens.spacingSm.roundToPx()
+        val unbounded = Constraints(maxHeight = loose.maxHeight)
+        var cluster: Placeable? = null
+        for ((step, items) in clusters.withIndex()) {
+            val measured = subcompose(step) {
+                CompositionLocalProvider(LocalStatusBarItems provides items) {
+                    SystemStatusBar(
+                        contentColor = theme.textSecondary,
+                        scrim = false,
+                        showsRunningSlots = false,
+                        showsNowPlayingLabel = false
+                    )
+                }
+            }.firstOrNull()?.measure(unbounded)
+            if (measured == null || measured.width <= room) {
+                cluster = measured
+                break
+            }
+        }
+        val height = maxOf(titlePlaceable.height, cluster?.height ?: 0)
+            .coerceIn(constraints.minHeight, constraints.maxHeight)
+        layout(constraints.maxWidth, height) {
+            titlePlaceable.placeRelative(0, (height - titlePlaceable.height) / 2)
+            cluster?.let { it.placeRelative(constraints.maxWidth - it.width, (height - it.height) / 2) }
+        }
     }
 }
 

@@ -1,5 +1,7 @@
 package com.nendo.argosy.ui.components
 
+import androidx.compose.ui.graphics.Color
+import com.nendo.argosy.ui.theme.LOWEST_OVERLAY_DEPTH
 import com.nendo.argosy.ui.theme.generated.ColorTokens
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.overlayPanelPaint
@@ -12,6 +14,7 @@ class OverlayGlassTest {
 
     private val glassSdk = ComponentDefaults.SurfaceMaterial.glassMinSdk
     private val base = ColorTokens.Domain.OverlayPanel.dark
+    private val raised = ColorTokens.Scheme.Dark.raised
 
     @Test
     fun `a panel blurs only with a recorded screen on a device that can blur`() {
@@ -25,8 +28,10 @@ class OverlayGlassTest {
     fun `a panel in an overlay window over a game draws the near opaque fill`() {
         val overGame = overlayPanelPaint(
             base,
+            stackedBase = raised,
+            edge = Color.Transparent,
             canBlur = overlayCanBlur(glassSdk, hasScreenSample = false),
-            opensOverModal = false,
+            depth = LOWEST_OVERLAY_DEPTH,
             solid = false
         )
 
@@ -38,13 +43,30 @@ class OverlayGlassTest {
     fun `a panel below the blur sdk draws the near opaque fill`() {
         val old = overlayPanelPaint(
             base,
+            stackedBase = raised,
+            edge = Color.Transparent,
             canBlur = overlayCanBlur(glassSdk - 1, hasScreenSample = true),
-            opensOverModal = false,
+            depth = LOWEST_OVERLAY_DEPTH,
             solid = false
         )
 
         assertFalse(old.samplesBackdrop)
         assertEquals(ComponentDefaults.Overlay.panelUnblurredFillAlpha, old.fill.alpha, TOLERANCE)
+    }
+
+    @Test
+    fun `a stacked panel in an overlay window over a game is opaque, not the near opaque fill`() {
+        val stacked = overlayPanelPaint(
+            base,
+            stackedBase = raised,
+            edge = Color.Transparent,
+            canBlur = overlayCanBlur(glassSdk, hasScreenSample = false),
+            depth = LOWEST_OVERLAY_DEPTH + 1,
+            solid = false
+        )
+
+        assertFalse(stacked.samplesBackdrop)
+        assertEquals(raised, stacked.fill)
     }
 
     @Test

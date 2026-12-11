@@ -1182,7 +1182,7 @@ object ComponentDefaults {
         const val trackPaddingDp = 2
         const val minSegmentWidthDp = 56
         const val budgetCharsWide = 40
-        const val budgetCharsNarrow = 30
+        const val budgetCharsNarrow = 33
         const val optionPaddingChars = 3
         const val optionMinChars = 7
     }
@@ -1325,7 +1325,13 @@ object ComponentDefaults {
         const val panelBlurDp = 33
         const val panelSaturation = 1.2f
         const val dimAlpha = 0.5f
-        const val dimOverModalAlpha = 0.35f
+        const val dimStackedAlpha = 0.35f
+        const val shadowBlurDp = 36
+        const val shadowOffsetYDp = 12
+        const val shadowDarkAlpha = 0.6f
+        const val shadowDarkStackedAlpha = 0.75f
+        const val shadowLightAlpha = 0.2f
+        const val shadowLightStackedAlpha = 0.3f
         const val liveDimAlpha = 0.25f
         const val focusFillAlpha = 0.24f
         const val dangerFocusFillAlpha = 0.2f

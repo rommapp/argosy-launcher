@@ -73,6 +73,7 @@ import com.nendo.argosy.ui.components.launch.LaunchQuestionChoice
 import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.theme.Dimens
 import androidx.compose.foundation.layout.widthIn
+import com.nendo.argosy.ui.primitives.OverlayLift
 import com.nendo.argosy.ui.primitives.OverlayPanel
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
@@ -125,8 +126,6 @@ fun SyncOverlay(
         }
     }
 
-    val overlayColor = overlayDim(LocalArgosyTheme.current.isDark, opensOverModal = false)
-
     AnimatedVisibility(
         visible = isVisible,
         enter = fadeIn(animationSpec = tween(Motion.durationOverlay)),
@@ -135,14 +134,16 @@ fun SyncOverlay(
             .fillMaxSize()
             .focusProperties { canFocus = false }
     ) {
+        val depth = rememberOverlayDepth()
         Scrim(
-            color = overlayColor,
+            color = overlayDim(LocalArgosyTheme.current.isDark, depth),
             modifier = Modifier
                 .fillMaxSize()
                 .focusProperties { canFocus = false },
-            contentAlignment = Alignment.Center
+            contentAlignment = Alignment.Center,
+            depth = depth
         ) {
-            OverlayPanel(modifier = Modifier.widthIn(max = Dimens.modalWidthLg)) {
+            OverlayPanel(modifier = Modifier.widthIn(max = Dimens.modalWidthLg), lift = OverlayLift.Modal) {
                 Box(
                     modifier = Modifier.padding(ComponentDefaults.Overlay.modalPaddingDp.dp),
                     contentAlignment = Alignment.Center

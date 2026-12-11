@@ -9,6 +9,8 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import com.nendo.argosy.ui.components.LocalOverlayStack
+import com.nendo.argosy.ui.components.OverlayStack
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -334,7 +336,10 @@ private fun ProvideScaledThemeLocals(
         solidChosen = themeState.surfaceMaterial == SurfaceMaterial.SOLID
     )
 
+    val overlayStack = LocalOverlayStack.current ?: remember { OverlayStack() }
+
     CompositionLocalProvider(
+        LocalOverlayStack provides overlayStack,
         LocalMotionTier provides motionTier,
         LocalUiScale provides uiScaleConfig,
         LocalArgosyTheme provides argosyThemeTokens(palette),

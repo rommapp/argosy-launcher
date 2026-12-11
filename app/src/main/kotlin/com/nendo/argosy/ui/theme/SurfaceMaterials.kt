@@ -22,7 +22,8 @@ enum class ResolvedSurfaceMaterial { SOLID, TRANSLUCENT, GLASS }
 data class SurfacePaint(
     val fill: Color,
     val samplesBackdrop: Boolean,
-    val unsampledFill: Color = fill
+    val unsampledFill: Color = fill,
+    val edge: Color = Color.Transparent
 )
 
 /**
@@ -39,11 +40,19 @@ data class SurfaceMaterials(
 val LocalSurfaceMaterials = staticCompositionLocalOf { SurfaceMaterials() }
 
 /**
- * The materials for an overlay. One that opens over a modal paints solid, so the modal beneath
- * never shows through it.
+ * The depth of an overlay shown over the screen alone. Each overlay that opens over another is
+ * one deeper.
  */
-fun SurfaceMaterials.forOverlay(opensOverModal: Boolean): SurfaceMaterials =
-    if (opensOverModal) copy(material = ResolvedSurfaceMaterial.SOLID) else this
+const val LOWEST_OVERLAY_DEPTH = 1
+
+fun isStackedOverlay(depth: Int): Boolean = depth > LOWEST_OVERLAY_DEPTH
+
+/**
+ * The materials for the content of an overlay at [depth]. A stacked overlay paints solid, so the
+ * overlay beneath never shows through it.
+ */
+fun SurfaceMaterials.forOverlay(depth: Int): SurfaceMaterials =
+    if (isStackedOverlay(depth)) copy(material = ResolvedSurfaceMaterial.SOLID) else this
 
 fun resolveSurfaceMaterial(
     stored: SurfaceMaterial,
@@ -110,23 +119,63 @@ fun surfacePaint(
 
 /**
  * The paint for an overlay panel whose glass colour is [base]: [base] at the panel alpha over a
- * blurred sample of the screen. A panel opened over a modal, or under the player's [solid]
- * material, is opaque. One that cannot blur, or has no sample recorded, draws the near-opaque
- * unblurred fill.
+ * blurred sample of the screen, outlined by [edge]. A panel at a stacked [depth] is the opaque
+ * [stackedBase]; under the player's [solid] material the lowest is opaque [base]. One that
+ * cannot blur, or has no sample recorded, draws the near-opaque unblurred fill.
  */
-fun overlayPanelPaint(base: Color, canBlur: Boolean, opensOverModal: Boolean, solid: Boolean): SurfacePaint {
-    if (opensOverModal || solid) return SurfacePaint(base, samplesBackdrop = false)
+fun overlayPanelPaint(
+    base: Color,
+    stackedBase: Color,
+    edge: Color,
+    canBlur: Boolean,
+    depth: Int,
+    solid: Boolean
+): SurfacePaint {
+    if (isStackedOverlay(depth)) {
+        return SurfacePaint(stackedBase.copy(alpha = 1f), samplesBackdrop = false, edge = edge)
+    }
+    if (solid) return SurfacePaint(base, samplesBackdrop = false, edge = edge)
     val unblurred = base.copy(alpha = base.alpha * ComponentDefaults.Overlay.panelUnblurredFillAlpha)
-    if (!canBlur) return SurfacePaint(unblurred, samplesBackdrop = false)
+    if (!canBlur) return SurfacePaint(unblurred, samplesBackdrop = false, edge = edge)
     return SurfacePaint(
         fill = base.copy(alpha = base.alpha * ComponentDefaults.Overlay.panelFillAlpha),
         samplesBackdrop = true,
-        unsampledFill = unblurred
+        unsampledFill = unblurred,
+        edge = edge
     )
 }
 
-fun overlayDim(isDark: Boolean, opensOverModal: Boolean): Color {
-    val alpha = if (opensOverModal) ComponentDefaults.Overlay.dimOverModalAlpha else ComponentDefaults.Overlay.dimAlpha
+/**
+ * The outline of an overlay panel: [hairline] on one that is [lifted] off the dim, a modal, and
+ * on any stacked panel, none on a drawer or takeover over the screen alone.
+ */
+fun overlayPanelEdge(hairline: Color, depth: Int, lifted: Boolean): Color =
+    if (lifted || isStackedOverlay(depth)) hairline else Color.Transparent
+
+/**
+ * The drop shadow colour under a lifted overlay panel at [depth], stronger on a stacked one.
+ */
+fun overlayShadow(isDark: Boolean, depth: Int): Color {
+    val overlay = ComponentDefaults.Overlay
+    val stacked = isStackedOverlay(depth)
+    val alpha = when {
+        isDark && stacked -> overlay.shadowDarkStackedAlpha
+        isDark -> overlay.shadowDarkAlpha
+        stacked -> overlay.shadowLightStackedAlpha
+        else -> overlay.shadowLightAlpha
+    }
+    return Color.Black.copy(alpha = alpha)
+}
+
+/**
+ * The dim an overlay at [depth] lays over everything beneath it, the overlays under it included.
+ */
+fun overlayDim(isDark: Boolean, depth: Int): Color {
+    val alpha = if (isStackedOverlay(depth)) {
+        ComponentDefaults.Overlay.dimStackedAlpha
+    } else {
+        ComponentDefaults.Overlay.dimAlpha
+    }
     return (if (isDark) Color.Black else Color.White).copy(alpha = alpha)
 }
 

@@ -11,8 +11,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
 import com.nendo.argosy.libretro.shader.ShaderChainManager
 import com.nendo.argosy.ui.components.Scrim
+import com.nendo.argosy.ui.components.rememberOverlayDepth
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
+import com.nendo.argosy.ui.primitives.OverlayLift
 import com.nendo.argosy.ui.primitives.OverlayPanel
 import com.nendo.argosy.ui.screens.settings.sections.ShaderStackSection
 import com.nendo.argosy.ui.theme.Dimens
@@ -39,9 +41,10 @@ fun InGameShaderChainScreen(
         }
     }
 
+    val depth = rememberOverlayDepth()
     Scrim(
-        color = overlayDim(LocalArgosyTheme.current.isDark, opensOverModal = false),
-        overModal = false,
+        color = overlayDim(LocalArgosyTheme.current.isDark, depth),
+        depth = depth,
         modifier = Modifier
             .fillMaxSize()
             .focusProperties { canFocus = false },
@@ -53,7 +56,8 @@ fun InGameShaderChainScreen(
                 .padding(bottom = gripReserveBottomInset())
                 .padding(Dimens.spacingLg)
                 .focusProperties { canFocus = false },
-            shape = RoundedCornerShape(Dimens.radiusContainer)
+            shape = RoundedCornerShape(Dimens.radiusContainer),
+            lift = OverlayLift.Modal
         ) {
             ShaderStackSection(
                 manager = manager,

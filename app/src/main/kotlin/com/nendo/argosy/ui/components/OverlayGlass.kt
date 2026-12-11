@@ -2,6 +2,7 @@ package com.nendo.argosy.ui.components
 
 import android.os.Build
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalContext
@@ -26,7 +27,10 @@ import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.PopupProperties
+import com.nendo.argosy.ui.theme.CanvasPopup
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
+import com.nendo.argosy.ui.theme.gripReserveBottomInset
 
 /**
  * How far each open overlay has faded its dim in, from 0 to 1, each under its own key.
@@ -110,7 +114,7 @@ internal class OverlayPortalEntry<T>(
     var content: @Composable (T) -> Unit by mutableStateOf(content)
 
     @Composable
-    fun Draw(glass: OverlayGlass) {
+    fun Draw(glass: OverlayGlass?) {
         val shown = args
         val draw = content
         CompositionLocalProvider(locals) {
@@ -120,6 +124,42 @@ internal class OverlayPortalEntry<T>(
 }
 
 val LocalOverlayPortal = staticCompositionLocalOf<OverlayPortal?> { null }
+
+/**
+ * The layer over a whole window that [InFullWindowLayer] draws in. A window root provides it and
+ * draws it with [FullWindowLayer] as the last thing in its full-size box.
+ */
+val LocalFullWindowLayer = staticCompositionLocalOf<OverlayPortal?> { null }
+
+@Composable
+fun rememberFullWindowLayer(): OverlayPortal = remember { OverlayPortal() }
+
+@Composable
+fun FullWindowLayer(layer: OverlayPortal) {
+    OverlayPortalLayer(layer, LocalOverlayGlass.current)
+}
+
+/**
+ * Draws [content] over the whole window from anywhere inside it, a list row included. With a
+ * [LocalFullWindowLayer] it draws there, edge to edge and zero padding. Without one it opens a
+ * Popup window, which Android sizes inside the system bar areas even while the bars are hidden,
+ * and [content] gets the grip reserve as its bottom padding.
+ */
+@Composable
+fun InFullWindowLayer(content: @Composable (PaddingValues) -> Unit) {
+    val layer = LocalFullWindowLayer.current
+    if (layer == null) {
+        CanvasPopup(properties = PopupProperties(focusable = false)) {
+            content(PaddingValues(bottom = gripReserveBottomInset()))
+        }
+        return
+    }
+    CompositionLocalProvider(LocalOverlayPortal provides layer) {
+        InOverlayPortal(content) { drawn ->
+            CompositionLocalProvider(LocalOverlayPortal provides null) { drawn(PaddingValues()) }
+        }
+    }
+}
 
 @Composable
 fun rememberOverlayGlass(): OverlayGlass {
@@ -170,7 +210,7 @@ private fun KeepsSampleFresh(glass: OverlayGlass) {
 }
 
 @Composable
-private fun OverlayPortalLayer(portal: OverlayPortal, glass: OverlayGlass) {
+private fun OverlayPortalLayer(portal: OverlayPortal, glass: OverlayGlass?) {
     portal.entries.forEach { entry ->
         key(entry) { entry.Draw(glass) }
     }

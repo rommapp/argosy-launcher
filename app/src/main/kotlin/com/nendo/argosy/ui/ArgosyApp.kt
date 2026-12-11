@@ -1091,6 +1091,7 @@ fun ArgosyApp(
     val frostedBackdrop = rememberFrostedBackdrop()
     val screenFrostedBackdrop = rememberFrostedBackdrop()
     val overlayGlass = com.nendo.argosy.ui.components.rememberOverlayGlass()
+    val fullWindowLayer = com.nendo.argosy.ui.components.rememberFullWindowLayer()
     val launcherChrome = remember { com.nendo.argosy.ui.common.LauncherChrome() }
     val hasCapturingOverlay = inputDispatcher.hasCapturingOverlay()
     LaunchedEffect(hasCapturingOverlay) {
@@ -1106,6 +1107,7 @@ fun ArgosyApp(
         LocalFooterHost provides footerHostController,
         LocalFrostedBackdrop provides frostedBackdrop,
         com.nendo.argosy.ui.components.LocalOverlayGlass provides overlayGlass,
+        com.nendo.argosy.ui.components.LocalFullWindowLayer provides fullWindowLayer,
         com.nendo.argosy.ui.common.LocalLauncherChrome provides launcherChrome,
         com.nendo.argosy.ui.common.LocalImageCacheManager provides viewModel.imageCacheManager,
         com.nendo.argosy.ui.components.LocalArtworkScraping provides isScrapingArtwork,
@@ -1639,6 +1641,8 @@ fun ArgosyApp(
             }
 
             com.nendo.argosy.ui.components.keyboard.ControllerKeyboardHost()
+
+            com.nendo.argosy.ui.components.FullWindowLayer(fullWindowLayer)
             }
         }
     }

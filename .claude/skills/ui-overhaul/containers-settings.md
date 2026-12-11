@@ -53,6 +53,48 @@ Section numbers below are mapped to files in `SKILL.md`.
 - PROPOSED: The pane is a layout region, not an overlay. The modal is an overlay and takes
   the overlay surface and a scrim.
 
+### A modal against its dim
+
+- DECIDED (2026-12-11, from a modal on a device): Every modal panel reads as lifted off
+  the dim, at any depth. The owner's words: "the modal still doesn't stand out enough from
+  this darkened back drop, so we'll need a drop shadow or _something_ to make it stand out
+  over the background since you aren't adding a slightly darker overlay as the backing to
+  the modal". Built as a soft drop shadow under the panel (`shadowBlurDp` 36,
+  `shadowOffsetYDp` 12, black at `shadowDarkAlpha` 0.6 or `shadowLightAlpha` 0.2) and a
+  hairline outline in the theme's high hairline role. The figures are first values and
+  want a device.
+- PROPOSED: A drawer takes the shadow on its inner edge only and no outline. A takeover
+  takes neither. A panel that is not an overlay's container (a recap card, the in-game
+  frame chips) takes neither.
+- PROPOSED: The shadow is drawn outside the panel's clip and above the recorded screen,
+  so it is never part of a glass sample.
+
+### Stacked overlays
+
+- PROPOSED (2026-12-11, from the Fan picker opened over the quick panel at 4:3): An
+  overlay that opens over another overlay is set apart from it. The owner's words:
+  "there's no way to separate the modal from the drawer when they layer like this. We need
+  some separation when stacking overlays like this". The rule below is a reading of that
+  sentence and is not ruled on.
+- PROPOSED: Every overlay has a depth among the overlays shown in its window, 1 for the
+  lowest, kept from the moment it opens. Drawers and takeovers count. Depth is separate
+  from modal presence, which only gates the app-wide shortcuts.
+- PROPOSED: At depth 2 and up the panel is opaque, in the theme's raised surface, with
+  the hairline outline, and its content paints in the solid material. Glass is for the
+  lowest overlay only. In the dark theme the raised surface is lighter than the glass
+  panel under it. In the light theme it is the step darker, since the light dim whitens
+  what is beneath. A panel at depth 3 has the same fill as one at depth 2 and is set
+  apart by its outline, shadow and dim.
+- PROPOSED: Its dim (`dimStackedAlpha` 0.35) covers the whole window, the overlay
+  beneath included, edge to edge, so the lower panel drops back. Its shadow is the
+  stronger step (`shadowDarkStackedAlpha` 0.75, `shadowLightStackedAlpha` 0.3).
+- PROPOSED: The lower overlay keeps its glass and its depth while the upper one opens
+  and closes. The upper one takes no glass sample.
+- PROPOSED: An overlay opened from inside a list row (the enum, multi-select and
+  direction pickers) draws in the window's own full-window layer, not in a Popup window.
+  A Popup is sized to the screen less the system bar areas even while the bars are
+  hidden, which left its dim short of the top and bottom edges.
+
 ### Shared behaviour
 
 - PROPOSED: Behavior, material and motion are identical in every container. B closes it,

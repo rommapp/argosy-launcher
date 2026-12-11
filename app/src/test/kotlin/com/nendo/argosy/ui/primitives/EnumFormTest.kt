@@ -49,8 +49,9 @@ class EnumFormTest {
 
     @Test
     fun `a set at the narrow budget is a pill and one over it is a list`() {
-        val atBudget = listOf("Compact", "Normal", "Spacious")
-        val overBudget = listOf("Compact", "Normal", "Spacious!")
+        val atBudget = listOf("Quiet", "Smart", "Sport", "Custom")
+        val overBudget = listOf("Quiet", "Smart", "Sport", "Customs")
+        assertEquals(33, pillCost(atBudget))
         assertEquals(EnumForm.Pill, enumForm(atBudget, EnumHost.Narrow))
         assertEquals(EnumForm.List, enumForm(overBudget, EnumHost.Narrow))
     }

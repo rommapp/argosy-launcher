@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.nendo.argosy.ui.input.rememberHintTapDispatch
 import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.primitives.Overlay
 import com.nendo.argosy.ui.primitives.OverlayTier
@@ -55,6 +56,7 @@ fun Modal(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val hints = footerHints.orEmpty()
+    val hintTap = onHintClick ?: rememberHintTapDispatch()
     val buttonHints = if (centered) {
         hints.filter { it.first.isActionHint() }.sortedBy { it.first == InputButton.A }
     } else {
@@ -93,7 +95,7 @@ fun Modal(
                     buttonHints.forEach { (button, label) ->
                         ActionButton(
                             label = label,
-                            onClick = { onHintClick?.invoke(button) },
+                            onClick = { hintTap(button) },
                             primary = button == InputButton.A,
                             glyph = button,
                             icon = if (button == InputButton.A) Icons.Default.Check else Icons.Default.Close
@@ -102,7 +104,7 @@ fun Modal(
                     actions?.invoke(this)
                 }
             }
-            ModalHints(hints = hints.filterNot { isNeverHinted(it.first) }, onHintClick = onHintClick)
+            ModalHints(hints = hints.filterNot { isNeverHinted(it.first) }, onHintClick = hintTap)
         }
     }
 }

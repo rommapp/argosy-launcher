@@ -1322,6 +1322,7 @@ object ComponentDefaults {
     object Overlay {
         const val panelFillAlpha = 0.72f
         const val panelUnblurredFillAlpha = 0.94f
+        const val panelStackedFillAlpha = 0.84f
         const val panelBlurDp = 33
         const val panelSaturation = 1.2f
         const val dimAlpha = 0.5f

@@ -94,17 +94,18 @@ class SurfaceMaterialsTest {
     }
 
     @Test
-    fun `a stacked overlay panel is the opaque raised surface in every material and theme`() {
+    fun `a stacked overlay panel is the unsampled raised surface, opaque only when solid`() {
         listOf(true, false).forEach { isDark ->
             val raised = argosyThemeTokens(isDark).surfaceRaised
             stackedDepths.forEach { depth ->
                 listOf(true, false).forEach { canBlur ->
                     listOf(true, false).forEach { solid ->
                         val stacked = panelPaint(isDark, canBlur, depth, solid)
+                        val alpha = if (solid) 1f else ComponentDefaults.Overlay.panelStackedFillAlpha
 
                         assertFalse(stacked.samplesBackdrop)
-                        assertColorClose(raised.copy(alpha = 1f), stacked.fill)
-                        assertColorClose(raised.copy(alpha = 1f), stacked.unsampledFill)
+                        assertColorClose(raised.copy(alpha = alpha), stacked.fill)
+                        assertColorClose(raised.copy(alpha = alpha), stacked.unsampledFill)
                     }
                 }
             }

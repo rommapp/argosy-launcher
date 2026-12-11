@@ -119,8 +119,8 @@ fun surfacePaint(
 
 /**
  * The paint for an overlay panel whose glass colour is [base]: [base] at the panel alpha over a
- * blurred sample of the screen, outlined by [edge]. A panel at a stacked [depth] is the opaque
- * [stackedBase]; under the player's [solid] material the lowest is opaque [base]. One that
+ * blurred sample of the screen, outlined by [edge]. A panel at a stacked [depth] is the near-opaque
+ * [stackedBase], unsampled; under the player's [solid] material the lowest is opaque [base]. One that
  * cannot blur, or has no sample recorded, draws the near-opaque unblurred fill.
  */
 fun overlayPanelPaint(
@@ -132,7 +132,8 @@ fun overlayPanelPaint(
     solid: Boolean
 ): SurfacePaint {
     if (isStackedOverlay(depth)) {
-        return SurfacePaint(stackedBase.copy(alpha = 1f), samplesBackdrop = false, edge = edge)
+        val alpha = if (solid) 1f else ComponentDefaults.Overlay.panelStackedFillAlpha
+        return SurfacePaint(stackedBase.copy(alpha = alpha), samplesBackdrop = false, edge = edge)
     }
     if (solid) return SurfacePaint(base, samplesBackdrop = false, edge = edge)
     val unblurred = base.copy(alpha = base.alpha * ComponentDefaults.Overlay.panelUnblurredFillAlpha)

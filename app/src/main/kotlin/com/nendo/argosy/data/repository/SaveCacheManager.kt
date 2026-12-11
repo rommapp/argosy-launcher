@@ -153,9 +153,17 @@ class SaveCacheManager @Inject constructor(
                 return@withContext CacheResult.Absent
             }
             is SigilCollect.Unreadable -> {
+                if (isEmptySaveFile(savePath)) {
+                    Logger.debug(TAG, "Save for game $gameId under $emulatorId is an empty file, nothing to cache")
+                    return@withContext CacheResult.Absent
+                }
                 Logger.warn(TAG, "Save for game $gameId under $emulatorId is unreadable: ${collected.reason}")
                 return@withContext CacheResult.Failed
             }
+        }
+        if (sigil == null && isEmptySaveFile(savePath)) {
+            Logger.debug(TAG, "Save for game $gameId under $emulatorId is an empty file, nothing to cache")
+            return@withContext CacheResult.Absent
         }
         if (sigil == null && !fal.exists(savePath)) {
             Logger.warn(TAG,"Save file does not exist: $savePath")
@@ -1515,10 +1523,14 @@ class SaveCacheManager @Inject constructor(
                 SigilCollect.NotRouted -> Unit
                 is SigilCollect.Found -> return@withContext LocalSaveProbe.Present(collected.contentHash)
                 SigilCollect.Absent -> return@withContext LocalSaveProbe.Absent
-                is SigilCollect.Unreadable -> return@withContext LocalSaveProbe.Unreadable
+                is SigilCollect.Unreadable -> return@withContext if (isEmptySaveFile(savePath)) {
+                    LocalSaveProbe.Absent
+                } else {
+                    LocalSaveProbe.Unreadable
+                }
             }
         }
-        if (!fal.exists(savePath)) return@withContext LocalSaveProbe.Absent
+        if (!fal.exists(savePath) || isEmptySaveFile(savePath)) return@withContext LocalSaveProbe.Absent
         fal.prepareSaveAccess(savePath)
         val hash = try {
             val saveFile = fal.getTransformedFile(savePath)
@@ -1539,6 +1551,9 @@ class SaveCacheManager @Inject constructor(
         }
         hash?.let { LocalSaveProbe.Present(it) } ?: LocalSaveProbe.Unreadable
     }
+
+    private fun isEmptySaveFile(savePath: String): Boolean =
+        fal.isFile(savePath) && fal.length(savePath) == 0L
 
     private suspend fun unitHashFor(savePath: String, gameId: Long?, emulatorId: String?): String? {
         val owner = if (gameId == null || emulatorId == null) saveOwnershipDao.getLatestByPath(savePath) else null

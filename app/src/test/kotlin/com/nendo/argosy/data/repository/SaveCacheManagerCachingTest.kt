@@ -116,6 +116,31 @@ class SaveCacheManagerCachingTest {
     }
 
     @Test
+    fun `an empty unrouted save file has nothing to cache`() = runTest {
+        val empty = File(tempDir, "roms/nds/game.sav").apply { parentFile?.mkdirs(); writeBytes(ByteArray(0)) }
+
+        assertEquals(
+            SaveCacheManager.CacheResult.Absent,
+            manager.cacheCurrentSave(1L, "melonds", empty.absolutePath)
+        )
+        assertEquals(SaveCacheManager.LocalSaveProbe.Absent, manager.probeLocalSave(empty.absolutePath, 1L, "melonds"))
+        coVerify(exactly = 0) { saveCacheDao.insert(any()) }
+    }
+
+    @Test
+    fun `an empty save file Sigil cannot read has nothing to cache`() = runTest {
+        val empty = File(tempDir, "roms/gba/game.sav").apply { parentFile?.mkdirs(); writeBytes(ByteArray(0)) }
+        coEvery { sigil.collect(any(), any(), any()) } returns SigilCollect.Unreadable("unsupported format")
+
+        assertEquals(
+            SaveCacheManager.CacheResult.Absent,
+            manager.cacheCurrentSave(1L, "pizzaboy_gba", empty.absolutePath)
+        )
+        assertEquals(SaveCacheManager.LocalSaveProbe.Absent, manager.probeLocalSave(empty.absolutePath, 1L, "pizzaboy_gba"))
+        coVerify(exactly = 0) { saveCacheDao.insert(any()) }
+    }
+
+    @Test
     fun `an archive is cached as a device-local version that is never active or queued`() = runTest {
         val archive = cloudZip()
         coEvery { gameDao.getById(9L) } returns null

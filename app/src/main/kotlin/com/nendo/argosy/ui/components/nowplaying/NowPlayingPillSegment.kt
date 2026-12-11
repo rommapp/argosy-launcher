@@ -30,6 +30,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.CornerRadius
@@ -129,7 +130,8 @@ fun NowPlayingPillSegment(
     textColor: Color,
     textStyle: TextStyle,
     modifier: Modifier = Modifier,
-    showsLabel: Boolean = true
+    showsLabel: Boolean = true,
+    glyphSize: Dp = Dimens.iconSm
 ) {
     val entry = rememberPillEntryPoint()
     val playback by entry.ambientAudioManager().playback.collectAsState()
@@ -145,7 +147,7 @@ fun NowPlayingPillSegment(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
     ) {
-        EqualiserGlyph(playing = pill.playing)
+        EqualiserGlyph(playing = pill.playing, glyphSize = glyphSize)
         if (showsLabel) {
             MarqueeLabel(
                 text = label,
@@ -158,7 +160,7 @@ fun NowPlayingPillSegment(
 }
 
 @Composable
-private fun EqualiserGlyph(playing: Boolean) {
+private fun EqualiserGlyph(playing: Boolean, glyphSize: Dp) {
     val theme = LocalArgosyTheme.current
     val spec = ComponentDefaults.StatusPill
     val color = if (playing) theme.accentInk else theme.textSecondary
@@ -175,7 +177,7 @@ private fun EqualiserGlyph(playing: Boolean) {
     }
     Canvas(
         modifier = Modifier
-            .size(Dimens.iconSm)
+            .size(glyphSize)
             .semantics { contentDescription = description }
     ) {
         val count = spec.equaliserBarCount

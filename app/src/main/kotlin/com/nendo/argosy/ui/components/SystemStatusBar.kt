@@ -228,13 +228,6 @@ fun ProvideStatusBarItems(
     androidx.compose.runtime.CompositionLocalProvider(LocalStatusBarItems provides items, content = content)
 }
 
-/**
- * [scrim] backs the bar with a plate so it reads over artwork. Turn it off on a flat surface,
- * where the plate has nothing to separate the bar from and only shows as a panel of its own.
- * [allowWrap] places network and battery below the clock when network status is shown.
- * [reservesCorners] marks the bar as fixed chrome in those corners while it draws: corner overlays
- * there sit below it.
- */
 @Composable
 fun SystemStatusBar(
     modifier: Modifier = Modifier,
@@ -273,6 +266,9 @@ fun SystemStatusBar(
             vertical = if (scrim) Dimens.spacingSm else ComponentDefaults.OverlayLegibility.scrimPaddingVertDp.dp
         )
     val openNowPlaying = LocalOpenNowPlaying.current
+    val stacked = allowWrap && shown.network
+    val smallFontSize = ComponentDefaults.FrostedSurface.chromeFontSizeSp.sp *
+        ComponentDefaults.FrostedSurface.statusBatteryFontSizeRatio
     val content: @Composable (Modifier, Modifier, Modifier) -> Unit = { clockModifier, itemModifier, segmentModifier ->
         if (openNowPlaying != null) {
             NowPlayingPillSegment(
@@ -281,11 +277,11 @@ fun SystemStatusBar(
                 textStyle = chromeTextStyle(
                     MaterialTheme.typography.titleMedium,
                     TypographyTokens.titleMedium,
-                    ComponentDefaults.FrostedSurface.chromeFontSizeSp.sp *
-                        ComponentDefaults.FrostedSurface.statusBatteryFontSizeRatio
+                    smallFontSize
                 ),
                 modifier = segmentModifier,
-                showsLabel = showsNowPlayingLabel && !shown.compact
+                showsLabel = showsNowPlayingLabel && !shown.compact,
+                glyphSize = if (stacked) Dimens.iconXs else Dimens.iconSm
             )
         }
 
@@ -300,7 +296,7 @@ fun SystemStatusBar(
                 style = chromeTextStyle(
                     MaterialTheme.typography.titleMedium,
                     TypographyTokens.titleMedium,
-                    ComponentDefaults.FrostedSurface.chromeFontSizeSp.sp
+                    if (stacked) smallFontSize else ComponentDefaults.FrostedSurface.chromeFontSizeSp.sp
                 ),
                 color = effectiveColor,
                 maxLines = 1,
@@ -335,7 +331,7 @@ fun SystemStatusBar(
             }
         }
     }
-    if (allowWrap && shown.network) {
+    if (stacked) {
         Column(
             modifier = statusModifier,
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)

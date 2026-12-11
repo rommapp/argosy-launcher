@@ -19,6 +19,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import java.io.File
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -184,7 +187,7 @@ class CustomEmulatorRepository @Inject constructor(
                 CreateTemplateFailure.VALIDATION_FAILED,
                 existingFile
             )
-            val wrote = fal.writeBytes(existingPath, updatedJson.toByteArray(Charsets.UTF_8))
+            val wrote = replaceDefinitionFile(fal, existingPath, updatedJson.toByteArray(Charsets.UTF_8))
             if (!wrote) {
                 return@withContext CreateTemplateOutcome.Failure(
                     CreateTemplateFailure.CANNOT_WRITE_FILE,
@@ -199,7 +202,7 @@ class CustomEmulatorRepository @Inject constructor(
                         canonicalPlatform in it.supportedPlatforms
                 }
                 ?: run {
-                    fal.writeBytes(existingPath, existingBytes)
+                    replaceDefinitionFile(fal, existingPath, existingBytes)
                     reload()
                     return@withContext CreateTemplateOutcome.Failure(
                         CreateTemplateFailure.VALIDATION_FAILED,
@@ -308,4 +311,26 @@ class CustomEmulatorRepository @Inject constructor(
         private const val TAG = "CustomEmulatorRepository"
         const val RELATIVE_DIR = "Argosy/emulators"
     }
+}
+
+internal fun replaceDefinitionFile(fal: FileAccessLayer, path: String, bytes: ByteArray): Boolean {
+    val tempPath = "$path.writing"
+    if (!fal.writeBytes(tempPath, bytes) || fal.length(tempPath) != bytes.size.toLong()) {
+        fal.delete(tempPath)
+        return false
+    }
+    val replaced = try {
+        Files.move(
+            File(tempPath).toPath(),
+            File(path).toPath(),
+            StandardCopyOption.ATOMIC_MOVE,
+            StandardCopyOption.REPLACE_EXISTING
+        )
+        true
+    } catch (e: Exception) {
+        Logger.warn("CustomEmulatorRepository", "Failed to replace custom emulator definition $path", e)
+        false
+    }
+    if (!replaced) fal.delete(tempPath)
+    return replaced
 }

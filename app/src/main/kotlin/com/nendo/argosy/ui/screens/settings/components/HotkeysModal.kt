@@ -283,6 +283,7 @@ fun HotkeysModal(
             subtitle = subtitle,
             onSelect = ::startRecording,
             onCycleHoldDelay = ::cycleHoldDelayAt,
+            onClearBind = ::clearBind,
             onDismiss = onDismiss
         )
         is HotkeysState.Recording -> RecordingContent(
@@ -378,6 +379,7 @@ private fun MenuListContent(
     subtitle: String,
     onSelect: (Int) -> Unit,
     onCycleHoldDelay: (Int) -> Unit,
+    onClearBind: (Int) -> Unit,
     onDismiss: () -> Unit
 ) {
     val listState = rememberLazyListState()
@@ -397,7 +399,15 @@ private fun MenuListContent(
             InputButton.X to stringResource(R.string.settings_hotkeys_hint_hold_delay),
             InputButton.Y to stringResource(R.string.settings_hotkeys_hint_clear)
         ),
-        onHintClick = { button -> if (button == InputButton.B) onDismiss() }
+        onHintClick = { button ->
+            when (button) {
+                InputButton.A -> onSelect(focusedIndex)
+                InputButton.B -> onDismiss()
+                InputButton.X -> onCycleHoldDelay(focusedIndex)
+                InputButton.Y -> onClearBind(focusedIndex)
+                else -> Unit
+            }
+        }
     ) {
         LazyColumn(
             state = listState,

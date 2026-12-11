@@ -360,16 +360,16 @@ fun CheatsScreen(
                 } else if (contentFocusIndex == 0) {
                     add(InputButton.A to hintSearch)
                     if (searchQuery.isNotEmpty()) {
-                        add(InputButton.X to hintClearSearch)
+                        add(InputButton.Y to hintClearSearch)
                     }
                 } else {
                     add(InputButton.A to hintToggle)
                     if (displayCheats.getOrNull(contentFocusIndex - 1) != null) {
-                        add(InputButton.X to hintEdit)
+                        add(InputButton.Y to hintEdit)
                     }
                 }
                 if (hasMultipleVariants && !needsVariantSelection) {
-                    add(InputButton.Y to hintVersion)
+                    add(InputButton.X to hintVersion)
                 }
             }
             CheatsTab.DISCOVER -> {
@@ -591,7 +591,7 @@ fun CheatsScreen(
                 com.nendo.argosy.ui.primitives.ActionButton(
                     label = hintReset,
                     icon = Icons.Default.Refresh,
-                    glyph = InputButton.X,
+                    glyph = InputButton.Y,
                     enabled = !isLoading,
                     onClick = { resetDiscover() }
                 )
@@ -643,7 +643,7 @@ fun CheatsScreen(
                             onDismiss()
                         }
                     }
-                    InputButton.X -> {
+                    InputButton.Y -> {
                         when (currentTab) {
                             CheatsTab.CHEATS -> {
                                 if (contentFocusIndex == 0) {
@@ -675,7 +675,7 @@ fun CheatsScreen(
                             CheatsTab.DISCOVER -> handleDiscoverAction(contentFocusIndex)
                         }
                     }
-                    InputButton.Y -> {
+                    InputButton.X -> {
                         if (currentTab == CheatsTab.CHEATS && hasMultipleVariants && !needsVariantSelection) {
                             variantFocusIndex = variants.indexOfFirst {
                                 it.region == selectedVariant?.first && it.version == selectedVariant?.second

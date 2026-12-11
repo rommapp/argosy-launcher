@@ -39,6 +39,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import com.nendo.argosy.ui.input.toGamepadEvent
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -1771,6 +1773,14 @@ open class LibretroActivity : ComponentActivity() {
         ALauncherTheme(isSecondaryDisplay = onSecondaryDisplayState) {
             CompositionLocalProvider(
                 LocalGamepadInputHandler provides gamepadInputBridge,
+                com.nendo.argosy.ui.input.LocalHintTapDispatch provides remember(gamepadInputBridge) {
+                    { button: com.nendo.argosy.ui.components.InputButton ->
+                        button.toGamepadEvent()?.let {
+                            gamepadInputBridge.dispatch(com.nendo.argosy.ui.input.GamepadInput(it))
+                        }
+                        Unit
+                    }
+                },
                 LocalABIconsSwapped provides swapAB,
                 LocalXYIconsSwapped provides swapXY,
                 LocalSwapStartSelect provides swapStartSelect

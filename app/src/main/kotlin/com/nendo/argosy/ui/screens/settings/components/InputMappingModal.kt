@@ -54,6 +54,7 @@ import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.LocalGamepadInputHandler
 import com.nendo.argosy.ui.input.ModalInputEffect
+import com.nendo.argosy.ui.input.toGamepadEvent
 import com.nendo.argosy.data.repository.ControllerInfo
 import com.nendo.argosy.data.repository.InputPresets
 import com.nendo.argosy.data.repository.InputSource
@@ -446,7 +447,7 @@ fun InputMappingModal(
                     )
                 }
             },
-            onDismiss = onDismiss
+            onHintEvent = navigate
         )
         is InputMappingState.Recording -> RecordingOverlay(
             targetButton = InputPresets.getRetroButtonName(
@@ -576,7 +577,7 @@ private fun PlatformMappingContent(
     focusedIndex: Int,
     platformLocked: Boolean = false,
     onSelectButton: (Int) -> Unit,
-    onDismiss: () -> Unit
+    onHintEvent: (GamepadEvent) -> Unit
 ) {
     val listState = rememberLazyListState()
     val platform = MappingPlatforms.getByIndex(platformIndex)
@@ -627,9 +628,9 @@ private fun PlatformMappingContent(
             }
         },
         baseWidth = 450.dp,
-        onDismiss = onDismiss,
+        onDismiss = { onHintEvent(GamepadEvent.Back) },
         footerHints = footerHints,
-        onHintClick = { button -> if (button == InputButton.B) onDismiss() }
+        onHintClick = { button -> button.toGamepadEvent()?.let(onHintEvent) }
     ) {
         LazyColumn(
             state = listState,

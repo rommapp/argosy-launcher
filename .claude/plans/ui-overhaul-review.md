@@ -86,7 +86,10 @@ ruling in the skill with the owner's words and the date.
 - [ ] A tap on a modal's buttons inside a game. Known gap: the game process has no tap
       sender, so a modal whose caller did not wire taps ignores them. Fix: provide
       `LocalHintTapDispatch` in `LibretroActivity` through its own input path.
-- [ ] Every built-in game still launches (the crash of 2026-12-11 hit all of them)
+- [x] Every built-in game still launches (the crash of 2026-12-11 hit all of them).
+      2026-12-11 on Nova: NES (SMB3, slot 1) and SNES (Super Mario World, slot 2) launched
+      side by side, no crash log. The in-game "Return to Argosy?" modal answers a tap on
+      Return in both.
 - [ ] Quick panel header: the title fits; signal bars and clock are dropped to make
       room. Owner has not said whether the clock should stay.
 - [ ] Play Time calendar: played days at full colour. The shading by time played is

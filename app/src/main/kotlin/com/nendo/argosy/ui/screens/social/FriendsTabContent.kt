@@ -499,7 +499,8 @@ private fun FriendPeek(
                         indicators = FocusIndicators.ListRow,
                         shape = historyShape
                     )
-                    .clip(historyShape),
+                    .clip(historyShape)
+                    .padding(Dimens.spacingSm),
                 verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
             ) {
                 if (daily.any { it.hours > 0 }) {

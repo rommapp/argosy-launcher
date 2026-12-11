@@ -40,7 +40,10 @@ import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalUiScale
+import com.nendo.argosy.ui.primitives.OverlayLift
+import com.nendo.argosy.ui.primitives.overlayLiftShadow
 import com.nendo.argosy.ui.theme.overlayDim
+import com.nendo.argosy.ui.theme.overlayShadow
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.generated.DimensionTokens
 import com.nendo.argosy.ui.theme.gripReserveBottomInset
@@ -132,8 +135,9 @@ internal fun InGameMenuPanel(
                 .padding(bottom = gripReserveBottomInset())
                 .width(panelWidth)
                 .fillMaxHeight()
+                .overlayLiftShadow(OverlayLift.InnerEdgeRight, panelShape, overlayShadow(theme.isDark, depth))
                 .clip(panelShape)
-                .overlayPanel(shape = panelShape)
+                .overlayPanel(shape = panelShape, framed = true)
                 .clickableNoFocus {}
                 .focusProperties { canFocus = false }
         ) {

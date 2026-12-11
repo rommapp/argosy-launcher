@@ -108,26 +108,6 @@ class CoverGlowPaletteTest {
     }
 
     @Test
-    fun orbPathsCloseOverTheirPeriodAndMoveBetween() {
-        val size = Size(1920f, 1080f)
-        val count = ComponentDefaults.CoverGlow.orbCount
-        repeat(count) { index ->
-            val periodMs = (ComponentDefaults.CoverGlow.orbPeriodsSeconds[index] * 1000f).toLong()
-            val start = coverGlowOrbCenter(index, count, 0L, size)
-            assertEquals(start, coverGlowOrbCenter(index, count, periodMs, size))
-            assertNotEquals(start, coverGlowOrbCenter(index, count, periodMs / 3, size))
-        }
-    }
-
-    @Test
-    fun orbsStartApart() {
-        val size = Size(1920f, 1080f)
-        val count = ComponentDefaults.CoverGlow.orbCount
-        val starts = List(count) { coverGlowOrbCenter(it, count, 0L, size) }
-        assertEquals(count, starts.distinct().size)
-    }
-
-    @Test
     fun orbRadiusIsTheShortSideAtSixteenByNine() {
         assertEquals(1080f, coverGlowOrbRadiusBase(Size(1920f, 1080f)), 1f)
     }

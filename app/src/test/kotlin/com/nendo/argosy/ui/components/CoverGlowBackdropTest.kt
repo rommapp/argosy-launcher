@@ -1,15 +1,15 @@
-package com.nendo.argosy.ui.screens.home.columns
+package com.nendo.argosy.ui.components
 
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class ColumnsOrbsTest {
+class CoverGlowBackdropTest {
 
-    private val tokens = ComponentDefaults.HomeColumns
-    private val dust = columnsDustOrbs()
-    private val soft = columnsSoftOrbs()
+    private val tokens = ComponentDefaults.CoverGlow
+    private val dust = ambientDustOrbs()
+    private val soft = ambientSoftOrbs()
 
     @Test
     fun `the backdrop holds three soft orbs and thirty small ones`() {
@@ -19,7 +19,7 @@ class ColumnsOrbsTest {
 
     @Test
     fun `the scatter is the same on every run`() {
-        assertEquals(dust, columnsDustOrbs())
+        assertEquals(dust, ambientDustOrbs())
     }
 
     @Test
@@ -55,7 +55,7 @@ class ColumnsOrbsTest {
     fun `an orb never strays further from its anchor than its orbit`() {
         (soft + dust).forEach { orb ->
             listOf(0f, 3.5f, 17f, 250f).forEach { seconds ->
-                val center = columnsOrbCenter(orb, seconds)
+                val center = ambientOrbCenter(orb, seconds)
                 assertTrue(kotlin.math.abs(center.x - orb.anchorX) <= orb.orbitX + EPSILON)
                 assertTrue(kotlin.math.abs(center.y - orb.anchorY) <= orb.orbitY + EPSILON)
             }
@@ -65,8 +65,8 @@ class ColumnsOrbsTest {
     @Test
     fun `an orb returns to its place after one period`() {
         val orb = dust.first()
-        val start = columnsOrbCenter(orb, 0f)
-        val lap = columnsOrbCenter(orb, orb.periodSeconds)
+        val start = ambientOrbCenter(orb, 0f)
+        val lap = ambientOrbCenter(orb, orb.periodSeconds)
 
         assertEquals(start.x, lap.x, LOOP_EPSILON)
         assertEquals(start.y, lap.y, LOOP_EPSILON)

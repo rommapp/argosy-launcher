@@ -37,7 +37,7 @@ import com.nendo.argosy.ui.detail.DetailCoverTile
 import com.nendo.argosy.ui.primitives.ArgosyProgressBar
 import com.nendo.argosy.ui.screens.home.GameDownloadIndicator
 import com.nendo.argosy.ui.screens.home.HomeRowItem
-import com.nendo.argosy.ui.screens.home.columns.ColumnsOrbs
+import com.nendo.argosy.ui.components.CoverGlowBackdrop
 import com.nendo.argosy.ui.screens.home.columns.ColumnsScrim
 import com.nendo.argosy.ui.screens.home.columns.ColumnsStrip
 import com.nendo.argosy.ui.screens.home.columns.ColumnsStripMetrics
@@ -86,7 +86,7 @@ fun MediaShowsColumns(
             uiState.items.associate { it.itemId to it.toShowColumnItem() }
         }
         if (columnsDrawOwnBackdrop()) {
-            ColumnsOrbs(
+            CoverGlowBackdrop(
                 palette = rememberCoverGlowPalette(),
                 inputPulse = state.position,
                 modifier = Modifier.matchParentSize()

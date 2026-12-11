@@ -24,6 +24,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.ui.common.rememberCoverGlowPalette
+import com.nendo.argosy.ui.components.CoverGlowBackdrop
 import com.nendo.argosy.ui.screens.home.GameDownloadIndicator
 import com.nendo.argosy.ui.screens.home.HomeRowItem
 import com.nendo.argosy.ui.screens.home.HomeTakeoverProgress
@@ -102,7 +103,7 @@ internal fun HomeColumnsSurface(
         val state = uiState.columns
         if (columnsDrawOwnBackdrop()) {
             val focusedIndex = state.focusedColumn?.let { state.itemIndexOf(it) } ?: 0
-            ColumnsOrbs(
+            CoverGlowBackdrop(
                 palette = rememberCoverGlowPalette(),
                 inputPulse = state.position * PULSE_STRIDE + focusedIndex,
                 modifier = Modifier.matchParentSize()

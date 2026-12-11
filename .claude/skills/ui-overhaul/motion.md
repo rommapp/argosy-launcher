@@ -151,6 +151,14 @@ checking on a device.
   gradient". The Home Draft (version 30) eases every ramp out over five to seven steps so
   none has a visible end.
 - Carried: The dust effect in menus was too faint to see and is parked.
+- DECIDED (2026-12-11): The two-layer orbs with dust and pixies are the Cover Glow backdrop
+  everywhere it draws, not only on Columns. The owner's words: "the orbs background is
+  supposed to have those little pixie orbs floating around but they only put them on the
+  columns home screen instead of applying to the backdrop surface everywhere". The owner
+  chose the Feel Lab soft layer (three muted large orbs) as the base under the pixies,
+  over the five-orb Cover Glow layer. One implementation draws it
+  (`ui/components/CoverGlowBackdrop.kt`). The backdrop Strength setting scales the soft
+  layer only; the dust keeps its own alpha. Off Columns nothing kicks the orbs on input.
 
 ## Carousel Home layout
 

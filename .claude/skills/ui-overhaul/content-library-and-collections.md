@@ -102,6 +102,12 @@ content-general.md.
   name and facts on one line, and a row of covers at full size running off the trailing
   edge. The others close down to a short band of dimmed, cropped covers with the name and
   count over the leading end. The sample of content is the focus.
+- DECIDED (2026-12-11), replaces "running off the trailing edge" above: the open shelf
+  stops at the page margin like the closed ones, and its covers fade at that edge. The
+  owner's words: "Home extends too far to the right". Closed and open shelves sit on the
+  shared see-through card fill (`pageCardFill()`), as Library cards and Social's cards,
+  selected tab and chosen filters do. The owner's words: "Library, Collections, and the
+  Social feed should be using the same lighter grey and transparency".
 - Rejected: a grid of set tiles. The owner called it too generic.
 - PROPOSED: One screen holds four sections on a text strip, "Yours", "Genres", "Game
   modes" and "Series", each with its count. This replaces the "Browse by" rows and the

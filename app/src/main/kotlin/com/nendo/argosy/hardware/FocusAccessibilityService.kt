@@ -32,6 +32,7 @@ import com.nendo.argosy.ui.quickpanel.QuickPanelOverlay
 import com.nendo.argosy.ui.screens.running.ResumeOverlay
 import com.nendo.argosy.ui.screens.player.PlayerActivity
 import com.nendo.argosy.util.Logger
+import com.nendo.argosy.util.RetroidDuo
 import com.nendo.argosy.util.RootShell
 import com.nendo.argosy.util.SecondaryHomeComponent
 import dagger.hilt.android.AndroidEntryPoint
@@ -74,11 +75,14 @@ class FocusAccessibilityService : AccessibilityService() {
     private var argosyHomeHoldFired = false
     private val argosyHomeHold = Runnable {
         argosyHomeHoldFired = true
-        scope.launch {
-            val running = runCatching { backgroundGames.refresh() }.getOrDefault(emptyList())
-            if (running.isEmpty() || !startArgosy(openRunning = true)) performGlobalAction(GLOBAL_ACTION_HOME)
-        }
+        openRunningFromArgosy()
     }
+    private val passedHomeHold = PassedHomeHold(
+        holdMs = SystemHotkeyDetector.GUIDE_HOLD_MS,
+        settleMs = ViewConfiguration.getDoubleTapTimeout() + PASSED_HOME_SETTLE_MARGIN_MS,
+        schedule = { task, delayMs -> handler.postDelayed(task, delayMs) },
+        cancel = handler::removeCallbacks
+    )
     private val foreground by lazy {
         ForegroundAppTracker(
             ownPackage = packageName,
@@ -167,6 +171,7 @@ class FocusAccessibilityService : AccessibilityService() {
         handler.removeCallbacks(homeHold)
         handler.removeCallbacks(argosyHomeHold)
         homeDoubleTap.reset()
+        passedHomeHold.reset()
         keyFilter.reset()
         scope.cancel()
         Logger.info(TAG, "Accessibility service destroyed in $packageName")
@@ -175,6 +180,7 @@ class FocusAccessibilityService : AccessibilityService() {
 
     override fun onKeyEvent(event: KeyEvent): Boolean {
         val systemHome = HomeKeys.isSystemHome(event)
+        if (systemHome && RetroidDuo.matches()) return takesHomeOnDuo(event)
         return when {
             systemHome && closesResumeOverlay(event) -> true
             systemHome && routesHomeToGame(event) -> true
@@ -182,6 +188,34 @@ class FocusAccessibilityService : AccessibilityService() {
             systemHome && takesHomeFromExternalGame(event) -> true
             systemHome && takesHomeFromArgosy(event) -> true
             else -> keyFilter.onKey(event.keyCode, event.action, event.repeatCount, event.deviceId)
+        }
+    }
+
+    private fun takesHomeOnDuo(event: KeyEvent): Boolean {
+        val firstDown = event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0
+        if (firstDown && resumeOverlay.isOpen.value) {
+            resumeOverlay.hide()
+            passedHomeHold.onDown(action = null)
+            return false
+        }
+        if (routesHomeToGame(event)) return true
+        when {
+            firstDown -> passedHomeHold.onDown(passedHomeHoldAction())
+            event.action == KeyEvent.ACTION_UP -> passedHomeHold.onUp()
+        }
+        return false
+    }
+
+    private fun passedHomeHoldAction(): (() -> Unit)? = when {
+        externalGameHoldsHome() -> ::openRunningScreen
+        argosyHoldsHome() -> ::openRunningFromArgosy
+        else -> null
+    }
+
+    private fun openRunningFromArgosy() {
+        scope.launch {
+            val running = runCatching { backgroundGames.refresh() }.getOrDefault(emptyList())
+            if (running.isEmpty() || !startArgosy(openRunning = true)) performGlobalAction(GLOBAL_ACTION_HOME)
         }
     }
 
@@ -358,6 +392,7 @@ class FocusAccessibilityService : AccessibilityService() {
     companion object {
         private const val TAG = "FocusA11y"
         private const val BACK_HOLD_MS = 500L
+        private const val PASSED_HOME_SETTLE_MARGIN_MS = 150L
 
         private val ARGOSY_INPUT_SURFACES = setOf(
             ArgosyActivity::class.java.name,

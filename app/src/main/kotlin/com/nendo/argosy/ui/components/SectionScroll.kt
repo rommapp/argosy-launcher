@@ -249,13 +249,12 @@ fun FocusedScroll(
 
     LaunchedEffect(focusedIndex, footerPx) {
         if (focusedIndex < 0) return@LaunchedEffect
+        if (listState.layoutInfo.visibleItemsInfo.isEmpty()) {
+            snapshotFlow { listState.layoutInfo.visibleItemsInfo.isNotEmpty() }.first { it }
+        }
         val layoutInfo = listState.layoutInfo
         val visibleItems = layoutInfo.visibleItemsInfo
 
-        if (visibleItems.isEmpty()) {
-            listState.scrollToItem(focusedIndex)
-            return@LaunchedEffect
-        }
         if (!listState.canScrollForward && !listState.canScrollBackward) {
             return@LaunchedEffect
         }

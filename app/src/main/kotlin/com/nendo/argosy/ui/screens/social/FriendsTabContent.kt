@@ -361,7 +361,9 @@ private fun FriendPeek(
                         overflow = TextOverflow.Ellipsis
                     )
                 }
-                if (row.kind == FriendRowKind.FRIEND) {
+            }
+            if (row.kind == FriendRowKind.FRIEND) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {
                     ActionButton(
                         label = stringResource(R.string.social_peek_view_profile),
                         icon = Icons.Default.Person,

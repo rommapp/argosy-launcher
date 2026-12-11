@@ -301,9 +301,9 @@
     <string name="ui_custom_tile_menu_header">磁贴</string>
 
     <string name="ui_add_to_collection_title">添加到合集</string>
+    <string name="ui_add_to_collection_close">关闭</string>
     <string name="ui_add_to_collection_empty">还没有合集</string>
     <string name="ui_add_to_collection_create">创建新合集</string>
-    <string name="ui_add_to_collection_member">已在合集中</string>
 
     <string name="ui_steam_location_mark_installed">标记为已安装</string>
     <string name="ui_steam_location_managed_by">由%1$s管理</string>

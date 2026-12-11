@@ -1,36 +1,22 @@
 package com.nendo.argosy.ui.components
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import com.nendo.argosy.ui.util.clickableNoFocus
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
+import com.nendo.argosy.ui.primitives.OptionItem
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 
 data class CollectionItem(
     val id: Long,
@@ -53,14 +39,22 @@ fun AddToCollectionModal(
     FocusedScroll(listState = listState, focusedIndex = focusIndex)
 
     Modal(
+        centered = true,
         title = stringResource(R.string.ui_add_to_collection_title),
-        onDismiss = onDismiss
+        onDismiss = onDismiss,
+        footerHints = listOf(InputButton.B to stringResource(R.string.ui_add_to_collection_close))
     ) {
-        LazyColumn(state = listState) {
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.weight(1f, fill = false),
+            verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
+        ) {
             itemsIndexed(filteredCollections, key = { _, c -> c.id }) { index, collection ->
-                CollectionCheckRow(
-                    collection = collection,
+                OptionItem(
+                    label = collection.name,
+                    icon = Icons.Default.Folder,
                     isFocused = focusIndex == index,
+                    isSelected = collection.isInCollection,
                     onClick = { onToggleCollection(collection.id) }
                 )
             }
@@ -69,8 +63,8 @@ fun AddToCollectionModal(
                 item {
                     Text(
                         text = stringResource(R.string.ui_add_to_collection_empty),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = LocalArgosyType.current.body,
+                        color = LocalArgosyTheme.current.textSecondary,
                         modifier = Modifier.padding(vertical = Dimens.spacingMd)
                     )
                 }
@@ -78,110 +72,14 @@ fun AddToCollectionModal(
 
             if (showCreateOption) {
                 item(key = "create") {
-                    CreateCollectionRow(
+                    OptionItem(
+                        label = stringResource(R.string.ui_add_to_collection_create),
+                        icon = Icons.Default.Add,
                         isFocused = focusIndex == filteredCollections.size,
                         onClick = onCreate
                     )
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun CreateCollectionRow(
-    isFocused: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val shape = RoundedCornerShape(Dimens.radiusControl)
-    val borderModifier = if (isFocused) {
-        Modifier.border(Dimens.borderMedium, LocalArgosyTheme.current.accentInk, shape)
-    } else Modifier
-
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .then(borderModifier)
-            .background(
-                if (isFocused) {
-                    LocalArgosyTheme.current.accent.copy(alpha = 0.15f)
-                        .compositeOver(MaterialTheme.colorScheme.surface)
-                } else MaterialTheme.colorScheme.surfaceVariant,
-                shape
-            )
-            .clickableNoFocus(onClick = onClick)
-            .padding(Dimens.spacingMd),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            Icons.Default.Add,
-            contentDescription = null,
-            tint = LocalArgosyTheme.current.accentInk,
-            modifier = Modifier.size(Dimens.iconMd)
-        )
-
-        Spacer(modifier = Modifier.width(Dimens.spacingMd))
-
-        Text(
-            text = stringResource(R.string.ui_add_to_collection_create),
-            style = MaterialTheme.typography.bodyLarge,
-            color = LocalArgosyTheme.current.accentInk
-        )
-    }
-}
-
-@Composable
-private fun CollectionCheckRow(
-    collection: CollectionItem,
-    isFocused: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val shape = RoundedCornerShape(Dimens.radiusControl)
-    val borderModifier = if (isFocused) {
-        Modifier.border(Dimens.borderMedium, LocalArgosyTheme.current.accentInk, shape)
-    } else Modifier
-
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = Dimens.borderMedium)
-            .then(borderModifier)
-            .background(
-                if (isFocused) {
-                    LocalArgosyTheme.current.accent.copy(alpha = 0.15f)
-                        .compositeOver(MaterialTheme.colorScheme.surface)
-                } else MaterialTheme.colorScheme.surface,
-                shape
-            )
-            .clickableNoFocus(onClick = onClick)
-            .padding(Dimens.spacingMd),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            Icons.Default.Folder,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(Dimens.iconMd)
-        )
-
-        Spacer(modifier = Modifier.width(Dimens.spacingMd))
-
-        Text(
-            text = collection.name,
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.weight(1f)
-        )
-
-        if (collection.isInCollection) {
-            Icon(
-                Icons.Default.Check,
-                contentDescription = stringResource(R.string.ui_add_to_collection_member),
-                tint = LocalArgosyTheme.current.accentInk,
-                modifier = Modifier.size(Dimens.iconMd)
-            )
         }
     }
 }

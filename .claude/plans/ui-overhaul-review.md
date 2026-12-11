@@ -78,8 +78,9 @@ ruling in the skill with the owner's words and the date.
 - [ ] A tap on a modal's buttons works in the app (Close and the primary button).
       Close checked 2026-12-11 on Nova (friend code modal over the quick panel). Primary
       not yet: the friend code modal's primary regenerates the code.
-- [ ] Add to Collection (Options on a game) draws the old modal: capitals title, outline
-      focus instead of fill, no Close button.
+- [x] Add to Collection (Options on a game) draws the old modal: capitals title, outline
+      focus instead of fill, no Close button. Rebuilt on the centred modal with menu rows,
+      title case and a Close button; seen on Nova 2026-12-11, Close answers a tap.
 - [ ] Delete Download in a game's Options deletes on one press with no confirmation, on
       Home (`HomeGameOptions.kt:135`) and in the Library (`LibraryViewModel.kt:1559`).
       Red is the only warning.
@@ -107,7 +108,8 @@ ruling in the skill with the owner's words and the date.
       the tab row, by ruling
 - [x] Collections: a focused cover in an open shelf shows the Box Art frame. Seen on Nova
       2026-12-11; the lift and glow were clipped and now are not (1bbae9fcd).
-- [ ] Saves: "Waiting to Upload" is an invented group name; owner to confirm or rename
+- [x] Saves: "Waiting to Upload" is an invented group name; owner to confirm or rename.
+      Owner 2026-12-11: "waiting to upload doesn't even make sense"; now "Not Uploaded".
 - [ ] Drawer opened within about seven seconds of a cold launch draws but takes no
       input (seen on Odin 3 and Nova). Cause not found. Also seen reversed on Odin 3
       2026-12-11: right after a relaunch the drawer took Select and ten Downs without

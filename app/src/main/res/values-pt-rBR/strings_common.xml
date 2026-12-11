@@ -315,10 +315,10 @@
 
     <string name="ui_custom_tile_menu_header">FICHA</string>
 
-    <string name="ui_add_to_collection_title">ADICIONAR À COLEÇÃO</string>
+    <string name="ui_add_to_collection_title">Adicionar à coleção</string>
+    <string name="ui_add_to_collection_close">Fechar</string>
     <string name="ui_add_to_collection_empty">Nenhuma coleção ainda</string>
     <string name="ui_add_to_collection_create">Criar nova coleção</string>
-    <string name="ui_add_to_collection_member">Na coleção</string>
 
     <string name="ui_steam_location_mark_installed">Marcar como instalado</string>
     <string name="ui_steam_location_managed_by">Gerenciado por %1$s</string>

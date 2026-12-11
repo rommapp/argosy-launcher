@@ -654,13 +654,13 @@
 
     <!-- Heading of the modal that puts a game into one of the user's collections. Rendered in
          caps in English. -->
-    <string name="ui_add_to_collection_title">ADD TO COLLECTION</string>
+    <string name="ui_add_to_collection_title">Add to Collection</string>
+    <string name="ui_add_to_collection_close">Close</string>
     <!-- Shown in that modal when the user has made no collections. -->
     <string name="ui_add_to_collection_empty">No collections yet</string>
     <!-- Row at the end of that list. Verb phrase. -->
     <string name="ui_add_to_collection_create">Create New Collection</string>
     <!-- Icon description on the tick beside a collection the game is already in. -->
-    <string name="ui_add_to_collection_member">In collection</string>
 
     <!-- Row of the prompt that links a Steam game to the launcher app that has it installed.
          Verb phrase: records the game as present without fetching anything. -->

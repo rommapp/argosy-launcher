@@ -1973,6 +1973,11 @@
     <string name="settings_platform_extension_title">Расширение файла</string>
     <string name="settings_platform_extension_default">По умолчанию</string>
     <string name="settings_platform_display_target_title">Целевой экран</string>
+    <string name="settings_platform_performance_profile_title">Профиль производительности</string>
+    <string name="settings_platform_performance_profile_inherit">По умолчанию (%1$s)</string>
+    <string name="settings_platform_performance_profile_none">Без изменений</string>
+    <string name="settings_platform_performance_profile_stock">Заводской</string>
+    <string name="settings_platform_performance_profile_unavailable">Недоступен на этом устройстве</string>
     <string name="settings_platform_display_target_default">По умолчанию</string>
     <string name="settings_platform_display_target_default_resolved">По умолчанию (%1$s)</string>
     <string name="settings_platform_display_target_presentation">Экран показа</string>

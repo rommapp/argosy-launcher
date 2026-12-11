@@ -58,6 +58,7 @@ import com.nendo.argosy.ui.screens.settings.components.EmulatorPickerPopup
 import com.nendo.argosy.ui.screens.settings.components.SavePathModal
 import com.nendo.argosy.ui.screens.settings.components.SectionPaneLayout
 import com.nendo.argosy.ui.screens.settings.components.StatRow
+import com.nendo.argosy.ui.screens.settings.PerformanceProfilesState
 import com.nendo.argosy.ui.screens.settings.components.VariantPickerModal
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.screens.settings.search.SearchableSetting
@@ -98,6 +99,12 @@ internal sealed class PlatformDetailItem(
         "emulator",
         R.string.settings_platform_display_target_title,
         { it.showDisplayTarget && !it.isAndroid }
+    )
+    data object PerformanceProfile : Row(
+        "performance_profile",
+        "emulator",
+        R.string.settings_platform_performance_profile_title,
+        { it.showPerformanceProfile && !it.isAndroid }
     )
     data object LegacyMode :
         Row("legacy_mode", "emulator", R.string.settings_platform_legacy_mode_title, { it.showLegacyMode && !it.isAndroid })
@@ -193,7 +200,7 @@ internal sealed class PlatformDetailItem(
         val ALL: List<PlatformDetailItem>
             get() = listOf(
                 Header("header_emulator", "emulator", R.string.settings_platform_section_emulator, { !it.isAndroid }),
-                Emulator, Core, Extension, DisplayTarget, LegacyMode, LaunchArgs, EmulatorOptions,
+                Emulator, Core, Extension, DisplayTarget, PerformanceProfile, LegacyMode, LaunchArgs, EmulatorOptions,
                 PeanutsBuildFolder, BuiltinVideo, BuiltinControls, BuiltinSaves, BuiltinCoreOptions,
                 Header("header_platform", "platform", R.string.settings_platform_section_platform),
                 InfoItem("info_platform_stats", "platform"),
@@ -213,6 +220,7 @@ internal data class PlatformDetailVisibility(
     val showCore: Boolean = false,
     val showExtension: Boolean = false,
     val showDisplayTarget: Boolean = false,
+    val showPerformanceProfile: Boolean = false,
     val showLegacyMode: Boolean = false,
     /** In-app libretro host. Does NOT include external RetroArch -- those are separate emulators. */
     val isBuiltin: Boolean = false,
@@ -326,7 +334,7 @@ internal fun platformDetailVisibilityOf(
         storageConfig?.syncEnabled ?: true,
         storageConfig?.folderMemcardCount ?: -1,
         state.server.connectionStatus
-    )
+    ).copy(showPerformanceProfile = state.performanceProfiles.available && state.performanceProfiles.tuningEnabled)
 }
 
 internal fun platformDetailMaxFocusIndex(state: SettingsUiState): Int {
@@ -380,12 +388,11 @@ fun PlatformDetailSection(
     }
 
     val storageConfig = uiState.storage.platformConfigs.find { it.platformId == config.platform.id }
-    val syncEnabled = storageConfig?.syncEnabled ?: true
-
-    val memcardCount = storageConfig?.folderMemcardCount ?: -1
-    val serverStatus = uiState.server.connectionStatus
-    val visibility = remember(config, detail, syncEnabled, memcardCount, serverStatus) {
-        PlatformDetailVisibility.from(config, detail, syncEnabled, memcardCount, serverStatus)
+    val profiles = uiState.performanceProfiles
+    val visibility = remember(
+        config, detail, storageConfig, uiState.server.connectionStatus, profiles.available, profiles.tuningEnabled
+    ) {
+        platformDetailVisibilityOf(uiState, config, detail)
     }
     val sourceLabelRes = remember(emulators.platforms, config.platform.id) {
         emulators.platforms.map { it.platform }.sourceLabelsWhereShared()[config.platform.id]
@@ -527,6 +534,20 @@ fun PlatformDetailSection(
                     onSelect = { viewModel.cycleDisplayTarget(config, it - config.displayTarget.ordinal) },
                     pickerRequestToken = pickerToken(item)
                 )
+                is PlatformDetailItem.PerformanceProfile -> {
+                    val profiles = uiState.performanceProfiles
+                    val choices = profiles.tierChoices
+                    val labels = choices.map { platformProfileLabel(it, profiles) }
+                    CyclePreference(
+                        title = stringResource(item.labelRes),
+                        value = platformProfileLabel(profiles.platformProfileIds[config.platform.slug], profiles),
+                        isFocused = isFocused(item),
+                        options = labels,
+                        selectedIndex = choices.indexOf(profiles.platformProfileIds[config.platform.slug]).coerceAtLeast(0),
+                        onSelect = { viewModel.selectPlatformPerformanceProfile(config.platform.slug, it) },
+                        pickerRequestToken = pickerToken(item)
+                    )
+                }
                 is PlatformDetailItem.LegacyMode -> SwitchPreference(
                     title = stringResource(item.labelRes),
                     subtitle = stringResource(R.string.settings_platform_legacy_mode_subtitle),
@@ -1061,6 +1082,18 @@ fun PlatformDetailSection(
             )
         }
     }
+}
+
+@Composable
+private fun platformProfileLabel(id: String?, profiles: PerformanceProfilesState): String = when (id) {
+    null -> stringResource(
+        R.string.settings_platform_performance_profile_inherit,
+        profiles.defaultProfileId?.let { platformProfileLabel(it, profiles) }
+            ?: stringResource(R.string.settings_platform_performance_profile_none)
+    )
+    com.nendo.argosy.data.model.PerformanceProfile.STOCK_ID ->
+        stringResource(R.string.settings_platform_performance_profile_stock)
+    else -> profiles.profile(id)?.name ?: stringResource(R.string.settings_platform_performance_profile_unavailable)
 }
 
 @Composable

@@ -173,7 +173,7 @@ fun PerformanceProfilesSection(uiState: SettingsUiState, viewModel: SettingsView
             PerformanceProfilesItem.DefaultProfile -> {
                 val noneLabel = stringResource(R.string.settings_perf_profiles_default_none)
                 val stockLabel = stringResource(R.string.settings_perf_profiles_default_stock)
-                val choices = remember(state.profiles) { state.defaultChoices }
+                val choices = remember(state.profiles) { state.tierChoices }
                 val choiceLabels = remember(choices, state.profiles, noneLabel, stockLabel) {
                     choices.map { defaultChoiceLabel(it, state, noneLabel, stockLabel) }
                 }

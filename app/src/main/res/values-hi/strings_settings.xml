@@ -1872,6 +1872,11 @@
     <string name="settings_platform_extension_title">फ़ाइल एक्सटेंशन</string>
     <string name="settings_platform_extension_default">डिफ़ॉल्ट</string>
     <string name="settings_platform_display_target_title">डिस्प्ले टार्गेट</string>
+    <string name="settings_platform_performance_profile_title">परफ़ॉर्मेंस प्रोफ़ाइल</string>
+    <string name="settings_platform_performance_profile_inherit">डिफ़ॉल्ट इस्तेमाल करें (%1$s)</string>
+    <string name="settings_platform_performance_profile_none">कोई बदलाव नहीं</string>
+    <string name="settings_platform_performance_profile_stock">स्टॉक</string>
+    <string name="settings_platform_performance_profile_unavailable">इस डिवाइस पर उपलब्ध नहीं</string>
     <string name="settings_platform_display_target_default">डिफ़ॉल्ट</string>
     <string name="settings_platform_display_target_default_resolved">डिफ़ॉल्ट (%1$s)</string>
     <string name="settings_platform_display_target_presentation">प्रस्तुति स्क्रीन</string>

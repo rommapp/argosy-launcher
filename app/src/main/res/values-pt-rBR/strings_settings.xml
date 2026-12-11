@@ -3352,6 +3352,11 @@
     <string name="settings_platform_extension_title">Extensão do arquivo</string>
     <string name="settings_platform_extension_default">Padrão</string>
     <string name="settings_platform_display_target_title">Destino da tela</string>
+    <string name="settings_platform_performance_profile_title">Perfil de desempenho</string>
+    <string name="settings_platform_performance_profile_inherit">Usa o padrão (%1$s)</string>
+    <string name="settings_platform_performance_profile_none">Sem alteração</string>
+    <string name="settings_platform_performance_profile_stock">Original</string>
+    <string name="settings_platform_performance_profile_unavailable">Indisponível neste aparelho</string>
     <string name="settings_platform_display_target_default">Padrão</string>
     <string name="settings_platform_display_target_default_resolved">Padrão (%1$s)</string>
     <string name="settings_platform_display_target_presentation">Tela de apresentação</string>

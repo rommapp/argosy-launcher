@@ -1750,6 +1750,11 @@
     <string name="settings_platform_extension_title">副檔名</string>
     <string name="settings_platform_extension_default">預設</string>
     <string name="settings_platform_display_target_title">顯示目標</string>
+    <string name="settings_platform_performance_profile_title">效能設定檔</string>
+    <string name="settings_platform_performance_profile_inherit">使用預設（%1$s）</string>
+    <string name="settings_platform_performance_profile_none">不變更</string>
+    <string name="settings_platform_performance_profile_stock">原廠</string>
+    <string name="settings_platform_performance_profile_unavailable">此裝置無法使用</string>
     <string name="settings_platform_display_target_default">預設</string>
     <string name="settings_platform_display_target_default_resolved">預設（%1$s）</string>
     <string name="settings_platform_display_target_presentation">展示螢幕</string>

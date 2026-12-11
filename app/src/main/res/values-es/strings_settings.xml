@@ -1934,6 +1934,11 @@
     <string name="settings_platform_extension_title">Extensión de archivo</string>
     <string name="settings_platform_extension_default">Predeterminada</string>
     <string name="settings_platform_display_target_title">Pantalla de destino</string>
+    <string name="settings_platform_performance_profile_title">Perfil de rendimiento</string>
+    <string name="settings_platform_performance_profile_inherit">Usar el predeterminado (%1$s)</string>
+    <string name="settings_platform_performance_profile_none">Sin cambios</string>
+    <string name="settings_platform_performance_profile_stock">De fábrica</string>
+    <string name="settings_platform_performance_profile_unavailable">No disponible en este dispositivo</string>
     <string name="settings_platform_display_target_default">Predeterminada</string>
     <string name="settings_platform_display_target_default_resolved">Predeterminada (%1$s)</string>
     <string name="settings_platform_display_target_presentation">Pantalla de presentación</string>

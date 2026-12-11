@@ -30,6 +30,11 @@ class PerformanceProfileRepository internal constructor(
             rows.firstOrNull { it.tier == tier.token && it.scopeKey == scopeKey }?.profileId
         }
 
+    fun observeTier(tier: ProfileTier): Flow<Map<String, String>> =
+        dao.observeAssignments().map { rows ->
+            rows.filter { it.tier == tier.token }.associate { it.scopeKey to it.profileId }
+        }
+
     suspend fun getProfile(id: String): PerformanceProfile? = dao.getProfile(id)?.toModel()
 
     suspend fun saveProfile(profile: PerformanceProfile) {

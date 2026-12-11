@@ -606,6 +606,7 @@ data class PerformanceProfilesState(
     val tuningEnabled: Boolean = false,
     val profiles: List<PerformanceProfileRow> = emptyList(),
     val defaultProfileId: String? = null,
+    val platformProfileIds: Map<String, String> = emptyMap(),
     val optionsFor: String? = null,
     val optionsFocusIndex: Int = 0,
     val renameFor: String? = null,
@@ -617,10 +618,10 @@ data class PerformanceProfilesState(
     val usableProfiles: List<PerformanceProfileRow> get() = profiles.filter { it.usable }
 
     /**
-     * Picker choices for the Default tier in display order: null for none, the built-in Stock id,
-     * then every profile usable on this device.
+     * Picker choices for an assignment tier in display order: null for no assignment at that tier,
+     * the built-in Stock id, then every profile usable on this device.
      */
-    val defaultChoices: List<String?>
+    val tierChoices: List<String?>
         get() = listOf(null, com.nendo.argosy.data.model.PerformanceProfile.STOCK_ID) + usableProfiles.map { it.id }
 
     fun profile(id: String?): PerformanceProfileRow? = profiles.firstOrNull { it.id == id }

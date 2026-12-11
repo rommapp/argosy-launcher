@@ -1825,6 +1825,11 @@
     <string name="settings_platform_extension_title">文件扩展名</string>
     <string name="settings_platform_extension_default">默认</string>
     <string name="settings_platform_display_target_title">目标显示屏</string>
+    <string name="settings_platform_performance_profile_title">性能配置</string>
+    <string name="settings_platform_performance_profile_inherit">使用默认（%1$s）</string>
+    <string name="settings_platform_performance_profile_none">无更改</string>
+    <string name="settings_platform_performance_profile_stock">原厂</string>
+    <string name="settings_platform_performance_profile_unavailable">此设备不可用</string>
     <string name="settings_platform_display_target_default">默认</string>
     <string name="settings_platform_display_target_default_resolved">默认（%1$s）</string>
     <string name="settings_platform_display_target_presentation">展示屏幕</string>

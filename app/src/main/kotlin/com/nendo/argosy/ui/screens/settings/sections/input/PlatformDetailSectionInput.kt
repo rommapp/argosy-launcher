@@ -134,6 +134,10 @@ internal class PlatformDetailSectionInput(
                 viewModel.cycleDisplayTarget(config, direction)
                 InputResult.HANDLED
             }
+            PlatformDetailItem.PerformanceProfile -> {
+                viewModel.cyclePlatformPerformanceProfile(config.platform.slug, direction)
+                InputResult.HANDLED
+            }
             else -> InputResult.UNHANDLED
         }
     }

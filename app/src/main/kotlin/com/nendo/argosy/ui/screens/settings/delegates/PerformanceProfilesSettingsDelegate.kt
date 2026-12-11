@@ -64,6 +64,11 @@ class PerformanceProfilesSettingsDelegate @Inject constructor(
                 repository.observeAssignment(ProfileTier.DEFAULT, PerformanceProfileRepository.DEFAULT_SCOPE_KEY)
                     .collect { id -> _state.update { it.copy(defaultProfileId = id) } }
             }
+            launch {
+                repository.observeTier(ProfileTier.PLATFORM)
+                    .flowOn(Dispatchers.IO)
+                    .collect { ids -> _state.update { it.copy(platformProfileIds = ids) } }
+            }
         }
     }
 
@@ -74,18 +79,29 @@ class PerformanceProfilesSettingsDelegate @Inject constructor(
 
     fun cycleDefault(scope: CoroutineScope, direction: Int) {
         val state = _state.value
-        val choices = state.defaultChoices
+        val choices = state.tierChoices
         val current = choices.indexOf(state.defaultProfileId).coerceAtLeast(0)
         selectDefault(scope, (current + direction).mod(choices.size))
     }
 
     fun selectDefault(scope: CoroutineScope, index: Int) {
-        val id = _state.value.defaultChoices.getOrElse(index) { return }
+        val id = _state.value.tierChoices.getOrElse(index) { return }
         _state.update { it.copy(defaultProfileId = id) }
         scope.launch {
             withContext(Dispatchers.IO) {
                 repository.assign(ProfileTier.DEFAULT, PerformanceProfileRepository.DEFAULT_SCOPE_KEY, id)
             }
+        }
+    }
+
+    fun selectPlatformProfile(scope: CoroutineScope, platformSlug: String, index: Int) {
+        val id = _state.value.tierChoices.getOrElse(index) { return }
+        _state.update { state ->
+            val ids = if (id == null) state.platformProfileIds - platformSlug else state.platformProfileIds + (platformSlug to id)
+            state.copy(platformProfileIds = ids)
+        }
+        scope.launch {
+            withContext(Dispatchers.IO) { repository.assign(ProfileTier.PLATFORM, platformSlug, id) }
         }
     }
 

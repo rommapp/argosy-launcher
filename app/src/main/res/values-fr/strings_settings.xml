@@ -1924,6 +1924,11 @@
     <string name="settings_platform_extension_title">Extension de fichier</string>
     <string name="settings_platform_extension_default">Par défaut</string>
     <string name="settings_platform_display_target_title">Écran cible</string>
+    <string name="settings_platform_performance_profile_title">Profil de performances</string>
+    <string name="settings_platform_performance_profile_inherit">Utilise le défaut (%1$s)</string>
+    <string name="settings_platform_performance_profile_none">Aucun changement</string>
+    <string name="settings_platform_performance_profile_stock">D\'origine</string>
+    <string name="settings_platform_performance_profile_unavailable">Inutilisable sur cet appareil</string>
     <string name="settings_platform_display_target_default">Par défaut</string>
     <string name="settings_platform_display_target_default_resolved">Par défaut (%1$s)</string>
     <string name="settings_platform_display_target_presentation">Écran de présentation</string>

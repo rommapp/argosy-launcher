@@ -3597,6 +3597,11 @@
     <string name="settings_platform_extension_default">Default</string>
     <!-- Row title. Noun phrase: which screen the emulator opens on. -->
     <string name="settings_platform_display_target_title">Display Target</string>
+    <string name="settings_platform_performance_profile_title">Performance Profile</string>
+    <string name="settings_platform_performance_profile_inherit">Uses default (%1$s)</string>
+    <string name="settings_platform_performance_profile_none">No change</string>
+    <string name="settings_platform_performance_profile_stock">Stock</string>
+    <string name="settings_platform_performance_profile_unavailable">Not usable on this device</string>
     <!-- Value of that row: send the game wherever games normally go. -->
     <string name="settings_platform_display_target_default">Default</string>
     <!-- Value of that row when the platform follows the global Games setting. %1$s is the screen

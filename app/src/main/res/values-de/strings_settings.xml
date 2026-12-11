@@ -1882,6 +1882,11 @@
     <string name="settings_platform_extension_title">Dateiendung</string>
     <string name="settings_platform_extension_default">Standard</string>
     <string name="settings_platform_display_target_title">Zielbildschirm</string>
+    <string name="settings_platform_performance_profile_title">Leistungsprofil</string>
+    <string name="settings_platform_performance_profile_inherit">Standard verwenden (%1$s)</string>
+    <string name="settings_platform_performance_profile_none">Keine Änderung</string>
+    <string name="settings_platform_performance_profile_stock">Werkseinstellung</string>
+    <string name="settings_platform_performance_profile_unavailable">Auf diesem Gerät nicht nutzbar</string>
     <string name="settings_platform_display_target_default">Standard</string>
     <string name="settings_platform_display_target_default_resolved">Standard (%1$s)</string>
     <string name="settings_platform_display_target_presentation">Anzeigebildschirm</string>

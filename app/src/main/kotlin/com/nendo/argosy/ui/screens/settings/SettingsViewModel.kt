@@ -1797,6 +1797,14 @@ class SettingsViewModel @Inject constructor(
         performanceProfilesDelegate.cycleDefault(viewModelScope, direction)
     fun selectPerformanceDefault(index: Int) =
         performanceProfilesDelegate.selectDefault(viewModelScope, index)
+    fun selectPlatformPerformanceProfile(platformSlug: String, index: Int) =
+        performanceProfilesDelegate.selectPlatformProfile(viewModelScope, platformSlug, index)
+    fun cyclePlatformPerformanceProfile(platformSlug: String, direction: Int) {
+        val state = performanceProfilesDelegate.state.value
+        val choices = state.tierChoices
+        val current = choices.indexOf(state.platformProfileIds[platformSlug]).coerceAtLeast(0)
+        selectPlatformPerformanceProfile(platformSlug, (current + direction).mod(choices.size))
+    }
     fun openPerformanceProfileOptions(profileId: String) = performanceProfilesDelegate.openOptions(profileId)
     fun closePerformanceProfileOptions() = performanceProfilesDelegate.closeOptions()
     fun movePerformanceProfileOptionsFocus(delta: Int) = performanceProfilesDelegate.moveOptionsFocus(delta)

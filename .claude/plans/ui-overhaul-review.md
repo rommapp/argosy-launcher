@@ -94,8 +94,8 @@ ruling in the skill with the owner's words and the date.
       2026-12-11 on Nova: NES (SMB3, slot 1) and SNES (Super Mario World, slot 2) launched
       side by side, no crash log. The in-game "Return to Argosy?" modal answers a tap on
       Return in both.
-- [ ] Quick panel header: the title fits; signal bars and clock are dropped to make
-      room. Owner has not said whether the clock should stay.
+- [x] Quick panel header: the title fits; signal bars and clock are dropped to make
+      room. Owner 2026-12-11: fine without a clock, the panel is temporary.
 - [ ] Play Time calendar: played days at full colour. The shading by time played is
       gone; owner has not said whether to bring it back.
 - [ ] L3 Most Played: row time equals the pane's Total; weekly bars at board height

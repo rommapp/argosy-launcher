@@ -195,7 +195,9 @@ Overlays.
   overlay stack and nothing changed for it over a modal.
 - The quick panel header picks the widest status cluster that fits beside the title,
   dropping the network icon, then the battery percentage, then the battery, and draws no
-  cluster when the clock alone does not fit. Not seen on a device.
+  cluster when the clock alone does not fit. Seen on Nova and Odin 3 2026-12-11 with no
+  clock. DECIDED: no clock is owed in the quick panel header. The owner's words: "I think
+  it's fine without since the quick menu is intended to be temporary".
 - A video drawn in a `SurfaceView` behind an overlay is missing from the glass sample.
 - The grid editor's picker on the presentation screen is the first Takeover tier overlay.
   It is not checked on a device.

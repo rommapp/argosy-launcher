@@ -376,6 +376,8 @@ class QuickPanelOverlay @Inject constructor(
             ALauncherTheme(viewModel = theme) {
                 CompositionLocalProvider(
                     LocalInputDispatcher provides dispatcher,
+                    com.nendo.argosy.ui.input.LocalHintTapDispatch provides
+                        remember(dispatcher) { com.nendo.argosy.ui.input.hintTapDispatch(dispatcher) },
                     LocalModalPresence provides dispatcher,
                     com.nendo.argosy.ui.components.LocalFullWindowLayer provides fullWindowLayer,
                     LocalABIconsSwapped provides swaps.ab,

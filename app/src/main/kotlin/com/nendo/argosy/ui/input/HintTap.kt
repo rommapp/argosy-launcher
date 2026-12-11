@@ -1,7 +1,6 @@
 package com.nendo.argosy.ui.input
 
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import com.nendo.argosy.ui.components.InputButton
 
 /**
@@ -23,13 +22,15 @@ fun InputButton.toGamepadEvent(): GamepadEvent? = when (this) {
 }
 
 /**
- * A tap handler that sends the tapped button's event to the active input handler, so a tap does
- * what the press does.
+ * A tap handler that sends the tapped button's event through [dispatcher] to the active input
+ * handler, so a tap does what the press does.
  */
-@Composable
-fun rememberHintTapDispatch(): (InputButton) -> Unit {
-    val dispatcher = LocalInputDispatcher.current
-    return remember(dispatcher) {
-        { button -> button.toGamepadEvent()?.let { dispatcher.dispatch(GamepadInput(it)) } }
-    }
+fun hintTapDispatch(dispatcher: InputDispatcher): (InputButton) -> Unit = { button ->
+    button.toGamepadEvent()?.let { dispatcher.dispatch(GamepadInput(it)) }
 }
+
+/**
+ * The tap handler of the window's input dispatcher, or null in a window that has none, where a
+ * modal's buttons take a tap only through the handler its caller passes.
+ */
+val LocalHintTapDispatch = staticCompositionLocalOf<((InputButton) -> Unit)?> { null }

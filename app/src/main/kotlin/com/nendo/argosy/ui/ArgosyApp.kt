@@ -1099,6 +1099,8 @@ fun ArgosyApp(
     }
     CompositionLocalProvider(
         LocalInputDispatcher provides inputDispatcher,
+        com.nendo.argosy.ui.input.LocalHintTapDispatch provides
+            remember(inputDispatcher) { com.nendo.argosy.ui.input.hintTapDispatch(inputDispatcher) },
         com.nendo.argosy.ui.input.LocalModalPresence provides inputDispatcher,
         LocalGamepadInputHandler provides viewModel.gamepadInputHandler,
         LocalABIconsSwapped provides uiState.abIconsSwapped,

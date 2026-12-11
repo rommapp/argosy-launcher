@@ -72,6 +72,7 @@ import com.nendo.argosy.ui.common.savechannel.saveHistoryNodeLines
 import com.nendo.argosy.ui.components.FocusedScroll
 import com.nendo.argosy.ui.components.GameTitle
 import com.nendo.argosy.ui.components.InputButton
+import androidx.compose.ui.draw.clipToBounds
 import com.nendo.argosy.ui.components.Modal
 import com.nendo.argosy.ui.primitives.Overlay
 import com.nendo.argosy.ui.primitives.OverlayTier
@@ -965,8 +966,10 @@ private fun SaveDetailPane(
             if (platform != null) RowFact(platform)
             GameTitle(title = title, titleStyle = type.sectionTitle, titleColor = theme.textPrimary, maxLines = 2)
         }
-        entries.forEachIndexed { index, entry ->
-            PaneNode(index = index, count = entries.size, entry = entry, focused = row is GameSaveRow && focusedEntry == index)
+        Column {
+            entries.forEachIndexed { index, entry ->
+                PaneNode(index = index, count = entries.size, entry = entry, focused = row is GameSaveRow && focusedEntry == index)
+            }
         }
         if (row is InProgressRow) RowLine(row.statusLabel)
     }
@@ -981,8 +984,8 @@ private fun PaneNode(index: Int, count: Int, entry: PaneEntry, focused: Boolean)
         modifier = Modifier
             .fillMaxWidth()
             .argosyFocusIndicators(focused = focused, indicators = FocusIndicators.ListRow, shape = shape)
-            .clip(shape)
-            .padding(horizontal = Dimens.spacingXs),
+            .clipToBounds()
+            .padding(horizontal = Dimens.spacingXs, vertical = Dimens.spacingXs),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
     ) {

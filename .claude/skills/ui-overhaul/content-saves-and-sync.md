@@ -44,6 +44,13 @@ Library".
   one-line verdict, lists what needs the player first, and shows each game as one row. The
   devices are one group in the header. The focused game's detail sits in a pane beside the
   list at 16:9. At 4:3 it opens in a modal (section 10). The canvas has both sizes.
+- DECIDED (owner on Nova and Odin 3, 2026-12-11: "it should be A", "for 16:9 devices, A
+  should move focus to the pane", "drawer, dawg", "modals are for simple, small lists in
+  most cases. more rich content goes in a drawer or full screen takeover"): A on a game row
+  moves focus into its save detail, Up and Down step through the saves, and A there opens
+  Game Details. At 16:9 the detail is the pane, and Left or B returns to the list. At 4:3
+  it is an end-edge drawer, never a modal and never a full-screen takeover, and B closes it.
+  The timeline segments connect from node to node through the focused highlight.
 - PROPOSED: Device ids, app and server versions, raw platform slugs and raw save names do
   not appear on that screen.
 - PROPOSED: Many devices. A player may have six or more. A device group shows this device

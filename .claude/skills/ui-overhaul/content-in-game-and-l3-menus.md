@@ -29,6 +29,9 @@ The L3 menu is kept. The PROPOSED entries here are a conformity pass over it.
 - DECIDED (2026-12-11): The focused game's pane draws no Details or Download buttons,
   though `L3MostPlayedWide` shows them. The owner's words: "We have press A and Hold A as
   globals for play and details".
+- DECIDED (2026-12-11): L3 game rows take the soft resting fill, as the board draws. The
+  tab row has no status pill; the L3 menu is temporary, as the quick panel is (owner
+  agreed to both).
 
 - DECIDED: The L3 menu is a full-screen takeover. It covers about 82 percent of the
   screen today, which is past the drawer share in section 10.

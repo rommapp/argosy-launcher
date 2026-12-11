@@ -34,6 +34,7 @@ import com.nendo.argosy.ui.screens.home.GameDownloadIndicator
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
+import androidx.compose.foundation.background
 import com.nendo.argosy.ui.util.clickableNoFocus
 
 @Composable
@@ -52,14 +53,22 @@ fun QuickMenuGameRow(
 ) {
     val theme = LocalArgosyTheme.current
     val type = LocalArgosyType.current
+    val shape = RoundedCornerShape(Dimens.radiusControl)
     Row(
         modifier = modifier
             .fillMaxWidth()
             .height(Dimens.menuRowHeightLg)
+            .then(
+                if (isFocused) {
+                    Modifier
+                } else {
+                    Modifier.background(theme.textPrimary.copy(alpha = ComponentDefaults.RowFrame.restFillAlpha), shape)
+                }
+            )
             .argosyFocusIndicators(
                 focused = isFocused,
                 indicators = FocusIndicators.ListRow,
-                shape = RoundedCornerShape(Dimens.radiusControl)
+                shape = shape
             )
             .clickableNoFocus(onClick = onClick, onLongClick = onLongClick)
             .padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingXs),

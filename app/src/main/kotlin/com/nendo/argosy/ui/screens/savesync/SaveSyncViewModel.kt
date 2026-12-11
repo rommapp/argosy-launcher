@@ -27,6 +27,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
@@ -70,6 +71,40 @@ class SaveSyncViewModel @Inject constructor(
     private val _attentionAction = MutableStateFlow(AttentionAction.SKIP)
     private val _registeredDevices = MutableStateFlow<List<RomMDevice>>(emptyList())
     private val _otherDevicesExpanded = MutableStateFlow(false)
+
+    private val _detailFocus = MutableStateFlow<Int?>(null)
+
+    /**
+     * The focused save inside the focused game's detail, or null while focus is on the list. The
+     * detail is the pane beside the list, or a modal while the screen is too narrow for the pane.
+     */
+    val detailFocus: StateFlow<Int?> = _detailFocus.asStateFlow()
+
+    @Volatile private var paneVisible = true
+
+    fun setPaneVisible(visible: Boolean) {
+        paneVisible = visible
+    }
+
+    fun closeDetail() {
+        _detailFocus.value = null
+    }
+
+    private fun openDetail(): Boolean {
+        val row = uiState.value.focusedRow as? GameSaveRow ?: return false
+        if (row.slots.isEmpty() && paneVisible) return false
+        _detailFocus.value = 0
+        return true
+    }
+
+    private fun moveDetailFocus(delta: Int): Boolean {
+        val current = _detailFocus.value ?: return false
+        val count = (uiState.value.focusedRow as? GameSaveRow)?.slots?.size ?: 0
+        val next = (current + delta).coerceIn(0, (count - 1).coerceAtLeast(0))
+        if (next == current) return false
+        _detailFocus.value = next
+        return true
+    }
     private var emptyFallbackJob: Job? = null
 
     init {
@@ -298,12 +333,22 @@ class SaveSyncViewModel @Inject constructor(
         onNavigateToGame: (Long) -> Unit
     ): InputHandler = object : InputHandler {
         override fun onUp(): InputResult {
+            if (_detailFocus.value != null) {
+                return if (moveDetailFocus(-1)) InputResult.HANDLED else InputResult.handled(SoundType.BOUNDARY)
+            }
             return if (moveFocus(-1)) InputResult.HANDLED else InputResult.handled(SoundType.BOUNDARY)
         }
         override fun onDown(): InputResult {
+            if (_detailFocus.value != null) {
+                return if (moveDetailFocus(1)) InputResult.HANDLED else InputResult.handled(SoundType.BOUNDARY)
+            }
             return if (moveFocus(1)) InputResult.HANDLED else InputResult.handled(SoundType.BOUNDARY)
         }
         override fun onLeft(): InputResult {
+            if (_detailFocus.value != null) {
+                if (paneVisible) closeDetail()
+                return InputResult.HANDLED
+            }
             if (uiState.value.focusedRow is AttentionRow) {
                 val prev = previousAttentionAction(uiState.value.attentionAction)
                 if (prev != null) _attentionAction.value = prev
@@ -312,21 +357,28 @@ class SaveSyncViewModel @Inject constructor(
             return InputResult.UNHANDLED
         }
         override fun onRight(): InputResult {
+            if (_detailFocus.value != null) return InputResult.HANDLED
             if (uiState.value.focusedRow is AttentionRow) {
                 val next = nextAttentionAction(uiState.value.attentionAction)
                 if (next != null) _attentionAction.value = next
                 return InputResult.HANDLED
             }
+            if (paneVisible && openDetail()) return InputResult.HANDLED
             return InputResult.UNHANDLED
         }
         override fun onBack(): InputResult {
-            onBack()
+            if (_detailFocus.value != null) closeDetail() else onBack()
             return InputResult.HANDLED
         }
         override fun onConfirm(): InputResult {
-            when (val row = uiState.value.focusedRow) {
+            val row = uiState.value.focusedRow
+            if (_detailFocus.value == null && row is GameSaveRow && openDetail()) return InputResult.HANDLED
+            when (row) {
                 is AttentionRow -> resolveAttention(row.conflictId, uiState.value.attentionAction.toResolution())
-                is GameSaveRow -> onNavigateToGame(row.gameId)
+                is GameSaveRow -> {
+                    closeDetail()
+                    onNavigateToGame(row.gameId)
+                }
                 OtherDevicesRow -> toggleOtherDevices()
                 ScanRow -> forceSaveCheck()
                 is InProgressRow, null -> Unit
@@ -334,6 +386,7 @@ class SaveSyncViewModel @Inject constructor(
             return InputResult.HANDLED
         }
         override fun onSecondaryAction(): InputResult {
+            if (_detailFocus.value != null) return InputResult.HANDLED
             forceSaveCheck()
             return InputResult.HANDLED
         }
@@ -355,8 +408,14 @@ class SaveSyncViewModel @Inject constructor(
     }
 
     fun tapGameRow(row: GameSaveRow, onNavigateToGame: (Long) -> Unit) {
-        if (uiState.value.focusedRow?.key == row.key) onNavigateToGame(row.gameId)
-        else _focusedRowKey.value = row.key
+        when {
+            uiState.value.focusedRow?.key != row.key -> {
+                closeDetail()
+                _focusedRowKey.value = row.key
+            }
+            _detailFocus.value == null && openDetail() -> Unit
+            else -> onNavigateToGame(row.gameId)
+        }
     }
 
     fun setAttentionAction(action: AttentionAction) {

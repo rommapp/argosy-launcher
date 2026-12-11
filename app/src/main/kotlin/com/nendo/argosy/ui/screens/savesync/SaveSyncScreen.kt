@@ -73,6 +73,7 @@ import com.nendo.argosy.ui.components.FocusedScroll
 import com.nendo.argosy.ui.components.GameTitle
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.Modal
+import com.nendo.argosy.ui.components.pageCardFill
 import com.nendo.argosy.ui.components.animateScrollToItemCentered
 import com.nendo.argosy.ui.components.withNavBarClearance
 import com.nendo.argosy.ui.input.InputHandler
@@ -115,6 +116,7 @@ private const val LIST_WEIGHT = 0.6f
 private const val PANE_WEIGHT = 0.4f
 private val PANE_MIN_WIDTH = DimensionTokens.Layout.saveOverviewPaneMinWidth.dp
 private val COVER_WIDTH = DimensionTokens.Layout.saveOverviewCoverWidth.dp
+private val SAVE_DETAIL_MODAL_WIDTH = Dimens.modalWidthLg
 
 @Composable
 fun SaveSyncScreen(
@@ -142,6 +144,7 @@ fun SaveSyncScreen(
     val uiState by viewModel.uiState.collectAsState()
     val focusedKey = uiState.focusedRow?.key
     val forceCheck by viewModel.forceCheckStatus.collectAsState()
+    val detailFocus by viewModel.detailFocus.collectAsState()
     val listState = rememberLazyListState()
     val reduced = reducedMotion()
     val focusedListIndex = uiState.focusedListIndex
@@ -187,6 +190,7 @@ fun SaveSyncScreen(
             CenteredState { EmptyState(isConnected = uiState.deviceCard.isConnected) }
         } else BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
             val showsPane = maxWidth >= PANE_MIN_WIDTH
+            LaunchedEffect(showsPane) { viewModel.setPaneVisible(showsPane) }
             Row(
                 modifier = Modifier.fillMaxSize(),
                 horizontalArrangement = Arrangement.spacedBy(Dimens.spacingLg)
@@ -264,8 +268,18 @@ fun SaveSyncScreen(
                     SaveDetailPane(
                         row = uiState.focusedRow,
                         attentionAction = uiState.attentionAction,
+                        focusedEntry = detailFocus,
                         modifier = Modifier.weight(PANE_WEIGHT)
                     )
+                } else if (detailFocus != null) {
+                    Modal(onDismiss = viewModel::closeDetail, baseWidth = SAVE_DETAIL_MODAL_WIDTH) {
+                        SaveDetailPane(
+                            row = uiState.focusedRow,
+                            attentionAction = uiState.attentionAction,
+                            focusedEntry = detailFocus,
+                            framed = false
+                        )
+                    }
                 }
             }
         }
@@ -907,7 +921,13 @@ private fun conflictEntries(row: AttentionRow, action: AttentionAction): List<Pa
 }
 
 @Composable
-private fun SaveDetailPane(row: SaveSyncRow?, attentionAction: AttentionAction, modifier: Modifier = Modifier) {
+private fun SaveDetailPane(
+    row: SaveSyncRow?,
+    attentionAction: AttentionAction,
+    focusedEntry: Int?,
+    modifier: Modifier = Modifier,
+    framed: Boolean = true
+) {
     val theme = LocalArgosyTheme.current
     val type = LocalArgosyType.current
     val heading = when (row) {
@@ -929,25 +949,32 @@ private fun SaveDetailPane(row: SaveSyncRow?, attentionAction: AttentionAction, 
     }
     Column(
         modifier = modifier
-            .background(theme.surfaceRaised, RoundedCornerShape(Dimens.radiusContainer))
-            .padding(Dimens.spacingLg),
+            .then(if (framed) Modifier.background(pageCardFill(), RoundedCornerShape(Dimens.radiusContainer)) else Modifier)
+            .padding(if (framed) Dimens.spacingLg else 0.dp),
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)) {
             if (platform != null) RowFact(platform)
             GameTitle(title = title, titleStyle = type.sectionTitle, titleColor = theme.textPrimary, maxLines = 2)
         }
-        entries.forEachIndexed { index, entry -> PaneNode(index = index, count = entries.size, entry = entry) }
+        entries.forEachIndexed { index, entry ->
+            PaneNode(index = index, count = entries.size, entry = entry, focused = row is GameSaveRow && focusedEntry == index)
+        }
         if (row is InProgressRow) RowLine(row.statusLabel)
     }
 }
 
 @Composable
-private fun PaneNode(index: Int, count: Int, entry: PaneEntry) {
+private fun PaneNode(index: Int, count: Int, entry: PaneEntry, focused: Boolean) {
     val theme = LocalArgosyTheme.current
     val type = LocalArgosyType.current
+    val shape = RoundedCornerShape(Dimens.radiusControl)
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .argosyFocusIndicators(focused = focused, indicators = FocusIndicators.ListRow, shape = shape)
+            .clip(shape)
+            .padding(horizontal = Dimens.spacingXs),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
     ) {

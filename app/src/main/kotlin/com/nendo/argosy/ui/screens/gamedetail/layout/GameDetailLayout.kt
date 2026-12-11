@@ -117,7 +117,8 @@ internal fun GameDetailLayout(
                             val index = layout.overviewStops.indexOf(stop)
                             if (index >= 0) viewModel.tapDetailStop(DetailSection.OVERVIEW, index, onNavigateToGame)
                         },
-                        onDescriptionPositioned = onDescriptionPositioned
+                        onDescriptionPositioned = onDescriptionPositioned,
+                        onButtonsStacked = viewModel::setOverviewButtonsStacked
                     )
                     DetailSection.SCREENSHOTS -> ScreenshotsSection(
                         game = game,

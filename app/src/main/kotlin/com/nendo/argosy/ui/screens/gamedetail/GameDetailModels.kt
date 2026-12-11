@@ -392,6 +392,7 @@ data class GameDetailUiState(
     val requestedFocus: DetailFocus = DetailFocus(),
     val achievementFilter: AchievementFilter = AchievementFilter.ALL,
     val isNarrowLayout: Boolean = false,
+    val overviewButtonsStacked: Boolean = false,
     val showMoreOptions: Boolean = false,
     val documents: List<GameDocument> = emptyList(),
     val launchDisplayNumbers: List<Int> = emptyList(),
@@ -580,6 +581,7 @@ data class GameDetailUiState(
             return DetailLayout(
                 sections = sections,
                 overviewStops = overviewStops,
+                overviewButtonsStacked = overviewButtonsStacked,
                 screenshotCount = shown?.screenshots?.size ?: 0,
                 screenshotColumns = if (isNarrowLayout) tokens.screenshotColumnsNarrow else tokens.screenshotColumns,
                 achievementRowCount = achievementRows.size,

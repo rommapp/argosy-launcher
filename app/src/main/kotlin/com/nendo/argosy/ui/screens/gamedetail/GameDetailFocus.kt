@@ -50,6 +50,7 @@ val ACHIEVEMENT_FILTER_STOPS: Int = AchievementFilter.entries.size
 data class DetailLayout(
     val sections: List<DetailSection> = listOf(DetailSection.OVERVIEW),
     val overviewStops: List<OverviewStop> = listOf(OverviewStop.PLAY, OverviewStop.FAVORITE, OverviewStop.OPTIONS),
+    val overviewButtonsStacked: Boolean = false,
     val screenshotCount: Int = 0,
     val screenshotColumns: Int = 1,
     val achievementRowCount: Int = 0,
@@ -106,7 +107,7 @@ fun DetailFocus.moved(dx: Int, dy: Int, layout: DetailLayout): DetailFocus? {
     return when (focus.zone) {
         DetailZone.RAIL -> focus.movedOnRail(dx, dy, layout)
         DetailZone.SECTION -> when (focus.section) {
-            DetailSection.OVERVIEW -> focus.movedInOverview(dx, dy, layout.overviewStops)
+            DetailSection.OVERVIEW -> focus.movedInOverview(dx, dy, layout.overviewStops, layout.overviewButtonsStacked)
             DetailSection.SCREENSHOTS -> focus.movedInGrid(dx, dy, layout.screenshotCount, layout.screenshotColumns)
             DetailSection.ACHIEVEMENTS -> focus.movedInAchievements(dx, dy, layout)
             DetailSection.DOCUMENTS -> focus.movedInList(dx, dy, layout.documentCount)
@@ -151,10 +152,21 @@ private fun DetailFocus.movedOnRail(dx: Int, dy: Int, layout: DetailLayout): Det
     return copy(zone = DetailZone.SECTION, index = layout.entryIndex(section))
 }
 
-private fun DetailFocus.movedInOverview(dx: Int, dy: Int, stops: List<OverviewStop>): DetailFocus? {
+internal fun OverviewStop.lineIn(buttonsStacked: Boolean): Int = when {
+    buttonsStacked && (this == OverviewStop.FAVORITE || this == OverviewStop.OPTIONS) -> row * 2 + 1
+    else -> row * 2
+}
+
+private fun DetailFocus.movedInOverview(
+    dx: Int,
+    dy: Int,
+    stops: List<OverviewStop>,
+    buttonsStacked: Boolean
+): DetailFocus? {
     val current = stops.getOrNull(index) ?: return null
+    val line = current.lineIn(buttonsStacked)
     if (dx != 0) {
-        val row = stops.filter { it.row == current.row }
+        val row = stops.filter { it.lineIn(buttonsStacked) == line }
         val at = row.indexOf(current) + dx
         return when {
             at < 0 -> copy(zone = DetailZone.RAIL)
@@ -162,9 +174,9 @@ private fun DetailFocus.movedInOverview(dx: Int, dy: Int, stops: List<OverviewSt
             else -> copy(index = stops.indexOf(row[at]))
         }
     }
-    val rows = stops.map { it.row }.distinct().sorted()
-    val targetRow = rows.getOrNull(rows.indexOf(current.row) + dy) ?: return null
-    return copy(index = stops.indexOfFirst { it.row == targetRow })
+    val lines = stops.map { it.lineIn(buttonsStacked) }.distinct().sorted()
+    val targetLine = lines.getOrNull(lines.indexOf(line) + dy) ?: return null
+    return copy(index = stops.indexOfFirst { it.lineIn(buttonsStacked) == targetLine })
 }
 
 private fun DetailFocus.after(move: StopMove): DetailFocus? = when (move) {

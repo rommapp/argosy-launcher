@@ -32,9 +32,13 @@ import androidx.compose.material.icons.filled.Whatshot
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
@@ -101,6 +105,7 @@ internal fun OverviewSection(
     scrollState: ScrollState,
     onStop: (OverviewStop) -> Unit,
     onDescriptionPositioned: (top: Int, height: Int) -> Unit,
+    onButtonsStacked: (Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val tokens = ComponentDefaults.GameDetail
@@ -131,7 +136,7 @@ internal fun OverviewSection(
                 overflow = TextOverflow.Ellipsis
             )
             OverviewStates(game = game, uiState = uiState, focusedStop = focusedStop, onStop = onStop)
-            OverviewButtons(uiState = uiState, game = game, focusedStop = focusedStop, downloadProgress = downloadProgress, onStop = onStop)
+            OverviewButtons(uiState, game, focusedStop, downloadProgress, onStop, onButtonsStacked)
         } else {
             Row(horizontalArrangement = Arrangement.spacedBy(tokens.coverGapDp.dp)) {
                 DetailCover(
@@ -142,7 +147,7 @@ internal fun OverviewSection(
                     OverviewTitle(game = game)
                     OverviewFacts(game = game, uiState = uiState)
                     OverviewStates(game = game, uiState = uiState, focusedStop = focusedStop, onStop = onStop)
-                    OverviewButtons(uiState = uiState, game = game, focusedStop = focusedStop, downloadProgress = downloadProgress, onStop = onStop)
+                    OverviewButtons(uiState, game, focusedStop, downloadProgress, onStop, onButtonsStacked)
                 }
             }
         }
@@ -311,13 +316,14 @@ private fun OverviewButtons(
     game: GameDetailUi,
     focusedStop: OverviewStop?,
     downloadProgress: State<Float>,
-    onStop: (OverviewStop) -> Unit
+    onStop: (OverviewStop) -> Unit,
+    onStacked: (Boolean) -> Unit
 ) {
     val tokens = ComponentDefaults.GameDetail
-    Row(
-        modifier = Modifier.padding(top = tokens.buttonRowTopDp.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(tokens.buttonGapDp.dp)
+    MainActionOverRest(
+        gap = tokens.buttonGapDp.dp,
+        onStackedChange = onStacked,
+        modifier = Modifier.padding(top = tokens.buttonRowTopDp.dp)
     ) {
         PlayButton(
             uiState = uiState,
@@ -346,6 +352,51 @@ private fun OverviewButtons(
         )
     }
     PlayProgress(status = uiState.downloadStatus, downloadProgress = downloadProgress)
+}
+
+@Composable
+private fun MainActionOverRest(
+    gap: Dp,
+    onStackedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit
+) {
+    val stackedState = remember { mutableStateOf(false) }
+    LaunchedEffect(stackedState.value) { onStackedChange(stackedState.value) }
+    Layout(content = content, modifier = modifier) { measurables, constraints ->
+        val gapPx = gap.roundToPx()
+        val natural = measurables.map { it.maxIntrinsicWidth(constraints.maxHeight) }
+        val rowWidth = natural.sum() + gapPx * (natural.size - 1).coerceAtLeast(0)
+        val stacked = measurables.size > 2 && rowWidth > constraints.maxWidth
+        stackedState.value = stacked
+        if (!stacked) {
+            val placeables = measurables.map { it.measure(constraints.copy(minWidth = 0, minHeight = 0)) }
+            val height = placeables.maxOfOrNull { it.height } ?: 0
+            layout(rowWidth.coerceAtMost(constraints.maxWidth), height) {
+                var x = 0
+                placeables.forEach { placeable ->
+                    placeable.placeRelative(x, (height - placeable.height) / 2)
+                    x += placeable.width + gapPx
+                }
+            }
+        } else {
+            val restCount = measurables.size - 1
+            val widestRest = natural.drop(1).max()
+            val width = maxOf(natural.first(), widestRest * restCount + gapPx * (restCount - 1))
+                .coerceAtMost(constraints.maxWidth)
+            val restWidth = (width - gapPx * (restCount - 1)) / restCount
+            val main = measurables.first().measure(Constraints.fixedWidth(width))
+            val rest = measurables.drop(1).map { it.measure(Constraints.fixedWidth(restWidth)) }
+            val restHeight = rest.maxOf { it.height }
+            layout(width, main.height + gapPx + restHeight) {
+                main.placeRelative(0, 0)
+                val top = main.height + gapPx
+                rest.forEachIndexed { index, placeable ->
+                    placeable.placeRelative(index * (restWidth + gapPx), top + (restHeight - placeable.height) / 2)
+                }
+            }
+        }
+    }
 }
 
 @Composable

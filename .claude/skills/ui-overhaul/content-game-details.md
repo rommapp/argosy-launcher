@@ -55,6 +55,12 @@ the Options panel, the sections, achievements, and Documents with RomM notes.
   options". The row is left-aligned under the state lines. The general rule that a button
   row is right-aligned with the positive action rightmost is unchanged for other details
   and for modals. Whether it should follow is not ruled.
+- DECIDED (owner on Nova, 2026-12-11: "maybe we need to stack Play/Download over the other
+  2 buttons", "doesn't have to fill the WHOLE row, but at least be a matched width", "we
+  need up/down to be smart with the flexible layout"): when the three buttons do not fit
+  one row, Play stacks over Favorite and Options. The two lines share one width, the
+  wider of Play or the pair, and the pair splits it evenly. Up and Down move between the
+  lines, and Left and Right stay within a line. Rejected: truncating a label ("Op...").
 - DECIDED: The owner accepted the rest of the Game Details proposal. That covers the
   draft as drawn in version 3 and these proposed entries: the state lines on Overview,
   the play block and the running game's last frame at the right, the grouped Options

@@ -2353,6 +2353,10 @@ class GameDetailViewModel @Inject constructor(
         _uiState.update { if (it.isNarrowLayout == narrow) it else it.copy(isNarrowLayout = narrow) }
     }
 
+    fun setOverviewButtonsStacked(stacked: Boolean) {
+        _uiState.update { if (it.overviewButtonsStacked == stacked) it else it.copy(overviewButtonsStacked = stacked) }
+    }
+
     /**
      * Moves focus one d-pad press. False when the press moved nothing.
      */

@@ -38,6 +38,20 @@ class GameDetailFocusTest {
     }
 
     @Test
+    fun `stacked buttons put Favorite and Options on a line under Play`() {
+        val stacked = rich.copy(overviewButtonsStacked = true)
+        val play = DetailFocus().within(stacked)
+        val favorite = play.moved(0, 1, stacked)
+        val options = favorite?.moved(1, 0, stacked)
+
+        assertNull(play.moved(1, 0, stacked))
+        assertEquals(OverviewStop.FAVORITE, favorite?.let(stacked::overviewStop))
+        assertEquals(OverviewStop.OPTIONS, options?.let(stacked::overviewStop))
+        assertEquals(OverviewStop.PLAY, options?.moved(0, -1, stacked)?.let(stacked::overviewStop))
+        assertEquals(OverviewStop.DESCRIPTION, options?.moved(0, 1, stacked)?.let(stacked::overviewStop))
+    }
+
+    @Test
     fun `right walks the button row and stops at Options`() {
         val favorite = DetailFocus().moved(1, 0, rich)
         val options = favorite?.moved(1, 0, rich)

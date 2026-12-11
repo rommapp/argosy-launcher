@@ -897,7 +897,7 @@
     <string name="ui_quick_menu_most_played_eyebrow">सबसे ज़्यादा खेले गए, #%1$d</string>    <string name="ui_quick_menu_preview_total">कुल</string>
     <string name="ui_quick_menu_preview_sessions">सेशन</string>
     <string name="ui_quick_menu_preview_last_played">आखिरी बार खेला</string>
-    <string name="ui_quick_menu_preview_busiest_week">सबसे व्यस्त हफ़्ता %1$s, %2$s</string>
+    <string name="ui_quick_menu_preview_busiest_week">सबसे व्यस्त हफ़्ता · %1$s · %2$s</string>
     <string name="ui_quick_menu_preview_installed">इंस्टॉल है</string>
     <string name="ui_quick_menu_preview_not_downloaded">डाउनलोड नहीं हुआ</string>
     <string name="ui_quick_menu_preview_rating">%1$d%%</string>

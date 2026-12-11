@@ -100,7 +100,11 @@ ruling in the skill with the owner's words and the date.
       percent (owner 2026-12-11). Seen on Nova.
 - [ ] Settings opened from the drawer reopens the last section (Paired Accounts, reached
       from the drawer's Account row) while the rail marks Theme as current.
-- [ ] L3 Most Played: row time equals the pane's Total; weekly bars at board height
+- [x] L3 Most Played: row time equals the pane's Total; weekly bars at board height.
+      Seen on Nova 2026-12-11. Fixed then: empty weeks draw a stub, the busiest-week line
+      reads "Busiest week · Nov 7 · 52m". No pane buttons (owner ruling).
+- [ ] L3 lists: rows have no resting fill where `L3MostPlayedWide` draws one; no status
+      pill at the end of the tab row where the board draws clock and battery
 - [ ] Collections: a focused cover in an open shelf shows the Box Art frame
 - [ ] Saves: "Waiting to Upload" is an invented group name; owner to confirm or rename
 - [ ] Drawer opened within about seven seconds of a cold launch draws but takes no

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -207,6 +208,7 @@ fun PlayStrip(weeks: List<Long>, busiestWeek: Int?, modifier: Modifier = Modifie
             Box(
                 modifier = Modifier
                     .weight(1f)
+                    .heightIn(min = QuickMenuTokens.playStripStubDp.dp)
                     .fillMaxHeight((minutes.toFloat() / peak).coerceIn(0f, 1f))
                     .clip(RoundedCornerShape(topStart = Dimens.radiusSmall, topEnd = Dimens.radiusSmall))
                     .background(color)

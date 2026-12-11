@@ -48,11 +48,11 @@ import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.util.clickableNoFocus
+import com.nendo.argosy.util.formatMonthDay
 import com.nendo.argosy.util.formatPlayTime
 import com.nendo.argosy.util.formatRelativeTime
 import java.time.Instant
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
+import java.time.ZoneId
 
 private val QuickMenuTokens = ComponentDefaults.QuickMenu
 private val RandomTokens = ComponentDefaults.QuickMenuRandom
@@ -247,7 +247,7 @@ private fun SectionBody(preview: QuickMenuPreview, large: Boolean) {
                     Text(
                         text = stringResource(
                             R.string.ui_quick_menu_preview_busiest_week,
-                            busiestStart.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)),
+                            formatMonthDay(busiestStart.atStartOfDay(ZoneId.systemDefault()).toInstant()),
                             formatPlayTime(context, stats.weeklyMinutes[busiestIndex].toInt())
                         ),
                         style = LocalArgosyType.current.fact,

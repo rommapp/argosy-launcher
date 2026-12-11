@@ -1259,6 +1259,7 @@ object ComponentDefaults {
         const val previewCoverWidthRatio = 0.26f
         const val playStripHeightDp = 110
         const val playStripRestAlpha = 0.45f
+        const val playStripStubDp = 3
         const val chipTintAlpha = 0.22f
         const val historyTileAlpha = 0.5f
         const val gridColumnsDualScreen = 5

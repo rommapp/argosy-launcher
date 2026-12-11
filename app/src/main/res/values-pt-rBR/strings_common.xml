@@ -961,7 +961,7 @@
     <string name="ui_quick_menu_most_played_eyebrow">Mais jogados, nº %1$d</string>    <string name="ui_quick_menu_preview_total">Total</string>
     <string name="ui_quick_menu_preview_sessions">Sessões</string>
     <string name="ui_quick_menu_preview_last_played">Última vez jogado</string>
-    <string name="ui_quick_menu_preview_busiest_week">Semana mais ativa %1$s, %2$s</string>
+    <string name="ui_quick_menu_preview_busiest_week">Semana mais ativa · %1$s · %2$s</string>
     <string name="ui_quick_menu_preview_installed">Instalado</string>
     <string name="ui_quick_menu_preview_not_downloaded">Não baixado</string>
     <string name="ui_quick_menu_preview_rating">%1$d%%</string>

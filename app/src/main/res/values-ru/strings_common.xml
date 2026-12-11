@@ -923,7 +923,7 @@
     <string name="ui_quick_menu_most_played_eyebrow">Самые популярные, № %1$d</string>    <string name="ui_quick_menu_preview_total">Всего</string>
     <string name="ui_quick_menu_preview_sessions">Сеансы</string>
     <string name="ui_quick_menu_preview_last_played">Последняя игра</string>
-    <string name="ui_quick_menu_preview_busiest_week">Самая активная неделя %1$s, %2$s</string>
+    <string name="ui_quick_menu_preview_busiest_week">Самая активная неделя · %1$s · %2$s</string>
     <string name="ui_quick_menu_preview_installed">Установлена</string>
     <string name="ui_quick_menu_preview_not_downloaded">Не загружена</string>
     <string name="ui_quick_menu_preview_rating">%1$d%%</string>

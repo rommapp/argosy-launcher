@@ -2067,7 +2067,7 @@
     <!-- Label under when the focused most-played game was last played. -->
     <string name="ui_quick_menu_preview_last_played">Last played</string>
     <!-- Caption under the weekly play strip. %1$s is the week's first day, %2$s the time played that week. -->
-    <string name="ui_quick_menu_preview_busiest_week">Busiest week %1$s, %2$s</string>
+    <string name="ui_quick_menu_preview_busiest_week">Busiest week · %1$s · %2$s</string>
     <!-- Chip on the focused game when it is on the device. Adjective. -->
     <string name="ui_quick_menu_preview_installed">Installed</string>
     <!-- Chip on the focused game when it is not on the device yet. -->

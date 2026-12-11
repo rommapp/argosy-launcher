@@ -876,7 +876,7 @@
     <string name="ui_quick_menu_most_played_eyebrow">最常玩，第 %1$d 名</string>    <string name="ui_quick_menu_preview_total">總計</string>
     <string name="ui_quick_menu_preview_sessions">次數</string>
     <string name="ui_quick_menu_preview_last_played">上次遊玩</string>
-    <string name="ui_quick_menu_preview_busiest_week">最活躍的一週 %1$s，%2$s</string>
+    <string name="ui_quick_menu_preview_busiest_week">最活躍的一週 · %1$s · %2$s</string>
     <string name="ui_quick_menu_preview_installed">已安裝</string>
     <string name="ui_quick_menu_preview_not_downloaded">未下載</string>
     <string name="ui_quick_menu_preview_rating">%1$d%%</string>

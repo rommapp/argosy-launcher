@@ -85,6 +85,12 @@ class SaveSyncViewModel @Inject constructor(
 
     private val _detailFocus = MutableStateFlow<Int?>(null)
     private val _playthroughIndex = MutableStateFlow(0)
+    private val _playthroughPickerRequest = MutableStateFlow(0)
+
+    private fun choiceOffset(): Int =
+        if ((uiState.value.focusedRow as? GameSaveRow)?.let(::hasPlaythroughChoice) == true) 1 else 0
+
+    private fun playthroughFocused(): Boolean = _detailFocus.value == 0 && choiceOffset() == 1
 
     @Volatile private var paneVisible = true
 
@@ -105,8 +111,8 @@ class SaveSyncViewModel @Inject constructor(
 
     private fun moveDetailFocus(delta: Int): Boolean {
         val current = _detailFocus.value ?: return false
-        val count = saveDetail.value.history.size
-        val next = (current + delta).coerceIn(0, (count - 1).coerceAtLeast(0))
+        val count = choiceOffset() + saveDetail.value.history.size.coerceAtLeast(1)
+        val next = (current + delta).coerceIn(0, count - 1)
         if (next == current) return false
         _detailFocus.value = next
         return true
@@ -117,7 +123,7 @@ class SaveSyncViewModel @Inject constructor(
         val next = index.coerceIn(0, (row.slots.size - 1).coerceAtLeast(0))
         if (next == _playthroughIndex.value) return
         _playthroughIndex.value = next
-        if (_detailFocus.value != null) _detailFocus.value = 0
+        if (_detailFocus.value != null && !playthroughFocused()) _detailFocus.value = choiceOffset()
     }
 
     private fun stepPlaythrough(direction: Int): InputResult {
@@ -370,16 +376,20 @@ class SaveSyncViewModel @Inject constructor(
         uiState,
         _playthroughIndex,
         focusedGameSaves.onStart { emit(null) },
-        _detailFocus
-    ) { state, playthroughIndex, gameSaves, focus ->
+        _detailFocus,
+        _playthroughPickerRequest
+    ) { state, playthroughIndex, gameSaves, focus, pickerRequest ->
         val row = state.focusedRow as? GameSaveRow ?: return@combine SaveDetailUi()
         val slot = row.slots.getOrNull(playthroughIndex)
         val entries = gameSaves?.takeIf { it.first == row.gameId }?.second.orEmpty()
+        val offset = if (hasPlaythroughChoice(row)) 1 else 0
         SaveDetailUi(
             gameId = row.gameId,
             playthroughIndex = playthroughIndex,
             history = slot?.let { playthroughHistory(entries, it) }.orEmpty(),
-            focusedEntry = focus
+            playthroughFocused = offset == 1 && focus == 0,
+            focusedEntry = focus?.minus(offset)?.takeIf { it >= 0 },
+            pickerRequest = pickerRequest
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(stopTimeoutMillis = 5_000), SaveDetailUi())
 
@@ -411,6 +421,7 @@ class SaveSyncViewModel @Inject constructor(
             return if (moveFocus(1)) InputResult.HANDLED else InputResult.handled(SoundType.BOUNDARY)
         }
         override fun onLeft(): InputResult {
+            if (playthroughFocused()) return stepPlaythrough(-1)
             if (_detailFocus.value != null) {
                 if (paneVisible) closeDetail()
                 return InputResult.HANDLED
@@ -423,6 +434,7 @@ class SaveSyncViewModel @Inject constructor(
             return InputResult.UNHANDLED
         }
         override fun onRight(): InputResult {
+            if (playthroughFocused()) return stepPlaythrough(1)
             if (_detailFocus.value != null) return InputResult.HANDLED
             if (uiState.value.focusedRow is AttentionRow) {
                 val next = nextAttentionAction(uiState.value.attentionAction)
@@ -439,6 +451,10 @@ class SaveSyncViewModel @Inject constructor(
         override fun onConfirm(): InputResult {
             val row = uiState.value.focusedRow
             if (_detailFocus.value == null && row is GameSaveRow && openDetail()) return InputResult.HANDLED
+            if (playthroughFocused()) {
+                _playthroughPickerRequest.update { it + 1 }
+                return InputResult.HANDLED
+            }
             when (row) {
                 is AttentionRow -> resolveAttention(row.conflictId, uiState.value.attentionAction.toResolution())
                 is GameSaveRow -> {
@@ -456,15 +472,18 @@ class SaveSyncViewModel @Inject constructor(
             forceSaveCheck()
             return InputResult.HANDLED
         }
-        override fun onPrevSection(): InputResult = playthroughStep(onShoulder = true, direction = -1)
-        override fun onNextSection(): InputResult = playthroughStep(onShoulder = true, direction = 1)
-        override fun onPrevTrigger(): InputResult = playthroughStep(onShoulder = false, direction = -1)
-        override fun onNextTrigger(): InputResult = playthroughStep(onShoulder = false, direction = 1)
+        override fun onPrevSection(): InputResult = shoulderStep(-1)
+        override fun onNextSection(): InputResult = shoulderStep(1)
 
-        private fun playthroughStep(onShoulder: Boolean, direction: Int): InputResult = when {
-            onShoulder == quickNavigation.enabled.value -> InputResult.UNHANDLED
-            _detailFocus.value == null && !paneVisible -> InputResult.UNHANDLED
-            else -> stepPlaythrough(direction)
+        private fun shoulderStep(direction: Int): InputResult {
+            val drawerOpen = !paneVisible && _detailFocus.value != null
+            return when {
+                !paneVisible && !drawerOpen -> InputResult.UNHANDLED
+                quickNavigation.enabled.value && !drawerOpen -> InputResult.UNHANDLED
+                (uiState.value.focusedRow as? GameSaveRow)?.let(::hasPlaythroughChoice) != true ->
+                    if (drawerOpen) InputResult.handled(SoundType.BOUNDARY) else InputResult.UNHANDLED
+                else -> stepPlaythrough(direction)
+            }
         }
     }
 

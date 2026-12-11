@@ -117,10 +117,9 @@ import com.nendo.argosy.ui.util.scrollEdgeFade
 import com.nendo.argosy.util.formatRelativeTimeVerbose
 import com.nendo.argosy.util.formatSaveTimestamp
 import com.nendo.argosy.util.formatSaveSize
-import com.nendo.argosy.ui.primitives.ChoiceChip
+import com.nendo.argosy.ui.components.SegmentedPreference
+import com.nendo.argosy.ui.primitives.EnumHost
 import com.nendo.argosy.domain.model.UnifiedSaveEntry
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
 import java.time.Instant
 
 private const val THIS_DEVICE_KEY = "this"
@@ -285,7 +284,7 @@ fun SaveSyncScreen(
                         onSelectPlaythrough = viewModel::selectPlaythrough,
                         modifier = Modifier.weight(PANE_WEIGHT)
                     )
-                } else if (saveDetail.focusedEntry != null) {
+                } else if (saveDetail.isFocused) {
                     Overlay(
                         onDismiss = viewModel::closeDetail,
                         tier = OverlayTier.Drawer,
@@ -907,22 +906,6 @@ private fun historyEntry(entry: UnifiedSaveEntry, current: Boolean): PaneEntry =
     status = if (entry.source == UnifiedSaveEntry.Source.LOCAL) PaneStatus.LOCAL_ONLY else PaneStatus.SYNCED
 )
 
-@Composable
-private fun PlaythroughTabs(slots: List<SaveSlotEntry>, selected: Int, onSelect: (Int) -> Unit) {
-    Row(
-        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
-    ) {
-        slots.forEachIndexed { index, slot ->
-            ChoiceChip(
-                label = playthroughName(slot.channelName, slot.channelDisplay),
-                selected = index == selected,
-                focused = false,
-                onClick = { onSelect(index) }
-            )
-        }
-    }
-}
 
 @Composable
 private fun paneEntry(
@@ -1024,8 +1007,17 @@ private fun SaveDetailPane(
             if (platform != null) RowFact(platform)
             GameTitle(title = title, titleStyle = type.sectionTitle, titleColor = theme.textPrimary, maxLines = 2)
         }
-        if (row is GameSaveRow && row.slots.size > 1) {
-            PlaythroughTabs(slots = row.slots, selected = detail.playthroughIndex, onSelect = onSelectPlaythrough)
+        if (row is GameSaveRow && hasPlaythroughChoice(row)) {
+            SegmentedPreference(
+                title = stringResource(R.string.savesync_detail_playthrough),
+                options = row.slots.map { playthroughName(it.channelName, it.channelDisplay) },
+                selectedIndex = detail.playthroughIndex,
+                isFocused = detail.playthroughFocused,
+                onSelect = onSelectPlaythrough,
+                alwaysStacked = true,
+                pickerRequestToken = detail.pickerRequest,
+                host = EnumHost.Narrow
+            )
         }
         val historyState = rememberLazyListState()
         LaunchedEffect(row?.key, detail.playthroughIndex) { historyState.scrollToItem(0) }

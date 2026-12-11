@@ -54,8 +54,13 @@ Library".
 - DECIDED (owner on Nova, 2026-12-11: "It's supposed to focus on a single save channel and
   let them tab through them", "instead of 10 lines of "synced", we should use the icon"):
   the detail shows one playthrough's own save history, never every playthrough chained
-  on one rail. Tabs above the timeline name the playthroughs, and the section buttons switch
-  them. Each save's sync state is its status icon at the row's end, not a word.
+  on one rail. Each save's sync state is its status icon at the row's end, not a word.
+- DECIDED (owner on Nova, 2026-12-11: "you're using tabs instead of the enum which smartly
+  changes to a modal select when it wont fit", "I'd prefer if either LB/RB changes it or
+  does the expected quick nav when that is enabled"): the playthrough choice is the enum
+  row, the first focus stop in the detail. Left and Right step it, and A opens the list
+  when the names are too long for the pill. LB and RB step it too whenever Quick
+  Navigation is off or cannot act, which includes the 4:3 drawer. Rejected: tabs.
 - PROPOSED: Device ids, app and server versions, raw platform slugs and raw save names do
   not appear on that screen.
 - PROPOSED: Many devices. A player may have six or more. A device group shows this device

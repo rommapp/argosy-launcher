@@ -273,14 +273,22 @@ data class SaveSlotEntry(
 
 /**
  * The focused game's detail: which of its playthroughs is shown, that playthrough's saves newest
- * first, and the focused save, null while focus is on the list.
+ * first, and where focus sits inside it. [playthroughFocused] is the playthrough choice, and
+ * [focusedEntry] a save; both are off while focus is on the list. [pickerRequest] rises each time
+ * Confirm lands on the playthrough choice.
  */
 data class SaveDetailUi(
     val gameId: Long? = null,
     val playthroughIndex: Int = 0,
     val history: List<UnifiedSaveEntry> = emptyList(),
-    val focusedEntry: Int? = null
-)
+    val playthroughFocused: Boolean = false,
+    val focusedEntry: Int? = null,
+    val pickerRequest: Int = 0
+) {
+    val isFocused: Boolean get() = playthroughFocused || focusedEntry != null
+}
+
+internal fun hasPlaythroughChoice(row: GameSaveRow): Boolean = row.slots.size > 1
 
 internal fun playthroughHistory(entries: List<UnifiedSaveEntry>, slot: SaveSlotEntry): List<UnifiedSaveEntry> {
     val key = SaveSlotClassifier.slotKeyOf(

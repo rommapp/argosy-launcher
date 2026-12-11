@@ -234,13 +234,25 @@ private fun EnumPreferenceRow(
                 onClick = { picker.value = true },
                 below = footer
             ) {
-                labelBlock(Modifier.weight(1f))
-                RowValue(
-                    text = valueText,
-                    focused = isFocused,
-                    chosen = true,
-                    onOpen = { picker.value = true }
-                )
+                if (host == EnumHost.Narrow) {
+                    labelBlock(Modifier)
+                    Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
+                        RowValue(
+                            text = valueText,
+                            focused = isFocused,
+                            chosen = true,
+                            onOpen = { picker.value = true }
+                        )
+                    }
+                } else {
+                    labelBlock(Modifier.weight(1f))
+                    RowValue(
+                        text = valueText,
+                        focused = isFocused,
+                        chosen = true,
+                        onOpen = { picker.value = true }
+                    )
+                }
             }
             if (picker.value && onPickerVisibilityChange != null) {
                 DisposableEffect(Unit) {

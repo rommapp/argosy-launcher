@@ -328,4 +328,5 @@
          participle of "keep", lowercase. -->
     <string name="savesync_pane_fact_kept">kept</string>
     <string name="savesync_pane_fact_this_device_only">only on this device</string>
+    <string name="savesync_detail_playthrough">Playthrough</string>
 </resources>

@@ -81,9 +81,9 @@ ruling in the skill with the owner's words and the date.
 - [x] Add to Collection (Options on a game) draws the old modal: capitals title, outline
       focus instead of fill, no Close button. Rebuilt on the centred modal with menu rows,
       title case and a Close button; seen on Nova 2026-12-11, Close answers a tap.
-- [ ] Delete Download in a game's Options deletes on one press with no confirmation, on
+- [x] Delete Download in a game's Options deletes on one press with no confirmation, on
       Home (`HomeGameOptions.kt:135`) and in the Library (`LibraryViewModel.kt:1559`).
-      Red is the only warning.
+      Red is the only warning. Owner 2026-12-11: it warns with a prompt, which is fine.
 - [ ] A tap on a modal's buttons inside a game. `LibretroActivity` now provides
       `LocalHintTapDispatch` through `gamepadInputBridge` (9efbc8c68). Checked on Nova:
       "Return to Argosy?" Return tap, Cheats Version tap. Not yet seen: the state

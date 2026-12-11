@@ -853,12 +853,8 @@ Built from `LibrarySyncWide`, `LibrarySyncRunning`, `LibrarySyncNarrow` and
 - At wide widths the pane's Sync Now button carries the Confirm glyph and takes touch.
   Focus stays on the row, and Confirm on the row runs it. The proposed move of focus into
   the pane is not built.
-- Below the pane width, Confirm or a tap on the focused row opens the detail as a modal
-  with Close and Sync Now. Before this pass Confirm synced the platform at every width.
 - The modal's title is the platform's name with no icon. The pane draws the icon.
 - The header keeps its back arrow, which the boards do not draw. It is the touch way back.
-- The title reads "Library" in English, the same as the Library screen. The eight
-  translated titles still say Library Sync.
 - A finished row draws its check and the word Done while the sync runs. The state table
   gives the icon and the board gives the word.
 - The animated status icons are not built anywhere. Rows and the header draw a still

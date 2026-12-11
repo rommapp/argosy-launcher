@@ -72,6 +72,12 @@ Library".
 
 ## Library sync screen
 
+- DECIDED (owner, 2026-12-11: "Library _Sync_, no?"): the screen's title is "Library
+  Sync". The boards' "Library" is not used; it is the Library screen's title.
+- DECIDED (owner on Nova, 2026-12-11: "the modal is nice. this feels great"): below the
+  pane width, Confirm or a tap on a platform row opens the platform's detail as a modal
+  with Close and Sync Now. Confirm does not sync from the row there.
+
 - PROPOSED: The library sync screen follows the same shape as the save overview. It opens
   with a verdict and one "Sync everything" button. Each platform is one row with its name
   and game count, and a row says more only when something changed. The per-row Sync button

@@ -5,7 +5,7 @@
 -->
 <resources>
     <!-- Screen title. Noun phrase. -->
-    <string name="syncmonitor_title">Library</string>
+    <string name="syncmonitor_title">Library Sync</string>
     <!-- Drawer entry for the screen. Noun phrase, same subject as the title. -->
     <string name="syncmonitor_drawer_title">Library Sync</string>
 

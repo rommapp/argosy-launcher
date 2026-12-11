@@ -1,7 +1,5 @@
 package com.nendo.argosy.ui.screens.collections
 
-import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Arrangement
@@ -34,6 +32,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -83,9 +82,7 @@ import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.LocalBoxArtStyle
-import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
-import com.nendo.argosy.ui.theme.motionDuration
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.util.clickableNoFocus
 import com.nendo.argosy.ui.util.scrollEdgeFade
@@ -406,7 +403,9 @@ private fun CollectionShelves(
     val listState = rememberLazyListState()
     val reduced = reducedMotion()
     LaunchedEffect(openIndex, shelves.size) {
-        if (openIndex >= 0) listState.animateScrollToItemCentered(openIndex, reduced)
+        if (openIndex < 0) return@LaunchedEffect
+        withFrameNanos { }
+        listState.animateScrollToItemCentered(openIndex, reduced)
     }
     LazyColumn(
         state = listState,
@@ -418,11 +417,7 @@ private fun CollectionShelves(
     ) {
         itemsIndexed(shelves, key = { _, shelf -> shelf.key }) { index, shelf ->
             val open = index == openIndex
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .animateContentSize(tween(motionDuration(Motion.durationFast)))
-            ) {
+            Box(modifier = Modifier.fillMaxWidth()) {
                 if (open) {
                     OpenShelf(
                         shelf = shelf,

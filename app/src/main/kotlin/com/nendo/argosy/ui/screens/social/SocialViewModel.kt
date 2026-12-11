@@ -11,6 +11,7 @@ import com.nendo.argosy.core.notification.NotificationText
 import com.nendo.argosy.data.emulator.LaunchResult
 import com.nendo.argosy.data.netplay.NetplayPreflightChecker
 import com.nendo.argosy.data.netplay.NetplayPreflightResult
+import com.nendo.argosy.data.preferences.QuickNavigationSource
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.data.social.CommunityFollow
@@ -187,7 +188,8 @@ class SocialViewModel @Inject constructor(
     private val netplayJoinService: com.nendo.argosy.data.netplay.NetplayJoinService,
     private val launchGameUseCase: LaunchGameUseCase,
     private val gameStartRouter: com.nendo.argosy.ui.screens.common.GameStartRouter,
-    val notificationManager: NotificationManager
+    val notificationManager: NotificationManager,
+    private val quickNavigation: QuickNavigationSource
 ) : ViewModel() {
 
     private val _launchEvents = MutableSharedFlow<SocialLaunchEvent>(extraBufferCapacity = 4)
@@ -1153,13 +1155,21 @@ class SocialViewModel @Inject constructor(
             return InputResult.HANDLED
         }
 
-        override fun onPrevSection(): InputResult = tabStep(-1)
+        private val quickNavigationOn: Boolean get() = quickNavigation.enabled.value
 
-        override fun onNextSection(): InputResult = tabStep(1)
+        override fun onPrevSection(): InputResult = shoulderOrTrigger(onShoulder = true, direction = -1)
 
-        override fun onPrevTrigger(): InputResult = if (anyModalShowing()) InputResult.HANDLED else InputResult.UNHANDLED
+        override fun onNextSection(): InputResult = shoulderOrTrigger(onShoulder = true, direction = 1)
 
-        override fun onNextTrigger(): InputResult = if (anyModalShowing()) InputResult.HANDLED else InputResult.UNHANDLED
+        override fun onPrevTrigger(): InputResult = shoulderOrTrigger(onShoulder = false, direction = -1)
+
+        override fun onNextTrigger(): InputResult = shoulderOrTrigger(onShoulder = false, direction = 1)
+
+        private fun shoulderOrTrigger(onShoulder: Boolean, direction: Int): InputResult = when {
+            anyModalShowing() -> InputResult.HANDLED
+            onShoulder != quickNavigationOn -> tabStep(direction)
+            else -> InputResult.UNHANDLED
+        }
 
         private fun tabStep(direction: Int): InputResult {
             if (!anyModalShowing()) switchTab(direction)

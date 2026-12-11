@@ -7,6 +7,7 @@ import com.nendo.argosy.R
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.data.model.CollectionCover
 import com.nendo.argosy.data.preferences.GameConfirmAction
+import com.nendo.argosy.data.preferences.QuickNavigationSource
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.remote.romm.RomMRepository
 import com.nendo.argosy.data.repository.CollectionRepository
@@ -212,7 +213,8 @@ class CollectionsViewModel @Inject constructor(
     private val downloadFileStatusRepository: DownloadFileStatusRepository,
     private val gameActions: GameActionsDelegate,
     private val preferencesRepository: UserPreferencesRepository,
-    showcaseSource: PresentationShowcaseSource
+    showcaseSource: PresentationShowcaseSource,
+    private val quickNavigation: QuickNavigationSource
 ) : ViewModel() {
 
     private val presentation = PresentationFocus("collections.list", this, showcaseSource, viewModelScope)
@@ -628,20 +630,32 @@ class CollectionsViewModel @Inject constructor(
             return InputResult.HANDLED
         }
 
-        override fun onPrevSection(): InputResult = shoulder(-1)
+        private val quickNavigationOn: Boolean get() = quickNavigation.enabled.value
 
-        override fun onNextSection(): InputResult = shoulder(1)
+        private fun bumper(delta: Int): InputResult = when {
+            !quickNavigationOn -> shoulder(delta)
+            uiState.value.showOptionsModal -> InputResult.HANDLED
+            else -> InputResult.UNHANDLED
+        }
 
-        private fun trigger(delta: Int): InputResult {
+        override fun onPrevSection(): InputResult = bumper(-1)
+
+        override fun onNextSection(): InputResult = bumper(1)
+
+        private fun listJump(delta: Int): InputResult {
             val state = uiState.value
             if (state.hasDialogOpen) return InputResult.UNHANDLED
             if (state.showOptionsModal) return InputResult.HANDLED
             return if (jump(delta)) InputResult.HANDLED else InputResult.handled(SoundType.BOUNDARY)
         }
 
-        override fun onPrevTrigger(): InputResult = trigger(-1)
+        override fun onPrevTrigger(): InputResult = if (quickNavigationOn) shoulder(-1) else listJump(-1)
 
-        override fun onNextTrigger(): InputResult = trigger(1)
+        override fun onNextTrigger(): InputResult = if (quickNavigationOn) shoulder(1) else listJump(1)
+
+        override fun onRightStickUp(): InputResult = if (quickNavigationOn) listJump(-1) else InputResult.UNHANDLED
+
+        override fun onRightStickDown(): InputResult = if (quickNavigationOn) listJump(1) else InputResult.UNHANDLED
 
         override fun onSecondaryAction(): InputResult {
             val state = uiState.value

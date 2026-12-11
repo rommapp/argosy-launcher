@@ -62,6 +62,12 @@ internal fun routePushSection(vm: SettingsViewModel, section: SettingsSection, e
  * opened.
  */
 internal fun routeStartAtSection(vm: SettingsViewModel, section: SettingsSection) {
+    val parent = settingsRailParentOf(section)
+    if (parent != null) {
+        routeStartAtSection(vm, parent.section)
+        routeNavigateToSection(vm, section)
+        return
+    }
     vm._uiState.update {
         it.copy(
             backStack = emptyList(),

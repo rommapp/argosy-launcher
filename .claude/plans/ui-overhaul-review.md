@@ -99,8 +99,10 @@ ruling in the skill with the owner's words and the date.
       room. Owner 2026-12-11: fine without a clock, the panel is temporary.
 - [x] Play Time calendar: shading by time played is back, held between 40 and 70
       percent (owner 2026-12-11). Seen on Nova.
-- [ ] Settings opened from the drawer reopens the last section (Paired Accounts, reached
-      from the drawer's Account row) while the rail marks Theme as current.
+- [x] Settings opened from the drawer reopens the last section (Paired Accounts, reached
+      from the drawer's Account row) while the rail marks Theme as current. Accounts now
+      opens under RomM: the rail marks RomM and Back returns to it (Nova 2026-12-11).
+      Back lands on RomM's first row, not on Accounts.
 - [x] L3 Most Played: row time equals the pane's Total; weekly bars at board height.
       Seen on Nova 2026-12-11. Fixed then: empty weeks draw a stub, the busiest-week line
       reads "Busiest week · Nov 7 · 52m". No pane buttons (owner ruling).

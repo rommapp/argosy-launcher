@@ -81,6 +81,11 @@ internal fun settingsRailEntries(state: SettingsUiState): List<SettingsRailEntry
 internal fun settingsRailEntryFor(section: SettingsSection): SettingsRailEntry? =
     SettingsRailEntry.entries.firstOrNull { it.section == section && it.section != SettingsSection.MAIN }
 
+internal fun settingsRailParentOf(section: SettingsSection): SettingsRailEntry? = when (section) {
+    SettingsSection.ACCOUNTS -> SettingsRailEntry.ROMM
+    else -> null
+}
+
 internal val SettingsUiState.isRailRoot: Boolean
     get() = backStack.isEmpty()
 

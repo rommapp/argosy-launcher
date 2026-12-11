@@ -41,6 +41,14 @@ class SettingsRailFocusTest {
     }
 
     @Test
+    fun `a section opened from outside settings marks the rail entry that owns it`() {
+        assertEquals(SettingsRailEntry.ROMM, settingsRailParentOf(SettingsSection.ACCOUNTS))
+        SettingsSection.entries.filter { settingsRailEntryFor(it) != null }.forEach { section ->
+            assertNull(settingsRailParentOf(section))
+        }
+    }
+
+    @Test
     fun `the rail lists every top-level section once under its group`() {
         val entries = settingsRailEntries(SettingsUiState(performanceProfiles = PerformanceProfilesState(available = true)))
         val sections = entries.map { it.section }.filter { it != SettingsSection.MAIN }

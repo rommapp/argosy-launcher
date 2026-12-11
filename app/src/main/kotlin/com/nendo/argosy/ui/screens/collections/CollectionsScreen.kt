@@ -44,7 +44,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -533,8 +535,8 @@ private fun OpenShelf(
     val type = LocalArgosyType.current
     val shape = RoundedCornerShape(Dimens.radiusContainer)
     val coverRatio = LocalBoxArtStyle.current.aspectRatio
-    val glowReach = with(LocalDensity.current) { LocalBoxArtStyle.current.outerEffectThicknessPx.toDp() }
-    val haloRoom = tokens.openCoverHeightDp.dp * ((ComponentDefaults.Focus.scaleFocused - 1f) / 2f) + glowReach
+    val haloRoom = tokens.openCoverHeightDp.dp * ((ComponentDefaults.Focus.scaleFocused - 1f) / 2f) + Dimens.spacingXs
+    val glowRoom = with(LocalDensity.current) { (LocalBoxArtStyle.current.outerEffectThicknessPx * 2f).toDp() }
     val restFill = pageCardFill()
     val listState = rememberLazyListState()
     val reduced = reducedMotion()
@@ -546,7 +548,6 @@ private fun OpenShelf(
             .fillMaxWidth()
             .then(if (focused) Modifier else Modifier.background(restFill, shape))
             .argosyFocusIndicators(focused = focused, indicators = FocusIndicators.ListRow, shape = shape)
-            .clip(shape)
             .clickableNoFocus(onClick = onClick, onLongClick = onLongClick)
             .padding(top = tokens.openPaddingTopDp.dp, bottom = (tokens.openPaddingBottomDp.dp - haloRoom).coerceAtLeast(0.dp)),
         verticalArrangement = Arrangement.spacedBy((tokens.openHeadingGapDp.dp - haloRoom).coerceAtLeast(0.dp))
@@ -583,12 +584,13 @@ private fun OpenShelf(
             state = listState,
             modifier = Modifier
                 .fillMaxWidth()
+                .overflowVertically(glowRoom)
                 .scrollEdgeFade(listState, orientation = Orientation.Horizontal),
             contentPadding = PaddingValues(
                 start = tokens.paddingStartDp.dp,
                 end = tokens.paddingStartDp.dp,
-                top = haloRoom,
-                bottom = haloRoom
+                top = haloRoom + glowRoom,
+                bottom = haloRoom + glowRoom
             ),
             horizontalArrangement = Arrangement.spacedBy(tokens.coverGapDp.dp)
         ) {
@@ -608,6 +610,18 @@ private fun OpenShelf(
                 )
             }
         }
+    }
+}
+
+private fun Modifier.overflowVertically(extra: Dp): Modifier = layout { measurable, constraints ->
+    val extraPx = extra.roundToPx()
+    val grown = constraints.copy(
+        minHeight = constraints.minHeight + extraPx * 2,
+        maxHeight = if (constraints.hasBoundedHeight) constraints.maxHeight + extraPx * 2 else constraints.maxHeight
+    )
+    val placeable = measurable.measure(grown)
+    layout(placeable.width, (placeable.height - extraPx * 2).coerceAtLeast(0)) {
+        placeable.place(0, -extraPx)
     }
 }
 
